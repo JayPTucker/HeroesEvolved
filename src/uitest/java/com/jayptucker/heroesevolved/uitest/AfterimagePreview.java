@@ -34,7 +34,10 @@ public final class AfterimagePreview {
         if (++frames == 10) {
             Minecraft mc = Minecraft.getInstance();
             try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-                File file = new File(mc.gameDirectory, "afterimages.png"); image.writeToFile(file);
+                // The audit looks only in screenshots/.
+                File file = new File(mc.gameDirectory, "screenshots/afterimages.png");
+                file.getParentFile().mkdirs();
+                image.writeToFile(file);
             } catch (Exception e) { throw new RuntimeException(e); }
         }
         if (frames == 14) PreviewQuiet.quit();

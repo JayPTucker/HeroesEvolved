@@ -45,6 +45,10 @@ final class UltArt {
 
     /** Where a body's hand is, roughly, on the side {@code sign} (1 right), {@code reach} out along its look. */
     static Vec3 hand(Entity body, float partial, int sign, double reach) {
+        // A player's shoulders move with the gesture; other bodies stand upright, whatever their height.
+        if (body instanceof net.minecraft.world.entity.player.Player player)
+            return com.jayptucker.heroesevolved.motion.BodyAnchors.shoulder(player, partial, sign > 0)
+                    .add(player.getViewVector(partial).scale(reach));
         float yaw = body instanceof net.minecraft.world.entity.LivingEntity l
                 ? net.minecraft.util.Mth.rotLerp(partial, l.yBodyRotO, l.yBodyRot) * net.minecraft.util.Mth.DEG_TO_RAD
                 : body.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;

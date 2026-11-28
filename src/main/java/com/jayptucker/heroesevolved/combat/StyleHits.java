@@ -1,12 +1,11 @@
 package com.jayptucker.heroesevolved.combat;
 
 import com.jayptucker.heroesevolved.flight.FlightSkillService;
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.AbstractVillager;
@@ -113,10 +112,7 @@ public final class StyleHits {
 
     /** A hand reaching along the look: {@code main} for the main (rear) arm, otherwise the lead. */
     public static Vec3 hand(Player player, float partial, boolean main) {
-        double side = (player.getMainArm() == HumanoidArm.LEFT) == main ? 1 : -1;
-        double yaw = Math.toRadians(Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
-        return player.getPosition(partial).add(Math.cos(yaw) * side * .3125, player.isCrouching() ? 1.17 : 1.375,
-                Math.sin(yaw) * side * .3125).add(player.getViewVector(partial).scale(.64));
+        return BodyAnchors.mainShoulder(player, partial, main).add(player.getViewVector(partial).scale(.64));
     }
 
     public static Vec3 chest(Player player) { return player.position().add(0, player.isCrouching() ? .95 : 1.2, 0); }

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.phasing;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +9,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -163,11 +163,7 @@ public final class EarthGeometry {
 
     /** A palm along {@code direction} ({@code main}: the main hand), from the shoulder the body turns with. */
     public static Vec3 palm(LivingEntity body, Vec3 direction, float partial, boolean main) {
-        double yaw = Math.toRadians(Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot));
-        double sign = (body.getMainArm() == HumanoidArm.RIGHT) == main ? 1 : -1;
-        Vec3 shoulder = body.getPosition(partial).add(-Math.cos(yaw) * .3125 * sign,
-                body.isCrouching() ? 1.17 : 1.375, -Math.sin(yaw) * .3125 * sign);
-        return shoulder.add(direction.scale(.72));
+        return BodyAnchors.mainShoulder(body, partial, main).add(direction.scale(.72));
     }
 
     /** Where a lifted rock hovers before it is thrown: ahead of the chest, along the flat look. */

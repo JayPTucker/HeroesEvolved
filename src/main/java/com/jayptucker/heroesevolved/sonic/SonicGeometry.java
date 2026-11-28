@@ -1,11 +1,11 @@
 package com.jayptucker.heroesevolved.sonic;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,11 +38,7 @@ public final class SonicGeometry {
 
     /** The main hand held out along the look: where a Note or a Shatter Note leaves. */
     public static Vec3 hand(Player player, float partial, double reach) {
-        double side = player.getMainArm() == HumanoidArm.RIGHT ? -1 : 1;
-        double yaw = Math.toRadians(Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
-        return player.getPosition(partial).add(Math.cos(yaw) * side * .3125,
-                        player.isCrouching() ? 1.17 : 1.375, Math.sin(yaw) * side * .3125)
-                .add(player.getViewVector(partial).scale(reach));
+        return BodyAnchors.mainShoulder(player, partial, true).add(player.getViewVector(partial).scale(reach));
     }
 
     /** Where a Wall of Sound stands for a player facing {@code normal}: 2.2 blocks ahead at chest height. */

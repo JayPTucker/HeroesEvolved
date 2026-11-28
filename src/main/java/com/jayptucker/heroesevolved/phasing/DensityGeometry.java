@@ -1,12 +1,11 @@
 package com.jayptucker.heroesevolved.phasing;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -41,11 +40,7 @@ public final class DensityGeometry {
 
     /** The main hand along {@code direction}, from the shoulder the body (not the head) turns with. */
     public static Vec3 hand(LivingEntity entity, Vec3 direction, float partial) {
-        double yaw = Math.toRadians(Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot));
-        double sign = entity.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-        Vec3 shoulder = entity.getPosition(partial).add(-Math.cos(yaw) * .3125 * sign,
-                entity.isCrouching() ? 1.17 : 1.375, -Math.sin(yaw) * .3125 * sign);
-        return shoulder.add(direction.scale(.72));
+        return BodyAnchors.mainShoulder(entity, partial, true).add(direction.scale(.72));
     }
 
     /** The yaw that looks from {@code from} toward {@code at}. */

@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.motion.Beats;
+import com.jayptucker.heroesevolved.motion.Beats.Ease;
+import com.jayptucker.heroesevolved.quake.QuakeMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
@@ -52,8 +55,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case DENSITY_LUNGE, DENSITY_USHER, DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_FADE,
-                    DENSITY_DROP, DENSITY_GRASP, DENSITY_SLIP -> true;
+            case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP -> true;
             default -> false;
         }) {
             density(stack, arm, side, pose, poseAge, time);
@@ -74,17 +76,17 @@ public final class FirstPersonArmGeometry {
                     MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
                     SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE,
                     SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH,
-                    SONIC_CONDUCT, SONIC_DOME, SONIC_SING,
+                    SONIC_CONDUCT, SONIC_SING,
                     QUAKE_PALM, QUAKE_PALM_OFF, QUAKE_TUNE, QUAKE_CLENCH, QUAKE_PUNCH_DOWN, QUAKE_PLUNGE, QUAKE_UPHEAVAL, QUAKE_BEAM,
                     QUAKE_FLY, QUAKE_RUMBLE, QUAKE_AFTERSHOCK, QUAKE_FEEL, QUAKE_FRACTURED, QUAKE_UPPERCUT, QUAKE_TRACE, QUAKE_SHELL,
-                    QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_SPLIT, QUAKE_RAMPART, QUAKE_ROOT,
+                    QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT,
                     REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND, REGEN_EMBRACE, REGEN_PAYBACK,
-                    REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS, REGEN_HEARTBEAT,
-                    REGEN_DEFY, REGEN_BLOOM,
+                    REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS,
+                    REGEN_DEFY,
                     TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE,
-                    TELE_PERSUADE, TELE_MEMORY, TELE_HIVE, TELE_STORM, TELE_VEIL, TELE_GATHER,
+                    TELE_PERSUADE, TELE_MEMORY, TELE_HIVE,
                     SHIFT_STUDY, SHIFT_SWEEP, SHIFT_TOUCH, SHIFT_LUNGE,
-                    SHIFT_SHED, SHIFT_REFLECT, SHIFT_NIGHTMARE, SHIFT_GUARD, SHIFT_GIFT, SHIFT_SLAM -> true;
+                    SHIFT_SHED, SHIFT_REFLECT, SHIFT_NIGHTMARE, SHIFT_GUARD, SHIFT_SLAM -> true;
             default -> false;
         }) {
             skills(stack, arm, side, pose, time, poseAge);
@@ -153,7 +155,7 @@ public final class FirstPersonArmGeometry {
         if (switch (pose) {
             case WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
                     WATER_LASH, WATER_BACKHAND, WATER_DAGGERS, WATER_WHEEL, WATER_FLOW, WATER_VAULT,
-                    WATER_PUSH, WATER_RAISE, WATER_HEAL, WATER_DOME -> true;
+                    WATER_PUSH, WATER_RAISE, WATER_HEAL -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -184,22 +186,19 @@ public final class FirstPersonArmGeometry {
             return;
         }
         float shake = pose == ArmPose.TWO_HANDS_STRAIN ? (float) Math.sin(time * 2.7) * .008F : 0;
-        float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.SINK ? .6F : pose == ArmPose.REACH ? .3F : .42F;
+        float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.SINK ? .6F : .42F;
         float height = switch (pose) {
             case ARMS_RAISED, TEMPLE -> -.1F;
             case GROUND, SINK -> -.55F;
-            case REACH -> -.42F;
             default -> -.38F;
         };
-        // Reach pushes the hand further out, as if it were already passing into the surface.
-        stack.translate(side * spread + shake, height + shake, pose == ArmPose.REACH ? -.42F : -.22F);
+        stack.translate(side * spread + shake, height + shake, -.22F);
         stack.mulPose(Axis.YP.rotationDegrees(side * (pose == ArmPose.ARMS_WIDE ? -30 : 4)));
         // Model arms extend along +Y; -90 degrees points them along camera -Z.
         // Smaller angles raise the hands, larger negative angles point downward.
         float pitch = switch (pose) {
             case GROUND -> -130;
             case SINK -> -150;
-            case REACH -> -84;
             case ARMS_RAISED -> -35;
             case TEMPLE -> -20;
             default -> -90;
@@ -388,28 +387,16 @@ public final class FirstPersonArmGeometry {
 
     /**
      * Density's skill gestures in first person. Hands stay at the edges of the view; the idle hand drops away unless both
-     * work together (the brace, the burst, closing the ground, the fade, the drop).
+     * work together (the brace, the burst, closing the ground).
      */
     private static void density(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float age, float clock) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean main = player == null ? arm == HumanoidArm.RIGHT : arm == player.getMainArm();
         float x = .35F, y = -.39F, z = -.41F, pitch = -86, yaw = 0, roll = 0;
-        boolean both = pose == ArmPose.DENSITY_BRACE || pose == ArmPose.DENSITY_BURST || pose == ArmPose.DENSITY_CLOSE
-                || pose == ArmPose.DENSITY_FADE || pose == ArmPose.DENSITY_DROP;
+        boolean both = pose == ArmPose.DENSITY_BRACE || pose == ArmPose.DENSITY_BURST || pose == ArmPose.DENSITY_CLOSE;
         if (!main && !both) {
             y -= .5F; pitch += 55;
         } else switch (pose) {
-            case DENSITY_LUNGE -> {
-                float turn = smooth((age - 5) / 3F);
-                y -= .32F * (1 - turn);
-                pitch += 45 * (1 - turn);
-                z -= .08F * turn;
-            }
-            case DENSITY_USHER -> {
-                x = .3F;
-                z -= .1F;
-                pitch -= 4;
-            }
             case DENSITY_BRACE -> {
                 float set = smooth(age / 3F), shake = Mth.sin(clock * 2.6F) * .006F;
                 x = .44F + shake;
@@ -437,31 +424,12 @@ public final class FirstPersonArmGeometry {
                 pitch = Mth.lerp(press, -86 - 25 * rise, -52);
                 roll = 18 * press;
             }
-            case DENSITY_FADE -> {
-                float open = smooth(age / 4F);
-                x = Mth.lerp(open, .35F, .52F);
-                y = -.5F;
-                pitch = -72;
-                roll = (Mth.sin(clock * .25F) * 8 - 14) * open;
-            }
-            case DENSITY_DROP -> {
-                float up = smooth(age / 2F);
-                x = .46F;
-                y = Mth.lerp(up, -.39F, -.12F);
-                pitch = Mth.lerp(up, -86, -128);
-            }
             case DENSITY_GRASP -> {
                 float thrust = smooth(age / 2F);
                 x = .28F;
                 y = Mth.lerp(thrust, -.39F, -.1F);
                 z -= .12F * thrust;
                 pitch = Mth.lerp(thrust, -86, -140);
-            }
-            case DENSITY_SLIP -> {
-                float k = smooth(age / 2F), settle = smooth((age - 7) / 5F);
-                x = Mth.lerp(k * (1 - settle), .35F, .06F);
-                yaw = 22 * k * (1 - settle);
-                roll = 30 * k * (1 - settle);
             }
             default -> { }
         }
@@ -664,12 +632,6 @@ public final class FirstPersonArmGeometry {
                 spread = Mth.lerp(cross, .5F, .12F); height = Mth.lerp(cross, -.6F, -.42F); depth = -.34F;
                 pitch = Mth.lerp(cross, -50, -80); yaw = 35 * cross; roll = -side * 30 * cross;
             }
-            case SHIFT_GIFT -> {
-                // Both palms turned up and out at the lower edges of the view.
-                float open = smooth(age / 4) * (1 - smooth((age - 12) / 4));
-                spread = Mth.lerp(open, .5F, .62F); height = Mth.lerp(open, -.62F, -.5F); depth = -.36F;
-                pitch = Mth.lerp(open, -50, -75); roll = side * 70 * open;
-            }
             case SHIFT_SLAM -> {
                 // Both fists raised to the top edge, then driven down out of the view.
                 float raise = smooth(age / 3), drive = smooth((age - 3) / 3);
@@ -828,47 +790,59 @@ public final class FirstPersonArmGeometry {
                 float beat = age < 4 || age > 20 ? 0 : Mth.sin(((age - 4) % 4) / 4 * Mth.PI);
                 spread = .5F; height = -.42F + .32F * raise - .22F * beat; depth = -.4F; pitch = -90 + 50 * raise - 35 * beat; yaw = -12;
             }
-            case SONIC_DOME -> {
-                float press = smooth(age / 12);
-                spread = .38F; height = -.3F - .25F * press; depth = -.42F; pitch = -92; roll = -side * 80;
-            }
             // Quake. The beam and the palms stay just off the crosshair; everything else keeps to the edges of the view.
             case QUAKE_PALM, QUAKE_PALM_OFF -> {
                 boolean thrusting = main == (pose == ArmPose.QUAKE_PALM);
-                float drive = smooth(age / 1.5F), recoil = smooth((age - 2) / 3);
-                if (thrusting) { spread = .32F; height = -.36F + .04F * recoil; depth = -.4F - .18F * drive + .06F * recoil;
-                    pitch = -92 + 10 * recoil; yaw = 8; roll = -side * 70 * drive; }
-                else { spread = .58F; height = -.62F; pitch = -50; }
+                // Driven out, kicked up and back by its own blast, then set again.
+                float kick = Beats.move(age, QuakeMotion.THRUST, QuakeMotion.KNOCKED, Ease.SNAP)
+                        - .8F * Beats.move(age, QuakeMotion.KNOCKED, QuakeMotion.BRACED, Ease.SMOOTH);
+                if (thrusting) { spread = .32F; height = -.36F + .09F * kick; depth = -.6F + .2F * kick;
+                    pitch = -92 + 24 * kick; yaw = 8; roll = -side * 70; }
+                else { spread = .58F + .06F * kick; height = -.62F + .05F * kick; pitch = -50; }
             }
             case QUAKE_TUNE, QUAKE_CLENCH -> {
-                float pull = pose == ArmPose.QUAKE_CLENCH ? smooth((age - 1) / 3) : 0;
+                float pull = pose == ArmPose.QUAKE_CLENCH ? Beats.move(age, 0, 1.4F, Ease.SNAP) : 0;
                 float tremble = pose == ArmPose.QUAKE_TUNE ? Mth.sin(time * 4.3F) * .008F : 0;
-                if (main) { spread = .3F + tremble; height = -.36F + tremble; depth = -.52F + .12F * pull; pitch = -92 + 10 * pull;
-                    yaw = 6; roll = -side * 25 * pull; }
-                else { spread = .2F; height = -.5F; depth = -.42F; pitch = -80; yaw = 30; }
+                // Each pulse rocks both hands; closing the hand wrenches it in and down, and lets go of the wrist.
+                float rock = pose == ArmPose.QUAKE_TUNE ? QuakeMotion.rock(age) : 0;
+                if (main) { spread = .3F - .08F * pull + tremble; height = -.36F - .16F * pull + .02F * rock + tremble;
+                    depth = -.52F + .16F * pull + .05F * rock; pitch = -92 + 14 * pull + 5 * rock; yaw = 6 + 22 * pull; roll = -side * 45 * pull; }
+                else { spread = .2F + .38F * pull; height = -.5F - .12F * pull + .02F * rock; depth = -.42F + .04F * rock;
+                    pitch = -80 + 30 * pull; yaw = 30 - 40 * pull; }
             }
             case QUAKE_PUNCH_DOWN -> {
-                float drive = smooth((age - 1) / 2);
-                if (main) { spread = .3F; height = -.16F - .5F * drive; depth = -.42F; pitch = -50 - 95 * drive; }
-                else { spread = .6F; height = -.6F; pitch = -60; yaw = -20; }
+                // Up out of the corner, then straight down; the blow jars it, and it presses.
+                float slam = Beats.move(age, QuakeMotion.RAISED, QuakeMotion.SLAM, Ease.DRIVE), jar = Beats.jolt(age, QuakeMotion.SLAM, 4);
+                if (main) { spread = .3F; height = -.12F - .54F * slam + .07F * jar; depth = -.42F; pitch = -40 - 105 * slam + 8 * jar; }
+                else { spread = .6F + .05F * slam; height = -.58F - .06F * slam; pitch = -60; yaw = -20; }
             }
-            case QUAKE_PLUNGE -> { spread = .5F; height = -.05F; depth = -.4F; pitch = -20; yaw = -20; }
+            case QUAKE_PLUNGE -> {
+                float draw = Beats.move(age, 0, 7, Ease.SMOOTH);
+                spread = .5F - .1F * draw; height = -.12F + .07F * draw; depth = -.4F + .06F * draw; pitch = -30 + 14 * draw; yaw = -20;
+            }
             case QUAKE_UPHEAVAL -> {
-                float lift = smooth(age / 3);
-                spread = .5F; height = -.62F + .5F * lift; pitch = -60 + 40 * lift; yaw = -15; roll = side * 50 * lift;
+                // The off hand comes up a beat behind; then both open out.
+                float lift = main ? Beats.move(age, 0, QuakeMotion.SWEPT, Ease.SNAP) : Beats.move(age, .6F, QuakeMotion.SWEPT + .8F, Ease.SNAP);
+                float ease = Beats.move(age, 4, 10, Ease.SMOOTH);
+                spread = .5F + .1F * ease; height = -.66F + .56F * lift - .24F * ease; pitch = -60 + 40 * lift - 24 * ease; yaw = -15;
+                roll = side * 50 * lift;
             }
             case QUAKE_BEAM -> {
-                float shake = Mth.sin(time * 4.3F) * .008F;
-                spread = .26F + shake; height = -.38F + shake; depth = -.5F; pitch = -92; yaw = 10; roll = -side * 60;
+                // Kicked back as it opens, then leaned into, with a slow push through it.
+                float shake = Mth.sin(time * 4.3F) * .005F, kick = 1 - Beats.move(age, 1.2F, 7, Ease.SMOOTH);
+                float push = Mth.sin((age - 7) * Mth.TWO_PI / 26) * Beats.move(age, 7, 11, Ease.SMOOTH);
+                spread = .26F + shake; height = (main ? -.37F : -.39F) + .05F * kick + shake; depth = -.52F + .12F * kick + .02F * push;
+                pitch = -92 + 12 * kick; yaw = 10; roll = -side * 60;
             }
             case QUAKE_FLY -> { spread = .6F; height = -.75F; depth = -.25F; pitch = -30; yaw = -25; }
             case QUAKE_RUMBLE -> {
-                float shake = Mth.sin(time * 4.3F) * .01F;
-                spread = .62F + shake; height = -.62F + shake; pitch = -58; yaw = -30; roll = -side * 60;
+                // Each palm presses down in turn, as her weight comes over it.
+                float shake = Mth.sin(time * 4.3F) * .006F, roll14 = Mth.sin(age * Mth.TWO_PI / 14) * (main ? 1 : -1);
+                spread = .62F + shake; height = -.62F - .035F * roll14 + shake; pitch = -58 - 5 * roll14; yaw = -30; roll = -side * 60;
             }
             case QUAKE_AFTERSHOCK -> {
-                float slam = smooth((age - 1) / 2);
-                spread = .45F; height = Mth.lerp(slam, -.05F, -.7F); pitch = Mth.lerp(slam, -30, -140); yaw = -10;
+                float slam = Beats.move(age, QuakeMotion.RAISED, QuakeMotion.SLAM, Ease.DRIVE), jar = Beats.jolt(age, QuakeMotion.SLAM, 4);
+                spread = .45F - .1F * slam; height = Mth.lerp(slam, -.05F, -.7F) + .07F * jar; pitch = Mth.lerp(slam, -30, -140) + 8 * jar; yaw = -10;
             }
             case QUAKE_FEEL -> {
                 float reach = smooth(age / 4);
@@ -876,13 +850,18 @@ public final class FirstPersonArmGeometry {
                 else { spread = .6F; height = -.66F; pitch = -50; }
             }
             case QUAKE_FRACTURED -> {
-                float hurt = Mth.sin(time * 6.1F) * .015F;
-                spread = .2F + hurt; height = -.65F + hurt; depth = -.3F; pitch = -55; yaw = 40;
+                float hurt = Mth.sin(time * 6.1F) * Mth.lerp(Beats.move(age, 3, 34, Ease.SMOOTH), .016F, .004F);
+                if (main) { spread = .16F + hurt; height = -.6F + hurt; depth = -.3F; pitch = -58; yaw = 46; }
+                else { spread = .26F - hurt; height = -.7F - hurt; depth = -.3F; pitch = -50; yaw = 30; }
             }
             case QUAKE_UPPERCUT -> {
-                float rise = smooth((age - 1) / 2);
-                if (main) { spread = .25F; height = Mth.lerp(rise, -.75F, -.22F); depth = -.42F; pitch = Mth.lerp(rise, -50, -100); yaw = 8; }
-                else { spread = .3F; height = -.42F; pitch = -70; yaw = 30; }
+                // Out of sight as she coils, then up past the view's edge as the column bursts.
+                float coil = Beats.move(age, 0, QuakeMotion.COILED, Ease.SMOOTH);
+                float rise = Beats.move(age, QuakeMotion.COILED + .4F, QuakeMotion.STRUCK, Ease.DRIVE);
+                float ease = Beats.move(age, QuakeMotion.STRUCK + 2, QuakeMotion.STRUCK + 7, Ease.SMOOTH);
+                if (main) { spread = .34F; height = Mth.lerp(rise, -.66F - .14F * coil, -.08F - .2F * ease); depth = -.42F;
+                    pitch = Mth.lerp(rise, -50, -38 - 30 * ease); yaw = 8; }
+                else { spread = .3F + .28F * rise; height = -.42F - .2F * rise; pitch = -70 + 18 * rise; yaw = 30 * (1 - rise); }
             }
             case QUAKE_TRACE -> {
                 float sweep = smooth(age / 12);
@@ -890,16 +869,18 @@ public final class FirstPersonArmGeometry {
                 else { spread = .6F; height = -.66F; pitch = -50; }
             }
             case QUAKE_SHELL -> {
-                float fling = smooth((age - 3) / 2);
-                spread = Mth.lerp(fling, .1F, .7F); height = -.42F - .03F * fling; pitch = -90 + 10 * fling; yaw = Mth.lerp(fling, 45, -45);
-                roll = -side * 80 * fling;
+                float fling = Beats.move(age, QuakeMotion.CROSSED, QuakeMotion.FLUNG, Ease.SNAP);
+                spread = Mth.lerp(fling, .1F, .7F); height = -.42F + (main ? .03F : -.04F) * fling; pitch = -90 + 10 * fling;
+                yaw = Mth.lerp(fling, 45, -45); roll = -side * 80 * fling;
             }
             case QUAKE_BRACE -> {
                 spread = .12F; height = main ? -.36F : -.4F; depth = -.38F; pitch = -75; yaw = 50; roll = side * 10;
             }
             case QUAKE_RELEASE -> {
-                float drive = smooth(age / 2);
-                spread = .12F + .2F * drive; height = -.38F; depth = -.3F - .25F * drive; pitch = -92; yaw = 50 - 40 * drive; roll = -side * 60 * drive;
+                float kick = Beats.move(age, QuakeMotion.THRUST, QuakeMotion.KNOCKED + .4F, Ease.SNAP)
+                        - .8F * Beats.move(age, QuakeMotion.KNOCKED + .4F, 8, Ease.SMOOTH);
+                spread = .32F + .1F * kick; height = -.38F + .1F * kick; depth = -.58F + .22F * kick; pitch = -92 + 26 * kick; yaw = 10 - 14 * kick;
+                roll = -side * 60;
             }
             case QUAKE_DASH -> {
                 float fling = smooth(age / 2);
@@ -910,15 +891,10 @@ public final class FirstPersonArmGeometry {
                 if (main) { spread = .3F; height = -.4F; depth = -.4F - .15F * reach; pitch = -95; roll = -side * 70; }
                 else { spread = .58F; height = -.62F; pitch = -50; }
             }
-            case QUAKE_SPLIT -> {
-                float apart = smooth((age - 2) / 6);
-                spread = Mth.lerp(apart, .25F, .7F); height = -.68F; pitch = -130; roll = -side * 40;
+            case QUAKE_ROOT -> {
+                float stomp = Beats.move(age, QuakeMotion.LIFTED, QuakeMotion.STOMPED, Ease.DRIVE), jar = Beats.jolt(age, QuakeMotion.STOMPED, 5);
+                spread = .5F + .1F * stomp; height = (main ? -.52F : -.46F) + (main ? -.14F : -.2F) * stomp - .06F * jar; pitch = -62 + 8 * stomp; yaw = -15;
             }
-            case QUAKE_RAMPART -> {
-                float lift = smooth(age / 4);
-                spread = .45F; height = Mth.lerp(lift, -.7F, -.25F); pitch = Mth.lerp(lift, -130, -70); roll = side * 50;
-            }
-            case QUAKE_ROOT -> { spread = .58F; height = -.66F; pitch = -55; yaw = -15; }
             // Regeneration: the giving hand stays below the crosshair, everything else at the edges.
             case REGEN_MEND -> {
                 float flex = smooth((age - 6) / 4);
@@ -971,16 +947,7 @@ public final class FirstPersonArmGeometry {
                 float pump = Mth.abs(Mth.sin(time * .9F)) * .05F;
                 spread = .14F; height = -.55F + pump; depth = -.42F; pitch = -120; yaw = 30;
             }
-            case REGEN_HEARTBEAT -> {
-                float beat = Mth.abs(Mth.sin(age * .6F)) * .04F;
-                if (main) { spread = .12F; height = -.55F + beat; pitch = -60; yaw = 50; }
-                else { spread = .58F; height = -.62F; pitch = -50; }
-            }
             case REGEN_DEFY -> { spread = .65F; height = -.5F; pitch = -80; yaw = -40; roll = -side * 70; }
-            case REGEN_BLOOM -> {
-                float lift = smooth(age / 6);
-                spread = .4F; height = Mth.lerp(lift, -.6F, -.2F); pitch = Mth.lerp(lift, -90, -40); roll = side * 60;
-            }
             // Telepathy: hands go to the temples at the top corners and gestures stay low or at the edges, so the
             // crosshair (and the mind being read) is never covered.
             case TELE_READ -> {
@@ -1036,20 +1003,6 @@ public final class FirstPersonArmGeometry {
             case TELE_HIVE -> {
                 float raise = smooth(age / 5), open = smooth((age - 8) / 6);
                 spread = .4F + .25F * open; height = -.42F + .12F * raise - .08F * open; depth = -.38F; pitch = -80 - 10 * raise; yaw = -38 * open; roll = side * 50 * raise;
-            }
-            case TELE_STORM -> {
-                float lift = smooth(age / 4), thrust = smooth((age - 6) / 3);
-                spread = .52F - .14F * thrust; height = Mth.lerp(lift, -.42F, -.12F) - .16F * thrust; depth = -.3F - .24F * thrust;
-                pitch = Mth.lerp(thrust, Mth.lerp(lift, -90, -26), -108); yaw = Mth.lerp(thrust, -24 * lift, 6);
-            }
-            case TELE_VEIL -> {
-                float sweep = smooth(age / 8);
-                if (main) { spread = Mth.lerp(sweep, .52F, .1F); height = -.3F; depth = -.36F; pitch = -70; yaw = Mth.lerp(sweep, -20, 35); }
-                else { spread = .58F; height = -.62F; pitch = -55; }
-            }
-            case TELE_GATHER -> {
-                float clasp = smooth(age / 5), open = smooth((age - 8) / 6);
-                spread = Mth.lerp(open, .4F - .2F * clasp, .62F); height = -.48F + .06F * open; depth = -.36F; pitch = -80; yaw = Mth.lerp(open, 30 * clasp, -40);
             }
             case SONIC_SING -> {
                 float open = smooth(age / 5), sway = Mth.sin(time * .25F) * .01F;
@@ -1621,10 +1574,10 @@ public final class FirstPersonArmGeometry {
                 yaw = side * (5 - 28 * open);
                 roll = side * (4 + 30 * open);
             }
-            case WATER_BURST, WATER_DOME -> {
-                float fling = pose == ArmPose.WATER_BURST ? smooth(age / 1.5F) * (1 - smooth((age - 7) / 5F)) : smooth((age - 8) / 6F);
+            case WATER_BURST -> {
+                float fling = smooth(age / 1.5F) * (1 - smooth((age - 7) / 5F));
                 spread = .45F + .3F * fling;
-                height = -.4F + (pose == ArmPose.WATER_DOME ? .3F * smooth(age / 6F) * (1 - fling) : .05F * fling);
+                height = -.4F + .05F * fling;
                 pitch = -82 + 35 * fling;
                 yaw = side * (5 - 36 * fling);
                 roll = side * (4 + 32 * fling);

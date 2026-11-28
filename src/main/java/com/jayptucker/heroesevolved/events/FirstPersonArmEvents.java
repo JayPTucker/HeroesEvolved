@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.client.FirstPersonArmGeometry;
+import com.jayptucker.heroesevolved.client.HandMotion;
 import com.jayptucker.heroesevolved.client.CarryVisuals;
 import com.jayptucker.heroesevolved.client.effects.RadiationVisuals;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
@@ -27,6 +27,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
  * Draws power poses directly in camera space, without vanilla's idle-hand
  * rotations or the third-person arm pivot. Two-handed poses draw both arms
  * during the main-hand pass, including when vanilla skips an empty offhand.
+ * {@link HandMotion} brings them up, blends between gestures and drops them away.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FirstPersonArmEvents {
@@ -41,36 +42,38 @@ public final class FirstPersonArmEvents {
             return;
         }
 
+        boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
+        if (!mainHand) {
+            // Both hands are drawn in the main hand's pass; one made by the main hand alone leaves this one to vanilla.
+            ArmPose showing = HandMotion.showing(player);
+            if (showing != null && !HandMotion.oneHanded(showing)) event.setCanceled(true);
+            return;
+        }
+
         ArmPose pose = ClientArmPoseState.get(player.getId());
         if (SetPieceClient.cryoCastTarget(player.getId()) != null) pose = ArmPose.CRYO_WEAVE;
-        if (pose == null || (pose == ArmPose.TWO_HANDS && CarryVisuals.isCarrying(player))) {
-            // Carrying leaves the normal low hands/items available; cargo is beside the shoulder.
-            return;
-        }
+        // Carrying leaves the normal low hands/items available; cargo is beside the shoulder.
+        boolean carrying = CarryVisuals.isCarrying(player);
+        if (pose == ArmPose.TWO_HANDS && carrying) pose = null;
+        if (pose != null && HandMotion.oneHanded(pose) && !event.getItemStack().isEmpty()) pose = null;
+        HandMotion.Shown frame = HandMotion.frame(player, pose, carrying);
+        if (frame == null) return;
 
-        boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
-        boolean oneHanded = pose == ArmPose.ONE_HAND || pose == ArmPose.TEMPLE || pose == ArmPose.REACH;
-        if (oneHanded && !mainHand) {
-            return;
-        }
-        if (oneHanded && !event.getItemStack().isEmpty()) return;
-
-        HumanoidArm side = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
         event.setCanceled(true);
-        if (!oneHanded) {
-            // Render both hands exactly once, even while an item is held. Vanilla's
-            // per-hand item transforms otherwise rotate the arms across each other.
-            if (!mainHand) return;
-            renderArm(event.getPoseStack(), event, player, HumanoidArm.RIGHT, pose);
-            renderArm(event.getPoseStack(), event, player, HumanoidArm.LEFT, pose);
+        if (HandMotion.oneHanded(frame.pose())) {
+            renderArm(event.getPoseStack(), event, player, player.getMainArm(), frame);
             return;
         }
-        renderArm(event.getPoseStack(), event, player, side, pose);
+        // Render both hands exactly once, even while an item is held. Vanilla's
+        // per-hand item transforms otherwise rotate the arms across each other.
+        renderArm(event.getPoseStack(), event, player, HumanoidArm.RIGHT, frame);
+        renderArm(event.getPoseStack(), event, player, HumanoidArm.LEFT, frame);
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientArmPoseState.clear();
+        HandMotion.clear();
         com.jayptucker.heroesevolved.network.ClientMimicMemory.clear();
     }
 
@@ -79,7 +82,7 @@ public final class FirstPersonArmEvents {
             RenderHandEvent event,
             AbstractClientPlayer player,
             HumanoidArm side,
-            ArmPose pose
+            HandMotion.Shown frame
     ) {
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance()
                 .getEntityRenderDispatcher().getRenderer(player);
@@ -91,8 +94,7 @@ public final class FirstPersonArmEvents {
                 ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE);
         poseStack.pushPose();
         try {
-            FirstPersonArmGeometry.pose(poseStack, side, pose, player.tickCount + event.getPartialTick(),
-                    ClientArmPoseState.ageTicks(player.getId()) + event.getPartialTick());
+            HandMotion.place(poseStack, player, side, frame, player.tickCount + event.getPartialTick());
             var form = com.jayptucker.heroesevolved.client.MorphClient.formArm(player, side);
             if (form != null) {
                 // In a humanoid form the gesture is made with the form's own arm.

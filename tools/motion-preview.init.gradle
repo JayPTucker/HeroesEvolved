@@ -1,0 +1,41 @@
+// Body motion as strips: each gesture stepped through exact ages and photographed from the side and from three-quarters
+// in front, plus a measurement of how far the hands and feet jump as every gesture starts and ends.
+//   -Pgestures=QUAKE_PALM,FIRE_JAB   only these gestures, and with them:
+//       -Pticks=40                   how long each lasts (14)
+//       -Pages=0,.5,1,1.5,2          when to photograph it, in quarter ticks (a spread from before it to after it)
+//       -Plook=crouch                armor, cape, elytra, left, slim, crouch, run or first (plain)
+//   -Plabel=before                   put the strips in screenshots/before
+//   -Pset=rig,first                  which strips: moves (the default), rig (strong trial bends on every kind of
+//                                    body and gear, with crosses where BodyAnchors puts the shoulder and the hand,
+//                                    and checks of both against the drawn model), first (first-person hands)
+// This source set is never included in the released mod.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('motionPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/motion-preview')
+                        systemProperty('heroes.preview.motion', 'true')
+                        if (project.hasProperty('gestures')) systemProperty('heroes.motion.gestures', project.property('gestures').toString())
+                        ['ticks', 'ages', 'look'].each { option ->
+                            if (project.hasProperty(option)) systemProperty("heroes.motion.${option}", project.property(option).toString())
+                        }
+                        if (project.hasProperty('set')) systemProperty('heroes.motion.set', project.property('set').toString())
+                        if (project.hasProperty('label')) systemProperty('heroes.motion.label', project.property('label').toString())
+                        programArguments.addAll('--width', '1100', '--height', '800')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('motionPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

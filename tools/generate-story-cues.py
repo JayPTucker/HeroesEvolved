@@ -14,9 +14,8 @@ every tone here is synthesized below, on our own chords and motifs.
                  shimmer (a stinger that lands and decays).
 - story_years    "103 years later...": a long swell from silence into a held chord change, one chime as the counter turns
                  over, a cold tail (a transition).
-- story_wake_music  the pods open 103 years on (everyone, the Helix Ward's sleeper too): eighty seconds, designed to the
-                 shape of the user's reference track Music_03, with swells after their Score 01 stingers inside it (see
-                 wake_music); it loops until they leave the bunker, then fades away.
+- story_wake_music  no longer made here: since November 28, 2026 it is played on recorded instruments by
+                 tools/music/the_waking.py (synthesized music is retired; docs/agents/audio.md). Don't add it back.
 - story_ward     the Helix Ward: two glass tones rubbing a semitone apart, a slowing heartbeat, a falling line (sealed and
                  woken there).
 """
@@ -266,66 +265,7 @@ def stinger(t, start):
     return x * ((tt >= 0) & (tt < 7))
 
 
-def wake_music():
-    """The waking (story_wake_music), a loop of exactly 128 beats (about 83.5 s) that plays until the player leaves the
-    bunker. Designed to the shape of the user's reference track (Music/Individual Layers and Alternate Encodings, Music_03:
-    D minor, about 92 bpm, roots D-F-D-C, near -25 dBFS, a hush in the middle and its peak late), with two swells in the
-    shape of the user's Score 01 stingers inside it; the chords, motif and sound are ours, synthesized here.
-
-    It loops without a seam: everything that rings on past the end (the last chord, the pulse, the reverb) is wrapped round
-    onto the start, and the loudness arc ends where it began."""
-    beat = 60 / 92
-    bar = 4 * beat
-    span = 2 * bar
-    loop = 16 * span
-    tail = 8.0
-    t = time(loop + tail)
-    out = np.zeros_like(t)
-    # Chords, two bars each: Dm, F, Dm, C, again; Bb and Gm in the hush; Dm, F, C, Dm for the swell.
-    progression = [("D2", ["D3", "F3", "A3"]), ("F2", ["F3", "A3", "C4"]), ("D2", ["D3", "F3", "A3"]), ("C2", ["C3", "E3", "G3"])] * 2
-    progression += [("A#1", ["A#2", "D3", "F3"]), ("G1", ["G2", "A#2", "D3"])] * 2
-    progression += [("D2", ["D3", "F3", "A3"]), ("F2", ["F3", "A3", "C4"]), ("C2", ["C3", "E3", "G3"]), ("D2", ["D3", "E3", "A3"])]
-    for i, (root, chord) in enumerate(progression):
-        start = i * span
-        seg = (t >= start) & (t < start + span + 1.0)
-        tt = t[seg] - start
-        fade = np.clip(tt / 0.8, 0, 1) * np.clip((span + 1.0 - tt) / 1.0, 0, 1)
-        out[seg] += 0.9 * pad(tt, chord, detune=7, cutoff=3000) * fade
-        out[seg] += 0.55 * np.sin(2 * np.pi * hz(root) * tt) * fade
-    # The pod's counter, a soft pulse on every beat, gone in the hush.
-    hush0, hush1 = 8 * span, 12 * span
-    for k in range(128):
-        s = k * beat
-        if hush0 - beat <= s < hush1:
-            continue
-        out += 0.18 * mallet(t, hz("D5") if k % 4 == 0 else hz("A4"), s, decay=0.25, bright=0.3)
-    # Our motif, twice through the line and once an octave up in the swell.
-    motif = [("A4", 0), ("D5", 1), ("E5", 2), ("F5", 3), ("E5", 5), ("C5", 6), ("D5", 8)]
-    for start, lift in ((2 * span, 0), (5 * span, 0), (12 * span, 12)):
-        for note, at in motif:
-            out += 0.5 * mallet(t, hz(note) * 2 ** (lift / 12), start + at * beat, decay=1.6)
-    # High held notes over it (a C5 over the line, a lone A4 in the hush, D5, E5, A5 rising to a C6 at the peak), and the two
-    # stinger swells: one carrying the line down into the hush, one falling back from the peak.
-    for note, start, length, level in (("C5", 4, 26, 0.09), ("G5", 16, 10, 0.04), ("A4", hush0 + 2, 16, 0.07),
-                                       ("D5", 12 * span, 6, 0.08), ("E5", 12 * span + 4, 5, 0.08), ("A5", 12 * span + 7, 6, 0.07),
-                                       ("C6", 12 * span + 10, 8, 0.06)):
-        out += level * shimmer(t, hz(note), start, length)
-    out += 1.1 * stinger(t, hush0 - 3.0) + 1.1 * stinger(t, 15 * span - 2.0)
-    out += 0.05 * air(t, 300, 2200)
-    # Loudness arc over one loop, ending where it starts.
-    marks = [0, 2 * span, 6 * span, hush0, hush1, 12 * span, 14 * span, loop]
-    level = [0.45, 0.6, 0.75, 0.4, 0.35, 0.85, 1.0, 0.45]
-    arc = np.interp(np.mod(t, loop), marks, level)
-    x = space(out * arc, 0.3, 1.2)
-    # Wrap the tail round onto the head: the loop's seam is the same music on both sides of it.
-    n = int(loop * RATE)
-    head = x[:n].copy()
-    head[:len(x) - n] += x[n:]
-    finish("story_wake_music", head, -27.5, loop=True)
-
-
 if __name__ == "__main__":
     sealed()
     years()
     ward()
-    wake_music()

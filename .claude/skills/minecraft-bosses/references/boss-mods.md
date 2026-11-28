@@ -22,7 +22,7 @@ Eight bosses, each with its own structure, way in, phases, music and reward. Wha
 | Idle healing | 25 health a second with no target, paused by a melee hit for 4 to 30 seconds | 5% of max a second after 10 quiet seconds |
 | A leash | 20 seconds with no target and more than 16 blocks from home sends it home | the same |
 | Shields | heavy blows disable a raised shield for 3 to 10 seconds | sparingly, on a signature |
-| Music | a theme per boss, and a 10% chance of its record as a drop | a synthesized theme per boss in phase loops |
+| Music | a theme per boss, and a 10% chance of its record as a drop | an original theme per boss in phase loops, on recorded instruments (not synthesized) |
 | A bar | a boss bar; two bosses add a rage meter under it | phase colour and name; a second resource in the name |
 | Block breaking | charges, beams and stomps break the arena (dungeon blocks resist) | allowed, because our arenas are rebuilt |
 

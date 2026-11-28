@@ -36,7 +36,9 @@ Pyrokinesis gained a fighting style in November 2026 (`pyro/PyroCombat`, numbers
   Flame Flight, `PyroFlightService.tick` skips steering while `PyroCombat.isDodging`, or cruise overwrites the dash.
 - **Turning the whole body.** `render/FightingStylePoseRenderer` rotates the model in `RenderPlayerEvent.Pre` about the
   hip, in the body's yaw frame (as `CryoRidePoseRenderer` does), keyed off the arm pose and its age: a backflip, a spin, a
-  twist into a kick, a surfer's sideways stance. The camera never turns. Legs are posed in `PowerArmPoses` (`firebend`,
+  twist into a kick, a surfer's sideways stance. It turns the model as one rigid block: folding at the waist, planted
+  feet and blending are the [animation skill's](../../.claude/skills/minecraft-animation/SKILL.md) shared rig, not a
+  copy of this. The camera never turns. Legs are posed in `PowerArmPoses` (`firebend`,
   `lightningStyle`, `waterbend`); copy the pants afterward.
 - **Keep the owner, not their id.** Anything a style leaves behind (Flashback's static) holds the `ServerPlayer`, not a
   UUID looked up in the player list: game-test players (and other mods' fake players) aren't in the list.

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.telepathy;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerLevel;
@@ -57,11 +58,7 @@ public final class TelepathyGeometry {
 
     /** The main hand held out along the look: where a command or a persuasion thread leaves. */
     public static Vec3 hand(Player player, float partial, double reach) {
-        double side = player.getMainArm() == HumanoidArm.RIGHT ? -1 : 1;
-        double yaw = Math.toRadians(Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
-        return player.getPosition(partial).add(Math.cos(yaw) * side * .3125,
-                        player.isCrouching() ? 1.17 : 1.375, Math.sin(yaw) * side * .3125)
-                .add(player.getViewVector(partial).scale(reach));
+        return BodyAnchors.mainShoulder(player, partial, true).add(player.getViewVector(partial).scale(reach));
     }
 
     /** Just beside the eye on the main-hand side: two fingers at the temple. */

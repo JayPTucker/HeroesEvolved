@@ -61,7 +61,7 @@ answers, in the one table described below, and add them to the power's agent not
 
 - **Every lock has at least three power answers in different roles, plus the slow answer.** A solo player with any
   power, or a party of any powers, can win. Write the lock table into the boss's brief, one row per lock and phase.
-- **Every power has a strong answer in every phase.** Fill a 21-row table (power × phase): no power sits a whole phase
+- **Every power has a strong answer in every phase.** Fill a 20-row table (power × phase): no power sits a whole phase
   out. If a power has nothing, add a lock it answers or give it a special answer on the boss (see "What each power does
   to them" in the brief).
 - **A power answer is the best way, never the only way,** and it pays off big: the Kraken's cannon does five times the
@@ -191,7 +191,7 @@ preview that photographs every move's tell, strike and window, plus a frame sequ
 
 1. What is the one idea, and what does each lock look like in it?
 2. For each phase: which two or three locks, and for each lock, which powers answer it, how well, and what the slow
-   answer is? Fill the 21-row power × phase table; every power has a strong answer in every phase.
+   answer is? Fill the 20-row power × phase table; every power has a strong answer in every phase.
 3. For each move: opening pose, signal, strike, end pose and window in ticks; which range it covers; its sound; how
    it differs from every other move at a glance.
 4. Which windows are earned, and what does each look like on the body?

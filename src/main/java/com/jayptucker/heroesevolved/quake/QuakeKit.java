@@ -430,13 +430,15 @@ public final class QuakeKit {
     // ------------------------------------------------------------------
 
     private static Vec3 hand(ServerPlayer p) {
-        return p.getEyePosition().add(p.getLookAngle().scale(0.6)).subtract(0, 0.3, 0);
+        return QuakeGeometry.palm(p, 1, false, 0.6);
     }
 
     /** Crouched and still, she listens: every heartbeat within 20 blocks, through the walls. */
     private static void tickStillness(ServerPlayer p, Body b, long now) {
         boolean still = p.isShiftKeyDown() && p.onGround() && p.position().distanceToSqr(b.last) < 1.0E-4;
         b.last = p.position();
+        // Her hand leaves the ground as soon as she stands or moves.
+        if (!still && b.stillTicks >= STILL_TICKS) ArmPosePayload.clearIf(p, ArmPose.QUAKE_FEEL);
         b.stillTicks = still ? b.stillTicks + 1 : 0;
         if (b.stillTicks == STILL_TICKS && now >= b.senseReady) {
             b.senseReady = now + SENSE_COOLDOWN;

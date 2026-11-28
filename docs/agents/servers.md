@@ -89,7 +89,9 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
 
 Essential (essential.gg) is a client mod many players run: cosmetics and emotes on the player, a rebuilt title and
 pause menu, screenshots, friends and world hosting. It has a NeoForge 1.21.1 build, and its source is public
-(`SparkUniverse/Essential-Mod` on GitHub; read it with `gh api`, its mixins are in `src/main/java/gg/essential/mixins`).
+(`SparkUniverse/Essential-Mod` on GitHub; its mixins are in `src/main/java/gg/essential/mixins`). `gh` isn't installed
+on the Windows machine, so use GitHub's web API with `curl`. **Its licence only allows reading it,** so use it to fix
+compatibility problems: never copy or port it, and don't open its emote code to write our animation.
 
 - **Its menus.** On the title and pause screens Essential adds proxy buttons and lays its sidebar out around the vanilla
   buttons it finds by label (`menu.singleplayer`, `menu.multiplayer`), reading their positions live

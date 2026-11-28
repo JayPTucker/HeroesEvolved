@@ -11,6 +11,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   included. The power has its own poses (`ArmPose.RAD_CUP`, `RAD_PALMS`, `RAD_FLARE`, `RAD_GRIP`, `RAD_RAISE`,
   `RAD_POINT`, drawn in `client/RadiationPoses`, dispatched from `PowerArmPoses` and `FirstPersonArmGeometry`) instead
   of borrowing Pyrokinesis's and Electrokinesis's.
+- **Remove a move's old generic gesture too.** `effects/ArmPoseActions` is applied after every action, so its old rows
+  for Radiant Touch, the EMP and the Meltdown Beam replaced the new `RAD_*` gestures on the same tick, and the beam's
+  arms dropped after 15 ticks while it was still firing. Tests that called `RadiationService` directly never saw it.
+  `RadiationGameTests.movesKeepTheirOwnGestures` presses the real keys. Photographing them from those keys then showed
+  that `PowerArmPoses` never copied radiation's arms onto the sleeves: every `RAD_*` gesture had a second pair of arms.
 - **Old effect kinds forward to the new pieces.** Gifted mobs, villagers, the facility and the story still send
   `RADIATION_*` and `NUCLEAR_*` kinds; `client/effects/RadiationEffects` and `NuclearEffects` start the matching
   `RAD_*` piece on the client (`RAD_HEAT`, `RAD_BEAM`, `RAD_PULSE`, `RAD_ZONE`, `RAD_DOSE`, `RAD_CHAIN`, `RAD_EMP`,

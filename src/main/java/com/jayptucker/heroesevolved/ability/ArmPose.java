@@ -1,6 +1,11 @@
 package com.jayptucker.heroesevolved.ability;
 
-/** How a player's arms are held while using a power. */
+/**
+ * A power's gestures. Named for the arms, which is all most of them move so far; a gesture may pose the whole body (how
+ * is in .claude/skills/minecraft-animation/SKILL.md). Sent by ordinal: add new ones at the end, never leave one nothing
+ * shows, and bump the protocol in {@code ModPayloads} whenever one is added or removed. {@code tools/pose-audit.py}
+ * says which parts each gesture moves, and fails with {@code --check} on one that is never shown.
+ */
 public enum ArmPose {
     /** The main arm thrust out toward where the player is looking. */
     ONE_HAND,
@@ -22,15 +27,13 @@ public enum ArmPose {
     KINETIC_HOLD,
     /** A sharp open-handed release of stored force. */
     KINETIC_RELEASE,
-    /** The main arm pushed straight out and low, the hand sinking into whatever it touches. */
-    REACH,
     /** Arms held out and down at the sides as the body sinks into the ground. */
     SINK,
     /** A gathered elbow, snapping wrist and drawn-back recovery. */
     FIRE_LASH,
     /** Cupped palms slowly feeding a fire core. */
     FIRE_FORGE,
-    /** A sharp two-handed thrust and recoil. */
+    /** One palm thrust out along the aim while the other arm braces, then drawn back. */
     FIRE_RELEASE,
     /** Alternating pressure against a sustained cone of flame. */
     FIRE_BREATH,
@@ -72,7 +75,7 @@ public enum ArmPose {
     CRYO_SHELTER,
     /** Spread and turn the hands to set a constellation of linked crystals. */
     CRYO_STARS,
-    /** Both arms windmilling too fast to see, out of step, into two funnels of wind. */
+    /** Both arms straight along the aim, each hand whipping round its own tight circle into a funnel of wind. */
     WIND_ARMS,
     FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST,
     FIRE_DIVE,
@@ -98,11 +101,9 @@ public enum ArmPose {
      *  (Vault) and pinned back in the dive; arms gathering in to the chest (Crescendo building) and flung wide and back
      *  (its release). The skills: a hand cupped at the mouth (Focused Shriek), a raised finger-snap (Shatter Note),
      *  a low, wide howl (Dissonant Wave), a hand to the ear (Echo Map), arms crossed over the chest (Resonant Guard), a
-     *  finger to the lips (Quiet Zone), a conductor's beat (Resonance Cascade), palms pressed down (Silence Dome) and
-     *  arms opened in song (Battle Hymn). */
+     *  finger to the lips (Quiet Zone), a conductor's beat (Resonance Cascade) and arms opened in song. */
     SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE, SONIC_GATHER,
-    SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_DOME,
-    SONIC_SING,
+    SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH, SONIC_CONDUCT, SONIC_SING,
     /** Quake. The core: a palm thrust out (Shockwave) and the other palm after it (Double Tap); a hand held out with the
      *  fingers spread and trembling (Resonate) closing into a fist (Shatter); a fist driven into the ground (Fault Line,
      *  a grounded Slam), both fists brought down from overhead (the airborne Slam) and both palms swept up (Upheaval);
@@ -110,32 +111,30 @@ public enum ArmPose {
      *  down (Earthquake) and both fists slammed down (its aftershock); a palm laid on the ground (Tremor Sense) and arms
      *  clutched to the chest (a fracture). The skills: an uppercut (Seismic Lance), a hand trailed along the ground
      *  (Fault Script), arms crossed then flung out (Vibration Shell), forearms crossed (Counterforce's brace) and a
-     *  double palm push (its release), palms flung back (Pressure Step) and a palm on the wall (Surgical Fracture). The
-     *  styles: fists driven down and pulled apart (Fissure Maw), palms swept up (Stone Rampart) and a wide, rooted stance
-     *  (Bedrock Stance). */
+     *  double palm push (its release), palms flung back (Pressure Step) and a palm on the wall (Surgical Fracture). Last, a
+     *  wide, rooted stance. */
     QUAKE_PALM, QUAKE_PALM_OFF, QUAKE_TUNE, QUAKE_CLENCH, QUAKE_PUNCH_DOWN, QUAKE_PLUNGE, QUAKE_UPHEAVAL, QUAKE_BEAM,
     QUAKE_FLY, QUAKE_RUMBLE, QUAKE_AFTERSHOCK, QUAKE_FEEL, QUAKE_FRACTURED, QUAKE_UPPERCUT, QUAKE_TRACE, QUAKE_SHELL,
-    QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_SPLIT, QUAKE_RAMPART, QUAKE_ROOT,
+    QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT,
     /** Regeneration. The core: hands pressed to the wound, then flexed out (Rapid Mending); a palm offered up (Blood
      *  Gift) and held out with the other hand gripping the forearm (Blood Stream); chest out, arms spread low, daring it
      *  (Indestructible), arms flung up (Freefall) and fists driven down on landing; arms opened to draw friends in (Blood
      *  Bond) and hands pulled to the chest then thrown open (Pay It Back); a hand pressing into a friend (Second Life).
      *  The skills: a cut palm flung across (Bloodletting), a palm drawing a wound in (Take the Wound), fists clenched and
      *  flexed (Adrenal Rush), fists tensed at the sides (Adaptation), an arm pushing up off the ground (getting up from
-     *  Play Dead) and both hands pumping down (Revive's chest compressions). The styles: a fist beating the chest (Vital
-     *  Burst), arms out, palms open, daring it (Undying) and palms raised (Lifebloom). */
+     *  Play Dead) and both hands pumping down (Revive's chest compressions). Last, arms out, palms open, daring
+     *  them to try. */
     REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND, REGEN_EMBRACE, REGEN_PAYBACK, REGEN_INJECT,
-    REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS, REGEN_HEARTBEAT, REGEN_DEFY, REGEN_BLOOM,
+    REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS, REGEN_DEFY,
     /** Telepathy. The core: two fingers at the temple, the other hand reaching toward the mind (Read Mind); a palm
      *  lowered, easing (Suggestion); both hands to the temples, then opened outward (Mind Link); a raised hand with the
      *  fingers hooked down as if on strings, twitching (Puppet); a hand drawn down over the face and flung out
      *  (Nightmare). The skills: a sharp two-fingered point (Drop It); fingers at both temples, head bowed (Far Hearing);
      *  hands weaving circles before the chest (Dream Double); an open palm held out, the other hand on the heart
      *  (Persuasion); a palm passed slowly before the eyes (Memory Walk); palms raised, then pressed out toward friends
-     *  (Hive Link). The styles: hands at the temples thrown up at the point (Psychic Storm), a hand swept across the
-     *  face like drawing a veil (Blind Spot) and hands clasped, then spread (Hive Mind). */
+     *  (Hive Link). */
     TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE, TELE_PERSUADE,
-    TELE_MEMORY, TELE_HIVE, TELE_STORM, TELE_VEIL, TELE_GATHER,
+    TELE_MEMORY, TELE_HIVE,
     VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP,
     /** Space-Time's skills. A palm thrust out, fingers spread, that closes into a fist as the clock locks (Selective
      *  Stasis); a raised hand that snaps its fingers (the stasis released); a palm pressed down toward the ground (an
@@ -144,16 +143,10 @@ public enum ArmPose {
      *  (the seal thrown); a blade drawn from the opposite hip and slashed across (Moment's Edge); a hand that twists a
      *  crown forward and flicks it at the target (Fast Forward). */
     TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-    /** Density's older skill gestures (since the earthbending rework, Brace, Burst, Press, Close and Grasp are still used;
-     *  the rest keep their places because poses go over the network by ordinal): a shoulder-first lunge through a body,
-     *  arms trailing (Pass Through); one arm leading
-     *  into a wall while the other waves friends on (Phase Carry); fists clenched low at the sides, braced (Harden);
-     *  both arms flung out and down as the weight is let go (Rebound); a palm pressed down at a distant point
-     *  (Sinkhole); both hands pressed down and closed together (Entombed); arms loose and open, drifting (Fade Through);
-     *  arms raised overhead as you drop (Phase Fall); a hand thrust straight up to grab (Grasp from Below); a twist
-     *  away with one arm across the body (Untouchable). */
-    DENSITY_LUNGE, DENSITY_USHER, DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_FADE, DENSITY_DROP,
-    DENSITY_GRASP, DENSITY_SLIP,
+    /** Density's gestures outside its earthbending stance: fists clenched low at the sides, braced (brace); both arms
+     *  flung out and down as the weight is let go (burst); a palm pressed down at a distant point (press); both hands
+     *  pressed down and closed together (close); a hand thrust straight up to grab (grasp). */
+    DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP,
     /** Firebending. The lead fist driven out along the aim while the rear hand guards the chin (jab); the rear fist
      *  driven through as the lead pulls back (cross); the rear leg swung round at hip height, arms flung out for balance
      *  (roundhouse); dropped low on one leg, the other swept round in a full turn, hands to the ground (sweep kick); a
@@ -170,9 +163,9 @@ public enum ArmPose {
      *  a flat palm raised between you and your attacker like a mirror (reflect); arms flung wide as the nightmare rears
      *  (nightmare). */
     SHIFT_SHED, SHIFT_REFLECT, SHIFT_NIGHTMARE,
-    /** Shapeshifting's classes and signature: forearms crossed over the chest as plates lock on (guard); both palms
-     *  turned out and low, giving a shape away (gift); both fists driven down for Apex Form's slam (slam). */
-    SHIFT_GUARD, SHIFT_GIFT, SHIFT_SLAM,
+    /** Shapeshifting's classes and signature: forearms crossed over the chest as plates lock on (guard); both fists
+     *  driven down for Apex Form's slam (slam). */
+    SHIFT_GUARD, SHIFT_SLAM,
     /** Electrokinesis's fighting style. The lead fist snapped out with the fingers opening as the spark leaves (jab);
      *  the rear fist driven through (cross); both palms swung in and slammed together in front of the chest
      *  (Thunderclap); dropped to one knee with the palm driven into the floor (Grounding Strike); the body flicked
@@ -192,8 +185,8 @@ public enum ArmPose {
     WATER_LASH, WATER_BACKHAND, WATER_DAGGERS, WATER_WHEEL, WATER_FLOW, WATER_VAULT,
     /** Hydrokinesis's skills and classes: both palms pushed forward together (Pressure Jet); palms turned up and lifted
      *  (Geyser, Tide Wall, Water Spout, Rain Call); hands cupped at the chest, then pressed out toward the target (Healing
-     *  Water, Healing Spring); both arms swept up and over the head (Tidal Dome). */
-    WATER_PUSH, WATER_RAISE, WATER_HEAL, WATER_DOME,
+     *  Water, Healing Spring). */
+    WATER_PUSH, WATER_RAISE, WATER_HEAL,
     /** Shared fighting-style poses (combat/ComboStyle), used by Superspeed, Quake, Cryokinesis, Density, Regeneration,
      *  Invisibility and Telekinesis, each with its own art: a lead jab and a rear cross from a guard; both fists pumping
      *  too fast to follow (flurry); a lead hook round the side; a rear haymaker swung from behind the shoulder; a rising
@@ -268,5 +261,7 @@ public enum ArmPose {
      *  heartbeat (Empathic Surge). Calm: a hand flat on the heart, the other palm pressed slowly down (Calm). Absorb:
      *  both hands reach out and draw in to the chest (Absorb Pain). Sense: a hand on the heart, the other open low at the
      *  side, still, listening (Sense Powers). */
-    MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE
+    MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
+    /** Telekinesis (client/KineticPoses): a hand held out at a foe closes on it, and it crumples (Crush). */
+    KINETIC_CLENCH
 }

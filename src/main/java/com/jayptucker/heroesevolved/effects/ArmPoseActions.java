@@ -7,9 +7,11 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Map;
 
 /**
- * How the arms move for each action, applied after it succeeds. Quake,
- * Dive Bomb and held abilities pose themselves, because their poses follow
- * what the power is doing (a plunge, a held beam) rather than the press.
+ * How the arms move for actions that send no gesture of their own, applied
+ * after they succeed. <b>Never list an action that poses itself:</b> this
+ * runs last, so it would replace that gesture on the same tick. Induced
+ * Radioactivity's rows did exactly that after its rework, and its Meltdown
+ * Beam dropped its arms after 15 ticks while the beam was still firing.
  */
 public final class ArmPoseActions {
     private record Pose(ArmPose pose, int ticks) {
@@ -21,16 +23,6 @@ public final class ArmPoseActions {
             Map.entry("time_stop", new Pose(ArmPose.TEMPLE, 30)),
             Map.entry("time_rewind", new Pose(ArmPose.TEMPLE, 20)),
             Map.entry("temporal_snapshot", new Pose(ArmPose.TEMPLE, 25)),
-
-
-
-            Map.entry("radiation_radiant_touch", new Pose(ArmPose.ONE_HAND, 8)),
-            Map.entry("radiation_pulse", new Pose(ArmPose.GROUND, 8)),
-            Map.entry("radiation_emp", new Pose(ArmPose.ARMS_WIDE, 16)),
-            Map.entry("radiation_meltdown_beam", new Pose(ArmPose.TWO_HANDS_STRAIN, 15)),
-
-
-
             Map.entry("telepathy_read_mind", new Pose(ArmPose.TELE_READ, 20)),
             Map.entry("telepathy_suggestion", new Pose(ArmPose.TELE_SUGGEST, 20)),
             Map.entry("telepathy_mind_link", new Pose(ArmPose.TELE_LINK, 24)),

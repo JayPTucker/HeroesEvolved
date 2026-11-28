@@ -48,7 +48,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | `tools/vibe-gametest.init.gradle` | Vibe and the grid |
 
 - **The other checks GitHub runs:** `./gradlew build`, `python3 tools/blueprint.py validate` over every blueprint, and
-  `python3 tools/verify-skill-content.py`. Run `py -3 tools/balance.py --check` too whenever costs change.
+  `python3 tools/verify-skill-content.py`. Run `py -3 tools/balance.py --check` too whenever costs change,
+  and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does.
 - **Game tests call the server directly.** They never press a key, so a broken click, double-tap or key binding passes
   every test. The fighting preview's `-Pinput` run and `flight-roll-preview` are the checks of real input (see
   [previews.md](previews.md)).
@@ -67,6 +68,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     stderr (javac's warnings) into errors, so run tools through `Invoke-EffectTool` and judge them by exit code.
 
 ## Before you blame your change
+
+<!-- from the body-motion audit, November 2026 -->
+- **A focused suite can crash on classes we deleted.** Each focused script compiles into its own folder
+  (`build/<name>-test-runtime`), and Gradle can leave deleted classes there. The radiation suite still held Elle Bishop's,
+  and crashed the server before any test ran (`does not have member field ... 'elleEnabled'`). If a suite dies on a
+  class or field that isn't in the source, delete only that folder's `classes` folder and run it again.
 
 <!-- from the Living Seal rework, November 2026 -->
 - **The endgame package's server can hang after passing.** On this Windows machine,

@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.render;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.client.BodyMotion;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.pyro.PyroGeometry;
@@ -38,12 +39,13 @@ public final class FightingStylePoseRenderer {
     public static void pre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         ArmPose pose = ClientArmPoseState.get(player.getId());
-        if (pose == null || !player.isAlive()) return;
+        if (!player.isAlive()) return;
+        boolean posed = pose != null;
         float age = ClientArmPoseState.ageTicks(player.getId());
         float body = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
         float handed = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
         float twist = 0, pitch = 0, roll = 0, drop = 0;
-        switch (pose) {
+        if (posed) switch (pose) {
             case FIRE_JAB, FIRE_CROSS -> {
                 // The shoulders turn into the punch.
                 float punch = smooth(age / 1.5F) * (1 - smooth((age - 4) / 4F));
@@ -257,8 +259,15 @@ public final class FightingStylePoseRenderer {
                 roll = (pose == ArmPose.EARTH_SLIDE_RIGHT ? -9 : 9) * on;
                 drop = .16F * on;
             }
-            default -> { return; }
+            default -> posed = false;
         }
+        // Carried across every change of gesture, so a dodge cut short or a blow thrown out of a stance never snaps.
+        float[] turn = BodyMotion.whole(player, posed, new float[]{twist, pitch, roll, drop});
+        if (turn == null) return;
+        twist = turn[0];
+        pitch = turn[1];
+        roll = turn[2];
+        drop = turn[3];
         if (twist == 0 && pitch == 0 && roll == 0 && drop == 0) return;
         PoseStack stack = event.getPoseStack();
         stack.pushPose();

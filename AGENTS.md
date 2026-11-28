@@ -12,7 +12,7 @@ the first 32 KiB of AGENTS.md). This file holds what applies to every task. Ever
 
 - **`docs/agents/`**: how things are built and the patterns to reuse, by topic, with one file per power in
   `docs/agents/powers/`.
-- **`.claude/skills/`**: step-by-step skills for bosses and mobs, building, armor, and trailers. Claude loads them by itself;
+- **`.claude/skills/`**: step-by-step skills for body motion, bosses and mobs, building, armor, and trailers. Claude loads them by itself;
   other agents read the `SKILL.md` named in the table below.
 - **`docs/*.md`**: what the player sees, one page per power or system. These are the specifications.
 
@@ -28,7 +28,8 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 
 | When the task involves... | Read |
 | --- | --- |
-| Any ability effect, arm pose, set piece or camera | [docs/animation-guide.md](docs/animation-guide.md) (the quality bar, tools, body anchors, how to photograph), then "Drawing it" in [kit-design.md](docs/agents/kit-design.md). **Matter Assembly is the bar for effects** (see below) |
+| How a player's body moves: a gesture, cast, stance, dodge, held pose or first-person hands | **the animation skill**: [.claude/skills/minecraft-animation/SKILL.md](.claude/skills/minecraft-animation/SKILL.md). Bend bodies only with its rig (package `motion`); **never change vanilla's own motion** |
+| Any ability effect, set piece or camera | [docs/animation-guide.md](docs/animation-guide.md) (the quality bar, tools, body anchors, how to photograph), then "Drawing it" in [kit-design.md](docs/agents/kit-design.md). **Matter Assembly is the bar for effects** (see below) |
 | Designing, adding or reworking a power, a skill tree or a class | [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes |
 | One power | its row in "Powers" below: its agent notes and its player doc |
 | A power that fights hand to hand | [fighting-styles.md](docs/agents/fighting-styles.md). **Pyrokinesis is the bar** (see below) |
@@ -46,7 +47,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids), the living radio, gifted villagers' work and favours, power traces, travellers on the road, villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone) | [village-events.md](docs/agents/village-events.md) |
 | TaCZ guns, Forge Energy machines, the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md) |
-| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\Gemini Heroes Reborn Audio`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Real orchestral instruments: the CC0 sampler `tools/trailer/orchestra.py` (its section in audio.md) |
+| Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only, `lastday_evening` the bar): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (recorded CC0 instruments, a mix and master, a measuring script; audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [docs/stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms) | [progression.md](docs/agents/progression.md) |
 | Player guidance, the Guide tab, contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md) |
@@ -104,7 +105,7 @@ Many other abilities should move like it, though not all of them (a telepath or 
 backflips). When a power should feel physical, start from firebending: the shared `combat/FightingStyles` engine gives
 any power the same input, dodges, evasion and counters (Electrokinesis's lightning style and Hydrokinesis's
 waterbending are each one class on it, plus art and poses), and `render/FightingStylePoseRenderer` turns the whole
-body. See [fighting-styles.md](docs/agents/fighting-styles.md) and [docs/pyrokinesis.md](docs/pyrokinesis.md).
+body. It is the best we have, not the ceiling: the animation skill sets the bar for new motion. See [fighting-styles.md](docs/agents/fighting-styles.md) and [docs/pyrokinesis.md](docs/pyrokinesis.md).
 
 ## Matter Assembly is the bar for effects
 
@@ -129,7 +130,7 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `amplify` for Power
   Amplification) and shared ones:
   `ability` (actions, use, balance), `combat` (fighting styles, finishers), `skills` and `styles` (trees, classes),
-  `energy` (stamina), `progression`, `intro` (awakenings), `effects` and `client/effects` (set pieces; each power's art
+  `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
   `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `hazard`, `structure` (blueprints),
   `mixin`, `compat` (the optional JEI and Jade plugins).
@@ -154,7 +155,7 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
   `--score-only` to write only the music. `trailer-suno.json` is the same cut to a Suno track, measured first by
   `tools/trailer/analyze.py`. The trailer skill has the rest.
 - **Checks GitHub also runs:** `python3 tools/blueprint.py validate <blueprints>`, `python3 tools/verify-skill-content.py`.
-  After changing any cost: `py -3 tools/balance.py --check`.
+  After changing any cost: `py -3 tools/balance.py --check`; any gesture: `py -3 tools/pose-audit.py --check`.
 - **On this Windows machine** Python is `py -3` (or `python`, not `python3`), `JAVA_HOME` is already a Java 21 JDK, and
   `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them; Python
   pasted into a shell heredoc has had its `\n` escapes turned into real newlines. Blender 5.0 is in
@@ -187,7 +188,8 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   its own motion payload ([powers/flight.md](docs/agents/powers/flight.md)).
 - **Keep action and node IDs when reworking; change only names** in `en_us.json`, so loadouts, balance, configs and
   poses still match ([powers/radiation.md](docs/agents/powers/radiation.md)).
-- **When a new effect replaces an old one, remove the old `AbilityEffects.send`,** or both draw.
+- **When a new effect replaces an old one, remove the old `AbilityEffects.send`,** or both draw. A new gesture
+  also loses its old row in `effects/ArmPoseActions`, which runs last and would replace it.
 - **A set piece's `scale` is clamped to 0.05 to 64 on the client.** Flags packed into it must stay inside that; send
   anything bigger through synced entity data.
 - **Fighting strikes never place blocks;** only a kit's casts light real fire or freeze terrain.

@@ -123,13 +123,11 @@ public final class SkillActionService {
             case "telekinesis" -> {
                 return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.activate(p, "telekinesis_" + branch + "_1", c.modifierHeld());
             }
-            // Telepathy poses each skill itself (Drop It, Far Hearing, Dream Double); a generic pose would replace it.
             case "telepathy" -> { return com.jayptucker.heroesevolved.telepathy.TelepathySkills.skill(c, branch); }
             case "regeneration" -> { return com.jayptucker.heroesevolved.regeneration.RegenSkills.skill(c, branch); }
             case "superspeed" -> { return com.jayptucker.heroesevolved.speed.SpeedService.skill(c, branch); }
             case "pyrokinesis" -> { return com.jayptucker.heroesevolved.pyro.PyroService.skill(c, branch); }
             case "invisibility" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.skill(c, branch); }
-            // Density poses each skill itself (lunge, brace, fade); a generic pose would replace it.
             case "phasing" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.skill(c, branch); }
             case "empathic_mimicry" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.skill(c, branch); }
             case "time_manipulation" -> {
@@ -141,10 +139,7 @@ public final class SkillActionService {
             case "sonic_resonance" -> { return com.jayptucker.heroesevolved.sonic.SonicSkills.skill(c, branch); }
             default -> { return false; }
         }
-        // Electrokinesis poses each skill itself (lance, release, overcharge); a generic pose would replace it.
-        if (power.equals("electrokinesis")) return true;
-        com.jayptucker.heroesevolved.network.ArmPosePayload.show(p,
-                branch == 0 ? ArmPose.ONE_HAND : branch == 1 ? ArmPose.ARMS_WIDE : ArmPose.ARMS_RAISED, 16);
+        // Only Electrokinesis gets here; its skills sent their own gestures above.
         return true;
     }
     private static void hit(ServerPlayer p, LivingEntity target, float damage) {

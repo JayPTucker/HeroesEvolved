@@ -1,10 +1,12 @@
-# Animating abilities
+# Animating abilities: the effects
 
-A guide for anyone (Claude, ChatGPT/Codex, or a person) making the visuals and animations for a power in
-Heroes Evolved. It is drawn from the sets that look best so far: **Quake**, **Superspeed** and
-**Space-Time Manipulation** for effects, and **Pyrokinesis** for movement (its fighting style and flight are the best
-movement in the mod). Read it before writing any effect, pose or set piece, and check your work against the list at the
-end before showing it.
+A guide for anyone (Claude, ChatGPT/Codex, or a person) making a power's **effects** in Heroes Evolved: what is drawn
+round the body and in the world. It is drawn from the sets that look best so far: **Quake**, **Superspeed**,
+**Space-Time Manipulation** and **Matter Assembly**. Read it before writing any effect, set piece or camera, and check
+your work against the list at the end before showing it.
+
+**How the player's body moves is its own skill:** the [animation skill](../.claude/skills/minecraft-animation/SKILL.md) covers gestures, stances,
+wind-ups, held poses and first-person hands. A move needs both, because the effect starts when the body arrives.
 
 The player judges a power by watching it. They don't read the description or the code. If it doesn't look good
 on screen it isn't finished, however correct it is.
@@ -104,7 +106,7 @@ The user's favourite set (November 2026), and the model for anything that builds
 
 ### Pyrokinesis: the body fights
 
-Pyrokinesis has the best movement in the mod, and many (not all) powers should move like it
+Firebending is the best movement in the mod so far, and many (not all) powers should move like it
 (`pyro/PyroCombat`, `combat/FightingStyles`, `render/FightingStylePoseRenderer`, `PowerArmPoses.firebend`):
 
 - **The whole body moves, not just the arms.** A jab turns the shoulders into the punch, a roundhouse twists the hips
@@ -123,7 +125,9 @@ Pyrokinesis has the best movement in the mod, and many (not all) powers should m
 
 Lesson: **when a power should feel physical, make the body the animation.** Electrokinesis (a boxer's sparks, a clap, a
 slam to one knee, flashes as a bolt) and Hydrokinesis (whips cracked overhead, a surfer's stance, a backflip off a
-geyser) follow it, each with its own character. Not every power should: a telepath or a healer moves differently.
+geyser) follow it, each with its own character. Not every power should: how each one could move is in the animation
+skill's [power-movement.md](../.claude/skills/minecraft-animation/references/power-movement.md). Firebending still has no fold at the waist, lowered
+hips or blending between moves, and Pyrokinesis's casts mostly move only the arms. The skill sets that bar.
 
 ## 3. Principles
 
@@ -156,7 +160,7 @@ geyser) follow it, each with its own character. Not every power should: a telepa
 
    Flight is also a good model of a whole power built from one shape language: every Flight set piece is drawn
    by `FlightArt` from three shared primitives (a translucent `arc` sheet with a turning lip, a broken tapered
-   `crest`, and a `spiral`). See the Flight section of [AGENTS.md](../AGENTS.md).
+   `crest`, and a `spiral`). See [agents/powers/flight.md](agents/powers/flight.md).
 
 2. **Layer every glowing line in three.** Draw a wide, faint halo, then the coloured body, then a thin bright
    core. Rewind's path is exactly this: deep violet at 0.22 wide and 0.4 alpha, violet at 0.07 and 0.85, and a
@@ -197,7 +201,7 @@ geyser) follow it, each with its own character. Not every power should: a telepa
 | A staged animation with a fixed length (a few seconds) | **Set piece**: `Piece` + `SetPiecePayload.send` → `PieceArt` → a method in a `*Art` class drawing on `Canvas` | stop gust, Overrun depart/arrive, Matter rise, every class Ultimate |
 | Something with no fixed length that follows state | A client state mirror (fed by its own payload) drawn every frame from `drawLive(Canvas)` | Cyclone and tornado, Overrun wake, rewind trail, Flight's wind round charging and diving flyers (`FlightArt.drawLive`) |
 | An animation timed by a state change | Bit flags in the power's visual-state payload; the client stamps the time a flag changes and animations read the phase's age | Flight's `FlightVisualStatePayload` flags and `ClientFlightVisualState.phaseAge` |
-| The player's body | `ArmPose` + `PowerArmPoses` (third person) + `FirstPersonArmGeometry` (first person), sent with `ArmPosePayload.show` | Wind Arms, Flight's coil, brace, roll, clap and cast, Quake strain, cryo lance |
+| The player's body (design it with the [animation skill](../.claude/skills/minecraft-animation/SKILL.md)) | `ArmPose` + `PowerArmPoses` (third person) + `FirstPersonArmGeometry` (first person), sent with `ArmPosePayload.show` | Wind Arms, Flight's coil, brace, roll, clap and cast, Quake strain, cryo lance |
 | The player seen elsewhere | A stand-in or afterimage rendering the real player model | Cyclone runner, afterimages, `TimeGhosts` |
 | The view | A camera mixin (`TornadoCameraMixin` + `TempestCamera`) | the pulled-back view for every Cyclone run and Tempest, gliding out and home |
 
@@ -233,14 +237,18 @@ geyser) follow it, each with its own character. Not every power should: a telepa
 ### Sound
 
 Every set-piece moment wants a sound. Use vanilla sounds re-pitched (the gust is the breeze wind-charge burst
-at 1.35 pitch plus a sweep at 0.7). For something bespoke, synthesise it (`SynthSound`, PCM streams): there's
-no OGG encoder on this machine.
+at 1.35 pitch plus a sweep at 0.7). For something bespoke, [agents/audio.md](agents/audio.md)
+has the user's sound brief, how OGG files are made here, and live streams (`PcmStream`, `SynthSound`).
 
 ## 5. Anchoring to the body
 
 These numbers come from the player model. Getting them wrong is the most common reason an animation looks off.
 
-- **Shoulder joint:** 1.375 blocks above the feet standing, about 1.17 crouching (`e.isCrouching()`), and
+- **Start from `motion/BodyAnchors`, never your own copy of these numbers.** `mainShoulder(player, partial, main)` gives
+  the main shoulder or the other one, on both sides, and moves with a body that folds or turns (0.29 blocks forward at
+  a 30° lean). It replaced 21 copies. How it works and its known small height error are in the animation skill's
+  [rig.md](../.claude/skills/minecraft-animation/references/rig.md), "Effects must still leave the hand".
+- **What it uses on an upright body:** 1.375 blocks above the feet standing, 1.17 crouching (`e.isCrouching()`), and
   0.3125 to each side of the body's centre.
 - **Arm length:** about 0.72 blocks. A hand pointed along `dir` is at `shoulder + dir * 0.72`.
 - **The body's yaw is not the head's.** Arms hang off the body, which turns with
@@ -254,19 +262,24 @@ These numbers come from the player model. Getting them wrong is the most common 
   body and head.
 - **First person** (`FirstPersonArmGeometry`) is a separate pose; write one for every new `ArmPose`, or it
   falls back to a generic hold. Keep the hands in view (about ±0.36 to the sides, −0.36 down, −0.3 forward).
-- New `ArmPose` values go **at the end** of the enum (sent by ordinal).
+  Only move and turn the arm (no scale or mirror). `HandMotion` brings the hands up, blends them and drops them away.
+- **A gesture's age (`ClientArmPoseState.ageTicks`) already runs smoothly.** Never add the partial tick to it: that
+  runs it twice as fast and jumps it back a tick, twenty times a second.
+- New `ArmPose` values go **at the end** of the enum (sent by ordinal); bump the protocol in `ModPayloads` when one is
+  added or removed. `py -3 tools/pose-audit.py --check` fails on one that nothing shows.
 
 ## 6. Recipe for a new ability's animation
 
 1. **Write the beat sheet first**, in a few lines: what the player sees during the wind-up, the release and
    the aftermath, which body part it comes from, and which of the power's colours each part uses. Check it
    fits the power's one idea (section 2).
-2. **Pick the layer** (section 4). Most new abilities are a set piece plus an arm pose.
+2. **Pick the layer** (section 4). Most new abilities are a set piece plus a gesture.
 3. **Build the server side to match**: the same origin, direction and size as the gameplay, and the same
    shared shape if there is one.
 4. **Draw it** following the principles: three-layer glows, staggered timing, fades, dark strokes in the
    right pass, a deterministic seed.
-5. **Pose the arms** (third and first person) so the hands are where the effect starts.
+5. **Move the body** with the [animation skill](../.claude/skills/minecraft-animation/SKILL.md), in third and first person, so the hand or foot
+   is where the effect starts at the moment it starts.
 6. **Add the sound.**
 7. **Photograph it** (section 7), fix what looks wrong, and photograph it again.
 8. **Document it** in the power's doc under its look-and-feel section, in plain words: what the player sees.
@@ -276,21 +289,19 @@ These numbers come from the player model. Getting them wrong is the most common 
 Game tests check gameplay; they can't show an animation. Every visual must be seen in a real client:
 
 - **Preview scripts** live in `tools/*-preview.init.gradle`, with drivers in `src/uitest/java/.../uitest/`
-  (copy `WindArmsPreview` or `ReworkPreview`). They make a fresh flat world, give the power, stage the scene,
+  (copy `HydroPreview`). They make a fresh flat world, give the power, stage the scene,
   and save screenshots to `build/<name>-preview/screenshots/`.
   Run them with `./gradlew runClient --init-script tools/<name>-preview.init.gradle`.
-- **Stage at least 50 blocks from spawn.** The bunker stands at spawn and its walls trap the player.
-- **Stage in the overworld, in one loaded place.** A new player starts in the Last Day's city (another dimension):
-  end it with `PrologueService.skip`, release them with `CryoChamberService.release`, teleport into
-  `server.overworld()`, force-load the staging chunks and keep every scene within a few dozen blocks
-  (`HydroPreview.stage`). Hopping hundreds of blocks between scenes, or staying in the prologue's dimension, leaves the
-  player over void with no ground and no actors. Log the dimension and the block underfoot.
+- **Stage, light and frame it by [agents/previews.md](agents/previews.md)** (in the overworld, 50 or more blocks from
+  spawn, with the dimension and the block underfoot logged, and an honest pass or fail). Copy `HydroPreview.stage`. Those
+  rules live only there, so they can't go out of date here.
 - **Shoot several angles and moments**: from the side (to judge the pose), from behind (what the player
   sees), from the front, and at the wind-up, the peak and the aftermath. Crop and enlarge to judge the hands.
 - **Don't film a moving player through another entity.** `mc.setCameraEntity(otherEntity)` stops the local
   player sending its position, so the server never sees them move (the first Wind Arms lift preview climbed
   forever because of this). Film movement from the player's own third-person camera.
-- **Hide the HUD** (`mc.options.hideGui = true`) once the world has loaded, so the shots are clean.
+- **Hide the HUD** by cancelling `RenderGuiEvent.Pre`, so the shots are clean. `mc.options.hideGui` (F1) also hides
+  the first-person hands.
 - Log numbers that matter (heights, orbit speeds) from both client and server while previewing.
 - Show the user the screenshots, not a description.
 
@@ -302,6 +313,7 @@ Game tests check gameplay; they can't show an animation. Every visual must be se
 - [ ] It has a wind-up, a release and an aftermath; things travel instead of appearing at once.
 - [ ] Every element fades in and out; nothing pops.
 - [ ] The effect starts from the hand or body part the pose points with, in third and first person.
+- [ ] The body's movement passes the [animation skill's](../.claude/skills/minecraft-animation/SKILL.md) own checks.
 - [ ] Dark parts (cracks, soot) are drawn with normal blending.
 - [ ] It reads in daylight and at night, from the side, from behind, from the front and in first person.
 - [ ] It is deterministic (seeded hashes), so every viewer sees the same.

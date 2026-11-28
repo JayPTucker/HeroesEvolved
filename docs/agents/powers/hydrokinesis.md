@@ -43,7 +43,7 @@ moves, waterbending, an eighteen-node tree and three classes. What the player se
   falling `spray`; only thin glints go in the GLOW pass. Additive water reads as light, not water.
 - **A surfer stands sideways.** `WATER_SURF` turns the model 58° in `FightingStylePoseRenderer` and rolls it against the
   turn rate (`yRot - yRotO`), while the arms hold a balance pose. The camera stays forward.
-- **Continuous poses must not have a recovery.** A re-sent pose keeps its age (`ClientArmPoseState`'s continuous list), so a
+- **Continuous poses must not have a recovery.** A re-sent pose keeps its age (if it's on `Gestures.HELD`), so a
   pose whose arms lower after a few ticks (`WATER_RAISE`) will droop halfway through a long hold. Held moves use poses that
   hold (`WATER_CALL`, `WATER_OCTOPUS`, `WATER_SURF`, `WATER_PUSH`).
 - **Photographs:** `tools/hydro-preview.init.gradle` (`uitest/HydroPreview`, flag `heroes.preview.hydro`) shoots every

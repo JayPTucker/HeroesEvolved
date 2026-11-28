@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.mimicry;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,10 +21,7 @@ public final class MimicGeometry {
      * look.
      */
     public static Vec3 hand(LivingEntity e, float partial, boolean lead, float reach) {
-        float yaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot) * Mth.DEG_TO_RAD;
-        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-        boolean rightArm = (e.getMainArm() == HumanoidArm.RIGHT) == lead;
-        Vec3 shoulder = e.getPosition(partial).add(0, e.isCrouching() ? 1.17 : 1.375, 0).add(right.scale(rightArm ? .3125 : -.3125));
+        Vec3 shoulder = BodyAnchors.mainShoulder(e, partial, lead);
         Vec3 down = new Vec3(0, -1, 0), look = e.getViewVector(partial);
         Vec3 dir = down.lerp(look, Mth.clamp(reach, 0, 1));
         return shoulder.add(dir.lengthSqr() < 1.0E-4 ? look.scale(.72) : dir.normalize().scale(.72));

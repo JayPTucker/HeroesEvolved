@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.network;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.motion.Gestures;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -56,23 +57,41 @@ public record ArmPosePayload(
                 payload.durationTicks());
     }
 
-    /** Holds a pose for a while, e.g. the moment a blast leaves the hand. */
-    /** The gesture the server last sent for each player, and the game tick it ends. */
-    private record Shown(ArmPose pose, long until) {}
+    /** The gesture the server last sent for each player, and the game ticks it began and ends on. */
+    private record Shown(ArmPose pose, long since, long until) {}
     private static final java.util.Map<ServerPlayer, Shown> SHOWN = new java.util.WeakHashMap<>();
+
+    /** A gesture still playing, and its age in ticks. */
+    public record Playing(ArmPose pose, float age) {}
+
+    /** The gesture still playing for {@code player} and how old it is, or null. */
+    public static Playing gesture(ServerPlayer player) {
+        Shown shown = SHOWN.get(player);
+        if (shown == null || player.getServer() == null) return null;
+        long now = player.getServer().overworld().getGameTime();
+        return shown.until <= now ? null : new Playing(shown.pose, now - shown.since);
+    }
 
     /**
      * The gesture still playing for {@code player}, or null. A held pose re-sent on a timer (a stance) asks this first,
      * so it takes over only once a move's own gesture has finished, instead of cutting it off half-way.
      */
     public static ArmPose playing(ServerPlayer player) {
-        Shown shown = SHOWN.get(player);
-        return shown == null || player.getServer() == null || shown.until <= player.getServer().overworld().getGameTime() ? null : shown.pose;
+        Playing playing = gesture(player);
+        return playing == null ? null : playing.pose();
     }
 
+    /** Holds a pose for a while, e.g. the moment a blast leaves the hand. */
     public static void show(ServerPlayer player, ArmPose pose, int durationTicks) {
-        if (player.getServer() != null)
-            SHOWN.put(player, new Shown(pose, player.getServer().overworld().getGameTime() + Math.max(0, durationTicks)));
+        if (player.getServer() != null) {
+            long now = player.getServer().overworld().getGameTime();
+            Playing playing = gesture(player);
+            boolean same = playing != null && playing.pose() == pose;
+            // A negative length ends only its own gesture, as it does on the client, never a newer one.
+            if (durationTicks > 0)
+                SHOWN.put(player, new Shown(pose, same && Gestures.held(pose) ? SHOWN.get(player).since : now, now + durationTicks));
+            else if (durationTicks == 0 || same) SHOWN.remove(player);
+        }
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(
                 player,
                 new ArmPosePayload(player.getId(), pose, durationTicks)

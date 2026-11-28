@@ -119,8 +119,9 @@ grade (also `balance`, `glow`, `contrast`, `saturation`) and `"regrade": true` a
 generated score, such as the mod's own `src/main/resources/assets/heroesevolved/sounds/music/main_menu.ogg`. Cutting
 grades only new frames: about two minutes for twenty seconds.
 
-**Music is ours.** The score is written here and played on public-domain samples (VSCO 2 CE, CC0) and our own
-synthesis. The user's reference library ([docs/agents/audio.md](../../../docs/agents/audio.md)) may guide the mood,
+**Music is ours.** The score is written here and played on public-domain samples (VSCO 2 CE, CC0). The all-synth score
+is retired: the user heard synthesized music as 16-bit (November 2026,
+[audio.md](../../../docs/agents/audio.md#music-synthesis-is-retired-november-28-2026)). The user's reference library ([docs/agents/audio.md](../../../docs/agents/audio.md)) may guide the mood,
 never the sound itself: no copied melody and no sample of it in a video. A licensed track the user supplies (theirs,
 or one they made with a music service they subscribe to) is fine.
 

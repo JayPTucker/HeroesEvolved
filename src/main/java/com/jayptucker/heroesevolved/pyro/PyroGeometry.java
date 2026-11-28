@@ -1,12 +1,11 @@
 package com.jayptucker.heroesevolved.pyro;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -20,11 +19,7 @@ public final class PyroGeometry {
     private PyroGeometry() {}
 
     public static Vec3 castingHand(Player player, float partial) {
-        double side = player.getMainArm() == HumanoidArm.LEFT ? 1 : -1;
-        double yaw = Math.toRadians(Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
-        Vec3 look = player.getViewVector(partial);
-        return player.getPosition(partial).add(Math.cos(yaw) * side * .3125,
-                player.isCrouching() ? 1.17 : 1.375, Math.sin(yaw) * side * .3125).add(look.scale(.64));
+        return hand(player, partial, true);
     }
 
     // ------------------------------------------------------------------
@@ -46,11 +41,7 @@ public final class PyroGeometry {
 
     /** A hand reaching along the look: {@code main} for the main arm, otherwise the other one. */
     public static Vec3 hand(Player player, float partial, boolean main) {
-        double side = (player.getMainArm() == HumanoidArm.LEFT) == main ? 1 : -1;
-        double yaw = Math.toRadians(Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
-        Vec3 look = player.getViewVector(partial);
-        return player.getPosition(partial).add(Math.cos(yaw) * side * .3125,
-                player.isCrouching() ? 1.17 : 1.375, Math.sin(yaw) * side * .3125).add(look.scale(.64));
+        return BodyAnchors.mainShoulder(player, partial, main).add(player.getViewVector(partial).scale(.64));
     }
 
     /** Hip height, where a kicked crescent leaves the body. */

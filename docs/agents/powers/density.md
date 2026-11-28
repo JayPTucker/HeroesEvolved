@@ -85,11 +85,12 @@ still match (each node slot now holds its earthbending node).
 - **A block display re-reads its block on every data load.** `BlockDebris.resize` puts the block in the tag with the new
   transformation: without it the display turned to air, and every growing boulder vanished.
 - **A held pose re-sent on a timer must not cut a move short, and must keep its age.** Horse Stance re-sent itself
-  every ten ticks over whatever move was playing, and wasn't on `ClientArmPoseState`'s continuous list, so every move
+  every ten ticks over whatever move was playing, and wasn't on the held list (now `Gestures.HELD`), so every move
   snapped back to the stance's first frame. `ArmPosePayload.playing(player)` says what gesture the server last sent and
   whether it is still running; the stance is sent only when nothing else is, and the earth poses that are held
   (stance, heave, surf, listen) are continuous. The earth poses also keep the legs fully set: ramping them out from
-  together made every change of move snap them shut.
+  together made every change of move snap them shut. They never copied the legs onto the skin's outer trousers, which
+  stood straight inside the stance until November 28, 2026; `PowerArmPoses.apply` now copies both layers at its end.
 - **A toggle's way back must be free.** Tunnel surfaced on a second press, but the press met Tunnel's own cooldown and
   nothing happened. The second press is a free follow-up (`DensitySkills.followUp`, branch 2), and Horse Stance
   surfaces you too.

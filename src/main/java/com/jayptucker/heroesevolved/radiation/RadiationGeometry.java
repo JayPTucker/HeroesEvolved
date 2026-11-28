@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,20 +20,14 @@ public final class RadiationGeometry {
 
     private static double yaw(LivingEntity e, float partial) { return Math.toRadians(Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot)); }
 
-    private static double shoulder(LivingEntity e) { return e.isCrouching() ? 1.17 : 1.375; }
-
     /** The main palm, reaching along the look (the server passes a partial of 1). */
     public static Vec3 hand(LivingEntity e, float partial) {
-        double side = e.getMainArm() == HumanoidArm.LEFT ? 1 : -1, yaw = yaw(e, partial);
-        return e.getPosition(partial).add(Math.cos(yaw) * side * .3125, shoulder(e), Math.sin(yaw) * side * .3125)
-                .add(e.getViewVector(partial).scale(PALM));
+        return BodyAnchors.mainShoulder(e, partial, true).add(e.getViewVector(partial).scale(PALM));
     }
 
     /** The off palm, the same on the other side. */
     public static Vec3 offHand(LivingEntity e, float partial) {
-        double side = e.getMainArm() == HumanoidArm.LEFT ? -1 : 1, yaw = yaw(e, partial);
-        return e.getPosition(partial).add(Math.cos(yaw) * side * .3125, shoulder(e), Math.sin(yaw) * side * .3125)
-                .add(e.getViewVector(partial).scale(PALM));
+        return BodyAnchors.mainShoulder(e, partial, false).add(e.getViewVector(partial).scale(PALM));
     }
 
     /** Between the cupped hands, in front of the chest. */

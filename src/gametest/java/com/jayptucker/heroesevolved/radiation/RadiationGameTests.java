@@ -632,6 +632,33 @@ public final class RadiationGameTests {
         });
     }
 
+    /**
+     * Pressed through the real key path, because the table of generic gestures (ArmPoseActions) runs after the move: its
+     * old radiation rows replaced both gestures on the same tick, and the held beam's arms dropped after 15 ticks.
+     */
+    @GameTest(template = "rewind_empty", batch = "radiation.own_gestures")
+    public static void movesKeepTheirOwnGestures(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 430, false);
+        try {
+            com.jayptucker.heroesevolved.progression.PlayerProgressionService.setLevel(player, 5);
+            RadiationService.addMass(player, 70 - RadiationService.mass(player));
+            helper.assertTrue(AbilityUseService.activateAssignedAction(player, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS,
+                    "The EMP fires");
+            var emp = com.jayptucker.heroesevolved.network.ArmPosePayload.playing(player);
+            helper.assertTrue(emp == ArmPose.RAD_FLARE, "The EMP keeps its own gesture: " + emp);
+            RadiationService.addMass(player, 70 - RadiationService.mass(player));
+            helper.assertTrue(AbilityUseService.activateAssignedAction(player, AbilitySlot.QUATERNARY, false) == AbilityUseResult.SUCCESS,
+                    "The beam starts on the key");
+            var beam = com.jayptucker.heroesevolved.network.ArmPosePayload.playing(player);
+            helper.assertTrue(beam == ArmPose.RAD_PALMS, "The held beam keeps its own gesture: " + beam);
+            helper.succeed();
+        } finally {
+            RadiationService.stopEmission(player);
+            com.jayptucker.heroesevolved.energy.StaminaDrain.forget(player);
+            remove(player);
+        }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.emp_vent")
     public static void empVentsCoreAndThrowsEnemiesOff(GameTestHelper helper) {
         ServerPlayer player = player(helper, 420, false);

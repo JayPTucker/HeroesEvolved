@@ -1,0 +1,26 @@
+Recorded instruments in the story music
+=======================================
+story_wake_music.ogg ("The Waking") is original music written for Heroes Evolved and
+played on recorded instrument samples from two libraries by Versilian Studios, both
+released under the CC0 1.0 Universal public domain dedication:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- VSCO 2 Community Edition (strings, horns, trombones, tuba, timpani, cymbals, gong)
+  https://github.com/sgossner/VSCO-2-CE
+- Versilian Community Sample Library, VCSL (Steinway B grand piano, Dan Tranh zither,
+  wine glasses, darbuka, frame drum, bass drum)
+  https://github.com/sgossner/VCSL
+
+The choir is real voices: a crowd singing held vowels ("Ahh", "O", "Ooh", "Uh" and a
+hum) near F, recorded by Shane Vincent (ShangusBurger) at GameSoundCon 2024 and
+released under CC0 1.0 on Freesound (sounds 764220, 764221, 764229 to 764235):
+https://freesound.org/people/ShangusBurger/
+Edits for Heroes Evolved: trimmed to the held part, pitched within six semitones to
+make chords, layered, held longer by crossfading through the steady middle, reverb.
+
+Rendered by tools/music/the_waking.py, which also adds a quiet electronic layer
+(drone, pad, pulse) synthesized for the mod. No samples ship as samples; only the
+rendered music does.
+
+The other story sounds in this folder are synthesized by tools/generate-story-cues.py
+and tools/generate-lastday-music.py.

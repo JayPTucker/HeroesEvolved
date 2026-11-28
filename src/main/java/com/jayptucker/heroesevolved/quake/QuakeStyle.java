@@ -55,6 +55,8 @@ public final class QuakeStyle extends ComboStyle {
     }
 
     private void palm(ServerPlayer p, int level, boolean rear, boolean loaded) {
+        // Shown first, so the rings leave the palm where this gesture puts it.
+        pose(p, rear ? ArmPose.QUAKE_PALM : ArmPose.QUAKE_PALM_OFF, 8);
         Vec3 aim = p.getLookAngle().normalize(), palm = StyleHits.hand(p, 1, rear);
         LivingEntity target = StyleHits.aimed(p, PALM_REACH, .7);
         Vec3 end = target != null ? target.getBoundingBox().getCenter() : StyleHits.reach(p, p.getEyePosition(), aim, PALM_REACH);
@@ -65,7 +67,6 @@ public final class QuakeStyle extends ComboStyle {
         }
         AbilityEffects.send(world(p), Kind.QUAKE_RINGS, palm, end, loaded ? .9 : .5);
         QuakeKit.strain(p, loaded ? 1 : 2);
-        pose(p, rear ? ArmPose.QUAKE_PALM : ArmPose.QUAKE_PALM_OFF, 8);
         StyleHits.sound(p, SoundEvents.WARDEN_ATTACK_IMPACT, .35F, 1.8F);
     }
 

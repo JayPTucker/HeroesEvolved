@@ -22,9 +22,6 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
 - **Every move has its own pose,** in third (`PowerArmPoses`) and first person (`FirstPersonArmGeometry.electro` and
   `skills`): draw, cast, stream, call, coil, release, ride (arms flung back), cup (palms round the orb), lance (braced,
   straight arm), touch (palm on metal), overcharge (fists clenched at the sides), ground (palm driven down) and point.
-- **A generic skill pose overwrites yours.** `SkillActionService.activate` sends `ONE_HAND` / `ARMS_WIDE` /
-  `ARMS_RAISED` after every implicit branch skill. A power that poses its own skills must `return` before that line
-  (Electrokinesis does). Quake, Regeneration and Sonic still get the generic pose.
 - **Held constructs are re-sent short pieces.** Ground Sink's rod, Arc Lattice's anchors and wires go out every ten
   ticks as 12-tick pieces that fade in and out over two (`fade(t, ticks, 2, 2)`), so copies hand over seamlessly. The
   sink's stored charge rides in the piece's `scale` (1 + charge / 16) and brightens the rod's tip.

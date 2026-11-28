@@ -371,7 +371,7 @@ final class VibeArt {
         HumanoidArm arm = offHand ? owner.getMainArm().getOpposite() : owner.getMainArm();
         var pose = ClientArmPoseState.get(owner.getId());
         Vec3 palm = pose != null && pose.name().startsWith("VIBE_")
-                ? FirstPersonArmGeometry.vibePalm(arm, pose, ClientArmPoseState.ageTicks(owner.getId()) + c.partial)
+                ? FirstPersonArmGeometry.vibePalm(arm, pose, ClientArmPoseState.ageTicks(owner.getId()))
                 : new Vec3(arm == HumanoidArm.RIGHT ? .33 : -.33, -.33, -.76);
         return c.camera().add(look.scale(-palm.z)).add(side.scale(palm.x)).add(side.cross(look).scale(palm.y));
     }
@@ -793,7 +793,7 @@ final class VibeArt {
         HumanoidArm arm = offHand ? owner.getMainArm().getOpposite() : owner.getMainArm();
         var pose = ClientArmPoseState.get(owner.getId());
         Vec3 palm = pose != null && pose.name().startsWith("VIBE_")
-                ? FirstPersonArmGeometry.vibePalm(arm, pose, ClientArmPoseState.ageTicks(owner.getId()) + c.partial)
+                ? FirstPersonArmGeometry.vibePalm(arm, pose, ClientArmPoseState.ageTicks(owner.getId()))
                 : new Vec3(arm == HumanoidArm.RIGHT ? .33 : -.33, -.33, -.76);
         return c.camera().add(look.scale(-palm.z)).add(side.scale(palm.x)).add(side.cross(look).scale(palm.y));
     }

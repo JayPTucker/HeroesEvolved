@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.client.effects.SpeedCyclone;
 import com.jayptucker.heroesevolved.client.effects.SpeedOverrunClient;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.speed.SpeedOverrun;
 import com.jayptucker.heroesevolved.speed.SpeedUltimates;
 import com.jayptucker.heroesevolved.speed.TornadoShape;
@@ -528,7 +529,6 @@ public final class SpeedArt {
         Vec3 dir = look;
         float length = down ? 3.5F : 8;
         Vec3[] basis = basis(dir);
-        double shoulderY = e.isCrouching() ? 1.17 : 1.375;
         // In your own first-person view the palms sit just under the lens: the hand blur is left to the first-person
         // arms, and the funnels fade in with distance from the camera, so they frame the aim instead of covering it.
         var mc = net.minecraft.client.Minecraft.getInstance();
@@ -536,7 +536,8 @@ public final class SpeedArt {
         Vec3 cam = c.camera();
         for (int hand = -1; hand <= 1; hand += 2) {
             // Shoulder joints sit five pixels out from the middle; an arm is twelve pixels long.
-            Vec3 shoulder = pos.add(0, shoulderY, 0).add(side.scale(hand * 0.3125));
+            Vec3 shoulder = e instanceof net.minecraft.world.entity.LivingEntity body ? BodyAnchors.shoulder(body, c.partial, hand > 0)
+                    : pos.add(0, BodyAnchors.UP, 0).add(side.scale(hand * BodyAnchors.OUT));
             Vec3 palm = shoulder.add(dir.scale(0.72));
             float turn = now * 0.9F * hand;
             if (c.soft()) {

@@ -80,6 +80,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Clear effects before the first shot.** A player just released from the bunker has darkness for a few seconds.
 - **Grant powers the normal way, then sync.** Call `PlayerPowerSyncService.sync` after granting a power, or the HUD doesn't
   know it has one. Handing a power over with `setData` skips the power-change path (see the finisher gotcha below).
+- **Press the real key to photograph a move** (`AbilityUseService.activateAssignedAction`), not its service method. What
+  runs after a move (its generic gesture, sound and cost) is skipped otherwise: the radiation photographs showed new
+  gestures that every player saw replaced. `RadiationPreview.press` also checks that the key really cast.
 - **Play in survival** for anything that hits a mob (see "Photographing skills" below), and give actors no AI and a lot
   of health. Actors with no AI ignore shoves, so check knockback in game tests, not previews.
 - **Creative flight stops** when a reset stands the player on the ground: start it again after every teleport into the
@@ -279,8 +282,38 @@ and first-person shots to `build/skill-anim-preview/screenshots/`. Lessons from 
 - **Play in survival.** A creative player's hits ignore a mob's invulnerability, so the targets die after a cast or two.
 - **Report, don't throw.** An `AssertionError` inside a server task crashes the integrated server and ends the run.
 - **Shoot two or three ticks after the cast,** not one: the pose and the piece haven't reached the client yet.
-- **Log the pose the client applies** (`ClientArmPoseState.get` in `PowerArmPoses.apply`) when a pose looks wrong: that
-  is how the generic skill pose (see [powers/electrokinesis.md](powers/electrokinesis.md)) was found.
+- **Log the pose the client applies** (`ClientArmPoseState.get` in `BodyMotion.after`) when a pose looks wrong: that
+  is how a generic pose replacing a move's own gesture was found (it happened again to radiation:
+  [powers/radiation.md](powers/radiation.md)).
+
+## Body motion as strips (`tools/motion-preview.init.gradle`)
+
+`uitest/MotionPreview` photographs a gesture at exact ages and joins the photographs into one strip per move: the top
+row from the side, the bottom row from three-quarters in front. Strips go in `build/motion-preview/screenshots/`, or in
+`screenshots/<label>/` with `-Plabel=`. It never waits for a live move: it steps its own clock a quarter of a tick a frame
+(`ClientArmPoseState.clock`), so the same age is the same picture in every run. Every run also prints `MOTION` lines:
+
+- **How far the hands and feet jump** as each of the gestures starts and ends, with blending and without it. Without
+  it is the pass with an age of 0, vanilla's first-person hand, which never blends.
+- **`vanilla`:** with no gesture, every part is exactly where vanilla puts it, even just after a strongly bent gesture.
+- **`copies`:** afterimages posed from the same player never change its blending, and a bent pose never leaks from one
+  to the next.
+- **First-person hands:** once blended in, they are exactly where `FirstPersonArmGeometry` puts them.
+- **`rig`** (`-Pset=rig`): the anchors follow the drawn shoulders, and planted feet stay on the ground. The crosses on
+  the photographs are red at the main shoulder, blue at the other and yellow at the main hand.
+
+Lessons:
+
+- **Check that a measurement can fail.** The first one compared the frames on either side of a gesture's start and said
+  0.01 px. A blend starts with all of the difference, so it would have said that however fast the next frame moved. It
+  now takes the biggest move on any frame, and the unblended numbers are checked against the old code's.
+- **Say what was measured.** "Anchors 0.0000 from the shoulder" really meant that they *followed* it; they were up to
+  0.19 blocks from it all along. The report now gives both.
+- **Start the clock only once photographs can be taken,** or every age is missed and the run never ends.
+- **Dress the player on the client alone,** then wait 30 ticks: crouching and a new item in the hand need real ticks. A
+  signed-out player has no cape, so `PlayerInfo.skinLookup` is swapped by reflection for a skin that has one.
+- **Vanilla's first-person hand rises on real ticks,** which a stepped clock outruns: call `itemInHandRenderer.tick()` once
+  for each tick of the clock (it also gets its normal ticks, so its speed in the strip is only roughly right).
 
 ## Every preview script
 
@@ -288,6 +321,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 
 | Script | What it photographs | Options |
 | --- | --- | --- |
+| `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
 | `amp-preview.init.gradle` | Power Amplification: Supercharge, Overcharges, the tree, the HUD ring | `-Ponly=boost` (the twenty boosted powers) |
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live | `-Ponly=cryokinesis,quake`, `-Psound` |

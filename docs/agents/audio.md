@@ -4,16 +4,182 @@ Power sounds, making OGG files, and where to look for long or live audio. Voice 
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
+## Music: synthesis is retired (November 28, 2026)
+
+The user scrapped the way the mod's music was made: "stop making the audio like 16-bit". **No instrument is imitated
+with oscillators any more**: none of the generators' additive voices (`voice`, `pad`, `sung`, `staccato`, `mallet`,
+`hat`, `taiko`, the sine bass) is to be used for a new track. Additive saws for strings, formant choirs, noise hats and
+synthesized brass read as an old console, however well they are mixed or measured. Music is now played on **real
+recorded instruments** from libraries we may ship (CC0, like VSCO 2 CE and VCSL), in stereo, in a real room, then mixed
+and mastered. The user's references set the mood and shape of each track, as before.
+
+### The sound brief (the user's, for all music and sound effects)
+
+The user's brief covers the new music **and the sound effects**: an original soundtrack that belongs in the world of
+*Heroes*, *Heroes Reborn* and *Gemini: Heroes Reborn*, ordinary people finding extraordinary abilities while something
+bigger unfolds behind the scenes.
+
+- **Atmospheric, emotional and mysterious first,** epic when it earns it. Quiet, introspective passages balanced with
+  high-stakes ones; immersive rather than constantly loud. Moods to cover: exploration, suspense, revelation, danger,
+  heroism, tragedy, wonder.
+- **Orchestral and electronic together:** expressive violins and cellos and low strings; **piano motifs in a spacious
+  reverb**; evolving orchestral pads and deep drones; deep cinematic bass, restrained impacts and dramatic percussion;
+  wordless choir or ethereal voices where they fit; layered ambient synths and subtle electronic pulses.
+- **Synthesis is a texture, never an imitation.** The brief asks for synths, so pads, drones, pulses and risers may be
+  synthesized, designed and mixed as electronics (wide, filtered, moving, under the orchestra). They never stand in for
+  a real instrument and never carry the melody.
+- **A strong melodic identity:** memorable themes for abilities, destiny, evolution and discovery, not generic
+  background ambience. Tracks share themes so the score is one body of work.
+- **Never** generic superhero trailer music, standard action orchestral music or EDM.
+- **Gradual builds, sweeping transitions, evolving layers,** seamless and cohesive. Instrumental, no lyrics. AAA game
+  soundtrack quality, with a cinematic dynamic range.
+- **Voices are real recordings** (the user's pick, November 28, 2026): a CC0 crowd holding vowels, made into a choir
+  by `kit.Choir` (see "The choir" below). Never fake voices with formants.
+
+- **The one track the user rates is `lastday_evening`**, which plays when the Last Day's street doors open. It is the bar for mood:
+  slow (75 bpm, a chord a bar), low and dark (strings rolled off at 1.3 kHz, a soft held bass, centroid near 160 Hz),
+  sparse (a felt pulse every half bar, a few far piano notes of one motif), with a long reverb and a held high note
+  that won't settle in the middle. It works because nothing synthetic is exposed in the mids and highs. Keep it as it
+  is.
+- **Every other music file is to be replaced,** one track at a time from the user's new references: `lastday_run`, the
+  story cues, Sylar's, the Wither's and the End's themes, and the trailer's all-synth score. Leave each old file
+  playing until its replacement lands, so no fight goes silent. The title music (`main_menu`, `main_menu_intro`) has no
+  generator here and was not part of the verdict. **Done so far:** the bunker's wake music (`story_wake_music`, "The
+  Waking", November 28, 2026), which also states the main theme; rewritten the same day after the user's verdict (see
+  "Reusable patterns from the user's second verdict"); it waits on the user's ear.
+- **The sections below describe the retired method.** Their bullets about synthesis are history; their bullets about
+  playing music in the game still hold: seamless loops, stems started in the same tick, the music channel, fading
+  rather than cutting, a dimension change stopping every sound, measuring against the reference.
+
+### The user's references (November 28, 2026)
+
+Measured with `tools/music/measure.py` (files) and `tools/music/browser-measure.js` (videos). What they share: a minor
+key over a held pedal with slow chords (i-VI-IV and relatives), sustained strings, piano and pads rather than drums
+(only Music_06 drives), most energy in the lows and low mids, wide stereo, long builds out of quiet.
+
+| Reference | Key, tempo | LUFS | Centroid | Bands (low / low-mid / 1-4 kHz) | Width | Shape |
+| --- | --- | --- | --- | --- | --- | --- |
+| *Gemini* "Exploring-1" (`MYMUSIC\Music\Individual Layers...\!!Exploring-1.flac`) | D minor, a bar every 3.8 s | -23.8 | 104 Hz | 47% / 5% / 1% (48% sub) | 0.21 | a held low chord a bar, hush 33-48 s, one swell at 60 s |
+| *Gemini* Music_06 layer 183300580 (`!!Music_06 - 183300580...flac`) | A minor, 75 bpm | -18.1 | 445 Hz | 60% / 25% / 7% | 0.17 | sixteenths, 21% percussion, full stops |
+| *Heroes* "Fire and Regeneration" (YouTube R02jI6Ci-98) | modal, no clear key | -14.1 | 440 Hz | 34% / 59% / 6% | 0.40 | one two-minute crescendo, -25 to -11, then a fade |
+| *Heroes* "HRG is the Pilot / Hold on to Peter" from 5:17 (k4qVlx_pH54) | C# minor pedal, about 70 or 93 | -13.7 | 299 Hz | 72% / 19% / 5% | 0.41 | quiet opening, huge sustained climax, long quiet tail |
+| *Heroes* "Peter Jumps" (the show's opening, WBFYFYVM5Pg) | F# / C# | -14.1 | 385 Hz | 37% / 31% / 5% (26% sub) | 0.30 | crescendo into a big sustained finish (Mohinder's speech over it) |
+| *Heroes* "Nathan Says Goodbye to Peter" (l1-E6pZtW-4) | wandering, C / E minor | -24.8 | 434 Hz | 27% / 59% / 7% | 0.94 | intimate, mostly -35, one swell near the end |
+
+The video numbers come from YouTube's lossy audio and the series' TV mixes, so treat their top end and loudness as
+rough; the shapes, keys, band balance and width are what to design to.
+
+### How music is made now (`tools/music/`)
+
+- **The libraries,** both CC0 by Versilian Studios, fetched once with the user's permission and never committed:
+  `build/vsco2` (VSCO 2 CE: `git clone --depth 1 --filter=blob:none --no-checkout https://github.com/sgossner/VSCO-2-CE.git`,
+  then a no-cone sparse checkout of `/*` minus `/Miscellania Raw/`, `/Brass/OldTrombone/` and `/Percussion/temp/`,
+  2.7 GB; set `MSYS_NO_PATHCONV=1` in Git Bash) and `build/vcsl` (VCSL, a full `--depth 1` clone, 6.2 GB: the
+  Steinway B and Kawai grands, uprights, harps, vibraphone (struck and bowed), wine glasses, hand chimes, tubular bells,
+  every drum and cymbal, frame drums and darbuka, Dan Tranh zither, organs, recorders, saxophones). Neither has a choir:
+  the choir is real voices from Freesound ("The choir" below).
+- **`kit.py`** maps instruments by file name, checks octave numbering against a measured pitch, evens every
+  instrument's level, pitches with a polyphase resampler, holds sustains past their recording (`extend`) and plays
+  legato lines (`legato`). `kit.hits(name)` gives unpitched one-shots by dynamic. `py -3 -I tools/music/kit.py` lists
+  everything.
+- **`studio.py`** is the mix: `Song` (bars and beats), buses with EQ, level automation, delay and sends to a
+  convolution hall built from an impulse response made here (`hall_ir`), the electronic layer (`pad`, `drone`, `pluck`,
+  `sub`, `riser`, `reverse_swell`), and `master` (fold the tail onto the head for a loop, glue compression, look-ahead
+  limiter, loudness to a LUFS target, stereo Vorbis written in blocks, a WAV preview in `build/music-preview/`).
+- **A track is one script** (`the_waking.py`), run with `py -3 -I`; `--report` prints each bus's share of each section
+  and `--bands` each bus's share of each band. Its docstring holds the provenance: which references, their numbers,
+  and that nothing was taken from them. Credits go in the sound folder's `CREDITS.txt`.
+- **Measure every render** with `py -3 -I tools/music/measure.py ours.ogg reference.flac --sheet out.png` and look at
+  the sheet.
+
+### Reusable patterns from the first recorded track
+
+- **Even levels on a sample's loudest stretch, not its start.** The bowed glass and vibraphone swell in slowly, so
+  levelling on their first 1.5 s gave them 18 and 35 times the gain and the opening came out 4 dB louder than the
+  theme. `kit.loudest` takes the loudest 1.5 s.
+- **Velocity picks a recording, not just a gain.** The solo violin has only a soft and a loud layer, and 0.55 already
+  rounds to the loud one: the hush came out 21 dB louder. Choose the layer for the timbre and set the level with bus
+  automation.
+- **Balance with ungated loudness per section** (`Song.report`). Gated LUFS ignores silence, so a part that plays for a
+  second reads as loud as one that plays throughout. What worked: the lead 3 dB over its accompaniment, the pad and
+  drone 10 to 12 dB under the lead, the peak about 6 dB over the quiet sections.
+- **Find brightness with `report_bands` before reaching for EQ.** The violins carried 69% of the 1-4 kHz band. A
+  two-pole shelf only bites an octave above its corner (a 2 kHz shelf of -5.5 dB takes 1.6 dB off at 2.5-4 kHz), so
+  move the corner down rather than deepening the cut. A violin melody will measure brighter than the references' TV
+  mixes (ours 545 Hz against 300-445); the user's ear decides, not the centroid.
+- **A continuous layer is wrapped into exactly one loop** (`circular` in `the_waking.py`). The master folds everything
+  past the loop onto its start, so a drone rendered into the tail would play twice over the first seconds. Notes that
+  cross the join are the opposite: they ring on into the start, which is how the closing glass and vibraphone bridge
+  the seam (check the seconds either side of the join; The Waking's measure -30.2 and -29.4).
+
+### Reusable patterns from the user's second verdict
+
+The first version of The Waking was "a bit better", but the stingers weren't noticeable, it wasn't Heroes enough and
+the melody was forgettable. What the rewrite changed:
+
+- **A theme is one cell, not a tune.** The forgettable theme was eight bars of mostly steps. The new one is a single
+  cell, D-A-Bb (a fifth up, a half step up, sighing back), that climbs each time it returns (D-A-Bb, D-A-C-Bb, D-A-D)
+  and runs through every part: the theme, the zither's echoes, the solo violin, the horns, and in sixteenths as the
+  low strings' ostinato (`CELL` in `the_waking.py`: root, fifth, the step above, fifth, on every chord). Reuse the
+  cell in later tracks.
+- **A stinger is an event 4 to 6 dB over its surroundings, landing out of a stop.** At first the swells were part of
+  the texture; then, on their own bus, they came out 10 dB over and would have been crushed by the limiter.
+  `Song.stop(start, end)` silences every bus that obeys stops (the stinger bus and the drone don't) while the reverb
+  rings into the hole: a beat before the strike and half a beat before the dark stinger, a fifth of a second before
+  the rise lands. Check each with the seconds before, during and after (The Waking: -26.2, stop -33.4, then -21.7;
+  -17.5, stop -28.4, then -15.9).
+- **Each stinger after one of the user's references:** Stinger 02 (dark: a reversed gong into a sub boom, low brass and
+  a low "uh" choir blooming about three seconds in), Stinger 01 (rise: the choir's "ahh" and the strings' tremolo
+  swelling with timpani and bass drum rolls into an impact), Stinger 03 (strike: a wide chord on everything, ringing
+  away). `swell()` in the track shapes a held sound into a bloom.
+- **The series' colours, from the recorded kit:** a pedal under i-VI-iv-III, a driving ostinato in sixteenths (Music_06's),
+  the darbuka's groove (`darbuka_doum`, `darbuka_tek`, `darbuka_ka`; the strokes measured: 1 is the deep one) with a
+  frame drum, and a plucked zither (VCSL's Dan Tranh) echoing the cell through a dotted-eighth delay.
+- **Short notes are levelled on their own length** (`kit.loudest`): a spiccato levelled over 1.5 s was mostly silence
+  and got 17 times the gain; the ostinato then still came out as loud as the melody and sits 9 dB lower.
+
+### The choir
+
+The user wants choir like *Gemini*'s Score 01 stingers (`MYMUSIC\Music\Stingers and Transitions\Score 01 - Stinger
+01` to `03`: 6.4 s choral swells, about -16 LUFS, 67 to 74% of their energy at 250 Hz to 1 kHz, wide) and the series'
+cues. Neither instrument library has voices, and no free, clean, multisampled choir with a licence we may ship exists
+that we found: Splice INSTRUMENT (what Spitfire LABS became) binds its presets to Splice's service, Pianobook needs an
+account and checking pack by pack, and Freesound's "choirs" are mostly synthesized or NonCommercial.
+
+- **What we use:** Shane Vincent's (ShangusBurger) GameSoundCon 2024 crowd recordings, CC0 on Freesound: a crowd
+  singing every vowel on one note near F3 (men) and F4 (women), each take about 5.5 s held. We take the MS-decoded
+  takes of Ahh (764220, 764221), O (764230, 764231), Ooh (764232, 764233), Uh (764234, 764235) and the hum (764229);
+  the same session also has Eh, Ih and i, and other microphone arrays (XY, binaural, FUMA, spaced omni).
+  `py -3 -I tools/music/kit.py --fetch-choir` fetches the public HQ previews (128 kbps MP3, no account needed) into
+  `build/choir-src/audio/`, which is never committed. Credit them in the sound folder's `CREDITS.txt`.
+- **`kit.Choir`** trims each take to where it sings, measures its pitch near F3 (173 to 179 Hz), shifts it at most
+  five or six semitones (notes fold into C3..B3; further and the voices turn chipmunk or giant), holds it past its
+  length through the steady middle, and plays chords with a different take on each voice, spread and a few tens of
+  milliseconds apart. Voicings live in the track (`VOICES` in `the_waking.py`).
+- **Rejected:** klankbeeld's choir recordings (CC-BY 4.0) wander chromatically (warm-up vocalises) or lean on notes
+  outside the key; synthesized "choirs" (Diboz, MarknKris1996, Jovica's Invisible Choir); anything NonCommercial.
+- **Levels:** the first choir came in 4.6 dB over the violin melody at the peak. It sits right about 4 dB under the
+  lead and level with the strings at the peak, about -28 against a -26 lead in the hush (`Song.report`).
+
+### Measuring a reference you only have as a video
+
+`tools/music/browser-measure.js`: open the video in the built-in browser, paste part 1 with the javascript tool, let
+it play, paste part 2. The page's audio goes through a Web Audio graph into silence and only numbers come back; nothing
+is downloaded or kept. Several tabs can measure at once. **YouTube autoplays the next video into the same player**, which
+spoiled two captures before part 1 learned to stop on `ended`, `emptied` and `loadstart` and at the video's own
+duration; ads are skipped by the player's `.ad-showing` class. For a cue that starts partway, set `window.__m.from`.
+
 ## Reference audio (the user's library)
 
-The user keeps the audio to work from in **`C:\Users\jaypa\OneDrive\Desktop\Gemini Heroes Reborn Audio`** (outside the
-repo, about 1.9 GB). It is the soundtrack and ability sounds extracted from the game *Gemini: Heroes Reborn* (score by
-Wendy Melvoin and Lisa Coleman). `Track List.txt` describes it and `Extraction Inventory.csv` maps every file to its
-source.
+The user keeps the audio to work from in **`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`** (outside the repo, about
+1.9 GB; it was `Gemini Heroes Reborn Audio` on the desktop until November 2026). It holds `Music`, `Ability Sound
+Effects` and `Original Audio Sources`: the soundtrack and ability sounds extracted from the game *Gemini: Heroes Reborn*
+(score by Wendy Melvoin and Lisa Coleman). The user marks the files they pick with a leading `!!`.
 
 **It is a reference, never an asset.** It belongs to its owners: never copy, trim, resample, layer or encode any of it
 into the mod, its tools' output or its tests. Listen to it and measure it, then make our own sound that answers the same
-need: the same job, mood, length, tempo and rough spectrum, with our own synthesis and our own melody.
+need: the same job, mood, length, tempo and rough spectrum, with our own parts and our own melody (for music, played on
+recorded instruments we may ship; see above).
 
 | Folder | Use it as the reference for |
 | --- | --- |

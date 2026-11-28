@@ -11,7 +11,7 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
 
 - **One geometry class for gameplay and drawing.** `pyro/PyroGeometry` holds the shared numbers (the breath
   cone's slope, warning lengths, the sun's flight time) and the body anchors: `castingHand(player, partial)`
-  (shoulder 1.375 up, or 1.17 crouching, 0.3125 out from the body's yaw, then 0.64 along the look) and
+  (the main shoulder from `motion/BodyAnchors`, then 0.64 along the look) and
   `breathOrigin(player, partial)`. The server aims with them and `PyroArt` draws from them, so fire leaves the
   palm the player sees.
 - **A variant flag packed into the piece's scale.** Blue fire adds `PyroGeometry.BLUE_SCALE` (32) to the set

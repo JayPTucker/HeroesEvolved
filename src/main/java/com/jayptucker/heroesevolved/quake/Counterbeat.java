@@ -35,7 +35,8 @@ public final class Counterbeat {
             ServerPlayer p = run.player;
             Takedowns.show(run.level(), Piece.FINISH_BEAT, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()),
                     run.target, p.getId());
-            ArmPosePayload.show(p, ArmPose.QUAKE_FEEL, COUNTER);
+            // A palm toward its chest: QUAKE_FEEL lays one on the ground.
+            ArmPosePayload.show(p, ArmPose.QUAKE_TOUCH, COUNTER);
         }
 
         @Override public void tick(Run run) {

@@ -151,6 +151,9 @@ public final class QuakeService {
                 : range;
         Vec3 end = origin.add(direction.scale(length));
 
+        // A Shockwave is thrown from one palm; Double Tap from the other. Shown first, so the blast leaves the palm
+        // where this gesture puts it.
+        ArmPosePayload.show(player, offHand ? ArmPose.QUAKE_PALM_OFF : ArmPose.QUAKE_PALM, 9);
         spawnBeamRipples(level, origin, direction, length);
         AbilityEffects.send(level, Kind.QUAKE_RINGS, QuakeGeometry.palm(player, 1, offHand, 0.6D),
                 end, (1.0D + strength * 0.4D) * (0.6D + 0.4D * scale));
@@ -180,8 +183,6 @@ public final class QuakeService {
                 SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS,
                 0.7F, 1.55F + level.getRandom().nextFloat() * 0.15F);
         CameraShakePayload.sendAround(level, end, 10.0D, 0.9F, 8);
-        // A Shockwave is thrown from one palm; Double Tap from the other.
-        ArmPosePayload.show(player, offHand ? ArmPose.QUAKE_PALM_OFF : ArmPose.QUAKE_PALM, 9);
         MasteryService.markPowerUse(player, ModAbilities.QUAKE_ID);
         QuakeKit.strain(player, scale >= 1 ? QuakeKit.SHOCKWAVE_STRAIN : QuakeKit.SHOCKWAVE_STRAIN / 2);
     }
@@ -292,11 +293,10 @@ public final class QuakeService {
      */
     public static void startQuakeBlast(ServerPlayer player, int powerLevel) {
         BLASTS.put(player.getUUID(), new Blast(powerLevel));
-        Vec3 palms = player.getEyePosition().add(player.getLookAngle().scale(0.6D))
-                .add(0.0D, -0.25D, 0.0D);
+        ArmPosePayload.show(player, ArmPose.QUAKE_BEAM, 15);
+        Vec3 palms = QuakeGeometry.palms(player, 1, 0.6D);
         AbilityEffects.send(player.serverLevel(), Kind.QUAKE_CONTACT,
                 palms, palms.add(player.getLookAngle()), 0.6D);
-        ArmPosePayload.show(player, ArmPose.QUAKE_BEAM, 15);
         player.serverLevel().playSound(null, player.getX(), player.getY(),
                 player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS,
                 0.9F, 1.5F);
@@ -310,9 +310,8 @@ public final class QuakeService {
         }
 
         QuakeBlockPressure.release(player);
+        Vec3 palms = QuakeGeometry.palms(player, 1, 0.6D);
         ArmPosePayload.clear(player);
-        Vec3 palms = player.getEyePosition().add(player.getLookAngle().scale(0.6D))
-                .add(0.0D, -0.25D, 0.0D);
         AbilityEffects.send(player.serverLevel(), Kind.QUAKE_CONTACT,
                 palms, palms.add(player.getLookAngle()), 0.4D);
         // The cooldown starts when the beam ends, not when it begins.
@@ -372,8 +371,7 @@ public final class QuakeService {
         }
 
         if (blast.ageTicks % 3 == 0) {
-            Vec3 palms = origin.add(direction.scale(Math.min(0.6D, length * 0.5D)))
-                    .add(0.0D, -0.25D, 0.0D);
+            Vec3 palms = QuakeGeometry.palms(player, 1, Math.min(0.6D, length * 0.5D));
             AbilityEffects.send(level, Kind.QUAKE_CHANNEL, palms,
                     origin.add(direction.scale(length)), 0.8D);
             AbilityEffects.send(level, Kind.QUAKE_RINGS, palms,
@@ -1037,6 +1035,8 @@ public final class QuakeService {
             }
             if (player.onGround() || player.isInWater()) {
                 plunges.remove();
+                // Both fists, raised all the way down, hammer the landing.
+                ArmPosePayload.show(player, ArmPose.QUAKE_AFTERSHOCK, 14);
                 impact(player, entry.getValue().powerLevel, 1.5D, true);
             } else if (gameTime % 4 == 0) {
                 AbilityEffects.at(player, Kind.QUAKE_PLUNGE, 1.0D);

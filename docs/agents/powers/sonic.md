@@ -30,10 +30,9 @@ interactions (`sonic/SonicSkills`). What the player sees is in [docs/sonic-reson
   colours with rings that close inward. Four primitives (`front`, `trace`, `staff`, `glyph`) and one palette
   (`tone(k)` blends rose, amber, mint, azure and violet) draw all twenty-one pieces.
 - **Re-sent poses must be continuous.** The scream, Crescendo's gather, the dive, Resonant Guard's hum and the Quiet
-  Zone's hush are refreshed while they last, so they are on `ClientArmPoseState`'s continuous list; otherwise each
+  Zone's hush are refreshed while they last, so they are on the held list, `Gestures.HELD`; otherwise each
   refresh restarts the gesture from frame one.
-- **Delegate the whole branch.** `SkillActionService` returns `SonicSkills.skill(c, branch)` directly, which also
-  skips the generic skill pose (see [electrokinesis.md](electrokinesis.md)).
+- **Delegate the whole branch.** `SkillActionService` returns `SonicSkills.skill(c, branch)` directly.
 - **Taking a power off the stat-bonus list breaks tests that used its stat nodes.** A stamina-discount test bought
   `sonic_resonance_0_0`; it now uses Empathic Mimicry (see [quake.md](quake.md)). Search the tests for a power's `_0_0`/`_1_0`/`_2_0` nodes when you add it
   to `SkillTreeService.bonus`'s list.

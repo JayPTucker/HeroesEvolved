@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.telekinesis.KineticGeometry;
 import net.minecraft.client.CameraType;
@@ -53,10 +54,7 @@ final class KineticArt {
             Vec3 up = right.cross(look).normalize();
             return c.camera().add(look.scale(reach + .15)).add(right.scale(p.getMainArm() == HumanoidArm.RIGHT ? .36 : -.36)).subtract(up.scale(.4));
         }
-        double side = p.getMainArm() == HumanoidArm.RIGHT ? -1 : 1;
-        double yaw = Math.toRadians(Mth.rotLerp(c.partial, p.yBodyRotO, p.yBodyRot));
-        return p.getPosition(c.partial).add(Math.cos(yaw) * side * .3125, p.isCrouching() ? 1.17 : 1.375, Math.sin(yaw) * side * .3125)
-                .add(p.getViewVector(c.partial).scale(reach));
+        return BodyAnchors.mainShoulder(p, c.partial, true).add(p.getViewVector(c.partial).scale(reach));
     }
 
     /** The caster named in the piece's seed, if it is a player here. */

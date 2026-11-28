@@ -53,6 +53,8 @@
     "FlightSprintMixin",
     "FlightRenderBoundsMixin",
     "PlayerModelMixin",
+    "CapeLayerMixin",
+    "ElytraLayerMixin",
     "IntroRenderDistanceMixin",
     "SeveredArmorMixin",
     "SeveredHandItemMixin",

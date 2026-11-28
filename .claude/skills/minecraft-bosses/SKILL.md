@@ -19,7 +19,9 @@ of an attack, Souls-like numbers. Our own Sylar (his Collection) is the worked e
 
 Read these too:
 
-- [docs/animation-guide.md](../../../docs/animation-guide.md) before drawing any telegraph, set piece or pose.
+- [docs/animation-guide.md](../../../docs/animation-guide.md) before drawing any telegraph or set piece, and the
+  animation skill ([../minecraft-animation/SKILL.md](../minecraft-animation/SKILL.md)) for how a body carries weight.
+  Its timings are for the player's own moves: a boss's tells keep the reaction floors in fight-design.md.
 - The building skill ([../minecraft-building/SKILL.md](../minecraft-building/SKILL.md)) before building an arena.
 - [docs/agents/testing.md](../../../docs/agents/testing.md) and [docs/agents/previews.md](../../../docs/agents/previews.md)
   before testing or photographing one.
@@ -34,8 +36,8 @@ These are settled (November 2026). Don't reopen them; ask only about what they l
 - **Story first, then a re-fight.** A boss's first fight is a story beat. After it is beaten, an item made from its drop
   lets players fight it again in its arena, and its first-kill drop helps unlock the next boss or area (Cataclysm's
   eyes and altars).
-- **Every boss has its own theme music**, original and synthesized, changing at each phase, made from the user's
-  reference library (see "Music" below).
+- **Every boss has its own theme music**, original and played on real recorded instruments (never synthesized: the
+  user retired that in November 2026), changing at each phase, made from the user's references (see "Music" below).
 - **Powers must be needed** (November 25, 2026): "good animations, and fight scenes the abilities are actually
   useful for, to where you'll need them to beat these monsters." A boss is not beaten with a sword and armour alone,
   and every one of the 20 powers can beat it its own way: each phase is built from locks with several power answers
@@ -283,19 +285,20 @@ numbers as constants at the top of its entity class and in its doc.
   Ashes on the Altar of Fire, the Boss Respawner, a thrown eye). A re-fight runs the same arena, phases and rules, but
   not the story: no foreshadowing, no story outcome, no second unique item for the same player. It drops the boss's
   material and a small chance (Cataclysm: 10%) of something rare, such as a record of its theme. Sylar's re-fight is a
-  Repair Ticket crafted from his Brass Movement; he doesn't
-  have re-fight items yet.
+  Repair Ticket crafted from his Brass Movement.
 
 ## Music
 
-- **A theme per boss, original and synthesized**, made from the user's reference library in
-  `C:\Users\jaypa\OneDrive\Desktop\Gemini Heroes Reborn Audio` (the *Gemini: Heroes Reborn* score and ability sounds;
+- **A theme per boss, original and played on recorded instruments** we may ship (CC0 sample libraries; synthesized
+  music sounds 16-bit and is retired, see [audio.md](../../../docs/agents/audio.md#music-synthesis-is-retired-november-28-2026)),
+  made from the user's references, such as the library in
+  `C:\Users\jaypa\OneDrive\Desktop\MYMUSIC` (the *Gemini: Heroes Reborn* score and ability sounds;
   what each folder is for is in [docs/agents/audio.md](../../../docs/agents/audio.md#reference-audio-the-users-library)).
   Its `Music/Gameplay Score` pieces each come in Exploration, Combat and Stealth states built from shared stems: the
   model for a boss's phase loops. `Music/Stingers and Transitions` is the model for phase changes, `Music/Short Music
   Cues` for the death scene's last chord. The reference sets mood, instruments, tempo and structure; never copy a melody
-  or put any of its audio in the mod. The mod's own tracks set its sound: `assets/heroesevolved/sounds/music/main_menu.ogg`,
-  `main_menu_intro.ogg` and `new_beginning.ogg`.
+  or put any of its audio in the mod. The one in-game track the user rates is the Last Day's `lastday_evening`; the
+  current boss themes (Sylar, the Wither, the End) are synthesized and waiting to be replaced.
 - **One loop per phase**, cut so they share a tempo and key; change on the next bar at a phase change, with a short
   stinger. The death scene ends the music on a last chord, then silence.
 - **Play it as music.** Use NeoForge's `SelectMusicEvent` to make the boss theme the current music while the player is in
@@ -320,7 +323,7 @@ numbers as constants at the top of its entity class and in its doc.
 ## Saving and safety
 
 - **State lives on the entity and in saved data**: a mini-boss's gift and siege in its persistent data; a boss's story
-  progress in saved data per player (`SylarStoryData`, `CompanyVisitData`). A restart mid-fight closes the arena and
+  progress in saved data per player (`SylarData`). A restart mid-fight closes the arena and
   sends everyone home; it never leaves a player in a pocket dimension or without a power the fight took.
 - **Taking a power for a fight** is one check (`CollectionArena.stolen(player)` in `PowerRules.canActWithoutPreservation`)
   that the arena's close clears, so the power always comes back.

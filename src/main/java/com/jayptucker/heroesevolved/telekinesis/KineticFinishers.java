@@ -62,7 +62,7 @@ public final class KineticFinishers {
                 Takedowns.flinch(run.target);
                 Takedowns.sound(run, run.anchor, SoundEvents.ARMOR_EQUIP_IRON.value(), .8F, .5F + age * .03F);
             }
-            if (age == CRUSH_LAND - 3) ArmPosePayload.show(run.player, ArmPose.QUAKE_CLENCH, 10);
+            if (age == CRUSH_LAND - 3) ArmPosePayload.show(run.player, ArmPose.KINETIC_CLENCH, 10);
         }
 
         @Override public void land(Run run) {

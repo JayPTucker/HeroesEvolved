@@ -1,7 +1,11 @@
 package com.jayptucker.heroesevolved.uitest;
 
+import com.jayptucker.heroesevolved.ability.AbilitySlot;
+import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
+import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
@@ -20,6 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -41,6 +46,16 @@ public final class RadiationPreview {
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
         server.execute(() -> action.accept(server.getPlayerList().getPlayer(mc.player.getUUID())));
+    }
+
+    /**
+     * Presses the real key. Calling a move directly skips what runs after it, which is how these photographs kept
+     * showing gestures that a generic one had already replaced for every player.
+     */
+    private static void press(ServerPlayer p, AbilitySlot slot) {
+        PlayerEnergyService.restore(p, 999);
+        PreviewQuiet.check("RADIATION_KEY", AbilityUseService.activateAssignedAction(p, slot, false) == AbilityUseResult.SUCCESS,
+                slot + " casts from its key");
     }
 
     private static void place(ServerPlayer p, double x, double z, float yaw, float pitch) {
@@ -104,7 +119,7 @@ public final class RadiationPreview {
             });
             // Radiant Heat: the cone from the palms, from behind.
             case 228 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            case 230 -> onServer(mc, p -> { PlayerEnergyService.restore(p, 999); RadiationService.radiantTouch(p, 5); });
+            case 230 -> onServer(mc, p -> press(p, AbilitySlot.PRIMARY));
             case 231 -> pending = "radiation-1-cone-a.png";
             case 233 -> pending = "radiation-1-cone-b.png";
             case 236 -> pending = "radiation-1-cone-c.png";
@@ -125,13 +140,16 @@ public final class RadiationPreview {
             case 315 -> pending = "radiation-3-critical.png";
             // Meltdown Beam, held, in first person and from behind.
             case 320 -> { mc.options.hideGui = true; mc.options.setCameraType(CameraType.FIRST_PERSON);
-                onServer(mc, p -> { place(p, 300, -2, 0, 4); RadiationService.startEmission(p, 5); }); }
+                onServer(mc, p -> { place(p, 300, -2, 0, 4); press(p, AbilitySlot.QUATERNARY); }); }
             case 329 -> pending = "radiation-4-beam-a.png";
             case 332 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 336 -> pending = "radiation-4-beam-b.png";
-            case 343 -> onServer(mc, RadiationService::releaseEmission);
+            // From the side, over a second in: the arms are still held out for as long as the beam fires.
+            case 339 -> TempestCamera.fix(new Vec3(296.8, -58.2, 0.2), new Vec3(300.9, -58.9, -.9));
+            case 345 -> pending = "radiation-4-beam-side.png";
+            case 348 -> { TempestCamera.fix(null, null); onServer(mc, RadiationService::releaseEmission); }
             // EMP from behind.
-            case 355 -> onServer(mc, p -> { place(p, 300, -3, 0, 20); RadiationService.emp(p); });
+            case 355 -> onServer(mc, p -> { place(p, 300, -3, 0, 20); press(p, AbilitySlot.TERTIARY); });
             case 357 -> pending = "radiation-5-emp-a.png";
             case 360 -> pending = "radiation-5-emp-b.png";
             case 365 -> pending = "radiation-5-emp-c.png";

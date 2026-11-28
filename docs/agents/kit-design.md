@@ -9,7 +9,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 ## Before you start
 
 - Read the power's player doc (`docs/<power>.md`) and its agent notes (`docs/agents/powers/<power>.md`).
-- Read [animation-guide.md](../animation-guide.md) before any effect, pose, set piece or camera.
+- Read [animation-guide.md](../animation-guide.md) before any effect, set piece or camera, and the
+  [animation skill](../../.claude/skills/minecraft-animation/SKILL.md) before anything that moves the body.
 - **Should it move like Pyrokinesis?** If the power is physical, start from firebending and the shared fighting-style
   engine ([fighting-styles.md](fighting-styles.md)). A telepath or a healer has no business doing backflips.
 - Design at least one interaction between the kit's own moves and one with another power. A tree is eighteen
@@ -30,6 +31,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Three finishers | `Takedowns.FINISHERS`, `FINISHER_POWERS` in `tools/balance.py`, a lang line each | [finishers.md](finishers.md) |
 | Sounds | the tables at the top of `sounds/PowerSounds` | [audio.md](audio.md) |
 | A fighting style, if physical | `FightingStyles.STYLES`, `FightingStyleClient.STYLED` | [fighting-styles.md](fighting-styles.md) |
+| How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | leave every action that poses itself out of `effects/ArmPoseActions` |
 | Its own art class and palette | `client/effects/setpiece/<Power>Art` | "Drawing it" below |
 | Leaving development | remove from `IN_DEVELOPMENT`; add to `SkillTreeGameTests.POWERS` and `verify-skill-content.py`'s expected set | [powers/shapeshifting.md](powers/shapeshifting.md), "Leaving the in-development list" |
 | Docs and photographs | `docs/<power>.md` (what the player sees), `docs/agents/powers/<power>.md`, a row in AGENTS.md, a preview script | [previews.md](previews.md) |
@@ -175,12 +177,13 @@ Read [animation-guide.md](../animation-guide.md) first; these are the code patte
 | A held effect | short pieces re-sent with fades | [powers/radiation.md](powers/radiation.md), [powers/electrokinesis.md](powers/electrokinesis.md) |
 | A held piece that stops the moment it ends | `SetPieceClient.superseded` | [powers/invisibility.md](powers/invisibility.md) |
 | An effect that lasts as long as a state | live drawing, no packet per frame | [powers/flight.md](powers/flight.md), [powers/pyrokinesis.md](powers/pyrokinesis.md) |
-| Effects from the visible hand | geometry shared by server and art | [powers/pyrokinesis.md](powers/pyrokinesis.md) (`PyroGeometry`), [powers/electrokinesis.md](powers/electrokinesis.md) |
+| Effects from the visible hand | a reach from `motion/BodyAnchors`' shoulder, in geometry shared by server and art | [powers/pyrokinesis.md](powers/pyrokinesis.md) (`PyroGeometry`), [powers/electrokinesis.md](powers/electrokinesis.md) |
 | First person that doesn't fill the screen | gestures at the view's edge; fade near the camera | [powers/superspeed.md](powers/superspeed.md), [powers/mimicry.md](powers/mimicry.md), [powers/shapeshifting.md](powers/shapeshifting.md) |
 | A pose per maneuver | phase flags and `phaseAge` | [powers/flight.md](powers/flight.md) |
-| A held pose that doesn't droop | the continuous list in `ClientArmPoseState` | [powers/hydrokinesis.md](powers/hydrokinesis.md), [powers/sonic.md](powers/sonic.md) |
-| Skills to keep their own pose | return before the generic skill pose | [powers/electrokinesis.md](powers/electrokinesis.md) |
-| The whole body to turn | `FightingStylePoseRenderer` | [fighting-styles.md](fighting-styles.md) |
+| A held pose that doesn't droop | the held list, `Gestures.HELD` (package `motion`) | [powers/hydrokinesis.md](powers/hydrokinesis.md), [powers/sonic.md](powers/sonic.md) |
+| A move to keep its own gesture | leave it out of `effects/ArmPoseActions`, which runs last | [powers/radiation.md](powers/radiation.md) |
+| The body to move with a gesture: weight, waist, head, planted feet | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md) and `motion/Gestures.body` | its [rig.md](../../.claude/skills/minecraft-animation/references/rig.md) |
+| The whole model to spin, flip or lean as one piece | `FightingStylePoseRenderer` | [fighting-styles.md](fighting-styles.md) |
 | Water, blood or colour that reads at noon | the coloured body in SOFT, rims in GLOW | [powers/hydrokinesis.md](powers/hydrokinesis.md), [powers/regeneration.md](powers/regeneration.md) |
 | An aura that follows the body | a render layer that draws the model again a size larger (`client/SuperchargeField`) | [powers/amplification.md](powers/amplification.md) |
 | Afterimages, ghosts and copies of bodies | `SpeedAfterimages`, `ElectricalAfterimages`, `VibeEchoes`, `BodyCopies` | [powers/superspeed.md](powers/superspeed.md), [fighting-styles.md](fighting-styles.md), [powers/vibe.md](powers/vibe.md), [finishers.md](finishers.md) |

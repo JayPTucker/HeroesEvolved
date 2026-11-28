@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.cryo;
 
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
-import net.minecraft.util.Mth;
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,9 +18,6 @@ public final class CryoBlastGeometry {
     }
 
     public static Vec3 shoulder(Player player, float partial, int side) {
-        double yaw = Math.toRadians(Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
-        return player.getPosition(partial)
-                .add(-Math.cos(yaw) * side * .3125, player.isCrouching() ? 1.17 : 1.375,
-                        -Math.sin(yaw) * side * .3125);
+        return BodyAnchors.shoulder(player, partial, side > 0);
     }
 }

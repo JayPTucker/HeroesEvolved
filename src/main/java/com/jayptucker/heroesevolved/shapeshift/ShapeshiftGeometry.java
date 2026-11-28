@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.shapeshift;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,10 +52,7 @@ public final class ShapeshiftGeometry {
      * the hand: a lengthening arm has to start where the arm is.
      */
     public static Vec3 shoulder(Player player, float partial) {
-        float yaw = net.minecraft.util.Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot) * net.minecraft.util.Mth.DEG_TO_RAD;
-        double side = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
-        Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        return player.getPosition(partial).add(0, player.isCrouching() ? 1.17 : 1.375, 0).add(right.scale(.3125 * side));
+        return BodyAnchors.mainShoulder(player, partial, true);
     }
 
     /** Sends a piece to one viewer only. */

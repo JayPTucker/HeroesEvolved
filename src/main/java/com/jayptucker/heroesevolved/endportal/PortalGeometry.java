@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.endportal;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -123,9 +124,7 @@ public final class PortalGeometry {
 
     /** Two hands reaching down together: the same shoulder and arm length as the player model. */
     public static Vec3 hand(LivingEntity player, Vec3 feet, Vec3 target, boolean right, float partial) {
-        float yaw = net.minecraft.util.Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot) * ((float) Math.PI / 180);
-        Vec3 side = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
-        Vec3 shoulder = feet.add(0, player.isCrouching() ? 1.17 : 1.375, 0).add(side.scale(right ? .3125 : -.3125));
+        Vec3 shoulder = BodyAnchors.shoulder(player, feet, partial, right);
         return shoulder.add(target.subtract(shoulder).normalize().scale(.72));
     }
 }

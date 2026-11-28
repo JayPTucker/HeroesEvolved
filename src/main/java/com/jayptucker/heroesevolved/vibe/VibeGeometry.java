@@ -1,10 +1,10 @@
 package com.jayptucker.heroesevolved.vibe;
 
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -39,12 +39,7 @@ public final class VibeGeometry {
     }
 
     public static Vec3 hand(LivingEntity entity, Vec3 direction, float partial, boolean offHand) {
-        double yaw = Math.toRadians(Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot));
-        double sign = entity.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-        if (offHand) sign = -sign;
-        Vec3 shoulder = entity.getPosition(partial).add(-Math.cos(yaw) * .3125 * sign,
-                entity.isCrouching() ? 1.17 : 1.375, -Math.sin(yaw) * .3125 * sign);
-        return shoulder.add(direction.scale(.69));
+        return BodyAnchors.mainShoulder(entity, partial, !offHand).add(direction.scale(.69));
     }
 
     public static double waveTravel(double distance) { return Mth.clamp(distance / 3.2, 2.5, 24); }

@@ -1,9 +1,8 @@
 # Boss brief template
 
 Fill this in before writing code, show it to the user, and turn it into the boss's player doc (`docs/<boss>.md`) when
-the boss is built. Every heading needs an answer; "none" is an answer only where the skill allows it. Sylar's and
-doc ([sylar.md](../../../../docs/sylar.md)) is a filled-in
-examples.
+the boss is built. Every heading needs an answer; "none" is an answer only where the skill allows it. Sylar's
+doc ([sylar.md](../../../../docs/sylar.md)) is a filled-in example.
 
 ## Who
 

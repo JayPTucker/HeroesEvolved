@@ -22,7 +22,7 @@ public final class KineticPoses {
     public static boolean owns(ArmPose pose) {
         return switch (pose) {
             case KINETIC_PIN, KINETIC_CATCH, KINETIC_PLUCK, KINETIC_FLING, KINETIC_STORM, KINETIC_SLAM, KINETIC_LEVITATE,
-                    KINETIC_SKYFALL, KINETIC_BECKON, KINETIC_JUGGLE -> true;
+                    KINETIC_SKYFALL, KINETIC_BECKON, KINETIC_JUGGLE, KINETIC_CLENCH -> true;
             default -> false;
         };
     }
@@ -32,6 +32,12 @@ public final class KineticPoses {
         float age = ClientArmPoseState.ageTicks(id);
         float strain = Mth.sin(ageInTicks * 2.4F) * .025F;
         switch (pose) {
+            case KINETIC_CLENCH -> {
+                // The hand held out at the foe closes, and both are drawn in and down with it.
+                float pull = smooth((age - 1) / 3F);
+                set(main, aimX + .5F * pull, aimY, 0);
+                set(off, aimX + .3F + .4F * pull, aimY + inward * .45F, 0);
+            }
             case KINETIC_PIN -> {
                 // The palm driven straight out at the body and held there, the other hand bracing the wrist.
                 float drive = smooth(age / 2F);
@@ -103,6 +109,11 @@ public final class KineticPoses {
         float spread = .4F, height = -.42F, depth = -.4F, pitch = -90, yaw = 0, roll = 0;
         float strain = Mth.sin(time * 2.4F) * .006F;
         switch (pose) {
+            case KINETIC_CLENCH -> {
+                float pull = smooth((age - 1) / 3F);
+                if (main) { spread = .3F; height = -.36F; depth = -.52F + .12F * pull; pitch = -92 + 10 * pull; yaw = 6; roll = -side * 25 * pull; }
+                else { spread = .2F; height = -.5F; depth = -.42F; pitch = -80; yaw = 30; }
+            }
             case KINETIC_PIN -> {
                 float drive = smooth(age / 2F);
                 if (main) { spread = .26F; height = -.36F + strain; depth = -.32F - .26F * drive; pitch = -92; yaw = 8; roll = -side * 70; }

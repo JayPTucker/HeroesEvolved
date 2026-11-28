@@ -28,7 +28,7 @@ final class QuakeEffects {
             case QUAKE_ERUPT -> erupt(origin, size, random);
             case QUAKE_STRAIN -> strain(level, origin, target, size, random);
             case QUAKE_HEARTBEAT -> heartbeat(origin, size);
-            case QUAKE_FRACTURE -> fracture(origin, target, random);
+            case QUAKE_FRACTURE -> fracture(level, origin, random);
             default -> { return false; }
         }
         return true;
@@ -141,9 +141,16 @@ final class QuakeEffects {
         Vec3 forward = new Vec3(look.x, 0, look.z);
         forward = forward.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : forward.normalize();
         Vec3 side = new Vec3(-forward.z, 0, forward.x);
+        net.minecraft.world.entity.player.Player body = owner(level, feet);
         for (int arm = -1; arm <= 1; arm += 2) {
             Vec3 shoulder = feet.add(side.scale(0.38 * arm)).add(0, 1.38, 0);
             Vec3 hand = shoulder.add(0, -0.62, 0).add(forward.scale(0.08));
+            if (body != null) {
+                // That is an idle arm on an upright body. This is hers as it is drawn (`side` points to her right).
+                Vec3[] ends = com.jayptucker.heroesevolved.client.BodyMotion.arm(body, 1, arm > 0);
+                shoulder = ends[0];
+                hand = ends[1];
+            }
             List<Vec3> line = new ArrayList<>();
             for (int s = 0; s <= 8; s++) {
                 double t = s / 8.0, jitter = Math.sin(level.getGameTime() * 3.1 + s * 2.3) * 0.06 * strain;
@@ -166,19 +173,15 @@ final class QuakeEffects {
         LightningRenderer.stroke(ring(heart, flat, 0.55 * size, 24, 0, 0), 0.03F, 0.03F, color, 0.4F, 6, 5);
     }
 
-    /** The bones give: white cracks up both arms and a red flash. */
-    private static void fracture(Vec3 feet, Vec3 ahead, RandomSource random) {
-        Vec3 look = ahead.subtract(feet);
-        Vec3 forward = new Vec3(look.x, 0, look.z);
-        forward = forward.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : forward.normalize();
-        Vec3 side = new Vec3(-forward.z, 0, forward.x);
-        for (int arm = -1; arm <= 1; arm += 2) {
-            Vec3 shoulder = feet.add(side.scale(0.38 * arm)).add(0, 1.38, 0).add(forward.scale(0.18));
-            List<Vec3> crack = ElectroEffects.channel(shoulder, shoulder.add(0, -0.65, 0), random, 0.25, 2);
-            LightningRenderer.stroke(crack, 0.16F, 0.08F, HEART, 0.6F, 18, 0);
-            LightningRenderer.stroke(crack, 0.07F, 0.03F, CORE, 1F, 18, 0);
-            LightningRenderer.star(shoulder.add(0, -0.35, 0), 0.5F, HEART, 0.9F, 14, 0);
-        }
+    /** Whose effect this is: it carries only a place, the spot where they stood. */
+    private static net.minecraft.world.entity.player.Player owner(ClientLevel level, Vec3 feet) {
+        return level.getNearestPlayer(feet.x, feet.y, feet.z, 1, false);
+    }
+
+    /** The bones give: white cracks up both arms ({@link QuakeFractures}) and a red flash. */
+    private static void fracture(ClientLevel level, Vec3 feet, RandomSource random) {
+        net.minecraft.world.entity.player.Player body = owner(level, feet);
+        if (body != null) QuakeFractures.add(level, body, random.nextLong());
         LightningRenderer.star(feet.add(0, 1.1, 0), 0.9F, HEART, 0.8F, 14, 0);
         Vec3[] flat = {new Vec3(1, 0, 0), new Vec3(0, 0, 1)};
         LightningRenderer.stroke(ring(feet.add(0, 1.0, 0), flat, 0.9, 32, 0.1, 0), 0.08F, 0.08F, HEART, 0.7F, 14, 0);
