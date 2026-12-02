@@ -10,6 +10,8 @@ you, carries you and makes you stronger; without it, you pull what you can out o
 
 - You **carry water**, seen as a stream flowing round your waist: a short arc when you have little, a full loop and a
   second, tilted strand when you are full. Up to 100 (150 with Water Skin).
+- The **WATER ring** in the row of rings by your ability keys counts it: teal while you carry some, pale foam and
+  FULL when the reservoir is full (when "Your water is full" appears), grey and DRY when it is empty.
 - It **fills** quickly while you stand or swim in water (10 a second), more slowly in rain (5 a second) and a little
   when open water is close by.
 - **No water in the Nether.** The heat boils water off before it can gather, so Hydrokinesis does nothing there. Every

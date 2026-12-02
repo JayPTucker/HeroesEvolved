@@ -10,7 +10,10 @@ Hydrokinesis (`hydro/`, art in `client/effects/setpiece/HydroArt`) was added in 
 moves, waterbending, an eighteen-node tree and three classes. What the player sees is in
 [docs/hydrokinesis.md](../../../docs/hydrokinesis.md).
 
-- **A resource you can see on the body.** The reservoir has no HUD bar: `HydroStatePayload` (water, capacity and state
+- **A resource you can see on the body, and counted on the HUD.** Players asked what "Your water is full" meant
+  (Trello, November 2026), so the reservoir also has a ring in the HUD row (`ClientHydroState.gauges`: FULL, WATER,
+  DRY), and `HydroService.sync` sends reaching full or empty at once instead of waiting for a change of 4.
+  `HydroStatePayload` (water, capacity and state
   flags, sent to the bender and everyone tracking them, on change and on `StartTracking`) feeds `ClientHydroState`, and
   `HydroArt.drawLive` draws the water flowing round the waist, longer and thicker the fuller. Ease the drawn value toward
   the server's each client tick so it never jumps.

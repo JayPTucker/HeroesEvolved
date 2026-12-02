@@ -77,6 +77,23 @@ public final class ClientHydroState {
         return bender != null && bender.has(HydroService.RIDING);
     }
 
+    /**
+     * The water you carry, as a ring in the ability HUD's row (Trello, November 2026: "Your water is full" said nothing
+     * of what it was for, and nothing showed how much was left). Teal while carrying, foam when full, grey and DRY when
+     * empty, when moves are pulled thin from the air. A Hydrokinetic sees it even dry; a mimic while carrying water.
+     */
+    public static void gauges(java.util.List<com.jayptucker.heroesevolved.gui.HudGauges.Gauge> gauges, boolean holds) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        Bender bender = BENDERS.get(mc.player.getId());
+        if (bender == null && !holds) return;
+        float water = bender == null ? 0 : bender.water, capacity = bender == null ? 100 : bender.capacity;
+        boolean full = water >= capacity, dry = water <= 0;
+        int color = full ? 0xFF9EE8F2 : dry ? 0xFF5E6E7E : 0xFF3CC2D6;
+        gauges.add(com.jayptucker.heroesevolved.gui.HudGauges.Gauge.ring(water / capacity, color)
+                .middle(Integer.toString(Math.round(water))).label(full ? "FULL" : dry ? "DRY" : "WATER"));
+    }
+
     /** Eases the drawn water toward the server's, once a tick. */
     public static void tick() {
         for (Bender bender : BENDERS.values()) bender.shown += (bender.water - bender.shown) * .2F;
