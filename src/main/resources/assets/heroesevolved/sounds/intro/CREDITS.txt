@@ -37,3 +37,12 @@ Rebuild these assets with tools/generate-intro-audio.py.
 The sirens heard in the Time vision and on the avenue, and the stasis bunker's
 alarm, are synthesized live on the client instead (client/sound/CitySiren.java
 and BunkerAlarm.java); nuclear_siren.ogg remains for /playsound.
+
+The pods' blast
+===============
+pod_blast.ogg (the blast felt through rock in the prologue's pods) layers real
+CC0 recordings: a fortissimo gran cassa from VSCO 1 percussion and the lowest
+timpani, struck and rolled, from VSCO 2 Community Edition
+(https://github.com/sgossner/VSCO-2-CE, CC0 1.0), with a synthesized sub rumble
+and debris grit as texture, low-passed near 2.4 kHz. Rebuild it with
+tools/generate-pod-blast.py.

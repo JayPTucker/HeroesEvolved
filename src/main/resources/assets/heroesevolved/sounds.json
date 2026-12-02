@@ -39,6 +39,15 @@
       }
     ]
   },
+  "pod_blast": {
+    "subtitle": "subtitles.heroesevolved.pod_blast",
+    "sounds": [
+      {
+        "name": "heroesevolved:intro/pod_blast",
+        "stream": true
+      }
+    ]
+  },
   "main_menu_intro": {
     "sounds": [
       {
