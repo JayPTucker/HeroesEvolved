@@ -263,7 +263,7 @@ public final class FightingStylesGameTests {
             float health = p.getHealth();
             int thrown = RegenStyle.STYLE.strike(p);
             h.assertTrue(p.getHealth() < health, "Every swing costs her a little: strike " + thrown + ", health " + health + " to " + p.getHealth());
-            h.assertTrue(RegenStyle.STYLE.dodge(p, Dodge.BACK), "A double tap is a Brace");
+            h.assertTrue(RegenStyle.STYLE.dodge(p, Dodge.BACK), "A triple tap is a Brace");
             h.assertTrue(StyleMotion.bracing(p) && !StyleMotion.evading(p), "She braces; nothing misses her");
             float braced = p.getHealth();
             p.invulnerableTime = 0;

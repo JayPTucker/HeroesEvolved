@@ -55,7 +55,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
     its points), keys go back to their default or empty if that default moved (`Loadout.without`), and wheel positions
     are freed (`WheelLoadout.without`).
   - `balance.py` sets an innate node's unlock level to 1. It is still `active` there, so its cost stays in the table.
-- **The input** is `client/FlightRollClient`, on the shared `client/DoubleTaps` that fighting-style dodges also use. It
+- **The input** is `client/FlightRollClient`, on the shared `client/KeyTaps` (two presses here; fighting-style dodges take three). It
   reads `keyLeft` and `keyRight`, so rebinding works, and sends only `FlightRollPayload(side)`.
 - **`FlightSkillService.requestRoll` decides.** It pays through `AbilityUseService.activateInnate`, so stamina, cooldown,
   ranks, sounds and suppression match any other action. It checks `canUse` and the cooldown first and returns quietly,

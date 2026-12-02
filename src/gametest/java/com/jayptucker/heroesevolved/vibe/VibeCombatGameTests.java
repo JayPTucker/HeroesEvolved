@@ -262,7 +262,7 @@ public final class VibeCombatGameTests {
         List<Entity> cleanup = new ArrayList<>(List.of(p));
         Vec3 start = p.position();
         guarded(cleanup, () -> {
-            h.assertTrue(VibeStyle.STYLE.dodge(p, FightingStyles.Dodge.LEFT), "A double-tapped side dodges");
+            h.assertTrue(VibeStyle.STYLE.dodge(p, FightingStyles.Dodge.LEFT), "A triple-tapped side dodges");
             h.assertTrue(VibeStyle.hopping(p) && p.position().distanceTo(start) < 2,
                     "Breach Hop: a tear opens at the side and the viber dives into it");
         });

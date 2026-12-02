@@ -64,12 +64,12 @@ slower one starts it again. Clicking at a block you're close enough to dig still
 - Holding an item, standing in water, or holding a cast (Breath, a charging Spear or Sunfall) means an ordinary punch.
   So does running out of stamina: the click still lands as a punch on whatever you were aiming at.
 
-### Dodges (double-tap a direction)
+### Dodges (triple-tap a direction)
 
 | Dodge | Level | What happens | Stamina |
 | --- | --- | --- | --- |
-| **Jet Step** | 1 | **Double-tap left or right.** Flame bursts from your feet and the far palm and throws you about 5 blocks sideways, leaving scorch marks on the ground. | 8 |
-| **Flip Kick** | 2 | **Double-tap back.** Your feet fire down and forward and you backflip away. As your legs come over, they kick an arc of fire up through everything in front of you, launching them into the air. At level 1, back is a plain Jet Step backward. | 11 |
+| **Jet Step** | 1 | **Triple-tap left or right.** Flame bursts from your feet and the far palm and throws you about 5 blocks sideways, leaving scorch marks on the ground. | 8 |
+| **Flip Kick** | 2 | **Triple-tap back.** Your feet fire down and forward and you backflip away. As your legs come over, they kick an arc of fire up through everything in front of you, launching them into the air. At level 1, back is a plain Jet Step backward. | 11 |
 
 - Dodges have a 0.9 s cooldown and also work during Flame Flight, where the jet step is a quick sideways burst.
 - Your landing is cushioned for two seconds after any dodge.

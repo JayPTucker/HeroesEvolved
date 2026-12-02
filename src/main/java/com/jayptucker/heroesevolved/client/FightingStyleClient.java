@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * The hands and feet of a power that fights (Pyrokinesis, Electrokinesis, Hydrokinesis). An empty-handed left click
- * that isn't digging a block throws the next strike of the power's style instead of a punch; double-tapping left,
+ * that isn't digging a block throws the next strike of the power's style instead of a punch; triple-tapping left,
  * right or back dodges. Both can be switched off in the client config. The server decides what each one does.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -32,11 +32,11 @@ public final class FightingStyleClient {
             ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID,
             ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
             ModAbilities.VIBE_ID);
-    /** Two presses of one direction this many ticks apart or less are a dodge. */
-    private static final int DOUBLE_TAP = 6;
+    /** Three presses of one direction, each this many ticks or less after the last, are a dodge. */
+    private static final int TAP_WINDOW = 6;
     /** The client sends no faster than the quickest strike the server allows. */
     private static final int STRIKE_EVERY = 4;
-    private static final DoubleTaps TAPS = new DoubleTaps(3, DOUBLE_TAP);
+    private static final KeyTaps TAPS = new KeyTaps(3, 3, TAP_WINDOW);
     private static long lastStrike = Long.MIN_VALUE;
 
     private FightingStyleClient() {}

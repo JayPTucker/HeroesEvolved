@@ -28,7 +28,7 @@ import java.util.List;
 
 /**
  * Fighting with a power instead of a fist. A power with a style answers an empty-handed left click with the next
- * strike of its combo and a double-tapped direction with a dodge; {@link StyleMotion} moves the body and keeps the
+ * strike of its combo and a triple-tapped direction with a dodge; {@link StyleMotion} moves the body and keeps the
  * evasion window, and the first blow a dodge evades is the style's counter.
  *
  * <p>Pyrokinesis's firebending set the pattern (see {@code docs/pyrokinesis.md}); Electrokinesis and Hydrokinesis

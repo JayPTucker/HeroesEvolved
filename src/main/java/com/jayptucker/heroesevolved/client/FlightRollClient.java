@@ -28,7 +28,7 @@ import java.util.List;
 public final class FlightRollClient {
     /** The same window as a fighting style's dodge. */
     private static final int DOUBLE_TAP = 6;
-    private static final DoubleTaps TAPS = new DoubleTaps(2, DOUBLE_TAP);
+    private static final KeyTaps TAPS = new KeyTaps(2, 2, DOUBLE_TAP);
     private static final int READY_COLOR = 0xFF8EDAF0, RECHARGE_COLOR = 0xFF4F7F8C, PALE = 0xFFCBEFF8, LOW_COLOR = 0xFFFF6A6A;
 
     /** What a double-tap would do right now. */
