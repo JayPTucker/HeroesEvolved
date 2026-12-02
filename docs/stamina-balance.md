@@ -282,7 +282,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `invisibility_fade` | 1 | 6 | 0.5s | 6 / 0.5s, Level 1 | toggle; 2 a second, +1 per friend |
+| 1 | `invisibility_fade` | 1 | 6 + 2/s | 0.5s | 6 / 0.5s, Level 1 | toggle; 2 a second walking, 1 crouched or still, 4 sprinting, +1 per friend |
 | 2 | `invisibility_silent_step` | 1 | 14 | 2s | 14 / 4s, Level 1 | Lens Shield: 3 s, 70% off frontal harm, stops shots |
 | 3 | `invisibility_unseen_strike` | 3 | 14 | 2s | 16 / 4s, Level 3 | Force Bridge: a 12-block span |
 | 4 | `invisibility_shroud` | 6 | 29 | 13s | 25 / 10s, Level 6 | Bubble: 5 s hold, then a crush (6 + 2/tier) |

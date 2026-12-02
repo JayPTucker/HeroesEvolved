@@ -866,7 +866,7 @@
   "ability.heroesevolved.invisibility": "Invisibility",
   "ability.heroesevolved.invisibility.passive": "Bend light around your body, armor and held items, and make it solid as force fields: shields, bridges, bubbles and bursts. Careful movement keeps Exposure low; sprinting, attacks, water and damage reveal you. Sensing powers and fire still expose you.",
   "action.heroesevolved.invisibility_fade": "Fade",
-  "action.heroesevolved.invisibility_fade.desc": "Toggle invisibility while stamina lasts. Friends and pets within 3 blocks fade with you, for a stamina a second each. Walking carefully keeps Exposure low; attacks, water and damage give you away. Press again or Shift + this key to reappear.",
+  "action.heroesevolved.invisibility_fade.desc": "Toggle invisibility while stamina lasts: crouching or keeping still costs half, sprinting twice. Friends and pets within 3 blocks fade with you, for a stamina a second each. Walking carefully keeps Exposure low; attacks, water and damage give you away. Press again or Shift + this key to reappear.",
   "action.heroesevolved.invisibility_silent_step": "Lens Shield",
   "action.heroesevolved.invisibility_silent_step.desc": "Raise a curved lens of force in front of you for 3 seconds. It stops projectiles and cuts harm from the front by 70%, and each hit it takes stores Pressure. Press again to throw it as a Force Push: a travelling wall that hurts and throws foes, harder with each Pressure. A Push that meets a bubble sends it rolling.",
   "action.heroesevolved.invisibility_unseen_strike": "Force Bridge",

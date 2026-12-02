@@ -48,3 +48,8 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   their shooter and takes ownership, which stops them being caught twice.
 - **Hiding things that aren't players.** `InvisibilityService.hide` sends `UnseenPayload` for any entity;
   creatures are cancelled by `UnseenClient`'s render hook and everything else by `mixin/UnseenObjectMixin`.
+- **A held cost that follows how you move.** Fade charged a flat 2 a second, so crouching cost the same as
+  sprinting (Trello, November 2026). `InvisibilityService.upkeep` now takes the table's `drain` (2, walking) times
+  0.5 crouched or still and 2 sprinting, plus 1 per friend sharing, and the tick drains a twentieth of it every tick
+  (mastery is paid in whole points from `Fade.spent`). Movement is measured once a tick (`moving`) and both the cost
+  and Exposure read it. Test: `fadeCostsLeastCrouchedAndMostSprinting`.

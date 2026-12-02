@@ -396,8 +396,9 @@
     "cooldown": 10,
     "base_energy": 6,
     "base_cooldown": 10,
+    "drain": 2,
     "role": "basic",
-    "note": "toggle; 2 a second, +1 per friend"
+    "note": "toggle; 2 a second walking, 1 crouched or still, 4 sprinting, +1 per friend"
   },
   {
     "power": "invisibility",

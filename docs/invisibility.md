@@ -16,7 +16,7 @@ These are the default keys; learned active skills can replace them as usual.
 
 | Key | Level | Action (ID) | What it does | Stamina / cooldown |
 | --- | --- | --- | --- | --- |
-| G | 1 | **Fade** (`invisibility_fade`) | Toggle invisibility. Friends (allies, crouching players) and your tamed pets within 3 blocks fade with you while they stay close. Press again or Shift + key to reappear. | 6 / 0.5 s, then 2 a second plus 1 a second per friend sharing it |
+| G | 1 | **Fade** (`invisibility_fade`) | Toggle invisibility. Friends (allies, crouching players) and your tamed pets within 3 blocks fade with you while they stay close. Press again or Shift + key to reappear. | 6 / 0.5 s, then 2 a second walking (1 crouched or standing still, 4 sprinting) plus 1 a second per friend sharing it |
 | H | 1 | **Lens Shield → Force Push** (`invisibility_silent_step`) | A curved lens of force follows your aim for 3 seconds. It stops projectiles reaching it and cuts harm from the front by 70%; each hit it takes stores a **Pressure** (up to 6). **Press again** (free) to throw it: a wall of force travels 24 blocks at 2.6 blocks a tick, dealing 4 + level + 2 per Pressure and throwing foes harder for each Pressure. Walls stop it. | 14 / 4 s |
 | Z | 2 | **Force Bridge** (`invisibility_unseen_strike`) | A walkable span of force, three blocks wide and up to 12 long, runs along the compass direction you face and rises or falls with your look (up to one block a step). Cast while falling, it starts under your feet. It stops where a wall blocks your headroom. You and your friends on it step up its one-block stairs without jumping. Lasts 10 seconds; you can keep two. | 16 / 4 s |
 | X | 3 | **Bubble → Crush** (`invisibility_shroud`) | **Aimed at a foe** (up to 20 blocks): seal it in a sphere for 5 seconds. It is held where it was sealed and cannot hurt anyone outside it. **Press again** (free) to crush every foe you hold: 6 + 2 × level + 1.5 per second held. **Aimed at a friend or at nothing**: shelter yourself and up to five friends and pets within 3.5 blocks for 6 seconds; projectiles stop at the shells and other harm from outside is halved. | 25 / 10 s |
@@ -43,6 +43,9 @@ With an empty hand you fight in the Force Palm style on the shared fighting-styl
 Fade keeps the Exposure system. Movement adds Exposure, sprinting much more than walking, and less as you
 level; standing still or crouching lets it settle. At 85 the refraction breaks and you flicker visible for a
 second.
+
+How you move also sets what the Fade costs to hold: half its rate while you crouch or stand still, its full rate
+while you walk, and twice it while you sprint. Creeping is the cheap, quiet way to stay hidden.
 
 - Attacks and force moves reveal their caster briefly. Damage taken flickers the victim visible without
   ending the Fade. Water, rain and fire give you away.

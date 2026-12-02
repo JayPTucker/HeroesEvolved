@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
@@ -611,6 +612,37 @@ public final class InvisibilityGameTests {
                     "Named interaction passives must not silently retain the original blanket stat bonus");
             h.succeed();
         } finally { clean(p); }
+    }
+    /** Fade cost the same however you moved (Trello, November 2026): crouching is cheapest, sprinting dearest. */
+    @GameTest(template = "rewind_empty", batch = "optic.upkeep")
+    public static void fadeCostsLeastCrouchedAndMostSprinting(GameTestHelper h) {
+        // Four blocks between the crouched one (who consents to sharing) and the rest, so no Fade is shared.
+        ServerPlayer crouched = player(h, 3, 11), still = player(h, 3, 1), walking = player(h, 3, 4), sprinting = player(h, 3, 7);
+        ServerPlayer[] all = {crouched, still, walking, sprinting};
+        try {
+            for (ServerPlayer p : all) InvisibilityService.toggleFade(p);
+            crouched.setShiftKeyDown(true);
+            sprinting.setSprinting(true);
+            double[] before = new double[all.length];
+            for (int i = 0; i < all.length; i++) before[i] = PlayerEnergyService.getStamina(all[i]);
+            for (int tick = 0; tick < 20; tick++) {
+                crouched.setPos(crouched.position().add(0, 0, .065));
+                walking.setPos(walking.position().add(0, 0, .2));
+                sprinting.setPos(sprinting.position().add(0, 0, .28));
+                InvisibilityService.tick(h.getLevel().getServer());
+            }
+            double[] spent = new double[all.length];
+            for (int i = 0; i < all.length; i++) spent[i] = before[i] - PlayerEnergyService.getStamina(all[i]);
+            double walk = PowerBalance.scaledDrain("invisibility_fade", InvisibilityService.FADE_UPKEEP);
+            h.assertTrue(Math.abs(spent[2] - walk) < .05, "A second of walking costs the table's rate: " + spent[2]);
+            h.assertTrue(Math.abs(spent[0] - walk / 2) < .05 && Math.abs(spent[1] - walk / 2) < .05,
+                    "Crouching or keeping still costs half: " + spent[0] + ", " + spent[1]);
+            h.assertTrue(Math.abs(spent[3] - walk * 2) < .05, "Sprinting costs twice: " + spent[3]);
+            h.assertTrue(InvisibilityService.exposure(crouched) < InvisibilityService.exposure(walking)
+                            && InvisibilityService.exposure(walking) < InvisibilityService.exposure(sprinting),
+                    "Exposure builds least crouched and most sprinting");
+            h.succeed();
+        } finally { clean(all); }
     }
     @GameTest(template = "rewind_empty", batch = "optic.quiet_crouch")
     public static void learningQuietLightDoesNotWeakenCrouchedRecovery(GameTestHelper h) {

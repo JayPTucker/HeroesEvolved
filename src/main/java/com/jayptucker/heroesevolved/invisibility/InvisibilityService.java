@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.invisibility;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
@@ -71,7 +72,7 @@ public final class InvisibilityService {
         long until;
         boolean drains, wet, quiet;
         int sharing;
-        double exposure;
+        double exposure, spent;
         Vec3 previous, lastSeen;
         Fade(ServerPlayer player, long until, boolean drains) {
             this.player = player; this.level = player.serverLevel(); this.began = now(player.getServer());
@@ -292,6 +293,19 @@ public final class InvisibilityService {
 
     // ================================================================ tick
 
+    /** Fade's walking upkeep a second, from the balance table. */
+    public static final double FADE_UPKEEP = 2;
+
+    /**
+     * Stamina a second a held Fade costs: half while crouched or standing still, the table's rate while walking, twice
+     * it while sprinting (Trello, November 2026: the cost never cared how you moved), and one more for each friend
+     * sharing it.
+     */
+    public static double upkeep(ServerPlayer p, boolean moving, int sharing) {
+        double stance = !moving || p.isShiftKeyDown() ? .5 : p.isSprinting() ? 2 : 1;
+        return PowerBalance.scaledDrain("invisibility_fade", FADE_UPKEEP) * stance + sharing * PowerBalance.costScale();
+    }
+
     public static void tick(MinecraftServer server) {
         long time = now(server);
         for (Fade fade : List.copyOf(FADES.values())) {
@@ -300,18 +314,19 @@ public final class InvisibilityService {
                     || fade.drains && !isInvisibilityOwner(p)
                     && !com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingInvisibility(p)) { unfade(p); continue; }
             if (fade.drains && time % 10 == 0) share(p, fade);
-            if (fade.drains && time % 20 == 0) {
-                int cost = 2 + fade.sharing;
-                if (!PlayerEnergyService.drain(p, cost)) {
-                    p.displayClientMessage(Component.translatable("invisibility.heroesevolved.exhausted").withStyle(ChatFormatting.GRAY), true);
-                    unfade(p); continue;
-                }
-                MasteryService.awardEnergySpent(p, cost);
-            }
             double distance = p.position().distanceTo(fade.previous);
             fade.previous = p.position();
             int level = Math.clamp(PlayerProgressionService.getLevel(p), 1, 5);
             boolean moving = distance > .02 && distance < 4;
+            if (fade.drains) {
+                double cost = upkeep(p, moving, fade.sharing) / 20;
+                if (!PlayerEnergyService.drain(p, cost)) {
+                    p.displayClientMessage(Component.translatable("invisibility.heroesevolved.exhausted").withStyle(ChatFormatting.GRAY), true);
+                    unfade(p); continue;
+                }
+                fade.spent += cost;
+                if (fade.spent >= 1) { MasteryService.awardEnergySpent(p, (int) fade.spent); fade.spent -= (int) fade.spent; }
+            }
             double amount = moving ? p.isSprinting() ? .45 + .1 * (6 - level)
                     : p.isShiftKeyDown() ? -.15 : .06 * (6 - level) : -.8;
             if (amount > 0 && moving && !p.isSprinting() && SkillTreeService.has(p, InvisibilitySkills.QUIET_LIGHT)) amount *= .5;
