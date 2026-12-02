@@ -51,7 +51,13 @@ public final class TemporaryBlocks {
     }
 
     static boolean freezeSolid(ServerLevel level, BlockPos pos, int durationTicks, ServerPlayer player) {
-        return place(level, pos, CryoBridge.state(FrostConstructBlock.Form.SURFACE), durationTicks, player, true);
+        return freezeSolid(level, pos, FrostConstructBlock.Form.SURFACE, durationTicks, player);
+    }
+
+    /** {@code form} keeps a slab's height: a frozen bottom slab is the low half of frost, not a full block. */
+    static boolean freezeSolid(ServerLevel level, BlockPos pos, FrostConstructBlock.Form form, int durationTicks,
+                               ServerPlayer player) {
+        return place(level, pos, CryoBridge.state(form), durationTicks, player, true);
     }
 
     private static boolean place(ServerLevel level, BlockPos pos, BlockState state, int durationTicks,

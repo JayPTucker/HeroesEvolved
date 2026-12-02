@@ -25,6 +25,10 @@ obsidian. What the player sees is in [docs/cryokinesis.md](../../../docs/cryokin
 - **Ask permission once, when the block changes.** Building cold checks only `mayBuild`, `mayInteract` and the world
   border; the break event fires inside `TemporaryBlocks.freezeSolid` / `WorldMutationPolicy.place` at the change. A
   refusal is remembered for the contact timeout, so a protected wall isn't asked again every pulse.
+- **Part blocks freeze into the frost form that keeps their height.** Only full cubes used to freeze, so stairs never
+  did (Trello, November 2026). `TerrainFrost.frozenForm` is the one answer: full blocks and stairs become `SURFACE`, a
+  bottom slab `LOW`, a top slab `DECK`; anything thinner (fences, panes, doors, whose other half would pop off) is
+  null and skipped. `TemporaryBlocks.freezeSolid` takes the form; the saved original brings the exact state back.
 - **Hitting liquids.** Ice Blast and Crystal Lance trace with `ClipContext.Fluid.ANY`; TaCZ rounds get it through
   `mixin/CryoCarbineBulletMixin` (the Freeze Gun's cold pulses only; its saved gun id is still `cold_gun`).
 - **Photographs:** `tools/terrain-frost-preview.init.gradle` (`uitest/TerrainFrostPreview`, flag

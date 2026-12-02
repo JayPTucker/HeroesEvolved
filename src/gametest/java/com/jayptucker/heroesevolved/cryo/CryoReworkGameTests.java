@@ -303,6 +303,47 @@ public final class CryoReworkGameTests {
         });
     }
 
+    /** Stairs used to be skipped because they aren't a full block (Trello, November 2026). */
+    @GameTest(template = "rewind_empty", batch = "cryo.rework_terrain_shapes")
+    public static void stairsAndSlabsFreezeAndThawBackAsTheyWere(GameTestHelper h) {
+        ServerPlayer caster = player(h, 3, true);
+        var level = h.getLevel();
+        BlockPos stair = h.absolutePos(new BlockPos(2, 3, 6)), slab = h.absolutePos(new BlockPos(6, 3, 6)),
+                topSlab = h.absolutePos(new BlockPos(10, 3, 6)), fence = h.absolutePos(new BlockPos(6, 3, 10));
+        var stairState = Blocks.STONE_STAIRS.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.EAST)
+                .setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP);
+        var slabState = Blocks.STONE_SLAB.defaultBlockState();
+        var topState = Blocks.STONE_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+                net.minecraft.world.level.block.state.properties.SlabType.TOP);
+        level.setBlockAndUpdate(stair, stairState);
+        level.setBlockAndUpdate(slab, slabState);
+        level.setBlockAndUpdate(topSlab, topState);
+        level.setBlockAndUpdate(fence, Blocks.OAK_FENCE.defaultBlockState());
+        try {
+            for (BlockPos pos : List.of(stair, slab, topSlab, fence)) {
+                var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, -.5), Direction.NORTH, pos, false);
+                for (int i = 0; i < 4; i++) TerrainFrost.projectile(level, hit, caster, true);
+            }
+            var frozenStair = level.getBlockState(stair);
+            h.assertTrue(FrostConstructBlock.isFrost(frozenStair)
+                    && frozenStair.getValue(FrostConstructBlock.FORM) == FrostConstructBlock.Form.SURFACE,
+                    "Sustained cold freezes stairs into a block of frost: " + frozenStair);
+            h.assertTrue(level.getBlockState(slab).getValue(FrostConstructBlock.FORM) == FrostConstructBlock.Form.LOW,
+                    "A bottom slab freezes into the low half, so the floor keeps its height");
+            h.assertTrue(level.getBlockState(topSlab).getValue(FrostConstructBlock.FORM) == FrostConstructBlock.Form.DECK,
+                    "A top slab freezes into the high half");
+            h.assertTrue(level.getBlockState(fence).is(Blocks.OAK_FENCE), "A thin block like a fence is left alone");
+            for (BlockPos pos : List.of(stair, slab, topSlab)) TemporaryBlocks.restore(level, pos, null);
+            h.assertTrue(level.getBlockState(stair) == stairState, "Thawed stairs face the way they did: " + level.getBlockState(stair));
+            h.assertTrue(level.getBlockState(slab) == slabState && level.getBlockState(topSlab) == topState,
+                    "Thawed slabs come back as they were");
+            h.succeed();
+        } finally {
+            clean(caster);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "cryo.rework_terrain_fade", timeoutTicks = 160)
     public static void partialColdGradesAcrossThePatchAndFades(GameTestHelper h) {
         ServerPlayer caster = player(h, 3, true);

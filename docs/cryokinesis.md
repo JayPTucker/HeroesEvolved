@@ -56,12 +56,20 @@ Crystal Lance and Frost Armor shards also spread cold on impact. A Lance adds th
 much as a shard. Unfinished frost and its cracks fade four seconds after the last cold hit,
 and the block starts again from nothing.
 
-Full solid blocks turn into brittle ice you can break by hand. Break it within twelve
+Solid blocks turn into brittle ice you can break by hand. Break it within twelve
 seconds to clear the block, or let it thaw back into its original material. The ice
 yields no drops. Water turns into ordinary ice, and lava cools into obsidian. World
 protection applies to terrain changes. Unbreakable blocks, blocks with inventories and
-waterlogged blocks are ineligible. Only full blocks freeze: slabs, stairs, fences and other part-blocks
-do not.
+waterlogged blocks are ineligible.
+
+| Block | Freezes into |
+| --- | --- |
+| Full blocks and stairs | a full block of ice (the ice fills the step) |
+| A bottom slab | the bottom half, so a floor of slabs is walked on at the same height |
+| A top slab | the top half |
+| Fences, walls, panes, doors and other thin blocks | nothing: they are left alone |
+
+A thawed stair or slab comes back exactly as it was, facing the same way.
 
 ## Heat absorption
 
