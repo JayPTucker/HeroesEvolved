@@ -284,7 +284,7 @@
   "cryo.heroesevolved.reactor_cooling": "Cooling %s · %s%% stabilized · %s%% Core",
   "cryo.heroesevolved.reactor_stable": "%s is stable.",
   "cryo.heroesevolved.meltdown_cooling": "Cooling %s · %s%% stabilized",
-  "action.heroesevolved.cryo_frost_bolt.desc": "Hold to blast ice from both palms. Build Frost, extinguish Pyrokinesis flames, and cool an unstable radioactive player or a villager in meltdown. Absorbed heat restores stamina and can empower Crystal Prison's shatter.",
+  "action.heroesevolved.cryo_frost_bolt.desc": "Hold to blast ice from both palms. Build Frost, extinguish Pyrokinesis flames, put out a creeper's fuse or primed TNT, freeze arrows out of the air, and cool an unstable radioactive player or a villager in meltdown. Absorbed heat restores stamina and can empower Crystal Prison's shatter.",
   "action.heroesevolved.cryo_flash_freeze": "Glacial Sculpt",
   "action.heroesevolved.cryo_flash_freeze.desc": "Grow an aimed wall of ice. Hold Shift for a ramp; aim at your owned ice to reshape it for 8 stamina, once every 2 seconds. Melting restores the original terrain.",
   "action.heroesevolved.cryo_ice_wall": "Glacier Ride",

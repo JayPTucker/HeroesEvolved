@@ -53,7 +53,7 @@ import java.util.function.Consumer;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class CryoReworkGameTests {
-    private static ServerPlayer player(GameTestHelper h, int x, boolean cryo) {
+    static ServerPlayer player(GameTestHelper h, int x, boolean cryo) {
         return player(h, x, cryo, packet -> {});
     }
 
@@ -93,12 +93,12 @@ public final class CryoReworkGameTests {
         t.setNoAi(true); t.setNoGravity(true); t.setPersistenceRequired();
         t.setPos(p.position().add(0, 0, distance)); h.getLevel().addFreshEntity(t); return t;
     }
-    private static void aim(ServerPlayer p, Vec3 point) {
+    static void aim(ServerPlayer p, Vec3 point) {
         Vec3 delta = point.subtract(p.getEyePosition());
         p.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
         p.setXRot((float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance())));
     }
-    private static void clean(ServerPlayer... players) {
+    static void clean(ServerPlayer... players) {
         for (ServerPlayer p : players) { CryoService.stopAll(p); p.discard(); }
     }
 

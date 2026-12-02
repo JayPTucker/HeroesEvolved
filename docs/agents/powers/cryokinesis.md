@@ -25,6 +25,17 @@ obsidian. What the player sees is in [docs/cryokinesis.md](../../../docs/cryokin
 - **Ask permission once, when the block changes.** Building cold checks only `mayBuild`, `mayInteract` and the world
   border; the break event fires inside `TemporaryBlocks.freezeSolid` / `WorldMutationPolicy.place` at the change. A
   refusal is remembered for the contact timeout, so a protected wall isn't asked again every pulse.
+- **Fire on a mob's body is put out by the cold, not the other way round.** `CryoService.tick` used to zero a chilled
+  creature's cold whenever it was on fire, and the sun relights undead every tick, so skeletons by day never froze
+  (Trello, November 2026). Only lava, a fire block or a burning player (a Pyrokinetic's flames) melts it now
+  (`meltsCold`); anything else is cleared for 2 cold a tick. `immune` asks the entity type's freeze-immune tag for
+  mobs: vanilla `canFreeze` also counts one leather piece, which mobs spawn wearing.
+- **Cold puts fuses out.** `CryoService.coolFuse` (from `chill` and `freezeSolid`) clears a creeper's lit fuse
+  (`CreeperSwellAccess.heroesEvolved$ignited`, a static accessor) and runs the swell back by the cold added; a
+  chilled creeper's fuse is held out every tick. Ice Blast's stream catches what crosses it every tick, not every
+  pulse (`CryoBlastService.freezeShots`, within `CATCH_RADIUS` of its line): primed TNT is doused (`douse`, dropped
+  as an item), enemy arrows stop and lose their damage, fireballs go out. Allies' and the caster's shots pass.
+  Tests: `cryo/CryoHazardGameTests`.
 - **Part blocks freeze into the frost form that keeps their height.** Only full cubes used to freeze, so stairs never
   did (Trello, November 2026). `TerrainFrost.frozenForm` is the one answer: full blocks and stairs become `SURFACE`, a
   bottom slab `LOW`, a top slab `DECK`; anything thinner (fences, panes, doors, whose other half would pop off) is

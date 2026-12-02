@@ -120,6 +120,8 @@ public final class CryoBlastService {
             if (pulse) MasteryService.awardEnergySpent(player, cost);
             boolean cooling = coolReactor(stream, reactor, critical, pulse);
             if (pulse) applyPulse(stream, contact, cooling);
+            // Every tick, not every pulse: an arrow crosses the stream in a tick or two.
+            absorb(stream, freezeShots(stream, contact.end));
             if ((age - 2) % 3 == 0) {
                 float style = cooling ? 2 : contact.target != null || contact.block.getType() == HitResult.Type.BLOCK ? 1 : .5F;
                 SetPiecePayload.send(stream.level, Piece.CRYO_BLAST, player.getEyePosition(), contact.end, style, player);
@@ -238,6 +240,60 @@ public final class CryoBlastService {
         absorb(stream, absorbed);
         if (contact.target != null || contact.block.getType() != HitResult.Type.BLOCK) return;
         TerrainFrost.blast(stream.level, contact.block, player);
+    }
+
+    /** How close to the stream's line a shot or a fuse must pass to be caught by it. */
+    static final double CATCH_RADIUS = 1.1;
+
+    /**
+     * What the stream catches in flight: arrows freeze and drop out of the air, blaze and ghast fireballs are put out,
+     * and primed TNT is doused (the creeper's own fuse is put out by its chill). Returns the heat drawn out.
+     */
+    private static int freezeShots(Stream stream, Vec3 end) {
+        Vec3 start = stream.owner.getEyePosition();
+        AABB around = new AABB(start, end).inflate(CATCH_RADIUS + 3);
+        int heat = 0;
+        for (var shot : stream.level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, around,
+                shot -> shot.isAlive() && shot.getOwner() != stream.owner
+                        && !(shot.getOwner() instanceof LivingEntity shooter && FlightSkillService.isFriend(stream.owner, shooter)))) {
+            Vec3 motion = shot.getDeltaMovement();
+            if (motion.lengthSqr() < .01 || !crosses(start, end, shot.position(), motion)) continue;
+            if (shot instanceof net.minecraft.world.entity.projectile.Fireball fireball) {
+                Vec3 at = fireball.position();
+                fireball.discard();
+                SetPiecePayload.send(stream.level, Piece.CRYO_QUENCH, at, at, .9F, null);
+                stream.level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, .8F, 1.1F);
+                heat += 4;
+            } else if (shot instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+                    && !(shot instanceof net.minecraft.world.entity.projectile.ThrownTrident)) {
+                // Frozen in the air: it stops dead, drops, and can't hurt anyone it lands on.
+                arrow.setBaseDamage(0);
+                arrow.setCritArrow(false);
+                arrow.setDeltaMovement(motion.multiply(.02, 0, .02).add(0, -.05, 0));
+                arrow.hurtMarked = true;
+                Vec3 at = arrow.position();
+                SetPiecePayload.send(stream.level, Piece.CRYO_QUENCH, at, at, .5F, null);
+                stream.level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_HIT, SoundSource.PLAYERS, .6F, 1.6F);
+            }
+        }
+        for (var tnt : stream.level.getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, around,
+                tnt -> crosses(start, end, tnt.position().add(0, .5, 0), Vec3.ZERO)))
+            if (CryoService.douse(tnt)) heat += 8;
+        return heat;
+    }
+
+    /** Whether something at {@code at}, moving {@code motion} this tick, passes within reach of the stream. */
+    static boolean crosses(Vec3 from, Vec3 to, Vec3 at, Vec3 motion) {
+        for (int i = 0; i <= 4; i++)
+            if (distanceToSegment(at.add(motion.scale(i / 4.0)), from, to) <= CATCH_RADIUS) return true;
+        return false;
+    }
+
+    private static double distanceToSegment(Vec3 point, Vec3 from, Vec3 to) {
+        Vec3 span = to.subtract(from);
+        double length = span.lengthSqr();
+        double k = length < 1.0E-6 ? 0 : Math.clamp(point.subtract(from).dot(span) / length, 0, 1);
+        return point.distanceTo(from.add(span.scale(k)));
     }
 
     private static int snuffFire(Stream stream, Vec3 end) {

@@ -130,10 +130,18 @@ public final class CryoGameTests {
             helper.assertTrue(creeper.getSwelling(1) == 0, "The actual creeper fuse must pause");
             helper.assertTrue(!creeper.isNoAi(), "AI flag must remain intact");
         });
+        int[] ticked = new int[1];
         helper.runAfterDelay(50, () -> {
             try {
                 helper.assertTrue(!CryoService.isFrozen(creeper), "Timed freeze must thaw");
-                helper.assertTrue(creeper.getSwelling(1) > 0, "Mob simulation must resume after thaw");
+                // The cold put the fuse out (Trello, November 2026): it thaws unlit, with its swell back at nothing.
+                helper.assertTrue(!creeper.isIgnited() && creeper.getSwelling(1) == 0, "Freezing puts a creeper's fuse out");
+                ticked[0] = creeper.tickCount;
+            } catch (RuntimeException e) { remove(player, creeper); throw e; }
+        });
+        helper.runAfterDelay(55, () -> {
+            try {
+                helper.assertTrue(creeper.tickCount > ticked[0], "Mob simulation must resume after thaw");
                 helper.succeed();
             } finally { remove(player, creeper); }
         });

@@ -102,13 +102,21 @@ public final class CryoService {
                 caster == null ? null : caster.getUUID()));
         target.setTicksFrozen(amount);
         slow(target, amount);
+        coolFuse(target, ticks);
         CryoTechniqueService.shareFrost(caster, target, ticks);
         if (amount >= target.getTicksRequiredToFreeze() && !target.getType().is(Tags.EntityTypes.BOSSES))
             freezeSolid(target, target instanceof ServerPlayer ? 45 : 80, caster);
     }
 
+    /**
+     * Cold-immune creatures (strays, polar bears, snow golems) and Cryokinetics shrug it off. Leather only shields a
+     * player: vanilla's {@code canFreeze} also lets one leather boot make any mob immune, and skeletons and zombies
+     * spawn wearing it.
+     */
     private static boolean immune(LivingEntity target) {
-        return !target.canFreeze() || target instanceof ServerPlayer player
+        boolean resists = target instanceof net.minecraft.world.entity.player.Player ? !target.canFreeze()
+                : target.isSpectator() || target.getType().is(net.minecraft.tags.EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
+        return resists || target instanceof ServerPlayer player
                 && !EclipseService.arePowersSuppressed(player)
                 && PlayerAbilityService.getData(player).ability(ModAbilities.CRYOKINESIS_ID)
                 .filter(progress -> progress.isUnlocked()).isPresent();
@@ -121,6 +129,53 @@ public final class CryoService {
         if (amount > 0) movement.addTransientModifier(new AttributeModifier(CHILL_SLOW,
                 -Math.min(0.7, 0.15 + 0.5 * amount / target.getTicksRequiredToFreeze()),
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    private static boolean meltsCold(LivingEntity target) {
+        return target.isInLava() || target.level().getBlockStatesIfLoaded(target.getBoundingBox().deflate(1.0E-3))
+                .anyMatch(state -> state.is(net.minecraft.tags.BlockTags.FIRE));
+    }
+
+    /**
+     * Cold puts a creeper's fuse out: a lit fuse (flint and steel) goes dark and the swell runs back by the cold
+     * added, so one good pulse of Ice Blast undoes a creeper that has started to hiss. Freezing it solid undoes all of it.
+     */
+    static void coolFuse(LivingEntity target, int cold) {
+        if (!(target instanceof net.minecraft.world.entity.monster.Creeper creeper)) return;
+        var fuse = (com.jayptucker.heroesevolved.mixin.CreeperSwellAccess) creeper;
+        boolean burning = creeper.isIgnited() || fuse.heroesEvolved$swell() > 0;
+        creeper.getEntityData().set(com.jayptucker.heroesevolved.mixin.CreeperSwellAccess.heroesEvolved$ignited(), false);
+        if (cold >= fuse.heroesEvolved$swell()) com.jayptucker.heroesevolved.intro.Danger.rewind(creeper);
+        else {
+            fuse.heroesEvolved$setSwell(fuse.heroesEvolved$swell() - cold);
+            creeper.setSwellDir(-1);
+        }
+        if (burning && creeper.level() instanceof ServerLevel level) {
+            Vec3 center = creeper.getBoundingBox().getCenter();
+            com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, com.jayptucker.heroesevolved.styles.Piece.CRYO_QUENCH,
+                    center, center, .8F, creeper);
+            level.playSound(null, creeper.getX(), creeper.getY(), creeper.getZ(), SoundEvents.FIRE_EXTINGUISH,
+                    SoundSource.HOSTILE, .7F, 1.4F);
+        }
+    }
+
+    /**
+     * Primed TNT caught in the cold: the fuse goes out and the block drops, whole, where it was. For Ice Blast's
+     * stream; returns whether it was put out.
+     */
+    static boolean douse(net.minecraft.world.entity.item.PrimedTnt tnt) {
+        if (!tnt.isAlive() || !(tnt.level() instanceof ServerLevel level)) return false;
+        Vec3 at = tnt.position();
+        tnt.discard();
+        var block = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y + .2, at.z,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TNT));
+        block.setDeltaMovement(Vec3.ZERO);
+        level.addFreshEntity(block);
+        Vec3 center = at.add(0, .5, 0);
+        com.jayptucker.heroesevolved.network.SetPiecePayload.send(level, com.jayptucker.heroesevolved.styles.Piece.CRYO_QUENCH,
+                center, center, 1, null);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .9F, 1.2F);
+        return true;
     }
 
     public static boolean isApplyingColdDamage() { return coldDamageDepth > 0; }
@@ -226,6 +281,7 @@ public final class CryoService {
             mob.setTarget(null);
             mob.getNavigation().stop();
         }
+        coolFuse(target, Integer.MAX_VALUE);
         target.clearFire();
         target.setTicksFrozen(Math.max(160, target.getTicksRequiredToFreeze()));
         target.invulnerableTime = 0;
@@ -655,8 +711,21 @@ public final class CryoService {
                 continue;
             }
             long now = target.level().getGameTime();
-            if (target.isOnFire()) entry.amount = 0;
-            else if (now - entry.lastApplied > 40) entry.amount = Math.max(0, entry.amount - 3);
+            if (target.isOnFire()) {
+                // Lava, a fire block or a burning player's own flames melt the cold at once. Anything else burning on a
+                // creature (a skeleton or zombie in daylight, a flaming arrow) is put out by it at a little cost: the
+                // sun used to wipe the cold every tick, so undead in daylight could never be frozen.
+                if (target instanceof net.minecraft.world.entity.player.Player || meltsCold(target)) entry.amount = 0;
+                else {
+                    target.clearFire();
+                    entry.amount = Math.max(0, entry.amount - 2);
+                }
+            } else if (now - entry.lastApplied > 40) entry.amount = Math.max(0, entry.amount - 3);
+            // A chilled creeper's fuse won't catch, even lit again: its swell only runs down while the cold lasts.
+            if (entry.amount > 0 && target instanceof net.minecraft.world.entity.monster.Creeper creeper) {
+                creeper.getEntityData().set(com.jayptucker.heroesevolved.mixin.CreeperSwellAccess.heroesEvolved$ignited(), false);
+                creeper.setSwellDir(-1);
+            }
             target.setTicksFrozen(entry.amount);
             if (entry.amount == 0) {
                 slow(target, 0);

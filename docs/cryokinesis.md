@@ -34,6 +34,21 @@ held indefinitely, and cold-immune creatures resist the freeze.
   clearly: the ice is round the mouth, not the mind.
 - The caster and allies are excluded from the deliberate hostile shatter burst.
 
+## Cold against fuses, flames and shots
+
+- **Creepers.** Cold puts a creeper's fuse out. One pulse of Ice Blast runs a hissing creeper's fuse back to nothing
+  and snuffs a fuse lit with flint and steel; while it stays chilled its fuse can't catch again. Freezing it solid
+  puts the fuse out for good.
+- **Primed TNT** caught in the Ice Blast stream goes out and drops as a block of TNT where it was.
+- **Arrows** fired by enemies freeze as they cross the stream: they stop dead and drop, and can't hurt anyone they
+  fall on. Blaze and ghast fireballs are put out. Your own and your allies' shots pass through.
+- **Undead in daylight still freeze.** Burning in sunlight (or from a flaming arrow) used to melt the cold every
+  tick, so skeletons and zombies by day never froze. Now the cold puts that fire out at a small cost. Lava or
+  standing in fire still melts it at once.
+- **Leather doesn't protect a mob.** Vanilla lets one piece of leather armour make anything immune to freezing, and
+  skeletons and zombies spawn wearing it. Against a Cryokinetic it only protects players. Cold-immune creatures
+  (strays, polar bears, snow golems) still resist.
+
 ## Freezing terrain
 
 Hold **Ice Blast** or the **Freeze Gun** on a surface. A patch
