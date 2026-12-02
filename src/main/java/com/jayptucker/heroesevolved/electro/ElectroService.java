@@ -659,9 +659,16 @@ public final class ElectroService {
         Vec3 direction = Vec3.directionFromRotation(0, player.getYRot());
         double maximumDistance = AbilityRanges.ranged(10 + powerLevel) * (over ? 1.6 : 1);
         Vec3 start = player.position();
+        // The bolt runs along the ground. Ridden mid-jump, it starts from the ground under you.
+        Vec3 grounded = settle(player, start);
+        if (grounded == null) return false;
         Vec3 end = start;
         List<Vec3> route = new ArrayList<>();
         route.add(start);
+        if (grounded.distanceToSqr(start) > 1e-6) {
+            appendPoint(route, grounded);
+            end = grounded;
+        }
         Vec3 step = direction.scale(.5);
         for (double distance = .5; distance <= maximumDistance; distance += .5) {
             Vec3 next = end.add(step);
@@ -678,8 +685,12 @@ public final class ElectroService {
                 appendPoint(route, ledge);
                 next = ledge.add(step);
             }
+            // Down slopes and off steps with the ground; at the edge of a deeper drop, the ride ends.
+            Vec3 landed = settle(player, next);
+            if (landed == null) break;
             appendPoint(route, next);
-            end = next;
+            appendPoint(route, landed);
+            end = landed;
         }
         if (end.distanceToSqr(start) < 1) return false;
         if (over) spendOvercharge(player);
@@ -730,6 +741,24 @@ public final class ElectroService {
             shock(owner, entity, 2.0F + scar.powerLevel);
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
         }
+    }
+
+    /**
+     * The ground under {@code point} within {@link ElectroGeometry#RIDE_DROP}, to a hundredth of a block, or null over a
+     * deeper drop (or water too deep to stand in).
+     */
+    private static Vec3 settle(ServerPlayer player, Vec3 point) {
+        Vec3 fell = SpeedService.sweptFrom(player, point, new Vec3(0, -ElectroGeometry.RIDE_DROP, 0),
+                p -> EntityCarryService.canTravelTo(player, p), true);
+        if (fell.y <= point.y - ElectroGeometry.RIDE_DROP + 1e-6) return null;
+        // The sweep moves in quarter blocks: close the last gap to the floor.
+        double low = fell.y - .25, high = fell.y;
+        for (int i = 0; i < 6; i++) {
+            double middle = (low + high) / 2;
+            if (SpeedService.safe(player, new Vec3(fell.x, middle, fell.z))) high = middle;
+            else low = middle;
+        }
+        return new Vec3(fell.x, high, fell.z);
     }
 
     private static boolean clearLeg(ServerPlayer player, Vec3 from, Vec3 to) {

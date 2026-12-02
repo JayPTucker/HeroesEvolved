@@ -232,6 +232,30 @@ public final class ElectroGameTests {
         } finally { ElectroService.forget(p); }
     }
 
+    /** The ride ran level from where you stood, so off a step or mid-jump it left you hanging in the air (Trello). */
+    @GameTest(template = "rewind_empty", batch = "electro.ride_ground")
+    public static void rideTheLightningStaysOnTheGround(GameTestHelper h) {
+        var level = h.getLevel();
+        // A ledge two blocks high (z 0 to 5), the floor below it, and a wall at z 10 to end the ride inside the plot.
+        for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 1, 0)), h.absolutePos(new BlockPos(11, 1, 11))))
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 2, 0)), h.absolutePos(new BlockPos(11, 3, 5))))
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 2, 10)), h.absolutePos(new BlockPos(11, 5, 10))))
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        ServerPlayer p = player(h, 4);
+        // Mid-jump, half a block over the ledge.
+        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 4, 3))).add(0, .5, 0));
+        double floor = h.absolutePos(new BlockPos(0, 2, 0)).getY();
+        try {
+            h.assertTrue(ElectroService.rideTheLightning(p, 4), "The ride runs off the ledge");
+            Vec3 end = p.position();
+            h.assertTrue(end.z > h.absolutePos(new BlockPos(3, 2, 8)).getZ(), "It carries on along the floor below, to " + end);
+            h.assertTrue(Math.abs(end.y - floor) < .05, "It ends standing on the floor, not in the air: y " + end.y + ", floor " + floor);
+            h.succeed();
+        } finally { ElectroService.forget(p); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "electro.ride_corridor")
     public static void rideOnlyShocksAlongTheTravelledCorridor(GameTestHelper h) {
         ServerPlayer p = player(h, 4);

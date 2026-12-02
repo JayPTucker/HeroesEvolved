@@ -48,6 +48,10 @@ match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
   returns false (nothing to stop) the normal activation runs with `modifierHeld`. Chain Lightning records Shift at press
   (`Hold.off`) for the tap's release; Ride the Lightning reads it in `activate` and tries Counterweight first. Both still
   pay their own cost and cooldown.
+- **A ground move settles every step.** Ride the Lightning stepped level from where you stood, so off a ledge or
+  mid-jump it ended in the air (Trello, November 2026). `ElectroService.settle` sweeps each half-block step down to the
+  floor within `ElectroGeometry.RIDE_DROP` (then closes the last quarter block by bisection with `SpeedService.safe`) and
+  ends the ride at a deeper drop. Copy it for any dash that should stay on the ground.
 - **Work a device the way a hand would.** `ElectroMachines.permitted` checks build rights, height, border,
   `mayInteract` and posts a `RightClickBlock` (claim mods cancel it). It never posts a `BreakEvent`, which the old
   Technopathy did through `WorldMutationPolicy.canEdit` (that records echoes and mirrors snapshots). Doors are worked

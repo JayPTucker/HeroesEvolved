@@ -12,6 +12,8 @@ import net.minecraft.world.phys.Vec3;
 public final class ElectroGeometry {
     public static final int STRIKE_DELAY = 16, SURGE_TICKS = 30, SCAR_TICKS = 60, ORB_PRIME = 6;
     public static final double STRIKE_RADIUS = 3.5, RIDE_RADIUS = 1.15, SCAR_RADIUS = .9;
+    /** Ride the Lightning runs along the ground: it follows a drop this deep, and stops at the edge of a deeper one. */
+    public static final double RIDE_DROP = 4.5;
 
     private ElectroGeometry() {}
 

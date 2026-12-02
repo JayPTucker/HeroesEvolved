@@ -259,7 +259,7 @@
   "action.heroesevolved.electro_thunderstrike": "Thunderstrike",
   "action.heroesevolved.electro_thunderstrike.desc": "Mark a spot for a lightning strike. Overcharge calls three separately marked strikes. Striking water shocks exposed foes in the water nearby.",
   "action.heroesevolved.electro_ride_the_lightning": "Ride the Lightning",
-  "action.heroesevolved.electro_ride_the_lightning.desc": "Become a bolt and reappear down the line, shocking what you pass. The ground you crossed stays live for three seconds. With Counterweight, Shift + Ride aimed at iron, copper, chain, a rail or your lattice anchor hauls you to it instead.",
+  "action.heroesevolved.electro_ride_the_lightning.desc": "Become a bolt and run along the ground, shocking what you pass: up short ledges, down slopes and steps, stopping at the edge of a big drop. The ground you crossed stays live for three seconds. With Counterweight, Shift + Ride aimed at iron, copper, chain, a rail or your lattice anchor hauls you to it instead.",
   "action.heroesevolved.electro_storm_surge": "Storm Surge",
   "action.heroesevolved.electro_storm_surge.desc": "Gather the storm for a moment and a half, then release it at everything around you. Spends all your Charge for extra damage. Far stronger in a storm; Shift + key cancels.",
   "ability.heroesevolved.telekinesis": "Telekinesis",
