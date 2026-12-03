@@ -142,6 +142,8 @@ and **throws whoever stands just past the ring away**. The spot is fixed when yo
 ## Rules and tuning
 
 Meteor Drop and Tempest respect solid cover and allies. They never break blocks or start fires.
+Wind puts fire out: flying fast through fire (faster than a sprint) blows it out, and the flames it lit on you,
+and a Tempest puts out fire round its foot.
 Maneuvers cannot overwrite each other. The landing cushion from a dive expires after the maneuver.
 A canceled wind-up keeps its original stamina cost and cooldown; releasing
 Skyburst never charges a second activation cost. Running out of stamina ends sustained flight

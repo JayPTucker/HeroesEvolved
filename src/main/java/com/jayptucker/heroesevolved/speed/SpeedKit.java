@@ -299,7 +299,9 @@ public final class SpeedKit {
             double floor = CycloneGeometry.floor(c.level, flat.x, flat.z, c.center.y);
             if (Double.isNaN(floor) || floor - at.y > CycloneGeometry.STEP + 1e-6) return null;
             Vec3 step = new Vec3(flat.x, floor, flat.z);
-            if (!SpeedService.safe(p, step)) return null;
+            // Fire on the path is blown out by the laps' wind rather than ending them.
+            if (!SpeedService.safe(p, step) && (com.jayptucker.heroesevolved.ability.service.Elements.blowOut(p, c.level,
+                    p.getBoundingBox().move(step.subtract(p.position())), 4) == 0 || !SpeedService.safe(p, step))) return null;
             at = step;
         }
         return at;
@@ -435,6 +437,10 @@ public final class SpeedKit {
                 p.fallDistance = 0;
             }
             if (c.tornado >= 0) twister(c, now); else if (vacuum(c)) vacuumRing(c, age); else ring(c, age);
+            // The wind of the laps (or the airless vacuum) puts out fire inside the ring; a risen tornado does its own.
+            if (c.tornado < 0 && age % 5 == 0)
+                com.jayptucker.heroesevolved.ability.service.Elements.blowOut(p, c.level,
+                        com.jayptucker.heroesevolved.ability.service.Elements.groundRing(c.center, CYCLONE_RADIUS + 1), 24);
             if (mode(c) != c.sentMode) status(c);
             if (age % 20 == 0 && age > 0) sync(c, now, false);
             // The rush of the laps: quicker, louder and higher the faster they run.

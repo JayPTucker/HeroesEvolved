@@ -269,6 +269,10 @@ public final class FlightService {
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
+    /** Where each flier was last tick, for the wind of their flight. */
+    private record Rushed(Vec3 at, long tick) {}
+    private static final java.util.Map<java.util.UUID, Rushed> RUSHED = new java.util.HashMap<>();
+
     public static void tick(ServerPlayer player) {
         PlayerFlightData flightData = player.getData(
                 ModDataAttachments.PLAYER_FLIGHT.get()
@@ -287,6 +291,11 @@ public final class FlightService {
         if (!flightData.sessionActive()) {
             return;
         }
+        // The wind of a fast flight blows out the fire it passes through (Trello, November 2026).
+        long rushTick = player.serverLevel().getGameTime();
+        Rushed was = RUSHED.put(player.getUUID(), new Rushed(player.position(), rushTick));
+        if (was != null && was.tick() == rushTick - 1)
+            com.jayptucker.heroesevolved.ability.service.Elements.rush(player, was.at(), player.position());
         if (com.jayptucker.heroesevolved.ability.service.PowerRules.immobilized(player)) {
             FlightDynamicsService.forget(player);
             cancelCyclone(player);

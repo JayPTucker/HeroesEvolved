@@ -45,6 +45,13 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   a tornado has risen ([flight.md](flight.md), "Sound and feel"). Tornado windup is 190 ticks;
   tap duration stays 60, and the longer windup does not add eight seconds of ring damage. Test inflow with horizontal
   distance: measuring 3D distance counted the funnel's successful lift as failed pulling (`SpeedRunGameTests`).
+- **Wind puts fire out, in one place.** `ability/service/Elements.blowOut(owner, level, box, limit)` removes fire
+  blocks (break event only at a real fire, like Cryo's `snuffFire`); `rush(player, from, to)` is a body moving faster
+  than `RUSH` (0.4 a tick) through fire, called by `SpeedService.tickRunner` and `FlightService.tick` (which keeps
+  last tick's position in `RUSHED`); `groundRing` is the box under a ring, used by the Cyclone every five ticks and by
+  `TornadoWind.blow` (so a speed tornado, Flight's Tempest and Hydro's Maelstrom all do it). `SpeedKit.lap` blows out
+  fire on the path before treating it as a wall (Trello, November 2026). Tests: `CycloneSpeedGameTests`
+  (`rushingThroughFireBlowsItOut`, `aCycloneBlowsOutFireInItsRing`).
 - **Laps follow the ground, and both sides find it the same way.** The ring used to run level at the eye's height,
   so a single block on the path was a wall and ended it (Trello, December 2026). `CycloneGeometry.floor(level, x, z,
   base)` asks only blocks for the floor nearest the ring's height within `STEP` (2) up or down, `base` over a deeper

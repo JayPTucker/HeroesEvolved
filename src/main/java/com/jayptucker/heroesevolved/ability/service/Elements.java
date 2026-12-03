@@ -17,7 +17,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -47,6 +49,45 @@ public final class Elements {
     private static final Set<UUID> SNUFFED = new HashSet<>();
 
     private Elements() {}
+
+    /** How fast a body must go, blocks a tick, for its wind to put fire out (a vanilla sprint is under 0.3). */
+    public static final double RUSH = .4;
+
+    /**
+     * Wind puts fire out: fire blocks in {@code box} are blown out with a hiss and a puff of smoke, at most
+     * {@code limit} a call, where {@code owner} may change blocks. A speedster's run, a flier's rush, a Cyclone and a
+     * tornado all ask here (Trello, November 2026). Returns how many went out.
+     */
+    public static int blowOut(ServerPlayer owner, ServerLevel level, AABB box, int limit) {
+        int out = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+                BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+            if (out >= limit) break;
+            if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(BlockTags.FIRE)) continue;
+            // The break event is posted only here, at a real fire about to go out.
+            if (!com.jayptucker.heroesevolved.effects.WorldMutationPolicy.canEdit(owner, level, pos) || !level.removeBlock(pos, false)) continue;
+            if (out++ == 0) level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, .5F, 1.6F);
+            level.sendParticles(ParticleTypes.SMOKE, pos.getX() + .5, pos.getY() + .3, pos.getZ() + .5, 4, .25, .15, .25, .03);
+        }
+        return out;
+    }
+
+    /** The ground under a ring of wind round {@code center}, {@code radius} out: what a Cyclone or tornado blows out. */
+    public static AABB groundRing(Vec3 center, double radius) {
+        return new AABB(center.x - radius, center.y - 2, center.z - radius, center.x + radius, center.y + 3, center.z + radius);
+    }
+
+    /**
+     * A body rushing from {@code from} to {@code to} in one tick: fast enough ({@link #RUSH}), its wind blows out the
+     * fire it passes through, and the flames that fire lit on it. Speedsters running and fliers flying call it every tick.
+     */
+    public static void rush(ServerPlayer player, Vec3 from, Vec3 to) {
+        double distance = to.subtract(from).horizontalDistance();
+        if (distance < RUSH || distance > 16 || player.level() != player.serverLevel()) return;
+        AABB body = player.getBoundingBox();
+        AABB path = body.move(from.subtract(player.position())).minmax(body.move(to.subtract(player.position()))).inflate(.5, 0, .5);
+        if (blowOut(player, player.serverLevel(), path, 8) > 0) player.clearFire();
+    }
 
     /** The Nether (any ultra-warm dimension) boils water off before it can be gathered. */
     public static boolean dried(Entity entity) { return entity.level().dimensionType().ultraWarm(); }

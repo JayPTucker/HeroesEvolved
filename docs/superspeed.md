@@ -346,6 +346,9 @@ streak of lightning along the path; each strike flashes and rings on the body. *
 - The awakening has compact captions, rising amber arcs, a wind-ring release, and a non-damaging push to nearby enemies. It records completion through the existing intro history and does not forcibly launch the player into terrain.
 - An actively sprinting, moving speedster can move through Between Seconds and Still World. Standing still does not confer immunity. Selective Stasis remains a separate counter. Being frozen solid, suppression, death, riding, elytra flight, dimension changes, logout or power removal ends enhanced running.
 - Sylar notices successful activations normally. Once he learns Superspeed, his copied-power attack can rush through a checked path and strike at close range.
+- **Wind puts fire out.** Running through fire fast enough (well past a sprint) blows it out with a hiss and a puff
+  of smoke, along with the flames it lit on you. A Cyclone blows out fire inside its ring and on its path every
+  quarter second (a fire on the path no longer ends the laps), and a risen tornado puts out fire round its foot.
 - The one trip through time is Overrun, a minute back, for tier-5 runners only. Rewind, the time stop and the rest stay Time Manipulation's. No unrestricted phasing through protected buildings or bedrock.
 
 ## Safety and performance

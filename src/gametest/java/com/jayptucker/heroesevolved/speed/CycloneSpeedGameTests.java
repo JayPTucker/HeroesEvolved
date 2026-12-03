@@ -181,6 +181,43 @@ public final class CycloneSpeedGameTests {
         });
     }
 
+    /** Wind puts fire out (Trello, November 2026): a speedster rushing through it, and a Cyclone's ring. */
+    @GameTest(template = "cryo_rework_arena", timeoutTicks = 20, batch = "speed.fire.rush")
+    public static void rushingThroughFireBlowsItOut(GameTestHelper h) {
+        ServerPlayer p = runner(h);
+        BlockPos path = new BlockPos(18, 2, 16), walked = new BlockPos(16, 2, 20);
+        try {
+            h.setBlock(path, Blocks.FIRE);
+            h.setBlock(walked, Blocks.FIRE);
+            Vec3 start = p.position();
+            com.jayptucker.heroesevolved.ability.service.Elements.rush(p, start, start.add(3, 0, 0));
+            h.assertTrue(!h.getBlockState(path).is(Blocks.FIRE), "Fire on a speedster's path is blown out");
+            com.jayptucker.heroesevolved.ability.service.Elements.rush(p, start.add(0, 0, 3.8), start.add(0, 0, 4));
+            h.assertTrue(h.getBlockState(walked).is(Blocks.FIRE), "A walking pace doesn't put it out");
+            h.succeed();
+        } finally { done(p); }
+    }
+
+    @GameTest(template = "cryo_rework_arena", timeoutTicks = 40, batch = "speed.fire.cyclone")
+    public static void aCycloneBlowsOutFireInItsRing(GameTestHelper h) {
+        // One fire inside the ring and one right on the runner's path.
+        BlockPos inside = new BlockPos(19, 2, 16), onPath = new BlockPos(16, 2, 9);
+        h.setBlock(inside, Blocks.FIRE);
+        h.setBlock(onPath, Blocks.FIRE);
+        ServerPlayer p = runner(h);
+        try {
+            h.assertTrue(SpeedKit.cyclone(p, 5, true), "The Cyclone starts");
+        } catch (RuntimeException e) { done(p); throw e; }
+        h.runAfterDelay(15, () -> {
+            try {
+                h.assertTrue(!h.getBlockState(inside).is(Blocks.FIRE), "Fire inside the ring is blown out");
+                h.assertTrue(!h.getBlockState(onPath).is(Blocks.FIRE), "Fire on the path is blown out too");
+                h.assertTrue(SpeedKit.cycloning(p), "And the laps carry on through where it was");
+                h.succeed();
+            } finally { done(p); }
+        });
+    }
+
     @GameTest(template = "cryo_rework_arena", timeoutTicks = 240, batch = "speed.cyclone.reactor")
     public static void noTornadoRoundAReactor(GameTestHelper h) {
         ServerPlayer p = runner(h);

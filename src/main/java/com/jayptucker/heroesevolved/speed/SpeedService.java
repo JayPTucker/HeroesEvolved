@@ -330,6 +330,7 @@ public final class SpeedService {
         else if (!running || now(p) - r.lastMoving > 2) r.momentum = Math.max(0, r.momentum - 6);
         if (running && distance > .01 && distance < 64) runFeats(p, r, Math.sqrt(distance));
         if (running && distance > .01 && distance < 64) easeHunger(p, Math.sqrt(distance));
+        if (running) com.jayptucker.heroesevolved.ability.service.Elements.rush(p, r.previous, p.position());
         smother(p, r, running && distance < 64 ? Math.sqrt(distance) : 0);
         syncState(p, r, maximum);
         // Quantize the modifier to avoid sending attribute packets for every tiny charge change.
