@@ -96,10 +96,9 @@ public final class RescueGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 260, batch = "RescueGameTests.speedster")
-    public static void aSpeedsterRunsAnAllyOutOfTheFight(GameTestHelper helper) {
+    public static void aSpeedsterFetchesAnAllyToTheirSide(GameTestHelper helper) {
         ServerPlayer runner = player(helper, "runner", 2), ally = carriable(helper, "ally", 8);
         Zombie zombie = attacker(helper, ally);
-        Vec3 start = ally.position();
         try {
             helper.assertTrue(PlayerAbilityService.assignDormantAbility(runner, ModAbilities.SUPERSPEED_ID), "Dormant speed assigned");
             ally.setHealth(6);
@@ -116,17 +115,44 @@ public final class RescueGameTests {
                 helper.assertTrue(PowerIntroService.shields(ally), "The ally stays shielded through the rescue");
             } catch (RuntimeException failure) { zombie.discard(); remove(runner, ally); throw failure; }
         });
-        helper.runAfterDelay(220, () -> {
+        helper.runAfterDelay(160, () -> {
             try {
-                helper.assertTrue(!PowerIntroService.isActive(runner), "The run ends and controls return");
-                helper.assertTrue(!EntityCarryService.isBeingCarried(ally), "The ally is set down at the end");
-                double carried = ally.position().subtract(start).horizontalDistance();
-                helper.assertTrue(carried >= 6, "The ally is carried well away from the fight (moved " + carried + ")");
-                helper.assertTrue(ally.distanceTo(zombie) > 6, "The ally ends up away from their attacker");
+                helper.assertTrue(!PowerIntroService.isActive(runner), "The relay ends and controls return");
+                helper.assertTrue(!EntityCarryService.isBeingCarried(ally), "Nobody is left being carried");
+                double apart = ally.position().subtract(runner.position()).horizontalDistance();
+                helper.assertTrue(apart < 2.5, "The ally is fetched to the speedster's side (" + apart + " away)");
                 helper.assertTrue(ally.getHealth() >= ally.getMaxHealth() * 0.4F - 0.01F, "The ally gets a second wind");
+                var advancement = helper.getLevel().getServer().getAdvancements().get(SpeedRelay.ADVANCEMENT);
+                helper.assertTrue(advancement != null && ally.getAdvancements().getOrStartProgress(advancement).isDone(),
+                        "The fetched ally gets How Did I Get Here?");
                 helper.succeed();
             } finally { zombie.discard(); remove(runner, ally); }
         });
+    }
+
+    /** Alone (Trello, November 2026): the lap cuts down every weak threat and throws a tough one back. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "RescueGameTests.speedster_alone")
+    public static void aSpeedsterAloneCutsDownWhatIsAttackingThem(GameTestHelper helper) {
+        ServerPlayer runner = player(helper, "runner", 4);
+        Zombie weak = attacker(helper, runner, 3, 1), other = attacker(helper, runner, -3, 2);
+        var tough = EntityType.RAVAGER.create(helper.getLevel());
+        tough.setNoAi(true);
+        tough.moveTo(runner.getX() + 1, runner.getY(), runner.getZ() - 5);
+        helper.getLevel().addFreshEntity(tough);
+        try {
+            SpeedRelay relay = new SpeedRelay(runner, runner);
+            helper.assertTrue(relay.alone() && relay.threats().size() == 3, "Alone, the lap runs through all three threats ("
+                    + relay.threats().size() + ")");
+            helper.assertTrue(SpeedRelay.lethal(weak) && !SpeedRelay.lethal(tough), "Under 50 health is cut down; a ravager is not");
+            int ticks = 0;
+            while (!relay.tick() && ticks++ < 60) { }
+            helper.assertTrue(ticks < 60, "The lap ends in a breath");
+            helper.assertTrue(!weak.isAlive() && !other.isAlive(), "Both husks are cut down");
+            helper.assertTrue(tough.isAlive() && tough.getHealth() <= tough.getMaxHealth() - SpeedRelay.BLOW + 0.01F,
+                    "The ravager survives one hard blow (" + tough.getHealth() + ")");
+            helper.assertTrue(!relay.carries(), "The relay leaves a blast to be answered where it is");
+            helper.succeed();
+        } finally { weak.discard(); other.discard(); tough.discard(); remove(runner); }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "RescueGameTests.sky", skyAccess = true)

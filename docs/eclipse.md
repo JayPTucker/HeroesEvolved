@@ -73,8 +73,8 @@ The rest:
 - The owner and the one in danger (the intro's ward) are shielded until the power's intro takes over,
   and the intro shields them for its whole length.
 - Every intro release grants the owner and the ward a second wind (at least 40% health, Resistance II
-  for six seconds) and then saves the ward its own way: a speedster runs them out of the fight, a
-  flyer carries them into the sky. See `power-intros.md`.
+  for six seconds) and then saves the ward its own way: a speedster fetches them to its side (or, alone,
+  cuts down what was attacking), a flyer carries them into the sky. See `power-intros.md`.
 - Low health from something no power can help with (starving, a cactus) wakes only Space-Time, which stops time for anyone under two hearts who is still being hurt. The void and `/kill` wake nothing.
 - Nothing wakes during totality.
 

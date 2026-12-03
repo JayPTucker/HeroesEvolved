@@ -62,7 +62,7 @@ public final class AwakeningPreview {
 
     private static final List<Scene> ALL = List.of(
             // Every power answers a fight it is losing.
-            new Scene("superspeed", Danger.FIGHT, "Losing a fight: it runs you out"),
+            new Scene("superspeed", Danger.FIGHT, "Losing a fight: it cuts them down"),
             new Scene("superspeed", Danger.ALLY, "Your wolf is going down 14 blocks away"),
             new Scene("flight", Danger.FIGHT, "Losing a fight under open sky"),
             new Scene("flight", Danger.ALLY, "Your wolf is going down"),

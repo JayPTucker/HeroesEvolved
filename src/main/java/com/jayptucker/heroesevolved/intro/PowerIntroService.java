@@ -92,6 +92,8 @@ public final class PowerIntroService {
         boolean tick();
         /** Ends it now, setting down anyone being carried. */
         void stop();
+        /** Whether it takes the ward out of the danger itself (so a blast or a fall is left to go off behind them). */
+        default boolean carries() { return true; }
     }
 
     private static final class Session {
@@ -384,8 +386,9 @@ public final class PowerIntroService {
             case "telepathy" -> releaseTelepathy(session);
             case "cryokinesis" -> releaseCryokinesis(session);
             case "superspeed" -> {
-                // Reach whoever is going down, scoop them up and run them out: up out of any cave, then far away.
-                session.rescue = new SpeedRescue(player, ward ? session.ward : player);
+                // Everywhere at once: every ally fetched to their side and patched up, or, alone, a lap through
+                // everything threatening them that cuts the weak ones down.
+                session.rescue = new SpeedRelay(player, ward ? session.ward : player);
             }
             case "sonic_resonance" -> {
                 com.jayptucker.heroesevolved.sonic.SonicService.burst(player, 1, true);
@@ -438,7 +441,7 @@ public final class PowerIntroService {
         if (ward && session.rescue == null) WardRelease.apply(session.power.getPath(), player, session.ward);
         // Then whatever was about to kill them: the blast, the landing, the lava, the water.
         if (session.peril != null) PerilRelease.apply(session.power.getPath(), player, ward ? session.ward : player,
-                session.peril, session.rescue != null);
+                session.peril, session.rescue != null && session.rescue.carries());
         SOFT_LANDINGS.put(player.getUUID(), 20 * 30);
     }
 
