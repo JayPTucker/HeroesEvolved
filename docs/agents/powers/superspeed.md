@@ -21,6 +21,10 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   Pyrokinesis's `BLUE_SCALE`: no new kind or payload field.
 - **Held states pulse.** The Mirage re-sends `SPEED_MIRAGE` every five ticks while it lasts; each pulse places a few
   afterimages by the game time (not the random source), so every viewer sees the same crowd.
+- **A held state's opening is its own kind.** `SPEED_PERCEPTION` is re-sent every ten ticks, so Perception's one-time
+  lightning burst off the body is `SPEED_PULSE`, sent once from `startPerception`. Perception used to hold
+  `SPEED_STILL` for two seconds, which left the hands useless right when shots needed catching (Trello, November
+  2026). A cast that the player fights through gets an effect, not a pose.
 - **Bursts teleport, swept.** `SpeedService.move` teleports along a `swept` path and draws the trail; build any new
   dash on it (Momentum Strike, Slipstream Rescue and the dodge all do).
 - **First-person gestures stay out of the camera.** A raised or cocked arm in `FirstPersonArmGeometry` must sit at the

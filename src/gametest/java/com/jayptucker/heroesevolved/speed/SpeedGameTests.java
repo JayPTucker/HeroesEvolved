@@ -313,6 +313,37 @@ public final class SpeedGameTests {
             com.jayptucker.heroesevolved.expansion.AdvancedTechniques.endPerception(p);
         }
     }
+    /** Flash Time (Trello, November 2026): starting Perception leaves Accelerate on and the run at its full pace. */
+    @GameTest(template="rewind_empty", batch="speed.flash_time_run")
+    public static void flashTimeKeepsAccelerateOnAtFullPace(GameTestHelper h) {
+        var p = player(h);
+        p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.SUPERSPEED_ID.toString(),
+                new SkillTreeData.Build(15, Set.of("superspeed_flash_time"), Map.of())));
+        try {
+            h.assertTrue(SpeedService.toggle(p) && SpeedService.active(p), "Accelerate is on");
+            p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(SpeedService.STRIDE, 4,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            com.jayptucker.heroesevolved.expansion.AdvancedTechniques.startPerception(p);
+            com.jayptucker.heroesevolved.time.PlayerTimeSlow.update(p);
+            h.assertTrue(SpeedService.active(p), "Starting Flash Time leaves Accelerate on");
+            h.assertTrue(Math.abs(com.jayptucker.heroesevolved.time.PlayerTimeSlow.movementScale(p) - 1) < 1e-6,
+                    "and the runner keeps their whole pace inside their own Perception");
+            h.runAfterDelay(3, () -> {
+                try {
+                    h.assertTrue(SpeedService.active(p), "Accelerate is still on a moment later");
+                    h.succeed();
+                } finally {
+                    com.jayptucker.heroesevolved.expansion.AdvancedTechniques.endPerception(p);
+                    SpeedService.forget(p);
+                }
+            });
+        } catch (RuntimeException e) {
+            com.jayptucker.heroesevolved.expansion.AdvancedTechniques.endPerception(p);
+            SpeedService.forget(p);
+            throw e;
+        }
+    }
     @GameTest(template="rewind_empty", batch="speed.ownership")
     public static void superspeedUsesTheUniqueOwnershipRule(GameTestHelper h) {
         var data = new PowerOwnershipSavedData(); UUID first = UUID.randomUUID(), second = UUID.randomUUID();

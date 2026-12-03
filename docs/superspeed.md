@@ -64,13 +64,15 @@ Lightspeed spends all your Momentum.
   `fieldsServerWide` off in the config, only within 12 blocks, 16 with Long Perception). Other players move and
   recharge attacks more slowly, and every screen takes a faint amber cast, so everyone can tell time is being slowed.
   Projectiles, including your own arrows and TaCZ rounds, slow down once fired and keep moving even with Flash Time.
-  Perception has gold clock rings, hanging sparks and a slow heartbeat.
+  Starting it sends a pulse of lightning off your body: a flash at your chest, bolts racing out along the ground and
+  gold rings opening after them. Your hands stay free (punch, catch and use items as usual), and Accelerate stays on
+  at its full pace. Perception has gold clock rings, hanging sparks and a slow heartbeat.
   It bends the world the way Between Seconds does: dust rises and hangs, rain slows, particles drift, fuses burn
   slowly and shots drag rings through the air (see [Bent time](space-time-manipulation.md#bent-time)).
-    - **Running in thick air.** In slowed time (your own Perception or anyone's Between Seconds) a speedster at speed
-      is still fast, but not as fast: the air drags at you as water would, and you keep 55% of your speed (40% in
-      stopped time). Walking in your own Perception you are never slowed; standing in someone else's slowed time you are
-      slowed like anyone until you break into a run. You wade: a ripple spreads across the ground from each footfall,
+    - **Running in thick air.** In someone else's slowed time (another speedster's Perception or anyone's Between
+      Seconds) a speedster at speed is still fast, but not as fast: the air drags at you as water would, and you keep
+      55% of your speed (40% in stopped time). Your own Perception never slows you, running or walking; standing in
+      someone else's slowed time you are slowed like anyone until you break into a run. You wade: a ripple spreads across the ground from each footfall,
       rings of air peel off your body behind you, the air piles up ahead of your shins like a bow wave with a V of wake
       opening behind, and your feet kick the ground up into a spray that hangs along your path.
     - **A blur to everyone.** Everyone sees you run in slowed time as a smear of faint gold afterimages, left every so

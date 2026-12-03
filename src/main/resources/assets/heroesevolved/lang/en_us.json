@@ -827,7 +827,7 @@
   "action.heroesevolved.superspeed_lightning_throw": "Lightning Throw",
   "action.heroesevolved.superspeed_lightning_throw.desc": "Spend your Momentum (at least 30) to hurl a bolt of your own lightning at an enemy within 32 blocks. It counts as electricity.",
   "action.heroesevolved.superspeed_perception": "Perception",
-  "action.heroesevolved.superspeed_perception.desc": "For six seconds, other players across the server and entities within 12 blocks move at a third of their speed. Incoming shots slow enough to catch. From Power Level 10, right-click players within reach to share Perception, marked by a ring of gold lightning. Caught voices slow into reverb, then silence.",
+  "action.heroesevolved.superspeed_perception.desc": "A pulse of lightning bursts off you, and your hands and your run stay free. For six seconds, other players across the server and entities within 12 blocks move at a third of their speed. Incoming shots slow enough to catch. From Power Level 10, right-click players within reach to share Perception, marked by a ring of gold lightning. Caught voices slow into reverb, then silence.",
   "action.heroesevolved.invisibility_0_1": "Vanishing Touch",
   "action.heroesevolved.invisibility_0_1.desc": "Make the friend, pet or object under your aim, up to 16 blocks away, invisible for 20 seconds: a player, a tamed animal, a villager, a boat, a cart or a dropped item. Hunters lose track of a hidden creature.",
   "action.heroesevolved.invisibility_smoke_and_mirrors": "Vanishing Squad",

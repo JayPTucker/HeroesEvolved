@@ -77,13 +77,14 @@ public final class TimeFlow {
     public static boolean stoppedAround(ServerPlayer player) { return TimeStopService.reaches(player); }
 
     /**
-     * The share of their speed a running speedster keeps in slowed or stopped time (their own Perception included).
-     * 1 for everyone else, who is slowed by the field's own rule instead.
+     * The share of their speed a running speedster keeps in someone else's slowed or stopped time. Their own Perception
+     * never drags at them: starting it must not feel like Accelerate switching off (Trello, November 2026). 1 for
+     * everyone else, who is slowed by the field's own rule instead.
      */
     public static double drag(ServerPlayer player) {
         if (!speedster(player) || !running(player)) return 1;
         if (stoppedAround(player)) return DRAG_STOP;
-        return slowedAround(player) ? DRAG_SLOW : 1;
+        return TimeSlowService.reaches(player) || AdvancedTechniques.othersPerceptionReaches(player) ? DRAG_SLOW : 1;
     }
 
     /**

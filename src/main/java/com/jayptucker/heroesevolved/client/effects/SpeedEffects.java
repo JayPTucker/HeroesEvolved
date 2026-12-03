@@ -33,6 +33,7 @@ final class SpeedEffects {
             case SPEED_STREAK -> streak(origin, target, size, random, detail);
             case SPEED_BOLT -> thrown(origin, target, size, random);
             case SPEED_PERCEPTION -> perception(origin, size, random, detail);
+            case SPEED_PULSE -> pulse(origin, target, size, random, detail);
             case SPEED_VIBRATE -> vibrate(origin, target, size, random, detail);
             case SPEED_FOCUS -> focus(origin, target, size, random);
             case SPEED_DODGE -> dodge(origin, target, random, detail);
@@ -202,6 +203,39 @@ final class SpeedEffects {
             if (last != null && i % 4 == 0 && last.distanceToSqr(mote) < 25) bolt(last, mote, 0.012F, random, 8, 2);
             last = mote;
         }
+    }
+
+    /**
+     * Perception starting: a pulse of lightning bursts off the runner's body. A white-hot flash at the chest, bolts
+     * running up and down the body, jagged arms of lightning racing outward along the ground in three hops, and gold
+     * rings opening after them toward the edge of the field ({@code radius}).
+     */
+    private static void pulse(Vec3 feet, Vec3 eye, float radius, RandomSource random, boolean detail) {
+        Vec3 chest = feet.lerp(eye, .72);
+        LightningRenderer.star(chest, .45F, HOT, 1, 6, 0);
+        for (int i = 0; i < 2; i++) {
+            double side = i == 0 ? .3 : -.3;
+            bolt(feet.add(side, .1, side * .5), eye.add(side * .6, .25, -side * .3), .028F, random, 7, 0);
+        }
+        int arms = detail ? 10 : 6;
+        double reach = Math.max(4, Math.min(radius * .7, 9));
+        double start = random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < arms; i++) {
+            double angle = start + i * Math.PI * 2 / arms + (random.nextDouble() - .5) * .4;
+            Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            Vec3 a = chest, last = a;
+            for (int hop = 1; hop <= 3; hop++) {
+                double d = reach * hop / 3;
+                Vec3 next = feet.add(out.scale(d)).add(0, .15 + (1 - hop / 3.0) * .8 + random.nextDouble() * .25, 0);
+                bolt(last, next, (.035F - hop * .007F), random, 6, hop - 1);
+                last = next;
+            }
+            if (detail && i % 2 == 0) LightningRenderer.star(last, .12F, GOLD, .8F, 6, 3);
+        }
+        Vec3 ring = feet.add(0, .12, 0);
+        for (int i = 0; i < 3; i++)
+            LightningRenderer.stroke(LightningRenderer.circle(ring, new Vec3(1, 0, 0), new Vec3(0, 0, 1), reach * (.35 + i * .33), 48),
+                    .09F - i * .02F, .06F - i * .015F, i == 0 ? HOT : i == 1 ? GOLD : AMBER, .8F - i * .2F, 6, i);
     }
 
     /**
