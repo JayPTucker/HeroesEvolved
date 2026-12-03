@@ -190,6 +190,10 @@ public final class ForceUltimates {
     /**
      * Every friend within fourteen blocks is wrapped in a bubble of force and bent out of sight for twelve seconds. Each
      * bubble takes ten points of harm before it breaks; foes near when it begins are dazzled blind.
+     * <p>
+     * The hiding is the power's own (Trello, November 2026: a potion of invisibility let mobs keep hunting them, and
+     * the bubbles were drawn for everyone): players get a Fade and anything else is hidden, so hunters lose them, and
+     * the bubbles are drawn only for the caster's friends. A bubble that breaks gives its friend away.
      */
     public static final class VanishingAct extends Run {
         public static final int TICKS = 240, INTRO = 22;
@@ -207,8 +211,9 @@ public final class ForceUltimates {
             heroShot(INTRO, 1);
             for (LivingEntity f : friends(RANGE)) {
                 bubbles.put(f, BUBBLE);
-                StyleOps.effect(f, MobEffects.INVISIBILITY, TICKS, 0);
-                piece(Piece.FORCE_ULT_BUBBLE, f.position(), f.position(), f.getBbHeight(), f, 0);
+                if (f instanceof ServerPlayer friend) InvisibilityService.fade(friend, TICKS, false);
+                else InvisibilityService.hide(f, TICKS);
+                unseenPiece(Piece.FORCE_ULT_BUBBLE, f, 0);
             }
             for (LivingEntity t : StyleOps.foes(player, player.position(), 8)) StyleOps.effect(t, MobEffects.BLINDNESS, 60, 0);
             sound(player.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1.4F, 1.2F);
@@ -217,7 +222,16 @@ public final class ForceUltimates {
         @Override protected void beat(int age) {
             if (age % 60 == 0 && age < TICKS)
                 for (var e : bubbles.entrySet()) if (e.getValue() > 0 && e.getKey().isAlive())
-                    piece(Piece.FORCE_ULT_BUBBLE, e.getKey().position(), e.getKey().position(), e.getKey().getBbHeight(), e.getKey(), age / 60);
+                    unseenPiece(Piece.FORCE_ULT_BUBBLE, e.getKey(), age / 60);
+        }
+
+        /** A bubble drawn only for the caster's friends: to anyone else the hidden are simply gone. */
+        private void unseenPiece(Piece piece, LivingEntity f, int seed) {
+            var payload = new com.jayptucker.heroesevolved.network.SetPiecePayload(piece.ordinal(), f.position(), f.position(),
+                    f.getBbHeight(), f.getId(), seed, 0);
+            for (ServerPlayer viewer : player.serverLevel().players())
+                if (ForceFieldService.friend(player, viewer) && viewer.distanceToSqr(f) < 128 * 128)
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer, payload);
         }
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
@@ -229,6 +243,9 @@ public final class ForceUltimates {
             if (left - taken <= 0) {
                 piece(Piece.FORCE_SHATTER, victim.getBoundingBox().getCenter(), victim.getBoundingBox().getCenter(), victim.getBbHeight(), victim, 0);
                 sound(victim.position(), SoundEvents.GLASS_BREAK, 1, 1.4F);
+                // The broken bubble gives its friend away.
+                if (victim instanceof ServerPlayer friend) InvisibilityService.unfade(friend);
+                else InvisibilityService.unhide(victim);
             }
             if (event.getAmount() <= 0) event.setCanceled(true);
         }

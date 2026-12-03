@@ -1126,7 +1126,7 @@
   "action.heroesevolved.invisibility_refraction_cloak": "Aegis",
   "action.heroesevolved.invisibility_refraction_cloak.desc": "Defense Ultimate. A skin-tight shell of force for 12 seconds. Every shot that reaches it is turned back at whoever fired it (gun rounds too), blows that get through are less than half as hard, and whoever strikes you is thrown back.",
   "action.heroesevolved.invisibility_prism_haze": "Vanishing Act",
-  "action.heroesevolved.invisibility_prism_haze.desc": "Support Ultimate. Every friend within 14 blocks is wrapped in a bubble of force and bent out of sight for 12 seconds. Each bubble takes 10 harm before it breaks, and foes near when it begins are dazzled.",
+  "action.heroesevolved.invisibility_prism_haze.desc": "Support Ultimate. Every friend within 14 blocks is wrapped in a bubble of force and bent out of sight for 12 seconds. Each bubble takes 10 harm before it breaks, and foes near when it begins are dazzled. Hunters lose whoever it hides, only your friends see the bubbles, and a broken bubble gives its friend away.",
   "action.heroesevolved.phasing_phase_eruption": "Earth's Embrace",
   "action.heroesevolved.phasing_phase_eruption.desc": "Offense Ultimate. A stomp swallows the foe to the waist, two walls of rock clap shut on it, a pillar throws it up, and you heave a boulder out of the ground and punt it into the falling foe. 22 damage to the foe and 6 to everyone near where the boulder bursts. The foe is held the whole time and can't hurt you.",
   "action.heroesevolved.phasing_dense_bulwark": "Stone Fortress",

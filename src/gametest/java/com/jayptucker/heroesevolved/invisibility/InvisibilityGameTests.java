@@ -613,6 +613,32 @@ public final class InvisibilityGameTests {
             h.succeed();
         } finally { clean(p); }
     }
+    /**
+     * Vanishing Act hid its friends behind a potion that hunters ignored, under bubbles everyone could see (Trello,
+     * November 2026): now it is a real Fade, hunters lose them, and a broken bubble gives its friend away.
+     */
+    @GameTest(template = "rewind_empty", batch = "optic.vanishing_act", timeoutTicks = 40)
+    public static void vanishingActHidesFriendsFromHunters(GameTestHelper h) {
+        ServerPlayer p = player(h, 5, 3);
+        Mob hunter = enemy(h, p, 0, 6);
+        hunter.setTarget(p);
+        try {
+            h.assertTrue(hunter.getTarget() == p, "The hunter is chasing before the act");
+            ForceUltimates.VanishingAct act = new ForceUltimates.VanishingAct(p, 5, null);
+            h.assertTrue(com.jayptucker.heroesevolved.combat.Ultimates.start(act), "Vanishing Act starts");
+            h.assertTrue(InvisibilityService.isFaded(p) && InvisibilityService.isUnseen(p), "The caster is truly unseen, not just under a potion");
+            h.assertTrue(hunter.getTarget() == null, "A hunter loses whoever the act hides");
+            // The caster's blows are halved while the act runs, so it takes twice the bubble to break theirs.
+            p.hurt(h.getLevel().damageSources().magic(), ForceUltimates.VanishingAct.BUBBLE * 2 + 2);
+            h.assertTrue(act.bubbles().get(p) <= 0, "A hard enough blow breaks the bubble: " + act.bubbles().get(p));
+            h.assertTrue(!InvisibilityService.isFaded(p), "A broken bubble gives its friend away");
+            h.succeed();
+        } finally {
+            com.jayptucker.heroesevolved.combat.Ultimates.stop(p);
+            hunter.discard();
+            clean(p);
+        }
+    }
     /** Fade cost the same however you moved (Trello, November 2026): crouching is cheapest, sprinting dearest. */
     @GameTest(template = "rewind_empty", batch = "optic.upkeep")
     public static void fadeCostsLeastCrouchedAndMostSprinting(GameTestHelper h) {
