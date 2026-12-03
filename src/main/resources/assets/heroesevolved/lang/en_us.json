@@ -1281,7 +1281,7 @@
   "screen.heroesevolved.memory_wheel": "Memory Wheel",
   "screen.heroesevolved.form_wheel": "Forms",
   "ability.heroesevolved.vibe": "Vibe",
-  "ability.heroesevolved.vibe.passive": "Combat leaves dimensional echoes for 25 seconds. Read a witness or a nearby scene to replay those echoes and mark the aggressors for stronger blasts and Rift Falls.",
+  "ability.heroesevolved.vibe.passive": "Combat leaves dimensional echoes for 25 seconds. Read a witness or a nearby scene to replay those echoes and mark the aggressors for stronger blasts and Rift Falls. Only you sense the marks other powers leave in the world for days after: crouch by one to learn what was used, when, and whose it felt like.",
   "vibe.heroesevolved.attuned": "Frequency %s tuned at %s, %s, %s. Pick it on the Breach wheel, or hold Breach to go back to the last one you used.",
   "vibe.heroesevolved.no_frequency": "That frequency is empty. Tune one from the Breach wheel.",
   "vibe.heroesevolved.slot_locked": "That frequency opens at a higher Power Level.",

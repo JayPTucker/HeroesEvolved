@@ -87,21 +87,21 @@ public final class PowerTraceGameTests {
         } finally { cleanup(h, p); }
     }
 
+    /** Seeing how powers were used is Vibe's alone (Trello, November 2026): nobody else learns anything from a mark. */
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "trace.read")
-    public static void anyoneCanTellWhatAMarkIsButOnlyAReaderWhose(GameTestHelper h) {
+    public static void onlyAVibeUserSeesOrReadsAMark(GameTestHelper h) {
         Listener maker = player(h, 6, 6, "Wren", ModAbilities.CRYOKINESIS_ID);
-        Listener plain = player(h, 7, 6, "Ash", null), reader = player(h, 5, 6, "Rue", ModAbilities.TELEPATHY_ID);
+        Listener plain = player(h, 7, 6, "Ash", ModAbilities.TELEPATHY_ID), reader = player(h, 5, 6, "Rue", ModAbilities.VIBE_ID);
         try {
             Traces.left(maker, "test", Traces.STRONG);
             Traces data = Traces.get(h.getLevel());
             long now = Days.clock(h.getLevel());
-            h.assertTrue(Traces.reader(reader) && !Traces.reader(plain), "A telepath reads marks; someone without a reading power doesn't");
+            h.assertTrue(Traces.reader(reader) && !Traces.reader(plain), "A Vibe user reads marks; a telepath no longer does");
             plain.crouching = true;
             reader.crouching = true;
-            Traces.read(h.getLevel(), data, plain, false, now);
+            Traces.read(h.getLevel(), data, plain, Traces.reader(plain), now);
             Traces.read(h.getLevel(), data, reader, true, now);
-            h.assertTrue(plain.heard.stream().anyMatch(s -> s.contains("frost")) && plain.heard.stream().noneMatch(s -> s.contains("Wren")),
-                    "Anyone: what it is, not whose: " + plain.heard);
+            h.assertTrue(plain.heard.isEmpty(), "Anyone else learns nothing, crouching right by it: " + plain.heard);
             h.assertTrue(reader.heard.stream().anyMatch(s -> s.contains("Ice was used here") && s.contains("Wren")), "A reader: what and whose: " + reader.heard);
             int before = reader.heard.size();
             Traces.read(h.getLevel(), data, reader, true, now);
@@ -150,6 +150,7 @@ public final class PowerTraceGameTests {
         }
     }
 
+    /** A Vibe user crouching reads a mark (and may notice it too); not crouching, only notices it. */
     private static void readInTwoDimensions(GameTestHelper h, boolean crouching) {
         Listener p = player(h, 6, 6, "DimensionReader", null);
         try {
@@ -163,12 +164,13 @@ public final class PowerTraceGameTests {
             there.setPos(p.position());
             p.crouching = there.crouching = crouching;
             long now = Days.clock(h.getLevel());
-            Traces.read(h.getLevel(), data, p, !crouching, now);
-            Traces.read(nether, otherData, there, !crouching, now);
-            h.assertTrue(p.heard.size() == 1, "The first dimension's trace was read: " + p.heard);
-            h.assertTrue(there.heard.size() == 1, "The other dimension's trace must be readable too: " + there.heard);
-            Traces.read(nether, otherData, there, !crouching, now);
-            h.assertTrue(there.heard.size() == 1, "The second mark is still reported only once");
+            Traces.read(h.getLevel(), data, p, true, now);
+            Traces.read(nether, otherData, there, true, now);
+            int first = p.heard.size();
+            h.assertTrue(first >= 1, "The first dimension's trace was read: " + p.heard);
+            h.assertTrue(there.heard.size() == first, "The other dimension's trace must be readable too: " + there.heard);
+            Traces.read(nether, otherData, there, true, now);
+            h.assertTrue(there.heard.size() == first, "The second mark is still reported only once");
             h.succeed();
         } finally { cleanup(h, p); }
     }
@@ -187,12 +189,11 @@ public final class PowerTraceGameTests {
                     1, Traces.STRONG_LIFE, false);
             p.crouching = true;
             long now = Days.clock(h.getLevel());
-            Traces.read(h.getLevel(), Traces.get(h.getLevel()), p, false, now);
-            h.assertTrue(p.heard.size() == 1 && !p.heard.getFirst().contains("The Maker"), "An ordinary reading cannot identify the maker");
-            p.heard.clear();
+            Traces.read(h.getLevel(), Traces.get(h.getLevel()), p, Traces.reader(p), now);
+            h.assertTrue(p.heard.isEmpty(), "Without Vibe, a mark tells nothing: " + p.heard);
             p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
-                    .assignDormant(ModAbilities.TELEPATHY_ID).unlock(ModAbilities.TELEPATHY_ID));
-            h.assertTrue(Traces.reader(p), "The player has gained a reading power");
+                    .assignDormant(ModAbilities.VIBE_ID).unlock(ModAbilities.VIBE_ID));
+            h.assertTrue(Traces.reader(p), "The player has gained Vibe");
             Traces.read(h.getLevel(), Traces.get(h.getLevel()), p, Traces.reader(p), now);
             h.assertTrue(p.heard.stream().anyMatch(s -> s.contains("It felt like The Maker")), "A reading power reveals whose mark it was: " + p.heard);
             int before = p.heard.size();

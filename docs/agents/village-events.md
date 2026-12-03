@@ -358,6 +358,10 @@ Marks left where powers were used (`trace/Traces`, a per-level `SavedData`). Bui
   small and short-lived to see a trail from a few blocks off.
 - **Read once:** crouch-reading and a reader's passing notice are remembered per player and mark (a trail per creature),
   or every tick would repeat it. Readers are asked through `FightingStyles.hasPower`.
+- **Only Vibe senses them** (Trello, November 2026: "that should be left to just Vibe"). `Traces.reader` is Vibe alone;
+  the tick neither draws nor reads for anyone else, and `read` returns at once for a non-reader. The Company's sweep and
+  investigators still use the marks server-side. The `draw` / `describe` non-reader paths are kept only for tests and
+  admin text.
 - **Reading keys include the dimension and what can be learned.** Trace ids are local to a level: global deduplication
   without the dimension silenced unrelated marks after travelling. `Traces.read` scopes both kinds of feedback by
   dimension and lets a newly gained reading power reveal the owner of a mark already examined without it.

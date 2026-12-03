@@ -1,9 +1,10 @@
 # Power traces
 
 Powers leave marks. Where someone used a power hard, the place remembers it for a few days: a faint scorch, a rime of
-frost, a crack of static, a hum in the air. Anyone can come across one; a telepath, a viber, an empath or a time-bender
-can read it (what was used, how long ago, and whose it felt like). The Company finds them too, even where nobody saw a
-thing. And a renegade on the road leaves a trail you can follow.
+frost, a crack of static, a hum in the air. Only someone with **Vibe** can sense them: seeing how powers were used
+through the world is Vibe's gift alone. A Vibe user sees them and reads them (what was used, how long ago, and whose
+it felt like); nobody else sees anything. The Company finds them too, even where nobody saw a thing. And a renegade on
+the road leaves a trail a Vibe user can follow.
 
 Code: `trace/Traces` (what is left, how it fades, who can read it). Tests: `PowerTraceGameTests`.
 
@@ -34,15 +35,13 @@ Whether that fresh use was witnessed is checked again; witnesses to an earlier u
 
 ## Seeing and reading them
 
-- **Anyone** within 24 blocks of a trace sees its motes. Crouch within 3 blocks of one and you learn what it is and
-  roughly how old: "The ground here is scorched in a ring. A day old, maybe."
-- **A reader** (Telepathy, Vibe, Empathic Mimicry, Space-Time Manipulation) sees traces from 48 blocks, brighter, and
-  reads them fully: "Fire was used here about 4 hours ago. It felt like Alex." or "Hollis the Ashen passed this way,
-  heading north-east, about an hour ago." A reader walking within 16 blocks of a fresh one notices it without stopping:
+- **Only a Vibe user** sees them, from 48 blocks, and reads them by crouching within 3 blocks: "Fire was used here
+  about 4 hours ago. It felt like Alex." or "Hollis the Ashen passed this way, heading north-east, about an hour ago."
+  Walking within 16 blocks of a fresh one, a Vibe user notices it without stopping:
   "Someone used fire near here, not long ago."
 
-Each mark is reported once per kind of reading. If you gain a reading power after examining one, crouch by it again to
-learn whose it was. Reading or noticing a mark in one dimension doesn't silence marks in another.
+Each mark is reported once. Without Vibe a mark shows nothing and tells nothing, however close you stand; gain Vibe
+and crouch by it to read it. Reading or noticing a mark in one dimension doesn't silence marks in another.
 
 ## The Company reads them too
 

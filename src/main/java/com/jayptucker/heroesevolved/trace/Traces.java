@@ -43,8 +43,9 @@ import java.util.UUID;
 
 /**
  * Powers leave marks: where someone used a power hard, the place remembers it for a few days (a faint scorch, frost,
- * static, a hum), drawn as motes for players near and fading as it ages. Anyone can tell what a mark is by crouching by
- * it; a telepath, viber, empath or time-bender reads whose it was and when. The Company finds unseen marks near villages
+ * static, a hum), fading as it ages. Only a Vibe user senses them (Trello, November 2026: seeing how powers were used
+ * through the world is Vibe's alone): drawn as motes for them, and read by crouching by one, whose it was and when.
+ * Nobody else sees them at all. The Company still finds unseen marks near villages
  * ({@link #sweep}), and a hostile gifted mob on the move leaves a trail ({@link #trail}). Saved per level. What the player
  * sees: {@code docs/power-traces.md}.
  */
@@ -207,10 +208,9 @@ public final class Traces extends SavedData {
     // Seeing and reading them
     // ------------------------------------------------------------------
 
-    /** Telepaths, vibers, empaths and time-benders read marks: whose, and when. */
+    /** Only Vibe senses marks: whose, and when. Telepaths, empaths and time-benders once did too. */
     public static boolean reader(ServerPlayer p) {
-        return FightingStyles.hasPower(p, ModAbilities.TELEPATHY_ID) || FightingStyles.hasPower(p, ModAbilities.VIBE_ID)
-                || FightingStyles.hasPower(p, ModAbilities.MIMICRY_ID) || FightingStyles.hasPower(p, ModAbilities.TIME_MANIPULATION_ID);
+        return FightingStyles.hasPower(p, ModAbilities.VIBE_ID);
     }
 
     @SubscribeEvent
@@ -231,8 +231,9 @@ public final class Traces extends SavedData {
                 data.setDirty();
             }
             for (ServerPlayer p : level.players()) {
-                if (p.isSpectator()) continue;
-                boolean reader = reader(p);
+                // Nobody but a Vibe user sees or reads a mark.
+                if (p.isSpectator() || !reader(p)) continue;
+                boolean reader = true;
                 if (tick % DRAW_EVERY == 0) draw(level, data, p, reader, now);
                 read(level, data, p, reader, now);
             }
@@ -267,8 +268,9 @@ public final class Traces extends SavedData {
         };
     }
 
-    /** Crouching by a mark reads it; a reader passing near a fresh one notices it. */
+    /** Crouching by a mark reads it; a reader passing near a fresh one notices it. Anyone else learns nothing. */
     static void read(ServerLevel level, Traces data, ServerPlayer p, boolean reader, long now) {
+        if (!reader) return;
         Trace nearest = null;
         double best = Double.MAX_VALUE;
         // Trace ids are local to each level. A reading power also reveals more than an earlier ordinary reading.
