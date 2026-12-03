@@ -547,8 +547,10 @@ public final class PyroGameTests {
         try {
             PyroFlightService.toggle(p, 5);
             for (int notch = 0; notch < 20; notch++) PyroFlightService.changeSpeed(p, 1);
-            h.assertTrue(PyroFlightService.speedStep(p) == 2,
-                    "A supplied tier cannot unlock speeds above the player's real level");
+            // Flame Flight shares Flight's wheel: Level 3 opens the fourth setting (step 3), never the fifth.
+            h.assertTrue(PyroFlightService.speedStep(p) == com.jayptucker.heroesevolved.flight.FlightSpeedControl.maximumStep(3)
+                            && PyroFlightService.speedStep(p) < 4,
+                    "A supplied tier cannot unlock speeds above the player's real level (" + PyroFlightService.speedStep(p) + ")");
             PlayerProgressionService.setLevel(p, 5);
             for (int notch = 0; notch < 20; notch++) PyroFlightService.changeSpeed(p, 1);
             h.assertTrue(PyroFlightService.speedStep(p) == 4, "Mastery unlocks all Flight speed settings");

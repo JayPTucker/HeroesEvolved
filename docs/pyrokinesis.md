@@ -92,8 +92,8 @@ landing work the same for all three.
 
 - **X or double-tap Jump** toggles Flame Flight. Double-tap Jump always selects the base flight
   action even if a learned technique occupies X.
-- **Scroll the mouse wheel** to choose throttle, like Flight. Level 3 unlocks settings 0–2,
-  level 4 unlocks 0–3, and level 5 unlocks 0–4. Setting 0 allows slow positioning; release movement to hover. Flight starts at setting 1.
+- **Scroll the mouse wheel** to choose throttle, like Flight. Level 1 unlocks settings 0–1, and each
+  Power Level up to 4 opens the next, so level 4 has all of 0–4. Setting 0 allows slow positioning; release movement to hover. Flight starts at setting 1.
 - **WASD** steers relative to your view. Hold Forward to cruise along your aim, including climbs
   and dives. Release movement to brake into a hover. Cruise eases into a streamlined flying pose
   and banks smoothly through turns while the camera stays level.
