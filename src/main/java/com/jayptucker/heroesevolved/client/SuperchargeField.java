@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -56,6 +57,8 @@ public final class SuperchargeField {
     private static final float INFLATE = 1.0F;
     /** Brightness of a Surge's field; an Overcharge's is full. */
     private static final float SURGE = .6F;
+    /** How bright the shell is at full strength: the arcs carry the look, the shell only tints the body. */
+    private static final float SHEEN = .4F;
     /** Ticks the field takes to ease in, and to ease out before the boost ends. */
     private static final float EASE_IN = 8, EASE_OUT = 12;
 
@@ -115,7 +118,8 @@ public final class SuperchargeField {
         shown[0] += (target - shown[0]) * (target < shown[0] ? Math.min(1, step * 2) : step);
         shown[1] = now;
         if (target <= 0 && shown[0] < .02F) { SHOWN.remove(id); return 0; }
-        int v = Math.round(255 * Math.clamp(shown[0], 0, 1));
+        // A sheen under AmpArt's red lightning now, not the whole show: well under full brightness.
+        int v = Math.round(255 * SHEEN * Math.clamp(shown[0], 0, 1));
         return 0xFF000000 | v << 16 | v << 8 | v;
     }
 
@@ -124,8 +128,11 @@ public final class SuperchargeField {
 
     private static RenderType swirl(LivingEntity entity, int id, float partial) {
         float f = entity.tickCount + partial;
-        float speed = ClientAmp.level(id) >= 2 ? .02F : .01F;
-        return RenderType.energySwirl(texture(), f * speed % 1, f * speed % 1);
+        float speed = ClientAmp.level(id) >= 2 ? 2 : 1;
+        // A drift that keeps turning (two slow waves out of step), not the creeper's one diagonal scroll.
+        float u = .5F * Mth.sin(f * .021F * speed) + .25F * Mth.sin(f * .053F * speed);
+        float v = .5F * Mth.cos(f * .017F * speed) + .25F * Mth.sin(f * .041F * speed + 1);
+        return RenderType.energySwirl(texture(), u - Mth.floor(u), v - Mth.floor(v));
     }
 
     private static ResourceLocation texture() {

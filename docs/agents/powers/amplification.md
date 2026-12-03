@@ -38,6 +38,14 @@ in [docs/power-amplification.md](../../../docs/power-amplification.md).
 - **Tests that search an area need real players in the level.** A FakePlayer isn't in the level's entity lists, so A
   Thousand Times, Hold Hands and Brave New World can't find one; `AmplificationGameTests.findable` adds a real
   `ServerPlayer` with `addNewPlayer` (as `RescueGameTests.carriable` does) and removes it with `removePlayerImmediately`.
+- **A texture that scrolls one way reads as sparks going one way (December 2026).** Players called the supercharged look
+  "bland" with "random lightning sparks that go only 1 direction": the shell below scrolled the creeper swirl along one
+  diagonal. Now `AmpArt.crackle` (drawn live for every `ClientAmp.charged()` body) puts short jagged arcs over the body
+  in every direction, re-struck every two ticks, with grounding strikes round the feet, and the shell is only a sheen
+  (`SuperchargeField.SHEEN`) whose offsets wander on two out-of-step waves. Short arcs need `fork(..., jag)` at 2 to 2.5:
+  the long bolts' jitter (a tenth of the length) draws a straight line on a half-block arc. The amplifier's sparking
+  hand throws its sparks any way round the hand (they were biased up and to one side), and showing it off arcs palm to
+  palm, through `BodyAnchors.mainShoulder(…, false)` for the other hand.
 - **An aura that follows the body is a render layer, not sparks.** A supercharged body wears a red version of the
   charged creeper's field (`client/SuperchargeField`): `RenderType.energySwirl` with scrolling offsets over a copy of the
   model. Players get an inflated `PlayerModel` (`createMesh(new CubeDeformation(1), slim)`, registered for wide and slim,

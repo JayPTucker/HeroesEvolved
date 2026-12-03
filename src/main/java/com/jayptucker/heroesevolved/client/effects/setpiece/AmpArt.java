@@ -367,11 +367,21 @@ final class AmpArt {
     // Live: charging hands and sparking hands (a supercharged body's field is a render layer, client/SuperchargeField)
     // ------------------------------------------------------------------
 
-    static boolean live() { return !ClientAmp.states().isEmpty(); }
+    static boolean live() { return !ClientAmp.states().isEmpty() || !ClientAmp.charged().isEmpty(); }
 
     static void drawLive(Canvas c) {
         if (c.level == null) return;
         Minecraft mc = Minecraft.getInstance();
+        float now = c.level.getGameTime() + c.partial;
+        for (Map.Entry<Integer, ClientAmp.Charged> e : ClientAmp.charged().entrySet()) {
+            Entity body = c.level.getEntity(e.getKey());
+            if (body == null || body.isInvisible() || body == mc.getCameraEntity() && firstPerson()) continue;
+            ClientAmp.Charged charged = e.getValue();
+            boolean over = charged.level() >= 2;
+            // Eased in from the start; a Surge fades out over its last 12 ticks (an Overcharge hands back to a Surge).
+            float strength = clamp((now - charged.start()) / 8, 0, 1) * (over ? 1 : clamp((charged.until() - now) / 12, 0, 1));
+            if (strength > .01F) crackle(c, body, over, strength, e.getKey());
+        }
         for (Map.Entry<Integer, ClientAmp.State> e : ClientAmp.states().entrySet()) {
             if (!(c.level.getEntity(e.getKey()) instanceof Player p)) continue;
             ClientAmp.State s = e.getValue();
@@ -389,13 +399,19 @@ final class AmpArt {
                 Vec3 hand = AmpGeometry.hand(p, c.partial);
                 boolean show = (s.flags() & AmpService.SHOWING) != 0;
                 int seed = p.getId() * 13 + (int) (c.time() * (show ? 3 : 1.5F));
-                if (show || hash(seed, 1) > .55F) {
-                    Vec3 off = hand.add((hash(seed, 2) - .5) * .5, (hash(seed, 3) - .2) * .4, (hash(seed, 4) - .5) * .5);
-                    fork(c, hand, off, .02F, show ? .9F : .6F, seed, 0);
-                    if (show) {
-                        Vec3 other = hand.add(Vec3.directionFromRotation(0, p.getViewYRot(c.partial) - 90).scale(.55));
-                        fork(c, hand, other, .02F, .8F, seed + 7, 0);
-                    }
+                for (int i = 0; i < (show ? 3 : 2); i++) {
+                    int k = seed * 5 + i * 41;
+                    if (!show && hash(k, 1) < .4F) continue;
+                    // Any way out of the hand, not just up and to one side.
+                    Vec3 dir = new Vec3(hash(k, 2) - .5, hash(k, 3) - .5, hash(k, 4) - .5);
+                    if (dir.lengthSqr() < 1e-3) continue;
+                    fork(c, hand, hand.add(dir.normalize().scale(.22 + .3 * hash(k, 5))), .02F, show ? .9F : .6F, k, 0, 2.5F);
+                }
+                if (show) {
+                    // Showing it off: the charge arcs from palm to palm.
+                    Vec3 other = com.jayptucker.heroesevolved.motion.BodyAnchors.mainShoulder(p, c.partial, false)
+                            .add(p.getViewVector(c.partial).scale(AmpGeometry.HAND_REACH));
+                    fork(c, hand, other, .022F, .85F, seed + 7, 1, 2);
                 }
             }
         }
@@ -415,6 +431,43 @@ final class AmpArt {
             Vec3 b = feet.add(cos(ang2) * radius, Math.min(height, y + .25F + .35F * hash(seed, i + 20)), sin(ang2) * radius);
             fork(c, a, b, .025F, alpha, seed + i * 19, 0);
         }
+    }
+
+    /**
+     * A supercharged body's red lightning (Trello, December 2026: the old field was a creeper swirl scrolling one way,
+     * "bland"). Short jagged arcs crawl over the body every way round, up and down, each struck for two ticks and the
+     * next ones elsewhere; every few ticks one grounds itself at a spot round the feet, any side, with a flash and a ring
+     * where it lands. An Overcharge has nearly twice the arcs, thicker and branching, grounds most strikes and turns a ring
+     * at the waist. The faint shell of {@code client/SuperchargeField} stays underneath as a sheen.
+     */
+    private static void crackle(Canvas c, Entity body, boolean over, float strength, int seed) {
+        Vec3 feet = body.getPosition(c.partial);
+        float h = body.getBbHeight(), r = Math.max(.3F, body.getBbWidth() * .62F);
+        float now = c.level.getGameTime() + c.partial;
+        int flick = (int) (now / 2);
+        float flash = 1 - (now / 2 - flick) * .45F;
+        int count = minimal() ? 2 : over ? 7 : 4;
+        for (int i = 0; i < count; i++) {
+            int s = seed * 31 + flick * 7 + i * 101;
+            float ang = TWO_PI * hash(s, 1), y = h * (.04F + .92F * hash(s, 2));
+            float ang2 = ang + (hash(s, 3) - .5F) * 2.6F, y2 = clamp(y + (hash(s, 4) - .5F) * .9F, .02F, h);
+            float r2 = r * (1 + .3F * hash(s, 5));
+            Vec3 a = feet.add(cos(ang) * r, y, sin(ang) * r), b = feet.add(cos(ang2) * r2, y2, sin(ang2) * r2);
+            fork(c, a, b, over ? .042F : .03F, strength * flash * (.55F + .45F * hash(s, 6)), s, over ? 1 : 0, 2.5F);
+        }
+        int strike = (int) (now / 6);
+        float age = now / 6 - strike;
+        if (age < .5F && hash(seed * 17 + strike, 9) < (over ? .9F : .5F)) {
+            int s = seed * 17 + strike;
+            float ang = TWO_PI * hash(s, 10), out = r + .6F + .7F * hash(s, 12), fade = strength * (1 - age * 2);
+            Vec3 from = feet.add(cos(ang) * r * .8, h * (.2 + .35 * hash(s, 11)), sin(ang) * r * .8);
+            Vec3 to = feet.add(cos(ang) * out, .04, sin(ang) * out);
+            fork(c, from, to, over ? .045F : .036F, fade, s, 1, 1.8F);
+            ring(c, to, UP, .12F + .5F * age, .025F, fade);
+            if (c.glow()) c.glow(to, .4F, HOT, .5F * fade);
+        }
+        if (over) ring(c, feet.add(0, h * .5, 0), new Vec3(sin(now * .1F) * .25, 1, cos(now * .13F) * .25).normalize(), r + .18F, .03F, strength * .55F);
+        if (c.glow()) c.glow(feet.add(0, h * .55, 0), h * .55F, RED, strength * (over ? .16F : .1F));
     }
 
     private static void ballSparks(Canvas c, Vec3 ball, float r, float alpha, int seed) {
@@ -471,11 +524,16 @@ final class AmpArt {
 
     /** A jagged channel with a few side branches, drawn in three layers (see the class comment for the passes). */
     static void fork(Canvas c, Vec3 start, Vec3 end, float width, float alpha, int seed, int branches) {
+        fork(c, start, end, width, alpha, seed, branches, 1);
+    }
+
+    /** {@link #fork} with its zig-zag scaled by {@code jag}: short arcs need two or three times the long bolts' jitter. */
+    static void fork(Canvas c, Vec3 start, Vec3 end, float width, float alpha, int seed, int branches, float jag) {
         double distance = start.distanceTo(end);
         if (distance < .025 || alpha < .008F) return;
         Vec3 axis = end.subtract(start).normalize(), right = side(axis), up = axis.cross(right);
-        Vec3[] channel = new Vec3[clamp(3 + (int) (distance * 1.6), 4, 24)];
-        float jitter = (float) Math.min(1.4, distance * .1);
+        Vec3[] channel = new Vec3[clamp(3 + (int) (distance * (jag > 1 ? 6 : 1.6)), 4, 24)];
+        float jitter = (float) Math.min(1.4, distance * .1 * jag);
         for (int i = 0; i < channel.length; i++) {
             float u = i / (float) (channel.length - 1), edge = sin(PI * u);
             channel[i] = start.lerp(end, u).add(right.scale((hash(seed, i * 2) - .5) * jitter * edge))
