@@ -309,6 +309,106 @@ final class CryoArt {
         c.line(vein, vein.lerp(rim[(edge + 3) % rim.length].add(forward), .59), .013F, RIME, .48F * daylight, .06F);
     }
 
+    // ------------------------------------------------------------------ Glacier Ride
+
+    /**
+     * One tick of Glacier Ride's carve ({@code cryo/CryoRideService}): two grooves where the blades ran, white as they are
+     * cut and settling to a pale line, a faint polished band between them, and (ride pieces only, scale over 1.01, 1.05 +
+     * momentum) the plan of the ribbon running out ahead, gone as the ice arrives; at speed a rooster tail of ice off the
+     * blades, and at full glide the cold cutting the air in front of the shins. The Ice Skater's glide (scale 1) gets the
+     * grooves only.
+     */
+    private static void ride(Canvas c, Vec3 o, Vec3 to, Vec3 path, float size, float t, int seed) {
+        if (path.horizontalDistanceSqr() < 1e-4) return;
+        boolean ride = size > 1.01F;
+        float life = 26, alpha = fade(t, life, .5F, 14), glide = ride ? Mth.clamp(size - 1.05F, 0, 1) : 0;
+        Vec3 flat = new Vec3(path.x, 0, path.z).normalize(), side = new Vec3(-flat.z, 0, flat.x);
+        float hot = 1 - smooth(0, 6, t);
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 a0 = o.add(side.scale(s * .16)).add(0, .02, 0), a1 = to.add(side.scale(s * .16)).add(0, .02, 0);
+            frostLine(c, a0, a1, .014F + .012F * glide + .01F * hot, alpha, alpha);
+        }
+        if (c.soft()) c.line(o.add(0, .015, 0), to.add(0, .015, 0), .28F + .1F * glide, ICE, alpha * .16F, alpha * .16F);
+        if (!ride) return;
+        float plan = (1 - smooth(0, 4, t)) * alpha;
+        if (plan > .02F && c.glow()) {
+            Vec3 lead = to.add(0, .04, 0), tip = lead.add(flat.scale(1.4 + path.horizontalDistance() * 2.2));
+            c.line(lead, tip, .012F, RIME, plan * .8F, 0);
+            for (int s = -1; s <= 1; s += 2)
+                c.line(lead.add(side.scale(s * .5)), tip.add(side.scale(s * .5)), .008F, GLACIER, plan * .4F, 0);
+        }
+        if (glide > .2F && seed % 3 == 0)
+            chips(c, o.add(0, .05, 0), flat.reverse().add(0, .7, 0), .4F + glide, t, alpha * glide, seed);
+        if (glide > .55F && t < 5 && c.glow()) {
+            float k = (glide - .55F) / .45F * (1 - t / 5);
+            Vec3 nose = to.add(flat.scale(.45)).add(0, .35, 0);
+            for (int s = -1; s <= 1; s += 2)
+                frostLine(c, nose, nose.add(flat.scale(-.7)).add(side.scale(s * .55)).add(0, -.25, 0), .012F, k * .8F, 0);
+        }
+    }
+
+    /**
+     * A leap (origin the take-off, target the landing, scale the arc's height): the ribbon flicks up under the skates in a
+     * fan of crystal blades that break off, the arc's plan is dotted out ahead, and a frost ring at the landing closes as
+     * the rider falls to it: the landing is telegraphed.
+     */
+    private static void rideLeap(Canvas c, Vec3 o, Vec3 to, Vec3 path, float size, float t, int seed) {
+        float life = 28, alpha = fade(t, life, .5F, 8), apex = Math.max(.5F, size);
+        Vec3 flatPath = new Vec3(path.x, 0, path.z);
+        Vec3 dir = flatPath.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : flatPath.normalize(), side = new Vec3(-dir.z, 0, dir.x);
+        float flick = smooth(0, 3, t) * (1 - smooth(6, 14, t));
+        if (flick > .02F) for (int i = 0; i < 5; i++) {
+            float u = (i - 2) / 2F;
+            Vec3 base = o.add(side.scale(u * .35)).add(dir.scale(-.2));
+            Vec3 tip = base.add(dir.scale(.5 + .25 * hash(seed, i))).add(0, .55 * flick + .2, 0).add(side.scale(u * .15));
+            crystal(c, base, base.lerp(tip, flick), .11F, 5, i * 1.3F, alpha);
+        }
+        if (t > 6) chips(c, o.add(0, .3, 0), dir.reverse().add(0, .8, 0), 1, t - 6, alpha, seed);
+        float plan = alpha * (1 - smooth(4, 18, t));
+        if (plan > .02F && c.glow()) for (int i = 1; i < 16; i++) {
+            float u = i / 16F;
+            c.glow(o.lerp(to, u).add(0, 4 * apex * u * (1 - u), 0), .05F, RIME, plan * .7F);
+        }
+        float close = smooth(2, 18, t), last = 1 - smooth(20, 26, t);
+        hexRing(c, to.add(0, .05, 0), UP, 1.6F - .9F * close, .025F, t * .03F, alpha * (.4F + .6F * close) * last);
+        feather(c, to.add(0, .03, 0), UP, .9F, close, alpha * .5F * last, seed);
+    }
+
+    /** A landing (scale 1 + momentum; under 1, the kick-off at the start of a ride): rings of frost and feathers running out over the ice. */
+    private static void rideLand(Canvas c, Vec3 o, float size, float t, int seed) {
+        float life = 22, alpha = fade(t, life, .5F, 10), power = Mth.clamp(size, .4F, 2), grow = smooth(0, 7, t);
+        hexRing(c, o.add(0, .05, 0), UP, (.4F + 1.8F * grow) * power, .035F, seed * .1F, alpha * (1 - smooth(4, 16, t)));
+        hexRing(c, o.add(0, .05, 0), UP, (.3F + 1.0F * grow) * power, .02F, seed * .1F + .5F, alpha * .7F * (1 - smooth(6, 18, t)));
+        feather(c, o.add(0, .03, 0), UP, 1.4F * power, grow, alpha * .8F, seed);
+        if (size >= 1) chips(c, o.add(0, .15, 0), UP, power, t, alpha, seed);
+        if (c.glow()) c.glow(o.add(0, .1, 0), .6F * power * (1 - smooth(0, 5, t)), CORE, alpha * .6F);
+    }
+
+    /**
+     * The launch on letting go at speed (scale the speed): the end of the ribbon curls up in front of the skates into a
+     * lip of crystal blades that holds a moment and shatters, a ring of frost hangs where the rider left the ice, and a
+     * streak runs on the way they went.
+     */
+    private static void rideLaunch(Canvas c, Vec3 o, Vec3 path, float size, float t, int seed) {
+        float life = 26, alpha = fade(t, life, .5F, 10);
+        Vec3 dir = path.horizontalDistanceSqr() < 1e-4 ? new Vec3(0, 0, 1) : new Vec3(path.x, 0, path.z).normalize();
+        Vec3 side = new Vec3(-dir.z, 0, dir.x);
+        float curl = smooth(0, 3, t), gone = smooth(8, 14, t);
+        if (gone < 1) for (int i = 0; i < 4; i++) {
+            float k = i / 3F;
+            Vec3 base = o.add(dir.scale(-.3 + .35 * i)).add(0, .2 * k * k, 0);
+            Vec3 tip = base.add(dir.scale(.3)).add(0, .35 + .5 * k, 0);
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 off = side.scale(s * .3);
+                crystal(c, base.add(off), base.add(off).lerp(tip.add(off), curl), .12F, 5, i + s, alpha * (1 - gone));
+            }
+        }
+        if (t >= 8) chips(c, o.add(dir.scale(.4)).add(0, .5, 0), dir.add(0, .6, 0), 1.4F, t - 8, alpha, seed);
+        hexRing(c, o.add(dir.scale(.6)).add(0, 1, 0), dir, .5F + 1.2F * smooth(0, 10, t), .03F, seed * .1F,
+                alpha * (1 - smooth(6, 20, t)));
+        frostLine(c, o.add(0, .1, 0), o.add(dir.scale(2.5 + size * 2)).add(0, 1.2, 0), .02F, alpha * (1 - smooth(0, 8, t)), 0);
+    }
+
     // ------------------------------------------------------------------ the Ice Skater and the finishers
 
     /** The Ice Skater's strip: frost laid flat on the ground, glittering as it lingers. */
@@ -665,15 +765,18 @@ final class CryoArt {
                     if (c.glow()) c.line(root, end, .012F, RIME, alpha * .6F, alpha * .05F);
                 }
             }
-            case CRYO_RIDE -> {
-                float life = 10, alpha = fade(t, life, .5F, 6);
-                Vec3 back = path.lengthSqr() > 1e-3 ? path.normalize().reverse() : new Vec3(0, 0, -1);
-                Vec3 side = new Vec3(-back.z, 0, back.x);
-                for (int s = -1; s <= 1; s += 2) {
-                    Vec3 skate = o.add(side.scale(s * .2)).add(0, .03, 0);
-                    frostLine(c, skate, skate.add(back.scale(.9)), .02F, alpha, 0);
-                }
-                chips(c, o.add(back.scale(.3)).add(0, .1, 0), back.add(0, .6, 0), .6F, t, alpha * .8F, seed);
+            case CRYO_RIDE -> ride(c, o, to, path, size, t, seed);
+            case CRYO_RIDE_LEAP -> rideLeap(c, o, to, path, size, t, seed);
+            case CRYO_RIDE_LAND -> rideLand(c, o, size, t, seed);
+            case CRYO_RIDE_LAUNCH -> rideLaunch(c, o, path, size, t, seed);
+            case CRYO_RIDE_RAM -> {
+                // A flash where the blow landed, a ring on its plane and chips thrown on with it.
+                float life = 18, alpha = fade(t, life, .5F, 8);
+                Vec3 dir = path.lengthSqr() < 1e-4 ? UP : path.normalize();
+                if (c.glow()) c.glow(o, .55F * (1 - smooth(0, 4, t)), CORE, alpha);
+                hexRing(c, o, dir, .3F + 1.1F * smooth(0, 8, t), .03F, seed * .1F, alpha * (1 - smooth(4, 14, t)));
+                feather(c, o, dir.reverse(), .7F, smooth(0, 4, t), alpha * .6F, seed);
+                chips(c, o, dir.add(0, .4, 0), 1 + size * .1F, t, alpha, seed);
             }
             case CRYO_RIME_STREAM -> {
                 float life = 8, alpha = fade(t, life, .5F, 4);

@@ -58,6 +58,51 @@ obsidian. What the player sees is in [docs/cryokinesis.md](../../../docs/cryokin
   and out over 0.3 s. Every way of freezing a player goes through `freezeSolid`, so nothing else needs to know. See
   "Changing a voice for everyone" in [telepathy.md](telepathy.md).
 
+## Glacier Ride (reworked December 2026)
+
+The card said "so bad, redo it and make it ten times cooler". The ribbon itself (real temporary ice, half-block steps,
+`cell`/`platform`/`ribbon`/`nextTread`/`followTread`) was sound and kept; what changed is how it moves, looks and feels
+(`cryo/CryoRideService`, `render/CryoRidePoseRenderer`, `client/CryoRideClient`, `CryoArt.ride*`,
+`client/sound/GlacierRideSound`). What the player sees: [cryokinesis.md](../../cryokinesis.md).
+
+- **Momentum is one number with one rule.** `glide` (0 to 1) grows holding a line, faster downhill, and is spent
+  climbing, carving (per radian of turn) and braking; `speed(step, glide)` is the only speed. With no keys the ride
+  coasts on it (a low grip toward `pace * glide`) instead of stopping dead. Tests can call `glide(...)` directly.
+- **A server-flown arc keeps the client honest.** The leap keeps `noGravity` and sends the ballistic velocity every
+  tick, as the ride already does, so the client never adds its own gravity. Where the glacier catches the rider is one
+  function (`catchSurface`: take-off height, higher ground, or the ground under Shift); `landing` runs the same arc
+  ahead of time with it, so the telegraphed landing ring (`CRYO_RIDE_LEAP`'s target) is where they come down. The
+  tread is laid the tick before the feet arrive, and the catch fires a tick early (`flyLeap`: when the next two ticks
+  of fall would pass the tread): a real client moves the body a tick before the server hears of it, so a catch on the
+  last tick left the feet a frame inside the grass before they snapped up. Game tests can't show this; only the
+  preview's client did.
+- **Ramming asks the existing questions.** Targets are `Danger.threats(p, p, r)` (monsters, whatever targets or last
+  hurt you) inside the swept lane and `ExpansionSkills.hostile` (PvP), so villagers and passive animals are passed by.
+  No new friend/foe code. Each ram drains 2 stamina a point; `RAM_REST` keeps one foe from being hit every tick.
+- **Glacier Ride is held.** Pressing starts it, letting go (`release`, from `ActionInputPayload`'s key-up) ends it,
+  and a second press does the same. Previews and tests that tap it get a ride of one tick.
+- **Letting go and being stopped are different calls.** `release` (the key's release, or a second press) launches at
+  speed; `stop` (stamina, a wall, losing the power, logout) only steps off with Slow Falling. Route only the player's
+  choice through `release`.
+- **One whole-body pose a frame, read by both halves.** `CryoRidePoseRenderer.stance` works out the lean, bank, spin,
+  hip drop and every limb once a frame (cached by age, so smoothing moves once), in `RenderPlayerEvent.Pre`;
+  `PowerArmPoses` reads the same `Stance` to set the legs back under the leaning body and keep the head on the way
+  ahead. Without that the feet slide behind a leaning body. The drop is the rig's rule (12 px minus the reach of the
+  planted leg). **The old bank leaned out of turns:** in the body's frame (after `YP(-bodyYaw)`), `ZP` positive tips
+  toward the player's right, and turning right is yaw increasing, so the bank is `+turn`. Use body yaw, not head yaw,
+  for that frame. Skip anything else at age 0 (vanilla's first-person hand).
+- **A trail from one short piece a tick.** `CRYO_RIDE` is sent every tick for the tick's segment, so consecutive
+  pieces join into continuous grooves; only the newest few draw the plan ahead. Ride pieces carry scale 1.05 + glide
+  (over 1.01) so the Ice Skater's one-off glide (scale 1) keeps plain grooves; real ice meshes curl off only every
+  third ride piece.
+- **Sound per rider, on the body's beat.** `GlacierRideSound` follows each rider in sight (any player, not only you)
+  and fades instead of cutting; the stride crunch plays on the client at the tick the pose's push starts
+  (`STRIDE_TICKS`, shared with the pose).
+- **Payloads:** `CryoRideInputPayload` gained `leap` (the client detects the double tap every tick, like Flame Flight)
+  and `CryoRideStatePayload` gained `glide` and `leaping`; the protocol is 137.
+- Tests: `cryo/GlacierRideGameTests` (momentum, coast and brake; the leap lands on ice at take-off height; a ram;
+  the launch), plus the older ride tests in `CryoReworkGameTests` and `bugs/TrelloRegressionGameTests`.
+
 ## One look (November 2026)
 
 The power had four palettes and three ways of drawing: particle streaks and vanilla snowflakes (`CryoEffects`), set

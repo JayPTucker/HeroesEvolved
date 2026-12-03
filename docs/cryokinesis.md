@@ -116,7 +116,7 @@ These are the default keys; optional learned skills can replace them as usual.
 | --- | --- | --- | --- |
 | G | 1 | **Ice Blast** | Hold to aim a two-handed, 12-block stream of ice. It uses stamina while held and lasts up to eight seconds per cast. |
 | H | 2 | **Glacial Sculpt** | Aim at a clear surface to grow a faceted frost wall. **Shift + H** makes a three-block-wide staircase you can walk up. Aiming at an owned construct reshapes it for eight stamina, with a two-second settling time, even while the new-wall cast is recovering. |
-| Z | 3 | **Glacier Ride** | Hold to skate on a growing ice ribbon; release to step off safely. Look and movement keys steer. Hold **Space** to climb or **Shift** to descend at your current speed. **S** brakes and Sprint accelerates. |
+| Z | 3 | **Glacier Ride** | Hold to skate on a ribbon of ice that grows ahead of you; let go to step off. Look and movement keys steer. Speed builds the longer you hold a line. Hold **Space** to climb or **Shift** to descend; **double-tap Space** to leap. Let go of **W** to coast, **S** brakes, Sprint and the scroll wheel go faster. At speed you ram what attacks you, and letting go launches you. |
 | X | 4 | **Crystal Prison** | Concentrate cold around a target within twelve blocks. An unprepared cast adds Frost; prepared Frost forms a prison. Press again to shatter that shell, with a short hostile burst around it. |
 | V | 5 | **Whiteout** | Aim a growing winter field. A one-second wind-up precedes Frost, snow and rising ice spires. **Shift + V** deliberately collapses the prepared ice and frozen enemies after the wind-up. |
 
@@ -124,7 +124,18 @@ Glacier Ride begins on a supported surface and crosses limited gaps. The ribbon 
 half-block steps ahead of the skater on climbs and descents. It follows their momentum through turns and can widen into
 a route for companions. Solid obstructions, exhausted stamina, loss of the power and invalid
 terrain end the ride safely. There is no fixed four-second cutoff: a paid hold continues until you release it.
-Ride controls and speed are displayed on screen. Frozen creatures keep a still pose, including their legs.
+Frozen creatures keep a still pose, including their legs.
+
+| On the ride | What happens |
+| --- | --- |
+| **Momentum** | Holding a straight line builds speed for about four seconds, up to 55% faster than your speed step; going downhill (Shift) builds it faster, climbing spends it, and hard carves bleed some (half as much with Sure Footing). A thin frost gauge under the crosshair fills with it, with a pip for each speed step. |
+| **Coast and brake** | Let go of Forward and you glide on, slowing over about a second. Back brakes hard and spends the momentum. |
+| **Leap** (double-tap Space) | 6 stamina. The ice flicks up under your skates and throws you into an arc about two and a half blocks high, turning you once round in the air. A frost ring marks where you will come down, and the glacier rises to catch you there at your take-off height, or on the ground if it is higher (a roof, a hill). Hold Shift in the air to come down to the ground below instead. Frost runs out from the landing and chills whatever was attacking you within 2.5 blocks. |
+| **Ram** | At speed (the two top steps, or the first with momentum built), anything attacking you that is in your lane is struck aside and chilled: 2 damage, up to 5 with full momentum, at most once a second for each foe, and 2 stamina for each point. Villagers and animals that aren't attacking you are passed by. |
+| **Launch** | Let go at speed and the end of the ribbon curls into a lip that throws you on and up. You sail down under Slow Falling. |
+
+The controls are shown under the crosshair for the first few seconds of each ride. The view widens a little as
+momentum builds (scaled by the FOV Effects setting).
 
 A combat sequence is **Ice Blast → Glacial Sculpt → Glacier Ride → Crystal Prison → shatter**.
 Whiteout prepares a larger battlefield: cold links the ice, the field grows, and the final
@@ -142,7 +153,7 @@ old blanket cost, damage or cooldown bonuses.
 | Branch | Opening → active → mastery | Technique → upgrade → capstone |
 | --- | --- | --- |
 | **Sculptor** | **Architectural Memory:** longer-lived sculpted ice → **Crystal Lance:** forge and launch a physical spear → **Fracture Lines:** collapsing constructed ice spreads Frost | **Rime Loom:** grow and guide a physical path → **Double Weave:** wider path and skating ribbon → **Suspension Stitch:** longer weave with bounded rising stairs |
-| **Glacier** | **Sure Footing:** steadier skating → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Sterile Ice:** cleanse harmful effects → **Second Spring:** stronger opening recovery and nearby healing |
+| **Glacier** | **Sure Footing:** steadier skating that keeps its speed through carves → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Sterile Ice:** cleanse harmful effects → **Second Spring:** stronger opening recovery and nearby healing |
 | **Winterbinder** | **Hoarfrost:** faster stream buildup → **Cold Snap:** expanding cold front → **Echoing Fracture:** deliberate prison shatters spread Frost | **Brittle Constellation:** share Frost through crystal stars → **Long Winter:** longer network → **Shattered Sky:** stronger staged fractures that refreeze prepared surviving mobs |
 
 ### Six active sub-abilities
@@ -230,8 +241,13 @@ a cloud of particles any more.
 - Short palm bursts form Crystal Prison, the lance, armor, Cold Snap, the Stillheart shell,
   and the first star in Brittle Constellation. Whiteout casts frost into the storm and feeds
   its growing spires. The Ultimates (Glacier Fall, Winter Citadel, Hibernation) open with the same frost spray.
-- Glacier Ride bends a continuous ice ribbon through turns; the body banks and the stance
-  follows the skates. Frost and fragments trail the route.
+- Glacier Ride skates like a speed skater: pulling away you push off each foot in turn with the arms swinging against
+  the legs; as momentum builds you fold into a tuck with a hand behind your back; in a carve you bank into the turn
+  with the inside hand trailing toward the ice. The blades cut two grooves that glow as they are cut, a thin line of
+  rime runs ahead to where the ribbon is about to grow, and at speed ice sprays off the blades and the cold cuts the
+  air in front of your shins. A leap flicks the ice up in crystal blades, dots out the arc and rings the landing; you
+  turn once round in the air and land on one foot forward and one back. The launch curls the ribbon's end into a lip
+  of real ice that shatters behind you. The blades hiss louder and higher with speed, and each push crunches.
 - Prison cracks become more pronounced as a trapped player fights the shell.
 - Shattered ice breaks into tumbling fragments that dissolve into snow.
 - Whiteout expands before its cold takes hold, with growing spires, linked Frost veins and a

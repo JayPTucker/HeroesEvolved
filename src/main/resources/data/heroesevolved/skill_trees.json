@@ -571,7 +571,7 @@
       [
         {
           "name": "Sure Footing",
-          "description": "Glacier Ride responds more steadily to steering and braking, helping you hold a controlled line.",
+          "description": "Glacier Ride responds more steadily to steering and braking and loses half as much momentum in carves, helping you hold a fast, controlled line.",
           "level": 1
         },
         {
@@ -585,7 +585,7 @@
         },
         {
           "name": "Cold Wake",
-          "description": "Actual Glacier Ride movement leaves cold in your wake, building Frost on nearby enemies.",
+          "description": "Glacier Ride leaves cold in your wake as you move, building Frost on nearby enemies.",
           "level": 3
         },
         {

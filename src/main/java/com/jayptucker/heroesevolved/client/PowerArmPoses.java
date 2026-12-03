@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
+import com.jayptucker.heroesevolved.render.CryoRidePoseRenderer;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -105,11 +106,17 @@ public final class PowerArmPoses {
             return;
         }
         boolean iceRide = entity instanceof Player && CryoRideClient.isRiding(entity.getId());
-        if (iceRide) {
-            float bank = Mth.clamp(Mth.wrapDegrees(entity.getYRot() - entity.yRotO) * .03F, -.25F, .25F);
-            set(model.rightLeg, .4F, -.12F, .10F + bank);
-            set(model.leftLeg, .55F, .12F, -.10F + bank);
+        // Glacier Ride's skater (CryoRidePoseRenderer leans the whole body; the legs are set back under it here). Vanilla's
+        // own first-person hand (age 0) is left as it is.
+        CryoRidePoseRenderer.Stance skate = iceRide && ageInTicks != 0
+                ? CryoRidePoseRenderer.stance((Player) entity, Mth.clamp(ageInTicks - entity.tickCount, 0, 1)) : null;
+        if (skate != null) {
+            set(model.rightLeg, skate.rightLegX(), 0, skate.rightLegZ());
+            set(model.leftLeg, skate.leftLegX(), 0, skate.leftLegZ());
             model.rightPants.copyFrom(model.rightLeg); model.leftPants.copyFrom(model.leftLeg);
+            // The eyes stay on the way ahead while the body leans.
+            model.head.xRot -= skate.leanRadians();
+            model.hat.copyFrom(model.head);
         }
         if (entity instanceof Player player) {
             Vec3 frostTarget = SetPieceClient.cryoCastTarget(id);
@@ -123,9 +130,9 @@ public final class PowerArmPoses {
             }
         }
         if (pose == null) {
-            if (iceRide) {
-                set(model.rightArm, -.8F, -.2F, .18F);
-                set(model.leftArm, -.35F, .15F, -.65F);
+            if (skate != null) {
+                set(model.rightArm, skate.rightArmX(), 0, skate.rightArmZ());
+                set(model.leftArm, skate.leftArmX(), 0, skate.leftArmZ());
                 model.rightSleeve.copyFrom(model.rightArm); model.leftSleeve.copyFrom(model.leftArm);
             } else if (flameFlight) {
                 // Both palms push aft beside the hips; the shared Flight body supplies pitch and bank.

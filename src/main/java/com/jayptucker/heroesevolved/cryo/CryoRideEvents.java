@@ -20,7 +20,8 @@ public final class CryoRideEvents {
     @SubscribeEvent public static void tracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof ServerPlayer rider)
             PacketDistributor.sendToPlayer(viewer, new CryoRideStatePayload(rider.getId(), CryoRideService.isRiding(rider),
-                    CryoRideService.speedStep(rider), (float) CryoRideService.rideSpeed(rider)));
+                    CryoRideService.speedStep(rider), (float) CryoRideService.rideSpeed(rider),
+                    (float) CryoRideService.glide(rider), CryoRideService.isLeaping(rider)));
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) CryoRideService.forget(p);

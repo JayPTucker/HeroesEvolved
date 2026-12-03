@@ -63,7 +63,10 @@ public record AbilityEffectPayload(Kind kind, Vec3 origin, Vec3 target, float sc
         // lasts), Momentum Strike, Slipstream Rescue (scale 10+ for the passenger) and Lightning Throw (10+ for a hop)
         SPEED_FOCUS, SPEED_DODGE, SPEED_MIRAGE, SPEED_STRIKE, SPEED_SLIPSTREAM, SPEED_THROW,
         // Perception (and Flash Time) starting: a pulse of lightning off the runner's body (scale the field's radius)
-        SPEED_PULSE
+        SPEED_PULSE,
+        // Glacier Ride: a double-tapped leap (origin the take-off, target the landing, scale the arc's height), a landing
+        // or kick-off (scale 1 + momentum), the launch on letting go at speed (scale the speed) and a ram (scale damage)
+        CRYO_RIDE_LEAP, CRYO_RIDE_LAND, CRYO_RIDE_LAUNCH, CRYO_RIDE_RAM
     }
 
     public static final Type<AbilityEffectPayload> TYPE = new Type<>(

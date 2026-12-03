@@ -52,7 +52,8 @@ Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`,
 | Free Flight | 4 a second cruising, 9 boosting (recovery still runs). |
 | Accelerate | 3 a second running, 6 in Redline. |
 | Fade | 2 a second, +1 for each friend faded with you. |
-| Glacier Ride | 8 a second moving, 4 standing. |
+| Glacier Ride | 8 a second moving, 4 standing; 6 for each leap; a ram at speed costs 2 for each point of damage
+  it deals (2 to 5, more with momentum), so 4 to 10. |
 | Flame Flight | 10 a second moving, 6 hovering (4 with Pillar of Flame). |
 | Live Current, Dragon's Breath, the held Canary Cry | 12-15 a second. |
 
@@ -344,7 +345,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `cryo_frost_bolt` | 1 | 8 | 1s | 14 / 1s, Level 1 | held stream; pulses pay as they go |
 | 2 | `cryo_flash_freeze` | 3 | 18 | 5.5s | 35 / 15s, Level 3 | an ice wall or ramp |
-| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride toggle; 4-8 a second |
+| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5) |
 | 4 | `cryo_glacial_spikes` | 10 | 27 | 12s | 30 / 10s, Level 10 | Crystal Prison: a hold, then a shatter (5 + tier) |
 | 5 | `cryo_blizzard` | 15 | 79 | 59s | 88 / 72s, Level 15 | Whiteout |
 

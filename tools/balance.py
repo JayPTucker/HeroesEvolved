@@ -171,7 +171,7 @@ act("pyro_inferno", "pyrokinesis", 5, "ultimate", "Sunfall: a charged sun on the
 # --- Cryokinesis
 act("cryo_frost_bolt", "cryokinesis", 1, "basic", "held stream; pulses pay as they go", fixed=8, cd=1)
 act("cryo_flash_freeze", "cryokinesis", 2, "skill", "an ice wall or ramp", util=18)
-act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride toggle; 4-8 a second", fixed=12, cd=4)
+act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)", fixed=12, cd=4)
 act("cryo_glacial_spikes", "cryokinesis", 4, "heavy", "Crystal Prison: a hold, then a shatter (5 + tier)", ctrl=3, dmg=9)
 act("cryo_blizzard", "cryokinesis", 5, "ultimate", "Whiteout", dmg=10, n=4, ctrl=3, ult=True)
 # --- Empathic Mimicry: an Echo pays the copied move's balanced cost (MimicryService), so the table passes it through.
@@ -862,7 +862,8 @@ def doc(rows, dump, skill_changes, reviews):
     w("| Free Flight | 4 a second cruising, 9 boosting (recovery still runs). |")
     w("| Accelerate | 3 a second running, 6 in Redline. |")
     w("| Fade | 2 a second, +1 for each friend faded with you. |")
-    w("| Glacier Ride | 8 a second moving, 4 standing. |")
+    w("| Glacier Ride | 8 a second moving, 4 standing; 6 for each leap; a ram at speed costs 2 for each point of damage")
+    w("  it deals (2 to 5, more with momentum), so 4 to 10. |")
     w("| Flame Flight | 10 a second moving, 6 hovering (4 with Pillar of Flame). |")
     w("| Live Current, Dragon's Breath, the held Canary Cry | 12-15 a second. |")
     w("")

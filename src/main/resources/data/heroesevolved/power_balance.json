@@ -752,7 +752,7 @@
     "base_energy": 25,
     "base_cooldown": 100,
     "role": "quick",
-    "note": "Glacier Ride toggle; 4-8 a second"
+    "note": "Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)"
   },
   {
     "power": "cryokinesis",
