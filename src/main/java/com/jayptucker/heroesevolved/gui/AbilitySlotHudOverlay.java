@@ -238,7 +238,7 @@ public final class AbilitySlotHudOverlay {
     }
 
     /**
-     * Density's Root: an earth-brown ring that fills while the bender stands planted on earth, jade once it is full (the
+     * Geokinesis's Root: an earth-brown ring that fills while the bender stands planted on earth, jade once it is full (the
      * earth hits a quarter harder), with a notch at half. In Horse Stance the label says so. Underground, Breath runs out
      * beside it.
      */

@@ -41,7 +41,7 @@ it). The shot names are the ones in `trailer/Shots`.
 | 12 | `12-lightning-round` | Superspeed's Lightning Round: four foes visited and home again, at dusk | Slow arc | 0.3 throughout |
 | 13 | `13-epicenter` | Quake's Epicenter: the faults warn, the plates heave, the ground drops back | High arc | 0.4 on the heave |
 | 14 | `14-leviathan` | Hydrokinesis's Leviathan: rising, rearing over a marked spot, the bite, the dive | Arc | 0.4 on the bite |
-| 15 | `15-mountain-armor` | Density's Mountain Armor: the plates flying on, worn, blasting off | Close arc | 0.4 on the blast |
+| 15 | `15-mountain-armor` | Geokinesis's Mountain Armor: the plates flying on, worn, blasting off | Close arc | 0.4 on the blast |
 | 16 | `16-fission-star` | Radiation's Fission Star: the core grows, flies, and goes off on a foe, at dusk | Arc | 0.35 on the blast |
 | 17 | `17-microburst` | Flight's Microburst: the lid over a spot, the column, the outflow | High arc | 0.4 on the column |
 | 18 | `18-standing-wave` | Sonic's Standing Wave: the column, a beat, the swell, the break | Arc | 0.4 on the break |

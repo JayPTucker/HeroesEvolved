@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Density's three Ultimates, all earthbending: rock torn out of the ground and moved in chunks, never placed. The id of
+ * Geokinesis's three Ultimates, all earthbending: rock torn out of the ground and moved in chunks, never placed. The id of
  * the block under the caster rides in each piece's seed (the low 24 bits; a re-sent piece's second in the top byte), so
  * the rock is the colour of the ground it came from; {@code EarthArt} draws them from these beats.
  */

@@ -1,4 +1,4 @@
-// The client photographs every shared-engine fighting style (Superspeed, Quake, Cryokinesis, Density, Regeneration, Force, Telekinesis) with uitest/HydroPreview.
+// The client photographs every shared-engine fighting style (Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Force, Telekinesis) with uitest/HydroPreview.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

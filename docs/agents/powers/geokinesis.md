@@ -1,13 +1,13 @@
-# Density: notes for agents
+# Geokinesis: notes for agents
 
 Earthbending after Hung Gar (`phasing/`: `DensityService`, `EarthGeometry`, `Stones`, `Earthworks`, `EarthStyle`,
-`DensitySkills`; art in `client/effects/setpiece/EarthArt` and `DensityArt`). What the player sees: [density.md](../../density.md).
+`DensitySkills`; art in `client/effects/setpiece/EarthArt` and `DensityArt`). What the player sees: [geokinesis.md](../../geokinesis.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns from the earthbending rework
 
-Density was rebuilt as earthbending in November 2026: Horse Stance and Root, Rock Strike, Earth Shackle, Pillar and
+Geokinesis was rebuilt as earthbending in November 2026: Horse Stance and Root, Rock Strike, Earth Shackle, Pillar and
 Wall, Rising Mountain, the Tiger and Crane style, the Boulder, Mountain and Listener tree, three classes and Rock Clap.
 The power id, the action ids and the tree's node ids were all kept, so saved worlds, loadouts and `power_balance.json`
 still match (each node slot now holds its earthbending node).
@@ -24,6 +24,19 @@ still match (each node slot now holds its earthbending node).
   `PowerBalance.scaledDrain("phasing_shift", …)` (code that drains on its own uses the scaled drain). Root fills while
   planted (`ROOT_GAIN`, twice in stance) and drains in the air; `EarthGeometry.rooted(root)` is the one multiplier every
   earth hit uses. The HUD reads Root, the stance and Breath from `DensityPayload`.
+- **A toggle needs a payoff on the press (December 2026).** Players called Horse Stance "entirely useless and silly": it
+  only changed numbers, and slowed you a third. Setting it now stamps (`DensityService.stamp`, after
+  `EarthGeometry.STANCE_STAMP_WINDUP` ticks, the `EARTH_STOMP` gesture's foot-fall and the warning ring's fill, from the
+  spot the press was made), only on the player's own press (`stanceKey`, not `setNotch`, so Stone Skin and the
+  Ultimates never stamp) and once per `STANCE_STAMP_REST`. Its body shows on the body: `EARTH_GREAVES`, a bound piece
+  re-sent while the stance is held, puts the ground's own block round each shin and foot (it replaced the old
+  `DENSITY_DENSE` dust particles). The greaves' offsets copy the stance's leg pose (splay 0.5 rad, the rig's 12-pixel
+  leg); change both together.
+- **Rock wears the ground's texture.** `Canvas.block` queues a real block (its model and texture) in the SOLID pass,
+  drawn after it with `renderSingleBlock`, turned exactly as `Canvas.box` turns (yaw, pitch, roll) so a box call swaps
+  for a block call one for one. `EarthArt.Rock` carries the block and its map colour (for spikes and glints that can't
+  be blocks); `EarthArt.ground(c, at)` reads the earth under a spot. Every slab, chunk and plate of the earth art goes
+  through it, so rock torn from sand is sandstone and from a path is dirt, not a brown box.
 - **The material decides the look and, with a skill, the hit.** `EarthGeometry.Material.of(state)` sorts a block into
   stone, heavy, sand, gravel, mud or metal. `construct(state)` turns any ground into what may safely be placed or shown:
   never a block that falls (sand becomes sandstone), spreads (grass becomes dirt), hurts (magma becomes netherrack), has
@@ -102,7 +115,7 @@ still match (each node slot now holds its earthbending node).
 - **A test player takes no mob damage.** The test server's difficulty scales a mob's blow on a player to nothing, so
   `ServerPlayer.hurt` never reaches `LivingIncomingDamageEvent`. `DensitySkillsGameTests.blow` builds the event
   (`new LivingIncomingDamageEvent(p, new DamageContainer(source, amount))`) and calls the hooks in priority order.
-- **Focused run:** `tools/density-gametest.init.gradle` runs the Density tests with the styles, the tree catalog and the
+- **Focused run:** `tools/density-gametest.init.gradle` runs the Geokinesis tests with the styles, the tree catalog and the
   balance checks in about two minutes.
 - **Photographs:** `tools/earth-preview.init.gradle` (`uitest/EarthPreview`, flag `heroes.preview.earth`) stages every
   scene on force-loaded overworld grass and shoots into `build/earth-preview/screenshots/`.
@@ -116,7 +129,7 @@ still match (each node slot now holds its earthbending node).
 - **Earth Surf's speed is its own transient modifier (`earth_surf_speed`).** It used to add and remove the Speed effect,
   which deleted any Speed the player already had. A temporary boost must never remove a shared effect it didn't create.
 
-## Patterns kept from the earlier Density tree
+## Patterns kept from the earlier Geokinesis tree
 
 - **The core asks the tree where the moves meet.** Every shockwave asks `DensitySkills.crater` (Pile Driver roots instead
   of throwing), the surfacing uppercut calls `uprooted`, Earth Shackle's second press asks `entomb`. The core keeps its

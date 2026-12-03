@@ -1041,7 +1041,7 @@ public final class HeroesEvolvedConfig {
                 ampThousandCooldownTicks = cooldown(builder, "aThousandTimes", 20 * 70);
                 builder.pop();
 
-                builder.comment("The fighting styles of Superspeed, Quake, Cryokinesis, Density, Regeneration, Invisibility",
+                builder.comment("The fighting styles of Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility",
                         "and Telekinesis (left-click with an empty hand; triple-tap a direction to dodge).").push("fightingStyles");
                 styleStrikeEnergyCost = builder.comment("Stamina for one lead or rear strike.")
                         .defineInRange("strikeEnergyCost", 2, 0, 100);

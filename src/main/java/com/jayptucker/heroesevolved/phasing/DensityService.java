@@ -35,6 +35,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,7 +66,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Density, reworked as earthbending (the registry id stays {@code phasing} so saved worlds keep the power). The body is
+ * Geokinesis, reworked as earthbending (the registry id stays {@code phasing} so saved worlds keep the power). The body is
  * built on Hung Gar: power comes up out of the ground through a rooted stance.
  * <ul>
  *   <li><b>Horse Stance</b> (G): drop low and set your feet. No knockback, stone-hard skin, heavy fists, slow feet, and
@@ -102,6 +103,9 @@ public final class DensityService {
         long freeUntil;
         Vec3 last;
         boolean sunk;
+        /** The stance's stamp: when it lands (or -1000), where it was set, and when the last one was set. */
+        long stampAt = -1000, lastStamp = -1000;
+        Vec3 stampFrom;
         float breath = BREATH, root;
         Vec3 sunkSafe;
         double earthBank;
@@ -134,7 +138,7 @@ public final class DensityService {
     private static long now(MinecraftServer server) { return server.overworld().getGameTime(); }
     private static long now(Entity e) { return now(e.getServer()); }
 
-    /** True for an earthbender, and for an empath borrowing Density (whose rocks and stance must outlive the press). */
+    /** True for an earthbender, and for an empath borrowing Geokinesis (whose rocks and stance must outlive the press). */
     public static boolean isOwner(ServerPlayer player) {
         return (PlayerAbilityService.getData(player).assignedPower()
                 .filter(e -> e.getKey().equals(ModAbilities.PHASING_ID) && e.getValue().isUnlocked()).isPresent()
@@ -225,7 +229,10 @@ public final class DensityService {
         if (s.sunk) return surface(p, true);
         if (shift) return DensitySkills.stomp(p);
         s.lent = false;
-        set(p, s, s.notch == NEUTRAL ? FULL_DENSE : NEUTRAL);
+        boolean entering = s.notch == NEUTRAL;
+        // Only the player's own press stamps, on earth, and not again within the rest.
+        boolean stamp = entering && p.onGround() && footing(p) != null && now(p) - s.lastStamp >= EarthGeometry.STANCE_STAMP_REST;
+        set(p, s, entering ? FULL_DENSE : NEUTRAL, stamp);
         return true;
     }
 
@@ -234,24 +241,36 @@ public final class DensityService {
         State s = state(p);
         if (s.sunk) return;
         boolean already = s.notch > 0;
-        set(p, s, notch > 0 ? FULL_DENSE : NEUTRAL);
+        set(p, s, notch > 0 ? FULL_DENSE : NEUTRAL, false);
         if (notch <= 0) s.lent = false;
         else if (freeTicks > 0 && !already) s.lent = true;
         if (freeTicks > 0) s.freeUntil = Math.max(s.freeUntil, now(p) + freeTicks);
     }
 
-    private static void set(ServerPlayer p, State s, int notch) {
+    private static void set(ServerPlayer p, State s, int notch) { set(p, s, notch, false); }
+
+    private static void set(ServerPlayer p, State s, int notch, boolean stamp) {
         if (notch == s.notch) return;
         s.notch = notch;
         apply(p, s);
         ServerLevel level = p.serverLevel();
         Vec3 feet = p.position();
         if (notch > 0) {
-            ArmPosePayload.show(p, ArmPose.EARTH_STANCE, 20);
-            DensityGeometry.show(level, Piece.EARTH_STANCE, feet, feet, 1, p);
+            if (stamp) {
+                // The lead foot rises and comes down; the ring of ground it will shove fills until it lands.
+                long now = now(p);
+                s.lastStamp = now; s.stampAt = now + EarthGeometry.STANCE_STAMP_WINDUP; s.stampFrom = feet;
+                ArmPosePayload.show(p, ArmPose.EARTH_STOMP, 14);
+            } else {
+                ArmPosePayload.show(p, ArmPose.EARTH_STANCE, 20);
+            }
+            // Scale over 1 is the stamp's reach: the drawing fills its warning ring over the windup.
+            DensityGeometry.show(level, Piece.EARTH_STANCE, feet, feet, stamp ? (float) EarthGeometry.STANCE_STAMP_RADIUS : 1, p);
+            DensityGeometry.show(level, Piece.EARTH_GREAVES, feet, feet, 0, p);
             level.playSound(null, p.blockPosition(), SoundEvents.DEEPSLATE_PLACE, SoundSource.PLAYERS, 1, .5F);
             level.playSound(null, p.blockPosition(), SoundEvents.ROOTED_DIRT_PLACE, SoundSource.PLAYERS, .8F, .6F);
         } else {
+            DensityGeometry.show(level, Piece.EARTH_GREAVES, feet, feet, .4F, p);
             level.playSound(null, p.blockPosition(), SoundEvents.GRAVEL_STEP, SoundSource.PLAYERS, .7F, .8F);
         }
         p.displayClientMessage(Component.translatable(notch > 0 ? "density.heroesevolved.stance" : "density.heroesevolved.stand")
@@ -278,7 +297,7 @@ public final class DensityService {
         modifier(p, Attributes.ARMOR, STANCE, on ? 6 : 0, plus);
         modifier(p, Attributes.ARMOR_TOUGHNESS, STANCE, on ? 2 : 0, plus);
         modifier(p, Attributes.KNOCKBACK_RESISTANCE, STANCE, on ? 1 : 0, plus);
-        modifier(p, Attributes.MOVEMENT_SPEED, STANCE, on ? -.35 : 0, times);
+        modifier(p, Attributes.MOVEMENT_SPEED, STANCE, on ? -.2 : 0, times);
         modifier(p, Attributes.JUMP_STRENGTH, STANCE, on ? -.3 : 0, times);
         modifier(p, Attributes.BLOCK_BREAK_SPEED, STANCE, on ? 1 : 0, times);
     }
@@ -637,6 +656,36 @@ public final class DensityService {
         return struck;
     }
 
+    /**
+     * Setting the stance: the lead foot comes down and the ground jolts out round it. Foes within the ring are shoved
+     * back and slowed for a second, take {@link EarthGeometry#STANCE_STAMP_DAMAGE} times Root, and the bender's Root
+     * fills at once. Bosses are hurt but never moved.
+     */
+    static int stamp(ServerPlayer p, State s) {
+        ServerLevel level = p.serverLevel();
+        Vec3 at = s.stampFrom == null ? p.position() : s.stampFrom;
+        double r = EarthGeometry.STANCE_STAMP_RADIUS;
+        float damage = EarthGeometry.STANCE_STAMP_DAMAGE * rooted(p);
+        int struck = 0;
+        for (LivingEntity t : ExpansionSkills.enemies(p, at, r)) {
+            double d = Math.sqrt(t.position().distanceToSqr(at)), falloff = 1 - d / (r + 1);
+            t.invulnerableTime = 0;
+            t.hurt(p.damageSources().playerAttack(p), damage);
+            struck++;
+            if (immovable(t)) continue;
+            Vec3 away = new Vec3(t.getX() - at.x, 0, t.getZ() - at.z);
+            away = away.lengthSqr() < 1.0E-4 ? p.getLookAngle().multiply(1, 0, 1).normalize() : away.normalize();
+            t.setDeltaMovement(away.scale(.75 * falloff + .35).add(0, .32, 0)); t.hurtMarked = true;
+            t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0));
+            if (t instanceof ServerPlayer other) other.connection.send(new ClientboundSetEntityMotionPacket(other));
+        }
+        s.root = 1;
+        com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(level, at, r + 4, .45F, 6);
+        level.playSound(null, BlockPos.containing(at), SoundEvents.DEEPSLATE_BREAK, SoundSource.PLAYERS, 1, .55F);
+        level.playSound(null, BlockPos.containing(at), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, .9F, .5F);
+        return struck;
+    }
+
     /** A body in Horse Stance landing from {@code distance} blocks: a shockwave instead of a broken leg. */
     public static void impact(ServerPlayer p, float distance) {
         double radius = Math.min(6, 2 + distance / 4);
@@ -688,8 +737,13 @@ public final class DensityService {
                 ArmPose playing = ArmPosePayload.playing(p);
                 if (playing == null || playing == ArmPose.EARTH_STANCE && (now % 10 == 0)) ArmPosePayload.show(p, ArmPose.EARTH_STANCE, 14);
             }
-            if (s.notch > 0 && now % 6 == 0 && p.onGround())
-                AbilityEffects.send(p.serverLevel(), Kind.DENSITY_DENSE, p.position(), p.position().add(0, 1, 0), .5 + .5 * s.root);
+            if (s.stampAt > 0 && now >= s.stampAt) {
+                s.stampAt = -1000;
+                if (s.notch > 0 && !s.sunk) stamp(p, s);
+            }
+            // The stone the stance pulls up round the shins stays on while it is held (scale: Root, for the seams).
+            if (s.notch > 0 && now % EarthGeometry.STANCE_GREAVES_RESEND == 0)
+                DensityGeometry.show(p.serverLevel(), Piece.EARTH_GREAVES, p.position(), p.position(), 1 + s.root, p);
             sync(p, s);
             if (!s.sunk && s.notch == NEUTRAL && now >= s.freeUntil && s.applied == NEUTRAL && s.root <= 0) STATES.remove(p.getUUID());
         }

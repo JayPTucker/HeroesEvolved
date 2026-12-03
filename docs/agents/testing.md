@@ -214,7 +214,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Test arenas have a lid.** A game test's arena is boxed in barrier blocks, ceiling included, unless the test sets
   `skyAccess = true`; anything that checks for open sky (Flight's awakening) needs it. The `rewind_empty` floor is at
   relative y=1, so stand players at y=2.
-<!-- from Density -->
+<!-- from Geokinesis -->
 - **Test gotchas.** `rewind_empty` is 12 × 6 × 12 with a barrier lid, so anything above y = 5 needs
   `skyAccess = true`. No-AI mobs never land: set `setOnGround(true)` for anything that checks `onGround()` (Pile Driver,
   Grasp from Below). Fill stone under an arena's floor (y = 0 and −1) before burying anything there.

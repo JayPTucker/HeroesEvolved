@@ -29,7 +29,7 @@ import java.util.UUID;
  * A flyer's overload: the shared tornado ({@code speed/TornadoShape}) come down round them, {@link OverloadGeometry#scale}
  * times a Tempest's size, lifting them into its calm eye and wandering the village with them at a walk. Its wall
  * ({@link TornadoWind#storm}) drags things in, whirls them up and throws them out to fall; the eye is still. A runner
- * faster than {@link OverloadGeometry#OUTRUN} goes through the wall untouched, and a dense Density user can't be lifted.
+ * faster than {@link OverloadGeometry#OUTRUN} goes through the wall untouched, and an earthbender in Horse Stance can't be lifted.
  * A Tempest or a Cyclone nearby holds it back. The break is Touchdown: it swells to
  * {@link OverloadGeometry#TOUCHDOWN_SCALE} and runs through the village's bell and out the far side.
  */

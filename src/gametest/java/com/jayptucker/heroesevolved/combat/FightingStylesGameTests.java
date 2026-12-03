@@ -40,7 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.lang.reflect.Field;
 import java.util.UUID;
 
-/** The shared-engine fighting styles: Superspeed, Quake, Cryokinesis, Density, Regeneration, Force and Telekinesis. */
+/** The shared-engine fighting styles: Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Force and Telekinesis. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FightingStylesGameTests {

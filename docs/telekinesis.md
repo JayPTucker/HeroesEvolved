@@ -9,7 +9,7 @@ an orchid rim, sized to what it holds.
 
 It moves only **real things**: creatures, dropped items, arrows and bullets, primed TNT, minecarts, boats and falling
 blocks. It never conjures anything. Other powers build matter (Matter Assembly), raise force walls (Invisibility) or tear
-up the ground (Density); a telekinetic uses what is already there.
+up the ground (Geokinesis); a telekinetic uses what is already there.
 
 ## Core keys
 

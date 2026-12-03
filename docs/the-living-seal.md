@@ -216,7 +216,7 @@ loss of the player's abilities.
 | Telekinesis | Suspended stone impacts; throws and shielding remain useful at boss strength |
 | Telepathy | Marked psychic pressure; reading him gives a hint about the next sampled pattern |
 | Invisibility | Crossing force lines; force fields and cover can answer attacks |
-| Density | Angular, heavy lanes; neither boss can be embedded or carried away |
+| Geokinesis | Angular, heavy lanes; neither boss can be embedded or carried away |
 | Matter Assembly | A converging frame of stone fragments; constructed defenses can break sight |
 | Regeneration | A breakable siphon line; healing and rescue remain valuable in a long fight |
 | Shapeshifting | A spectral pounce along a fixed lane; the Dragon's multipart shape remains excluded |

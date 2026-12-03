@@ -189,7 +189,7 @@ What each power does to it (the fight, the glints, the Guide and the tests all r
 | Space-Time | Catches skulls and sends them back; freezes a heart's feed (aimed, good) | Rewinds the Mark (aimed); freezes a feeding heart (aimed, good) | Stops the moment the discharge lands |
 | Induced Radioactivity | Melts hearts (blows) | Fallout clears the brood; breaks a feeding heart (good) | The beam on the star (blows) |
 | Regeneration | Poisons a heart's hunger with living blood (aimed) | Lifts the Mark (aimed); a feeding heart (aimed, good) | Outlasts the discharge |
-| Density | Rock breaks hearts (blows); stone walls stop skulls (good) | Shackles the brood | A raised wall is cover from the discharge; pillars to the star (good) |
+| Geokinesis | Rock breaks hearts (blows); stone walls stop skulls (good) | Shackles the brood | A raised wall is cover from the discharge; pillars to the star (good) |
 | Invisibility | Force fields send skulls back; breaks hearts (good) | Bubbles hold the brood | Its shield holds the discharge |
 | Empathic Mimicry | Turns a heart's hunger back on it (aimed) | Turns a feeding heart's hunger back (aimed) | Turns a feeding heart's hunger back (aimed); and whatever its channelled power answers |
 | Shapeshifting | A form's body tears hearts out (blows) | Breaks a feeding heart (blows); walks among the brood (good) | A tall or flying form reaches the star (blows) |

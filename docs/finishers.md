@@ -29,7 +29,7 @@ key ends them with a short, showy move that belongs to your power alone.
   | Quake | Counterbeat | Fault Line, Shatter Point | `quake/QuakeFinishers` |
   | Sonic Resonance | Encore | Shatter Note, Silence | `sonic/SonicFinishers` |
   | Telekinesis | Cut Strings | Crush, Toss | `telekinesis/KineticFinishers` |
-  | Density | Six Feet | Rock Clap, Heavy Hand | `phasing/DensityFinishers` |
+  | Geokinesis | Six Feet | Rock Clap, Heavy Hand | `phasing/DensityFinishers` |
   | Invisibility | Hall of Mirrors | Bubble Crush, Lens Strike | `invisibility/ForceFinishers` |
   | Regeneration | Paid in Full | No Pain, Grip | `regeneration/RegenFinishers` |
   | Induced Radioactivity | Chain Reaction | Half-Life, Pocket Sun | `radiation/RadiationFinishers` |
@@ -260,7 +260,7 @@ style.
   3. You clap, and the two sides slam shut on them with a ring of dust and a camera shake.
 - **Art.** `QuakeArt` fissures opening and closing, and a closing shockwave ring.
 - **Pose.** A two-fisted slam, then the clap from the Shatter follow-up.
-- **Rule.** The foe disappears into the ground (no corpse), as Density's entomb does. It breaks no real blocks.
+- **Rule.** The foe disappears into the ground (no corpse), as Geokinesis's entomb does. It breaks no real blocks.
 
 ### Sonic Resonance: **Resonant Collapse**
 
@@ -316,7 +316,7 @@ style.
 - **Rule.** It is built on Moment's Edge's sequence (hold, fold, store, release): it stores the cuts and lands them
   together, through the normal `TimeStopService.storeImpact` path.
 
-### Density (Phasing): **Inside Out** (the phasing-era design; Density is earthbending now and this was not built)
+### Geokinesis (Phasing): **Inside Out** (the phasing-era design; Geokinesis is earthbending now and this was not built)
 
 - **What happens.**
   1. You phase your arm into the foe's chest.
@@ -433,7 +433,7 @@ All the shared rules above still apply (the threshold, the hold, half damage, in
 | Telekinesis | Cut Strings | Held shots fire as the strings snap | Grip ready again |
 | Telepathy | Last Order | No other foe near: it kneels to you | Focus on every mind near |
 | Space-Time | Closed Loop | In stopped or slowed time: three of you | Fold Space ready again |
-| Density | Six Feet | In Horse Stance: the hammer roots nearby foes | Full Root |
+| Geokinesis | Six Feet | In Horse Stance: the hammer roots nearby foes | Full Root |
 | Invisibility | Hall of Mirrors | Unseen Constructs hides the panes from foes | 3 s of free Fade |
 | Regeneration | Paid in Full | The punch adds what you suffered | +30 Regrowth |
 | Induced Radioactivity | Chain Reaction | During a Meltdown warning: an emergency vent | −25 Core |
@@ -619,10 +619,10 @@ It only works well with another angry mob nearby to turn the foe on; alone, the 
 - **Drawn with.** The client-side stand-in in your own skin, `TimeArt.face`, the fold's blink, and a new
   watch-check pose for the double.
 
-### Density (Phasing): **Six Feet**
+### Geokinesis (Phasing): **Six Feet**
 
 - **Why it fits.** Earth Shackle, Grasp from Below and Entombed in one string: the combos the tree teaches, played
-  out as a single move. (Density became earthbending after this was built; the beats were kept, re-dressed.)
+  out as a single move. (Geokinesis became earthbending after this was built; the beats were kept, re-dressed.)
 - **Beats.**
   1. (0–6) You stamp, and the ground round the foe cracks.
   2. (6–14) Stone fingers rise round the foe's ankles and pull it in to the knees.

@@ -86,7 +86,7 @@ final class UltimateTable {
         m.put("shapeshifting_many_hands", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.OFFENSE);
         m.put("shapeshifting_plate_mail", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.DEFENSE);
         m.put("shapeshifting_masquerade", com.jayptucker.heroesevolved.shapeshift.ShapeUltimates.SUPPORT);
-        // Density
+        // Geokinesis
         m.put("phase_eruption", com.jayptucker.heroesevolved.phasing.DensityUltimates.OFFENSE);
         m.put("dense_bulwark", com.jayptucker.heroesevolved.phasing.DensityUltimates.DEFENSE);
         m.put("phase_field", com.jayptucker.heroesevolved.phasing.DensityUltimates.SUPPORT);

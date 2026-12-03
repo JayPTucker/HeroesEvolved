@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Tiger and Crane, Density's earthbending fist after Hung Gar. Every blow pulls rock up out of the ground into the hand:
+ * Tiger and Crane, Geokinesis's earthbending fist after Hung Gar. Every blow pulls rock up out of the ground into the hand:
  * the jabs are <b>Tiger Claws</b> (the rear one lands in a stone gauntlet), the finisher is <b>Twin Slab</b> (both palms
  * push a slab out of the ground into the foe), crouching is a <b>Horse Stomp</b> (a ring of spikes round you). An
  * earthbender doesn't hop out of the way: a side dodge is an <b>Earth Slide</b> (the ground under your feet carries you,

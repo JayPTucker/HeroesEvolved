@@ -1,10 +1,12 @@
-# Density (earthbending)
+# Geokinesis (earthbending)
 
-Density is earthbending. The power's id is still `heroesevolved:phasing`, and its keys keep their action ids, so worlds,
+Geokinesis is earthbending: tearing rock out of the ground, throwing it, raising it and standing on it. It was called
+**Density** until December 2026; only the name changed, so a player who had Density has Geokinesis, with the same
+keys, skills and class. The power's id is still `heroesevolved:phasing`, and its keys keep their action ids, so worlds,
 loadouts and the balance table that already have it keep it. It used to be D.L. Hawkins's phasing (walking through
-walls, a hand inside a body); a speedster's Vibrate still walks through walls, so Density gave that up and became the
+walls, a hand inside a body); a speedster's Vibrate still walks through walls, so Geokinesis gave that up and became the
 power that moves the ground itself. Quake is still its own power: Quake is invisible force (waves, vibrations,
-fissures); Density is solid rock you can see coming, block, stand on and get crushed by.
+fissures); Geokinesis is solid rock you can see coming, block, stand on and get crushed by.
 
 ## Where it comes from: Hung Gar
 
@@ -41,7 +43,7 @@ tiger-crane tradition (Toph fights in Southern Praying Mantis instead). Five of 
 
 | Key | Tier (Level) | Ability | What it does |
 | --- | --- | --- | --- |
-| G | 1 (Level 1) | **Horse Stance** | Drop low and set your feet: no knockback, +6 armor and +2 toughness, +4 to your punches, 35% slower, a lower jump, and Root fills twice as fast. Press again to stand. Holding it costs stamina (3.3 a second); run out and you stand up. A fall in stance lands as a **shockwave** instead of damage. **Shift + G: Seismic Stomp.** One stomp, and for four seconds every footstep within 24 blocks comes up through the ground to you as a ripple, through walls (red for enemies). Anything flying or swimming makes no footsteps. |
+| G | 1 (Level 1) | **Horse Stance** | Stamp down and set your feet. On earth, the lead foot comes down a moment after the press and the ground jolts out round you: a jade ring shows its reach, and every foe within 3.5 blocks is shoved back, slowed for a second and takes 2 damage (more with Root). Your Root fills at once. This stamp comes once every four seconds; dropping back in sooner just sets the stance. While you hold it, stone of the ground you stand on grips your feet and climbs your shins: no knockback, +6 armor and +2 toughness, +4 to your punches, 20% slower, a lower jump, and Root fills twice as fast. Press again to stand. Holding it costs stamina (3.3 a second); run out and you stand up. A fall in stance lands as a **shockwave** instead of damage. **Shift + G: Seismic Stomp.** One stomp, and for four seconds every footstep within 24 blocks comes up through the ground to you as a ripple, through walls (red for enemies). Anything flying or swimming makes no footsteps. |
 | H | 1 (Level 1) | **Rock Strike** | A stomp tears a stone up out of the ground in front of you and it hangs at your chest. **Hold the key** and it grows into a boulder over most of a second. **Press again** to punch it at what you look at (it allows for the drop and finds an enemy in sight): 6 + level damage for a stone, nearly twice that for a boulder, plus a throw. The punch is free and waits on no cooldown. Unthrown, it drops after a couple of seconds. A boulder rolls on through the first body it hits. |
 | Z | 2 (Level 3) | **Earth Shackle** | Stone climbs the legs of the enemy you look at (within 8 blocks, standing on earth) and holds it in the ground for 3 + level seconds, half again on mud or clay or if it is Soaked. It can still fight but takes 50% more damage, and struggles free sooner if it fights the ground. **Press again** at it: **Crush**, 4 + level damage and a second and a half longer, free. |
 | X | 3 (Level 6) | **Pillar** | A column of stone punches out of the earth you aim at (within 20 blocks), out of a floor or out of a wall, a block a tick (looking at a foe, it rises under the foe's feet): 3 blocks (4 from tier 3, 5 at tier 5), 4 + level damage to what it hits, and it throws it. Aimed at your own feet, it throws **you** up, and the landing hurts nothing. **Shift + X: Wall.** A wall five wide and three high rises from the ground two blocks in front of you in three ticks, and stands ten seconds. Shots stop on it. **Press X again facing it** (free): the **shove** drives it forward eight blocks as a battering ram, climbing a step or dropping with the ground, 5 + level to everything it hits. |
@@ -53,7 +55,7 @@ raised or shoved, every block tunnelled or surfed.
 ## Fighting style: Tiger and Crane
 
 With an empty hand you fight in Hung Gar's style on the shared controls (see
-[fighting-styles.md](fighting-styles.md#tiger-and-crane-density)). Every blow pulls rock up out of the ground into the
+[fighting-styles.md](fighting-styles.md#tiger-and-crane-geokinesis)). Every blow pulls rock up out of the ground into the
 hand, and an earthbender doesn't hop out of the way: the ground carries them.
 
 | Move | What happens |
@@ -169,7 +171,7 @@ One idea runs through every move: **the ground is mass, and it moves in chunks.*
 
 ## Sylar and gifted mobs
 
-When Sylar has taken Density, he still fights with D.L. Hawkins's original phasing (**Reach Through** and **Embed**),
+When Sylar has taken Geokinesis, he still fights with D.L. Hawkins's original phasing (**Reach Through** and **Embed**),
 and so do gifted villagers and illagers who carry it: see [Sylar](sylar.md) and [gifted mobs](gifted-mobs.md).
 
 ## Technical notes
@@ -186,7 +188,7 @@ and so do gifted villagers and illagers who carry it: see [Sylar](sylar.md) and 
 ## Verification
 
 ```bash
-./gradlew runGameTestServer --init-script tools/density-gametest.init.gradle   # Density, the styles and the tree catalog
+./gradlew runGameTestServer --init-script tools/density-gametest.init.gradle   # Geokinesis, the styles and the tree catalog
 ./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle    # everything
 ./gradlew runClient --init-script tools/earth-preview.init.gradle              # photographs
 ```

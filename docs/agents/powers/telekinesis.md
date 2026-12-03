@@ -11,7 +11,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 ## The idea, and what it may not do
 
 - **Only real things move.** Creatures, items, shots, primed TNT, carts, boats, falling blocks. Telekinesis never conjures
-  matter (that is Matter Assembly), never raises a wall or shell (Invisibility) and never tears up the ground (Density).
+  matter (that is Matter Assembly), never raises a wall or shell (Invisibility) and never tears up the ground (Geokinesis).
   A new move that needs "ammunition" takes it from the world or from bodies, never from nothing.
 - **Every move is a hand shape.** The pose (`KineticPoses`) and the far hand (`KineticArt.hand`, `claw`) make the same
   gesture: a palm for Shove and Pin, a claw for Grip and Skyfall's haul, cupped hands for Bullet Catch, a pinch for

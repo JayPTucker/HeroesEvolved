@@ -3,7 +3,7 @@
 Eleven powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
-page covers Superspeed, Quake, Cryokinesis, Density, Regeneration, Invisibility and
+page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
 Telekinesis. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
@@ -65,11 +65,11 @@ double.
 | **Spin Glide** (back) | A spinning backward glide that throws frost as it turns. |
 | **Cold Snap** (counter) | The attacker freezes solid, and the next jab shatters them for double. |
 
-## Tiger and Crane (Density)
+## Tiger and Crane (Geokinesis)
 
-Density's earthbending, after Hung Gar. Every blow pulls rock up out of the ground into the hand, and an earthbender
+Geokinesis's earthbending, after Hung Gar. Every blow pulls rock up out of the ground into the hand, and an earthbender
 doesn't hop out of the way: the side "dodge" is the ground carrying you, braced. Every blow is a quarter harder at full
-Root (see [density.md](density.md#root-and-footing)).
+Root (see [geokinesis.md](geokinesis.md#root-and-footing)).
 
 | Move | What happens |
 | --- | --- |

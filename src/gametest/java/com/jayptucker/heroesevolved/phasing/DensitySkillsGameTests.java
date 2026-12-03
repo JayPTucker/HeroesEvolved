@@ -31,7 +31,7 @@ import java.util.UUID;
 
 import static com.jayptucker.heroesevolved.phasing.DensityGameTests.*;
 
-/** Density's earthbending tree: Boulder, Mountain and Listener, each node checked where it changes the kit. */
+/** Geokinesis's earthbending tree: Boulder, Mountain and Listener, each node checked where it changes the kit. */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class DensitySkillsGameTests {

@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Density's short effects, in earthbending's colours ({@code EarthArt}'s jade, stone and dark cracks): seismic rings in
- * the ground, cracks under heavy feet, a foe held in the ground, and a stance's shockwave. (Density used to be
+ * Geokinesis's short effects, in earthbending's colours ({@code EarthArt}'s jade, stone and dark cracks): seismic rings in
+ * the ground, cracks under heavy feet, a foe held in the ground, and a stance's shockwave. (Geokinesis used to be
  * phasing; the ghostly drawings it had for that are gone with it.)
  */
 final class DensityEffects {

@@ -9,11 +9,18 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import com.mojang.math.Axis;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -197,6 +204,7 @@ public final class SetPieceClient {
                 RenderSystem.depthMask(true);
                 RenderSystem.disableBlend();
                 pass(c, Canvas.Pass.SOLID);
+                blocks(c, event.getPoseStack());
             } else {
                 RenderSystem.depthMask(false);
                 RenderSystem.enableBlend();
@@ -213,8 +221,44 @@ public final class SetPieceClient {
         }
     }
 
+    /**
+     * The real blocks the SOLID pass queued ({@link Canvas#block}): each drawn with its own model, so rock torn out of the
+     * ground wears that ground's texture, lit by the light where it is (or just above it, inside the ground).
+     */
+    private static void blocks(Canvas c, PoseStack pose) {
+        if (c.blocks.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        var renderer = mc.getBlockRenderer();
+        RenderSystem.enableCull();
+        try {
+            for (Canvas.BlockPiece b : c.blocks) {
+                BlockPos at = BlockPos.containing(b.x(), b.y(), b.z());
+                int here = LevelRenderer.getLightColor(c.level, at), above = LevelRenderer.getLightColor(c.level, at.above());
+                int light = LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
+                        Math.max(LightTexture.sky(here), LightTexture.sky(above)));
+                pose.pushPose();
+                pose.translate(b.x() - c.cx, b.y() - c.cy, b.z() - c.cz);
+                pose.mulPose(Axis.YP.rotation(-b.yaw()));
+                pose.mulPose(Axis.XP.rotation(b.pitch()));
+                pose.mulPose(Axis.ZP.rotation(b.roll()));
+                pose.scale(b.sx() * 2, b.sy() * 2, b.sz() * 2);
+                pose.translate(-.5, -.5, -.5);
+                renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+            buffers.endBatch();
+        } catch (RuntimeException broken) {
+            HeroesEvolved.LOGGER.warn("Set piece blocks failed to draw", broken);
+        } finally {
+            c.blocks.clear();
+            RenderSystem.disableCull();
+        }
+    }
+
     private static void pass(Canvas c, Canvas.Pass pass) {
         c.pass = pass;
+        c.blocks.clear();
         c.out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         long now = c.level.getGameTime();
         for (Active a : ACTIVE) {

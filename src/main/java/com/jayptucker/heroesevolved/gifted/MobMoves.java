@@ -528,7 +528,7 @@ public final class MobMoves {
                         });
                     }),
 
-            // ---- Density (earthbending): a stone torn up and thrown, the ground closing on the legs, a pillar from below ----
+            // ---- Geokinesis (earthbending): a stone torn up and thrown, the ground closing on the legs, a pillar from below ----
             m("rock_throw", DENSITY, 10, 150, 2, 14, true, Pose.POINT,
                     (g, l, t, p) -> {
                         // The tell: a stone tears up out of the ground in front of it and hangs there.

@@ -42,6 +42,17 @@ public final class EarthGeometry {
     public static final float ROOT_BONUS = .25F;
     /** How far below the feet footing is looked for. */
     public static final double FOOTING_DEPTH = 2.5;
+    /**
+     * Setting Horse Stance on earth stamps the ground (Trello, December 2026: the stance "seems entirely useless"): the
+     * lead foot comes down {@code STANCE_STAMP_WINDUP} ticks after the press (the {@code EARTH_STOMP} gesture's stamp,
+     * and the warning ring's fill), shoving every foe within {@code STANCE_STAMP_RADIUS} back for
+     * {@code STANCE_STAMP_DAMAGE} (times Root). Once per {@code STANCE_STAMP_REST} ticks, so toggling can't spam it.
+     */
+    public static final double STANCE_STAMP_RADIUS = 3.5;
+    public static final int STANCE_STAMP_WINDUP = 4, STANCE_STAMP_REST = 80;
+    public static final float STANCE_STAMP_DAMAGE = 2;
+    /** How often the stone greaves of a held stance are re-sent (their piece lasts a little longer). */
+    public static final int STANCE_GREAVES_RESEND = 10;
 
     // ------------------------------------------------------------------ Rock Strike
     /** Where a lifted rock hovers: ahead of the chest. How long it waits to be thrown before it drops. */

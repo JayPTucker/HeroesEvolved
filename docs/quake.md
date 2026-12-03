@@ -171,7 +171,7 @@ in the blasts' own palette, so they match the existing `QuakeEffects` rings.
 
 Dark strokes (cracks, soot) used to be invisible, because the ribbon renderer adds light and black
 adds nothing. They are now drawn in a second, normally blended pass, which also brings back
-Density's dark cracks.
+Geokinesis's dark cracks.
 
 ## Sylar
 

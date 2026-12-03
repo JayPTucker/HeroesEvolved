@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The numbers Density's earthbending tree and {@code DensityArt} share: reaches, timings, the flags packed into a piece's scale,
+ * The numbers Geokinesis's earthbending tree and {@code DensityArt} share: reaches, timings, the flags packed into a piece's scale,
  * and the hand effects start from.
  */
 public final class DensityGeometry {

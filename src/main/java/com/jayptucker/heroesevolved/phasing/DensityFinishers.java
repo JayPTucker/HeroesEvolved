@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Density's alternate finishers, picked at random beside {@link SixFeet}; both fill your Root, as it does. Neither moves
+ * Geokinesis's alternate finishers, picked at random beside {@link SixFeet}; both fill your Root, as it does. Neither moves
  * you.
  *
  * <ul>

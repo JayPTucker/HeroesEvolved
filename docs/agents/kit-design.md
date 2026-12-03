@@ -110,7 +110,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive) share one runner, `expansion/Sign
 | Deflect or catch shots | one entry point for every case | [powers/quake.md](powers/quake.md) (`QuakeKinetics.disrupt`), [powers/invisibility.md](powers/invisibility.md), [powers/superspeed.md](powers/superspeed.md) (Wind Arms), [powers/electrokinesis.md](powers/electrokinesis.md) (`ElectroMachines.screenCatch`) |
 | Catch bullets that cross a block a tick | sample the step, three hooks | [powers/quake.md](powers/quake.md), [powers/vibe.md](powers/vibe.md) |
 | Temporary blocks that survive a crash | `cryo/TemporaryBlocks` | [powers/invisibility.md](powers/invisibility.md), [powers/cryokinesis.md](powers/cryokinesis.md) |
-| To hold a creature | re-anchor it every tick | [powers/invisibility.md](powers/invisibility.md) (bubble), [powers/density.md](powers/density.md) |
+| To hold a creature | re-anchor it every tick | [powers/invisibility.md](powers/invisibility.md) (bubble), [powers/geokinesis.md](powers/geokinesis.md) |
 | A history of where things were | a bounded deque per creature | [powers/time.md](powers/time.md), [powers/telepathy.md](powers/telepathy.md) (`MindMemory`), [powers/vibe.md](powers/vibe.md) (`VibeSight`) |
 | A change to the player's size or body | `MorphBodies`, `Attributes.SCALE` | [powers/shapeshifting.md](powers/shapeshifting.md) |
 | Voice chat or chat as someone | `MindVoice`, `ServerChatEvent` | [powers/telepathy.md](powers/telepathy.md), [powers/shapeshifting.md](powers/shapeshifting.md) |

@@ -28,7 +28,7 @@ When a villager's gift wakes, it goes one of two ways (50% each, `villages.gifte
   nearby players are told who now guards the village. Their name shows when you look at them. Between fights they use
   their power for the village's work and ask for favours ([Gifted villagers at work](gifted-villagers.md)).
 - **A renegade.** The gift goes to their head. Crimson cracks climb them, a ring of crimson closes in on them, and they
-  turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Density,
+  turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Geokinesis,
   Regeneration, Quake, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
   Vibe), a pillager for the rest. They keep a name ("Hollis the Ashen") and wear it overhead, glow for a minute, and
   wear a crown of crimson thorns. They carry no crossbow, axe or bow and cast no illager spells: a renegade fights only
@@ -105,7 +105,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Flight | dive, gale | skyburst (dashes through you) |
 | Telepathy | dominate (monsters turn on you; a guardian turns monsters on each other), mind spike | mind crush |
 | Invisibility | vanish and strike from behind, force push | force bubble (held, then crushed) |
-| Density (earthbending) | rock throw (a stone torn from the ground), embed (sunk to the waist in the floor) | pillar ambush (a marked pillar of rock rises under you) |
+| Geokinesis (earthbending) | rock throw (a stone torn from the ground), embed (sunk to the waist in the floor) | pillar ambush (a marked pillar of rock rises under you) |
 | Matter Assembly | crossfire (marked), shield | shard storm (marked) |
 | Regeneration | reckless lunge, blood mend (heals it and its side) | sever; and a mini-boss **gets back up once** |
 | Hydrokinesis | water whip (pulls), drench | geyser (marked) |

@@ -1,4 +1,4 @@
-// Targeted Density (earthbending) tests, with the fighting styles and the skill-tree and balance catalogs that check
+// Targeted Geokinesis (earthbending) tests, with the fighting styles and the skill-tree and balance catalogs that check
 // every power; test code is excluded from the release jar.
 allprojects {
     plugins.withId('net.neoforged.moddev') {

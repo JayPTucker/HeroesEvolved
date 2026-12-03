@@ -21,7 +21,7 @@ in between. A guardian fighting, asleep, or near a Suppressor or a Dampener does
 | Regeneration | **Healer** | Finds hurt villagers, golems and animals and mends them. |
 | Electrokinesis | **Golem keeper** | Charges the village's iron golem with an arc, healing it. |
 | Telekinesis, Matter Assembly | **Harvester** | Lifts ripe crops out of the fields and replants them. |
-| Quake, Density | **Tiller** | Sends a slow tremor through the fields: crops near it come on a stage. |
+| Quake, Geokinesis | **Tiller** | Sends a slow tremor through the fields: crops near it come on a stage. |
 | Sonic Resonance | **Bell ringer** | Rings the village bell at dawn, and at dusk to call everyone home. |
 | Anyone else | **Lookout** | Walks the edge of the village; shouts when monsters come near ("Zombies at the east edge!"), even in the middle of a fight. |
 

@@ -8,7 +8,7 @@ import com.jayptucker.heroesevolved.phasing.Stones;
 import java.util.Map;
 
 /**
- * Density, reworked as earthbending after Hung Gar (the registry id stays {@code phasing} so saved worlds keep the
+ * Geokinesis, reworked as earthbending after Hung Gar (the registry id stays {@code phasing} so saved worlds keep the
  * power, and the action ids stay so loadouts and the balance table still match).
  * <ul>
  *   <li>Level 1, Horse Stance: drop low and set your feet (no knockback, stone skin, heavy fists, Root fills twice as

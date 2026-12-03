@@ -4,8 +4,12 @@ import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Where set pieces draw: soft-edged ribbons, rings, discs, glows, shells, columns, shards, rocks, lightning
@@ -391,6 +395,20 @@ public final class Canvas {
         }
         int[][] faces = {{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}};
         for (int[] f : faces) litFace(corner[f[0]], corner[f[1]], corner[f[2]], corner[f[3]], c, alpha);
+    }
+
+    /** A real block queued by {@link #block}: drawn with its own model and texture once the SOLID pass is done. */
+    record BlockPiece(BlockState state, double x, double y, double z, float sx, float sy, float sz, float yaw, float pitch, float roll) {}
+    final List<BlockPiece> blocks = new ArrayList<>();
+
+    /**
+     * A real block, {@code 2 sx} by {@code 2 sy} by {@code 2 sz} (half sizes, like {@link #box}), centred on {@code at}
+     * and turned the way {@link #box} turns: rock made of the ground it came from, wearing that ground's own texture.
+     * SOLID pass only; it is drawn with the block's model right after the pass.
+     */
+    public void block(BlockState state, Vec3 at, float sx, float sy, float sz, float yaw, float pitch, float roll) {
+        if (pass != Pass.SOLID || state == null || state.isAir() || sx <= .005F || sy <= .005F || sz <= .005F) return;
+        blocks.add(new BlockPiece(state, at.x, at.y, at.z, sx, sy, sz, yaw, pitch, roll));
     }
 
     // ------------------------------------------------------------------

@@ -63,7 +63,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Power | Agent notes | What the player sees |
 | --- | --- | --- |
 | Cryokinesis | [powers/cryokinesis.md](docs/agents/powers/cryokinesis.md) (terrain freezing) | [cryokinesis.md](docs/cryokinesis.md) |
-| Density (earthbending; id `phasing`) | [powers/density.md](docs/agents/powers/density.md) | [density.md](docs/density.md) |
+| Geokinesis (earthbending; id `phasing`) | [powers/geokinesis.md](docs/agents/powers/geokinesis.md) | [geokinesis.md](docs/geokinesis.md) |
 | Electrokinesis | [powers/electrokinesis.md](docs/agents/powers/electrokinesis.md) | [electrokinesis.md](docs/electrokinesis.md) |
 | Empathic Mimicry | [powers/mimicry.md](docs/agents/powers/mimicry.md) | [empathic-mimicry.md](docs/empathic-mimicry.md) |
 | Flight | [powers/flight.md](docs/agents/powers/flight.md) | [flight.md](docs/flight.md), [carrying.md](docs/carrying.md) |
@@ -126,7 +126,7 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
 ## Where things are
 
 - `src/main/java/com/jayptucker/heroesevolved/`: a package per power (`pyro`, `cryo`, `electro`, `hydro`, `speed`,
-  `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Density,
+  `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `amplify` for Power
   Amplification) and shared ones:
   `ability` (actions, use, balance), `combat` (fighting styles, finishers), `skills` and `styles` (trees, classes),

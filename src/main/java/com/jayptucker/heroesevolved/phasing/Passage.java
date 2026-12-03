@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Moving through solid matter, shared by Density (D.L. Hawkins) and a speedster's Vibrate. Every
+ * Moving through solid matter, shared by Geokinesis (D.L. Hawkins) and a speedster's Vibrate. Every
  * passage ends in a checked, open landing: you never stop inside a block, never pass bedrock or
  * barriers, and never cross ground the player may not touch.
  */

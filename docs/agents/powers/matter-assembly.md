@@ -2,7 +2,7 @@
 
 The engineer (`assembly/`, art in `client/effects/setpiece/AssemblyArt`, shapes in `assembly/AssemblyGeometry`):
 amber crystal folded out of thin air into constructs that work for you. Reworked 26 November 2026 to stop
-overlapping Density (rock torn from the ground) and Invisibility (force walls, bridges, bubbles). What the player
+overlapping Geokinesis (rock torn from the ground) and Invisibility (force walls, bridges, bubbles). What the player
 sees: [matter-assembly.md](../../matter-assembly.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
@@ -46,7 +46,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   ticks with 2/2 fades). Throws use `setDeltaMovement` + `hurtMarked` (reaches players), a per-entity re-arm, and a
   fall cushion for friends in `LivingFallEvent`.
 - **Look like your idea, not someone else's.** Assembled matter had vanilla smooth stone's texture and read as
-  Density. `tools/GenerateAssemblyTextures.java` paints clear amber glass (bright rim, highlight streak, corner
+  Geokinesis. `tools/GenerateAssemblyTextures.java` paints clear amber glass (bright rim, highlight streak, corner
   glints; the first try, a diagonal lattice, read as wooden crates); the model uses `render_type` translucent and
   the block skips faces between its own cells (`skipRendering`), so a construct reads as one piece of crystal.
 

@@ -16,14 +16,14 @@ import java.util.Set;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 
 /**
- * Density's skill tree (earthbending), in {@code EarthArt}'s grammar and colours: stone, dark cracks, and a thin jade seam
+ * Geokinesis's skill tree (earthbending), in {@code EarthArt}'s grammar and colours: stone, dark cracks, and a thin jade seam
  * where the bender's will is in the ground. Every piece is built from three primitives:
  * <ul>
  *   <li>{@link #ripple}: seismic rings opening across the ground, each wider and fainter, wobbling so they never look machined;</li>
  *   <li>{@link #slab}: a block of stone, drawn solid and lit by the sun;</li>
  *   <li>{@link #crack}: a jagged dark line across the ground with jade light in it.</li>
  * </ul>
- * (Density was once D.L. Hawkins's phasing, drawn in ghostly teal; it gave that up to become earthbending.)
+ * (Geokinesis was once D.L. Hawkins's phasing, drawn in ghostly teal; it gave that up to become earthbending.)
  */
 final class DensityArt {
     // Earthbending's own colours (EarthArt's): the jade seam of the bender's will, stone, and dark cracks.
@@ -35,6 +35,7 @@ final class DensityArt {
     private DensityArt() {}
 
     static void draw(Canvas c, Active a, float t) {
+        if (c.solid()) ground = EarthArt.ground(c, a.origin());
         switch (a.piece()) {
             case DENSITY_HARDEN -> harden(c, a, t);
             case DENSITY_REBOUND -> rebound(c, a, t);
@@ -76,10 +77,13 @@ final class DensityArt {
         }
     }
 
-    /** A block of stone, solid and lit by the sun; it shrinks rather than fades. */
-    private static void slab(Canvas c, Vec3 at, float sx, float sy, float sz, float yaw, float pitch, float roll, float[] col, float size) {
+    /** The ground under the piece being drawn: every slab of it is that block, with its texture. */
+    private static EarthArt.Rock ground = null;
+
+    /** A block of the ground, wearing its texture; it shrinks rather than fades. */
+    private static void slab(Canvas c, Vec3 at, float sx, float sy, float sz, float yaw, float pitch, float roll, EarthArt.Rock rock, float size) {
         if (!c.solid() || size <= .02F) return;
-        c.box(at, sx * size, sy * size, sz * size, yaw, pitch, roll, col, 1);
+        EarthArt.block(c, at, sx * size, sy * size, sz * size, yaw, pitch, roll, rock);
     }
 
     /** A jagged dark crack across the ground from {@code at} along {@code angle}, with a pale seam of light in it. */
@@ -96,7 +100,7 @@ final class DensityArt {
         if (c.glow() && light > 0) c.ribbon(pts, .02F, PALE, .6F * light * alpha, 0);
     }
     // ------------------------------------------------------------------
-    // Density
+    // Geokinesis
     // ------------------------------------------------------------------
 
     private static boolean firstPerson(Entity e) {
@@ -125,7 +129,7 @@ final class DensityArt {
                 float[] p = plates[i];
                 Vec3 at = o.add(p[0] * co - p[2] * s, p[1], p[0] * s + p[2] * co);
                 float wob = (hash(a.seed(), i) - .5F) * .2F;
-                slab(c, at, p[3], p[4], p[5], yaw + wob, wob * .5F, wob, i < 2 ? SLATE : STONE, grow);
+                slab(c, at, p[3], p[4], p[5], yaw + wob, wob * .5F, wob, ground, grow);
                 if (c.glow() && weight > 0) c.glow(at, .18F + .14F * weight, PALE, .5F * weight * f);
             }
         }
@@ -180,11 +184,11 @@ final class DensityArt {
                 float ang = hash(17, i + 40) * Mth.TWO_PI;
                 Vec3 from = o.add(Mth.cos(ang) * 1.4, -.1, Mth.sin(ang) * 1.4);
                 Vec3 at = from.lerp(seat, k).add(0, Mth.sin(k * Mth.PI) * .9, 0);
-                if (!hidden) slab(c, at, p[3], p[4], p[5], yaw + wob + (1 - k) * 3, (1 - k) * 2, wob, i < 2 ? SLATE : STONE, .6F + .4F * k);
+                if (!hidden) slab(c, at, p[3], p[4], p[5], yaw + wob + (1 - k) * 3, (1 - k) * 2, wob, ground, .6F + .4F * k);
                 if (c.glow()) c.line(from.lerp(at, .7), at, .05F, PALE, 0, .6F * f);
                 continue;
             }
-            if (!hidden) slab(c, seat, p[3], p[4], p[5], yaw + wob, wob * .4F, wob, i < 2 || i == 9 ? SLATE : STONE, 1);
+            if (!hidden) slab(c, seat, p[3], p[4], p[5], yaw + wob, wob * .4F, wob, ground, 1);
             if (c.glow()) {
                 float snap = first ? 1 - smooth(land, land + 4, t) : 0;
                 if (snap > 0) c.glow(seat, .5F, PALE, .9F * snap);
@@ -214,7 +218,7 @@ final class DensityArt {
             out = out.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : out.normalize();
             float d = r * .9F * (1 - (float) Math.exp(-t / 5)), drop = .02F * t * t;
             Vec3 at = seat.add(out.scale(d)).add(0, Math.max(-p[1] + .1, out.y * d * .3 - drop), 0);
-            slab(c, at, p[3], p[4], p[5], yaw + t * .3F * (i % 2 == 0 ? 1 : -1), t * .2F, i, i < 2 ? SLATE : STONE, 1 - smooth(life - 8, life, t));
+            slab(c, at, p[3], p[4], p[5], yaw + t * .3F * (i % 2 == 0 ? 1 : -1), t * .2F, i, ground, 1 - smooth(life - 8, life, t));
         }
         if (c.glow() && t < 4) c.glow(o.add(0, 1.1, 0), 2.2F, PALE, .7F * (1 - t / 4));
         float k = smooth(0, 10, t);
@@ -243,7 +247,7 @@ final class DensityArt {
             float ang = i * Mth.TWO_PI / n + hash(a.seed(), i) * .4F, d = r * (.4F + .5F * hash(a.seed(), i + 30)) * open;
             float lift = Math.max(0, 2.4F * (t / life) - 3.2F * (t / life) * (t / life)) * (.6F + hash(a.seed(), i + 60));
             Vec3 at = o.add(Mth.cos(ang) * d, .15 + lift, Mth.sin(ang) * d);
-            slab(c, at, .18F, .12F, .14F, ang, t * .25F * (hash(a.seed(), i + 90) - .5F), t * .2F, i % 2 == 0 ? STONE : SLATE,
+            slab(c, at, .18F, .12F, .14F, ang, t * .25F * (hash(a.seed(), i + 90) - .5F), t * .2F, ground,
                     1 - smooth(life - 4, life, t));
             crack(c, o, ang, r * open, a.seed() + i, .6F * (1 - open), .8F * f);
         }
@@ -258,7 +262,7 @@ final class DensityArt {
         for (int i = 0; i < 7; i++) {
             float ang = i * Mth.TWO_PI / 7 + hash(a.seed(), i) * .5F;
             Vec3 at = o.add(Mth.cos(ang) * r, .08 * up, Mth.sin(ang) * r);
-            slab(c, at, .13F, .18F * up + .02F, .06F, -ang + Mth.HALF_PI, .45F, 0, i % 2 == 0 ? STONE : DARK, 1);
+            slab(c, at, .13F, .18F * up + .02F, .06F, -ang + Mth.HALF_PI, .45F, 0, ground, 1);
             crack(c, o, ang, r + .5F + .3F * hash(a.seed(), i + 10), a.seed() + i, 0, .8F * f);
         }
         float k = Mth.clamp(t / 6F, 0, 1);
@@ -330,7 +334,7 @@ final class DensityArt {
             float tilt = Mth.lerp(close, 0, 1.15F);
             Vec3 base = o.add(Mth.cos(ang) * r, 0, Mth.sin(ang) * r);
             Vec3 at = base.add(-Mth.cos(ang) * Mth.sin(tilt) * .5, Mth.cos(tilt) * .5 - sink * .9, -Mth.sin(ang) * Mth.sin(tilt) * .5);
-            slab(c, at, .07F, .5F, .26F, -ang, 0, tilt * (1 - .1F * hash(a.seed(), i + 5)), i % 2 == 0 ? STONE : SLATE, 1 - sink * .6F);
+            slab(c, at, .07F, .5F, .26F, -ang, 0, tilt * (1 - .1F * hash(a.seed(), i + 5)), ground, 1 - sink * .6F);
             crack(c, o, ang + .3F, r + .6F, a.seed() + i, close * (1 - sink), .8F * f);
         }
         if (c.glow()) {
@@ -421,9 +425,9 @@ final class DensityArt {
         Vec3 toMe = home.subtract(foe).multiply(1, 0, 1);
         toMe = toMe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toMe.normalize();
         int seed = a.seed();
+        if (c.solid()) ground = EarthArt.ground(c, foe);
         if (a.piece() == Piece.FINISH_PHASE) {
             int rise = com.jayptucker.heroesevolved.phasing.DensityFinishers.CLAP_RISE, land = com.jayptucker.heroesevolved.phasing.DensityFinishers.CLAP_LAND;
-            float[] rock = EarthArt.colour(c, seed);
             Vec3 side = new Vec3(-toMe.z, 0, toMe.x);
             float yaw = -(float) Math.atan2(toMe.x, toMe.z);
             float up = smooth(0, rise, t), clap = smooth(rise + 1, land, t), gone = smooth(land + 1, land + 9, t);
@@ -431,7 +435,7 @@ final class DensityArt {
             if (t < land + 2) for (int s2 = -1; s2 <= 1; s2 += 2) {
                 // Each slab climbs out of the ground beside the foe, then swings in to meet the other (box sizes are halves).
                 Vec3 at = foe.add(side.scale(s2 * gap)).add(0, sh * .5 * up - sh * .5 * (1 - up), 0);
-                slab(c, at, .2F, sh * .5F, .55F, yaw, 0, s2 * .12F * (1 - clap), rock, 1);
+                slab(c, at, .2F, sh * .5F, .55F, yaw, 0, s2 * .12F * (1 - clap), ground, 1);
             }
             for (int i = 0; i < 6; i++) crack(c, foe, i * Mth.TWO_PI / 6 + hash(seed, i), 1.4F * up, seed + i, 0, f * (1 - gone));
             if (t >= land) {
@@ -441,7 +445,7 @@ final class DensityArt {
                     Vec3 out = side.scale(Mth.cos(ang)).add(toMe.scale(Mth.sin(ang) * .5)).add(0, lift, 0);
                     Vec3 at = foe.add(0, h * (.25 + hash(seed, i + 70) * .7), 0).add(out.scale(s * .2)).add(0, -.02 * s * s, 0);
                     float size = .14F + hash(seed, i + 90) * .14F;
-                    slab(c, at, size, size, size, ang + s * .4F, s * .5F, i, rock, 1 - gone);
+                    slab(c, at, size, size, size, ang + s * .4F, s * .5F, i, ground, 1 - gone);
                 }
                 if (c.glow()) c.glow(foe.add(0, h * .55, 0), .8F * (1 - smooth(land, land + 3, t)), PALE, f * .5F * (1 - smooth(land, land + 3, t)));
             }
@@ -458,7 +462,7 @@ final class DensityArt {
             boolean firstPerson = owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
             if (!firstPerson) for (int i = 0; i < 4; i++) {
                 float ang = i * Mth.HALF_PI + .3F;
-                slab(c, fist.add(Mth.cos(ang) * .1, -.05 - i * .04, Mth.sin(ang) * .1), .07F, .1F, .05F, ang, .2F, 0, STONE, grow);
+                slab(c, fist.add(Mth.cos(ang) * .1, -.05 - i * .04, Mth.sin(ang) * .1), .07F, .1F, .05F, ang, .2F, 0, ground, grow);
             }
             ripple(c, home.add(0, .04, 0), UP, 1F, grow, SLATE, f * .6F * grow);
         }
@@ -471,7 +475,7 @@ final class DensityArt {
                 float ang = i * Mth.TWO_PI / slabs + hash(seed, i + 30) * .3F;
                 float tilt = (1 - seal) * .9F * crack + seal * 1.4F;
                 Vec3 at = foe.add(Mth.cos(ang) * .75 * (1 - .5 * seal), .08 - .2 * seal, Mth.sin(ang) * .75 * (1 - .5 * seal));
-                slab(c, at, .34F, .08F, .26F, -ang, -tilt, 0, SLATE, 1 - smooth(land + 10, land + 14, t));
+                slab(c, at, .34F, .08F, .26F, -ang, -tilt, 0, ground, 1 - smooth(land + 10, land + 14, t));
             }
             ripple(c, foe.add(0, .05, 0), UP, 2F, crack, PALE, f * (1 - smooth(land + 2, land + 8, t)));
             if (c.glow()) c.glow(foe.add(0, .4, 0), 1.2F * (1 - smooth(land, land + 3, t)), PALE, f * .6F * (1 - smooth(land, land + 3, t)));
@@ -482,6 +486,7 @@ final class DensityArt {
         boolean dense = a.scale() >= com.jayptucker.heroesevolved.phasing.SixFeet.DENSE;
         float life = a.piece().ticks, f = fade(t, life, 1, 6);
         Vec3 foe = a.origin(), home = a.target();
+        if (c.solid()) ground = EarthArt.ground(c, foe);
         int grasp = com.jayptucker.heroesevolved.phasing.SixFeet.GRASP, land = com.jayptucker.heroesevolved.phasing.SixFeet.LAND;
         // Ghost: ripples at the phaser's feet.
         if (t < grasp + 6) for (int k = 0; k < 2; k++) {
@@ -494,8 +499,8 @@ final class DensityArt {
             float ang = i * net.minecraft.util.Mth.TWO_PI / 6 + hash(a.seed(), i) * .3F;
             double r = .55 - .2 * close;
             Vec3 base = foe.add(Math.cos(ang) * r, -.2 - .6 * sink, Math.sin(ang) * r);
-            float yaw = -ang * net.minecraft.util.Mth.RAD_TO_DEG + 90, lean = 25 + 30 * close;
-            slab(c, base.add(0, .35 * rise, 0), .16F, .7F, .12F, yaw, lean, 0, SLATE, rise * (1 - sink));
+            float yaw = -ang + Mth.HALF_PI, lean = (25 + 30 * close) * Mth.DEG_TO_RAD;
+            slab(c, base.add(0, .35 * rise, 0), .16F, .7F, .12F, yaw, lean, 0, ground, rise * (1 - sink));
         }
         // The slabs fold over and sink flat once the hammer lands.
         if (t >= land - 1) {
@@ -503,7 +508,7 @@ final class DensityArt {
             for (int i = 0; i < 4; i++) {
                 float ang = i * net.minecraft.util.Mth.HALF_PI + .4F;
                 Vec3 at = foe.add(Math.cos(ang) * .6 * (1 - fold * .7), .3 - .7 * sink, Math.sin(ang) * .6 * (1 - fold * .7));
-                slab(c, at, .55F, .12F, .5F, -ang * net.minecraft.util.Mth.RAD_TO_DEG, 80 * (1 - fold), 0, SLATE, 1 - smooth(land + 6, land + 10, t));
+                slab(c, at, .55F, .12F, .5F, -ang, 80 * (1 - fold) * Mth.DEG_TO_RAD, 0, ground, 1 - smooth(land + 6, land + 10, t));
             }
             if (dense) for (int i = 0; i < 6; i++) crack(c, foe.add(0, .03, 0), i * net.minecraft.util.Mth.TWO_PI / 6 + hash(a.seed(), i + 9), 2.4F * fold, a.seed() + i, .8F, f);
             ripple(c, foe.add(0, .04, 0), UP, .4F + 1.2F * fold, fold, PALE, f * (1 - smooth(land + 3, land + 9, t)));

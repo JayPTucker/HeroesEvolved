@@ -32,11 +32,11 @@ blending.
 | Matter Assembly | 6 of 6 | a builder judging weight and balance | the **hands**, with the knees doing the lifting | squats to frame the shape → rises with it → checks it, with one foot back and one hand out |
 | Electrokinesis | 15 of 21 | Elle: playful, sharp, showing off | the **front shoulder** | an unhurried lean back with the weight on one hip → a fast snap from the shoulder → off-centre, with a little shake-out |
 | Pyrokinesis (casts) | 9 of 15 | firebending's breath and power | the **hips and breath**, as in its fighting style | sinks and breathes in → drives from the back foot → deep stance with the breath let out. Match the firebending set |
-| Density (outside its stance) | 5 of 22 | Hung Gar: rooted, with power rising from the ground | the **stance** | in the wide, low stance → the strike rises from the feet → back into the stance. Copy the 17 `EARTH_` gestures |
+| Geokinesis (outside its stance) | 5 of 22 | Hung Gar: rooted, with power rising from the ground | the **stance** | in the wide, low stance → the strike rises from the feet → back into the stance. Copy the 17 `EARTH_` gestures |
 | Hydrokinesis | 1 of 17 | circles that never quite stop | the **waist** | already turns the body in most gestures; add the fold at the waist, arms that trail, and one movement flowing into the next |
 | Flight | 0 of 5 | a body held up by the air | the **chest** | already moves as a whole; add the fold when braking, and let the legs trail a beat late |
 
-Superspeed counts its `SPEED_` gestures and Wind Arms, Invisibility counts `FORCE_` and `OPTICAL_`, and Density counts
+Superspeed counts its `SPEED_` gestures and Wind Arms, Invisibility counts `FORCE_` and `OPTICAL_`, and Geokinesis counts
 `DENSITY_` and `EARTH_`. The eight plain shared poses (such as `ONE_HAND` and `TEMPLE`) are all arms only, and many
 awakenings use them. Give each of those its own gesture as its power is reworked, rather than making the plain poses
 bigger. (The audit's `(plain)` row also counts the End portal's channel, which already poses the legs.)
@@ -47,7 +47,7 @@ Check each pair side by side in one strip. If the silhouettes match, one of them
 
 | Pair | What must look different |
 | --- | --- |
-| Quake and Density | Quake is **pushed back** by her own force; Density **doesn't move**, and the ground does |
+| Quake and Geokinesis | Quake is **pushed back** by her own force; Geokinesis **doesn't move**, and the ground does |
 | Telekinesis and Invisibility | Telekinesis **pulls against** a far weight; Invisibility **hides behind** a near one |
 | Electrokinesis and Power Amplification | Elle **enjoys** it and stays loose; an amplifier is **tense** and tries to keep it in |
 | Cryokinesis and Hydrokinesis | Ice **stops dead** in a line; water **never stops** and curves |

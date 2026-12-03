@@ -174,7 +174,7 @@ public final class CompatPreview {
         level.addFreshEntity(melting);
         var meltdown = com.jayptucker.heroesevolved.village.VillagerMeltdown.start(melting, 20 * 60 * 20);
         System.out.println("COMPAT_MELTDOWN started=" + (meltdown != null));
-        // A rock in the air (Density's earthbending): a block display, which Jade must look straight past.
+        // A rock in the air (Geokinesis's earthbending): a block display, which Jade must look straight past.
         BlockDebris rock = new BlockDebris(level, Blocks.COBBLESTONE.defaultBlockState(), 0.8F);
         rock.setPos(X + 24.5, Y + 1.6, Z + 4.0);
         level.addFreshEntity(rock);

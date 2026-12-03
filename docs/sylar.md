@@ -188,7 +188,7 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Telepathy | Reading his mind mid-fight says which case he is reaching for. Drop It disarms him for a second |
 | Empathic Mimicry | Copies one power in his collection (his telekinesis if nothing stands); Sylar's Mirror keeps all of them |
 | Cryokinesis | Chills and slows, never freezes him solid |
-| Density | Can't embed him |
+| Geokinesis | Can't embed him |
 | Carrying, Singularity, Rift Fall | He can't be lifted; he feels 15% of a pull; Rift Fall slams him where he stands |
 | Power Amplification | Overcharge the Enemy stalls him for two seconds instead of sending his move wild |
 | Finishers | Only at his thresholds (above): a finish forces his next phase, and in his last tenth kills him |

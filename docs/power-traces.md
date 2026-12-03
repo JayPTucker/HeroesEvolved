@@ -24,7 +24,7 @@ Every power leaves its own kind of mark:
 | Cryokinesis | frost | snowflakes |
 | Electrokinesis | static | crackling sparks |
 | Hydrokinesis | damp | drips |
-| Quake, Density | crack | dust |
+| Quake, Geokinesis | crack | dust |
 | Induced Radioactivity | glow | a faint green |
 | Flight, Superspeed | wind | swirling cloud |
 | Anyone else | hum | soft violet motes |

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.UUID;
 
 /**
- * Density's earthbending core: Horse Stance and Root, footing, Rock Strike (stone, boulder, pebble), Earth Shackle and
+ * Geokinesis's earthbending core: Horse Stance and Root, footing, Rock Strike (stone, boulder, pebble), Earth Shackle and
  * Crush, the pillar, the wall and its shove, the Rising Mountain, tunnelling, a stance landing, and the trial.
  */
 @GameTestHolder("heroesevolved")
@@ -98,6 +98,40 @@ public final class DensityGameTests {
                 h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1, "And the stance's body goes");
                 h.succeed();
             } finally { done(p); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "density.stance_stamp", timeoutTicks = 60)
+    public static void settingTheStanceStampsTheGroundOnceAWhile(GameTestHelper h) {
+        floor(h, Blocks.STONE);
+        var p = bender(h, 3, new BlockPos(5, 2, 5));
+        var zombie = mob(h, EntityType.ZOMBIE, new BlockPos(5, 2, 7));
+        var far = mob(h, EntityType.ZOMBIE, new BlockPos(5, 2, 10));
+        double before = zombie.position().distanceTo(p.position());
+        try {
+            h.assertTrue(DensityService.stanceKey(p, false) && DensityService.stance(p), "G drops you into Horse Stance");
+            h.assertTrue(zombie.getHealth() == 100, "Nothing is struck before the foot comes down");
+        } catch (RuntimeException e) { done(p, zombie, far); throw e; }
+        h.runAfterDelay(EarthGeometry.STANCE_STAMP_WINDUP + 2, () -> {
+            try {
+                h.assertTrue(zombie.getHealth() < 100 && zombie.getHealth() >= 100 - EarthGeometry.STANCE_STAMP_DAMAGE * 1.3F,
+                        "The stamp hurts a foe in the ring a little: " + zombie.getHealth());
+                h.assertTrue(zombie.getDeltaMovement().horizontalDistance() > .3 && zombie.getDeltaMovement().z > 0
+                                || zombie.position().distanceTo(p.position()) > before + .3,
+                        "and shoves it away: " + zombie.getDeltaMovement());
+                h.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "and slows it");
+                h.assertTrue(far.getHealth() == 100, "A foe beyond the ring is untouched");
+                h.assertTrue(DensityService.root(p) > .99F, "Setting the stance fills Root at once: " + DensityService.root(p));
+                float hurt = zombie.getHealth();
+                h.assertTrue(DensityService.stanceKey(p, false) && !DensityService.stance(p), "G again: you stand");
+                h.assertTrue(DensityService.stanceKey(p, false) && DensityService.stance(p), "and drop back in");
+                h.runAfterDelay(EarthGeometry.STANCE_STAMP_WINDUP + 2, () -> {
+                    try {
+                        h.assertTrue(zombie.getHealth() == hurt, "Not a second stamp so soon: " + hurt + " -> " + zombie.getHealth());
+                        h.succeed();
+                    } finally { done(p, zombie, far); }
+                });
+            } catch (RuntimeException e) { done(p, zombie, far); throw e; }
         });
     }
 
@@ -307,7 +341,7 @@ public final class DensityGameTests {
     public static void movingEarthCountsTowardTheTrial(GameTestHelper h) {
         floor(h, Blocks.STONE);
         var p = bender(h, 3, new BlockPos(3, 2, 3));
-        h.assertTrue(EvolutionTrials.special("phasing") && EvolutionTrials.trial("phasing").goal() == 2000, "Density evolves by moving 2,000 blocks of earth");
+        h.assertTrue(EvolutionTrials.special("phasing") && EvolutionTrials.trial("phasing").goal() == 2000, "Geokinesis evolves by moving 2,000 blocks of earth");
         int before = EvolutionTrials.progress(p, "phasing");
         try {
             Earthworks.pillarAt(p, h.absolutePos(new BlockPos(8, 2, 8)), Direction.UP, 3, Blocks.STONE.defaultBlockState(), 0);

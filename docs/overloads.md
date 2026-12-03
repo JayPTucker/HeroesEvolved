@@ -103,7 +103,7 @@ the village made it.
   the funnel's wall is whirled round it, carried up, hurt every half second and thrown out. Inside the wall, the eye is
   calm and still.
 - **Getting in:** fly down into its open top; run through the wall faster than it can grab you (a speedster going about
-  a block a tick); or be too heavy to lift (Density, made dense). A telepath can calm them from outside.
+  a block a tick); or be too heavy to lift (Geokinesis, made dense). A telepath can calm them from outside.
 - **Unwinding it:** a Flight Tempest or a Superspeed Cyclone within 24 blocks of it holds it back: the time left stops
   running while the counter-wind turns.
 - **The break, Touchdown:** the funnel swells to its full size for three seconds, a ring on the ground showing its

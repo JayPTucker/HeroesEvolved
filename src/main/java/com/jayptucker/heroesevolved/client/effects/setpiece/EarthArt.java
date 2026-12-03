@@ -9,13 +9,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 
 /**
- * Density's earthbending, in one idea: <b>the ground is mass, and it moves in chunks</b>. Rock tears up out of the
+ * Geokinesis's earthbending, in one idea: <b>the ground is mass, and it moves in chunks</b>. Rock tears up out of the
  * ground in slabs and lumps the colour of the block it came from (the block's id rides in a piece's seed), the ground
  * splits in dark jagged cracks where it gives, and dust rolls off everything that moves. A thin jade seam (Earth
  * Kingdom green, the bender's root) glows only where the bender's own will is in the ground: a stance settling, a
@@ -35,6 +36,7 @@ final class EarthArt {
     static void draw(Canvas c, Active a, float t) {
         switch (a.piece()) {
             case EARTH_STANCE -> stance(c, a, t);
+            case EARTH_GREAVES -> greaves(c, a, t);
             case EARTH_LIFT -> lift(c, a, t);
             case EARTH_THROW -> throwRing(c, a, t);
             case EARTH_SHATTER -> shatter(c, a, t);
@@ -65,18 +67,44 @@ final class EarthArt {
     // Primitives
     // ------------------------------------------------------------------
 
+    /**
+     * What a piece's rock is made of: a block (its construct, so never one that falls, spreads or hurts), drawn as that
+     * block with its own texture, and the block's colour for what is not a block (spikes, glints).
+     */
+    record Rock(BlockState state, float[] col) {}
+    static final Rock MUD_ROCK = new Rock(Blocks.PACKED_MUD.defaultBlockState(), MUD);
+
     /** The colour of the rock a piece is made of: the block in its seed, as its construct, on the map. */
-    static float[] colour(Canvas c, int seed) {
-        BlockState state = EarthGeometry.construct(EarthGeometry.block(seed));
+    static float[] colour(Canvas c, int seed) { return colour(c, EarthGeometry.construct(EarthGeometry.block(seed))); }
+
+    private static float[] colour(Canvas c, BlockState state) {
         int col = state.getMapColor(c.level, BlockPos.ZERO).col;
         return col == 0 ? GREY : mix(rgb(col), GREY, .25F);
     }
 
-    /** A lump of rock, lit by the sun, a little uneven by its seed; it shrinks rather than fades. */
-    static void chunk(Canvas c, Vec3 at, float size, float yaw, float pitch, float roll, float[] col, float scale, int seed) {
+    /** The rock of a piece whose block rides in its seed. */
+    static Rock rock(Canvas c, int seed) {
+        BlockState state = EarthGeometry.construct(EarthGeometry.block(seed));
+        return new Rock(state, colour(c, state));
+    }
+
+    /** The rock of the ground under {@code at} (the earth there, metal too), or stone where there is none. */
+    static Rock ground(Canvas c, Vec3 at) {
+        BlockState under = EarthGeometry.earthUnder(c.level, at.add(0, .3, 0), true);
+        BlockState state = EarthGeometry.construct(under == null ? Blocks.STONE.defaultBlockState() : under);
+        return new Rock(state, colour(c, state));
+    }
+
+    /** A block of rock, half sizes {@code sx sy sz}, turned like {@link Canvas#box}: the ground's own block, textured. */
+    static void block(Canvas c, Vec3 at, float sx, float sy, float sz, float yaw, float pitch, float roll, Rock rock) {
+        if (c.solid()) c.block(rock.state(), at, sx, sy, sz, yaw, pitch, roll);
+    }
+
+    /** A lump of rock, made of its ground and wearing its texture, a little uneven by its seed; it shrinks rather than fades. */
+    static void chunk(Canvas c, Vec3 at, float size, float yaw, float pitch, float roll, Rock rock, float scale, int seed) {
         if (!c.solid() || size * scale <= .015F) return;
         float s = size * scale;
-        c.box(at, s * (.8F + .4F * hash(seed, 1)), s * (.7F + .4F * hash(seed, 2)), s * (.8F + .4F * hash(seed, 3)), yaw, pitch, roll, col, 1);
+        c.block(rock.state(), at, s * (.8F + .4F * hash(seed, 1)), s * (.7F + .4F * hash(seed, 2)), s * (.8F + .4F * hash(seed, 3)), yaw, pitch, roll);
     }
 
     /** A jagged dark split in the ground from {@code at} along {@code angle}; with {@code seam}, jade light in it. */
@@ -136,7 +164,7 @@ final class EarthArt {
     }
 
     /** Chunks thrown out from {@code at} into the half-space round {@code normal}, falling and shrinking. */
-    private static void burst(Canvas c, Vec3 at, Vec3 normal, int n, float size, float speed, float t, float life, float[] col, int seed) {
+    private static void burst(Canvas c, Vec3 at, Vec3 normal, int n, float size, float speed, float t, float life, Rock col, int seed) {
         Vec3 nn = normal.lengthSqr() < 1e-6 ? UP : normal.normalize();
         Vec3 u = Math.abs(nn.y) > .9 ? new Vec3(1, 0, 0) : nn.cross(UP).normalize(), v = u.cross(nn).normalize();
         for (int i = 0; i < n; i++) {
@@ -152,13 +180,97 @@ final class EarthArt {
     // Horse Stance, Seismic Stomp and Wait and Listen
     // ------------------------------------------------------------------
 
-    /** Horse Stance: the feet set, short cracks snap out from them, dust puffs, and a jade ring settles inward. */
+    /**
+     * Horse Stance: the feet set, short cracks snap out from them, dust puffs, and a jade ring settles inward. With a
+     * scale over 1 the press stamps: a thin ring at the scale's reach fills while the lead foot rises
+     * ({@code STANCE_STAMP_WINDUP}), and as it comes down a shock ring runs out to it, slabs of the ground jolt up round
+     * its edge and fall back, and cracks run out to the ring.
+     */
     private static void stance(Canvas c, Active a, float t) {
-        Vec3 feet = a.at(c);
-        float f = fade(t, a.piece().ticks, 0, 6), snap = smooth(0, 3, t);
-        for (int i = 0; i < 6; i++) crack(c, feet, i * Mth.TWO_PI / 6 + hash(a.seed(), i), .35F + .55F * snap, a.seed() + i, .6F * (1 - snap * .5F), f);
-        seam(c, feet.add(0, .04, 0), UP, 1.4F - .9F * smooth(0, 10, t), .05F, 0, Mth.TWO_PI, f * .8F);
-        dust(c, feet.add(0, .15, 0), .35F + .25F * snap, .45F * f, a.seed() & 7);
+        Vec3 origin = a.origin();
+        float r = a.scale(), land = com.jayptucker.heroesevolved.phasing.EarthGeometry.STANCE_STAMP_WINDUP;
+        boolean stamp = r > 1.01F;
+        float settle = stamp ? Math.max(0, t - land) : t;
+        Vec3 feet = stamp ? origin : a.at(c);
+        float f = fade(t, a.piece().ticks, 0, 6), snap = smooth(0, 3, settle);
+        if (!stamp || t >= land) {
+            for (int i = 0; i < 6; i++) crack(c, feet, i * Mth.TWO_PI / 6 + hash(a.seed(), i), .35F + .55F * snap, a.seed() + i, .6F * (1 - snap * .5F), f);
+            dust(c, feet.add(0, .15, 0), .35F + .25F * snap, .45F * f, a.seed() & 7);
+        }
+        if (!stamp) { seam(c, feet.add(0, .04, 0), UP, 1.4F - .9F * smooth(0, 10, t), .05F, 0, Mth.TWO_PI, f * .8F); return; }
+        // The warning: a thin ring where the shove will reach, filling round as the foot rises.
+        if (t < land) {
+            float fill = smooth(0, land, t);
+            seam(c, origin.add(0, .04, 0), UP, r, .03F, 0, Mth.TWO_PI, .35F);
+            seam(c, origin.add(0, .05, 0), UP, r, .05F, 0, Mth.TWO_PI * fill, .9F);
+            return;
+        }
+        float k = smooth(0, 6, settle), out = 1 - (float) Math.pow(1 - k, 3);
+        seam(c, origin.add(0, .05, 0), UP, .4F + (r - .4F) * out, .07F * (1 - .6F * k), 0, Mth.TWO_PI, f * (1 - k * .7F));
+        if (c.glow() && settle < 3) c.glow(origin.add(0, .2, 0), 1.4F, JADE_PALE, .6F * (1 - settle / 3));
+        Rock rock = ground(c, origin);
+        for (int i = 0; i < 10; i++) {
+            float ang = i * Mth.TWO_PI / 10 + hash(a.seed(), i + 30) * .4F, d = r * (.55F + .4F * hash(a.seed(), i + 40));
+            // Each slab jolts up as the shock ring passes it and falls back flat.
+            float pass = d / r * 4, age = settle - pass;
+            if (age < 0) continue;
+            float hop = Mth.sin(Mth.clamp(age / 7, 0, 1) * Mth.PI), size = 1 - smooth(8, 12, age);
+            Vec3 at = origin.add(Mth.cos(ang) * d, .05 + .32 * hop, Mth.sin(ang) * d);
+            block(c, at, .2F * size, .07F * size, .14F * size, -ang, .5F * hop * (hash(a.seed(), i) - .5F), .6F * hop, rock);
+            crack(c, origin, ang, d * smooth(0, 3, age), a.seed() + i, .5F, f);
+        }
+        dust(c, origin.add(0, .1, 0), .6F + r * .35F * out, .4F * f * (1 - smooth(6, 12, settle)), (a.seed() + 3) & 7);
+    }
+
+    /** The bender's shins in Horse Stance, after the stance's leg pose ({@code PowerArmPoses.earthbend}): set wide. */
+    private static final float STANCE_SPLAY = .5F, STANCE_LEG = 12 * com.jayptucker.heroesevolved.motion.BodyRig.PIXEL,
+            STANCE_HIP = 2 * com.jayptucker.heroesevolved.motion.BodyRig.PIXEL, STANCE_DROP = .1F;
+
+    /**
+     * Horse Stance held: the ground the bender stands on climbs round each shin as a greave of its own block and grips
+     * the foot in a sabot, with chips of it at the sides; the greaves' tops breathe jade with Root. The first sending
+     * (scale under .2) climbs up out of the ground; the stance's end (.2 to .6) sinks it back, as does the end of its
+     * long life if no newer copy came. Bound to the bender and re-sent every {@code STANCE_GREAVES_RESEND} ticks; only
+     * the newest copy draws.
+     */
+    private static void greaves(Canvas c, Active a, float t) {
+        if (SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.EARTH_GREAVES), c.level.getGameTime())) return;
+        Entity e = a.bound(c);
+        if (!(e instanceof LivingEntity body) || body.isInvisible()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (e == mc.getCameraEntity() && mc.options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON) return;
+        Vec3 o = e.getPosition(c.partial);
+        float life = a.piece().ticks;
+        boolean ending = a.scale() >= .2F && a.scale() < .6F;
+        float rise = a.scale() < .2F ? smooth(0, 4, t) : 1, sink = ending ? smooth(0, 4, t) : smooth(life - 4, life, t), up = rise * (1 - sink);
+        if (up <= .02F) return;
+        float root = Mth.clamp(a.scale() - 1, 0, 1);
+        float yaw = Mth.rotLerp(c.partial, body.yBodyRotO, body.yBodyRot) * Mth.DEG_TO_RAD;
+        float s = Mth.sin(yaw), co = Mth.cos(yaw);
+        Rock rock = ground(c, o);
+        float breathe = .5F + .5F * Mth.sin((c.level.getGameTime() + c.partial) * .15F);
+        for (int side = -1; side <= 1; side += 2) {
+            // In the body's frame: +x is the bender's left, +z ahead. The leg runs from the hip down and out to the foot.
+            float footX = side * (STANCE_HIP + STANCE_LEG * Mth.sin(STANCE_SPLAY)), along = STANCE_LEG * .27F;
+            float gx = footX - side * along * Mth.sin(STANCE_SPLAY), gy = along * Mth.cos(STANCE_SPLAY) - .02F;
+            float fz = side > 0 ? .03F : -.03F;
+            Vec3 greave = o.add(gx * co - fz * s, gy - (1 - up) * .35, gx * s + fz * co);
+            Vec3 sabot = o.add(footX * co - (fz + .03F) * s, .04 - (1 - up) * .2, footX * s + (fz + .03F) * co);
+            block(c, greave, .155F * up, .2F * up, .155F * up, yaw, 0, side * STANCE_SPLAY, rock);
+            block(c, sabot, .18F * up, .06F * up, .23F * up, yaw, 0, 0, rock);
+            for (int i = 0; i < 3; i++) {
+                float ang = yaw + side * (.6F + i * .9F) + hash(a.seed(), i) * .3F;
+                Vec3 chip = sabot.add(Mth.cos(ang) * .24, -.02, Mth.sin(ang) * .24);
+                chunk(c, chip, .07F, ang, .4F * hash(side + 5, i), .3F, rock, up, side * 7 + i);
+            }
+            if (c.glow()) {
+                Vec3 top = greave.add(-side * Mth.sin(STANCE_SPLAY) * .2 * co, Mth.cos(STANCE_SPLAY) * .2 * up, -side * Mth.sin(STANCE_SPLAY) * .2 * s);
+                c.glow(top, .16F, JADE, (.15F + .25F * root * breathe) * up);
+            }
+        }
+        // While moving, the ground ploughs up round the sabots: the earth carries the stance, it doesn't walk.
+        if (o.distanceToSqr(new Vec3(e.xo, e.yo, e.zo)) > .0025 && body.onGround())
+            dust(c, o.add(0, .1, 0), .3F, .25F * up, (int) (c.level.getGameTime() & 7));
     }
 
     /** Seismic Stomp: a jade pulse runs out along the ground to the edge of what the bender can feel, then another. */
@@ -195,7 +307,7 @@ final class EarthArt {
     /** The stomp tears a stone up: the ground caves in a divot, cracks run from it, lumps hop up and fall, dust lifts. */
     private static void lift(Canvas c, Active a, float t) {
         Vec3 at = a.origin().add(0, .3, 0);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float f = fade(t, a.piece().ticks, 0, 6), k = smooth(0, 4, t);
         if (c.soft()) c.disc(at.add(0, .02, 0), UP, .45F * a.scale() * k, CRACK, .8F * f, .1F * f);
         for (int i = 0; i < 5; i++) crack(c, at, i * Mth.TWO_PI / 5 + hash(a.seed(), i), (.5F + .4F * hash(a.seed(), i + 9)) * k * a.scale(), a.seed() + i, 0, f);
@@ -216,7 +328,7 @@ final class EarthArt {
     /** A rock breaks on a wall or a body: lumps of it burst out off the surface, and dust rolls. */
     private static void shatter(Canvas c, Active a, float t) {
         Vec3 at = a.origin(), n = a.target().subtract(at);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float s = Math.max(.25F, a.scale()), life = a.piece().ticks, f = fade(t, life, 0, 6);
         burst(c, at, n, minimal() ? 4 : 6 + Math.round(s * 5), .16F * s + .05F, .14F + .06F * s, t, life, rock, a.seed());
         dust(c, at.add(n.normalize().scale(.2 + .03 * t)), .3F + .5F * s * smooth(0, 6, t), .55F * f, a.seed() & 7);
@@ -226,7 +338,7 @@ final class EarthArt {
     /** Tiger Claw: stone closes over the fist, then cracks off it at the hit with three dark rake marks. */
     private static void claw(Canvas c, Active a, float t) {
         Entity owner = a.bound(c);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float g = a.scale(), f = fade(t, a.piece().ticks, 0, 4);
         boolean firstPerson = owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
         if (owner != null && t < 4 && !firstPerson) {
@@ -258,14 +370,14 @@ final class EarthArt {
         boolean mud = a.scale() >= 10;
         float w = Math.max(.4F, a.scale() - (mud ? 15 : 0)), life = a.piece().ticks;
         Vec3 at = a.origin();
-        float[] rock = mud ? MUD : colour(c, a.seed());
+        Rock rock = mud ? MUD_ROCK : rock(c, a.seed());
         float climb = smooth(0, 6, t), sink = smooth(life - 6, life, t);
         int n = minimal() ? 5 : 7;
         for (int i = 0; i < n; i++) {
             float ang = i * Mth.TWO_PI / n + hash(a.seed(), i) * .3F, r = w * .55F + .12F;
             float h = (.25F + .3F * hash(a.seed(), i + 9)) * climb * (1 - sink);
             Vec3 p = at.add(Mth.cos(ang) * r, h * .5 - .05, Mth.sin(ang) * r);
-            if (c.solid() && h > .02F) c.box(p, .14F, h * .5F + .05F, .09F, -ang, 0, -(.35F + .2F * climb), rock, 1);
+            if (c.solid() && h > .02F) block(c, p, .14F, h * .5F + .05F, .09F, -ang, 0, -(.35F + .2F * climb), rock);
         }
         for (int i = 0; i < 6; i++) crack(c, at, i * Mth.TWO_PI / 6 + hash(a.seed(), i + 3), .9F * climb, a.seed() + i, 0, 1 - sink);
         dust(c, at.add(0, .1, 0), .4F + .2F * climb, .45F * (1 - smooth(4, 14, t)), a.seed() & 7);
@@ -275,7 +387,7 @@ final class EarthArt {
     private static void crush(Canvas c, Active a, float t) {
         float w = Math.max(.4F, a.scale()), life = a.piece().ticks, f = fade(t, life, 0, 5);
         Vec3 at = a.origin();
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float sq = smooth(0, 2, t);
         for (int i = 0; i < 8; i++) {
             float ang = i * Mth.TWO_PI / 8, r = (w * .55F + .12F) * (1 - .35F * sq);
@@ -295,7 +407,7 @@ final class EarthArt {
         Vec3 at = a.origin();
         boolean out = a.target().y > at.y;
         float s = a.scale(), life = a.piece().ticks, f = fade(t, life, 0, 6);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         if (out) {
             burst(c, at.add(0, .1, 0), UP, minimal() ? 4 : 8, .14F, .22F, t, life, rock, a.seed());
             dust(c, at.add(0, .4 + .06 * t, 0), .5F * s + .05F * t, .6F * f, a.seed() & 7);
@@ -322,7 +434,7 @@ final class EarthArt {
         if (axis.lengthSqr() < 1e-6) return;
         Vec3 n = axis.normalize();
         float h = a.scale(), life = a.piece().ticks, f = fade(t, life, 0, 6);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float climb = Mth.clamp(t / h, 0, 1);
         Vec3 head = base.add(n.scale(Math.min(h, t + 1)));
         if (t < h + 2) burst(c, head, n, minimal() ? 2 : 4, .1F, .1F, (t % 3) + c.partial, 4, rock, a.seed() + (int) t);
@@ -348,7 +460,7 @@ final class EarthArt {
     private static void wall(Canvas c, Active a, float t) {
         Vec3 mid = a.origin(), fwd = flat(a.target().subtract(mid)), side = side(fwd);
         float width = a.scale(), life = a.piece().ticks, f = fade(t, life, 0, 6);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         int n = Math.max(3, Math.round(width));
         for (int i = 0; i < n; i++) {
             float k = (i + .5F) / n - .5F;
@@ -394,7 +506,7 @@ final class EarthArt {
     private static void mountain(Canvas c, Active a, float t) {
         Vec3 at = a.origin();
         float r = a.scale(), h = (float) (a.target().y - at.y), life = a.piece().ticks, f = fade(t, life, 2, 2);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         // Once the slam lands, the last re-sent copy stops at once (its height is a moment out of date).
         for (Vec3 slam : SetPieceClient.where(com.jayptucker.heroesevolved.styles.Piece.EARTH_MOUNTAIN_SLAM))
             if (slam.distanceToSqr(at) < 1) return;
@@ -426,7 +538,7 @@ final class EarthArt {
     private static void slam(Canvas c, Active a, float t) {
         Vec3 at = a.origin();
         float r = a.scale(), life = a.piece().ticks, f = fade(t, life, 0, 10);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float k = smooth(0, 4, t), seal = smooth(10, 24, t);
         for (int i = 0; i < 12; i++)
             crack(c, at, i * Mth.TWO_PI / 12 + hash(a.seed(), i), (r + 2.5F) * k, a.seed() + i, .8F * (1 - seal), f);
@@ -434,7 +546,7 @@ final class EarthArt {
         for (int i = 0; i < slabs; i++) {
             float ang = i * Mth.TWO_PI / slabs + hash(a.seed(), i + 30) * .2F;
             Vec3 p = at.add(Mth.cos(ang) * (r + .4), .2 - .5 * seal, Mth.sin(ang) * (r + .4));
-            if (c.solid()) c.box(p, .5F, .12F, .38F, -ang, -(.9F * k) * (1 - seal), 0, rock, 1);
+            if (c.solid()) block(c, p, .5F, .12F, .38F, -ang, -(.9F * k) * (1 - seal), 0, rock);
         }
         for (int i = 0; i < 12; i++) {
             float ang = i * Mth.TWO_PI / 12, out = r + .5F + 3F * smooth(0, 18, t);
@@ -455,7 +567,7 @@ final class EarthArt {
         Vec3 chest = body == null ? a.origin() : body.getPosition(c.partial).add(0, body.getBbHeight() * .55, 0);
         Vec3 toMe = flat(a.target().subtract(chest));
         float w = Math.max(.35F, a.scale() - (pin ? 10 : 0)) * .5F + .1F, life = a.piece().ticks, f = fade(t, life, 0, 4);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float close = smooth(0, 3, t), gone = smooth(life - 4, life, t);
         float yaw = (float) Math.atan2(toMe.x, toMe.z);
         for (int i = 0; i < 5; i++) {
@@ -514,7 +626,7 @@ final class EarthArt {
         Vec3 travel = feet.subtract(body.xo, body.yo, body.zo);
         Vec3 dir = travel.lengthSqr() < 1e-4 ? flat(body.getViewVector(c.partial)) : flat(travel);
         float life = a.piece().ticks, f = fade(t, life, 2, 2);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         float time = c.level.getGameTime() + c.partial;
         int n = minimal() ? 5 : 9;
         for (int i = 0; i < n; i++) {
@@ -533,10 +645,10 @@ final class EarthArt {
     private static void slab(Canvas c, Active a, float t) {
         Vec3 from = a.origin(), to = a.target(), dir = flat(to.subtract(from));
         float life = a.piece().ticks, go = smooth(1, 6, t), up = smooth(0, 2, t), gone = smooth(life - 5, life, t);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         Vec3 p = from.lerp(to, go).add(0, -.5 + up * .95, 0);
         float yaw = (float) Math.atan2(dir.x, dir.z);
-        if (c.solid() && gone < 1) c.box(p, .65F * (1 - gone), .5F * (1 - gone), .18F * (1 - gone), -yaw, 0, 0, rock, 1);
+        if (c.solid() && gone < 1) block(c, p, .65F * (1 - gone), .5F * (1 - gone), .18F * (1 - gone), -yaw, 0, 0, rock);
         if (t > 6) burst(c, to.add(0, .5, 0), dir.add(0, .4, 0), minimal() ? 3 : 6, .14F, .14F, t - 6, life - 6, rock, a.seed());
         dust(c, from.lerp(to, go * .8F).add(0, .25, 0), .4F + .2F * go, .45F * (1 - gone), a.seed() & 7);
         if (c.soft()) c.line(from.add(0, .03, 0), from.lerp(to, go).add(0, .03, 0), .3F, CRACK, .4F * (1 - gone), .2F * (1 - gone));
@@ -546,13 +658,13 @@ final class EarthArt {
     private static void spikes(Canvas c, Active a, float t) {
         Vec3 at = a.origin();
         float r = a.scale(), life = a.piece().ticks, up = smooth(0, 3, t), down = smooth(life - 6, life, t);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         int n = minimal() ? 6 : 11;
         for (int i = 0; i < n; i++) {
             float ang = i * Mth.TWO_PI / n + hash(a.seed(), i) * .3F, rr = 1.1F + (r - 1.1F) * hash(a.seed(), i + 9);
             float h = (.5F + .4F * hash(a.seed(), i + 20)) * up * (1 - down);
             Vec3 base = at.add(Mth.cos(ang) * rr, -.1, Mth.sin(ang) * rr);
-            if (c.solid() && h > .02F) c.shard(base, base.add(Mth.cos(ang) * .15, h, Mth.sin(ang) * .15), .13F, 5, ang, rock, 1);
+            if (c.solid() && h > .02F) c.shard(base, base.add(Mth.cos(ang) * .15, h, Mth.sin(ang) * .15), .13F, 5, ang, rock.col(), 1);
         }
         for (int i = 0; i < 8; i++) crack(c, at, i * Mth.TWO_PI / 8 + hash(a.seed(), i), r * up, a.seed() + i, 0, 1 - down);
         dust(c, at.add(0, .2, 0), .6F * up, .45F * (1 - smooth(4, 12, t)), a.seed() & 7);
@@ -564,7 +676,7 @@ final class EarthArt {
         Vec3 from = a.origin(), to = a.target(), dir = flat(to.subtract(from));
         Vec3 feet = body == null ? from.lerp(to, smooth(0, 8, t)) : body.getPosition(c.partial);
         float life = a.piece().ticks, f = fade(t, life, 0, 5), go = smooth(0, 8, t);
-        float[] rock = colour(c, a.seed());
+        Rock rock = rock(c, a.seed());
         if (c.soft()) c.line(from.add(0, .03, 0), feet.add(0, .03, 0), .3F, CRACK, .15F * f, .6F * f);
         for (int i = 0; i < 4; i++) {
             Vec3 p = feet.add(dir.scale(.45)).add(side(dir).scale((i - 1.5) * .22)).add(0, .08 + .1 * Mth.sin(i * 1.3F + t), 0);
@@ -590,7 +702,7 @@ final class EarthArt {
         Entity foe = UltArt.foe(c, a);
         Active rockPiece = SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.EARTH_ULT_ROCK, a.entity());
         int block = rockPiece != null ? blockOf(rockPiece.seed()) : 1;
-        float[] col = colour(c, block);
+        Rock col = rock(c, block);
         Vec3 base = a.target(), facing = a.facing(), sideways = side(facing);
         float h = Math.max(.8F, a.scale());
         int seed = a.seed() * 7 + 3;
@@ -622,7 +734,7 @@ final class EarthArt {
             for (int s = -1; s <= 1; s += 2) {
                 double off = s * (1.7 - 1.15 * shut);
                 Vec3 at = base.add(sideways.scale(off)).add(0, -1.2 + 2.4 * wallsUp, 0);
-                if (c.solid()) c.box(at, .3F * gone, 1.2F * gone, .9F * gone, (float) Math.atan2(facing.z, facing.x), 0, 0, col, 1);
+                if (c.solid()) block(c, at, .3F * gone, 1.2F * gone, .9F * gone, (float) Math.atan2(facing.z, facing.x), 0, 0, col);
                 if (t < walls + 8) dust(c, base.add(sideways.scale(off)).add(0, .3, 0), .7F, .5F, seed + s);
             }
             if (t >= clap && t < clap + 8) dust(c, base.add(0, 1.2, 0), 1.2F, .6F * (1 - (t - clap) / 8), seed + 5);
@@ -659,7 +771,7 @@ final class EarthArt {
         Entity body = a.bound(c);
         Vec3 feet = body != null ? body.getPosition(c.partial) : a.origin();
         int second = a.seed() >>> 24 & 0xFF;
-        float[] col = colour(c, blockOf(a.seed()));
+        Rock col = rock(c, blockOf(a.seed()));
         float r = a.scale();
         int slabs = com.jayptucker.heroesevolved.phasing.DensityUltimates.StoneFortress.SLABS;
         if (second == 0xFF) {
@@ -667,7 +779,7 @@ final class EarthArt {
             for (int i = 0; i < slabs; i++) {
                 double g = com.jayptucker.heroesevolved.phasing.DensityUltimates.StoneFortress.angle(i, com.jayptucker.heroesevolved.phasing.DensityUltimates.StoneFortress.TICKS);
                 Vec3 at = feet.add(Math.cos(g) * (r + t * .5), 1.1 + .15 * t - .02 * t * t, Math.sin(g) * (r + t * .5));
-                if (c.solid()) c.box(at, .2F * (1 - t / life), 1.1F * (1 - t / life), .7F * (1 - t / life), (float) g, t * .1F, 0, col, 1);
+                if (c.solid()) block(c, at, .2F * (1 - t / life), 1.1F * (1 - t / life), .7F * (1 - t / life), (float) g, t * .1F, 0, col);
                 dust(c, at, .5F, .4F * (1 - t / life), i);
             }
             return;
@@ -679,7 +791,7 @@ final class EarthArt {
         for (int i = 0; i < slabs; i++) {
             double g = com.jayptucker.heroesevolved.phasing.DensityUltimates.StoneFortress.angle(i, age);
             Vec3 at = feet.add(Math.cos(g) * r, -1.1 + 2.2 * rise, Math.sin(g) * r);
-            if (c.solid() && f > .01F) c.box(at, .2F, 1.1F, .7F, (float) g, 0, 0, col, 1);
+            if (c.solid() && f > .01F) block(c, at, .2F, 1.1F, .7F, (float) g, 0, 0, col);
             if (second == 0 && t < 10) dust(c, feet.add(Math.cos(g) * r, .3, Math.sin(g) * r), .6F, .5F * (1 - t / 10), i);
         }
         seam(c, feet.add(0, .05, 0), UP, .9F, .05F, 0, Mth.TWO_PI, f * .7F);
@@ -692,7 +804,7 @@ final class EarthArt {
      */
     static void hall(Canvas c, Active a, float t) {
         int second = a.seed() >>> 24 & 0xFF;
-        float[] col = colour(c, blockOf(a.seed()));
+        Rock col = rock(c, blockOf(a.seed()));
         Vec3 centre = a.origin();
         float r = a.scale();
         int rows = 3, per = minimal() ? 9 : 16;
@@ -721,6 +833,6 @@ final class EarthArt {
 
     /** A shot breaking on rock: chips thrown back off it (the block in the seed). */
     static void chip(Canvas c, Active a, float t) {
-        burst(c, a.origin(), a.origin().subtract(a.target()), 5, .12F, .12F, t, a.piece().ticks, colour(c, blockOf(a.seed())), a.seed());
+        burst(c, a.origin(), a.origin().subtract(a.target()), 5, .12F, .12F, t, a.piece().ticks, rock(c, blockOf(a.seed())), a.seed());
     }
 }

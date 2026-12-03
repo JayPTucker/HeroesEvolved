@@ -386,7 +386,7 @@ public final class FirstPersonArmGeometry {
     }
 
     /**
-     * Density's skill gestures in first person. Hands stay at the edges of the view; the idle hand drops away unless both
+     * Geokinesis's skill gestures in first person. Hands stay at the edges of the view; the idle hand drops away unless both
      * work together (the brace, the burst, closing the ground).
      */
     private static void density(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float age, float clock) {
@@ -1441,7 +1441,7 @@ public final class FirstPersonArmGeometry {
      * toward the crosshair; calls and raises lift the palms.
      */
     /**
-     * Density's earthbending in first person. The hands stay at the edges of the view: the lead hand held out as a bridge
+     * Geokinesis's earthbending in first person. The hands stay at the edges of the view: the lead hand held out as a bridge
      * and the rear fist low at the hip in stance; both palms rising up into view to lift a stone; a punch driven in toward
      * the crosshair; palms pressing down out of sight for a stomp; both hands thrust up past the top of the view for a
      * pillar and the forearms raised edge-on for a wall; a two-palm shove; arms straining up at the top corners for the

@@ -82,7 +82,7 @@ final class Shots {
                     Stage.puppet(p, EntityType.VINDICATOR, -3, 11);
                 }, p -> Leviathan.activate(p, 5), v(11, 4, 3), v(0, 2.2, 8), 26, 22, 32, .4, -1, null)
                         .frame(.85, .72, 58, 50, 22),
-                // 15. Density: Mountain Armor, the plates flying on, worn, blasting off.
+                // 15. Geokinesis: Mountain Armor, the plates flying on, worn, blasting off.
                 new SignatureShot("15-mountain-armor", ModAbilities.PHASING_ID, "phasing_mountain_armor", SUNSET, 49, p -> {
                     Stage.place(p, 0, 0);
                     // Both foes on the fighter's right, off the camera's line (on the left they filled the frame).

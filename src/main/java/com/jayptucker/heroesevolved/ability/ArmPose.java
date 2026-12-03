@@ -143,7 +143,7 @@ public enum ArmPose {
      *  (the seal thrown); a blade drawn from the opposite hip and slashed across (Moment's Edge); a hand that twists a
      *  crown forward and flicks it at the target (Fast Forward). */
     TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-    /** Density's gestures outside its earthbending stance: fists clenched low at the sides, braced (brace); both arms
+    /** Geokinesis's gestures outside its earthbending stance: fists clenched low at the sides, braced (brace); both arms
      *  flung out and down as the weight is let go (burst); a palm pressed down at a distant point (press); both hands
      *  pressed down and closed together (close); a hand thrust straight up to grab (grasp). */
     DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP,
@@ -187,7 +187,7 @@ public enum ArmPose {
      *  (Geyser, Tide Wall, Water Spout, Rain Call); hands cupped at the chest, then pressed out toward the target (Healing
      *  Water, Healing Spring). */
     WATER_PUSH, WATER_RAISE, WATER_HEAL,
-    /** Shared fighting-style poses (combat/ComboStyle), used by Superspeed, Quake, Cryokinesis, Density, Regeneration,
+    /** Shared fighting-style poses (combat/ComboStyle), used by Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration,
      *  Invisibility and Telekinesis, each with its own art: a lead jab and a rear cross from a guard; both fists pumping
      *  too fast to follow (flurry); a lead hook round the side; a rear haymaker swung from behind the shoulder; a rising
      *  uppercut; both fists raised and brought down together (hammer); both palms driven out (double palm); a palm
@@ -223,7 +223,7 @@ public enum ArmPose {
     VIBE_HOP,
     /** Rift Fall: both arms thrown up at the sky, shaking as they tear it open, then dragged down as the ground gives way. */
     VIBE_RIFT,
-    /** Density's earthbending, after Hung Gar (phasing/). Horse Stance: feet wide, knees bent low, fists chambered at the
+    /** Geokinesis's earthbending, after Hung Gar (phasing/). Horse Stance: feet wide, knees bent low, fists chambered at the
      *  hips (held). Lift: both palms rise from the hips to the chest, drawing a stone up. Strike: a straight punch from the
      *  hip with the body turned behind it. Stomp: the lead knee raised and driven down, the arms pressing down with it.
      *  Raise: both palms thrust up from low, a pillar. Wall: both forearms brought up together edge-on, a wall. Shove: both

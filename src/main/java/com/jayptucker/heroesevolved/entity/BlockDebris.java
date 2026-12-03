@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * A real block flying about the world: the vanilla block display (its renderer, its smooth movement), centred on its
- * position and never saved, so no stray rock outlives the move that threw it. Telekinesis's debris and Density's
+ * position and never saved, so no stray rock outlives the move that threw it. Telekinesis's debris and Geokinesis's
  * earthbending (rocks, discs, boulders, the lifted mountain) both use it.
  */
 public final class BlockDebris extends Display.BlockDisplay {

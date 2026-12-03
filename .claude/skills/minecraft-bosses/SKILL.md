@@ -212,7 +212,7 @@ Every boss has all four kinds of window. Cataclysm's best fights are remembered 
 | Power | Against a boss |
 | --- | --- |
 | Cryokinesis | chills and slows, never freezes solid (`CryoService`) |
-| Density | can't be embedded (`DensityService`) |
+| Geokinesis | can't be embedded (`DensityService`) |
 | Carrying | can't be lifted (`EntityCarryService`) |
 | Singularity | feels 15% of the pull (`SingularityService`) |
 | Vibe's Rift Fall | slammed where it stands, never dropped through a breach (`RiftFall`) |

@@ -187,7 +187,7 @@ public final class SkillTreeGameTests {
     public static void allThirtyOptionalSkillsHaveGameplayConsequences(GameTestHelper h) {
         for (String power : POWERS) {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
-            // Density's actives throw a glove that lands later and tunnel into earth the arena may not have.
+            // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
             if (Set.of("flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing").contains(power)) continue;
             var p = player(h, power, 5);
             try {

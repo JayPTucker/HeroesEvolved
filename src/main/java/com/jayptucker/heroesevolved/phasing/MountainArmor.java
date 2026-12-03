@@ -23,7 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
- * Mountain Armor (Density, Mountain signature): the earthbender calls the ground up onto herself. Plates of stone tear
+ * Mountain Armor (Geokinesis, Mountain signature): the earthbender calls the ground up onto herself. Plates of stone tear
  * out of the floor round her feet and fly up onto her body one after another, snapping into place ({@link #ASSEMBLE}
  * ticks: the armor only counts once the drawing has finished closing it). For eight seconds she wears the mountain:
  * +10 armor, +4 toughness, no knockback, a little slower, and every punch lands 3 + tier/2 harder and shoves. When it

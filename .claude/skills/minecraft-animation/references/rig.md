@@ -102,7 +102,7 @@ Afterwards, copy onto the skin's outer layer, as vanilla already did before our 
 body, sleeves from arms, pants from legs. `BodyMotion.outer` does this after blending and bending. `PowerArmPoses`
 still copies the sleeves and pants itself, for first-person and anything else that skips the rig. **Every way out of
 it must do that:** Radiation's gestures returned early without it, so each one left the skin's sleeves hanging at the
-sides like a second pair of arms, and Density's earth gestures left the outer trousers behind. Test with a skin that
+sides like a second pair of arms, and Geokinesis's earth gestures left the outer trousers behind. Test with a skin that
 has an outer layer: a plain one hides it.
 
 ### Never use `Quaternionf.getEulerAnglesZYX`

@@ -43,7 +43,7 @@ import java.util.List;
  *   breach life, cost, worlds and overshoot (Vibe), Skyburst's charge and length (Flight), blue fire, Heat and white fire
  *   (Pyrokinesis), one more chain (Electrokinesis), free water and the sea's boost (Hydrokinesis), longer freezes
  *   (Cryokinesis), Strain and its power (Quake), Resonance, Ringing and shattering (Sonic Resonance), a longer Grip
- *   (Telekinesis), a longer Stone Skin (Density), twice the Pressure (Invisibility), a stronger Rapid Mending (Regeneration),
+ *   (Telekinesis), a longer Stone Skin (Geokinesis), twice the Pressure (Invisibility), a stronger Rapid Mending (Regeneration),
  *   a faster-filling Core (Induced Radioactivity), an extra Shard (Matter Assembly), instant
  *   attunement and free Echoes (Empathic Mimicry), and slower Suspicion (Shapeshifting).</li>
  *   <li>Done here: Momentum, Daphne's run, the thousand voices, the storm, refilling water, the flash freeze, the

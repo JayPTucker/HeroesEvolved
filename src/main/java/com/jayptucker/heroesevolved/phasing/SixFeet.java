@@ -17,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Density's finisher, Six Feet: you stamp, stone fingers rise round the foe's ankles and pull it into the ground to the
+ * Geokinesis's finisher, Six Feet: you stamp, stone fingers rise round the foe's ankles and pull it into the ground to the
  * knees, you slide round behind it on the moving ground with stone on your forearms and bring a two-fisted hammer down
  * on its head, and it is driven under while slabs fold over the spot like a closing hand. If you are in Horse Stance
  * when it starts, the hammer splits the ground in a star and roots every foe within 4 blocks. No real blocks break.

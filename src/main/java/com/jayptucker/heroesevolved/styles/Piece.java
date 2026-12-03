@@ -20,7 +20,7 @@ public enum Piece {
     // Sonic Resonance
     // Superspeed
     // Invisibility
-    // Density
+    // Geokinesis
     // Empathic Mimicry
     // Matter Assembly
     // Induced Radioactivity's Critical Mass, drawn as the vision's blast
@@ -147,7 +147,7 @@ public enum Piece {
     // on an enemy, 33 on a friend, 16 + radius for growth)
     TIME_STASIS(12), TIME_RELEASE(18), TIME_ANCHOR(30), TIME_SECOND(20), TIME_SEAL(12), TIME_SEAL_BREAK(16), TIME_CUT(12),
     TIME_SNAP(14), TIME_MARK(12), TIME_FORWARD(24),
-    // Density's older (phasing) skill tree, drawn by DensityArt. Since the earthbending rework only Harden (Stone Skin),
+    // Geokinesis's older (phasing) skill tree, drawn by DensityArt. Since the earthbending rework only Harden (Stone Skin),
     // Rebound, the Pile Driver root, Sinkhole (Quicksand), Entombed, Uproot and Grasp from Below are still sent; the rest
     // keep their places because pieces go over the network by ordinal. Pass Through's wake through
     // a body (scale is the body's height), an Ambush-primed hand (private, bound) and its strike, a wall left open by
@@ -266,7 +266,7 @@ public enum Piece {
     AMP_JUMP(16), AMP_GATHER(40), AMP_WAVE(18), AMP_THREAD(12), AMP_BURNOUT(24), AMP_WILD(14), AMP_DOOR(14),
     AMP_DOME(12), AMP_STORM(10), AMP_AWAKEN(30), AMP_BACKLASH(16),
     FINISH_JUICE(30), FINISH_RED_WAVE(28), FINISH_REVERSE(26),
-    // Density's earthbending (phasing/, art in EarthArt). Earth pieces made of a block carry its id in the seed.
+    // Geokinesis's earthbending (phasing/, art in EarthArt). Earth pieces made of a block carry its id in the seed.
     EARTH_STANCE(16), EARTH_LIFT(14), EARTH_THROW(8), EARTH_SHATTER(16), EARTH_SHACKLE(20), EARTH_CRUSH(14), EARTH_TUNNEL(16),
     EARTH_PILLAR(14), EARTH_WALL(14), EARTH_SHOVE(10), EARTH_MOUNTAIN_MARK(15), EARTH_MOUNTAIN(12), EARTH_MOUNTAIN_SLAM(30),
     EARTH_GAUNTLET(16), EARTH_AVALANCHE(20), EARTH_TENT(20), EARTH_SURF(12), EARTH_STOMP(24), EARTH_LISTEN(12), EARTH_CLAW(8),
@@ -461,7 +461,7 @@ public enum Piece {
     // Shapeshifting. SHIFT_ULT_APEX: Apex Predator (bound to the shifter, the foe's id in the seed, scale its height).
     // SHIFT_ULT_FORTRESS: Living Fortress's plates (bound; re-sent each second; -1 the plates bursting off).
     SHIFT_ULT_APEX(110), SHIFT_ULT_FORTRESS(24),
-    // Density. EARTH_ULT_EMBRACE: Earth's Embrace (bound to her, the foe's id in the seed, scale its height); its rock's
+    // Geokinesis. EARTH_ULT_EMBRACE: Earth's Embrace (bound to her, the foe's id in the seed, scale its height); its rock's
     // block in EARTH_ULT_ROCK (bound to her, the block id in the seed; draws nothing). EARTH_ULT_FORTRESS: Stone Fortress's
     // slabs and EARTH_ULT_HALL: Mountain Hall's dome (re-sent each second; the block id in the seed's low 24 bits, the second
     // in its top byte, 255 the end; scale the radius). EARTH_ULT_CHIP: a shot breaking on rock (the block id in the seed).
@@ -480,7 +480,12 @@ public enum Piece {
     // its order). MIMIC_SENSE: Sense Powers' heartbeat going out (seed 0, scale its reach) and, sent only to the empath, a
     // person found (bound to them, LINK | their power's index). MIMIC_OVERCHARGE: rings closing on both hands (scale the
     // channelled power's index).
-    MIMIC_LASH(18), MIMIC_SURGE(30), MIMIC_CALM(34), MIMIC_ABSORB(30), MIMIC_SENSE(44), MIMIC_OVERCHARGE(20);
+    MIMIC_LASH(18), MIMIC_SURGE(30), MIMIC_CALM(34), MIMIC_ABSORB(30), MIMIC_SENSE(44), MIMIC_OVERCHARGE(20),
+    // EARTH_GREAVES: Horse Stance held (bound to the bender, re-sent every EarthGeometry.STANCE_GREAVES_RESEND ticks): stone
+    // of the ground underfoot climbs round each shin and grips the feet. Scale under .2 is the first sending (the stone
+    // climbs up), .2 to .6 the stance ending (it sinks back), otherwise 1 + Root (the seams' glow). It lasts four re-sends,
+    // so a slow server never lets it blink out between them.
+    EARTH_GREAVES(40);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

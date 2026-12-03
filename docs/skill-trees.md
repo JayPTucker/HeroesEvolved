@@ -47,7 +47,7 @@ Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every
 [Standing Wave](sonic-resonance.md#signature-standing-wave) (Sonic Resonance, Resonant Breaker),
 [Lightning Round](superspeed.md#signature-lightning-round) (Superspeed, Momentum Fighter),
 [Bastion](invisibility.md#signature-bastion) (Invisibility, Aegis),
-[Mountain Armor](density.md#signature-mountain-armor) (Density, Mountain),
+[Mountain Armor](geokinesis.md#signature-mountain-armor) (Geokinesis, Mountain),
 [Chorus](empathic-mimicry.md#signature-chorus) (Empathic Mimicry, Resonance),
 [Ballista](matter-assembly.md#signature-ballista) (Matter Assembly, Ballistics),
 [Leviathan](hydrokinesis.md#signature-leviathan) (Hydrokinesis, Tides) and

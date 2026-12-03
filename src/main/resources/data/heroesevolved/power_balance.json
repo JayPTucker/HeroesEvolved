@@ -887,7 +887,7 @@
     "base_cooldown": 6,
     "drain": 3.3,
     "role": "basic",
-    "note": "Horse Stance toggle; holding it drains 3.3 a second (half with Wait and Listen). Shift: Seismic Stomp"
+    "note": "Horse Stance toggle; setting it on earth stamps (2 x Root, a 3.5-block shove, every 4 s); holding it drains 3.3 a second (half with Wait and Listen). Shift: Seismic Stomp"
   },
   {
     "power": "phasing",

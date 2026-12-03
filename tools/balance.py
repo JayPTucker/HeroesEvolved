@@ -183,8 +183,8 @@ act("radiation_pulse", "radiation", 2, "skill", "Fission Leap: a blast and a lau
 act("radiation_emp", "radiation", 3, "heavy", "kills machines for 10 s, shoves, reveals, vents Core", util=20)
 act("radiation_meltdown_beam", "radiation", 4, "skill", "a held beam that spends Core; 12 a second while held (up to 5 s)", fixed=18, cd=6, drain=12)
 act("radiation_exploding_man", "radiation", 5, "ultimate", "Critical Mass: a 24-block nuclear blast after 25 s", fixed=120, cd=300)
-# --- Density (earthbending)
-act("phasing_shift", "phasing", 1, "basic", "Horse Stance toggle; holding it drains 3.3 a second (half with Wait and Listen). "
+# --- Geokinesis (earthbending)
+act("phasing_shift", "phasing", 1, "basic", "Horse Stance toggle; setting it on earth stamps (2 x Root, a 3.5-block shove, every 4 s); holding it drains 3.3 a second (half with Wait and Listen). "
     "Shift: Seismic Stomp", fixed=4, cd=.3, drain=3.3)
 act("phasing_reach", "phasing", 1, "quick", "Rock Strike: lift a stone (6 + tier) or hold for a boulder; the punch is free",
     dmg=7 * .85, util=2)

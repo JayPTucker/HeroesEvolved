@@ -41,7 +41,7 @@ import java.util.*;
 import static com.jayptucker.heroesevolved.phasing.DensityGeometry.*;
 
 /**
- * Density's earthbending tree, built from interactions with the kit rather than stat bonuses. Three lanes:
+ * Geokinesis's earthbending tree, built from interactions with the kit rather than stat bonuses. Three lanes:
  * <ul>
  *   <li><b>Boulder</b> (Hung Gar's tiger, and Bolin): Stacked Stones, Earth Gauntlet, Know Your Stone, Avalanche →
  *   Shatterpoint → Metalbending.</li>

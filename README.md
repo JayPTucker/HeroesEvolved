@@ -23,7 +23,7 @@ Abilities rank up with use. Purchases and loadouts persist across death and relo
 
 All eighteen powers have trees: Quake, Flight, Cryokinesis, Electrokinesis,
 Telekinesis, Telepathy, Regeneration, Time Manipulation, Radiation, Sonic
-Resonance, Superspeed, Pyrokinesis, Invisibility, Density (Phasing) and
+Resonance, Superspeed, Pyrokinesis, Invisibility, Geokinesis (Phasing) and
 Empathic Mimicry, Matter Assembly and [Vibe](docs/vibe.md). Sonic Resonance's cries are original synthesized sound design, including a
 positional sustained scream that stops when you release its key.
 
@@ -59,7 +59,7 @@ buffets and breaks the sound barrier. Blitz chains from enemy to enemy, Snatch t
 blink, Cyclone runs rings, and Lightspeed streaks through everything on the line. At 80 Momentum you
 vibrate through walls.
 
-See [Density](docs/density.md) for earthbending after Hung Gar: a rooted Horse Stance, rocks torn up
+See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: a rooted Horse Stance, rocks torn up
 and punched (held, a boulder), stone shackles, pillars and walls to stand on and shove, and a disc of
 ground lifted with everyone on it and slammed back down.
 
@@ -111,7 +111,7 @@ companions to Odessa at 6:14 to watch Peter Petrelli try to stop Ted Sprague, wi
 run backwards, and land together beside the traveller.
 
 See [Invisibility](docs/invisibility.md) for Exposure, optical doubles, shared concealment and
-its eighteen redesigned skills. See [Density](docs/density.md) and [Empathic Mimicry](docs/empathic-mimicry.md) for two
+its eighteen redesigned skills. See [Geokinesis](docs/geokinesis.md) and [Empathic Mimicry](docs/empathic-mimicry.md) for two
 of the added powers, and [the skill guide](docs/skill-trees.md) for the techniques added to the original trees.
 
 See [The Formula](docs/formula.md) for awakening unclaimed powers without waiting for an
