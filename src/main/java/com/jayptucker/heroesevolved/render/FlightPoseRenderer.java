@@ -89,6 +89,16 @@ public final class FlightPoseRenderer {
             roll = progress * progress * (3 - 2 * progress) * 360
                     * ClientFlightVisualState.rollDirection(player.getId());
         }
+        // Skyhook's spin turns the whole body, and the load with it, round to the throw's direction; afterwards it
+        // unwinds to the facing instead of snapping back.
+        if (ClientFlightVisualState.isSkyhookSpinning(id)) {
+            animation.spin = FlightVisualGeometry.skyhookSpin(viewYaw, ClientFlightVisualState.skyhookDirection(id),
+                    ClientFlightVisualState.phaseAge(id, player.level().getGameTime(), partialTick));
+        } else if (animation.spin != 0) {
+            animation.spin = Mth.lerp(blend, Mth.wrapDegrees(animation.spin), 0);
+            if (Math.abs(animation.spin) < .5F) animation.spin = 0;
+        }
+        viewYaw += animation.spin;
         animation.frame = new BodyPose(viewYaw, (90 + animation.pitch) * animation.amount,
                 animation.bank * animation.amount + roll, animation.amount);
         return animation.frame;
@@ -207,6 +217,7 @@ public final class FlightPoseRenderer {
         private float amount;
         private float pitch;
         private float bank;
+        private float spin;
         private BodyPose frame;
 
         private FlightAnimation(double time, float pitch) {

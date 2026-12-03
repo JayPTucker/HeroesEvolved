@@ -24,6 +24,7 @@ public final class FlightEvents {
             FlightDynamicsService.tick(player);
             FlightSkillService.tick(player);
             DiveBombService.tick(player);
+            SkyhookLift.tick(player);
             // Momentum and maneuver flags are small, server-owned visual telemetry.
             if (player.tickCount % 5 == 0 && (FlightService.hasActiveSession(player)
                     || DiveBombService.isDiving(player))) {
@@ -69,6 +70,7 @@ public final class FlightEvents {
         FlightSkillService.forget(player);
         FlightSkillPassives.forget(player);
         DiveBombService.forget(player);
+        SkyhookLift.forget(player);
         FlightDynamicsService.forget(player);
         FlightService.stopForPowerRemoval(player);
         com.jayptucker.heroesevolved.entity.EntityCarryService.release(player);
@@ -80,5 +82,6 @@ public final class FlightEvents {
         FlightSkillService.clear();
         FlightSkillPassives.clear();
         FlightDynamicsService.clear();
+        SkyhookLift.clear();
     }
 }

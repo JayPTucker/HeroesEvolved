@@ -216,7 +216,7 @@
   "action.heroesevolved.flight_cyclone": "Tempest",
   "action.heroesevolved.flight_cyclone.desc": "Gather wind for one second, then circle tight round the eye: three seconds of laps form the funnel. Nothing is pulled until it has formed, and if you run into anything before then the wind breaks up. Once it stands, aim to steer its eye; enemies spiral upward before a final pressure burst. Stored Momentum strengthens it. Your view pulls back to frame the storm. Shift + key cancels. Tempest drains 12 stamina per second, including its windup, and ends if stamina runs out.",
   "action.heroesevolved.flight_skyward_grab": "Skyhook",
-  "action.heroesevolved.flight_skyward_grab.desc": "Seize someone within 7 blocks and take off. Press again to hurl them with stored Momentum. Shift + key sets them free with Slow Falling.",
+  "action.heroesevolved.flight_skyward_grab.desc": "Seize someone within 7 blocks. A foe is carried 48 blocks straight up, spun round and thrown a random way: most mobs don't survive the fall. A friend is carried to safety instead. Press again to hurl whoever you hold along your aim with stored Momentum. Shift + key sets them free with Slow Falling.",
   "action.heroesevolved.flight_dive_bomb": "Meteor Drop",
   "action.heroesevolved.flight_dive_bomb.desc": "From the air, brace for half a second, then spend Momentum on a steerable plunge. Contact sends a pressure wave across the surface that hurts and throws back every foe round you, harder and wider than a Skyburst into the ground. Shift + key cancels. Cancel during the brace to keep Momentum.",
   "ability.heroesevolved.time_manipulation": "Space-Time Manipulation",

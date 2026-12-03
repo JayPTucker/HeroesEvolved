@@ -203,12 +203,12 @@
     "power": "flight",
     "action": "flight_skyward_grab",
     "unlock": 3,
-    "energy": 21,
-    "cooldown": 125,
+    "energy": 31,
+    "cooldown": 185,
     "base_energy": 30,
     "base_cooldown": 100,
     "role": "skill",
-    "note": "seize and carry, then a throw"
+    "note": "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried"
   },
   {
     "power": "flight",

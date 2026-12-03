@@ -34,7 +34,7 @@ forward at a faster wheel setting builds it: roughly 12–22 points per second,
 depending on the selected speed. Pressing Forward into a wall does not count.
 Hovering loses 4 points a second. Wind halos and a rising tone signal 50 and 100.
 
-Skyburst, Meteor Drop, a Skyhook hurl, Tempest and Vacuum Clap each spend the whole reserve once.
+Skyburst, Meteor Drop, a Skyhook hurl or spin throw, Tempest and Vacuum Clap each spend the whole reserve once.
 Their strength scales continuously with the amount spent, so you can make a quick
 maneuver now or take another lap for a stronger one. Canceling Skyburst, Meteor Drop or
 Vacuum Clap during preparation keeps the reserve. Landing or ending Flight clears it. Death, power removal,
@@ -49,7 +49,7 @@ Keys below are the default slots; learned optional skills can replace them as be
 | G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Each level unlocks another speed, up to five. |
 | H | 1 | **Skyburst** | **Tap:** burst forward immediately, angling upward from the ground. **Hold:** brake as wind coils around you, then release along your new aim for a faster, longer dash. Fully coils in 1.5 seconds and automatically releases at 2 seconds. Momentum increases thrust and duration. Your selected speed carries into the next cruise. **Driven into the ground** (aimed down), the boom goes off against it: a blast that hurts every foe within 2 to 4.5 blocks (wider the faster you were going) and throws them back. **Shift + H** cancels the charge without spending Momentum. |
 | Z | 3 | **Meteor Drop** | Requires being airborne. Hang inside a collapsing wind disc for 0.5 seconds, then accelerate downward. Aim to curve your descent. Hitting solid ground or a wall releases a pressure wave that hurts every foe within 5 to 9.5 blocks and throws them back and up, always wider and harder than a Skyburst into the ground. More Power Levels and Momentum mean a wider, harder impact. **Shift + Z** aborts. |
-| X | 4 | **Skyhook** | Seize someone in sight within 7 blocks; grabbing from the ground starts a quick takeoff. Press again to hurl them along your aim, faster with Momentum. Allied throws receive Slow Falling. **Shift + X** releases them gently with Slow Falling, for free. |
+| X | 4 | **Skyhook** | Seize someone in sight within 7 blocks. **A foe** is carried straight up, fast (about a second), 48 blocks above where you caught them, or as high as the sky over you allows. There you spin round twice with them and let go in a random direction: a fall most mobs don't survive (water, slow fallers and the biggest mobs do). The throw is faster with Momentum, and the kill is yours. **A friend** is caught and carried instead (grabbing from the ground starts a quick takeoff). Press again to hurl whoever you hold along your aim (a foe early, before the top), faster with Momentum. Allied throws receive Slow Falling. Any other maneuver during the climb stops it and leaves the foe in your arms. **Shift + X** releases them gently with Slow Falling, for free. |
 | V | 5 | **Tempest** | Gather the wind for one second, then descend or climb to 8 blocks over the spot ahead and **circle it tight**, about 4.5 blocks out. Your laps form the funnel: it takes **three seconds of laps** (about three and a half) before it stands, and nothing is pulled until then. **If you run into anything while it forms** (a tree, a wall, a roof) the wind breaks up and the Tempest is over, so circle somewhere open. Once formed it pulls exposed foes from within 20 blocks and carries them up the wall for five seconds, while you keep whipping round just outside it; look to steer it across the terrain. The finale hurls captives out of the funnel. From the moment you start your view glides back out of your eyes to frame the whole storm (about 34 blocks back and 15 up, pulled in if a wall is in the way), turns when you turn, and glides back to you after the finale or a cancel. Momentum strengthens the storm's damage and final throw. **Shift + V** cancels. |
 
 A useful sequence: **Free Flight → wheel up → Forward → hold Skyburst → turn and release →
@@ -66,6 +66,8 @@ through a group and follow its finale with another pass.
   carries up to 192 blocks. Everyone within 64 blocks feels a brief tremor that weakens with distance.
   The dash sustains thrust before easing into cruise and stops short of obstacles. Skyhook traces the
   catch and holds cargo in your arms or overhead through flight, then sends a smaller collar with the throw.
+  Lifting a foe, you rise upright with a whoosh; at the top your whole body (and the foe with it) whirls round twice,
+  faster and faster, with a rising whirl of wind, and lets go on the side it flies off to, then unwinds to your facing.
   Carrying keeps the normal horizontal flying pose above speed level 1; the load follows your body's pitch and bank
   while your arms hold it securely. Iron golems are too heavy for Skyhook.
 - Meteor Drop starts in an upright brace, tips into the plunge and fans pressure fronts along

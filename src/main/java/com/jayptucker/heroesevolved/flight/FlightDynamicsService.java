@@ -92,6 +92,16 @@ public final class FlightDynamicsService {
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
+    /** Stops a dash where it is, keeping Momentum, for a maneuver that takes over the flyer's movement. */
+    public static void endBurst(ServerPlayer player) {
+        Dynamics dynamics = STATES.get(player.getUUID());
+        if (dynamics == null || dynamics.burstTicks == 0 && dynamics.skyburst == null) return;
+        dynamics.skyburst = null;
+        dynamics.burstTicks = 0;
+        push(player, Vec3.ZERO);
+        FlightVisualSyncService.syncToTrackingPlayers(player);
+    }
+
     public static void pressSkyburst(ServerPlayer player) {
         if (!eligible(player) || isCharging(player) || FlightService.isCycloneActive(player)
                 || DiveBombService.isDiving(player) || FlightSkillService.isRolling(player)

@@ -79,6 +79,7 @@ public final class FlightAbility implements Ability {
     @Override public void onRevoked(AbilityUseContext context) {
         FlightService.stopForPowerRemoval(context.player());
         DiveBombService.forget(context.player());
+        com.jayptucker.heroesevolved.flight.SkyhookLift.forget(context.player());
         FlightSkillService.forget(context.player());
         com.jayptucker.heroesevolved.flight.FlightSkillPassives.forget(context.player());
         EntityCarryService.release(context.player());
@@ -133,13 +134,21 @@ public final class FlightAbility implements Ability {
             LivingEntity target = target(player);
             if (target == null) return AbilityActivationResult.REJECTED;
             Vec3 catchAt = target.getBoundingBox().getCenter();
+            // Asked before the catch: anything being carried counts as no one's foe.
+            boolean foe = FlightSkillService.hostile(player, target);
             if (!EntityCarryService.pickUp(player, target)) return AbilityActivationResult.REJECTED;
             Vec3 heldAt = target.getBoundingBox().getCenter();
             SetPiecePayload.send(player.serverLevel(), Piece.FLIGHT_RESCUE, catchAt, heldAt, .6F, null);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_WHIRL,
                     SoundSource.PLAYERS, .7F, 1.55F);
-            if (player.onGround() || !FlightService.hasActiveSession(player)) FlightService.launch(player);
-            ArmPosePayload.show(player, ArmPose.TWO_HANDS, 20);
+            // A foe is carried high, spun and thrown; a friend stays in your arms (Trello, November 2026).
+            if (foe) {
+                com.jayptucker.heroesevolved.flight.SkyhookLift.start(player, target);
+                ArmPosePayload.show(player, ArmPose.TWO_HANDS, 40);
+            } else {
+                if (player.onGround() || !FlightService.hasActiveSession(player)) FlightService.launch(player);
+                ArmPosePayload.show(player, ArmPose.TWO_HANDS, 20);
+            }
             MasteryService.markPowerUse(player, c.abilityId());
             return AbilityActivationResult.SUCCESS;
         }

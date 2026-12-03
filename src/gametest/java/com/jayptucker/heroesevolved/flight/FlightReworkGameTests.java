@@ -78,6 +78,7 @@ public final class FlightReworkGameTests {
     private static void forget(ServerPlayer p) {
         PowerRules.rewinding(p, false);
         DiveBombService.forget(p);
+        SkyhookLift.forget(p);
         FlightService.stopForPowerRemoval(p);
         FlightDynamicsService.forget(p);
     }
@@ -382,6 +383,58 @@ public final class FlightReworkGameTests {
             target.discard();
             forget(p);
         }
+    }
+
+    /** Trello, November 2026: Skyhook carries a foe very high, fast, spins and throws it a random way to its death. */
+    @GameTest(template = "rewind_empty", batch = "flight.skyhook_lift", timeoutTicks = 400)
+    public static void skyhookCarriesAFoeHighSpinsAndThrowsItToItsDeath(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Vec3 start = p.position();
+        // The throw is about 20 blocks in a random direction: keep everywhere it can land ticking until it does.
+        int cx = BlockPos.containing(start).getX() >> 4, cz = BlockPos.containing(start).getZ() >> 4;
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) h.getLevel().setChunkForced(cx + x, cz + z, true);
+        Runnable unforce = () -> {
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) h.getLevel().setChunkForced(cx + x, cz + z, false);
+        };
+        var foe = EntityType.PILLAGER.create(h.getLevel());
+        foe.setPersistenceRequired();
+        foe.moveTo(start.x, start.y, start.z + 3, 180, 0);
+        h.getLevel().addFreshEntity(foe);
+        try {
+            AbilityUseResult grab = AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false);
+            h.assertTrue(grab == AbilityUseResult.SUCCESS && EntityCarryService.isBeingCarried(foe) && SkyhookLift.isLifting(p),
+                    "Skyhook catches the foe and starts the lift: " + grab + ", carried " + EntityCarryService.isBeingCarried(foe)
+                            + ", lifting " + SkyhookLift.isLifting(p));
+            int risen = -1, index = -1;
+            for (int i = 0; i < 120 && SkyhookLift.isLifting(p); i++) {
+                SkyhookLift.tick(p);
+                if (SkyhookLift.isSpinning(p)) {
+                    if (risen < 0) risen = i;
+                    index = SkyhookLift.throwIndex(p);
+                }
+                p.move(MoverType.SELF, p.getDeltaMovement());
+                EntityCarryService.tick(p);
+            }
+            h.assertTrue(risen > 0 && risen <= 26, "The climb is fast: " + risen + " ticks");
+            h.assertTrue(p.getY() > start.y + FlightVisualGeometry.SKYHOOK_LIFT_HEIGHT - 1,
+                    "The flyer carries the foe very high: " + (p.getY() - start.y));
+            h.assertTrue(index >= 0 && !SkyhookLift.isLifting(p) && !EntityCarryService.isBeingCarried(foe),
+                    "After the spin the foe is let go");
+            Vec3 flung = foe.getDeltaMovement();
+            h.assertTrue(flung.horizontalDistance() > 1.4
+                            && flung.multiply(1, 0, 1).normalize().dot(FlightVisualGeometry.skyhookThrow(index)) > .99,
+                    "It is thrown along the direction the spin was drawn turning to: " + flung + ", index " + index);
+            h.assertTrue(!foe.isNoGravity() && !foe.isInvulnerable() && foe.getY() > start.y + 40,
+                    "It falls from the top with its own physics");
+        } catch (RuntimeException e) {
+            foe.discard();
+            unforce.run();
+            throw e;
+        } finally { forget(p); }
+        h.succeedWhen(() -> {
+            h.assertTrue(!foe.isAlive(), "The fall kills it: " + foe.getHealth() + " at " + foe.position());
+            unforce.run();
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.boost_protection")

@@ -97,6 +97,27 @@ abilities will meet. Reuse these instead of starting again. What the player sees
     another power's passive ([regeneration.md](regeneration.md)).
   - It is not priced in `balance.py` because it ends the dash. Meteor Drop's `dmg` went to 8 with its buff.
 
+- **Skyhook lifts a foe on a schedule both sides share** (Trello, November 2026: "take mobs very high, fast, spin,
+  throw them a random way; the height should kill most mobs"). `flight/SkyhookLift` holds the climb and the spin;
+  its numbers live in `FlightVisualGeometry` (`SKYHOOK_LIFT_HEIGHT`, `SKYHOOK_SPIN_TICKS`, `SKYHOOK_DIRECTIONS`,
+  `skyhookSpin`), which `FlightPoseRenderer` reads too.
+  - The climb is swept like a dash (`canTravelTo` clears an overhead load). It spins early under a ceiling.
+  - The server rolls one of 64 throw directions when the spin starts and sends it in the telemetry: the
+    `SKYHOOK_SPIN` flag, with the index in the six bits above it. `skyhookSpin` turns the frame's yaw two whole turns
+    and on round to that direction, easing in, so the load (which `EntityCarryPoseRenderer` draws through the same
+    frame) is on the throw side on the tick the server lets go.
+  - Afterwards the spin unwinds to the facing (`animation.spin` eases to 0) rather than snapping.
+  - Mobs are moved to that side before they fly; players are left at the seat, since a teleport would cancel the
+    motion packet they were just sent.
+  - **Ask "is it a foe?" before the catch.** `hostile` is false for anything being carried, so asked after
+    `pickUp` it made every Skyhook a friendly carry.
+  - The fall credits the flyer (`setLastHurtByPlayer`), so the kill gives experience.
+  - The lift yields to any other maneuver (it checks their flags each tick, keeping the load in the arms), and
+    `FlightDynamicsService.endBurst` stops a running dash, keeping Momentum, when the lift starts.
+  - A test that waits for a thrown mob to land must force-load the chunks round it: the throw carries about 20
+    blocks, and outside the test's chunks the mob stops ticking in mid-air
+    (`skyhookCarriesAFoeHighSpinsAndThrowsItToItsDeath`).
+
 ### The shared tornado
 
 - **One storm for two powers.** Tempest stands the Superspeed tornado on the ground.
