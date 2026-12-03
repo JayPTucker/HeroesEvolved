@@ -139,6 +139,16 @@ players, `Meteors` runs every meteor and its answers, `MeteorGeometry` holds eve
 - **Answers by gesture, not by key.** Crouching while looking at it (within `LOOK_DEGREES`) is the one input; what it
   does depends on the power (`FightingStyles.hasPower`, the one question): push, hold, crack, brace. A new power's answer
   is one branch in `Meteors.answers`. Fake players can't tick a pose, so read `isShiftKeyDown`, not `isCrouching`.
+- **Tell players the gesture; they won't guess it** (Trello, November 2026: nobody knew how to stop a meteor, and the
+  fall felt slow).
+  - `Meteors.help(player)` is the one question of which answer a player's power gives. `answers` and the lesson
+    (`Meteors.teach`) both ask it.
+  - `teach` runs the first time a great meteor's bar reaches a player (`Meteor.taught`). It sends one chat line on how
+    their own power answers, with the numbers from `MeteorGeometry`, then one on what anyone can do (carry villagers).
+  - The fall was cut to 80 s (`GREAT_FALL`, the `meteors.greatTicks` default) and a falling star's to 20 s. Every
+    answer was sped up to match (push ×1.5, crack and brace ×0.7), so a meteor stays as beatable as before.
+  - An existing server's config keeps its old `greatTicks` until it is edited.
+  - Test: `aGreatMeteorTellsEachPlayerWhatTheyCanDo`.
 - **A great event reuses the village machinery.** `VillageIncidents.Kind.METEOR` finds and loads a far village, and the
   great meteor holds it (`VillageTickets`), calls on the band (`Trouble.METEOR`), panics it (`village/Shouts`) and tallies
   its dead, as meltdowns and overloads do.

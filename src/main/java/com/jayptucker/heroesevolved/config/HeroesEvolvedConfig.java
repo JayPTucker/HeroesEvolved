@@ -574,7 +574,7 @@ public final class HeroesEvolvedConfig {
 
                 meteorGreatTicks = builder
                         .comment("How long (in ticks) a great meteor takes to fall: the time players have to push it aside, hold it, break it up or clear the village.")
-                        .defineInRange("greatTicks", 2400, 200, 12_000);
+                        .defineInRange("greatTicks", 1600, 200, 12_000);
 
                 builder.pop();
 

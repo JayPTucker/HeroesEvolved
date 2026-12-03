@@ -45,6 +45,8 @@ public final class Meteor {
     final BlockPos bell;
     final Set<UUID> village = new LinkedHashSet<>();
     final Set<UUID> dead = new HashSet<>();
+    /** Players already told what they can do about it. */
+    final Set<UUID> taught = new HashSet<>();
     EmergencyBand.Call call;
     final ServerBossEvent bar;
     long nextShout = -1000;

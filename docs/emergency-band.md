@@ -8,7 +8,7 @@ Villages in trouble call for help, and the calls carry hundreds of blocks. Six k
 - **A renegade:** a villager whose gift turned them evil; they become an illager and lay siege to their own village (see
   [Gifted mobs](gifted-mobs.md)).
 - **A raid:** raiders at the village, for as long as the raid lasts.
-- **A great meteor:** on a starfall night, one coming down on the village in two minutes (see [Starfall](meteor-shower.md)).
+- **A great meteor:** on a starfall night, one coming down on the village in eighty seconds (see [Starfall](meteor-shower.md)).
   Its flare is Helixite teal.
 - **The Company:** agents walking someone with a gift out of the village (see [The Company notices](company-notices.md)).
   Its flare is steel blue, and the call says which way they went.

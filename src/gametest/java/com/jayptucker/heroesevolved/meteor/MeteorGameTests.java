@@ -263,6 +263,28 @@ public final class MeteorGameTests {
         });
     }
 
+    /** Players near a great meteor are told what their own power can do about it (Trello, November 2026: nobody knew). */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "meteor.teach")
+    public static void aGreatMeteorTellsEachPlayerWhatTheyCanDo(GameTestHelper helper) {
+        ServerPlayer mover = player(helper, floor(helper, -4, 0).add(0, 1, 0), ModAbilities.TELEKINESIS_ID);
+        ServerPlayer quaker = player(helper, floor(helper, 4, 0).add(0, 1, 0), ModAbilities.QUAKE_ID);
+        ServerPlayer plain = player(helper, floor(helper, 0, 4).add(0, 1, 0), ModAbilities.PYROKINESIS_ID);
+        Meteor m = Meteors.great(helper.getLevel(), BlockPos.containing(floor(helper, 0, 0)), 1200);
+        try {
+            helper.assertTrue(Meteors.help(mover) == Meteor.Help.PUSH && Meteors.help(quaker) == Meteor.Help.BRACE
+                    && Meteors.help(plain) == null, "Each power's answer is asked in one place");
+            var pushing = Meteors.teach(m, mover);
+            helper.assertTrue(pushing.size() == 2 && pushing.get(0).contains("crouch while you look at the meteor")
+                    && pushing.get(1).contains("carry"), "A telekinetic is told how to push it, and how anyone helps: " + pushing);
+            helper.assertTrue(Meteors.teach(m, mover).isEmpty(), "Only once");
+            helper.assertTrue(Meteors.teach(m, quaker).get(0).contains("brace the ground"), "A quaker is told to brace the ground");
+            var nothing = Meteors.teach(m, plain);
+            helper.assertTrue(nothing.size() == 1 && nothing.get(0).contains("can't stop it") && nothing.get(0).contains("carry"),
+                    "A power with no answer is told how to save the village anyway: " + nothing);
+            helper.succeed();
+        } finally { cleanup(m, mover, quaker, plain); }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "meteor.great")
     public static void aGreatMeteorCallsForHelpAndItsVillageRuns(GameTestHelper helper) {
         Villager v = EntityType.VILLAGER.create(helper.getLevel());
