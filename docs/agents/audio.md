@@ -36,12 +36,11 @@ bigger unfolds behind the scenes.
 - **Voices are real recordings** (the user's pick, November 28, 2026): a CC0 crowd holding vowels, made into a choir
   by `kit.Choir` (see "The choir" below). Never fake voices with formants.
 
-- **The one track the user rates is `lastday_evening`**, which plays when the Last Day's street doors open. It is the bar for mood:
-  slow (75 bpm, a chord a bar), low and dark (strings rolled off at 1.3 kHz, a soft held bass, centroid near 160 Hz),
-  sparse (a felt pulse every half bar, a few far piano notes of one motif), with a long reverb and a held high note
-  that won't settle in the middle. It works because nothing synthetic is exposed in the mids and highs. Keep it as it
-  is.
-- **Every other music file is to be replaced,** one track at a time from the user's new references: `lastday_run`, the
+- **The Last Day's music is now the user's own recorded tracks** (December 3, 2026): `story_after_blast` from getting up
+  after the wave, `story_peter` for the film. The user had the synthesized `lastday_evening` and `lastday_run` deleted,
+  so the evening before the wave has no music. Their earlier bar for mood (slow, low, dark, sparse, a long reverb, nothing
+  synthetic exposed in the mids and highs) still describes what they like.
+- **Every other music file is to be replaced,** one track at a time from the user's new references: the
   story cues, Sylar's, the Wither's and the End's themes, and the trailer's all-synth score. Leave each old file
   playing until its replacement lands, so no fight goes silent. The title music (`main_menu`, `main_menu_intro`) has no
   generator here and was not part of the verdict. **Done so far:** the bunker's wake music (`story_wake_music`, "The
@@ -233,21 +232,16 @@ the references' voices sit (round vowels, most energy near 300 Hz).
 
 ## Reusable patterns from the Last Day's music
 
-The Last Day has two stems of one loop (`tools/generate-lastday-music.py`: `lastday_evening`, `lastday_run`), the crash
-of every window bursting (`lastday_shatter`) and the ringing in your ears after it (`lastday_ringing`), played by
-`client/sound/LastDayMusic` and `client/DazeView`. The user picked two layers of the library's Music_06 as the reference.
+The Last Day's music is the user's own two tracks (below, and "The user's own tracks"); its synthesized stems
+(`lastday_evening`, `lastday_run`, `client/sound/LastDayMusic`) were deleted on December 3, 2026. What's left of
+`tools/generate-lastday-music.py` makes the crash of every window bursting (`lastday_shatter`) and the ringing in your
+ears after it (`lastday_ringing`), played by `client/DazeView`.
 
-- **Stems that join at any moment are started together.** Both loops are exactly 96 beats (24 bars at 75 bpm, 76.8 s)
-  on one chord chart; `LastDayMusic.start` plays both in the same tick, the fight's layer silent (`canStartSilent`, or a
-  zero-volume sound never starts), and only its volume moves when the fight begins. Starting the second stem later would
-  land it anywhere in the bar.
-- **Measure ours with the reference's own script.** The first action layer measured a 206 Hz centroid against the
-  reference's 442 (all drums and bass, almost nothing above 1 kHz); louder, brighter hats and ostinato and stronger brass
-  brought it to 364 Hz with a similar band split. The bed matched at the first try (130 against 164 Hz, -21.7 against
-  -21.8 dBFS). `finish` normalises the band above 150 Hz, so a bass-heavy bed reads 2 to 3 dB louder full-band than its
-  target: aim the target that much lower.
+- **Stems that join at any moment are started together** (a lesson from the deleted stems): two loops on one chord
+  chart start in the same tick, the second silent (`canStartSilent`, or a zero-volume sound never starts), and only its
+  volume moves when it should come in. Starting the second stem later lands it anywhere in the bar.
 - **Reverb with filters, not Python loops.** `fast_reverb` is the story cues' Schroeder room built from `lfilter` combs and
-  allpasses: two 80-second stems render in about 30 seconds.
+  allpasses.
 - **Muffling the world without touching settings.** See `DazeView` in [story-and-scenes.md](story-and-scenes.md): the
   ringing plays on the master channel, which the duck leaves alone, and so do the wave's rumble (`WaveRumble`) and the
   screams heard while out cold (`PanicSounds.dazed`).
@@ -256,6 +250,38 @@ of every window bursting (`lastday_shatter`) and the ringing in your ears after 
   swelling with a 70 bpm double-thump pulse. `WaveRumble` is pure synthesis: a sub-bass sine rising from 32 to 48 Hz,
   low-passed noise for the ground, band-passed noise for the roar, and sparse rattles, all building to the moment of
   impact. Nothing from the reference library is in either.
+- **Screams are single performers, never a crowd filtered down.** The first panic voices were cut from one crowd
+  recording with a harmonic mask; the user heard them as poor quality, and a runner switched voices between screams.
+  Since December 2026 `tools/prepare-screams.py` cuts clean CC0 Freesound recordings, one performer each (fetched once
+  with the user's permission into `build/scream-sources/`, never committed): a loudness gate with hysteresis finds the
+  utterances, anything under 20 dB over the recording's own floor or clipped is dropped (four of eighteen sources
+  were), and the rest are high-passed, levelled to -17 dBFS RMS and written as Ogg Vorbis (`audio/panic/<voice>_<n>.ogg`,
+  `audio/cry/` for Lily). `PanicSounds` groups them by voice and gives each runner one; the crowd bed also lets a whole
+  scream carry from far off. Credits: `audio/panic/credits.txt`.
+- **The user's own tracks (m4a) become Ogg without ffmpeg or Blender** (neither is on this machine):
+  `powershell -ExecutionPolicy Bypass -File tools/m4a-to-wav.ps1 IN.m4a OUT.wav` (Windows' MediaTranscoder; copy the
+  file out of OneDrive first, or it fails with "Unknown"), then `PYTHONPATH=build/audio-tools py -3 tools/wav-to-ogg.py
+  OUT.wav OUT.ogg`. libsndfile's Vorbis encoder overflows its stack (0xC00000FD) on one big write, so the script writes
+  in 4096-frame blocks. Their music is never remixed, only peak-limited. The Last Day film's song is
+  `story/story_peter.ogg`, played by `client/sound/FinaleMusic` (fades in over 3 s, out over 2 s, on the music channel,
+  keeping vanilla's music away). It was turned up with `--normalize` (one gain to a 0.95 peak, +6.6 dB) because it
+  arrived peaking at 0.45. While the film plays, every other sound stops (`IntroDirector`, PROLOGUE_FINALE) and stays
+  out (`LastDayCinematic.hush`, a `PlaySoundEvent` filter that lets through only the song and the film's own `ui`
+  sounds): the user wanted no screaming and a silent explosion under the song. The film's start stops every sound
+  category except MUSIC (`SoundManager.stop(null, source)`), so music already playing can fade instead of being cut.
+- **The user's tracks by place** (December 3, 2026; all made with `wav-to-ogg.py --normalize --peak 0.9`, which
+  reads FLAC as well as WAV): `story_leaving` (leaving-apartment.flac) from the street doors opening on "I'm ready"
+  until the wave, and `story_after_blast` after it, both `client/sound/StoryTrack` (one class for a looped story track:
+  fade in and out, 0.8 underground, once a day); `story_peter` for the film (`FinaleMusic`); `story_exploring`
+  (exploring-bunker.flac) for the present-day waking, played by `BunkerMusic` in place of the synthesized
+  `story_wake_music` (its file and generator are left, unused). Both FLACs arrived quiet (-24 and -26 dBFS), so even at
+  full peak they sit near -21 and -20 dBFS: if they're too quiet in game, only a limiter can take them further.
+- **After the wave, the user's second track** (`after-explosion-1.m4a` → `story/story_after_blast.ogg`, made with
+  `wav-to-ogg.py --normalize --peak 0.9`, about -14 dBFS: a first cut at -19, "a smidge" under the film's -17 as asked,
+  was "really quiet" in game, so a track's dBFS against another's is no guide to how loud it feels over the game;
+  a ceiling of 0.95 overshoots to 1.03 after Vorbis encoding, so 0.9)
+  is `client/sound/StoryTrack.AFTER_BLAST`: started once at `WAVE + DAZE` (on your feet) by `IntroDirector`, taking over
+  looped, dipped to 0.8 underground, faded out over 3 s for the film, Noah's scene or the pods.
 - **A dimension change stops every sound** (`Minecraft.setLevel` calls `soundManager.stop()`). A cue that must finish
   plays before a teleport across dimensions, not across it.
 

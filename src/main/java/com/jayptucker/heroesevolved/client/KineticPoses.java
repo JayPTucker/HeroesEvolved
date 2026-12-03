@@ -111,7 +111,8 @@ public final class KineticPoses {
         switch (pose) {
             case KINETIC_CLENCH -> {
                 float pull = smooth((age - 1) / 3F);
-                if (main) { spread = .3F; height = -.36F; depth = -.52F + .12F * pull; pitch = -92 + 10 * pull; yaw = 6; roll = -side * 25 * pull; }
+                // Drawn in and down with the closing hand. No roll: here it would swing the arm out sideways.
+                if (main) { spread = .3F; height = -.36F - .06F * pull; depth = -.52F + .12F * pull; pitch = -92 + 10 * pull; yaw = 6 + 6 * pull; }
                 else { spread = .2F; height = -.5F; depth = -.42F; pitch = -80; yaw = 30; }
             }
             case KINETIC_PIN -> {

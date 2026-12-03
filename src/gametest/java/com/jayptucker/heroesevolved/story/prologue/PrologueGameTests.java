@@ -22,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -92,18 +93,29 @@ public final class PrologueGameTests {
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
-    /** Two new players live the whole day: one runs down the stair to the vault, the other is darted in the street. */
-    @GameTest(template = "rewind_empty", batch = "PrologueGameTests.wholeDay", timeoutTicks = 2400)
+    /**
+     * Three new players live the whole day: Guynorman says hello at the market and one of them answers; the light comes
+     * while they're inside and the wave as one steps out; the market's front comes down on him and he sends them for
+     * Theresa, who is dead up the avenue; Sylar takes one of them on the way back and Peter takes him off them; one digs out
+     * the stranger the rubble caught; Peter lifts the stone off Guynorman and opens a breach into the stasis hall, and two
+     * carry the stranger and Guynorman through it while the third is pulled through at the last; the cinematic plays and
+     * throws them into the walls; the pods.
+     */
+    @GameTest(template = "rewind_empty", batch = "PrologueGameTests.wholeDay", timeoutTicks = 4200)
     public static void theLastDayRunsFromApartmentToPod(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
         helper.assertTrue(city != null, "The city dimension loads");
-        ServerPlayer[] players = new ServerPlayer[2];
-        int[] pods = {-1, -1};
+        ServerPlayer[] players = new ServerPlayer[3];
+        int[] pods = {-1, -1, -1};
+        int[] heldAt = {-1};
+        // The stranger carried through (the pods take them off the rescue's list).
+        net.minecraft.world.entity.npc.Villager[] stranger = {null};
         BlockPos[] window = new BlockPos[1], crumbled = new BlockPos[1], marketDoor = new BlockPos[1];
         boolean[] marketOpen = new boolean[1];
-        net.minecraft.world.entity.npc.Villager[] carried = new net.minecraft.world.entity.npc.Villager[1];
         Runnable cleanup = () -> { for (ServerPlayer p : players) if (p != null) remove(p); };
+        Vec3 checkout = com.jayptucker.heroesevolved.time.intro.city.Market.checkout();
+        Vec3 beacon = com.jayptucker.heroesevolved.time.intro.city.Market.beacon();
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
                         && !AvenueService.running() && !PrologueService.running(), "Waiting for the city"))
@@ -112,7 +124,8 @@ public final class PrologueGameTests {
                     BunkerData.get(server).pods.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
                     Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
                     players[0] = player(helper, origin, "lastday-runner");
-                    players[1] = player(helper, origin.add(2, 0, 0), "lastday-straggler");
+                    players[1] = player(helper, origin.add(2, 0, 0), "lastday-carrier");
+                    players[2] = player(helper, origin.add(4, 0, 0), "lastday-straggler");
                     for (ServerPlayer p : players) PrologueService.join(p);
                 })
                 .thenIdle(5)
@@ -129,11 +142,11 @@ public final class PrologueGameTests {
                         helper.assertTrue(city.getBlockState(door).getBlock() instanceof DoorBlock && city.getBlockState(door).getValue(DoorBlock.OPEN),
                                 "Apartment doors stand open: everyone comes down to the lobby");
                     }
-                    helper.assertTrue(units.size() == 2, "Each player has their own apartment");
+                    helper.assertTrue(units.size() == 3, "Each player has their own apartment");
                     for (BlockPos front : Apartments.frontDoors())
                         helper.assertTrue(!city.getBlockState(front).getValue(DoorBlock.OPEN), "The street doors stay shut until everyone has met");
                     helper.assertTrue(PrologueService.useBlock(players[0], Apartments.frontDoors().get(0)), "Trying the street door says who we wait for");
-                    // One comes down to the lobby; the day waits for the other.
+                    // One comes down to the lobby; the day waits for the others.
                     Vec3 lobby = Apartments.lobby();
                     players[0].teleportTo(city, lobby.x, lobby.y, lobby.z, 0, 0);
                 }))
@@ -145,13 +158,15 @@ public final class PrologueGameTests {
                     helper.assertTrue(!PrologueService.chat(players[1], "ready"), "Saying it upstairs doesn't count: everyone meets in the lobby");
                     Vec3 lobby = Apartments.lobby().add(1, 0, 0);
                     players[1].teleportTo(city, lobby.x, lobby.y, lobby.z, 0, 0);
+                    players[2].teleportTo(city, lobby.x + 1, lobby.y, lobby.z, 0, 0);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.phase().equals("apartment"), "Both in the lobby, one ready: the doors wait for the other");
+                    helper.assertTrue(PrologueService.phase().equals("apartment"), "All in the lobby, one ready: the doors wait for the others");
                     PrologueService.goWithout(players[0]);
                     helper.assertTrue(PrologueService.phase().equals("apartment"), "Nobody may go on without a friend before they've waited for them");
                     helper.assertTrue(PrologueService.chat(players[1], "I'm ready!"), "Typing ready in the lobby counts");
+                    PrologueService.ready(players[2]);
                 }))
                 .thenIdle(2)
                 .thenExecute(() -> guard(cleanup, () -> {
@@ -159,9 +174,9 @@ public final class PrologueGameTests {
                     for (BlockPos door : Apartments.frontDoors())
                         helper.assertTrue(city.getBlockState(door).getValue(DoorBlock.OPEN), "The street doors open");
                     helper.assertTrue(PrologueService.lightIn() < 0, "Nobody has been to the market yet");
-                    // Out front isn't the errand: the checkpoint is inside.
-                    Vec3 beacon = com.jayptucker.heroesevolved.time.intro.city.Market.beacon();
-                    for (int k = 0; k < players.length; k++) players[k].teleportTo(city, beacon.x + k, beacon.y + 1, beacon.z, 0, 0);
+                    helper.assertTrue(PrologueService.family() != null && PrologueService.family().guy != null
+                                    && com.jayptucker.heroesevolved.time.intro.city.Market.inside(PrologueService.family().guy.position()),
+                            "Guynorman is inside the market, at the end of an aisle: " + PrologueService.family().guy.position());
                     // The market's doors open and shut by hand, logged so the day puts them back.
                     List<BlockPos> doors = com.jayptucker.heroesevolved.time.intro.city.Market.doors(city);
                     helper.assertTrue(!doors.isEmpty(), "The City Market has doors on the street");
@@ -171,71 +186,99 @@ public final class PrologueGameTests {
                     helper.assertTrue(city.getBlockState(marketDoor[0]).getValue(DoorBlock.OPEN) != marketOpen[0]
                             && city.getBlockState(marketDoor[0].above()).getValue(DoorBlock.OPEN) != marketOpen[0], "...both halves of it");
                     helper.assertTrue(PrologueService.changedToday(marketDoor[0]), "...and the day remembers how it was");
-                }))
-                .thenIdle(12)
-                .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.lightIn() < 0, "Waiting out front doesn't count: the groceries are at the checkout");
-                    // Everyone steps up to the checkout counter inside.
-                    Vec3 checkout = com.jayptucker.heroesevolved.time.intro.city.Market.checkout();
-                    for (int k = 0; k < players.length; k++) players[k].teleportTo(city, checkout.x + k, checkout.y, checkout.z, 0, 0);
+                    // Everyone steps up to the checkout counter inside, past Guynorman.
+                    for (int k = 0; k < players.length; k++) players[k].teleportTo(city, checkout.x + k * 0.7, checkout.y, checkout.z, 0, 0);
                     helper.assertTrue(com.jayptucker.heroesevolved.time.intro.city.Market.arrived(players[0].position()), "The checkout is on the shop floor");
                 }))
                 .thenIdle(12)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    int in = PrologueService.lightIn();
-                    helper.assertTrue(in > 0 && in <= PrologueService.LIGHT_DELAY, "Everyone at the checkout: the light comes twenty seconds later: " + in);
-                    helper.assertTrue(PrologueService.skipTo(server, "light", 0), "The light can be reached");
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(family.greetedAt >= 0, "Guynorman talks with whoever comes up to him");
+                    Dialogue.Talk talk = Dialogue.with(family.guy);
+                    helper.assertTrue(talk != null, "...face to face, in the dialogue box");
+                    helper.assertTrue(PrologueService.lightIn() < 0, "The light waits for his story");
+                    // Clicked through to his question.
+                    for (int i = 0; i < 4 && !family.asked; i++) Dialogue.advance(talk.player);
+                    helper.assertTrue(family.asked && talk.asking(), "He asks how we are, with replies to pick: " + talk.line());
+                    ServerPlayer other = talk.player == players[0] ? players[1] : players[0];
+                    PrologueService.reply(other, 3);
+                    helper.assertTrue(family.choice < 0, "Only the one he's talking to can answer");
+                    PrologueService.reply(talk.player, 2);
+                    helper.assertTrue(family.choice == 1 && talk.player.getGameProfile().getName().equals(family.chooser),
+                            "...and he answers their reply: " + family.choice);
+                    Dialogue.finish(talk.player);
+                    helper.assertTrue(family.talked && Dialogue.of(talk.player) == null, "Clicked to the end, the box shuts");
                 }))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.family() != null && Dialogue.with(PrologueService.family().guy) != null,
+                        "Waiting for him to come over once everyone has their groceries"))
+                .thenExecute(() -> guard(cleanup, () -> {
+                    LastDayFamily family = PrologueService.family();
+                    Dialogue.Talk talk = Dialogue.with(family.guy);
+                    for (int i = 0; i < 4 && family.firesAt < 0; i++) Dialogue.advance(talk.player);
+                    helper.assertTrue(family.firesAt >= 0 && talk.line().equals(LastDayFamily.FIREWORKS),
+                            "He tells them about the fireworks: " + talk.line());
+                    helper.assertTrue(!Dialogue.advance(talk.player), "...and that line can't be clicked past");
+                    helper.assertTrue(family.cutOff == com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(LastDayFamily.FIREWORKS)
+                                    - LastDayFamily.FLINCH, "The floor shakes as the line's dash is typed: " + family.cutOff);
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.family() != null && PrologueService.family().flinched,
+                        "Waiting for the light to cut him off"))
+                .thenExecute(() -> guard(cleanup, () -> {
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(PrologueService.phase().equals("light"), "The light: " + PrologueService.phase());
+                    Dialogue.Talk talk = Dialogue.with(family.guy);
+                    helper.assertTrue(talk != null && talk.line().contains("What was that??"),
+                            "The rumble cuts into his story: " + (talk == null ? "no conversation" : talk.line()));
+                    helper.assertTrue(!family.outThere(), "He waits to be heard out");
+                    Dialogue.finish(talk.player);
+                }))
+                .thenIdle(2)
+                .thenExecute(() -> guard(cleanup, () -> helper.assertTrue(PrologueService.family().outThere(),
+                        "Heard out, he makes for the door")))
                 // Freshly forced chunks expose their entities at different times: wait for the two entrance guards,
-                // seven stair/hall guards, both Bennets and the crowd before checking the whole cast's placement.
-                .thenWaitUntil(() -> helper.assertTrue(city.getEntities(ModEntities.STORY_ACTOR.get(), PrologueService::isScene).size() == 2
-                        && city.getEntities(EntityType.VILLAGER, PrologueService::isScene).size() == TimeIntroService.CROWD_SIZE + 1
-                        && cast(city).size() >= CAST,
-                        "Noah and Claire wait in the safe house, the guards are at their posts, and Odessa's people are on the streets"))
+                // seven stair/hall guards, the Bennets, Guynorman and Theresa and the crowd before checking the whole cast.
+                .thenWaitUntil(() -> {
+                    int actors = city.getEntities(ModEntities.STORY_ACTOR.get(), PrologueService::isScene).size();
+                    int crowd = city.getEntities(EntityType.VILLAGER, PrologueService::isScene).size();
+                    int guards = cast(city).size();
+                    String who = city.getEntities(ModEntities.STORY_ACTOR.get(), PrologueService::isScene).stream()
+                            .map(e -> ((com.jayptucker.heroesevolved.story.actor.StoryActorEntity) e).role().name())
+                            .collect(java.util.stream.Collectors.joining(","));
+                    String agents = PrologueService.agents().size() + " spawned, removed: " + PrologueService.agents().stream()
+                            .filter(Entity::isRemoved).map(a -> String.valueOf(a.getRemovalReason())).collect(java.util.stream.Collectors.joining(","));
+                    helper.assertTrue(actors == 4 && crowd >= TimeIntroService.CROWD_SIZE + PrologueService.EXTRA_CROWD - 4
+                                    && guards >= CAST,
+                            "Noah, Claire, Guynorman and Theresa are placed (" + actors + " of 4: " + who + "), the guards are at their posts ("
+                                    + guards + " of " + CAST + "; " + agents + "), and Odessa's people are on every street (" + crowd + " of "
+                                    + (TimeIntroService.CROWD_SIZE + PrologueService.EXTRA_CROWD - 4) + ")");
+                })
                 .thenExecute(() -> guard(cleanup, () -> {
                     helper.assertTrue(PrologueService.phase().equals("light"), "The light: " + PrologueService.phase());
-                    helper.assertTrue(!PrologueService.vaultOpen(city), "The vault stays shut through the fight and the wave");
-                    helper.assertTrue(PrologueService.victims().size() == 1, "Two players: one person on the sidewalk the rubble will catch");
+                    helper.assertTrue(!PrologueService.vaultOpen(city), "The vault stays shut through the wave");
+                    helper.assertTrue(PrologueService.victims().size() == 1, "Three players: one person on the sidewalk the rubble will catch");
                     helper.assertTrue(PrologueService.agents().stream().allMatch(a -> !a.holstered().isEmpty() && a.getMainHandItem().isEmpty()),
                             "Until the fight starts, every agent's gun is in its holster");
                     standing(helper, city);
-                    PrologueService.skipTo(server, "light", LastDayFight.ACTION + 1);
+                    PrologueService.skipTo(server, "light", PrologueTimeline.OUT_FROM + 1);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.agents().stream().allMatch(a -> a.holstered().isEmpty() && !a.getMainHandItem().isEmpty()),
-                            "The fight starts: they draw");
-                    PrologueService.skipTo(server, "light", LastDayFight.pinnedAt(0) + 1);
+                    helper.assertTrue(PrologueService.age() < PrologueTimeline.lookedAt(), "Nobody has stepped out: the day doesn't jump");
+                    // One of them steps out of the market to look.
+                    Vec3 front = com.jayptucker.heroesevolved.time.intro.city.Market.front();
+                    players[0].teleportTo(city, front.x - 2, front.y, front.z, 180, 0);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.victimStates().equals(List.of("pinned")), "The stone comes down on them: " + PrologueService.victimStates());
-                    List<BlockPos> pins = PrologueService.pins(0);
-                    helper.assertTrue(!pins.isEmpty(), "...and holds them down");
-                    helper.assertTrue(!players[1].gameMode.destroyBlock(new BlockPos(4, CityGrid.STREET_Y, 70)), "Nothing else in the city breaks");
-                    for (BlockPos pin : pins) helper.assertTrue(city.getBlockState(pin).is(Blocks.GRAVEL), "Gravel holds them down: " + pin + " " + city.getBlockState(pin));
-                    // Too soon to lift them: they're told to dig first, and stay where they are.
-                    players[0].setShiftKeyDown(true);
-                    var buried = PrologueService.victims().get(0);
-                    helper.assertTrue(PrologueService.lift(players[0], buried.position())
-                            && !com.jayptucker.heroesevolved.entity.EntityCarryService.isCarrying(players[0]), "Nobody lifts someone still buried");
-                    dig(helper, city, players[0]);
-                }))
-                // Gravel heaped above slides down into the hole as it's dug: dig again until it's all off them.
-                .thenIdle(10)
-                .thenExecute(() -> guard(cleanup, () -> dig(helper, city, players[0])))
-                .thenIdle(10)
-                .thenExecute(() -> guard(cleanup, () -> {
-                    dig(helper, city, players[0]);
-                    // Both by the market's beacon when the wave comes; a window near them, to see it burst and come back.
-                    Vec3 beacon = com.jayptucker.heroesevolved.time.intro.city.Market.beacon();
-                    for (int k = 0; k < 2; k++) players[k].teleportTo(city, beacon.x + k * 2, beacon.y + 1, beacon.z, 0, 0);
+                    helper.assertTrue(PrologueService.age() >= PrologueTimeline.lookedAt(),
+                            "Stepping out brings the wave: " + PrologueService.age() + " of " + PrologueTimeline.lookedAt());
+                    for (int k = 0; k < players.length; k++) players[k].teleportTo(city, beacon.x + k * 2, beacon.y + 1, beacon.z, 0, 0);
                     helper.assertTrue(glassNear(city, BlockPos.containing(beacon), 30) != null, "There are windows on the market's street");
-                }))
-                .thenIdle(3)
-                .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.victimStates().equals(List.of("free")), "Dug out: free, but they can't stand: " + PrologueService.victimStates());
-                    PrologueService.skipTo(server, "light", PrologueTimeline.hits(players[0].getX(), players[0].getZ()) + 2);
+                    // Past where the wave reaches the players, Guynorman and Theresa, whichever is latest.
+                    LastDayFamily family = PrologueService.family();
+                    Vec3 pinned = family.pinned, mother = family.mother;
+                    PrologueService.skipTo(server, "light", Math.max(PrologueTimeline.hits(beacon.x, beacon.z),
+                            Math.max(PrologueTimeline.hits(pinned.x, pinned.z), PrologueTimeline.hits(mother.x, mother.z) + 20)) + 2);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
@@ -246,19 +289,114 @@ public final class PrologueGameTests {
                     helper.assertTrue(PrologueService.windowsBroken() > 0, "The windows it passes burst: " + PrologueService.windowsBroken());
                     window[0] = PrologueService.firstWindow();
                     helper.assertTrue(window[0] != null && city.getBlockState(window[0]).isAir(), "...gone from its frame: " + window[0]);
-                    helper.assertTrue(glassNear(city, BlockPos.containing(com.jayptucker.heroesevolved.time.intro.city.Market.beacon()), 30) != null,
+                    helper.assertTrue(glassNear(city, BlockPos.containing(beacon), 30) != null,
                             "...but only about half of them: glass still stands in the frames round the market");
                     helper.assertTrue(PrologueService.shards() > 0, "Shards of it lie on the ground: " + PrologueService.shards());
                     helper.assertTrue(PrologueService.crumbled() > 0, "Roof edges and facades come loose round them: " + PrologueService.crumbled());
                     crumbled[0] = PrologueService.firstCrumbled();
                     helper.assertTrue(crumbled[0] != null && city.getBlockState(crumbled[0]).isAir(), "...and are gone from the building: " + crumbled[0]);
-                    PrologueService.skipTo(server, "light", PrologueTimeline.hits(players[0].getX(), players[0].getZ()) + PrologueTimeline.DAZE + 6);
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(family.buried && !family.slab.isEmpty(), "The market's front comes down on Guynorman by the door");
+                    for (BlockPos stone : family.slabs())
+                        helper.assertTrue(!players[1].gameMode.destroyBlock(stone), "Nobody moves the stone on him by hand: " + stone.toShortString());
+                    helper.assertTrue(family.theresaDown && family.theresa != null
+                                    && family.theresa.pose() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose.DEAD,
+                            "Up the avenue, Theresa lies dead under the stone");
+                    PrologueService.skipTo(server, "light", PrologueTimeline.hits(beacon.x, beacon.z) + PrologueTimeline.DAZE + 6);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
                     for (ServerPlayer p : players)
                         helper.assertTrue(!PrologueService.dazed(p) && p.getForcedPose() == null, "They come to and get up: " + p.getGameProfile().getName());
                     helper.assertTrue(PrologueService.strewn() > 0, "What came loose lies in the street: " + PrologueService.strewn());
+                    helper.assertTrue(PrologueService.vaultOpen(city), "The sirens: the Company opens the vault at the foot of the stair");
+                    helper.assertTrue(PrologueService.family().calling(), "Guynorman calls out from under the slab");
+                    PrologueService.skipTo(server, "light", LastDayFight.ACTION + 1);
+                }))
+                .thenIdle(3)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(PrologueService.agents().stream().allMatch(a -> a.holstered().isEmpty() && !a.getMainHandItem().isEmpty()),
+                            "The fight starts: they draw");
+                    // The carrier goes to him under the slab.
+                    Vec3 by = PrologueService.family().pleaStage();
+                    players[1].teleportTo(city, by.x, by.y, by.z, 0, 0);
+                }))
+                .thenIdle(3)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    LastDayFamily family = PrologueService.family();
+                    Dialogue.Talk talk = Dialogue.with(family.guy);
+                    helper.assertTrue(family.pleaded && talk != null, "Face to face under the slab, he talks to them");
+                    for (ServerPlayer p : players)
+                        helper.assertTrue(Dialogue.of(p) == talk && p.position().distanceTo(family.pleaStage()) < 1.5,
+                                "Everyone is brought before him for it, whoever lagged: " + p.getGameProfile().getName() + " " + p.position());
+                    for (int i = 0; i < 6 && !talk.asking(); i++) Dialogue.advance(talk.player);
+                    helper.assertTrue(talk.asking() && talk.line().contains("Find my wife"), "He begs them to find her: " + talk.line());
+                    Dialogue.choose(talk.player, 0);
+                    Dialogue.finish(talk.player);
+                    helper.assertTrue(family.begged && family.seeking() && Dialogue.of(players[0]) == null, "Sent to find Theresa, the box shuts for all");
+                    // The carrier goes up the avenue to her; the others wait by the market.
+                    players[1].teleportTo(city, family.mother.x - 1.5, CityGrid.STREET_Y + 1, family.mother.z, -90, 30);
+                    players[0].teleportTo(city, beacon.x, beacon.y + 1, beacon.z, 0, 0);
+                    players[2].teleportTo(city, beacon.x + 2, beacon.y + 1, beacon.z, 0, 0);
+                }))
+                .thenIdle(3)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(family.theresaSeen && Dialogue.of(players[1]) != null, "Whoever comes to Theresa finds her, told in the box");
+                    Dialogue.finish(players[1]);
+                    helper.assertTrue(family.returning(), "...and it's back to Guynorman, still under the stone");
+                    // On the way back, Sylar breaks off the fight for the straggler.
+                    PrologueService.skipTo(server, "light", PrologueService.atFight(LastDayFight.ACTION + 40));
+                    players[2].teleportTo(city, 4.5, CityGrid.STREET_Y + 1, (family.mother.z + family.pinned.z) / 2, 180, 0);
+                    helper.assertTrue(PrologueService.snatch(players[2]), "Sylar can break off mid-fight to take someone");
+                    heldAt[0] = PrologueService.fightTime();
+                }))
+                .thenIdle(LastDayFight.Snatch.YOU + 4)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(PrologueService.snatchState().equals("held"), "He has them: " + PrologueService.snatchState());
+                    helper.assertTrue(players[2].getY() > CityGrid.STREET_Y + 2.5, "...lifted off their feet by the throat: " + players[2].getY());
+                    helper.assertTrue(PrologueService.fightTime() == heldAt[0], "The fight holds while he has them: "
+                            + PrologueService.fightTime() + " of " + heldAt[0]);
+                    Dialogue.Talk talk = Dialogue.of(players[2]);
+                    helper.assertTrue(talk != null && talk.line().equals("You...") && talk.asking(), "\"You...\", with answers to give");
+                    Dialogue.choose(players[2], 0);
+                    helper.assertTrue(PrologueService.snatchReply() == 0 && Dialogue.of(players[2]) != null
+                            && Dialogue.of(players[2]).line().startsWith("You don't remember me"), "He begins to answer");
+                    helper.assertTrue(!Dialogue.advance(players[2]), "...and nobody gets to the end of it");
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(!PrologueService.snatchState().equals("held"), "Waiting for Peter"))
+                .thenExecute(() -> guard(cleanup, () ->
+                        helper.assertTrue(Dialogue.of(players[2]) == null, "Peter hits him before he can finish: the box shuts")))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.snatchState().equals("done"), "Waiting for Peter to carry him back"))
+                .thenIdle(2)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(PrologueService.fightTime() > heldAt[0], "...and the fight goes on where it stopped");
+                    helper.assertTrue(!PrologueService.snatch(players[1]), "Once a day");
+                    PrologueService.skipTo(server, "light", PrologueService.atFight(LastDayFight.pinnedAt(0) + 1));
+                }))
+                .thenIdle(3)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(PrologueService.victimStates().equals(List.of("pinned")), "The stone comes down on them: " + PrologueService.victimStates());
+                    List<BlockPos> pins = PrologueService.pins(0);
+                    helper.assertTrue(!pins.isEmpty(), "...and holds them down");
+                    helper.assertTrue(!players[2].gameMode.destroyBlock(new BlockPos(4, CityGrid.STREET_Y, 70)), "Nothing else in the city breaks");
+                    for (BlockPos pin : pins) helper.assertTrue(city.getBlockState(pin).is(Blocks.GRAVEL), "Gravel holds them down: " + pin + " " + city.getBlockState(pin));
+                    // Too soon to lift them: they're told to dig first, and stay where they are.
+                    players[0].setShiftKeyDown(true);
+                    var buried = PrologueService.victims().get(0);
+                    helper.assertTrue(PrologueService.lift(players[0], buried.position())
+                            && !com.jayptucker.heroesevolved.entity.EntityCarryService.isCarrying(players[0]), "Nobody lifts someone still buried");
+                    players[0].setShiftKeyDown(false);
+                    dig(helper, city, players[0]);
+                }))
+                // Gravel heaped above slides down into the hole as it's dug: dig again until it's all off them.
+                .thenIdle(10)
+                .thenExecute(() -> guard(cleanup, () -> dig(helper, city, players[0])))
+                .thenIdle(10)
+                .thenExecute(() -> guard(cleanup, () -> dig(helper, city, players[0])))
+                .thenIdle(3)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(PrologueService.victimStates().equals(List.of("free")), "Dug out: free, but they can't stand: " + PrologueService.victimStates());
                     // The runner sneaks and right-clicks the ground beside whoever was under the rubble, from the road side.
                     var victim = PrologueService.victims().get(0);
                     Vec3 from = new Vec3(victim.getX() > 4 ? victim.getX() - 2 : victim.getX() + 2, CityGrid.STREET_Y + 1, victim.getZ());
@@ -270,110 +408,88 @@ public final class PrologueGameTests {
                                     && com.jayptucker.heroesevolved.entity.CarryGeometry.hold(victim) == com.jayptucker.heroesevolved.entity.CarryGeometry.Hold.ARMS,
                             "...in the two-arm carry, as a person is held: " + com.jayptucker.heroesevolved.entity.CarryGeometry.hold(victim));
                     players[0].setShiftKeyDown(false);
+                    // The one who found Theresa goes back to Guynorman.
+                    Vec3 by = PrologueService.family().pleaStage();
+                    players[1].teleportTo(city, by.x, by.y, by.z, 0, 0);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
                     helper.assertTrue(PrologueService.victimStates().equals(List.of("carried")), "Carried: " + PrologueService.victimStates());
-                    PrologueService.skipTo(server, "light", PrologueTimeline.SHELTER + 1);
-                }))
-                .thenIdle(3)
-                .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.vaultOpen(city), "The sirens: the Company opens the vault at the foot of the stair");
                     walkable(helper, city);
-                    // One runs down to the vault with them in their arms; the other dawdles in the street.
-                    Vec3 landing = PrologueService.landing();
-                    players[0].teleportTo(city, landing.x, landing.y, landing.z, 0, 0);
-                    players[1].teleportTo(city, -28.5, CityGrid.STREET_Y, 68.5, 0, 0);
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(family.told && Dialogue.with(family.guy) != null, "Back at the slab, he asks if they found her");
+                    Dialogue.finish(Dialogue.with(family.guy).player);
+                    helper.assertTrue(!family.freed && !PrologueService.rescueNow().on(), "Nobody can free him, and Peter is still fighting");
+                    // The fight ends; Peter comes for him.
+                    PrologueService.skipTo(server, "light", PrologueService.atFight(LastDayFight.LAND + 21));
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.sheltered(players[0]), "Down the stair is safe");
-                    helper.assertTrue(PrologueService.victimStates().equals(List.of("saved")), "...and so is whoever they carried: " + PrologueService.victimStates());
-                    helper.assertTrue(!PrologueService.sheltered(players[1]), "The street isn't");
-                    PrologueService.skipTo(server, "light", PrologueService.runTicks());
+                    LastDayFinale.Rescue r = PrologueService.rescueNow();
+                    helper.assertTrue(r.on(), "Once the fight is over and someone is with Guynorman, Peter comes");
+                    helper.assertTrue(r.entry().distanceTo(PrologueService.family().pinned) < 6, "...and the breach will open by the slab: " + r.entry());
                 }))
-                .thenIdle(60)
+                .thenIdle(LastDayFinale.Rescue.LIFT + 2)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.sheltered(players[1]), "A straggler is darted and carried down");
-                    helper.assertTrue(CryoChamberService.isInside(players[1]), "...and sealed in a pod");
-                    pods[1] = PrologueService.pod(players[1]);
-                    helper.assertTrue(pods[1] >= 0 && pods[1] != PrologueService.CLAIRE, "Never in Claire's pod: " + pods[1]);
-                    BlockPos o = PrologueService.LastDayData.origin();
-                    Vec3 inside = BunkerLayout.Scene.GATHER.add(0, 0, 3);
-                    players[0].teleportTo(city, o.getX() + inside.x, o.getY() + inside.y, o.getZ() + inside.z, 0, 0);
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(family.freed && family.slabs().isEmpty(), "Peter's power takes the stone off him");
+                    for (BlockPos cell : family.slab) helper.assertTrue(city.getBlockState(cell).isAir(), "...every piece of it: " + cell);
+                    // He can't walk: lifted.
+                    players[1].setShiftKeyDown(true);
+                    helper.assertTrue(PrologueService.lift(players[1], family.guy.position()) && family.carrying(players[1]),
+                            "Sneak and right-click Guynorman: lifted");
+                    players[1].setShiftKeyDown(false);
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.rescueNow().crossable(PrologueService.sinceLight()), "Waiting for the breach to open"))
+                .thenExecute(() -> guard(cleanup, () -> {
+                    Vec3 e = PrologueService.rescueNow().entry();
+                    for (int k = 0; k < 2; k++) players[k].teleportTo(city, e.x + (k - 0.5) * 0.8, e.y, e.z - 1.2, 0, 0);
+                }))
+                .thenIdle(2)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    Vec3 e = PrologueService.rescueNow().entry();
+                    // Walked through it, each with someone in their arms.
+                    for (int k = 0; k < 2; k++) players[k].teleportTo(city, e.x + (k - 0.5) * 0.8, e.y, e.z + 1.2, 0, 0);
+                    // The straggler hangs back far down the street.
+                    players[2].teleportTo(city, -28.5, CityGrid.STREET_Y, 68.5, 0, 0);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.phase().equals("noah"), "Everyone gathered: Noah's scene: " + PrologueService.phase());
-                    helper.assertTrue(!PrologueService.vaultOpen(city), "The vault shuts behind the last of them");
-                    helper.assertTrue(PrologueService.shutOut() >= 3, "...too soon: people are left on the stair, pounding on it: " + PrologueService.shutOut());
-                    var saved = PrologueService.victims().get(0);
-                    carried[0] = saved;
                     BlockPos so = PrologueService.LastDayData.origin();
-                    helper.assertTrue(!saved.isPassenger() && BunkerLayout.Scene.HALL.isInside(saved.blockPosition().subtract(so)),
-                            "The one they carried is laid in the stasis hall: " + saved.blockPosition().toShortString());
-                    PrologueService.skipTo(server, "noah", PrologueService.NOAH_SHOVE);
-                }))
-                .thenIdle(10)
-                .thenExecute(() -> guard(cleanup, () -> {
-                    BlockPos claire = PrologueService.LastDayData.origin().offset(BunkerLayout.STASIS.podOffset(PrologueService.CLAIRE));
-                    helper.assertTrue(city.getBlockState(claire).is(ModBlocks.CRYOCHAMBER.get())
-                            && !city.getBlockState(claire).getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN),
-                            "Noah seals Claire in Pod 14");
-                }))
-                // Noah has to walk the hall, and under a full suite's load its chunks can still be waking up (an actor in a
-                // chunk that isn't entity-ticking stands still while the scene's clock runs on).
-                .thenWaitUntil(() -> helper.assertTrue(hallTicking(city), "Waiting for the stasis hall's chunks to tick"))
-                .thenExecute(() -> guard(cleanup, () -> PrologueService.skipTo(server, "noah", PrologueService.NOAH_APPROACH)))
-                // He walks up to the one left in the hall and stuns them himself (alone, no guards are called).
-                .thenIdle(300)
-                .thenExecute(() -> guard(cleanup, () -> {
-                    helper.assertTrue(PrologueService.firedFrom() >= 0 && PrologueService.firedFrom() < 4.5,
-                            "Noah walks right up to them before he fires: " + PrologueService.firedFrom());
-                    helper.assertTrue(PrologueService.phase().equals("pods"), "After the stun gun, the pods: " + PrologueService.phase());
-                    helper.assertTrue(CryoChamberService.isInside(players[0]), "Everyone is sealed in");
-                    pods[0] = PrologueService.pod(players[0]);
-                    helper.assertTrue(pods[0] >= 0 && pods[0] != pods[1] && pods[0] != PrologueService.CLAIRE, "Each has their own pod");
-                    // Every hall pod nobody has a claim on holds one of Odessa's people, sealed; the one they carried is one of them.
-                    BunkerData claims = BunkerData.get(server);
-                    BlockPos po = PrologueService.LastDayData.origin();
-                    int free = 0;
-                    for (int i = 0; i < BunkerLayout.HALL_PODS; i++) {
-                        if (!PodSleepers.hallPod(i) || claims.pods.containsValue(i)) continue;
-                        free++;
-                        BlockPos base = po.offset(BunkerLayout.STASIS.podOffset(i));
-                        helper.assertTrue(PodSleepers.occupied(city, base)
-                                        && !city.getBlockState(base).getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN),
-                                "Pod " + (i + 1) + ", nobody else's, holds one of Odessa's people, sealed in");
-                    }
-                    helper.assertTrue(free > 0, "Some hall pods were nobody's");
-                    helper.assertTrue(carried[0] != null && carried[0].isAlive() && carried[0].getTags().contains(PodSleepers.TAG),
-                            "The one they carried down is sealed in a pod too");
-                    // Two lived the day together: if the Helix Ward was still waiting, one of them was drawn for it, sealed in its
-                    // private pod and dosed with a dormant power; the other is in the hall.
-                    java.util.UUID ward = PrologueService.ward();
-                    if (ward != null) {
-                        int sealed = 0;
-                        for (int i = 0; i < 2; i++) {
-                            boolean drawn = players[i].getUUID().equals(ward);
-                            helper.assertTrue((pods[i] == BunkerLayout.LAB_POD) == drawn, "Only the one drawn sleeps in the ward: " + pods[i]);
-                            if (drawn) {
-                                sealed++;
-                                var power = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(players[i]).assignedPower();
-                                helper.assertTrue(power.isPresent() && !power.get().getValue().isUnlocked(), "The ward's sleeper carries a dormant power: " + power);
-                                helper.assertTrue(BunkerData.get(server).lab.equals(ward) && !BunkerData.get(server).labOpen(), "The ward is theirs for good");
-                            }
-                        }
-                        helper.assertTrue(sealed == 1, "Exactly one of the two is in the ward");
-                    }
+                    for (int k = 0; k < 2; k++)
+                        helper.assertTrue(PrologueService.sheltered(players[k]) && BunkerLayout.Scene.HALL.isInside(players[k].blockPosition().subtract(so)),
+                                "Through the breach is the stasis hall: " + players[k].getGameProfile().getName() + " " + players[k].blockPosition().toShortString());
+                    LastDayFamily family = PrologueService.family();
+                    helper.assertTrue(family.saved && !family.guy.isPassenger() && BunkerLayout.Scene.HALL.isInside(family.guy.blockPosition().subtract(so)),
+                            "Guynorman, carried through, is laid in the hall: " + family.guy.blockPosition().toShortString());
+                    helper.assertTrue(PrologueService.victimStates().equals(List.of("saved")), "...and so is the stranger: " + PrologueService.victimStates());
+                    stranger[0] = PrologueService.victims().get(0);
+                    helper.assertTrue(!PrologueService.sheltered(players[2]) && PrologueService.phase().equals("light"),
+                            "The straggler is still out there, so the breach stays open");
+                    helper.assertTrue(PrologueService.breachViewers() == 3,
+                            "Everyone can see through the breach, both ways: " + PrologueService.breachViewers());
                 }))
                 // The hall's chunks were forced when the day began, but under a full suite's load they can still be waking
                 // up here, and rubble dropped into a chunk that isn't entity-ticking hangs where nobody can see it.
                 .thenWaitUntil(() -> helper.assertTrue(hallTicking(city), "Waiting for the stasis hall's chunks to tick"))
-                .thenExecute(() -> guard(cleanup, () -> PrologueService.skipTo(server, "pods", 165)))
-                .thenIdle(45)
+                .thenExecute(() -> guard(cleanup, () -> PrologueService.skipTo(server, "light", PrologueService.runTicks())))
+                .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
-                    // The blow has reached the hall: stone down the aisle, and lights out.
+                    helper.assertTrue(PrologueService.sheltered(players[2]), "Time's up: the breach pulls the straggler through");
+                    helper.assertTrue(PrologueService.phase().equals("cinematic") && PrologueService.finaleNow().on(),
+                            "Everyone through: the cinematic: " + PrologueService.phase());
+                    // Held where they stand: they're watching.
+                    Vec3 at = players[0].position();
+                    players[0].teleportTo(city, at.x + 3, at.y, at.z, 0, 0);
+                    heldAt[0] = (int) Math.round(at.x * 100);
+                }))
+                .thenIdle(2)
+                .thenExecute(() -> guard(cleanup, () ->
+                        helper.assertTrue(Math.abs(players[0].getX() * 100 - heldAt[0]) < 30, "Nobody walks off during it: " + players[0].getX())))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.sinceLight() - PrologueService.finaleNow().start()
+                        >= LastDayFinale.Finale.SHOCK + 45, "Waiting for the shockwave through the breach"))
+                .thenExecute(() -> guard(cleanup, () -> {
+                    // The blast has come through into the hall: stone down the aisle, and lights out.
                     BlockPos o = PrologueService.LastDayData.origin();
                     int rubble = 0, dark = 0, lit = 0;
                     var hall = BunkerLayout.Scene.HALL;
@@ -386,15 +502,77 @@ public final class PrologueGameTests {
                         else if (com.jayptucker.heroesevolved.story.bunker.BunkerPower.off(state) != null) lit++;
                     }
                     rubble += city.getEntities(EntityType.FALLING_BLOCK, PrologueService::isScene).size();
-                    helper.assertTrue(rubble >= 3, "Rubble comes down from the ceiling when the blast hits: " + rubble);
+                    helper.assertTrue(rubble >= 3, "Rubble comes down from the ceiling when the blast comes through: " + rubble);
+                    helper.assertTrue(PrologueService.breachViewers() == 0, "Shut, the breach shows nothing through it any more");
                     helper.assertTrue(dark >= 1, "Some of the hall's lights are out: " + dark + " dark, " + lit + " lit");
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.phase().equals("pods"), "Waiting for the cinematic to end"))
+                .thenIdle(3)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    int length = PrologueService.sinceLight() - PrologueService.finaleNow().start();
+                    helper.assertTrue(length >= LastDayFinale.Finale.LENGTH && length < LastDayFinale.Finale.LENGTH + 10,
+                            "The cinematic runs its minute: " + length);
+                    BlockPos claire = PrologueService.LastDayData.origin().offset(BunkerLayout.STASIS.podOffset(PrologueService.CLAIRE));
+                    helper.assertTrue(city.getBlockState(claire).is(ModBlocks.CRYOCHAMBER.get())
+                            && !city.getBlockState(claire).getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN),
+                            "Claire is in Pod 14 (nobody saw it)");
+                    for (int k = 0; k < 3; k++) {
+                        helper.assertTrue(!CryoChamberService.isInside(players[k])
+                                && players[k].getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING,
+                                "Everyone lies out cold where they fell (the pod comes only on waking)");
+                        pods[k] = PrologueService.pod(players[k]);
+                    }
+                    helper.assertTrue(pods[0] >= 0 && pods[1] >= 0 && pods[2] >= 0 && pods[0] != pods[1] && pods[0] != pods[2] && pods[1] != pods[2]
+                            && pods[0] != PrologueService.CLAIRE && pods[1] != PrologueService.CLAIRE && pods[2] != PrologueService.CLAIRE, "Each has their own pod");
+                    // Guynorman has a pod of his own, shut, with his name on it, kept for the present day.
+                    LastDayFamily family = PrologueService.family();
+                    int guyPod = family.guyPod;
+                    BlockPos po = PrologueService.LastDayData.origin();
+                    helper.assertTrue(guyPod >= 0 && guyPod != pods[0] && guyPod != pods[1] && guyPod != pods[2]
+                                    && !city.getBlockState(po.offset(BunkerLayout.STASIS.podOffset(guyPod)))
+                                    .getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN),
+                            "Guynorman is sealed in a pod of his own: " + guyPod);
+                    helper.assertTrue(family.guy != null && family.guy.pose() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose.SEALED,
+                            "...standing in it");
+                    helper.assertTrue(BunkerData.get(server).guynorman == guyPod, "...and his pod is kept for the present day: " + BunkerData.get(server).guynorman);
+                    // Every other hall pod nobody has a claim on holds one of Odessa's people, sealed; the stranger is one of them.
+                    BunkerData claims = BunkerData.get(server);
+                    int free = 0;
+                    for (int i = 0; i < BunkerLayout.HALL_PODS; i++) {
+                        if (!PodSleepers.hallPod(i) || claims.pods.containsValue(i) || i == guyPod) continue;
+                        free++;
+                        BlockPos base = po.offset(BunkerLayout.STASIS.podOffset(i));
+                        helper.assertTrue(PodSleepers.occupied(city, base)
+                                        && !city.getBlockState(base).getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN),
+                                "Pod " + (i + 1) + ", nobody else's, holds one of Odessa's people, sealed in");
+                    }
+                    helper.assertTrue(free > 0, "Some hall pods were nobody's");
+                    helper.assertTrue(stranger[0] != null && stranger[0].isAlive() && stranger[0].getTags().contains(PodSleepers.TAG),
+                            "The stranger they carried through is sealed in a pod too");
+                    // Three lived the day together: if the Helix Ward was still waiting, one of them was drawn for it, sealed in
+                    // its private pod and dosed with a dormant power; the others are in the hall.
+                    java.util.UUID ward = PrologueService.ward();
+                    if (ward != null) {
+                        int sealed = 0;
+                        for (int i = 0; i < 3; i++) {
+                            boolean drawn = players[i].getUUID().equals(ward);
+                            helper.assertTrue((pods[i] == BunkerLayout.LAB_POD) == drawn, "Only the one drawn sleeps in the ward: " + pods[i]);
+                            if (drawn) {
+                                sealed++;
+                                var power = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(players[i]).assignedPower();
+                                helper.assertTrue(power.isPresent() && !power.get().getValue().isUnlocked(), "The ward's sleeper carries a dormant power: " + power);
+                                helper.assertTrue(BunkerData.get(server).lab.equals(ward) && !BunkerData.get(server).labOpen(), "The ward is theirs for good");
+                            }
+                        }
+                        helper.assertTrue(sealed == 1, "Exactly one of the three is in the ward");
+                    }
                     PrologueService.skipTo(server, "pods", PrologueService.PODS_WAKE - 10);
                 }))
                 .thenIdle(20)
                 .thenExecute(() -> guard(cleanup, () -> {
                     helper.assertTrue(!PrologueService.running(), "The day is over");
                     BunkerData data = BunkerData.get(server);
-                    for (int i = 0; i < 2; i++) {
+                    for (int i = 0; i < 3; i++) {
                         helper.assertTrue(players[i].level() == server.overworld(), "103 years later: the bunker under spawn");
                         helper.assertTrue(BunkerService.isAwakening(players[i]), "The usual waking begins");
                         helper.assertTrue(data.pods.get(players[i].getUUID()) == pods[i], "Woken in the pod with the same number");
@@ -441,7 +619,8 @@ public final class PrologueGameTests {
                 .thenExecute(() -> guard(cleanup, () -> {
                     helper.assertTrue(PrologueService.phase().equals("pods"), "Straight to the pods: " + PrologueService.phase());
                     helper.assertTrue(!PrologueService.podsAhead(), "Nothing left to skip");
-                    helper.assertTrue(CryoChamberService.isInside(players[0]), "Sealed in a cryopod");
+                    helper.assertTrue(!CryoChamberService.isInside(players[0])
+                            && players[0].getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "Out cold, not yet in a pod");
                     helper.assertTrue(PrologueService.pod(players[0]) >= 0 && PrologueService.pod(players[0]) != PrologueService.CLAIRE,
                             "In their own pod: " + PrologueService.pod(players[0]));
                     helper.assertTrue(!PrologueService.vaultOpen(city), "The vault is shut behind them");
@@ -601,8 +780,8 @@ public final class PrologueGameTests {
                 .thenSucceed();
     }
 
-    /** The nine guards, Noah and Claire. */
-    private static final int CAST = 11;
+    /** The nine guards, Noah, Claire, Guynorman and Theresa. */
+    private static final int CAST = 13;
 
     private static List<net.minecraft.world.entity.Entity> cast(ServerLevel city) {
         List<net.minecraft.world.entity.Entity> cast = new java.util.ArrayList<>();
@@ -669,7 +848,7 @@ public final class PrologueGameTests {
         // The Last Day's fight comes down the avenue to the market: the city round it must be the one it was drawn for.
         FractureCity.rebuild(city, -24, 0, 24, 70);
         LastDayFight.Facades found = LastDayFight.find(city);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             Vec3 face = found.get(i);
             double dx = i == 0 || i == 3 ? -0.6 : 0.6;
             helper.assertTrue(!city.getBlockState(BlockPos.containing(face.x + dx, face.y, face.z)).isAir(),
@@ -678,8 +857,11 @@ public final class PrologueGameTests {
         Vec3 lastPeter = null, lastSylar = null;
         for (int t = 0; t <= LastDayFight.LAND; t++) {
             Vec3 p = LastDayFight.peter(t, found), s = LastDayFight.sylar(t, found);
-            if (p != null && t < LastDayFight.LAND - 1) openAir(helper, city, p, "Peter (Last Day), tick " + t);
-            if (s != null && t < LastDayFight.TOWER - 4) openAir(helper, city, s, "Sylar (Last Day), tick " + t);
+            // Peter is smashed into a wall and Sylar into the road: there they are meant to be in what they hit.
+            boolean walled = t > LastDayFight.HURLED - 4 && t < LastDayFight.FREED + 6;
+            boolean grounded = t > LastDayFight.SMASH + 8 && t < LastDayFight.RISE + 8;
+            if (p != null && t < LastDayFight.LAND - 1 && !walled) openAir(helper, city, p, "Peter (Last Day), tick " + t);
+            if (s != null && t < LastDayFight.TOWER - 4 && !grounded) openAir(helper, city, s, "Sylar (Last Day), tick " + t);
             if (p != null && lastPeter != null) helper.assertTrue(p.distanceTo(lastPeter) < 8, "Peter never jumps, tick " + t);
             if (s != null && lastSylar != null) helper.assertTrue(s.distanceTo(lastSylar) < 8, "Sylar never jumps, tick " + t);
             lastPeter = p;
@@ -691,6 +873,34 @@ public final class PrologueGameTests {
                     openAir(helper, city, c, "Chunk " + which + " flies in open air, tick " + t);
             }
         }
+        // Sylar's snatch, from each point the fight can be held, for someone anywhere up the avenue: open air all the way.
+        for (int start : new int[] {LastDayFight.ACTION + 40, LastDayFight.GRIP - 20, LastDayFight.FREED + 10, LastDayFight.LAND + 30})
+            for (double z : new double[] {20.5, 32.5, 44.5}) {
+                Vec3 stood = new Vec3(4.5, CityGrid.STREET_Y + 1, z);
+                Vec3 hold = LastDayFight.Snatch.findHold(city, stood, LastDayFight.Snatch.sylarAt(start, found));
+                LastDayFight.Snatch sn = new LastDayFight.Snatch(start, 0, stood, hold, start + LastDayFight.Snatch.YOU + 40);
+                helper.assertTrue(LastDayFight.holdable(start), "The fight can be held at " + start);
+                Vec3 lp = null, ls = null;
+                for (int t = start; sn.playing(t); t++) {
+                    Vec3 p = sn.peter(t, found), s = sn.sylar(t, found);
+                    // Once the fight is over he waits on his feet by Ted.
+                    if (p != null && p.distanceTo(com.jayptucker.heroesevolved.time.intro.SkyFight.LANDING) > 1.5)
+                        openAir(helper, city, p, "Peter (snatch from " + start + ", z " + z + "), tick " + t);
+                    if (s != null) openAir(helper, city, s, "Sylar (snatch from " + start + ", z " + z + "), tick " + t);
+                    if (p != null && lp != null) helper.assertTrue(p.distanceTo(lp) < 16, "Peter's streak in never jumps, tick " + t);
+                    if (s != null && ls != null) helper.assertTrue(s.distanceTo(ls) < 10, "Sylar never jumps, tick " + t);
+                    lp = p;
+                    ls = s;
+                }
+            }
+        // The crater stays in the road: clear of both sidewalks and of where Theresa lies.
+        int mz = LastDayFamily.motherRow(city, 13);
+        helper.assertTrue(Math.abs(LastDayFight.CRATER_AT.x - 4) + LastDayFight.CRATER_RADIUS < 4.5
+                        && Math.abs(LastDayFight.CRATER_AT.z - mz) > LastDayFight.CRATER_RADIUS + 4,
+                "The crater keeps to the road, away from Theresa (row " + mz + ")");
+        for (BlockPos cell : List.of(new BlockPos(-2, CityGrid.STREET_Y + 1, mz), new BlockPos(-2, CityGrid.STREET_Y + 1, mz + 1),
+                new BlockPos(-1, CityGrid.STREET_Y + 1, mz)))
+            helper.assertTrue(city.getBlockState(cell).getCollisionShape(city, cell).isEmpty(), "Room for Theresa at " + cell.toShortString());
         // Room on the sidewalks for everyone the rubble can catch (six, for a group of twelve).
         for (Vec3 spot : LastDayFight.victims(found, 6)) {
             Vec3 at = LastDayRescue.standable(city, spot);
@@ -762,6 +972,11 @@ public final class PrologueGameTests {
         for (int i = 0; i < 40; i++)
             helper.assertTrue(scratch.pod(UUID.randomUUID(), BunkerBuilder.PODS, PrologueService.CLAIRE) != PrologueService.CLAIRE,
                     "Pod 14 stays Claire's");
+        // And Guynorman's, once a Last Day has given him one: nobody new is ever woken in it.
+        BunkerData withGuy = new BunkerData();
+        withGuy.guynorman(5);
+        for (int i = 0; i < 40; i++)
+            helper.assertTrue(withGuy.pod(UUID.randomUUID(), BunkerBuilder.PODS, PrologueService.CLAIRE) != 5, "Guynorman's pod stays his");
         helper.succeed();
     }
 }

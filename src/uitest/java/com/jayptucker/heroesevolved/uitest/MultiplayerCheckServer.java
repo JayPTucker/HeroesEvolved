@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.chat.Component;
@@ -136,7 +137,23 @@ public final class MultiplayerCheckServer {
         at(t, "eclipse start", () -> command(p, "heroesevolved eclipse start"));
         t += 100;
         at(t, "eclipse stop", () -> command(p, "heroesevolved eclipse stop"));
-        at(t + 40, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
+        // A conversation in the dialogue box: its pages go out and the client's button presses come back.
+        int[] chose = {-1};
+        at(t + 60, "dialogue", () -> {
+            Mob speaker = FOES.isEmpty() ? null : FOES.get(0);
+            if (speaker == null) { fail("nobody to talk with"); return; }
+            Dialogue.Script script = new Dialogue.Script()
+                    .say("A line typed out across the network, with a portrait and a name.")
+                    .ask("Which reply comes back?", null,
+                            Dialogue.option("The first one.", b -> b.say("Heard: the first one.").then(() -> chose[0] = 0)),
+                            Dialogue.option("The second one.", b -> b.say("Heard: the second one.").then(() -> chose[0] = 1)));
+            Dialogue.start(p, speaker, Component.literal("Check"), 100, script,
+                    () -> line("MULTIPLAYER_CHECK dialogue over, reply " + chose[0]));
+        });
+        at(t + 420, "dialogue answered", () -> {
+            if (chose[0] < 0) fail("the dialogue box's replies never came back over the network");
+        });
+        at(t + 460, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
     }
 
     private static void stage(ServerPlayer p) {

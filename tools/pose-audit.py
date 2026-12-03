@@ -5,6 +5,7 @@
     py -3 tools/pose-audit.py FIRE ELECTRO every gesture whose name starts with one of these
     py -3 tools/pose-audit.py --all        every gesture
     py -3 tools/pose-audit.py --check      fail on a gesture nothing shows, or one with no pose or first-person hands
+    py -3 tools/pose-audit.py --names SPEED_ WIND_   just their names, comma-separated (for -Pgestures=)
 
 A gesture is an ArmPose. For each one this reads:
   shown   how many places in the game send it (0 is dead code: remove it everywhere)
@@ -184,6 +185,10 @@ def main():
         found = list(problems(names, info))
         print("\n".join(found) if found else f"PASS: all {len(names)} gestures are shown, posed and have hands")
         return 1 if found else 0
+    if "--names" in args:
+        prefixes = tuple(a for a in args if a != "--names")
+        print(",".join(n for n in names if n.startswith(prefixes)))
+        return 0
     if "--all" in args:
         table(names, info)
     elif args:

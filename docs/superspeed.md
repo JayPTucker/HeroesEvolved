@@ -301,7 +301,12 @@ Three branches, nine nodes, using the existing points, mastery bonuses and loado
 
 ### How the skills look
 
-Every skill has its own arm pose (in third and first person) and is drawn in the speedster's gold, using the
+Your whole body moves with them: still, then already somewhere else. A strike is already through its target the
+moment you press the key, stretched long behind the fist, then leans hard against its own stop; the guard is one
+low coil that bobs on your toes; Lightning Throw is cocked back and turned away, then your whole body whips through
+under the arm. While you run, jump or swim, your legs keep moving and the move plays from the waist up.
+
+Every skill has its own pose (in third and first person) and is drawn in the speedster's gold, using the
 player's real afterimages rather than sprites:
 
 | Skill | What you see |

@@ -71,9 +71,13 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
   from blueprints; two of them once stood inside a desk and a lectern. `PrologueGameTests.standing` asserts every
   scene entity is clear of blocks and on a floor once the scene is set. Do the same for any scripted scene.
 - **Story text goes to chat, once.** `TimeIntroCaption` writes captions (with their subtitle in grey) and instructions
-  (`»`) to chat, skipping repeats, instead of drawing over the scene; story actors speak in chat only. Don't add
-  action-bar nags or on-screen captions to a scene: one chat line per beat. Hide corner labels while a black hold tint
-  is up (`ClientScreenTintState.blackedOut`).
+  (`»`) to chat, skipping repeats, instead of drawing over the scene; story actors speak in chat. Don't add action-bar
+  nags or on-screen captions to a scene: one chat line per beat. Hide corner labels while a black hold tint is up
+  (`ClientScreenTintState.blackedOut`). **The one exception is a conversation face to face** (December 2026, the user
+  asked for it, "like Stardew Valley"): it goes in the dialogue box (`story/dialogue/Dialogue`, below) and nowhere
+  else. The user then asked for the chat copies and "all the excessive messages" gone: a boxed character's call across
+  the street is a speech bubble (`LastDayFamily.say`), and lifting, freeing or saving someone sends no chat line (the
+  `»` instruction already changes).
 - **Pace before the payoff.** The evening crowd runs in `VisionCrowd.calm()` (a conversation every thirteen seconds, pauses
   between lines); the light gets fifteen quiet seconds of staring (`PrologueTimeline.SIRENS`) before the sirens, the
   agents' calls and the objective; the surges sit at fractions of the run, so they quicken toward the end.
@@ -302,6 +306,217 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   `aNewBunkerWakesDarkAndThePowerComesBack` failed with a lamp lit on the far wall right after the bunker test let go
   of that chunk; it now forces every light's chunk and waits for them before cutting the power.
 
+## Reusable patterns from Guynorman's family and the fight after the wave (December 2026)
+
+The user asked for a character to get attached to (a neighbour, his wife and, at first, a daughter, cut in the ending's
+rework), a busier city, better screams, and a fiercer fight. `story/prologue/LastDayFamily` runs the family; what the player sees is in
+[docs/the-last-day.md](../the-last-day.md).
+
+- **A wave "when you step out" is a jump of the clock, not a moving constant.** `PrologueTimeline.WAVE` stays a literal
+  (the latest it comes); when a member leaves the market after `OUT_FROM`, `PrologueService.jump` moves the light's clock
+  to `lookedAt()` and re-sends the cue, as previews' jumps do. Everything keyed to the light (fight, sirens, surges, the
+  client's drawing, the dust) follows by itself. The crowd's timing is re-based on the jumped clock too.
+- **The fight is timed from the wave.** `LastDayFight.FROM = WAVE + 190`, so Peter's boom is what people hear as they come
+  to; `PrologueTimeline.minRun` covers `LAND`. Every blow's wind-up is its own pose `WIND_UP` ticks before the beat, so
+  the strike still lands on the script's tick.
+- **Story actors move on the rig.** `story/actor/ActorMotion` gives each `Pose` a whole-body frame (limbs, head, a
+  `BodyPose`, a drop and a lay-back) over its age; `StoryActorRenderer` blends from the last pose and bends the waist
+  with `BodyMotion.bend`. The age comes from `StoryActorEntity.onSyncedDataUpdated` on the client, so the fight's
+  stand-ins must set `tickCount` before `pose(...)` (LastDayArt.place does). Lying actors use vanilla's `SLEEPING`
+  entity pose; the frame's lay-back is only for stand-ins (the crater).
+- **Stone nobody can move is separate from stone anybody can.** `LastDayRescue.rubble` is the only breakable set; the
+  family's slab and Theresa's stone live in `LastDayFamily.heavy`, and `TimeIntroEvents.breaking` calls
+  `PrologueService.refused` so trying it gets an answer. The crumble and the fight's crater never touch round them
+  (`spared`, `LastDayRescue.keep`).
+- **Dust on everyone without a packet.** `IntroScene.lastDayDust` is the server's own knock-down sum
+  (`PrologueTimeline.hits`), and `render/LastDayGrimeLayer` draws it on villagers and the family; blood is picked from the
+  entity's id. Hide a villager's `hat` part for any overlay (see the pod frost).
+- **One voice per runner.** Screams cut from a crowd recording were hollow, and a runner used several people's voices.
+  `tools/prepare-screams.py` cuts clean single-performer CC0 recordings into `audio/panic/<voice>_<n>.ogg` (Ogg, not
+  WAV: a tenth of the size), and `PanicSounds` gives each runner one voice by their id.
+- **A pod for a named character.** `LastDayFamily.seal` picks Guynorman's pod beside his carrier's before
+  `LastDayShelter.seal`, which skips it.
+- **Somewhere a body can be seen.** Odessa's sidewalks are bottom slabs (stand people at the slab's top,
+  `LastDayFamily.onFloor`, or the cast check finds them floating) and lined with street trees: the first spot for
+  Guynorman put a birch trunk between him and the road. `lyingRun` also wants the curb beside him and the cell past his
+  head open. A speech bubble rides its speaker, and nothing with a passenger can be carried: hush it before a lift.
+- **The thread of light ends beside someone, not on them** (`LastDayFamily.beside`): its glow on the ground washed out
+  whoever lay under it.
+- **The past leaves a mark on the present through `BunkerData`.** The first Last Day that seals Guynorman records his
+  pod (`BunkerData.guynorman`, saved; an old save's `lily` key is read into it); `BunkerData.pod` never gives it to a
+  new sleeper, later Last Days put him back in it, `PodSleepers.present` keeps it sprung and empty under his plate, and
+  `CryoChamberService.noticeGuynorman` hands over his photograph (`BunkerLogs.guynormanPhoto`) on approach, as Claire's
+  note works. Any present-day test that walks the hall's pods must skip `data.guynorman` (`BunkerAndPowersGameTests`).
+
+## Sylar's snatch: holding a scripted fight (December 2026)
+
+The user asked for Sylar to grab a player running for Lily ("You...", like he knows them), choke them in the air, let
+them answer, and have Peter interrupt before he can reply, mid-fight. `story/prologue/LastDaySnatch` (server) and
+`LastDayFight.Snatch` (timing and paths, shared with `LastDayArt`).
+
+- **Hold a script's clock instead of writing around it.** The fight is a pure function of one tick. The snatch keeps a
+  second clock: `Snatch.fight(t)` is the light's tick, held at the snatch's start until `AFTER` ticks past Peter's hit.
+  Everything in the script (positions, beats, the chunks, the rubble on people, the crater, the agents drawing) reads
+  the fight's clock (`PrologueService.fight`, `LastDayArt.fight`); only Ted's waves, the sirens and the run's deadline
+  stay on the light's. Sounds scheduled by beats still land on the light's clock (`Snatch.light` maps back). Tests and
+  previews that skip to a fight tick go through `PrologueService.atFight`; preview steps on the fight's clock are
+  `ProloguePreview.onFight`.
+- **Only hold where nothing is in flight** (`LastDayFight.holdable`): a chunk or a hurled Peter would hang in the air.
+  The snatch starts and ends at the fight's own positions, so the interlude joins it seamlessly.
+- **A length nobody knows yet goes in the cue.** Peter's hit waits for the player's answer, so the server re-sends the
+  snatch (`TimeIntroPayload.PROLOGUE_SNATCH`) when it's known; until then the client holds. The light's cue carries it
+  too, for late joiners.
+- **Let the server pick the spot from the world** (`Snatch.findHold`): the avenue has hanging lamps and trees over the
+  road; a fixed offset put Peter's path through one. The server checks Sylar's body, the sky over him (he's knocked
+  straight up), the line to the throat and the air the player is lifted into, and sends the point.
+- **A speaker who exists only in the drawing** can still have the box: `Dialogue.start(player, anchor, portrait, ...)`
+  with a negative portrait id, which the client resolves through `DialogueScreen.STAND_INS` (`LastDayArt` registers the
+  drawn Sylar). The anchor (the player themself) keeps the distance rule happy.
+- **Holding a real player in the air** is `teleportTo` plus `absMoveTo` every tick (as `SylarMoves.place`), with
+  `Airborne.moved` so the floating kick never fires, and `DazeView.held` so their own input doesn't fight it. The choke
+  is client-side from the shared timing: `DazeView.strangled` (blur and a dark red vignette), a heartbeat, the head drawn
+  toward him. `DazeView.clearSight` turns it off for a preview photographing it from the street.
+
+## The dialogue box: conversations face to face (December 2026)
+
+The first version of Guynorman spoke in chat on a timer, with chat buttons for replies; the user found it "way too
+fast" and asked for dialogue like Stardew Valley's. Now a face-to-face conversation is a `Dialogue.Script` the server
+plays to one player, a page at a time, in `gui/screen/DialogueScreen`: a parchment box along the bottom, the line typed
+out with a blip in the speaker's voice, their portrait and nameplate on the right, replies under a question.
+
+- **Write a conversation as a script.** `new Dialogue.Script().say(line, onShow).ask(question, onShow, option(label,
+  then -> then.say(...)), ...).shout(...).narrate(Component).then(action)`; `Dialogue.start(player, speaker, name,
+  voice, script, others, onEnd)`. A reply's pages play before the rest; `onShow` is where a pose or a turn of the head
+  goes; `onEnd` runs however it ended (finished, Escape, drifting apart, knocked flat), so put what must happen there
+  (Lily is lifted in hers). One partner per conversation, and nothing of it goes to chat; chat is hidden while the box is
+  up (`DialogueScreen.hideChat`), or old lines peek out over its top edge.
+- **The server and the box share the typing speed** (`DialogueTiming`, about 30 letters a second with a breath at each
+  full stop). A beat can land as a line finishes typing: the fireworks line is a `hold` page (can't be clicked past) and
+  the light is set for `DialogueTiming.ticks(FIREWORKS) - FLINCH` after it shows, so the floor shakes as its dash appears;
+  then `Dialogue.interrupt` swaps in the alarm script mid-conversation.
+- **Face to face goes in the box; called out goes in a bubble.** A box is a screen: the player stands still while it's
+  open. Calls across the street are speech bubbles over the speaker; only the vault voice (nobody to put a bubble over)
+  is a chat line. Don't open a box on
+  someone who is running, carrying a stranger, or knocked down (`Dialogue` closes it itself when they're knocked flat,
+  picked up or ten blocks apart).
+- **Reading time is not lost time.** After the wave, `Run.grace` counts the ticks any member spends in a box (up to 90
+  seconds) and the darts wait that much longer; `runTicks()` includes it, so tests that skip to the deadline still
+  land on it.
+- **Tests and previews click through on the server.** `Dialogue.advance`, `choose` and `finish` work for game-test
+  players, which have no screen; `DialogueScreen.press` and `pick` are the preview's buttons (the box shows in
+  screenshots even with `hideGui`). A thenExecute that fails a guarded assertion ends the day (the guard's cleanup) and
+  the next wait then reads a null family: make waits null-safe, or the crash hides the real failure.
+- **Head angles in `ActorMotion` are degrees.** `Shape.head(nod, turn)` once stored its arguments as radians while every
+  track wrote degrees: a nod of -4 turned the head round backwards and the user saw it at once. Write head angles in
+  degrees, like `BodyPose`'s. A lying actor's head is held in line with its body (`StoryActorEntity.tick`): a look
+  target twists the head of a body laid flat.
+
+## The Last Day's ending: the breach and the film (December 2026)
+
+Peter's breach into the stasis hall and the minute-long film once the last of them is through it. The timing and places
+are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreach` on the server and
+`client/effects/intro/LastDayCinematic` on the client. What the player sees is in [the-last-day.md](../the-last-day.md).
+
+- **A film on the client, from one shared clock.** The server only starts it (`Finale.start`, cued like the light),
+  holds everyone still, and throws them at the end; every camera, pose and burn is a pure function of `c` in `Finale`,
+  so each client plays the same film (only the ending's burst bends to each player's own place in the hall). The camera is `TempestCamera`'s shot hook (`LastDayCinematic.shot`), never
+  `setCameraEntity`; the HUD layers, Jade's tooltip (`JadeClient.seen` returns null) and toasts are cancelled while it
+  plays; the player's own movement input is zeroed.
+- **Client-only stand-ins for anyone the film moves.** Peter, Sylar, Claire, Noah and the street's people are
+  `StoryActorEntity`/`Villager` objects the client makes and places each frame (set `tickCount` before `pose`); the
+  hall's real Claire and Noah are hidden with `RenderLivingEvent.Pre` (`hideCast`), copies drawn through the breach
+  included. People coming apart are their model's parts (`ModelPart.render` with a charring tint and fading alpha),
+  each carried off on the wind, with ash and embers on the canvas.
+- **Time the blast on what the eye sees, not its radius.** The 3D blast's billows and dust run about 8 blocks ahead of
+  `IntroBlast.front` (the face's small billows 7.5 to 9.5, the dust rolling along the ground 6 to 10; work it out from
+  `BlastRenderer`'s offsets plus each billow's radius, not from the wall's face alone), so burns timed on the radius
+  started well inside the dust. A first guess of 6 still let the runner vanish two blocks before he caught and swallowed
+  cameras parked 4.5 out. `Finale.edge` is the visible edge
+  (every anchor: reached a little into each shot, gone `BURN` blocks later, held `HELD_SHORT` short of Peter), and
+  `front` is drawn `LEAD` behind it. Street cameras are pushed back ahead of the edge (`Finale.clear`, `CLEAR` blocks),
+  and `BlastRenderer.atmosphere` thins its dust-ahead fog while the film plays. Check a retime with arithmetic first
+  (who is reached and gone in which shot, how far each camera is pushed) before any photograph.
+- **A scene's slowed time is Space-Time's, not its own.** The user wanted Peter's slowed time to look like Between
+  Seconds. `ClientTimeFlow.scene(center, radius, interval)` is a client-only field the scene renews every tick (it
+  lapses in 3), and everything that reads the client's time flow treats it as a real one: `SlowTimeEffects` lifts the
+  ground at its centre once and hangs dust round the camera (and drops it all when it lapses), particles crawl. Add the
+  `TIME_SLOW_PULSE` effect every ten ticks (`AbilityEffectRenderer.play`, the amber ring at Between Seconds' 50 blocks
+  and the clock under the caster) and its amber `ScreenTintPayload` while the camera is inside, cancelled with a zero
+  duration on a cut away, or the cast lingers over a shot outside the field. Copy `LastDayCinematic.slowTime`.
+- **Actors have knees.** A vanilla player model's legs are single blocks, so a one-knee kneel read as a lunge from every
+  side. `ActorMotion` frames carry `knees(right, left)` (radians the shin folds back) and `StoryActorRenderer` draws a
+  folded leg as `Knee`: thigh and shin cut from the skin's own leg (the shin's sides from the lower rows, its sole from the
+  leg's sole, a hair narrower so the thigh wins where they overlap), trousers too, only while it folds. For a kneel with
+  thigh and shin of 6 px, the back knee down at `b` from vertical puts the hips `6 cos b + 2` px up; the front thigh is
+  then `acos((hips - 6) / 6)` forward with its shin folded back the same amount (upright); the drop is the rest of 12 px at
+  0.9375/16 of a block each.
+- **A scene's breach uses Vibe's view system, on its own clock.** `LastDayBreach.views` sends both mouths'
+  `BreachViewPayload`s (negative ids, `LastDayFinale.STREET_VIEW`/`HALL_VIEW`, so they never meet a viber's) with a
+  `BreachSnapshot` of the other side, and `BreachActorsPayload`s of who stands there, as `VibeBreaches` does; it ends
+  them at `SHUT` and in `PrologueService.end`. On the client `BreachViewClient.script(id, opening, farSide)` makes the
+  view open and shut with the scene (`Rescue.open`, then `Finale.open`) instead of its own 6 ticks, and lets the scene
+  draw what the server can't send through the opening: its client-only stand-ins, and the blast (a dust wall and smoke
+  across the avenue at the edge, then the opening filled and whitening as it shuts). `VibeArt.scriptedBreach` leaves
+  the iris's middle clear once the view is there (`BreachViewClient.showing`). The mouths are Vibe's own size
+  (`VibeGeometry.PORTAL_WIDTH/HEIGHT`); a bigger scripted ellipse would not match the view's window. Peter tears it
+  open with Vibe's own channel blast (`VibeArt.scriptedBlast`, the same drawing a viber's Breach channel uses) from
+  his palm (`LastDayArt.peterPalm`) to the mouth while it opens.
+- **Shots through a breach hide what is behind it.** A camera looking through a mouth sees the far side, not the street
+  behind the mouth: frame the action beside the mouth, or film it through the other mouth (Sylar lifting Peter is shot
+  from the hall, past Claire).
+- **One knee, no knees.** The rig's legs are straight, so a kneel is the front thigh forward with its foot on the ground
+  and the back leg swept back to the knee, with the hips dropped to match (`ActorMotion.KNEE_FRONT/KNEE_BACK/KNEE_DROP`):
+  the drop is in blocks, the leg 0.70 long from a pivot 0.70 up. The old kneel (front thigh level, back leg straight
+  down into the road) read as sitting on nothing.
+- **Stand-ins walk only if you walk them.** A client-made entity is never ticked, so its `walkAnimation` never moves and
+  a stand-in slid along the road on still legs; the user read it as "floating". `LastDayCinematic.stride(entity,
+  covered, amount, partial)` sets the walk cycle for the frame from the distance covered (about 4 cycle units a block,
+  feet together at 0), with two `setSpeed`/`update` calls so `position(partial)` comes out exact; `grounded` drops the
+  feet onto the collision top below, so kerbs don't leave them hanging. A whole-body frame that also swings the legs
+  (`ActorMotion.STAGGER` once did) fights the walk: leave the legs to it.
+- **A held item can't run anyone through.** Vanilla draws a held sword square to the forearm (`ItemInHandLayer`'s
+  turns put the blade along the arm's local −z), so no arm pose put Hiro's sword through Peter. `StoryActorRenderer`
+  records each actor's palm and belly relative to its feet (a layer reads `translateToHand` and
+  `body.translateAndRotate` against the pose captured as `render` began; `StoryActorRenderer.palm/belly`, after
+  `BodyMotion.bend`), and the film hides the held item from the drive on and draws the sword itself
+  (`LastDayCinematic.sword`, `ItemDisplayContext.NONE`) from the palm to the belly and `THROUGH` past it. Peter is then
+  placed on the blade (belly at the blade's point minus `THROUGH`), not the blade on Peter. The drive starts
+  `Finale.DRIVE` ticks before `THRUST`, shared by `ActorMotion.STAB`, so the server's tick and the art's agree.
+- **An ending in the player's own eyes.** At `Finale.POV` the client switches to first person (`LastDayCinematic.tick`)
+  and aims the head at the hall's mouth in `ComputeCameraAngles` at HIGH priority (before `CameraShakeEvents` adds its
+  shake). The burst (`Finale.burst(c, reach)`) is shared: out of the mouth along the hall in the third-person shot,
+  then bending to each player's own eyes (`burstAxis`) and reaching them exactly at `THROWN`, when the server throws
+  them (`LastDayBreach.intoTheWall`, a fan of rays for the nearest wall behind them). The blow is played when the
+  client really meets the wall (`horizontalCollision`, or 16 ticks at most), not on a timer; going under is blinks of
+  black `HOLD` tint, the menu blur borrowed as `DazeView` does, and the head slumping in the same camera hook. Clouds
+  about to cover the lens fade (`lens`), or the wall of fire slices through the near plane. Where they stand decides
+  whether it reads: players arrive 1.8 blocks from the mouth, inside the burst's first 4.5, and the first-person shots
+  were flat orange. `LastDayBreach.watching` moves everyone back off the aisle, turned to the breach, as the film starts.
+- **A body lying with no bed pivots at its feet.** The SLEEPING pose without a bed puts the feet at the entity's
+  position and the head about 1.5 blocks along (-cos yaw, sin yaw) (`LastDayFamily.headward`): legs in the feet's own
+  cell, chest in the next, head in the one after. Stone placed "south of the head" landed beside the body, and the
+  user saw floating blocks beside people meant to be pinned. Pin the **feet's cell**, turn the body on purpose
+  (`LastDayFamily.LYING_SOUTH`, `LastDayRescue.LYING_YAW`), and never rest a block on a bottom slab or on air.
+- **Sidewalks are bottom slabs,** so a body lies at y + 0.5 and the cell above holds a block half a block clear of it.
+  Rubble on someone takes the paving slab's own cell (`LastDayFamily.heavy`, `LastDayRescue.place`/`paving`), and
+  Guynorman's stone puts the paving back when Peter lifts it (`under`).
+- **Knocked out means lying down, and staying put until waking.** The film's knockout lays everyone on the floor at
+  `LastDayBreach.KNOCKED_DOWN` (forced SLEEPING pose, still) so the view sinks as they slide down the wall, and the pods
+  no longer move them into a pod while out (`CryoChamberService.enter` was dropped from `seal`): the user saw the pod
+  before "103 years later". `LastDayWave` lets a player up only once (`up`), or it would undo the later knockout.
+- **A forced pose isn't synced to its own player.** `setForcedPose(SLEEPING)` on the server lays the body down for
+  everyone else, but the player's own client keeps them standing, so the first fix left them upright against the wall.
+  Set it on their own client too, every tick, as `DazeView` does for the wave: `LastDayCinematic.lying` from three ticks
+  after the blow until `wake` (from `IntroDirector.clear`, on waking).
+- **Scripted flyers wear Flight's wake** through `FlightArt.scriptedWake(c, center, velocity, time)`, the same collar
+  and folds a flying player gets; Peter's rescue flight uses it, with a `FLIGHT_SKYBURST` on takeoff.
+- **Peter talks face to face, in the dialogue box, not chat** (the user's correction): at `Rescue.TALK` each player is
+  turned to him and gets their own box (`LastDayBreach.talk`; he exists only in the drawing, so each player anchors
+  their own talk and his face is the client stand-in `Rescue.PORTRAIT`, as Sylar's is), and he looks at each client's
+  camera (`Rescue.listener`). The pages are `Script.timed`: clickable, but they move on by themselves, because the
+  stone comes off on its own tick (`LIFT` was moved back 48 ticks to fit the first line). Lines live in code
+  (`PETER_LINES`), like every other box, not in the language file.
+
 ## Reusable patterns from the Odessa rebuild
 
 Odessa (`time/intro/city/`) was redrawn in November 2026 so nothing floats or dead-ends, and gained outskirts so the city
@@ -327,6 +542,11 @@ no longer ends in fog over grey concrete. What the player sees is in [docs/the-l
   and the space behind each building's rooms would otherwise breed zombies during the Last Day.
 
 ## Reusable patterns from the Sublevel 4 rebuild
+
+- **A built bunker is never rebuilt, so a blueprint fix doesn't reach existing worlds.** Moving the orientation log's
+  chest out of the stasis hall's aisle in `generate-bunker.py` left it in the way in the user's test world;
+  `BunkerBuilder.clearAisle` (on the bunker's upkeep tick, beside `releaseClaire`) moves the old chest and its book to
+  the new marker (`BunkerLayout.hallMarker`). Do the same for any scenery change players will meet in a built bunker.
 
 - **The Records supply chest also gets radios** (`BunkerRadios`, one tuned walkie-talkie for every two sleepers), added
   on waking rather than in `BunkerBuilder.finish`, which fills the past's twins too ([village-events.md](village-events.md),

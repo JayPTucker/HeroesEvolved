@@ -40,7 +40,11 @@ public final class StoryActorEntity extends PathfinderMob {
         PETER("Peter Petrelli", ChatFormatting.DARK_AQUA), TED("Ted Sprague", ChatFormatting.RED),
         SYLAR("Sylar", ChatFormatting.DARK_RED),
         /** The vision's own time traveler, come back for Peter: a player's double, their skin and their name. */
-        TRAVELER("Time Traveler", ChatFormatting.LIGHT_PURPLE);
+        TRAVELER("Time Traveler", ChatFormatting.LIGHT_PURPLE),
+        /** The Last Day's neighbour at the City Market, his wife and their little girl ({@code story/prologue/LastDayFamily}). */
+        GUYNORMAN("Guynorman", ChatFormatting.GREEN), THERESA("Theresa", ChatFormatting.GREEN),
+        /** Peter after the fight: soot and blood (the Last Day's ending). */
+        PETER_WORN("Peter Petrelli", ChatFormatting.DARK_AQUA);
 
         public final String display;
         public final ChatFormatting color;
@@ -56,7 +60,26 @@ public final class StoryActorEntity extends PathfinderMob {
      * double, checking the time before it goes back). SEALED is shut in a stasis pod: both palms flat on the glass in front, low
      * enough that the hands stay inside it.
      */
-    public enum Pose { IDLE, PLEAD, SHOVE, AIM, REACH, KNEEL, GLOW, HAND_ON_GLASS, HOVER, FLY, STRIKE, TUMBLE, WATCH, SEALED }
+    public enum Pose {
+        IDLE, PLEAD, SHOVE, AIM, REACH, KNEEL, GLOW, HAND_ON_GLASS, HOVER, FLY, STRIKE, TUMBLE, WATCH, SEALED,
+        /**
+         * WAVE says hello with a raised hand; TALK turns the hands over in conversation; STARTLE flinches at a blow felt
+         * through the floor; POINT points along the look; PINNED lies on the back under rubble, pushing and reaching; DEAD
+         * lies still; CRY sits in the road, face in the hands, sobbing; CLING holds on round someone's neck. In a fight:
+         * WIND is the wind-up before a STRIKE; GRIP holds something across the sky by power; THROW flings it; BOLT drives
+         * lightning out of both palms; HIT is a blow taken; SLAM hammers down with both fists; CRATER lies spread where he
+         * was smashed into the road; RISE is lifted out of it.
+         */
+        WAVE, TALK, STARTLE, POINT, PINNED, DEAD, CRY, CLING, WIND, GRIP, THROW, BOLT, HIT, SLAM, CRATER, RISE,
+        /**
+         * The Last Day's ending (story/prologue/LastDayFinale): HOLD_BACK is Peter on one knee, both hands up against the
+         * blast; STAND_UP is him getting up off the knee, spent; STAGGER is him stumbling for the breach, one hand out;
+         * IMPALED is the blade going in; LIMP is him hanging off it. STAB is Sylar's thrust and SWORD_LIFT him lifting Peter
+         * on the sword. RUN is running; PULLED_BACK and SCREAM are Claire straining toward the breach in Noah's arms,
+         * RESTRAIN is Noah holding her.
+         */
+        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN
+    }
 
     private Vec3 walkTarget;
     private double walkSpeed = 0.5;
@@ -109,8 +132,8 @@ public final class StoryActorEntity extends PathfinderMob {
                 ? new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HORN_RIMMED_GLASSES.get())
                 : net.minecraft.world.item.ItemStack.EMPTY);
         setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 0);
-
     }
+
     /**
      * Makes this actor a double of {@code player}: their skin (looked up by each client) and their name, shown over the
      * head and used when it speaks. For {@link Role#TRAVELER}.
@@ -131,6 +154,27 @@ public final class StoryActorEntity extends PathfinderMob {
 
     public Pose pose() { return Pose.values()[Math.clamp(entityData.get(POSE), 0, Pose.values().length - 1)]; }
     public void pose(Pose pose) { entityData.set(POSE, pose.ordinal()); }
+
+    /**
+     * On the client, for the body's motion ({@link ActorMotion}): the pose being drawn and the tick it began, and the one
+     * before it with how far into it the actor was, so the renderer blends from one to the other.
+     */
+    public Pose shownPose = Pose.IDLE, previousPose = Pose.IDLE;
+    public float poseSince = -1000, previousAge;
+
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!POSE.equals(key) || !level().isClientSide) return;
+        Pose now = pose();
+        if (now == shownPose) return;
+        previousAge = poseSince < -999 ? 0 : tickCount - poseSince;
+        previousPose = shownPose;
+        shownPose = now;
+        poseSince = tickCount;
+    }
+
+    /** Ticks since the pose being drawn began. */
+    public float poseAge(float partial) { return poseSince < -999 ? 1000 : tickCount + partial - poseSince; }
 
     /** Walks to {@code at} on the ground, at a walk ({@code 0.5}) or a hurry ({@code 0.8}). */
     public void walkTo(Vec3 at, double speed) {
@@ -210,6 +254,12 @@ public final class StoryActorEntity extends PathfinderMob {
     @Override public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        // Lying down (under rubble, dead, in a pod's sleep), the head stays in line with the body: a head turned to look at
+        // someone would twist round on the neck of a body laid flat.
+        if (getPose() == net.minecraft.world.entity.Pose.SLEEPING) {
+            setYHeadRot(yBodyRot);
+            setXRot(0);
+        }
         if (bubble != null && (tickCount >= bubbleUntil || bubble.isRemoved())) { bubble.discard(); bubble = null; }
         if (walkTarget == null) return;
         if (arrived()) { getNavigation().stop(); walkTarget = null; return; }

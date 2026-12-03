@@ -89,6 +89,8 @@ public final class TimeIntroEvents {
         if (!TimeIntroService.isCity(event.getPlayer().level())) return;
         // The Last Day's rubble, on someone who needs digging out, is the one thing anyone may break.
         if (event.getPlayer() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.mayBreak(player, event.getPos())) return;
+        // The stone over Guynorman won't move, and he says so.
+        if (event.getPlayer() instanceof ServerPlayer player) com.jayptucker.heroesevolved.story.prologue.PrologueService.refused(player, event.getPos());
         event.setCanceled(true);
     }
     /** Nothing broken in the city drops anything (the Last Day's gravel included): it's a memory, not a quarry. */
@@ -145,6 +147,15 @@ public final class TimeIntroEvents {
             event.setCancellationResult(InteractionResult.FAIL);
         }
     }
+    /** Right-clicking Guynorman on the Last Day: a word face to face. */
+    @SubscribeEvent public static void talk(PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && !player.isShiftKeyDown() && com.jayptucker.heroesevolved.story.prologue.PrologueService.talk(player, event.getTarget())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
     @SubscribeEvent public static void attack(AttackEntityEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && AvenueService.isRunner(player)) return;
         if (TimeIntroService.isCity(event.getEntity().level())) event.setCanceled(true);

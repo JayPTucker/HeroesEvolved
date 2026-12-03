@@ -228,6 +228,12 @@ public final class BodyMotion {
     // Bending the model
     // ------------------------------------------------------------------
 
+    /**
+     * Bends a model by a body pose with nothing else of the gesture system: for bodies that aren't players and pose
+     * themselves (story actors, {@code story/actor/ActorMotion}). Call it after the arms and legs are set.
+     */
+    public static void bend(PlayerModel<?> model, BodyPose pose) { lean(model, pose, 1); }
+
     private static void lean(PlayerModel<?> model, BodyPose pose, float main) {
         if (pose.none()) return;
         Quaternionf torso = BodyRig.torso(pose, main);

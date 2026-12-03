@@ -30,13 +30,31 @@ public final class BunkerLogs {
                 "Leave the receiver on the emergency frequency. Anyone who answers from the surface will need a clear route to the hatch.");
     }
 
-    /** Left in Pod 14 by the one sleeper who woke early. */
+    /** Left in Pod 14 by the one sleeper who woke early (Claire healed through the cold). */
     public static ItemStack claireNote() {
         return book("For Whoever Wakes Next", "Claire",
                 "I woke up. The counter on my pod said sixty-one years. I guess I healed through the cold. Of course I did.",
-                "Everyone else is still asleep. The panel says opening a pod early could kill you, so I didn't. I'm sorry. I sat with you for a while.",
-                "Dad's order is in Records. He thought he was saving us. Maybe he was. I'm sorry for what he did to you. He never came back for me.",
+                "I saw Uncle Peter die. Through the breach, the second before it closed. Sylar, with a sword. I've seen it every night since.",
+                "I wasn't the first one up. Guynorman's pod was already open. The man from the market, the one you carried in. He's been "
+                        + "in the Helix Ward with Weir's notes. He took one of you in there.",
+                "He thinks one of you can undo it. Go back and save his wife. Save Peter. Stop the light. He says the Formula makes "
+                        + "people like us, and one of us could be the one.",
+                "I don't know if he's right. I don't know if I want him to be. Everyone else is still asleep, and the panel says opening "
+                        + "a pod early could kill you, so I didn't. I'm sorry.",
                 "I'm going up to find out what's left. If you're reading this, you're awake. Find me.\n\nClaire");
+    }
+
+    /**
+     * Tucked into the frame of Guynorman's open pod: a photograph of him and Theresa, worn soft, and a few lines on the
+     * back in his hand. Original lines.
+     */
+    public static ItemStack guynormanPhoto() {
+        return book("A Photograph", "Guynorman",
+                "[A photograph, soft at the corners from being carried. Guynorman and a woman with dark curly hair in a mustard "
+                        + "cardigan, laughing at something past the camera, a flower stall behind them.]",
+                "On the back, in pencil:\n\nTheresa. Twelve years next month.",
+                "If you're reading this, you were in the hall with me that day. I'm sorry for what I've done since, and what I'm "
+                        + "going to do. I'm in the ward. I need one of you more than you know.\n\nG.");
     }
 
     public static ItemStack helixite() {
@@ -46,14 +64,25 @@ public final class BunkerLogs {
                 "Inject the finished Formula with an empty syringe. A dose may be rejected. A successful dose awakens a dormant or unclaimed power.");
     }
 
-    /** Dr. Weir's journal, on the lectern in his office in the sealed Helix Ward. */
+    /**
+     * Guynorman's journal, on the lectern in the attending's office in the sealed Helix Ward (where Dr. Weir's was): he woke
+     * first, found the Company's notes, and took one of the sleepers into the ward, hoping they'd be the one to save Theresa
+     * and undo the Last Day. Original lines.
+     */
     public static ItemStack weir() {
-        return book("Helix Ward: Attending's Log", "Dr. A. Weir",
-                "Sublevel 4-R. 6:11 PM.\n\nBennet's men brought one of them in here instead of the hall. A name off the Odessa list, drawn by lot. I gave the dose and sealed the pod. Whatever it wakes in them, it will sleep until something calls it.",
-                "6:14 PM.\n\nThe blow came through the rock. The passage behind the blast door is gone. The pod held. My leg did not.",
-                "Day four. Nobody comes. The vent on the mezzanine runs through to the stasis hall's catwalk. I can see the ladder from here. I cannot climb it.",
-                "Day nine. Vitals stable, twice a day, every day. The subject sleeps. I am sorry we never asked them.",
-                "If you came out of that pod: climb to the mezzanine. The vent comes out over the others. They will be waking too.\n\nA. Weir");
+        return book("Helix Ward: What I Did", "Guynorman",
+                "My pod opened on its own. The counter said fifty-two years. Everyone else still under the frost. Theresa is still "
+                        + "up there. I keep telling myself that. Up there, under the stone, and I never got her out.",
+                "There's a doctor's office down here. Weir. The Company was going to keep one of us apart, give them something, "
+                        + "a Formula, to make them like the man who held the light back. They never got the chance.",
+                "I read everything he left. Twice. The man who stopped time for us that day, the one who died for it, was made. "
+                        + "Not born. Made, or woken. If it can be done once it can be done again.",
+                "I took one of you out of the hall. I'm sorry. You were asleep and you'd have said no, and I can't take no. I carried "
+                        + "you to the ward pod and I gave you the dose, and I sealed you back in to let it take.",
+                "If it took, you can do what he did. More. Go back. Get to the avenue before 6:14. Get her out from under the stone. "
+                        + "Undo all of it. I know how it sounds.",
+                "If you came out of that pod: climb to the mezzanine. The vent comes out over the others. Claire's awake somewhere. "
+                        + "Find her. She knows more than I do.\n\nG.");
     }
 
     /** Noah Bennet's own notes on 4-R, kept off the record in maintenance under the airlock. */

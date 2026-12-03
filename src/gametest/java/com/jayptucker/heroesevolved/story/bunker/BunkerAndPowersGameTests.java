@@ -129,9 +129,9 @@ public final class BunkerAndPowersGameTests {
                         && BunkerBuilder.survivorPositions(data).stream().allMatch(pos ->
                                 overworld.getBlockState(pos).isAir() && overworld.getBlockState(pos.above()).isAir()),
                 "Both recovery spots have room to stand");
-        // The Helix Ward: Weir's journal on his lectern, the blast door jammed, and the vent open through to the hall.
-        h.assertTrue(BunkerBuilder.log(overworld, data.origin.offset(layout.marker("log:weir").getFirst())).getHoverName().getString().contains("Attending"),
-                "Dr. Weir's journal waits in his office");
+        // The Helix Ward: Guynorman's journal on Weir's lectern, the blast door jammed, and the vent open through to the hall.
+        h.assertTrue(BunkerBuilder.log(overworld, data.origin.offset(layout.marker("log:weir").getFirst())).getHoverName().getString().contains("What I Did"),
+                "Guynorman's journal of what he did waits in Weir's office");
         for (int x = 14; x <= 16; x++)
             h.assertTrue(!overworld.getBlockState(data.origin.offset(x, 1, 24)).isAir() && overworld.getBlockState(data.origin.offset(x, 1, 23)).is(Blocks.IRON_BLOCK),
                     "The blast door to 4-R is shut and the passage behind it full of stone at x " + x);
@@ -183,6 +183,18 @@ public final class BunkerAndPowersGameTests {
         walker.setPos(front);
         h.assertTrue(CryoChamberService.noticeClaire(walker, data), "Walking up to Pod 14 finds what Claire left");
         h.assertTrue(!CryoChamberService.noticeClaire(walker, data), "...once");
+        // Guynorman's pod, from the Last Day: if no Last Day here has brought him down yet, give him one to check it by.
+        if (data.guynorman < 0)
+            for (int i = 0; i < com.jayptucker.heroesevolved.story.bunker.BunkerLayout.HALL_PODS && data.guynorman < 0; i++)
+                if (com.jayptucker.heroesevolved.story.bunker.PodSleepers.hallPod(i) && !data.pods.containsValue(i)) data.guynorman(i);
+        int guyPod = data.guynorman;
+        h.assertTrue(guyPod >= 0, "Guynorman has a pod in the present");
+        walker.getPersistentData().remove(CryoChamberService.GUYNORMAN_NOTE);
+        walker.setPos(Vec3.atBottomCenterOf(data.origin.offset(layout.podOffset(guyPod))));
+        int books = walker.getInventory().countItem(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        h.assertTrue(CryoChamberService.noticeGuynorman(walker, data), "Walking up to Guynorman's pod finds his photograph");
+        h.assertTrue(walker.getInventory().countItem(net.minecraft.world.item.Items.WRITTEN_BOOK) == books + 1, "...and they take it");
+        h.assertTrue(!CryoChamberService.noticeGuynorman(walker, data), "...once");
         // The pods nobody has a claim on hold Odessa's people, dead a long time; nobody's pod holds anyone else.
         java.util.Set<Long> podChunks = new java.util.HashSet<>();
         for (int i = 0; i < com.jayptucker.heroesevolved.story.bunker.BunkerLayout.HALL_PODS; i++)
@@ -210,6 +222,16 @@ public final class BunkerAndPowersGameTests {
                     h.assertTrue(!someone, "Pod " + (i + 1) + " is someone's, or Claire's: nobody else in it");
                     continue;
                 }
+                if (i == guyPod) {
+                    var plate = overworld.getBlockEntity(data.origin.offset(layout.podSign(i)));
+                    h.assertTrue(!someone && overworld.getBlockState(base).getValue(CryoChamberBlock.CONDITION) == CryoChamberBlock.Condition.SPRUNG
+                                    && overworld.getBlockState(base).getValue(CryoChamberBlock.OPEN),
+                            "Guynorman's pod stands open and empty, its door pushed out from inside");
+                    h.assertTrue(plate instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign
+                                    && sign.getFrontText().getMessage(1, false).getString().equals(com.jayptucker.heroesevolved.story.bunker.PodSleepers.GUYNORMAN),
+                            "...his name still on it");
+                    continue;
+                }
                 boolean keeps = com.jayptucker.heroesevolved.story.bunker.PodSleepers.keeps(data.origin, i);
                 var condition = overworld.getBlockState(base).getValue(CryoChamberBlock.CONDITION);
                 var plate = overworld.getBlockEntity(data.origin.offset(layout.podSign(i)));
@@ -226,7 +248,7 @@ public final class BunkerAndPowersGameTests {
                     new net.minecraft.world.phys.AABB(data.origin).inflate(30, 6, 80),
                     v -> v.getTags().contains(com.jayptucker.heroesevolved.story.bunker.PodSleepers.TAG)).size();
             long kept = java.util.stream.IntStream.range(0, com.jayptucker.heroesevolved.story.bunker.BunkerLayout.HALL_PODS)
-                    .filter(i -> com.jayptucker.heroesevolved.story.bunker.PodSleepers.keeps(data.origin, i) && !data.pods.containsValue(i)).count();
+                    .filter(i -> com.jayptucker.heroesevolved.story.bunker.PodSleepers.keeps(data.origin, i) && !data.pods.containsValue(i) && i != guyPod).count();
             h.assertTrue(bodies == kept, "One body to a kept pod, never two: " + bodies + " for " + kept);
             long allKept = java.util.stream.IntStream.range(0, com.jayptucker.heroesevolved.story.bunker.BunkerLayout.HALL_PODS)
                     .filter(i -> com.jayptucker.heroesevolved.story.bunker.PodSleepers.keeps(data.origin, i)).count();

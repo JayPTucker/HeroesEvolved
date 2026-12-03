@@ -68,6 +68,14 @@ public final class Beats {
     /** {@link #between}, eased. */
     public static float move(float age, float from, float to, Ease ease) { return ease(ease, between(age, from, to)); }
 
+    /** A slow wave through a held shape, once every {@code period} ticks, {@code size} either way. */
+    public static double wave(float age, float period, double size) {
+        return size * Math.sin(age * 2 * Math.PI / period);
+    }
+
+    /** Fades a wave in over four ticks once a shape has settled at {@code from}, so it never starts with a jump. */
+    public static float settled(float age, float from) { return move(age, from, from + 4, Ease.SMOOTH); }
+
     /** A jolt that starts at full strength at {@code at}, and is gone after {@code length}; 0 before it. */
     public static float jolt(float age, float at, float length) {
         if (age < at) return 0;

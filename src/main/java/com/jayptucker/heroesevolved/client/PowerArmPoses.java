@@ -4,6 +4,9 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.quake.QuakeMotion;
+import com.jayptucker.heroesevolved.sonic.SonicMotion;
+import com.jayptucker.heroesevolved.speed.SpeedMotion;
+import com.jayptucker.heroesevolved.flight.FlightMotion;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.cryo.CryoBlastGeometry;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
@@ -388,21 +391,21 @@ public final class PowerArmPoses {
                 set(main, -.25F * settle + sway, 0, Mth.lerp(settle, 0, -.45F * inward));
             }
             case SPEED_GUARD -> {
-                // A boxer's guard, both forearms up at the face, bouncing light on the toes.
-                float bounce = Mth.sin(ageInTicks * .9F) * .05F;
+                // A boxer's guard, both forearms up at the face, bouncing light on the toes with the body (SpeedMotion).
+                float bounce = (float) Beats.wave(ClientArmPoseState.ageTicks(id), SpeedMotion.BOUNCE, .05);
                 set(model.rightArm, -1.9F + bounce, -.58F, .1F);
                 set(model.leftArm, -1.9F - bounce, .58F, -.1F);
             }
             case SPEED_SPLIT -> {
                 // Flung low and wide, flickering between places faster than the eye: the mirage tears loose.
                 float age = ClientArmPoseState.ageTicks(id);
-                float flicker = age < 12 ? Mth.sin(ageInTicks * 6.5F) * .14F * (1 - age / 12F) : 0;
+                float flicker = age < SpeedMotion.FLICKER ? (float) Beats.wave(age, 1, .14) * (1 - age / SpeedMotion.FLICKER) : 0;
                 set(model.rightArm, -.22F + flicker, 0, 1.0F - flicker);
                 set(model.leftArm, -.22F - flicker, 0, -1.0F + flicker);
             }
             case SPEED_LUNGE -> {
-                // The fist driven straight through along the aim; the other arm thrown back.
-                float drive = smooth(ClientArmPoseState.ageTicks(id) / 2F);
+                // Already driven through along the aim on the press; the other arm thrown back behind the run.
+                float drive = move(ClientArmPoseState.ageTicks(id), -.8F, SpeedMotion.ARRIVED, Ease.SNAP);
                 set(main, Mth.lerp(drive, aimX + 1.2F, aimX - .06F), aimY, -.04F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, .85F * drive, 0, -.2F * inward);
             }
@@ -413,7 +416,7 @@ public final class PowerArmPoses {
             case SPEED_THROW -> {
                 // Cocked back over the shoulder, then whipped through like a javelin; the other hand sights the target.
                 float age = ClientArmPoseState.ageTicks(id);
-                float whip = smooth((age - 1F) / 2.5F), follow = smooth((age - 4F) / 6F);
+                float whip = move(age, SpeedMotion.COCKED, SpeedMotion.WHIPPED, Ease.DRIVE), follow = move(age, SpeedMotion.WHIPPED + 1, 9, Ease.SMOOTH);
                 set(main, Mth.lerp(whip, -2.75F, aimX + .35F) + .5F * follow, aimY - inward * .25F * (1 - whip),
                         -.25F * inward * (1 - whip));
                 set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(whip, aimX, .4F), aimY, .1F * inward);
@@ -426,7 +429,7 @@ public final class PowerArmPoses {
             }
             case SPEED_STILL -> {
                 // Open hands held a little out from the sides, perfectly still while the world crawls.
-                float settle = smooth(ClientArmPoseState.ageTicks(id) / 6F);
+                float settle = move(ClientArmPoseState.ageTicks(id), 0, 4, Ease.SMOOTH);
                 set(model.rightArm, -.32F * settle, .12F * settle, .42F * settle);
                 set(model.leftArm, -.32F * settle, -.12F * settle, -.42F * settle);
             }
@@ -458,7 +461,7 @@ public final class PowerArmPoses {
                     telepathy(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case FLIGHT_COIL -> {
-                float gather = smooth(ClientArmPoseState.ageTicks(id) / 17F);
+                float gather = move(ClientArmPoseState.ageTicks(id), 0, FlightMotion.COILED, Ease.SMOOTH);
                 float reach = -1.17F + .49F * gather;
                 set(model.rightArm, reach, -.16F - .39F * gather, .38F - .17F * gather);
                 set(model.leftArm, reach, .16F + .39F * gather, -.38F + .17F * gather);
@@ -475,12 +478,12 @@ public final class PowerArmPoses {
                 set(model.leftArm, -.26F - .65F * tuck, .09F + .35F * tuck, -.48F + .34F * tuck);
             }
             case FLIGHT_CLAP -> {
-                float close = smooth(ClientArmPoseState.ageTicks(id) / 8F);
+                float close = move(ClientArmPoseState.ageTicks(id), 0, FlightMotion.CLAPPED, Ease.SMOOTH);
                 set(model.rightArm, -.92F - .28F * close, -.52F * close, .95F - .84F * close);
                 set(model.leftArm, -.92F - .28F * close, .52F * close, -.95F + .84F * close);
             }
             case FLIGHT_CAST -> {
-                float sweep = Mth.sin(Mth.PI * Mth.clamp(ClientArmPoseState.ageTicks(id) / 10F, 0, 1));
+                float sweep = Mth.sin(Mth.PI * Beats.between(ClientArmPoseState.ageTicks(id), 0, FlightMotion.CAST));
                 set(main, aimX + .35F - .55F * sweep, aimY, -.20F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, -.52F, -inward * .24F, .34F * inward);
             }
@@ -812,126 +815,125 @@ public final class PowerArmPoses {
     }
 
     /**
-     * Sonic Resonance's gestures. {@code main} is the casting arm and {@code off} the other; an arm swings outward with
-     * {@code z = -inward * k} (main) or {@code z = inward * k} (off), and turns in with {@code y = inward * k} (main) or
-     * {@code y = -inward * k} (off).
+     * Sonic Resonance's arms. Her body is {@link SonicMotion}, on the same beats; every move acts on the key press, so the
+     * arms are already most of the way there at age 0 (a move started before 0) and the drama comes after. Where both
+     * arms do the same thing, the other one is a little behind or a little different, never a mirror.
      */
     private static void sonic(PlayerModel<?> model, ArmPose pose, ModelPart main, ModelPart off, float inward,
                               float aimX, float aimY, float age, float ageInTicks) {
         switch (pose) {
             case SONIC_CRY -> {
-                // The voice goes out and the arms are thrown back by it, fists low and wide.
-                float snap = smooth(age / 2F), settle = smooth((age - 6F) / 3F);
-                float back = 1.0F * snap * (1 - .45F * settle), out = .58F * snap;
-                set(main, back, 0, -inward * out);
-                set(off, back, 0, inward * out);
+                // The voice goes out and the arms are thrown back by it, fists low and wide, the other a beat behind.
+                float out = move(age, -.8F, SonicMotion.VOICE, Ease.SNAP), late = move(age, -.4F, SonicMotion.VOICE + .6F, Ease.SNAP);
+                float settle = move(age, SonicMotion.THROWN, SonicMotion.STEADY + 2, Ease.SMOOTH);
+                set(main, 1.0F * out * (1 - .45F * settle), 0, -inward * .58F * out);
+                set(off, .9F * late * (1 - .45F * settle), 0, inward * .5F * late);
             }
             case SONIC_SCREAM -> {
-                // Braced further back and wider, shaking while the scream lasts.
-                float shake = Mth.sin(ageInTicks * 4.1F) * .05F, open = smooth(age / 3F);
-                set(main, (.8F + shake) * open, 0, -inward * (.85F - shake) * open);
-                set(off, (.8F - shake) * open, 0, inward * (.85F + shake) * open);
+                // Braced further back and wider, shaking while the scream lasts and pushed with each pulse.
+                float shake = Mth.sin(age * 4.1F) * .05F, open = move(age, -1, 2, Ease.SNAP);
+                float pulse = (float) Beats.wave(age, SonicMotion.PULSE, .06) * Beats.settled(age, 2);
+                set(main, (.8F + shake + pulse) * open, 0, -inward * (.85F - shake) * open);
+                set(off, (.72F - shake + pulse) * open, 0, inward * (.9F + shake) * open);
             }
             case SONIC_PLUCK -> {
-                // A hand flicks out past the aim as if plucking a string; the other hangs loose.
-                float flick = smooth(age / 2F), follow = smooth((age - 3F) / 5F);
+                // A hand flicks out past the aim as if plucking a string, then falls away; the other hangs loose.
+                float flick = move(age, -.6F, SonicMotion.FLICKED, Ease.SNAP), follow = move(age, SonicMotion.FLICKED + 1, 7, Ease.SMOOTH);
                 set(main, Mth.lerp(flick, -1.0F, aimX + .1F) + .25F * follow, aimY + Mth.lerp(flick, inward * .5F, -inward * .35F), -inward * .1F);
                 set(off, -.15F, 0, inward * .1F);
             }
             case SONIC_CLENCH -> {
-                // The arm out at the Note, the fist closing and drawing back as it breaks.
-                float pull = smooth((age - 2F) / 4F);
-                set(main, aimX + .4F * pull, aimY + inward * .1F * pull, 0);
-                set(off, -.25F, 0, inward * .15F);
+                // The arm out at the Note, the fist closing and wrenched back as it breaks.
+                float pull = move(age, 0, 2.5F, Ease.SNAP);
+                set(main, aimX + .45F * pull, aimY + inward * .12F * pull, 0);
+                set(off, -.25F + .15F * pull, 0, inward * .15F);
             }
             case SONIC_WALL -> {
                 // Both palms raised flat to the front, a little apart: holding the wall up.
-                float raise = smooth(age / 3F);
+                float raise = move(age, -1, 1.5F, Ease.SNAP);
                 set(main, Mth.lerp(raise, 0, aimX - .05F), aimY - inward * .26F * raise, 0);
-                set(off, Mth.lerp(raise, 0, aimX - .05F), aimY + inward * .26F * raise, 0);
+                set(off, Mth.lerp(raise, 0, aimX - .02F), aimY + inward * .3F * raise, 0);
             }
             case SONIC_SHOVE -> {
-                // Drawn in to the chest, then a two-handed shove straight along the aim.
-                float drive = smooth((age - 1F) / 2.5F);
+                // Drawn in to the chest, then a two-handed shove straight along the aim as she steps into it.
+                float drive = move(age, SonicMotion.DRAWN, SonicMotion.DRIVEN, Ease.DRIVE);
                 set(main, Mth.lerp(drive, -1.0F, aimX - .1F), aimY + Mth.lerp(drive, inward * .6F, -inward * .12F), 0);
-                set(off, Mth.lerp(drive, -1.0F, aimX - .1F), aimY + Mth.lerp(drive, -inward * .6F, inward * .12F), 0);
+                set(off, Mth.lerp(drive, -1.05F, aimX - .06F), aimY + Mth.lerp(drive, -inward * .6F, inward * .12F), 0);
             }
             case SONIC_VAULT -> {
                 // Flung up and out as the cry at the ground throws the body away.
-                float fling = smooth(age / 2F), settle = smooth((age - 8F) / 4F);
-                float up = -2.5F * fling * (1 - .3F * settle), out = .45F * fling;
-                set(main, up, 0, -inward * out);
-                set(off, up, 0, inward * out);
+                float fling = move(age, -.8F, 1.5F, Ease.SNAP), late = move(age, -.3F, 2, Ease.SNAP), settle = move(age, 8, 12, Ease.SMOOTH);
+                set(main, -2.5F * fling * (1 - .3F * settle), 0, -inward * .45F * fling);
+                set(off, -2.3F * late * (1 - .3F * settle), 0, inward * .5F * late);
             }
             case SONIC_DIVE -> {
                 // Pinned back along the body, streamlined for the plunge.
-                float flutter = Mth.sin(ageInTicks * 2.3F) * .03F;
+                float flutter = Mth.sin(age * 2.3F) * .03F;
                 set(main, .45F + flutter, 0, -inward * .08F);
-                set(off, .45F - flutter, 0, inward * .08F);
+                set(off, .5F - flutter, 0, inward * .1F);
             }
             case SONIC_GATHER -> {
-                // Raised wide, then drawn in to the chest as the Crescendo builds, trembling more as it fills.
-                float built = smooth(age / 60F), tremble = Mth.sin(ageInTicks * 3.3F) * .035F * built;
-                float x = Mth.lerp(built, -1.75F, -1.25F) + tremble, out = Mth.lerp(built, 1.0F, 0), in = .7F * built;
-                set(main, x, inward * in, -inward * out);
-                set(off, x - tremble * 2, -inward * in, inward * out);
+                // Raised wide, then drawn in to the chest as the Crescendo builds, trembling more as it fills. Raised to
+                // the front, an arm spreads with y, not z (z only spins it about its own length).
+                float built = move(age, 0, SonicMotion.BUILT, Ease.SMOOTH), tremble = Mth.sin(age * 3.3F) * .035F * built;
+                float x = Mth.lerp(built, -1.75F, -1.25F) + tremble;
+                set(main, x, inward * Mth.lerp(built, -.85F, .7F), 0);
+                set(off, x - .08F - tremble * 2, -inward * Mth.lerp(built, -.8F, .63F), 0);
             }
             case SONIC_RELEASE -> {
-                // Flung wide and back from the chest, the body open as everything goes out.
-                float fling = smooth(age / 2F), settle = smooth((age - 9F) / 6F);
-                float x = Mth.lerp(fling, -1.25F, .4F) * (1 - .6F * settle), out = 1.3F * fling * (1 - .5F * settle);
-                set(main, x, 0, -inward * out);
-                set(off, x, 0, inward * out);
+                // Flung wide and back from the chest, the body open as everything goes out; then they sink.
+                float fling = move(age, -.5F, SonicMotion.OUT, Ease.SNAP), late = move(age, 0, SonicMotion.OUT + .5F, Ease.SNAP);
+                float settle = move(age, 5, 12, Ease.SMOOTH);
+                set(main, Mth.lerp(fling, -1.25F, .4F) * (1 - .6F * settle), 0, -inward * 1.3F * fling * (1 - .5F * settle));
+                set(off, Mth.lerp(late, -1.25F, .35F) * (1 - .6F * settle), 0, inward * 1.2F * late * (1 - .5F * settle));
             }
             case SONIC_CUP -> {
                 // A hand cupped at the mouth to put the whole voice through one point.
-                float lift = smooth(age / 3F);
+                float lift = move(age, -1, 1.2F, Ease.SNAP);
                 set(main, -2.05F * lift, inward * .55F * lift, 0);
                 set(off, .2F, 0, inward * .12F);
             }
             case SONIC_SNAP -> {
-                // A hand raised beside the head, then a snap forward at the point.
-                float raise = smooth(age / 2.5F), snap = smooth((age - 3F) / 2F);
-                set(main, Mth.lerp(snap, -2.7F * raise, aimX), Mth.lerp(snap, -inward * .15F, aimY), 0);
+                // A hand up beside the head snaps forward at the point, and follows through.
+                float snap = move(age, 0, SonicMotion.FLICKED, Ease.DRIVE), follow = move(age, SonicMotion.FLICKED, 6, Ease.SMOOTH);
+                set(main, Mth.lerp(snap, -2.7F, aimX) + .2F * follow, Mth.lerp(snap, -inward * .15F, aimY), 0);
                 set(off, -.2F, 0, inward * .12F);
             }
             case SONIC_HOWL -> {
                 // Arms flung low and wide, hands open, shaking with the howl.
-                float spread = smooth(age / 3F), shake = Mth.sin(ageInTicks * 3.7F) * .04F;
+                float spread = move(age, -1, 1.5F, Ease.SNAP), shake = Mth.sin(age * 3.7F) * .04F;
                 set(main, -.35F * spread + shake, 0, -inward * (1.0F * spread - shake));
-                set(off, -.35F * spread - shake, 0, inward * (1.0F * spread + shake));
+                set(off, -.3F * spread - shake, 0, inward * (1.05F * spread + shake));
             }
             case SONIC_LISTEN -> {
-                // A hand to the ear; the other held out flat, feeling for the echo.
-                float lift = smooth(age / 4F);
+                // A hand to the ear; the other held out flat a moment later, feeling for the echo.
+                float lift = move(age, 0, 3, Ease.SMOOTH), feel = move(age, 1, 4, Ease.SMOOTH);
                 set(main, -2.6F * lift, 0, inward * .3F * lift);
-                set(off, -1.2F * lift, 0, inward * .7F * lift);
+                set(off, -.95F * feel, 0, inward * .5F * feel);
             }
             case SONIC_HUM -> {
-                // Arms crossed over the chest, rising and falling with a low hum.
-                float breath = Mth.sin(ageInTicks * .35F) * .04F, cross = smooth(age / 4F);
+                // Arms crossed over the chest, rising and falling with the low hum and her breath.
+                float breath = (float) Beats.wave(age, 18, .04), cross = move(age, 0, 3, Ease.SMOOTH), under = move(age, .5F, 3.5F, Ease.SMOOTH);
                 set(main, (-1.05F + breath) * cross, inward * .85F * cross, 0);
-                set(off, (-1.25F - breath) * cross, -inward * .85F * cross, 0);
+                set(off, (-1.25F - breath) * under, -inward * .85F * under, 0);
             }
             case SONIC_HUSH -> {
-                // A finger to the lips; the other hand held low, palm down, quieting the air.
-                float lift = smooth(age / 4F);
+                // A finger to the lips; the other hand settles low, palm down, quieting the air.
+                float lift = move(age, 0, 3, Ease.SMOOTH), low = move(age, 1, 4, Ease.SMOOTH);
                 set(main, -2.0F * lift, inward * .5F * lift, 0);
-                set(off, -.55F * lift, 0, inward * .45F * lift);
+                set(off, -.55F * low, 0, inward * .45F * low);
             }
             case SONIC_CONDUCT -> {
-                // A conductor's raised hands, then four downbeats as the waves stack, held up for the burst.
-                float raise = smooth(age / 4F);
-                float beat = age < 4 || age > 20 ? 0 : Mth.sin(((age - 4F) % 4F) / 4F * Mth.PI);
-                float x = -2.55F * raise + 1.3F * beat;
-                set(main, x, 0, -inward * .3F);
-                set(off, x + .1F, 0, inward * .3F);
+                // A conductor's raised hands, then four downbeats as the waves stack, the other hand half a tick behind.
+                float raise = move(age, 0, SonicMotion.RAISED, Ease.SMOOTH);
+                set(main, -2.55F * raise + 1.3F * SonicMotion.downbeat(age), 0, -inward * .3F);
+                set(off, -2.45F * raise + 1.2F * SonicMotion.downbeat(age - .5F), 0, inward * .3F);
             }
             case SONIC_SING -> {
-                // Arms opened in song, palms up, swaying with the hymn.
-                float open = smooth(age / 5F), sway = Mth.sin(ageInTicks * .25F) * .06F;
+                // Arms opened in song, palms up, swaying with her weight.
+                float open = move(age, 0, 5, Ease.SMOOTH), sway = (float) Beats.wave(age, SonicMotion.SWAY, .06);
                 set(main, -1.1F * open + sway, -inward * .2F * open, -inward * .8F * open);
-                set(off, -1.1F * open - sway, inward * .2F * open, inward * .8F * open);
+                set(off, -1.05F * open - sway, inward * .2F * open, inward * .85F * open);
             }
             default -> { }
         }

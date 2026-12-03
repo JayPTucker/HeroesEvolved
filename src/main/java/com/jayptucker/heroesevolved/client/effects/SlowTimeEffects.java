@@ -159,28 +159,41 @@ public final class SlowTimeEffects {
     // The ground lifts
     // ------------------------------------------------------------------
 
-    /** As time bends, the ground under whoever bent it lifts round their feet, once per field. */
+    /** As time bends, the ground under whoever bent it lifts round their feet, once per field (a scene's field too). */
     private static void greet(int detail) {
         Set<Integer> owners = new HashSet<>();
         for (TimeFlowPayload.Field field : ClientTimeFlow.fields()) {
             owners.add(field.owner());
             if (GREETED.contains(field.owner()) || !(world.getEntity(field.owner()) instanceof Entity owner)) continue;
             GREETED.add(field.owner());
-            if (owner.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 48 * 48) continue;
-            int count = detail == 2 ? 36 : detail == 1 ? 18 : 8;
-            for (int i = 0; i < count; i++) {
-                double angle = RANDOM.nextDouble() * Mth.TWO_PI, reach = 0.4 + RANDOM.nextDouble() * 2.6;
-                Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-                BlockPos ground = ground(Mth.floor(owner.getX() + out.x * reach), Mth.floor(owner.getY()), Mth.floor(owner.getZ() + out.z * reach));
-                if (ground == null) continue;
-                Vec3 at = top(ground, owner.getX() + out.x * reach, owner.getZ() + out.z * reach);
-                float rate = ClientTimeFlow.rate(at);
-                if (rate <= 0) at = at.add(0, 0.1 + RANDOM.nextDouble() * 1.3, 0);
-                Vec3 lift = out.scale(0.02 + RANDOM.nextDouble() * 0.04).add(0, 0.12 + RANDOM.nextDouble() * 0.22, 0);
-                spawn(at, lift, ground, 40 + RANDOM.nextInt(30), 0.45F, 0.8F + RANDOM.nextFloat() * 0.6F, false);
-            }
+            lift(owner.position(), detail);
+        }
+        Vec3 scene = ClientTimeFlow.scene();
+        if (scene != null) {
+            owners.add(SCENE);
+            if (GREETED.add(SCENE)) lift(scene, detail);
         }
         GREETED.retainAll(owners);
+    }
+
+    /** Stands in for a scene's field among the owners greeted. */
+    private static final int SCENE = Integer.MIN_VALUE;
+
+    /** Chips of the ground burst up round {@code feet} and hang there. */
+    private static void lift(Vec3 feet, int detail) {
+        if (feet.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 48 * 48) return;
+        int count = detail == 2 ? 36 : detail == 1 ? 18 : 8;
+        for (int i = 0; i < count; i++) {
+            double angle = RANDOM.nextDouble() * Mth.TWO_PI, reach = 0.4 + RANDOM.nextDouble() * 2.6;
+            Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+            BlockPos ground = ground(Mth.floor(feet.x + out.x * reach), Mth.floor(feet.y), Mth.floor(feet.z + out.z * reach));
+            if (ground == null) continue;
+            Vec3 at = top(ground, feet.x + out.x * reach, feet.z + out.z * reach);
+            float rate = ClientTimeFlow.rate(at);
+            if (rate <= 0) at = at.add(0, 0.1 + RANDOM.nextDouble() * 1.3, 0);
+            Vec3 lift = out.scale(0.02 + RANDOM.nextDouble() * 0.04).add(0, 0.12 + RANDOM.nextDouble() * 0.22, 0);
+            spawn(at, lift, ground, 40 + RANDOM.nextInt(30), 0.45F, 0.8F + RANDOM.nextFloat() * 0.6F, false);
+        }
     }
 
     /** Fine chips of the ground rise and hang round the camera while time is bent: a little dust caught between moments. */

@@ -19,7 +19,8 @@ import java.util.Collection;
 /**
  * {@code /lastday ready}: anyone in the Last Day's lobby says they are ready to go out (the chat button runs it).
  * {@code /lastday go}: once the ready ones have waited long enough, go out without whoever hasn't readied.
- * {@code /heroesevolved prologue replay|skip <players>} and {@code /heroesevolved prologue jump <phase> [ticks]}: for
+ * {@code /heroesevolved prologue replay|skip <players>}, {@code /heroesevolved prologue snatch <player>} (Sylar comes for them
+ * now) and {@code /heroesevolved prologue jump <phase> [ticks]}: for
  * admins and previews.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -36,7 +37,14 @@ public final class PrologueCommands {
                 .then(Commands.literal("go").executes(context -> {
                     PrologueService.goWithout(context.getSource().getPlayerOrException());
                     return 1;
-                })));
+                }))
+                // Answering Guynorman at the market (the chat buttons run it).
+                .then(Commands.literal("reply").then(Commands.argument("choice",
+                        com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, LastDayFamily.REPLIES.length)).executes(context -> {
+                    PrologueService.reply(context.getSource().getPlayerOrException(),
+                            com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "choice"));
+                    return 1;
+                }))));
         event.getDispatcher().register(Commands.literal("heroesevolved")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("prologue")
@@ -44,9 +52,11 @@ public final class PrologueCommands {
                                 .executes(context -> replay(context.getSource(), EntityArgument.getPlayers(context, "targets")))))
                         .then(Commands.literal("skip").then(Commands.argument("targets", EntityArgument.players())
                                 .executes(context -> skip(context.getSource(), EntityArgument.getPlayers(context, "targets")))))
+                        .then(Commands.literal("snatch").then(Commands.argument("target", EntityArgument.player())
+                                .executes(context -> snatch(context.getSource(), EntityArgument.getPlayer(context, "target")))))
                         .then(Commands.literal("jump").then(Commands.argument("phase", StringArgumentType.word())
                                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                        new String[] {"evening", "light", "safe", "noah", "pods"}, builder))
+                                        new String[] {"evening", "light", "wave", "fight", "crater", "breach", "finale", "pods"}, builder))
                                 .executes(context -> jump(context.getSource(), StringArgumentType.getString(context, "phase"), 0))
                                 .then(Commands.argument("ticks", IntegerArgumentType.integer(0))
                                         .executes(context -> jump(context.getSource(), StringArgumentType.getString(context, "phase"),
@@ -78,6 +88,17 @@ public final class PrologueCommands {
         int count = done;
         source.sendSuccess(() -> Component.literal("Woke " + count + " player(s) in the bunker."), true);
         return done;
+    }
+
+    /** Sylar breaks off from the fight for {@code target} now (once a day, at a moment the fight can be held). */
+    private static int snatch(CommandSourceStack source, net.minecraft.server.level.ServerPlayer target) {
+        if (!PrologueService.snatch(target)) {
+            source.sendFailure(Component.literal("Sylar can't come for them now: once a day, while the light is up and the fight can"
+                    + " be held (the plaza passes, after Peter pulls free of the wall, or once the fight is over)."));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Sylar comes for " + target.getGameProfile().getName() + "."), true);
+        return 1;
     }
 
     private static int jump(CommandSourceStack source, String phase, int ticks) {

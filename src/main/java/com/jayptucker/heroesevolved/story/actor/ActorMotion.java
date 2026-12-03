@@ -1,0 +1,447 @@
+package com.jayptucker.heroesevolved.story.actor;
+
+import com.jayptucker.heroesevolved.motion.Beats;
+import com.jayptucker.heroesevolved.motion.Beats.Ease;
+import com.jayptucker.heroesevolved.motion.BodyPose;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * How a story actor's whole body moves in each {@link Pose}, on the shared rig ({@code motion/BodyPose}): the arms, legs
+ * and head as model angles, and the waist, hips and feet as a {@link BodyPose}, at any age in ticks since the pose began.
+ * {@code StoryActorRenderer} draws it and blends from the pose before ({@link #blend}), so nothing pops.
+ *
+ * <p>Moves follow the animation skill: the body leads and the arm arrives last, a wind-up, a snap and a held shape that
+ * look nothing alike, overshoot and settle, and a held pose that breathes. A fight's strike is set on the very tick the
+ * script lands it, so its wind-up is a pose of its own ({@link Pose#WIND}) a few ticks before.
+ *
+ * <p>A frame is a flat array (so two can be blended number by number): how much of vanilla's arms and legs to replace,
+ * the four limbs' angles, the head's nod and turn on top of where the actor looks, whether each arm aims along that look,
+ * the body pose, how far the whole model drops (kneeling), how far it is laid back (on the ground, 0 to 1), and how far
+ * each knee folds (the actor model draws a bent leg as thigh and shin, {@code StoryActorRenderer}).
+ */
+public final class ActorMotion {
+    public static final int ARMS = 0, LEGS = 1, RIGHT_ARM = 2, LEFT_ARM = 5, RIGHT_LEG = 8, LEFT_LEG = 11, HEAD = 14,
+            AIM_RIGHT = 16, AIM_LEFT = 17, BODY = 18, DROP = BODY + BodyPose.SIZE, LAID = DROP + 1, KNEES = LAID + 1,
+            SIZE = KNEES + 2;
+
+    private static final float PI = (float) Math.PI, HALF = PI / 2;
+    /**
+     * One knee down, on real knees: the back thigh nearly straight down with its shin folded flat behind it on the road,
+     * the front thigh well forward with its shin upright and the foot planted, and the hips dropped to match. In model
+     * pixels (thigh and shin 6 each, 4 thick): the back knee puts the hips 6 cos(back) + 2 up, the front thigh is then
+     * acos((hips - 6) / 6) forward, and the drop is what is left of the standing 12, at 0.9375/16 of a block a pixel.
+     */
+    private static final float KNEE_BACK = .15F, FOLD_BACK = HALF - KNEE_BACK, KNEE_FRONT = -1.243F, FOLD_FRONT = 1.243F,
+            KNEE_DROP = .238F;
+
+    private ActorMotion() {}
+
+    /** A frame being built: everything vanilla's until a part is set. */
+    static final class Shape {
+        final float[] v = new float[SIZE];
+
+        Shape() { System.arraycopy(BodyPose.NONE.values(), 0, v, BODY, BodyPose.SIZE); }
+
+        Shape copy() { Shape s = new Shape(); System.arraycopy(v, 0, s.v, 0, SIZE); return s; }
+
+        Shape arms(float rx, float ry, float rz, float lx, float ly, float lz) {
+            v[ARMS] = 1;
+            v[RIGHT_ARM] = rx; v[RIGHT_ARM + 1] = ry; v[RIGHT_ARM + 2] = rz;
+            v[LEFT_ARM] = lx; v[LEFT_ARM + 1] = ly; v[LEFT_ARM + 2] = lz;
+            return this;
+        }
+
+        Shape legs(float rx, float rz, float lx, float lz) {
+            v[LEGS] = 1;
+            v[RIGHT_LEG] = rx; v[RIGHT_LEG + 2] = rz;
+            v[LEFT_LEG] = lx; v[LEFT_LEG + 2] = lz;
+            return this;
+        }
+
+        /** The chin dropped by {@code nod} degrees (raised when negative) and the face turned {@code turn} degrees, on top of the look. */
+        Shape head(float nod, float turn) { v[HEAD] = (float) Math.toRadians(nod); v[HEAD + 1] = (float) Math.toRadians(turn); return this; }
+
+        Shape aim(float right, float left) { v[AIM_RIGHT] = right; v[AIM_LEFT] = left; return this; }
+
+        Shape body(BodyPose pose) { System.arraycopy(pose.values(), 0, v, BODY, BodyPose.SIZE); return this; }
+
+        Shape drop(float blocks) { v[DROP] = blocks; return this; }
+
+        Shape laid(float k) { v[LAID] = k; return this; }
+
+        /** How far each knee folds the shin back from straight, in radians. */
+        Shape knees(float right, float left) { v[KNEES] = right; v[KNEES + 1] = left; return this; }
+
+        /** Adds to one number: for the waves that keep a held shape alive. */
+        Shape add(int i, float by) { v[i] += by; return this; }
+    }
+
+    /** A pose's frames at ages in ticks, eased between, like {@link Beats} for the whole body. */
+    private static final class Track {
+        private record Key(float age, float[] frame, Ease ease) {}
+        private final List<Key> keys = new ArrayList<>();
+
+        Track(Shape first) { keys.add(new Key(0, first.v, Ease.SMOOTH)); }
+
+        Track to(float age, Shape shape, Ease ease) { keys.add(new Key(age, shape.v, ease)); return this; }
+
+        float[] at(float age) {
+            for (int i = 1; i < keys.size(); i++) {
+                Key to = keys.get(i);
+                if (age >= to.age) continue;
+                Key from = keys.get(i - 1);
+                return lerp(from.frame, to.frame, Beats.ease(to.ease, Beats.between(age, from.age, to.age)));
+            }
+            return keys.getLast().frame.clone();
+        }
+    }
+
+    static float[] lerp(float[] a, float[] b, float k) {
+        float[] out = new float[SIZE];
+        for (int i = 0; i < SIZE; i++) out[i] = a[i] + (b[i] - a[i]) * k;
+        return out;
+    }
+
+    private static Shape shape() { return new Shape(); }
+
+    private static float wave(float age, float period, double size) { return (float) Beats.wave(age, period, size); }
+
+    // ------------------------------------------------------------------
+    // The poses
+    // ------------------------------------------------------------------
+
+    private static final Map<Pose, Track> TRACKS = new EnumMap<>(Pose.class);
+
+    /** The arms hanging easy, for poses that only use the body. */
+    private static Shape easy() { return shape().arms(.05F, 0, .06F, .05F, 0, -.06F); }
+
+    static {
+        // On the ground ---------------------------------------------------------------------------------------------
+
+        // A neighbour's hello: the weight goes onto one hip, the hand comes up beside the head (the arm last), and waves.
+        // Raised past the shoulder, the arm's roll turns round: a negative roll keeps the hand out to the side, where a
+        // positive one (outward for a hanging arm) swings it across the face.
+        TRACKS.put(Pose.WAVE, new Track(shape().arms(-.4F, 0, .1F, .05F, 0, -.06F)
+                .body(BodyPose.torso(2, -6, 0).stand(.5, 0, .5, 0)).head(-4, 0))
+                .to(3, shape().arms(-2.6F, -.1F, -.34F, .1F, 0, -.1F)
+                        .body(BodyPose.torso(-3, 8, -5).hips(.8, 0).stand(1, -.5, .5, .5)).head(-6, 0), Ease.SNAP)
+                .to(5, shape().arms(-2.5F, -.1F, -.26F, .1F, 0, -.1F)
+                        .body(BodyPose.torso(-2, 7, -4).hips(.6, 0).stand(1, -.5, .5, .5)).head(-5, 0), Ease.SMOOTH));
+        // Talking: one hand then the other turns over as he makes a point; a little lean in.
+        TRACKS.put(Pose.TALK, new Track(shape().arms(-.5F, -.25F, .08F, -.3F, .3F, -.06F)
+                .body(BodyPose.torso(4, 5, 0)).head(0, 0))
+                .to(5, shape().arms(-.62F, -.3F, .1F, -.35F, .32F, -.06F).body(BodyPose.torso(5, 6, 0)).head(2, 0), Ease.SMOOTH));
+        // Something shook the building: a flinch (shoulders up, hands half raised, the body jerks back), then frozen,
+        // eyes up, listening.
+        TRACKS.put(Pose.STARTLE, new Track(shape().arms(-1.15F, -.35F, .4F, -1.05F, .4F, -.4F)
+                .body(BodyPose.torso(-10, -12, 0).hips(0, -1.2).stand(1.5, -1.5, 1.5, 2)).head(-14, 11))
+                .to(4, shape().arms(-.85F, -.3F, .3F, -.8F, .32F, -.3F)
+                        .body(BodyPose.torso(-4, -6, 0).hips(0, -.6).stand(1.5, -1, 1.5, 1.5)).head(-16, 6), Ease.SMOOTH));
+        // Pointing up the avenue, the body turned after the arm's line.
+        TRACKS.put(Pose.POINT, new Track(shape().arms(-1.2F, 0, .2F, -.2F, 0, -.1F).aim(1, 0)
+                .body(BodyPose.torso(2, 4, 0).stand(1, -1, 1, 1)))
+                .to(3, shape().arms(-HALF, -.05F, 0, -.3F, .2F, -.12F).aim(1, 0)
+                        .body(BodyPose.torso(6, 18, 0).aim(1, 0).hips(0, .6).stand(1.5, -2.5, 1, 2)), Ease.SNAP));
+        // Both hands out to him, palms up, leaning in, the shoulders catching with each sob.
+        TRACKS.put(Pose.PLEAD, new Track(shape().arms(-1.05F, -.3F, 0, -1.05F, .3F, 0)
+                .body(BodyPose.torso(12, 0, 0).hips(0, .8).stand(1, -2, 1, 2.5)).head(-10, 0)));
+        // The shove: drawn in, then everything driven through both palms on a long step.
+        TRACKS.put(Pose.SHOVE, new Track(shape().arms(-1.0F, -.2F, 0, -1.0F, .2F, 0)
+                .body(BodyPose.torso(-6, 0, 0).hips(0, -1).stand(1, -1.5, 1, 1)))
+                .to(3, shape().arms(-1.62F, -.12F, 0, -1.62F, .12F, 0)
+                        .body(BodyPose.torso(18, 0, 0).hips(0, 3).stand(1.2, -4.5, 1.2, 3.5)).head(-6, 0), Ease.DRIVE)
+                .to(7, shape().arms(-1.5F, -.12F, 0, -1.5F, .12F, 0)
+                        .body(BodyPose.torso(14, 0, 0).hips(0, 2.4).stand(1.2, -4.5, 1.2, 3.5)).head(-4, 0), Ease.SMOOTH));
+        // The stun gun held out along his look, bladed behind it, the other hand under the grip.
+        TRACKS.put(Pose.AIM, new Track(shape().arms(-1.1F, -.06F, 0, -1.0F, .5F, 0).aim(1, 1)
+                .body(BodyPose.torso(2, 4, 0).aim(1, 1).stand(1.2, -2, 1.2, 2)))
+                .to(4, shape().arms(-HALF, -.06F, 0, -HALF + .1F, .5F, 0).aim(1, 1)
+                        .body(BodyPose.torso(5, 14, 0).aim(1, 1).hips(0, .5).stand(1.5, -3.5, 1.5, 3)), Ease.SNAP));
+        // Holding someone by the shoulders (or taking hold of Sylar in the air).
+        TRACKS.put(Pose.REACH, new Track(shape().arms(-1.2F, .2F, 0, -1.2F, -.2F, 0).body(BodyPose.torso(6, 0, 0)))
+                .to(3, shape().arms(-1.4F, .3F, 0, -1.4F, -.3F, 0).body(BodyPose.torso(14, 0, 0).hips(0, 1.2)).head(4, 0), Ease.SNAP));
+        // One palm laid flat on the glass, leaning on it, head bowed.
+        TRACKS.put(Pose.HAND_ON_GLASS, new Track(shape().arms(-1.45F, -.05F, 0, .1F, 0, -.05F)
+                .body(BodyPose.torso(8, 10, 0).hips(0, .6).stand(1, -2.5, 1, 2)).head(8, 0)));
+        // Down on one knee, doubled over: the front foot planted ahead, the back leg folded under him to the knee.
+        TRACKS.put(Pose.KNEEL, new Track(shape().arms(-.6F, 0, .3F, -.6F, 0, -.3F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(20, 0, 0)).head(24, 0).drop(KNEE_DROP)));
+        // Ted: on his knees, arms flung out, arched back with what is coming up through him.
+        TRACKS.put(Pose.GLOW, new Track(shape().arms(-.3F, 0, 1.25F, -.3F, 0, -1.25F).legs(-1.45F, 0, -.05F, 0)
+                .body(BodyPose.torso(-14, 0, 0)).head(-38, 0).drop(.42F)));
+        // The left wrist brought up across the chest, the right hand pulling the cuff back, head bowed to read it.
+        TRACKS.put(Pose.WATCH, new Track(shape().arms(-1.1F, -.35F, 0, -1.35F, .55F, .1F)
+                .body(BodyPose.torso(6, -8, 0)).head(30, 11)));
+        // Shut in a pod: palms on the glass in front, no higher than the waist (the hands must stay inside it).
+        TRACKS.put(Pose.SEALED, new Track(shape().arms(-.47F, -.18F, 0, -.47F, .18F, 0).body(BodyPose.torso(3, 0, 0)).head(-7, 0)));
+        // Pinned on his back under the slab: one hand pushing at it, the other reaching up, the head lifted to see.
+        TRACKS.put(Pose.PINNED, new Track(shape().arms(-2.3F, .1F, .25F, -.55F, 0, -.5F).head(-20, 0).laid(1)));
+        // Lying still under the stone, the head fallen to one side.
+        TRACKS.put(Pose.DEAD, new Track(shape().arms(.1F, 0, .55F, -.25F, 0, -.18F).legs(.05F, .08F, -.05F, -.1F)
+                .head(0, 43).laid(1)));
+        // A child sitting in the road by her mother, knees up, hands over her face, folded over and shaking with sobs.
+        TRACKS.put(Pose.CRY, new Track(shape().arms(-2.05F, .55F, 0, -2.05F, -.55F, 0).legs(-1.4F, .12F, -1.4F, -.12F)
+                .body(BodyPose.torso(24, 0, 0)).head(30, 0).drop(.6F)));
+        // In someone's arms: hers round their neck, her knees drawn up, her face in their shoulder.
+        TRACKS.put(Pose.CLING, new Track(shape().arms(-2.6F, -.55F, .1F, -2.6F, .55F, -.1F).legs(-1.1F, .1F, -.9F, -.1F)
+                .body(BodyPose.torso(14, 0, 0)).head(20, 20)));
+
+        // In the air ------------------------------------------------------------------------------------------------
+
+        // Held up by his own power: arms a little out, legs hanging and drifting, the chest rising.
+        TRACKS.put(Pose.HOVER, new Track(shape().arms(-.15F, 0, .35F, -.15F, 0, -.35F).legs(.12F, .05F, -.05F, -.05F)
+                .body(BodyPose.torso(4, 0, 0))));
+        // Lying along the line of flight (the renderer turns the body): fist first, the other arm back, the head up.
+        TRACKS.put(Pose.FLY, new Track(shape().arms(-PI + .1F, 0, .05F, .2F, 0, -.12F).legs(.04F, .02F, -.04F, -.02F).head(-62, 0)));
+        // The wind-up before a blow: the body turned away, the striking arm drawn back, the other up as a guard, the eyes
+        // never leaving the target.
+        TRACKS.put(Pose.WIND, new Track(shape().arms(.2F, 0, .35F, -.9F, .25F, 0).legs(.2F, .05F, -.25F, -.05F)
+                .body(BodyPose.torso(-4, -20, 0)))
+                .to(5, shape().arms(.75F, .1F, .55F, -1.05F, .35F, 0).legs(.3F, .08F, -.35F, -.05F)
+                        .body(BodyPose.torso(-8, -38, 4)).head(4, 0), Ease.SMOOTH));
+        // The blow: the hips and shoulders whip round, the arm arrives last, a tenth past its line, and the other is
+        // flung back; then held, still turned into it.
+        TRACKS.put(Pose.STRIKE, new Track(shape().arms(-HALF - .2F, 0, -.05F, .7F, 0, -.5F).aim(1, 0).legs(.45F, .1F, -.35F, -.05F)
+                .body(BodyPose.torso(12, 34, 0).aim(1, 0)).head(-4, 0))
+                .to(3, shape().arms(-HALF, 0, 0, .55F, 0, -.45F).aim(1, 0).legs(.3F, .05F, -.25F, -.05F)
+                        .body(BodyPose.torso(9, 26, 0).aim(1, 0)), Ease.SMOOTH));
+        // Thrown end over end (the renderer spins the body): limbs flung wide.
+        TRACKS.put(Pose.TUMBLE, new Track(shape().arms(0, 0, 2.3F, 0, 0, -2.3F).legs(0, .5F, 0, -.5F).head(23, 0)));
+        // Sylar's grip across the sky: the hand out at whoever he holds, fingers clawed, leaning back against the weight
+        // of it, the other arm braced low.
+        TRACKS.put(Pose.GRIP, new Track(shape().arms(-HALF, 0, 0, .35F, 0, -.4F).aim(1, 0).legs(.25F, .05F, -.15F, -.05F)
+                .body(BodyPose.torso(-6, 22, 0).aim(1, 0)).head(-6, 0))
+                .to(6, shape().arms(-HALF, 0, 0, .5F, 0, -.55F).aim(1, 0).legs(.35F, .05F, -.2F, -.05F)
+                        .body(BodyPose.torso(-12, 28, -6).aim(1, 0)).head(-8, 0), Ease.SMOOTH));
+        // The hurl: whatever he held is flung away with the whole body, the hand sweeping across and open.
+        TRACKS.put(Pose.THROW, new Track(shape().arms(-1.2F, .9F, 0, .3F, 0, -.5F).legs(.3F, .05F, -.3F, -.05F)
+                .body(BodyPose.torso(-6, 32, 0)).head(-6, 0))
+                .to(3, shape().arms(-1.75F, -.95F, .45F, .7F, 0, -.7F).legs(-.35F, .1F, .4F, -.05F)
+                        .body(BodyPose.torso(16, -42, 8)).head(4, -11), Ease.DRIVE)
+                .to(9, shape().arms(-1.5F, -.8F, .35F, .55F, 0, -.6F).legs(-.25F, .08F, .3F, -.05F)
+                        .body(BodyPose.torso(12, -34, 6)).head(2, -6), Ease.SMOOTH));
+        // Peter's lightning: both palms driven out along his look, the chest behind them, the legs flung back.
+        TRACKS.put(Pose.BOLT, new Track(shape().arms(-HALF - .15F, -.15F, 0, -HALF - .15F, .15F, 0).aim(1, 1).legs(.55F, .05F, .4F, -.05F)
+                .body(BodyPose.torso(16, 6, 0).aim(1, 1)).head(-6, 0))
+                .to(4, shape().arms(-HALF, -.12F, 0, -HALF, .12F, 0).aim(1, 1).legs(.4F, .05F, .3F, -.05F)
+                        .body(BodyPose.torso(10, 4, 0).aim(1, 1)).head(-2, 0), Ease.SMOOTH));
+        // A blow taken: folded back round it, head snapped back, arms flung; then coming back to himself.
+        TRACKS.put(Pose.HIT, new Track(shape().arms(.6F, 0, 1.2F, .4F, 0, -1.1F).legs(-.6F, .15F, -.3F, -.1F)
+                .body(BodyPose.torso(-28, -14, 10)).head(-28, 17))
+                .to(10, shape().arms(.1F, 0, .55F, .05F, 0, -.5F).legs(-.2F, .1F, -.05F, -.05F)
+                        .body(BodyPose.torso(-6, -4, 3)).head(-6, 0), Ease.SMOOTH));
+        // Both fists raised over the head, arched, then hammered down with the whole body behind them.
+        TRACKS.put(Pose.SLAM, new Track(shape().arms(-2.9F, .1F, .25F, -2.9F, -.1F, -.25F).legs(.3F, .05F, .2F, -.05F)
+                .body(BodyPose.torso(-16, 0, 0)).head(-10, 0))
+                .to(5, shape().arms(-2.95F, .1F, .2F, -2.95F, -.1F, -.2F).legs(.4F, .05F, .3F, -.05F)
+                        .body(BodyPose.torso(-22, 0, 0)).head(-12, 0), Ease.SMOOTH)
+                .to(8, shape().arms(-.75F, .15F, .1F, -.75F, -.15F, -.1F).legs(-.2F, .05F, -.1F, -.05F)
+                        .body(BodyPose.torso(36, 0, 0)).head(14, 0), Ease.DRIVE)
+                .to(14, shape().arms(-.85F, .15F, .1F, -.85F, -.15F, -.1F).legs(-.1F, .05F, -.05F, -.05F)
+                        .body(BodyPose.torso(30, 0, 0)).head(10, 0), Ease.SMOOTH));
+        // Smashed into the road and lying spread in the crater (the renderer lays the body down).
+        TRACKS.put(Pose.CRATER, new Track(shape().arms(-.2F, 0, 1.35F, -.4F, 0, -1.2F).legs(.05F, .3F, -.05F, -.25F)
+                .head(-10, 29).laid(1)));
+        // Lifted out of it by his own power: drawn up off the ground, limp and head hung, then the head comes up last.
+        TRACKS.put(Pose.RISE, new Track(shape().arms(-.2F, 0, 1.2F, -.4F, 0, -1.1F).legs(.05F, .2F, -.05F, -.2F)
+                .head(20, 23).laid(1))
+                .to(14, shape().arms(.2F, 0, .55F, .2F, 0, -.55F).legs(.15F, .05F, .1F, -.05F)
+                        .body(BodyPose.torso(10, 0, 0)).head(26, 0), Ease.SMOOTH)
+                .to(20, shape().arms(.15F, 0, .7F, .15F, 0, -.7F).legs(.1F, .05F, .05F, -.05F)
+                        .body(BodyPose.torso(-4, 0, 0)).head(-8, 0), Ease.SNAP));
+
+        // The Last Day's ending ------------------------------------------------------------------------------------
+
+        // Peter on one knee in front of the breach, both hands up against the blast: the body drops onto the back knee,
+        // leans into it, and the hands drive out and up last; then he holds it, shaking.
+        TRACKS.put(Pose.HOLD_BACK, new Track(shape().arms(-1.3F, -.1F, .15F, -1.2F, .1F, -.15F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(6, 0, 0)).head(-6, 0).drop(KNEE_DROP))
+                .to(6, shape().arms(-1.6F, -.15F, .1F, -1.5F, .15F, -.1F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                        .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(18, 0, 0)).head(-18, 0).drop(KNEE_DROP), Ease.SMOOTH)
+                .to(10, shape().arms(-2.1F, -.18F, 0, -2.0F, .18F, 0).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                        .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(16, 0, 0)).head(-16, 0).drop(KNEE_DROP), Ease.DRIVE));
+        // Up off the knee, spent: a hand on the knee, the weight pushed up through it, still bent over.
+        TRACKS.put(Pose.STAND_UP, new Track(shape().arms(-.6F, 0, .1F, -.2F, 0, -.15F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(26, 0, 0)).head(14, 0).drop(KNEE_DROP))
+                .to(14, shape().arms(-.5F, 0, .1F, .05F, 0, -.12F).legs(-.8F, .1F, .2F, -.05F).knees(.8F, .95F)
+                        .body(BodyPose.torso(30, 0, 0)).head(10, 0).drop(.107F), Ease.SMOOTH)
+                .to(26, shape().arms(.05F, 0, .12F, .1F, 0, -.12F).legs(.05F, .05F, -.05F, -.05F)
+                        .body(BodyPose.torso(16, 0, 0)).head(-4, 0), Ease.SMOOTH));
+        // Stumbling for the breach, one hand reaching out for it, the other arm hanging, bent over.
+        TRACKS.put(Pose.STAGGER, new Track(shape().arms(-1.0F, -.1F, .1F, .2F, 0, -.15F)
+                .body(BodyPose.torso(20, 0, 0)).head(-10, 0))
+                .to(12, shape().arms(-1.45F, -.05F, .05F, .3F, 0, -.18F)
+                        .body(BodyPose.torso(16, 0, 0)).head(-14, 0), Ease.SMOOTH));
+        // The blade goes in from behind: thrown up onto the toes, back arched, arms flung out, head back.
+        TRACKS.put(Pose.IMPALED, new Track(shape().arms(-.5F, 0, .5F, -.5F, 0, -.5F).legs(.1F, .05F, -.1F, -.05F)
+                .body(BodyPose.torso(-22, 0, 0)).head(-34, 0))
+                .to(6, shape().arms(-.35F, 0, .6F, -.35F, 0, -.6F).legs(.15F, .05F, -.05F, -.05F)
+                        .body(BodyPose.torso(-16, 0, 0)).head(-24, 0), Ease.SMOOTH));
+        // Hung on the sword: folded over it, everything hanging.
+        TRACKS.put(Pose.LIMP, new Track(shape().arms(.25F, 0, .15F, .3F, 0, -.12F).legs(.3F, .05F, .12F, -.05F)
+                .body(BodyPose.torso(30, 0, 0)).head(44, 0)));
+        // Sylar's thrust: turned in behind the blade, everything driven through one arm on a long step.
+        TRACKS.put(Pose.STAB, new Track(shape().arms(-.2F, -.15F, .05F, .35F, 0, -.2F)
+                .body(BodyPose.torso(-6, -24, 0).stand(1.2, -1.5, 1.2, 1.5)).head(-4, 0))
+                .to(com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.DRIVE, shape().arms(-.42F, -.05F, 0, .6F, 0, -.3F)
+                        .body(BodyPose.torso(16, 20, 0).aim(1, 0).hips(0, 2.6).stand(1.5, -4, 1.5, 3.5)).head(-8, 0), Ease.DRIVE)
+                .to(8, shape().arms(-.38F, -.05F, 0, .5F, 0, -.25F)
+                        .body(BodyPose.torso(12, 16, 0).aim(1, 0).hips(0, 2.2).stand(1.5, -4, 1.5, 3.5)).head(-6, 0), Ease.SMOOTH));
+        // And up: the arm raised with the weight on the blade, leaning back under it, the free hand bracing the wrist.
+        TRACKS.put(Pose.SWORD_LIFT, new Track(shape().arms(-.45F, -.05F, 0, -.3F, .45F, 0)
+                .body(BodyPose.torso(10, 14, 0).hips(0, 1.8).stand(1.5, -3, 1.5, 3)).head(-8, 0))
+                .to(com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.LIFT_TICKS, shape().arms(-.95F, -.08F, 0, -.9F, .55F, 0)
+                        .body(BodyPose.torso(-10, 8, 0).hips(0, .6).stand(1.5, -2, 1.5, 2)).head(-18, 0), Ease.SMOOTH));
+        // Running: arms pumping, leaning into it (the legs swing in alive()).
+        TRACKS.put(Pose.RUN, new Track(shape().arms(-.4F, 0, .08F, .4F, 0, -.08F).legs(.0F, .02F, .0F, -.02F)
+                .body(BodyPose.torso(14, 0, 0)).head(-10, 0)));
+        // Claire held back: leaning out of Noah's arms toward the breach, both hands reaching for it.
+        TRACKS.put(Pose.PULLED_BACK, new Track(shape().arms(-1.35F, -.15F, .05F, -1.25F, .15F, -.05F)
+                .body(BodyPose.torso(22, 0, 0).stand(1, -2, 1, 2)).head(-12, 0)));
+        // "NOO!": everything thrown at it, the head back with the scream.
+        TRACKS.put(Pose.SCREAM, new Track(shape().arms(-1.7F, -.1F, .1F, -1.55F, .1F, -.1F)
+                .body(BodyPose.torso(26, 0, 0).stand(1.2, -2.5, 1.2, 2.5)).head(-26, 0))
+                .to(10, shape().arms(-1.55F, -.1F, .12F, -1.4F, .1F, -.12F)
+                        .body(BodyPose.torso(30, 0, 0).stand(1.2, -2.5, 1.2, 2.5)).head(-14, 0), Ease.SMOOTH));
+        // Noah's arms round her from behind, braced and leaning back against her.
+        TRACKS.put(Pose.RESTRAIN, new Track(shape().arms(-1.25F, .55F, 0, -1.25F, -.55F, 0)
+                .body(BodyPose.torso(-8, 0, 0).hips(0, -1).stand(1.5, -1.5, 1.5, 2)).head(8, 0)));
+    }
+
+    /** How long it takes to come into each pose from the one before, in ticks: quick for a blow, slow for a fall. */
+    public static float blendTicks(Pose pose) {
+        return switch (pose) {
+            case STRIKE, BOLT, HIT, THROW -> 1.5F;
+            case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
+            case PINNED, DEAD, CRATER, CRY, LIMP -> 8;
+            case STAB, IMPALED -> 1.5F;
+            case IDLE -> 6;
+            default -> 4;
+        };
+    }
+
+    /** The whole body in {@code pose}, {@code age} ticks after it began; null for vanilla's own (IDLE, and anything not drawn here). */
+    public static float[] frame(Pose pose, float age) {
+        Track track = TRACKS.get(pose);
+        if (track == null) return null;
+        float[] f = track.at(age);
+        Shape s = new Shape();
+        System.arraycopy(f, 0, s.v, 0, SIZE);
+        alive(pose, Math.max(0, age), s);
+        return s.v;
+    }
+
+    /** What keeps a held shape alive: breathing, trembling, the wave of a hand, sobs, the strain of a grip. */
+    private static void alive(Pose pose, float age, Shape s) {
+        float breath = wave(age, 46, 1.2);
+        switch (pose) {
+            case WAVE -> {
+                // The hand waves from the wrist up once it's raised.
+                float on = Beats.settled(age, 5);
+                s.add(RIGHT_ARM + 2, on * wave(age, 9, .32)).add(BODY + 1, on * wave(age, 18, .03));
+            }
+            case TALK -> {
+                s.add(RIGHT_ARM, wave(age, 23, .26)).add(LEFT_ARM, wave(age + 7, 31, .2))
+                        .add(RIGHT_ARM + 1, wave(age, 37, .12)).add(HEAD, wave(age, 17, .06)).add(HEAD + 1, wave(age, 53, .1))
+                        .add(BODY + 1, wave(age, 41, .05));
+            }
+            case STARTLE -> s.add(RIGHT_ARM, wave(age, 3.1F, .03)).add(LEFT_ARM, -wave(age, 3.1F, .03)).add(HEAD + 1, wave(age, 29, .25));
+            case PLEAD -> {
+                float sob = Math.max(0, wave(age, 14, 1));
+                s.add(RIGHT_ARM, wave(age, 2.9F, .05)).add(LEFT_ARM, -wave(age, 2.9F, .05)).add(BODY, sob * .07F).add(HEAD, sob * .08F);
+            }
+            case HAND_ON_GLASS, SEALED, KNEEL, WATCH -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(breath * .5));
+            case GLOW -> {
+                float hard = wave(age, 2.99F, .15);
+                s.add(RIGHT_ARM, hard).add(LEFT_ARM, -hard).add(BODY, hard * .2F).add(HEAD, hard * .3F);
+            }
+            case PINNED -> s.add(RIGHT_ARM, wave(age, 31, .25)).add(RIGHT_ARM + 2, wave(age, 2.7F, .03)).add(LEFT_ARM, wave(age, 2.3F, .05))
+                    .add(HEAD, wave(age, 53, .12));
+            case CRY -> {
+                // Sobs: a catch every eight ticks or so that lifts the shoulders and drops the head.
+                float sob = (float) Math.pow(Math.max(0, Math.sin(age * 2 * Math.PI / 8.5)), 3);
+                s.add(BODY, -sob * .1F).add(HEAD, sob * .12F).add(RIGHT_ARM, sob * .08F).add(LEFT_ARM, sob * .08F);
+            }
+            case CLING -> s.add(BODY, (float) Math.toRadians(breath)).add(HEAD + 1, wave(age, 61, .1));
+            case HOVER -> {
+                float drift = wave(age, 52, .08);
+                s.add(RIGHT_LEG, drift).add(LEFT_LEG, -drift).add(BODY, (float) Math.toRadians(breath * 1.5))
+                        .add(RIGHT_ARM + 2, wave(age, 47, .05)).add(LEFT_ARM + 2, -wave(age, 47, .05));
+            }
+            case FLY -> s.add(RIGHT_LEG, wave(age, 6, .06)).add(LEFT_LEG, -wave(age, 6, .06));
+            case GRIP -> {
+                // The strain of holding something heavy at the end of a hand: a fine fast tremble through the arm.
+                float strain = Beats.settled(age, 6);
+                s.add(RIGHT_ARM, strain * wave(age, 2.3F, .04)).add(RIGHT_ARM + 1, strain * wave(age, 3.1F, .03))
+                        .add(BODY + 1, strain * wave(age, 19, .04));
+            }
+            case TUMBLE -> s.add(RIGHT_ARM + 2, wave(age, 7, .3)).add(LEFT_ARM + 2, -wave(age, 7, .3));
+            case CRATER -> s.add(RIGHT_ARM + 2, wave(age, 37, .05)).add(HEAD, wave(age, 41, .05));
+            case HOLD_BACK -> {
+                // Holding it: the arms shake harder the longer it goes on, the shoulders heave with each push.
+                float on = Beats.settled(age, 10), hard = Math.min(1, age / 400F);
+                float shake = on * (0.03F + 0.05F * hard);
+                s.add(RIGHT_ARM, wave(age, 2.3F, shake)).add(LEFT_ARM, -wave(age + 1, 2.6F, shake))
+                        .add(RIGHT_ARM + 1, wave(age, 3.7F, shake * .6)).add(BODY, (float) Math.toRadians(wave(age, 23, 3)))
+                        .add(HEAD, (float) Math.toRadians(wave(age, 11, 2)));
+            }
+            case STAGGER -> {
+                // Each step a lurch, the reaching hand swaying with it. The legs are the walk's: whoever moves him steps
+                // them over the ground he covers, or he slides on still legs.
+                float step = wave(age, 14, .55);
+                s.add(BODY + 1, (float) Math.toRadians(wave(age, 14, 6))).add(RIGHT_ARM, wave(age, 14, .1)).add(LEFT_ARM, -step * .4F);
+            }
+            case RUN -> {
+                float stride = wave(age, 9, .85);
+                s.add(RIGHT_LEG, stride).add(LEFT_LEG, -stride).add(RIGHT_ARM, -stride * .8F).add(LEFT_ARM, stride * .8F)
+                        .add(BODY + 1, (float) Math.toRadians(wave(age, 9, 5)));
+            }
+            case PULLED_BACK, SCREAM -> {
+                // Pulling against his hold.
+                float pull = wave(age, 7, .12);
+                s.add(RIGHT_ARM, pull).add(LEFT_ARM, -pull).add(BODY + 1, (float) Math.toRadians(wave(age, 13, 7)))
+                        .add(HEAD + 1, wave(age, 17, .1));
+            }
+            case RESTRAIN -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 13, 5))).add(RIGHT_ARM + 1, wave(age, 7, .05));
+            case LIMP -> s.add(RIGHT_ARM, wave(age, 31, .06)).add(LEFT_ARM, wave(age + 9, 31, .06)).add(HEAD + 1, wave(age, 43, .05));
+            default -> { }
+        }
+    }
+
+    /**
+     * The body as drawn: {@code to} at {@code age}, coming in from {@code from} as it was ({@code fromAge}) when the
+     * change came. Either may be null (vanilla's own); null if both are.
+     */
+    public static float[] blend(Pose from, float fromAge, Pose to, float age) {
+        float[] now = frame(to, age);
+        float k = Beats.ease(Ease.SMOOTH, Beats.between(age, 0, blendTicks(to)));
+        if (k >= 1 || from == to) return now;
+        float[] before = frame(from, fromAge);
+        if (before == null && now == null) return null;
+        if (before == null) before = vanillaLike(now);
+        if (now == null) now = vanillaLike(before);
+        return lerp(before, now, k);
+    }
+
+    /** Vanilla's own body, in a frame shaped like {@code like}: nothing replaced, nothing bent. */
+    private static float[] vanillaLike(float[] like) {
+        float[] v = new Shape().v;
+        // The angles stay where the other frame has them, so only the weights blend: vanilla's own swing comes back.
+        System.arraycopy(like, RIGHT_ARM, v, RIGHT_ARM, LEFT_LEG + 3 - RIGHT_ARM);
+        v[ARMS] = 0;
+        v[LEGS] = 0;
+        return v;
+    }
+
+    /** The body pose in a frame. */
+    public static BodyPose body(float[] frame) {
+        float[] b = new float[BodyPose.SIZE];
+        System.arraycopy(frame, BODY, b, 0, BodyPose.SIZE);
+        return BodyPose.of(b);
+    }
+}

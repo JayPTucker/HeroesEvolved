@@ -58,6 +58,10 @@ through a group and follow its finale with another pass.
 
 ## Feel and effects
 
+In the air your body bends inside its flight pose: you curl tight while Skyburst gathers, stretch out chest-first
+in a burst or dive, tuck through the middle of a barrel roll, open your chest and curl in as you clap, and swing a
+shoulder through as you cast.
+
 - Flight uses translucent gray and ivory condensation with broken, tapered crests. In a hover, the pilot holds their
   arms apart and staggers their feet. At speed, a leading fist and a trailing arm tilt along the
   actual flight path. A bow of compressed air rides ahead and short trails peel off the boots.

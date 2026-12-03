@@ -37,6 +37,18 @@ public final class BunkerData extends SavedData {
     public final java.util.Set<UUID> counted = new java.util.HashSet<>();
     /** Radios put in the Records supply chest so far ({@link BunkerRadios}). */
     public int radios;
+    /**
+     * The hall pod Guynorman was sealed in on the first Last Day that brought him down (-1 if none has): a hundred and
+     * three years on it stands open and empty ({@link PodSleepers#present}): he woke first. No new sleeper is ever given it.
+     */
+    public int guynorman = -1;
+
+    /** Guynorman was sealed in pod {@code index} on a Last Day: his for good, if no earlier day already gave him one. */
+    public void guynorman(int index) {
+        if (guynorman >= 0 || index < 0 || pods.containsValue(index)) return;
+        guynorman = index;
+        setDirty();
+    }
 
     public static BunkerData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(BunkerData::new, BunkerData::load), NAME);
@@ -64,8 +76,9 @@ public final class BunkerData extends SavedData {
         Integer existing = pods.get(player);
         if (existing != null) return existing;
         int chosen = pods.size() % count;
-        if (chosen == taken) chosen = (chosen + 1) % count;
-        for (int i = 0; i < count; i++) if (i != taken && !pods.containsValue(i)) { chosen = i; break; }
+        if (chosen == taken || chosen == guynorman) chosen = (chosen + 1) % count;
+        if (chosen == taken || chosen == guynorman) chosen = (chosen + 1) % count;
+        for (int i = 0; i < count; i++) if (i != taken && i != guynorman && !pods.containsValue(i)) { chosen = i; break; }
         pods.put(player, chosen);
         setDirty();
         return chosen;
@@ -90,6 +103,7 @@ public final class BunkerData extends SavedData {
         for (UUID id : counted) told.add(net.minecraft.nbt.NbtUtils.createUUID(id));
         tag.put("counted", told);
         tag.putInt("radios", radios);
+        tag.putInt("guynorman", guynorman);
         return tag;
     }
 
@@ -109,6 +123,9 @@ public final class BunkerData extends SavedData {
         for (String key : assigned.getAllKeys()) data.pods.put(UUID.fromString(key), assigned.getInt(key));
         for (net.minecraft.nbt.Tag t : tag.getList("counted", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) data.counted.add(net.minecraft.nbt.NbtUtils.loadUUID(t));
         data.radios = tag.getInt("radios");
+        // An older world kept the pod of the Last Day's little girl, cut since: his pod now.
+        data.guynorman = tag.contains("guynorman") ? tag.getInt("guynorman") : tag.contains("lily") ? tag.getInt("lily") : -1;
         return data;
+
     }
 }

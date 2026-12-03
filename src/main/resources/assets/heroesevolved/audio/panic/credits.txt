@@ -1,4 +1,22 @@
-scream_01.wav to scream_11.wav are single voices lifted out of "Crowd in panic"
-by IENBA (CC0 1.0), made by tools/prepare-panic-voices.py. They are plain WAV
-because the client mixes them itself (client/sound/PanicSounds.java) rather than
-through sounds.json. Full credits: assets/heroesevolved/sounds/intro/CREDITS.txt
+Single voices for the Last Day's panic (and a village's meltdown), one performer to a voice. Every recording is
+CC0 1.0 (public domain, https://creativecommons.org/publicdomain/zero/1.0/) on Freesound; the HQ preview of each was cut
+by tools/prepare-screams.py into separate screams, high-passed, faded and levelled, and written as Ogg Vorbis. The voices
+are the performers' own; only their pitch is varied a little in play (client/sound/PanicSounds.java).
+
+m1  "Panic-stricken screaming #2" by Klangkobold            https://freesound.org/s/547964/
+m3  "Male Screams.wav" by Jerome_Walter_Bigoli_Bang          https://freesound.org/s/583595/
+m4  "VOXScrm_Loud Scream Male Medium Distance In Forest LCR" by VanEngelen   https://freesound.org/s/873718/
+m5  "Man Screams.WAV" by Capt_Bligh1                         https://freesound.org/s/690702/
+w1  "Girl_Screams_Raw_File_mp3_v1.mp3" by Volonda            https://freesound.org/s/439518/
+w2  "woman scream.wav" by starnezio                          https://freesound.org/s/609973/
+w3  "WomanScream.wav" by Archeos                             https://freesound.org/s/261419/
+w4  "Scream, female x2" by peridactyloptrix                  https://freesound.org/s/208893/
+w6  "grito_mujer9.wav" and "grito_mujer4.wav" by ritola27    https://freesound.org/s/220656/  https://freesound.org/s/220646/
+k1  "yell kid male help help.aiff" by bevibeldesign          https://freesound.org/s/316648/
+
+Lily's crying (audio/cry/):
+c1  "Child crying" by rebeccagray (Dr Yemisi Ekor)           https://freesound.org/s/824914/
+c2  "Female Child Crying.m4a" by Mpuddler                    https://freesound.org/s/684941/
+c3  "kay_crying01.WAV" by wjoojoo                            https://freesound.org/s/540462/
+
+Also fetched but not used (too noisy or clipped): 759458, 173945, 220312, 457961.

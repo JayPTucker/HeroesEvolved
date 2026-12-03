@@ -268,6 +268,32 @@ public final class BunkerBuilder {
             signPod(level, origin, layout, claire, net.minecraft.world.item.DyeColor.LIGHT_BLUE, "SUBJECT 14", "C. BENNET", "RELEASED", "");
     }
 
+    /**
+     * The orientation log's chest stood in the middle of the stasis hall's aisle, in the way, until December 2026; it
+     * now stands at the foot of the west pilaster six blocks over. A bunker built before then is built once and never
+     * again, so its chest is moved here, book and all, whenever the bunker is near.
+     */
+    public static void clearAisle(ServerLevel level, BunkerData data) {
+        BlockPos cell = data.layout().hallMarker("log:orientation");
+        if (cell == null) return;
+        BlockPos now = data.origin.offset(cell), old = now.offset(6, 0, 0);
+        if (!level.isLoaded(old) || !level.isLoaded(now)) return;
+        if (!(level.getBlockEntity(old) instanceof ChestBlockEntity box)) return;
+        java.util.List<ItemStack> held = new java.util.ArrayList<>();
+        for (int i = 0; i < box.getContainerSize(); i++) if (!box.getItem(i).isEmpty()) held.add(box.removeItemNoUpdate(i));
+        level.setBlock(old, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        BlockState there = level.getBlockState(now);
+        if (there.isAir() || there.canBeReplaced())
+            level.setBlock(now, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.EAST),
+                    Block.UPDATE_ALL);
+        if (level.getBlockEntity(now) instanceof ChestBlockEntity moved) {
+            for (ItemStack stack : held) {
+                for (int i = 0; i < moved.getContainerSize() && !stack.isEmpty(); i++)
+                    if (moved.getItem(i).isEmpty()) { moved.setItem(i, stack); stack = ItemStack.EMPTY; }
+            }
+        }
+    }
+
     /** The book in a log's place: on a lectern (an older bunker) or in a chest (the rebuilt one), or empty. */
     public static ItemStack log(ServerLevel level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) return lectern.getBook();

@@ -219,7 +219,7 @@ HALL_TOP = 12          # ceiling layer (the bunker stays 13 high: the Last Day's
 CAT_Y = 6              # catwalk floor layer (top slabs: walked on at y 7)
 PODS = [38 + 4 * i for i in range(7)]          # each wall's pods, north to south
 PILASTERS = [36 + 4 * i for i in range(8)]     # between and either side of them
-LECTERN = (0, 1, 52)                           # the orientation log, in the aisle
+LECTERN = (-6, 1, 52)                          # the orientation log, against the west pilaster (not the aisle)
 STAIR_Z0 = 61                                  # the grand stair climbs south from here to the far balcony
 BALCONY = (67, 69)                             # the far balcony's rows
 VENT_Z = 46                                    # where the sealed lab's duct comes out on the east catwalk
@@ -407,8 +407,8 @@ def hall():
     W.set(HALL_X, CAT_Y + 1, VENT_Z, CUT_BOTTOM)
     W.set(HALL_X - 1, CAT_Y + 3, VENT_Z, wall_sign("west", sign("vent", "VENT 4-R | MAINTENANCE | ACCESS | ")))
     W.set(HALL_X, CAT_Y + 3, VENT_Z, FRAME)
-    # The orientation log, in the aisle.
-    W.set(*LECTERN, strongbox("north", "log:orientation"))
+    # The orientation log, at the foot of a pilaster: the aisle stays clear.
+    W.set(*LECTERN, strongbox("east", "log:orientation"))
     # Alarm beacons: one over the door, two on the ribs halfway along, one over the far balcony.
     W.set(0, 5, z0 + 1, "heroesevolved:alarm_beacon[facing=south,lit=true] @beacon")
     for x in (-6, 6):
@@ -1665,7 +1665,7 @@ NOTES = {
     "stasis_maintenance": "Maintenance, under the security booth's hatch: a workbench, a map desk, a cot, and Bennet's notes on 4-R.",
     "stasis_commons": "The commons: a two-storey rotunda with a gallery, a chandelier, the mess and the lounge; the planter's azalea.",
     "stasis_cave": "The lush cave that broke into the commons' north-west corner (the present only).",
-    "stasis_hall": "The stasis hall: fourteen pods in arched niches under catwalks, the orientation log in the aisle, a grand stair to the balcony under Exhibit 1.",
+    "stasis_hall": "The stasis hall: fourteen pods in arched niches under catwalks, the orientation log by a pilaster, a grand stair to the balcony under Exhibit 1.",
     "stasis_records": "Records and comms: the Simple Radio console, filing cabinets, the planning table, Bennet's corner.",
     "stasis_east": "The east corridor: records, the generator hall, and the blast door to Sublevel 4-R.",
     "stasis_generator": "The generator hall: the core, fourteen power cells, the catwalk and the main breaker.",

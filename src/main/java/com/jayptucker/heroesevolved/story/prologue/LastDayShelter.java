@@ -33,9 +33,9 @@ import java.util.List;
  * down, the way the players go (the thread of light's own maps, {@link LastDayGuide#route}): the stair, the vault, the
  * corridor, and into the stasis hall, where they stand along the walls out of the aisle with everyone else.
  * <ul>
- *   <li><b>Shut out.</b> The vault shuts as soon as the last player is through ({@code PrologueService.sealVault}): too
- *   soon. Whoever is still on the stair side stays there, and a few always are. They pound on the steel and beg (heard in
- *   chat by whoever is near the vault inside) while the guards yell at the players to keep moving down the hall.</li>
+ *   <li><b>Shut out.</b> The players come in through Peter's breach now, so the vault stays open all day; it shuts only
+ *   when the day is jumped straight to the pods. Then whoever is still on the stair side stays there, pounding on the
+ *   steel.</li>
  *   <li><b>The pods.</b> When the players blink into their pods, the people in the hall are sealed in the hall pods
  *   nobody has a claim on ({@link PodSleepers}), whoever the players carried down first; a pod left over gets someone who
  *   came down before them. A hundred and three years later those pods still hold them.</li>
@@ -238,9 +238,10 @@ final class LastDayShelter {
     /**
      * The players are in their pods: everyone below is sealed in the hall pods nobody has a claim on, those the players
      * carried down ({@code saved}) first, then whoever reached the hall; a pod still empty gets someone who came down
-     * before the players did. Whoever was shut out is gone. Returns how many were sealed in.
+     * before the players did. Whoever was shut out is gone. {@code skip} is a pod already given (Guynorman's), or -1. Returns how
+     * many were sealed in.
      */
-    int seal(ServerLevel city, BunkerData data, List<Villager> saved) {
+    int seal(ServerLevel city, BunkerData data, List<Villager> saved, int skip) {
         BlockPos o = PrologueService.LastDayData.origin();
         BunkerLayout layout = BunkerLayout.STASIS;
         Deque<Villager> who = new ArrayDeque<>(saved);
@@ -248,7 +249,7 @@ final class LastDayShelter {
         for (Person p : people) if (p.state == State.SHUT_OUT) p.body.discard();
         int count = 0;
         for (int i = 0; i < BunkerLayout.HALL_PODS; i++) {
-            if (!PodSleepers.hallPod(i) || data.pods.containsValue(i)) continue;
+            if (!PodSleepers.hallPod(i) || data.pods.containsValue(i) || i == skip) continue;
             Villager body = who.poll();
             boolean fresh = body == null;
             if (fresh) body = PodSleepers.body(city, i);

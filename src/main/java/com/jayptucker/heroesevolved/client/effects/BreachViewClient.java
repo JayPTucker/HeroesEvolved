@@ -52,6 +52,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
@@ -84,6 +85,29 @@ public final class BreachViewClient {
     private static final double DRAW_RANGE = 96;
     private static final Map<Integer, View> VIEWS = new HashMap<>();
     private static @Nullable ClientLevel world;
+
+    /** How open a scripted breach's view is, 0 to 1, at this frame's partial tick. */
+    @FunctionalInterface public interface Opening { float at(float partial); }
+
+    /**
+     * What a scene draws on a view's far side itself (client-only stand-ins nobody else has): drawn inside the opening
+     * with {@code pose} already turned from the far side to this one, so anything at a far-side position {@code p} is
+     * drawn at {@code p - eye} (the eye is the camera carried through to the far side).
+     */
+    @FunctionalInterface public interface FarSide {
+        void draw(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers, Vec3 eye, float partial);
+    }
+
+    /** Breaches a scene opens and shuts on its own clock (the Last Day's): their views follow it, not the usual 6 ticks. */
+    private static final Map<Integer, Opening> OPENINGS = new HashMap<>();
+    private static final Map<Integer, FarSide> FAR_SIDES = new HashMap<>();
+    private static net.minecraft.client.renderer.MultiBufferSource.BufferSource farBuffers;
+
+    /** Lets a scene drive the view with this id: how open it is, and what it draws on the far side (either may be null). */
+    public static void script(int id, @Nullable Opening opening, @Nullable FarSide farSide) {
+        if (opening == null) OPENINGS.remove(id); else OPENINGS.put(id, opening);
+        if (farSide == null) FAR_SIDES.remove(id); else FAR_SIDES.put(id, farSide);
+    }
 
     /** One built half of the far side: a vertex buffer per chunk layer. */
     private record Half(Map<RenderType, VertexBuffer> layers) {
@@ -405,7 +429,9 @@ public final class BreachViewClient {
         // Looking along the mouth's facing, you see what lies ahead of the far mouth; from behind, what lies behind it.
         Half half = facing < 0 ? view.front : view.back;
         if (half == null) return;
-        float open = smooth((now - view.born + partial) / 6F);
+        Opening scripted = OPENINGS.get(view.info.id());
+        float open = scripted != null ? Mth.clamp(scripted.at(partial), 0, 1) : smooth((now - view.born + partial) / 6F);
+        if (open < .002F) return;
         double rx = VibeGeometry.PORTAL_WIDTH * (.025 + .975 * open * open) * INSET;
         double ry = VibeGeometry.PORTAL_HEIGHT * (.38 + .62 * open) * INSET;
         if (rx < .05) return;
@@ -448,7 +474,10 @@ public final class BreachViewClient {
         RenderSystem.setShaderFogShape(FogShape.SPHERE);
         Vec3 offset = center.subtract(camera);
         for (RenderType type : RenderType.chunkBufferLayers()) {
-            if (type == RenderType.translucent()) view.actors.draw(mc, view.info, camera, facing < 0, now, partial);
+            if (type == RenderType.translucent()) {
+                view.actors.draw(mc, view.info, camera, facing < 0, now, partial);
+                farSide(view, camera, partial);
+            }
             VertexBuffer buffer = half.layers().get(type);
             if (buffer == null) continue;
             type.setupRenderState();
@@ -489,6 +518,24 @@ public final class BreachViewClient {
         ellipse(behind, view.direction, rx, ry, phase, camera, -1);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.colorMask(true, true, true, true);
+    }
+
+    /** A scene's own far-side drawing for this view, if it has one, turned and carried through the opening. */
+    private static void farSide(View view, Vec3 camera, float partial) {
+        FarSide far = FAR_SIDES.get(view.info.id());
+        if (far == null) return;
+        if (farBuffers == null) farBuffers = net.minecraft.client.renderer.MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        BreachViewPayload info = view.info;
+        var rotation = VibeGeometry.rotation(info.farNormal(), info.farYaw(), info.normal(), info.yaw());
+        // The camera carried through: far = farCenter + R⁻¹(camera - center).
+        Vec3 rel = camera.subtract(info.center());
+        var back = new Quaternionf(rotation).conjugate().transform(new org.joml.Vector3d(rel.x, rel.y, rel.z));
+        Vec3 eye = info.farCenter().add(back.x, back.y, back.z);
+        PoseStack pose = new PoseStack();
+        pose.mulPose(rotation);
+        far.draw(pose, farBuffers, eye, partial);
+        farBuffers.endBatch();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
     }
 
     /** A filled ellipse facing {@code normal}; {@code colour} -1 draws position only (for the stencil and depth). */

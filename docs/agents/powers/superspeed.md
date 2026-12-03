@@ -4,6 +4,18 @@ The reference power for "the body is the effect" (`speed/`, `SpeedEffects`, `Spe
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How her body moves (December 2026, on the shared rig)
+
+- **`speed/SpeedMotion`** bends the body for six gestures and Wind Arms: still, then already somewhere else. A strike
+  (`SPEED_LUNGE`) is already through the target on the press, stretched long behind the fist, then thrown back against
+  its own stop; the guard is one low coil that bobs on the toes with the fists; Lightning Throw is cocked and turned
+  away, then the whole body whips through under the arm (`WHIPPED`, two ticks: it used to take three and a half
+  while the bolt left on the press). `PowerArmPoses` and `FirstPersonArmGeometry` read the same constants.
+- **The four skids stay in `FightingStylePoseRenderer`:** they already lean, drop and turn the whole model and read
+  well, so they weren't moved onto the rig.
+- **Wind Arms is shared** with Flight's Ultimate and lives here; both brace and lean into the wind they make.
+- The first-person lunge's other hand braces low instead of pointing up and out.
+
 ## Reusable patterns from the Superspeed rework
 
 Superspeed (`speed/`, effects in `client/effects/SpeedEffects`, `SpeedAfterimages`, `SpeedCyclone`,

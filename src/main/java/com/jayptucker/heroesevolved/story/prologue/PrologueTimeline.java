@@ -8,17 +8,29 @@ import net.minecraft.util.Mth;
  * on screen and the moment you're knocked flat always agree. Ticks are counted from the moment the light appears; {@code run}
  * is how long the survivors have to reach the safe house (the config's run time, never shorter than {@link #minRun}).
  * <ol>
- *   <li>The light, and small shock waves rolling off Ted ({@link #PULSES}); Peter and Sylar's fight ({@link LastDayFight}).</li>
- *   <li>{@link #WAVE}: the big one. Each player hears it coming and is made to look at it just before it reaches them
+ *   <li>The light, while everyone is still in the City Market with their neighbour: a rumble through the floor, screams far
+ *   off, and small shock waves rolling off Ted ({@link #PULSES}).</li>
+ *   <li>{@link #WAVE}: the big one, as they step out to look (the day jumps to it then: {@link #LOOK}). Each player hears it coming and is made to look at it just before it reaches them
  *   ({@code client/effects/intro/WaveApproach}). It races down the avenue ({@link #front}), half the glass it passes
  *   bursts, and it knocks everyone flat for {@link #DAZE} ticks, ears ringing: out cold for {@link #BLACKOUT} of them.</li>
- *   <li>{@link #SIRENS}: the city's sirens, the vault open, the agents calling people in. The light grows and surges until
- *   the run is up, but nobody sees it go.</li>
+ *   <li>{@link #SIRENS}: the city's sirens, the vault open, the agents calling people in. Peter and Sylar's fight comes down
+ *   the avenue over the people searching it ({@link LastDayFight}). The light grows and surges until the run is up, but
+ *   nobody sees it go.</li>
  * </ol>
  */
 public final class PrologueTimeline {
-    /** The big wave leaves ground zero, a little after Peter comes down beside Ted. */
-    public static final int WAVE = LastDayFight.LAND + 64;
+    /**
+     * The latest the big wave leaves ground zero: twenty-six seconds after the light, if nobody has stepped out of the
+     * market to look. The day jumps on to it sooner the moment someone does ({@link #LOOK}).
+     */
+    public static final int WAVE = 520;
+    /**
+     * How long after someone steps out of the market and looks up the avenue the wave reaches the market: the day's clock
+     * jumps so it comes then (the rumble, the head turned to it, the wall), never earlier than {@link #OUT_FROM}.
+     */
+    public static final int LOOK = 70;
+    /** The day only jumps for someone stepping out once the rumble has been felt and their neighbour has spoken. */
+    public static final int OUT_FROM = 120;
     /**
      * How long someone the wave knocks flat stays down: out cold for {@link #BLACKOUT}, hearing the screaming slowed and
      * smeared as they try to come to, then the radiation awakening's own blinks, and up.
@@ -31,7 +43,7 @@ public final class PrologueTimeline {
     /** From here on the street is the way to the stair: the vault is open and the shelter counts. */
     public static final int SHELTER = SIRENS;
     /** Ted's small waves before the big one: when each leaves him, and how far it rolls. */
-    public static final int[] PULSES = {30, 120, 215, 300, 380, 455, 525, 590, 650, 705, 755, 800, 840, 875, 905};
+    public static final int[] PULSES = {30, 120, 215, 300, 380, 455, WAVE - 12};
     /** How fast the big wave travels once it's out of the fireball, in blocks a tick. */
     public static final float WAVE_SPEED = 2.2F;
     /** The surges after the wave: when each peaks, as a fraction of the time from {@link #SURGES_FROM} to the end. */
@@ -44,8 +56,14 @@ public final class PrologueTimeline {
 
     private PrologueTimeline() {}
 
-    /** The shortest run the day allows: the fight, the wave, coming to, and a minute and a half to get down. */
-    public static int minRun() { return SURGES_FROM + 20 * 70; }
+    /** The shortest run the day allows: the wave, coming to, the fight, and a minute and a half to get down. */
+    public static int minRun() { return Math.max(SURGES_FROM + 20 * 70, LastDayFight.LAND + 20 * 30); }
+
+    /** Where the clock jumps to when someone steps out of the market to look: the wave then reaches the market {@link #LOOK} later. */
+    public static int lookedAt() {
+        net.minecraft.world.phys.Vec3 front = com.jayptucker.heroesevolved.time.intro.city.Market.front();
+        return WAVE + arrival(IntroBlast.distance(front.x, front.z)) - LOOK;
+    }
 
     /** The run's real length for a configured one. */
     public static int run(int configured) { return Math.max(configured, minRun()); }

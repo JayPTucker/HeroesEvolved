@@ -37,8 +37,33 @@ public final class ClientTimeFlow {
     /** The rain's own clock, which runs at the camera's rate, and how far its last tick took it. */
     private static double weather, weatherStep = 1, rainDue;
     private static final Map<Integer, Double> FUSES = new HashMap<>();
+    /**
+     * A scene's own slowed time, which no server field carries (the Last Day's film: Peter holding the blast back). It
+     * reads like any field here, so the ground lifts, dust hangs and particles crawl as they do round a time traveller;
+     * it lapses unless the scene renews it.
+     */
+    private static Vec3 sceneCenter;
+    private static float sceneRadius;
+    private static int sceneInterval;
+    private static long sceneUntil = -1000;
 
     private ClientTimeFlow() {}
+
+    /** Slows time round {@code center} for the next few ticks, as a field of {@code radius} running 1 tick in {@code interval}. */
+    public static void scene(Vec3 center, float radius, int interval) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        sceneCenter = center;
+        sceneRadius = radius;
+        sceneInterval = Math.max(1, interval);
+        sceneUntil = level.getGameTime() + 3;
+    }
+
+    /** Where a scene's slowed time is centred, or null while there is none. */
+    public static Vec3 scene() {
+        var level = Minecraft.getInstance().level;
+        return level != null && sceneCenter != null && level.getGameTime() <= sceneUntil ? sceneCenter : null;
+    }
 
     public static void accept(TimeFlowPayload payload) {
         fields = payload.fields();
@@ -50,14 +75,16 @@ public final class ClientTimeFlow {
     }
 
     /** Is time bent anywhere this client knows of? */
-    public static boolean active() { return !fields.isEmpty(); }
+    public static boolean active() { return !fields.isEmpty() || scene() != null; }
 
     /** The world's rate at a point: 1 normal, 1/n slowed, 0 stopped. */
     public static float rate(double x, double y, double z) {
-        if (fields.isEmpty()) return 1;
+        Vec3 scene = scene();
+        if (fields.isEmpty() && scene == null) return 1;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return 1;
         float rate = 1;
+        if (scene != null && scene.distanceToSqr(x, y, z) <= sceneRadius * sceneRadius) rate = 1F / sceneInterval;
         for (TimeFlowPayload.Field field : fields) {
             if (!everywhere) {
                 if (!field.dimension().equals(level.dimension().location())) continue;
@@ -107,7 +134,7 @@ public final class ClientTimeFlow {
         Minecraft mc = Minecraft.getInstance();
         if (world != mc.level) {
             world = mc.level;
-            fields = List.of(); MOVERS.clear(); FUSES.clear();
+            fields = List.of(); MOVERS.clear(); FUSES.clear(); sceneCenter = null;
         }
         if (world == null || mc.isPaused()) return;
         if (!fields.isEmpty() && Math.abs(world.getGameTime() - received) > STALE) { fields = List.of(); MOVERS.clear(); }
@@ -133,6 +160,6 @@ public final class ClientTimeFlow {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null;
+        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null; sceneCenter = null;
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.npc.Villager;
@@ -37,11 +38,12 @@ import java.util.function.Predicate;
  *   in under a second (and drops nothing in the city), and what's heaped above slides down to fill the hole, as gravel
  *   does. When the last of it is off their legs they're free, but they can't stand.</li>
  *   <li><b>Carry them.</b> Sneak and right-click them, or the ground beside them ({@link #lift}): they're stood up into the
- *   ordinary two-arm carry, no clear sight of a body lying among the stones needed. Take them down Primatech's stair.
- *   Set down, or dropped when the carrier is darted, they lie where they are until someone picks them up again.</li>
- *   <li><b>Saved.</b> Down past the turn of the stair they're safe; in the stasis hall they're laid by the wall.</li>
+ *   ordinary two-arm carry, no clear sight of a body lying among the stones needed. Take them through Peter's breach
+ *   (or down Primatech's stair). Set down, they lie where they are until someone picks them up again.</li>
+ *   <li><b>Saved.</b> Through the breach, or down past the turn of the stair, they're safe; in the stasis hall they're
+ *   laid by the wall.</li>
  * </ul>
- * Whoever is still out when the agents dart the stragglers is lost. The stone is logged in {@link LastDayDamage} and goes
+ * Whoever is still out when the last player is through (and the cinematic begins) is lost. The stone is logged in {@link LastDayDamage} and goes
  * when the day ends.
  */
 final class LastDayRescue {
@@ -81,20 +83,32 @@ final class LastDayRescue {
     final Set<BlockPos> rubble = new LinkedHashSet<>();
     final LastDayFight.Facades facades;
     private final LastDayDamage damage;
-    /** Which facades Sylar has torn, and which chunks have hit. */
+    /** Which facades Sylar has torn, and which chunks have hit; whether Peter has been smashed into a wall, Sylar into the road. */
     private final boolean[] torn = new boolean[2], smashed = new boolean[2];
+    private boolean crashed, cratered;
+    /** Where the fight hit hardest this tick, for the windows round it to burst (read and cleared by the day). */
+    final List<Vec3> shocks = new ArrayList<>();
+    /** Cells nothing may be dug or dropped into: where people lie (set by the day). */
+    Predicate<BlockPos> keep = pos -> false;
 
     private LastDayRescue(LastDayFight.Facades facades, LastDayDamage damage) { this.facades = facades; this.damage = damage; }
 
-    /** How many people the rubble catches for a group this size: one for every two players. */
-    static int count(int players) { return Math.clamp((players + 1) / 2, 1, NAMES.length); }
+    /**
+     * How many people the rubble catches for a group this size: one for every two players. Someone on their own has
+     * Guynorman to carry (LastDayFamily) and nobody else; in a group, whoever isn't carrying him has someone to dig out.
+     */
+    static int count(int players) { return Math.clamp(players / 2, 0, NAMES.length); }
 
-    /** Puts the people on the sidewalks, staring up the avenue at the light. */
-    static LastDayRescue start(ServerLevel city, LastDayFight.Facades facades, int players, LastDayDamage damage, String tag) {
+    /** Puts the people on the sidewalks, staring up the avenue at the light, clear of where Guynorman will lie ({@code avoid}). */
+    static LastDayRescue start(ServerLevel city, LastDayFight.Facades facades, int players, LastDayDamage damage, String tag, Vec3 avoid) {
         LastDayRescue rescue = new LastDayRescue(facades, damage);
         List<Vec3> spots = LastDayFight.victims(facades, count(players));
         for (int i = 0; i < spots.size(); i++) {
-            Vec3 spot = pileSpot(city, spots.get(i));
+            Vec3 want = spots.get(i);
+            // Never on top of him: a few steps further along the sidewalk.
+            if (avoid != null && Math.abs(want.x - avoid.x) < 3 && Math.abs(want.z - avoid.z) < 4.5)
+                want = want.add(0, 0, want.z < avoid.z ? -5 : 5);
+            Vec3 spot = pileSpot(city, want);
             Villager body = com.jayptucker.heroesevolved.village.Villagers.actor(city);
             if (body == null) continue;
             body.moveTo(spot.x, spot.y, spot.z, 180, 0);
@@ -176,19 +190,23 @@ final class LastDayRescue {
      * {@code t}: ticks since the light. {@code inside}: whether a player is down past the turn of the stair. {@code hall}:
      * where in the stasis hall to lay the {@code k}th saved person. {@code listeners}: who hears what they say.
      */
-    void tick(ServerLevel city, int t, Predicate<ServerPlayer> inside, java.util.function.IntFunction<Vec3> hall, List<ServerPlayer> listeners) {
+    /** {@code t}: ticks since the light; {@code ft}: the fight's own clock (held while Sylar's snatch plays). */
+    void tick(ServerLevel city, int t, int ft, Predicate<ServerPlayer> inside, java.util.function.IntFunction<Vec3> hall, List<ServerPlayer> listeners) {
         // Once each, even if the day jumps past the very tick (a preview, a test).
         for (int which = 0; which < 2; which++) {
-            if (!torn[which] && t >= (which == 0 ? LastDayFight.TEAR_1 : LastDayFight.TEAR_2)) { torn[which] = true; tear(city, which); }
-            if (!smashed[which] && t >= (which == 0 ? LastDayFight.RUBBLE_EAST : LastDayFight.RUBBLE_WEST)) { smashed[which] = true; smash(city, which, listeners); }
+            if (!torn[which] && ft >= (which == 0 ? LastDayFight.TEAR_1 : LastDayFight.TEAR_2)) { torn[which] = true; tear(city, which); }
+            if (!smashed[which] && ft >= (which == 0 ? LastDayFight.RUBBLE_EAST : LastDayFight.RUBBLE_WEST)) { smashed[which] = true; smash(city, which, listeners); }
         }
+        if (!crashed && ft >= LastDayFight.HURLED) { crashed = true; crash(city, listeners); }
+        if (!cratered && ft >= LastDayFight.CRATER) { cratered = true; crater(city, listeners); }
         for (Victim v : victims) {
             if (v.body.isRemoved()) continue;
             if (v.bubble != null && (t >= v.bubbleUntil || v.bubble.isRemoved())) v.hush();
             switch (v.state) {
                 case WAITING -> {
-                    // Staring at the light, until the stone comes down on them.
-                    if (t >= LastDayFight.pinnedAt(v.index)) pin(city, v, listeners);
+                    // Staring at the light; thrown flat by the wave; then the stone comes down on them.
+                    if (t >= PrologueTimeline.hits(v.spot.x, v.spot.z) && v.body.getPose() != Pose.SLEEPING) lie(v);
+                    if (ft >= LastDayFight.pinnedAt(v.index)) pin(city, v, listeners);
                 }
                 case PINNED -> {
                     v.pins.removeIf(pos -> {
@@ -200,7 +218,6 @@ final class LastDayRescue {
                         v.hush();
                         v.state = State.FREE;
                         say(listeners, v, "I'm out... I can't stand. Please, don't leave me here.");
-                        tell(listeners, Component.translatable("prologue.heroesevolved.freed", v.shortName()).withStyle(ChatFormatting.GOLD));
                         city.playSound(null, v.body.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.8F, 0.9F);
                     } else if (t >= v.nextCry && t > PrologueTimeline.SIRENS) cry(city, v, t);
                 }
@@ -210,7 +227,6 @@ final class LastDayRescue {
                         v.state = State.CARRIED;
                         v.carrier = carrier.getUUID();
                         v.body.setPose(Pose.STANDING);
-                        carrier.sendSystemMessage(Component.translatable("prologue.heroesevolved.picked_up", v.shortName()).withStyle(ChatFormatting.GRAY));
                         if (!v.laid) say(listeners, v, "Primatech... everyone's going to Primatech. The stairs in the lobby.");
                         v.laid = true;
                     } else if (v.body.getPose() != Pose.SLEEPING) lie(v);
@@ -225,7 +241,6 @@ final class LastDayRescue {
                     } else if (inside.test(carrier)) {
                         v.state = State.SAVED;
                         v.slot = savedSoFar++;
-                        carrier.sendSystemMessage(Component.translatable("prologue.heroesevolved.saved", v.shortName()).withStyle(ChatFormatting.GOLD));
                         say(listeners, v, "You came back for me. You didn't have to.");
                     }
                 }
@@ -383,33 +398,121 @@ final class LastDayRescue {
             if (p.level() == city && p.distanceToSqr(at) < 48 * 48)
                 PacketDistributor.sendToPlayer(p, new CameraShakePayload((float) (0.35 * (1 - Math.sqrt(p.distanceToSqr(at)) / 48)), 18));
         if (which == 0) tell(listeners, Component.translatable("prologue.heroesevolved.rubble").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        shocks.add(at);
+    }
+
+    /**
+     * Peter hurled down the avenue into the east facade: a ragged hole punched two deep where he hit, stone thrown down
+     * onto the sidewalk under it, and every window round it gone.
+     */
+    private void crash(ServerLevel city, List<ServerPlayer> listeners) {
+        Vec3 at = facades.crash();
+        BlockPos face = BlockPos.containing(at.x + 0.6, at.y, at.z);
+        for (int dy = -2; dy <= 1; dy++)
+            for (int dz = -1; dz <= 1; dz++)
+                for (int depth = 0; depth <= 1; depth++) {
+                    // Ragged: the corners stay, and the second layer only where he hit square on.
+                    if (Math.abs(dz) == 1 && (dy == -2 || dy == 1) || depth == 1 && (Math.abs(dz) == 1 || dy == 1)) continue;
+                    BlockPos pos = face.offset(depth, dy, dz);
+                    BlockState state = city.getBlockState(pos);
+                    if (state.isAir() || state.hasBlockEntity() || state.getDestroySpeed(city, pos) < 0) continue;
+                    damage.set(city, pos, Blocks.AIR.defaultBlockState());
+                }
+        // What came out of the wall lies on the sidewalk below it, against the building.
+        int street = com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y;
+        for (int dz = -1; dz <= 1; dz++) {
+            BlockPos down = new BlockPos(Mth.floor(at.x) - 1, street + 1, Mth.floor(at.z) + dz);
+            if (!keep.test(down) && (dz == 0 || Math.floorMod(Mth.floor(at.z) + dz, 2) == 0))
+                place(city, down, dz == 0 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.COBBLESTONE_SLAB.defaultBlockState());
+        }
+        city.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        city.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BRICKS.defaultBlockState()), at.x, at.y, at.z, 160, 1.2, 1.6, 1.2, 0.35);
+        city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, at.x - 1, at.y - 1, at.z, 14, 1.2, 1.5, 1.2, 0.02);
+        city.playSound(null, face, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4, 0.6F);
+        city.playSound(null, face, SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 4, 0.5F);
+        shake(city, listeners, at, 56, 0.45F);
+        shocks.add(at);
+    }
+
+    /**
+     * Sylar hammered down into the avenue: a crater punched into the road, deepest in the middle, scorched at the bottom,
+     * its broken edge heaped round it. The sidewalks and whoever lies on them are left alone.
+     */
+    private void crater(ServerLevel city, List<ServerPlayer> listeners) {
+        Vec3 c = LastDayFight.CRATER_AT;
+        double r = LastDayFight.CRATER_RADIUS;
+        int road = com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y - 1;
+        for (int x = Mth.floor(c.x - r - 1); x <= Mth.floor(c.x + r + 1); x++)
+            for (int z = Mth.floor(c.z - r - 1); z <= Mth.floor(c.z + r + 1); z++) {
+                // The road only: the avenue runs from x 0 to 7.
+                if (x < 0 || x > 7) continue;
+                double d = Math.hypot(x + .5 - c.x, z + .5 - c.z);
+                BlockPos top = new BlockPos(x, road, z);
+                if (keep.test(top.above())) continue;
+                if (d < 1.3) {
+                    damage.set(city, top, Blocks.AIR.defaultBlockState());
+                    damage.set(city, top.below(), Blocks.AIR.defaultBlockState());
+                    if (city.getBlockState(top.below(2)).isAir()) damage.set(city, top.below(2), Blocks.BLACKSTONE.defaultBlockState());
+                    else damage.set(city, top.below(2), Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+                } else if (d < 2.1) {
+                    damage.set(city, top, Blocks.AIR.defaultBlockState());
+                    damage.set(city, top.below(), Math.floorMod(x * 7 + z, 3) == 0 ? Blocks.GRAVEL.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState());
+                } else if (d < r) {
+                    damage.set(city, top, Math.floorMod(x + z * 3, 2) == 0 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
+                } else if (d < r + 0.9 && Math.floorMod(x * 5 + z * 11, 3) != 0 && city.getBlockState(top.above()).isAir()) {
+                    // The lip: road thrown up round the edge, half a block high, easy to step over.
+                    place(city, top.above(), Blocks.COBBLESTONE_SLAB.defaultBlockState());
+                }
+            }
+        Vec3 at = c.add(0, 1, 0);
+        city.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        city.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()), at.x, at.y, at.z, 220, 1.8, 0.6, 1.8, 0.45);
+        city.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, at.x, at.y, at.z, 20, 1.6, 0.6, 1.6, 0.03);
+        city.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 12, 1.2, 0.3, 1.2, 0);
+        city.playSound(null, BlockPos.containing(at), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 5, 0.45F);
+        city.playSound(null, BlockPos.containing(at), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 3, 0.4F);
+        shake(city, listeners, at, 64, 0.6F);
+        shocks.add(at);
+    }
+
+    /** The ground jumps for everyone near a blow, harder the closer they are. */
+    private static void shake(ServerLevel city, List<ServerPlayer> listeners, Vec3 at, double reach, float strength) {
+        for (ServerPlayer p : listeners)
+            if (p.level() == city && p.distanceToSqr(at) < reach * reach)
+                PacketDistributor.sendToPlayer(p, new CameraShakePayload((float) (strength * (1 - Math.sqrt(p.distanceToSqr(at)) / reach)), 22));
     }
 
     /** The stone lands on them: down on their back under it. */
     private void pin(ServerLevel city, Victim v, List<ServerPlayer> listeners) {
         v.state = State.PINNED;
         BlockPos feet = BlockPos.containing(v.spot);
-        v.body.teleportTo(v.spot.x, v.spot.y, v.spot.z);
+        double y = v.spot.y;
+        // On a sidewalk's half slab they lie on the slab, and the gravel over their legs takes the slab's own cell (resting
+        // on the road bed), not the cell above it, half a block clear of them.
+        if (paving(city.getBlockState(feet.below()))) { feet = feet.below(); y = feet.getY() + .5; }
+        v.body.teleportTo(v.spot.x, y, v.spot.z);
         // On their back, head toward the road, legs toward the building the stone came off.
         int side = side(v.spot.x);
         float yaw = side > 0 ? LYING_YAW : LYING_YAW - 180;
+        // (A body lying with no bed pivots at its feet, the head 1.5 blocks along LastDayFamily.headward.)
         v.body.setYRot(yaw);
         v.body.setYBodyRot(yaw);
         v.body.setYHeadRot(yaw);
         lie(v);
-        // Their legs buried in gravel with more heaped on top (it slides down into the hole as the lower gravel is dug), and
-        // a second heap beside it; loose gravel round about that needn't be moved. The road side stays open, so whoever
-        // comes to dig can reach them.
-        BlockPos legs = feet.offset(side, 0, 0);
-        List<BlockPos> pins = List.of(legs, legs.above(), legs.offset(0, 0, 1));
-        List<BlockPos> loose = List.of(legs.offset(0, 1, 1), legs.offset(0, 0, -1), feet.offset(0, 0, 1));
+        // Their legs, in the feet's own cell, buried in gravel with more heaped on top (it slides down into the hole as the
+        // lower gravel is dug), and heaped against the building past their feet; loose gravel beside the legs that needn't
+        // be moved. Their chest and head, toward the road, stay open, so whoever comes to dig can reach them. Gravel only
+        // ever rests on the ground or on gravel.
+        BlockPos legs = feet;
+        List<BlockPos> pins = List.of(legs, legs.above(), legs.offset(side, 0, 0));
+        List<BlockPos> loose = List.of(legs.offset(side, 1, 0), legs.offset(0, 0, 1), legs.offset(0, 0, -1));
         for (BlockPos pos : pins) if (place(city, pos, GRAVEL)) v.pins.add(pos);
         for (BlockPos pos : loose) place(city, pos, GRAVEL);
-        place(city, feet.offset(-side, 0, 2), Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+        place(city, feet.offset(side, 0, 1), Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
         com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.debug("Last Day: {} pinned at {} by {}", v.name, feet.toShortString(),
                 v.pins.stream().map(pos -> pos.toShortString() + "=" + city.getBlockState(pos).getBlock().getName().getString()
                         + " over " + city.getBlockState(pos.below()).getBlock().getName().getString()).toList());
-        city.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, GRAVEL), v.spot.x, v.spot.y + 1, v.spot.z + 1, 50, 0.8, 0.5, 0.8, 0.12);
+        city.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, GRAVEL), v.spot.x, v.spot.y + 1, v.spot.z, 50, 0.8, 0.5, 0.8, 0.12);
         city.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, v.spot.x, v.spot.y + 0.5, v.spot.z, 6, 0.8, 0.3, 0.8, 0.01);
         city.playSound(null, feet, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 2.5F, 0.6F);
         city.playSound(null, feet, SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.2F, 0.9F);
@@ -419,20 +522,26 @@ final class LastDayRescue {
         if (v.pins.isEmpty() && place(city, legs, GRAVEL)) v.pins.add(legs);
     }
 
-    /** Stone where there's room for it (air, or a plant the street's dressing put there). */
+    /** A sidewalk's paving: a bottom slab, whose cell stone on someone lying there takes. */
+    private static boolean paving(BlockState state) {
+        return state.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                && state.getValue(net.minecraft.world.level.block.SlabBlock.TYPE) == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM;
+    }
+
+    /** Stone where there's room for it (air, a plant the street's dressing put there, or the sidewalk's paving). */
     private boolean place(ServerLevel city, BlockPos pos, BlockState state) {
         BlockState there = city.getBlockState(pos);
-        if (!there.isAir() && !there.canBeReplaced()) return false;
+        if (!there.isAir() && !there.canBeReplaced() && !paving(there)) return false;
         damage.set(city, pos, state);
         rubble.add(pos.immutable());
         return true;
     }
 
     /**
-     * Which way they lie, east of the avenue: head toward the road (west), legs east toward the building, where the gravel
-     * buries them; west of it, turned round. (A body lying in the sleeping pose with no bed lies along its yaw this way.)
+     * Which way they lie, east of the avenue: feet toward the building, where the gravel buries them, head toward the road
+     * (west: yaw 0, LastDayFamily.headward); west of it, turned round.
      */
-    static final float LYING_YAW = 270;
+    static final float LYING_YAW = 0;
 
     /** On their back where they are. */
     private static void lie(Victim v) { v.body.setPose(Pose.SLEEPING); }

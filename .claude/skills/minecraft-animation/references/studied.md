@@ -104,6 +104,10 @@ the hips and opening the stance.
   shoulder. Rework the body under them and keep the hands.
 - **A pose that repeats without keeping its age** snaps back to its first frame each time it's sent: use the held list,
   `Gestures.HELD`. **A held pose that lowers itself** droops partway through a long hold.
+- **An instant move gets its weight after the press, not before it.** Quake's palm opens already driven out (held 1.2
+  ticks), is knocked back in under 2 and braces by 6.5. The recoil reads as the force of the blast, so nothing had to
+  wait for a wind-up. A move that goes straight from standing into its strike reads as a cut instead: hold the first
+  shape for half a tick so the eye sees where it came from.
 - **Something that runs after a move can replace its gesture.** `effects/ArmPoseActions` hid three of radiation's
   (Radiant Touch, the EMP and the Meltdown Beam, whose arms dropped after 15 ticks). `RadiationGameTests`
   (`movesKeepTheirOwnGestures`) presses the real keys to catch it.

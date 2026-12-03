@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFight;
 import com.jayptucker.heroesevolved.story.prologue.LastDayFight.Beat;
+import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
 import com.jayptucker.heroesevolved.story.prologue.PrologueTimeline;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
@@ -16,17 +17,22 @@ import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -65,6 +71,13 @@ public final class LastDayArt {
     private record Heard(float at, Vec3 where, SoundEvent sound, float volume, float pitch) {}
     private static final List<Heard> HEARING = new ArrayList<>();
 
+    /** The stone on Guynorman, read before Peter lifts it off him: each piece's cell and block. */
+    private static final List<BlockPos> STONES = new ArrayList<>();
+    private static final List<BlockState> STONE_STATES = new ArrayList<>();
+    /** The rescue the stones were read for, and its moments already played. */
+    private static int stonesFor = Integer.MIN_VALUE, rescueFor = Integer.MIN_VALUE, rescuePlayed;
+    private static final float[] PETER_HOLD = Canvas.rgb(0xBFD9FF), PETER_CORE = Canvas.rgb(0xEAF3FF);
+
     private LastDayArt() {}
 
     /** While the Last Day's light is up. */
@@ -73,6 +86,23 @@ public final class LastDayArt {
     }
 
     private static float since(float partial) { return IntroScene.sinceLight(partial); }
+
+    /** The fight's own clock: the light's, held while Sylar's snatch plays. */
+    private static float fight(float t) { return IntroScene.snatch.fight(t); }
+
+    /** Peter and Sylar at light tick {@code t}: in the snatch while it plays, else where the fight's script has them. */
+    private static Vec3 peterAt(float t, LastDayFight.Facades f) {
+        LastDayFight.Snatch s = IntroScene.snatch;
+        return s.playing(t) ? s.peter(t, f) : LastDayFight.peter(fight(t), f);
+    }
+
+    private static Vec3 sylarAt(float t, LastDayFight.Facades f) {
+        LastDayFight.Snatch s = IntroScene.snatch;
+        return s.playing(t) ? s.sylar(t, f) : LastDayFight.sylar(fight(t), f);
+    }
+
+    /** The snatch's moments already played (Sylar breaks off, his grip closes, Peter's hit), for the snatch that began at {@link #snatchFor}. */
+    private static int snatchPlayed, snatchFor = -1, heartbeat;
 
     /** The light came (or a jump moved its start): the facades' stone is read now, before anything breaks. */
     static void lightCame() {
@@ -85,6 +115,7 @@ public final class LastDayArt {
         }
         played.clear();
         HEARING.clear();
+        JOLTS.clear();
         pulsesSeen = -1;
         playedFor = IntroScene.light;
     }
@@ -92,8 +123,12 @@ public final class LastDayArt {
     static void reset() {
         peter = sylar = ted = null;
         actorsOf = null;
+        STONES.clear();
+        STONE_STATES.clear();
+        stonesFor = rescueFor = Integer.MIN_VALUE;
         played.clear();
         HEARING.clear();
+        JOLTS.clear();
         pulsesSeen = -1;
     }
 
@@ -102,19 +137,25 @@ public final class LastDayArt {
     // ------------------------------------------------------------------
 
     static void tick() {
-        if (!live()) return;
+        if (!live()) {
+            com.jayptucker.heroesevolved.client.DazeView.strangled = 0;
+            com.jayptucker.heroesevolved.client.DazeView.held = false;
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (playedFor != IntroScene.light) lightCame();
-        float t = since(0);
+        float t = since(0), ft = fight(t);
         Vec3 ear = mc.gameRenderer.getMainCamera().getPosition();
         LastDayFight.Facades f = IntroScene.facades;
         for (Beat beat : Beat.values()) {
-            if (played.contains(beat) || t < beat.tick()) continue;
+            if (played.contains(beat) || ft < beat.tick()) continue;
             played.add(beat);
             // Long past (a jump, a rejoin): nothing to see of it now.
-            if (t - beat.tick() > 20) continue;
+            if (ft - beat.tick() > 20) continue;
             play(beat, f, ear);
         }
+        snatch(mc, t, f, ear);
+        rescue(mc, t, ear);
         // Ted's small waves: each one's thud, as it leaves him.
         for (int i = 0; i < PrologueTimeline.PULSES.length; i++) {
             if (i <= pulsesSeen || t < PrologueTimeline.PULSES[i]) continue;
@@ -124,10 +165,15 @@ public final class LastDayArt {
             hear(LastDayFight.TED, SoundEvents.GENERIC_EXPLODE.value(), 0.6F + power, 0.45F + 0.2F * (1 - power), ear, t);
             if (power > 0.5F) hear(LastDayFight.TED, SoundEvents.WARDEN_SONIC_BOOM, 0.5F * power, 0.5F, ear, t);
         }
-        // Sounds that have come the distance.
+        // Sounds that have come the distance, and the ground jumping with them.
         HEARING.removeIf(h -> {
             if (t < h.at) return false;
             mc.level.playLocalSound(h.where.x, h.where.y, h.where.z, h.sound, SoundSource.HOSTILE, h.volume, h.pitch, false);
+            return true;
+        });
+        JOLTS.removeIf(j -> {
+            if (t < j[0]) return false;
+            if (t - j[0] < 10) com.jayptucker.heroesevolved.network.ClientCameraShakeState.start(j[1], 22);
             return true;
         });
     }
@@ -141,85 +187,287 @@ public final class LastDayArt {
         HEARING.add(new Heard(t + (float) (d / 17), near, sound, v, pitch));
     }
 
+    /**
+     * The ground jumps under you when a blow lands near, as hard as {@code strength} right under it and nothing at
+     * {@code reach}: when the sound of it would arrive.
+     */
+    private static void jolt(Vec3 at, Vec3 ear, float strength, double reach) {
+        double d = ear.distanceTo(at);
+        if (d >= reach) return;
+        JOLTS.add(new float[] {since(0) + (float) (d / 17), strength * (float) (1 - d / reach)});
+    }
+
+    /** Jolts on their way: when each lands, and how hard. */
+    private static final List<float[]> JOLTS = new ArrayList<>();
+
     private static void play(Beat beat, LastDayFight.Facades f, Vec3 ear) {
-        float t = beat.tick();
+        float t = beat.tick(), lt = IntroScene.snatch.light(t);
         Vec3 at = beat.where(f);
         Vec3 p = LastDayFight.peter(t, f), s = LastDayFight.sylar(t, f);
         switch (beat) {
             case ENTRY_BOOM -> {
                 Vec3 ahead = LastDayFight.peter(t + 1, f).subtract(p);
                 SetPieceClient.play(Piece.FLIGHT_SKYBURST, p.add(0, 1, 0), p.add(0, 1, 0).add(ahead.normalize()), 4, -1, 11);
-                hear(p, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 1.3F, ear, t);
-                hear(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.2F, 0.6F, ear, t);
+                hear(p, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 1.3F, ear, lt);
+                hear(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.2F, 0.6F, ear, lt);
             }
-            case SYLAR_SHOWS -> hear(at, SoundEvents.EVOKER_PREPARE_ATTACK, 1.2F, 0.6F, ear, t);
-            case MEET, PASS_0, PASS_1, PASS_2, PASS_3 -> {
+            case SYLAR_SHOWS -> hear(at, SoundEvents.EVOKER_PREPARE_ATTACK, 1.2F, 0.6F, ear, lt);
+            case MEET, PASS_0, PASS_1, PASS_2 -> {
                 if (s == null) return;
                 Vec3 a = p.add(0, 1.1, 0), b = s.add(0, 1.1, 0);
                 if (beat.peterWins()) {
                     SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(0, 1, 0), at.add(0, 1, 0).add(b.subtract(a).normalize()), 4, -1, beat.ordinal());
                     SetPieceClient.play(Piece.STORY_BOLT, a, b, 1.2F, -1, beat.ordinal());
-                    hear(at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.4F, 1.4F, ear, t);
+                    hear(at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.4F, 1.4F, ear, lt);
                 } else {
                     SetPieceClient.play(Piece.STORY_GRIP, a, b, 0.3F, -1, beat.ordinal());
-                    hear(at, SoundEvents.EVOKER_CAST_SPELL, 1.4F, 0.6F, ear, t);
+                    hear(at, SoundEvents.EVOKER_CAST_SPELL, 1.4F, 0.6F, ear, lt);
                 }
-                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.3F, ear, t);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.3F, ear, lt);
             }
             case GRIPPED -> {
                 if (s != null) SetPieceClient.play(Piece.STORY_GRIP, s.add(0, 1.2, 0), p.add(0, 1, 0), 0.4F, -1, 3);
-                hear(at, SoundEvents.EVOKER_CAST_SPELL, 1.5F, 0.5F, ear, t);
+                hear(at, SoundEvents.EVOKER_CAST_SPELL, 1.5F, 0.5F, ear, lt);
             }
             case HURLED_DOWN -> {
                 Vec3 toward = LastDayFight.peter(t + 4, f).subtract(p).normalize();
                 SetPieceClient.play(Piece.FLIGHT_SKYBURST, p.add(0, 1, 0), p.add(0, 1, 0).add(toward), 5, -1, 5);
-                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 1.6F, 0.5F, ear, t);
-                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 0.9F, ear, t);
+                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 1.6F, 0.5F, ear, lt);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 0.9F, ear, lt);
             }
-            case ARRIVES -> hear(at, SoundEvents.ELYTRA_FLYING, 0.8F, 0.7F, ear, t);
+            case ARRIVES -> hear(at, SoundEvents.ELYTRA_FLYING, 0.8F, 0.7F, ear, lt);
             case BOLT -> {
                 if (s == null) return;
                 Vec3 hand = p.add(0, 1.3, 0), chest = s.add(0, 1.1, 0);
                 SetPieceClient.play(Piece.STORY_BOLT, hand, chest, 1.4F, -1, 17);
                 SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(0, 1, 0), at.add(0, 1, 0).add(chest.subtract(hand).normalize()), 4.5F, -1, 17);
-                hear(at, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.9F, 1.6F, ear, t);
-                hear(at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.6F, 1.2F, ear, t);
+                hear(at, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.9F, 1.6F, ear, lt);
+                hear(at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.6F, 1.2F, ear, lt);
             }
             case TORN_1, TORN_2 -> {
                 int which = beat == Beat.TORN_1 ? 0 : 1;
                 if (s != null) SetPieceClient.play(Piece.STORY_GRIP, s.add(0, 1.2, 0), at, 0.5F, -1, 21 + which);
-                hear(at, SoundEvents.EVOKER_CAST_SPELL, 1.6F, 0.55F, ear, t);
+                hear(at, SoundEvents.EVOKER_CAST_SPELL, 1.6F, 0.55F, ear, lt);
             }
             case FLUNG_1, FLUNG_2 -> {
                 int which = beat == Beat.FLUNG_1 ? 0 : 1;
                 Vec3 next = LastDayFight.chunk(which, t + 1, f);
                 if (next != null) SetPieceClient.play(Piece.FLIGHT_SKYBURST, at, at.add(next.subtract(at).normalize()), 2.5F, -1, 31 + which);
-                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 1.4F, 0.7F, ear, t);
+                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 1.4F, 0.7F, ear, lt);
             }
             case HIT_1, HIT_2 -> {
                 Vec3 out = beat == Beat.HIT_1 ? new Vec3(-1, 0, 0) : new Vec3(1, 0, 0);
                 SetPieceClient.play(Piece.FLIGHT_IMPACT, at, at.add(out), 3.2F, -1, 41);
+                jolt(at, ear, 0.35F, 44);
+            }
+            case CRASH -> {
+                // Peter, hurled down the avenue, into the building's face: the whole front shudders.
+                SetPieceClient.play(Piece.FLIGHT_IMPACT, at, at.add(-1, 0, 0), 4.2F, -1, 91);
+                SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(-1, 0, 0), at.add(-2, 0, 0), 4, -1, 92);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 2.2F, 0.5F, ear, lt);
+                hear(at, SoundEvents.DEEPSLATE_BREAK, 2, 0.5F, ear, lt);
+                hear(at, SoundEvents.GLASS_BREAK, 1.6F, 0.6F, ear, lt);
+                jolt(at, ear, 0.5F, 60);
+            }
+            case PULLS_FREE -> {
+                hear(at, SoundEvents.STONE_BREAK, 1.6F, 0.55F, ear, lt);
+                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 1, 0.8F, ear, lt);
+            }
+            case HAMMER -> {
+                // Both fists brought down on him from above: a pressure front, and he drops like a stone.
+                SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(0, 1, 0), at.add(0, 0, 0), 5, -1, 101);
+                if (p != null) SetPieceClient.play(Piece.STORY_BOLT, p.add(0, 1.2, 0), at, 1.3F, -1, 102);
+                hear(at, SoundEvents.PLAYER_ATTACK_STRONG, 2, 0.5F, ear, lt);
+                hear(at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.6F, 0.9F, ear, lt);
+                jolt(at, ear, 0.3F, 50);
+            }
+            case INTO_ROAD -> {
+                // Sylar into the avenue: the road comes up in a ring.
+                SetPieceClient.play(Piece.FLIGHT_IMPACT, at.add(0, 1, 0), at.add(0, 2, 0), 5, -1, 111);
+                SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(0, 1.2, 0), at.add(0, 2.2, 0), 6, -1, 112);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 2.4F, 0.42F, ear, lt);
+                hear(at, SoundEvents.ANVIL_LAND, 1.4F, 0.4F, ear, lt);
+                hear(at, SoundEvents.WARDEN_SONIC_BOOM, 0.8F, 0.6F, ear, lt);
+                jolt(at, ear, 0.7F, 70);
+            }
+            case LIFTS -> {
+                SetPieceClient.play(Piece.STORY_GRIP, at.add(0, 1, 0), at.add(0, 6, 0), 0.6F, -1, 121);
+                hear(at, SoundEvents.EVOKER_PREPARE_SUMMON, 1.6F, 0.5F, ear, lt);
+            }
+            case FORCE -> {
+                // His power thrown back at Peter: a grip that becomes a shove, and Peter flung down the avenue.
+                Vec3 to = LastDayFight.peter(t + 4, f);
+                if (to != null) {
+                    SetPieceClient.play(Piece.STORY_GRIP, at, to.add(0, 1, 0), 0.6F, -1, 131);
+                    SetPieceClient.play(Piece.FLIGHT_SKYBURST, to.add(0, 1, 0), to.add(0, 1, 1), 4, -1, 132);
+                }
+                hear(at, SoundEvents.EVOKER_CAST_SPELL, 2, 0.45F, ear, lt);
+                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 1.8F, 0.5F, ear, lt);
+                jolt(at, ear, 0.25F, 40);
             }
             case TACKLED -> {
                 SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(0, 1, 0), at.add(0, 2, -1), 3, -1, 51);
-                hear(at, SoundEvents.PLAYER_ATTACK_STRONG, 1.6F, 0.7F, ear, t);
+                hear(at, SoundEvents.PLAYER_ATTACK_STRONG, 1.6F, 0.7F, ear, lt);
             }
             case THROWN_NORTH -> {
                 Vec3 toward = LastDayFight.PLAZA.impactGuess().subtract(at).normalize();
                 SetPieceClient.play(Piece.FLIGHT_SKYBURST, at.add(0, 1, 0), at.add(0, 1, 0).add(toward), 5, -1, 61);
-                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 2, 0.55F, ear, t);
-                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 1.1F, ear, t);
+                hear(at, SoundEvents.WIND_CHARGE_BURST.value(), 2, 0.55F, ear, lt);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 1.1F, ear, lt);
             }
             case INTO_TOWER -> {
                 SetPieceClient.play(Piece.FLIGHT_IMPACT, at, at.add(1, 0, 0.4), 3.2F, -1, 71);
-                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 2, 0.55F, ear, t);
-                hear(at, SoundEvents.GLASS_BREAK, 1.5F, 0.7F, ear, t);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 2, 0.55F, ear, lt);
+                hear(at, SoundEvents.GLASS_BREAK, 1.5F, 0.7F, ear, lt);
             }
             case LANDS -> {
                 SetPieceClient.play(Piece.FLIGHT_IMPACT, SkyFight.LANDING, SkyFight.LANDING.add(0, 1, 0), 1.8F, -1, 81);
-                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.5F, ear, t);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.5F, ear, lt);
             }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Sylar's snatch
+    // ------------------------------------------------------------------
+
+    /**
+     * Every tick: the snatch's sounds and flashes as they come, and, for the one he has hold of, the choke (blurred,
+     * closing in, the pulse in their ears) and their eyes drawn to him.
+     */
+    private static void snatch(Minecraft mc, float t, LastDayFight.Facades f, Vec3 ear) {
+        LastDayFight.Snatch sn = IntroScene.snatch;
+        boolean mine = sn.on() && mc.player != null && mc.player.getId() == sn.victim();
+        com.jayptucker.heroesevolved.client.DazeView.strangled = mine ? sn.choke(t) * 0.9F : 0;
+        com.jayptucker.heroesevolved.client.DazeView.held = mine && sn.gripping(t);
+        if (!sn.on()) return;
+        if (snatchFor != sn.start()) { snatchFor = sn.start(); snatchPlayed = 0; }
+        float u = t - sn.start();
+        Vec3 s = sylarAt(t, f);
+        // He breaks off: a burst of his smoke where he was, and the sound of his power gathering.
+        if ((snatchPlayed & 1) == 0 && u >= 0) {
+            snatchPlayed |= 1;
+            if (u < 20) hear(sn.sylarFrom(f), SoundEvents.EVOKER_PREPARE_ATTACK, 1.6F, 0.5F, ear, t);
+        }
+        Entity victim = mc.level.getEntity(sn.victim());
+        Vec3 neck = victim != null ? victim.position().add(0, victim.getBbHeight() * 0.86, 0) : sn.held(t, f).add(0, 1.55, 0);
+        // His grip closes on them.
+        if ((snatchPlayed & 2) == 0 && u >= LastDayFight.Snatch.GRIP) {
+            snatchPlayed |= 2;
+            if (u < LastDayFight.Snatch.GRIP + 20 && s != null) {
+                SetPieceClient.play(Piece.STORY_GRIP, s.add(0, 1.3, 0), neck, 0.35F, -1, 201);
+                hear(neck, SoundEvents.EVOKER_CAST_SPELL, 1.4F, 0.5F, ear, t);
+                if (mine) mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.PLAYER_HURT_DROWN, 0.7F, 0.9F));
+            }
+        }
+        // Peter's hit: a pressure front where he takes Sylar off them.
+        if ((snatchPlayed & 4) == 0 && sn.rescue() >= 0 && t >= sn.rescue()) {
+            snatchPlayed |= 4;
+            if (t - sn.rescue() < 20 && s != null) {
+                Vec3 at = s.add(0, 1, 0);
+                SetPieceClient.play(Piece.FLIGHT_SKYBURST, at, at.add(sn.hold(f).subtract(sn.from()).normalize()), 4.5F, -1, 211);
+                hear(at, SoundEvents.GENERIC_EXPLODE.value(), 1.8F, 0.8F, ear, t);
+                hear(at, SoundEvents.PLAYER_ATTACK_STRONG, 2, 0.6F, ear, t);
+                jolt(at, ear, 0.45F, 40);
+            }
+        }
+        if (!mine || !sn.gripping(t)) return;
+        // The pulse loud in their ears, faster as it goes on.
+        if (--heartbeat <= 0) {
+            heartbeat = Math.max(9, 18 - (int) (u / 20));
+            mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.WARDEN_HEARTBEAT, 0.85F, 0.9F));
+        }
+        // Held facing him: the eyes keep going back to his.
+        if (s != null && mc.player != null) {
+            Vec3 look = s.add(0, 1.6, 0).subtract(mc.player.getEyePosition());
+            float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+            float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+            float k = 0.18F;
+            mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(yaw - mc.player.getYRot()) * k);
+            mc.player.setXRot(mc.player.getXRot() + (pitch - mc.player.getXRot()) * k);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Peter frees Guynorman and opens the breach
+    // ------------------------------------------------------------------
+
+    /** Every tick: the rescue's moments as they come (his grip on the stone, the stone thrown, landing). */
+    private static void rescue(Minecraft mc, float t, Vec3 ear) {
+        LastDayFinale.Rescue r = IntroScene.rescue;
+        if (!r.on() || t < r.start()) return;
+        if (rescueFor != r.start()) { rescueFor = r.start(); rescuePlayed = 0; }
+        float u = t - r.start();
+        int[] at = {0, LastDayFinale.Rescue.LIFT, LastDayFinale.Rescue.THROW, LastDayFinale.Rescue.THROW + 18, LastDayFinale.Rescue.LAND};
+        for (int i = 0; i < at.length; i++) {
+            if ((rescuePlayed & 1 << i) != 0 || u < at[i]) continue;
+            rescuePlayed |= 1 << i;
+            if (u - at[i] > 20) continue;
+            Vec3 p = r.peter(t), hand = p.add(0, 1.3, 0);
+            switch (i) {
+                case 0 -> {
+                    // He takes off from where the fight left him, as a flyer bursts up.
+                    SetPieceClient.play(Piece.FLIGHT_SKYBURST, p.add(0, 0.9, 0), p.add(0, 1.9, 0), 2.6F, -1, 300);
+                    hear(p, SoundEvents.ELYTRA_FLYING, 1, 0.8F, ear, t);
+                    hear(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.4F, 0.7F, ear, t);
+                }
+                case 1 -> SetPieceClient.play(Piece.STORY_GRIP, hand, r.slab(), 0.45F, -1, 301);
+                case 2 -> {
+                    Vec3 out = new Vec3(-1, 0.3, 0);
+                    SetPieceClient.play(Piece.FLIGHT_SKYBURST, r.slab().add(0, 2.4, 0), r.slab().add(0, 2.4, 0).add(out), 3.5F, -1, 302);
+                    hear(r.slab(), SoundEvents.WIND_CHARGE_BURST.value(), 1.6F, 0.6F, ear, t);
+                }
+                case 3 -> {
+                    Vec3 down = r.slab().add(-7, 0, 0);
+                    hear(down, SoundEvents.STONE_BREAK, 1.8F, 0.5F, ear, t);
+                    hear(down, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 1.2F, ear, t);
+                    jolt(down, ear, 0.3F, 30);
+                }
+                default -> {
+                    SetPieceClient.play(Piece.FLIGHT_IMPACT, r.guard(), r.guard().add(0, 1, 0), 1.4F, -1, 303);
+                    hear(r.guard(), SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 1.5F, ear, t);
+                }
+            }
+        }
+    }
+
+    /** Reads the stone on Guynorman while it's still there, so its pieces can be drawn as Peter lifts them. */
+    private static void readStones(ClientLevel level, LastDayFinale.Rescue r) {
+        stonesFor = r.start();
+        STONES.clear();
+        STONE_STATES.clear();
+        BlockPos middle = BlockPos.containing(r.slab());
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -1, -2), middle.offset(2, 1, 2))) {
+            BlockState s = level.getBlockState(pos);
+            if (s.is(Blocks.CRACKED_STONE_BRICKS) || s.is(Blocks.STONE_BRICK_SLAB) || s.is(Blocks.COBBLESTONE_SLAB) || s.is(Blocks.COBBLESTONE)) {
+                STONES.add(pos.immutable());
+                STONE_STATES.add(s);
+            }
+        }
+    }
+
+    /** What Peter shouts, over his head: on his way in, as he lands, and with the breach open. */
+    private static String shout(LastDayFinale.Rescue r, float t) {
+        float u = t - r.start();
+        if (u >= 20 && u < LastDayFinale.Rescue.TALK) return "prologue.heroesevolved.peter_hold_on";
+        if (u >= LastDayFinale.Rescue.LAND - 4 && u < LastDayFinale.Rescue.OPEN_FROM + 20) return "prologue.heroesevolved.peter_carry";
+        if (u >= LastDayFinale.Rescue.OPEN && u < LastDayFinale.Rescue.OPEN + 120
+                || u >= LastDayFinale.Rescue.OPEN + 240 && u % 300 < 80) return "prologue.heroesevolved.peter_go";
+        return null;
+    }
+
+    /** Words over someone's head, as a speech bubble draws them (shouts bold and red). */
+    private static void words(String key, Vec3 at, Vec3 cam, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        Component text = Component.translatable(key).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+        Font font = mc.font;
+        pose.pushPose();
+        pose.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+        pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+        pose.scale(0.015F, -0.015F, 0.015F);
+        font.drawInBatch(text, -font.width(text) / 2F, 0, 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL,
+                0xA0101418, LightTexture.FULL_BRIGHT);
+        pose.popPose();
     }
 
     // ------------------------------------------------------------------
@@ -242,25 +490,70 @@ public final class LastDayArt {
             peter = actor(level, Role.PETER);
             sylar = actor(level, Role.SYLAR);
             ted = actor(level, Role.TED);
+            com.jayptucker.heroesevolved.gui.screen.DialogueScreen.STAND_INS.put(LastDayFight.Snatch.PORTRAIT, () -> sylar);
+            com.jayptucker.heroesevolved.gui.screen.DialogueScreen.STAND_INS.put(LastDayFinale.Rescue.PORTRAIT, () -> peter);
         }
-        float t = since(partial);
+        float lt = since(partial), t = fight(lt);
+        // While Peter talks to us from over the stone, he looks at us.
+        LastDayFinale.Rescue.listener = mc.gameRenderer.getMainCamera().getPosition();
         LastDayFight.Facades f = IntroScene.facades;
-        // Ted, on his knees in the light, shaking with it.
-        place(ted, LastDayFight.TED, LastDayFight.TED.add(0, 1, 5), StoryActorEntity.Pose.GLOW, t);
-        draw(ted, cam, partial, pose, buffers, level);
-        tedGlow = true;
-        Vec3 p = LastDayFight.peter(t, f);
+        LastDayFight.Snatch sn = IntroScene.snatch;
+        boolean snatching = sn.playing(lt);
+        LastDayFinale.Rescue r = IntroScene.rescue;
+        LastDayFinale.Finale fin = IntroScene.finale;
+        boolean rescuing = r.on() && lt >= r.start(), ending = fin.on() && lt >= fin.start();
+        // Ted, on his knees in the light, shaking with it, until he goes off.
+        tedGlow = !ending || fin.c(lt) < LastDayFinale.Finale.DETONATE;
+        if (tedGlow) {
+            place(ted, LastDayFight.TED, LastDayFight.TED.add(0, 1, 5), StoryActorEntity.Pose.GLOW, lt);
+            draw(ted, cam, partial, pose, buffers, level);
+        }
+        // Peter is black with the fight's soot and bleeding once it's over.
+        Role worn = t >= LastDayFight.LAND || rescuing ? Role.PETER_WORN : Role.PETER;
+        if (peter.role() != worn) peter.role(worn);
+        if (rescuing) {
+            float u = lt - r.start();
+            if (stonesFor != r.start() && u < LastDayFinale.Rescue.LIFT) readStones(level, r);
+            if (!ending) {
+                Vec3 p = r.peter(lt), before = r.peter(lt - 1);
+                place(peter, p, flying(p, before) ? null : r.peterLook(lt), r.peterPose(lt), lt, before);
+                draw(peter, cam, partial, pose, buffers, level);
+                String said = shout(r, lt);
+                if (said != null) words(said, p.add(0, 2.35, 0), cam, pose, buffers);
+            }
+            // The stone coming up off him in Peter's grip, turning, and flung out over the road.
+            if (stonesFor == r.start()) {
+                var blocks = mc.getBlockRenderer();
+                for (int i = 0; i < STONES.size(); i++) {
+                    Vec3 cell = Vec3.atCenterOf(STONES.get(i)), at = r.stone(lt, cell, i);
+                    if (at == null) continue;
+                    float spin = Math.max(0, u - LastDayFinale.Rescue.LIFT) * (0.05F + 0.03F * i);
+                    pose.pushPose();
+                    pose.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
+                    pose.mulPose(Axis.of(new org.joml.Vector3f(Canvas.hash(61, i) - .5F, 1, Canvas.hash(67, i) - .5F).normalize()).rotation(spin));
+                    pose.translate(-0.5, -0.5, -0.5);
+                    blocks.renderSingleBlock(STONE_STATES.get(i), pose, buffers, LevelRenderer.getLightColor(level, BlockPos.containing(at)),
+                            OverlayTexture.NO_OVERLAY);
+                    pose.popPose();
+                }
+            }
+            buffers.endBatch();
+            return;
+        }
+        if (ending) { buffers.endBatch(); return; }
+        Vec3 p = peterAt(lt, f), s = sylarAt(lt, f);
         if (p != null) {
-            Vec3 before = LastDayFight.peter(t - 1, f);
-            place(peter, p, flying(p, before) ? null : LastDayFight.peterLook(t, f), LastDayFight.peterPose(t), t, before);
+            Vec3 before = peterAt(lt - 1, f);
+            Vec3 look = snatching ? (s != null ? s.add(0, 1, 0) : null) : LastDayFight.peterLook(t, f);
+            place(peter, p, flying(p, before) ? null : look, snatching ? sn.peterPose(lt) : LastDayFight.peterPose(t), lt, before);
             draw(peter, cam, partial, pose, buffers, level);
         }
-        Vec3 s = LastDayFight.sylar(t, f);
         if (s != null) {
-            Vec3 before = LastDayFight.sylar(t - 1, f);
+            Vec3 before = sylarAt(lt - 1, f);
             if (before == null) before = s;
-            Vec3 look = p != null ? p.add(0, 1, 0) : LastDayFight.TED;
-            place(sylar, s, flying(s, before) ? null : look, LastDayFight.sylarPose(t), t, before);
+            Entity victim = snatching ? level.getEntity(sn.victim()) : null;
+            Vec3 look = victim != null ? victim.getEyePosition() : p != null ? p.add(0, 1, 0) : LastDayFight.TED;
+            place(sylar, s, flying(s, before) ? null : look, snatching ? sn.sylarPose(lt) : LastDayFight.sylarPose(t), lt, before);
             draw(sylar, cam, partial, pose, buffers, level);
         }
         for (int which = 0; which < 2; which++) {
@@ -270,7 +563,57 @@ public final class LastDayArt {
             float since = t - hit;
             if (since >= 0 && since < LastDayFight.FALL + 2) falling(LastDayFight.impact(which, f), which, since, cam, pose, buffers, level);
         }
+        // Brick blown out of the wall Peter hit, and the road thrown up round Sylar.
+        float crashed = t - LastDayFight.HURLED;
+        if (crashed >= 0 && crashed < 36) thrown(f.crash(), new Vec3(-1, 0.2, 0), crashed, 22, 0.55F, Blocks.BRICKS.defaultBlockState(), 7, cam, pose, buffers, level);
+        float cratered = t - LastDayFight.CRATER;
+        if (cratered >= 0 && cratered < 40)
+            thrown(LastDayFight.CRATER_AT.add(0, 0.6, 0), new Vec3(0, 1, 0), cratered, 30, 0.7F, Blocks.GRAY_CONCRETE.defaultBlockState(), 13, cam, pose, buffers, level);
         buffers.endBatch();
+    }
+
+    /**
+     * Pieces of stone flung from {@code from}, mostly along {@code out}, on arcs that fall back to the street and lie there
+     * a moment (the server puts down the real rubble).
+     */
+    private static void thrown(Vec3 from, Vec3 out, float since, int count, float speed, BlockState state, int seed, Vec3 cam,
+                               PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
+        var blocks = Minecraft.getInstance().getBlockRenderer();
+        double floor = CityGrid.STREET_Y + 0.6;
+        for (int i = 0; i < count; i++) {
+            float h1 = Canvas.hash(seed, i), h2 = Canvas.hash(seed + 3, i), h3 = Canvas.hash(seed + 5, i);
+            Vec3 v = out.add((h1 - 0.5) * 1.6, (h2 - 0.2) * 1.2, (h3 - 0.5) * 1.6).normalize().scale(speed * (0.5 + h2));
+            double x = from.x + v.x * since, z = from.z + v.z * since, y = from.y + v.y * since - 0.04 * since * since;
+            boolean down = y <= floor;
+            if (down) y = floor;
+            float size = 0.22F + 0.4F * h3 * h3;
+            pose.pushPose();
+            pose.translate(x - cam.x, y - cam.y, z - cam.z);
+            if (!down) pose.mulPose(Axis.of(new org.joml.Vector3f(h1 - 0.5F, h2, h3 - 0.5F).normalize()).rotation(since * (0.3F + h1)));
+            pose.scale(size, size, size);
+            pose.translate(-0.5, -0.5, -0.5);
+            blocks.renderSingleBlock(i % 5 == 0 ? Blocks.COBBLESTONE.defaultBlockState() : state, pose, buffers,
+                    LevelRenderer.getLightColor(level, BlockPos.containing(x, y, z)), OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+    }
+
+    /**
+     * Peter in the street, drawn through the hall's mouth of his breach (its far side, carried through to {@code eye})
+     * while he holds it open for them.
+     */
+    static void farPeter(Vec3 eye, float partial, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!live() || peter == null || mc.level == null || actorsOf != mc.level) return;
+        LastDayFinale.Rescue r = IntroScene.rescue;
+        LastDayFinale.Finale fin = IntroScene.finale;
+        float lt = since(partial);
+        if (!r.on() || lt < r.start() || fin.on() && lt >= fin.start()) return;
+        Vec3 p = r.peter(lt), before = r.peter(lt - 1);
+        // Only what lies beyond the street's mouth from where the eye comes through it.
+        if ((p.z - r.entry().z) * (eye.z - r.entry().z) >= 0) return;
+        place(peter, p, flying(p, before) ? null : r.peterLook(lt), r.peterPose(lt), lt, before);
+        draw(peter, eye, partial, pose, buffers, mc.level);
     }
 
     private static boolean flying(Vec3 now, Vec3 before) { return before != null && now.distanceToSqr(before) > 0.04; }
@@ -355,11 +698,35 @@ public final class LastDayArt {
 
     public static void drawLive(Canvas c) {
         if (!live()) return;
-        float t = since(c.partial());
+        float lt = since(c.partial()), t = fight(lt);
         LastDayFight.Facades f = IntroScene.facades;
+        // Sylar's grip on whoever he has taken: his power from his hand to their throat, writhing.
+        LastDayFight.Snatch sn = IntroScene.snatch;
+        if (sn.gripping(lt) && c.glow()) {
+            Vec3 s = sylarAt(lt, f);
+            Entity victim = Minecraft.getInstance().level.getEntity(sn.victim());
+            Vec3 neck = victim != null ? victim.getPosition(c.partial()).add(0, victim.getBbHeight() * 0.86, 0) : sn.held(lt, f).add(0, 1.55, 0);
+            if (s != null) {
+                float k = sn.choke(lt);
+                Vec3 hand = s.add(0, 1.35, 0).add(neck.subtract(s.add(0, 1.35, 0)).normalize().scale(0.6));
+                int n = 8;
+                Vec3[] pts = new Vec3[n];
+                float[] width = new float[n], alpha = new float[n];
+                for (int i = 0; i < n; i++) {
+                    float a = i / (float) (n - 1);
+                    double wob = Math.sin(lt * 0.7 + i * 1.3) * 0.12 * Math.sin(a * Math.PI);
+                    pts[i] = hand.lerp(neck, a).add(wob, Math.cos(lt * 0.6 + i) * 0.1 * Math.sin(a * Math.PI), wob);
+                    width[i] = 0.08F + 0.06F * k;
+                    alpha[i] = 0.55F + 0.3F * k;
+                }
+                c.ribbon(pts, width, Canvas.rgb(0x9A7CFF), alpha);
+                c.glow(neck, 0.7F + 0.3F * k, Canvas.rgb(0x9A7CFF), 0.45F + 0.25F * k);
+                c.ring(neck.add(0, -0.1, 0), Canvas.UP, 0.32F, 0.05F, 0, Mth.TWO_PI, Canvas.rgb(0xC9B8FF), 0.5F + 0.3F * k);
+            }
+        }
         // Ted burns where he kneels: a white-hot halo close round him, pulsing, so you can see him from the market.
         if (tedGlow && c.glow()) {
-            float pulse = 0.85F + 0.15F * Mth.sin(t * 0.4F);
+            float pulse = 0.85F + 0.15F * Mth.sin(lt * 0.4F);
             Vec3 chest = LastDayFight.TED.add(0, 0.8, 0);
             c.glow(chest, 1.4F * pulse, WHITE_HOT, 0.85F);
             c.glow(chest, 3.2F * pulse, HEAT, 0.45F);
@@ -377,8 +744,8 @@ public final class LastDayArt {
                 }
         }
         // The way each has come: pale condensation behind Peter, dark smoke behind Sylar.
-        trail(c, t, f, true);
-        trail(c, t, f, false);
+        trail(c, lt, f, true);
+        trail(c, lt, f, false);
         // Sylar shows himself: dark smoke unrolling round him.
         float shows = t - LastDayFight.SYLAR_IN;
         if (shows >= 0 && shows < 40 && c.soft()) {
@@ -393,6 +760,18 @@ public final class LastDayArt {
         // Sylar into the tower: a flash, then dust rolling out of the hole.
         float crash = t - LastDayFight.TOWER;
         if (crash >= 0 && crash < 100) tower(c, LastDayFight.PLAZA.impactGuess(), crash);
+        // Dust rolling out of the wall Peter was smashed into, and up out of the crater, slow to settle.
+        float wall = t - LastDayFight.HURLED;
+        if (wall >= 0 && wall < 160) plume(c, f.crash(), new Vec3(-1, -0.4, 0), wall, 160, 1);
+        float road = t - LastDayFight.CRATER;
+        if (road >= 0 && road < 220) plume(c, LastDayFight.CRATER_AT.add(0, 1.5, 0), new Vec3(0, 1.6, 0), road, 220, 0.9F);
+        // Lightning crawling over Peter while he drives a bolt out of both palms.
+        if (t >= LastDayFight.CLASH && t < LastDayFight.CLASH + 10 && c.glow()) {
+            Vec3 p = LastDayFight.peter(t, f);
+            if (p != null) for (int i = 0; i < 3; i++)
+                c.bolt(p.add(0, 1.2, 0), p.add((Canvas.hash(41, i + (int) t) - 0.5) * 2, 0.4 + Canvas.hash(43, i + (int) t) * 1.4,
+                        (Canvas.hash(47, i + (int) t) - 0.5) * 2), (int) t * 3 + i, 0.25F, 0.03F, Canvas.rgb(0xBFE4FF), 0.8F);
+        }
         // Peter in his dive into the light.
         if (t > LastDayFight.DIVE && t < LastDayFight.LAND + 6 && c.glow()) {
             Vec3 p = LastDayFight.peter(t, f);
@@ -400,11 +779,73 @@ public final class LastDayArt {
         }
         // Ted's waves.
         for (int i = 0; i < PrologueTimeline.PULSES.length; i++) {
-            float age = t - PrologueTimeline.PULSES[i];
+            float age = lt - PrologueTimeline.PULSES[i];
             if (age >= 0 && age < PrologueTimeline.PULSE_TICKS + 14) pulse(c, age, PrologueTimeline.pulseReach(i), PrologueTimeline.pulsePower(i), i);
         }
-        float wave = t - PrologueTimeline.WAVE;
+        float wave = lt - PrologueTimeline.WAVE;
         if (wave >= 0 && wave < 200) bigWave(c, wave);
+        rescueLive(c, lt);
+        LastDayCinematic.drawLive(c);
+    }
+
+    /** Peter's hold on the stone (his power from both hands to every piece) and the breach he tears open, both mouths. */
+    private static void rescueLive(Canvas c, float lt) {
+        LastDayFinale.Rescue r = IntroScene.rescue;
+        LastDayFinale.Finale fin = IntroScene.finale;
+        if (!r.on() || lt < r.start() || fin.on() && lt >= fin.start()) return;
+        float u = lt - r.start();
+        // Flying in, and gliding down to stand guard: Flight's wake on him, as on any flyer.
+        if (u < LastDayFinale.Rescue.FLY + 2 || u >= LastDayFinale.Rescue.THROW + 8 && u < LastDayFinale.Rescue.LAND) {
+            Vec3 now = r.peter(lt), velocity = r.peter(lt + .5F).subtract(r.peter(lt - .5F));
+            com.jayptucker.heroesevolved.client.effects.setpiece.FlightArt.scriptedWake(c, now.add(0, 0.9, 0), velocity, lt);
+        }
+        if (c.glow() && u >= LastDayFinale.Rescue.LIFT - 4 && u < LastDayFinale.Rescue.THROW + 4 && stonesFor == r.start()) {
+            float k = Mth.clamp((u - LastDayFinale.Rescue.LIFT + 4) / 6, 0, 1) * (u > LastDayFinale.Rescue.THROW ? 1 - (u - LastDayFinale.Rescue.THROW) / 4 : 1);
+            Vec3 hand = r.peter(lt).add(0, 1.3, 0);
+            for (int i = 0; i < STONES.size(); i++) {
+                Vec3 at = r.stone(lt, Vec3.atCenterOf(STONES.get(i)), i);
+                if (at == null) continue;
+                int n = 6;
+                Vec3[] pts = new Vec3[n];
+                float[] width = new float[n], alpha = new float[n];
+                for (int j = 0; j < n; j++) {
+                    float a = j / (float) (n - 1);
+                    double wob = Math.sin(lt * 0.5 + i * 1.7 + j) * 0.08 * Math.sin(a * Math.PI);
+                    pts[j] = hand.lerp(at, a).add(wob, wob * 0.5, -wob);
+                    width[j] = 0.05F;
+                    alpha[j] = 0.45F * k;
+                }
+                c.ribbon(pts, width, PETER_HOLD, alpha);
+                c.glow(at, 0.85F, PETER_HOLD, 0.3F * k);
+            }
+            c.glow(hand, 0.5F, PETER_CORE, 0.6F * k);
+        }
+        // Torn open from his palm, as a viber opens one: Vibe's own blast from his hand into the street mouth, from the
+        // moment his arm comes up level until the breach is open.
+        float blast = Mth.clamp((u - LastDayFinale.Rescue.OPEN_FROM - 1) / 2, 0, 1) * (1 - Mth.clamp((u - LastDayFinale.Rescue.OPEN) / 6, 0, 1));
+        if (blast > 0)
+            com.jayptucker.heroesevolved.client.effects.setpiece.VibeArt.scriptedBlast(c, peterPalm(r, lt), LastDayFinale.mouth(r.entry()),
+                    blast, lt, 7);
+        float open = r.open(lt);
+        if (open > 0.001F) {
+            float time = lt;
+            com.jayptucker.heroesevolved.client.effects.setpiece.VibeArt.scriptedBreach(c, LastDayFinale.mouth(r.entry()), new Vec3(0, 0, 1),
+                    LastDayFinale.BREACH_W, LastDayFinale.BREACH_H, open, 1, time);
+            com.jayptucker.heroesevolved.client.effects.setpiece.VibeArt.scriptedBreach(c, LastDayFinale.mouth(r.exit()), new Vec3(0, 0, 1),
+                    LastDayFinale.BREACH_W, LastDayFinale.BREACH_H, open, 1, time);
+        }
+    }
+
+    /**
+     * Peter's right palm while he tears the breach open (the aim's right arm held level along his look at the street
+     * mouth): his shoulder, 1.3 up and a quarter block to his right, and an arm's length on toward the mouth.
+     */
+    private static Vec3 peterPalm(LastDayFinale.Rescue r, float lt) {
+        Vec3 feet = r.peter(lt), look = r.peterLook(lt).subtract(feet).multiply(1, 0, 1);
+        Vec3 forward = look.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : look.normalize();
+        Vec3 right = new Vec3(-forward.z, 0, forward.x);
+        Vec3 shoulder = feet.add(0, 1.3, 0).add(right.scale(0.24));
+        return shoulder.add(LastDayFinale.mouth(r.entry()).subtract(shoulder).normalize().scale(0.62));
     }
 
     private static void trail(Canvas c, float t, LastDayFight.Facades f, boolean isPeter) {
@@ -413,7 +854,7 @@ public final class LastDayArt {
         Vec3[] points = new Vec3[n];
         float[] width = new float[n], alpha = new float[n];
         for (int i = 0; i < n; i++) {
-            Vec3 at = isPeter ? LastDayFight.peter(t - i * 0.8F, f) : LastDayFight.sylar(t - i * 0.8F, f);
+            Vec3 at = isPeter ? peterAt(t - i * 0.8F, f) : sylarAt(t - i * 0.8F, f);
             if (at == null) return;
             points[i] = at.add(0, 0.9, 0);
             float k = 1 - i / (float) n;
@@ -423,6 +864,20 @@ public final class LastDayArt {
         // Only while they're really moving: no smear while they hover.
         if (points[0].distanceTo(points[n - 1]) < 2) return;
         c.ribbon(points, width, isPeter ? VAPOR : SMOKE, alpha);
+    }
+
+    /** A flash where it hit, then dust rolling out along {@code out}, swelling, drifting down and thinning over {@code life}. */
+    private static void plume(Canvas c, Vec3 at, Vec3 out, float since, float life, float size) {
+        if (c.glow() && since < 8) c.glow(at, (3 + since) * size, CORE, 1 - since / 8);
+        if (!c.soft()) return;
+        float fade = Mth.clamp(1 - since / life, 0, 1), grow = Mth.clamp(since / 26, 0, 1);
+        for (int i = 0; i < 7; i++) {
+            float h = Canvas.hash(53, i);
+            Vec3 puff = at.add(out.scale(1.2 + i * 0.8 * grow)).add((h - 0.5) * 3, -since * 0.012 + (Canvas.hash(59, i) - 0.3) * 1.5,
+                    (Canvas.hash(61, i) - 0.5) * 3);
+            float r = (1 + 2.8F * grow + i * 0.25F) * size;
+            c.cloud(puff, r, r * 0.8F, r, 140 + i, since * 0.008F, 0.6F * fade, Shades.smoke(c, DUST, 0));
+        }
     }
 
     private static void tower(Canvas c, Vec3 impact, float since) {

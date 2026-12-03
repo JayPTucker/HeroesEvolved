@@ -45,6 +45,8 @@ final class LastDayWave {
     private float swept;
     /** Who the wave has reached, and when each of them gets up (ticks after the light). */
     private final Map<UUID, Integer> down = new HashMap<>();
+    /** Who has got up again: once only, so a later knockout (the film's) isn't undone here. */
+    private final java.util.Set<UUID> up = new java.util.HashSet<>();
     private int windows, shards;
     /** The first pane the wave burst, for tests. */
     BlockPos firstWindow;
@@ -101,7 +103,7 @@ final class LastDayWave {
                 p.setForcedPose(Pose.SLEEPING);
                 if (t > until - PrologueTimeline.DAZE + 6) p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0);
                 p.fallDistance = 0;
-            } else if (p.getForcedPose() == Pose.SLEEPING) {
+            } else if (p.getForcedPose() == Pose.SLEEPING && up.add(p.getUUID())) {
                 // Up again (on the very tick, or the first one after it if the day jumped).
                 p.setForcedPose(null);
                 p.sendSystemMessage(Component.translatable("prologue.heroesevolved.come_to").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -178,6 +180,30 @@ final class LastDayWave {
         net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
         for (float v : values) list.add(net.minecraft.nbt.FloatTag.valueOf(v));
         return list;
+    }
+
+    /**
+     * A blow in the fight close by (Peter into a wall, Sylar into the road, a chunk into a facade): every pane the wave left
+     * within {@code radius} of it bursts too, with shards on the ground below for those close enough to see them.
+     */
+    void shock(ServerLevel city, Vec3 at, double radius, LastDayDamage damage, List<ServerPlayer> players) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int r = (int) Math.ceil(radius), sounds = 0;
+        for (int x = -r; x <= r; x++)
+            for (int y = -r; y <= r; y++)
+                for (int z = -r; z <= r; z++) {
+                    if (x * x + y * y + z * z > radius * radius) continue;
+                    pos.set(at.x + x, at.y + y, at.z + z);
+                    if (pos.getY() < CityGrid.STREET_Y) continue;
+                    BlockState state = city.getBlockState(pos);
+                    if (!state.is(Tags.Blocks.GLASS_BLOCKS) && !state.is(Tags.Blocks.GLASS_PANES)) continue;
+                    damage.set(city, pos, Blocks.AIR.defaultBlockState());
+                    windows++;
+                    if (shards < MAX_SHARDS && pos.getY() < CityGrid.STREET_Y + 16 && Math.floorMod(CityGrid.hash(pos.getX(), pos.getY(), pos.getZ(), 29), 3) == 0)
+                        shatter(city, pos);
+                    city.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 5, 0.3, 0.3, 0.3, 0.3);
+                    if (sounds++ < 3) city.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.6F, 0.6F + sounds * 0.1F);
+                }
     }
 
     /** About half the glass between {@code from} and {@code to} blocks from ground zero, near enough to a player to be seen, bursts. */

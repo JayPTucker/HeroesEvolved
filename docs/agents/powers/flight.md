@@ -4,6 +4,18 @@ Skyburst, Tempest, Skyhook, the innate Barrel Roll and five purchasable active s
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How her body moves (December 2026, on the shared rig)
+
+- **`FlightPoseRenderer` already lays the body along the flight path and banks it;** `flight/FlightMotion` bends it
+  inside that, at the waist and neck only, because in the air the legs are the flight's (the rig drops the hips and
+  feet off the ground by itself). Skyburst's coil curls tight round the gathering wind, a burst or dive streamlines
+  (chest leading, head up), the barrel roll tucks through its middle, a clap opens the chest and curls in as the hands
+  meet, and a cast swings the shoulder through with the arm.
+- **The clap is borrowed by Pyrokinesis's Hearth finisher,** on the ground: its body is torso and head only, which
+  suits both.
+- **The first-person clap was backwards:** its hands turned outward as they closed, so the fists moved apart. They now
+  start wide and meet in the middle (`first-person-aim.py` caught it).
+
 ## Reusable patterns from the Flight rework
 
 Flight's November 2026 rework (Skyburst, Tempest, Skyhook and the six optional skills) solved problems other

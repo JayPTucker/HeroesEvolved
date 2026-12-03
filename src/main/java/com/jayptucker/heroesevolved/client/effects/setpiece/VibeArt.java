@@ -18,7 +18,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.rgb;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth;
 
 /** A tear opens from a hairline into a blue iris. Palm waves and visions are the same split edges seen in motion. */
-final class VibeArt {
+public final class VibeArt {
     private static final float[] VOID = rgb(0x07162F);
     private static final float[] DEPTH = rgb(0x183B80);
     private static final float[] BLUE = rgb(0x3096FF);
@@ -100,32 +100,7 @@ final class VibeArt {
         double width = VibeGeometry.PORTAL_WIDTH * grow, height = VibeGeometry.PORTAL_HEIGHT * grow;
         iris(c, center, normal, width, height, (float) Math.pow(p, .6), alpha, clock * 1.6F, false, 0);
         if (!c.glow()) return;
-        Vec3 hand = hand(c, a, false);
-        Vec3 line = center.subtract(hand);
-        if (line.lengthSqr() > .04) {
-            Vec3 direction = line.normalize();
-            // The blast: a white core, two jagged bolts re-struck every other tick, and fronts riding it to the tear.
-            filament(c, hand, center, .04F, t * 2, alpha * .9F, WHITE);
-            Vec3 side = VibeGeometry.side(direction), up = side.cross(direction).normalize();
-            int strike = (int) (clock / 2);
-            for (int bolt = 0; bolt < (minimal() ? 1 : 2); bolt++) {
-                Vec3[] points = new Vec3[9];
-                for (int i = 0; i < points.length; i++) {
-                    float f = i / (float) (points.length - 1), envelope = Mth.sin(f * Mth.PI);
-                    float jx = (hash(a.seed() + bolt * 31 + i, strike) - .5F) * .32F * envelope;
-                    float jy = (hash(a.seed() + bolt * 57 + i * 3, strike + 7) - .5F) * .32F * envelope;
-                    points[i] = hand.add(line.scale(f)).add(side.scale(jx)).add(up.scale(jy));
-                }
-                stroke(c, points, .03F, alpha * .85F, bolt == 0 ? BLUE : ICE);
-            }
-            for (int k = 0; k < (minimal() ? 2 : 4); k++) {
-                float f = (clock * .22F + k / 4F) % 1;
-                float r = .1F + .2F * f;
-                front(c, hand.add(line.scale(f)), direction, r, r * .8F, clock * .3F + k, alpha * (1 - .35F * f), .35F);
-            }
-            c.glow(hand, .22F + .08F * Mth.sin(clock * 1.7F), BLUE, alpha * .8F);
-            c.glow(hand, .09F, WHITE, alpha);
-        }
+        blast(c, hand(c, a, false), center, alpha, clock, t * 2, a.seed());
         // The tear's rim crackles: short arcs jump round it, faster as it opens.
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
         int frame = (int) (clock / 1.5F);
@@ -153,6 +128,46 @@ final class VibeArt {
         }
         c.glow(center, (float) (.25F + .6F * width), BLUE, alpha * (.35F + .3F * p) * (.25F + .75F * near));
         if (p < .25F) c.glow(center, .2F, WHITE, alpha * (1 - p * 4) * near);
+    }
+
+    /**
+     * The blast that tears a breach open, from the palm at {@code hand} to the tear at {@code center}: a white core, two
+     * jagged bolts re-struck every other tick, fronts riding it to the tear, and the palm alight. {@code phase} moves the
+     * core's wander.
+     */
+    private static void blast(Canvas c, Vec3 hand, Vec3 center, float alpha, float clock, float phase, int seed) {
+        Vec3 line = center.subtract(hand);
+        if (line.lengthSqr() <= .04) return;
+        Vec3 direction = line.normalize();
+        filament(c, hand, center, .04F, phase, alpha * .9F, WHITE);
+        Vec3 side = VibeGeometry.side(direction), up = side.cross(direction).normalize();
+        int strike = (int) (clock / 2);
+        for (int bolt = 0; bolt < (minimal() ? 1 : 2); bolt++) {
+            Vec3[] points = new Vec3[9];
+            for (int i = 0; i < points.length; i++) {
+                float f = i / (float) (points.length - 1), envelope = Mth.sin(f * Mth.PI);
+                float jx = (hash(seed + bolt * 31 + i, strike) - .5F) * .32F * envelope;
+                float jy = (hash(seed + bolt * 57 + i * 3, strike + 7) - .5F) * .32F * envelope;
+                points[i] = hand.add(line.scale(f)).add(side.scale(jx)).add(up.scale(jy));
+            }
+            stroke(c, points, .03F, alpha * .85F, bolt == 0 ? BLUE : ICE);
+        }
+        for (int k = 0; k < (minimal() ? 2 : 4); k++) {
+            float f = (clock * .22F + k / 4F) % 1;
+            float r = .1F + .2F * f;
+            front(c, hand.add(line.scale(f)), direction, r, r * .8F, clock * .3F + k, alpha * (1 - .35F * f), .35F);
+        }
+        c.glow(hand, .22F + .08F * Mth.sin(clock * 1.7F), BLUE, alpha * .8F);
+        c.glow(hand, .09F, WHITE, alpha);
+    }
+
+    /**
+     * A breach being torn open by someone else's scene (the Last Day's Peter, from his palm into the street mouth): the
+     * channel's own blast from {@code hand} to the tear at {@code center}, as a viber's looks.
+     */
+    public static void scriptedBlast(Canvas c, Vec3 hand, Vec3 center, float alpha, float clock, int seed) {
+        if (c.solid() || !c.glow() || alpha <= .005F) return;
+        blast(c, hand, center, alpha, clock, clock * 2, seed);
     }
 
     /**
@@ -489,6 +504,17 @@ final class VibeArt {
     private static void iris(Canvas c, Vec3 at, Vec3 normal, double width, double height, float open, float alpha,
                              float time, boolean guard, int stored) {
         iris(c, at, normal, width, height, open, alpha, time, guard, stored, false);
+    }
+
+    /**
+     * A breach mouth drawn by someone else's scene (the Last Day's: Peter's breach into the stasis hall): Vibe's own
+     * opening, {@code width} by {@code height} (half-sizes), {@code open} from 0 to 1. Its middle stays clear while the
+     * server has sent this mouth's view of the far side, as a viber's does.
+     */
+    public static void scriptedBreach(Canvas c, Vec3 at, Vec3 normal, double width, double height, float open, float alpha, float time) {
+        if (c.solid() || open <= 0.001F) return;
+        iris(c, at, normal, width, height, open, alpha, time, false, 0,
+                com.jayptucker.heroesevolved.client.effects.BreachViewClient.showing(at));
     }
 
     /** True when this breach mouth shows the far side's terrain ({@code BreachViewClient}); its middle then stays clear. */

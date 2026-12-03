@@ -29,6 +29,11 @@ public final class IntroScene {
     static int run = 1800;
     /** The fight's facades, as the server found them when the light came (story/prologue/LastDayFight). */
     static com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.GUESS;
+    /** Sylar's snatch, if it has begun (story/prologue/LastDaySnatch): the fight is held while it plays. */
+    static com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.NONE;
+    /** Peter freeing Guynorman and his breach, and the cinematic (story/prologue/LastDayFinale), once each has begun. */
+    static com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.NONE;
+    static com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.NONE;
     /** The prologue's clock: always long before the flash. */
     private static final float NEVER = -100000;
     static float frozenAt;
@@ -43,6 +48,9 @@ public final class IntroScene {
         prologue = underground = false;
         arrival = detonation = freeze = light = -1;
         facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.GUESS;
+        snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.NONE;
+        rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.NONE;
+        finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.NONE;
         frozenAt = 0;
     }
 
@@ -57,7 +65,11 @@ public final class IntroScene {
     /** Ticks since the flash, as the scene shows them: still while frozen, falling while rewinding. */
     public static float t(float partial) {
         if (!active) return Float.NEGATIVE_INFINITY;
-        if (prologue) return NEVER;
+        if (prologue) {
+            float since = sinceLight(partial);
+            if (finale.playing(since) || finale.on() && since >= finale.start()) return finale.blastTime(finale.c(since));
+            return NEVER;
+        }
         float now = now(partial);
         if (freeze >= 0) {
             float since = now - freeze;
@@ -73,6 +85,20 @@ public final class IntroScene {
 
     /** Ticks since the prologue's light appeared, or -1 before it. */
     static float sinceLight(float partial) { return prologue && light >= 0 ? now(partial) - light : -1; }
+
+    /**
+     * How much of the Last Day's dust is on {@code body}, from 0 to 1: settling over the second after the wave reached
+     * where it stands ({@code PrologueTimeline.hits}, the server's own knock-down sum). Down in the safe house everyone came
+     * from the street after it, so they all carry it. 0 outside the Last Day.
+     */
+    public static float lastDayDust(net.minecraft.world.entity.Entity body, float partial) {
+        float t = sinceLight(partial);
+        if (t < com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.WAVE || !TimeIntroService.isCity(body.level())) return 0;
+        if (body.getY() < com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y - 4)
+            return Mth.clamp((t - com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.WAVE - 60) / 20F, 0, 1);
+        double x = Mth.lerp(partial, body.xo, body.getX()), z = Mth.lerp(partial, body.zo, body.getZ());
+        return Mth.clamp((t - com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.hits(x, z) - 3) / 18F, 0, 1);
+    }
 
     static boolean frozen(float partial) {
         return freeze >= 0 && now(partial) - freeze < IntroBlast.FREEZE_TICKS;
