@@ -105,8 +105,9 @@ public final class DensityGameTests {
     public static void settingTheStanceStampsTheGroundOnceAWhile(GameTestHelper h) {
         floor(h, Blocks.STONE);
         var p = bender(h, 3, new BlockPos(5, 2, 5));
-        var zombie = mob(h, EntityType.ZOMBIE, new BlockPos(5, 2, 7));
-        var far = mob(h, EntityType.ZOMBIE, new BlockPos(5, 2, 10));
+        // Husks: a zombie burns in daylight even without AI, and the full suite reaches this test at any time of day.
+        var zombie = mob(h, EntityType.HUSK, new BlockPos(5, 2, 7));
+        var far = mob(h, EntityType.HUSK, new BlockPos(5, 2, 10));
         double before = zombie.position().distanceTo(p.position());
         try {
             h.assertTrue(DensityService.stanceKey(p, false) && DensityService.stance(p), "G drops you into Horse Stance");
