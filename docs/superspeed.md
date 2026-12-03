@@ -115,7 +115,8 @@ Lightspeed spends all your Momentum.
 
 Your real body runs laps of the ring. Enemies can hit you where they see you running. The runner wears your
 skin, armour, held items and cape, leans into the run and toward the eye, with fading afterimages strung out
-behind it. A blocked lap ends the Cyclone safely. A gold trail with lightning jumping off it follows the runner.
+behind it. The laps follow the ground: a rise or dip of one or two blocks from where you started is run up and
+over, and you run straight across a deeper hole. A wall taller than that, fire or lava ends the Cyclone safely. A gold trail with lightning jumping off it follows the runner.
 Pale bands of wind are dragged round after it, and dust and grit circle the rim.
 
 - **Your view.** For the whole run, ring or tornado, your view glides back out of your eyes to stand behind the

@@ -185,23 +185,25 @@ public final class SpeedArt {
         float pace = v.pace(age), stretch = v.omega(age) / com.jayptucker.heroesevolved.speed.CycloneGeometry.LAP_SPEED;
         float fast = smooth(0.3F, 1, pace), blazing = smooth(0.62F, 1, pace);
         Vec3 at = v.scheduled() ? v.runner(age) : o.add(cos(theta) * r, 0, sin(theta) * r);
+        // The trail streams behind the runner at the runner's own height, up or down a step from the ring's.
+        Vec3 behind = o.add(0, at.y - o.y, 0);
         Vec3 fwd = new Vec3(-sin(theta), 0, cos(theta)), out = new Vec3(cos(theta), 0, sin(theta));
         if (c.glow()) {
             if (running) {
-                trail(c, o, r, theta, 0.95, Math.min(5.9F, 2.6F * stretch), 0.34F * (0.85F + 0.35F * pace), GOLD, 0.85F * f);
-                trail(c, o, r, theta, 0.95, Math.min(5.2F, 1.2F * stretch), 0.1F + 0.04F * pace, HOT, 0.9F * f);
-                trail(c, o, r, theta, 1.55, Math.min(5.0F, 1.7F * stretch), 0.08F, AMBER, 0.6F * f);
-                trail(c, o, r, theta, 0.25, Math.min(5.0F, 1.4F * stretch), 0.12F, GOLD, 0.5F * f);
+                trail(c, behind, r, theta, 0.95, Math.min(5.9F, 2.6F * stretch), 0.34F * (0.85F + 0.35F * pace), GOLD, 0.85F * f);
+                trail(c, behind, r, theta, 0.95, Math.min(5.2F, 1.2F * stretch), 0.1F + 0.04F * pace, HOT, 0.9F * f);
+                trail(c, behind, r, theta, 1.55, Math.min(5.0F, 1.7F * stretch), 0.08F, AMBER, 0.6F * f);
+                trail(c, behind, r, theta, 0.25, Math.min(5.0F, 1.4F * stretch), 0.12F, GOLD, 0.5F * f);
                 // Faster, the blur fills a body's height: a wall of gold streaks round the ring.
                 if (fast > 0) for (int k = 0; k < (minimal ? 1 : 3); k++)
-                    trail(c, o, r + (k - 1) * 0.14F, theta - 0.06F * k, 0.5 + k * 0.5, Math.min(5.5F, (1.6F + 0.45F * k) * stretch),
+                    trail(c, behind, r + (k - 1) * 0.14F, theta - 0.06F * k, 0.5 + k * 0.5, Math.min(5.5F, (1.6F + 0.45F * k) * stretch),
                             0.15F, k == 1 ? HOT : GOLD, 0.45F * fast * f);
                 int flick = (int) (age / 2), bolts = (minimal ? 2 : 3) + Math.round((minimal ? 2 : 5) * pace);
                 float spread = Math.min(5F, 1.9F * stretch);
                 for (int k = 0; k < bolts; k++) {
                     int h0 = k * 7;
                     float a0 = theta - 0.3F - hash(seed + flick, h0) * spread;
-                    Vec3 p0 = o.add(cos(a0) * r, 0.5 + hash(seed + flick, h0 + 1) * 1.1, sin(a0) * r);
+                    Vec3 p0 = behind.add(cos(a0) * r, 0.5 + hash(seed + flick, h0 + 1) * 1.1, sin(a0) * r);
                     Vec3 p1 = p0.add((hash(seed + flick, h0 + 2) - 0.5) * 1.8, (hash(seed + flick, h0 + 3) - 0.3) * 1.2, (hash(seed + flick, h0 + 4) - 0.5) * 1.8);
                     c.bolt(p0, p1, seed + flick * 7 + k, 0.25F, 0.035F + 0.015F * pace, HOT, 0.8F * f);
                 }

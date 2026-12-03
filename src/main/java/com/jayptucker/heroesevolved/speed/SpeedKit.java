@@ -285,6 +285,26 @@ public final class SpeedKit {
         return true;
     }
 
+    /**
+     * Where the runner's body goes this tick: along the ring's schedule, on the floor {@link CycloneGeometry#floor}
+     * finds (up or down a block or two from where the ring began), walked in half-block steps so a wall between two
+     * ticks still stops it. Null when the way is blocked: a wall, a climb of more than two blocks, fire or lava.
+     */
+    private static Vec3 lap(Cyclone c, ServerPlayer p, long now) {
+        float age = c.lapAge(now);
+        Vec3 to = CycloneGeometry.runner(c.center, CYCLONE_RADIUS, c.laps, age), at = p.position();
+        int steps = Math.max(1, (int) Math.ceil(at.subtract(to).horizontalDistance() / .5));
+        for (int i = 1; i <= steps; i++) {
+            Vec3 flat = i == steps ? to : CycloneGeometry.runner(c.center, CYCLONE_RADIUS, c.laps, age - 1 + i / (float) steps);
+            double floor = CycloneGeometry.floor(c.level, flat.x, flat.z, c.center.y);
+            if (Double.isNaN(floor) || floor - at.y > CycloneGeometry.STEP + 1e-6) return null;
+            Vec3 step = new Vec3(flat.x, floor, flat.z);
+            if (!SpeedService.safe(p, step)) return null;
+            at = step;
+        }
+        return at;
+    }
+
     /** Is this Cyclone slow enough to be a vacuum? */
     private static boolean vacuum(Cyclone c) { return c.tornado < 0 && c.speed <= VACUUM_UP_TO; }
 
@@ -404,9 +424,8 @@ public final class SpeedKit {
             if (built == TORNADO_ANCHOR) anchor(c);
             if (!c.free) {
                 // The visible runner is also the body enemies can hit.
-                Vec3 next = CycloneGeometry.runner(c.center, CYCLONE_RADIUS, c.laps, c.lapAge(now));
-                Vec3 swept = SpeedService.swept(p, next.subtract(p.position()));
-                if (swept.distanceToSqr(next) > .04) {
+                Vec3 next = lap(c, p, now);
+                if (next == null) {
                     CYCLONES.remove(entry.getKey()); release(c, now); continue;
                 }
                 p.teleportTo(c.level, next.x, next.y, next.z, p.getYRot(), p.getXRot());

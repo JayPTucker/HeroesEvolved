@@ -1,5 +1,10 @@
 package com.jayptucker.heroesevolved.speed;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.CollisionGetter;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -16,7 +21,43 @@ public final class CycloneGeometry {
     /** Radians a tick round the ring at speed settings 1 to 6 (beyond 6, the last). */
     private static final float[] LAPS = {.26F, .32F, LAP_SPEED, .56F, .72F, .9F};
 
+    /**
+     * How far the runner climbs or drops from the height the ring began at. Rises and dips of a block or two are run
+     * over (Trello, December 2026: any step at all ended the laps); anything taller is a wall.
+     */
+    public static final double STEP = 2;
+    /** The runner's body, a player's: half its width and its height. */
+    static final double HALF_WIDTH = .3, HEIGHT = 1.8;
+
     private CycloneGeometry() {}
+
+    /**
+     * The height of the runner's feet over (x, z), on a ring begun at height {@code base}: the floor nearest that
+     * height within {@link #STEP} above or below it with room to stand; {@code base} itself over a deeper hole (run
+     * straight across it); NaN where a wall stands. Every block under the body's width is asked (a body half over a
+     * step stands on it), and only blocks, so the server moving the body and every client drawing it agree.
+     */
+    public static double floor(CollisionGetter level, double x, double z, double base) {
+        double best = Double.NaN;
+        int column = Mth.floor(base);
+        int x0 = Mth.floor(x - HALF_WIDTH), x1 = Mth.floor(x + HALF_WIDTH), z0 = Mth.floor(z - HALF_WIDTH), z1 = Mth.floor(z + HALF_WIDTH);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int bx = x0; bx <= x1; bx++) for (int bz = z0; bz <= z1; bz++) for (int k = -3; k <= 2; k++) {
+            pos.set(bx, column + k, bz);
+            var shape = level.getBlockState(pos).getCollisionShape(level, pos);
+            if (shape.isEmpty()) continue;
+            double top = pos.getY() + shape.max(Direction.Axis.Y);
+            if (top < base - STEP - 1e-6 || top > base + STEP + 1e-6) continue;
+            if (!Double.isNaN(best) && Math.abs(top - base) >= Math.abs(best - base) - 1e-6) continue;
+            if (room(level, x, top, z)) best = top;
+        }
+        if (!Double.isNaN(best)) return best;
+        return room(level, x, base, z) ? base : Double.NaN;
+    }
+
+    private static boolean room(CollisionGetter level, double x, double y, double z) {
+        return level.noCollision(new AABB(x - HALF_WIDTH, y + 1e-3, z - HALF_WIDTH, x + HALF_WIDTH, y + HEIGHT, z + HALF_WIDTH));
+    }
 
     /** Radians a tick round the ring at this speed setting. */
     public static float lapSpeed(int setting) { return LAPS[Math.clamp(setting, 1, LAPS.length) - 1]; }

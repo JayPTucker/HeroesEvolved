@@ -45,6 +45,13 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   a tornado has risen ([flight.md](flight.md), "Sound and feel"). Tornado windup is 190 ticks;
   tap duration stays 60, and the longer windup does not add eight seconds of ring damage. Test inflow with horizontal
   distance: measuring 3D distance counted the funnel's successful lift as failed pulling (`SpeedRunGameTests`).
+- **Laps follow the ground, and both sides find it the same way.** The ring used to run level at the eye's height,
+  so a single block on the path was a wall and ended it (Trello, December 2026). `CycloneGeometry.floor(level, x, z,
+  base)` asks only blocks for the floor nearest the ring's height within `STEP` (2) up or down, `base` over a deeper
+  hole and NaN at a wall. `SpeedKit.lap` walks each tick's arc in half-block steps on it (a climb of more than
+  `STEP` between steps, fire or lava ends the run), and `SpeedCyclone.View.runner` sets the drawn runner, ghosts and
+  trail on the same floor (cached on a quarter-block grid per ring). Tests: `CycloneSpeedGameTests`
+  (`theLapsRunOverStepsOfOneOrTwoBlocks`, `aWallTallerThanTwoBlocksStillEndsTheLaps`).
 - **A speed you set must be a speed you see.** The Cyclone's scroll setting once changed only the wind's drag and
   heat: the laps ran at a fixed 0.42 radians a tick at every setting, so scrolling up looked like nothing.
   `CycloneGeometry.lapSpeed(setting)` now runs 0.26 to 0.9 (setting 3 keeps the old pace), and the run is a

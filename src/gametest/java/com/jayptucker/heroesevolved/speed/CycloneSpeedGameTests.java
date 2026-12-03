@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -132,6 +133,49 @@ public final class CycloneSpeedGameTests {
                 h.assertTrue(biggest[0] < 1.0, "Never more than the top pace in a tick, so it never jumps: " + biggest[0]);
                 h.assertTrue(Math.abs(p.position().subtract(center).horizontalDistance() - SpeedKit.CYCLONE_RADIUS) < 0.05,
                         "And the body is on the ring, where it is drawn");
+                h.succeed();
+            } finally { done(p); }
+        });
+    }
+
+    /** Any step at all ended the laps (Trello, December 2026). A rise of one or two blocks is run over now. */
+    @GameTest(template = "cryo_rework_arena", timeoutTicks = 80, batch = "speed.cyclone.ground")
+    public static void theLapsRunOverStepsOfOneOrTwoBlocks(GameTestHelper h) {
+        // A two-block shelf across the ring's east side and a one-block step across its west.
+        for (int x = 21; x <= 24; x++) for (int z = 12; z <= 20; z++) for (int y = 2; y <= 3; y++)
+            h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        for (int x = 8; x <= 11; x++) for (int z = 12; z <= 20; z++) h.setBlock(new BlockPos(x, 2, z), Blocks.STONE);
+        ServerPlayer p = runner(h);
+        double base = p.getY();
+        double[] high = {base};
+        boolean[] stepped = {false};
+        try {
+            h.assertTrue(SpeedKit.cyclone(p, 5, true), "The Cyclone starts");
+        } catch (RuntimeException e) { done(p); throw e; }
+        h.onEachTick(() -> {
+            high[0] = Math.max(high[0], p.getY());
+            if (p.getX() < h.absolutePos(new BlockPos(12, 0, 0)).getX() && Math.abs(p.getY() - (base + 1)) < .05) stepped[0] = true;
+        });
+        h.runAfterDelay(40, () -> {
+            try {
+                h.assertTrue(SpeedKit.cycloning(p), "Steps of one and two blocks don't stop the laps");
+                h.assertTrue(Math.abs(high[0] - (base + 2)) < .05, "The runner climbs onto the two-block shelf: " + (high[0] - base));
+                h.assertTrue(stepped[0], "And runs over the one-block step on the far side");
+                h.succeed();
+            } finally { done(p); }
+        });
+    }
+
+    @GameTest(template = "cryo_rework_arena", timeoutTicks = 60, batch = "speed.cyclone.wall")
+    public static void aWallTallerThanTwoBlocksStillEndsTheLaps(GameTestHelper h) {
+        for (int z = 12; z <= 20; z++) for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(22, y, z), Blocks.STONE);
+        ServerPlayer p = runner(h);
+        try {
+            h.assertTrue(SpeedKit.cyclone(p, 5, true), "The Cyclone starts");
+        } catch (RuntimeException e) { done(p); throw e; }
+        h.runAfterDelay(30, () -> {
+            try {
+                h.assertTrue(!SpeedKit.cycloning(p), "A three-block wall across the ring ends the laps safely");
                 h.succeed();
             } finally { done(p); }
         });

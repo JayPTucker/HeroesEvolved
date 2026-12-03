@@ -144,9 +144,23 @@ public final class SpeedCyclone {
                 // Opening out from the eye over the first ticks, as the server carries the body.
                 float ramp = Mth.clamp(age / CycloneGeometry.SPIN_UP, 0, 1);
                 ramp = ramp * ramp * (3 - 2 * ramp);
-                return center.add(Mth.cos(a) * radius * ramp, 0, Mth.sin(a) * radius * ramp);
+                return grounded(center.add(Mth.cos(a) * radius * ramp, 0, Mth.sin(a) * radius * ramp));
             }
             return center.add(Mth.cos(a) * radius, 0, Mth.sin(a) * radius);
+        }
+
+        /** Floors already found round this ring (on a quarter-block grid), and the height they were found from. */
+        private final java.util.Map<Long, Double> floors = new java.util.HashMap<>();
+        private double floorsFrom = Double.NaN;
+
+        /** A point of the ring set on the floor the server runs the body over (up or down a block or two). */
+        private Vec3 grounded(Vec3 flat) {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level == null) return flat;
+            if (floorsFrom != center.y) { floors.clear(); floorsFrom = center.y; }
+            long key = (long) Math.floor(flat.x * 4) << 32 ^ (long) Math.floor(flat.z * 4) & 0xFFFFFFFFL;
+            double floor = floors.computeIfAbsent(key, k -> CycloneGeometry.floor(level, flat.x, flat.z, center.y));
+            return Double.isNaN(floor) ? flat : new Vec3(flat.x, floor, flat.z);
         }
 
         /** Radians a tick round the ring at this age (a containment run counts as the old pace). */
