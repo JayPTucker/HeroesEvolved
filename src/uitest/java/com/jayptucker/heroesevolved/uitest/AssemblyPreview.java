@@ -53,6 +53,7 @@ public final class AssemblyPreview {
     private static String pending;
     private static boolean cleanHud;
     private static Vec3 aimPoint = Vec3.ZERO;
+    private static Mob boxed;
     private static final double X = 2000.5, Y = -60, Z = .5;
 
     private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
@@ -185,12 +186,26 @@ public final class AssemblyPreview {
             case 395 -> photo("16-pad-friend-flight");
             // Kaleidoscope round a pillager.
             case 420 -> { server(mc, p -> {
-                Mob boxed = dummy(p, EntityType.PILLAGER, 24, 7, false); place(p, 24, 0, 0, 0);
+                // Standing off-centre, half in the ring's cells: it is pulled to the middle and held while it closes.
+                boxed = dummy(p, EntityType.PILLAGER, 24.35, 7.25, false); place(p, 24, 0, 0, 0);
                 aim(p, boxed.getBoundingBox().getCenter());
                 check("kaleidoscope starts", cast(p, "kaleidoscope"));
             }); TempestCamera.fix(new Vec3(X + 28.5, Y + 4.5, Z + 3.5), new Vec3(X + 24, Y + 1, Z + 7.5)); }
             case 426 -> photo("17-kaleidoscope-forming");
-            case 452 -> photo("18-kaleidoscope");
+            case 452 -> { photo("18-kaleidoscope"); server(mc, p -> check("kaleidoscope closed round the foe, no gap",
+                    MatterAssemblyService.cells(p).size() == 16 && Math.abs(boxed.getX() - (X + 24)) < .01 && Math.abs(boxed.getZ() - (Z + 7)) < .01)); }
+            // A Shard thrown straight at the mirrors from the side is caught, rattles round inside and strikes the foe.
+            case 454 -> server(mc, p -> { aim(p, boxed.getBoundingBox().getCenter()); check("shard thrown at the mirrors", cast(p, "shard_lance")); });
+            // Two ticks apart: a loaded client can run two ticks in one frame, and a photo asked for in between is lost.
+            case 456 -> photo("18b-kaleidoscope-shot");
+            case 458 -> photo("18c-kaleidoscope-rattle");
+            case 461 -> photo("18d-kaleidoscope-strike");
+            case 466 -> server(mc, p -> {
+                float expected = (8 + 5 * 1.2F) * com.jayptucker.heroesevolved.assembly.AssemblyGeometry.bounced(
+                        com.jayptucker.heroesevolved.assembly.AssemblyGeometry.KALEIDO_RATTLE, true);
+                check("caught shard strikes the foe inside (" + (400 - boxed.getHealth()) + " vs " + expected + ")",
+                        Math.abs(400 - boxed.getHealth() - expected) < .6F);
+            });
             // Sentinel Engine among pillagers.
             case 470 -> { server(mc, p -> {
                 MatterAssemblyService.dismantle(p); Matter.fill(p); place(p, 36, 0, 0, 12);
@@ -214,7 +229,7 @@ public final class AssemblyPreview {
                 server(mc, p -> { Matter.fill(p); place(p, 72, 0, 0, 10); cast(p, "barricade"); });
                 TempestCamera.fix(new Vec3(X + 78, Y + 3, Z + 4), new Vec3(X + 72, Y + 1, Z + 8.5)); }
             case 589 -> photo("23-minimal");
-            case 600 -> { TempestCamera.fix(null, null); check("all twenty-five photographs", photos == 25); PreviewQuiet.quit(); }
+            case 600 -> { TempestCamera.fix(null, null); check("all twenty-eight photographs", photos == 28); PreviewQuiet.quit(); }
             default -> { }
         }
     }

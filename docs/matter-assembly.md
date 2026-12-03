@@ -40,8 +40,8 @@ that Matter is lost).
 - **Juggle.** Launch Pad a foe, then hit it in the air: half again from every Shard, and your Sentinels switch to it.
 - **Jump pads.** A pad hanging in the air catches you as you fall and throws you on. Chain it with Skywalk and Panel
   floors to cross what no one else can.
-- **Kaleidoscope** (Ballistics) closes mirrors round a foe; a Shard fired in rattles round inside, up to eight
-  bounces.
+- **Kaleidoscope** (Ballistics) closes mirrors round a foe and holds it still while they close; a Shard that strikes
+  the mirrors is caught, rattles round inside three times and lands on the foe twice as hard.
 
 ## Look and sound
 
@@ -75,7 +75,12 @@ half-second while you stay near.
 **Ballistics:** Bank Shot raises your ricochets from two to four, at +35% a bounce instead of +25%. Scattershot fans
 five individually colliding Shards. Recall Angle turns a Shard toward a visible enemy near where it bounced.
 **Kaleidoscope** (it kept Faultline's place) snaps a ring of crystal mirrors, two high and open to the sky, round
-the foe you aim at for seven seconds; your Shards ricochet off it up to eight times. Unstable Lattice throws up to
+the foe you aim at for seven seconds. The foe is pulled to the middle and held still until the last mirror lands
+(half a second), so it can't walk out before the ring closes; bosses are never held. Your own Shards that strike the
+mirrors, from outside or in, are caught: they rattle round the inner faces three times (a ring of light on each) and
+then strike the foe for the bounces, twice as hard with Bank Shot. A Shard that ricocheted on the way in keeps those
+bounces, up to eight in all. It rings anything up to a block wide and two and a half tall; aiming at nothing, or at
+something bigger, says so and costs nothing. Unstable Lattice throws up to
 six cells as Shards when you take constructs apart (that Matter is spent, not returned). Splinter Storm divides a
 direct Shard hit into up to two fragments aimed at different visible enemies; fragments never divide again.
 
@@ -145,14 +150,15 @@ Each press of C plays one of three at random, never the one you used last. Monum
 only), an inventory left untouched, a Panel landing cell by cell with real collision, no loot and its Matter coming
 home (a mined cell's is lost), building as far as Matter allows and Matter regrowing, a fourth Panel taking the
 oldest apart, Shards ricocheting off your own Panel a quarter harder, a Launch Pad throwing a friend along (no fall
-damage) and a foe up (airborne), Kaleidoscope's open mirror ring, Skywalk catching a step on air, Sentinel Engine's
+damage) and a foe up (airborne), Kaleidoscope's open mirror ring holding a foe in the middle while it closes and catching a Shard fired
+at it from the side, Skywalk catching a step on air, Sentinel Engine's
 turrets, cancelled claim placement, build restrictions and containers, lease expiry and rewind orphans, later player
 edits, Switchback and Drawbridge, Shard cover and allies, losing authorization mid-build, PvP, and Second Foundation.
 
 `./gradlew runClient --init-script tools/assembly-preview.init.gradle` photographs the whole kit into
-`build/assembly-preview/screenshots/` (25 shots: the orbit, a Panel from blueprint to sheen and in first person, a
+`build/assembly-preview/screenshots/` (28 shots: the orbit, a Panel from blueprint to sheen and in first person, a
 floor over a drop, a ricochet into a pillager, a Launch Pad laid, held and throwing a foe and the caster,
-Kaleidoscope, Sentinel Engine, Skywalk, Matter flying home, and minimal particles).
+Kaleidoscope closing round a pillager and a Shard thrown at it caught, rattling and striking, Sentinel Engine, Skywalk, Matter flying home, and minimal particles).
 
 Admins: `/heroesevolved matter status|fill|set <amount>|clear [targets]` reports or sets an assembler's Matter and
 takes their constructs apart.

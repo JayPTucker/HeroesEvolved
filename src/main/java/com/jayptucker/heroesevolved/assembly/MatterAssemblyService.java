@@ -90,7 +90,15 @@ public final class MatterAssemblyService {
     private record Crossing(ServerLevel level, List<BlockPos> cells) {}
     private record Construct(ServerLevel level, List<BlockPos> cells, Vec3 center, Job job) {}
     private record Pad(ServerPlayer owner, ServerLevel level, Vec3 center, Direction facing, boolean floating, long until) {}
-    private record Kaleido(ServerLevel level, Set<BlockPos> cells, Vec3 center, long until) {}
+    /**
+     * A Kaleidoscope standing: its mirror cells, the floor of the space inside, the foe it was cast round, when the
+     * last mirror lands (the foe is held still until then), and when it falls.
+     */
+    private record Kaleido(ServerLevel level, Set<BlockPos> cells, BlockPos middle, LivingEntity target, long closes, long until) {
+        Vec3 floor() { return Vec3.atBottomCenterOf(middle); }
+        /** The space inside the mirrors, a little generous so a foe pressed against the glass is still in it. */
+        AABB inside() { return new AABB(middle).expandTowards(0, 1, 0).inflate(.25, 0, .25); }
+    }
     private static final class Skywalk {
         final ServerPlayer owner; final ServerLevel level; final long until;
         Skywalk(ServerPlayer p) { owner = p; level = p.serverLevel(); until = level.getGameTime() + SKYWALK_TICKS; }
@@ -123,6 +131,8 @@ public final class MatterAssemblyService {
     private static final class Shard {
         final ServerPlayer owner; final ServerLevel level; final float damage; final boolean split;
         Vec3 position, direction; double remaining = AssemblyGeometry.SHARD_RANGE; int bounces;
+        /** The Kaleidoscope that caught this Shard, the ricochets it has still to make inside, and its pattern. */
+        Kaleido caught; int rattle, pattern;
         Shard(ServerPlayer p, Vec3 origin, Vec3 direction, float damage, boolean split) {
             owner = p; level = p.serverLevel(); position = origin; this.direction = direction.normalize();
             this.damage = damage; this.split = split;
@@ -433,26 +443,49 @@ public final class MatterAssemblyService {
 
     /**
      * Kaleidoscope (the Ballistics technique that kept Faultline's node id): a ring of mirror cells two high snaps shut
-     * round the foe you aim at, open to the sky. Your Shards ricochet off its walls up to eight times, so one shot fired
-     * in rattles round inside, harder every bounce.
+     * round the foe you aim at, open to the sky, and the foe is held in the middle until the last mirror lands (a cell
+     * is never placed where a body stands, so a foe left free walked out through the gap before the ring closed). Your
+     * Shards that strike the mirrors are caught and rattle round inside ({@link #rattle}), harder every bounce.
      */
     private static boolean kaleidoscope(ServerPlayer p) {
         LivingEntity target = aimEnemy(p, 32);
-        if (target == null || target.getBbWidth() > 1.5 || target.getBbHeight() > 2.5) return false;
+        if (target == null) { message(p, "Aim at a foe to ring it in mirrors."); return false; }
+        if (target.getBbWidth() > AssemblyGeometry.KALEIDO_WIDTH || target.getBbHeight() > AssemblyGeometry.KALEIDO_HEIGHT) {
+            message(p, "Too big to ring in mirrors."); return false;
+        }
+        if (Matter.of(p) <= 0) { message(p, "Out of Matter: take a construct apart, or wait a moment for it to regrow."); return false; }
         BlockPos center = target.blockPosition();
         List<BlockPos> shape = AssemblyGeometry.kaleidoscope(center);
         AssemblyTerrain terrain = AssemblyTerrain.get(p.serverLevel());
-        if (Matter.of(p) <= 0 || JOBS.size() >= MAX_JOBS
+        if (JOBS.size() >= MAX_JOBS
                 || shape.stream().noneMatch(pos -> terrain.available(p, pos) && WorldMutationPolicy.canEdit(p, p.serverLevel(), pos))) return false;
+        long now = p.serverLevel().getGameTime();
+        Kaleido ring = new Kaleido(p.serverLevel(), new HashSet<>(shape), center, target,
+                now + (long) Math.ceil(AssemblyGeometry.kaleidoArrival(shape.size())) + 1, now + AssemblyGeometry.KALEIDO_TICKS);
+        // Held in the middle at once, so its body is clear of every mirror's cell before the first one lands.
+        hold(ring);
         JOBS.add(new Job(p, shape, AssemblyGeometry.KALEIDO_TICKS, "kaleidoscope", false)
                 .paced(AssemblyGeometry.KALEIDO_DELAY, AssemblyGeometry.KALEIDO_RATE));
-        KALEIDOS.put(p.getUUID(), new Kaleido(p.serverLevel(), new HashSet<>(shape), Vec3.atBottomCenterOf(center),
-                p.serverLevel().getGameTime() + AssemblyGeometry.KALEIDO_TICKS));
-        SetPiecePayload.send(p.serverLevel(), Piece.MATTER_KALEIDO, Vec3.atBottomCenterOf(center), p.position(), 1, p);
+        KALEIDOS.put(p.getUUID(), ring);
+        SetPiecePayload.send(p.serverLevel(), Piece.MATTER_KALEIDO, ring.floor(), p.position(), 1, p);
         ArmPosePayload.show(p, ArmPose.MATTER_FORM, 12);
         sound(p, SoundEvents.AMETHYST_CLUSTER_BREAK, 1, 1.4F);
         p.serverLevel().playSound(null, center, SoundEvents.GLASS_PLACE, SoundSource.PLAYERS, 1, .8F);
         return true;
+    }
+
+    /**
+     * Keeps a Kaleidoscope's foe in the middle of the ring while it closes: its own feet's height, no sideways speed,
+     * no jump. Bosses are never held (the ring still forms), and a foe already thrown well clear is let go.
+     */
+    private static void hold(Kaleido k) {
+        LivingEntity foe = k.target; Vec3 floor = k.floor();
+        if (!foe.isAlive() || foe.isRemoved() || foe.level() != k.level || com.jayptucker.heroesevolved.expansion.Signatures.boss(foe)
+                || foe.position().subtract(floor).horizontalDistanceSqr() > 2.25) return;
+        if (foe.position().subtract(floor).horizontalDistanceSqr() > 1e-4) foe.teleportTo(floor.x, foe.getY(), floor.z);
+        foe.setDeltaMovement(0, Math.min(0, foe.getDeltaMovement().y), 0);
+        foe.hurtMarked = true;
+        if (foe instanceof Mob mob) { mob.getNavigation().stop(); mob.setJumping(false); }
     }
 
     /** Folded Shelter: a snug three-by-three hut round you, roofed, with a doorway behind (Clean Exit: a wide one). */
@@ -584,13 +617,18 @@ public final class MatterAssemblyService {
     }
 
     /** How many times this Shard may still ricochet off the owner's matter. */
-    private static int bounceLimit(Shard s, BlockPos cell) {
-        Kaleido k = KALEIDOS.get(s.owner.getUUID());
-        if (k != null && k.level == s.level && k.cells.contains(cell) && k.until > s.level.getGameTime()) return AssemblyGeometry.KALEIDO_BOUNCES;
+    private static int bounceLimit(Shard s) {
         return AssemblyGeometry.SHARD_BOUNCES + (has(s.owner, "bank_shot") ? AssemblyGeometry.BANK_SHOT_BOUNCES : 0);
+    }
+    /** The owner's standing Kaleidoscope, if {@code cell} is one of its mirrors. */
+    private static Kaleido mirror(Shard s, BlockPos cell) {
+        Kaleido k = KALEIDOS.get(s.owner.getUUID());
+        return k != null && k.level == s.level && k.cells.contains(cell) && k.until > s.level.getGameTime()
+                && AssemblyTerrain.get(s.level).owned(s.level, cell, s.owner.getUUID()) ? k : null;
     }
 
     private static void tickShard(Shard s) {
+        if (s.caught != null) { rattle(s); return; }
         Vec3 start = s.position, end = start.add(s.direction.scale(Math.min(AssemblyGeometry.SHARD_SPEED, s.remaining)));
         BlockHitResult block = s.level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, s.owner));
         if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
@@ -605,24 +643,19 @@ public final class MatterAssemblyService {
         SetPiecePayload.send(s.level, Piece.MATTER_SHARD, start, impact, 1 + Math.min(4, s.bounces) * .5F + (s.damage > 9 ? .25F : 0), null);
         s.remaining -= AssemblyGeometry.SHARD_SPEED;
         if (victim != null) {
-            float damage = s.damage * AssemblyGeometry.bounced(s.bounces, has(s.owner, "bank_shot")) * (airborne(victim) ? AssemblyGeometry.AIRBORNE_BONUS : 1);
-            if (victim.hurt(s.owner.damageSources().playerAttack(s.owner), damage)) {
-                victim.knockback(.55, -s.direction.x, -s.direction.z);
-                EvolutionTrials.advance(s.owner, ModAbilities.MATTER_ASSEMBLY_ID);
-                if (s.split && has(s.owner, "splinter_storm")) {
-                    int fragments = 0;
-                    for (LivingEntity next : enemies(s.owner, impact, 10)) if (next != victim && fragments < 2
-                            && visible(s.owner, impact.add(0, .2, 0), next) && SHARDS.size() + NEW_SHARDS.size() < MAX_SHARDS) {
-                        Vec3 dir = next.getBoundingBox().getCenter().subtract(impact).normalize();
-                        NEW_SHARDS.add(new Shard(s.owner, impact.add(dir.scale(.6)), dir, 4, false)); fragments++;
-                    }
-                }
-            }
-            s.level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, .6F, 1.7F);
-            s.remaining = 0;
+            strike(s, victim, impact, true);
         } else if (block.getType() != HitResult.Type.MISS) {
             BlockPos cell = block.getBlockPos();
-            if (s.bounces < bounceLimit(s, cell) && AssemblyTerrain.get(s.level).owned(s.level, cell, s.owner.getUUID())) {
+            Kaleido ring = mirror(s, cell);
+            if (ring != null) {
+                // The mirrors catch their maker's Shard, from outside or in, and it rattles round inside.
+                s.caught = ring; s.position = end; s.remaining = Math.max(s.remaining, 1);
+                s.rattle = Math.max(1, Math.min(AssemblyGeometry.KALEIDO_RATTLE, AssemblyGeometry.KALEIDO_BOUNCES - s.bounces));
+                s.pattern = s.level.random.nextInt(4);
+                SetPiecePayload.send(s.level, Piece.MATTER_BOUNCE, end, end.add(Vec3.atLowerCornerOf(block.getDirection().getNormal())),
+                        Math.min(4, s.bounces + 1), null);
+                s.level.playSound(null, end.x, end.y, end.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .9F, 1.3F);
+            } else if (s.bounces < bounceLimit(s) && AssemblyTerrain.get(s.level).owned(s.level, cell, s.owner.getUUID())) {
                 // A ricochet off your own matter: reflected about the face, harder for it.
                 Vec3 normal = Vec3.atLowerCornerOf(block.getDirection().getNormal());
                 s.direction = s.direction.subtract(normal.scale(2 * s.direction.dot(normal))).normalize();
@@ -637,6 +670,60 @@ public final class MatterAssemblyService {
                 s.level.playSound(null, end.x, end.y, end.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, .4F, 1.6F);
             }
         } else s.position = end;
+    }
+
+    /**
+     * One tick of a Shard caught in a Kaleidoscope: it flies to the next standing mirror's inner face and rings off it,
+     * a bounce harder each time, and when its ricochets are spent it strikes the foe inside. The same short
+     * {@code MATTER_SHARD} and {@code MATTER_BOUNCE} pieces as any ricochet, so the drawing is exactly the server's.
+     */
+    private static void rattle(Shard s) {
+        Kaleido k = s.caught;
+        if (k.until <= s.level.getGameTime()) { shatter(s); return; }
+        if (s.rattle > 0) {
+            for (int tries = 0; tries < 4; tries++) {
+                AssemblyGeometry.Facet facet = AssemblyGeometry.rattle(k.middle, s.bounces + tries, s.pattern);
+                if (!k.cells.contains(facet.cell()) || !AssemblyTerrain.get(s.level).owned(s.level, facet.cell(), s.owner.getUUID())) continue;
+                SetPiecePayload.send(s.level, Piece.MATTER_SHARD, s.position, facet.point(), 1 + Math.min(4, s.bounces) * .5F, null);
+                s.position = facet.point(); s.bounces++; s.rattle--;
+                SetPiecePayload.send(s.level, Piece.MATTER_BOUNCE, s.position, s.position.add(facet.normal()), Math.min(4, s.bounces), null);
+                s.level.playSound(null, s.position.x, s.position.y, s.position.z, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, .8F,
+                        1.4F + .12F * s.bounces);
+                return;
+            }
+            s.rattle = 0;
+        }
+        LivingEntity foe = k.target.isAlive() && !k.target.isRemoved() && k.target.level() == s.level && canHarm(s.owner, k.target)
+                && k.target.getBoundingBox().intersects(k.inside()) ? k.target : null;
+        if (foe == null) for (LivingEntity other : s.level.getEntitiesOfClass(LivingEntity.class, k.inside(), t -> canHarm(s.owner, t))) { foe = other; break; }
+        if (foe == null) { shatter(s); return; }
+        Vec3 impact = foe.getBoundingBox().getCenter();
+        SetPiecePayload.send(s.level, Piece.MATTER_SHARD, s.position, impact, 1 + Math.min(4, s.bounces) * .5F + (s.damage > 9 ? .25F : 0), null);
+        s.direction = impact.subtract(s.position).normalize();
+        strike(s, foe, impact, false);
+    }
+    private static void shatter(Shard s) {
+        s.remaining = 0;
+        s.level.playSound(null, s.position.x, s.position.y, s.position.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, .5F, 1.6F);
+    }
+
+    /** A Shard landing on a foe: harder for every bounce it took and if a Launch Pad threw the foe; then it is spent. */
+    private static void strike(Shard s, LivingEntity victim, Vec3 impact, boolean knock) {
+        float damage = s.damage * AssemblyGeometry.bounced(s.bounces, has(s.owner, "bank_shot")) * (airborne(victim) ? AssemblyGeometry.AIRBORNE_BONUS : 1);
+        if (victim.hurt(s.owner.damageSources().playerAttack(s.owner), damage)) {
+            if (knock) victim.knockback(.55, -s.direction.x, -s.direction.z);
+            EvolutionTrials.advance(s.owner, ModAbilities.MATTER_ASSEMBLY_ID);
+            if (s.split && has(s.owner, "splinter_storm")) {
+                int fragments = 0;
+                for (LivingEntity next : enemies(s.owner, impact, 10)) if (next != victim && fragments < 2
+                        && visible(s.owner, impact.add(0, .2, 0), next) && SHARDS.size() + NEW_SHARDS.size() < MAX_SHARDS) {
+                    Vec3 dir = next.getBoundingBox().getCenter().subtract(impact).normalize();
+                    NEW_SHARDS.add(new Shard(s.owner, impact.add(dir.scale(.6)), dir, 4, false)); fragments++;
+                }
+            }
+        }
+        s.level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, .6F, 1.7F);
+        s.remaining = 0;
     }
 
     // ------------------------------------------------------------------ taking things apart
@@ -745,6 +832,7 @@ public final class MatterAssemblyService {
             if (pads.isEmpty()) PADS.remove(entry.getKey());
         }
         KALEIDOS.values().removeIf(k -> k.until <= k.level.getGameTime());
+        for (Kaleido k : KALEIDOS.values()) if (k.level.getGameTime() <= k.closes) hold(k);
         for (Fortress fort : List.copyOf(FORTRESSES.values())) {
             long now = fort.level.getGameTime();
             if (!valid(fort.owner, fort.level) || now >= fort.until || fort.owner.distanceToSqr(fort.anchor) > 48 * 48) { FORTRESSES.remove(fort.owner.getUUID()); continue; }

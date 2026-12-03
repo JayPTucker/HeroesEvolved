@@ -35,11 +35,20 @@ public final class AssemblyGeometry {
 
     /** Shards: speed per tick, reach, bounces off your own matter (Bank Shot adds two), the bonus each bounce adds. */
     public static final double SHARD_SPEED = 2.8, SHARD_RANGE = 64;
-    public static final int SHARD_BOUNCES = 2, BANK_SHOT_BOUNCES = 2, KALEIDO_BOUNCES = 8;
+    public static final int SHARD_BOUNCES = 2, BANK_SHOT_BOUNCES = 2;
+    /**
+     * A Shard a Kaleidoscope catches rattles round its mirrors this many times before it strikes the foe inside; a
+     * Shard that ricocheted on the way in keeps those bounces, up to the Kaleidoscope's eight in all.
+     */
+    public static final int KALEIDO_RATTLE = 3, KALEIDO_BOUNCES = 8;
     public static final float BOUNCE_BONUS = .25F, BANK_SHOT_BONUS = .35F;
 
     /** Kaleidoscope: the mirror box round a foe, and how long it stands. */
     public static final int KALEIDO_TICKS = 140, KALEIDO_DELAY = 2, KALEIDO_RATE = 2;
+    /** The biggest foe a Kaleidoscope rings: it must fit the one-block space inside, under the two-high walls. */
+    public static final float KALEIDO_WIDTH = .98F, KALEIDO_HEIGHT = 2.5F;
+    /** Where a caught Shard's next ricochet rings: a mirror cell, the point on its inner face, the face's normal. */
+    public record Facet(BlockPos cell, Vec3 point, Vec3 normal) {}
 
     /** When cell {@code index} of a panel lands, in ticks after the cast (the server's schedule and the drawing's). */
     public static float panelArrival(int index) { return PANEL_DELAY + index / (float) PANEL_RATE; }
@@ -90,6 +99,21 @@ public final class AssemblyGeometry {
         for (int y = 0; y <= 1; y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
             if (x != 0 || z != 0) cells.add(center.offset(x, y, z));
         return cells;
+    }
+
+    /**
+     * The inner face a caught Shard rings off on ricochet {@code step}: across to the opposite mirror, then the other
+     * pair, high and low, never twice on the same spot ({@code pattern}, 0 to 3, turns the whole path). The server and
+     * the drawing both read it.
+     */
+    public static Facet rattle(BlockPos middle, int step, int pattern) {
+        int[] order = {0, 2, 1, 3};
+        Direction wall = Direction.from2DDataValue(order[(step + pattern) % 4]);
+        int up = (step + pattern / 2) % 2;
+        Vec3 out = Vec3.atLowerCornerOf(wall.getNormal()), along = out.cross(new Vec3(0, 1, 0));
+        double height = up + .25 + .25 * ((step * 5 + pattern) % 3), across = ((step * 7 + pattern) % 3 - 1) * .25;
+        Vec3 point = Vec3.atBottomCenterOf(middle).add(out.scale(.47)).add(along.scale(across)).add(0, height, 0);
+        return new Facet(middle.relative(wall).above(up), point, out.reverse());
     }
 
     /** The damage multiplier a Shard has earned after {@code bounces} ricochets. */

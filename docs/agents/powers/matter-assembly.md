@@ -16,7 +16,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | `matter_assembly_causeway` | **Skywalk** | Unchanged; plates spend Matter and return it as they crumble |
 | `matter_assembly_cage` | **Launch Pad** | A zone, not blocks: throws friends along, foes up (airborne 40 ticks); two kept; 4 Matter |
 | `matter_assembly_cathedral` | **Sentinel Engine** | Turrets prefer airborne foes; their Shards ricochet too |
-| `matter_assembly_faultline` | **Kaleidoscope** | Mechanic `kaleidoscope`; `canonical()` maps both names. A roofless mirror ring; Shards bounce up to eight times off it |
+| `matter_assembly_faultline` | **Kaleidoscope** | Mechanic `kaleidoscope`; `canonical()` maps both names. A roofless mirror ring round a foe held in the middle until it closes; the owner's Shards striking it are caught and rattle `KALEIDO_RATTLE` (3) bounces round the inner faces (`AssemblyGeometry.rattle`), then strike the foe |
 | `matter_assembly_bank_shot` | Bank Shot | Now +2 bounces and +35% a bounce (ricochets are core) |
 
 ## Reusable patterns
@@ -50,6 +50,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   glints; the first try, a diagonal lattice, read as wooden crates); the model uses `render_type` translucent and
   the block skips faces between its own cells (`skipRendering`), so a construct reads as one piece of crystal.
 
+- **A trap tested only on dummies can't trap anything (December 2026).** Kaleidoscope was tested and photographed
+  round no-AI pillagers, so nobody saw that a real foe walks out of it: the ring lands over half a second, and
+  `AssemblyTerrain.available` never places a cell where a body stands, so a moving foe left a gap and stepped
+  through it. It also shielded the foe from the very Shards it was for: a Shard fired from the side struck the
+  outside of the mirrors and bounced back out (the space inside is one block, so nothing could rattle in it anyway).
+  Now the foe is held in the middle from the cast until the last mirror lands (`MatterAssemblyService.hold`; never a
+  boss), and a Shard that strikes the owner's ring is caught and rattles on a fixed path (`AssemblyGeometry.rattle`,
+  one ricochet a tick, drawn with the ordinary `MATTER_SHARD`/`MATTER_BOUNCE` pieces) before `strike` lands it. Test
+  a trap with a foe that moves (the game test shoves it off-centre mid-close) and with the weapon it is for.
 - **The old effect kinds draw in the new art.** `MATTER_WEAVE`, `MATTER_SHARD`, `MATTER_COLLAPSE` and `MATTER_SHIELD`
   (still sent by gifted mobs, the awakening rescues and the ward) are forwarded in `client/effects/ConstructPowerEffects`
   to `MATTER_RISE`, `MATTER_SHARD` with a `MATTER_BOUNCE` where it lands, `MATTER_BOUNCE`, and `MATTER_PANEL` with a

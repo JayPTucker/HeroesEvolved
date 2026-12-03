@@ -3778,7 +3778,7 @@
         {
           "id": "matter_assembly_faultline",
           "name": "Kaleidoscope",
-          "description": "Snap a ring of crystal mirrors, two high and open to the sky, shut round the enemy you aim at for seven seconds. Your Shards ricochet off its walls up to eight times, so one shot fired in rattles round inside, harder every bounce.",
+          "description": "Snap a ring of crystal mirrors, two high and open to the sky, shut round the enemy you aim at for seven seconds; it is held still in the middle until the ring closes. Your Shards that strike the mirrors are caught and rattle round inside three times before they hit it, harder every bounce. Rings a foe up to a block wide.",
           "active": true,
           "level": 3,
           "cost": 2,

@@ -342,6 +342,36 @@ public final class MatterAssemblyGameTests {
             h.succeed();
         } finally { enemy.discard(); cleanup(p); } });
     }
+    @GameTest(template="cryo_rework_arena", batch="matter.kaleidoscope_hold")
+    public static void kaleidoscopeHoldsAFoeWhileItClosesAndCatchesShardsFiredFromTheSide(GameTestHelper h) {
+        ServerPlayer p = player(h, 0); Matter.fill(p); Mob enemy = target(h, p, 6);
+        BlockPos middle = enemy.blockPosition(); Vec3 floor = Vec3.atBottomCenterOf(middle);
+        // Standing off-centre, its body reaches into two of the ring's cells: a cell is never placed on a body.
+        enemy.setPos(floor.add(.35, 0, -.3));
+        h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
+        int closed = (int) Math.ceil(AssemblyGeometry.kaleidoArrival(16)) + 2;
+        try {
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enemy.getBoundingBox().getCenter());
+            h.assertTrue(MatterAssemblyService.activate(context(p), "kaleidoscope"), "The mirrors snap shut round the foe she aims at");
+            h.assertTrue(enemy.position().subtract(floor).horizontalDistanceSqr() < 1e-4, "The foe is pulled to the middle at once: " + enemy.position());
+        } catch (RuntimeException | AssertionError e) { enemy.discard(); cleanup(p); throw e; }
+        // Shoved toward the glass while the ring closes: it is held in the middle until the last mirror lands.
+        h.runAfterDelay(3, () -> enemy.setPos(floor.add(.4, 0, .2)));
+        h.runAfterDelay(5, () -> { try {
+            h.assertTrue(enemy.position().subtract(floor).horizontalDistanceSqr() < 1e-4, "Held in the middle while the mirrors land: " + enemy.position());
+        } catch (RuntimeException | AssertionError e) { enemy.discard(); cleanup(p); throw e; } });
+        h.runAfterDelay(closed, () -> { try {
+            h.assertTrue(MatterAssemblyService.cells(p).size() == 16, "Every mirror landed: no gap to walk out of (" + MatterAssemblyService.cells(p).size() + ")");
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enemy.getBoundingBox().getCenter());
+            h.assertTrue(MatterAssemblyService.activate(context(p), "shard_lance"), "A Shard is thrown straight at the mirrors from the side");
+        } catch (RuntimeException | AssertionError e) { enemy.discard(); cleanup(p); throw e; } });
+        h.runAfterDelay(closed + 14, () -> { try {
+            float expected = (8 + 5 * 1.2F) * AssemblyGeometry.bounced(AssemblyGeometry.KALEIDO_RATTLE, true);
+            h.assertTrue(Math.abs((100 - enemy.getHealth()) - expected) < .6F,
+                    "Caught by the mirrors, it rattles round three times and strikes the foe inside (" + (100 - enemy.getHealth()) + " vs " + expected + ")");
+            h.succeed();
+        } finally { enemy.discard(); cleanup(p); } });
+    }
     @GameTest(template="cryo_rework_arena", batch="matter.drawbridge")
     public static void learnedDrawbridgeCanRetractOnlyItsPaidCrossing(GameTestHelper h) {
         ServerPlayer p = player(h, 64);
