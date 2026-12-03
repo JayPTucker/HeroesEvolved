@@ -30,12 +30,20 @@ changed.
   `hide`/`hideFoe` (`BodyCopies`' `ULT_HIDE`).
 - **The camera is keyframed.** `cam().key(tick, f, s, u, lookF, lookS, lookU)` in the run's frame (forward, right, up
   from where it began), `watch`/`follow` to track a body, `until(tick)` to hand back. `cinema(cam)` sends one
-  `UltimateCameraPayload`; `client/UltimateCamera` eases between keys, clips to walls, draws the letterbox bars and
-  holds the player's input; `TempestCamera` asks it after a finisher and before a tornado. Defense and Support open
+  `UltimateCameraPayload`; `client/UltimateCamera` eases between keys, keeps the eye out of blocks, draws the
+  letterbox bars and holds the player's input; `TempestCamera` asks it after a finisher and before a tornado. Defense and Support open
   with `heroShot(ticks, height)` and then play live. The client setting `ultimateCamera` turns it off.
 - **Defense and Support act through hooks:** `incoming` (change or cancel a blow on anyone; check the victim is yours),
   `lethal` (the damage that should land instead of a killing blow), and `Deflecting` for shots that never fly as an
   entity: TaCZ rounds ask `Ultimates.deflect(body, bullet)` in `TaczLink`, and the run's `turn(shot)` answers it.
+- **Every scripted camera asks `effects/CameraClearance` where it may stand** (Trello, November 2026: shots ended
+  up inside walls). A single ray from the subject to the eye let a wall beside the line, a buried look point (a key
+  aimed at the feet on a slope) or an eye pressed against a face fill the screen with stone. It lifts a buried look
+  point up to three blocks, traces eight rays round the line as vanilla's third-person camera does, then steps the eye
+  back until a small box round it is clear. Null means hand the frame to the ordinary view (`UltimateCamera` returns
+  null to `TempestCamera`). A followed body that is gone becomes your own body instead of freezing the shot. The
+  finisher side view and the Cyclone and Tempest views use it too; it is common code, so
+  `CameraClearanceGameTests` checks it on the server.
 - **Never place blocks.** Rock, ice, walls and cages are drawn; the server only hurts, moves and protects.
 - **Sound:** a press of a class node makes no cue (`PowerSounds.press` returns null for a style node); the run's
   `cue()` plays the power's `HEAVY` as it opens (`cue(true)` for a stealthy one, Not Here).

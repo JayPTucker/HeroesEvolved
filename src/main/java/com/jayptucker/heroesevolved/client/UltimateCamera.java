@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.effects.CameraClearance;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
 import com.jayptucker.heroesevolved.network.UltimateCameraPayload;
@@ -9,8 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,7 +25,9 @@ import java.util.List;
  * The camera of your own Ultimate: the server sends a few keys (an eye and a point to look at, at a tick), and the view
  * eases from one to the next while letterbox bars close in from the top and bottom, then hands back when the path ends.
  * Your feet stay put while it plays (the Ultimate moves your body itself). A key that follows a body looks at it
- * wherever it goes; one whose eye follows keeps its offset from it. The eye is kept in front of walls. Off in the
+ * wherever it goes; one whose eye follows keeps its offset from it. The eye is kept out of blocks by
+ * {@link CameraClearance}; a body that is gone (killed mid-move) is replaced by your own, and a shot with nowhere open
+ * to stand hands this frame to the ordinary third-person view instead of showing the inside of a wall. Off in the
  * client settings ({@code ultimateCamera}), nothing here happens.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -35,7 +36,9 @@ public final class UltimateCamera {
     private static long start = Long.MIN_VALUE, endsAt = Long.MIN_VALUE;
     private static int ticks;
     private static CameraType before;
-    /** The last eye shown, so a key that can't be placed (a body gone) holds still instead of jumping. */
+    /** Closer than this to what it looks at, a shot would be inside the body it frames: the ordinary view takes over. */
+    private static final double MIN_DISTANCE = .5;
+    /** The last eye shown, so a key that can't be placed holds still instead of jumping. */
     private static Vec3 lastEye, lastLook;
 
     private UltimateCamera() {}
@@ -82,9 +85,15 @@ public final class UltimateCamera {
             return toShot(lastEye, lastLook);
         }
         Vec3 eye = ea[0].lerp(eb[0], u), look = ea[1].lerp(eb[1], u);
-        // In front of walls, seen from what it looks at.
-        var hit = mc.level.clip(new ClipContext(look, eye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
-        if (hit.getType() == HitResult.Type.BLOCK) eye = hit.getLocation().add(look.subtract(hit.getLocation()).normalize().scale(.3));
+        // Out of blocks, seen from what it looks at; if that is buried, from your own head; if that is too, the
+        // ordinary view takes this frame.
+        Vec3 safe = CameraClearance.eye(mc.level, look, eye, mc.player);
+        if (safe == null) {
+            look = mc.player.getEyePosition(partial);
+            safe = CameraClearance.eye(mc.level, look, eye, mc.player);
+        }
+        if (safe == null || safe.distanceToSqr(look) < MIN_DISTANCE * MIN_DISTANCE) return null;
+        eye = safe;
         lastEye = eye;
         lastLook = look;
         return toShot(eye, look);
@@ -93,6 +102,8 @@ public final class UltimateCamera {
     private static Vec3[] place(Minecraft mc, UltimateCameraPayload.Key k, float partial) {
         if (k.follow() < 0) return new Vec3[]{k.eye(), k.look()};
         Entity body = mc.level.getEntity(k.follow());
+        // The body is gone (killed, unloaded): follow your own instead of freezing on the last frame.
+        if (body == null || body.isRemoved()) body = mc.player;
         if (body == null) return null;
         Vec3 centre = body.getPosition(partial).add(0, body.getBbHeight() * .55, 0);
         Vec3 eye = k.eyeFollows() ? centre.add(k.eye()) : k.eye();

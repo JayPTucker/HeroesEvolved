@@ -18,7 +18,7 @@ An Ultimate is rare: it costs a lot of stamina and waits a long time before you 
 
 | Kind | Stamina | Waits | What it does |
 | --- | --- | --- | --- |
-| **Offense** | 58 | 2½ minutes | Takes the foe in front of you (within 8 to 14 blocks, depending on the power) and plays out a short scene on it: the foe is held the whole time and can't hurt you, the screen narrows to a letterbox and the camera follows the action. It lands 20 to 25 damage on that foe, and a splash on anyone near the finish. |
+| **Offense** | 58 | 2½ minutes | Takes the foe in front of you (within 8 to 14 blocks, depending on the power) and plays out a short scene on it: the foe is held the whole time and can't hurt you, the screen narrows to a letterbox and the camera follows the action. The camera never goes into walls: where a shot has no room it pulls in toward the action, and where there is no clear spot at all you see the ordinary view behind you for that moment. It lands 20 to 25 damage on that foe, and a splash on anyone near the finish. |
 | **Defense** | 50 | 2 minutes | Opens with a short hero shot, then lasts 10 to 15 seconds while you fight on: a shell, a stance or a trick that turns aside shots and blows, or keeps you alive. |
 | **Support** | 52 | 2¼ minutes | Opens with a short hero shot, then lasts up to 15 seconds for everyone near you: healing, shelter, speed or strength. |
 

@@ -1,14 +1,13 @@
 package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.effects.CameraClearance;
 import com.jayptucker.heroesevolved.network.SpeedCyclonePayload;
 import com.jayptucker.heroesevolved.speed.TornadoShape;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -144,10 +143,11 @@ public final class TempestCamera {
         return new Vec3[] {clear(mc, eye, eye.subtract(look.scale(4))), eye};
     }
 
-    /** {@code goal}, or the last open point on the way to it from {@code from} if a wall is in the way. */
+    /** {@code goal}, or the last open point on the way to it from {@code from} ({@link CameraClearance}); your own eye if even {@code from} is buried. */
     private static Vec3 clear(Minecraft mc, Vec3 from, Vec3 goal) {
-        var hit = mc.level.clip(new ClipContext(from, goal, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
-        return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().add(from.subtract(goal).normalize().scale(0.3)) : goal;
+        Vec3 eye = CameraClearance.eye(mc.level, from, goal, mc.player);
+        if (eye == null) eye = CameraClearance.eye(mc.level, mc.player.getEyePosition(), goal, mc.player);
+        return eye != null ? eye : mc.player.getEyePosition();
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
