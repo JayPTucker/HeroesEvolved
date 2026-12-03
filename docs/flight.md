@@ -4,7 +4,8 @@ Flight is an aerial momentum kit. Build airspeed in cruise, brake and redirect i
 Skyburst, catch someone with Skyhook, or spend your speed on a Meteor Drop or Tempest.
 Double-tap Jump toggles Flight and the mouse wheel sets cruise speed. The highest setting
 cruises at 3 blocks a tick by default. The pilot banks into turns, and releasing Forward
-brakes toward a hover. Double-tap Strafe Left or Right in the air to **Barrel Roll** that way. Tempest slows your incoming motion gradually, then your laps form its funnel before it ever pulls. Its twin condensation trails follow your boots through the turn.
+brakes toward a hover. Double-tap Strafe Left or Right in the air to **Barrel Roll** that way, or triple-tap Back to
+**backflip**. Tempest slows your incoming motion gradually, then your laps form its funnel before it ever pulls. Its twin condensation trails follow your boots through the turn.
 
 Unlocking Flight grants fall-damage immunity, even with flying toggled off or during an Eclipse.
 
@@ -12,20 +13,28 @@ Unlocking Flight grants fall-damage immunity, even with flying toggled off or du
 
 Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no key or wheel position.
 
-- **How to do it:** while flying, double-tap **Strafe Left** (A) to roll left or **Strafe Right** (D) to roll right. It
-  follows your Controls settings, so a rebound strafe key works too.
-- **What it does:** a 0.6-second corkscrew that carries your entry speed. The first hostile projectile you deflect in a
-  roll banks 15 Momentum. Solid walls stop the roll.
-- **Cost:** 19 stamina and a 5-second cooldown, before the usual practice discounts. A double-tap during the cooldown
-  does nothing and costs nothing, so ordinary steering never nags you. Without the stamina, the bar flashes and you
-  don't roll. A roll never overexerts you.
-- **On the HUD:** while you're in the air, a **ROLL** ring sits beside your Flight ring. **OK** means a double-tap will
-  roll. After a roll the ring refills with a countdown. **LOW** means you're short on stamina, and **-** means another
-  maneuver is under way.
+- **How to do it:** while flying, double-tap **Strafe Left** (A) to roll left or **Strafe Right** (D) to roll right.
+  **Triple-tap Back** (S) to backflip. It follows your Controls settings, so rebound keys work too.
+- **What it does:** a roll is a 0.6-second corkscrew that carries your entry speed. A backflip loops you back over the
+  top, about ten blocks behind you and three up at its highest, and sets you down at the height you started, still
+  facing the same way. Both evade alike: the first hostile projectile you deflect banks 15 Momentum. Solid walls stop
+  either.
+- **Cost:** 4 stamina each, before the usual practice discounts, and **no cooldown** (Trello, November 2026): the next
+  one goes as soon as the last has finished. A tap while one is under way does nothing and costs nothing. Without the
+  stamina, the bar flashes and you don't roll. A roll never overexerts you.
+- **On the HUD:** while you're in the air, a **ROLL** ring sits beside your Flight ring. **OK** means a tap will
+  roll. **LOW** means you're short on stamina, and **-** means another maneuver is under way.
 - **When it won't fire:** on the ground, out of flight, with a menu or chat open, or in the middle of another maneuver.
 
 If you bought Barrel Roll before it became free, its 2 skill points are back in your pool. A key that held it returns to
 its normal ability, or stays empty if you had moved that ability to another key, and its wheel position is free again.
+
+## The sound barrier
+
+Faster than **2.3 blocks a tick** (the two top cruise speeds, and every Skyburst) you break the sound barrier: a deep
+boom, a ring of vapour and a shake, and **every pane and block of glass within 8 blocks shatters** (where you may
+build; nothing drops). It hurts no one. It booms once each time you cross it; slow below 1.5 blocks a tick and the next
+crossing booms again.
 
 ## Momentum
 
@@ -46,7 +55,7 @@ Keys below are the default slots; learned optional skills can replace them as be
 
 | Key | Level | Move | How it plays |
 | --- | --- | --- | --- |
-| G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Each level unlocks another speed, up to five. |
+| G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Level 1 can already cruise at the first speed (1.35 blocks a tick); each Power Level up to 4 opens the next (1.9, 2.45 and 3). Flying forward costs **4 stamina a second** and hovering **1.5**, which calm recovery outpaces. |
 | H | 1 | **Skyburst** | **Tap:** burst forward immediately, angling upward from the ground. **Hold:** brake as wind coils around you, then release along your new aim for a faster, longer dash. Fully coils in 1.5 seconds and automatically releases at 2 seconds. Momentum increases thrust and duration. Your selected speed carries into the next cruise. **Driven into the ground** (aimed down), the boom goes off against it: a blast that hurts every foe within 2 to 4.5 blocks (wider the faster you were going) and throws them back. **Shift + H** cancels the charge without spending Momentum. |
 | Z | 3 | **Meteor Drop** | Requires being airborne. Hang inside a collapsing wind disc for 0.5 seconds, then accelerate downward. Aim to curve your descent. Hitting solid ground or a wall releases a pressure wave that hurts every foe within 5 to 9.5 blocks and throws them back and up, always wider and harder than a Skyburst into the ground. More Power Levels and Momentum mean a wider, harder impact. **Shift + Z** aborts. |
 | X | 4 | **Skyhook** | Seize someone in sight within 7 blocks. **A foe** is carried straight up, fast (about a second), 48 blocks above where you caught them, or as high as the sky over you allows. There you spin round twice with them and let go in a random direction: a fall most mobs don't survive (water, slow fallers and the biggest mobs do). The throw is faster with Momentum, and the kill is yours. **A friend** is caught and carried instead (grabbing from the ground starts a quick takeoff). Press again to hurl whoever you hold along your aim (a foe early, before the top), faster with Momentum. Allied throws receive Slow Falling. Any other maneuver during the climb stops it and leaves the foe in your arms. **Shift + X** releases them gently with Slow Falling, for free. |
@@ -152,8 +161,9 @@ A canceled wind-up keeps its original stamina cost and cooldown; releasing
 Skyburst never charges a second activation cost. Running out of stamina ends sustained flight
 with its existing safe-landing behavior.
 
-New config defaults: Skyburst costs 18 stamina with a 3-second cooldown; normal/fast flight
-cost 4/9 stamina a second. Tempest costs 55 with a 30-second cooldown, a 20-block pull reach,
+New config defaults: Skyburst costs 18 stamina with a 3-second cooldown. Flying forward costs the balance table's
+`flight_toggle` drain, 4 stamina a second (it was 9), and hovering that times `energyDrainPerSecond /
+boostEnergyDrainPerSecond` (3/8 by default, 1.5 a second; it was 4). Tempest costs 55 with a 30-second cooldown, a 20-block pull reach,
 an 8-block base funnel setting, a 6.5-block minimum orbit and 5 active seconds after the warning.
 Shared balance tuning applies, so displayed costs and cooldowns can be lower. Existing server configs retain
 their saved values. Skyburst starts at 2.5 times the configured forward speed and peaks at 10 blocks

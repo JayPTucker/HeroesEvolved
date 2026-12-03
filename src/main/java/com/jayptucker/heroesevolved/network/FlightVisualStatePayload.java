@@ -24,6 +24,8 @@ public record FlightVisualStatePayload(
     /** Skyhook's spin before the throw; the throw's direction index rides in the six bits above it. */
     public static final int SKYHOOK_SPIN = 1 << 23;
     public static final int SKYHOOK_DIRECTION_SHIFT = 24;
+    /** The roll under way is a backflip. */
+    public static final int FLIP = 1 << 30;
 
     public static final Type<FlightVisualStatePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(

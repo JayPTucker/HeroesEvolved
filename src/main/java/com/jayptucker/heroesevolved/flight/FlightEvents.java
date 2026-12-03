@@ -71,6 +71,7 @@ public final class FlightEvents {
         FlightSkillPassives.forget(player);
         DiveBombService.forget(player);
         SkyhookLift.forget(player);
+        SoundBarrier.forget(player);
         FlightDynamicsService.forget(player);
         FlightService.stopForPowerRemoval(player);
         com.jayptucker.heroesevolved.entity.EntityCarryService.release(player);

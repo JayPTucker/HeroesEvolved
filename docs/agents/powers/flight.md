@@ -66,6 +66,21 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 - The roll needs a live flight session. The old key-bound version started one if you were merely airborne; on a movement
   key that would turn a jump plus a strafe into a takeoff.
 
+- **Dodges are cheap and uncapped** (Trello, November 2026). Barrel Roll costs 4 with no cooldown (`SKILL_FIXED`
+  in `balance.py`, which prices nodes outside the skill bands). Only a roll under way blocks the next one. Its twin
+  the backflip is the same innate action with `side` 0 (`FlightRollPayload(0)` from a triple-tapped Back key on
+  `KeyTaps`), so cost, evasion and refusals are shared. `tickRoll` loops it back and over (`forward·−.9 + up·.9·cos`),
+  ending at the start height. The pose turns the frame's pitch −360° (the telemetry's `FLIP` bit) instead of rolling
+  about the body.
+- **Flying costs the table's drain** (`FlightService.drainPerSecond`). Forward flight pays `flight_toggle`'s drain
+  from `power_balance.json` (4/s); hovering a share set by the two config values. It was 9/4 straight from config,
+  which recovery couldn't keep up with. A Level 1 flyer now has the first cruise speed (`FlightSpeedControl`), and
+  the low steps were raised.
+- **The sound barrier is a crossing, not a state.** `SoundBarrier.check` runs on each tick's real displacement (the
+  `Rushed` record that also blows out fire). Past `BARRIER` it booms once and shatters glass through
+  `Elements.shatterGlass` (the shared "a shock shatters glass" helper: tags, nearest first, `canEdit` only at the
+  real break). It re-arms below `REARM`, so cruising fast doesn't boom every tick.
+
 ### Choosing targets
 
 - **One friend/foe rule for a whole power.** `FlightSkillService.isFriend(player, target)` covers yourself,

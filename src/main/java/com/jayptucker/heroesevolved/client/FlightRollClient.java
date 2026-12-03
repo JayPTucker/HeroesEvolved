@@ -20,7 +20,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 /**
- * Flight's Barrel Roll: double-tap Strafe Left or Right (whatever they are bound to) while flying. This only asks;
+ * Flight's Barrel Roll: double-tap Strafe Left or Right (whatever they are bound to) while flying, or triple-tap Back
+ * for a backflip. This only asks;
  * the server checks the flight, pays for the roll and performs it. Any open screen, chat included, stops it. The roll
  * has no key tile, so a small ROLL ring beside the Flight ring says whether it is ready.
  */
@@ -29,6 +30,8 @@ public final class FlightRollClient {
     /** The same window as a fighting style's dodge. */
     private static final int DOUBLE_TAP = 6;
     private static final KeyTaps TAPS = new KeyTaps(2, 2, DOUBLE_TAP);
+    /** A triple-tapped Back key backflips (Trello, November 2026). */
+    private static final KeyTaps FLIP_TAPS = new KeyTaps(1, 3, DOUBLE_TAP);
     private static final int READY_COLOR = 0xFF8EDAF0, RECHARGE_COLOR = 0xFF4F7F8C, PALE = 0xFFCBEFF8, LOW_COLOR = 0xFFFF6A6A;
 
     /** What a double-tap would do right now. */
@@ -88,10 +91,13 @@ public final class FlightRollClient {
         Minecraft mc = Minecraft.getInstance();
         if (!flying(mc)) {
             TAPS.reset();
+            FLIP_TAPS.reset();
             return;
         }
         KeyMapping[] keys = {mc.options.keyLeft, mc.options.keyRight};
         TAPS.poll(keys, mc.level.getGameTime(),
                 i -> PacketDistributor.sendToServer(new FlightRollPayload(i == 0 ? -1 : 1)));
+        FLIP_TAPS.poll(new KeyMapping[]{mc.options.keyDown}, mc.level.getGameTime(),
+                i -> PacketDistributor.sendToServer(new FlightRollPayload(0)));
     }
 }

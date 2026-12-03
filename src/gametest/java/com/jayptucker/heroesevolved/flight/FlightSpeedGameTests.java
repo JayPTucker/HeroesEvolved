@@ -41,11 +41,14 @@ public final class FlightSpeedGameTests {
                 PlayerProgressionService.setLevel(player, level);
                 int before = data(player).speedStep();
                 FlightService.changeSpeed(player, Integer.MAX_VALUE);
-                helper.assertTrue(data(player).speedStep() == Math.min(before + 1, level - 1),
+                int top = FlightSpeedControl.maximumStep(level);
+                helper.assertTrue(data(player).speedStep() == Math.min(before + 1, top),
                         "A forged large scroll amount must move only one unlocked step");
                 for (int i = 0; i < 6; i++) FlightService.changeSpeed(player, 1);
-                helper.assertTrue(data(player).speedStep() == level - 1, "Each level must cap its speed setting on the server");
-                helper.assertTrue(data(player).visualPoseActive() == (level > 1), "Forward input alone uses selected speed without Ctrl");
+                helper.assertTrue(data(player).speedStep() == top, "Each level must cap its speed setting on the server");
+                // Trello, November 2026: a Level 1 flyer can cruise too, and Level 4 reaches the top speed.
+                helper.assertTrue(top == Math.min(level, 4), "Level " + level + " opens speed " + top);
+                helper.assertTrue(data(player).visualPoseActive(), "Forward input alone uses selected speed without Ctrl");
             }
             helper.succeed();
         } finally { FlightService.stopForPowerRemoval(player); }
@@ -105,7 +108,8 @@ public final class FlightSpeedGameTests {
             for (int i = 0; i < 4; i++) FlightService.changeSpeed(player, 1);
             PlayerProgressionService.setLevel(player, 2);
             FlightService.tick(player);
-            helper.assertTrue(data(player).speedStep() == 1, "Level reductions must revoke locked speeds immediately");
+            helper.assertTrue(data(player).speedStep() == FlightSpeedControl.maximumStep(2),
+                    "Level reductions must revoke locked speeds immediately");
             PlayerProgressionService.setLevel(player, 5);
             FlightService.startCyclone(player);
             FlightService.changeSpeed(player, 1);

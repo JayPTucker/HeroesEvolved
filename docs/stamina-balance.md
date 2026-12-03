@@ -242,7 +242,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `flight_toggle` | 1 | 0 | 0s | 0 / 0s, Level 1 | toggle; 4 a second cruising, 9 boosting |
+| 1 | `flight_toggle` | 1 | 0 + 4/s | 0s | 0 / 0s, Level 1 | toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4) |
 | 2 | `flight_launch` | 1 | 12 | 1.75s | 18 / 3s, Level 1 | Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash) |
 | 3 | `flight_dive_bomb` | 3 | 29 | 8.75s | 28 / 6s, Level 6 | 6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks |
 | 4 | `flight_skyward_grab` | 6 | 31 | 9.25s | 30 / 5s, Level 10 | a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried |
@@ -444,7 +444,7 @@ is its control.
 | quake | Groundswell | ultimate:support | 52 | 135s |
 | flight | Rescue Rush | skill | 20 | 6s |
 | flight | Wind Sanctuary | skill | 27 (was 28) | 12s |
-| flight | Barrel Roll | skill | 19 (was 18) | 5s |
+| flight | Barrel Roll | skill | 4 (was 18) | 0s (was 5s) |
 | flight | Jetstream | skill | 24 | 10s |
 | flight | Thermal Lance | skill | 23 (was 24) | 8s |
 | flight | Vacuum Clap | skill | 28 (was 30) | 9s |
@@ -659,7 +659,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `flight_thunderclap` | 3 | 28 | 3 | 1 | 5 / 0 blocks | 5.25 / 4.89 | changed | 4+Momentum*.05 -> 7+Momentum*.05 (`flight/FlightSkillService#tickVacuum`) |
 | `flight_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rush to and rescue a friend (`flight/FlightSkillService`) |
 | `flight_sky_catch` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Wind Sanctuary shields friends (`flight/FlightSkillService`) |
-| `flight_1_1` | 1 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Barrel Roll evades and redirects shots (`flight/FlightSkillService`) |
+| `flight_1_1` | 1 | 4 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Barrel Roll evades and redirects shots (`flight/FlightSkillService`) |
 | `flight_tailwind` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jetstream carries friends and shoves foes, no damage (`flight/FlightSkillService`) |
 | `cryokinesis_0_1` | 2 | 24 | 1 | 0 | 6 / 0 blocks | 7.5 / 9 | changed | 6+tier -> 8+tier; one forged lance (`cryo/CryoCombatSkills#tickForge`) |
 | `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability. Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional. (`cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit`) |

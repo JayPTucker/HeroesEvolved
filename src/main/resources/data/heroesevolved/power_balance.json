@@ -174,8 +174,9 @@
     "cooldown": 0,
     "base_energy": 0,
     "base_cooldown": 0,
+    "drain": 4,
     "role": "basic",
-    "note": "toggle; 4 a second cruising, 9 boosting"
+    "note": "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4)"
   },
   {
     "power": "flight",

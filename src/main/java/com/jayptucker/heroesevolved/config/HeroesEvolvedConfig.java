@@ -637,12 +637,12 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("cruiseSpeed", 2.0D, 0.05D, 4.0D);
 
                 flightEnergyDrainPerSecond = builder
-                        .comment("Energy drained every second during normal Flight.")
-                        .defineInRange("energyDrainPerSecond", 4, 0, 1_000);
+                        .comment("Stamina a second while hovering, as a share of boostEnergyDrainPerSecond. Flying forward costs the balance table's flight_toggle drain (4 a second) when it has one; hovering costs that times energyDrainPerSecond / boostEnergyDrainPerSecond.")
+                        .defineInRange("energyDrainPerSecond", 3, 0, 1_000);
 
                 flightBoostEnergyDrainPerSecond = builder
-                        .comment("Energy drained every second while moving forward above normal wheel-selected Flight speed.")
-                        .defineInRange("boostEnergyDrainPerSecond", 9, 0, 1_000);
+                        .comment("Stamina a second while flying forward, used only if the balance table has no flight_toggle drain.")
+                        .defineInRange("boostEnergyDrainPerSecond", 8, 0, 1_000);
 
                 flightSafeLandingSeconds = builder
                         .comment("Slow Falling duration when Flight ends from zero energy.")

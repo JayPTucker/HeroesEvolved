@@ -106,7 +106,7 @@ act("regeneration_healing_aura", "regeneration", 4, "heavy", "10 s: friends heal
 act("regeneration_second_life", "regeneration", 5, "ultimate", "a friend heals fully and cheats death once (also 50 Regrowth)",
     fixed=55, cd=90)
 # --- Flight
-act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second cruising, 9 boosting", fixed=0, cd=0)
+act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4)", fixed=0, cd=0, drain=4)
 act("flight_launch", "flight", 1, "quick", "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash)", blocks=20, util=3)
 act("flight_dive_bomb", "flight", 2, "skill", "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks", dmg=8, n=3)
 act("flight_skyward_grab", "flight", 3, "skill", "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried", ctrl=3, dmg=10, util=2)
@@ -699,6 +699,9 @@ SKILL_BANDS = {"early": (12, 26, 20), "late": (14, 32, 24), "signature": (45, 60
 ULTIMATES = {"offense": (58, 150), "defense": (50, 120), "support": (52, 135)}
 ULTIMATE_PREMIUM = 0.2
 LANE_LEVELS = [1, 2, 3, 3, 4, 5]
+# Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
+# no cooldown (Trello, November 2026); it can't be repeated while one is still under way.
+SKILL_FIXED = {"flight_1_1": (4, 0)}
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
@@ -787,6 +790,8 @@ def normalize_skills(trees):
                 cd_s = old_cd / 20
                 cd_s = max(.2 * energy, min(.8 * energy, cd_s)) if band != "signature" else max(25, min(45, cd_s))
                 cooldown = int(round(cd_s * 4) / 4 * 20)
+                if nid in SKILL_FIXED:
+                    energy, cooldown = SKILL_FIXED[nid]
                 n["energy"], n["cooldown"] = energy, cooldown
                 changes.append((power, nid, n["name"], "skill", old_e, energy, old_cd, cooldown, level))
         for s in tree.get("styles", []):

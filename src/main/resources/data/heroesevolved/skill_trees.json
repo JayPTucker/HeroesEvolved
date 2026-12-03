@@ -321,10 +321,10 @@
         },
         {
           "name": "Barrel Roll",
-          "description": "Double-tap Strafe Left or Right in flight to corkscrew that way for 0.6 seconds, keeping your speed. Deflect a hostile shot to bank 15 Momentum once per roll. Walls stop it.",
+          "description": "Double-tap Strafe Left or Right in flight to corkscrew that way for 0.6 seconds, keeping your speed, or triple-tap Back to backflip about ten blocks back over the top. A little stamina each time and no cooldown. Deflect a hostile shot to bank 15 Momentum once per roll. Walls stop it.",
           "innate": true,
-          "energy": 19,
-          "cooldown": 100,
+          "energy": 4,
+          "cooldown": 0,
           "icon": "minecraft:elytra",
           "level": 1,
           "mechanic": "barrel_roll",

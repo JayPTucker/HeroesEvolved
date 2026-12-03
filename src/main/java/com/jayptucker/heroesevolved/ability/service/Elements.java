@@ -72,6 +72,32 @@ public final class Elements {
         return out;
     }
 
+    /**
+     * A shock in the air shatters the glass round it: blocks and panes within {@code radius} of {@code center}, nearest
+     * first, at most {@code limit}, where {@code owner} may change blocks. Nothing drops. Flight's sonic boom asks here
+     * (Trello, November 2026). Returns how many broke.
+     */
+    public static int shatterGlass(ServerPlayer owner, ServerLevel level, Vec3 center, double radius, int limit) {
+        java.util.List<BlockPos> glass = new java.util.ArrayList<>();
+        BlockPos middle = BlockPos.containing(center);
+        int r = (int) Math.ceil(radius);
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-r, -r, -r), middle.offset(r, r, r))) {
+            if (pos.getCenter().distanceToSqr(center) > radius * radius || !level.hasChunkAt(pos)) continue;
+            var state = level.getBlockState(pos);
+            if (state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)
+                    || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)) glass.add(pos.immutable());
+        }
+        glass.sort(java.util.Comparator.comparingDouble(pos -> pos.getCenter().distanceToSqr(center)));
+        int broke = 0;
+        for (BlockPos pos : glass) {
+            if (broke >= limit) break;
+            // The break event is posted only here, at a real pane about to shatter.
+            if (com.jayptucker.heroesevolved.effects.WorldMutationPolicy.canEdit(owner, level, pos)
+                    && level.destroyBlock(pos, false, owner)) broke++;
+        }
+        return broke;
+    }
+
     /** The ground under a ring of wind round {@code center}, {@code radius} out: what a Cyclone or tornado blows out. */
     public static AABB groundRing(Vec3 center, double radius) {
         return new AABB(center.x - radius, center.y - 2, center.z - radius, center.x + radius, center.y + 3, center.z + radius);
