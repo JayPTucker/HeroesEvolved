@@ -156,34 +156,34 @@ public final class QuakeMotion {
             case QUAKE_TUNE -> {
                 // Each pulse that hurts the target knocks her back a little.
                 float rock = rock(age);
-                yield TUNE.at(age).sway(-6 * rock, 0, wave(age, 34, 1.2), 0, -.8 * rock);
+                yield TUNE.at(age).sway(-6 * rock, 0, Beats.wave(age, 34, 1.2), 0, -.8 * rock);
             }
-            case QUAKE_CLENCH -> CLENCH.at(age).sway(wave(age, 22, 1), 0, 0, 0, 0);
-            case QUAKE_PUNCH_DOWN -> PUNCH_DOWN.at(age).sway(wave(age - 8, 26, 1) * held(age, 8), 0, 0, 0, 0);
-            case QUAKE_PLUNGE -> PLUNGE.at(age).sway(wave(age, 9, 1), 0, 0, 0, 0);
+            case QUAKE_CLENCH -> CLENCH.at(age).sway(Beats.wave(age, 22, 1), 0, 0, 0, 0);
+            case QUAKE_PUNCH_DOWN -> PUNCH_DOWN.at(age).sway(Beats.wave(age - 8, 26, 1) * Beats.settled(age, 8), 0, 0, 0, 0);
+            case QUAKE_PLUNGE -> PLUNGE.at(age).sway(Beats.wave(age, 9, 1), 0, 0, 0, 0);
             case QUAKE_UPHEAVAL -> UPHEAVAL.at(age);
             case QUAKE_BEAM -> {
                 // It pushes her back in waves, and she leans into each one.
-                double push = wave(age - 7, 26, 1) * held(age, 7);
-                yield BEAM.at(age).sway(2.6 * push, 0, wave(age, 38, 1.4) * held(age, 7), 0, .3 * push);
+                double push = Beats.wave(age - 7, 26, 1) * Beats.settled(age, 7);
+                yield BEAM.at(age).sway(2.6 * push, 0, Beats.wave(age, 38, 1.4) * Beats.settled(age, 7), 0, .3 * push);
             }
-            case QUAKE_FLY -> FLY.sway(wave(age, 24, 2), 0, wave(age, 33, 3), 0, 0);
+            case QUAKE_FLY -> FLY.sway(Beats.wave(age, 24, 2), 0, Beats.wave(age, 33, 3), 0, 0);
             // Her weight rolls from foot to foot with the ground; both feet stay down.
-            case QUAKE_RUMBLE -> RUMBLE.at(age).sway(wave(age, 11, 1.4), wave(age, 28, 5), wave(age, 14, 4.5), wave(age, 14, .35), 0);
+            case QUAKE_RUMBLE -> RUMBLE.at(age).sway(Beats.wave(age, 11, 1.4), Beats.wave(age, 28, 5), Beats.wave(age, 14, 4.5), Beats.wave(age, 14, .35), 0);
             case QUAKE_AFTERSHOCK -> AFTERSHOCK.at(age);
-            case QUAKE_FEEL -> FEEL.at(age).sway(wave(age, 30, .8), 0, 0, 0, 0);
-            case QUAKE_FRACTURED -> FRACTURED.at(age).sway(wave(age, 18, 2.6), 0, wave(age, 44, 1.6), 0, 0);
+            case QUAKE_FEEL -> FEEL.at(age).sway(Beats.wave(age, 30, .8), 0, 0, 0, 0);
+            case QUAKE_FRACTURED -> FRACTURED.at(age).sway(Beats.wave(age, 18, 2.6), 0, Beats.wave(age, 44, 1.6), 0, 0);
             case QUAKE_UPPERCUT -> UPPERCUT.at(age);
             case QUAKE_TRACE -> TRACE.at(age);
             case QUAKE_SHELL -> {
-                double hold = held(age, 7);
-                yield SHELL.at(age).sway(wave(age - 7, 23, 2.4) * hold, 0, wave(age - 7, 36, 2) * hold, 0, 0);
+                double hold = Beats.settled(age, 7);
+                yield SHELL.at(age).sway(Beats.wave(age - 7, 23, 2.4) * hold, 0, Beats.wave(age - 7, 36, 2) * hold, 0, 0);
             }
-            case QUAKE_BRACE -> BRACE.at(age).sway(wave(age, 28, 1.6), 0, 0, 0, 0);
+            case QUAKE_BRACE -> BRACE.at(age).sway(Beats.wave(age, 28, 1.6), 0, 0, 0, 0);
             case QUAKE_RELEASE -> RELEASE.at(age);
             case QUAKE_DASH -> DASH.at(age);
-            case QUAKE_TOUCH -> TOUCH.at(age).sway(wave(age, 12, .9), 0, 0, 0, 0);
-            case QUAKE_ROOT -> ROOT.at(age).sway(wave(age - 7, 28, 1.4) * held(age, 7), 0, 0, 0, 0);
+            case QUAKE_TOUCH -> TOUCH.at(age).sway(Beats.wave(age, 12, .9), 0, 0, 0, 0);
+            case QUAKE_ROOT -> ROOT.at(age).sway(Beats.wave(age - 7, 28, 1.4) * Beats.settled(age, 7), 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };
     }
@@ -192,12 +192,4 @@ public final class QuakeMotion {
     public static float rock(float age) {
         return age < PULSE ? 0 : Beats.jolt(age % PULSE, 0, 6);
     }
-
-    /** A slow wave through a held shape, once every {@code period} ticks. */
-    private static double wave(float age, float period, double size) {
-        return size * Math.sin(age * 2 * Math.PI / period);
-    }
-
-    /** Fades a wave in once a shape has settled, so it never starts with a jump. */
-    private static float held(float age, float from) { return Beats.move(age, from, from + 4, Ease.SMOOTH); }
 }

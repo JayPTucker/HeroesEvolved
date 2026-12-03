@@ -20,13 +20,8 @@ crowd_panic_2.ogg and crowd_panic_3.ogg. In the Time vision the client also
 layers overlapping pieces of these three files, at slightly different pitches,
 into the crowd heard all around (client/sound/PanicSounds.java).
 
-Single voices from the same recording: tools/prepare-panic-voices.py takes
-eleven excerpts where one voice rises over the crowd (the times are listed in
-the script), follows that voice's pitch and keeps its harmonics while turning
-the rest of the crowd down by 14 dB, then high-passes, levels, fades, and
-resamples them to 32 kHz mono. Output files:
-assets/heroesevolved/audio/panic/scream_01.wav to scream_11.wav. The voices
-are the performers' own; only their pitch is varied in play.
+Single voices: since December 2026 these come from clean recordings of one performer each, not from this
+crowd: see assets/heroesevolved/audio/panic/credits.txt.
 
 Original procedural assets
 ==========================

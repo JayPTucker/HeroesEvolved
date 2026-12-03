@@ -255,8 +255,9 @@ public final class SonicService {
             else { NOTES.remove(player.getUUID()); burstNote(note, true); }
         }
         if (!sustained) {
-            SonicGeometry.show(level, Piece.SONIC_CRY, SonicGeometry.mouth(player, 1), origin.add(aim.scale(length)), amplified ? 1.5 : 1, player);
+            // Shown first, so the voice leaves the mouth where this gesture puts it.
             ArmPosePayload.show(player, ArmPose.SONIC_CRY, 9);
+            SonicGeometry.show(level, Piece.SONIC_CRY, SonicGeometry.mouth(player, 1), origin.add(aim.scale(length)), amplified ? 1.5 : 1, player);
             voice(player, false);
             if (!focused) recoil(player, CRY_RECOIL);
         }
@@ -367,10 +368,11 @@ public final class SonicService {
         long now = now(player);
         int life = NOTE_TICKS + (has(player, SIREN_SONG) ? 80 : 0);
         NOTES.put(player.getUUID(), new Note(player, player.serverLevel(), pos, now, now + life, tier));
+        // Shown first, so the note leaves the hand where this gesture puts it.
+        ArmPosePayload.show(player, ArmPose.SONIC_PLUCK, 10);
         SonicGeometry.show(player.serverLevel(), Piece.SONIC_SHATTER, SonicGeometry.hand(player, 1, .6), pos, 0.2, player);
         showNote(NOTES.get(player.getUUID()));
         sound(player.serverLevel(), pos, SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F, 0.7F);
-        ArmPosePayload.show(player, ArmPose.SONIC_PLUCK, 10);
         player.displayClientMessage(Component.literal("The note hums. Hunters come to it. Press again to break it, Shift to move it.")
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
@@ -744,11 +746,12 @@ public final class SonicService {
             for (BlockPos pos : new BlockPos[] {center, center.above(), center.below(), center.east(), center.west(), center.north(), center.south()})
                 shatter(player, level, pos, true);
         }
+        // Shown first, so the voice leaves the mouth where this gesture puts it.
+        ArmPosePayload.show(player, ArmPose.SONIC_RELEASE, 16);
         SonicGeometry.show(level, Piece.SONIC_CRESCENDO, SonicGeometry.mouth(player, 1), origin.add(aim.scale(range)), 1 + 2 * built, player);
         sound(level, origin, com.jayptucker.heroesevolved.sounds.ModSounds.SONIC_CRY.get(), 1.4F, 0.85F);
         sound(level, origin, SoundEvents.BELL_RESONATE, 1.5F, 0.6F);
         sound(level, origin, SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.3F);
-        ArmPosePayload.show(player, ArmPose.SONIC_RELEASE, 16);
         com.jayptucker.heroesevolved.network.ScreenTintPayload.send(player, 0x40C080FF, 12, com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.FLASH);
         com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(level, origin, 24, 0.2F + 0.3F * built, 12);
         return struck;

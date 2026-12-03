@@ -34,7 +34,12 @@ Running out of stamina (overexertion) still cracks your arms too, as before.
 
 ## Abilities
 
-Every move has its own arm pose in third and first person, and three of them have a free second press.
+Every move has its own pose in third and first person, and three of them have a free second press. Daisy moves like
+someone bracing against a force as big as she is, using her whole body, not just her arms. A blast drives out through
+her hips into the palm and knocks her back half a step, where she braces. Fault Line doubles her over a fist driven into
+the ground. The Seismic Lance coils over her back foot and rises into an uppercut as the column bursts. Moves still
+happen the moment you press the key. While you run, jump or swim, your legs keep moving and the move plays from the
+waist up.
 
 | Key | Tier (Level) | Ability | What it does |
 | --- | --- | --- | --- |

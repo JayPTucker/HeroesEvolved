@@ -150,6 +150,15 @@ public final class PodSleepers {
                 CryoChamberBlock.setCondition(level, base, CryoChamberBlock.Condition.SOUND);
                 continue;
             }
+            if (i == data.guynorman) {
+                // Guynorman's (the Last Day's neighbour): he woke first and pushed it open himself, long ago. Nobody in it,
+                // the door sprung, and his name still on it.
+                there.forEach(Entity::discard);
+                CryoChamberBlock.setOpen(level, base, true);
+                CryoChamberBlock.setCondition(level, base, CryoChamberBlock.Condition.SPRUNG);
+                guynormanPlate(level, data, layout, i);
+                continue;
+            }
             if (!keeps(data.origin, i)) {
                 // This one failed, long ago: nobody in it, its door no longer shutting on anything.
                 there.forEach(Entity::discard);
@@ -193,6 +202,20 @@ public final class PodSleepers {
         BunkerBuilder.signPod(level, data.origin, layout, index, DyeColor.RED,
                 String.format("SUBJECT %02d", index + 1), name(index), state, detail);
     }
+
+    /** Guynorman's nameplate in the present: his name, and that it was opened from inside. */
+    private static void guynormanPlate(ServerLevel level, BunkerData data, BunkerLayout layout, int index) {
+        BlockPos cell = layout.podSign(index);
+        if (cell == null) return;
+        BlockPos pos = data.origin.offset(cell);
+        if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+        if (sign.getFrontText().getMessage(1, false).getString().equals(GUYNORMAN)) return;
+        BunkerBuilder.signPod(level, data.origin, layout, index, DyeColor.GREEN, String.format("SUBJECT %02d", index + 1), GUYNORMAN,
+                "OPENED FROM", "INSIDE");
+    }
+
+    /** Guynorman's name on his plate, as the Last Day's pod had it. */
+    public static final String GUYNORMAN = "GUYNORMAN";
 
     /** Empties pod {@code index} of the bunker under spawn for the sleeper who has just been given it, and makes it whole. */
     public static void clear(ServerLevel level, BunkerData data, int index) {

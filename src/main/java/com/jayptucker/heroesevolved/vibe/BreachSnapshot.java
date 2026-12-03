@@ -23,7 +23,7 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
     private static final int LIMIT = REACH * 2 + 1;
 
     /** Check the actual full chunks before capturing so their edges never become holes in the view. */
-    static boolean ready(ServerLevel level, Vec3 center) {
+    public static boolean ready(ServerLevel level, Vec3 center) {
         BlockPos base = BlockPos.containing(center);
         for (int x = (base.getX() - REACH) >> 4; x <= (base.getX() + REACH) >> 4; x++) {
             for (int z = (base.getZ() - REACH) >> 4; z <= (base.getZ() + REACH) >> 4; z++) {

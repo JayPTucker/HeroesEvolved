@@ -48,6 +48,21 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      * get to the stair; and before the doors open, go down to the lobby.
      */
     public static final int PROLOGUE_DIG = 32, PROLOGUE_LIFT = 33, PROLOGUE_CARRYING = 34, PROLOGUE_GO = 35, PROLOGUE_LOBBY = 36;
+    /**
+     * Guynorman and Theresa (story/prologue/LastDayFamily): go out and see what that was; get to him under the slab;
+     * find Theresa up the avenue; go back to him; stay with him; lift him once Peter has freed him; carry him through
+     * the breach.
+     */
+    public static final int PROLOGUE_OUTSIDE = 37, PROLOGUE_GUYNORMAN = 38, PROLOGUE_FAMILY = 39, PROLOGUE_BACK = 40,
+            PROLOGUE_STAY = 41;
+    /** Sylar's snatch (story/prologue/LastDaySnatch): its start, who, where they stood and Peter's hit, for the drawing. */
+    public static final int PROLOGUE_SNATCH = 42;
+    /**
+     * The ending (story/prologue/LastDayFinale): lift Guynorman; carry him through the breach; go through it; Peter's rescue
+     * (its timeline, for the drawing); the cinematic (its start and places).
+     */
+    public static final int PROLOGUE_LIFT_GUY = 43, PROLOGUE_BREACH_CARRY = 44, PROLOGUE_BREACH = 45, PROLOGUE_RESCUE = 46,
+            PROLOGUE_FINALE = 47;
     public static final Type<TimeIntroPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
             HeroesEvolved.MOD_ID, "time_intro"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TimeIntroPayload> STREAM_CODEC =

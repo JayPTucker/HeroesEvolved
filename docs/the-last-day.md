@@ -1,9 +1,10 @@
 # The Last Day
 
 Every new player's story starts on the Last Day in Odessa, 103 years before they wake in the bunker under spawn. You
-live the evening the city ended. You wake in your own apartment, walk its streets and run when the light appears.
-Noah Bennet seals you in a pod "for your own good". Then the [usual waking](the-past.md#the-first-five-minutes) begins,
-in the pod with the same number.
+live the evening the city ended. You wake in your own apartment, walk its streets and are thrown flat when the light
+goes up. You look for a neighbour's wife, carry him through a breach Peter Petrelli tears into the bunker under
+Primatech, and watch, from the other side, what it cost. Then the [usual waking](the-past.md#the-first-five-minutes)
+begins, in the pod with the same number.
 
 When you emerge from a newly built bunker in the present, you can retrace these same streets through Odessa's ruins.
 The buildings keep their original locations; the surviving rooms hold scavenged supplies and civilian journals from
@@ -27,16 +28,39 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    - **Nothing starts on a timer.** If someone never readies (they went AFK), the ones who are ready wait two minutes,
      then get a **[Go without them]** button. Clicking it opens the doors; whoever is still upstairs can follow when they
      come down. Alone, you just click the button and go.
-2. **The evening.** The doors open on an ordinary evening, three minutes long, to quiet, uneasy music: low strings, a slow
-   pulse, a few far-off piano notes.
+2. **The evening.** The doors open on an ordinary evening, three minutes long, and its music fades in as they do (a
+   recorded track, looped). It fades away as the wave hits.
    - **An errand.** You're sent for groceries at the **City Market**, a grocery up the avenue a block south of Odessa
      Square, with produce out on the sidewalk, aisles of shelves and a checkout. The thread of light leads up the avenue,
-     in at the shop's door and down to the **checkout counter**. Step up to the counter and the bag is yours; then the
-     thread leads you back out front to wait for the others.
+     in at the shop's door and to a spot in front of Guynorman.
+   - **Guynorman.** A neighbour from the Odessa Arms is **inside the market**, at the end of the first aisle by the
+     checkout, looking over the shelves. As you come in he waves and calls across the store (*"Hey! Over here,
+     neighbor!"*, in a bubble over his head). Walk up to him (or right-click him) and you talk face to face in the
+     **dialogue box** (below): he says hello by name, says he hasn't seen you around the Arms all week, and asks how
+     you've been, with three replies to pick: **Doing great, thanks!**, **Long day.** and **Honestly? Not great.** He
+     answers each his own way. He and his wife Theresa took the day off, just the two of them; she's up the street at a
+     flower stall (he points). Then a second question, *"Twelve years next month. Twelve! Where does it go?"*: **Tell
+     Theresa I said hi.** or **Sounds like a perfect day.** He's on milk duty, and sends you to get your things at the
+     counter.
+   - **Talking together.** When the first of you reaches him, **everyone in the group is brought to the same spot in
+     front of him, facing him**, however far behind they were, and you hear him out together. Anyone can click to go on,
+     but only the one who reached him first picks the replies. While the box is up you don't see the others (you all
+     stand on that one spot); they're back the moment it closes.
    - **Doors.** Wooden doors (and gates) all over the city open and shut by hand, as anywhere else: right-click them. The
      day puts every one back as it was when it ends. Only the Arms' street doors stay shut until everyone is ready.
-   - **Then it happens.** Twenty seconds after the last of you has been to the counter, the light appears up the avenue.
-     If someone never gets there, the evening still ends when its three minutes are up.
+   - **Then it happens.** Once all of you have your groceries, Guynorman comes over (*"Oranges! Good call."*) and starts
+     telling you about the fireworks Theresa was promised over the plaza tonight, and doesn't finish: as the box types
+     the dash at the end of his line, the floor shakes. If someone never gets to the counter, the evening still ends when
+     its three minutes are up.
+   - **The dialogue box.** Whatever is said to you face to face opens a wide box along the bottom of the screen: the line
+     types itself out (about thirty letters a second, with a breath at each full stop) with a soft blip in the speaker's
+     voice, and on the right is their portrait (a bust of them as they stand, or their face when they're lying or
+     sitting) over their name. **Click, or press Space, Enter or E,** to finish the line or go on. A question lists its
+     replies under it: **click one, or press its number** (or move with the arrows and press Enter). **Escape** leaves
+     the conversation. The game doesn't pause, and you stand still while you talk. Nothing of the conversation goes to
+     chat, and chat is hidden while the box is up. Words called out rather than said face to face (Guynorman calling you
+     over or shouting from under the stone, Peter shouting in the street) show as words over the speaker's head, not in
+     chat.
    - The whole city is open to walk, out to the suburbs and the prairie; nothing turns you back at the edge of town.
    - Odessa's people chat on the sidewalks, look in shop windows and walk round the block. It's unhurried: a
      conversation every thirteen seconds or so near you, with a breath between lines.
@@ -45,23 +69,18 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    - Two Company agents stand outside Primatech's lobby, their TaCZ pistols **holstered on their hips**: nothing has
      happened yet. They draw the moment the fight starts.
 3. **The light.** Far up the avenue, in the middle of the street, **Ted Sprague** is down on his knees, glowing.
-   - Nobody runs: people stop and stare, and wonder aloud. Shock waves roll off him every few seconds, in Induced
-     Radioactivity's colours: a white-hot ring racing out over the street with a sickly green one behind it, a dome of
-     heat haze and a skirt of dust, each one bigger and closer to the last. You hear each thud a moment after you see it.
-   - **The fight.** Peter Petrelli streaks in high over the city from the south, trailing condensation, with a boom you
-     feel; Sylar shows himself over Kirby Plaza in a burst of dark smoke, and they meet. The music changes as they do:
-     driving drums, hi-hats and low strings come up over the evening's music. Four passes over the plaza, lightning and
-     pressure fronts and telekinetic grips, all drawn as the powers themselves (you see Peter and Sylar as themselves,
-     however far off). Then Sylar grips Peter from across the sky and **hurls him down the avenue** to the market, and the
-     fight comes right over your head: Peter's lightning, Sylar thrown back, and then Sylar tears a **chunk out of a
-     building** and flings it at Peter. Peter dodges. It smashes into the market's front instead, and **stone and glass
-     come down on the sidewalk**. A second chunk, the other way, hits the building across the street. Peter tackles
-     Sylar, hurls him back up the avenue into the dark tower by the plaza in a burst of dust, flies back and dives into the
-     light beside Ted.
-   - **Someone is trapped.** The rubble lands on the people standing on the sidewalks: one for every two of you
-     (*Marisol, a cashier*; *Mr. Pruitt*; *Gus, a welder*...). They're on the ground under it, calling for help.
-   - **The wave.** A breath after Peter reaches Ted, the big one comes: a wall of pressure and dust that crosses the
-     whole city. **You hear it coming**: about four seconds before it reaches you a rumble starts under the street,
+   - **Inside the market** you feel it first: an earthquake's rumble, deep and grinding, that shakes the floor, the
+     shelves and your view hard for three seconds, and screaming far off, muffled by the walls. The box jolts and Guynorman flinches mid-story (*"Whoa— WHOA! What was that??"*), then:
+     *"Theresa... Theresa's out there. She's right up there."* and *"I have to go get her!"* Once you've heard him out he
+     makes for the door, and the line says to go outside and look. (With nobody beside him, he calls it out over his
+     head.)
+   - Outside, people stop and stare, and wonder aloud. Shock waves roll off Ted, in Induced Radioactivity's colours: a
+     white-hot ring racing out over the street with a sickly green one behind it, a dome of heat haze and a skirt of dust.
+     You hear each thud a moment after you see it.
+   - **The wave.** **Step out of the market and look up the avenue, and the first wave goes off**: the day moves on so it
+     reaches the market about three and a half seconds after the first of you steps outside (if nobody comes out, it
+     comes anyway, about twenty-six seconds after the light, and finds you inside). It's a wall of pressure and dust that
+     crosses the whole city. **You hear it coming**: a rumble starts under the street,
      deep at first, then a roar of air and grinding stone on top, and the ground shakes harder and harder. For the last
      second and a half **your head is turned to it**, whatever you were looking at, and held there (the mouse can't turn
      it away), so you see the wall come. **The windows it passes burst** in one great crash: about half the glass, pane by
@@ -74,117 +93,205 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      street, and broken stone, slabs and gravel are thrown across it. When you get up the air is thick with dust (it thins,
      but never quite clears), and the buildings keep giving way: every second or two a section of some facade near you
      cracks and comes down with a roar of dust and a tremor. Smoke climbs from where the worst of it fell. Primatech, its
-     doors and its stair are left clear, and so are the people under the rubble.
-   - **The sirens** are the first thing you hear through the ringing. Now the vault under Primatech is open (it was shut
-     all evening; you can find it if you explore), the agents call people in (*"Bring them with you! Down the stairs in
-     the lobby!"*), and Odessa's people run for it: in through Primatech's doors and **down the stair, the same way you
-     go**, through the vault and the corridor into the stasis hall, where they wait along the walls in front of the pods.
+     doors and its stair are left clear, and so are the people under the rubble. Whoever is caught lies on their back on
+     the sidewalk, head toward the road, with the gravel or stone really on their legs (it takes the paving's place, so
+     nothing hangs in the air over them).
+   - **New music once you're up.** As you get to your feet after the wave, the day's music comes in: a recorded
+     track (a recorded track, looped). It dips a little underground and fades away as the film starts, under the film's own song.
+   - **The sirens** are the first thing you hear through the ringing. The vault under Primatech opens (it was shut all
+     evening; you can find it if you explore), the agents call people in (*"Bring them with you! Down the stairs in the
+     lobby!"*), and Odessa's people run for it: in through Primatech's doors and down the stair, through the vault and
+     the corridor into the stasis hall, where they wait along the walls in front of the pods. You can go that way too,
+     but your way down tonight is another one (below).
+   - **Dust and blood.** Everyone the wave went over is grey with dust from then on, thickest on the head and shoulders,
+     and about half of Odessa's people (and everyone pinned under stone) carry cuts from the flying debris.
+   - **Guynorman under the stone.** The wave brought the market's front down on him by the door: he lies on his back with
+     his legs under a block of stone that won't move by hand (try, and he tells you it's no use). The thread of light
+     leads you to him first; he calls out until you come (*"Hey... hey! Over here! I'm stuck!"*). Come up to him and
+     everyone is brought in front of him again: he can't feel his legs, and Theresa was up the avenue, toward the plaza,
+     right where that light was. *"Find her. Please. Find my wife."* Answer **I'll find her.** (he tells you what she
+     looks like: dark curly hair, a mustard cardigan) or **I'm not leaving you here.** (he won't hear of it); either way,
+     *"Tell her I'm okay. Tell her I'm coming."*
+   - **Theresa.** The thread leads up the avenue toward the light, to the west sidewalk a block and a half north of the
+     market. Theresa lies dead under the facade's stone. Come up to her and the box tells you so, with no portrait:
+     *Theresa isn't breathing. The stone came down on her before anyone could reach her.*, then *Guynorman is still under
+     the stone by the market. Somebody has to tell him.* The thread turns back down the avenue.
+   - **Sylar comes for you.** Once a day, as someone heads back down the avenue to Guynorman with their hands free, after
+     a random moment more, Sylar breaks off from the fight. He comes down the avenue at you, and his power closes on your
+     throat and lifts you off your feet. You can't move; the world blurs and darkens at the edges with your pulse loud in
+     your ears, and your eyes keep going back to him. The box opens with his face: *"You..."*, like he knows you. Answer
+     **Who— who are you??** or **I... don't know what you're talking about...** and he begins to answer, but before he
+     can finish, Peter comes down out of the sky and slams into him, knocks him up off you into the open sky and carries
+     him back into the fight. Take too long to answer (about seven seconds) and Peter comes anyway. You drop to the road
+     and your sight clears. The fight waits for it: it picks up exactly where it was when he broke off. Everyone else in
+     the street sees it: you hanging in the air, his power at your throat. It only happens at moments the fight can wait
+     (during the passes over the plaza, after Peter pulls himself out of the wall, or once the fight is over, when Sylar
+     comes back out of the tower), so a slow runner can still meet him.
+   - **Telling him.** Back at the stone he asks whether you found her: *"Is she okay? Tell me she's okay."* Answer **I'm
+     so sorry. She's gone.** or **Let's get you out of here first.** (*"...She's gone. Isn't she."*). The stone still
+     won't move: the line tells you to stay with him.
+   - **The fight.** As people come to, Peter Petrelli streaks in high over the city from the south, trailing
+     condensation, with a boom you feel; Sylar shows himself over Kirby Plaza in a burst of dark smoke, and they meet.
+     Three passes over
+     the plaza, ahead of you as you run up the avenue: lightning, pressure fronts and telekinetic grips, every blow wound
+     up first (you see Peter and Sylar as themselves, however far off, their whole bodies in it). Then Sylar grips Peter
+     from across the sky and **hurls him down the avenue over your head into a building's face**, punching a hole in it and
+     throwing brick across the sidewalk. The fight comes down to the market: Peter's lightning, and Sylar tears **chunks
+     out of the buildings** and flings them at Peter, who dodges; each smashes into the building across the street and
+     brings **stone and glass down on the sidewalk**. Peter climbs over Sylar and hammers him **down into the avenue**,
+     leaving a scorched crater in the road between the market and Theresa, its broken edge heaped round it. Sylar lifts
+     himself out of it and throws Peter back down the avenue with his power; Peter tackles him, hurls him up the avenue
+     into the dark tower by the plaza, flies back and dives into the light beside Ted. Every blow near you shakes the
+     ground and bursts the glass the wave left round it.
+   - **Someone is trapped** (in a group). The fight's rubble lands on people on the sidewalks by the market: one for
+     every two of you (*Marisol, a cashier*; *Mr. Pruitt*; *Gus, a welder*...), so whoever isn't carrying Guynorman has
+     someone to dig out. On your own, Guynorman is yours to carry.
    - **Dig them out.** The thread of light leads you to whoever is trapped. Their legs are buried in **gravel**, more of it
-     heaped on top: it breaks by hand in under a second and drops nothing, and what's heaped above slides down into the hole,
-     so you dig a few times. When it's all off their legs they're free, but they can't stand. Then **sneak and right-click
-     them, or the ground beside them**, to lift them into your arms (trying while they're still buried tells you to dig
-     first), and carry them to Primatech: through its doors, where a railed slot
-     in the lobby floor opens on a **wide stair** down. It goes down east, turns at a landing, and comes back west to the
-     vault door. Set them down (or get darted) and they lie where they are until someone lifts them again.
+     heaped on top: it breaks by hand in under a second and drops nothing, and what's heaped above slides down into the
+     hole, so you dig a few times. When it's all off their legs they're free, but they can't stand. Then **sneak and
+     right-click them, or the ground beside them**, to lift them into your arms (trying while they're still buried tells
+     you to dig first). Set them down and they lie where they are until someone lifts them again.
+4. **Peter's breach.** Once the fight is over and someone has told Guynorman and is still with him (or everyone else is
+   already below, or time is nearly up), Peter bursts up from where the fight left him and **flies** down the avenue,
+   **black with soot and bleeding**, wrapped in Flight's folds of air (*"Hold on! I've got him!"*, over his head). He hangs in the air over the stone, turns you to face
+   him and talks to you in the dialogue box, his face in the portrait: *"I'm going to get this debris off him!"*, then
+   *"Once I do, jump through the portal I open, and bring him with you, if you want to live!"* (each page moves on by
+   itself, or click past it; the stone comes off as he says the second). His power takes the stone and **throws
+   it off Guynorman** in a burst of dust. He lands in the road (*"Pick him up! Carry him!"*) and **tears a breach open**
+   with his palm beside the stone: a viber's breach, the same size and the same shimmering rim, and **you can see
+   through it**. From the street you look into the lit stasis hall under Primatech, with whoever is in there; from the
+   hall, back out at the avenue and Peter standing guard. *"Through there! GO!"*, and he says it again every fifteen seconds to whoever is still out.
+   - **Carry him through.** Guynorman can't walk: **sneak and right-click him** to lift him (*"My legs... Okay. Okay.
+     Go."*), and walk into the breach. You come out of its other mouth in the stasis hall, a step into the aisle, and
+     whoever you carry is laid by the wall. People you dug out go through the same way.
+   - **Everyone goes through.** Walking into the breach is the way into the bunker now (the stair still works too). The
+     thread of light leads to it, and to anyone still waiting to be carried.
    - You have about **two and a half minutes** from the light. It grows the whole time and surges eight times after the
      wave, closer and closer toward the end. Each surge whites out the sky and shakes the ground a little harder, but you
-     never see it go off.
-4. **Too slow.** Anyone still outside when time runs out is darted by an agent behind them. They see one last, biggest
-   surge, then nothing, and are carried down and sealed in a pod. Anyone still under the rubble, or left on the street,
-   is lost (*Not everyone under the rubble got out*). Nobody holds the group up.
-5. **The safe house.** Past the turn in the stair you're safe, and there's no going back up, and so is whoever you
-   carried (*"You came back for me. You didn't have to."*); they're laid by the wall in the stasis hall. The vault leads
-   into the stasis bunker as it was that evening: lights on, nothing broken, every pod open and waiting, and Company
-   guards at the vault and along the corridor. The music falls to a murmur down here and fades away as the scene begins.
-   **The vault shuts too soon.** Once the last of you is through (or after ten seconds), it slams shut, with people still
-   on the stair: always a few of them. You hear them pounding on the steel, and their voices through it in chat
-   (*"Let us in! Please, let us in!"*, *"There's still people out here! Open the door!"*), and the guards yell at you to
-   keep moving (*"That's all we can take! Seal it!"*, *"You! Don't stop! Move down the hall, now!"*; again a few seconds
-   later if you're still standing by the door). The pounding fades as you go down the corridor. In the stasis hall,
-   Odessa's people stand along the walls, and Claire Bennet is begging her father:
-   > Dad, I don't want to go, please! I can stop this!
-
-   When everyone is in the hall (the scene waits up to 30 seconds for stragglers in the corridor), the scene plays out
-   slowly, a line every five seconds or so, so there's time to read each one: Claire begs, Noah tells her to get in,
-   she says she can heal and that Peter is her uncle, and Noah answers that nobody walks away from what's coming. He walks
-   her to **Pod 14**, shoves her in and seals it (she stands inside with both palms on the glass), rests a hand on the
-   glass, and promises to come back for her. Then he
-   turns to you:
-   > I know you don't understand. This is for your own good.
-
-   **Nobody leaves the hall** while this happens: anyone who steps out is brought back to just inside the door. Noah draws
-   a **Company stun gun** (a stubby yellow-and-black gun with a cartridge on the front, not a firearm) and **walks up to
-   you**.
-   - **On your own,** he does it himself: *"Hold still. It'll be over in a second."* He stops an arm's length away,
-     raises it, and fires.
-   - **With friends,** he calls in the guards: *"Guards! Take them down. Gently."* Each guard in the bunker draws a stun
-     gun, walks up to one of you (following you if you back away), raises it and fires; with more of you than guards,
-     they work through you in turn.
-6. **The pods.** You come to sealed in your own pod, labelled with your name, as a short music cue falls away. **Every
-   other pod in the hall** (except Claire's) **holds one of Odessa's people** now, sealed in, their name on the plate
-   (*SUBJECT 03 / J. PRUITT / STASIS / SEALED*): whoever you carried down first, then the people who came down with you,
-   and if there weren't enough of them, people who came down before you did. Pods that belong to players who lived an
-   earlier Last Day are left for them. If two or
-   more of you lived the day together and the Helix Ward is still waiting for its one sleeper, one of you, drawn at
-   random, comes to somewhere else: a small white ward on your own, a needle's sting fading from your arm (see
-   [the Helix Ward](the-past.md#the-helix-ward)).
-   - Screaming far above, and the ground shaking harder and harder.
-   - Claire, through the glass of Pod 14: *"Uncle Peter... please..."*
-   - One terrible blow through the rock. Every light in the hall dies, then stutters back (about a third stay dark), and
-     stone breaks from the ceiling and comes down the aisle in a haze of dust. Then silence.
-   - The pod hums on. Frost creeps across your sight, and everything goes black.
-   - **103 years later...**, over a slow swell of music. The title stays up for the whole of it, and you wake only once
-     the music has finished (waking takes you to another dimension, which stops every sound).
+     never see it go off. When time is up, the breach takes whoever is still out (and Peter sends Guynorman through if
+     nobody carried him). Anyone still under the rubble, or left on the street, is lost (*Not everyone under the rubble
+     got out*). Nobody holds the group up.
+5. **What it cost.** The moment the last of you is through the breach, the game takes the camera for **a little over a
+   minute** (1120 ticks, 56 seconds), and its song fades in from the first frame (Peter's last stand: one recorded track
+   that plays over the whole film, the dark and the title). Everything else goes quiet as it starts and stays quiet: no
+   screaming, no sirens, and the explosion itself is silent; the song carries it, and you hear only time stopping and
+   coming back, the sword, and the wall. Black bars close in at the top and bottom, the HUD and your hands go, and you
+   can't move: you stand a few steps back from the breach in the stasis hall, beside the aisle and turned to it, and watch. What Claire says shows in the lower bar.
+   Most of it is in slowed time.
+   - **When Peter slows time** you hear Space-Time's own stop-time sound, the one a player's Between Seconds makes, and
+     again as time runs on.
+   - **0 s.** Claire Bennet comes running down the aisle at the breach (*"PETER!"*), and her father catches her a few
+     steps short of it and holds her back.
+   - **3 s.** Through the breach, far up the avenue, **Ted goes off.**
+   - **Everyone in the street walks on their feet:** the runner, the parent at the window and Peter staggering step over
+     the ground they cover, each foot planted, and nobody floats over the kerbs.
+   - **5.5 s.** Peter, in the street by the breach, drops onto one knee (the back knee and shin flat on the road, the
+     front foot planted), and **throws both hands up against the blast**. By **7.5 s time has slowed round him**, as a
+     time traveller's Between Seconds slows it: the ground lifts round his feet and the chips hang there, fine dust rises
+     and hangs in the air, an amber ring and a clock with crawling hands lie on the road under him, amber rings turn
+     about him, and the street takes Space-Time's faint amber cast (the hall, out of his reach, doesn't). When time comes
+     back everything hanging in the air falls. Seen from in front of him, the breach behind him shows Claire in the
+     hall, held back.
+   - **13 s to 29 s.** The front crawls down the avenue. It takes a man running toward the market, looking back; then two
+     people holding each other by the curb; then, behind a shop window, a parent who tries the door, can't get out, and
+     goes back to their child. Each of them **comes apart** as the wall of dust reaches them, not before: their body
+     chars, breaks into pieces and blows away as ash. The camera always stays just ahead of the dust, so you see it come.
+   - **35 s.** Peter gets up, turns, and **staggers for the breach**.
+   - **41 s.** **Sylar steps out of nowhere** behind him in a curl of black smoke and **runs him through with Hiro
+     Nakamura's sword**: the blade goes in at his back and out through his belly, and Sylar **lifts him on it**, limp,
+     the sword running from Sylar's fist through Peter's middle. Claire screams (*"NOO! PETER!"*). From the hall, past
+     her, you see him held up on the blade through the breach, the dust a few steps behind them.
+   - **49 s.** **Time comes back.** The dust takes them both, fills the breach and burns white in it as it starts to
+     **shut**.
+   - **50.5 s.** Seen from beside the hall's mouth, **the blast bursts through the closing breach**: white-hot in the
+     mouth, fire pouring out of it down the hall with smoke rolling behind. Claire and Noah are thrown off their feet.
+   - **51 s.** **The view goes to your own eyes**, your hands gone. A wall of flame comes down the hall straight at you
+     and the breach shuts behind it.
+   - **51.5 s.** It reaches you: a white flash, and you're **thrown back into the wall behind you**. The blow lands when
+     you really hit it: a heavy thud, the view knocked sideways and red at the edges. Lights die, stone breaks from the
+     ceiling and comes down in a haze of dust.
+   - **Out cold.** You slide down the wall and lie on the floor, your view sinking with you. Your head drops and rolls, the hall swims out of focus and darkens from the edges; your eyes close,
+     open a little, close for longer, open less, and stay shut. By **54.5 s** everything is **black**.
+6. **The pods.** You lie where you fell, out cold in the dark, through "103 years later...": you aren't moved into a pod
+   while you're out, and the first thing you see is the inside of your pod as you wake. Your pod, labelled with your name,
+   is chosen while you're out. Claire
+   is behind the glass of Pod 14 by then, and **Guynorman is sealed in a pod of his own** beside whoever carried him in
+   (*SUBJECT NN / GUYNORMAN*). **Every other pod in the hall holds one of Odessa's people** now, sealed in, their name on
+   the plate (*SUBJECT 03 / J. PRUITT / STASIS / SEALED*): whoever you carried in first, then the people who came down
+   the stair, and if there weren't enough of them, people who came down earlier. Pods that belong to players who lived
+   an earlier Last Day are left for them. If two or more of you lived the day together and the Helix Ward is still
+   waiting for its one sleeper, one of you, drawn at random, is carried somewhere else while out cold: a small white ward
+   of your own, where you're dosed and where you'll wake (see [the Helix Ward](the-past.md#the-helix-ward)).
+   - You don't come to. The dark holds over a few bars of music (about eight seconds from the knockout; nothing of the
+     city reaches you, not the sirens or the screaming).
+   - **103 years later...**, over a slow swell of music. The title stays up for the whole of it, and you first open your
+     eyes in the pod only once the music has finished (waking takes you to another dimension, which stops every sound).
 7. **Waking.** The bunker under spawn wakes you in the pod with the same number (*STASIS FAILURE*, the alarm, and the
    pod counter reading 37,620 days), and the story carries on as [The Last Signal](the-past.md).
 
-The final blast is heard once. Falling masonry has its own stone and gravel sounds; reaching shelter does not replay the explosion.
+The final blast is heard once. Falling masonry has its own stone and gravel sounds; reaching shelter does not replay the
+explosion.
 
 ### The thread of light
 
 A kind of clairvoyance shows you the way: a thin, pale blue-white thread of light at waist height, as if you could already
-see where you'll walk. It follows the real route (down stairwells, round corners, through doors you can open), prefers the street to shortcuts through unrelated rooms, starts a couple
-of steps ahead of you, is brightest near you and thins away into the distance, with slow pulses running along it toward
-the goal, where it gathers into a soft glow on the ground. Each player has their own, and it changes as the day does:
+see where you'll walk. It follows the real route (down stairwells, round corners, through doors you can open), prefers
+the street to shortcuts through unrelated rooms, starts a couple of steps ahead of you, is brightest near you and thins
+away into the distance, with slow pulses running along it toward the goal, where it gathers into a soft glow on the
+ground. Each player has their own, and it changes as the day does:
 
 | When | It leads to |
 | --- | --- |
 | You wake upstairs | the lobby |
-| The evening | inside the City Market to the checkout counter, then back out front to wait |
-| The light, before the rubble falls | nowhere: just watch |
-| Someone is trapped | the nearest one still under the rubble, then the nearest one freed and waiting to be lifted |
-| You're carrying someone, or nobody needs help and the vault is open | Primatech's stair, then down it to the vault |
-| Down in the bunker | the stasis hall |
+| The evening | inside the City Market, to the spot in front of Guynorman (then the checkout counter) |
+| The rumble, inside the market | out of the door, to look |
+| Up after the wave | Guynorman, under the stone by the market's door |
+| Once he has begged you to go | Theresa, up the avenue |
+| Once you've found her | back to Guynorman |
+| Someone else is trapped | the nearest one still under the rubble, then the nearest one freed and waiting to be lifted |
+| Guynorman is free and nobody has him | Guynorman |
+| You're carrying someone, or nobody needs help, and the breach is open | the breach |
+| Through the breach | nowhere: you're in the hall |
 
-Everything the story says goes to chat, one line per beat, and nothing is laid over the scene:
+Everything else the story says goes to chat, one line per beat, and nothing is laid over the scene. What is said to you
+face to face (Guynorman, and finding Theresa) is only in the dialogue box, and what is called out is words over the
+speaker's head. Lifting, freeing and saving someone gives no chat line: the instruction line changes instead.
 - **Where you are:** a caption line with a grey subtitle (*Odessa · 6:02 PM*, *Something is wrong downtown.*).
-- **What to do:** a line starting », written once when it changes (*go down to the lobby*, *dig them out*, *pick them
-  up*, *carry them down*, *get to the safe house*).
-- **Who speaks:** Noah, Claire, the agents and the people you dig out as `<Name> line` (no floating text). Someone still
-  under the rubble cries for help in a bubble over their head every few seconds, as the crowd's chatter does.
-- **What happens to you:** one line each for the dart, the stun gun and the pod.
+- **What to do:** a line starting », written once when it changes (*go down to the lobby*, *find Theresa*, *go back to
+  Guynorman*, *stay with him*, *lift him*, *carry him through the breach*).
+- **Who speaks:** the agents and the people you dig out as `<Name> line`. Someone still under the rubble cries for help in
+  a bubble over their head every few seconds, as the crowd's chatter does. In the cinematic, Claire's two lines show in
+  the lower black bar.
 
-The only text on screen is the vanilla title card *103 years later...*, and the *PAST* label in the corner, which hides
-while the screen is black. Odessa's people still talk in small speech bubbles in the street: their chatter is the city,
-not the story.
+The only text on screen is the vanilla title card *103 years later...*, the cinematic's two lines, and the *PAST* label
+in the corner, which hides while the screen is black. Odessa's people still talk in small speech bubbles in the street:
+their chatter is the city, not the story.
 
-### Claire and Peter
+### Claire and Noah
 
-Peter Petrelli, her uncle, is the one up there with Ted, and Claire says so: in the safe house while the others come down
-(*"I can help Peter. He'll die if I'm not there!"*, *"He's my uncle, Dad."*), when the vault shuts, all through her
-father's scene, and once more through the glass of her pod. Each line is said once.
+They say almost nothing. Claire is in the stasis hall with her father while you're out in the street. When the breach
+closes she is the one who sees what happens to Peter, her uncle, and she says only his name. Noah says nothing at all: he
+holds her back. You don't see her put in Pod 14; she's in it when you come to.
 
 ### How they look
 
 Our own skins, drawn to be recognisable without copying anyone's photo or costume:
 
 - **Peter Petrelli:** dark hair to the chin, parted and falling over one eye; all in black: an open jacket over a tee,
-  dark jeans and boots.
+  dark jeans and boots. After the fight, the same, **black with soot and streaked with blood**.
 - **Sylar:** short black hair, heavy brows, stubble; a long charcoal coat over a grey collared shirt, and a watch.
 - **Ted Sprague:** a brown trucker cap with a mesh back, shaggy brown hair and a full beard; an open red-brown plaid
   flannel over a brown tee, jeans and work boots.
 - **Noah Bennet:** short auburn hair, a navy suit, a pale blue shirt and dark tie, and his horn-rimmed glasses (below).
+- **Guynorman:** sandy-brown hair cut short, a day's stubble, a teal polo shirt, khaki chinos and white sneakers.
+- **Theresa:** dark curly hair to the shoulders, a mustard cardigan over a white top, jeans.
 - **Claire Bennet:** long blonde hair and a red and white cheerleading uniform.
+
+### Hiro Nakamura's sword
+
+Sylar runs Peter through with **Hiro Nakamura's Sword**, a straight single-edged blade with a long wrapped grip. It is a
+real item: one of a kind, and it never wears down. Where it lies in the Overworld now is not built yet (it's on
+[the to-do list](todo.md)); until then it's only in the creative tab.
 
 ### Noah's glasses
 
@@ -198,18 +305,30 @@ the nugget below).
 - **Pod 14 is open and empty.** Its plate reads *SUBJECT 14 / C. BENNET / RELEASED*, and nobody is ever assigned to
   it. Frost still clouds its glass, clawed through from the inside, with a star of cracks where she struck it. **Walking
   up to it** (within three blocks) tells you so in chat, once: *Pod 14 stands open, its frost clawed through from the
-  inside. Someone left a note beside it.* **Claire's note** waits in a chest beside it (on a lectern in bunkers built
-  before the rebuild; put back if someone takes it): she woke decades early, healed through the cold, sat with the
-  sleepers she couldn't safely wake, is sorry for what her father did, and went up to find out what was left.
-- **The other pods still hold Odessa's people.** Every hall pod that isn't Claire's and isn't any player's has a body in
-  it, head bowed, behind shut glass, under a red plate: *SUBJECT 03 / J. PRUITT / DECEASED / CAUSE UNKNOWN* (the same
-  names as on the Last Day). The pod won't open on them (*The seal holds. Whoever is inside has been dead a long time.*),
-  and they can't be traded with. When a new player is given one of those pods, it is emptied for them before they wake
-  in it.
-- **The ones the vault was shut on** never got in: skulls lie on the landing outside the vault door, and here and there
-  on the stair's landings all the way up.
+  inside. Someone left a note beside it.* **Claire's note**, *For Whoever Wakes Next*, waits in a chest beside it (on a
+  lectern in bunkers built before the rebuild; put back if someone takes it): she woke decades early, healed through
+  the cold, and saw Peter die through the breach every night since. She wasn't the first one up: Guynorman's pod was
+  already open, and he had taken one of the sleepers into the Helix Ward, hoping they could go back and save his wife.
+  She's gone up to find out what's left: *Find me.*
+- **Guynorman's pod is open and empty too.** If a Last Day in this world brought him below, the pod he was sealed in
+  stands open in the present, its door pushed out from inside, under a green plate: *SUBJECT NN / GUYNORMAN / OPENED
+  FROM / INSIDE*. Nobody new is ever woken in it (later Last Days put him back in the same one). **Walking up to it**
+  (within three blocks) tells you once in chat that a photograph is tucked into the frame, and you take it: **A
+  Photograph**, him and Theresa laughing by a flower stall, *Twelve years next month* on the back, and a few lines in his
+  hand: he's sorry for what he's done since, and he's in the ward.
+- **The Helix Ward** is where he went. His journal, *Helix Ward: What I Did*, waits in the attending's office: he woke
+  first, read everything the Company left, and took one of you out of the hall and gave you the dose, hoping you'd be
+  the one to go back to the avenue before 6:14 and get her out from under the stone. *Claire's awake somewhere. Find
+  her.*
+- **The other pods still hold Odessa's people.** Every hall pod that isn't Claire's, Guynorman's or any player's has a
+  body in it, head bowed, behind shut glass, under a red plate: *SUBJECT 03 / J. PRUITT / DECEASED / CAUSE UNKNOWN* (the
+  same names as on the Last Day). The pod won't open on them (*The seal holds. Whoever is inside has been dead a long
+  time.*), and they can't be traded with. When a new player is given one of those pods, it is emptied for them before
+  they wake in it.
+- **Some never got in:** skulls lie on the landing outside the vault door, and here and there on the stair's landings
+  all the way up.
 - **Lockdown Order 7** in Records is Noah's order from that evening. Everyone on the Company's Odessa list was to be
-  brought in and sealed, darted if they wouldn't come. They carried the marker, which is why sleepers wake with powers.
+  brought in and sealed. They carried the marker, which is why sleepers wake with powers.
 - Mara and Ivo remember Bennet's men too, and the girl from Pod 14 who once visited the annex.
 
 ## Who gets it
@@ -226,8 +345,9 @@ the nugget below).
 - **Joining friends.** Anyone who joins while a group is still in its apartments, or out in the evening with at least 40
   seconds of it left, joins that group's day: a late arrival wakes in an apartment with the door already open. Anyone
   who joins later than that waits on a dark screen until the day ends, then lives the next one.
-- **Groups of any size.** Apartments are shared past twelve; the vault waits for everyone; Noah's guards stun everyone
-  in the hall (Noah himself if you're alone), and everyone stays dark until the pods, however many there are.
+- **Groups of any size.** Apartments are shared past twelve; everyone talks to Guynorman together from one spot; the
+  breach waits for everyone (until time is up); the cinematic plays for all of you at once, and everyone stays dark until
+  the pods, however many there are.
 - **Leaving.** Logging out mid-day starts you over next time, unless you were already sealed in your pod. Then you
   simply wake in the bunker.
 
@@ -240,7 +360,7 @@ Common config, under `[bunker]`:
 | `prologue` | `true` | New players live the Last Day before waking. Off, they wake in the bunker at once. Needs `enabled`. |
 | `prologueReadySeconds` | 120 | How long the ready players wait in the lobby before they're offered **[Go without them]**. |
 | `prologueEveningSeconds` | 180 | How long the ordinary evening lasts before the light. |
-| `prologueRunSeconds` | 150 | How long players have from the light to reach the safe house before the agents dart them (never less than about 129 seconds: the fight, the wave and 70 seconds after it). |
+| `prologueRunSeconds` | 150 | How long players have from the light before the breach takes whoever is still out (never less than about 129 seconds: the fight, the wave and 70 seconds after it). |
 
 Commands:
 
@@ -248,36 +368,70 @@ Commands:
 - `/lastday go`: once the ready ones have waited two minutes, go out without whoever hasn't readied (the chat button runs it).
 - `/heroesevolved prologue replay <players>`: live the day again from the apartment.
 - `/heroesevolved prologue skip <players>`: wake them in the bunker now.
-- `/heroesevolved prologue jump <evening|light|safe|noah|pods> [ticks]`: for previews.
-- The admin menu's **To cryopod** (Player tab, Admin row): the day jumps to everyone sealed in their pods and plays on to the waking; pressed while the city is still being built, the day starts there.
+- `/lastday reply <1|2|3>`: answer Guynorman's question (as the box's replies do).
+- `/heroesevolved prologue snatch <player>`: Sylar comes for that player now (once a day, at a moment the fight can be held).
+- `/heroesevolved prologue jump <evening|light|wave|fight|crater|rescue|breach|cinematic|pods> [ticks]`: for previews
+  and testing. `wave` is the moment someone steps out of the market (the wave on its way), `fight` Peter streaking in as
+  people come to, `crater` just before Peter hammers Sylar into the road, `rescue` Peter coming for Guynorman, `breach`
+  everyone sent through it, `cinematic` its first tick plus `ticks`.
+- The admin menu's **To cryopod** (Player tab, Admin row): the day jumps to everyone sealed in their pods and plays on
+  to the waking; pressed while the city is still being built, the day starts there.
 
 ## For developers
 
 - **Code:**
-  - `story/prologue/PrologueService`: the phases.
+  - `story/prologue/PrologueService`: the phases (apartment, evening, light, cinematic, pods).
   - `PrologueTimeline`: the light's growth, Ted's waves, the big wave's front, the daze and the surges, shared with the client.
-  - `LastDayFight`: Peter and Sylar's fight as one script (positions, poses, beats, the facades and the chunks), drawn by
-    `client/effects/intro/LastDayArt`.
+  - `LastDayFight`: Peter and Sylar's fight as one script (positions, poses with their wind-ups, beats, the facades, the
+    chunks, the crash and the crater), drawn by `client/effects/intro/LastDayArt`.
+  - `LastDayFamily`: Guynorman and Theresa (the hello and its replies, the fireworks, the rumble, the stone, the search,
+    telling him, freeing and carrying him, his pod), their conversations written as `Dialogue.Script`s.
+  - `LastDaySnatch`: Sylar's snatch on the server (who and when, the hold in the air, the answer, Peter's hit); its timing
+    and paths are `LastDayFight.Snatch`, shared with the drawing, which also holds the fight's own clock while it plays.
+  - `LastDayFinale`: the ending's timing and places, shared by the server and the drawing: `Rescue` (Peter coming, the
+    stone thrown, the breach) and `Finale` (the cinematic's beats, Peter, Sylar, Claire, Noah, the three in the street,
+    the blast's visible edge slowed round Peter (`edge`; the 3D blast is drawn `LEAD` blocks behind it), the camera's
+    shots kept ahead of the dust, the two lines). `LastDayBreach` is the server's side (who crosses, the views through
+    both mouths and who stands by them, as a viber's breach sends them, holding everyone still, the throw);
+    `client/effects/intro/LastDayCinematic` draws it (the camera through `TempestCamera`, the letterbox, client-only
+    stand-ins for the cast, also drawn through the breach, the blast seen through the hall's mouth, the disintegration,
+    the time-slow rings, and Space-Time's own slowed time round Peter: `ClientTimeFlow.scene` slows the client's time
+    round him so `SlowTimeEffects` lifts the ground and hangs the dust, the `TIME_SLOW_PULSE` ring and clock every ten
+    ticks, and the amber screen cast while the camera is within reach). Actors kneel on real knees: `ActorMotion`'s
+    `knees` and `StoryActorRenderer`'s `Knee`, a leg drawn as thigh and shin.
+  - `story/dialogue/Dialogue`: face-to-face conversations (pages, replies and what they lead to, held lines, group
+    talks where only the lead picks replies); `DialogueTiming` is the typing speed, shared with the box
+    (`gui/screen/DialogueScreen`, which also hides the other players while it's up).
+  - `story/actor/ActorMotion`: how the actors' whole bodies move in each pose, on the shared animation rig.
+  - `render/LastDayGrimeLayer`: the dust and blood, from `IntroScene.lastDayDust`.
+  - `client/sound/PanicSounds`: the crowd, the runners' voices (one performer each, cut by `tools/prepare-screams.py`
+    from CC0 recordings) and the far-off screams before the sirens.
   - `LastDayRescue` (the people under the rubble), `LastDayWave` (the windows and the knock-down), `LastDayCrumble` (the
     buildings coming apart), `LastDayGuide` (the thread of light's routes, drawn by `client/effects/intro/GuideArt`),
-    `LastDayDamage` (everything broken, put back), `LastDayShelter` (Odessa's people going down the stair, shut out by the
-    vault, sealed in the spare pods).
+    `LastDayDamage` (everything broken, put back), `LastDayShelter` (Odessa's people going down the stair, sealed in
+    the spare pods).
   - `story/bunker/PodSleepers`: the people in the pods, in the past and the present (the present's are kept in step with
-    who has a pod).
+    who has a pod), and Guynorman's open pod (`BunkerData.guynorman`).
   - `client/effects/intro/WaveApproach`: the rumble before the wave (`client/sound/WaveRumble`) and the head turned to it.
   - `client/DazeView`: flat on your back, out cold for `PrologueTimeline.BLACKOUT` with the screams slowed and smeared
     (`PanicSounds.dazed`), blinking awake, ears ringing (shared with the radiation awakening, which has no blackout).
-  - `client/sound/LastDayMusic`: the two stems; `tools/generate-lastday-music.py` makes them, the ringing and the crash.
+  - `client/sound/StoryTrack` (`LEAVING`, the evening; `AFTER_BLAST`, after the wave) and `FinaleMusic` (the film):
+    the user's recorded tracks;
+    `tools/generate-lastday-music.py` makes the ringing and the crash.
   - `PrologueCommands`.
-  - `story/actor/StoryActorEntity` and `entity/client/StoryActorRenderer`: Noah, Claire, Peter and Ted.
+  - `story/actor/StoryActorEntity` and `entity/client/StoryActorRenderer`: Noah, Claire, Peter (and `PETER_WORN`), Ted,
+    Sylar's stand-in, Guynorman and Theresa.
+  - `item/HiroSwordItem`: the sword.
   - `time/intro/city/Apartments`: the Odessa Arms.
   - `story/bunker/PastBunker`: the bunker as it was, shared with Night Three.
 - **Skins:** drawn by `java tools/GenerateStoryActorTextures.java`.
 - **Where it is:** the safe house is built once under Primatech Paper in the city dimension, its roof below anything
   the city rebuilds. Its north door is at `CityGrid.SHAFT_X/Z`.
-- **The way down:** blueprint `lastday_stairwell` (switchback and vault frame, placed at the bunker's origin by
-  `PrologueService.LastDayData.reset`). The city draws the top step, the slot and the rails in `Landmarks.safeHouse`
-  (`CityGrid.STAIR_*`). `PrologueService.vault` swings the vault door; `walkable` in `PrologueGameTests` walks the route.
+- **The way down:** the breach (`LastDayBreach.entry` on the avenue by the stone, `exit` in the stasis hall's aisle).
+  The stair is still there for the crowd: blueprint `lastday_stairwell` (switchback and vault frame, placed at the
+  bunker's origin by `PrologueService.LastDayData.reset`); the city draws the top step, the slot and the rails in
+  `Landmarks.safeHouse` (`CityGrid.STAIR_*`). `PrologueService.vault` swings the vault door; `walkable` in
+  `PrologueGameTests` walks the route.
 - **Pod 14's glass:** the pod's `cracked` state, its `_cracked` models and `java tools/GenerateCryoCrackTexture.java`.
 - **Tests:** `PrologueGameTests`.
 - **Photographs:** `./gradlew runClient --init-script tools/prologue-preview.init.gradle` writes every beat to

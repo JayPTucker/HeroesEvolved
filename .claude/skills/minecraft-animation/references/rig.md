@@ -119,7 +119,9 @@ separately makes an arm swing the long way round whenever one of them passes ±1
 
 ## Feet on the ground
 
-Legs are straight 12-pixel sticks with no knees. A leg tilted away from straight down reaches less far, so **the hips
+A player's legs are straight 12-pixel sticks with no knees (story actors can fold theirs: `ActorMotion.knees` and
+`StoryActorRenderer.Knee`, a thigh and shin cut from the skin's own leg, which a true one-knee kneel needed; players
+keep vanilla's legs). A leg tilted away from straight down reaches less far, so **the hips
 have to drop by exactly that much, or the feet float.** `BodyPose.stand` plants both feet and `BodyRig.drop` lowers the
 hips by exactly what the longer leg needs, so to crouch deeper, set the feet wider. Five of the six older stances
 checked still float; Earth's is lowered to match.
@@ -149,7 +151,12 @@ checked still float; Earth's is lowered to match.
   water, riding, gliding or asleep: `BodyRig.standing`) and `BodyPose.grounded` scales the hips, feet and lift by it.
   The fold, turn and tilt stay, so a runner still leans. Poses written straight into `PowerArmPoses` don't fade.
 - **Crouching already folds the torso 28°** and moves the legs back, and a gesture's fold comes on top of that: a 48°
-  fold put a crouching player's hand through the ground. Photograph big folds crouching too.
+  fold put a crouching player's hand through the ground. `BodyPose.crouched` (which `Gestures.body(body, pose, age)`
+  applies) halves a forward fold, the stance and the hips' movement, worked out on Quake's three ground moves so a fist
+  that reaches the ground standing reaches it crouching and goes no deeper. Photograph big folds crouching too
+  (`-Plook=crouch`).
+- **The legs have no knees, so in a deep lunge keep the hips midway between the feet.** Moved toward either foot, they
+  lift the other one off the ground (over 5 px for Quake's slam). Reach the ground with the fold and a longer stance.
 
 ## Blending and layering
 
@@ -184,6 +191,26 @@ Built in `client/Blend`, `client/BodyMotion` and `client/HandMotion`.
 9. **Follow values for secondary motion** (the head settling late, the arms dragging after a turn) aren't built. When
    they are: `follow += (target − follow) * (1 − exp(−rate * dt))`, where `dt` is the time since this player was last
    drawn. It is the same at any frame rate and can't overshoot. Use a spring only where overshoot is wanted, and cap `dt`.
+
+## First-person hands
+
+`FirstPersonArmGeometry` places each arm with a translate and three turns. The arm's cube runs along its own +Y from the
+shoulder, 0.625 blocks to the fist, and pitch -90 points it along the view.
+
+- **In the usual order (yaw, pitch, then roll), roll swings the whole arm sideways; it doesn't turn the hand.** The last
+  `mulPose` acts first, about the arm's own Z axis, and at pitch -90 that is a second yaw. Quake's palms used
+  `roll = -side * 70` for "palm out", and the arms pointed 62° out to the side, lying across the view: the user called
+  them crooked. **Aim an arm with pitch and yaw alone.** To spin a hand about its own length, make a turn about Y the
+  last `mulPose`. (`vibe`, `time` and `density` put roll between yaw and pitch instead, a turn about the view's axis,
+  which is a true roll only while the arm points along the view.) About thirty other poses in `skills` still
+  use a big roll (Electrokinesis, Matter Assembly, Mimicry, Regeneration, Shapeshifting, Sonic, Superspeed,
+  Telepathy): check each as its power is reworked.
+- **Check where the fist lands before photographing.** Project the shoulder and the fist (0.625 blocks along the arm)
+  onto the screen: the hand view is 70° high whatever the player's FOV, so a point is in view while
+  `|y| < 0.7 |z|` and `|x| < 0.96 |z|` (1100 by 800). Quake's first slams aimed past the bottom edge and never showed.
+- **Punches and blasts drive straight out, about 10° inward** toward the crosshair, with the fist just below and beside
+  it (firebending's jab, the bar, crosses to about 20°). The other hand braces low at the edge, pointing the same way,
+  not up and outward.
 
 ## What follows the body
 
@@ -225,6 +252,17 @@ the shoulder a long way:
   (`-Pset=rig` measures it). It's now one change in `BodyAnchors`, but it would move where every power's effects start,
   so ask the user first and photograph the powers afterwards.
 - First-person effects start in camera space and don't change.
+- **Send the gesture before the effect** on the server (`ArmPosePayload.show`, then `AbilityEffects.send`), so the
+  anchor reads the new gesture's bend and not the last one's. Quake's Shockwave, palms and beam had it the other way.
+- **An effect drawn once at fixed points is left behind** when the body bends under it. Quake's fracture cracks were;
+  `client/effects/QuakeFractures` redraws them every tick along `BodyMotion.arm`, with the same seed so they keep
+  their shape. Copy it for anything that should stay on a limb.
+- **An effect that leaves the face** (a voice, a breath, a gaze) adds `BodyAnchors.neck` to where it would start on an
+  upright body (`SonicGeometry.mouth`). The neck is carried round the hips like the shoulders; the head's own nod is
+  left out, as the hand's reach is.
+- **Hand guesses from the eyes are still there,** and fit only an upright body: `CryoCombatSkills`, `Nullifier`,
+  `ForceFieldService` and `TelekinesisService.hand` (`MobMoves.hand` is for mobs, which don't bend). Move each onto
+  `BodyAnchors` when its power's gestures first bend.
 
 ## Other mods
 
@@ -249,9 +287,21 @@ Steps 1 to 4 were finished on November 28, 2026. No gesture's shape changed.
 4. **Done: one place for the shoulders.** `MotionGameTests` compares it with the old formula for both hands, standing
    and crouching, and checks where a fold, turn, tilt and hip shift take it. Hands that aren't aimed along the look, feet
    and the chest don't have shared anchors yet: add each one when a gesture first needs it.
-5. **Next: a pilot power,** start to finish, with its old and new strips shown to the user. **Ask first,** because it
-   decides how every power looks. Quake is the suggestion: it's physical, 20 of its 21 gestures move only the arms, and
-   stomps, slams and braces use every part of the rig.
+5. **Done: Quake, the pilot** (the user said yes on November 28, 2026). `quake/QuakeMotion` holds her bodies as
+   `motion/Beats` (a shape at each age and an ease between them), and `PowerArmPoses` and `FirstPersonArmGeometry` read
+   the same beat constants, so the arms and the body land on the same tick. What it taught:
+   - **Find the server's tick for every hit first.** Most of hers act on the key press, Seismic Lance
+     `LANCE_DELAY` ticks later and the Fault Line stomp on tick 3. Only the delayed one has a wind-up.
+   - **Check what else shows the gesture.** Telekinesis's Crush borrowed `QUAKE_CLENCH` and would have bent with it,
+     so it got its own (`KINETIC_CLENCH`, in `KineticPoses`). Counterbeat showed `QUAKE_FEEL` (a hand on the ground)
+     where its text says a palm to the chest: it shows `QUAKE_TOUCH` now. The plunge's landing showed nothing: the
+     fists now hammer it (`QUAKE_AFTERSHOCK`).
+   - **Photograph the strike every quarter tick** (`-Pages=`) to see whether the fist can be seen on its way. A slam
+     that went straight to `DRIVE` from the first frame read as a jump cut; holding the raised shape for half a tick
+     first fixed it.
+   - **An arm raised to point forward doesn't open by rolling it** (`zRot`): pointing along the roll's axis, it only
+     spins about its own length. Swing it out with `yRot` (the shell's flung-open arms never spread until they did).
+   - **Frame deep lunges wider:** the first strips cut off her head.
 6. **Then the rest, in the user's order.** [power-movement.md](power-movement.md) has a plan for each power.
    `FightingStylePoseRenderer`'s small leans and drops can move onto the rig as each style is reworked. Keep its spins
    and flips there. The four pose classes each still have their own `smooth` and `set`: share them as you go.

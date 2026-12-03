@@ -34,25 +34,29 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>All around: a crowd panicking in every street, made on the fly from the CC0 crowd recording
  * (sounds/intro/crowd_panic*.ogg). Overlapping pieces of it, each at its own pitch, distance and
- * direction, so it is dense, wide, and never repeats.
+ * direction, so it is dense, wide, and never repeats. Before the sirens, while the light is still
+ * new ({@link #distant}), the same crowd far off and muffled, with a scream carrying now and then.
  *
  * <p>Close by: single voices, each riding one of the people running past, so they sweep by and
- * fall away behind as they flee. A voice screams two to four times with breaths between, from
- * single screams lifted out of the same recording (audio/panic/, made by
- * tools/prepare-panic-voices.py); each runner has their own pitch, plus a touch of Doppler.
+ * fall away behind as they flee. A voice screams two to four times with breaths between, every
+ * scream from the same performer: clean CC0 recordings of one person each (audio/panic/VOICE_N.ogg,
+ * cut by tools/prepare-screams.py), so a runner never changes voice between screams. Each runner
+ * keeps one voice, with a little of their own pitch and a touch of Doppler.
  */
 public final class PanicSounds {
     private static final int MAX_VOICES = 3;
     private static final float VOICE_REACH = 36;
 
-    private record Clips(List<float[]> screams, int screamRate, List<float[]> crowd, int crowdRate) {}
+    /** Every scream by voice (one performer each), all of them together, and the crowd. */
+    private record Clips(Map<String, List<float[]>> voices, List<float[]> screams, int screamRate, List<float[]> crowd,
+                         int crowdRate) {}
 
     private static volatile Clips clips;
     private static boolean loading;
     private static SynthSound bed;
     private static final List<RunnerVoice> VOICES = new ArrayList<>();
     private static final Map<Integer, Long> LAST_VOICED = new HashMap<>();
-    private static boolean panicking, detonated, muffled;
+    private static boolean panicking, detonated, muffled, far;
     private static long since, nextVoice;
     private static final Random RANDOM = new Random();
 
@@ -76,9 +80,22 @@ public final class PanicSounds {
     public static void panic(long now) {
         preload();
         panicking = true;
-        detonated = false;
+        detonated = far = false;
         since = now;
         nextVoice = now + 16;
+    }
+
+    /**
+     * Something has happened up the avenue, and the city is only beginning to scream: the crowd far off and muffled, as
+     * heard through a shop's walls, with a scream carrying now and then. No voices close by. The sirens' {@link #panic}
+     * takes over from it.
+     */
+    public static void distant(long now) {
+        if (panicking) return;
+        preload();
+        panicking = far = true;
+        detonated = false;
+        since = now;
     }
 
     /**
@@ -105,7 +122,7 @@ public final class PanicSounds {
     }
 
     public static void stop() {
-        panicking = detonated = muffled = false;
+        panicking = detonated = muffled = far = false;
         if (bed != null) Minecraft.getInstance().getSoundManager().stop(bed);
         bed = null;
         for (RunnerVoice voice : VOICES) Minecraft.getInstance().getSoundManager().stop(voice);
@@ -121,16 +138,18 @@ public final class PanicSounds {
         long now = mc.level.getGameTime();
         if (bed == null) {
             bed = new SynthSound(id("panic_crowd"), "subtitles.heroesevolved.crowd_panic", SoundSource.AMBIENT,
-                    () -> new Crowd(ready.crowd, ready.crowdRate));
+                    () -> new Crowd(ready.crowd, ready.crowdRate, ready.screams, ready.screamRate));
             bed.set(0, 1);
             mc.getSoundManager().play(bed);
         }
-        // Fades in over three seconds as the sirens wind up; louder still once the light falls.
-        float target = muffled ? 0.09F : detonated ? 0.5F : Math.min(0.32F, (now - since) / 60F * 0.32F);
+        // Far off before the sirens; fades in over three seconds as they wind up; louder still once the light falls.
+        float target = muffled ? 0.09F : detonated ? 0.5F : far ? Math.min(0.22F, (now - since) / 80F * 0.22F)
+                : Math.min(0.32F, (now - since) / 60F * 0.32F);
         bed.set(bed.volume() + Mth.clamp(target - bed.volume(), -0.02F, 0.04F), 1);
+        Crowd.far = far;
 
         VOICES.removeIf(voice -> !mc.getSoundManager().isActive(voice));
-        if (!detonated && !muffled) voice(mc, ready, now, mc.player.getBoundingBox().inflate(28, 10, 28));
+        if (!detonated && !muffled && !far) voice(mc, ready, now, mc.player.getBoundingBox().inflate(28, 10, 28));
     }
 
     /**
@@ -153,9 +172,15 @@ public final class PanicSounds {
         Villager runner = runner(mc, now, where);
         if (runner != null) {
             LAST_VOICED.put(runner.getId(), now);
-            float person = 0.86F + RANDOM.nextFloat() * 0.26F;
+            // Their own voice, always the same one for the same person; a child running calls in a child's voice.
+            List<String> names = new ArrayList<>(ready.voices.keySet());
+            names.remove("k1");
+            String name = runner.isBaby() && ready.voices.containsKey("k1") ? "k1"
+                    : names.get(Math.floorMod(runner.getUUID().hashCode() * 31 + 7, names.size()));
+            List<float[]> theirs = ready.voices.get(name);
+            float person = 0.95F + Math.floorMod(runner.getUUID().hashCode(), 11) * 0.01F;
             long seed = RANDOM.nextLong();
-            RunnerVoice voice = new RunnerVoice(runner, person, () -> new Voice(ready.screams, ready.screamRate, new Random(seed)));
+            RunnerVoice voice = new RunnerVoice(runner, person, () -> new Voice(theirs, ready.screamRate, new Random(seed)));
             VOICES.add(voice);
             mc.getSoundManager().play(voice);
         }
@@ -180,16 +205,17 @@ public final class PanicSounds {
     // ------------------------------------------------------------------
 
     private static Clips load(ResourceManager resources) throws IOException {
+        Map<String, List<float[]>> voices = new TreeMap<>();
         List<float[]> screams = new ArrayList<>();
-        int screamRate = 32000;
+        int screamRate = 44100;
         Map<ResourceLocation, Resource> found = new TreeMap<>(resources.listResources("audio/panic",
-                location -> location.getNamespace().equals(HeroesEvolved.MOD_ID) && location.getPath().endsWith(".wav")));
-        for (Resource resource : found.values()) {
-            try (InputStream in = resource.open()) {
-                Wav wav = Wav.read(in);
-                screams.add(wav.samples);
-                screamRate = wav.rate;
-            }
+                location -> location.getNamespace().equals(HeroesEvolved.MOD_ID) && location.getPath().endsWith(".ogg")));
+        for (Map.Entry<ResourceLocation, Resource> entry : found.entrySet()) {
+            String file = entry.getKey().getPath().substring(entry.getKey().getPath().lastIndexOf('/') + 1);
+            float[] samples = ogg(entry.getValue());
+            String voice = file.substring(0, Math.max(1, file.indexOf('_')));
+            voices.computeIfAbsent(voice, k -> new ArrayList<>()).add(samples);
+            screams.add(samples);
         }
         List<float[]> crowd = new ArrayList<>();
         int crowdRate = 44100;
@@ -208,51 +234,25 @@ public final class PanicSounds {
                 crowd.add(mono);
             }
         }
-        return new Clips(List.copyOf(screams), screamRate, List.copyOf(crowd), crowdRate);
+        return new Clips(voices, List.copyOf(screams), screamRate, List.copyOf(crowd), crowdRate);
     }
 
-    /** Just enough of WAV to read 16-bit PCM. */
-    private record Wav(float[] samples, int rate) {
-        static Wav read(InputStream raw) throws IOException {
-            DataInputStream in = new DataInputStream(raw);
-            byte[] tag = new byte[4];
-            in.readFully(tag);
-            if (!new String(tag).equals("RIFF")) throw new IOException("Not a WAV file");
-            readInt(in);
-            in.readFully(tag);
-            int channels = 1, rate = 44100, bits = 16;
-            while (true) {
-                try { in.readFully(tag); } catch (EOFException e) { throw new IOException("WAV without data"); }
-                int size = readInt(in);
-                String chunk = new String(tag);
-                if (chunk.equals("fmt ")) {
-                    byte[] fmt = new byte[size];
-                    in.readFully(fmt);
-                    ByteBuffer b = ByteBuffer.wrap(fmt).order(ByteOrder.LITTLE_ENDIAN);
-                    if (b.getShort(0) != 1) throw new IOException("Only PCM WAV is supported");
-                    channels = b.getShort(2);
-                    rate = b.getInt(4);
-                    bits = b.getShort(14);
-                } else if (chunk.equals("data")) {
-                    if (bits != 16) throw new IOException("Only 16-bit WAV is supported");
-                    byte[] data = new byte[size];
-                    in.readFully(data);
-                    ByteBuffer b = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
-                    float[] samples = new float[size / 2 / channels];
-                    for (int i = 0; i < samples.length; i++) {
-                        float sum = 0;
-                        for (int c = 0; c < channels; c++) sum += b.getShort((i * channels + c) * 2) / 32768F;
-                        samples[i] = sum / channels;
-                    }
-                    return new Wav(samples, rate);
-                } else {
-                    in.skipNBytes(size + (size & 1));
-                }
+    /** A mono Ogg Vorbis file, as samples (the panic's own cuts are all 44.1 kHz). */
+    private static float[] ogg(Resource resource) throws IOException {
+        try (InputStream in = resource.open(); JOrbisAudioStream ogg = new JOrbisAudioStream(in)) {
+            int channels = ogg.getFormat().getChannels();
+            FloatArrayList samples = new FloatArrayList();
+            while (ogg.readChunk(samples::add)) { }
+            float[] mono = new float[samples.size() / channels];
+            for (int i = 0; i < mono.length; i++) {
+                float sum = 0;
+                for (int c = 0; c < channels; c++) sum += samples.getFloat(i * channels + c);
+                mono[i] = sum / channels;
             }
+            return mono;
         }
-
-        private static int readInt(DataInputStream in) throws IOException { return Integer.reverseBytes(in.readInt()); }
     }
+
 
     // ------------------------------------------------------------------
     // The crowd all around
@@ -261,19 +261,23 @@ public final class PanicSounds {
     /** Overlapping pieces of the crowd recording, each its own distance, direction and pitch. */
     static final class Crowd extends PcmStream {
         private static final int RATE = 44100;
-        private final List<float[]> clips;
-        private final float step;
+        private final List<float[]> clips, screams;
+        private final float step, screamStep;
         private final Grain[] grains = new Grain[8];
+        /** Heard from far off (before the sirens): every grain distant and dull, a lone scream carrying now and then. */
+        static volatile boolean far;
         private final Random random = new Random();
         private final Dsp.Reverb streets = new Dsp.Reverb(RATE, 1.4F, 2.2F, 0.45F);
         private final Dsp.Biquad lowCutLeft = Dsp.Biquad.highPass(RATE, 140, 0.7F), lowCutRight = Dsp.Biquad.highPass(RATE, 140, 0.7F);
         private final float[] wet = new float[2];
         private int untilNext;
 
-        Crowd(List<float[]> clips, int clipRate) {
+        Crowd(List<float[]> clips, int clipRate, List<float[]> screams, int screamRate) {
             super(RATE, 2);
             this.clips = clips;
             this.step = clipRate / (float) RATE;
+            this.screams = screams;
+            this.screamStep = screamRate / (float) RATE;
         }
 
         @Override protected int render(float[] out, int frames) {
@@ -303,14 +307,28 @@ public final class PanicSounds {
             int slot = -1;
             for (int g = 0; g < grains.length; g++) if (grains[g] == null) { slot = g; break; }
             if (slot < 0 || clips.isEmpty()) return;
+            float pan = random.nextFloat() * 1.8F - 0.9F;
+            // A single scream, far up the street, now and then: whole, dull with distance, mostly reverb.
+            if (!screams.isEmpty() && random.nextFloat() < (Crowd.far ? 0.22F : 0.1F)) {
+                float[] scream = screams.get(random.nextInt(screams.size()));
+                float rate = screamStep * (0.94F + 0.1F * random.nextFloat());
+                int length = (int) ((scream.length - 2) / rate);
+                grains[slot] = new Grain(scream, 0, rate, length, 0.32F + 0.2F * random.nextFloat(),
+                        Crowd.far ? 900 + 600 * random.nextFloat() : 1600 + 1400 * random.nextFloat(), 0.9F, pan);
+                return;
+            }
             float[] clip = clips.get(random.nextInt(clips.size()));
             float rate = step * (0.9F + 0.18F * random.nextFloat());
             int length = (int) (RATE * (1.6F + 1.6F * random.nextFloat()));
             length = Math.min(length, (int) ((clip.length - 2) / rate * 0.95F));
             if (length < RATE / 4) return;
             double start = random.nextFloat() * (clip.length - 2 - length * rate);
-            boolean far = random.nextFloat() < 0.65F;
-            float pan = random.nextFloat() * 1.8F - 0.9F;
+            boolean far = Crowd.far || random.nextFloat() < 0.65F;
+            if (Crowd.far) {
+                grains[slot] = new Grain(clip, start, rate, length, 0.3F + 0.2F * random.nextFloat(), 700 + 700 * random.nextFloat(), 0.95F, pan);
+                return;
+            }
+
             grains[slot] = new Grain(clip, start, rate, length,
                     far ? 0.35F + 0.25F * random.nextFloat() : 0.6F + 0.3F * random.nextFloat(),
                     far ? 1800 + 1200 * random.nextFloat() : 4500 + 2500 * random.nextFloat(),

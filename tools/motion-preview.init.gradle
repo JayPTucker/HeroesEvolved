@@ -4,6 +4,7 @@
 //       -Pticks=40                   how long each lasts (14)
 //       -Pages=0,.5,1,1.5,2          when to photograph it, in quarter ticks (a spread from before it to after it)
 //       -Plook=crouch                armor, cape, elytra, left, slim, crouch, run or first (plain)
+//   -Ptrace=QUAKE_UPHEAVAL           print every frame of these gestures' start and end jumps, limb by limb
 //   -Plabel=before                   put the strips in screenshots/before
 //   -Pset=rig,first                  which strips: moves (the default), rig (strong trial bends on every kind of
 //                                    body and gear, with crosses where BodyAnchors puts the shoulder and the hand,
@@ -24,7 +25,7 @@ allprojects {
                         gameDirectory = project.file('build/motion-preview')
                         systemProperty('heroes.preview.motion', 'true')
                         if (project.hasProperty('gestures')) systemProperty('heroes.motion.gestures', project.property('gestures').toString())
-                        ['ticks', 'ages', 'look'].each { option ->
+                        ['ticks', 'ages', 'look', 'trace'].each { option ->
                             if (project.hasProperty(option)) systemProperty("heroes.motion.${option}", project.property(option).toString())
                         }
                         if (project.hasProperty('set')) systemProperty('heroes.motion.set', project.property('set').toString())

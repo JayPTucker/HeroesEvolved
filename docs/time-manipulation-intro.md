@@ -210,11 +210,12 @@ The panic is two layers (`PanicSounds`). All around, the crowd: overlapping
 pieces of the CC0 crowd recording, each at its own pitch, distance and direction.
 Close by, single voices riding the people running past, three at most, each
 screaming two to four times with breaths between and a little Doppler as they go.
-The voices are lifted out of the same recording by
-`tools/prepare-panic-voices.py` (decode the cached MP3 first with
-`tools/decode-audio.ps1`) into `assets/heroesevolved/audio/panic/`. Minecraft
+Each voice is one performer from clean CC0 recordings, cut by
+`tools/prepare-screams.py` into `assets/heroesevolved/audio/panic/`, so a
+runner keeps one voice. Minecraft
 only streams about eight sounds at once, so at the flash only the nearest voice
 goes on, leaving room for the blast. See
-`assets/heroesevolved/sounds/intro/CREDITS.txt` for the recordings. The hum, the
+`assets/heroesevolved/sounds/intro/CREDITS.txt` and
+`assets/heroesevolved/audio/panic/credits.txt` for the recordings. The hum, the
 roar of the wave, breaking glass and the sound of time stopping are vanilla
 sounds.

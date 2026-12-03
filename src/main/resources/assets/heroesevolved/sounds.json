@@ -1115,29 +1115,47 @@
       }
     ]
   },
+  "story_leaving": {
+    "subtitle": "subtitles.heroesevolved.story_leaving",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/story_leaving",
+        "stream": true
+      }
+    ]
+  },
+  "story_exploring": {
+    "subtitle": "subtitles.heroesevolved.story_exploring",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/story_exploring",
+        "stream": true
+      }
+    ]
+  },
+  "story_after_blast": {
+    "subtitle": "subtitles.heroesevolved.story_after_blast",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/story_after_blast",
+        "stream": true
+      }
+    ]
+  },
+  "story_peter": {
+    "subtitle": "subtitles.heroesevolved.story_peter",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/story_peter",
+        "stream": true
+      }
+    ]
+  },
   "story_wake_music": {
     "subtitle": "subtitles.heroesevolved.story_wake_music",
     "sounds": [
       {
         "name": "heroesevolved:story/story_wake_music",
-        "stream": true
-      }
-    ]
-  },
-  "lastday_evening": {
-    "subtitle": "subtitles.heroesevolved.lastday_evening",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/lastday_evening",
-        "stream": true
-      }
-    ]
-  },
-  "lastday_run": {
-    "subtitle": "subtitles.heroesevolved.lastday_run",
-    "sounds": [
-      {
-        "name": "heroesevolved:story/lastday_run",
         "stream": true
       }
     ]

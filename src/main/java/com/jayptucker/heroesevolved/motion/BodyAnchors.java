@@ -39,10 +39,27 @@ public final class BodyAnchors {
         BodyPose pose = pose(body);
         if (pose.none()) return upright;
         Vector3f moved = moved(pose, body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
-                body.isCrouching(), right);
-        // Model space to the world: -x is the body's right, -z is ahead, and y points down.
+                body.isCrouching(), new Vector3f(right ? -5 : 5, body.isCrouching() ? 5.2F : 2, 0));
+        return upright.add(world(yaw, moved));
+    }
+
+    /**
+     * How far the neck, where the head turns, has moved from where it is on an upright body, in blocks. Add it to
+     * anything that leaves the face (a voice, a breath, a gaze), worked out from the eyes as if upright. The camera itself
+     * never moves for a gesture.
+     */
+    public static Vec3 neck(LivingEntity body, float partial) {
+        BodyPose pose = pose(body);
+        if (pose.none()) return Vec3.ZERO;
+        double yaw = Math.toRadians(Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot));
+        return world(yaw, moved(pose, body.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1,
+                body.isCrouching(), new Vector3f(0, body.isCrouching() ? 4.2F : 0, 0)));
+    }
+
+    /** Model pixels to blocks in the world: -x is the body's right, -z is ahead, and y points down. */
+    private static Vec3 world(double yaw, Vector3f moved) {
         double across = -moved.x * BodyRig.PIXEL, ahead = -moved.z * BodyRig.PIXEL;
-        return upright.add(-Math.cos(yaw) * across - Math.sin(yaw) * ahead, -moved.y * BodyRig.PIXEL,
+        return new Vec3(-Math.cos(yaw) * across - Math.sin(yaw) * ahead, -moved.y * BodyRig.PIXEL,
                 -Math.sin(yaw) * across + Math.cos(yaw) * ahead);
     }
 
@@ -53,8 +70,12 @@ public final class BodyAnchors {
 
     /** How far a shoulder moves from where it is on an upright body, in model pixels. */
     static Vector3f moved(BodyPose pose, float main, boolean crouching, boolean right) {
+        return moved(pose, main, crouching, new Vector3f(right ? -5 : 5, crouching ? 5.2F : 2, 0));
+    }
+
+    /** How far a pivot above the waist ({@code rest}, where vanilla puts it) moves with the torso, in model pixels. */
+    private static Vector3f moved(BodyPose pose, float main, boolean crouching, Vector3f rest) {
         Vector3f hips = BodyRig.hips(0, crouching ? 3.2F : 0, 0, crouching ? .5F : 0, 0, 0);
-        Vector3f rest = new Vector3f(right ? -5 : 5, crouching ? 5.2F : 2, 0);
         return BodyRig.carry(BodyRig.torso(pose, main), hips, new Vector3f(rest)).add(BodyRig.moved(pose, main)).sub(rest);
     }
 

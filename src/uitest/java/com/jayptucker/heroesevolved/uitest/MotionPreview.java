@@ -66,7 +66,8 @@ public final class MotionPreview {
     record Strip(String name, ArmPose gesture, int ticks, ArmPose then, float thenAt, Look look, boolean rig, float[] ages) {
         boolean first() { return look == Look.FIRST; }
 
-        int height() { return first() ? 232 : CELL_H; }
+        /** First person is the whole window shrunk to the cell's width, at the window's own shape (1100 by 800). */
+        int height() { return first() ? CELL_W * 8 / 11 : CELL_H; }
     }
 
     /** What the player wears and does in a strip. */
@@ -238,9 +239,15 @@ public final class MotionPreview {
         try {
             var info = mc.getConnection().getPlayerInfo(p.getUUID());
             PlayerSkin now = net.minecraft.client.resources.DefaultPlayerSkin.get(p.getUUID());
-            PlayerSkin skin = new PlayerSkin(now.texture(), now.textureUrl(),
+            // Each default skin comes slim and wide: take the texture drawn for the arms we ask for. A slim texture on
+            // wide arms leaves a blank column down every arm, which showed as holes in first-person fists.
+            PlayerSkin.Model model = s.look() == Look.SLIM ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE;
+            ResourceLocation texture = now.texture();
+            if (now.model() != model) texture = texture.withPath(texture.getPath().replace(
+                    model == PlayerSkin.Model.WIDE ? "/slim/" : "/wide/", model == PlayerSkin.Model.WIDE ? "/wide/" : "/slim/"));
+            PlayerSkin skin = new PlayerSkin(texture, now.textureUrl(),
                     s.look() == Look.CAPE ? ResourceLocation.withDefaultNamespace("textures/block/red_wool.png") : null, null,
-                    s.look() == Look.SLIM ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE, false);
+                    model, false);
             var field = net.minecraft.client.multiplayer.PlayerInfo.class.getDeclaredField("skinLookup");
             field.setAccessible(true);
             field.set(info, (java.util.function.Supplier<PlayerSkin>) () -> skin);
@@ -454,6 +461,13 @@ public final class MotionPreview {
             Vector3f[] now = ends(model);
             if (last != null) {
                 float moved = jump(last, now);
+                // -Ptrace=QUAKE_UPHEAVAL prints every frame of that gesture: which limb moved, and how far.
+                if (blended && moved > 1 && System.getProperty("heroes.motion.trace", "").contains(pose.name())) {
+                    int limb = 0;
+                    for (int i = 1; i < 4; i++) if (last[i].distance(now[i]) > last[limb].distance(now[limb])) limb = i;
+                    PreviewQuiet.report(String.format(Locale.ROOT, "MOTION trace %s tick %.2f: %.2f px, %s, from %s to %s", pose,
+                            f / (float) FRAMES, moved, new String[]{"right arm", "left arm", "right leg", "left leg"}[limb], last[limb], now[limb]));
+                }
                 if (f == 0) startEdge = moved;
                 if (f == end) endEdge = moved;
                 if (f >= 0 && f <= AFTER_START * FRAMES) startMost = Math.max(startMost, moved);

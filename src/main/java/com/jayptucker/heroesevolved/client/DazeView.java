@@ -159,8 +159,17 @@ public final class DazeView {
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { clear(); lastDuck = 1; }
 
+    /**
+     * Held off the ground by the throat (the Last Day's snatch, set each tick by {@code LastDayArt}): how tight, 0 to 1,
+     * and whether you're still in the grip (you can't move or jump against it).
+     */
+    public static float strangled;
+    public static boolean held;
+    /** For previews photographing someone else's view of it: no blur or closing in. */
+    public static boolean clearSight;
+
     @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
-        if (!active()) return;
+        if (!active() && !held) return;
         event.getInput().forwardImpulse = 0;
         event.getInput().leftImpulse = 0;
         event.getInput().jumping = false;
@@ -190,8 +199,38 @@ public final class DazeView {
         event.setRoll((10 + Mth.sin(age * .055F) * 3) * sway);
     }
 
+    /**
+     * The world swims out of focus while you're down: the game's own background blur (the one menus use) over the view,
+     * strongest as the eyes first open and clearing as you get to your feet. Its strength is the menu blur option's,
+     * borrowed for this frame and put back.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void blur(RenderGuiEvent.Pre event) {
+        if (!active() && strangled <= 0) return;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        float age = active() ? age(partial) : 1000;
+        int radius = active() ? Math.round(8 * (1 - smooth(92, 136, age)) * (0.6F + 0.4F * Mth.sin(age * 0.09F) * Mth.sin(age * 0.09F))) : 0;
+        // Choking: the world swims, worse in waves with the pulse.
+        Minecraft mc = Minecraft.getInstance();
+        if (strangled > 0 && mc.level != null && !clearSight) {
+            float pulse = 0.75F + 0.25F * Mth.sin((mc.level.getGameTime() + partial) * 0.42F);
+            radius = Math.max(radius, Math.round(9 * strangled * pulse));
+        }
+        if (radius <= 0) return;
+        var option = mc.options.menuBackgroundBlurriness();
+        int was = option.get();
+        try {
+            option.set(radius);
+            mc.gameRenderer.processBlurEffect(partial);
+        } finally {
+            option.set(was);
+        }
+        mc.getMainRenderTarget().bindWrite(false);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void eyes(RenderGuiEvent.Post event) {
+        if (strangled > 0 && !clearSight) vignette(event.getGuiGraphics(), strangled);
         if (!active()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float age = age(partial);
@@ -218,6 +257,24 @@ public final class DazeView {
                 g.fillGradient(x, lid, right, lid + feather, 0xD0000000, 0x00000000);
                 g.fillGradient(x, h - lid - feather, right, h - lid, 0x00000000, 0xD0000000);
             }
+        }
+    }
+
+    /** The edges of sight closing in, dark red, as the air runs out: soft from every side. */
+    private static void vignette(net.minecraft.client.gui.GuiGraphics g, float k) {
+        int w = g.guiWidth(), h = g.guiHeight();
+        int edge = Math.round(190 * k);
+        if (edge <= 0) return;
+        int dark = edge << 24 | 0x1A0204, none = 0x001A0204;
+        int band = Math.round(h * 0.34F);
+        g.fillGradient(0, 0, w, band, dark, none);
+        g.fillGradient(0, h - band, w, h, none, dark);
+        int side = Math.round(w * 0.26F);
+        for (int x = 0; x < side; x++) {
+            float f = 1 - x / (float) side;
+            int c = Math.round(edge * f * f) << 24 | 0x1A0204;
+            g.fill(x, 0, x + 1, h, c);
+            g.fill(w - x - 1, 0, w - x, h, c);
         }
     }
 

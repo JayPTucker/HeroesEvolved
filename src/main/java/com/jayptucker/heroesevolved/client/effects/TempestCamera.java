@@ -95,6 +95,9 @@ public final class TempestCamera {
     /** The view for this frame, or null when there is nothing to watch. */
     public static Shot shot(float partial) {
         if (fixed != null) return fixed;
+        // The Last Day's ending plays its own shots.
+        Shot film = com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.shot(partial);
+        if (film != null) return film;
         // A finisher of your own holds a still side view for its length.
         Shot finisher = com.jayptucker.heroesevolved.client.FinisherClient.shot();
         if (finisher != null) return finisher;

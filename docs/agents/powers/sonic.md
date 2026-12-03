@@ -4,6 +4,28 @@ The kit, follow-ups and the interaction tree (`sonic/`, `SonicArt`, `SonicSkills
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How her body moves (December 2026, on the shared rig)
+
+The second power reworked on the rig, after Quake (the animation skill's fast path).
+
+- **`sonic/SonicMotion`** holds her 18 bodies as `motion/Beats`, in four families that share a shape and differ in
+  degree: the loud voice (Cry, Scream, Howl, Crescendo's gather and release, Sing), the quiet head (Cup, Listen, Hum,
+  Hush), the hand (Pluck, Snap, Clench, Conduct) and the whole body (Wall, Shove, Vault, Dive). `PowerArmPoses.sonic`
+  and `FirstPersonArmGeometry` time her arms from the same constants (`VOICE`, `THROWN`, `FLICKED`, `DRIVEN`,
+  `downbeat`), and `BUILT` is `SonicService.CRESCENDO_TICKS`.
+- **She is not Quake.** She stands tall on a narrow singer's stance and leads with the chest and head; Quake lunges
+  low on a wide one and leads from the feet. Nothing of Quake's shapes was reused, only the timing of a move that acts
+  on the press (out at once, thrown back by it, steadied).
+- **Every move acts on the press**, so nothing winds up. Shatter Note's old gesture raised the hand for three ticks
+  and snapped after the hit had landed; it now snaps on the press.
+- **The voice leaves the mouth the body carries.** `SonicGeometry.mouth` adds `BodyAnchors.neck`, the first anchor
+  that isn't a shoulder, and every server path shows the gesture before sending the effect.
+- **Held:** Sing joined Scream, Gather, Dive, Hum and Hush on `Gestures.HELD`, because Standing Wave re-sends it.
+- **Crescendo's arms never spread before:** raised to the front, they were "spread" with `zRot`, which only spins an
+  arm about its own length. They open with `yRot` now (the rig.md trap Quake's shell hit first). The first-person Wall,
+  Shove, Clench, Cup and Sing lost rolls that swung their arms 30° to 52° sideways.
+- **Strips:** the held moves need `-Pticks=60 -Pages=-1,2,5,8,12,16,20,30,45,59.75,63` to show the whole build.
+
 ## Reusable patterns from the Sonic Resonance rework
 
 Sonic Resonance (`sonic/`, art in `client/effects/setpiece/SonicArt`) was reworked in November 2026: every move,

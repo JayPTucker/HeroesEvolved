@@ -62,6 +62,8 @@ public final class VisionCrowd {
         int downUntil = -1;
         /** Gone down the stair: handed to whoever takes them below ({@link #shelter(Vec3, Vec3, java.util.function.Consumer)}). */
         boolean below;
+        /** The block a walker goes round (block x, block z), or null for the plan's own loops. */
+        int[] loop;
         Person(Villager body, Role role, Vec3 spot, int group) { this.body = body; this.role = role; this.spot = spot; this.group = group; }
     }
 
@@ -206,6 +208,69 @@ public final class VisionCrowd {
         return crowd;
     }
 
+    /**
+     * The Last Day's whole city: the plan's own groups, window-shoppers and walkers near the avenue, then {@code extra}
+     * more spread over every block the day can reach (blocks {@code bx0..bx1} by {@code bz0..bz1}), so the side streets
+     * are lived in too: a pair talking halfway along each block's sidewalk, someone at a corner, someone walking round it.
+     */
+    public static VisionCrowd spawnCity(ServerLevel city, String tag, int size, int extra, Timing timing, int bx0, int bx1, int bz0, int bz1) {
+        VisionCrowd crowd = spawn(city, tag, size, timing, 0);
+        int made = crowd.people.size(), n = 0;
+        List<int[]> blocks = new ArrayList<>();
+        for (int bx = bx0; bx <= bx1; bx++) for (int bz = bz0; bz <= bz1; bz++) blocks.add(new int[] {bx, bz});
+        // Spread out first: one thing per block, round and round, until there are enough.
+        for (int round = 0; n < extra && round < 4; round++)
+            for (int b = 0; b < blocks.size() && n < extra; b++) {
+                int[] block = blocks.get(Math.floorMod(b * 7 + round * 3, blocks.size()));
+                int ox = CityGrid.originX(block[0]), oz = CityGrid.originZ(block[1]);
+                int kind = Math.floorMod(round + block[0] * 3 + block[1], 3);
+                // Halfway along one of the block's four sidewalks, or at one of its corners.
+                int side = Math.floorMod(round + block[0] + block[1] * 2, 4);
+                double along = 20.5 + (CityGrid.hash(block[0], block[1], round) % 7 - 3);
+                Vec3 at = switch (side) {
+                    case 0 -> new Vec3(ox + 9.5, CityGrid.STREET_Y + 1, oz + along);
+                    case 1 -> new Vec3(ox + 30.5, CityGrid.STREET_Y + 1, oz + along);
+                    case 2 -> new Vec3(ox + along, CityGrid.STREET_Y + 1, oz + 9.5);
+                    default -> new Vec3(ox + along, CityGrid.STREET_Y + 1, oz + 30.5);
+                };
+                if (kind == 0 && n + 2 <= extra) {
+                    List<Person> group = new ArrayList<>();
+                    for (int k = 0; k < 2; k++) {
+                        Vec3 spot = standable(city, at.add(side < 2 ? 0 : k * 1.4 - .7, 0, side < 2 ? k * 1.4 - .7 : 0));
+                        Person p = crowd.add(city, tag, made++, spot, Role.TALK, crowd.groups.size());
+                        if (p != null) group.add(p);
+                        n++;
+                    }
+                    if (group.size() > 1) crowd.groups.add(group);
+                } else if (kind == 1) {
+                    Person p = crowd.add(city, tag, made++, standable(city, at), Role.WALK, -1);
+                    if (p != null) { p.loop = block; p.leg = side; }
+                    n++;
+                } else {
+                    // Waiting at the corner for someone, for the lights, for nothing in particular.
+                    Vec3 corner = new Vec3(ox + (side % 2 == 0 ? 9.5 : 30.5), CityGrid.STREET_Y + 1, oz + (side < 2 ? 9.5 : 30.5));
+                    crowd.add(city, tag, made++, standable(city, corner), Role.BROWSE, -1);
+                    n++;
+                }
+            }
+        return crowd;
+    }
+
+    /** The nearest spot to {@code at} with a floor and room to stand, so nobody spawns inside a lamp post or a bench. */
+    static Vec3 standable(ServerLevel city, Vec3 at) {
+        for (int r = 0; r <= 2; r++)
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
+                    BlockPos feet = BlockPos.containing(at.x + dx, at.y, at.z + dz);
+                    if (city.getBlockState(feet).getCollisionShape(city, feet).isEmpty()
+                            && city.getBlockState(feet.above()).getCollisionShape(city, feet.above()).isEmpty()
+                            && !city.getBlockState(feet.below()).getCollisionShape(city, feet.below()).isEmpty())
+                        return new Vec3(feet.getX() + .5, feet.getY(), feet.getZ() + .5);
+                }
+        return at;
+    }
+
     /** The four corners of a block's sidewalk loop, one step in from the curb. */
     private Vec3 corner(int[] loop, int leg) {
         int ox = CityGrid.originX(loop[0]), oz = CityGrid.originZ(loop[1]) + shift;
@@ -341,7 +406,7 @@ public final class VisionCrowd {
                 }
             }
             case WALK -> {
-                int[] loop = LOOPS[i % LOOPS.length];
+                int[] loop = person.loop != null ? person.loop : LOOPS[i % LOOPS.length];
                 Vec3 target = corner(loop, person.leg);
                 if (body.position().distanceToSqr(target) < 3) { person.leg = (person.leg + 1) % 4; target = corner(loop, person.leg); }
                 brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.5F, 1));

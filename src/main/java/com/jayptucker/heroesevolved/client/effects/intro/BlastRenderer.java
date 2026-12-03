@@ -98,16 +98,19 @@ final class BlastRenderer {
             }
         }
         double gap = gap(t, distance);
+        // The Last Day's film keeps its cameras just ahead of the wall to watch it take people: the dust ahead of it is
+        // thinner there, or the people it's about to take are lost in brown before it reaches them.
+        boolean film = LastDayCinematic.playing();
         if (gap < 90) {
             // The air ahead of the wall is already full of dust.
-            float near = (float) Mth.clamp(1 - gap / 90, 0, 1);
-            end = Math.min(end, (float) (16 + Math.max(gap, 0) * 0.95));
-            start = Mth.lerp(near, start, 2);
+            float near = (float) Mth.clamp(1 - gap / 90, 0, 1) * (film ? 0.45F : 1);
+            end = Math.min(end, (float) ((film ? 46 : 16) + Math.max(gap, 0) * 0.95));
+            start = Mth.lerp(near, start, film ? 8 : 2);
             FOG[0] = Mth.lerp(near * 0.85F, FOG[0], 0.42F);
             FOG[1] = Mth.lerp(near * 0.85F, FOG[1], 0.33F);
             FOG[2] = Mth.lerp(near * 0.85F, FOG[2], 0.26F);
         }
-        dusty = gap < 90 ? (float) Mth.clamp(1 - gap / 90, 0, 1) : 0;
+        dusty = gap < 90 ? (float) Mth.clamp(1 - gap / 90, 0, 1) * (film ? 0.45F : 1) : 0;
         fogStart = start;
         fogEnd = Math.max(end, start + 1);
     }

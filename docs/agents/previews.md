@@ -102,6 +102,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Time shots to what the client has.** A cast reaches the client two or three ticks later (see "Photographing
   skills"). For a change that plays over time, shoot by its progress, not by tick (`ShapeshiftPreview.watch`).
 - To photograph what only one viewer sees (a foe's private piece), have the driver send that piece to the local player.
+- **People lying or sitting at street level** (the Last Day's family) took five passes to photograph. Stand the player
+  well away and behind the camera (beside the target they fill the frame, or the camera ends up inside their head); pick
+  the angle by raycasting a ring round the target for a clear line, as street trees and lamp posts block most fixed
+  angles (`ProloguePreview.view`); and hide the HUD for those shots on the client thread when the shot is scheduled
+  (`ProloguePreview.BARE`), because the chat box covers the lower third of the frame.
 
 ## One driver, one flag
 
@@ -321,6 +326,18 @@ Lessons:
 - **Start the clock only once photographs can be taken,** or every age is missed and the run never ends.
 - **Dress the player on the client alone,** then wait 30 ticks: crouching and a new item in the hand need real ticks. A
   signed-out player has no cape, so `PlayerInfo.skinLookup` is swapped by reflection for a skin that has one.
+- **Use the texture made for the arms you ask for.** Every default skin comes slim and wide; the preview once put the
+  slim texture on wide arms, which left a blank column down each arm: holes in first-person fists, and black stripes
+  when drawn solid. It now swaps `/slim/` and `/wide/` in the texture's path. Real players never have the mismatch.
+- **Helpers, so a power's rework needs no scripts of its own:** `sh tools/motion-strips.sh LABEL PREFIX...` shoots a
+  power's gestures standing and in first person in one call (`py -3 tools/pose-audit.py --names PREFIX` lists them);
+  `java tools/strip-frames.java STRIP OUT 11 2 4 6` cuts frames out of a strip at full size;
+  `py -3 tools/first-person-aim.py` says where a first-person arm lands on screen; and
+  `py -3 tools/motion-page.py SPEC.json OUT` builds the old-and-new page and its `files` map for publishing.
+- **`-Ptrace=GESTURE`** prints every frame's jump as a gesture starts and ends, with the limb that moved. Read the
+  "bigger with blending" line as (unblended start > blended start, unblended end > blended end) before chasing it.
+- **Keep the window's shape in first-person cells.** They were squashed to 400 by 232 from a 1100 by 800 window, which
+  flattened every arm's angle; they are 400 by 290 now.
 - **Vanilla's first-person hand rises on real ticks,** which a stepped clock outruns: call `itemInHandRenderer.tick()` once
   for each tick of the clock (it also gets its normal ticks, so its speed in the strip is only roughly right).
 

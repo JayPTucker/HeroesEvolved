@@ -105,6 +105,28 @@ public final class CryoChamberService {
         return true;
     }
 
+    /** Set on a player once they've found Guynorman's open pod and what he left in it. */
+    public static final String GUYNORMAN_NOTE = "heroesevolved_guynorman_note";
+
+    /**
+     * Walking up to Guynorman's pod in the bunker under spawn (the Last Day's neighbour, if a Last Day brought him down):
+     * it stands open, pushed out from inside long ago, and tucked into its frame is a photograph of him and Theresa with a
+     * few lines on the back, which they take. Once per player. True if they found it just now.
+     */
+    public static boolean noticeGuynorman(ServerPlayer player, BunkerData data) {
+        if (!data.built || data.guynorman < 0 || player.level() != player.getServer().overworld()
+                || player.getPersistentData().getBoolean(GUYNORMAN_NOTE)) return false;
+        Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(data.guynorman)));
+        double dx = player.getX() - pod.x, dz = player.getZ() - pod.z;
+        if (dx * dx + dz * dz > 9 || Math.abs(player.getY() - pod.y) > 2) return false;
+        player.getPersistentData().putBoolean(GUYNORMAN_NOTE, true);
+        player.sendSystemMessage(Component.translatable("cryochamber.heroesevolved.guynorman_note", data.guynorman + 1).withStyle(ChatFormatting.AQUA));
+        net.minecraft.world.item.ItemStack photo = BunkerLogs.guynormanPhoto();
+        if (!player.getInventory().add(photo)) player.drop(photo, false);
+        player.playNotifySound(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.1F);
+        return true;
+    }
+
     /** Seals {@code player} inside; {@code lockTicks} keeps the door shut even if they sneak. */
     public static void enter(ServerPlayer player, BlockPos base, int lockTicks) {
         ServerLevel level = player.serverLevel();

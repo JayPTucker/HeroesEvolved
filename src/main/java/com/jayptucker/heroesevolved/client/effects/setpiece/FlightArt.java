@@ -16,7 +16,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
 
 /** The same folds of compressed air, opening, tightening or streaming off the body. */
-final class FlightArt {
+public final class FlightArt {
     private static final float[] SHADOW = rgb(0x535A5A);
     private static final float[] VAPOR = rgb(0xD2D4CE);
     private static final float[] CORE = rgb(0xF6F4EC);
@@ -319,15 +319,32 @@ final class FlightArt {
             float clear = smooth(.85F, 2.6F, (float) c.camera().distanceTo(center));
             float phase = roll ? ClientFlightVisualState.rollProgress(id) * TWO_PI * ClientFlightVisualState.rollDirection(id) : time * .16F;
             float r = burst ? 1.12F : dive ? .52F : .77F;
-            arc(c, center.add(dir.scale(.7)), dir, r, .095F, phase, dive ? 5.6F : 3.9F, strength * Math.max(.23F, clear));
-            if (!minimal() && clear > .003F) {
-                Vec3 tail = center.subtract(dir.scale(.65));
-                float length = burst ? Math.min(20, (float) movement.length() * 2.2F) : 1.2F + 2.6F * speed;
-                for (int i = 0; i < 2; i++)
-                    spiral(c, tail, dir.scale(-1), length, .35F, r * 1.2F,
-                            phase + i * PI, roll ? 7.5F : 2.5F, .115F, strength * clear);
-            }
+            wake(c, center, dir, r, phase, dive ? 5.6F : 3.9F, burst ? Math.min(20, (float) movement.length() * 2.2F) : 1.2F + 2.6F * speed,
+                    roll ? 7.5F : 2.5F, strength, clear);
         }
+    }
+
+    /** A flyer's wake: the collar of air ahead of the body and the two folds streaming off it behind. */
+    private static void wake(Canvas c, Vec3 center, Vec3 dir, float r, float phase, float collar, float length, float turns,
+            float strength, float clear) {
+        arc(c, center.add(dir.scale(.7)), dir, r, .095F, phase, collar, strength * Math.max(.23F, clear));
+        if (!minimal() && clear > .003F) {
+            Vec3 tail = center.subtract(dir.scale(.65));
+            for (int i = 0; i < 2; i++)
+                spiral(c, tail, dir.scale(-1), length, .35F, r * 1.2F, phase + i * PI, turns, .115F, strength * clear);
+        }
+    }
+
+    /**
+     * Flight's own wake on a scripted flyer (a story actor, Peter in the Last Day), as a flying player wears it:
+     * {@code center} is the body's middle and {@code velocity} its travel in blocks a tick. Nothing below a crawl.
+     */
+    public static void scriptedWake(Canvas c, Vec3 center, Vec3 velocity, float time) {
+        if (c.solid() || velocity.lengthSqr() < .0004) return;
+        Vec3 dir = velocity.normalize();
+        float speed = (float) Mth.clamp(velocity.length() / .6, .1, 1);
+        float clear = smooth(.85F, 2.6F, (float) c.camera().distanceTo(center));
+        wake(c, center, dir, .77F, time * .16F, 3.9F, 1.4F + 4F * speed, 2.5F, .4F + .45F * speed, clear);
     }
 
     /**

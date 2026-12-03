@@ -96,8 +96,9 @@ public final class SonicSkills {
         SonicService.ring(p, target);
         SonicService.push(target, target.getDeltaMovement().add(aim.scale(1.1)).add(0, .15, 0));
         SonicService.addResonance(p, 4);
-        SonicGeometry.show(p.serverLevel(), Piece.SONIC_SHRIEK, SonicGeometry.mouth(p, 1), target.getBoundingBox().getCenter(), 1, p);
+        // Shown first, so the voice leaves the mouth where this gesture puts it.
         ArmPosePayload.show(p, ArmPose.SONIC_CUP, 14);
+        SonicGeometry.show(p.serverLevel(), Piece.SONIC_SHRIEK, SonicGeometry.mouth(p, 1), target.getBoundingBox().getCenter(), 1, p);
         SonicService.sound(p.serverLevel(), p.getEyePosition(), com.jayptucker.heroesevolved.sounds.ModSounds.SONIC_CRY.get(), 0.9F, 1.5F);
         SonicService.sound(p.serverLevel(), target.position(), SoundEvents.BELL_BLOCK, 0.8F, 2.0F);
         return true;
@@ -193,8 +194,9 @@ public final class SonicSkills {
             SonicService.ring(p, t);
         }
         if (wider) SonicService.breakNoteNear(p, point, half + 2.5);
-        SonicGeometry.show(level, Piece.SONIC_SHATTER, SonicGeometry.hand(p, 1, .6), point, half, p);
+        // Shown first, so the snap leaves the hand where this gesture puts it.
         ArmPosePayload.show(p, ArmPose.SONIC_SNAP, 12);
+        SonicGeometry.show(level, Piece.SONIC_SHATTER, SonicGeometry.hand(p, 1, .6), point, half, p);
         SonicService.sound(level, point, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2F, 1.5F);
         SonicService.sound(level, p.getEyePosition(), SoundEvents.NOTE_BLOCK_HAT.value(), 1.0F, 1.6F);
         return true;

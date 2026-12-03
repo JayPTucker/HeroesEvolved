@@ -144,14 +144,21 @@ public final class ModSounds {
 
     /** Story music (tools/generate-story-cues.py): sealed in a pod, 103 years later, the Helix Ward, and the waking. */
     public static final Supplier<SoundEvent> STORY_SEALED = story("story_sealed"), STORY_YEARS = story("story_years"),
-            STORY_WARD = story("story_ward"), STORY_WAKE_MUSIC = story("story_wake_music");
+            STORY_WARD = story("story_ward"), STORY_WAKE_MUSIC = story("story_wake_music"),
+            /** The Last Day's film, from its first frame into the dark after it (the user's own track). */
+            STORY_PETER = story("story_peter"),
+            /** The Last Day after the wave, from getting up in the street until the film (the user's own track). */
+            STORY_AFTER_BLAST = story("story_after_blast"),
+            /** The Last Day from the street doors opening until the wave (the user's own track). */
+            STORY_LEAVING = story("story_leaving"),
+            /** Exploring the bunker after waking, in the present (the user's own track; BunkerMusic). */
+            STORY_EXPLORING = story("story_exploring");
 
     /**
-     * The Last Day (tools/generate-lastday-music.py): the evening's music and the fight's layer over it (two stems of one
-     * loop, played together), the ringing in your ears after the wave, and the crash of every window bursting at once.
+     * The Last Day (tools/generate-lastday-music.py): the ringing in your ears after the wave, and the crash of every
+     * window bursting at once. (Its music is the user's own tracks: STORY_AFTER_BLAST and STORY_PETER.)
      */
-    public static final Supplier<SoundEvent> LASTDAY_EVENING = story("lastday_evening"), LASTDAY_RUN = story("lastday_run"),
-            LASTDAY_RINGING = story("lastday_ringing"), LASTDAY_SHATTER = story("lastday_shatter");
+    public static final Supplier<SoundEvent> LASTDAY_RINGING = story("lastday_ringing"), LASTDAY_SHATTER = story("lastday_shatter");
 
     private static Supplier<SoundEvent> story(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name)));

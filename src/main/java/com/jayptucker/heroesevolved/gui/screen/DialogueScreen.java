@@ -1,0 +1,349 @@
+package com.jayptucker.heroesevolved.gui.screen;
+
+import com.jayptucker.heroesevolved.network.DialoguePayload;
+import com.jayptucker.heroesevolved.network.DialogueReplyPayload;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * The dialogue box: a face-to-face conversation from story/dialogue/Dialogue, a page at a time. A wide parchment box
+ * along the bottom of the screen; the line types itself out on the left ({@link DialogueTiming}, the server's own
+ * pace) with a soft blip in the speaker's voice; on the right, their portrait (a live bust of them as they stand, or
+ * their face when they're lying or sitting) over a nameplate. When the line is typed a small arrow bobs: click, Space,
+ * Enter or the inventory key goes on (or finishes the typing first). A question lists its replies under it: click one,
+ * press its number, or move with the arrows and press Enter. Escape leaves the conversation. The game keeps running
+ * behind it; it never pauses.
+ */
+@net.neoforged.fml.common.EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
+public final class DialogueScreen extends Screen {
+    /** The box: a dark frame round warm parchment, ink-brown text. */
+    private static final int FRAME = 0xFF201A16, BEVEL = 0xFF7A6650, PAPER = 0xFFF1E8D4, PAPER_SHADE = 0xFFE4D7BC,
+            INK = 0xFF2C241D, SHOUT = 0xFF8E1F1A, NARRATION = 0xFF5D5045, ACCENT = 0xFF9A5B26, WELL = 0xFFD8CAAD,
+            WELL_TOP = 0xFFC9D6DA, PLATE = 0xFF2A2320, HOVER = 0xFFE2D1AE;
+    private static final int LINE = 12, ROW = 14, PORTRAIT = 72, PAD = 10;
+    /** Poses an actor stands upright in, for a bust; any other shows their face. */
+    private static final Set<StoryActorEntity.Pose> UPRIGHT = EnumSet.of(StoryActorEntity.Pose.IDLE, StoryActorEntity.Pose.WAVE,
+            StoryActorEntity.Pose.TALK, StoryActorEntity.Pose.STARTLE, StoryActorEntity.Pose.POINT, StoryActorEntity.Pose.PLEAD,
+            StoryActorEntity.Pose.WATCH, StoryActorEntity.Pose.REACH, StoryActorEntity.Pose.SHOVE, StoryActorEntity.Pose.AIM,
+            StoryActorEntity.Pose.GRIP, StoryActorEntity.Pose.HOVER, StoryActorEntity.Pose.WIND);
+    /**
+     * Speakers who exist only in a drawing (no entity in the level), by the negative id the server sends for them:
+     * the Last Day's Sylar ({@code LastDayArt}).
+     */
+    public static final java.util.Map<Integer, java.util.function.Supplier<Entity>> STAND_INS = new java.util.HashMap<>();
+
+    private DialoguePayload page;
+    private String text = "";
+    /** Ticks since the page arrived (fractions come from the frame's partial tick). */
+    private int age;
+    private boolean typedOut, waiting, closedByServer;
+    private int selected, blips;
+    private float shake;
+    /** What was last drawn, for the mouse. */
+    private int optionsX, optionsY, optionsW;
+
+    private DialogueScreen(DialoguePayload page) {
+        super(Component.translatable("dialogue.heroesevolved.title"));
+        show(page);
+    }
+
+    /** A page (or the end) from the server. */
+    public static void receive(DialoguePayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        if ((payload.flags() & DialoguePayload.CLOSE) != 0) {
+            if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) {
+                box.closedByServer = true;
+                mc.setScreen(null);
+            }
+            return;
+        }
+        if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) { box.show(payload); return; }
+        if (mc.screen instanceof DialogueScreen box) box.closedByServer = true;
+        mc.setScreen(new DialogueScreen(payload));
+    }
+
+    /** Whether a conversation's box is up (the HUD and previews ask). */
+    public static boolean open() { return Minecraft.getInstance().screen instanceof DialogueScreen; }
+
+    /**
+     * While the box is up, the other players in the scene aren't drawn: everyone listening stands on the same spot in front
+     * of the speaker, and would otherwise stand in each other's way.
+     */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void hidePlayers(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
+        if (open() && event.getEntity() != Minecraft.getInstance().player) event.setCanceled(true);
+    }
+
+    /** Chat stays out of the way while the box is up. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void hideChat(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+        if (event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT) && open()) event.setCanceled(true);
+    }
+
+    private void show(DialoguePayload payload) {
+        page = payload;
+        text = payload.text().getString();
+        age = 0;
+        blips = 0;
+        typedOut = text.isEmpty();
+        waiting = false;
+        selected = 0;
+        if ((payload.flags() & DialoguePayload.SHAKE) != 0) shake = 1;
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+
+    @Override public void tick() {
+        age++;
+        face();
+        shake *= 0.82F;
+        int shown = DialogueTiming.shown(text, age);
+        if (!typedOut && shown >= text.length()) typedOut = true;
+        // A blip every other letter, in the speaker's voice.
+        if (page.voice() > 0 && minecraft != null) {
+            int letters = 0;
+            for (int i = 0; i < Math.min(shown, text.length()); i++) if (Character.isLetterOrDigit(text.charAt(i))) letters++;
+            while (blips < letters / 2) {
+                blips++;
+                float pitch = page.voice() / 100F * (0.94F + (blips * 37 % 13) / 100F);
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT.value(), pitch,
+                        (page.flags() & DialoguePayload.SHOUT) != 0 ? 0.2F : 0.12F));
+            }
+        }
+    }
+
+    /** Eyes on whoever is speaking: the view turns to their face (narration leaves it where it is). */
+    private void face() {
+        if (minecraft == null || minecraft.player == null || minecraft.level == null || (page.flags() & DialoguePayload.NARRATION) != 0) return;
+        Entity speaker = page.speaker() < -1 ? standIn(page.speaker()) : minecraft.level.getEntity(page.speaker());
+        if (speaker == null || speaker == minecraft.player) return;
+        net.minecraft.world.phys.Vec3 look = speaker.getEyePosition().subtract(minecraft.player.getEyePosition());
+        if (look.lengthSqr() < 0.01) return;
+        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+        float k = age < 3 ? 1 : 0.35F;
+        minecraft.player.setYRot(minecraft.player.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - minecraft.player.getYRot()) * k);
+        minecraft.player.setXRot(minecraft.player.getXRot() + (pitch - minecraft.player.getXRot()) * k);
+        minecraft.player.setYHeadRot(minecraft.player.getYRot());
+    }
+
+    // ------------------------------------------------------------------
+    // Input
+    // ------------------------------------------------------------------
+
+    /** The main button: finish typing, else pick the highlighted reply, else go on. */
+    private void act() {
+        if (waiting) return;
+        if (!typedOut) { finishTyping(); return; }
+        if (!page.options().isEmpty()) { choose(selected); return; }
+        if ((page.flags() & DialoguePayload.HELD) != 0) return;
+        send(Dialogue.CONTINUE);
+    }
+
+    private void finishTyping() {
+        typedOut = true;
+        age = DialogueTiming.ticks(text) + 1;
+    }
+
+    private void choose(int k) {
+        if (waiting || !typedOut || k < 0 || k >= page.options().size()) return;
+        selected = k;
+        send(k);
+    }
+
+    private void send(int choice) {
+        waiting = true;
+        PacketDistributor.sendToServer(new DialogueReplyPayload(page.talk(), page.page(), choice));
+    }
+
+    @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
+        if (key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER
+                || minecraft != null && minecraft.options.keyInventory.matches(key, scan)) { act(); return true; }
+        int n = page.options().size();
+        if (n > 0 && typedOut) {
+            if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_W) { selected = (selected + n - 1) % n; return true; }
+            if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_S) { selected = (selected + 1) % n; return true; }
+            if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + n) { choose(key - GLFW.GLFW_KEY_1); return true; }
+        }
+        return true;
+    }
+
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        int hovered = hovered(x, y);
+        if (hovered >= 0) choose(hovered);
+        else act();
+        return true;
+    }
+
+    @Override public void mouseMoved(double x, double y) {
+        int hovered = hovered(x, y);
+        if (hovered >= 0) selected = hovered;
+    }
+
+    private int hovered(double x, double y) {
+        if (!typedOut || page.options().isEmpty() || x < optionsX || x >= optionsX + optionsW || y < optionsY) return -1;
+        int k = (int) ((y - optionsY) / ROW);
+        return k < page.options().size() ? k : -1;
+    }
+
+    /** Escape: leave the conversation. */
+    @Override public void onClose() {
+        if (!closedByServer) PacketDistributor.sendToServer(new DialogueReplyPayload(page.talk(), page.page(), Dialogue.SKIP));
+        closedByServer = true;
+        super.onClose();
+    }
+
+    /** Replaced by another screen (death, a menu): the conversation is left. */
+    @Override public void removed() {
+        if (!closedByServer) PacketDistributor.sendToServer(new DialogueReplyPayload(page.talk(), page.page(), Dialogue.SKIP));
+        closedByServer = true;
+        super.removed();
+    }
+
+    // ------------------------------------------------------------------
+    // Drawing
+    // ------------------------------------------------------------------
+
+    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        // No blur and no dimming: the world goes on behind. Just a shadow along the bottom to seat the box.
+        g.fillGradient(0, height - 150, width, height, 0x00000000, 0x55000000);
+    }
+
+    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        renderBackground(g, mouseX, mouseY, partial);
+        boolean narration = (page.flags() & DialoguePayload.NARRATION) != 0;
+        boolean shout = (page.flags() & DialoguePayload.SHOUT) != 0;
+        Entity speaker = narration || minecraft == null || minecraft.level == null ? null
+                : page.speaker() < -1 ? standIn(page.speaker()) : minecraft.level.getEntity(page.speaker());
+        boolean portrait = !narration;
+        int boxW = Math.min(width - 16, 460);
+        int panel = portrait ? PORTRAIT + 12 : 0;
+        int textW = boxW - PAD * 2 - panel;
+        Style style = Style.EMPTY.withBold(shout).withItalic(narration);
+        List<String> lines = new ArrayList<>();
+        for (FormattedText line : font.getSplitter().splitLines(text, textW, style)) lines.add(line.getString());
+        List<Component> options = page.options();
+        int optionsH = typedOut && !options.isEmpty() ? 6 + options.size() * ROW : 0;
+        int boxH = Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16);
+        float jolt = shake * 5;
+        int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
+        int boxY = height - 8 - boxH + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
+
+        // The frame: a dark rim, a bevel, the parchment with a lighter top edge.
+        g.fill(boxX - 3, boxY - 3, boxX + boxW + 3, boxY + boxH + 3, FRAME);
+        g.fill(boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1, BEVEL);
+        g.fill(boxX, boxY, boxX + boxW, boxY + boxH, PAPER);
+        g.fill(boxX, boxY + boxH - 3, boxX + boxW, boxY + boxH, PAPER_SHADE);
+        g.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFFFBF5E8);
+
+        // The line, typed out: whole words wrap from the start, so nothing jumps as it types.
+        int shown = typedOut ? Integer.MAX_VALUE : DialogueTiming.shown(text, age + partial);
+        int color = narration ? NARRATION : shout ? SHOUT : INK;
+        int tx = boxX + PAD, ty = boxY + PAD;
+        for (String line : lines) {
+            if (shown <= 0) break;
+            String part = line.length() <= shown ? line : line.substring(0, shown);
+            g.drawString(font, Component.literal(part).withStyle(style), tx, ty, color, false);
+            shown -= line.length();
+            // The wrap swallowed the space between lines.
+            if (shown > 0) shown -= 1;
+            ty += LINE;
+        }
+
+        // The replies, once the question is typed.
+        optionsX = tx;
+        optionsW = textW;
+        optionsY = boxY + PAD + lines.size() * LINE + 6;
+        if (typedOut && !options.isEmpty()) {
+            for (int k = 0; k < options.size(); k++) {
+                int ry = optionsY + k * ROW;
+                boolean on = k == selected;
+                if (on) g.fill(tx - 4, ry - 2, tx + textW, ry + ROW - 3, HOVER);
+                g.drawString(font, (k + 1) + ".", tx + 10, ry, on ? ACCENT : NARRATION, false);
+                if (on) arrowRight(g, tx, ry + 1);
+                g.drawString(font, options.get(k), tx + 24, ry, INK, false);
+            }
+        } else if (typedOut && !waiting && (page.flags() & DialoguePayload.HELD) == 0) {
+            // Go on: a small arrow bobbing in the corner.
+            int bob = Math.round((float) Math.sin((age + partial) * 0.35) * 1.5F);
+            arrowDown(g, boxX + boxW - panel - PAD - 8, boxY + boxH - 12 + bob);
+        }
+
+        if (portrait) portrait(g, speaker, boxX + boxW - PAD - PORTRAIT, boxY + 9, partial);
+
+        // How to use it, just above the box.
+        String help = !options.isEmpty() && typedOut ? I18n("dialogue.heroesevolved.help_choose") : I18n("dialogue.heroesevolved.help");
+        g.drawString(font, help, boxX + boxW - font.width(help), boxY - 14, 0xFFE9E0CF, true);
+    }
+
+    private static String I18n(String key) { return Component.translatable(key).getString(); }
+
+    private static Entity standIn(int id) {
+        var source = STAND_INS.get(id);
+        return source == null ? null : source.get();
+    }
+
+    /** The speaker's portrait, framed, with their nameplate under it. */
+    private void portrait(GuiGraphics g, Entity speaker, int x, int y, float partial) {
+        g.fill(x - 2, y - 2, x + PORTRAIT + 2, y + PORTRAIT + 2, BEVEL);
+        g.fillGradient(x, y, x + PORTRAIT, y + PORTRAIT, WELL_TOP, WELL);
+        if (speaker instanceof LivingEntity living) {
+            boolean upright = !(speaker instanceof StoryActorEntity actor) || UPRIGHT.contains(actor.pose()) && !actor.isPassenger();
+            if (upright && living.getPose() == net.minecraft.world.entity.Pose.STANDING) {
+                // A bust: framed on the shoulders and head, turned a little toward the box.
+                InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + PORTRAIT, y + PORTRAIT, 54, 0.52F,
+                        x + PORTRAIT * 0.5F - 26, y + PORTRAIT * 0.32F, living);
+            } else face(g, speaker, x + 8, y + 8, PORTRAIT - 16);
+        }
+        // The nameplate.
+        int py = y + PORTRAIT + 5;
+        g.fill(x - 2, py - 1, x + PORTRAIT + 2, py + 14, BEVEL);
+        g.fill(x - 1, py, x + PORTRAIT + 1, py + 13, PLATE);
+        Component name = page.name();
+        int nameColor = name.getStyle().getColor() != null ? 0xFF000000 | name.getStyle().getColor().getValue() : 0xFFF1E8D4;
+        g.drawString(font, name.getString(), x + (PORTRAIT - font.width(name.getString())) / 2, py + 3, nameColor, true);
+    }
+
+    /** Their face from their skin, scaled up square: for when they're lying, sitting or held. */
+    private void face(GuiGraphics g, Entity speaker, int x, int y, int size) {
+        if (minecraft == null) return;
+        ResourceLocation skin = minecraft.getEntityRenderDispatcher().getRenderer(speaker).getTextureLocation(speaker);
+        g.blit(skin, x, y, size, size, 8, 8, 8, 8, 64, 64);
+        g.blit(skin, x, y, size, size, 40, 8, 8, 8, 64, 64);
+    }
+
+    private static void arrowDown(GuiGraphics g, int x, int y) {
+        for (int r = 0; r < 4; r++) g.fill(x + r, y + r, x + 7 - r, y + r + 1, ACCENT);
+    }
+
+    private static void arrowRight(GuiGraphics g, int x, int y) {
+        for (int r = 0; r < 4; r++) g.fill(x + r, y + r, x + r + 1, y + 7 - r, ACCENT);
+    }
+
+    /** For previews: the page showing, whether it's typed out, and a press of the main button. */
+    public static String showing() { return Minecraft.getInstance().screen instanceof DialogueScreen box ? box.text : null; }
+    public static boolean typed() { return Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut; }
+    public static void press() { if (Minecraft.getInstance().screen instanceof DialogueScreen box) box.act(); }
+    public static void pick(int k) { if (Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut) box.selected = k; }
+}

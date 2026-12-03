@@ -4,6 +4,31 @@ Follow-ups, wave deflection and the interaction tree (`quake/`, `QuakeArt`, `Qua
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How her body moves (the pilot for the rig, November 2026)
+
+Quake was the first power reworked on the shared rig (the animation skill), so her 21 gestures are the example to copy.
+
+- **`quake/QuakeMotion`** holds each body as `motion/Beats` and names the beats both sides share (`THRUST`, `KNOCKED`,
+  `SLAM`, `COILED`, `STRUCK`, `STOMPED`...). `PowerArmPoses` and `FirstPersonArmGeometry` time her arms from the same
+  constants, and the ones that are server timings come from them (`QuakeGeometry.LANCE_DELAY`,
+  `QuakeFinishers.FAULT_STOMP`), so changing a delay moves the body with it.
+- **Only the Seismic Lance winds up,** because only it lands later than the key press. Everything else snaps past its
+  pose on the press, and the drama is in the knock-back and the brace.
+- **Where effects leave:** `QuakeGeometry.palm` (one palm) and `palms` (between both, for the beam) start at
+  `BodyAnchors`, and every server path shows the gesture *before* it sends the effect, so the anchor reads the new
+  bend. `QuakeKit.hand` (Strain lines) uses `palm`, and the fracture cracks follow the drawn arms
+  (`client/effects/QuakeFractures`).
+- **Who else shows her gestures:** her Ultimates (`QuakeUltimates`: `QUAKE_CLENCH`) and finishers (Counterbeat:
+  `QUAKE_TOUCH`; Fault Line: `QUAKE_ROOT`). Telekinesis's Crush used to borrow `QUAKE_CLENCH` and has its own
+  `KINETIC_CLENCH` now, so it doesn't fold like her.
+- **Tremor Sense's palm on the ground** (`QUAKE_FEEL`) is only ever shown crouching, and its fold is set for that;
+  `QuakeKit.tickStillness` clears it the moment she stands or moves.
+- **First person aims with pitch and yaw only** (the animation skill's rig.md, "First-person hands"): her palms and
+  beam used to lie across the view because a roll swung the arm 50° to 62° out to the side. Punches and blasts drive
+  straight out about 10° inward, the slams end with the fist at the bottom edge, and the other hand braces low.
+- **Strips:** `./gradlew runClient --init-script tools/motion-preview.init.gradle -Pgestures=QUAKE_PALM,...`, with
+  `-Plook=crouch` for the three ground moves (Fault Line, the aftershock, Tremor Sense) and `-Plook=first` for her hands.
+
 ## Reusable patterns from the Quake rework
 
 Quake (`quake/`, new art in `client/effects/setpiece/QuakeArt`) was reworked in November 2026: free follow-ups on four

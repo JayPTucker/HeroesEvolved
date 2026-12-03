@@ -77,6 +77,8 @@ final class JadeClient {
     /** Jade's ray-trace callback: swaps what it found for what this client actually sees there. */
     private static Accessor<?> seen(HitResult hit, Accessor<?> accessor, Accessor<?> original) {
         if (rayBroken) return accessor;
+        // A cutscene on screen (the Last Day's ending): no tooltip over the film.
+        if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()) return null;
         try {
             Minecraft mc = Minecraft.getInstance();
             Player viewer = mc.player;

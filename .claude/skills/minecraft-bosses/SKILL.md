@@ -297,7 +297,7 @@ numbers as constants at the top of its entity class and in its doc.
   Its `Music/Gameplay Score` pieces each come in Exploration, Combat and Stealth states built from shared stems: the
   model for a boss's phase loops. `Music/Stingers and Transitions` is the model for phase changes, `Music/Short Music
   Cues` for the death scene's last chord. The reference sets mood, instruments, tempo and structure; never copy a melody
-  or put any of its audio in the mod. The one in-game track the user rates is the Last Day's `lastday_evening`; the
+  or put any of its audio in the mod. The Last Day is now scored with the user's own recorded tracks; the
   current boss themes (Sylar, the Wither, the End) are synthesized and waiting to be replaced.
 - **One loop per phase**, cut so they share a tempo and key; change on the next bar at a phase change, with a short
   stinger. The death scene ends the music on a last chord, then silence.

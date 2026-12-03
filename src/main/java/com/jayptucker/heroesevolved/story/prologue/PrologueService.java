@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.story.prologue;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
-import com.jayptucker.heroesevolved.company.Tranquilizer;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.effects.SpeechBubble;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -29,6 +28,7 @@ import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.time.intro.VisionCrowd;
 import com.jayptucker.heroesevolved.time.intro.city.Apartments;
 import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
+import com.jayptucker.heroesevolved.time.intro.city.Market;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
@@ -47,7 +47,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -78,13 +77,18 @@ import java.util.UUID;
  *   sent for groceries at the City Market, up the avenue: the thread of light leads in at its door to the checkout
  *   counter, then back out front. Twenty seconds after the last of you has been to the counter, the light appears (or
  *   when the evening's time is up). Wooden doors open and shut by hand all day ({@link #useDoor}).</li>
- *   <li><b>The light.</b> Far up the avenue, a man begins to glow. Sirens. Primatech opens its doors and its agents wave
- *   people in. Get down the stair in the lobby, through the vault, before the light grows too bright: it surges, again and again, but you
- *   never see it go. Whoever is still out when time runs out is darted by an agent and carried down.</li>
- *   <li><b>The safe house.</b> The stasis bunker under Primatech, the same one you will wake in. Noah Bennet seals his
- *   daughter in Pod 14 while she begs to go and help, then turns to you: this is for your own good. A stun gun.</li>
- *   <li><b>The pods.</b> You come to sealed in your own pod. Screaming far above, the ground shaking, one terrible blow,
- *   silence. The pod hums on, frost creeps across your sight, and it all goes black. <i>103 years later...</i></li>
+ *   <li><b>The light.</b> Far up the avenue, a man begins to glow, and the wave throws everyone down. Guynorman is pinned
+ *   under the market's front; Theresa is dead up the avenue; Sylar may take someone on the way back; Peter and Sylar
+ *   fight over the city ({@link LastDayFight}, {@link LastDaySnatch}).</li>
+ *   <li><b>The breach.</b> Once the fight is over, Peter throws the stone off Guynorman and tears a breach open into the
+ *   stasis hall under Primatech ({@link LastDayBreach}). Carry him and whoever else is trapped through it. When time is
+ *   up the breach takes whoever is still out.</li>
+ *   <li><b>The cinematic.</b> Once the last of you is through, about a minute: Ted goes off, Peter holds the blast in
+ *   slowed time, Sylar runs him through, time comes back and the blast bursts through the closing breach; the view goes
+ *   to your own eyes as it comes down the hall at you, throws you into the wall behind and knocks you out
+ *   ({@link LastDayFinale}, drawn by {@code client/effects/intro/LastDayCinematic}).</li>
+ *   <li><b>The pods.</b> Out cold, you're sealed in your own pod without ever seeing it: the dark holds over a few bars
+ *   of music, then <i>103 years later...</i></li>
  * </ol>
  * Then the bunker under spawn wakes you, in the pod with the same number ({@link BunkerService#handOff}). One of a group
  * may be drawn for the sealed Helix Ward instead ({@link HelixWard}): carried to its private pod and dosed.
@@ -97,16 +101,11 @@ public final class PrologueService {
     public static final Vec3 ENTRANCE = new Vec3(CityGrid.SHAFT_X + .5, CityGrid.STREET_Y + .5, 105.5);
     /** Members above ground stay in the southern city, as the Time vision's visitors once did, with the south blocks open. */
     public static final int ROAM_X0 = -92, ROAM_X1 = 96, ROAM_Z0 = -4, ROAM_Z1 = 126;
-    /** Claire, below, while the others come down: Peter is up there with Ted, and he's her uncle. Each said once. */
-    static final String[] CLAIRE_PLEAS = {
-            "Dad, that's Peter up there. He's trying to stop it on his own!",
-            "I can help Peter. He'll die if I'm not there!",
-            "He's my uncle, Dad. He's family. You can't just leave him!"};
-
     /** Pod 14: Claire's. */
     public static final int CLAIRE = NightThreeBunker.CLAIRE;
 
-    enum Phase { APARTMENT, EVENING, LIGHT, SAFE_HOUSE, NOAH, PODS }
+    /** CINEMATIC: the last of them is through Peter's breach, and the ending plays (LastDayFinale). */
+    enum Phase { APARTMENT, EVENING, LIGHT, CINEMATIC, PODS }
 
     static final class Member {
         final UUID id;
@@ -115,7 +114,7 @@ public final class PrologueService {
         boolean ready, prompted, inside, stowed, shot, shopped;
         /** The instruction line they were last given (a TimeIntroPayload stage), so it's sent only when it changes. */
         int hint = -1;
-        int dartedAt = -1, pod = -1;
+        int pod = -1;
         Member(UUID id, int unit) { this.id = id; this.unit = unit; }
     }
 
@@ -130,6 +129,12 @@ public final class PrologueService {
         final int run = PrologueTimeline.run(20 * HeroesEvolvedConfig.COMMON.prologueRunSeconds.get());
         /** Ticks since the light appeared (-1 before it), whatever phase the day is in, and the evening clock it came at. */
         int sinceLight = -1, lightClock;
+        /** Ticks someone spent in a conversation after the wave: the deadline waits that much longer for them. */
+        int grace;
+        /** Sylar breaking off from the fight to take someone running back to Guynorman (LastDaySnatch); null before the light. */
+        LastDaySnatch snatch;
+        /** Peter freeing Guynorman, his breach into the hall, and the cinematic (LastDayBreach); null before the light. */
+        LastDayBreach breach;
         /** The fight's facades, the people the rubble catches, the wave, the thread of light, and what the day broke. */
         LastDayFight.Facades facades = LastDayFight.Facades.GUESS;
         LastDayRescue rescue;
@@ -140,21 +145,20 @@ public final class PrologueService {
         final LastDayDamage damage = new LastDayDamage();
         /** Odessa's people who come down Primatech's stair after the sirens: into the hall, shut out, then the pods. */
         final LastDayShelter shelter = new LastDayShelter();
+        /** Guynorman, the neighbour at the market, and his wife Theresa. */
+        LastDayFamily family;
+        /** Someone has stepped out of the market to look, and the day has jumped to the wave. */
+        boolean looked;
+        /** What the fight has done to the street once each: the crash, the crater. */
+        boolean crashed, cratered;
         /** The agents have drawn their guns; the sirens have started; the vault stands open. */
         boolean drawn, sirens, vaultOpen;
         VisionCrowd crowd;
         StoryActorEntity noah, claire;
         final List<CompanyAgentEntity> agents = new ArrayList<>();
         final List<Bubble> bubbles = new ArrayList<>();
-        /** Who is to be stunned, by whom, and when the last shot was fired. */
-        final List<Tase> tases = new ArrayList<>();
-        int nextShot;
-        /** How far the farthest shooter stood from whoever they stunned: tests check they walked up first. */
-        double firedFrom = -1;
         /** The stasis hall's lights as they were when the blow came, for the flicker. */
         final Map<BlockPos, BlockState> lamps = new java.util.HashMap<>();
-        /** Claire's pleas while people come down: how many she has made, and when the next may come. */
-        int pleas, nextPlea;
         /** The vault at the foot of the stair has shut behind the last of them, and the safe house's age when it did. */
         boolean sealed;
         int sealedAt = -1;
@@ -224,6 +228,9 @@ public final class PrologueService {
         }
     }
 
+    /** How many more of Odessa's people the Last Day puts on the side streets, beyond the avenue's own crowd. */
+    public static final int EXTRA_CROWD = 44;
+
     /** Who arrives late, after the doors open, still has an evening to live if this much of it is left. */
     static final int LATE_JOIN_TICKS = 20 * 40;
 
@@ -259,11 +266,36 @@ public final class PrologueService {
         return run != null && run.rescue != null && run.members.containsKey(player.getUUID()) && run.rescue.breakable(pos);
     }
 
-    /** Whether {@code target} is one of the people the rubble caught. */
+    /** A member's break was refused: on the stone over Guynorman it won't move, and he tells them to stop. */
+    public static void refused(ServerPlayer player, BlockPos pos) {
+        if (run == null || run.family == null || !run.members.containsKey(player.getUUID()) || !run.family.heavy(pos)) return;
+        run.family.tried(player, listeners(player.getServer(), run));
+    }
+
+    /** Whether {@code target} is one of the people the rubble caught, or Guynorman once he's free of the stone. */
     public static boolean isVictim(Entity target) {
-        if (run == null || run.rescue == null) return false;
+        if (run == null) return false;
+        if (run.family != null && run.family.guy == target && run.family.freed) return true;
+        if (run.rescue == null) return false;
         for (LastDayRescue.Victim v : run.rescue.victims) if (v.body == target) return true;
         return false;
+    }
+
+    /** {@code /lastday reply <1-3>}: a member answers Guynorman's "Doing all right?" (as the box's buttons do). */
+    public static void reply(ServerPlayer player, int pick) {
+        if (run == null || run.family == null || !run.members.containsKey(player.getUUID()) || run.phase != Phase.EVENING) return;
+        run.family.reply(player, pick);
+    }
+
+    /**
+     * A member right-clicks Guynorman: a word face to face in the dialogue box, when there's one to have (his hello in the
+     * evening, his plea under the slab, asking after Theresa). True if a conversation began.
+     */
+    public static boolean talk(ServerPlayer player, net.minecraft.world.entity.Entity target) {
+        if (run == null || run.family == null || !run.members.containsKey(player.getUUID())) return false;
+        Run current = run;
+        return run.family.talk(player, target, listeners(player.getServer(), run),
+                p -> current.wave != null && current.wave.downNow(p, current.sinceLight), run.phase != Phase.EVENING);
     }
 
     /**
@@ -273,6 +305,8 @@ public final class PrologueService {
     public static boolean lift(ServerPlayer player, Vec3 near) {
         if (run == null || run.rescue == null || !run.members.containsKey(player.getUUID()) || !player.isShiftKeyDown()
                 || com.jayptucker.heroesevolved.entity.EntityCarryService.isCarrying(player)) return false;
+        // Guynorman, once Peter has taken the stone off him: he can't walk.
+        if (run.family != null && run.family.lift(player, near)) return true;
         LastDayRescue.Victim free = run.rescue.near(near, 2.5, LastDayRescue.State.FREE);
         if (free != null && player.position().distanceToSqr(free.body.position()) <= 4.5 * 4.5) {
             if (run.rescue.lift(player, free)) return true;
@@ -473,16 +507,15 @@ public final class PrologueService {
             bubble.display.discard();
             return true;
         });
-        if (current.crowd != null && current.phase.ordinal() <= Phase.SAFE_HOUSE.ordinal())
+        if (current.crowd != null && current.phase.ordinal() <= Phase.CINEMATIC.ordinal())
             current.crowd.tick(city, current.clock, aboveGround(server, current), TAG);
-        if (current.phase.ordinal() >= Phase.LIGHT.ordinal() && current.phase.ordinal() <= Phase.NOAH.ordinal())
+        if (current.phase.ordinal() >= Phase.LIGHT.ordinal() && current.phase.ordinal() <= Phase.CINEMATIC.ordinal())
             current.shelter.tick(city, current.guide, vaultGoal(), hallGoal(), current.vaultOpen && !current.sealed, listeners(server, current));
         switch (current.phase) {
             case APARTMENT -> apartment(server, city, current);
             case EVENING -> evening(server, city, current);
             case LIGHT -> light(server, city, current);
-            case SAFE_HOUSE -> safeHouse(server, city, current);
-            case NOAH -> noah(server, city, current);
+            case CINEMATIC -> cinematic(server, city, current);
             case PODS -> pods(server, city, current);
         }
     }
@@ -589,38 +622,62 @@ public final class PrologueService {
     }
 
     /**
-     * Where a member's thread leads once the light is up: nowhere while they watch and while they're down; then to the
-     * nearest person still under the rubble, or freed and waiting to be lifted; with someone in their arms, or nobody
-     * left to help, to Primatech's stair and down it; and below, to the hall.
+     * Where a member's thread leads once the light is up: nowhere while they watch and while they're down; out of the
+     * market's door to look; then to Guynorman under the slab, up the avenue to Theresa, back to him, to whoever else is
+     * trapped or waiting to be lifted, and once Peter's breach is open, through it. Below, nowhere: they wait.
      */
     private static LastDayGuide.Goal lightGoal(Run current, ServerPlayer player, Member member) {
         int t = current.sinceLight;
-        if (member.dartedAt >= 0 || member.stowed) return null;
-        if (member.inside) return inHall(player, LastDayData.origin()) ? null : hallGoal();
+        if (member.stowed || member.inside) return null;
         if (current.wave.downNow(player, t)) return null;
+        // Before the wave: out of the market's door, to see what that was.
+        if (!current.wave.reached(player)) return current.family != null && Market.inside(player.position()) && current.family.outThere()
+                ? street(Market.front().add(-2.5, 0, 0)) : null;
         LastDayRescue rescue = current.rescue;
-        boolean carrying = rescue != null && rescue.carrying(player);
-        if (!carrying && rescue != null && t >= LastDayFight.pinnedAt(0)) {
+        LastDayFamily family = current.family;
+        LastDayBreach breach = current.breach;
+        boolean open = breach != null && breach.open(t);
+        Vec3 mouth = breach != null && breach.rescue.on() ? breach.rescue.entry() : null;
+        boolean carrying = rescue != null && rescue.carrying(player) || family != null && family.carrying(player);
+        if (carrying) return open ? street(mouth) : family != null ? street(family.beside(family.pinned)) : null;
+        if (family != null) {
+            if (family.calling()) return street(family.beside(family.pinned));
+            if (family.seeking()) return street(family.beside(family.mother));
+            if (family.returning()) return street(family.beside(family.pinned));
+            if (family.waiting() && family.guy != null) return street(family.beside(family.guy.position()));
+        }
+        if (rescue != null && fight(current) >= LastDayFight.pinnedAt(0)) {
             LastDayRescue.Victim trapped = rescue.nearestPinned(player.position());
             if (trapped == null) trapped = rescue.nearestFree(player.position());
             if (trapped != null) return street(trapped.spot);
         }
-        if (t < PrologueTimeline.SHELTER && !carrying) return null;
-        return onStair(player) ? vaultGoal() : stairHead();
+        return open ? street(mouth) : null;
     }
 
     /**
-     * What the line tells a member to do once they're up after the wave: dig out whoever is trapped (or lift whoever is
-     * free), carry them down, or just get to the stair once it's open. -1 for nothing new.
+     * What the line tells a member to do once they're up after the wave: get to Guynorman, find Theresa, go back to him,
+     * stay with him, lift him, dig out or lift whoever else is trapped, carry them through the breach. -1 for nothing new.
      */
     private static int lightHint(Run current, ServerPlayer player, Member member) {
         int t = current.sinceLight;
-        if (member.inside || member.dartedAt >= 0 || member.stowed || !current.wave.reached(player) || current.wave.downNow(player, t)) return -1;
+        LastDayFamily family = current.family;
+        if (!current.wave.reached(player) && !member.inside && family != null && family.outThere() && Market.inside(player.position()))
+            return TimeIntroPayload.PROLOGUE_OUTSIDE;
+        if (member.inside || member.stowed || !current.wave.reached(player) || current.wave.downNow(player, t)) return -1;
         LastDayRescue rescue = current.rescue;
+        boolean open = current.breach != null && current.breach.open(t);
+        if (family != null && family.carrying(player)) return TimeIntroPayload.PROLOGUE_BREACH_CARRY;
         if (rescue != null && rescue.carrying(player)) return TimeIntroPayload.PROLOGUE_CARRYING;
+        if (family != null) {
+            if (family.calling()) return TimeIntroPayload.PROLOGUE_GUYNORMAN;
+            if (family.seeking()) return TimeIntroPayload.PROLOGUE_FAMILY;
+            if (family.returning())
+                return family.told && player.position().distanceToSqr(family.pinned) < 8 * 8 ? TimeIntroPayload.PROLOGUE_STAY : TimeIntroPayload.PROLOGUE_BACK;
+            if (family.waiting()) return TimeIntroPayload.PROLOGUE_LIFT_GUY;
+        }
         if (rescue != null && rescue.nearestPinned(player.position()) != null) return TimeIntroPayload.PROLOGUE_DIG;
         if (rescue != null && rescue.nearestFree(player.position()) != null) return TimeIntroPayload.PROLOGUE_LIFT;
-        return t >= PrologueTimeline.SHELTER ? TimeIntroPayload.PROLOGUE_GO : -1;
+        return open ? TimeIntroPayload.PROLOGUE_BREACH : -1;
     }
 
     /** Sends a member a new instruction line, if it changed. */
@@ -639,8 +696,9 @@ public final class PrologueService {
         doors(city, Apartments.frontDoors(), true);
         // The doors opened: the way out of the Arms is new.
         current.guide.forget();
-        current.crowd = VisionCrowd.spawn(city, TAG, TimeIntroService.CROWD_SIZE, new VisionCrowd.Timing(current.evening,
-                current.evening + PrologueTimeline.SIRENS, Integer.MAX_VALUE, (int) ENTRANCE.z - 4, ROAM_Z0), 0);
+        // Odessa's evening: the avenue's people, and more on every street round it out to the edge of where the day goes.
+        current.crowd = VisionCrowd.spawnCity(city, TAG, TimeIntroService.CROWD_SIZE, EXTRA_CROWD, new VisionCrowd.Timing(current.evening,
+                current.evening + PrologueTimeline.SIRENS, Integer.MAX_VALUE, (int) ENTRANCE.z - 4, ROAM_Z0), 1, 6, 4, 7);
         // An ordinary evening goes at an ordinary pace: fewer conversations, with pauses between lines.
         if (current.crowd != null) current.crowd.calm();
         // When the sirens go, Odessa's people run for Primatech too: in through its doors and down the stair.
@@ -649,6 +707,8 @@ public final class PrologueService {
                 current.shelter::take);
         // The Company's men on Primatech's door: "Guards on every door at Primatech." "For a paper company?"
         for (double dx : new double[] {-2.5, 2.5}) agent(city, ENTRANCE.add(dx, 0, 0), 180);
+        // A neighbour from the Arms, out front of the City Market, looking over the produce.
+        if (current.family == null) current.family = LastDayFamily.start(city, current.damage, TAG);
         forEach(server, current, (player, member) -> {
             cue(player, TimeIntroPayload.PROLOGUE_EVENING);
             player.playNotifySound(SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.6F, 1);
@@ -657,21 +717,29 @@ public final class PrologueService {
 
     private static void evening(MinecraftServer server, ServerLevel city, Run current) {
         // The errand: groceries from the City Market. The thread of light shows everyone the way up the avenue, in at the
-        // door and down to the checkout counter, then back out front to wait; when the last of them has been to the counter,
-        // the light comes twenty seconds later.
+        // door and down to the checkout counter. Guynorman says hello on the way in, and is telling them about the
+        // fireworks Theresa was promised when the light comes.
         if (current.age % 10 == 0) {
-            Vec3 checkout = com.jayptucker.heroesevolved.time.intro.city.Market.checkout();
-            Vec3 outFront = com.jayptucker.heroesevolved.time.intro.city.Market.beacon().add(0, 1, 0);
+            Vec3 checkout = Market.checkout();
+            LastDayFamily family = current.family;
+            // Until he's talked with them, the thread ends in front of him; standing there is at the counter, too.
+            Vec3 goal = family != null && !family.talked ? family.stage() : checkout;
             forEach(server, current, (player, member) -> {
-                if (!member.shopped && com.jayptucker.heroesevolved.time.intro.city.Market.arrived(player.position())) {
+                boolean there = Market.arrived(player.position()) || family != null && player.position().distanceToSqr(family.stage()) < 2.5 * 2.5;
+                if (!member.shopped && there) {
                     member.shopped = true;
                     player.sendSystemMessage(Component.translatable("prologue.heroesevolved.groceries").withStyle(ChatFormatting.GOLD));
                     player.playNotifySound(SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F, 1);
                 }
-                current.guide.guide(city, player, !member.shopped ? street(checkout)
-                        : com.jayptucker.heroesevolved.time.intro.city.Market.outFront(player.position()) ? null : street(outFront));
+                current.guide.guide(city, player, !member.shopped || family != null && !family.talked ? street(goal) : null);
             });
-            if (current.lightAt < 0 && current.members.values().stream().allMatch(m -> m.shopped)) current.lightAt = current.clock + LIGHT_DELAY;
+        }
+        if (current.family != null) {
+            current.family.evening(city, current.clock, listeners(server, current), p -> {
+                Member m = current.members.get(p.getUUID());
+                return m != null && m.shopped;
+            });
+            if (current.lightAt < 0 && current.family.firesAt >= 0) current.lightAt = current.family.firesAt + current.family.cutOff;
         }
         if (current.clock >= current.evening || current.lightAt >= 0 && current.clock >= current.lightAt) light(server, city, current, true);
     }
@@ -690,7 +758,12 @@ public final class PrologueService {
         current.ward = HelixWard.draw(BunkerData.get(server), List.copyOf(current.members.keySet()), city.random);
         // The facades the fight will tear at, read before anything breaks; and the people on the sidewalks under them.
         current.facades = LastDayFight.find(city);
-        current.rescue = LastDayRescue.start(city, current.facades, current.members.size(), current.damage, TAG);
+        current.snatch = new LastDaySnatch(city.random);
+        current.breach = new LastDayBreach();
+        current.rescue = LastDayRescue.start(city, current.facades, current.members.size(), current.damage, TAG,
+                current.family == null ? null : current.family.pinned);
+        // Theresa, up the avenue, staring at it like everyone else.
+        if (current.family != null) current.family.light(city, TAG);
         // Odessa's people stare from now, and run when the sirens go.
         if (current.crowd != null) current.crowd.timing(new VisionCrowd.Timing(current.clock, current.clock + PrologueTimeline.SIRENS,
                 Integer.MAX_VALUE, (int) ENTRANCE.z - 4, ROAM_Z0));
@@ -701,7 +774,6 @@ public final class PrologueService {
             agent(city, at(origin, BunkerLayout.Scene.GUARDS.get(i)), BunkerLayout.Scene.GUARD_YAW[i]);
         current.noah = StoryActorEntity.spawn(city, Role.NOAH, at(origin, BunkerLayout.Scene.NOAH), 0, TAG);
         current.claire = StoryActorEntity.spawn(city, Role.CLAIRE, at(origin, BunkerLayout.Scene.CLAIRE), 180, TAG);
-        if (current.claire != null) current.claire.pose(StoryActorEntity.Pose.PLEAD);
         if (current.noah != null && current.claire != null) current.noah.face(current.claire.position());
         forEach(server, current, (player, member) -> lightCue(player, current));
     }
@@ -710,13 +782,28 @@ public final class PrologueService {
     private static void lightCue(ServerPlayer player, Run current) {
         List<Integer> data = new ArrayList<>(List.of(current.run, Math.max(0, current.sinceLight)));
         data.addAll(current.facades.encode());
+        data.addAll((current.snatch == null ? LastDayFight.Snatch.NONE : current.snatch.snatch).encode());
+        data.addAll((current.breach == null ? LastDayFinale.Rescue.NONE : current.breach.rescue).encode());
+        data.addAll((current.breach == null ? LastDayFinale.Finale.NONE : current.breach.finale).encode());
         PacketDistributor.sendToPlayer(player, new TimeIntroPayload(TimeIntroPayload.PROLOGUE_LIGHT, data));
     }
 
     private static void light(MinecraftServer server, ServerLevel city, Run current) {
+        // Someone steps out of the market to see what that was: the day jumps on so the wave comes as they look.
+        if (!current.looked && current.age >= PrologueTimeline.OUT_FROM && current.age < PrologueTimeline.lookedAt()) {
+            boolean out = false;
+            for (Member m : current.members.values()) {
+                ServerPlayer p = server.getPlayerList().getPlayer(m.id);
+                if (p != null && !m.inside && p.getY() > CityGrid.STREET_Y - 3 && !Market.inside(p.position())) out = true;
+            }
+            if (out) jump(server, current, PrologueTimeline.lookedAt());
+        }
+        if (current.age >= PrologueTimeline.lookedAt()) current.looked = true;
         int t = current.age;
+        // Reading what someone says face to face shouldn't cost them the people they could have saved.
+        if (t > PrologueTimeline.WAVE && t < current.run + current.grace && current.grace < 20 * 90 && talking(server, current)) current.grace++;
         // The fight begins: the Company's men draw.
-        if (t >= LastDayFight.ACTION && !current.drawn) {
+        if (fight(current) >= LastDayFight.ACTION && !current.drawn) {
             current.drawn = true;
             current.agents.forEach(CompanyAgentEntity::draw);
         }
@@ -732,9 +819,12 @@ public final class PrologueService {
             current.guide.forget();
         }
         rescue(server, city, current);
+        family(server, city, current);
+        // Sylar breaks off to take someone on their way back to Guynorman, and Peter takes him off them.
+        if (current.snatch != null && current.snatch.tick(city, t, snatchable(server, current), current.facades)) snatchCue(server, current);
         // Ted's wave: the windows, and everyone thrown flat.
         List<ServerPlayer> everyone = new ArrayList<>();
-        forEach(server, current, (player, member) -> { if (member.dartedAt < 0 && !member.stowed) everyone.add(player); });
+        forEach(server, current, (player, member) -> { if (!member.stowed) everyone.add(player); });
         current.wave.tick(city, t, everyone, p -> {
             Member m = current.members.get(p.getUUID());
             return m != null && m.inside || p.getY() < CityGrid.STREET_Y - 4;
@@ -742,7 +832,7 @@ public final class PrologueService {
         // And after it, the city coming apart round everyone still on the street.
         List<ServerPlayer> street = new ArrayList<>();
         forEach(server, current, (player, member) -> {
-            if (member.dartedAt < 0 && !member.inside && !member.stowed && player.getY() > CityGrid.STREET_Y - 4) street.add(player);
+            if (!member.inside && !member.stowed && player.getY() > CityGrid.STREET_Y - 4) street.add(player);
         });
         current.crumble.tick(city, t, street, current.damage, pos -> spared(current, pos), TAG);
         // The street changed under the thread's maps: drawn again now and then, not every tick.
@@ -755,42 +845,96 @@ public final class PrologueService {
             if (t != PrologueTimeline.surgeTick(i, current.run)) continue;
             float power = PrologueTimeline.surgePower(i);
             forEach(server, current, (player, member) -> {
-                if (!member.inside && member.dartedAt < 0) {
+                if (!member.inside) {
                     int alpha = (int) (60 + 150 * power);
                     ScreenTintPayload.send(player, alpha << 24 | 0xFFF2DA, 16 + (int) (20 * power), ScreenTintPayload.Style.FLASH);
                     PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.06F + 0.25F * power, 24));
                 } else PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.03F + 0.06F * power, 20));
             });
         }
-        // The agents call people in once everyone is back on their feet: a few calls, spaced out, each said once.
-        String[] calls = {"Inside! Get inside, now!", "Bring them with you! Down the stairs in the lobby!", "Don't look at it! Move!"};
-        int callsFrom = PrologueTimeline.WAVE + PrologueTimeline.DAZE + 40;
-        int call = (t - callsFrom) / 400;
-        if (t >= callsFrom && (t - callsFrom) % 400 == 0 && call < calls.length && !current.agents.isEmpty())
-            shout(server, current, current.agents.get(call % 2), calls[call]);
         if (t >= PrologueTimeline.SHELTER) sheltered(server, city, current);
-        darts(server, city, current);
+        breach(server, city, current, t);
         // The thread of light, and the line saying what to do: to whoever is trapped, then to the stair.
         if (t % 10 == 0) forEach(server, current, (player, member) -> {
             current.guide.guide(city, player, lightGoal(current, player, member));
             hint(player, member, lightHint(current, player, member));
         });
-        // Claire, below, already begging.
-        if (current.claire != null && anyInside(current) && current.pleas < CLAIRE_PLEAS.length && current.age >= current.nextPlea) {
-            say(server, current, current.claire, CLAIRE_PLEAS[current.pleas], false);
-            current.pleas++;
-            current.nextPlea = current.age + 220;
+    }
+
+    /**
+     * Peter and his breach, every tick of the light: he comes once the fight is over and Theresa has been found (and
+     * someone is back with Guynorman), or once everyone has gone below without him, or when time is nearly up; the stone
+     * comes off Guynorman; the breach opens; whoever crosses it is in the hall. Once the last of them is through (or time
+     * is up, and the breach pulls in whoever is left), the cinematic.
+     */
+    private static void breach(MinecraftServer server, ServerLevel city, Run current, int t) {
+        LastDayBreach breach = current.breach;
+        if (breach == null) return;
+        LastDayFamily family = current.family;
+        int deadline = current.run + current.grace;
+        boolean allInside = current.members.values().stream().allMatch(m -> m.inside || m.stowed);
+        if (!breach.rescue.on() && fight(current) >= LastDayFight.LAND + 20 && !snatching(current)) {
+            boolean waiting = false;
+            if (family != null && family.told) for (Member m : current.members.values()) {
+                ServerPlayer p = server.getPlayerList().getPlayer(m.id);
+                if (p != null && !m.inside && p.position().distanceToSqr(family.pinned) < 9 * 9) waiting = true;
+            }
+            if (waiting || allInside || t >= deadline - 400) {
+                breach.begin(t, family != null ? family.pinned : Market.front(), LastDayData.origin(), family != null ? family.slabs() : List.of());
+                forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_RESCUE, breach.rescue.encode()));
+            }
         }
-        boolean everyoneSafe = current.members.values().stream().allMatch(m -> m.inside || m.stowed);
-        if (t >= current.run) {
-            // Time's up: whoever is still outside is darted where they stand, and whoever they couldn't reach is lost.
-            if (t == current.run && current.rescue != null) current.rescue.deadline(listeners(server, current), p -> { Member m = current.members.get(p.getUUID()); return m != null && m.inside; });
-            forEach(server, current, (player, member) -> { if (!member.inside && member.dartedAt < 0) dart(city, current, player, member); });
+        List<ServerPlayer> outside = new ArrayList<>();
+        forEach(server, current, (player, member) -> { if (!member.inside && !member.stowed) outside.add(player); });
+        breach.tick(city, t, family, outside, player -> through(current, player));
+        breach.views(city, t, listeners(server, current));
+        if (!breach.open(t)) return;
+        // Time's up: the breach takes whoever is still out there.
+        if (t >= deadline) for (ServerPlayer p : outside) if (!current.members.get(p.getUUID()).inside) { breach.arrive(city, p); through(current, p); }
+        if (current.members.values().stream().allMatch(m -> m.inside || m.stowed)) finale(server, city, current, t);
+    }
+
+    /** {@code player} is through the breach (or down the stair): in the hall, and safe. */
+    private static void through(Run current, ServerPlayer player) {
+        Member member = current.members.get(player.getUUID());
+        if (member == null || member.inside) return;
+        member.inside = true;
+        cue(player, TimeIntroPayload.PROLOGUE_UNDERGROUND);
+        award(player, "safe_house");
+    }
+
+    /** Whether Sylar's snatch is playing (Peter's busy). */
+    private static boolean snatching(Run current) {
+        return current.snatch != null && current.snatch.snatch.playing(current.sinceLight);
+    }
+
+    /**
+     * The last of them is through: whoever Guynorman's still out there for is sent through by Peter, whoever they
+     * carried is laid down in the hall, and the cinematic begins for everyone.
+     */
+    private static void finale(MinecraftServer server, ServerLevel city, Run current, int t) {
+        BlockPos origin = LastDayData.origin();
+        if (current.family != null) current.family.pull(rescuedSpot(city, BunkerLayout.Scene.RESCUED.size() - 1));
+        if (current.rescue != null) {
+            current.rescue.deadline(listeners(server, current), p -> { Member m = current.members.get(p.getUUID()); return m != null && m.inside; });
+            current.rescue.layAll(k -> rescuedSpot(city, k));
         }
-        if (everyoneSafe && t >= PrologueTimeline.SHELTER || t >= current.run + 60) {
-            if (t < current.run && current.rescue != null) current.rescue.deadline(listeners(server, current), p -> { Member m = current.members.get(p.getUUID()); return m != null && m.inside; });
-            next(current, Phase.SAFE_HOUSE);
-        }
+        current.guide.clear(listeners(server, current));
+        current.breach.finale(city, t, listeners(server, current));
+        forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_FINALE, current.breach.finale.encode()));
+        next(current, Phase.CINEMATIC);
+    }
+
+    /**
+     * The cinematic: everyone held still for it, thrown at the end; then the pods. The shockwave through the breach shakes
+     * the hall as it comes: the lights die and stutter back, and stone comes down from the ceiling.
+     */
+    private static void cinematic(MinecraftServer server, ServerLevel city, Run current) {
+        if (current.breach == null) { next(current, Phase.PODS); return; }
+        int k = current.sinceLight - current.breach.finale.start() - LastDayFinale.Finale.SHOCK;
+        if (current.breach.finale.on() && k >= 0 && k <= 100) quake(city, current, LastDayData.origin(), k);
+        current.breach.views(city, current.sinceLight, listeners(server, current));
+        if (current.breach.cinematic(city, current.sinceLight, listeners(server, current))) next(current, Phase.PODS);
     }
 
     /** The people under the rubble: what the fight does to them, and what the players do for them. */
@@ -798,17 +942,54 @@ public final class PrologueService {
         if (current.rescue == null || current.sinceLight < 0) return;
         BlockPos origin = LastDayData.origin();
         current.rescue.inHall = p -> inHall(p, origin);
+        // The fight never digs or drops anything where Guynorman or Theresa lie.
+        LastDayFamily family = current.family;
+        if (family != null) current.rescue.keep = pos -> near(pos, family.pinned, 2.5) || near(pos, family.mother, 2.5);
         int before = current.rescue.rubble.size();
-        current.rescue.tick(city, current.sinceLight, p -> {
+        current.rescue.tick(city, current.sinceLight, fight(current), p -> {
             Member m = current.members.get(p.getUUID());
             return m != null && m.inside;
         }, k -> rescuedSpot(city, k), listeners(server, current));
-        // New stone in the street: the thread's maps go round it.
-        if (current.rescue.rubble.size() != before) current.guide.forget();
+        // Every blow close by bursts the glass the wave left round it.
+        for (Vec3 at : current.rescue.shocks) current.wave.shock(city, at, 9, current.damage, listeners(server, current));
+        boolean struck = !current.rescue.shocks.isEmpty();
+        current.rescue.shocks.clear();
+        // New stone in the street (or a hole in it): the thread's maps go round it.
+        if (current.rescue.rubble.size() != before || struck) current.guide.forget();
+    }
+
+    private static boolean near(BlockPos pos, Vec3 at, double r) {
+        return Math.abs(pos.getX() + .5 - at.x) < r && Math.abs(pos.getZ() + .5 - at.z) < r + 1.5;
+    }
+
+    /**
+     * Moves the light's clock on to {@code to}, as a preview's jump does: the crowd stares and runs on the new clock, and
+     * every client's drawing is re-sent its start.
+     */
+    private static void jump(MinecraftServer server, Run current, int to) {
+        if (to <= current.age) return;
+        current.looked = true;
+        current.age = to;
+        current.sinceLight = to;
+        current.lightClock = current.clock - to;
+        if (current.crowd != null) current.crowd.timing(new VisionCrowd.Timing(current.lightClock, current.lightClock + PrologueTimeline.SIRENS,
+                Integer.MAX_VALUE, (int) ENTRANCE.z - 4, ROAM_Z0));
+        forEach(server, current, (player, member) -> lightCue(player, current));
+    }
+
+    /** Guynorman and Theresa, every tick of the light. */
+    private static void family(MinecraftServer server, ServerLevel city, Run current) {
+        if (current.family == null || current.sinceLight < 0) return;
+        current.family.tick(city, current.sinceLight, listeners(server, current), p -> current.wave.downNow(p, current.sinceLight),
+                p -> { Member m = current.members.get(p.getUUID()); return m != null && m.inside; },
+                () -> rescuedSpot(city, BunkerLayout.Scene.RESCUED.size() - 1));
     }
 
     /** Cells the crumbling city leaves alone: round the people under the rubble, and their stone. */
     private static boolean spared(Run current, BlockPos pos) {
+        LastDayFamily family = current.family;
+        if (family != null && pos.getY() < CityGrid.STREET_Y + 4
+                && (family.heavy(pos) || near(pos, family.pinned, 3.5) || near(pos, family.mother, 3.5))) return true;
         if (current.rescue == null) return false;
         if (current.rescue.rubble.contains(pos)) return true;
         for (LastDayRescue.Victim v : current.rescue.victims)
@@ -839,7 +1020,7 @@ public final class PrologueService {
     private static void sheltered(MinecraftServer server, ServerLevel city, Run current) {
         BoundingBox box = PastBunker.bounds(LastDayData.origin()), stair = stairwell();
         forEach(server, current, (player, member) -> {
-            if (member.inside || member.dartedAt >= 0) return;
+            if (member.inside) return;
             BlockPos at = player.blockPosition();
             if (player.getY() > CityGrid.STREET_Y - 5 || !box.isInside(at) && !stair.isInside(at)) return;
             member.inside = true;
@@ -850,308 +1031,6 @@ public final class PrologueService {
         forEach(server, current, (player, member) -> {
             if (member.inside && !member.stowed && player.level() == city && player.getY() > CityGrid.STREET_Y - 3) move(player, landing());
         });
-    }
-
-    /** A dart from an agent behind them; the world goes dark; they are carried down and sealed in. */
-    private static void dart(ServerLevel city, Run current, ServerPlayer player, Member member) {
-        member.dartedAt = current.clock;
-        if (com.jayptucker.heroesevolved.entity.EntityCarryService.isCarrying(player)) com.jayptucker.heroesevolved.entity.EntityCarryService.release(player);
-        Vec3 look = player.getLookAngle().multiply(1, 0, 1);
-        if (look.lengthSqr() < 1e-4) look = new Vec3(0, 0, 1);
-        Vec3 behind = player.position().subtract(look.normalize().scale(4));
-        CompanyAgentEntity agent = agent(city, new Vec3(behind.x, player.getY(), behind.z), 0);
-        if (agent != null) {
-            Vec3 d = player.position().subtract(agent.position());
-            float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-            agent.setYRot(yaw); agent.setYHeadRot(yaw); agent.setYBodyRot(yaw);
-            Tranquilizer.trail(city, agent.getEyePosition(), player.getEyePosition().subtract(0, 0.5, 0));
-        }
-        city.playSound(null, player.blockPosition(), SoundEvents.CROSSBOW_SHOOT, SoundSource.HOSTILE, 0.8F, 1.6F);
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 5, false, false));
-        // The last thing they see: the biggest surge yet, and then nothing.
-        ScreenTintPayload.send(player, 0xE0FFF4E0, 30, ScreenTintPayload.Style.FLASH);
-        ScreenTintPayload.send(player, 0xC0000000, 60, ScreenTintPayload.Style.EDGE);
-        PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.3F, 30));
-        player.sendSystemMessage(Component.translatable("prologue.heroesevolved.darted").withStyle(ChatFormatting.AQUA));
-    }
-
-    private static void darts(MinecraftServer server, ServerLevel city, Run current) {
-        forEach(server, current, (player, member) -> {
-            if (member.dartedAt >= 0 && !member.stowed && current.clock - member.dartedAt >= 50) {
-                cue(player, TimeIntroPayload.PROLOGUE_UNDERGROUND);
-                seal(city, player, member, false);
-            }
-        });
-    }
-
-    /** The safe house: everyone gathers in the stasis hall. */
-    private static void safeHouse(MinecraftServer server, ServerLevel city, Run current) {
-        sheltered(server, city, current);
-        darts(server, city, current);
-        rescue(server, city, current);
-        if (current.age % 10 == 0) forEach(server, current, (player, member) -> current.guide.guide(city, player,
-                member.inside && !member.stowed && !inHall(player, LastDayData.origin()) ? hallGoal() : null));
-        BlockPos origin = LastDayData.origin();
-        sealVault(server, city, current, origin);
-        // Anyone still standing by the vault, listening to them, is moved on.
-        if (current.sealedAt >= 0 && current.age == current.sealedAt + 140 && current.members.values().stream()
-                .anyMatch(m -> m.inside && !m.stowed && !inHall(server.getPlayerList().getPlayer(m.id), origin)))
-            shout(server, current, null, "Keep moving! Down the hall, all of you! Don't look back!");
-        boolean gathered = current.members.values().stream().allMatch(m -> m.stowed
-                || m.inside && inHall(server.getPlayerList().getPlayer(m.id), origin));
-        boolean pending = current.members.values().stream().anyMatch(m -> m.dartedAt >= 0 && !m.stowed);
-        // Said once each, not on a loop, while the last of them come in.
-        if (current.age == 60 && current.claire != null) say(server, current, current.claire, "Peter's still out there! There has to be another way!", false);
-        if (pending || !gathered && current.age < 600) return;
-        // Anyone still dawdling in the corridor is brought into the hall, and whoever they carried is laid down there.
-        if (current.rescue != null) current.rescue.layAll(k -> rescuedSpot(city, k));
-        forEach(server, current, (player, member) -> {
-            if (!member.stowed && !inHall(player, origin)) gather(player, origin);
-        });
-        current.guide.clear(listeners(server, current));
-        boolean watchers = current.members.values().stream().anyMatch(m -> !m.stowed);
-        if (watchers) forEach(server, current, (player, member) -> { if (!member.stowed) cue(player, TimeIntroPayload.PROLOGUE_NOAH); });
-        next(current, watchers ? Phase.NOAH : Phase.PODS);
-    }
-
-    /**
-     * The vault shuts once everyone who came down is through it, or after ten seconds: anyone still on the stair side is
-     * waved through first, so nobody is shut out.
-     */
-    private static void sealVault(MinecraftServer server, ServerLevel city, Run current, BlockPos origin) {
-        if (current.sealed) return;
-        boolean through = current.members.values().stream().allMatch(m -> {
-            ServerPlayer p = server.getPlayerList().getPlayer(m.id);
-            return m.stowed || !m.inside || p == null || p.getZ() > origin.getZ() + 1.2;
-        });
-        if (!through && current.age < 200) return;
-        forEach(server, current, (player, member) -> {
-            if (member.inside && !member.stowed && player.getZ() <= origin.getZ() + 1.2)
-                move(player, new Vec3(origin.getX() + .5, origin.getY() + 1, origin.getZ() + 3.5));
-        });
-        current.sealed = true;
-        current.sealedAt = current.age;
-        // The guard by the door steps back through as it swings.
-        for (CompanyAgentEntity agent : current.agents)
-            if (agent.isAlive() && agent.getZ() <= origin.getZ() + 1.2 && agent.getY() < CityGrid.STREET_Y - 4)
-                agent.teleportTo(origin.getX() - 1.5, origin.getY() + 1, origin.getZ() + 4.5);
-        vault(city, false);
-        vaultSound(city, false);
-        // Too soon: whoever is still on the stair is shut out, pounding on the steel.
-        current.shelter.shut(city);
-        shout(server, current, null, "That's all we can take! Seal it!");
-        shout(server, current, null, "You! Don't stop! Move down the hall, now!");
-        forEach(server, current, (player, member) -> {
-            if (member.inside && !member.stowed) PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.12F, 14));
-        });
-        if (current.claire != null) say(server, current, current.claire, "No... no, no, no. Dad, they shut it!", false);
-    }
-
-    /**
-     * Noah's scene by Pod 14, in ticks from its start: slow enough to read every line before the next (four to six seconds
-     * a line). After "for your own good" he draws the stun gun and walks up to them; alone, he does it himself; with more
-     * than one, he orders his guards in, and each walks up to someone and fires.
-     */
-    public static final int NOAH_PLEA = 0, NOAH_LISTEN = 100, NOAH_HEAL = 200, NOAH_UNCLE = 320, NOAH_NOBODY = 430, NOAH_KNEW = 540,
-            NOAH_PLEASE = 650, NOAH_SHOVE = 730, NOAH_SEAL = 734, NOAH_GLASS = 750, NOAH_PROMISE = 790, NOAH_TURN = 880,
-            NOAH_OWN_GOOD = 960, NOAH_APPROACH = 1050, NOAH_ORDER = 1190;
-    /** How close the one firing walks up before raising the stun gun, how long the aim, and how long they'll walk at most. */
-    static final double TASE_REACH = 2.0;
-    static final int TASE_AIM = 30, TASE_WALK = 140;
-    /**
-     * How briskly Noah walks up to them: a mob's walk goes with the square of its speed, and at the scene's usual 0.5
-     * he covered about a block a second and fired from eight blocks off.
-     */
-    static final double STRIDE = 0.95;
-
-    /** Someone to be stunned, and who fires: Noah or one of his guards. */
-    private static final class Tase {
-        final net.minecraft.world.entity.LivingEntity shooter;
-        final UUID target;
-        int began = -1, aimAt = -1;
-        boolean fired;
-        Tase(net.minecraft.world.entity.LivingEntity shooter, UUID target) { this.shooter = shooter; this.target = target; }
-    }
-
-    /** The scene by Pod 14. */
-    private static void noah(MinecraftServer server, ServerLevel city, Run current) {
-        int t = current.age;
-        BlockPos origin = LastDayData.origin();
-        StoryActorEntity noah = current.noah, claire = current.claire;
-        // Nobody leaves the hall while it happens: anyone who tries is brought back in.
-        forEach(server, current, (player, member) -> {
-            if (!member.stowed && !inHall(player, origin)) {
-                gather(player, origin);
-                player.displayClientMessage(Component.translatable("prologue.heroesevolved.no_way_out"), true);
-            }
-        });
-        if (noah == null || claire == null) { if (t > 20) next(current, Phase.PODS); return; }
-        BlockPos podBase = origin.offset(BunkerLayout.STASIS.podOffset(CLAIRE));
-        Vec3 inPod = CryoChamberBlock.standing(podBase);
-        Vec3 front = inPod.add(-1.3, 0, 0);
-        switch (t) {
-            case NOAH_PLEA -> {
-                claire.face(noah.position()); claire.pose(StoryActorEntity.Pose.PLEAD);
-                noah.face(claire.position());
-                say(server, current, claire, "Dad, I don't want to go, please! I can stop this!", true);
-            }
-            case NOAH_LISTEN -> say(server, current, noah, "Claire-bear. Listen to me. You have to get in.", false);
-            case NOAH_HEAL -> say(server, current, claire, "I can heal! Whatever it does to me, I'll heal. Let me go up there and help Peter!", true);
-            case NOAH_UNCLE -> say(server, current, claire, "He's my uncle! He'll die up there if I'm not with him!", true);
-            case NOAH_NOBODY -> {
-                say(server, current, noah, "Nobody walks away from that. Not even you.", false);
-                claire.pose(StoryActorEntity.Pose.IDLE);
-                claire.walkTo(front, 0.45);
-                noah.walkTo(front.add(-1.2, 0, -0.6), 0.45);
-            }
-            case NOAH_KNEW -> say(server, current, noah, "Peter knew what he was walking into. I won't lose you too.", false);
-            case NOAH_PLEASE -> {
-                claire.face(noah.position()); claire.pose(StoryActorEntity.Pose.PLEAD);
-                noah.face(claire.position());
-                say(server, current, claire, "Dad, please! Don't do this!", true);
-            }
-            case NOAH_SHOVE -> noah.pose(StoryActorEntity.Pose.SHOVE);
-            // He pushes her in and seals the pod.
-            case NOAH_SEAL -> sealClaire(city, claire, origin);
-            case NOAH_GLASS -> { noah.pose(StoryActorEntity.Pose.HAND_ON_GLASS); noah.face(inPod.add(0, 1.4, 0)); }
-            case NOAH_PROMISE -> say(server, current, noah, "I'll come back for you. I promise.", false);
-            case NOAH_TURN -> {
-                noah.pose(StoryActorEntity.Pose.IDLE);
-                noah.walkTo(at(origin, BunkerLayout.Scene.NOAH_TURN), 0.5);
-            }
-            case NOAH_OWN_GOOD -> {
-                Vec3 crowd = watchersCentre(server, current);
-                if (crowd != null) noah.face(crowd.add(0, 1.5, 0));
-                say(server, current, noah, "I know you don't understand. This is for your own good.", false);
-            }
-            case NOAH_APPROACH -> {
-                // He draws the stun gun and walks up to them.
-                noah.setItemInHand(InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.STUN_GUN.get()));
-                city.playSound(null, noah.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 0.8F, 1.1F);
-                Vec3 crowd = watchersCentre(server, current);
-                if (crowd != null) noah.walkTo(short_(noah.position(), crowd, TASE_REACH), STRIDE);
-            }
-            case NOAH_ORDER -> {
-                Vec3 crowd = watchersCentre(server, current);
-                com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.debug("Last Day: Noah gives the order {} blocks from them",
-                        crowd == null ? "?" : String.format("%.1f", noah.position().distanceTo(crowd)));
-                order(server, city, current, noah);
-            }
-            default -> { }
-        }
-        if (t >= NOAH_ORDER) {
-            boolean done = tase(server, city, current, t);
-            if (done && t >= current.nextShot + 40) next(current, Phase.PODS);
-        }
-    }
-
-    /** {@code to}, less {@code by} blocks along the way from {@code from}: where to stop short of someone. */
-    private static Vec3 short_(Vec3 from, Vec3 to, double by) {
-        Vec3 d = to.subtract(from).multiply(1, 0, 1);
-        double len = d.length();
-        return len <= by ? from : from.add(d.scale((len - by) / len));
-    }
-
-    /**
-     * Who fires at whom: alone, Noah does it himself; with more than one of them, he calls his guards in, and each guard
-     * takes someone (in turn, if there are more of them than guards).
-     */
-    private static void order(MinecraftServer server, ServerLevel city, Run current, StoryActorEntity noah) {
-        current.tases.clear();
-        List<UUID> targets = new ArrayList<>();
-        current.members.values().stream().filter(m -> !m.stowed).forEach(m -> targets.add(m.id));
-        if (targets.isEmpty()) return;
-        if (targets.size() == 1) {
-            say(server, current, noah, "Hold still. It'll be over in a second.", false);
-            current.tases.add(new Tase(noah, targets.getFirst()));
-            return;
-        }
-        say(server, current, noah, "Guards! Take them down. Gently.", true);
-        BoundingBox bunker = PastBunker.bounds(LastDayData.origin());
-        Vec3 crowd = watchersCentre(server, current);
-        List<CompanyAgentEntity> guards = new ArrayList<>(current.agents.stream()
-                .filter(a -> !a.isRemoved() && !a.outCold() && bunker.isInside(a.blockPosition())).toList());
-        if (crowd != null) guards.sort(java.util.Comparator.comparingDouble(a -> a.distanceToSqr(crowd)));
-        if (guards.isEmpty()) {
-            for (UUID id : targets) current.tases.add(new Tase(noah, id));
-            return;
-        }
-        for (CompanyAgentEntity guard : guards) {
-            guard.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
-                    new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.STUN_GUN.get()));
-        }
-        for (int i = 0; i < targets.size(); i++) current.tases.add(new Tase(guards.get(i % guards.size()), targets.get(i)));
-    }
-
-    /**
-     * Every tasing, a step at a time: the one firing walks up to their target (following them round the hall), raises the
-     * stun gun, holds it a moment, and fires. One at a time for each shooter. True once every shot has been fired.
-     */
-    private static boolean tase(MinecraftServer server, ServerLevel city, Run current, int t) {
-        boolean done = true;
-        java.util.Set<net.minecraft.world.entity.LivingEntity> busy = new java.util.HashSet<>();
-        int left = (int) current.tases.stream().filter(x -> !x.fired).count();
-        for (Tase tase : current.tases) {
-            if (tase.fired) continue;
-            done = false;
-            if (!busy.add(tase.shooter)) continue;   // this one has someone else to deal with first
-            ServerPlayer player = server.getPlayerList().getPlayer(tase.target);
-            Member member = current.members.get(tase.target);
-            if (player == null || member == null || member.stowed) { tase.fired = true; continue; }
-            if (tase.began < 0) tase.began = t;
-            Vec3 at = player.position();
-            // A walk ends a block or so short of where it was aimed (and one that short never starts), so an arm's length
-            // and a block and a half count as there.
-            boolean close = tase.shooter.position().distanceToSqr(at) <= (TASE_REACH + 1.5) * (TASE_REACH + 1.5);
-            if (tase.aimAt < 0) {
-                if (close || t - tase.began >= TASE_WALK) {
-                    tase.aimAt = t;
-                    com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.debug("Last Day: {} raises the stun gun at {} from {} blocks, {} ticks after the order",
-                            tase.shooter.getName().getString(), player.getName().getString(), String.format("%.1f", tase.shooter.distanceTo(player)), t - NOAH_ORDER);
-                    aim(tase.shooter, player, true);
-                    city.playSound(null, tase.shooter.blockPosition(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.HOSTILE, 0.7F, 1.6F);
-                } else walk(tase.shooter, at, t);
-                continue;
-            }
-            face(tase.shooter, player.getEyePosition());
-            if (t - tase.aimAt < TASE_AIM) continue;
-            current.firedFrom = Math.max(current.firedFrom, tase.shooter.distanceTo(player));
-            shoot(city, tase.shooter, player, member, left - 1);
-            aim(tase.shooter, player, false);
-            tase.fired = true;
-            left--;
-            current.nextShot = t;
-        }
-        return done;
-    }
-
-    /** One step closer to someone: Noah walks there, a guard is moved a stride at a time (he has no will of his own). */
-    private static void walk(net.minecraft.world.entity.LivingEntity shooter, Vec3 to, int t) {
-        Vec3 stop = short_(shooter.position(), to, TASE_REACH);
-        if (shooter instanceof StoryActorEntity actor) {
-            if (t % 10 == 0) actor.walkTo(stop, STRIDE);
-            return;
-        }
-        Vec3 d = stop.subtract(shooter.position()).multiply(1, 0, 1);
-        if (d.lengthSqr() < 0.01) return;
-        Vec3 step = d.length() > 0.16 ? d.normalize().scale(0.16) : d;
-        shooter.move(net.minecraft.world.entity.MoverType.SELF, step);
-        face(shooter, to.add(0, 1.5, 0));
-    }
-
-    /** Turns the shooter, body and head, toward {@code at}. */
-    private static void face(net.minecraft.world.entity.LivingEntity shooter, Vec3 at) {
-        if (shooter instanceof StoryActorEntity actor) { actor.face(at); return; }
-        Vec3 d = at.subtract(shooter.position());
-        float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
-        shooter.setYRot(yaw); shooter.setYBodyRot(yaw); shooter.setYHeadRot(yaw);
-    }
-
-    /** The stun gun raised (Noah's arm straight out, a guard's two-handed hold), or lowered again. */
-    private static void aim(net.minecraft.world.entity.LivingEntity shooter, ServerPlayer at, boolean up) {
-        face(shooter, at.getEyePosition());
-        if (shooter instanceof StoryActorEntity actor) actor.pose(up ? StoryActorEntity.Pose.AIM : StoryActorEntity.Pose.IDLE);
-        else if (shooter instanceof CompanyAgentEntity agent) agent.aiming(up);
     }
 
     /** Claire in Pod 14, its lid shut and its sign set. */
@@ -1173,23 +1052,6 @@ public final class PrologueService {
         signPod(city, CLAIRE, "SUBJECT 14", "C. BENNET", "STASIS", "SEALED");
     }
 
-    /** The stun gun: the barbs, the current, the floor. */
-    private static void shoot(ServerLevel city, net.minecraft.world.entity.LivingEntity shooter, ServerPlayer player, Member member, int after) {
-        face(shooter, player.getEyePosition());
-        Vec3 look = player.getEyePosition().subtract(shooter.getEyePosition()).normalize();
-        Vec3 muzzle = shooter.getEyePosition().add(look.scale(0.7)).add(0, -0.3, 0);
-        SetPiecePayload.send(city, Piece.GUN_TASER, muzzle, player.position().add(0, 1.1, 0), 1, player);
-        city.playSound(null, shooter.blockPosition(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.HOSTILE, 0.7F, 1.8F);
-        city.playSound(null, player.blockPosition(), SoundEvents.BEEHIVE_WORK, SoundSource.HOSTILE, 1, 2);
-        member.shot = true;
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 6, false, false));
-        ScreenTintPayload.send(player, 0xD0B8DCFF, 12, ScreenTintPayload.Style.FLASH);
-        // Dark until the pods, however many are still to be shot after them (each walk, aim and shot, then the pause).
-        ScreenTintPayload.send(player, 0xFF000000, 160 + (TASE_WALK + TASE_AIM) * after, ScreenTintPayload.Style.HOLD);
-        PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.35F, 18));
-        player.sendSystemMessage(Component.translatable("prologue.heroesevolved.shot").withStyle(ChatFormatting.AQUA));
-    }
-
     /**
      * Sealed in their own pod: the number they will wake under, 103 years from now. The one drawn for the Helix Ward is
      * carried to its private pod instead and given the dose there; the ward is theirs for good.
@@ -1204,26 +1066,33 @@ public final class PrologueService {
         member.pod = data.pod(player.getUUID(), BunkerBuilder.PODS, CLAIRE);
         BlockPos base = origin.offset(BunkerLayout.STASIS.podOffset(member.pod));
         if (!city.getBlockState(base).is(ModBlocks.CRYOCHAMBER.get())) BunkerBuilder.placePod(city, origin, BunkerLayout.STASIS, member.pod, true);
-        CryoChamberService.enter(player, base, 20 * 60 * 10);
+        // Not moved into it now: they lie where the blast left them, out cold in the dark, and first see the pod when they
+        // wake in it after the title (the user's order: knocked out, black, "103 years later...", the pod).
+        LastDayBreach.down(player);
         signPod(city, member.pod, String.format("SUBJECT %02d", member.pod + 1), player.getGameProfile().getName(), "STASIS", "SEALED");
         member.stowed = true;
         player.getPersistentData().putBoolean(SLEPT, true);
         player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        ScreenTintPayload.send(player, 0xFF000000, blink ? 30 : 400, blink ? ScreenTintPayload.Style.FLASH : ScreenTintPayload.Style.HOLD);
+        // Knocked out (not a blink): dark until they wake in the pod, after the title.
+        ScreenTintPayload.send(player, 0xFF000000, blink ? 30 : PODS_WAKE + 20, blink ? ScreenTintPayload.Style.FLASH : ScreenTintPayload.Style.HOLD);
     }
 
     /**
-     * The pods' last beats, in ticks from the blink: the title "103 years later..." and its music, then the waking. The
+     * The pods' beats, in ticks from the blink: the dark while the film's song dies away (story_peter, which began with
+     * the film's first frame, swells as they hit the wall and is gone by about 65.5 seconds: the film's 56 and these
+     * 9.5), the title "103 years later..." and its music, then the waking. The
      * waking waits for the music (story_years, nine and a half seconds) to finish: it takes them to the bunker under spawn,
      * another dimension, and the client stops every sound on the way.
      */
-    public static final int PODS_YEARS = 395, PODS_WAKE = PODS_YEARS + 190;
+    public static final int PODS_YEARS = 190, PODS_WAKE = PODS_YEARS + 190;
 
     /** Sealed in, as the city dies above them. */
     private static void pods(MinecraftServer server, ServerLevel city, Run current) {
         int t = current.age;
         BlockPos origin = LastDayData.origin();
         if (t == 0) {
+            // Claire, while they were out: sealed in Pod 14 (nobody sees it).
+            if (current.claire != null) sealClaire(city, current.claire, origin);
             if (current.noah != null) { current.noah.discard(); current.noah = null; }
             current.agents.forEach(Entity::discard);
             current.agents.clear();
@@ -1231,60 +1100,27 @@ public final class PrologueService {
             List<net.minecraft.world.entity.npc.Villager> saved = current.rescue != null ? current.rescue.takeSaved() : List.of();
             if (current.rescue != null) current.rescue.discard();
             current.guide.clear(listeners(server, current));
-            // They blink, and they are in their pods: the shot ones and the darted ones together.
+            // Knocked out, they're sealed in their pods without ever seeing or hearing it: the dark holds through the
+            // title, and they first open their eyes in the pod 103 years later.
             forEach(server, current, (player, member) -> {
-                // Whatever dark they went under in lifts for the blink (a zero-length tint cancels its match).
-                ScreenTintPayload.send(player, 0xFF000000, 0, ScreenTintPayload.Style.HOLD);
-                ScreenTintPayload.send(player, 0xC0000000, 0, ScreenTintPayload.Style.EDGE);
-                if (!member.stowed) seal(city, player, member, true);
-                else ScreenTintPayload.send(player, 0xFF000000, 30, ScreenTintPayload.Style.FLASH);
+                if (!member.stowed) seal(city, player, member, false);
                 cue(player, member.pod == BunkerLayout.LAB_POD ? TimeIntroPayload.PROLOGUE_WARD : TimeIntroPayload.PROLOGUE_POD);
-                player.sendSystemMessage(Component.translatable(member.pod == BunkerLayout.LAB_POD ? "prologue.heroesevolved.pod_ward"
-                        : "prologue.heroesevolved.pod").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             });
+            // Guynorman, if he was brought below: in a pod beside one of them. A hundred and three years on, that pod
+            // stands open: he woke first.
+            int guyPod = -1;
+            if (current.family != null) {
+                int near = -1;
+                for (Member m : current.members.values()) if (m.pod >= 0 && (near < 0 || m.id.equals(current.family.carrier))) near = m.pod;
+                guyPod = current.family.seal(city, BunkerData.get(server), near);
+                BunkerData.get(server).guynorman(guyPod);
+            }
             // And Odessa's people in the pods nobody else was given (LastDayShelter): a hundred and three years later,
             // those pods still hold them (PodSleepers).
-            current.shelter.seal(city, BunkerData.get(server), saved);
+            current.shelter.seal(city, BunkerData.get(server), saved, guyPod);
         }
-        // The ground shakes harder and harder; dust sifts from the ceiling.
-        if (t > 20 && t < 170 && t % 20 == 0) {
-            float k = (t - 20) / 150F;
-            forEach(server, current, (player, member) -> PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.04F + 0.18F * k, 24)));
-            for (int i = 0; i < 6; i++) {
-                Vec3 at = at(origin, -5 + city.random.nextInt(11), 10, BunkerLayout.Scene.RUBBLE_Z0 + city.random.nextInt(28));
-                city.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.FALLING_DUST,
-                        net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState()), at.x, at.y, at.z, 6, 1.5, 0.1, 1.5, 0);
-            }
-        }
-        if (t == 120 && current.claire != null)
-            say(server, current, current.claire, "(muffled, through the glass) Uncle Peter... please...", false);
-        if (t == 170) {
-            // One blow through a hundred feet of rock.
-            forEach(server, current, (player, member) -> {
-                cue(player, TimeIntroPayload.PROLOGUE_BLAST);
-                PacketDistributor.sendToPlayer(player, new CameraShakePayload(0.6F, 60));
-                ScreenTintPayload.send(player, 0x90FFE0C0, 14, ScreenTintPayload.Style.FLASH);
-                ScreenTintPayload.send(player, 0x70000000, 40, ScreenTintPayload.Style.VIGNETTE);
-            });
-        }
-        if (t >= 170 && t <= 280) quake(city, current, origin, t - 170);
-        if (t == 240) {
-            // The pods take over: a hum, the hiss of coolant.
-            forEach(server, current, (player, member) -> {
-                player.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 0.6F);
-                player.playNotifySound(SoundEvents.POWDER_SNOW_PLACE, SoundSource.BLOCKS, 1, 0.7F);
-                player.playNotifySound(SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 0.5F);
-            });
-        }
-        if (t >= 240 && t <= 380) {
-            // Frost creeps in from the edges of sight (the powder-snow frost, never quite enough to hurt).
-            int frost = Math.min(139, (t - 240) * 139 / 110);
-            forEach(server, current, (player, member) -> player.setTicksFrozen(frost));
-        }
-        if (t == 320 || t == 345 || t == 365) {
-            int alpha = t == 320 ? 0x50 : t == 345 ? 0x90 : 0xFF;
-            forEach(server, current, (player, member) -> ScreenTintPayload.send(player, alpha << 24, PODS_WAKE + 20 - t, ScreenTintPayload.Style.HOLD));
-        }
+        // Out cold where they fell, until they wake.
+        if (t < PODS_WAKE) forEach(server, current, (player, member) -> { if (!CryoChamberService.isInside(player)) LastDayBreach.down(player); });
         if (t == PODS_YEARS) {
             forEach(server, current, (player, member) -> {
                 cue(player, TimeIntroPayload.PROLOGUE_YEARS);
@@ -1388,6 +1224,8 @@ public final class PrologueService {
         ServerLevel city = city(server);
         if (current.crowd != null) current.crowd.discard();
         if (current.rescue != null) current.rescue.discard();
+        if (current.family != null) current.family.discard();
+        if (current.breach != null) current.breach.close();
         current.shelter.discard();
         current.crumble.discard();
         current.bubbles.forEach(b -> b.display.discard());
@@ -1528,6 +1366,10 @@ public final class PrologueService {
 
     private static void cue(ServerPlayer player, int stage) { PacketDistributor.sendToPlayer(player, new TimeIntroPayload(stage)); }
 
+    private static void cue(ServerPlayer player, int stage, List<Integer> data) {
+        PacketDistributor.sendToPlayer(player, new TimeIntroPayload(stage, data));
+    }
+
     private static void award(ServerPlayer player, String id) {
         AdvancementHolder advancement = player.getServer().getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
         if (advancement != null) player.getAdvancements().award(advancement, "granted");
@@ -1665,34 +1507,52 @@ public final class PrologueService {
     // For previews and tests
     // ------------------------------------------------------------------
 
-    /** Jumps the running day to the start of a phase ("evening", "light", "safe", "noah", "pods"), or {@code ticks} into it. */
+    /** Jumps the running day to the start of a phase ("evening", "light", "wave", "fight", "crater", "breach", "finale", "pods"), or {@code ticks} into it. */
     public static boolean skipTo(MinecraftServer server, String phase, int ticks) {
         if (run == null) return false;
         ServerLevel city = city(server);
         switch (phase) {
+            // Named moments of the light, for previews and testers: stepping out as the wave comes, Peter streaking in
+            // as people come to, Sylar driven into the road.
+            case "wave" -> { return skipTo(server, "light", PrologueTimeline.lookedAt() + ticks); }
+            case "fight" -> { return skipTo(server, "light", atFight(LastDayFight.PETER_IN - 10 + ticks)); }
+            case "crater" -> { return skipTo(server, "light", atFight(LastDayFight.SMASH - 30 + ticks)); }
             case "evening" -> { if (run.phase == Phase.APARTMENT) evening(server, city, run, true); }
             case "light" -> {
                 if (run.phase == Phase.APARTMENT) evening(server, city, run, true);
                 if (run.phase == Phase.EVENING) { run.clock = run.evening; light(server, city, run, true); }
                 if (run.phase != Phase.LIGHT) return false;
             }
-            case "safe" -> {
+            case "breach" -> {
+                // Peter comes for Guynorman now (the fight is done, Theresa found): the stone off him, the breach.
+                if (run.phase.ordinal() < Phase.LIGHT.ordinal()) skipTo(server, "light", 0);
+                if (run.phase != Phase.LIGHT || run.breach == null) return false;
+                int at = Math.max(run.sinceLight, (int) run.snatch.snatch.light(LastDayFight.LAND + 30));
+                skipTo(server, "light", at);
+                LastDayFamily family = run.family;
+                if (family != null) { family.pleaded = family.begged = family.theresaSeen = family.told = true; }
+                run.breach.begin(run.sinceLight, family != null ? family.pinned : Market.front(), LastDayData.origin(),
+                        family != null ? family.slabs() : List.of());
+                Run current = run;
+                forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_RESCUE, current.breach.rescue.encode()));
+                return true;
+            }
+            case "finale" -> {
+                // Everyone through the breach now: the cinematic.
+                if (!skipTo(server, "breach", 0)) return false;
+                Run current = run;
+                int open = current.breach.rescue.start() + LastDayFinale.Rescue.OPEN;
+                skipTo(server, "light", open + 1);
+                if (current.family != null) current.family.free(city);
+                forEach(server, current, (player, member) -> { current.breach.arrive(city, player); through(current, player); });
+                finale(server, city, current, current.sinceLight);
+                return true;
+            }
+            case "pods" -> {
                 if (run.phase.ordinal() < Phase.LIGHT.ordinal()) skipTo(server, "light", 0);
                 BlockPos origin = LastDayData.origin();
-                forEach(server, run, (player, member) -> {
-                    gather(player, origin);
-                    member.inside = true;
-                    cue(player, TimeIntroPayload.PROLOGUE_UNDERGROUND);
-                });
-                run.phase = Phase.SAFE_HOUSE;
-            }
-            case "noah" -> { if (run.phase.ordinal() < Phase.SAFE_HOUSE.ordinal()) skipTo(server, "safe", 0); run.phase = Phase.NOAH; run.age = 0; }
-            case "pods" -> {
-                if (run.phase.ordinal() < Phase.SAFE_HOUSE.ordinal()) skipTo(server, "safe", 0);
-                // What the skipped scenes would have done: the vault shut behind them, Claire in Pod 14.
-                boolean claireOut = run.phase.ordinal() < Phase.NOAH.ordinal() || run.phase == Phase.NOAH && run.age < NOAH_SEAL;
+                forEach(server, run, (player, member) -> { gather(player, origin); member.inside = true; });
                 if (!run.sealed) { run.sealed = true; vault(city, false); }
-                if (claireOut && run.claire != null) sealClaire(city, run.claire, LastDayData.origin());
                 run.phase = Phase.PODS;
                 run.age = 0;
             }
@@ -1749,11 +1609,30 @@ public final class PrologueService {
     /** The phase now playing, or "none". */
     public static String phase() { return run == null ? "none" : run.phase.name().toLowerCase(java.util.Locale.ROOT); }
 
-    /** How long after everyone reaches the market's beacon the light appears: twenty seconds. */
-    public static final int LIGHT_DELAY = 20 * 20;
-
-    /** For tests: ticks until the light appears because everyone reached the beacon, or -1 if not everyone has. */
+    /** For tests: ticks until the light appears (Guynorman has got to his fireworks), or -1 if it isn't due yet. */
     public static int lightIn() { return run == null || run.lightAt < 0 ? -1 : Math.max(0, run.lightAt - run.clock); }
+
+    /** For tests and previews: Guynorman's family, or null outside a day. */
+    static LastDayFamily family() { return run == null ? null : run.family; }
+
+    /** For previews: Guynorman and Theresa as they are now (either may be null). */
+    public static List<StoryActorEntity> familyCast() { return run == null || run.family == null ? List.of() : run.family.cast(); }
+
+    /** For previews: Guynorman, or null. */
+    public static StoryActorEntity guynorman() { return run == null || run.family == null ? null : run.family.guy; }
+
+    /** For tests and previews: Peter's rescue and the cinematic, as the clients have them. */
+    public static LastDayFinale.Rescue rescueNow() { return run == null || run.breach == null ? LastDayFinale.Rescue.NONE : run.breach.rescue; }
+
+    /** Package-visible for tests: how many have been sent the views through Peter's breach (none once it has shut). */
+    static int breachViewers() { return run == null || run.breach == null ? 0 : run.breach.viewers(); }
+    public static LastDayFinale.Finale finaleNow() { return run == null || run.breach == null ? LastDayFinale.Finale.NONE : run.breach.finale; }
+
+    /** Ticks since the light, or -1 (for tests and previews timing the ending). */
+    public static int sinceLight() { return run == null ? -1 : run.sinceLight; }
+
+    /** For previews: where Guynorman lies under the slab, and where Theresa lies. */
+    public static Vec3[] familySpots() { return run == null || run.family == null ? null : new Vec3[] {run.family.pinned, run.family.mother}; }
 
     /** For tests: the people the rubble catches (their bodies), in order. */
     public static List<net.minecraft.world.entity.npc.Villager> victims() {
@@ -1771,8 +1650,6 @@ public final class PrologueService {
         return run == null || run.rescue == null || i >= run.rescue.victims.size() ? List.of() : List.copyOf(run.rescue.victims.get(i).pins);
     }
 
-    /** For tests: how far the farthest stun gun was from its target when it fired (-1 before any has). */
-    public static double firedFrom() { return run == null ? -1 : run.firedFrom; }
 
     /** For tests: how many of Odessa's people have reached the stasis hall (or the commons), and how many are shut out. */
     public static int gathered() { return run == null ? 0 : run.shelter.gathered(); }
@@ -1790,8 +1667,89 @@ public final class PrologueService {
         return villager;
     }
 
-    /** For tests and previews: how long this day's light lasts before the agents dart whoever is still out. */
-    public static int runTicks() { return run == null ? PrologueTimeline.run(20 * HeroesEvolvedConfig.COMMON.prologueRunSeconds.get()) : run.run; }
+    /** For tests and previews: how long this day's light lasts before the breach takes whoever is still out. */
+    public static int runTicks() { return run == null ? PrologueTimeline.run(20 * HeroesEvolvedConfig.COMMON.prologueRunSeconds.get()) : run.run + run.grace; }
+
+    /** The fight's own clock now: the light's, held while Sylar's snatch plays. */
+    private static int fight(Run current) {
+        return current.snatch == null ? current.sinceLight : current.snatch.fight(current.sinceLight);
+    }
+
+    /** For tests and previews: the fight's clock, and the light tick at which fight tick {@code ft} plays. */
+    public static int fightTime() { return run == null ? -1 : fight(run); }
+    public static int atFight(int ft) { return run == null || run.snatch == null ? ft : (int) run.snatch.snatch.light(ft); }
+
+    /** Ticks since the light (for the snatch's timing from inside a conversation). */
+    static int lightTick() { return run == null ? -1 : run.sinceLight; }
+
+    /**
+     * Who Sylar could take: members up on the avenue between Theresa and the market, on their way back to Guynorman (she's
+     * been found, he's still under the stone), hands free, not in a conversation, open sky over them.
+     */
+    private static List<ServerPlayer> snatchable(MinecraftServer server, Run current) {
+        List<ServerPlayer> out = new ArrayList<>();
+        LastDayFamily family = current.family;
+        if (family == null || !family.returning()) return out;
+        double theresaZ = family.mother.z, slabZ = family.pinned.z;
+        forEach(server, current, (p, m) -> {
+            if (m.inside || m.stowed || current.wave.downNow(p, current.sinceLight)) return;
+            if (com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p) != null
+                    || com.jayptucker.heroesevolved.entity.EntityCarryService.isCarrying(p) || p.isPassenger()) return;
+            if (p.getX() < -4 || p.getX() > 12 || p.getZ() < theresaZ + 5 || p.getZ() > slabZ - 3) return;
+            if (p.getY() < CityGrid.STREET_Y - 0.5 || p.getY() > CityGrid.STREET_Y + 2.5) return;
+            BlockPos head = p.blockPosition().above(2);
+            for (int k = 0; k < 4; k++) if (!p.level().getBlockState(head.above(k)).isAir()) return;
+            out.add(p);
+        });
+        return out;
+    }
+
+    /** Every member's drawing is told of the snatch (it began, or Peter's hit is now known). */
+    private static void snatchCue(MinecraftServer server, Run current) {
+        List<Integer> data = current.snatch.snatch.encode();
+        forEach(server, current, (player, member) -> PacketDistributor.sendToPlayer(player,
+                new TimeIntroPayload(TimeIntroPayload.PROLOGUE_SNATCH, data)));
+    }
+
+    /** From inside the conversation: they answered, so Peter is on his way. */
+    static void snatchChanged(MinecraftServer server) { if (run != null && run.snatch != null) snatchCue(server, run); }
+
+    /** Whether {@code p} is hanging in Sylar's grip (nothing else starts a conversation with them). */
+    static boolean held(ServerPlayer p) { return run != null && run.snatch != null && run.snatch.holding(p); }
+
+    /**
+     * For tests, previews and the admin jump: Sylar comes for {@code p} now, if the fight can be held here and nothing
+     * has been taken yet today. True if it began.
+     */
+    public static boolean snatch(ServerPlayer p) {
+        if (run == null || run.snatch == null || run.snatch.snatch.on() || !run.members.containsKey(p.getUUID())
+                || !LastDayFight.holdable(fight(run))) return false;
+        run.snatch.begin(p, run.sinceLight);
+        snatchCue(p.getServer(), run);
+        return true;
+    }
+
+    /** For tests: the snatch's state ("none", "coming", "held", "rescued", "done"). */
+    public static String snatchState() {
+        if (run == null || run.snatch == null || !run.snatch.snatch.on()) return "none";
+        LastDaySnatch s = run.snatch;
+        if (s.done) return "done";
+        int t = run.sinceLight;
+        if (s.snatch.rescue() >= 0 && t >= s.snatch.rescue()) return "rescued";
+        return t - s.snatch.start() >= LastDayFight.Snatch.GRIP ? "held" : "coming";
+    }
+
+    /** For tests: the answer the one he took gave (-1 for none yet), and the Peter's hit tick. */
+    public static int snatchReply() { return run == null || run.snatch == null ? -1 : run.snatch.reply; }
+
+    /** Whether any member is reading a conversation in the dialogue box. */
+    private static boolean talking(MinecraftServer server, Run current) {
+        for (Member m : current.members.values()) {
+            ServerPlayer p = server.getPlayerList().getPlayer(m.id);
+            if (p != null && com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p) != null) return true;
+        }
+        return false;
+    }
 
     /** For tests: how many blocks the crumbling city has torn loose, and how many it has landed or strewn as rubble. */
     public static int crumbled() { return run == null ? 0 : run.crumble.loosened; }

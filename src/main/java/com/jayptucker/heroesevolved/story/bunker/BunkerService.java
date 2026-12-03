@@ -164,12 +164,17 @@ public final class BunkerService {
         if (server.overworld().getGameTime() % 10 == 0) music(server, bunker);
         emergency(server, bunker);
         BunkerPower.tick(server.overworld(), bunker);
-        // Whoever walks up to Pod 14 finds what Claire left there.
+        // Whoever walks up to Pod 14 finds what Claire left there; up to Guynorman's, what he left.
         if (server.overworld().getGameTime() % 5 == 0)
-            for (ServerPlayer player : server.overworld().players()) CryoChamberService.noticeClaire(player, bunker);
+            for (ServerPlayer player : server.overworld().players()) {
+                CryoChamberService.noticeClaire(player, bunker);
+                CryoChamberService.noticeGuynorman(player, bunker);
+            }
+
         if (server.overworld().getGameTime() % 20 == 0) {
             BunkerBuilder.upgrade(server.overworld(), bunker);
             BunkerBuilder.releaseClaire(server.overworld(), bunker);
+            BunkerBuilder.clearAisle(server.overworld(), bunker);
             // Radios owed to sleepers counted while the chest wasn't loaded (or before there were radios at all).
             BunkerRadios.stock(server.overworld(), bunker);
             // About half the pods nobody woke in still hold Odessa's people, frosted over; the rest failed.

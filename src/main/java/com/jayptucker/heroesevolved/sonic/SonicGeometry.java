@@ -30,10 +30,10 @@ public final class SonicGeometry {
 
     private SonicGeometry() {}
 
-    /** Just in front of the mouth: where every cry starts. */
+    /** Just in front of the mouth: where every cry starts. It moves with her chest and head as a gesture bends them. */
     public static Vec3 mouth(Player player, float partial) {
         Vec3 eye = player.getEyePosition(partial);
-        return eye.add(0, -0.12, 0).add(player.getViewVector(partial).scale(0.3));
+        return eye.add(0, -0.12, 0).add(player.getViewVector(partial).scale(0.3)).add(BodyAnchors.neck(player, partial));
     }
 
     /** The main hand held out along the look: where a Note or a Shatter Note leaves. */

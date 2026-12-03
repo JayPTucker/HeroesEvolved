@@ -61,6 +61,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.HELIXITE_METEORITE.get(), "helixite_meteorite");
             info(registration, SuitItems.RAW_LEAD.get(), "lead", SuitItems.LEAD_ORE_ITEM.get(), SuitItems.DEEPSLATE_LEAD_ORE_ITEM.get());
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
+            info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
             info(registration, ModItems.SYLARS_WATCH.get(), "sylars_watch");
             info(registration, ModItems.FRACTURED_STAR.get(), "fractured_star");

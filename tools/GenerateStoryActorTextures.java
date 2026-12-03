@@ -33,9 +33,16 @@ public final class GenerateStoryActorTextures {
         write(noah(), "noah_bennet.png");
         write(claire(), "claire_bennet.png");
         write(peter(), "peter_petrelli.png");
+        write(peterWorn(), "peter_worn.png");
         write(sylar(), "sylar.png");
         write(ted(), "ted_sprague.png");
         write(tedGlow(), "ted_sprague_glow.png");
+        write(guynorman(), "guynorman.png");
+        write(theresa(), "theresa.png");
+        write(dust(PLAYER_PARTS, 3101), "last_day_dust_player.png");
+        write(blood(PLAYER_BLOOD, 3102), "last_day_blood_player.png");
+        write(dust(VILLAGER_PARTS, 3103), "last_day_dust_villager.png");
+        write(blood(VILLAGER_BLOOD, 3104), "last_day_blood_villager.png");
         write(glassesFrame(), "../item/horn_rimmed_glasses_frame.png");
         write(glassesLens(), "../item/horn_rimmed_glasses_lens.png");
         write(glassesIcon(), "../item/horn_rimmed_glasses.png");
@@ -506,6 +513,189 @@ public final class GenerateStoryActorTextures {
         weave(image, random, 16, 52, 31, 63, 4);
         weave(image, random, 22, 20, 25, 31, 3);
         weave(image, random, 0, 0, 31, 15, 3);
+        return image;
+    }
+
+    // ------------------------------------------------------------------
+    // The Last Day's neighbours: Guynorman and Theresa
+    // ------------------------------------------------------------------
+
+    /**
+     * Guynorman, a neighbour from the Odessa Arms on his day off: sandy-brown hair cut short, a friendly open face with a
+     * day's stubble; a teal polo shirt with a white-tipped collar, khaki chinos with a brown belt, white sneakers, and a
+     * cheap black watch on his left wrist.
+     */
+    private static BufferedImage guynorman() {
+        Random random = new Random(2201);
+        int skin = rgb(230, 190, 160), polo = rgb(38, 132, 138), khaki = rgb(190, 168, 124), shoe = rgb(236, 234, 228);
+        BufferedImage image = figure(skin, polo, 5, khaki, shoe);
+        int hair = rgb(142, 104, 66), dark = rgb(110, 78, 48), light = rgb(170, 132, 88);
+        shortHair(image, hair, 1);
+        image.setRGB(14, 9, hair); image.setRGB(15, 9, hair); image.setRGB(8, 9, hair);
+        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 3 + 1) % 8, light);
+        face(image, skin, dark, rgb(96, 120, 70), rgb(186, 128, 112));
+        // A smile, crow's feet, and a day's stubble along the jaw.
+        image.setRGB(10, 14, rgb(176, 110, 98)); image.setRGB(13, 14, rgb(176, 110, 98)); fill(image, 11, 14, 12, 14, rgb(232, 220, 210));
+        image.setRGB(8, 11, shade(skin, -14)); image.setRGB(15, 11, shade(skin, -14));
+        int stubble = rgb(196, 160, 132);
+        for (int x = 8; x <= 15; x++) if (x % 2 == 1) image.setRGB(x, 15, stubble);
+        fill(image, 0, 14, 7, 15, stubble); fill(image, 16, 14, 23, 15, stubble);
+        // The polo: a white-tipped collar, a placket with two buttons, a sleeve band.
+        int collar = shade(polo, -24);
+        fill(image, 21, 20, 26, 20, collar); image.setRGB(21, 21, collar); image.setRGB(26, 21, collar);
+        fill(image, 22, 20, 25, 20, rgb(240, 240, 236));
+        fill(image, 23, 21, 24, 23, skin); image.setRGB(23, 24, collar); image.setRGB(24, 24, collar);
+        image.setRGB(24, 22, rgb(236, 236, 232)); image.setRGB(24, 24, rgb(236, 236, 232));
+        for (int[] arm : ARMS) fill(image, arm[0], arm[1] + 4 + 4, arm[0] + 15, arm[1] + 4 + 4, shade(polo, -18));
+        // A brown belt at the waist, a crease down each leg, sneaker soles.
+        fill(image, 16, 31, 39, 31, rgb(92, 62, 38));
+        image.setRGB(23, 31, rgb(196, 178, 120));
+        for (int[] leg : LEGS) {
+            fill(image, leg[0] + 5, leg[1] + 4, leg[0] + 5, leg[1] + 12, shade(khaki, -16));
+            fill(image, leg[0], leg[1] + 15, leg[0] + 15, leg[1] + 15, rgb(196, 194, 188));
+        }
+        // The watch on his left wrist.
+        fill(image, 36, 62, 39, 62, rgb(24, 24, 26)); image.setRGB(37, 62, rgb(150, 160, 170));
+        weave(image, random, 16, 20, 39, 31, 3);
+        weave(image, random, 40, 20, 55, 31, 3);
+        weave(image, random, 32, 52, 47, 63, 3);
+        weave(image, random, 0, 20, 15, 31, 2);
+        weave(image, random, 16, 52, 31, 63, 2);
+        weave(image, random, 0, 0, 31, 7, 3);
+        return image;
+    }
+
+    /**
+     * Theresa, his wife: dark curly hair to the shoulders, a mustard cardigan open over a white top, blue jeans and brown
+     * flats. Her curls stand off the head on the outer layer.
+     */
+    private static BufferedImage theresa() {
+        Random random = new Random(2202);
+        int skin = rgb(204, 156, 122), top = rgb(238, 236, 230), cardigan = rgb(206, 156, 52), jeans = rgb(64, 86, 128), shoe = rgb(110, 72, 44);
+        BufferedImage image = figure(skin, cardigan, 12, jeans, shoe);
+        int hair = rgb(44, 30, 24), dark = rgb(26, 18, 14), light = rgb(76, 52, 40);
+        fill(image, 8, 0, 15, 7, hair);
+        fill(image, 0, 8, 7, 15, hair); fill(image, 16, 8, 23, 15, hair); fill(image, 24, 8, 31, 15, hair);
+        fill(image, 8, 8, 15, 8, hair); image.setRGB(8, 9, hair); image.setRGB(15, 9, hair); image.setRGB(9, 9, hair);
+        for (int y = 10; y <= 14; y++) { image.setRGB(8, y, hair); image.setRGB(15, y, hair); }
+        face(image, skin, dark, rgb(70, 46, 30), rgb(170, 96, 92));
+        // Curls everywhere: a dark speckle through the hair, and the volume on the outer layer.
+        for (int x = 0; x <= 31; x++) for (int y = 0; y <= 15; y++)
+            if (image.getRGB(x, y) == hair && (x * 3 + y * 5) % 7 < 2) image.setRGB(x, y, (x + y) % 2 == 0 ? dark : light);
+        box(image, HAT_X, HAT_Y, 8, 8, 8, hair);
+        fill(image, 41, 9, 46, 15, 0);
+        fill(image, 40, 11, 47, 15, 0);
+        fill(image, 32, 14, 39, 15, 0); fill(image, 48, 14, 55, 15, 0);
+        for (int x = 32; x <= 63; x++) for (int y = 0; y <= 15; y++) {
+            int c = image.getRGB(x, y);
+            if ((c >>> 24) != 0 && (x + y * 3) % 4 == 0) image.setRGB(x, y, dark);
+            if ((c >>> 24) != 0 && (x * 5 + y) % 9 == 0) image.setRGB(x, y, light);
+        }
+        // The white top inside the open cardigan, and the cardigan's ribbed hem and cuffs.
+        fill(image, 22, 20, 25, 31, top);
+        fill(image, 23, 20, 24, 21, skin);
+        fill(image, 21, 20, 21, 31, shade(cardigan, -22)); fill(image, 26, 20, 26, 31, shade(cardigan, -22));
+        for (int x = 16; x <= 39; x += 2) image.setRGB(x, 31, shade(cardigan, -26));
+        for (int[] arm : ARMS) {
+            fill(image, arm[0], arm[1] + 4 + 10, arm[0] + 15, arm[1] + 4 + 10, shade(cardigan, -20));
+            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
+        }
+        for (int[] leg : LEGS) fill(image, leg[0], leg[1] + 14, leg[0] + 15, leg[1] + 15, shoe);
+        weave(image, random, 16, 20, 39, 31, 4);
+        weave(image, random, 40, 20, 55, 31, 4);
+        weave(image, random, 32, 52, 47, 63, 4);
+        weave(image, random, 0, 20, 15, 31, 3);
+        weave(image, random, 16, 52, 31, 63, 3);
+        return image;
+    }
+
+    // ------------------------------------------------------------------
+    // Dust and blood, laid over everyone the Last Day's wave reaches (render/LastDayGrimeLayer)
+    // ------------------------------------------------------------------
+
+    /** The skin regions of a 64x64 player and a villager, as x0, y0, x1, y1: where dust settles. */
+    private static final int[][] PLAYER_PARTS = {{0, 0, 31, 15}, {32, 0, 63, 15}, {0, 16, 55, 31}, {0, 32, 55, 47}, {16, 48, 63, 63}, {0, 48, 15, 63}};
+    private static final int[][] VILLAGER_PARTS = {{0, 0, 31, 17}, {32, 0, 63, 17}, {24, 0, 31, 5}, {16, 20, 43, 37}, {0, 38, 35, 63}, {40, 20, 63, 45}, {0, 20, 15, 37}};
+    /** Where blood lands: a cut on the forehead, a graze on an arm, a smear on the chest (x, y, size). */
+    private static final int[][] PLAYER_BLOOD = {{10, 9, 2}, {13, 8, 1}, {45, 24, 2}, {37, 55, 1}, {23, 23, 2}, {42, 28, 1}};
+    private static final int[][] VILLAGER_BLOOD = {{10, 11, 2}, {13, 10, 1}, {8, 46, 2}, {47, 28, 2}, {12, 52, 1}, {26, 26, 1}};
+
+    /**
+     * Grey-brown dust: fine grit everywhere, thicker in clumps, heaviest on the tops of things (the crown, the shoulders) and
+     * round the feet. See-through where it isn't; the layer is drawn translucent and faded in by how long ago the wave hit.
+     */
+    private static BufferedImage dust(int[][] parts, long seed) {
+        Random random = new Random(seed);
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int[] tones = {0x8A8478, 0x9C958A, 0x6E685E, 0xB0A896, 0x7C6E5E};
+        for (int[] r : parts)
+            for (int y = r[1]; y <= r[3]; y++)
+                for (int x = r[0]; x <= r[2]; x++) {
+                    // Heavier near the top of each part's strip (what faces up) and in clumps.
+                    double top = 1 - (y - r[1]) / (double) Math.max(1, r[3] - r[1]);
+                    double clump = Math.sin(x * 1.7 + seed) * Math.cos(y * 1.3 - seed) * 0.5 + 0.5;
+                    double p = 0.28 + 0.3 * top + 0.35 * clump;
+                    if (random.nextDouble() > p) continue;
+                    int tone = tones[random.nextInt(tones.length)];
+                    int alpha = 70 + random.nextInt(110) + (int) (60 * clump);
+                    image.setRGB(x, y, Math.min(255, alpha) << 24 | tone);
+                }
+        return image;
+    }
+
+    /**
+     * Peter after the fight with Sylar: soot smeared over his face, hands and clothes (heaviest down the front), and blood
+     * from cuts on his face and through his shirt. Drawn over his own skin.
+     */
+    private static BufferedImage peterWorn() {
+        BufferedImage image = peter();
+        Random random = new Random(1414);
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++) {
+                int c = image.getRGB(x, y);
+                if ((c >>> 24) == 0) continue;
+                // Smears, not noise: soot lies in streaks and patches.
+                double streak = Math.sin(x * 0.9 + y * 0.35) * Math.cos(y * 0.6 - x * 0.2) * 0.5 + 0.5;
+                double k = 0.18 + 0.5 * streak * streak + random.nextDouble() * 0.15;
+                int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                int soot = 0x1E1A18;
+                r = (int) (r * (1 - k) + ((soot >> 16) & 255) * k);
+                g = (int) (g * (1 - k) + ((soot >> 8) & 255) * k);
+                b = (int) (b * (1 - k) + (soot & 255) * k);
+                image.setRGB(x, y, (c & 0xFF000000) | r << 16 | g << 8 | b);
+            }
+        BufferedImage cuts = blood(PLAYER_BLOOD, 1415);
+        BufferedImage more = blood(new int[][] {{11, 9, 1}, {9, 13, 1}, {22, 24, 2}, {24, 28, 1}, {44, 23, 1}, {36, 55, 1}}, 1416);
+        for (BufferedImage layer : new BufferedImage[] {cuts, more})
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++) {
+                    int c = layer.getRGB(x, y), a = c >>> 24;
+                    if (a == 0 || (image.getRGB(x, y) >>> 24) == 0) continue;
+                    int under = image.getRGB(x, y);
+                    double k = a / 255.0;
+                    int r = (int) (((under >> 16) & 255) * (1 - k) + ((c >> 16) & 255) * k);
+                    int g = (int) (((under >> 8) & 255) * (1 - k) + ((c >> 8) & 255) * k);
+                    int b = (int) ((under & 255) * (1 - k) + (c & 255) * k);
+                    image.setRGB(x, y, (under & 0xFF000000) | r << 16 | g << 8 | b);
+                }
+        return image;
+    }
+
+    /** Blood from cuts the debris made: small dark-red marks with a brighter middle and a run below. */
+    private static BufferedImage blood(int[][] marks, long seed) {
+        Random random = new Random(seed);
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        for (int[] m : marks) {
+            int x = m[0], y = m[1], size = m[2];
+            for (int dy = -size; dy <= size; dy++)
+                for (int dx = -size; dx <= size; dx++) {
+                    if (dx * dx + dy * dy > size * size + 1 || random.nextInt(5) == 0) continue;
+                    boolean middle = dx == 0 && dy == 0;
+                    image.setRGB(Math.clamp(x + dx, 0, 63), Math.clamp(y + dy, 0, 63), middle ? argb(235, 150, 16, 18) : argb(205, 110, 12, 14));
+                }
+            // A run down from it.
+            for (int k = 1; k <= 1 + random.nextInt(3); k++) image.setRGB(x, Math.min(63, y + size + k), argb(170, 96, 10, 12));
+        }
         return image;
     }
 

@@ -29,18 +29,76 @@ Read before you start:
   anything that fights.
 - [docs/agents/previews.md](../../../docs/agents/previews.md) before photographing.
 
+## The fast path for reworking a power (read this first)
+
+Quake, the pilot, cost about three times what the next power should, mostly in re-deriving things now written down.
+Sonic, the second, took the same steps at about half the cost. Follow this order and read nothing else unless a step
+sends you there. Every tool below exists; don't write throwaway scripts for these jobs.
+
+1. **Start the "before" strips first, in the background, before reading code:**
+   `sh tools/motion-strips.sh <power>-before PREFIX [PREFIX...]` shoots every gesture with those prefixes standing and
+   in first person (about 5 minutes). Read while it runs. Don't edit `PowerArmPoses` or `FirstPersonArmGeometry` until
+   its first-person pass has compiled (its log shows `compileJava` a second time).
+2. **Find everything in one go.** `py -3 tools/pose-audit.py PREFIX` lists the gestures;
+   `grep -rn "ArmPose.PREFIX_" src/main/java --include=*.java | grep -v "client/\|motion/"` lists every place that shows
+   one, with its duration. In that list look for: **other powers borrowing a gesture** (Crush borrowed Quake's clench,
+   Pyro's Hearth finisher borrows Flight's clap: reuse the body if it suits both, or give the borrower its own),
+   `effects/ArmPoseActions` (replaces a gesture after the move), **effects that start at the body**
+   (`grep -n "Geometry\.\(hand\|palm\|mouth\)"` in the power's package: each must use `BodyAnchors`) and **the
+   renderer that already turns the body** (`FightingStylePoseRenderer` for skids and styles, `FlightPoseRenderer` in
+   flight): leave what it does well and bend inside it.
+3. **Get the server's tick for each hit** from those call sites. Almost every move acts on the press, so nothing winds
+   up; check each old arm pose for a raise *before* the hit (Shatter Note snapped three ticks late, Lightning Throw two).
+4. **Group the gestures into a few families** (Sonic's: the loud voice, the quiet head, the hand, the whole body) from
+   the power's row in [power-movement.md](references/power-movement.md), one base shape each. Reuse another power's
+   shape only when that row says it moves the same way; copy timings (`Beats`), not silhouettes.
+5. **Copy `sonic/SonicMotion`** (the smallest complete example; `quake/QuakeMotion` is the biggest). One
+   `<Power>Motion` class: beat constants tied to the server's own timing constants, one `Beats` per gesture, a
+   `body(pose, age)` switch, waves from `Beats.wave` and `Beats.settled`; list the gestures in `Gestures.body`. In
+   `PowerArmPoses` and `FirstPersonArmGeometry` replace each `smooth(age / n)` with `move(age, from, to, ease)` on
+   those constants; an instant move starts its arm move before 0 (`move(age, -.8F, ARRIVED, SNAP)`) so it is mostly
+   there on the press. Airborne gestures (flight, vaults, dives) get torso and head only: the legs are the fall's.
+6. **Check with arithmetic before any photo:** legs have no knees (hips stay midway in a lunge); crouching halves the
+   fold, stance and hips; **an arm raised to the front spreads with `yRot`, never `zRot`** (Quake's shell and Sonic's
+   Crescendo both "spread" with z and never opened); and every first-person pose, old and new, goes through
+   `py -3 tools/first-person-aim.py --file poses.txt` (fist in view, within about 20° of straight ahead, no roll;
+   a clap's fists must end nearer the middle than they start). That one file caught every crooked hand in Sonic.
+7. **On the server, show the gesture before sending its effect,** and redraw any effect that sits on a limb every
+   tick (`QuakeFractures`).
+8. **Photograph after:** `sh tools/motion-strips.sh <power>-after PREFIX...`, plus
+   `... <power>-long PREFIX_HELD -- -Pticks=60 -Pages=-1,2,5,8,12,16,20,30,45,59.75,63` for charged or held moves and
+   `-- -Plook=crouch` for moves that reach the ground. Read 4 to 6 frames of each strip up close with
+   `java tools/strip-frames.java STRIP OUT 11 2 4 6`; open whole strips only to compare old and new.
+   `-Ptrace=GESTURE` prints frame-by-frame jumps if the report flags one.
+9. **Test once focused, once in full:** `-PtestPackages=motion,<package>` with
+   `tools/structure-gametest.init.gradle`, then the whole suite; chain them with the last photographs in one
+   background script. A focused run that fails to compile with "cannot find symbol ...GameTests" means the package's
+   tests borrow another package's helpers (`speed` borrows `radiation`'s): add that package too. A power that is drawn
+   only in the air also needs its own live preview (Flight: `tools/flight-preview.init.gradle`), because the strips
+   stand on the ground.
+10. **Show the user old and new on one page:** write a small spec and run `py -3 tools/motion-page.py SPEC.json OUT`,
+    then publish `OUT/index.html` with the `files` map from `OUT/files.json`. Update "Where it stands", the power's
+    agent notes and player doc, and this list if a step cost more than it should have.
+
 ## Where it stands (update this when it changes)
 
 `py -3 tools/pose-audit.py` prints today's numbers; `py -3 tools/pose-audit.py QUAKE_` lists one group. **The shared rig
-was built on November 28, 2026. No gesture's shape has changed yet.**
+was built on November 28, 2026, and Quake, the pilot, was reworked on it the same week:** all 21 of her gestures bend
+the body (`quake/QuakeMotion`, the example to copy). **Sonic Resonance followed on December 1** (`sonic/SonicMotion`:
+18 gestures in four families, and the first anchor that isn't a shoulder, `BodyAnchors.neck`, for a voice that
+leaves the mouth), **then Superspeed and Flight** (`speed/SpeedMotion`, `flight/FlightMotion`: Flight bends inside
+`FlightPoseRenderer`'s flight pose, torso and head only; Superspeed's skids stay in `FightingStylePoseRenderer`).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **The rig can bend a body,** but none does yet: `Gestures.body` gives every gesture `BodyPose.NONE`.
-- **199 of the 276 gestures (72%) still move only the arms,** and none bends the torso or moves the head. The fighting
-  styles turn the whole model about its middle as one rigid block, which is why they read better than the casts.
+- **Quake's 21, Sonic's 18, Superspeed's 7 and Flight's 5 gestures bend the body on the rig;** `Gestures.body` gives
+  every other gesture `BodyPose.NONE`.
+- **155 of the 277 gestures (56%) still move only the arms,** and outside these four powers none bends the torso or moves
+  the head.
+  The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
+  casts.
 - **A lot of effort is drawn as trembling** (a sine on the arm) rather than as weight.
 - **Stances float.** Of six checked, five spread the legs without lowering the body, so the feet hang 0.02 to 0.06
   blocks up (the fire jab, the shared style stance, two water moves and Quake's rooted stance). Earth's is lowered to
@@ -48,8 +106,8 @@ was built on November 28, 2026. No gesture's shape has changed yet.**
 - **Even Pyrokinesis is mixed:** its firebending moves the whole body, but nine of its fifteen gestures (its casts)
   are arms only.
 
-**Next is a pilot power.** Quake is only a proposal: ask the user before reworking its gestures, then show them the old
-and new strips ([rig.md](references/rig.md), "Building the rig").
+**Next:** the user judges Quake's old and new strips, and only then the rest, one power at a time, in the user's order.
+Show them each power's strips before starting the next ([rig.md](references/rig.md), "Building the rig", has what the Quake pilot taught).
 
 ## Who poses what
 
@@ -60,10 +118,10 @@ Extend the system that owns the body. Never add a second one.
 | A gesture's arms (and some legs) | `ability/ArmPose`, drawn in `client/PowerArmPoses` (and `AmpPoses`, `KineticPoses`, `RadiationPoses`), sent by `ArmPosePayload.show` | `ClientArmPoseState.ageTicks` is its age, and **already runs smoothly: never add the partial tick** |
 | **A gesture's waist, hips, head and feet** | `motion/Gestures.body(pose, age)`, a `BodyPose`, read by both sides | `client/BodyMotion` draws it and `motion/BodyAnchors` moves the hands' effects with it |
 | Blending between gestures | `client/BodyMotion` (third person) and `client/HandMotion` (first person) | Nothing to add for a new gesture. Anything new that poses the body without one needs a bit in `PowerArmPoses.ambient` |
-| First-person hands | `FirstPersonArmGeometry` | Only moves and turns (no scale or mirror): `HandMotion` splits each into a position and a rotation |
+| First-person hands | `FirstPersonArmGeometry` | Only moves and turns (no scale or mirror): `HandMotion` splits each into a position and a rotation. Aim with pitch and yaw: a roll there swings the whole arm sideways ([rig.md](references/rig.md), "First-person hands") |
 | The whole model turning (spins, flips, leans, skids) | `render/FightingStylePoseRenderer` | One rigid turn about the hip, blended by `BodyMotion.whole`. Keep it for spins and flips; lean with the rig |
 | Flight, Glacier Ride, carrying | `FlightPoseRenderer`, `CryoRidePoseRenderer`, `EntityCarryPoseRenderer` | Driven by state, not by gestures |
-| Story actors | `StoryActorEntity.Pose` with `StoryActorRenderer` | [story-and-scenes.md](../../../docs/agents/story-and-scenes.md) |
+| Story actors | `StoryActorEntity.Pose`, moved by `story/actor/ActorMotion` (whole-body frames, blended, waist bent with `BodyMotion.bend`, knees folded with `knees`) and drawn by `StoryActorRenderer` (a folded leg is drawn as thigh and shin) | [story-and-scenes.md](../../../docs/agents/story-and-scenes.md), "Guynorman's family" |
 | Sylar, Company agents, illagers | `SylarRenderer`, `CompanyAgentRenderer`, `IllagerCastPoseMixin` | the bosses skill |
 | Boss bodies | their own models (`RiftWitherModel`, `DragonPose`) | [fight-design.md](../minecraft-bosses/references/fight-design.md), section 3: tells are for the **enemy** to be read; these rules are for the player's own moves |
 
@@ -131,7 +189,8 @@ Quiet powers use the small end. Their drama is stillness broken by one precise m
    turns it off its target. Blending in and out is already done: don't ease a gesture in from standing, or it is
    eased twice. Try shapes without touching the game through `Gestures.trial`.
 6. **Match first person.** Its own gesture with the same beats, hands in view and clear of the crosshair
-   ([animation-guide.md](../../../docs/animation-guide.md), section 5). The camera never turns or bobs for a gesture.
+   ([animation-guide.md](../../../docs/animation-guide.md), section 5), each arm aimed with pitch and yaw and never lying
+   across the view (rig.md, "First-person hands"). The camera never turns or bobs for a gesture.
 7. **Line up the effect, sound and server hit** with the strike tick.
 8. **Photograph, fix, photograph again,** then show the user (below).
 9. **Update** the power's doc and agent notes, "Where it stands" above, and the lessons in

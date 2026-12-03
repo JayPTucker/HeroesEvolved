@@ -1,13 +1,18 @@
 package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.BodyMotion;
 import com.jayptucker.heroesevolved.client.effects.intro.IntroScene;
+import com.jayptucker.heroesevolved.story.actor.ActorMotion;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,11 +21,17 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
 
 /**
- * Noah, Claire, Peter and Ted. One player-shaped model, a skin per role, and a pose per beat of a scene: Claire's hands
- * held out to her father, his shove and his raised stun gun, Peter's grip on Ted's shoulders, Ted down on one knee with
- * his arms out and shaking. Ted burns from the inside (an emissive layer), and in the Time vision Peter and Ted are not
+ * Noah, Claire, Peter, Ted, Sylar and the Last Day's neighbours. One player-shaped model, a skin per role, and a pose per
+ * beat of a scene, moved on the shared rig ({@link ActorMotion}): Claire's hands held out to her father, Ted on his knees
+ * with his arms out and shaking, Peter's wind-up and blow, Sylar's grip and hurl, Guynorman pinned under the stone. Ted burns from the inside (an emissive layer), and in the Time vision Peter and Ted are not
  * drawn while the explosion stands where they were: they come back as time runs back past the flash.
  */
 public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEntity, PlayerModel<StoryActorEntity>> {
@@ -36,6 +47,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case TED -> "ted_sprague";
                 case SYLAR -> "sylar";
                 case TRAVELER -> "peter_petrelli";   // never used: a traveler wears its player's own skin
+                case GUYNORMAN -> "guynorman";
+                case THERESA -> "theresa";
+                case PETER_WORN -> "peter_worn";
             } + ".png");
     }
 
@@ -43,9 +57,11 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     private final PlayerModel<StoryActorEntity> wide, slim;
 
     public StoryActorRenderer(EntityRendererProvider.Context context) {
-        super(context, posedModel(context, false), .5F);
-        wide = getModel();
+        super(context, null, .5F);
+        model = wide = posedModel(context, false);
         slim = posedModel(context, true);
+        // Dust and blood on the Last Day's neighbours once the wave has gone over them.
+        addLayer(com.jayptucker.heroesevolved.render.LastDayGrimeLayer.actors(this));
         addLayer(new RenderLayer<>(this) {
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StoryActorEntity actor, float limbSwing,
                                          float limbAmount, float partial, float age, float yaw, float pitch) {
@@ -54,98 +70,144 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(TED_GLOW)), 0xF000F0, OverlayTexture.NO_OVERLAY);
             }
         });
+        // Where the right hand and the belly were drawn, for a scene that has to fit something to them.
+        addLayer(new RenderLayer<>(this) {
+            @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StoryActorEntity actor, float limbSwing,
+                                         float limbAmount, float partial, float age, float yaw, float pitch) {
+                if (feet == null) return;
+                Matrix4f back = new Matrix4f(feet).invert();
+                pose.pushPose();
+                getParentModel().translateToHand(net.minecraft.world.entity.HumanoidArm.RIGHT, pose);
+                Vector3f hand = new Matrix4f(back).mul(pose.last().pose()).transformPosition(new Vector3f(-.0625F, .6F, 0));
+                pose.popPose();
+                pose.pushPose();
+                getParentModel().body.translateAndRotate(pose);
+                Vector3f belly = new Matrix4f(back).mul(pose.last().pose()).transformPosition(new Vector3f(0, .5F, 0));
+                pose.popPose();
+                ANCHORS.put(actor, new net.minecraft.world.phys.Vec3[] {
+                        new net.minecraft.world.phys.Vec3(hand.x, hand.y, hand.z), new net.minecraft.world.phys.Vec3(belly.x, belly.y, belly.z)});
+            }
+        });
     }
 
-    /** A player model, wide- or slim-armed, that takes the actors' poses. */
-    private static PlayerModel<StoryActorEntity> posedModel(EntityRendererProvider.Context context, boolean slimArms) {
+    /** The pose at an actor's feet as {@link #render} began (the dispatcher's move to it), so a layer can measure from them. */
+    private Matrix4f feet;
+    /** Each actor's right palm and the middle of its belly in the frame last drawn: from its feet, in blocks, world axes. */
+    private static final Map<StoryActorEntity, net.minecraft.world.phys.Vec3[]> ANCHORS = new java.util.WeakHashMap<>();
+
+    /**
+     * Where {@code actor}'s right palm was in the frame last drawn, from its feet (null if it hasn't been drawn): a scene
+     * that puts something in its hand (the Last Day's sword, drawn along the line it has to take) reads it here.
+     */
+    public static net.minecraft.world.phys.Vec3 palm(StoryActorEntity actor) {
+        var at = ANCHORS.get(actor);
+        return at == null ? null : at[0];
+    }
+
+    /** Where the middle of {@code actor}'s belly was in the frame last drawn, from its feet (null if it hasn't been drawn). */
+    public static net.minecraft.world.phys.Vec3 belly(StoryActorEntity actor) {
+        var at = ANCHORS.get(actor);
+        return at == null ? null : at[1];
+    }
+
+    /**
+     * A player model, wide- or slim-armed, that takes the actors' poses: the whole body on the shared rig
+     * ({@link ActorMotion}), blended in from the pose before.
+     */
+    private PlayerModel<StoryActorEntity> posedModel(EntityRendererProvider.Context context, boolean slimArms) {
         return new PlayerModel<>(context.bakeLayer(slimArms ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slimArms) {
+            /** Each leg cut at the knee, for a frame that folds it; how far each folds in the frame being drawn. */
+            private final Knee rightKnee = new Knee(0, 16, 0, 32), leftKnee = new Knee(16, 48, 0, 48);
+            private float rightFold, leftFold;
+
             @Override public void setupAnim(StoryActorEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
-                float shake = Mth.sin(age * 2.1F) * 0.05F;
-                switch (entity.pose()) {
-                    case PLEAD -> {
-                        // Both hands out to him, palms up, trembling.
-                        rightArm.xRot = -1.05F + shake; leftArm.xRot = -1.05F - shake;
-                        rightArm.yRot = -0.3F; leftArm.yRot = 0.3F;
-                        head.xRot = -0.15F;
-                    }
-                    case SHOVE -> {
-                        rightArm.xRot = -1.5F; leftArm.xRot = -1.5F;
-                        rightArm.yRot = -0.12F; leftArm.yRot = 0.12F;
-                        body.xRot = 0.18F;
-                    }
-                    case AIM -> {
-                        // The stun gun held out level along his look, the other hand under the grip.
-                        rightArm.xRot = -Mth.HALF_PI + head.xRot; rightArm.yRot = head.yRot - 0.06F;
-                        leftArm.xRot = -Mth.HALF_PI + head.xRot + 0.1F; leftArm.yRot = head.yRot + 0.5F;
-                    }
-                    case REACH -> {
-                        // Hands on someone's shoulders in front of him.
-                        rightArm.xRot = -1.35F; leftArm.xRot = -1.35F;
-                        rightArm.yRot = 0.28F; leftArm.yRot = -0.28F;
-                        body.xRot = 0.12F;
-                    }
-                    case HAND_ON_GLASS -> { rightArm.xRot = -1.45F; rightArm.yRot = -0.05F; head.xRot = 0.1F; }
-                    case KNEEL -> {
-                        rightLeg.xRot = -1.45F; rightLeg.yRot = 0.1F;
-                        leftLeg.xRot = -0.05F; leftLeg.zRot = -0.05F;
-                        body.xRot = 0.35F; head.xRot = 0.5F;
-                        rightArm.xRot = -0.6F; leftArm.xRot = -0.6F; rightArm.zRot = 0.3F; leftArm.zRot = -0.3F;
-                    }
-                    case HOVER -> {
-                        // Held in the air: arms a little out, legs hanging and drifting.
-                        float drift = Mth.sin(age * 0.12F) * 0.08F;
-                        rightArm.xRot = -0.15F; leftArm.xRot = -0.15F; rightArm.zRot = 0.35F; leftArm.zRot = -0.35F;
-                        rightLeg.xRot = 0.12F + drift; leftLeg.xRot = -0.05F - drift; rightLeg.zRot = 0.05F; leftLeg.zRot = -0.05F;
-                    }
-                    case FLY -> {
-                        // Lying along the line of flight (the renderer turns the body): fist first, the other arm back.
-                        rightArm.xRot = -Mth.PI + 0.1F; rightArm.zRot = 0.05F;
-                        leftArm.xRot = 0.2F; leftArm.zRot = -0.12F;
-                        rightLeg.xRot = 0.04F; leftLeg.xRot = -0.04F;
-                        head.xRot = -1.1F;
-                    }
-                    case STRIKE -> {
-                        // A hand thrown out at someone: a punch, a bolt, a grip from across the sky.
-                        rightArm.xRot = -Mth.HALF_PI + head.xRot; rightArm.yRot = head.yRot;
-                        leftArm.xRot = 0.5F; leftArm.zRot = -0.45F;
-                        body.yRot = -0.25F;
-                        rightLeg.xRot = 0.3F; leftLeg.xRot = -0.2F;
-                    }
-                    case TUMBLE -> {
-                        // Thrown: arms and legs flung wide (the renderer spins the body).
-                        rightArm.zRot = 2.3F + Mth.sin(age * 0.9F) * 0.3F; leftArm.zRot = -2.3F - Mth.sin(age * 0.9F) * 0.3F;
-                        rightLeg.zRot = 0.5F; leftLeg.zRot = -0.5F; head.xRot = 0.4F;
-                    }
-                    case GLOW -> {
-                        // On his knees, arms flung out, shaking with what is coming up through him.
-                        float hard = shake * 3;
-                        rightLeg.xRot = -1.45F; leftLeg.xRot = -0.05F;
-                        body.xRot = -0.2F + hard * 0.2F; head.xRot = -0.7F + hard * 0.3F;
-                        rightArm.xRot = -0.3F + hard; leftArm.xRot = -0.3F - hard;
-                        rightArm.zRot = 1.25F; leftArm.zRot = -1.25F;
-                    }
-                    case WATCH -> {
-                        // The left wrist brought up across the chest, the right hand pulling the cuff back, head bowed to
-                        // read the time.
-                        leftArm.xRot = -1.35F; leftArm.yRot = 0.55F; leftArm.zRot = 0.1F;
-                        rightArm.xRot = -1.1F; rightArm.yRot = -0.35F;
-                        head.xRot = 0.55F; head.yRot = 0.2F;
-                    }
-                    case SEALED -> {
-                        // Shut in a pod: both palms on the glass in front, no higher than the waist, so the hands stop at
-                        // the glass (a pod's front is under half a block from its middle); trembling.
-                        rightArm.xRot = -0.47F + shake; leftArm.xRot = -0.47F - shake;
-                        rightArm.yRot = -0.18F; leftArm.yRot = 0.18F;
-                        head.xRot = -0.12F;
-                    }
-                    default -> { return; }
-                }
+                rightFold = leftFold = 0;
+                float[] f = frame;
+                if (f == null) return;
+                float arms = f[ActorMotion.ARMS], legs = f[ActorMotion.LEGS];
+                float lookX = head.xRot, lookY = head.yRot;
+                limb(rightArm, f, ActorMotion.RIGHT_ARM, arms, f[ActorMotion.AIM_RIGHT] * lookX, f[ActorMotion.AIM_RIGHT] * lookY);
+                limb(leftArm, f, ActorMotion.LEFT_ARM, arms, f[ActorMotion.AIM_LEFT] * lookX, f[ActorMotion.AIM_LEFT] * lookY);
+                limb(rightLeg, f, ActorMotion.RIGHT_LEG, legs, 0, 0);
+                limb(leftLeg, f, ActorMotion.LEFT_LEG, legs, 0, 0);
+                head.xRot += f[ActorMotion.HEAD];
+                head.yRot += f[ActorMotion.HEAD + 1];
                 rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); jacket.copyFrom(body); hat.copyFrom(head);
                 rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
+                // The waist, hips and feet on the rig: the same bend a player's gestures get.
+                BodyMotion.bend(this, ActorMotion.body(f));
+                rightFold = f[ActorMotion.KNEES] * legs;
+                leftFold = f[ActorMotion.KNEES + 1] * legs;
+            }
+
+            /** A folded leg is drawn as thigh and shin in place of the straight one (and its trouser layer with it). */
+            @Override public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay, int color) {
+                boolean right = rightFold > .01F, left = leftFold > .01F;
+                rightLeg.visible = rightPants.visible = !right;
+                leftLeg.visible = leftPants.visible = !left;
+                super.renderToBuffer(pose, buffer, light, overlay, color);
+                rightLeg.visible = rightPants.visible = leftLeg.visible = leftPants.visible = true;
+                if (right) rightKnee.render(rightLeg, rightPants, rightFold, pose, buffer, light, overlay, color);
+                if (left) leftKnee.render(leftLeg, leftPants, leftFold, pose, buffer, light, overlay, color);
+            }
+
+            /** A limb {@code weight} of the way from vanilla's own angles to the frame's, plus the look for an aimed arm. */
+            private void limb(net.minecraft.client.model.geom.ModelPart part, float[] f, int at, float weight, float lookX, float lookY) {
+                if (weight <= 0) return;
+                part.xRot = Mth.lerp(weight, part.xRot, f[at] + lookX);
+                part.yRot = Mth.lerp(weight, part.yRot, f[at + 1] + lookY);
+                part.zRot = Mth.lerp(weight, part.zRot, f[at + 2]);
             }
         };
     }
+
+    /**
+     * A leg that bends at the knee: the skin's own leg cut at its middle into a thigh and a shin, each 6 pixels long, the
+     * shin hinged at the knee's centre. The thigh is the top half of the texture with its cut face left open; the shin
+     * takes its four sides from the lower rows and its sole from the leg's sole, and is a hair narrower so the thigh's
+     * sides win where the two overlap in the bend. A vanilla player model has no knees, so a kneel on straight legs read
+     * as a lunge (the Last Day's Peter, December 2026).
+     */
+    private static final class Knee {
+        private final ModelPart thigh, shin, pantsThigh, pantsShin;
+
+        /** The leg's box at ({@code u}, {@code v}) on the 64 by 64 skin, its trouser layer at ({@code pu}, {@code pv}). */
+        Knee(int u, int v, int pu, int pv) {
+            shin = shin(u, v, 0);
+            thigh = thigh(u, v, 0, shin);
+            pantsShin = shin(pu, pv, .25F);
+            pantsThigh = thigh(pu, pv, .25F, pantsShin);
+        }
+
+        private static ModelPart thigh(int u, int v, float grow, ModelPart shin) {
+            var cube = new ModelPart.Cube(u, v, -2, 0, -2, 4, 6, 4, grow, grow, grow, false, 64, 64,
+                    EnumSet.complementOf(EnumSet.of(Direction.UP)));
+            return new ModelPart(List.of(cube), Map.of("shin", shin));
+        }
+
+        private static ModelPart shin(int u, int v, float grow) {
+            float side = grow - .01F;
+            var sides = new ModelPart.Cube(u, v + 6, -2, 0, -2, 4, 6, 4, side, grow, side, false, 64, 64,
+                    EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
+            var sole = new ModelPart.Cube(u, v, -2, 6, -2, 4, 0, 4, side, grow, side, false, 64, 64, EnumSet.of(Direction.UP));
+            ModelPart part = new ModelPart(List.of(sides, sole), Map.of());
+            part.setPos(0, 6, 0);
+            return part;
+        }
+
+        void render(ModelPart leg, ModelPart pants, float fold, PoseStack pose, VertexConsumer buffer, int light, int overlay, int color) {
+            thigh.copyFrom(leg);
+            shin.xRot = fold;
+            thigh.render(pose, buffer, light, overlay, color);
+            pantsThigh.copyFrom(pants);
+            pantsShin.xRot = fold;
+            pantsThigh.render(pose, buffer, light, overlay, color);
+        }
+    }
+
+    /** The frame of motion for the actor being drawn, worked out in {@link #render} and read by the model's pose. */
+    private float[] frame;
 
     @Override public void render(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         Role role = actor.role();
@@ -153,11 +215,15 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         model = role == Role.TRAVELER && skin(actor).model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.
         if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && TimeIntroService.isCity(actor.level()) && IntroScene.t(partial) >= 0) return;
+        frame = ActorMotion.blend(actor.previousPose, actor.previousAge, actor.shownPose, actor.poseAge(partial));
+        feet = new Matrix4f(pose.last().pose());
         pose.pushPose();
-        // Down on one knee: the model hangs from the hips, so the whole body drops.
-        if (actor.pose() == StoryActorEntity.Pose.KNEEL || actor.pose() == StoryActorEntity.Pose.GLOW) pose.translate(0, -0.42, 0);
+        // Kneeling or sitting: the model hangs from the hips, so the whole body drops.
+        if (frame != null && frame[ActorMotion.DROP] != 0) pose.translate(0, -frame[ActorMotion.DROP] * actor.getScale(), 0);
         super.render(actor, yaw, partial, pose, buffers, light);
         pose.popPose();
+        frame = null;
+        feet = null;
     }
 
     /**
@@ -169,6 +235,14 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     /** In the air: lie along the line of flight (as an elytra flyer does), or spin end over end when thrown. */
     @Override protected void setupRotations(StoryActorEntity actor, PoseStack pose, float bob, float yBodyRot, float partial, float scale) {
         super.setupRotations(actor, pose, bob, yBodyRot, partial, scale);
+        // Laid on the back (smashed into the road, lifted out of it); one lying in vanilla's sleeping pose already is.
+        float laid = frame == null || actor.hasPose(net.minecraft.world.entity.Pose.SLEEPING) ? 0 : frame[ActorMotion.LAID];
+        if (laid > 0) {
+            pose.translate(0, 0.9 - 0.78 * laid, 0);
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90 * laid));
+            pose.translate(0, -0.9, 0);
+            return;
+        }
         switch (actor.pose()) {
             case FLY -> {
                 pose.translate(0, 0.9, 0);

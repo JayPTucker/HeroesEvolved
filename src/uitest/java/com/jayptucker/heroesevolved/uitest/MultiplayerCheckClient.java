@@ -45,6 +45,9 @@ public final class MultiplayerCheckClient {
         return Boolean.getBoolean("heroes.preview.multiplayer");
     }
 
+    /** When the dialogue box first opened (-1 until it has). */
+    private static int boxAt = -1;
+
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         if (!on() || ended) return;
@@ -105,6 +108,12 @@ public final class MultiplayerCheckClient {
             default -> {
                 if (age > 200 && age % 300 == 0) capture = "multiplayer-" + String.format("%02d", ++shots) + ".png";
             }
+        }
+        // The server's conversation: photograph the box once, then press through it as a player would.
+        if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
+            if (boxAt < 0) boxAt = age;
+            if (age == boxAt + 50) capture = "multiplayer-dialogue.png";
+            else if (age > boxAt + 54 && age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
         if (age > CHECK_TIMEOUT) end("MULTIPLAYER_CHECK FAIL the server never finished the check");
     }

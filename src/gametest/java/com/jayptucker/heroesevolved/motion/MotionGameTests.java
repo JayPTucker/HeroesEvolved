@@ -108,6 +108,37 @@ public final class MotionGameTests {
         }
     }
 
+    /**
+     * The neck is twelve pixels above the waist, in the middle: a fold carries it forward and down, a turn leaves it
+     * where it is, and Sonic's cry leaves the mouth it carries.
+     */
+    @GameTest(template = "rewind_empty", batch = "motion.neck")
+    public static void aBentBodyTakesItsNeckAndVoiceWithIt(GameTestHelper helper) {
+        double angle = Math.toRadians(30), pixel = .9375 / 16;
+        try {
+            for (float yaw : new float[]{0, 37, -135}) {
+                FakePlayer player = player(helper, yaw);
+                double turn = Math.toRadians(yaw);
+                Vec3 ahead = new Vec3(-Math.sin(turn), 0, Math.cos(turn)), up = new Vec3(0, 1, 0);
+                Vec3 mouth = com.jayptucker.heroesevolved.sonic.SonicGeometry.mouth(player, 1);
+                near(helper, BodyAnchors.neck(player, 1), Vec3.ZERO, "With no gesture the neck hasn't moved");
+                ArmPosePayload.show(player, ArmPose.SONIC_CRY, 20);
+
+                Gestures.trial((pose, age) -> BodyPose.torso(30, 0, 0));
+                Vec3 folded = ahead.scale(12 * Math.sin(angle)).subtract(up.scale(12 - 12 * Math.cos(angle))).scale(pixel);
+                near(helper, BodyAnchors.neck(player, 1), folded, "Folded, the neck comes forward and down");
+                near(helper, com.jayptucker.heroesevolved.sonic.SonicGeometry.mouth(player, 1), mouth.add(folded), "And the voice with it");
+
+                Gestures.trial((pose, age) -> BodyPose.torso(0, 30, 0));
+                near(helper, BodyAnchors.neck(player, 1), Vec3.ZERO, "Turned about the spine, the neck stays put");
+                ArmPosePayload.clear(player);
+            }
+            helper.succeed();
+        } finally {
+            Gestures.trial(null);
+        }
+    }
+
     /** While a carry poses somebody's arms, their gesture is ignored, so it must not bend them either. */
     @GameTest(template = "rewind_empty", batch = "motion.carry")
     public static void aCarrierNeverBends(GameTestHelper helper) {

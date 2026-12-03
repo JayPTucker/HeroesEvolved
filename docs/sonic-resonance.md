@@ -4,10 +4,17 @@ Two singers in one power. **Emma Coolidge** lost her hearing and began to *see* 
 her music drew people to it. **Black Canary**'s voice is a weapon. Sonic Resonance is both: you see
 every sound around you, you can lure with a note, and you can scream.
 
-Every move has its own arm pose (in third and first person) and its own drawing, in one look: sound as
+Every move has its own pose (in third and first person) and its own drawing, in one look: sound as
 Emma sees it. Wavefronts ripple outward in rose, amber, mint, azure and violet; waveforms run along every
 cry; staves and note heads mark the music. Silence is the same shapes turned around: dull slate rings that
 close inward.
+
+Emma moves like a singer: the sound comes from her chest. She stands tall on her feet, her chest opens and
+her head comes up as the voice goes out, and a cry throws her back a step. She leans into a scream, curls
+round a building Crescendo and arches open as it goes. Her quiet moves (a hand to the ear, a finger to the
+lips, arms crossed for a hum) are small and still. Every move still happens the moment you press the key, and
+the cry leaves her mouth where it is drawn. While you run, jump or swim, your legs keep moving and the move
+plays from the waist up.
 
 ## Sound Sight, Resonance and Ringing (always on)
 

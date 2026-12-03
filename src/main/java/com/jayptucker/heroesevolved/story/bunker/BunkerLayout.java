@@ -103,6 +103,17 @@ public final class BunkerLayout {
         return null;
     }
 
+    /** Where {@code marker} lies in the stasis hall (the rebuilt bunker), from the bunker's origin; null if it doesn't. */
+    public @Nullable BlockPos hallMarker(String marker) {
+        if (!stasis) return null;
+        for (Room room : rooms) {
+            if (!room.blueprint().equals("stasis_hall")) continue;
+            List<BlockPos> cells = Blueprint.load(room.blueprint()).markerOffsets(marker);
+            if (!cells.isEmpty()) return room.at().offset(cells.getFirst());
+        }
+        return null;
+    }
+
     /** The lectern beside Pod 14 with Claire's note, read from the step in front of the pod. */
     public BlockPos claireLectern() { return stasis ? new BlockPos(7, 1, 63) : new BlockPos(4, 1, 33); }
 

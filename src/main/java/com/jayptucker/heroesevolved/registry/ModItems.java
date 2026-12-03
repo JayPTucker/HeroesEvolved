@@ -111,6 +111,13 @@ public final class ModItems {
      */
     public static final DeferredItem<Item> STUN_GUN = ITEMS.register("stun_gun", () -> new Item(new Item.Properties().stacksTo(1)));
 
+    /**
+     * Hiro Nakamura's sword: the katana Sylar carries at the end of the Last Day. One of a kind; where it lies in the
+     * Overworld is still to come (docs/todo.md).
+     */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.HiroSwordItem> HIRO_SWORD = ITEMS.register("hiro_sword",
+            com.jayptucker.heroesevolved.item.HiroSwordItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -160,6 +167,7 @@ public final class ModItems {
                         output.accept(ModItems.MUSIC_DISC_CONTAINMENT.get());
                         output.accept(MUSIC_DISC_THE_COLLECTION.get());
                         output.accept(HORN_RIMMED_GLASSES.get());
+                        output.accept(HIRO_SWORD.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         com.jayptucker.heroesevolved.hazard.SuitItems.tab(output);
