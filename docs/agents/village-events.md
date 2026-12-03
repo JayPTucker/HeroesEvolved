@@ -20,10 +20,17 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   Pin Modrinth jars by **version ID** (`L8SiUelt`), not version number: a number shared between loaders resolves
   to the Fabric jar. `neoforge.mods.toml` lists `voicechat` and `simpleradio` as required on both sides.
 - **Calls carry hundreds of blocks, and their villages stay loaded.** (Updated with the gifted mobs: see [gifted-mobs.md](../../.claude/skills/minecraft-bosses/references/gifted-mobs.md).) A call tells
-  everyone within `distressRange` (768) when it starts, reminds them every thirty seconds, and lights a flare
-  (`DistressPayload` → `client/ClientDistress` → `VillageArt.flares`) coloured by its `EmergencyBand.Trouble`. Whatever
-  starts a call should also hold its village with `VillageTickets.hold(level, bell, key)` and release it when it ends,
-  or a call from 500 blocks away is over (or frozen) before anyone arrives.
+  everyone with a radio within `distressRange` (768) when it starts, reminds them every thirty seconds, and lights a
+  flare (`DistressPayload` → `client/ClientDistress` → `VillageArt.flares`) coloured by its `EmergencyBand.Trouble`.
+  Whatever starts a call should also hold its village with `VillageTickets.hold(level, bell, key)` and release it when
+  it ends, or a call from 500 blocks away is over (or frozen) before anyone arrives.
+  - **Only players with a radio see a call** (Trello, November 2026). `EmergencyBand.inRange` is the one gate for the
+    chat line, reminders and flare (and so the client's distress hint, which reads `ClientDistress.any()`).
+  - Having a radio is `EmergencyBand.hasRadio`: on the band (`onTheBand`: holding a tuned radio, or within 8 blocks of
+    a tuned radio block) or `RadioLink.carriesRadio`.
+  - `carriesRadio` checks the inventory by item id (`simpleradio:` radio, receiver, transceiver, walkie_talkie,
+    spuddie_talkie), not Simple Radio's classes, so it still answers if the radio mod breaks.
+  - Test: `aDistressCallCarriesHundredsOfBlocksToThoseWithARadio`.
 - **One class touches the other mod.** Simple Radio has no published API, so only `radio/RadioLink` imports it.
   - A call is a `Transmitter` on a frequency, added with `frequencies().getOrCreate("101.10", FREQUENCY)`; it takes
     48 kHz mono `short[]` audio through `push`.

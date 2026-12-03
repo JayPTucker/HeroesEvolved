@@ -348,21 +348,32 @@ public final class GiftedMobGameTests {
         }
     }
 
+    /** Only players with a radio are shown a distress call (Trello, November 2026); it carries hundreds of blocks. */
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.distress")
-    public static void aDistressCallCarriesHundredsOfBlocks(GameTestHelper helper) {
+    public static void aDistressCallCarriesHundredsOfBlocksToThoseWithARadio(GameTestHelper helper) {
         BlockPos bell = helper.absolutePos(new BlockPos(5, 2, 5));
         ServerPlayer near = player(helper, Vec3.atCenterOf(bell).add(3, 0, 0));
+        ServerPlayer deaf = player(helper, Vec3.atCenterOf(bell).add(-3, 0, 0));
+        var walkie = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("simpleradio", "walkie_talkie"));
+        helper.assertTrue(walkie != net.minecraft.world.item.Items.AIR, "Simple Radio's walkie-talkie is registered");
+        // Untuned and in the back of the pack: having one at all is enough to be told.
+        near.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(walkie));
         helper.getLevel().addNewPlayer(near);
+        helper.getLevel().addNewPlayer(deaf);
         EmergencyBand.Call call = EmergencyBand.call(helper.getLevel(), bell, EmergencyBand.Trouble.RENEGADE,
                 net.minecraft.network.chat.Component.literal("Help!"), 100);
         try {
-            helper.assertTrue(EmergencyBand.told(call, near), "Everyone in reach is told a village is calling");
+            helper.assertTrue(EmergencyBand.hasRadio(near) && !EmergencyBand.hasRadio(deaf), "Carrying a radio is having one");
+            helper.assertTrue(EmergencyBand.told(call, near), "Everyone in reach with a radio is told a village is calling");
+            helper.assertTrue(!EmergencyBand.told(call, deaf), "Without a radio a call is never seen, however close");
             helper.assertTrue(EmergencyBand.reaches(call, Vec3.atCenterOf(bell).add(500, 0, 300)), "The call carries hundreds of blocks");
             helper.assertTrue(!EmergencyBand.reaches(call, Vec3.atCenterOf(bell).add(0, 0, 2000)), "but not for ever");
             helper.succeed();
         } finally {
             EmergencyBand.end(call);
             helper.getLevel().removePlayerImmediately(near, Entity.RemovalReason.DISCARDED);
+            helper.getLevel().removePlayerImmediately(deaf, Entity.RemovalReason.DISCARDED);
         }
     }
 

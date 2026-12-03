@@ -46,8 +46,8 @@ the power instead. If the danger moves toward a hiding place, they leave it and 
 produce a guardian leave the village at peace.
 
 - **The bell rings** and the village hides; it rings again every thirty seconds. Raiders near the bell glow.
-- **A distress call** goes out: a line in chat for everyone within 768 blocks, a crimson flare over the village that can
-  be seen from hundreds of blocks away, and the words on 101.10 FM. The village stays loaded until it is over.
+- **A distress call** goes out to everyone with a radio within 768 blocks: a line in chat, a crimson flare over the
+  village that can be seen from hundreds of blocks away, and the words on 101.10 FM. The village stays loaded until it is over.
 - **The renegade takes one of its village every 45 seconds** (`villages.renegadeKillSeconds`). Between those, its blows
   and powers don't land on its own village; it walks the streets, fights the golems and anyone who comes. When its turn
   comes it hunts the nearest of them. Its boss bar counts them: `Hollis the Ashen  Rare Pyrokinesis  Village 7/9`.

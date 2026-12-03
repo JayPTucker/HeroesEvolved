@@ -27,7 +27,11 @@ In development, Gradle fetches all three: `runClient` and the test server run wi
 
 ## Hearing a call
 
-**Without a radio.** Everyone within 768 blocks (`villages.distressRange`) of a village that starts calling:
+**You need a radio.** Without one you never see a call: no line in chat, no reminders and no flare, however close you
+are (you can still see and hear what is happening in front of you). Any Simple Radio radio, walkie-talkie, transceiver or
+receiver counts, tuned or not, carried anywhere on you; so does standing within 8 blocks of a radio tuned to 101.10 FM.
+
+**Any radio.** Everyone with a radio within 768 blocks (`villages.distressRange`) of a village that starts calling:
 
 - gets a line in chat, naming the village: `📻 Distress call from Ashford: Help! Hollis the Ashen has turned on us! 7 of 9
   still alive. (north-east, 412 blocks). Follow the flare, or tune a radio to 101.10 FM.`, and hears a bell toll faintly
@@ -40,9 +44,9 @@ In development, Gradle fetches all three: `runClient` and the test server run wi
   slate green for a supercell and ice blue for a blizzard);
 - is reminded every thirty seconds, above the hotbar, which way and how far it is.
 
-Players who ride into range after a call started are told then.
+Players who ride into range, or pick up a radio, after a call started are told then.
 
-**With a radio: 101.10 FM.** Tune any Simple Radio radio or transceiver to **101.10 FM** and keep it on you or nearby. You
+**A radio tuned to 101.10 FM.** Tune any Simple Radio radio or transceiver to **101.10 FM** and keep it on you or nearby. You
 hear every call in the same world, however far:
 
 - **On the radio:** static that drifts in and out, with an SOS tone keyed through it.
@@ -54,7 +58,7 @@ The bunker's Records chest holds tuned walkie-talkies, one for every two players
 
 The call goes out from the village's bell, through Simple Radio's own transmitters. If Simple Radio can't be reached (a
 version it doesn't understand, say), radio listeners fall back to subtitles within 96 blocks; the chat line, reminders
-and flare don't need the radio mod.
+and flare still reach anyone carrying a radio.
 
 ## Time to get there
 
@@ -101,7 +105,8 @@ Induced Radioactivity and wakes good melts down the same way: nobody good can ho
   the safe point: getting them there is the players' job.
 - **The countdown:** a bar for everyone within about 110 blocks: `Meltdown 3:42  Safe 3/9`. It turns red for the last
   ten seconds, and the ground shakes.
-- **The call for help:** on 101.10 FM from the bell, in chat for everyone within 768 blocks, and an amber flare.
+- **The call for help:** on 101.10 FM from the bell, in chat for everyone with a radio within 768 blocks, and an amber
+  flare they can see.
 - **The safe point:** a green column of light with a ring on the ground, well outside the village and the radiation:
   the nearest open, dry, natural ground (not a roof or a treetop) that has no bed, job site or bell within 24 blocks,
   is at least 40 blocks from the bell, and is at least 76 blocks from him (three times the blast's reach), tried first

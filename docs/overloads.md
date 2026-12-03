@@ -35,8 +35,8 @@ Code: `village/overload/` (`Overloads`, `Storm`, `OverloadGeometry`, `Wildfire`,
 
 ## What everyone sees
 
-- **A call for help** on 101.10 FM, a line in chat for everyone within 768 blocks, and a flare over the village in the
-  storm's colour: ember orange for a wildfire, slate green for a supercell, ice blue for a blizzard. The village stays
+- **A call for help** on 101.10 FM, a line in chat for everyone with a radio within 768 blocks, and a flare over the village (for
+  them) in the storm's colour: ember orange for a wildfire, slate green for a supercell, ice blue for a blizzard. The village stays
   loaded until it is over.
 - **A bar** for everyone within 160 blocks: `Wildfire  3:42   Calm 0%   Village 9/9`. It turns red for the last
   ten seconds.

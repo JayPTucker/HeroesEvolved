@@ -31,7 +31,7 @@ villages within 768 blocks (`villages.distressRange`) talk, every minute or two:
 - a line in chat: `📻 101.10 FM  Ashford: Storm's coming in from the west. Get the sheep in.`
 - and on the radio itself, a burst of static and a distant voice saying it (a murmur, never words).
 
-Nobody without a radio hears the chatter. Distress calls work as before ([Emergency band](emergency-band.md)), and while
+Nobody without a radio hears the chatter, or sees a distress call ([Emergency band](emergency-band.md)). While
 one is on the air, the other villages talk about it ("Anyone near Ashford? They need help over there!").
 
 ## What they talk about

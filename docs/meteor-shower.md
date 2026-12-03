@@ -48,8 +48,8 @@ heap of seven.
 
 ## A great meteor
 
-- **The warning:** a distress call on 101.10 FM, a line in chat for everyone within 768 blocks, and a teal flare over the
-  village. A bar for everyone within 200 blocks: `Great meteor 1:42   Village 8/8`. It takes **two minutes** to fall
+- **The warning:** a distress call on 101.10 FM, a line in chat for everyone with a radio within 768 blocks, and a teal flare over the
+  village that they can see. A bar for everyone within 200 blocks: `Great meteor 1:42   Village 8/8`. It takes **two minutes** to fall
   (`meteors.greatTicks`), growing from a point to a burning rock with a long trail, and the ring on the village fills
   as it comes: **20 blocks** of blast.
 - **The village runs:** villagers inside the ring flee it, shout and glow, so players can find and carry them out.
