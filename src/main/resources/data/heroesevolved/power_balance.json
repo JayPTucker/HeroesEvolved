@@ -186,18 +186,18 @@
     "base_energy": 18,
     "base_cooldown": 60,
     "role": "quick",
-    "note": "Skyburst: a dash of up to 20 blocks"
+    "note": "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash)"
   },
   {
     "power": "flight",
     "action": "flight_dive_bomb",
     "unlock": 2,
-    "energy": 25,
-    "cooldown": 150,
+    "energy": 29,
+    "cooldown": 175,
     "base_energy": 35,
     "base_cooldown": 160,
     "role": "skill",
-    "note": "5 + tier + Momentum on landing, a pressure wave"
+    "note": "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks"
   },
   {
     "power": "flight",

@@ -83,6 +83,20 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   Tempest ends with an action-bar line saying why. Use the same shape for anything a player builds up by moving:
   time it on the server, send the progress, and let an obstacle undo it.
 
+- **One pressure wave for every landing.** `flight/PressureWave.blast` is Meteor Drop's landing and a Skyburst
+  driven into the ground (Trello, November 2026). It decides who is hit (`hostile`, in the flyer's sight), throws them
+  out and up, draws `FLIGHT_IMPACT` on the struck face and throws chips of that block. A new flyer's impact calls
+  it; it should not copy it.
+  - Skyburst's blast fires in `applySkyburst`'s stop branch (the swept move came back empty). It needs three things:
+    the dash heading down (`direction.y < -.2`), going at least `GROUND_BLAST_MIN_SPEED`, and ground under the feet
+    (the box moved down 0.3 collides). So walls and ceilings never set it off.
+  - Meteor Drop is kept stronger by its numbers: `DiveBombService.impactRadius/impactDamage` against
+    `FlightDynamicsService.groundBlastRadius/groundBlastDamage`. The test
+    `aSkyburstIntoTheGroundBlastsFoesBackButMeteorDropHitsHarder` checks the weakest drop against the fastest dash.
+  - The dash's blast hurts with `explosion(player, player)`, not `playerAttack`, so it never counts as a punch for
+    another power's passive ([regeneration.md](regeneration.md)).
+  - It is not priced in `balance.py` because it ends the dash. Meteor Drop's `dmg` went to 8 with its buff.
+
 ### The shared tornado
 
 - **One storm for two powers.** Tempest stands the Superspeed tornado on the ground.

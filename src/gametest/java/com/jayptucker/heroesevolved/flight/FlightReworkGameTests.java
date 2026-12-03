@@ -485,6 +485,57 @@ public final class FlightReworkGameTests {
         } finally { forget(p); }
     }
 
+    /** Trello, November 2026: a Skyburst into the ground blasts everything back, and Meteor Drop is always more. */
+    @GameTest(template = "rewind_empty", batch = "flight.skyburst_ground")
+    public static void aSkyburstIntoTheGroundBlastsFoesBackButMeteorDropHitsHarder(GameTestHelper h) {
+        h.assertTrue(DiveBombService.impactRadius(1, 0) > FlightDynamicsService.groundBlastRadius(20)
+                        && DiveBombService.impactDamage(1, 0) > FlightDynamicsService.groundBlastDamage(20),
+                "The weakest Meteor Drop is wider and harder than the fastest Skyburst into the ground");
+        ServerPlayer p = player(h);
+        Vec3 start = p.position();
+        BlockPos floor = BlockPos.containing(start).below(3);
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 8; z++)
+            h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
+        LivingEntity foe = target(h, new Vec3(start.x + 1.5, floor.getY() + 1, start.z + 1.5));
+        LivingEntity wallFoe = null;
+        BlockPos wall = BlockPos.containing(start).south(4);
+        try {
+            p.setXRot(60);
+            FlightDynamicsService.pressSkyburst(p);
+            FlightDynamicsService.releaseSkyburst(p);
+            travelSkyburst(p);
+            h.assertTrue(!FlightDynamicsService.isBursting(p) && p.getY() < start.y - 1.5,
+                    "The dash ends on the ground: " + p.position());
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Driven into the ground, the dash blasts a foe beside it");
+            Vec3 thrown = foe.getDeltaMovement();
+            Vec3 away = foe.position().subtract(p.position()).multiply(1, 0, 1).normalize();
+            h.assertTrue(thrown.multiply(1, 0, 1).dot(away) > .5 && thrown.y > .3,
+                    "The blast throws the foe back and up: " + thrown);
+
+            // A level dash into a wall is no ground strike.
+            foe.discard();
+            p.setPos(start);
+            p.setXRot(0);
+            h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(wall.above(), Blocks.STONE.defaultBlockState());
+            wallFoe = target(h, new Vec3(start.x + 1.5, start.y, start.z + 3));
+            wallFoe.setNoGravity(true);
+            FlightDynamicsService.pressSkyburst(p);
+            FlightDynamicsService.releaseSkyburst(p);
+            travelSkyburst(p);
+            h.assertTrue(wallFoe.getHealth() == wallFoe.getMaxHealth(), "A dash stopped by a wall makes no ground blast");
+            h.succeed();
+        } finally {
+            foe.discard();
+            if (wallFoe != null) wallFoe.discard();
+            h.getLevel().removeBlock(wall, false);
+            h.getLevel().removeBlock(wall.above(), false);
+            forget(p);
+            for (int x = -6; x <= 6; x++) for (int z = -6; z <= 8; z++)
+                h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "flight.dive_windup")
     public static void diveNeedsAirspaceAndWarnsBeforeItHits(GameTestHelper h) {
         ServerPlayer p = player(h);

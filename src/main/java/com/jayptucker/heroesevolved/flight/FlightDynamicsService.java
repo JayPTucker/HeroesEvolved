@@ -39,6 +39,8 @@ public final class FlightDynamicsService {
     public static final int SKYBURST_AUTO_RELEASE_TICKS = 40;
     private static final double SKYBURST_MAX_SPEED = 10;
     private static final double SKYBURST_EXIT_SPEED = 1.25;
+    /** A Skyburst driven into the ground at least this fast (blocks a tick) blasts everything round it back. */
+    public static final double GROUND_BLAST_MIN_SPEED = 2;
     private static final Map<UUID, Dynamics> STATES = new HashMap<>();
 
     private FlightDynamicsService() {}
@@ -275,11 +277,40 @@ public final class FlightDynamicsService {
             dynamics.burstTicks = 0;
             dynamics.skyburst = null;
             push(player, Vec3.ZERO);
+            if (burst.direction.y < -.2 && speed >= GROUND_BLAST_MIN_SPEED && grounded(player)) groundBlast(player, speed);
             return false;
         }
         player.setDeltaMovement(velocity);
         PacketDistributor.sendToPlayer(player, new SkyburstMotionPayload(velocity));
         return true;
+    }
+
+    /** The ground is under the flyer's feet: the dash was stopped by it, not by a wall or a ceiling. */
+    private static boolean grounded(ServerPlayer player) {
+        return !player.level().noCollision(player, player.getBoundingBox().move(0, -.3, 0));
+    }
+
+    /** A Skyburst's ground blast: 2 to 4.5 blocks and 1 to 5 damage with the dash's speed. Meteor Drop is always more. */
+    public static double groundBlastRadius(double speed) {
+        return 2 + 2.5 * Math.min(1, speed / SKYBURST_MAX_SPEED);
+    }
+
+    public static float groundBlastDamage(double speed) {
+        return (float) (1 + 4 * Math.min(1, speed / SKYBURST_MAX_SPEED));
+    }
+
+    /** Driven into the ground, the dash's sonic boom goes off against it and throws everything round it back. */
+    static void groundBlast(ServerPlayer player, double speed) {
+        double s = Math.min(1, speed / SKYBURST_MAX_SPEED);
+        Vec3 center = player.position();
+        Vec3 up = new Vec3(0, 1, 0);
+        PressureWave.blast(player, player.damageSources().explosion(player, player), center, center.add(0, .09, 0), up,
+                groundBlastRadius(speed), groundBlastDamage(speed), .6 + .8 * s, .35 + .25 * s, (float) (.5 + .5 * s));
+        player.serverLevel().playSound(null, center.x, center.y, center.z, ModSounds.SKYBURST_BOOM.get(),
+                SoundSource.PLAYERS, (float) (.7 + .3 * s), 1.1F);
+        player.serverLevel().playSound(null, center.x, center.y, center.z, SoundEvents.WIND_CHARGE_BURST.value(),
+                SoundSource.PLAYERS, 1F, .8F);
+        ArmPosePayload.show(player, ArmPose.GROUND, 10);
     }
 
     private record Skyburst(Vec3 direction, double peak, int ticks) {}

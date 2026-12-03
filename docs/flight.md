@@ -47,8 +47,8 @@ Keys below are the default slots; learned optional skills can replace them as be
 | Key | Level | Move | How it plays |
 | --- | --- | --- | --- |
 | G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Each level unlocks another speed, up to five. |
-| H | 1 | **Skyburst** | **Tap:** burst forward immediately, angling upward from the ground. **Hold:** brake as wind coils around you, then release along your new aim for a faster, longer dash. Fully coils in 1.5 seconds and automatically releases at 2 seconds. Momentum increases thrust and duration. Your selected speed carries into the next cruise. **Shift + H** cancels the charge without spending Momentum. |
-| Z | 3 | **Meteor Drop** | Requires being airborne. Hang inside a collapsing wind disc for 0.5 seconds, then accelerate downward. Aim to curve your descent. Hitting solid ground or a wall releases a pressure wave. More Momentum means a wider, harder impact. **Shift + Z** aborts. |
+| H | 1 | **Skyburst** | **Tap:** burst forward immediately, angling upward from the ground. **Hold:** brake as wind coils around you, then release along your new aim for a faster, longer dash. Fully coils in 1.5 seconds and automatically releases at 2 seconds. Momentum increases thrust and duration. Your selected speed carries into the next cruise. **Driven into the ground** (aimed down), the boom goes off against it: a blast that hurts every foe within 2 to 4.5 blocks (wider the faster you were going) and throws them back. **Shift + H** cancels the charge without spending Momentum. |
+| Z | 3 | **Meteor Drop** | Requires being airborne. Hang inside a collapsing wind disc for 0.5 seconds, then accelerate downward. Aim to curve your descent. Hitting solid ground or a wall releases a pressure wave that hurts every foe within 5 to 9.5 blocks and throws them back and up, always wider and harder than a Skyburst into the ground. More Power Levels and Momentum mean a wider, harder impact. **Shift + Z** aborts. |
 | X | 4 | **Skyhook** | Seize someone in sight within 7 blocks; grabbing from the ground starts a quick takeoff. Press again to hurl them along your aim, faster with Momentum. Allied throws receive Slow Falling. **Shift + X** releases them gently with Slow Falling, for free. |
 | V | 5 | **Tempest** | Gather the wind for one second, then descend or climb to 8 blocks over the spot ahead and **circle it tight**, about 4.5 blocks out. Your laps form the funnel: it takes **three seconds of laps** (about three and a half) before it stands, and nothing is pulled until then. **If you run into anything while it forms** (a tree, a wall, a roof) the wind breaks up and the Tempest is over, so circle somewhere open. Once formed it pulls exposed foes from within 20 blocks and carries them up the wall for five seconds, while you keep whipping round just outside it; look to steer it across the terrain. The finale hurls captives out of the funnel. From the moment you start your view glides back out of your eyes to frame the whole storm (about 34 blocks back and 15 up, pulled in if a wall is in the way), turns when you turn, and glides back to you after the finale or a cancel. Momentum strengthens the storm's damage and final throw. **Shift + V** cancels. |
 
@@ -69,7 +69,7 @@ through a group and follow its finale with another pass.
   Carrying keeps the normal horizontal flying pose above speed level 1; the load follows your body's pitch and bank
   while your arms hold it securely. Iron golems are too heavy for Skyhook.
 - Meteor Drop starts in an upright brace, tips into the plunge and fans pressure fronts along
-  the surface it strikes. While a Tempest forms, a faint outline of the whole funnel stands over the eye and lights
+  the surface it strikes, throwing up chips of it. A Skyburst into the ground does the same, smaller. While a Tempest forms, a faint outline of the whole funnel stands over the eye and lights
   ring by ring from the bottom as your laps build the wind up to it; a wake runs round your orbit, strands of
   condensation are dragged down from you to the ground, a skirt of cloud gathers and its 20-block reach is warned on
   the ground as bands spiral inward. When it forms, a bright seam runs round its foot, a ring of air bursts out and
@@ -141,7 +141,8 @@ and **throws whoever stands just past the ring away**. The spot is fixed when yo
 
 ## Rules and tuning
 
-Meteor Drop and Tempest respect solid cover and allies. They never break blocks or start fires.
+Meteor Drop, Skyburst's ground blast and Tempest respect solid cover and allies. They never break blocks or start fires.
+A Skyburst stopped by a wall or a ceiling makes no blast; only the ground.
 Wind puts fire out: flying fast through fire (faster than a sprint) blows it out, and the flames it lit on you,
 and a Tempest puts out fire round its foot.
 Maneuvers cannot overwrite each other. The landing cushion from a dive expires after the maneuver.
