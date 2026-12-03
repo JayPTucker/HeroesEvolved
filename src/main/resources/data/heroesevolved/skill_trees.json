@@ -321,10 +321,10 @@
         },
         {
           "name": "Barrel Roll",
-          "description": "Double-tap Strafe Left or Right in flight to corkscrew that way for 0.6 seconds, keeping your speed. Deflect a hostile shot to bank 15 Momentum once per roll. Walls stop it.",
+          "description": "Double-tap Strafe Left or Right in flight to corkscrew that way for 0.6 seconds, keeping your speed, or triple-tap Back to backflip about ten blocks back over the top. A little stamina each time and no cooldown. Deflect a hostile shot to bank 15 Momentum once per roll. Walls stop it.",
           "innate": true,
-          "energy": 19,
-          "cooldown": 100,
+          "energy": 4,
+          "cooldown": 0,
           "icon": "minecraft:elytra",
           "level": 1,
           "mechanic": "barrel_roll",
@@ -469,7 +469,7 @@
         "id": "flight_tempest_drill",
         "role": "offense",
         "name": "Stratosphere",
-        "description": "Offense Ultimate. A diving tackle takes the foe and you rocket straight up with it until the ground is far below. At the top, for a moment, nothing moves; then you roll over it and drive it back down. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
+        "description": "Offense Ultimate. You dive in, seize the foe and lift it off the ground, then break the sound barrier with an uppercut that launches it straight up until the ground is far below. It hangs there for a moment, then falls the whole way back while you wait below. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
         "energy": 58,
         "cooldown": 3000,
         "cost": 3,
@@ -571,7 +571,7 @@
       [
         {
           "name": "Sure Footing",
-          "description": "Glacier Ride responds more steadily to steering and braking, helping you hold a controlled line.",
+          "description": "Glacier Ride responds more steadily to steering and braking and loses half as much momentum in carves, helping you hold a fast, controlled line.",
           "level": 1
         },
         {
@@ -585,7 +585,7 @@
         },
         {
           "name": "Cold Wake",
-          "description": "Actual Glacier Ride movement leaves cold in your wake, building Frost on nearby enemies.",
+          "description": "Glacier Ride leaves cold in your wake as you move, building Frost on nearby enemies.",
           "level": 3
         },
         {
@@ -2618,7 +2618,7 @@
         {
           "id": "superspeed_perception",
           "name": "Perception",
-          "description": "For six seconds, other players across the server and entities within 12 blocks move at a third of their speed. Incoming shots slow enough to catch. From Power Level 10, right-click players within reach to share Perception, marked by a ring of gold lightning. Caught voices slow into reverb, then silence.",
+          "description": "A pulse of lightning bursts off you, and your hands and your run stay free. For six seconds, other players across the server and entities within 12 blocks move at a third of their speed. Incoming shots slow enough to catch. From Power Level 10, right-click players within reach to share Perception, marked by a ring of gold lightning. Caught voices slow into reverb, then silence.",
           "active": true,
           "level": 3,
           "cost": 2,
@@ -3101,7 +3101,7 @@
         },
         {
           "name": "Tight Seal",
-          "description": "Bubbles hold foes for 8 seconds instead of 5, and crushing them deals 50% more damage.",
+          "description": "Bubbles hold foes for 8 seconds instead of 5, crushing them deals 50% more damage, and they hold in a blast one block bigger.",
           "icon": "minecraft:iron_bars",
           "mechanic": "tight_seal",
           "level": 3

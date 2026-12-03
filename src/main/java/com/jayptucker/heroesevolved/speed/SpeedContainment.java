@@ -140,15 +140,9 @@ public final class SpeedContainment {
     }
 
     // What the run asks of the one it runs round: a player's radiation, or a villager's meltdown.
-    private static boolean critical(LivingEntity t) {
-        return t instanceof ServerPlayer p ? RadiationService.critical(p) : VillagerMeltdown.critical(t);
-    }
-    private static void hold(LivingEntity t) {
-        if (t instanceof ServerPlayer p) RadiationService.hold(p); else VillagerMeltdown.hold(t);
-    }
-    private static void defuse(LivingEntity t, int core, ServerPlayer runner) {
-        if (t instanceof ServerPlayer p) RadiationService.defuse(p, core); else VillagerMeltdown.defuse(t, runner);
-    }
+    private static boolean critical(LivingEntity t) { return RadiationService.aboutToBlow(t); }
+    private static void hold(LivingEntity t) { RadiationService.holdBack(t); }
+    private static void defuse(LivingEntity t, int core, ServerPlayer runner) { RadiationService.defuse(t, core, runner); }
 
     private static boolean radioactive(ServerPlayer p) {
         return PlayerAbilityService.getData(p).assignedPower()

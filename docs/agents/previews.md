@@ -169,6 +169,15 @@ Write checks with `PreviewQuiet.check(prefix, ok, what)` and guard scene steps w
 they were routed through `report`). A script that compiles only its driver (`java.include(...)`) must also include
 `uitest/PreviewQuiet.java`, or it does not compile.
 
+**The integrated server runs behind the client's script.** A driver counts client ticks, but the preview's server
+can fall several ticks behind them (heavy scenes, world loading), so a shot taken "eight ticks after the jump" caught
+the Glacier Ride leap still on the ground, and a climb held for fifteen client ticks rose a single block. Take shots of
+moving things when the client sees the event (`CryoPreview.rideShots`: the frame the pillager's `hurtTime` starts,
+`CryoRideClient.leapAge`, the first frame the rider is 0.8 blocks off the field), with a give-up limit that fails
+loudly, and keep numeric checks loose enough for a slow server (rise at least half a block, not three). A held power
+must be held in the driver too (key down, then key up for the release), or the preview tests a tap the player never
+makes.
+
 ## Filming the trailer
 
 The trailer ([storyboard](../trailer/storyboard.md)) is filmed in the game and cut in Blender, never generated. **How
@@ -342,7 +351,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | **Powers** | | |
 | `amp-preview.init.gradle` | Power Amplification: Supercharge, Overcharges, the tree, the HUD ring | `-Ponly=boost` (the twenty boosted powers) |
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live | `-Ponly=cryokinesis,quake`, `-Psound` |
-| `cryo-preview.init.gradle`, `cryo-skills-preview.init.gradle` | Cryokinesis ice, skating, the six skills | |
+| `cryo-preview.init.gradle`, `cryo-skills-preview.init.gradle` | Cryokinesis ice, skating, the six skills; the reworked Glacier Ride from the side (push-off, tuck, gauge, a ram, the leap and its landing, the launch: `cryo-21` to `cryo-29`) | `-PcryoFrom=1185` skips to the Glacier Ride scenes (about a minute) |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `earth-preview.init.gradle` | Density's earthbending: every key, Tiger and Crane, the tree, the classes, Rock Clap, first person, the Root ring | |
 | `electro-preview.init.gradle`, `lightning-preview.init.gradle` | Electrokinesis, and its lightning style | |

@@ -32,7 +32,7 @@ current is the look; her weakness to water is the drawback. Numbers are configur
 | G | 1 | Chain Lightning | **Tap** to fork a bolt through foes or prime your own Ball Lightning. **Hold** to use Live Current for up to 4 seconds at 15 stamina per second, locking the target in place. | Two extra leaps and 40% more damage on a tap. Live Current deals 25% more damage. | 18 / 1.25 s |
 | H | 2 | Ball Lightning | Send an orb that curves toward exposed foes, lashes them in flight and bursts on contact. **Shift + H** bursts it early. Hit it with Chain Lightning to stop it in place and trigger a wider burst after a brief warning. | Lashes two foes and deals a larger burst. | 25 / 3 s |
 | Z | 3 | Thunderstrike | Mark an impact with a warning ring and rising streamers for 0.8 seconds. Creepers charge and pigs transform on exposed impacts. Striking water shocks exposed foes in water within 8 blocks. | Three separately marked strikes. | 45 / 10 s |
-| X | 4 | Ride the Lightning | Blink in the direction you face, clear short ledges and shock foes close to the route. The ground you crossed stays live for 3 seconds. | 60% farther. | 30 / 5 s |
+| X | 4 | Ride the Lightning | Run as a bolt along the ground in the direction you face: up short ledges, down slopes and drops of up to four and a half blocks, stopping at the edge of a deeper one. Ridden mid-jump, it starts from the ground under you. Shocks foes close to the route. The ground you crossed stays live for 3 seconds. | 60% farther. | 30 / 5 s |
 | V | 5 | Storm Surge | Lift off and gather charge for 1.5 seconds inside a marked perimeter, then release through exposed foes within 10 blocks or 16 in a thunderstorm. Spending 10 Charge adds 1 damage. **Shift + V** cancels the wind-up. | Spends all Charge on release. | 110 / 120 s |
 
 Overexerting leaves you slowed and lashes exposed foes nearby. Solid cover blocks combat arcs.
@@ -57,12 +57,12 @@ item fights the ordinary way.
   hydrokinetic, takes half again as much.
 - Out of stamina, the click lands as a plain punch on whatever you were aiming at.
 
-### Dodges (double-tap a direction)
+### Dodges (triple-tap a direction)
 
 | Dodge | Level | What happens | Stamina |
 | --- | --- | --- | --- |
-| **Arc Step** | 1 | **Double-tap left or right.** You flash about 5 blocks sideways as a bolt. A full-size electrical facade of your body hangs where you stood for a moment, joined to you by a flickering arc. | 8 |
-| **Flashback** | 2 | **Double-tap back.** You snap 6 blocks backward and leave a charge of static where you stood: your charged electrical facade crackles harder as a warning ring closes in on it, then bursts 0.6 s later, jolting and freezing anyone standing in it. At level 1, back is a plain Arc Step. | 11 |
+| **Arc Step** | 1 | **Triple-tap left or right.** You flash about 5 blocks sideways as a bolt. A full-size electrical facade of your body hangs where you stood for a moment, joined to you by a flickering arc. | 8 |
+| **Flashback** | 2 | **Triple-tap back.** You snap 6 blocks backward and leave a charge of static where you stood: your charged electrical facade crackles harder as a warning ring closes in on it, then bursts 0.6 s later, jolting and freezing anyone standing in it. At level 1, back is a plain Arc Step. | 11 |
 
 - **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you. Your landing is
   cushioned for a moment after.

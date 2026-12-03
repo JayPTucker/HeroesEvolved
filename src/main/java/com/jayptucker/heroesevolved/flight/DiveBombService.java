@@ -5,10 +5,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
-import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.FlightVisualSyncService;
-import com.jayptucker.heroesevolved.network.SetPiecePayload;
-import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -17,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
@@ -147,29 +143,35 @@ public final class DiveBombService {
         return new Vec3(look.x, Math.min(look.y, -.55), look.z).normalize();
     }
 
+    /**
+     * Meteor Drop's wave: 4.9 to 9.5 blocks and 7 to 19 damage, always wider and harder than a Skyburst driven into
+     * the ground ({@link FlightDynamicsService#groundBlastRadius}), however fast that dash was.
+     */
+    public static double impactRadius(int powerLevel, double momentum) {
+        return 4.5 + powerLevel * .4 + momentum * .03;
+    }
+
+    public static float impactDamage(int powerLevel, double momentum) {
+        return (float) (6 + powerLevel + momentum * .08);
+    }
+
     private static void impact(ServerPlayer player, Dive dive, BlockHitResult contact) {
         ServerLevel level = player.serverLevel();
         Vec3 center = player.position();
-        double radius = 3.5 + dive.powerLevel * .3 + dive.momentum * .018;
-        float damage = (float) (5 + dive.powerLevel + dive.momentum * .06);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(radius), entity -> FlightSkillService.hostile(player, entity)
-                        && entity.distanceToSqr(player) <= radius * radius && player.hasLineOfSight(entity))) {
-            target.hurt(player.damageSources().playerAttack(player), damage);
-            Vec3 away = target.position().subtract(center).multiply(1, 0, 1);
-            if (away.lengthSqr() < .01) away = new Vec3(1, 0, 0);
-            push(target, away.normalize().scale(.9 + dive.momentum * .007).add(0, .55, 0));
-        }
+        double radius = impactRadius(dive.powerLevel, dive.momentum);
+        float damage = impactDamage(dive.powerLevel, dive.momentum);
         push(player, Vec3.ZERO);
         player.resetFallDistance();
         cushion(player, 40);
         ArmPosePayload.show(player, ArmPose.GROUND, 10);
         Vec3 normal = contact == null ? new Vec3(0, 1, 0) : Vec3.atLowerCornerOf(contact.getDirection().getNormal());
         Vec3 surface = (contact == null ? center : contact.getLocation()).add(normal.scale(.09));
-        SetPiecePayload.send(level, Piece.FLIGHT_IMPACT, surface, surface.add(normal), (float) radius, null);
+        PressureWave.blast(player, player.damageSources().playerAttack(player), center, surface, normal, radius, damage,
+                1.2 + dive.momentum * .01, .7, 1.4F);
         level.playSound(null, player.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(),
-                SoundSource.PLAYERS, 1.3F, .65F);
-        CameraShakePayload.sendAround(level, center, radius * 4, 1.2F, 12);
+                SoundSource.PLAYERS, 1.5F, .55F);
+        level.playSound(null, player.blockPosition(), ModSounds.SKYBURST_BOOM.get(),
+                SoundSource.PLAYERS, .9F, .6F);
         FlightSkillService.onMeteorImpact(player, center, radius, damage);
     }
 

@@ -324,7 +324,7 @@ public final class Danger {
     }
 
     /** A creeper's fuse back to nothing. */
-    static void rewind(Creeper creeper) {
+    public static void rewind(Creeper creeper) {
         CreeperSwellAccess fuse = (CreeperSwellAccess) creeper;
         fuse.heroesEvolved$setSwell(0);
         fuse.heroesEvolved$setOldSwell(0);

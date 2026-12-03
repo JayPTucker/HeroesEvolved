@@ -35,16 +35,20 @@ public final class FlightUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * A diving tackle takes the foe, and the flyer rockets straight up with it, a ring of condensation bursting off
-     * them every few blocks, until the ground is a long way down (as high as the sky over them allows). At the top they
-     * let go; for a moment nothing moves. Then they roll over the foe and drive it straight back down in a cone of
-     * vapour, and the landing blows a crater of mist across the ground.
+     * The flyer dives in and seizes the foe, lifts it off the ground in both hands and pulls back a fist. The uppercut
+     * breaks the sound barrier: a boom, a collar of vapour at the fist, and the foe rockets straight up through rings of
+     * condensation until the ground is a long way down (as high as the sky over it allows). It hangs there for a moment,
+     * then falls the whole way back and blows a crater of mist across the ground, while the flyer waits below
+     * (Trello, November 2026: was a climb together and a drive back down).
      */
     public static final class Stratosphere extends Run {
-        public static final int GRAB = 8, CLIMB = 10, APEX = 50, HANG = 58, OVER = 64, IMPACT = 78, LANDED = 98, TICKS = 140;
+        public static final int GRAB = 8, LIFT = 22, PUNCH = 32, APEX = 58, HANG = 66, IMPACT = 86, LANDED = 104, TICKS = 140;
         public static final double MAX_HEIGHT = 36, MIN_HEIGHT = 5;
+        /** How high the flyer holds the foe before the punch. */
+        public static final double HELD = 3;
         /** How high this one goes: as high as the sky over the foe allows. */
         public final double height;
+        private Vec3 cocked, struck, waiting;
 
         public Stratosphere(ServerPlayer p, int tier, LivingEntity foe) {
             super(p, tier, POWER, "tempest_drill", foe);
@@ -57,12 +61,21 @@ public final class FlightUltimates {
 
         @Override protected int length() { return TICKS; }
 
-        /** The height above the foe's start, by tick, of the foe (the flyer is a block and a half below it going up, above it coming down). */
+        /** How high the foe is held before the punch: {@link #HELD}, lower under a low sky. */
+        public static double held(double height) { return Math.min(HELD, height * .4); }
+
+        /**
+         * The height of the foe's feet above where it stood, by tick: lifted to {@link #held} in the flyer's hands,
+         * punched up fast and slowing to the top, a hang, then a fall that gathers speed all the way down.
+         */
         public static double rise(float t, double height) {
-            if (t < CLIMB) return 0;
-            if (t < APEX) { float k = (t - CLIMB) / (APEX - CLIMB); return height * k * k * (3 - 2 * k); }
-            if (t < OVER) return height;
-            if (t < IMPACT) { float k = (t - OVER) / (IMPACT - OVER); return height * (1 - k * k); }
+            double held = held(height);
+            if (t < GRAB) return 0;
+            if (t < LIFT) { float k = (t - GRAB) / (LIFT - GRAB); return held * k * k * (3 - 2 * k); }
+            if (t < PUNCH) return held;
+            if (t < APEX) { float k = (t - PUNCH) / (APEX - PUNCH); return held + (height - held) * (1 - (1 - k) * (1 - k)); }
+            if (t < HANG) return height;
+            if (t < IMPACT) { float k = (t - HANG) / (IMPACT - HANG); return height * (1 - k * k); }
             return 0;
         }
 
@@ -72,56 +85,77 @@ public final class FlightUltimates {
             pose(ArmPose.FLIGHT_COIL, GRAB);
             hover(true);
             piece(Piece.FLIGHT_ULT_SKY, origin, base, (float) height);
+            double held = held(height);
+            cocked = base.subtract(facing.scale(1.7)).add(0, held - 1.2, 0);
+            struck = base.subtract(facing.scale(.8)).add(0, held - .2, 0);
+            waiting = base.subtract(facing.scale(4.5)).add(0, 1.5, 0);
             double d = Math.sqrt(base.subtract(origin).horizontalDistanceSqr());
             cinema(cam()
                     .key(0, -3, 2.6, 1.6, d, 0, 1)
-                    .key(GRAB + 2, d - 3, 3.5, .6, d, 0, 2)
-                    .follow(CLIMB + 10, -4, 3, -4, foe)
-                    .follow(APEX - 4, -2.5, 2.5, 4.5, foe)
-                    .follow(HANG, -1.5, 3.5, 2.5, foe)
-                    .follow(OVER + 4, -3, 4, 5, foe)
+                    .key(GRAB + 2, d - 3, 3.5, .6, d, 0, 1.6)
+                    .key(LIFT, d - 4.5, 4, .9, d, 0, held + 1)
+                    .key(PUNCH - 1, d - 3.6, 2.8, .3, d, 0, held + 1.3)
+                    .follow(PUNCH + 6, -3, 4, -6, foe)
+                    .follow(APEX - 2, -2.5, 3.5, -3, foe)
+                    .follow(HANG, -2, 3, 2, foe)
+                    .follow(HANG + 10, -3, 4, 5, foe)
                     .key(IMPACT + 2, d - 9, 7, 6, d, 0, .5)
                     .key(TICKS - 14, d - 11, 8, 6.5, d, 0, 1.5)
                     .until(TICKS - 10));
         }
 
-        private Vec3 below(double h) { return base.subtract(facing.scale(.7)).add(0, Math.max(0, h - 1.6), 0); }
+        /** Where the flyer is while lifting: just in front of the foe and under it, hands up on it. */
+        private Vec3 holding(double h) { return base.subtract(facing.scale(1.2)).add(0, Math.max(0, h - .9), 0); }
 
         @Override protected void beat(int age) {
             if (age <= GRAB) {
-                Vec3 to = base.subtract(facing.scale(1));
+                Vec3 to = base.subtract(facing.scale(1.2));
                 glide(origin.lerp(to, (age - 1) / (float) GRAB), origin.lerp(to, age / (float) GRAB));
             }
             if (age == GRAB) {
                 hit(foe, 2);
                 Takedowns.flinch(foe);
+                pose(ArmPose.TWO_HANDS, LIFT - GRAB + 2);
                 sound(foeCentre(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, .8F);
             }
-            if (age >= CLIMB) lift(rise(age, height));
-            if (age > CLIMB && age <= APEX) {
-                glide(below(rise(age - 1, height)), below(rise(age, height)));
-                if ((age - CLIMB) % 8 == 0) sound(player.position(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .6F);
-            }
-            if (age == APEX) {
-                still();
-                sound(player.position(), SoundEvents.ELYTRA_FLYING, .5F, 1.8F);
-            }
-            if (age > HANG && age <= OVER) {
-                if (age == HANG + 1) pose(ArmPose.FLIGHT_ROLL, OVER - HANG + 2);
-                float k0 = (age - 1 - HANG) / (float) (OVER - HANG), k1 = (age - HANG) / (float) (OVER - HANG);
-                glide(arc(k0), arc(k1));
-            }
-            if (age > OVER && age <= IMPACT) {
-                if (age == OVER + 1) {
-                    pose(ArmPose.FLIGHT_CLAP, 16);
-                    sound(player.position(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .4F);
-                    sound(player.position(), SoundEvents.GENERIC_EXPLODE.value(), .7F, 1.8F);
+            if (age >= GRAB) lift(rise(age, height));
+            if (age > GRAB && age <= LIFT) glide(holding(rise(age - 1, height)), holding(rise(age, height)));
+            // The wind-up: the flyer sinks back under the foe and draws the fist down.
+            if (age > LIFT && age <= PUNCH - 2) {
+                if (age == LIFT + 1) {
+                    pose(ArmPose.FLIGHT_COIL, PUNCH - LIFT);
+                    sound(player.position(), SoundEvents.BREEZE_INHALE, 1.2F, .7F);
                 }
-                double h0 = rise(age - 1, height), h1 = rise(age, height);
-                glide(base.add(0, h0 + foe.getBbHeight() + .4, 0), base.add(0, h1 + foe.getBbHeight() + .4, 0));
+                Vec3 from = holding(held(height));
+                float k0 = (age - 1 - LIFT) / (float) (PUNCH - 2 - LIFT), k1 = (age - LIFT) / (float) (PUNCH - 2 - LIFT);
+                glide(from.lerp(cocked, ease(k0)), from.lerp(cocked, ease(k1)));
             }
+            // The uppercut: two ticks up and in, and the foe leaves.
+            if (age > PUNCH - 2 && age <= PUNCH) {
+                if (age == PUNCH - 1) pose(ArmPose.STYLE_UPPERCUT, 14);
+                float k0 = (age - 1 - (PUNCH - 2)) / 2F, k1 = (age - (PUNCH - 2)) / 2F;
+                glide(cocked.lerp(struck, k0), cocked.lerp(struck, k1));
+            }
+            if (age == PUNCH) {
+                hit(foe, 6);
+                Vec3 fist = struck.add(0, 1.4, 0);
+                sound(fist, com.jayptucker.heroesevolved.sounds.ModSounds.SKYBURST_BOOM.get(), 2, .9F);
+                sound(fist, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6F, .5F);
+                sound(fist, SoundEvents.GENERIC_EXPLODE.value(), .6F, 1.7F);
+                shake(fist, 32, .7F, 12);
+            }
+            // The follow-through, then the flyer drops back to wait for the fall.
+            if (age > PUNCH && age <= PUNCH + 4) glide(struck.add(0, (age - 1 - PUNCH) * .25, 0), struck.add(0, (age - PUNCH) * .25, 0));
+            if (age > HANG - 6 && age <= HANG + 8) {
+                Vec3 from = struck.add(0, 1, 0);
+                float k0 = (age - 1 - (HANG - 6)) / 14F, k1 = (age - (HANG - 6)) / 14F;
+                glide(from.lerp(waiting, ease(k0)), from.lerp(waiting, ease(k1)));
+            }
+            if (age == PUNCH + 5 || age == HANG + 9) still();
+            if (age == APEX) sound(foeCentre(), SoundEvents.ELYTRA_FLYING, .5F, 1.8F);
+            if (age == HANG + 1) sound(foeCentre(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.6F, .4F);
             if (age == IMPACT) {
-                hit(foe, 19);
+                hit(foe, 13);
                 Vec3 at = base;
                 splash(at, 6, 6, t -> shove(t, at, 1.3, .6));
                 sound(at, SoundEvents.GENERIC_EXPLODE.value(), 1.6F, .7F);
@@ -130,19 +164,14 @@ public final class FlightUltimates {
                 release();
             }
             if (age > IMPACT && age <= LANDED) {
-                Vec3 top = base.add(0, foe.getBbHeight() + .4, 0), down = base.subtract(facing.scale(1.6));
+                Vec3 down = waiting.subtract(0, 1.5, 0);
                 float k0 = (age - 1 - IMPACT) / (float) (LANDED - IMPACT), k1 = (age - IMPACT) / (float) (LANDED - IMPACT);
-                glide(top.lerp(down, k0), top.lerp(down, k1));
+                glide(waiting.lerp(down, k0), waiting.lerp(down, k1));
             }
             if (age == LANDED) { hover(false); still(); }
         }
 
-        /** The roll over the top: a half loop from under the foe to over it. */
-        private Vec3 arc(float k) {
-            double a = Math.PI * k;
-            Vec3 c = base.add(0, height + .6, 0);
-            return c.subtract(facing.scale(1.6 * Math.cos(a))).add(0, -1.8 * Math.cos(a) + .6 * Math.sin(a), 0);
-        }
+        private static float ease(float k) { return k * k * (3 - 2 * k); }
 
         @Override protected void tidy(boolean broken) { hover(false); }
     }

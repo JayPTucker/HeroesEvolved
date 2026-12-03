@@ -292,20 +292,84 @@ public final class FlightSkillGameTests {
                     "A level-one flyer with no skills can roll");
             double afterRoll = PlayerEnergyService.getStamina(p);
             h.assertTrue(afterRoll < before, "The roll still pays its stamina");
+            // Trello, November 2026: a little stamina each time and no cooldown.
+            h.assertTrue(before - afterRoll <= 4.01, "A roll costs a little stamina: " + (before - afterRoll));
             var hud = com.jayptucker.heroesevolved.network.PlayerPowerSyncService.innate(p, ModAbilities.FLIGHT_ID);
-            h.assertTrue(hud.size() == 1 && hud.get(0).actionKey().equals(ROLL) && hud.get(0).cooldownTicks() > 0
-                    && hud.get(0).cooldownEnd() > p.level().getGameTime(), "The HUD is told the roll is recharging");
+            h.assertTrue(hud.size() == 1 && hud.get(0).actionKey().equals(ROLL) && hud.get(0).cooldownTicks() == 0,
+                    "The HUD is told the roll has no cooldown");
+            h.assertTrue(FlightSkillService.requestRoll(p, -1) == AbilityUseResult.CANNOT_USE,
+                    "A tap while a roll is under way does nothing");
+            h.assertTrue(PlayerEnergyService.getStamina(p) == afterRoll, "And costs nothing");
             tick(p, 16);
             h.assertTrue(!FlightSkillService.isRolling(p), "The roll ends");
-            h.assertTrue(FlightSkillService.requestRoll(p, -1) == AbilityUseResult.CANNOT_USE && !FlightSkillService.isRolling(p),
-                    "The roll still has its cooldown");
-            h.assertTrue(PlayerEnergyService.getStamina(p) == afterRoll, "A tap during the cooldown costs nothing");
+            h.assertTrue(FlightSkillService.requestRoll(p, -1) == AbilityUseResult.SUCCESS && FlightSkillService.isRolling(p),
+                    "With no cooldown, the next roll goes as soon as the last one ends");
             PlayerProgressionService.setLevel(p, 5);
             h.assertTrue(!SkillTreeService.purchase(p, "flight_1_2"), "Vector Control still needs Ram Air, above the innate roll");
             h.assertTrue(SkillTreeService.purchase(p, "flight_1_0") && SkillTreeService.purchase(p, "flight_1_2"),
                     "With Ram Air bought, the innate roll counts as Vector Control's parent");
             h.succeed();
         } finally { cleanup(p); }
+    }
+
+    /** Trello, November 2026: triple-tap Back for a backflip, the roll's twin. */
+    @GameTest(template = "rewind_empty", batch = "flight.backflip")
+    public static void aBackflipLoopsBackOverItselfToTheHeightItStarted(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        try {
+            FlightService.toggleFlight(p);
+            Vec3 start = p.position();
+            h.assertTrue(FlightSkillService.requestRoll(p, 0) == AbilityUseResult.SUCCESS && FlightSkillService.isFlipping(p),
+                    "A triple-tapped Back key backflips");
+            double top = start.y;
+            for (int i = 0; i < 16 && FlightSkillService.isRolling(p); i++) {
+                FlightSkillService.tick(p);
+                p.move(MoverType.SELF, p.getDeltaMovement());
+                top = Math.max(top, p.getY());
+            }
+            h.assertTrue(!FlightSkillService.isRolling(p), "The flip ends");
+            h.assertTrue(p.getZ() < start.z - 6, "It goes back, away from where the flyer faces: " + (p.getZ() - start.z));
+            h.assertTrue(top > start.y + 1.5 && Math.abs(p.getY() - start.y) < 1, "Up over the top and down to the same height: top "
+                    + (top - start.y) + ", end " + (p.getY() - start.y));
+            h.succeed();
+        } finally { cleanup(p); }
+    }
+
+    /** Trello, November 2026: past the sound barrier a flyer's boom shatters the glass round them, once a crossing. */
+    @GameTest(template = "rewind_empty", batch = "flight.sound_barrier")
+    public static void breakingTheSoundBarrierShattersTheGlassRoundYouOnce(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        BlockPos near = BlockPos.containing(p.position()).east(3), far = BlockPos.containing(p.position()).east(12);
+        try {
+            FlightService.toggleFlight(p);
+            h.assertTrue(FlightSpeedControl.maximumStep(1) == 1 && FlightSpeedControl.speed(1, 2) > 1.3,
+                    "A new flyer can already cruise, and quickly");
+            h.assertTrue(Math.abs(FlightService.drainPerSecond(true) - 4 * com.jayptucker.heroesevolved.ability.PowerBalance.costScale()) < .01
+                            && FlightService.drainPerSecond(false) < FlightService.drainPerSecond(true) * .5,
+                    "Flying forward costs 4 a second and hovering under half of that: "
+                            + FlightService.drainPerSecond(true) + " / " + FlightService.drainPerSecond(false));
+            h.getLevel().setBlockAndUpdate(near, Blocks.GLASS.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(near.above(), Blocks.GLASS_PANE.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(far, Blocks.GLASS.defaultBlockState());
+            Vec3 at = p.position();
+            SoundBarrier.check(p, at, at.add(0, 0, 2));
+            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS), "Below the barrier nothing breaks");
+            SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(h.getLevel().getBlockState(near).isAir() && h.getLevel().getBlockState(near.above()).isAir(),
+                    "Past it, glass blocks and panes nearby shatter");
+            h.assertTrue(h.getLevel().getBlockState(far).is(Blocks.GLASS), "Glass farther than eight blocks is left");
+            h.getLevel().setBlockAndUpdate(near, Blocks.GLASS.defaultBlockState());
+            SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS), "Staying past it booms only once");
+            SoundBarrier.check(p, at, at.add(0, 0, 1));
+            SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(h.getLevel().getBlockState(near).isAir(), "Slowing down and crossing it again booms again");
+            h.succeed();
+        } finally {
+            SoundBarrier.forget(p);
+            for (BlockPos pos : new BlockPos[]{near, near.above(), far}) h.getLevel().removeBlock(pos, false);
+            cleanup(p);
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.roll_refusals")
@@ -326,7 +390,7 @@ public final class FlightSkillGameTests {
             h.assertTrue(FlightSkillService.requestRoll(p, 1) == AbilityUseResult.CANNOT_USE && !FlightSkillService.isRolling(p),
                     "A flyer standing on the ground cannot roll");
             p.setOnGround(false);
-            h.assertTrue(FlightSkillService.requestRoll(p, 0) == AbilityUseResult.CANNOT_USE
+            h.assertTrue(FlightSkillService.requestRoll(p, 2) == AbilityUseResult.CANNOT_USE
                             && FlightSkillService.requestRoll(p, 7) == AbilityUseResult.CANNOT_USE && !FlightSkillService.isRolling(p),
                     "A forged direction is refused");
             PlayerEnergyService.consumeUpTo(p, PlayerEnergyService.getEnergy(p));

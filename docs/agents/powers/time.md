@@ -111,7 +111,7 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
   `renderSnowAndRain` for `ClientTimeFlow`'s weather clock, which runs at the camera's rate, and skips `tickRain`
   (splashes and patter) as often. The clock always runs (at 1 when nothing is slowed), so rain never jumps.
 - **A speedster is dragged, not frozen or freed.** `PlayerTimeSlow.update` uses `TimeFlow.drag` instead of the field's
-  1/n while a speedster's `STRIDE` is on: `DRAG_SLOW` 0.55 in slowed time (their own Perception too), `DRAG_STOP` 0.4
+  1/n while a speedster's `STRIDE` is on: `DRAG_SLOW` 0.55 in someone else's slowed time (never their own Perception: `AdvancedTechniques.othersPerceptionReaches`; Trello, November 2026, it read as Accelerate switching off), `DRAG_STOP` 0.4
   stopped. Their hands keep full attack speed. It rides the same attribute modifier, so flight scaling
   (`SlowedFlightMovementMixin`) and the client follow for free.
 - **A floor under fuses.** `TimeFlow.fuse(interval)` is at least `FUSE_INTERVAL` (6) once time is slowed: a swelling

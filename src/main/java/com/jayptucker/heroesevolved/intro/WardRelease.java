@@ -29,8 +29,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * What every power's awakening does for an ally it woke to save (Superspeed and Flight carry them off
- * instead; see {@link SpeedRescue} and {@link FlightRescue}). The owner's own release still plays where
+ * What every power's awakening does for an ally it woke to save (Superspeed fetches them to its side and Flight carries them off
+ * instead; see {@link SpeedRelay} and {@link FlightRescue}). The owner's own release still plays where
  * they stand; this reaches across to the ward and ends <em>their</em> fight in the power's own way.
  */
 final class WardRelease {

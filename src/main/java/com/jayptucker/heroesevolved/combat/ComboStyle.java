@@ -28,7 +28,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 /**
  * The shape every fighting style since firebending shares, so a new style is only its moves. An empty-handed click
  * throws the next strike of a combo: the lead hand, the rear hand, and (from {@link #FINISHER_LEVEL}) a finisher;
- * crouching throws the low move instead. A double-tapped direction dodges, and back (from the same level) is the
+ * crouching throws the low move instead. A triple-tapped direction dodges, and back (from the same level) is the
  * style's special back dodge. The first blow a dodge evades is the counter, which loads the next strike and remembers
  * who threw the blow. A style overrides the moves and, if it wants, how it dodges ({@link #dodgeMove}), braces
  * ({@link #braced}) or ticks.

@@ -52,7 +52,8 @@ Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`,
 | Free Flight | 4 a second cruising, 9 boosting (recovery still runs). |
 | Accelerate | 3 a second running, 6 in Redline. |
 | Fade | 2 a second, +1 for each friend faded with you. |
-| Glacier Ride | 8 a second moving, 4 standing. |
+| Glacier Ride | 8 a second moving, 4 standing; 6 for each leap; a ram at speed costs 2 for each point of damage
+  it deals (2 to 5, more with momentum), so 4 to 10. |
 | Flame Flight | 10 a second moving, 6 hovering (4 with Pillar of Flame). |
 | Live Current, Dragon's Breath, the held Canary Cry | 12-15 a second. |
 
@@ -131,7 +132,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
 - **electrokinesis_tesla_spire**: five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; ElectroUltimates.Thunderhead`.
-- **flight_tempest_drill**: 2 on the tackle, 19 on the drive down; 6 within 6 of the crater. Weighted damage at unlock: 0 -> 27.9; budget 34.2 from 88 stamina. Code: `combat/Ultimates; FlightUltimates.Stratosphere`.
+- **flight_tempest_drill**: 2 on the grab, 6 from the uppercut, 13 from the fall; 6 within 6 of the crater. Weighted damage at unlock: 0 -> 27.9; budget 34.2 from 88 stamina. Code: `combat/Ultimates; FlightUltimates.Stratosphere`.
 - **hydro_tsunami**: six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. Weighted damage at unlock: 0 -> 34.7; budget 35.8 from 88 stamina. Code: `combat/Ultimates; HydroUltimates.RiptideBarrel`.
 - **invisibility_shadow_strike**: four slams of 2.5, 12 as the box bursts; shards 6 within 5. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; ForceUltimates.CrushBox`.
 - **empathic_mimicry_prismatic_overflow**: one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. Weighted damage at unlock: 0 -> 26.9; budget 35.8 from 88 stamina. Code: `combat/Ultimates; MimicUltimates.EverythingAtOnce`.
@@ -242,10 +243,10 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `flight_toggle` | 1 | 0 | 0s | 0 / 0s, Level 1 | toggle; 4 a second cruising, 9 boosting |
-| 2 | `flight_launch` | 1 | 12 | 1.75s | 18 / 3s, Level 1 | Skyburst: a dash of up to 20 blocks |
-| 3 | `flight_dive_bomb` | 3 | 25 | 7.5s | 28 / 6s, Level 6 | 5 + tier + Momentum on landing, a pressure wave |
-| 4 | `flight_skyward_grab` | 6 | 21 | 6.25s | 30 / 5s, Level 10 | seize and carry, then a throw |
+| 1 | `flight_toggle` | 1 | 0 + 4/s | 0s | 0 / 0s, Level 1 | toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4) |
+| 2 | `flight_launch` | 1 | 12 | 1.75s | 18 / 3s, Level 1 | Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash) |
+| 3 | `flight_dive_bomb` | 3 | 29 | 8.75s | 28 / 6s, Level 6 | 6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks |
+| 4 | `flight_skyward_grab` | 6 | 31 | 9.25s | 30 / 5s, Level 10 | a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried |
 | 5 | `flight_cyclone` | 15 | 70 + 12/s | 52s | 47 / 22.5s, Level 15 | Tempest: lifts and bursts everything round its eye; 12/s while the storm runs |
 
 ### Electrokinesis
@@ -282,7 +283,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `invisibility_fade` | 1 | 6 | 0.5s | 6 / 0.5s, Level 1 | toggle; 2 a second, +1 per friend |
+| 1 | `invisibility_fade` | 1 | 6 + 2/s | 0.5s | 6 / 0.5s, Level 1 | toggle; 2 a second walking, 1 crouched or still, 4 sprinting, +1 per friend |
 | 2 | `invisibility_silent_step` | 1 | 14 | 2s | 14 / 4s, Level 1 | Lens Shield: 3 s, 70% off frontal harm, stops shots |
 | 3 | `invisibility_unseen_strike` | 3 | 14 | 2s | 16 / 4s, Level 3 | Force Bridge: a 12-block span |
 | 4 | `invisibility_shroud` | 6 | 29 | 13s | 25 / 10s, Level 6 | Bubble: 5 s hold, then a crush (6 + 2/tier) |
@@ -344,7 +345,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `cryo_frost_bolt` | 1 | 8 | 1s | 14 / 1s, Level 1 | held stream; pulses pay as they go |
 | 2 | `cryo_flash_freeze` | 3 | 18 | 5.5s | 35 / 15s, Level 3 | an ice wall or ramp |
-| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride toggle; 4-8 a second |
+| 3 | `cryo_ice_wall` | 6 | 12 | 4s | 20 / 4s, Level 6 | Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5) |
 | 4 | `cryo_glacial_spikes` | 10 | 27 | 12s | 30 / 10s, Level 10 | Crystal Prison: a hold, then a shatter (5 + tier) |
 | 5 | `cryo_blizzard` | 15 | 79 | 59s | 88 / 72s, Level 15 | Whiteout |
 
@@ -444,7 +445,7 @@ is its control.
 | quake | Groundswell | ultimate:support | 52 | 135s |
 | flight | Rescue Rush | skill | 20 | 6s |
 | flight | Wind Sanctuary | skill | 27 (was 28) | 12s |
-| flight | Barrel Roll | skill | 19 (was 18) | 5s |
+| flight | Barrel Roll | skill | 4 (was 18) | 0s (was 5s) |
 | flight | Jetstream | skill | 24 | 10s |
 | flight | Thermal Lance | skill | 23 (was 24) | 8s |
 | flight | Vacuum Clap | skill | 28 (was 30) | 9s |
@@ -659,7 +660,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `flight_thunderclap` | 3 | 28 | 3 | 1 | 5 / 0 blocks | 5.25 / 4.89 | changed | 4+Momentum*.05 -> 7+Momentum*.05 (`flight/FlightSkillService#tickVacuum`) |
 | `flight_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rush to and rescue a friend (`flight/FlightSkillService`) |
 | `flight_sky_catch` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Wind Sanctuary shields friends (`flight/FlightSkillService`) |
-| `flight_1_1` | 1 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Barrel Roll evades and redirects shots (`flight/FlightSkillService`) |
+| `flight_1_1` | 1 | 4 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Barrel Roll evades and redirects shots (`flight/FlightSkillService`) |
 | `flight_tailwind` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jetstream carries friends and shoves foes, no damage (`flight/FlightSkillService`) |
 | `cryokinesis_0_1` | 2 | 24 | 1 | 0 | 6 / 0 blocks | 7.5 / 9 | changed | 6+tier -> 8+tier; one forged lance (`cryo/CryoCombatSkills#tickForge`) |
 | `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability. Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional. (`cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit`) |
@@ -790,7 +791,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `matter_assembly_forge_cannon` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
 | `electrokinesis_tesla_spire` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ElectroUltimates.Thunderhead`) |
-| `flight_tempest_drill` | 3 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 on the tackle, 19 on the drive down; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
+| `flight_tempest_drill` | 3 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 on the grab, 6 from the uppercut, 13 from the fall; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
 | `hydro_tsunami` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 34.7 / 35.8 | changed | six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; HydroUltimates.RiptideBarrel`) |
 | `invisibility_shadow_strike` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | four slams of 2.5, 12 as the box bursts; shards 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ForceUltimates.CrushBox`) |
 | `empathic_mimicry_prismatic_overflow` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |

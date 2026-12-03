@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.effects.CameraClearance;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.combat.Takedowns;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
@@ -151,9 +152,8 @@ public final class FinisherClient {
         double room = -1;
         for (int sign : new int[]{1, -1}) {
             Vec3 want = mid.add(side.scale(sign * 4.2)).subtract(along.scale(1.8)).add(0, 1.2, 0);
-            var hit = mc.level.clip(new ClipContext(mid, want, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
-            Vec3 at = hit.getType() == HitResult.Type.BLOCK
-                    ? hit.getLocation().add(mid.subtract(hit.getLocation()).normalize().scale(.35)) : want;
+            Vec3 at = CameraClearance.eye(mc.level, mid, want, mc.player);
+            if (at == null) continue;
             double space = at.distanceToSqr(mid);
             if (space > room) { room = space; best = at; }
         }

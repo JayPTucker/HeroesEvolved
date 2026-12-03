@@ -20,10 +20,17 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   Pin Modrinth jars by **version ID** (`L8SiUelt`), not version number: a number shared between loaders resolves
   to the Fabric jar. `neoforge.mods.toml` lists `voicechat` and `simpleradio` as required on both sides.
 - **Calls carry hundreds of blocks, and their villages stay loaded.** (Updated with the gifted mobs: see [gifted-mobs.md](../../.claude/skills/minecraft-bosses/references/gifted-mobs.md).) A call tells
-  everyone within `distressRange` (768) when it starts, reminds them every thirty seconds, and lights a flare
-  (`DistressPayload` → `client/ClientDistress` → `VillageArt.flares`) coloured by its `EmergencyBand.Trouble`. Whatever
-  starts a call should also hold its village with `VillageTickets.hold(level, bell, key)` and release it when it ends,
-  or a call from 500 blocks away is over (or frozen) before anyone arrives.
+  everyone with a radio within `distressRange` (768) when it starts, reminds them every thirty seconds, and lights a
+  flare (`DistressPayload` → `client/ClientDistress` → `VillageArt.flares`) coloured by its `EmergencyBand.Trouble`.
+  Whatever starts a call should also hold its village with `VillageTickets.hold(level, bell, key)` and release it when
+  it ends, or a call from 500 blocks away is over (or frozen) before anyone arrives.
+  - **Only players with a radio see a call** (Trello, November 2026). `EmergencyBand.inRange` is the one gate for the
+    chat line, reminders and flare (and so the client's distress hint, which reads `ClientDistress.any()`).
+  - Having a radio is `EmergencyBand.hasRadio`: on the band (`onTheBand`: holding a tuned radio, or within 8 blocks of
+    a tuned radio block) or `RadioLink.carriesRadio`.
+  - `carriesRadio` checks the inventory by item id (`simpleradio:` radio, receiver, transceiver, walkie_talkie,
+    spuddie_talkie), not Simple Radio's classes, so it still answers if the radio mod breaks.
+  - Test: `aDistressCallCarriesHundredsOfBlocksToThoseWithARadio`.
 - **One class touches the other mod.** Simple Radio has no published API, so only `radio/RadioLink` imports it.
   - A call is a `Transmitter` on a frequency, added with `frequencies().getOrCreate("101.10", FREQUENCY)`; it takes
     48 kHz mono `short[]` audio through `push`.
@@ -132,6 +139,16 @@ players, `Meteors` runs every meteor and its answers, `MeteorGeometry` holds eve
 - **Answers by gesture, not by key.** Crouching while looking at it (within `LOOK_DEGREES`) is the one input; what it
   does depends on the power (`FightingStyles.hasPower`, the one question): push, hold, crack, brace. A new power's answer
   is one branch in `Meteors.answers`. Fake players can't tick a pose, so read `isShiftKeyDown`, not `isCrouching`.
+- **Tell players the gesture; they won't guess it** (Trello, November 2026: nobody knew how to stop a meteor, and the
+  fall felt slow).
+  - `Meteors.help(player)` is the one question of which answer a player's power gives. `answers` and the lesson
+    (`Meteors.teach`) both ask it.
+  - `teach` runs the first time a great meteor's bar reaches a player (`Meteor.taught`). It sends one chat line on how
+    their own power answers, with the numbers from `MeteorGeometry`, then one on what anyone can do (carry villagers).
+  - The fall was cut to 80 s (`GREAT_FALL`, the `meteors.greatTicks` default) and a falling star's to 20 s. Every
+    answer was sped up to match (push ×1.5, crack and brace ×0.7), so a meteor stays as beatable as before.
+  - An existing server's config keeps its old `greatTicks` until it is edited.
+  - Test: `aGreatMeteorTellsEachPlayerWhatTheyCanDo`.
 - **A great event reuses the village machinery.** `VillageIncidents.Kind.METEOR` finds and loads a far village, and the
   great meteor holds it (`VillageTickets`), calls on the band (`Trouble.METEOR`), panics it (`village/Shouts`) and tallies
   its dead, as meltdowns and overloads do.
@@ -358,6 +375,10 @@ Marks left where powers were used (`trace/Traces`, a per-level `SavedData`). Bui
   small and short-lived to see a trail from a few blocks off.
 - **Read once:** crouch-reading and a reader's passing notice are remembered per player and mark (a trail per creature),
   or every tick would repeat it. Readers are asked through `FightingStyles.hasPower`.
+- **Only Vibe senses them** (Trello, November 2026: "that should be left to just Vibe"). `Traces.reader` is Vibe alone;
+  the tick neither draws nor reads for anyone else, and `read` returns at once for a non-reader. The Company's sweep and
+  investigators still use the marks server-side. The `draw` / `describe` non-reader paths are kept only for tests and
+  admin text.
 - **Reading keys include the dimension and what can be learned.** Trace ids are local to a level: global deduplication
   without the dimension silenced unrelated marks after travelling. `Traces.read` scopes both kinds of feedback by
   dimension and lets a newly gained reading power reveal the owner of a mark already examined without it.

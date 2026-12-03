@@ -187,17 +187,21 @@ public final class Meteors {
         for (ServerPlayer p : m.level.players()) {
             if (!p.isAlive() || p.isSpectator() || !p.isShiftKeyDown()) continue;
             if (p.position().subtract(m.land).horizontalDistanceSqr() > reach * reach) continue;
-            Meteor.Help help = null;
-            if (FightingStyles.hasPower(p, ModAbilities.QUAKE_ID)) {
+            Meteor.Help can = help(p), help = null;
+            if (can == Meteor.Help.BRACE) {
                 if (p.position().subtract(m.land).horizontalDistanceSqr() <= MeteorGeometry.BRACE_REACH * MeteorGeometry.BRACE_REACH) {
                     help = Meteor.Help.BRACE;
                     m.brace++;
                 }
-            } else if (looking(p, sky, cos)) {
-                if (FightingStyles.hasPower(p, ModAbilities.TELEKINESIS_ID)) { help = Meteor.Help.PUSH; push += MeteorGeometry.PUSH; }
-                else if (FightingStyles.hasPower(p, ModAbilities.FLIGHT_ID)) { help = Meteor.Help.WIND; push += MeteorGeometry.WIND_PUSH; }
-                else if (FightingStyles.hasPower(p, ModAbilities.TIME_MANIPULATION_ID)) { help = Meteor.Help.HOLD; m.held = true; }
-                else if (FightingStyles.hasPower(p, ModAbilities.SONIC_RESONANCE_ID)) { help = Meteor.Help.CRACK; m.crack++; }
+            } else if (can != null && looking(p, sky, cos)) {
+                help = can;
+                switch (can) {
+                    case PUSH -> push += MeteorGeometry.PUSH;
+                    case WIND -> push += MeteorGeometry.WIND_PUSH;
+                    case HOLD -> m.held = true;
+                    case CRACK -> m.crack++;
+                    default -> { }
+                }
             }
             if (help == null) continue;
             m.helpers.add(new Meteor.Helper(p, help));
@@ -207,6 +211,45 @@ public final class Meteors {
         }
         if (push > 0) shove(m, push, pushFrom);
         if (m.cracked() >= 1) shatter(m);
+    }
+
+    /**
+     * What {@code p}'s power can do to a meteor, wherever they are, or null if nothing: the one question both the
+     * answers and the lesson ({@link #teach}) ask.
+     */
+    public static Meteor.Help help(ServerPlayer p) {
+        if (FightingStyles.hasPower(p, ModAbilities.QUAKE_ID)) return Meteor.Help.BRACE;
+        if (FightingStyles.hasPower(p, ModAbilities.TELEKINESIS_ID)) return Meteor.Help.PUSH;
+        if (FightingStyles.hasPower(p, ModAbilities.FLIGHT_ID)) return Meteor.Help.WIND;
+        if (FightingStyles.hasPower(p, ModAbilities.TIME_MANIPULATION_ID)) return Meteor.Help.HOLD;
+        if (FightingStyles.hasPower(p, ModAbilities.SONIC_RESONANCE_ID)) return Meteor.Help.CRACK;
+        return null;
+    }
+
+    /**
+     * The first time a player is near a great meteor (its bar reaches them), chat tells them how their own power answers
+     * it and what anyone can do (Trello, November 2026: players didn't know). Returns the lines, for tests.
+     */
+    static List<String> teach(Meteor m, ServerPlayer p) {
+        if (!m.taught.add(p.getUUID())) return List.of();
+        int reach = (int) MeteorGeometry.REACH;
+        String look = "crouch while you look at the meteor, within " + reach + " blocks of the middle of its ring";
+        Meteor.Help can = help(p);
+        String how = can == null ? null : switch (can) {
+            case PUSH -> "Your telekinesis can push it off course: " + look + ". It moves a block and a half a second; two of you push twice as fast.";
+            case WIND -> "Your wind can push it off course: " + look + ".";
+            case HOLD -> "You can hold it in the sky: " + look + ". Its time stops while you hold it.";
+            case CRACK -> "You can crack it apart: " + look + ", for " + MeteorGeometry.SHATTER_TICKS / 20 + " seconds in all.";
+            case BRACE -> "You can brace the ground: crouch within " + (int) MeteorGeometry.BRACE_REACH + " blocks of the middle of its ring for "
+                    + MeteorGeometry.BRACE_TICKS / 20.0 + " seconds in all. No crater, and half the blast.";
+        };
+        List<String> lines = new ArrayList<>();
+        if (how != null) lines.add(how);
+        lines.add((how == null ? "Your power can't stop it, but anyone can save the village: " : "Anyone can save the village: ")
+                + "sneak and use a villager to carry them out of the ring.");
+        for (int i = 0; i < lines.size(); i++)
+            p.sendSystemMessage(Component.literal(lines.get(i)).withStyle(i == 0 && how != null ? ChatFormatting.AQUA : ChatFormatting.GRAY));
+        return lines;
     }
 
     /** Whether {@code p} is looking at {@code at}, within the angle whose cosine is {@code cos}. */
@@ -445,7 +488,7 @@ public final class Meteors {
         m.bar.setColor(m.left() < 400 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.BLUE);
         Set<ServerPlayer> near = new HashSet<>(watchers(m));
         for (ServerPlayer p : List.copyOf(m.bar.getPlayers())) if (!near.contains(p)) m.bar.removePlayer(p);
-        for (ServerPlayer p : near) m.bar.addPlayer(p);
+        for (ServerPlayer p : near) { m.bar.addPlayer(p); teach(m, p); }
     }
 
     private static Component words(Meteor m) {

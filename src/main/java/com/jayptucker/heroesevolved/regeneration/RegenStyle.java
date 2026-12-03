@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  * Reckless Brawler: Claire can't stay hurt, so she doesn't fight like someone who can. Every swing is a heavy hook or
  * haymaker that costs her a little health (her body pays it back) and hits harder the more hurt she already is; the
  * finisher is a headbutt that leaves the foe reeling; crouching is a shoulder-down tackle. She has no dodges: a
- * double-tapped direction is a Brace. For a moment every blow she takes lands at half strength, and the first one
+ * triple-tapped direction is a Brace. For a moment every blow she takes lands at half strength, and the first one
  * loads Payback: her next swing returns most of what she just took on top of its own damage.
  *
  * <p>The swings are ordinary player attacks, so while she is Indestructible her Reckless passive adds to them too.</p>

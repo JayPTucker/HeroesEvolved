@@ -84,12 +84,25 @@ public final class FlightPoseRenderer {
         if (rolling || ClientFlightVisualState.isPlunging(id)) bank = 0;
         animation.bank = Mth.lerp(blend, animation.bank, bank);
         float roll = 0;
+        float flip = 0;
         if (rolling) {
             float progress = Mth.clamp(ClientFlightVisualState.rollProgress(player.getId()) + partialTick / 12F, 0, 1);
-            roll = progress * progress * (3 - 2 * progress) * 360
-                    * ClientFlightVisualState.rollDirection(player.getId());
+            float spun = progress * progress * (3 - 2 * progress) * 360;
+            // A backflip turns the body head-back over the top; a roll turns it about its own length.
+            if (ClientFlightVisualState.isFlipping(id)) flip = -spun;
+            else roll = spun * ClientFlightVisualState.rollDirection(player.getId());
         }
-        animation.frame = new BodyPose(viewYaw, (90 + animation.pitch) * animation.amount,
+        // Skyhook's spin turns the whole body, and the load with it, round to the throw's direction; afterwards it
+        // unwinds to the facing instead of snapping back.
+        if (ClientFlightVisualState.isSkyhookSpinning(id)) {
+            animation.spin = FlightVisualGeometry.skyhookSpin(viewYaw, ClientFlightVisualState.skyhookDirection(id),
+                    ClientFlightVisualState.phaseAge(id, player.level().getGameTime(), partialTick));
+        } else if (animation.spin != 0) {
+            animation.spin = Mth.lerp(blend, Mth.wrapDegrees(animation.spin), 0);
+            if (Math.abs(animation.spin) < .5F) animation.spin = 0;
+        }
+        viewYaw += animation.spin;
+        animation.frame = new BodyPose(viewYaw, (90 + animation.pitch) * animation.amount + flip,
                 animation.bank * animation.amount + roll, animation.amount);
         return animation.frame;
     }
@@ -207,6 +220,7 @@ public final class FlightPoseRenderer {
         private float amount;
         private float pitch;
         private float bank;
+        private float spin;
         private BodyPose frame;
 
         private FlightAnimation(double time, float pitch) {

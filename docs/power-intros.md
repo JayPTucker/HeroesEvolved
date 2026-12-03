@@ -90,27 +90,30 @@ starts, as it always has. The reflexive time slow that a grant or the Formula op
 is skipped. Logging out during the stop ends it; the vision then waits for the next login.
 
 The ward is shielded from the moment the power wakes until two seconds after its
-release (or rescue run) ends, and gets one cushioned fall. While the power charges,
+release (or rescue) ends, and gets one cushioned fall. While the power charges,
 a thread runs from the owner to the ward so everyone can see who it is for. The
 release caption changes to a rescue line (`intro.heroesevolved.<power>.rescue`).
 
 ## Rescues
 
 **Superspeed** answers allies up to 48 blocks away. Its charge is short (under a
-second) and slows every threat to a crawl. The runner then crosses to the ward
-along a searched route, picks them up (or tows them close behind when a low tunnel
-or their size won't allow a carry), and runs them out:
+second). Then, in the space of a breath, the runner is everywhere at once, the way its
+Support Ultimate (Rescue Run) is. Their body vanishes, a gold arc runs out from where they
+stand to each one they reach and back, and they reappear on the spot in a gust that throws
+anyone close back (`intro/SpeedRelay`):
 
-- Underground or indoors, it takes the shortest route to open sky, running up walls
-  where it has to. A sealed cave settles for the reachable point furthest from the
-  threats.
-- Out in the open, it runs about 96 blocks across the surface, away from the
-  threats, turning round lava, fire, walls and cliffs and over water (it keeps going
-  up to 48 more blocks to stop on land). It stops early at the edge of loaded ground.
-- At the end the ward is set down beside the runner, who gets ten seconds of Speed III.
-
-The run moves 3.2 blocks a tick by teleport along the planned route, drawn with the
-speedster's trail (`intro/SpeedRescue`).
+- **For an ally going down** (they come first, then up to seven more allies within 32 blocks),
+  each is fetched to the runner's side (never into a wall), healed 11, cleansed, and given
+  Speed II and Resistance for eight seconds. Every hostile shot in the air nearby is plucked
+  out. Whatever was fighting them slows to a crawl for five seconds.
+- **For themself** (the danger was the owner's own, or a grant or the Formula woke it),
+  the same lap runs through whatever is threatening them within 16 blocks, up to twelve:
+  anything with less than 50 health left is cut down; anything tougher (and any boss)
+  takes one hard blow of 10 and is thrown back. Players are never cut down.
+- A creeper or TNT is answered as every other power answers it: the fuses run back and
+  the TNT is shoved clear.
+- The runner gets ten seconds of Speed III. The runner, and every player it fetched, get
+  the advancement **How Did I Get Here?**
 
 **Flight** answers allies up to 64 blocks away, and only out under open sky: the owner
 must have no solid block above them (leaves don't count), and so must the ward. In a
@@ -147,7 +150,7 @@ across to an ally ward (`intro/WardRelease`):
 
 | Power | Charge | Release |
 | --- | --- | --- |
-| Superspeed | Under a second of golden sparks while every threat slows to a crawl. | The rescue run above: out of any cave and far across the surface, carrying the ward. |
+| Superspeed | Under a second of golden sparks while every threat slows to a crawl. | The relay above: every ally fetched to your side and patched up, or, alone, a lap that cuts down everything weak that was attacking you. |
 | Invisibility | Two seconds of the owner's outline dissolving into violet and silver strips. | A shattering optic burst. The owner fades for five seconds, every threat targeting them loses them, a burst of force shoves everything within six blocks away (3 damage), and they get Speed II to slip away. |
 | Density | Two seconds of the ground humming, cracks creeping out from the feet. | The feet set into Horse Stance with full Root, and the ground jumps under whatever was attacking, shoving it away. |
 | Empathic Mimicry | Two and a half seconds of gold threads to every heartbeat nearby. | A nearby power is remembered if one exists; threats within eight blocks are weakened and pushed back while their strength drains into the owner (Strength I). |

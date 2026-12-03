@@ -78,6 +78,7 @@ public final class FlightReworkGameTests {
     private static void forget(ServerPlayer p) {
         PowerRules.rewinding(p, false);
         DiveBombService.forget(p);
+        SkyhookLift.forget(p);
         FlightService.stopForPowerRemoval(p);
         FlightDynamicsService.forget(p);
     }
@@ -384,6 +385,58 @@ public final class FlightReworkGameTests {
         }
     }
 
+    /** Trello, November 2026: Skyhook carries a foe very high, fast, spins and throws it a random way to its death. */
+    @GameTest(template = "rewind_empty", batch = "flight.skyhook_lift", timeoutTicks = 400)
+    public static void skyhookCarriesAFoeHighSpinsAndThrowsItToItsDeath(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Vec3 start = p.position();
+        // The throw is about 20 blocks in a random direction: keep everywhere it can land ticking until it does.
+        int cx = BlockPos.containing(start).getX() >> 4, cz = BlockPos.containing(start).getZ() >> 4;
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) h.getLevel().setChunkForced(cx + x, cz + z, true);
+        Runnable unforce = () -> {
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) h.getLevel().setChunkForced(cx + x, cz + z, false);
+        };
+        var foe = EntityType.PILLAGER.create(h.getLevel());
+        foe.setPersistenceRequired();
+        foe.moveTo(start.x, start.y, start.z + 3, 180, 0);
+        h.getLevel().addFreshEntity(foe);
+        try {
+            AbilityUseResult grab = AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false);
+            h.assertTrue(grab == AbilityUseResult.SUCCESS && EntityCarryService.isBeingCarried(foe) && SkyhookLift.isLifting(p),
+                    "Skyhook catches the foe and starts the lift: " + grab + ", carried " + EntityCarryService.isBeingCarried(foe)
+                            + ", lifting " + SkyhookLift.isLifting(p));
+            int risen = -1, index = -1;
+            for (int i = 0; i < 120 && SkyhookLift.isLifting(p); i++) {
+                SkyhookLift.tick(p);
+                if (SkyhookLift.isSpinning(p)) {
+                    if (risen < 0) risen = i;
+                    index = SkyhookLift.throwIndex(p);
+                }
+                p.move(MoverType.SELF, p.getDeltaMovement());
+                EntityCarryService.tick(p);
+            }
+            h.assertTrue(risen > 0 && risen <= 26, "The climb is fast: " + risen + " ticks");
+            h.assertTrue(p.getY() > start.y + FlightVisualGeometry.SKYHOOK_LIFT_HEIGHT - 1,
+                    "The flyer carries the foe very high: " + (p.getY() - start.y));
+            h.assertTrue(index >= 0 && !SkyhookLift.isLifting(p) && !EntityCarryService.isBeingCarried(foe),
+                    "After the spin the foe is let go");
+            Vec3 flung = foe.getDeltaMovement();
+            h.assertTrue(flung.horizontalDistance() > 1.4
+                            && flung.multiply(1, 0, 1).normalize().dot(FlightVisualGeometry.skyhookThrow(index)) > .99,
+                    "It is thrown along the direction the spin was drawn turning to: " + flung + ", index " + index);
+            h.assertTrue(!foe.isNoGravity() && !foe.isInvulnerable() && foe.getY() > start.y + 40,
+                    "It falls from the top with its own physics");
+        } catch (RuntimeException e) {
+            foe.discard();
+            unforce.run();
+            throw e;
+        } finally { forget(p); }
+        h.succeedWhen(() -> {
+            h.assertTrue(!foe.isAlive(), "The fall kills it: " + foe.getHealth() + " at " + foe.position());
+            unforce.run();
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "flight.boost_protection")
     public static void boostBoomProtectsOwnerAlliesAndPassengersFromDamageAndImpulse(GameTestHelper h) {
         ServerPlayer p = player(h);
@@ -483,6 +536,57 @@ public final class FlightReworkGameTests {
             h.assertTrue(p.getDeltaMovement().equals(Vec3.ZERO), "Ending immobilization cannot release an old charge");
             h.succeed();
         } finally { forget(p); }
+    }
+
+    /** Trello, November 2026: a Skyburst into the ground blasts everything back, and Meteor Drop is always more. */
+    @GameTest(template = "rewind_empty", batch = "flight.skyburst_ground")
+    public static void aSkyburstIntoTheGroundBlastsFoesBackButMeteorDropHitsHarder(GameTestHelper h) {
+        h.assertTrue(DiveBombService.impactRadius(1, 0) > FlightDynamicsService.groundBlastRadius(20)
+                        && DiveBombService.impactDamage(1, 0) > FlightDynamicsService.groundBlastDamage(20),
+                "The weakest Meteor Drop is wider and harder than the fastest Skyburst into the ground");
+        ServerPlayer p = player(h);
+        Vec3 start = p.position();
+        BlockPos floor = BlockPos.containing(start).below(3);
+        for (int x = -6; x <= 6; x++) for (int z = -6; z <= 8; z++)
+            h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
+        LivingEntity foe = target(h, new Vec3(start.x + 1.5, floor.getY() + 1, start.z + 1.5));
+        LivingEntity wallFoe = null;
+        BlockPos wall = BlockPos.containing(start).south(4);
+        try {
+            p.setXRot(60);
+            FlightDynamicsService.pressSkyburst(p);
+            FlightDynamicsService.releaseSkyburst(p);
+            travelSkyburst(p);
+            h.assertTrue(!FlightDynamicsService.isBursting(p) && p.getY() < start.y - 1.5,
+                    "The dash ends on the ground: " + p.position());
+            h.assertTrue(foe.getHealth() < foe.getMaxHealth(), "Driven into the ground, the dash blasts a foe beside it");
+            Vec3 thrown = foe.getDeltaMovement();
+            Vec3 away = foe.position().subtract(p.position()).multiply(1, 0, 1).normalize();
+            h.assertTrue(thrown.multiply(1, 0, 1).dot(away) > .5 && thrown.y > .3,
+                    "The blast throws the foe back and up: " + thrown);
+
+            // A level dash into a wall is no ground strike.
+            foe.discard();
+            p.setPos(start);
+            p.setXRot(0);
+            h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            h.getLevel().setBlockAndUpdate(wall.above(), Blocks.STONE.defaultBlockState());
+            wallFoe = target(h, new Vec3(start.x + 1.5, start.y, start.z + 3));
+            wallFoe.setNoGravity(true);
+            FlightDynamicsService.pressSkyburst(p);
+            FlightDynamicsService.releaseSkyburst(p);
+            travelSkyburst(p);
+            h.assertTrue(wallFoe.getHealth() == wallFoe.getMaxHealth(), "A dash stopped by a wall makes no ground blast");
+            h.succeed();
+        } finally {
+            foe.discard();
+            if (wallFoe != null) wallFoe.discard();
+            h.getLevel().removeBlock(wall, false);
+            h.getLevel().removeBlock(wall.above(), false);
+            forget(p);
+            for (int x = -6; x <= 6; x++) for (int z = -6; z <= 8; z++)
+                h.getLevel().setBlock(floor.offset(x, 0, z), Blocks.AIR.defaultBlockState(), 3);
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "flight.dive_windup")

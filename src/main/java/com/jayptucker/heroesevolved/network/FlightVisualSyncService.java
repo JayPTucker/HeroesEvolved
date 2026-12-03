@@ -39,7 +39,7 @@ public final class FlightVisualSyncService {
         return new FlightVisualStatePayload(player.getId(),
                 flight.visualPoseActive() || DiveBombService.isDiving(player)
                 || FlightDynamicsService.isBursting(player) || FlightSkillService.isRolling(player)
-                || flight.launchTicksRemaining() > 0,
+                || flight.launchTicksRemaining() > 0 || com.jayptucker.heroesevolved.flight.SkyhookLift.isLifting(player),
                 FlightService.isCycloneActive(player), flight.flightEnabled(), flight.speedStep(), telemetry(player));
     }
 
@@ -55,6 +55,9 @@ public final class FlightVisualSyncService {
                 | (FlightDynamicsService.isBursting(player) ? FlightVisualStatePayload.BURST : 0)
                 | (DiveBombService.isPlunging(player) ? FlightVisualStatePayload.DIVE_RELEASED : 0)
                 | (FlightSkillService.isChanneling(player) ? FlightVisualStatePayload.VACUUM : 0)
-                | (FlightSkillService.hasWideVacuum(player) ? FlightVisualStatePayload.WIDE_VACUUM : 0);
+                | (FlightSkillService.hasWideVacuum(player) ? FlightVisualStatePayload.WIDE_VACUUM : 0)
+                | (FlightSkillService.isFlipping(player) ? FlightVisualStatePayload.FLIP : 0)
+                | (com.jayptucker.heroesevolved.flight.SkyhookLift.isSpinning(player) ? FlightVisualStatePayload.SKYHOOK_SPIN
+                    | com.jayptucker.heroesevolved.flight.SkyhookLift.throwIndex(player) << FlightVisualStatePayload.SKYHOOK_DIRECTION_SHIFT : 0);
     }
 }

@@ -64,13 +64,15 @@ Lightspeed spends all your Momentum.
   `fieldsServerWide` off in the config, only within 12 blocks, 16 with Long Perception). Other players move and
   recharge attacks more slowly, and every screen takes a faint amber cast, so everyone can tell time is being slowed.
   Projectiles, including your own arrows and TaCZ rounds, slow down once fired and keep moving even with Flash Time.
-  Perception has gold clock rings, hanging sparks and a slow heartbeat.
+  Starting it sends a pulse of lightning off your body: a flash at your chest, bolts racing out along the ground and
+  gold rings opening after them. Your hands stay free (punch, catch and use items as usual), and Accelerate stays on
+  at its full pace. Perception has gold clock rings, hanging sparks and a slow heartbeat.
   It bends the world the way Between Seconds does: dust rises and hangs, rain slows, particles drift, fuses burn
   slowly and shots drag rings through the air (see [Bent time](space-time-manipulation.md#bent-time)).
-    - **Running in thick air.** In slowed time (your own Perception or anyone's Between Seconds) a speedster at speed
-      is still fast, but not as fast: the air drags at you as water would, and you keep 55% of your speed (40% in
-      stopped time). Walking in your own Perception you are never slowed; standing in someone else's slowed time you are
-      slowed like anyone until you break into a run. You wade: a ripple spreads across the ground from each footfall,
+    - **Running in thick air.** In someone else's slowed time (another speedster's Perception or anyone's Between
+      Seconds) a speedster at speed is still fast, but not as fast: the air drags at you as water would, and you keep
+      55% of your speed (40% in stopped time). Your own Perception never slows you, running or walking; standing in
+      someone else's slowed time you are slowed like anyone until you break into a run. You wade: a ripple spreads across the ground from each footfall,
       rings of air peel off your body behind you, the air piles up ahead of your shins like a bow wave with a V of wake
       opening behind, and your feet kick the ground up into a spray that hangs along your path.
     - **A blur to everyone.** Everyone sees you run in slowed time as a smear of faint gold afterimages, left every so
@@ -115,7 +117,8 @@ Lightspeed spends all your Momentum.
 
 Your real body runs laps of the ring. Enemies can hit you where they see you running. The runner wears your
 skin, armour, held items and cape, leans into the run and toward the eye, with fading afterimages strung out
-behind it. A blocked lap ends the Cyclone safely. A gold trail with lightning jumping off it follows the runner.
+behind it. The laps follow the ground: a rise or dip of one or two blocks from where you started is run up and
+over, and you run straight across a deeper hole. A wall taller than that, fire or lava ends the Cyclone safely. A gold trail with lightning jumping off it follows the runner.
 Pale bands of wind are dragged round after it, and dust and grit circle the rim.
 
 - **Your view.** For the whole run, ring or tornado, your view glides back out of your eyes to stand behind the
@@ -350,6 +353,9 @@ streak of lightning along the path; each strike flashes and rings on the body. *
 - The awakening has compact captions, rising amber arcs, a wind-ring release, and a non-damaging push to nearby enemies. It records completion through the existing intro history and does not forcibly launch the player into terrain.
 - An actively sprinting, moving speedster can move through Between Seconds and Still World. Standing still does not confer immunity. Selective Stasis remains a separate counter. Being frozen solid, suppression, death, riding, elytra flight, dimension changes, logout or power removal ends enhanced running.
 - Sylar notices successful activations normally. Once he learns Superspeed, his copied-power attack can rush through a checked path and strike at close range.
+- **Wind puts fire out.** Running through fire fast enough (well past a sprint) blows it out with a hiss and a puff
+  of smoke, along with the flames it lit on you. A Cyclone blows out fire inside its ring and on its path every
+  quarter second (a fire on the path no longer ends the laps), and a risen tornado puts out fire round its foot.
 - The one trip through time is Overrun, a minute back, for tier-5 runners only. Rewind, the time stop and the rest stay Time Manipulation's. No unrestricted phasing through protected buildings or bedrock.
 
 ## Safety and performance

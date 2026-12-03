@@ -33,6 +33,10 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   Pyrokinesis's `BLUE_SCALE`: no new kind or payload field.
 - **Held states pulse.** The Mirage re-sends `SPEED_MIRAGE` every five ticks while it lasts; each pulse places a few
   afterimages by the game time (not the random source), so every viewer sees the same crowd.
+- **A held state's opening is its own kind.** `SPEED_PERCEPTION` is re-sent every ten ticks, so Perception's one-time
+  lightning burst off the body is `SPEED_PULSE`, sent once from `startPerception`. Perception used to hold
+  `SPEED_STILL` for two seconds, which left the hands useless right when shots needed catching (Trello, November
+  2026). A cast that the player fights through gets an effect, not a pose.
 - **Bursts teleport, swept.** `SpeedService.move` teleports along a `swept` path and draws the trail; build any new
   dash on it (Momentum Strike, Slipstream Rescue and the dodge all do).
 - **First-person gestures stay out of the camera.** A raised or cocked arm in `FirstPersonArmGeometry` must sit at the
@@ -57,6 +61,20 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   a tornado has risen ([flight.md](flight.md), "Sound and feel"). Tornado windup is 190 ticks;
   tap duration stays 60, and the longer windup does not add eight seconds of ring damage. Test inflow with horizontal
   distance: measuring 3D distance counted the funnel's successful lift as failed pulling (`SpeedRunGameTests`).
+- **Wind puts fire out, in one place.** `ability/service/Elements.blowOut(owner, level, box, limit)` removes fire
+  blocks (break event only at a real fire, like Cryo's `snuffFire`); `rush(player, from, to)` is a body moving faster
+  than `RUSH` (0.4 a tick) through fire, called by `SpeedService.tickRunner` and `FlightService.tick` (which keeps
+  last tick's position in `RUSHED`); `groundRing` is the box under a ring, used by the Cyclone every five ticks and by
+  `TornadoWind.blow` (so a speed tornado, Flight's Tempest and Hydro's Maelstrom all do it). `SpeedKit.lap` blows out
+  fire on the path before treating it as a wall (Trello, November 2026). Tests: `CycloneSpeedGameTests`
+  (`rushingThroughFireBlowsItOut`, `aCycloneBlowsOutFireInItsRing`).
+- **Laps follow the ground, and both sides find it the same way.** The ring used to run level at the eye's height,
+  so a single block on the path was a wall and ended it (Trello, December 2026). `CycloneGeometry.floor(level, x, z,
+  base)` asks only blocks for the floor nearest the ring's height within `STEP` (2) up or down, `base` over a deeper
+  hole and NaN at a wall. `SpeedKit.lap` walks each tick's arc in half-block steps on it (a climb of more than
+  `STEP` between steps, fire or lava ends the run), and `SpeedCyclone.View.runner` sets the drawn runner, ghosts and
+  trail on the same floor (cached on a quarter-block grid per ring). Tests: `CycloneSpeedGameTests`
+  (`theLapsRunOverStepsOfOneOrTwoBlocks`, `aWallTallerThanTwoBlocksStillEndsTheLaps`).
 - **A speed you set must be a speed you see.** The Cyclone's scroll setting once changed only the wind's drag and
   heat: the laps ran at a fixed 0.42 radians a tick at every setting, so scrolling up looked like nothing.
   `CycloneGeometry.lapSpeed(setting)` now runs 0.26 to 0.9 (setting 3 keeps the old pace), and the run is a

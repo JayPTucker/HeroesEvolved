@@ -105,7 +105,8 @@ public final class TimeFlowGameTests {
                     "and ordinary voice resumes");
 
             AdvancedTechniques.startPerception(speedster);
-            h.assertTrue(near(PlayerTimeSlow.movementScale(update(speedster)), TimeFlow.DRAG_SLOW), "Their own Perception drags at them too");
+            h.assertTrue(near(PlayerTimeSlow.movementScale(update(speedster)), 1),
+                    "Their own Perception never drags at them: Accelerate keeps its full pace");
             speedster.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SpeedService.STRIDE);
             h.assertTrue(near(PlayerTimeSlow.movementScale(update(speedster)), 1), "but walking in it, they are never slowed");
             AdvancedTechniques.endPerception(speedster);

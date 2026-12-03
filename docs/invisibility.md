@@ -16,10 +16,10 @@ These are the default keys; learned active skills can replace them as usual.
 
 | Key | Level | Action (ID) | What it does | Stamina / cooldown |
 | --- | --- | --- | --- | --- |
-| G | 1 | **Fade** (`invisibility_fade`) | Toggle invisibility. Friends (allies, crouching players) and your tamed pets within 3 blocks fade with you while they stay close. Press again or Shift + key to reappear. | 6 / 0.5 s, then 2 a second plus 1 a second per friend sharing it |
+| G | 1 | **Fade** (`invisibility_fade`) | Toggle invisibility. Friends (allies, crouching players) and your tamed pets within 3 blocks fade with you while they stay close. Press again or Shift + key to reappear. | 6 / 0.5 s, then 2 a second walking (1 crouched or standing still, 4 sprinting) plus 1 a second per friend sharing it |
 | H | 1 | **Lens Shield → Force Push** (`invisibility_silent_step`) | A curved lens of force follows your aim for 3 seconds. It stops projectiles reaching it and cuts harm from the front by 70%; each hit it takes stores a **Pressure** (up to 6). **Press again** (free) to throw it: a wall of force travels 24 blocks at 2.6 blocks a tick, dealing 4 + level + 2 per Pressure and throwing foes harder for each Pressure. Walls stop it. | 14 / 4 s |
 | Z | 2 | **Force Bridge** (`invisibility_unseen_strike`) | A walkable span of force, three blocks wide and up to 12 long, runs along the compass direction you face and rises or falls with your look (up to one block a step). Cast while falling, it starts under your feet. It stops where a wall blocks your headroom. You and your friends on it step up its one-block stairs without jumping. Lasts 10 seconds; you can keep two. | 16 / 4 s |
-| X | 3 | **Bubble → Crush** (`invisibility_shroud`) | **Aimed at a foe** (up to 20 blocks): seal it in a sphere for 5 seconds. It is held where it was sealed and cannot hurt anyone outside it. **Press again** (free) to crush every foe you hold: 6 + 2 × level + 1.5 per second held. **Aimed at a friend or at nothing**: shelter yourself and up to five friends and pets within 3.5 blocks for 6 seconds; projectiles stop at the shells and other harm from outside is halved. | 25 / 10 s |
+| X | 3 | **Bubble → Crush** (`invisibility_shroud`) | **Aimed at a foe** (up to 20 blocks): seal it in a sphere for 5 seconds. It is held where it was sealed and cannot hurt anyone outside it. **Press again** (free) to crush every foe you hold: 6 + 2 × level + 1.5 per second held. **Aimed at a friend or at nothing**: shelter yourself and up to five friends and pets within 3.5 blocks for 6 seconds; projectiles stop at the shells and other harm from outside is halved. **Aimed at primed TNT or a TNT minecart**: seal it where it is. A blast inside a bubble can be held in: see [Holding a blast in](#holding-a-blast-in). | 25 / 10 s |
 | V | 5 | **Force Nova** (`invisibility_ghost_protocol`) | One second of visible wind-up (shells close round you; a ring marks the 12-block reach on the ground), then a burst: up to 12 + 2 × level damage, less toward the edge, and a throw outward. Foes held in bubbles take **double** and are released. Hostile projectiles in range vanish. Your bridges and barriers break into shards that cut foes beside them (4 + level). Then you vanish for 3 seconds. Walls shelter what is behind them. | 90 / 90 s |
 
 ### How the moves play together
@@ -34,6 +34,30 @@ These are the default keys; learned active skills can replace them as usual.
 - **Fade, then strike.** Force moves are attacks: casting one while faded flickers you visible (unless you
   learn Unseen Force).
 
+### Holding a blast in
+
+A blast that goes off inside a bubble is held in if the bubble is strong enough. A bubble holds a blast of
+2 + tier blocks' radius, and Tight Seal adds one.
+
+| Blast | Radius | Held from |
+| --- | --- | --- |
+| Creeper | 3 | tier 1 |
+| Primed TNT, TNT minecart | 4 | tier 2 (Power Level 3), or tier 1 with Tight Seal |
+| Charged creeper | 6 | tier 4 (Power Level 10), or tier 3 with Tight Seal |
+
+- **Held in:** nothing outside the bubble breaks or gets hurt, and the bubble is spent. A held creeper that
+  blows up only blows up itself.
+- **Too big:** the blast bursts the bubble and goes on as if it weren't there.
+- **Sealing explosives.** Aim Bubble at primed TNT or a TNT minecart (up to 20 blocks) to seal it where it is
+  for 5 seconds (8 with Tight Seal). If it goes off in that time, it goes off inside.
+- **Someone about to blow.** From tier 4 (Power Level 10), aim Bubble at a radioactive player in Critical Mass
+  (or whose containment is failing) or a villager in meltdown, friend or not. The bubble holds their countdown
+  back for as long as you keep paying 8 stamina a second and stay within 24 blocks, and nothing of their heat
+  gets out. After ten seconds the blast is defused and a player's Core settles at 30. Crush won't close a bubble
+  like this.
+  - Below tier 4 the heat tears straight through the bubble.
+  - Run out of stamina or go too far, and the bubble gives way and the countdown runs on.
+
 ## Fighting style: Force Palm
 
 With an empty hand you fight in the Force Palm style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#force-palm-invisibility)): jabs through a knuckle lens, a Force Burst fan, a Field Slam dome, a Shield Slide behind a pane, a trampoline Bounce, and stored Pressure released as shards. While you are invisible, the lens is all an enemy sees of the blow.
@@ -43,6 +67,9 @@ With an empty hand you fight in the Force Palm style on the shared fighting-styl
 Fade keeps the Exposure system. Movement adds Exposure, sprinting much more than walking, and less as you
 level; standing still or crouching lets it settle. At 85 the refraction breaks and you flicker visible for a
 second.
+
+How you move also sets what the Fade costs to hold: half its rate while you crouch or stand still, its full rate
+while you walk, and twice it while you sprint. Creeping is the cheap, quiet way to stay hidden.
 
 - Attacks and force moves reveal their caster briefly. Damage taken flickers the victim visible without
   ending the Fade. Water, rain and fire give you away.
@@ -61,7 +88,7 @@ Three branches of interactions, with no blanket stat bonuses (Invisibility is on
 | --- | --- | --- |
 | **Veil** (unseen people and things) | **Quiet Light** (`_0_0`): walking builds half the Exposure, and friends sharing your Fade build none → **Vanishing Touch** (`_0_1`): the friend, pet, villager or object under your aim (up to 16 blocks: a boat, a cart, a dropped item, an armour stand) is invisible for 20 s; hunters lose a hidden creature → **Unseen Constructs** (`_0_2`): your shield, bridges, barriers, bubbles and disc are drawn only for you and your friends | **Vanishing Squad** (`smoke_and_mirrors`): you and every friend, pet and companion within 8 blocks fade for 10 s → **Long Vanish** (`lingering_mirage`): Touch reaches 24 blocks for 40 s, Squad 12 blocks for 20 s → **Unseen Force** (`assassin`): force moves cast while fully unseen hit 40% harder and don't reveal you |
 | **Aegis** (shields and things to stand on) | **Wide Lens** (`_1_0`): the shield is half again as wide and lasts 5 s → **Force Barrier** (`_1_1`): a solid wall 7 wide and 4 tall where you aim (20 blocks) for 10 s → **Safety Net** (`_1_2`): a pad of force catches a fall of 6+ blocks, once every 10 s | **Force Disc** (`pickpocket`): ride a disc that glides where you look for 8 s; crouch to step off and drift down → **Steady Disc** (`light_fingers`): the disc lasts 16 s and bridges 20 s → **Rebound** (`phantom`): projectiles your shield, Push, barrier or shelter stops fly back at whoever fired them |
-| **Pressure** (blasts and containment) | **Hard Push** (`_2_0`): Push reaches 32 blocks and throws half again as hard → **Pinpoint** (`_2_1`): a bead of force at a foe up to 24 blocks: 6 + level damage and it pops them into the air → **Tight Seal** (`_2_2`): bubbles hold 8 s and crush for 50% more | **Kinetic Shell** (`cloak_field`): seal up to 4 foes within 6 blocks of where you aim for 3 s; one Crush closes them all, at 12% of a normal Crush's damage → **Pressure Chain** (`wider_cloak`): a crushed bubble bursts onto foes within 4 blocks for half the crush damage → **Implosion** (`claudes_lesson`): the Nova's wind-up pulls foes within 16 blocks inward and seals the six nearest, so the burst strikes them all double |
+| **Pressure** (blasts and containment) | **Hard Push** (`_2_0`): Push reaches 32 blocks and throws half again as hard → **Pinpoint** (`_2_1`): a bead of force at a foe up to 24 blocks: 6 + level damage and it pops them into the air → **Tight Seal** (`_2_2`): bubbles hold 8 s, crush for 50% more and hold in a blast one block bigger | **Kinetic Shell** (`cloak_field`): seal up to 4 foes within 6 blocks of where you aim for 3 s; one Crush closes them all, at 12% of a normal Crush's damage → **Pressure Chain** (`wider_cloak`): a crushed bubble bursts onto foes within 4 blocks for half the crush damage → **Implosion** (`claudes_lesson`): the Nova's wind-up pulls foes within 16 blocks inward and seals the six nearest, so the burst strikes them all double |
 
 Good combinations: **Pinpoint → Bubble** holds a foe in mid-air; **Kinetic Shell → Push** rolls one bubble into
 the others; **Unseen Constructs + Force Barrier** builds a wall your foes cannot see; **Vanishing Squad →

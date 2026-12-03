@@ -27,7 +27,9 @@ for tree in trees:
                 actives += 1
                 key = 'action.heroesevolved.' + node.get("id", f'{tree["power"]}_{branch}_{tier}')
                 assert lang[key] == node["name"] and lang[key + ".desc"] == node["description"]
-                assert 0 < node["energy"] <= 100 and 20 <= node["cooldown"] <= 1200
+                # An innate dodge (Barrel Roll) may have no cooldown: only one under way blocks the next.
+                shortest = 0 if node.get("innate") else 20
+                assert 0 < node["energy"] <= 100 and shortest <= node["cooldown"] <= 1200, key
 for name in ("foretold", "revised"):
     assert len((assets / f"paintings/{name}.map").read_bytes()) == 16384
 for event, definition in sounds.items():

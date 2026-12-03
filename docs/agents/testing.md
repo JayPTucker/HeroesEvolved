@@ -141,7 +141,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 <!-- from rescue awakenings -->
 - **Moving a `FakePlayer` in tests.** Its connection ignores teleports and motion payloads, so call `absMoveTo` (or
-  `setPos`) as well, as `SpeedRescue.teleport` and `FlightRescue.drive` do. A `FakePlayer` refuses to ride anything,
+  `setPos`) as well, as `FlightRescue.drive` does. A `FakePlayer` refuses to ride anything,
   so anyone a test carries must be a real `ServerPlayer` on an `EmbeddedChannel` (`RescueGameTests.carriable`).
 <!-- from Quake -->
 - **Test players keep three seconds of spawn protection** even when `isInvulnerableTo` is overridden: `ServerPlayer.hurt`

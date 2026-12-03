@@ -269,6 +269,10 @@ public final class FlightService {
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
+    /** Where each flier was last tick, for the wind of their flight. */
+    private record Rushed(Vec3 at, long tick) {}
+    private static final java.util.Map<java.util.UUID, Rushed> RUSHED = new java.util.HashMap<>();
+
     public static void tick(ServerPlayer player) {
         PlayerFlightData flightData = player.getData(
                 ModDataAttachments.PLAYER_FLIGHT.get()
@@ -286,6 +290,13 @@ public final class FlightService {
 
         if (!flightData.sessionActive()) {
             return;
+        }
+        // The wind of a fast flight blows out the fire it passes through (Trello, November 2026).
+        long rushTick = player.serverLevel().getGameTime();
+        Rushed was = RUSHED.put(player.getUUID(), new Rushed(player.position(), rushTick));
+        if (was != null && was.tick() == rushTick - 1) {
+            com.jayptucker.heroesevolved.ability.service.Elements.rush(player, was.at(), player.position());
+            SoundBarrier.check(player, was.at(), player.position());
         }
         if (com.jayptucker.heroesevolved.ability.service.PowerRules.immobilized(player)) {
             FlightDynamicsService.forget(player);
@@ -364,27 +375,33 @@ public final class FlightService {
             return;
         }
 
-        int energyDrain = flightData.visualPoseActive()
-                ? HeroesEvolvedConfig.COMMON
-                .flightBoostEnergyDrainPerSecond
-                .get()
-                : HeroesEvolvedConfig.COMMON
-                .flightEnergyDrainPerSecond
-                .get();
+        double energyDrain = drainPerSecond(flightData.visualPoseActive());
 
-        if (PlayerEnergyService.getEnergy(player) < energyDrain) {
+        if (PlayerEnergyService.getStamina(player) < energyDrain) {
             // Sustained Flight is still an ability use. If its next drain
             // cannot be paid, the player overexerts once, then Flight ends.
             // This uses the shared system so every power has the same
             // damage, Weakness, Nausea, chat warning, and crimson border.
-            OverexertionService.apply(player, energyDrain);
+            OverexertionService.apply(player, (int) Math.ceil(energyDrain));
             endSession(player, true);
             return;
         }
 
         if (PlayerEnergyService.drain(player, energyDrain)) {
-            MasteryService.awardEnergySpent(player, energyDrain);
+            MasteryService.awardEnergySpent(player, (int) Math.round(energyDrain));
         }
+    }
+
+    /**
+     * Stamina a second for staying in the air (Trello, November 2026: it drained far too fast). Flying forward costs
+     * the balance table's {@code flight_toggle} drain; hovering a share of it set by the two config values.
+     */
+    public static double drainPerSecond(boolean movingForward) {
+        double forward = com.jayptucker.heroesevolved.ability.PowerBalance.scaledDrain("flight_toggle",
+                HeroesEvolvedConfig.COMMON.flightBoostEnergyDrainPerSecond.get());
+        if (movingForward) return forward;
+        double boost = HeroesEvolvedConfig.COMMON.flightBoostEnergyDrainPerSecond.get();
+        return boost <= 0 ? 0 : forward * HeroesEvolvedConfig.COMMON.flightEnergyDrainPerSecond.get() / boost;
     }
 
     private static PlayerFlightData handlePendingForwardLaunch(

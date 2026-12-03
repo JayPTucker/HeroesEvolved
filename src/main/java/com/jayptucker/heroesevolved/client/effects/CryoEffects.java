@@ -52,12 +52,35 @@ final class CryoEffects {
                 fx(kind, origin, target, size);
             }
             case CRYO_RIDE -> {
-                Vec3 back = target.subtract(origin).lengthSqr() > .01 ? target.subtract(origin).normalize().reverse() : new Vec3(0, 0, -1);
-                Vec3 lateral = new Vec3(-back.z, 0, back.x);
-                for (int s = -1; s <= 1; s += 2) {
-                    Vec3 skate = origin.add(lateral.scale(s * .2));
-                    CryoMeshVisuals.grow(level, skate.add(back.scale(.25)).add(0, -.05, 0), skate.add(back.scale(.5)).add(0, .18, 0), .075F);
+                // Glacier Ride sends one every tick (scale over 1.01): real ice curls off the blades every third.
+                if (size <= 1.01F || level.getGameTime() % 3 == 0) {
+                    Vec3 back = target.subtract(origin).lengthSqr() > .01 ? target.subtract(origin).normalize().reverse() : new Vec3(0, 0, -1);
+                    Vec3 lateral = new Vec3(-back.z, 0, back.x);
+                    for (int s = -1; s <= 1; s += 2) {
+                        Vec3 skate = origin.add(lateral.scale(s * .2));
+                        CryoMeshVisuals.grow(level, skate.add(back.scale(.25)).add(0, -.05, 0), skate.add(back.scale(.5)).add(0, .18, 0), .075F);
+                    }
                 }
+                fx(kind, origin, target, size);
+            }
+            case CRYO_RIDE_LEAP -> fx(kind, origin, target, size);
+            case CRYO_RIDE_LAND -> {
+                if (size >= 1) CryoMeshVisuals.shatter(level, origin.add(0, .15, 0), .6F, detail ? 6 : 2);
+                fx(kind, origin, target, size);
+            }
+            case CRYO_RIDE_LAUNCH -> {
+                // The lip the ribbon curls into, in real ice: three blades rising along the way you leave.
+                Vec3 dir = target.subtract(origin).multiply(1, 0, 1);
+                dir = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
+                Vec3 side = new Vec3(-dir.z, 0, dir.x);
+                for (int i = -1; i <= 1; i++) {
+                    Vec3 base = origin.add(side.scale(i * .3)).add(dir.scale(.1));
+                    CryoMeshVisuals.grow(level, base, base.add(dir.scale(.55)).add(0, .7 - Math.abs(i) * .15, 0), .12F);
+                }
+                fx(kind, origin, target, size);
+            }
+            case CRYO_RIDE_RAM -> {
+                CryoMeshVisuals.shatter(level, origin, .7F, detail ? 6 : 2);
                 fx(kind, origin, target, size);
             }
             case CRYO_PRISON -> {

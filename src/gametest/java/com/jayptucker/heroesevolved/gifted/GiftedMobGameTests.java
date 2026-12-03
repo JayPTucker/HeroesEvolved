@@ -183,6 +183,7 @@ public final class GiftedMobGameTests {
                     "While the cracks climb they are still a villager: the swap waits for the flash");
             helper.assertTrue(Renegades.awaken(villager, true) == null, "and a turning villager can't be woken twice");
         } catch (RuntimeException e) { cleanup(neighbour, villager); throw e; }
+        Mob[] copy = {null};
         helper.runAfterDelay(Renegades.TURN_TICKS + 3, () -> {
             Mob renegade = Renegades.turnedFrom(id);
             try {
@@ -197,8 +198,24 @@ public final class GiftedMobGameTests {
                 helper.assertTrue(terror != null && terror.villageSize() == 1, "It lays siege to its village (the neighbour): " + (terror == null ? 0 : terror.villageSize()));
                 helper.assertTrue(EmergencyBand.live(terror.call()) && terror.call().trouble() == EmergencyBand.Trouble.RENEGADE, "The village calls for help");
                 helper.assertTrue(renegade.getPersistentData().contains(Renegades.TAG), "The siege is saved on the renegade");
+                // A renegade fights only with its gift (Trello, November 2026): no crossbow, and no goal that would use one.
+                helper.assertTrue(renegade.getMainHandItem().isEmpty() && renegade.getOffhandItem().isEmpty(),
+                        "A renegade carries no weapon: " + renegade.getMainHandItem());
+                helper.assertTrue(renegade.goalSelector.getAvailableGoals().stream().noneMatch(g -> Renegades.weaponGoal(g.getGoal())),
+                        "and has no goal that fights with anything but its gift");
+                helper.assertTrue(GiftedMobs.of(renegade).reach() >= 4, "It walks into its moves' reach instead");
+                // Loaded again, its goals are rebuilt: it is disarmed again.
+                copy[0] = (Mob) renegade.getType().create(helper.getLevel());
+                copy[0].load(renegade.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+                copy[0].setUUID(UUID.randomUUID());
+                copy[0].getPersistentData().remove(Renegades.TAG);
+                copy[0].setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CROSSBOW));
+                helper.getLevel().addFreshEntity(copy[0]);
+                helper.assertTrue(copy[0].getMainHandItem().isEmpty()
+                                && copy[0].goalSelector.getAvailableGoals().stream().noneMatch(g -> Renegades.weaponGoal(g.getGoal())),
+                        "A renegade loaded again is disarmed again");
                 helper.succeed();
-            } finally { cleanup(renegade, neighbour, villager); }
+            } finally { cleanup(renegade, neighbour, villager); if (copy[0] != null) cleanup(copy[0]); }
         });
     }
 
@@ -348,21 +365,32 @@ public final class GiftedMobGameTests {
         }
     }
 
+    /** Only players with a radio are shown a distress call (Trello, November 2026); it carries hundreds of blocks. */
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.distress")
-    public static void aDistressCallCarriesHundredsOfBlocks(GameTestHelper helper) {
+    public static void aDistressCallCarriesHundredsOfBlocksToThoseWithARadio(GameTestHelper helper) {
         BlockPos bell = helper.absolutePos(new BlockPos(5, 2, 5));
         ServerPlayer near = player(helper, Vec3.atCenterOf(bell).add(3, 0, 0));
+        ServerPlayer deaf = player(helper, Vec3.atCenterOf(bell).add(-3, 0, 0));
+        var walkie = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("simpleradio", "walkie_talkie"));
+        helper.assertTrue(walkie != net.minecraft.world.item.Items.AIR, "Simple Radio's walkie-talkie is registered");
+        // Untuned and in the back of the pack: having one at all is enough to be told.
+        near.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(walkie));
         helper.getLevel().addNewPlayer(near);
+        helper.getLevel().addNewPlayer(deaf);
         EmergencyBand.Call call = EmergencyBand.call(helper.getLevel(), bell, EmergencyBand.Trouble.RENEGADE,
                 net.minecraft.network.chat.Component.literal("Help!"), 100);
         try {
-            helper.assertTrue(EmergencyBand.told(call, near), "Everyone in reach is told a village is calling");
+            helper.assertTrue(EmergencyBand.hasRadio(near) && !EmergencyBand.hasRadio(deaf), "Carrying a radio is having one");
+            helper.assertTrue(EmergencyBand.told(call, near), "Everyone in reach with a radio is told a village is calling");
+            helper.assertTrue(!EmergencyBand.told(call, deaf), "Without a radio a call is never seen, however close");
             helper.assertTrue(EmergencyBand.reaches(call, Vec3.atCenterOf(bell).add(500, 0, 300)), "The call carries hundreds of blocks");
             helper.assertTrue(!EmergencyBand.reaches(call, Vec3.atCenterOf(bell).add(0, 0, 2000)), "but not for ever");
             helper.succeed();
         } finally {
             EmergencyBand.end(call);
             helper.getLevel().removePlayerImmediately(near, Entity.RemovalReason.DISCARDED);
+            helper.getLevel().removePlayerImmediately(deaf, Entity.RemovalReason.DISCARDED);
         }
     }
 

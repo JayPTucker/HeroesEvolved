@@ -86,6 +86,13 @@ ten-minute wait, but you can have only one every thirty seconds. Touching your o
 When the vision ends the viber is back in their body. For the next thirty seconds, holding Breach opens a breach
 straight to what they saw.
 
+## Power traces: yours alone to sense
+
+Where anyone used a power hard, the place keeps a mark for days (a scorch, frost, static, a hum). Only a Vibe user
+sees these marks, from 48 blocks, and reads one by crouching beside it: what was used, how long ago and whose it
+felt like. A renegade's trail of marks shows which way it went. Nobody else sees them at all. See
+[Power traces](power-traces.md).
+
 ## Seeing through a breach
 
 Each open mouth shows the destination's blocks, water, plants, lighting and biome colours. The view samples up to
@@ -132,7 +139,7 @@ Every passive ties two moves together.
 
 ## Breach Boxing (fighting style)
 
-With an empty hand, a click throws the next strike and a double-tapped direction dodges, as in every fighting style
+With an empty hand, a click throws the next strike and a triple-tapped direction dodges, as in every fighting style
 (see [fighting-styles.md](fighting-styles.md)). Cisco fights through the seams between places:
 
 | Move | What happens |

@@ -313,6 +313,16 @@ and 08). What the player hears is in [sylar.md](../sylar.md#music).
 - **The game's music channel, not a sound.** `SelectMusicEvent` returns the phase's `Music` (min and max delay 0, replace
   current) while the local player is in the hall, and null (silence) before he wakes and after his last chord.
 
+## Reusable patterns from one-shot sounds
+
+- **A sound's looping flag is read when it starts.** `SoundEngine.play` takes `isLooping()` once, so a
+  `AbstractTickableSoundInstance` made looping and cleared afterwards keeps looping. The prologue's pods played the
+  city's blast three times this way (December 2026). `IntroDirector.Loop.once()` now returns the sound and is called
+  before `play`.
+- **Don't pitch a one-shot down to make it far away.** The pods played the city's blast at pitch 0.62, which smeared
+  the synthesized noise into mud. A distant version gets its own file at pitch 1 (`intro/pod_blast`, from real
+  gran cassa and timpani in `tools/generate-pod-blast.py`, encoded by ffmpeg when soundfile is missing).
+
 ## Reusable patterns from the power sounds
 
 Every power got a palette of original synthesized cues in November 2026 (`sounds/PowerSounds`, `sounds/PowerCue`, made by

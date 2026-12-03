@@ -2,7 +2,7 @@
 
 Sneak and right-click a nearby entity to pick it up. Sneak and right-click a clear block face to set
 it down. A carried player can press Sneak to get free. Flight's Skyhook uses the same system for
-grabs, gentle releases and throws.
+grabs, gentle releases and throws, and to carry a foe 48 blocks up before spinning and throwing them.
 
 You can open and cross a Vibe breach with a mob or player in your arms. They stay in your arms
 when you step out, including through a link between dimensions.

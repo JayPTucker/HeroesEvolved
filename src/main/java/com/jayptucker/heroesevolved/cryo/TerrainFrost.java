@@ -11,7 +11,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -118,7 +120,7 @@ public final class TerrainFrost {
         boolean lava = state.is(Blocks.LAVA);
         float hardness = state.getDestroySpeed(level, pos);
         if (!water && !lava && (hardness < 0 || state.hasBlockEntity() || !state.getFluidState().isEmpty()
-                || !state.isCollisionShapeFullBlock(level, pos) || FrostConstructBlock.isFrost(state)
+                || frozenForm(level, pos, state) == null || FrostConstructBlock.isFrost(state)
                 || state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)
                 || state.is(Blocks.FROSTED_ICE) || TemporaryBlocks.isTemporary(level, pos))) return false;
 
@@ -154,7 +156,7 @@ public final class TerrainFrost {
             }
             // Keep the footprint aligned on the pool after the liquid becomes a full block.
             CHILLED.put(target, new Chill(replacement, 0, now + FLUID_SETTLE_TICKS, face));
-        } else if (!TemporaryBlocks.freezeSolid(level, pos, THAW_TICKS, player)) {
+        } else if (!TemporaryBlocks.freezeSolid(level, pos, frozenForm(level, pos, state), THAW_TICKS, player)) {
             CHILLED.put(target, new Chill(state, -1, now + CONTACT_TIMEOUT, null));
             return false;
         }
@@ -163,6 +165,23 @@ public final class TerrainFrost {
         level.playSound(null, pos, lava ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.GLASS_PLACE,
                 SoundSource.BLOCKS, .8F, lava ? .8F : 1.25F);
         return true;
+    }
+
+    /**
+     * The frost a solid turns into, or null if it can't freeze: a full block or stairs become a full block of frost
+     * (the ice fills the step), a bottom slab the low half and a top slab the high half, so a frozen floor of slabs is
+     * still walked on at the same height. Anything thinner (fences, panes, doors) is left alone: a door's other half
+     * would pop off.
+     */
+    static FrostConstructBlock.Form frozenForm(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state.isCollisionShapeFullBlock(level, pos) || state.is(BlockTags.STAIRS)) return FrostConstructBlock.Form.SURFACE;
+        if (state.getBlock() instanceof SlabBlock && state.hasProperty(SlabBlock.TYPE))
+            return switch (state.getValue(SlabBlock.TYPE)) {
+                case BOTTOM -> FrostConstructBlock.Form.LOW;
+                case TOP -> FrostConstructBlock.Form.DECK;
+                case DOUBLE -> FrostConstructBlock.Form.SURFACE;
+            };
+        return null;
     }
 
     private static void glaze(ServerLevel level, BlockPos pos, Direction face, float progress) {

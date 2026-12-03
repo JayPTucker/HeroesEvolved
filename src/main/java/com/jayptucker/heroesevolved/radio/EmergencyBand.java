@@ -33,10 +33,11 @@ import java.util.UUID;
  * village's bell) as radio static with an SOS tone in it, through Simple Radio to every radio tuned to the band, and its
  * words come up as a subtitle for whoever is listening, with which way and how far the call is.
  * <p>
- * Calls carry a long way: everyone within {@link #range()} blocks (768 by default) hears that a village is calling when
- * it starts, with a line in chat and a far-off bell, is reminded every thirty seconds which way it is, and sees a flare
- * burning over it from far off ({@link DistressPayload}, drawn by the client's {@code ClientDistress}). A radio tuned to
- * the band gets the words every three seconds, anywhere in the same world. Village events keep their village loaded
+ * Calls carry a long way, but only to those with a radio ({@link #hasRadio}): within {@link #range()} blocks (768 by
+ * default) they hear that a village is calling when it starts, with a line in chat and a far-off bell, are reminded
+ * every thirty seconds which way it is, and see a flare burning over it from far off ({@link DistressPayload}, drawn by
+ * the client's {@code ClientDistress}). Without a radio a call is never seen. A radio tuned to the band gets the words
+ * every three seconds, anywhere in the same world. Village events keep their village loaded
  * while they last ({@code village/VillageTickets}), so a call from hundreds of blocks away is still in trouble when help
  * arrives.
  */
@@ -216,17 +217,39 @@ public final class EmergencyBand {
         return dx * dx + dz * dz <= range * range;
     }
 
-    /** Players in this call's reach (radio or not). */
+    /** Players in this call's reach who have a radio: the only ones a call is shown to (Trello, November 2026). */
     static List<ServerPlayer> inRange(Call c) {
+        Set<UUID> band = onTheBand(c.level);
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : c.level.players())
-            if (!p.isSpectator() && reaches(c, p.position())) out.add(p);
+            if (!p.isSpectator() && reaches(c, p.position()) && hasRadio(p, band)) out.add(p);
         return out;
     }
 
     /**
-     * Everyone in reach who hasn't heard this call yet hears it start: a line in chat with which way and how far, and a
-     * bell tolling faintly from that direction. Players who ride into reach later hear it then.
+     * Whether {@code p} has a radio: one carried anywhere on them, tuned or not, or one tuned to the band that they hold
+     * or stand within 8 blocks of. {@code band} is {@link #onTheBand}, asked once per call.
+     */
+    public static boolean hasRadio(ServerPlayer p, Set<UUID> band) {
+        return band.contains(p.getUUID()) || RadioLink.carriesRadio(p);
+    }
+    public static boolean hasRadio(ServerPlayer p) { return hasRadio(p, onTheBand(p.serverLevel())); }
+
+    /** Players listening on the band: holding a radio tuned to it, or within 8 blocks of a radio block tuned to it. */
+    static Set<UUID> onTheBand(ServerLevel level) {
+        Set<UUID> out = new HashSet<>();
+        for (RadioLink.Listening l : RadioLink.listeners(level, FREQUENCY)) {
+            if (l.holder() instanceof ServerPlayer p) out.add(p.getUUID());
+            else for (Player p : level.players())
+                if (p.position().distanceToSqr(l.at()) <= 8 * 8) out.add(p.getUUID());
+        }
+        return out;
+    }
+
+    /**
+     * Everyone in reach with a radio who hasn't heard this call yet hears it start: a line in chat with which way and how
+     * far, and a bell tolling faintly from that direction. Players who ride into reach, or pick up a radio, later hear it
+     * then.
      */
     private static void announce(Call c) {
         for (ServerPlayer p : inRange(c)) {
@@ -241,7 +264,7 @@ public final class EmergencyBand {
         }
     }
 
-    /** Every thirty seconds, those in reach without a radio are reminded which way it is. */
+    /** Every thirty seconds, those in reach with a radio that isn't tuned to the band are reminded which way it is. */
     private static void remind(Call c) {
         Set<UUID> radios = new HashSet<>();
         for (RadioLink.Listening l : RadioLink.listeners(c.level, FREQUENCY)) if (l.holder() != null) radios.add(l.holder().getUUID());
@@ -251,7 +274,7 @@ public final class EmergencyBand {
                         .append(Component.literal(where(p, c)).withStyle(ChatFormatting.WHITE)), true);
     }
 
-    /** The flare over the call, for everyone in reach (and its end for everyone in the world). */
+    /** The flare over the call, for everyone in reach with a radio (and its end for everyone in the world). */
     private static void flare(Call c, boolean live) {
         DistressPayload payload = new DistressPayload(c.id, Vec3.atBottomCenterOf(c.at), c.trouble.ordinal(), live);
         for (ServerPlayer p : live ? inRange(c) : c.level.players()) PacketDistributor.sendToPlayer(p, payload);

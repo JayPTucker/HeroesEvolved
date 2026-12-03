@@ -106,10 +106,10 @@ act("regeneration_healing_aura", "regeneration", 4, "heavy", "10 s: friends heal
 act("regeneration_second_life", "regeneration", 5, "ultimate", "a friend heals fully and cheats death once (also 50 Regrowth)",
     fixed=55, cd=90)
 # --- Flight
-act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second cruising, 9 boosting", fixed=0, cd=0)
-act("flight_launch", "flight", 1, "quick", "Skyburst: a dash of up to 20 blocks", blocks=20, util=3)
-act("flight_dive_bomb", "flight", 2, "skill", "5 + tier + Momentum on landing, a pressure wave", dmg=7, n=3)
-act("flight_skyward_grab", "flight", 3, "skill", "seize and carry, then a throw", ctrl=3, dmg=5, util=2)
+act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4)", fixed=0, cd=0, drain=4)
+act("flight_launch", "flight", 1, "quick", "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash)", blocks=20, util=3)
+act("flight_dive_bomb", "flight", 2, "skill", "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks", dmg=8, n=3)
+act("flight_skyward_grab", "flight", 3, "skill", "a foe is carried 48 blocks up, spun and thrown (a fall most mobs die of; priced at 10, since water, slow fallers and big mobs live and it takes 2 s); a friend is carried", ctrl=3, dmg=10, util=2)
 act("flight_cyclone", "flight", 5, "ultimate", "Tempest: lifts and bursts everything round its eye; 12/s while the storm runs", dmg=8, n=4, ctrl=3, ult=True, drain=12)
 # --- Electrokinesis
 act("electro_chain_lightning", "electrokinesis", 1, "basic", "4 + 1.5/tier, chaining at 75%", dmg=5.5, n=2)
@@ -130,7 +130,7 @@ act("matter_assembly_causeway", "matter_assembly", 2, "skill", "8 s of walking o
 act("matter_assembly_cage", "matter_assembly", 3, "skill", "a Launch Pad for 20 s: throws friends, launches foes (4 Matter)", ctrl=3, util=10)
 act("matter_assembly_cathedral", "matter_assembly", 5, "ultimate", "three turrets for 20 s", util=55, ult=True)
 # --- Invisibility
-act("invisibility_fade", "invisibility", 1, "basic", "toggle; 2 a second, +1 per friend", fixed=6, cd=.5)
+act("invisibility_fade", "invisibility", 1, "basic", "toggle; 2 a second walking, 1 crouched or still, 4 sprinting, +1 per friend", fixed=6, cd=.5, drain=2)
 act("invisibility_silent_step", "invisibility", 1, "quick", "Lens Shield: 3 s, 70% off frontal harm, stops shots", util=14)
 act("invisibility_unseen_strike", "invisibility", 2, "quick", "Force Bridge: a 12-block span", util=14)
 act("invisibility_shroud", "invisibility", 3, "heavy", "Bubble: 5 s hold, then a crush (6 + 2/tier)", ctrl=5, dmg=6, util=2)
@@ -171,7 +171,7 @@ act("pyro_inferno", "pyrokinesis", 5, "ultimate", "Sunfall: a charged sun on the
 # --- Cryokinesis
 act("cryo_frost_bolt", "cryokinesis", 1, "basic", "held stream; pulses pay as they go", fixed=8, cd=1)
 act("cryo_flash_freeze", "cryokinesis", 2, "skill", "an ice wall or ramp", util=18)
-act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride toggle; 4-8 a second", fixed=12, cd=4)
+act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)", fixed=12, cd=4)
 act("cryo_glacial_spikes", "cryokinesis", 4, "heavy", "Crystal Prison: a hold, then a shatter (5 + tier)", ctrl=3, dmg=9)
 act("cryo_blizzard", "cryokinesis", 5, "ultimate", "Whiteout", dmg=10, n=4, ctrl=3, ult=True)
 # --- Empathic Mimicry: an Echo pays the copied move's balanced cost (MimicryService), so the table passes it through.
@@ -412,7 +412,7 @@ for action, held, splash, ctrl, formula in [
     ("matter_assembly_forge_cannon", 20, 6, 5.5, "2 as the cage shuts, 18 from the hammer; shards 6 within 6 (AssemblyUltimates.GrandDesign)"),
     ("cryokinesis_hailstorm", 21, 6, 5, "3 as the prism seals, 18 as the glacier shatters it; 6 within the impact (CryoUltimates.GlacierFall)"),
     ("electrokinesis_tesla_spire", 22, 4, 5.5, "five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near (ElectroUltimates.Thunderhead)"),
-    ("flight_tempest_drill", 21, 6, 6.5, "2 on the tackle, 19 on the drive down; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
+    ("flight_tempest_drill", 21, 6, 6.5, "2 on the grab, 6 from the uppercut, 13 from the fall; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
     ("hydro_tsunami", 25, 9, 5.5, "six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near (HydroUltimates.RiptideBarrel)"),
     ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; shards 6 within 5 (ForceUltimates.CrushBox)"),
     ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4 (MimicUltimates.EverythingAtOnce)"),
@@ -699,6 +699,9 @@ SKILL_BANDS = {"early": (12, 26, 20), "late": (14, 32, 24), "signature": (45, 60
 ULTIMATES = {"offense": (58, 150), "defense": (50, 120), "support": (52, 135)}
 ULTIMATE_PREMIUM = 0.2
 LANE_LEVELS = [1, 2, 3, 3, 4, 5]
+# Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
+# no cooldown (Trello, November 2026); it can't be repeated while one is still under way.
+SKILL_FIXED = {"flight_1_1": (4, 0)}
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
@@ -787,6 +790,8 @@ def normalize_skills(trees):
                 cd_s = old_cd / 20
                 cd_s = max(.2 * energy, min(.8 * energy, cd_s)) if band != "signature" else max(25, min(45, cd_s))
                 cooldown = int(round(cd_s * 4) / 4 * 20)
+                if nid in SKILL_FIXED:
+                    energy, cooldown = SKILL_FIXED[nid]
                 n["energy"], n["cooldown"] = energy, cooldown
                 changes.append((power, nid, n["name"], "skill", old_e, energy, old_cd, cooldown, level))
         for s in tree.get("styles", []):
@@ -857,7 +862,8 @@ def doc(rows, dump, skill_changes, reviews):
     w("| Free Flight | 4 a second cruising, 9 boosting (recovery still runs). |")
     w("| Accelerate | 3 a second running, 6 in Redline. |")
     w("| Fade | 2 a second, +1 for each friend faded with you. |")
-    w("| Glacier Ride | 8 a second moving, 4 standing. |")
+    w("| Glacier Ride | 8 a second moving, 4 standing; 6 for each leap; a ram at speed costs 2 for each point of damage")
+    w("  it deals (2 to 5, more with momentum), so 4 to 10. |")
     w("| Flame Flight | 10 a second moving, 6 hovering (4 with Pillar of Flame). |")
     w("| Live Current, Dragon's Breath, the held Canary Cry | 12-15 a second. |")
     w("")

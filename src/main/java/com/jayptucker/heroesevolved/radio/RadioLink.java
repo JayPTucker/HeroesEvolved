@@ -7,12 +7,17 @@ import com.codinglitch.simpleradio.routers.Receiver;
 import com.codinglitch.simpleradio.routers.Transmitter;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -88,6 +93,24 @@ final class RadioLink {
     }
 
     record Listening(Entity holder, Vec3 at) {}
+
+    /** Simple Radio's items that receive: carrying one, on any frequency, is having a radio. */
+    static final Set<String> RADIO_ITEMS = Set.of("radio", "receiver", "transceiver", "walkie_talkie", "spuddie_talkie");
+
+    /**
+     * Whether {@code p} carries a radio anywhere on them (hands, inventory, armour slots), tuned or not. Asked by item id,
+     * not Simple Radio's classes, so it still answers if the radio mod's API has changed.
+     */
+    public static boolean carriesRadio(Player p) {
+        var inventory = p.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.isEmpty()) continue;
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+            if ("simpleradio".equals(id.getNamespace()) && RADIO_ITEMS.contains(id.getPath())) return true;
+        }
+        return false;
+    }
 
     /** A walkie-talkie already tuned to {@code frequency} (FM), or an empty stack if the radio mod can't make one. */
     static net.minecraft.world.item.ItemStack tuned(String frequency) {

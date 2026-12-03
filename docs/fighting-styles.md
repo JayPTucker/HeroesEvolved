@@ -13,7 +13,8 @@ Telekinesis. [Vibe](vibe.md) also uses these controls. Every strike and counter 
   Clicks within about a second make a combo: the **lead** hand, the **rear** hand, and from Level 2 a **finisher** on the
   third click.
 - **Low move:** crouch and click (Level 2).
-- **Dodge:** double-tap A or D. From Level 2, double-tapping S is the style's **back dodge**.
+- **Dodge:** triple-tap A or D (three quick presses, so strafing never dodges by accident). From Level 2,
+  triple-tapping S is the style's **back dodge**.
 - **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you, and your
   landing is cushioned for two seconds.
 - **Counter:** the first blow a dodge evades loads the next strike. Click within two seconds and the rear hand throws
@@ -128,4 +129,4 @@ A telekinetic never lays a hand on anyone.
   fighting styles".
 - Tests: `combat/FightingStylesGameTests`. Photographs: `tools/fighting-preview.init.gradle` (flag
   `heroes.preview.fighting`) shoots every style into `build/fighting-preview/screenshots/`. With `-Pinput` it instead presses the real keys for all ten
-  styles (three clicks, a double-tapped right and back) and prints a PASS or FAIL for each.
+  styles (three clicks, a triple-tapped right and back) and prints a PASS or FAIL for each.

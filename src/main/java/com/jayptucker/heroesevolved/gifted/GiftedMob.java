@@ -162,6 +162,8 @@ public final class GiftedMob {
         lastCombat = now;
         if (gift.power().equals(ModAbilities.MIMICRY_ID)) copy(target);
         if (now >= readyAt) choose(target);
+        // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
+        if (casting == null && gift.origin() == Gift.Origin.RENEGADE) close(target);
     }
 
     private void runLater(int now) {
@@ -288,6 +290,23 @@ public final class GiftedMob {
         MobMoves.Move move = options.getLast();
         for (int i = 0; i < options.size(); i++) { roll -= weights.get(i); if (roll < 0) { move = options.get(i); break; } }
         start(move, target);
+    }
+
+    /**
+     * Into reach: a renegade walks toward its foe until it is in sight and within {@link #reach}, then holds its ground
+     * and watches it, so its next move can land.
+     */
+    private void close(LivingEntity target) {
+        mob.getLookControl().setLookAt(target, 30, 30);
+        if (mob.hasLineOfSight(target) && mob.distanceToSqr(target) <= reach() * reach()) { mob.getNavigation().stop(); return; }
+        if (mob.getNavigation().isDone() || mob.tickCount % 10 == 0) mob.getNavigation().moveTo(target, 1.0);
+    }
+
+    /** How near a renegade comes: a little inside the shortest reach of its moves, and never nearer than 4 blocks. */
+    double reach() {
+        double reach = 24;
+        for (MobMoves.Move move : MobMoves.known(movePower(), gift.rarity(), unbound)) reach = Math.min(reach, move.maxRange());
+        return Math.max(4, reach - 2);
     }
 
     /** Starts winding {@code move} up at {@code target} (tests and commands call it directly). */

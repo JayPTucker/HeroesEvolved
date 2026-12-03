@@ -54,6 +54,8 @@ public final class FlightSkillService {
     public static final String ROLL = "flight_1_1";
     private static final int TARGET_LIMIT = 64;
     private static final int ROLL_TICKS = 12;
+    /** A backflip's speed in blocks a tick: about ten blocks back over its twelve ticks. */
+    private static final double FLIP_SPEED = 1.1;
     private static final int VACUUM_TICKS = 8;
     private static final double SANCTUARY_RADIUS = 5;
     private static final double THERMAL_RADIUS = 3.5;
@@ -74,12 +76,14 @@ public final class FlightSkillService {
     }
 
     /**
-     * A double-tapped strafe key: {@code side} -1 rolls left, 1 rolls right. The client only asks; this decides. A tap
+     * A double-tapped strafe key: {@code side} -1 rolls left, 1 rolls right; a triple-tapped Back key sends 0, a
+     * backflip (Trello, November 2026). The flip is the same innate move, with the same cost and the same evasion. The
+     * client only asks; this decides. A tap
      * that can't roll (not flying, mid-maneuver, still cooling down) does nothing and says nothing, because it is
      * also just a player steering. Only running out of stamina is reported, through the normal path.
      */
     public static AbilityUseResult requestRoll(ServerPlayer player, int side) {
-        if (side != -1 && side != 1) return AbilityUseResult.CANNOT_USE;
+        if (side < -1 || side > 1) return AbilityUseResult.CANNOT_USE;
         var node = SkillCatalog.find("flight", ROLL).orElse(null);
         if (node == null) return AbilityUseResult.CANNOT_USE;
         AbilityAction action = action(node, side);
@@ -192,6 +196,12 @@ public final class FlightSkillService {
     public static float rollProgress(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         return state == null || state.roll == null ? 0 : Math.clamp(state.roll.age / (float) ROLL_TICKS, 0, 1);
+    }
+
+    /** The roll under way is a backflip (side 0). */
+    public static boolean isFlipping(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        return state != null && state.roll != null && state.roll.side == 0;
     }
 
     public static int rollDirection(ServerPlayer player) {
@@ -390,7 +400,8 @@ public final class FlightSkillService {
 
     private static boolean roll(ServerPlayer player, int side) {
         State state = state(player);
-        double speed = Math.clamp(player.getDeltaMovement().length(), 1.65, 2.7);
+        // A roll keeps your speed; a backflip loops back over itself about ten blocks, whatever your speed was.
+        double speed = side == 0 ? FLIP_SPEED : Math.clamp(player.getDeltaMovement().length(), 1.65, 2.7);
         state.roll = new Roll(horizontal(player), side, speed);
         ArmPosePayload.show(player, ArmPose.FLIGHT_ROLL, ROLL_TICKS);
         FlightVisualSyncService.syncToTrackingPlayers(player);
@@ -409,7 +420,9 @@ public final class FlightSkillService {
         }
         double progress = roll.age / (double) ROLL_TICKS;
         Vec3 side = new Vec3(-roll.forward.z, 0, roll.forward.x).scale(roll.side);
-        Vec3 direction = roll.forward.scale(.8).add(side.scale(.85 * Math.sin(Math.PI * progress)))
+        // A backflip goes back and up, over the top, then back and down to the height it started at.
+        Vec3 direction = roll.side == 0 ? roll.forward.scale(-.9).add(0, .9 * Math.cos(Math.PI * progress), 0).normalize()
+                : roll.forward.scale(.8).add(side.scale(.85 * Math.sin(Math.PI * progress)))
                 .add(0, .1 * Math.sin(progress * Math.PI * 2), 0).normalize();
         Vec3 velocity = direction.scale(roll.speed);
         Vec3 safe = SpeedService.swept(player, velocity);
@@ -424,7 +437,7 @@ public final class FlightSkillService {
         for (Projectile shot : projectiles(player, body(player), 2)) {
             if (!hostileProjectile(player, shot) || roll.deflected.contains(shot.getUUID())
                     || roll.deflected.size() >= TARGET_LIMIT) continue;
-            Vec3 outward = away(shot.position(), body(player), side);
+            Vec3 outward = away(shot.position(), body(player), roll.side == 0 ? roll.forward.scale(-1) : side);
             if (shot.getDeltaMovement().dot(outward) >= 0) continue;
             if (roll.deflected.isEmpty()) FlightDynamicsService.addMomentum(player, 15);
             roll.deflected.add(shot.getUUID());

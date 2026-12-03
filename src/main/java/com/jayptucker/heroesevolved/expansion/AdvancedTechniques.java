@@ -266,8 +266,9 @@ public final class AdvancedTechniques {
                 com.jayptucker.heroesevolved.time.TimeVeil.PERCEPTION);
         com.jayptucker.heroesevolved.time.TemporalVoiceState.publish(p.getServer());
         AbilityEffects.send(level, Kind.SPEED_PERCEPTION, p.position(), p.getEyePosition(), (float) field.radius);
-        // Open hands, held perfectly still while everything else crawls.
-        ArmPosePayload.show(p, ArmPose.SPEED_STILL, 40);
+        // A pulse of lightning bursts off the body as time drops away. No pose: the hands stay free to punch, catch
+        // and use items, and Accelerate keeps running at full pace (Trello, November 2026).
+        AbilityEffects.send(level, Kind.SPEED_PULSE, p.position(), p.getEyePosition(), (float) field.radius);
         level.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1F, 0.5F);
         level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.4F, 2F);
         ScreenTintPayload.send(p, 0x40FFC23A, 10, ScreenTintPayload.Style.FLASH);
@@ -293,8 +294,17 @@ public final class AdvancedTechniques {
     }
 
     public static boolean perceptionReaches(ServerPlayer player) {
-        return PERCEPTION.values().stream().anyMatch(field -> active(field) && (com.jayptucker.heroesevolved.time.TimeVeil.serverWide()
-                || field.owner.level() == player.level() && field.owner.distanceToSqr(player) <= field.radius * field.radius));
+        return PERCEPTION.values().stream().anyMatch(field -> reaches(field, player));
+    }
+
+    /** Whether someone else's Perception reaches {@code player} (their own never drags at their run). */
+    public static boolean othersPerceptionReaches(ServerPlayer player) {
+        return PERCEPTION.values().stream().anyMatch(field -> field.owner != player && reaches(field, player));
+    }
+
+    private static boolean reaches(Perception field, ServerPlayer player) {
+        return active(field) && (com.jayptucker.heroesevolved.time.TimeVeil.serverWide()
+                || field.owner.level() == player.level() && field.owner.distanceToSqr(player) <= field.radius * field.radius);
     }
 
     public static int playerSlowInterval(ServerPlayer target) {

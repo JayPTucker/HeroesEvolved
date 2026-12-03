@@ -23,6 +23,14 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
 - **Turning one mob into another.** `villager.convertTo(type, false)` keeps position, name, no-AI and persistence but not
   persistent data, so write the gift after; fire `EventHooks.onLivingConvert`; call `finalizeSpawn(..., CONVERSION, ...)`
   for the new mob's gear; `setCanJoinRaid(false)` so a raid doesn't recruit a renegade.
+- **A renegade fights only with its gift** (Trello, November 2026). Players saw pillager renegades firing crossbows.
+  - `Renegades.disarm` empties both hands and removes the goals that fight with anything else (`Renegades.weaponGoal`:
+    any `MeleeAttackGoal`, the crossbow and bow goals, and goals declared in `SpellcasterIllager` or `Illusioner`).
+  - A mob's goals are rebuilt every time it loads, so `GiftedMobs.join` disarms a saved renegade again.
+  - With no vanilla attack goal left to walk it, `GiftedMob.close` paths it toward its foe until it is in sight and
+    within `reach()` (the shortest `maxRange` of its moves, less 2, at least 4), then stops and watches.
+  - Ordinary raiders (an unbound mob's followers, raid champions) keep their weapons.
+  - Test: `anEvilGiftTurnsAVillagerIntoAnIllagerWhoKeepsIt`, which also reloads a copy.
 - **Pacing a threat so players can arrive.** A renegade's blows on its own village are cancelled
   (`LivingIncomingDamageEvent`) except when its turn comes (`Renegades.mayHurt`, every 45 s), and its powers check the
   same rule through `MobMoves.foe`. Pace by permission, not by slowing the AI.

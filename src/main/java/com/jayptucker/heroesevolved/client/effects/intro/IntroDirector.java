@@ -105,8 +105,7 @@ public final class IntroDirector {
             case TimeIntroPayload.BLAST_SOUND -> {
                 if (IntroScene.active) {
                     stop(blast);
-                    blast = play(new Loop(ModSounds.NUCLEAR_BLAST, SoundSource.AMBIENT, 1, 1));
-                    blast.once();
+                    blast = play(new Loop(ModSounds.NUCLEAR_BLAST, SoundSource.AMBIENT, 1, 1).once());
                 }
             }
             case TimeIntroPayload.FREEZE -> freeze(now, players);
@@ -180,10 +179,10 @@ public final class IntroDirector {
             case TimeIntroPayload.PROLOGUE_BLAST -> {
                 if (prologueBlastHeard) break;
                 prologueBlastHeard = true;
-                // Through rock and steel: one deep blow, and then the city goes quiet.
+                // Through rock and steel: one deep blow, and then the city goes quiet. Its own sound at its own pitch:
+                // the city's blast slowed to 0.62 smeared into mud.
                 stop(blast);
-                blast = play(new Loop(ModSounds.NUCLEAR_BLAST, SoundSource.AMBIENT, 0.55F, 0.62F));
-                blast.once();
+                blast = play(new Loop(ModSounds.POD_BLAST, SoundSource.AMBIENT, 0.9F, 1).once());
                 stop(siren); siren = null;
                 stop(hum); hum = null;
                 PanicSounds.stop();
@@ -433,7 +432,11 @@ public final class IntroDirector {
             this.pitch = pitch;
         }
         void set(float volume, float pitch) { this.volume = volume; this.pitch = pitch; }
-        void once() { looping = false; }
+        /**
+         * Plays it through once. Call before {@link #play}: the sound engine reads {@code isLooping} when the sound
+         * starts, so clearing it afterwards left the blast looping (three booms in the pods).
+         */
+        Loop once() { looping = false; return this; }
         @Override public void tick() {
             Minecraft mc = Minecraft.getInstance();
             if (!IntroScene.active || mc.level == null || !TimeIntroService.isCity(mc.level)) stop();

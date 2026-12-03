@@ -2,20 +2,25 @@ package com.jayptucker.heroesevolved.invisibility;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
+import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.flight.FlightSkillService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -30,10 +35,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -42,6 +52,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -70,6 +81,12 @@ public final class ForceFieldService {
     static final int CONTAIN_TICKS = 100, SEALED_TICKS = 160, SHELL_TICKS = 60, SHELTER_TICKS = 120, CRUSH_TICKS = 8;
     static final int ROLL_TICKS = 24, NOVA_WINDUP = 20, DISC_TICKS = 160, STEADY_DISC_TICKS = 320, NET_COOLDOWN = 200;
     static final double ROLL_SPEED = 1.15, DISC_SPEED = .85, PINPOINT_RANGE = 24, CONTAIN_RANGE = 20;
+    /**
+     * Holding someone about to blow (Critical Mass, a villager's meltdown): only from tier 4, for 8 stamina a second
+     * while you stay within 24 blocks; ten seconds of it defuse them, leaving a player 30 Core.
+     */
+    public static final int REACTOR_TIER = 4, REACTOR_DEFUSE_TICKS = 200, REACTOR_CORE = 30;
+    public static final double REACTOR_DRAIN = 8, REACTOR_REACH = 24;
 
     // ---------------------------------------------------------------- state
     private static final class Shield {
@@ -91,12 +108,23 @@ public final class ForceFieldService {
         final ServerPlayer owner; final LivingEntity target; final ServerLevel level; final boolean shelter; final long began;
         long until, crushAt = -1, rollUntil = -1; Vec3 anchor, roll; boolean unseen;
         float crushScale = 1;
+        /** When it began holding someone about to blow, or -1. */
+        long reactorFrom = -1;
         final Set<Integer> rolledOver = new HashSet<>();
         Bubble(ServerPlayer owner, LivingEntity target, boolean shelter, long began, long until) {
             this.owner = owner; this.target = target; this.level = (ServerLevel) target.level(); this.shelter = shelter;
             this.began = began; this.until = until; this.anchor = target.position();
         }
         boolean holding() { return !shelter && crushAt < 0 && rollUntil < 0; }
+    }
+    /** Primed TNT or a TNT minecart sealed in a bubble: held where it was sealed until it goes off inside or the seal ends. */
+    private static final class Seal {
+        final ServerPlayer owner; final Entity body; final ServerLevel level; final Vec3 anchor; final long began, until;
+        final boolean unseen;
+        Seal(ServerPlayer owner, Entity body, long began, long until, boolean unseen) {
+            this.owner = owner; this.body = body; this.level = (ServerLevel) body.level(); this.anchor = body.position();
+            this.began = began; this.until = until; this.unseen = unseen;
+        }
     }
     private record Nova(ServerPlayer owner, long release, boolean unseen) {}
     private record Disc(ServerPlayer owner, long until) {}
@@ -105,6 +133,7 @@ public final class ForceFieldService {
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final List<Construct> CONSTRUCTS = new ArrayList<>();
     private static final Map<UUID, Bubble> BUBBLES = new LinkedHashMap<>();
+    private static final Map<UUID, Seal> SEALS = new LinkedHashMap<>();
     private static final Map<UUID, Nova> NOVAS = new HashMap<>();
     private static final Map<UUID, Disc> DISCS = new HashMap<>();
     private static final Map<UUID, Long> NET_READY = new HashMap<>();
@@ -137,6 +166,11 @@ public final class ForceFieldService {
     public static boolean sheltered(LivingEntity e) { Bubble b = BUBBLES.get(e.getUUID()); return b != null && b.shelter; }
     public static boolean rolling(LivingEntity e) { Bubble b = BUBBLES.get(e.getUUID()); return b != null && b.rollUntil >= 0; }
     public static boolean crushing(LivingEntity e) { Bubble b = BUBBLES.get(e.getUUID()); return b != null && b.crushAt >= 0; }
+    public static boolean sealed(Entity e) { return SEALS.containsKey(e.getUUID()); }
+    /** What a bubble can seal besides a creature: primed TNT and a TNT minecart. */
+    public static boolean explosive(Entity e) { return e instanceof PrimedTnt || e instanceof MinecartTNT; }
+    /** The biggest blast (its radius in blocks) this caster's bubble holds in: 2 + tier, one more with Tight Seal. */
+    public static int blastHold(ServerPlayer p) { return 2 + level(p) + (has(p, InvisibilitySkills.TIGHT_SEAL) ? 1 : 0); }
     public static int constructs(ServerPlayer p, Kind kind) {
         return (int) CONSTRUCTS.stream().filter(c -> c.owner == p && c.kind == kind).count();
     }
@@ -371,7 +405,16 @@ public final class ForceFieldService {
     public static boolean bubble(ServerPlayer p) {
         if (!PowerRules.canAct(p)) return false;
         LivingEntity aimed = Targeting.livingEntityInSight(p, CONTAIN_RANGE, t -> !t.isSpectator());
-        if (aimed != null && !friend(p, aimed)) {
+        Entity bomb = explosiveInSight(p);
+        if (bomb != null && (aimed == null || p.distanceToSqr(bomb) < p.distanceToSqr(aimed))) {
+            boolean unseen = unseenCast(p);
+            seal(p, bomb, has(p, InvisibilitySkills.TIGHT_SEAL) ? SEALED_TICKS : CONTAIN_TICKS, unseen);
+            ArmPosePayload.show(p, ArmPose.FORCE_BUBBLE, 16);
+            cast(p, unseen);
+            return true;
+        }
+        // Someone about to blow is sealed even if a friend: that is the point.
+        if (aimed != null && (!friend(p, aimed) || RadiationService.aboutToBlow(aimed))) {
             boolean unseen = unseenCast(p);
             contain(p, aimed, has(p, InvisibilitySkills.TIGHT_SEAL) ? SEALED_TICKS : CONTAIN_TICKS, unseen);
             ArmPosePayload.show(p, ArmPose.FORCE_BUBBLE, 16);
@@ -391,9 +434,21 @@ public final class ForceFieldService {
     }
 
     public static void contain(ServerPlayer p, LivingEntity t, int ticks, boolean unseen) {
+        if (RadiationService.aboutToBlow(t) && level(p) < REACTOR_TIER) {
+            // The attempt: the bubble closes and the heat tears straight through it.
+            Vec3 c = ForceGeometry.bubbleCentre(t);
+            float r = (float) ForceGeometry.bubbleRadius(t);
+            show(p, Piece.FORCE_BUBBLE, c, c, r, t, true);
+            show(p, Piece.FORCE_SHATTER, c, c, r, t, false);
+            sound((ServerLevel) t.level(), c, SoundEvents.GLASS_BREAK, 1.2F, .8F);
+            p.displayClientMessage(Component.translatable("invisibility.heroesevolved.reactor_too_strong", t.getDisplayName(),
+                    REACTOR_TIER).withStyle(ChatFormatting.RED), true);
+            return;
+        }
         Bubble old = BUBBLES.remove(t.getUUID());
         Bubble b = new Bubble(p, t, false, now(p), now(p) + ticks);
         b.unseen = unseen;
+        if (old != null && old.owner == p) b.reactorFrom = old.reactorFrom;
         BUBBLES.put(t.getUUID(), b);
         t.setDeltaMovement(Vec3.ZERO);
         if (t instanceof Mob mob) { mob.getNavigation().stop(); mob.setTarget(null); }
@@ -412,7 +467,7 @@ public final class ForceFieldService {
     public static boolean crush(ServerPlayer p) {
         boolean any = false;
         for (Bubble b : BUBBLES.values())
-            if (b.owner == p && b.holding()) {
+            if (b.owner == p && b.holding() && !RadiationService.aboutToBlow(b.target)) {
                 b.crushAt = now(p); any = true;
                 show(p, Piece.FORCE_CRUSH, ForceGeometry.bubbleCentre(b.target), ForceGeometry.bubbleCentre(b.target),
                         (float) ForceGeometry.bubbleRadius(b.target), b.target, false);
@@ -464,6 +519,7 @@ public final class ForceFieldService {
                 continue;
             }
             if (b.rollUntil >= 0) { tickRoll(b, time); continue; }
+            if (RadiationService.aboutToBlow(t) && !holdReactor(b, time)) continue;
             if (time >= b.until) {
                 endBubble(b, false);
                 show(b.owner, Piece.FORCE_RIPPLE, centre, centre.add(0, 1, 0), (float) radius, t, false);
@@ -473,6 +529,144 @@ public final class ForceFieldService {
             if ((time - b.began) % 10 == 0 && time != b.began)
                 show(b.owner, Piece.FORCE_BUBBLE, centre, centre, (float) radius, t, true);
         }
+    }
+
+    /**
+     * A bubble round someone about to blow holds the blast back for as long as its caster pays for it and stays within
+     * {@link #REACTOR_REACH}; {@link #REACTOR_DEFUSE_TICKS} of it defuse them. False when the bubble has ended.
+     */
+    private static boolean holdReactor(Bubble b, long time) {
+        ServerPlayer p = b.owner;
+        LivingEntity t = b.target;
+        if (b.reactorFrom < 0) b.reactorFrom = time;
+        boolean able = p.distanceToSqr(t) <= REACTOR_REACH * REACTOR_REACH && PowerRules.canAct(p);
+        if (!able || !PlayerEnergyService.drain(p, REACTOR_DRAIN * PowerBalance.costScale() / 20)) {
+            if (able) PlayerEnergyService.refused(p);
+            endBubble(b, true);
+            p.displayClientMessage(Component.translatable("invisibility.heroesevolved.reactor_lost", t.getDisplayName())
+                    .withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        b.until = Math.max(b.until, time + 2);
+        RadiationService.holdBack(t);
+        long held = time - b.reactorFrom;
+        if (held >= REACTOR_DEFUSE_TICKS) {
+            Vec3 c = ForceGeometry.bubbleCentre(t);
+            RadiationService.defuse(t, REACTOR_CORE, p);
+            endBubble(b, true);
+            CameraShakePayload.sendAround(b.level, c, 24, .45F, 10);
+            sound(b.level, c, SoundEvents.BEACON_DEACTIVATE, 1.5F, .7F);
+            p.displayClientMessage(Component.translatable("invisibility.heroesevolved.reactor_defused", t.getDisplayName())
+                    .withStyle(ChatFormatting.AQUA), true);
+            return false;
+        }
+        if (held % 20 == 0) {
+            Vec3 c = ForceGeometry.bubbleCentre(t);
+            float k = held / (float) REACTOR_DEFUSE_TICKS;
+            show(p, Piece.FORCE_RIPPLE, c, c.add(0, 1, 0), (float) ForceGeometry.bubbleRadius(t), t, false);
+            sound(b.level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, .8F + k, .6F + .8F * k);
+            p.displayClientMessage(Component.translatable("invisibility.heroesevolved.reactor_holding", t.getDisplayName(),
+                    Math.round(k * 100)).withStyle(ChatFormatting.AQUA), true);
+        }
+        return true;
+    }
+
+    // ---------------------------------------------------------------- sealed explosives
+
+    private static Entity explosiveInSight(ServerPlayer p) {
+        Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(CONTAIN_RANGE));
+        HitResult wall = p.serverLevel().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        if (wall.getType() != HitResult.Type.MISS) end = wall.getLocation();
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(p.serverLevel(), p, eye, end, new AABB(eye, end).inflate(1),
+                e -> explosive(e) && e.isAlive(), .5F);
+        return hit == null ? null : hit.getEntity();
+    }
+
+    /** Seal primed TNT or a TNT minecart where it is, for {@code ticks}. */
+    public static void seal(ServerPlayer p, Entity e, int ticks, boolean unseen) {
+        boolean fresh = !SEALS.containsKey(e.getUUID());
+        SEALS.put(e.getUUID(), new Seal(p, e, now(p), now(p) + ticks, unseen));
+        e.setDeltaMovement(Vec3.ZERO);
+        e.hurtMarked = true;
+        Vec3 c = ForceGeometry.bubbleCentre(e);
+        show(p, Piece.FORCE_BUBBLE, c, c, (float) ForceGeometry.bubbleRadius(e), e, true);
+        if (fresh) sound(p.serverLevel(), c, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.6F);
+    }
+
+    private static void endSeal(Seal s, boolean pop) {
+        SEALS.remove(s.body.getUUID(), s);
+        if (!pop) return;
+        Vec3 c = ForceGeometry.bubbleCentre(s.body);
+        show(s.owner, Piece.FORCE_SHATTER, c, c, (float) ForceGeometry.bubbleRadius(s.body), s.body, false);
+        sound(s.level, c, SoundEvents.GLASS_BREAK, .9F, 1.5F);
+    }
+
+    private static void tickSeals(long time) {
+        for (Seal s : List.copyOf(SEALS.values())) {
+            Entity e = s.body;
+            if (e.isRemoved() || e.level() != s.level || s.owner.isRemoved()) { SEALS.remove(e.getUUID(), s); continue; }
+            Vec3 c = ForceGeometry.bubbleCentre(e);
+            float r = (float) ForceGeometry.bubbleRadius(e);
+            if (time >= s.until) {
+                endSeal(s, false);
+                show(s.owner, Piece.FORCE_RIPPLE, c, c.add(0, 1, 0), r, e, false);
+                continue;
+            }
+            e.setDeltaMovement(Vec3.ZERO);
+            if (e.position().distanceToSqr(s.anchor) > .0025) e.setPos(s.anchor);
+            e.hurtMarked = true;
+            if ((time - s.began) % 10 == 0 && time != s.began) show(s.owner, Piece.FORCE_BUBBLE, c, c, r, e, true);
+        }
+    }
+
+    // ---------------------------------------------------------------- blasts inside a bubble
+
+    /**
+     * A blast that goes off inside a bubble (a held creeper, sealed TNT) is held in if it is no bigger than
+     * {@link #blastHold}: nothing outside the bubble is broken or hurt, and the bubble is spent. A bigger blast bursts
+     * it and goes on. Runs first, so village repairs and the other listeners never see the blocks it kept.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void blast(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        Explosion blast = event.getExplosion();
+        Vec3 at = blast.center();
+        Entity source = blast.getDirectSourceEntity();
+        for (Bubble b : List.copyOf(BUBBLES.values())) {
+            if (b.shelter || b.level != level || b.target != source && !inside(at, b.target)) continue;
+            boolean held = holdBlast(event, b.owner, b.target);
+            endBubble(b, true);
+            if (held) return;
+        }
+        for (Seal s : List.copyOf(SEALS.values())) {
+            if (s.level != level || s.body != source && !inside(at, s.body)) continue;
+            boolean held = holdBlast(event, s.owner, s.body);
+            endSeal(s, true);
+            if (held) return;
+        }
+    }
+    private static boolean inside(Vec3 at, Entity e) {
+        double r = ForceGeometry.bubbleRadius(e) + .25;
+        return at.distanceToSqr(ForceGeometry.bubbleCentre(e)) <= r * r;
+    }
+    private static boolean holdBlast(ExplosionEvent.Detonate event, ServerPlayer owner, Entity body) {
+        float radius = event.getExplosion().radius();
+        int hold = blastHold(owner);
+        if (radius > hold + 1e-3) {
+            owner.displayClientMessage(Component.translatable("invisibility.heroesevolved.blast_burst", hold,
+                    (int) Math.ceil(radius)).withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        Vec3 c = ForceGeometry.bubbleCentre(body);
+        double r = ForceGeometry.bubbleRadius(body);
+        event.getAffectedBlocks().clear();
+        event.getAffectedEntities().removeIf(e -> e != body && e.getBoundingBox().getCenter().distanceToSqr(c) > r * r);
+        ServerLevel level = (ServerLevel) body.level();
+        show(owner, Piece.FORCE_RIPPLE, c, c.add(0, 1, 0), (float) r * 1.6F, null, false);
+        CameraShakePayload.sendAround(level, c, 12, .2F, 5);
+        sound(level, c, SoundEvents.WIND_CHARGE_BURST.value(), 1.2F, .6F);
+        owner.displayClientMessage(Component.translatable("invisibility.heroesevolved.blast_held").withStyle(ChatFormatting.AQUA), true);
+        return true;
     }
 
     private static void hold(LivingEntity t, Vec3 anchor) {
@@ -728,6 +922,7 @@ public final class ForceFieldService {
         tickWaves();
         tickConstructs(time);
         tickBubbles(time);
+        tickSeals(time);
         tickNovas(time);
         tickDiscs(time);
         NET_READY.values().removeIf(t -> t <= time);
@@ -778,6 +973,7 @@ public final class ForceFieldService {
         WAVES.removeIf(w -> w.owner == p);
         for (Construct c : List.copyOf(CONSTRUCTS)) if (c.owner == p) dissolve(c);
         BUBBLES.values().removeIf(b -> b.owner == p || b.target == p);
+        SEALS.values().removeIf(s -> s.owner == p);
         if (STEPPING.remove(p) && p.getAttribute(Attributes.STEP_HEIGHT) != null) p.getAttribute(Attributes.STEP_HEIGHT).removeModifier(STEP_ID);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
@@ -785,6 +981,6 @@ public final class ForceFieldService {
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
         for (Construct c : List.copyOf(CONSTRUCTS)) dissolve(c);
         for (ServerPlayer p : STEPPING) if (p.getAttribute(Attributes.STEP_HEIGHT) != null) p.getAttribute(Attributes.STEP_HEIGHT).removeModifier(STEP_ID);
-        SHIELDS.clear(); WAVES.clear(); BUBBLES.clear(); NOVAS.clear(); DISCS.clear(); NET_READY.clear(); STEPPING.clear();
+        SHIELDS.clear(); WAVES.clear(); BUBBLES.clear(); SEALS.clear(); NOVAS.clear(); DISCS.clear(); NET_READY.clear(); STEPPING.clear();
     }
 }

@@ -885,7 +885,9 @@ public final class HydroService {
         boolean bends = isHydrokinetic(player) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingHydrokinesis(player);
         int water = bends ? (int) tide.water : 0, flags = bends ? flags(player, tide) : 0;
         long now = now(player);
-        if (!force && flags == tide.syncedFlags && Math.abs(water - tide.synced) < 4 && now - tide.lastSync < 100) return;
+        // Small changes wait, but reaching full or empty is sent at once, so the HUD ring agrees with "Your water is full".
+        boolean edge = water != tide.synced && (water <= 0 || water >= capacity(player));
+        if (!force && !edge && flags == tide.syncedFlags && Math.abs(water - tide.synced) < 4 && now - tide.lastSync < 100) return;
         tide.synced = water;
         tide.syncedFlags = flags;
         tide.lastSync = now;

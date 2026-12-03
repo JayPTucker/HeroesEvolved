@@ -435,14 +435,14 @@ public final class HydroPreview {
     private static Vec3 inputFrom = Vec3.ZERO;
     private static int inputFailures;
 
-    /** Claire doesn't dodge: a double-tap is a brace, and she stays where she is. */
+    /** Claire doesn't dodge: a triple-tap is a brace, and she stays where she is. */
     private static boolean braces(ServerPlayer p, ResourceLocation power) {
         return power.equals(ModAbilities.REGENERATION_ID) && com.jayptucker.heroesevolved.combat.StyleMotion.bracing(p);
     }
 
     private static boolean input() { return Boolean.getBoolean("heroes.preview.fighting.input"); }
 
-    /** Presses the real keys, as a player would: three clicks at a pillager, then a double-tapped right and back. */
+    /** Presses the real keys, as a player would: three clicks at a pillager, then a triple-tapped right and back. */
     private static void inputScript(Minecraft mc, int age) {
         if (age < 130) return;
         int scene = (age - 130) / INPUT_SCENE, t = (age - 130) % INPUT_SCENE;
@@ -483,8 +483,8 @@ public final class HydroPreview {
                 ACTORS.clear();
             });
             case 50 -> server(mc, p -> inputFrom = p.position());
-            case 52, 55 -> mc.options.keyRight.setDown(true);
-            case 53, 56 -> mc.options.keyRight.setDown(false);
+            case 52, 55, 58 -> mc.options.keyRight.setDown(true);
+            case 53, 56, 59 -> mc.options.keyRight.setDown(false);
             case 64 -> server(mc, p -> {
                 double moved = p.position().x - inputFrom.x;
                 // Facing south (yaw 0), right is west: x goes down.
@@ -497,8 +497,8 @@ public final class HydroPreview {
                 PlayerEnergyService.restore(p, 999);
             });
             case 68 -> server(mc, p -> inputFrom = p.position());
-            case 70, 73 -> mc.options.keyDown.setDown(true);
-            case 71, 74 -> mc.options.keyDown.setDown(false);
+            case 70, 73, 76 -> mc.options.keyDown.setDown(true);
+            case 71, 74, 77 -> mc.options.keyDown.setDown(false);
             case 86 -> server(mc, p -> {
                 double moved = p.position().z - inputFrom.z;
                 boolean ok = braces(p, power) || moved < -1.5;

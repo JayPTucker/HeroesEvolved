@@ -13,7 +13,7 @@ public final class ClientFlightVisualState {
     private static final java.util.Map<Integer, Long> PHASE_TIMES = new java.util.HashMap<>();
     private static final java.util.Map<Integer, Integer> TELEMETRY = new java.util.HashMap<>();
     private static final int ANIMATED_PHASES = 128 | 256 | FlightVisualStatePayload.DIVE_RELEASED
-            | FlightVisualStatePayload.VACUUM;
+            | FlightVisualStatePayload.VACUUM | FlightVisualStatePayload.SKYHOOK_SPIN;
     public static boolean isFlightEnabled(int id) { return ENABLED.contains(id); }
     public static int speedStep(int id) { return SPEEDS.getOrDefault(id, 0); }
     public static int momentum(int id) { return Math.min(100, TELEMETRY.getOrDefault(id, 0) & 127); }
@@ -24,6 +24,11 @@ public final class ClientFlightVisualState {
     public static boolean isPlunging(int id) { return hasFlag(id, FlightVisualStatePayload.DIVE_RELEASED); }
     public static boolean isGatheringVacuum(int id) { return hasFlag(id, FlightVisualStatePayload.VACUUM); }
     public static boolean hasWideVacuum(int id) { return hasFlag(id, FlightVisualStatePayload.WIDE_VACUUM); }
+    public static boolean isFlipping(int id) { return hasFlag(id, FlightVisualStatePayload.FLIP); }
+    public static boolean isSkyhookSpinning(int id) { return hasFlag(id, FlightVisualStatePayload.SKYHOOK_SPIN); }
+    public static int skyhookDirection(int id) {
+        return (TELEMETRY.getOrDefault(id, 0) >> FlightVisualStatePayload.SKYHOOK_DIRECTION_SHIFT) & 63;
+    }
 
     private static boolean hasFlag(int id, int flag) { return (TELEMETRY.getOrDefault(id, 0) & flag) != 0; }
 

@@ -50,6 +50,10 @@ public final class TornadoWind {
     private static void blow(ServerPlayer owner, ServerLevel level, Vec3 center, float built, float ring, double pull,
                              float damage, boolean suffocate, Set<UUID> caught, long now, boolean tempest) {
         float height = TornadoShape.height(built), lift = TornadoShape.lift(built);
+        // A tornado's wind puts out fire round its foot (Trello, November 2026).
+        if (owner != null && now % 5 == 0)
+            com.jayptucker.heroesevolved.ability.service.Elements.blowOut(owner, level,
+                    com.jayptucker.heroesevolved.ability.service.Elements.groundRing(center, ring + 1), 24);
         AABB reach = new AABB(center, center).inflate(pull, 0, pull).expandTowards(0, height + 4, 0).move(0, -4, 0);
         for (Entity e : level.getEntities(owner, reach, e -> target(owner, e))) {
             Vec3 radial = e.position().subtract(center).multiply(1, 0, 1);

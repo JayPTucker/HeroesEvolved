@@ -8,6 +8,12 @@ import net.minecraft.world.phys.Vec3;
 public final class FlightVisualGeometry {
     public static final double PIVOT_HEIGHT = 0.9D;
     private static final double FOOT_HEIGHT = 0.05D;
+    /** Skyhook on a foe ({@link SkyhookLift}): how far above the catch it is carried before the spin. */
+    public static final double SKYHOOK_LIFT_HEIGHT = 48;
+    /** How long the spin lasts before the throw; the drawing's turn ends on the tick the server lets go. */
+    public static final int SKYHOOK_SPIN_TICKS = 16;
+    /** The throw leaves along one of this many directions, sent to the drawing as an index. */
+    public static final int SKYHOOK_DIRECTIONS = 64;
 
     private FlightVisualGeometry() {
     }
@@ -36,6 +42,26 @@ public final class FlightVisualGeometry {
         Vec3 displacement = player.position().subtract(new Vec3(player.xOld, player.yOld, player.zOld));
         // A teleport or newly tracked player can be far from the previous render position.
         return displacement.lengthSqr() <= 16 * 16 ? displacement : Vec3.ZERO;
+    }
+
+    public static float skyhookYaw(int index) {
+        return Math.floorMod(index, SKYHOOK_DIRECTIONS) * 360F / SKYHOOK_DIRECTIONS;
+    }
+
+    /** The level direction a Skyhook throw leaves along. */
+    public static Vec3 skyhookThrow(int index) {
+        return Vec3.directionFromRotation(0, skyhookYaw(index));
+    }
+
+    /**
+     * How far the spin has turned the flyer past their own facing, {@code age} ticks in: two whole turns and on round to
+     * the throw's direction, faster and faster, so the load leaves at full speed from the side it is thrown to.
+     */
+    public static float skyhookSpin(float facing, int index, float age) {
+        float p = Mth.clamp(age / SKYHOOK_SPIN_TICKS, 0, 1);
+        float rest = Mth.wrapDegrees(skyhookYaw(index) - facing);
+        if (rest < 0) rest += 360;
+        return (720 + rest) * p * p;
     }
 
     public static Vec3 bodyCenter(Vec3 position) {

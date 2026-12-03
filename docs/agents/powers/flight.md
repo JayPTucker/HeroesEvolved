@@ -67,7 +67,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
     its points), keys go back to their default or empty if that default moved (`Loadout.without`), and wheel positions
     are freed (`WheelLoadout.without`).
   - `balance.py` sets an innate node's unlock level to 1. It is still `active` there, so its cost stays in the table.
-- **The input** is `client/FlightRollClient`, on the shared `client/DoubleTaps` that fighting-style dodges also use. It
+- **The input** is `client/FlightRollClient`, on the shared `client/KeyTaps` (two presses here; fighting-style dodges take three). It
   reads `keyLeft` and `keyRight`, so rebinding works, and sends only `FlightRollPayload(side)`.
 - **`FlightSkillService.requestRoll` decides.** It pays through `AbilityUseService.activateInnate`, so stamina, cooldown,
   ranks, sounds and suppression match any other action. It checks `canUse` and the cooldown first and returns quietly,
@@ -77,6 +77,28 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   order so OK means a tap would roll. Any later innate node gets the payload entry for free.
 - The roll needs a live flight session. The old key-bound version started one if you were merely airborne; on a movement
   key that would turn a jump plus a strafe into a takeoff.
+
+- **Dodges are cheap and uncapped** (Trello, November 2026). Barrel Roll costs 4 with no cooldown (`SKILL_FIXED`
+  in `balance.py`, which prices nodes outside the skill bands). Only a roll under way blocks the next one. Its twin
+  the backflip is the same innate action with `side` 0 (`FlightRollPayload(0)` from a triple-tapped Back key on
+  `KeyTaps`), so cost, evasion and refusals are shared. `tickRoll` loops it back and over (`forward·−.9 + up·.9·cos`),
+  ending at the start height. The pose turns the frame's pitch −360° (the telemetry's `FLIP` bit) instead of rolling
+  about the body.
+- **Flying costs the table's drain** (`FlightService.drainPerSecond`). Forward flight pays `flight_toggle`'s drain
+  from `power_balance.json` (4/s); hovering a share set by the two config values. It was 9/4 straight from config,
+  which recovery couldn't keep up with. A Level 1 flyer now has the first cruise speed (`FlightSpeedControl`), and
+  the low steps were raised.
+- **The sound barrier is a crossing, not a state.** `SoundBarrier.check` runs on each tick's real displacement (the
+  `Rushed` record that also blows out fire). Past `BARRIER` it booms once and shatters glass through
+  `Elements.shatterGlass` (the shared "a shock shatters glass" helper: tags, nearest first, `canEdit` only at the
+  real break). It re-arms below `REARM`, so cruising fast doesn't boom every tick.
+- **Stratosphere launches the foe; the flyer stays below** (Trello, November 2026: it was a climb together and a
+  drive back down). `FlightUltimates.Stratosphere.rise(t, height)` is the foe's height by tick (lifted to `held`,
+  punched up fast and slowing, a hang, a fall that gathers speed), and both the server (`lift`) and `FlightArt.sky`
+  read it, so the condensation rings burst exactly as the foe passes them. The flyer's own path is separate (hold,
+  wind-up, two-tick uppercut, drop back to wait). Gaps between glides need a `still()`, or the last glide's velocity
+  keeps drifting them under `hover`. `UltimateGameTests.stratosphereUppercutsTheFoeHighAboveTheFlyer` checks the
+  heights.
 
 ### Choosing targets
 
@@ -94,6 +116,41 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   `forming` counts the laps. A lap whose swept move comes up short (anything in the way) calls `breakUp`: the
   Tempest ends with an action-bar line saying why. Use the same shape for anything a player builds up by moving:
   time it on the server, send the progress, and let an obstacle undo it.
+
+- **One pressure wave for every landing.** `flight/PressureWave.blast` is Meteor Drop's landing and a Skyburst
+  driven into the ground (Trello, November 2026). It decides who is hit (`hostile`, in the flyer's sight), throws them
+  out and up, draws `FLIGHT_IMPACT` on the struck face and throws chips of that block. A new flyer's impact calls
+  it; it should not copy it.
+  - Skyburst's blast fires in `applySkyburst`'s stop branch (the swept move came back empty). It needs three things:
+    the dash heading down (`direction.y < -.2`), going at least `GROUND_BLAST_MIN_SPEED`, and ground under the feet
+    (the box moved down 0.3 collides). So walls and ceilings never set it off.
+  - Meteor Drop is kept stronger by its numbers: `DiveBombService.impactRadius/impactDamage` against
+    `FlightDynamicsService.groundBlastRadius/groundBlastDamage`. The test
+    `aSkyburstIntoTheGroundBlastsFoesBackButMeteorDropHitsHarder` checks the weakest drop against the fastest dash.
+  - The dash's blast hurts with `explosion(player, player)`, not `playerAttack`, so it never counts as a punch for
+    another power's passive ([regeneration.md](regeneration.md)).
+  - It is not priced in `balance.py` because it ends the dash. Meteor Drop's `dmg` went to 8 with its buff.
+
+- **Skyhook lifts a foe on a schedule both sides share** (Trello, November 2026: "take mobs very high, fast, spin,
+  throw them a random way; the height should kill most mobs"). `flight/SkyhookLift` holds the climb and the spin;
+  its numbers live in `FlightVisualGeometry` (`SKYHOOK_LIFT_HEIGHT`, `SKYHOOK_SPIN_TICKS`, `SKYHOOK_DIRECTIONS`,
+  `skyhookSpin`), which `FlightPoseRenderer` reads too.
+  - The climb is swept like a dash (`canTravelTo` clears an overhead load). It spins early under a ceiling.
+  - The server rolls one of 64 throw directions when the spin starts and sends it in the telemetry: the
+    `SKYHOOK_SPIN` flag, with the index in the six bits above it. `skyhookSpin` turns the frame's yaw two whole turns
+    and on round to that direction, easing in, so the load (which `EntityCarryPoseRenderer` draws through the same
+    frame) is on the throw side on the tick the server lets go.
+  - Afterwards the spin unwinds to the facing (`animation.spin` eases to 0) rather than snapping.
+  - Mobs are moved to that side before they fly; players are left at the seat, since a teleport would cancel the
+    motion packet they were just sent.
+  - **Ask "is it a foe?" before the catch.** `hostile` is false for anything being carried, so asked after
+    `pickUp` it made every Skyhook a friendly carry.
+  - The fall credits the flyer (`setLastHurtByPlayer`), so the kill gives experience.
+  - The lift yields to any other maneuver (it checks their flags each tick, keeping the load in the arms), and
+    `FlightDynamicsService.endBurst` stops a running dash, keeping Momentum, when the lift starts.
+  - A test that waits for a thrown mob to land must force-load the chunks round it: the throw carries about 20
+    blocks, and outside the test's chunks the mob stops ticking in mid-air
+    (`skyhookCarriesAFoeHighSpinsAndThrowsItToItsDeath`).
 
 ### The shared tornado
 

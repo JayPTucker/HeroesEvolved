@@ -10,11 +10,11 @@ import net.minecraft.world.phys.Vec3;
 public final class MeteorGeometry {
     private MeteorGeometry() {}
 
-    /** A falling star: thirty seconds' fall, a blast of 4, a crater of 3. */
-    public static final int FALL = 600;
+    /** A falling star: twenty seconds' fall, a blast of 4, a crater of 3. (Faster since players found them too slow.) */
+    public static final int FALL = 400;
     public static final float BLAST = 4, CRATER = 3;
-    /** A great meteor: two minutes' fall, a blast of 20, a crater of 9. */
-    public static final int GREAT_FALL = 2400;
+    /** A great meteor: eighty seconds' fall, a blast of 20, a crater of 9 (the config's {@code meteors.greatTicks}). */
+    public static final int GREAT_FALL = 1600;
     public static final float GREAT_BLAST = 20, GREAT_CRATER = 9;
     /** How far off and how high each starts, from where it lands. */
     public static final double FAR = 170, HIGH = 190, GREAT_FAR = 420, GREAT_HIGH = 320;
@@ -26,10 +26,13 @@ public final class MeteorGeometry {
 
     /** The answers reach from this far off the ring's middle; a look within this angle counts as looking at it. */
     public static final double REACH = 64, LOOK_DEGREES = 15;
-    /** Blocks a tick a telekinetic pushes it, and a flyer. */
-    public static final double PUSH = 0.05, WIND_PUSH = 0.033;
+    /**
+     * Blocks a tick a telekinetic pushes it (a block and a half a second), and a flyer. Every answer was sped up with
+     * the fall, so it is as beatable in eighty seconds as it was in two minutes.
+     */
+    public static final double PUSH = 0.075, WIND_PUSH = 0.05;
     /** A sonic cracks it in this long; a quaker braces the ground in this long, within this far of the middle. */
-    public static final int SHATTER_TICKS = 400, BRACE_TICKS = 100;
+    public static final int SHATTER_TICKS = 280, BRACE_TICKS = 70;
     public static final double BRACE_REACH = 8;
     /** A great meteor broken by a sonic falls as this many stars, landing within this far of its ring's middle. */
     public static final int SHARDS = 5;

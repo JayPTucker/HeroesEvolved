@@ -1,13 +1,13 @@
 # Awakenings and danger: notes for agents
 
-How a power wakes in danger and saves the person in it (`intro/Danger`, `intro/SpeedRescue`, `intro/FlightRescue`, `intro/WardRelease`, `intro/PerilRelease`). A new power must add itself to `Danger` and `PerilRelease`. What the player sees: [power-intros.md](../power-intros.md), [eclipse.md](../eclipse.md).
+How a power wakes in danger and saves the person in it (`intro/Danger`, `intro/SpeedRelay`, `intro/FlightRescue`, `intro/WardRelease`, `intro/PerilRelease`). A new power must add itself to `Danger` and `PerilRelease`. What the player sees: [power-intros.md](../power-intros.md), [eclipse.md](../eclipse.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Reusable patterns from the rescue awakenings
 
 Natural awakenings answer danger to the owner *or a nearby ally*, and every release saves that person, the
-**ward** (`intro/Danger`, `intro/SpeedRescue`, `intro/FlightRescue`, `intro/WardRelease`). What the player sees is in
+**ward** (`intro/Danger`, `intro/SpeedRelay`, `intro/FlightRescue`, `intro/WardRelease`). What the player sees is in
 [docs/power-intros.md](../../docs/power-intros.md) and [docs/eclipse.md](../../docs/eclipse.md).
 
 - **Who counts as an ally, and who is a threat.** `Danger.ally(owner, other)` (friendly players and own pets, via
@@ -21,10 +21,12 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   `awakenAssigned`, and `PowerIntroService.acquired` reads it with `pendingWard`, so no ability's `onAwaken` changed.
 - **A release that moves people is a `Rescue`.** The session ticks it and waits for it to finish, and `cancel` calls
   `stop()` so a carry is always set down. Shield the ward with `shieldWard` while it runs.
-- **Routes through caves are a bounded breadth-first search** over cells the body fits in and can push off from (a
-  floor or a wall), cached per run (`SpeedRescue.search`). It gives up at 16,000 cells and falls back to the best
-  cell it reached. Walk the route by teleporting a few blocks a tick; the client can't follow a twisting tunnel by
-  velocity alone.
+- **A rescue can be "everywhere at once" instead of a journey.** Superspeed's awakening used to plan a cave route
+  (a bounded breadth-first search, in git history as `SpeedRescue.search`) and carry the ward 96 blocks away, which
+  players found dull (Trello, November 2026). `SpeedRelay` borrows the Support Ultimate's beat instead (hide the body,
+  one gold arc out and back per visit every three ticks, `SpeedUltimates.RescueRun.spot` to set people down, a gust
+  at the end) and adds a solo mode that cuts down weak threats. A rescue that leaves the ward where the danger is
+  must say so with `Rescue.carries() == false`, or `PerilRelease` skips the blast and fall answers.
 - **Powers are blocked during an intro.** `PowerRules.canAct` is false while `PowerIntroService.isActive`, so
   `FlightDynamicsService` forgets any burst. Intro movement sends `SkyburstMotionPayload` itself instead.
 - **Each power wakes for the dangers it can answer.** `Danger.Peril` (FIGHT, BLAST, FALL, FIRE, DROWNING, LOW) and

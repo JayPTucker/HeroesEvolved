@@ -31,7 +31,8 @@ When a villager's gift wakes, it goes one of two ways (50% each, `villages.gifte
   turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Density,
   Regeneration, Quake, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
   Vibe), a pillager for the rest. They keep a name ("Hollis the Ashen") and wear it overhead, glow for a minute, and
-  wear a crown of crimson thorns. Then they lay siege to their own village.
+  wear a crown of crimson thorns. They carry no crossbow, axe or bow and cast no illager spells: a renegade fights only
+  with its power, closing in until its moves can reach. Then they lay siege to their own village.
 - A **radioactive** gift that wakes good can't be held by anyone good: that villager melts down
   ([the emergency band](emergency-band.md#a-villagers-meltdown)).
 - A **storm's** gift (Pyrokinesis, Flight, Cryokinesis) that wakes good may wake too strong to hold (40%,
@@ -46,8 +47,8 @@ the power instead. If the danger moves toward a hiding place, they leave it and 
 produce a guardian leave the village at peace.
 
 - **The bell rings** and the village hides; it rings again every thirty seconds. Raiders near the bell glow.
-- **A distress call** goes out: a line in chat for everyone within 768 blocks, a crimson flare over the village that can
-  be seen from hundreds of blocks away, and the words on 101.10 FM. The village stays loaded until it is over.
+- **A distress call** goes out to everyone with a radio within 768 blocks: a line in chat, a crimson flare over the
+  village that can be seen from hundreds of blocks away, and the words on 101.10 FM. The village stays loaded until it is over.
 - **The renegade takes one of its village every 45 seconds** (`villages.renegadeKillSeconds`). Between those, its blows
   and powers don't land on its own village; it walks the streets, fights the golems and anyone who comes. When its turn
   comes it hunts the nearest of them. Its boss bar counts them: `Hollis the Ashen  Rare Pyrokinesis  Village 7/9`.
@@ -137,7 +138,7 @@ vindicator, then a pillager) answer the call.
 Like Apotheosis's bosses, a beaten gift always drops something worth having:
 
 - **its own weapon,** named for it ("Hollis's Crossbow") in its rarity's colour and enchanted (level 10 for Uncommon up
-  to 34 for Mythic);
+  to 34 for Mythic), if it carried one (a renegade fights bare-handed, so it has none);
 - **emeralds** (2 to 13 by rarity) and **experience** (30, 60, 140 or 300);
 - **Mastery** for whoever struck the last blow (10, 20, 40 or 80), and a line in chat naming what they beat.
 

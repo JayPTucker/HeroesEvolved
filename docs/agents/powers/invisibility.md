@@ -48,3 +48,29 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   their shooter and takes ownership, which stops them being caught twice.
 - **Hiding things that aren't players.** `InvisibilityService.hide` sends `UnseenPayload` for any entity;
   creatures are cancelled by `UnseenClient`'s render hook and everything else by `mixin/UnseenObjectMixin`.
+- **Hiding is the power's own, never a potion.** Vanishing Act once gave friends vanilla Invisibility, which hunters
+  already chasing ignore, under bubbles every player could see (Trello, November 2026). It now gives players a timed
+  `InvisibilityService.fade` and anything else `hide` (both make hunters lose them), draws its bubbles only for the
+  caster's friends (`VanishingAct.unseenPiece`, like `ForceFieldService.show` for Unseen Constructs), and a broken
+  bubble `unfade`s or `unhide`s its friend. Test: `vanishingActHidesFriendsFromHunters`.
+- **Blasts held inside a bubble.** The Trello asked for bubbles that contain creepers, explosives and, at high
+  tier with constant use, a nuclear blast (November 2026).
+  - `ForceFieldService.blast` listens to `ExplosionEvent.Detonate` at `HIGHEST`, so village repairs and the other
+    listeners never see the blocks it kept. A blast counts as inside a bubble if its direct source is the held
+    creature (or sealed explosive) or its centre is within the sphere.
+  - If the blast's `radius()` is at most `blastHold` (2 + tier, Tight Seal one more), the handler clears the
+    affected blocks and drops every affected entity outside the sphere. A bigger blast pops the bubble first, so
+    the held-attacker damage cancel no longer applies and the blast lands in full.
+  - Primed TNT and TNT minecarts aren't living, so they get their own small `Seal` map rather than a `Bubble`
+    (which is built around a `LivingEntity` target).
+  - Reactors use the shared question `RadiationService.aboutToBlow`, `holdBack` and `defuse(t, core, by)` (both
+    kinds, player and villager), which `SpeedContainment` now calls too. A bubble below `REACTOR_TIER` breaks at
+    once in `contain`, so a low-tier bubble can never sit on a detonation and cancel its damage. A held reactor
+    drains `REACTOR_DRAIN` a second (cost-scaled) in `holdReactor` and ends the moment it can't be paid.
+  - Tests: `aBubbleHoldsACreepersBlastInUnlessItIsTooBig`, `aimingBubbleAtPrimedTntSealsItsBlastIn`,
+    `onlyATierFourBubbleHoldsCriticalMassAndDefusesIt`.
+- **A held cost that follows how you move.** Fade charged a flat 2 a second, so crouching cost the same as
+  sprinting (Trello, November 2026). `InvisibilityService.upkeep` now takes the table's `drain` (2, walking) times
+  0.5 crouched or still and 2 sprinting, plus 1 per friend sharing, and the tick drains a twentieth of it every tick
+  (mastery is paid in whole points from `Fade.spent`). Movement is measured once a tick (`moving`) and both the cost
+  and Exposure read it. Test: `fadeCostsLeastCrouchedAndMostSprinting`.
