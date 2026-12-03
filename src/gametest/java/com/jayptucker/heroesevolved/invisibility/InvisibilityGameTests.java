@@ -9,12 +9,14 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.radiation.RadiationService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -30,7 +32,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -321,6 +326,141 @@ public final class InvisibilityGameTests {
     }
 
     // ================================================================ Bubble, Crush, roll and shelter
+
+    /** Blocks two out from a spot on all four sides, to see whether a blast there broke anything. */
+    private static List<BlockPos> ring(GameTestHelper h, Vec3 at, Block block) {
+        List<BlockPos> ring = new java.util.ArrayList<>();
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = BlockPos.containing(at).relative(d, 2);
+            h.getLevel().setBlock(pos, block.defaultBlockState(), 3);
+            ring.add(pos);
+        }
+        return ring;
+    }
+    private static boolean standing(GameTestHelper h, List<BlockPos> ring, Block block) {
+        return ring.stream().allMatch(pos -> h.getLevel().getBlockState(pos).is(block));
+    }
+
+    /** A bubble round a creeper held its blast in (Trello, November 2026), if the bubble is strong enough. */
+    @GameTest(template = "rewind_empty", batch = "force.blast")
+    public static void aBubbleHoldsACreepersBlastInUnlessItIsTooBig(GameTestHelper h) {
+        ServerPlayer p = player(h, 1, 3);
+        var creeper = EntityType.CREEPER.create(h.getLevel());
+        creeper.setNoAi(true);
+        creeper.moveTo(p.getX(), p.getY(), p.getZ() + 4, 180, 0);
+        h.getLevel().addFreshEntity(creeper);
+        try {
+            List<BlockPos> ring = ring(h, creeper.position(), Blocks.GLASS);
+            float health = p.getHealth();
+            h.assertTrue(ForceFieldService.blastHold(p) == 3, "A tier-one bubble holds a creeper's blast (radius 3)");
+            ForceFieldService.contain(p, creeper, 100, false);
+            h.getLevel().explode(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 3, Level.ExplosionInteraction.TNT);
+            h.assertTrue(standing(h, ring, Blocks.GLASS), "A blast held in a bubble must break nothing outside it");
+            h.assertTrue(p.getHealth() == health, "A blast held in a bubble must hurt nobody outside it: " + p.getHealth());
+            h.assertTrue(!ForceFieldService.contained(creeper), "Holding a blast spends the bubble");
+            p.setPos(p.position().add(0, 0, -16));
+            ForceFieldService.contain(p, creeper, 100, false);
+            h.getLevel().explode(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 6, Level.ExplosionInteraction.TNT);
+            h.assertTrue(!standing(h, ring, Blocks.GLASS) && !ForceFieldService.contained(creeper),
+                    "A blast bigger than the bubble holds bursts it and goes on");
+            h.succeed();
+        } finally { creeper.discard(); clean(p); }
+    }
+
+    /** Bubble aimed at primed TNT seals it where it is, and its blast goes off inside. */
+    @GameTest(template = "rewind_empty", batch = "force.blast_tnt", timeoutTicks = 80)
+    public static void aimingBubbleAtPrimedTntSealsItsBlastIn(GameTestHelper h) {
+        ServerPlayer p = player(h, 2, 3);
+        PrimedTnt tnt = new PrimedTnt(h.getLevel(), p.getX(), p.getEyeY() - .5, p.getZ() + 5, null);
+        tnt.setNoGravity(true);
+        tnt.setFuse(30);
+        h.getLevel().addFreshEntity(tnt);
+        float health = p.getHealth();
+        Vec3 anchor = tnt.position();
+        try {
+            h.assertTrue(ForceFieldService.bubble(p) && ForceFieldService.sealed(tnt), "Aiming Bubble at primed TNT must seal it");
+        } catch (RuntimeException e) { tnt.discard(); clean(p); throw e; }
+        // Only now: the glass would stand between the caster's eye and the TNT.
+        List<BlockPos> ring = ring(h, tnt.position(), Blocks.GLASS);
+        tnt.setDeltaMovement(0, 0, -1);
+        h.runAfterDelay(5, () -> {
+            try {
+                h.assertTrue(tnt.position().distanceTo(anchor) < .2, "The seal holds the TNT where it was sealed");
+            } catch (RuntimeException e) { tnt.discard(); clean(p); throw e; }
+        });
+        h.runAfterDelay(45, () -> {
+            try {
+                h.assertTrue(tnt.isRemoved() && !ForceFieldService.sealed(tnt), "The TNT must have gone off");
+                h.assertTrue(standing(h, ring, Blocks.GLASS), "TNT (radius 4) sealed at tier 2 must break nothing outside the bubble");
+                h.assertTrue(p.getHealth() == health, "Sealed TNT must not hurt the caster five blocks off: " + p.getHealth());
+                h.succeed();
+            } finally { tnt.discard(); clean(p); }
+        });
+    }
+
+    /** Critical Mass can be held in only from tier 4, for as long as the caster pays; ten seconds of it defuse it. */
+    @GameTest(template = "rewind_empty", batch = "force.reactor", timeoutTicks = 320)
+    public static void onlyATierFourBubbleHoldsCriticalMassAndDefusesIt(GameTestHelper h) {
+        ServerPlayer weak = player(h, 3, 1), strong = player(h, 4, 5), reactor = player(h, 1, 9);
+        reactor.setPos(reactor.position().add(0, 0, 6));
+        registerReactor(reactor, true);
+        RadiationService.beginDetonation(reactor, 5, true);
+        long[] remaining = {0};
+        try {
+            h.assertTrue(RadiationService.critical(reactor), "The reactor is about to blow");
+            ForceFieldService.contain(weak, reactor, 100, false);
+            h.assertTrue(!ForceFieldService.contained(reactor), "The heat tears straight through a tier-3 bubble");
+            ForceFieldService.contain(strong, reactor, 100, false);
+            h.assertTrue(ForceFieldService.contained(reactor), "A tier-4 bubble closes round someone about to blow");
+            remaining[0] = RadiationService.visualState(reactor).remaining();
+        } catch (RuntimeException e) { cleanReactor(reactor, weak, strong); throw e; }
+        h.runAfterDelay(60, () -> {
+            try {
+                h.assertTrue(ForceFieldService.contained(reactor) && RadiationService.critical(reactor), "Still held at three seconds");
+                h.assertTrue(Math.abs(RadiationService.visualState(reactor).remaining() - remaining[0]) <= 2,
+                        "The countdown must not run while the bubble holds it: " + remaining[0] + " then "
+                                + RadiationService.visualState(reactor).remaining());
+            } catch (RuntimeException e) { cleanReactor(reactor, weak, strong); throw e; }
+        });
+        h.runAfterDelay(ForceFieldService.REACTOR_DEFUSE_TICKS + 10, () -> {
+            try {
+                h.assertTrue(!RadiationService.critical(reactor) && !ForceFieldService.contained(reactor),
+                        "Ten seconds held must defuse the blast and free the bubble");
+                // Without stamina to pay for it, the bubble gives way at once.
+                RadiationService.beginDetonation(reactor, 5, true);
+                PlayerEnergyService.drain(strong, PlayerEnergyService.getStamina(strong));
+                ForceFieldService.contain(strong, reactor, 100, false);
+            } catch (RuntimeException e) { cleanReactor(reactor, weak, strong); throw e; }
+        });
+        h.runAfterDelay(ForceFieldService.REACTOR_DEFUSE_TICKS + 14, () -> {
+            try {
+                h.assertTrue(!ForceFieldService.contained(reactor) && RadiationService.critical(reactor),
+                        "A bubble its caster can't pay for gives way and the countdown runs on");
+                h.succeed();
+            } finally { cleanReactor(reactor, weak, strong); }
+        });
+    }
+    /** Puts a test player in the player list, as radiation's own tick looks reactors up there. */
+    @SuppressWarnings("unchecked")
+    private static void registerReactor(ServerPlayer player, boolean register) {
+        try {
+            var list = player.server.getPlayerList();
+            Field players = net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
+            Field byId = net.minecraft.server.players.PlayerList.class.getDeclaredField("playersByUUID");
+            players.setAccessible(true);
+            byId.setAccessible(true);
+            var connected = (List<ServerPlayer>) players.get(list);
+            var indexed = (Map<UUID, ServerPlayer>) byId.get(list);
+            if (register) { connected.add(player); indexed.put(player.getUUID(), player); }
+            else { connected.remove(player); indexed.remove(player.getUUID()); }
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+    private static void cleanReactor(ServerPlayer reactor, ServerPlayer... casters) {
+        RadiationService.stopAll(reactor);
+        registerReactor(reactor, false);
+        clean(casters);
+        clean(reactor);
+    }
 
     @GameTest(template = "rewind_empty", batch = "force.bubble")
     public static void aBubbleHoldsAFoeStopsItsBlowsAndCrushHurtsIt(GameTestHelper h) {

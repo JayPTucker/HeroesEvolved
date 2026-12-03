@@ -3101,7 +3101,7 @@
         },
         {
           "name": "Tight Seal",
-          "description": "Bubbles hold foes for 8 seconds instead of 5, and crushing them deals 50% more damage.",
+          "description": "Bubbles hold foes for 8 seconds instead of 5, crushing them deals 50% more damage, and they hold in a blast one block bigger.",
           "icon": "minecraft:iron_bars",
           "mechanic": "tight_seal",
           "level": 3

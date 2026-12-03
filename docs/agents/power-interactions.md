@@ -16,6 +16,10 @@ on another, and these are the patterns to reuse for the next one.
 - **The other power exposes a small API, not its internals.** `RadiationService.critical(player)`,
   `hold(player)` (push the warning and the charge back a tick) and `defuse(player, core)` are all the speedster
   needs; it never touches the radiation maps directly.
+  - For either kind of reactor (a player or a villager in meltdown), ask `RadiationService.aboutToBlow(t)`,
+    `holdBack(t)` and `defuse(t, core, by)`.
+  - The speedster's run and the Invisibility bubble (`ForceFieldService.holdReactor`) both use these. A third
+    containment should too.
 - **Reuse the drawing.** The run is a Cyclone view with a new style (`SpeedCyclonePayload.CONTAIN`): the client's
   runner, trail and wind come for free, a faster lap is one multiplier in `SpeedCyclone.View.angle`, and
   `SpeedArt.containment` draws only what is new on top.

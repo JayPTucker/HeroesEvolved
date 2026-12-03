@@ -55,6 +55,13 @@ away, and the blast goes on. A suited speedster whose body gives out runs on unt
 taking the blast with them. See
 [Superspeed](superspeed.md#running-the-heat-out-of-a-radioactive-player).
 
+## A force bubble can hold it in
+
+An Invisibility user of tier 4 (Power Level 10) or more can seal you in a bubble when you are about to blow.
+While they keep paying for it (8 stamina a second, within 24 blocks), your countdown stops and none of your heat
+gets out. After ten seconds the blast is defused and your Core settles at 30. A weaker bubble breaks at once, and
+if theirs gives way the countdown runs on. See [Invisibility](invisibility.md#holding-a-blast-in).
+
 ## Melting down
 
 While Critical Mass charges (voluntary or not) the heat pours off you, building as the end comes: **shock waves** roll
