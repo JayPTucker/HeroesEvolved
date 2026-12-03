@@ -34,6 +34,14 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   Bind the ending piece to the same entity so the match works.
 - **Stairs without jumping.** Players standing on a Force Bridge get a transient `Attributes.STEP_HEIGHT`
   modifier (+0.5), removed when they leave or the bridge ends, so one-block steps walk like a ramp.
+- **Eight headings, one shape function (December 2026).** Force Bridge snapped to north, south, east or west, so
+  aiming between them gave no diagonal staircase (Trello). `ForceGeometry.Heading` picks the nearest of eight;
+  `bridgeSlope` keeps the look's true angle (a diagonal step is 1.41 blocks long, so it rises up to 1.41), and on a
+  diagonal `bridgeCell` joins each step's cell with the two that fill the corners behind it, half a step lower, so
+  neighbouring cells are never more than a block apart. A diagonal of single cells touches only at corners and
+  can't be walked. The piece's target is one step past the end (`bridgeEnd`/`bridgeSpan`), so even a one-step span
+  says its heading; the art draws a diagonal cell by cell (`ForceArt.diagonalSteps`). The game test walks every
+  heading at ±45 and ±60 degrees and checks the band is connected and walkable.
 - **Solid constructs that are drawn, not textured.** Force Bridges and Barriers are temporary `minecraft:barrier`
   blocks placed with `cryo/TemporaryBlocks.place` (so they restore after a crash) and removed with
   `TemporaryBlocks.restore`, which skips the ice-melt particles. The client draws the panes from the same

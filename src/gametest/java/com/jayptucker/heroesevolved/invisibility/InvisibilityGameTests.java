@@ -309,6 +309,73 @@ public final class InvisibilityGameTests {
             } finally { clean(p); }
         });
     }
+    @GameTest(template = "rewind_empty", batch = "force.bridge_diagonal")
+    public static void forceBridgeRunsDiagonallyAsASolidBandYouCanWalk(GameTestHelper h) {
+        ServerPlayer p = player(h, 5, 3);
+        // Facing south-east, level, over a floor taken away.
+        for (int x = 0; x < 12; x++) for (int z = 0; z < 12; z++) h.getLevel().setBlock(h.absolutePos(new BlockPos(x, 1, z)), Blocks.AIR.defaultBlockState(), 3);
+        p.setYRot(-45);
+        try {
+            h.assertTrue(ForceFieldService.bridge(p) && ForceFieldService.bridges(p) == 1, "Force Bridge lays a span on the diagonal");
+            for (int i = 0; i < 8; i++)
+                h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(3 + i, 1, 3 + i))).is(Blocks.BARRIER)
+                                && h.getLevel().getBlockState(h.absolutePos(new BlockPos(3 + i, 1, 2 + i))).is(Blocks.BARRIER)
+                                && h.getLevel().getBlockState(h.absolutePos(new BlockPos(2 + i, 1, 3 + i))).is(Blocks.BARRIER),
+                        "Each diagonal step is joined edge to edge by the cells filling its corners (step " + i + ")");
+            h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(11, 1, 11))).isAir()
+                            && h.getLevel().getBlockState(h.absolutePos(new BlockPos(7, 1, 4))).isAir(),
+                    "Eight diagonal steps (about twelve blocks), three cells wide and no wider");
+            h.succeed();
+        } finally { clean(p); }
+    }
+    // The tall arena: the game-test frame roofs each test with barriers, and rewind_empty's roof is only six up.
+    @GameTest(template = "cryo_rework_arena", batch = "force.bridge_stairs")
+    public static void forceBridgeClimbsADiagonalStaircaseAtFortyFiveDegrees(GameTestHelper h) {
+        // Every heading at the steepest climb and drop lays one connected band whose neighbouring cells are at most a
+        // block apart, so it is always walkable with the bridge's step-up.
+        Vec3 from = new Vec3(.5, 64, .5);
+        for (int yaw = 0; yaw < 360; yaw += 45) for (float pitch : new float[] {-60, -45, 0, 45, 60}) {
+            var heading = ForceGeometry.Heading.ofYaw(yaw);
+            double slope = ForceGeometry.bridgeSlope(heading, pitch);
+            java.util.Map<Long, Integer> columns = new java.util.HashMap<>();
+            for (int i = 0; i < heading.steps(); i++) for (int lane = -1; lane <= 1; lane++) {
+                BlockPos cell = ForceGeometry.bridgeCell(from, heading, slope, i, lane);
+                columns.put(BlockPos.asLong(cell.getX(), 0, cell.getZ()), cell.getY());
+            }
+            h.assertTrue(columns.size() == heading.steps() * 3, "No cell is laid twice (yaw " + yaw + ", pitch " + pitch + ")");
+            long first = columns.keySet().iterator().next();
+            java.util.Set<Long> reached = new java.util.HashSet<>(java.util.List.of(first));
+            java.util.ArrayDeque<Long> open = new java.util.ArrayDeque<>(reached);
+            while (!open.isEmpty()) {
+                BlockPos at = BlockPos.of(open.poll());
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    long next = BlockPos.asLong(at.getX() + face.getStepX(), 0, at.getZ() + face.getStepZ());
+                    Integer y = columns.get(next);
+                    if (y == null) continue;
+                    h.assertTrue(Math.abs(y - columns.get(BlockPos.asLong(at.getX(), 0, at.getZ()))) <= 1,
+                            "Neighbouring cells are at most a block apart (yaw " + yaw + ", pitch " + pitch + ")");
+                    if (reached.add(next)) open.add(next);
+                }
+            }
+            h.assertTrue(reached.size() == columns.size(), "The span is one band joined edge to edge (yaw " + yaw + ", pitch " + pitch + ")");
+        }
+        // And in the world: looking up at 45 degrees to the south-east climbs a diagonal staircase as steep as the look.
+        ServerPlayer p = player(h, 5, 3);
+        p.setYRot(-45); p.setXRot(-45);
+        try {
+            h.assertTrue(ForceFieldService.bridge(p), "Force Bridge lays a staircase up the diagonal");
+            // Only the bridge's own cells: the test frame's walls are barriers too.
+            int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+            for (int x = 0; x < 14; x++) for (int z = 0; z < 14; z++) for (int y = 1; y < 14; y++) {
+                BlockPos at = h.absolutePos(new BlockPos(x, y, z));
+                if (h.getLevel().getBlockState(at).is(Blocks.BARRIER) && TemporaryBlocks.isTemporary(h.getLevel(), at)) { low = Math.min(low, y); high = Math.max(high, y); }
+            }
+            h.assertTrue(high - low >= 7, "Eight diagonal steps climb about as far as they run: " + low + " to " + high);
+            h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(10, 10, 10))).is(Blocks.BARRIER),
+                    "The eighth step stands about ten blocks up and seven along each way");
+            h.succeed();
+        } finally { clean(p); }
+    }
     @GameTest(template = "rewind_empty", batch = "force.barrier")
     public static void forceBarrierRaisesASolidWallWhereYouAim(GameTestHelper h) {
         ServerPlayer p = player(h, 5, 3);

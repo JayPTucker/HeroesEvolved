@@ -76,7 +76,7 @@ import java.util.UUID;
 public final class ForceFieldService {
     // ---------------------------------------------------------------- tuning
     static final int SHIELD_TICKS = 60, WIDE_SHIELD_TICKS = 100, MAX_PRESSURE = 6;
-    static final int BRIDGE_TICKS = 200, STEADY_BRIDGE_TICKS = 400, BRIDGE_LENGTH = 12, MAX_BRIDGES = 2;
+    static final int BRIDGE_TICKS = 200, STEADY_BRIDGE_TICKS = 400, MAX_BRIDGES = 2;
     static final int WALL_TICKS = 200, WALL_HALF_WIDTH = 3, WALL_HEIGHT = ForceGeometry.WALL_HEIGHT;
     static final int CONTAIN_TICKS = 100, SEALED_TICKS = 160, SHELL_TICKS = 60, SHELTER_TICKS = 120, CRUSH_TICKS = 8;
     static final int ROLL_TICKS = 24, NOVA_WINDUP = 20, DISC_TICKS = 160, STEADY_DISC_TICKS = 320, NET_COOLDOWN = 200;
@@ -291,27 +291,28 @@ public final class ForceFieldService {
 
     public static boolean bridge(ServerPlayer p) {
         if (!PowerRules.canAct(p)) return false;
-        Direction dir = Direction.fromYRot(p.getYRot());
-        double slope = Mth.clamp(Math.tan(Math.toRadians(-p.getXRot())), -1, 1);
-        if (Math.abs(slope) < .15) slope = 0;
+        // Any of eight headings, diagonals included, rising or falling with the look up to 45 degrees (Trello: a
+        // bridge that could only run north, south, east or west made no diagonal staircase).
+        ForceGeometry.Heading heading = ForceGeometry.Heading.ofYaw(p.getYRot());
+        double slope = ForceGeometry.bridgeSlope(heading, p.getXRot());
         boolean grounded = p.onGround();
         double feet = p.getY();
         BlockPos base = p.blockPosition();
-        Vec3 origin = new Vec3(base.getX() + .5 + (grounded ? dir.getStepX() : 0), feet, base.getZ() + .5 + (grounded ? dir.getStepZ() : 0));
+        Vec3 origin = new Vec3(base.getX() + .5 + (grounded ? heading.x() : 0), feet, base.getZ() + .5 + (grounded ? heading.z() : 0));
         int ticks = has(p, InvisibilitySkills.STEADY_DISC) ? STEADY_BRIDGE_TICKS : BRIDGE_TICKS;
         List<BlockPos> cells = new ArrayList<>();
         int length = 0;
-        for (int i = 0; i < BRIDGE_LENGTH; i++) {
-            BlockPos centre = ForceGeometry.bridgeCell(origin, dir, slope, i, 0);
+        for (int i = 0; i < heading.steps(); i++) {
+            BlockPos centre = ForceGeometry.bridgeCell(origin, heading, slope, i, 0);
             if (blocked(p.serverLevel(), centre.above()) || blocked(p.serverLevel(), centre.above(2))) break;
             for (int lane = -1; lane <= 1; lane++) {
-                BlockPos cell = ForceGeometry.bridgeCell(origin, dir, slope, i, lane);
+                BlockPos cell = ForceGeometry.bridgeCell(origin, heading, slope, i, lane);
                 if (TemporaryBlocks.place(p.serverLevel(), cell, Blocks.BARRIER.defaultBlockState(), ticks + 40, p)) cells.add(cell);
             }
             length = i + 1;
         }
         if (cells.isEmpty()) return false;
-        Vec3 target = origin.add(dir.getStepX() * (length - 1), slope * (length - 1), dir.getStepZ() * (length - 1));
+        Vec3 target = ForceGeometry.bridgeEnd(origin, heading, slope, length);
         while (bridges(p) >= MAX_BRIDGES)
             CONSTRUCTS.stream().filter(c -> c.owner == p && c.kind == Kind.BRIDGE).findFirst().ifPresent(ForceFieldService::dissolve);
         Construct bridge = new Construct(p, p.serverLevel(), Kind.BRIDGE, cells, origin, target, 3, now(p), now(p) + ticks);

@@ -335,7 +335,20 @@ public final class InvisibilityPreview {
             case 846 -> mc.options.hideGui = false;
             case 850 -> server(mc, p -> { place(p, 1200, 0, 0, 5); InvisibilityService.toggleFade(p); });
             case 856 -> shot("18-hud");
-            case 870 -> PreviewQuiet.quit();
+
+            // Force Bridge on the diagonal: looking up 45 degrees to the south-east lays a diagonal staircase, then walked.
+            case 860 -> { mc.options.hideGui = true; camera(mc, CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> { InvisibilityService.forget(p); place(p, 1240, 0, -45, -45); }); }
+            case 864 -> look(mc, -45, -45);
+            case 868 -> server(mc, ForceFieldService::bridge);
+            case 870 -> shot("19-bridge-diagonal-form");
+            case 874 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1236, GROUND + 5, 14), new Vec3(1245, GROUND + 4, 5));
+            case 878 -> shot("19-bridge-diagonal-stairs");
+            case 882 -> { com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null); look(mc, -45, 20); mc.options.keyUp.setDown(true); }
+            case 916 -> mc.options.keyUp.setDown(false);
+            case 918 -> shot("19-bridge-diagonal-walked");
+            case 922 -> server(mc, p -> System.out.println("FORCE_DIAGONAL climbed=" + (p.getY() - GROUND)));
+            case 930 -> PreviewQuiet.quit();
             default -> { }
         }
     }

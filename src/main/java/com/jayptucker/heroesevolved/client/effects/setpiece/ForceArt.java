@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.invisibility.ForceGeometry;
+import com.jayptucker.heroesevolved.invisibility.ForceGeometry.Span;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -277,32 +278,26 @@ final class ForceArt {
     // Z: Force Bridge and the Force Barrier
     // ==================================================================
 
-    private record Span(Vec3 origin, Direction dir, double slope, int length) {}
-
-    private static Span span(Active a) {
-        Vec3 d = a.target().subtract(a.origin());
-        double flat = Math.sqrt(d.x * d.x + d.z * d.z);
-        Direction dir = flat < 0.5 ? Direction.NORTH : Direction.getNearest(d.x, 0, d.z);
-        int steps = (int) Math.round(flat);
-        double slope = steps == 0 ? 0 : d.y / steps;
-        return new Span(a.origin(), dir, slope, steps + 1);
-    }
+    private static Span span(Active a) { return ForceGeometry.bridgeSpan(a.origin(), a.target()); }
 
     private static void bridge(Canvas c, Active a, float t, float strength) {
         if (gone(c, a, Piece.FORCE_SHATTER, Piece.FORCE_BRIDGE)) return;
         Span s = span(a);
         float alpha = strength * Mth.clamp(t / 2, 0, 1) * Mth.clamp((a.piece().ticks - t) / 2, 0, 1);
-        bridgeSteps(c, s, alpha, s.length);
+        bridgeSteps(c, s, alpha, s.length());
     }
 
-    /** Draws the first {@code shown} steps of a bridge: one pane over all three lanes per step, risers between. */
+    /**
+     * Draws the first {@code shown} steps of a bridge: straight, one pane over all three lanes per step with risers
+     * between; on a diagonal, {@link #diagonalSteps}.
+     */
     private static void bridgeSteps(Canvas c, Span s, float alpha, float shown) {
-        Direction side = s.dir.getClockWise();
-        Vec3 along = new Vec3(s.dir.getStepX(), 0, s.dir.getStepZ()), across = new Vec3(side.getStepX(), 0, side.getStepZ());
+        if (s.heading().diagonal()) { diagonalSteps(c, s, alpha, shown); return; }
+        Vec3 along = new Vec3(s.heading().x(), 0, s.heading().z()), across = new Vec3(-s.heading().z(), 0, s.heading().x());
         Vec3 lastLeft = null, lastRight = null;
-        for (int i = 0; i < s.length && i < shown; i++) {
+        for (int i = 0; i < s.length() && i < shown; i++) {
             float k = Mth.clamp(shown - i, 0, 1);
-            BlockPos cell = ForceGeometry.bridgeCell(s.origin, s.dir, s.slope, i, 0);
+            BlockPos cell = ForceGeometry.bridgeCell(s.origin(), s.heading(), s.slope(), i, 0);
             Vec3 middle = new Vec3(cell.getX() + 0.5, cell.getY() + 1.01, cell.getZ() + 0.5);
             Vec3 corner = middle.subtract(along.scale(0.5)).subtract(across.scale(1.5));
             pane(c, corner, along, across.scale(3), alpha * k, 0.55F, false);
@@ -319,6 +314,38 @@ final class ForceArt {
             lastLeft = left.add(along); lastRight = right.add(along);
         }
         if (lastRight != null && c.glow()) line3(c, new Vec3[] {lastLeft, lastRight}, 0.04F, alpha);
+    }
+
+    /**
+     * A diagonal bridge, cell by cell, exactly as the server laid it: each cell's top is a pane, a riser fills the
+     * face down to a lower neighbour, and a rail runs along every top edge with no bridge beside it, so its stepped
+     * edges read as the solid cells' own.
+     */
+    private static void diagonalSteps(Canvas c, Span s, float alpha, float shown) {
+        java.util.Map<Long, Integer> tops = new java.util.HashMap<>();
+        for (int i = 0; i < s.length(); i++) for (int lane = -1; lane <= 1; lane++) {
+            BlockPos cell = ForceGeometry.bridgeCell(s.origin(), s.heading(), s.slope(), i, lane);
+            tops.putIfAbsent(BlockPos.asLong(cell.getX(), 0, cell.getZ()), cell.getY() + 1);
+        }
+        for (int i = 0; i < s.length() && i < shown; i++) {
+            float k = alpha * Mth.clamp(shown - i, 0, 1);
+            for (int lane = -1; lane <= 1; lane++) {
+                BlockPos cell = ForceGeometry.bridgeCell(s.origin(), s.heading(), s.slope(), i, lane);
+                double top = cell.getY() + 1.01;
+                pane(c, new Vec3(cell.getX(), top, cell.getZ()), new Vec3(1, 0, 0), new Vec3(0, 0, 1), k, 0.55F, false);
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    Vec3 n = new Vec3(face.getStepX(), 0, face.getStepZ()), edge = new Vec3(-face.getStepZ(), 0, face.getStepX());
+                    Vec3 start = new Vec3(cell.getX() + .5, top, cell.getZ() + .5).add(n.scale(.5)).subtract(edge.scale(.5));
+                    Integer beside = tops.get(BlockPos.asLong(cell.getX() + face.getStepX(), 0, cell.getZ() + face.getStepZ()));
+                    if (beside == null) {
+                        if (c.glow()) line3(c, new Vec3[] {start, start.add(edge)}, 0.04F, k);
+                    } else if (beside < cell.getY() + 1) {
+                        double low = beside + .01;
+                        pane(c, new Vec3(start.x, low, start.z), edge, new Vec3(0, top - low, 0), k * 0.6F, 0.55F, false);
+                    }
+                }
+            }
+        }
     }
 
     private static Vec3[] wallFrame(Active a, float halfWidth) {
@@ -358,14 +385,13 @@ final class ForceArt {
             return;
         }
         Span s = span(a);
-        float shown = k * s.length;
+        float shown = k * s.length();
         bridgeSteps(c, s, fade, shown);
         if (c.glow()) {
-            int i = Math.min(s.length - 1, (int) shown);
-            BlockPos cell = ForceGeometry.bridgeCell(s.origin, s.dir, s.slope, i, 0);
+            int i = Math.min(s.length() - 1, (int) shown);
+            BlockPos cell = ForceGeometry.bridgeCell(s.origin(), s.heading(), s.slope(), i, 0);
             Vec3 front = new Vec3(cell.getX() + 0.5, cell.getY() + 1.05, cell.getZ() + 0.5);
-            Direction side = s.dir.getClockWise();
-            Vec3 across = new Vec3(side.getStepX(), 0, side.getStepZ()).scale(1.6);
+            Vec3 across = new Vec3(-s.heading().z(), 0, s.heading().x()).normalize().scale(1.6);
             line3(c, new Vec3[] {front.subtract(across), front.add(across)}, 0.08F, fade);
             c.glow(front, 1.1F, EDGE, 0.4F * fade);
         }
@@ -646,8 +672,8 @@ final class ForceArt {
                 from = f[0].add(f[1].scale(hash(a.seed(), i + 300))).add(f[2].scale(hash(a.seed(), i + 400)));
             } else {
                 Span s = span(a);
-                int step = (int) (hash(a.seed(), i + 300) * s.length);
-                BlockPos cell = ForceGeometry.bridgeCell(s.origin, s.dir, s.slope, step, (int) (hash(a.seed(), i + 400) * 3) - 1);
+                int step = (int) (hash(a.seed(), i + 300) * s.length());
+                BlockPos cell = ForceGeometry.bridgeCell(s.origin(), s.heading(), s.slope(), step, (int) (hash(a.seed(), i + 400) * 3) - 1);
                 from = new Vec3(cell.getX() + 0.5, cell.getY() + 1, cell.getZ() + 0.5);
             }
             facet(c, from, a.seed(), i, 0.1F, t, 0.22F, fade);
