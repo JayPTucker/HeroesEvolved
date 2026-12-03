@@ -679,9 +679,11 @@ final class FlightArt {
     // ------------------------------------------------------------------
 
     /**
-     * Stratosphere ({@code FlightUltimates.Stratosphere}): the vapour streak of the tackle, rings of condensation burst
-     * off the climb every five blocks with a trail twisting up behind it, a thin halo of high air at the top, the vapour
-     * cone of the dive, and the crater of mist where it lands (the scale is the climb's height).
+     * Stratosphere ({@code FlightUltimates.Stratosphere}): the vapour streak of the dive in, wind wound under the foe as
+     * it is lifted, the uppercut's sonic boom (a flash, a collar of vapour round the fist and a ring blown flat across
+     * the air), rings of condensation burst off the foe's rise every five blocks with a trail twisting up behind it, a
+     * thin halo of high air at the top, the vapour cone of the fall, and the crater of mist where it lands (the scale is
+     * the rise's height).
      */
     static void sky(Canvas c, Active a, float t) {
         if (UltArt.cut(c, a)) return;
@@ -691,24 +693,40 @@ final class FlightArt {
         float phase = c.time() * .2F;
         int seed = a.seed() * 7 + 3;
         int grab = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.GRAB,
-                climb = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.CLIMB,
+                punch = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.PUNCH,
                 apex = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.APEX,
-                over = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.OVER,
+                hang = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.HANG,
                 impact = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.IMPACT;
-        double now = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.rise(t, height);
+        double now = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.rise(t, height),
+                held = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.held(height);
         Vec3 body = foe != null ? foe.getPosition(c.partial).add(0, foe.getBbHeight() * .5, 0) : base.add(0, now + 1, 0);
-        // The tackle: a streak of vapour along the dive in.
+        // The dive in: a streak of vapour along the way to the foe.
         float dive = UltArt.window(t, 0, grab + 10, 1, 8);
         if (dive > 0) spiral(c, a.origin().add(0, 1, 0), base.subtract(a.origin()).multiply(1, 0, 1), (float) Math.max(.5, base.distanceTo(a.origin())),
                 .15F, .5F, phase, 4, .1F, dive);
-        // The climb: a twisting trail of condensation from the ground to the pair, and a ring burst every five blocks.
-        float trail = UltArt.window(t, climb, over + 6, 2, 8);
-        if (trail > 0 && now > .5) for (int s = 0; s < 2; s++)
-            spiral(c, base.add(0, .4, 0), UP, (float) Math.max(.5, Math.min(now, height)), .4F, 1.1F, phase + s * PI, 6, .16F, trail);
-        for (int i = 1; i * 5 < height; i++) {
-            double h = i * 5;
+        // The lift: wind wound tight under the foe while it is held up.
+        float lift = UltArt.window(t, grab, punch + 2, 3, 3);
+        if (lift > 0) spiral(c, base.add(0, .1, 0), UP, (float) Math.max(.6, now + .3), .35F, .9F, phase * 3, 3, .1F, lift * .75F);
+        // The uppercut: a flash at the fist, a collar of vapour shed down off it and a ring blown flat across the air.
+        if (t >= punch && t < punch + 26) {
+            float age = t - punch;
+            Vec3 fist = base.subtract(facing.scale(.6)).add(0, held + .4, 0);
+            release(c, fist, UP, 2.4F, age, 1, phase);
+            impact(c, fist, UP, 7, age, 1 - smooth(14, 26, age), seed);
+            if (c.glow()) {
+                float flash = 1 - smooth(0, 7, age);
+                c.glow(fist, 3 * flash + .5F, CORE, .9F * flash);
+            }
+        }
+        // The launch: a twisting trail from the fist to the foe, and a ring burst each time it passes five more blocks.
+        float trail = UltArt.window(t, punch, hang + 6, 1, 8);
+        if (trail > 0 && now > held + .5) for (int s = 0; s < 2; s++)
+            spiral(c, base.add(0, held + .6, 0), UP, (float) Math.max(.5, Math.min(now, height) - held), .3F, 1.1F,
+                    phase + s * PI, 6, .16F, trail);
+        for (int i = 1; held + i * 5 < height; i++) {
+            double h = held + i * 5;
             float crossed = -1;
-            for (int k = climb; k <= apex; k++) if (com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.rise(k, height) >= h) { crossed = k; break; }
+            for (int k = punch; k <= apex; k++) if (com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.rise(k, height) >= h) { crossed = k; break; }
             if (crossed < 0 || t < crossed) continue;
             float age = t - crossed;
             if (age > 22) continue;
@@ -716,15 +734,15 @@ final class FlightArt {
             arc(c, base.add(0, h + .6, 0), UP, 1 + 3.2F * k, .3F * (1 - .5F * k), i * 1.3F + age * .05F, TWO_PI, f);
         }
         // The top: a still halo of thin air, and the sun's glare on it.
-        float top = UltArt.window(t, apex - 2, over + 2, 3, 3);
+        float top = UltArt.window(t, apex - 2, hang + 2, 3, 3);
         if (top > 0) {
             arc(c, body, UP, 2.4F + .2F * sin(phase), .12F, phase, TWO_PI, top * .7F);
             if (c.glow()) c.glow(body.add(0, 2, 0), 3, CORE, top * .2F);
         }
-        // The dive: a cone of vapour shed back up the way they came.
-        if (t >= over && t < impact + 4) {
-            float f = UltArt.window(t, over, impact + 4, 1, 4);
-            release(c, body.add(0, 1, 0), new Vec3(0, -1, 0), 2.2F, t - over, f, phase);
+        // The fall: a cone of vapour shed back up the way it came, widening as it gathers speed.
+        if (t >= hang && t < impact + 4) {
+            float f = UltArt.window(t, hang, impact + 4, 2, 4);
+            release(c, body.add(0, -.6, 0), new Vec3(0, -1, 0), 1.4F + smooth(hang, impact, t), t - hang, f, phase);
         }
         // The landing: fronts of mist across the ground, a ring of dust rolling out.
         if (t >= impact) {

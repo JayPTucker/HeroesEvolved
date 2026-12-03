@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.flight.FlightUltimates;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
@@ -11,6 +12,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
@@ -111,6 +113,43 @@ public final class UltimateGameTests {
                 h.assertTrue(clear(h, p), mechanic + " leaves the caster out of any wall, at " + p.blockPosition());
                 h.assertTrue(p.position().distanceTo(start) < 24, mechanic + " brings the caster back near where they began ("
                         + Math.round(p.position().distanceTo(start)) + " blocks away)");
+                foe.discard();
+                h.succeed();
+            }));
+        });
+    }
+
+    /**
+     * Flight's Stratosphere (Trello, November 2026): the flyer lifts the foe off the ground, uppercuts it high above
+     * themselves and waits below while it falls back down.
+     */
+    @GameTest(template = "rewind_empty", batch = "ultimate.stratosphere_launch", timeoutTicks = 400, skyAccess = true)
+    public static void stratosphereUppercutsTheFoeHighAboveTheFlyer(GameTestHelper h) {
+        ResourceLocation flight = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "flight");
+        ServerPlayer p = caster(h, flight);
+        Pillager foe = foe(h, p, 3.5, false);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
+        double ground = foe.getY();
+        AbilityUseContext c = new AbilityUseContext(p, flight, 5, false);
+        guarded(p, () -> {
+            h.assertTrue(Ultimates.cast(c, "tempest_drill"), "Stratosphere starts");
+            h.assertTrue(Ultimates.run(p) instanceof FlightUltimates.Stratosphere, "Flight's Offense Ultimate is Stratosphere");
+            FlightUltimates.Stratosphere run = (FlightUltimates.Stratosphere) Ultimates.run(p);
+            h.runAfterDelay(FlightUltimates.Stratosphere.PUNCH - 3, () -> guarded(p, () -> {
+                double up = foe.getY() - ground;
+                h.assertTrue(up > 1.5 && up < 4, "the flyer holds the foe up off the ground before the punch (" + up + ")");
+            }));
+            h.runAfterDelay(FlightUltimates.Stratosphere.APEX + 2, () -> guarded(p, () -> {
+                double up = foe.getY() - ground, over = foe.getY() - p.getY();
+                h.assertTrue(up > run.height - 2, "the uppercut sends the foe to the top (" + up + " of " + run.height + ")");
+                h.assertTrue(over > run.height * .6, "the flyer stays below while the foe goes up (" + over + " above them)");
+            }));
+            h.runAfterDelay(run.ticks() + 4, () -> guarded(p, () -> {
+                h.assertFalse(Ultimates.running(p), "Stratosphere ends on time");
+                float dealt = FOE_HEALTH - (foe.isAlive() ? foe.getHealth() : 0);
+                h.assertTrue(dealt >= 18, "the grab, the uppercut and the fall land their damage (dealt " + dealt + ")");
+                h.assertTrue(foe.getY() - ground < 1.5, "the foe has fallen back to the ground (" + (foe.getY() - ground) + " up)");
+                h.assertTrue(p.getY() - ground < 2.5, "the flyer has come down too (" + (p.getY() - ground) + " up)");
                 foe.discard();
                 h.succeed();
             }));

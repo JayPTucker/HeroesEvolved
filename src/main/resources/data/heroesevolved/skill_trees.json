@@ -469,7 +469,7 @@
         "id": "flight_tempest_drill",
         "role": "offense",
         "name": "Stratosphere",
-        "description": "Offense Ultimate. A diving tackle takes the foe and you rocket straight up with it until the ground is far below. At the top, for a moment, nothing moves; then you roll over it and drive it back down. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
+        "description": "Offense Ultimate. You dive in, seize the foe and lift it off the ground, then break the sound barrier with an uppercut that launches it straight up until the ground is far below. It hangs there for a moment, then falls the whole way back while you wait below. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
         "energy": 58,
         "cooldown": 3000,
         "cost": 3,

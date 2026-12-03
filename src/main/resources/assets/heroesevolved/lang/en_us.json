@@ -1063,7 +1063,7 @@
   "action.heroesevolved.quake_bedrock_stance": "Groundswell",
   "action.heroesevolved.quake_bedrock_stance.desc": "Support Ultimate. The ground rings out under every friend within 12 blocks. For 12 seconds none of them can be knocked down, they take less harm, and every blow they land carries a small shockwave.",
   "action.heroesevolved.flight_tempest_drill": "Stratosphere",
-  "action.heroesevolved.flight_tempest_drill.desc": "Offense Ultimate. A diving tackle takes the foe and you rocket straight up with it until the ground is far below. At the top, for a moment, nothing moves; then you roll over it and drive it back down. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
+  "action.heroesevolved.flight_tempest_drill.desc": "Offense Ultimate. You dive in, seize the foe and lift it off the ground, then break the sound barrier with an uppercut that launches it straight up until the ground is far below. It hangs there for a moment, then falls the whole way back while you wait below. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
   "action.heroesevolved.flight_gale_wall": "Eye of the Storm",
   "action.heroesevolved.flight_gale_wall.desc": "Defense Ultimate. A wall of wind wheels round you for 12 seconds while you stand in the calm. Shots that reach it are flung away, anyone who comes in is thrown back out, and blows that reach you are lighter. At the end the storm breaks outward.",
   "action.heroesevolved.flight_formation_flight": "Airlift",

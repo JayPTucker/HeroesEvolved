@@ -80,6 +80,13 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   `Rushed` record that also blows out fire). Past `BARRIER` it booms once and shatters glass through
   `Elements.shatterGlass` (the shared "a shock shatters glass" helper: tags, nearest first, `canEdit` only at the
   real break). It re-arms below `REARM`, so cruising fast doesn't boom every tick.
+- **Stratosphere launches the foe; the flyer stays below** (Trello, November 2026: it was a climb together and a
+  drive back down). `FlightUltimates.Stratosphere.rise(t, height)` is the foe's height by tick (lifted to `held`,
+  punched up fast and slowing, a hang, a fall that gathers speed), and both the server (`lift`) and `FlightArt.sky`
+  read it, so the condensation rings burst exactly as the foe passes them. The flyer's own path is separate (hold,
+  wind-up, two-tick uppercut, drop back to wait). Gaps between glides need a `still()`, or the last glide's velocity
+  keeps drifting them under `hover`. `UltimateGameTests.stratosphereUppercutsTheFoeHighAboveTheFlyer` checks the
+  heights.
 
 ### Choosing targets
 
