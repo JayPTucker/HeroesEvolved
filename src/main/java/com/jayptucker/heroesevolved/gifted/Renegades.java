@@ -29,12 +29,20 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedCrossbowAttackGoal;
+import net.minecraft.world.entity.monster.Illusioner;
+import net.minecraft.world.entity.monster.SpellcasterIllager;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.raid.Raider;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -204,6 +212,25 @@ public final class Renegades {
     }
 
     /**
+     * A renegade fights only with its gift (Trello, November 2026). The illager's crossbow, axe or bow is taken from it,
+     * and so are the goals that would use them, along with an illusioner's own spells. {@code GiftedMob.close} walks it
+     * into its moves' reach instead. Called when it turns, and from {@code GiftedMobs.join} whenever it is loaded again,
+     * because a mob's goals are rebuilt on load.
+     */
+    public static void disarm(Mob renegade) {
+        renegade.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        renegade.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        renegade.goalSelector.removeAllGoals(Renegades::weaponGoal);
+    }
+
+    /** A goal that fights with something other than the gift: a weapon, bare fists, or an illusioner's spells. */
+    static boolean weaponGoal(Goal goal) {
+        Class<?> owner = goal.getClass().getEnclosingClass();
+        return goal instanceof MeleeAttackGoal || goal instanceof RangedCrossbowAttackGoal<?> || goal instanceof RangedBowAttackGoal<?>
+                || owner == SpellcasterIllager.class || owner == Illusioner.class;
+    }
+
+    /**
      * How long a turn takes before the body changes: crimson cracks climb the villager, a ring closes in on them, and
      * the swap to an illager happens under the flash at the end ({@code GiftArt.turn} draws the same timeline), so the
      * player sees a villager turn rather than an illager appear.
@@ -264,6 +291,7 @@ public final class Renegades {
         renegade.setCanJoinRaid(false);
         renegade.setPatrolLeader(false);
         GiftedMobs.bestow(renegade, t.power, t.rarity, true, Gift.Origin.RENEGADE, t.bell, t.name);
+        disarm(renegade);
         renegade.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60, 0, false, false));
         TURNED.put(villager.getUUID(), renegade);
         begin(renegade, level, t.bell, true);

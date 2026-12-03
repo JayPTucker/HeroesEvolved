@@ -31,7 +31,8 @@ When a villager's gift wakes, it goes one of two ways (50% each, `villages.gifte
   turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Density,
   Regeneration, Quake, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
   Vibe), a pillager for the rest. They keep a name ("Hollis the Ashen") and wear it overhead, glow for a minute, and
-  wear a crown of crimson thorns. Then they lay siege to their own village.
+  wear a crown of crimson thorns. They carry no crossbow, axe or bow and cast no illager spells: a renegade fights only
+  with its power, closing in until its moves can reach. Then they lay siege to their own village.
 - A **radioactive** gift that wakes good can't be held by anyone good: that villager melts down
   ([the emergency band](emergency-band.md#a-villagers-meltdown)).
 - A **storm's** gift (Pyrokinesis, Flight, Cryokinesis) that wakes good may wake too strong to hold (40%,
@@ -137,7 +138,7 @@ vindicator, then a pillager) answer the call.
 Like Apotheosis's bosses, a beaten gift always drops something worth having:
 
 - **its own weapon,** named for it ("Hollis's Crossbow") in its rarity's colour and enchanted (level 10 for Uncommon up
-  to 34 for Mythic);
+  to 34 for Mythic), if it carried one (a renegade fights bare-handed, so it has none);
 - **emeralds** (2 to 13 by rarity) and **experience** (30, 60, 140 or 300);
 - **Mastery** for whoever struck the last blow (10, 20, 40 or 80), and a line in chat naming what they beat.
 

@@ -200,6 +200,7 @@ public final class GiftedMobs {
             // A gift saved on a mob that may no longer carry one (a zombie gifted before the rule): it goes.
             if (!mayCarry(mob)) { cleanse(mob); return; }
             ACTIVE.computeIfAbsent(mob.getUUID(), id -> new GiftedMob(mob, gift));
+            if (gift.origin() == Gift.Origin.RENEGADE) Renegades.disarm(mob);
             return;
         }
         var data = mob.getPersistentData();
