@@ -222,8 +222,8 @@ public final class TelepathyService {
                 member.displayClientMessage(Component.literal(
                         "Your mind is linked with " + (members.size() - 1) + " other"
                                 + (members.size() > 2 ? "s" : "") + (member == player
-                                ? ". Talk and they hear you from anywhere; Shift + Mind Link for your inner voice."
-                                : ". Talk and you'll hear each other from anywhere."))
+                                ? ". Talk and they hear you from anywhere. Hold Shift while you talk and only they hear you (Shift + Mind Link keeps it so)."
+                                : ". Talk and you'll hear each other from anywhere. Hold Shift while you talk and only they hear you."))
                         .withStyle(ChatFormatting.LIGHT_PURPLE), true);
                 ScreenTintPayload.send(member, TELEPATHY_COLOR_TINT, 20,
                         ScreenTintPayload.Style.VIGNETTE);

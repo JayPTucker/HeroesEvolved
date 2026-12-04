@@ -393,6 +393,7 @@ public final class TelepathyReworkGameTests {
             b.player.setShiftKeyDown(true);
             h.assertTrue(ExpansionSkills.activate(context(a.player), "hive_link"), "Hive Link takes a crouching volunteer");
             h.assertTrue(TelepathySkills.inHive(b.player) && !TelepathySkills.inHive(stranger.player), "Only willing minds are linked");
+            b.player.setShiftKeyDown(false); // Standing again: still crouching, they would be speaking only in thought.
             TelepathySkills.tick(h.getLevel().getServer());
             h.assertTrue(MindVoiceRoutes.current(b.player.getUUID()).isEmpty(), "Friends side by side already hear each other");
             b.player.setPos(a.player.position().add(0, 0, 20));
@@ -416,6 +417,7 @@ public final class TelepathyReworkGameTests {
             h.assertTrue(TelepathyService.mindLink(a.player, 3), "Mind Link takes the willing player you aim at");
             h.assertTrue(TelepathyService.linked(b.player) && !TelepathyService.linked(c.player),
                     "Aimed at one mind, the link is just the two of you, even with another volunteer nearby");
+            b.player.setShiftKeyDown(false); // Standing again: still crouching, they would be speaking only in thought.
             TelepathySkills.tick(h.getLevel().getServer());
             h.assertTrue(MindVoiceRoutes.current(b.player.getUUID()).isEmpty(), "Close together, they already hear each other");
             b.player.setPos(a.player.position().add(0, 0, 20));
@@ -455,6 +457,56 @@ public final class TelepathyReworkGameTests {
             h.assertTrue(TelepathySkills.toggleInnerVoice(a.player) && !TelepathySkills.innerVoice(a.player), "A second Shift + Mind Link speaks aloud again");
             h.succeed();
         } finally { MindVoiceRoutes.voiceDistance(was); clean(a, b, ear, alone); }
+    }
+
+    /**
+     * Speaking telepathically was heard out loud by everyone nearby too (Trello, December 2026): holding Shift while you
+     * talk keeps it inside the linked minds, for the telepath and for a linked friend alike, without the toggle.
+     */
+    @GameTest(template = "rewind_empty", batch = "telepathy.shift_to_think")
+    public static void holdingShiftWhileTalkingKeepsALinkedVoiceInsideTheLinkedMinds(GameTestHelper h) {
+        Actor a = telepath(h, 2, "thinker"), b = telepath(h, 4, "friend"), ear = telepath(h, 9, "eavesdropper"),
+                stranger = telepath(h, 6, "stranger");
+        double was = nearVoices();
+        try {
+            b.player.setShiftKeyDown(true);
+            h.assertTrue(TelepathyService.mindLink(a.player, 3), "The telepath links a friend who crouched to say yes");
+            b.player.setShiftKeyDown(false);
+            ear.player.setPos(a.player.position().add(0, 0, 25));
+            learn(ear.player, TelepathySkills.FAR_HEARING);
+            h.assertTrue(TelepathySkills.farHearing(ear.player), "Someone out of earshot listens with Far Hearing");
+            TelepathySkills.tick(h.getLevel().getServer());
+            h.assertTrue(!MindVoiceRoutes.inner(a.player.getUUID()) && !MindVoiceRoutes.inner(b.player.getUUID()),
+                    "Standing, both speak out loud");
+            h.assertTrue(MindVoiceRoutes.current(b.player.getUUID()).stream().anyMatch(r -> r.listener().equals(ear.player.getUUID())),
+                    "and the friend can be overheard from afar");
+
+            b.player.setShiftKeyDown(true);
+            TelepathySkills.tick(h.getLevel().getServer());
+            h.assertTrue(MindVoiceRoutes.inner(b.player.getUUID()), "Holding Shift, the linked friend's voice isn't broadcast aloud");
+            var routes = MindVoiceRoutes.current(b.player.getUUID());
+            h.assertTrue(routes.stream().anyMatch(r -> r.inHead() && r.listener().equals(a.player.getUUID())),
+                    "It goes inside the telepath's head, however close they stand");
+            h.assertTrue(routes.stream().noneMatch(r -> r.listener().equals(ear.player.getUUID())), "Nobody overhears it");
+
+            a.player.setShiftKeyDown(true);
+            TelepathySkills.tick(h.getLevel().getServer());
+            h.assertTrue(MindVoiceRoutes.inner(a.player.getUUID()) && !TelepathySkills.innerVoice(a.player),
+                    "The telepath holding Shift thinks too, without switching the inner voice on");
+            h.assertTrue(MindVoiceRoutes.current(a.player.getUUID()).stream().anyMatch(r -> r.inHead() && r.listener().equals(b.player.getUUID())),
+                    "into the friend's head");
+
+            a.player.setShiftKeyDown(false); b.player.setShiftKeyDown(false);
+            stranger.player.setShiftKeyDown(true);
+            TelepathySkills.tick(h.getLevel().getServer());
+            h.assertTrue(!MindVoiceRoutes.inner(a.player.getUUID()) && !MindVoiceRoutes.inner(b.player.getUUID()),
+                    "Letting go of Shift, they speak aloud again");
+            h.assertTrue(!MindVoiceRoutes.inner(stranger.player.getUUID()), "Crouching with nobody linked changes nothing");
+            h.succeed();
+        } finally {
+            for (Actor actor : List.of(a, b, ear, stranger)) actor.player.setShiftKeyDown(false);
+            MindVoiceRoutes.voiceDistance(was); clean(a, b, ear, stranger);
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "telepathy.psychic_voice")

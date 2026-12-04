@@ -47,6 +47,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -570,6 +571,28 @@ public final class TelepathySkills {
 
     public static boolean innerVoice(ServerPlayer p) { return INNER.contains(p.getUUID()); }
 
+    /**
+     * Whose voice goes only into the minds they reach this tick: telepaths with their inner voice on, and anyone with a
+     * mind to reach (either side of a Mind Link or Hive Link, a Mind Network telepath or a mind they thread) who holds
+     * Shift while they talk. Speaking telepathically was heard out loud by everyone nearby too, unless the telepath
+     * found Shift + Mind Link; a linked friend had no way at all (Trello, December 2026).
+     */
+    static Set<UUID> inward(Collection<? extends Collection<ServerPlayer>> links, Map<ServerPlayer, ? extends Collection<ServerPlayer>> projections) {
+        Set<UUID> inward = new HashSet<>(INNER);
+        for (Collection<ServerPlayer> group : links)
+            if (group.size() > 1) for (ServerPlayer p : group) if (thinking(p)) inward.add(p.getUUID());
+        for (var entry : projections.entrySet()) {
+            if (thinking(entry.getKey())) inward.add(entry.getKey().getUUID());
+            for (ServerPlayer mind : entry.getValue()) if (mind != entry.getKey() && thinking(mind)) inward.add(mind.getUUID());
+        }
+        return inward;
+    }
+
+    /** Holding Shift (crouching) while talking: speaking in thought, not aloud. */
+    private static boolean thinking(ServerPlayer p) {
+        return p.isShiftKeyDown() && p.isAlive() && !p.isSpectator();
+    }
+
     /** Every mind a telepath's voice can reach: their Mind Link, their Hive Link, and Mind Network's threaded players. */
     static List<ServerPlayer> reach(ServerPlayer p) {
         Set<ServerPlayer> minds = new LinkedHashSet<>();
@@ -790,16 +813,17 @@ public final class TelepathySkills {
             return done;
         });
         var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
+        Set<UUID> inward = inward(links, projections);
         var computed = MindVoiceRoutes.compute(far, links, projections, server.getPlayerList().getPlayers(),
-                MindVoiceRoutes.voiceDistance(), INNER);
-        MindVoiceRoutes.publish(computed, INNER, config.telepathyHearsVoices.get(), config.telepathyHearsGroups.get());
+                MindVoiceRoutes.voiceDistance(), inward);
+        MindVoiceRoutes.publish(computed, inward, config.telepathyHearsVoices.get(), config.telepathyHearsGroups.get());
         if (now % 10 != 0) return;
         // Whoever hears a voice inside their head sees it curl round their head, and is told whose it is.
         for (var entry : computed.entrySet()) {
             if (!MindVoiceRoutes.speaking(entry.getKey(), 500)) continue;
             ServerPlayer speaker = server.getPlayerList().getPlayer(entry.getKey());
             if (speaker == null) continue;
-            if (INNER.contains(speaker.getUUID()))
+            if (inward.contains(speaker.getUUID()))
                 showTo(speaker, Piece.TELE_PROJECT, speaker.getEyePosition(), speaker.getEyePosition(), 1, speaker, 0);
             for (MindVoiceRoutes.Route route : entry.getValue()) {
                 if (!route.inHead()) continue;

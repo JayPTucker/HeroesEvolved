@@ -31,9 +31,10 @@ deeply. Voices heard inside the head are distorted to sound like thoughts. See
 - **Mind Link:** aim at a willing player (a teammate, or anyone crouching to say yes) to link just
   the two of you, or cast at no one to link every willing mind within 32 blocks, a party. The link
   lasts two minutes (three at tier 4, four at tier 5), and linked minds **hear each other's voices
-  inside their heads from anywhere in the world** (see [Voices](#voices)). **Shift + Mind Link** turns
-  your **inner voice** on or off: with it on, only the minds you reach hear you, however close or far
-  they are, and nobody in the room does. Cast again while aiming at a linked player to see through
+  inside their heads from anywhere in the world** (see [Voices](#voices)). **Hold Shift while you talk**
+  and only the linked minds hear you, however close or far they are, and nobody in the room does; this
+  works for everyone in the link, not just the telepath. **Shift + Mind Link** turns your **inner voice**
+  on or off, so you can keep it without holding Shift. Cast again while aiming at a linked player to see through
   their eyes for five seconds. Cast at another target or location to share a visible mark with linked
   minds. Esc returns from shared sight. A Mind Link ends if the telepath dies or changes dimension.
 - **Puppet:** aim at a deeply read mob or player. A short windup precedes control. The telepath's
@@ -157,9 +158,9 @@ Hearing.
 | **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, Strain falls twice as fast and possession builds it half as fast. |
 | | Dream Double (active) | Unchanged: a private clone, zombie, creeper, chest or shelter. The hands now weave while you choose, and you see the threads spin into the victim's head. |
 | | Waking Fright | A mind that walks into or touches your illusion (Nightmare's double too) is thrown back, slowed and Shaken: your next hit on it deals 6 more. |
-| | **Hive Link** | A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching to volunteer) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices from anywhere, see each other through walls, and see a small halo over each other's heads that swells while they speak and flares red below a third of their health. |
+| | **Hive Link** | A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching to volunteer) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices from anywhere, see each other through walls, and see a small halo over each other's heads that swells while they speak and flares red below a third of their health. Anyone in it who holds Shift while they talk is heard only inside the linked minds. |
 | | Shared Senses | Whatever hunts a linked mind glows for the whole link, and each of you is told what it is and where. |
-| | Mind Network | Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you; no link or consent needed. With your inner voice on, only they hear you. |
+| | Mind Network | Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you; no link or consent needed. With your inner voice on, or while you hold Shift as you talk (them too), only they hear you. |
 
 The classes' Ultimates ([Classes](classes.md)): **Mindbreak** (two fingers to the temple; the world goes dark round
 the foe while its own fears walk through it, then a spike of light breaks its mind for 22 damage and a stun), **Not
@@ -192,11 +193,14 @@ server works out every route each tick and the voice chat thread sends each micr
   stream stays smooth. The listener sees a thread curl round their own head and is told whose voice it is.
 - A voice is only relayed when the two players can't already hear each other (beyond voice chat range
   or in another dimension), so nobody hears anyone twice.
-- **The inner voice** (Shift + Mind Link) is the exception: the telepath's voice goes into every mind
-  they reach (their Mind Link, their Hive Link, Mind Network's threaded players), however near, and
-  the voice chat's ordinary broadcast of it is cancelled, so nobody in the room, in their voice chat
-  group or listening with Far Hearing hears a word. It needs someone to reach, and switches itself off
-  when the last link ends.
+- **Speaking in thought** is the exception. While anyone with a mind to reach holds Shift as they
+  talk (either side of a Mind Link or Hive Link, a Mind Network telepath or a mind they thread), or a
+  telepath has their inner voice on (Shift + Mind Link), their voice goes into every mind they reach,
+  however near, and the voice chat's ordinary broadcast of it is cancelled, so nobody in the room, in
+  their voice chat group or listening with Far Hearing hears a word. A thread curls round the speaker's
+  own head while they think aloud. Crouching with nobody linked changes nothing; a friend who crouched
+  to agree to a link is speaking in thought until they stand. The inner voice needs someone to reach,
+  and switches itself off when the last link ends.
 - Relayed voices use their own channel per speaker and their own volume slider, **Telepathy**, in the
   voice chat settings. Muting a player in voice chat mutes their relayed voice too.
 - **Ice can't muffle a thought.** A player frozen solid by Cryokinesis is heard muffled by everyone,
@@ -222,7 +226,9 @@ borrowed power costs, private delivery, and cleanup, and (`TelepathyReworkGameTe
 node: Drop It, the talk-down and breaking it with cover, Eden's Voice, Strings Attached, Whispered
 Orders, Far Hearing's routes and marks, Memory Walk on a mind and a place, Lost in Thought, Open Book,
 Hive Link's and Mind Network's routes, Shared Burden and Waking Fright, a one-to-one Mind Link's voices,
-the inner voice (it reaches a linked friend standing beside you and nobody listening from afar) and the
+the inner voice (it reaches a linked friend standing beside you and nobody listening from afar), holding
+Shift to speak in thought (`holdingShiftWhileTalking...`: a linked friend and the telepath each, nobody
+overhearing, and a crouching stranger unaffected) and the
 distortion itself (changed, about as loud, silent after a pause). The voice routes are tested
 without the voice chat itself (`MindVoiceRoutes` has no voice chat imports); relaying real audio between
 two live clients has not been playtested. `tools/telepathy-kit-preview.init.gradle` photographs every

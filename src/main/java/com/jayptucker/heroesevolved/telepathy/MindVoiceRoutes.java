@@ -101,7 +101,7 @@ public final class MindVoiceRoutes {
                 if (mind == telepath) continue;
                 if (inward.contains(telepath.getUUID()) || apart(telepath, mind, voiceDistance))
                     put(out, telepath, new Route(mind.getUUID(), Kind.PROJECT, true, 0, 0, 0, 0, range(telepath, mind)));
-                if (apart(telepath, mind, voiceDistance))
+                if (inward.contains(mind.getUUID()) || apart(telepath, mind, voiceDistance))
                     put(out, mind, new Route(telepath.getUUID(), Kind.PROJECT, true, 0, 0, 0, 0, range(telepath, mind)));
             }
         }

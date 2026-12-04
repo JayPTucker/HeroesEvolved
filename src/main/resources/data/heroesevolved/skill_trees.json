@@ -1395,7 +1395,7 @@
         {
           "id": "telepathy_hive_link",
           "name": "Hive Link",
-          "description": "A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices inside their heads from anywhere, see each other through walls, and see a halo over each friend that swells while they speak and flares red when they're badly hurt.",
+          "description": "A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices inside their heads from anywhere, see each other through walls, and see a halo over each friend that swells while they speak and flares red when they're badly hurt. Anyone in it who holds Shift while they talk is heard only inside the linked minds.",
           "active": true,
           "level": 3,
           "cost": 2,
@@ -1419,7 +1419,7 @@
         {
           "id": "telepathy_mind_network",
           "name": "Mind Network",
-          "description": "Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you. With your inner voice on, only they hear you: a conversation no one else knows is happening.",
+          "description": "Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you. With your inner voice on, or while you hold Shift as you talk, only they hear you: a conversation no one else knows is happening.",
           "active": false,
           "capstone": true,
           "level": 5,
