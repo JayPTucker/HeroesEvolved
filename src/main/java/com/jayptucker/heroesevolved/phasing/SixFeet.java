@@ -19,14 +19,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Geokinesis's finisher, Six Feet: you stamp, stone fingers rise round the foe's ankles and pull it into the ground to the
  * knees, you slide round behind it on the moving ground with stone on your forearms and bring a two-fisted hammer down
- * on its head, and it is driven under while slabs fold over the spot like a closing hand. If you are in Horse Stance
+ * on its head, and it is driven under while slabs fold over the spot like a closing hand. If your Root is full
  * when it starts, the hammer splits the ground in a star and roots every foe within 4 blocks. No real blocks break.
  * Your Root fills.
  */
 public final class SixFeet {
     public static final int GRASP = 6, BEHIND = 13, HAMMER = 16, LAND = 20, TICKS = 30;
     public static final double SINK = .7, UNDER = 1.6, ROOT_RANGE = 4;
-    /** Added to the piece's scale when you start in Horse Stance (the star crack). */
+    /** Added to the piece's scale when you start at a full Root (the star crack). */
     public static final float DENSE = 32;
 
     private SixFeet() {}
@@ -47,7 +47,7 @@ public final class SixFeet {
             Vec3 fwd = toward.lengthSqr() < 1e-4 ? StyleHits.level(p) : toward.normalize();
             Vec3 behind = run.anchor.add(fwd.scale(foe.getBbWidth() * .5 + .9));
             if (!p.serverLevel().noCollision(p, p.getDimensions(p.getPose()).makeBoundingBox(behind))) behind = null;
-            boolean dense = DensityService.dense(p);
+            boolean dense = DensityService.fullRoot(p);
             run.state = new Burial(behind, dense);
             Takedowns.show(run.level(), Piece.FINISH_SIXFEET, run.anchor, p.position(), Math.max(.6F, foe.getBbHeight()) + (dense ? DENSE : 0),
                     p, p.getId());

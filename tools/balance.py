@@ -185,8 +185,9 @@ act("radiation_emp", "radiation", 3, "heavy", "kills machines for 10 s, shoves, 
 act("radiation_meltdown_beam", "radiation", 4, "skill", "a held beam that spends Core; 12 a second while held (up to 5 s)", fixed=18, cd=6, drain=12)
 act("radiation_exploding_man", "radiation", 5, "ultimate", "Critical Mass: a 24-block nuclear blast after 25 s", fixed=120, cd=300)
 # --- Geokinesis (earthbending)
-act("phasing_shift", "phasing", 1, "basic", "Horse Stance toggle; setting it on earth stamps (2 x Root, a 3.5-block shove, every 4 s); holding it drains 3.3 a second (half with Wait and Listen). "
-    "Shift: Seismic Stomp", fixed=4, cd=.3, drain=3.3)
+act("phasing_shift", "phasing", 1, "basic", "Earth Stamp: 2 x Root to foes within 3.5 blocks, a shove and a second's slow, and Root "
+    "filled at once; every 4 s (Trello, December 2026: Horse Stance, a held toggle, was removed). Shift: Seismic Stomp",
+    dmg=2, n=2, ctrl=1, cd=4)
 act("phasing_reach", "phasing", 1, "quick", "Rock Strike: lift a stone (6 + tier) or hold for a boulder; the punch is free",
     dmg=7 * .85, util=2)
 act("phasing_embed", "phasing", 2, "skill", "Earth Shackle: a 3 + tier s hold, 50% more taken; Crush (4 + tier) is free",

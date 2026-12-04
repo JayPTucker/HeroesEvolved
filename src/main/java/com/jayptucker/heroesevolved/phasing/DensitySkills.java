@@ -72,7 +72,7 @@ public final class DensitySkills {
         Hardened(ServerPlayer player, long until) { this.player = player; this.until = until; }
     }
     private record Sinkhole(ServerPlayer owner, ServerLevel level, Vec3 center, long opens, long until) {}
-    /** A bender standing still in stance: since when, and whether they are listening yet. */
+    /** A bender standing still on earth: since when, and whether they are listening yet. */
     private static final class Stillness { ServerPlayer player; long since; Vec3 at; boolean listening; }
 
     private static final Map<UUID, Long> PILED = new HashMap<>(), STOMPS = new HashMap<>(), LISTEN_READY = new HashMap<>();
@@ -130,7 +130,7 @@ public final class DensitySkills {
     // ------------------------------------------------------------------
 
     /**
-     * Shift + Horse Stance, Seismic Stomp: one stomp, and for four seconds every footstep within 24 blocks comes up
+     * Shift + Earth Stamp, Seismic Stomp: one stomp, and for four seconds every footstep within 24 blocks comes up
      * through the ground to you, through walls. What flies or swims makes no footsteps.
      */
     static boolean stomp(ServerPlayer p) {
@@ -155,10 +155,10 @@ public final class DensitySkills {
     public static boolean listening(ServerPlayer p) { Stillness s = STILL.get(p.getUUID()); return s != null && s.listening; }
 
     private static void tickStillness(ServerPlayer p, long now) {
-        if (!DensityService.stance(p) || !p.onGround()) { STILL.remove(p.getUUID()); return; }
+        if (!p.onGround() || DensityService.footing(p) == null || DensityService.sinking(p)) { STILL.remove(p.getUUID()); return; }
         Stillness s = STILL.computeIfAbsent(p.getUUID(), id -> { Stillness n = new Stillness(); n.player = p; n.since = now; n.at = p.position(); return n; });
         if (p.position().distanceToSqr(s.at) > .01) { s.at = p.position(); s.since = now; s.listening = false; return; }
-        // Seismic Sense: standing still in stance, the ground tells you who walks on it.
+        // Seismic Sense: standing still on earth, the ground tells you who walks on it.
         if (has(p, SEISMIC) && (now - s.since) % 20 == 10) DensityService.feel(p, SENSE_RADIUS, 6, p.getY() - 8);
         if (has(p, LISTEN) && !s.listening && now - s.since >= LISTEN_STILL && LISTEN_READY.getOrDefault(p.getUUID(), 0L) <= now) {
             s.listening = true;
@@ -167,7 +167,9 @@ public final class DensitySkills {
             p.displayClientMessage(Component.translatable("density.heroesevolved.listening").withStyle(ChatFormatting.GOLD), true);
         }
         if (s.listening && now % 10 == 0) {
-            ArmPosePayload.show(p, ArmPose.EARTH_LISTEN, 14);
+            // Re-sent only over itself or nothing, never over a move's own gesture (that snapped moves back to frame 0).
+            ArmPose playing = ArmPosePayload.playing(p);
+            if (playing == null || playing == ArmPose.EARTH_LISTEN) ArmPosePayload.show(p, ArmPose.EARTH_LISTEN, 14);
             showTo(p, Piece.EARTH_LISTEN, p.position(), p.position(), 1, p);
         }
     }
@@ -200,11 +202,14 @@ public final class DensitySkills {
     // Mountain
     // ------------------------------------------------------------------
 
-    /** Stone Skin: plates of ground climb onto you and hold Horse Stance for free, banking every blow. Press again: Rebound. */
+    /**
+     * Stone Skin: plates of ground climb onto you (stone-hard skin, nothing knocks you back, {@link DensityService#brace}),
+     * banking every blow. Press again: Rebound.
+     */
     static boolean harden(ServerPlayer p) {
+        if (DensityService.sinking(p)) return false;
         int hardenTicks = HARDEN_TICKS * (com.jayptucker.heroesevolved.amplify.Amplification.surged(p) ? 2 : 1);
-        DensityService.setNotch(p, DensityService.FULL_DENSE, hardenTicks);
-        if (DensityService.notch(p) != DensityService.FULL_DENSE) return false;
+        DensityService.brace(p, hardenTicks);
         HARDENS.put(p.getUUID(), new Hardened(p, now(p) + hardenTicks));
         ArmPosePayload.show(p, ArmPose.DENSITY_BRACE, 12);
         show(p.serverLevel(), Piece.DENSITY_HARDEN, p.position(), p.position(), 1, p);
@@ -354,11 +359,10 @@ public final class DensitySkills {
         if (PRIMED.remove(p.getUUID())) event.setAmount(event.getAmount() * LISTEN_BONUS);
         // Only your own fists from here on: not a thrown rock, not the ground's grip on an Entombed body.
         if (source.getDirectEntity() != p || !source.is(DamageTypes.PLAYER_ATTACK)) return;
-        boolean stance = DensityService.stance(p);
-        // Set in Stone: each blow in stance on a body you hold sets it a second longer.
-        if (stance && has(p, SET_IN_STONE) && DensityService.holder(hurt) == p) DensityService.extend(hurt, SET_STEP, SET_MAX);
-        // Pile Driver: a punch in Horse Stance drives a standing enemy into the ground.
-        if (stance && has(p, PILE_DRIVER) && hurt.onGround() && !DensityService.embedded(hurt)
+        // Set in Stone: each blow on a body you hold sets it a second longer.
+        if (has(p, SET_IN_STONE) && DensityService.holder(hurt) == p) DensityService.extend(hurt, SET_STEP, SET_MAX);
+        // Pile Driver: a punch at a full Root drives a standing enemy into the ground.
+        if (DensityService.fullRoot(p) && has(p, PILE_DRIVER) && hurt.onGround() && !DensityService.embedded(hurt)
                 && ExpansionSkills.hostile(p, hurt) && PILED.getOrDefault(hurt.getUUID(), 0L) <= now(p)
                 && DensityService.embed(hurt, p, PILE_TICKS, false, .3)) {
             PILED.put(hurt.getUUID(), now(p) + PILE_COOLDOWN);
@@ -380,9 +384,10 @@ public final class DensitySkills {
             if (p.isRemoved() || !sensing(p)) { STOMPERS.remove(p.getUUID()); continue; }
             if ((STOMPS.get(p.getUUID()) - now) % 10 == 0) DensityService.feel(p, STOMP_RADIUS, 6, p.getY() - 8);
         }
+        Set<UUID> still = new HashSet<>();
         for (ServerPlayer p : DensityService.benders())
-            if (DensityService.stance(p) && (has(p, SEISMIC) || has(p, LISTEN))) tickStillness(p, now);
-        STILL.values().removeIf(s -> s.player.isRemoved() || !DensityService.stance(s.player));
+            if (!p.isRemoved() && (has(p, SEISMIC) || has(p, LISTEN))) { tickStillness(p, now); still.add(p.getUUID()); }
+        STILL.keySet().retainAll(still);
         if (now % 100 == 0) {
             PILED.values().removeIf(until -> until <= now);
             STOMPS.values().removeIf(until -> until <= now);
@@ -396,7 +401,7 @@ public final class DensitySkills {
         for (var it = HARDENS.entrySet().iterator(); it.hasNext();) {
             Hardened h = it.next().getValue();
             ServerPlayer p = h.player;
-            if (gone(p) || now >= h.until || DensityService.notch(p) != DensityService.FULL_DENSE) { it.remove(); continue; }
+            if (gone(p) || now >= h.until || !DensityService.braced(p)) { it.remove(); continue; }
             if (now % 10 == 0) {
                 show(p.serverLevel(), Piece.DENSITY_HARDEN, p.position(), p.position(), 1 + h.stored / 8, p);
                 ArmPosePayload.show(p, ArmPose.DENSITY_BRACE, 12);

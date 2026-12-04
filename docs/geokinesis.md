@@ -15,7 +15,7 @@ tiger-crane tradition (Toph fights in Southern Praying Mantis instead). Five of 
 
 | Hung Gar | In the game |
 | --- | --- |
-| **Horse stance** (*sei ping ma*): low and planted; the power comes up from the ground | **Root** and **Horse Stance**. Standing planted on earth makes every move stronger; in the air you're weak. |
+| **Horse stance** (*sei ping ma*): low and planted; the power comes up from the ground | **Root** and **Earth Stamp**. Standing planted on earth makes every move stronger; in the air you're weak. |
 | **Tiger claw**: grip and tear | Every attack tears rock out of the ground first, then strikes with it: lift, then hit. |
 | **Iron wire and bridge arms**: hardened forearms | Stone Skin and stone gauntlets. You stand and take a blow rather than leap away. |
 | **Neutral jing** ("wait and listen", from Bumi and Toph) | Counters that reward standing still and reading the blow (Neutral Jing, Wait and Listen). |
@@ -29,10 +29,9 @@ tiger-crane tradition (Toph fights in Southern Praying Mantis instead). Five of 
   with Metalbending).
   - With no earth underfoot (in the air, on a wooden deck), **Rock Strike** still works but throws a pebble at 60%
     and costs 4 more stamina; the other keys need earth where they act ("There's no earth there to move").
-- **Root** fills while you stand planted on earth, over two seconds (one in Horse Stance; half as fast while you walk).
-  At full Root everything you throw, raise or slam hits a quarter harder. It drains quickly once you leave the ground.
-  The HUD shows it as a brown ring (jade once full; it reads STANCE in Horse Stance), with Breath beside it while you
-  tunnel.
+- **Root** fills while you stand planted on earth, over two seconds (half as fast while you walk), and **Earth Stamp**
+  fills it at once. At full Root everything you throw, raise or slam hits a quarter harder. It drains quickly once you
+  leave the ground. The HUD shows it as a brown ring (jade once full), with Breath beside it while you tunnel.
 - **Material.** A rock is made of the block it came from, and looks it. With **Know Your Stone** each kind hits its own
   way (below). In the Nether, rock comes up as **molten** magma and sets what it hits on fire.
 - You can't suffocate in the earth, and the walls and pillars you raise put back exactly what was there when they
@@ -43,7 +42,7 @@ tiger-crane tradition (Toph fights in Southern Praying Mantis instead). Five of 
 
 | Key | Tier (Level) | Ability | What it does |
 | --- | --- | --- | --- |
-| G | 1 (Level 1) | **Horse Stance** | Stamp down and set your feet. On earth, the lead foot comes down a moment after the press and the ground jolts out round you: a jade ring shows its reach, and every foe within 3.5 blocks is shoved back, slowed for a second and takes 2 damage (more with Root). Your Root fills at once. This stamp comes once every four seconds; dropping back in sooner just sets the stance. While you hold it, stone of the ground you stand on grips your feet and climbs your shins: no knockback, +6 armor and +2 toughness, +4 to your punches, 20% slower, a lower jump, and Root fills twice as fast. Press again to stand. Holding it costs stamina (3.3 a second); run out and you stand up. A fall in stance lands as a **shockwave** instead of damage. **Shift + G: Seismic Stomp.** One stomp, and for four seconds every footstep within 24 blocks comes up through the ground to you as a ripple, through walls (red for enemies). Anything flying or swimming makes no footsteps. |
+| G | 1 (Level 1) | **Earth Stamp** | Stamp down. The lead foot comes down a moment after the press and the ground jolts out round you: a jade ring shows its reach, and every foe within 3.5 blocks is shoved back, slowed for a second and takes 2 damage (more with Root). Your Root fills at once. A press, nothing held: it changes nothing about your body and costs nothing afterwards. Needs earth underfoot; once every four seconds (the key shows its wait). Underground, G brings you up. **Shift + G: Seismic Stomp.** One stomp, and for four seconds every footstep within 24 blocks comes up through the ground to you as a ripple, through walls (red for enemies). Anything flying or swimming makes no footsteps. |
 | H | 1 (Level 1) | **Rock Strike** | A stomp tears a stone up out of the ground in front of you and it hangs at your chest. **Hold the key** and it grows into a boulder over most of a second. **Press again** to punch it at what you look at (it allows for the drop and finds an enemy in sight): 6 + level damage for a stone, nearly twice that for a boulder, plus a throw. The punch is free and waits on no cooldown. Unthrown, it drops after a couple of seconds. A boulder rolls on through the first body it hits. |
 | Z | 2 (Level 3) | **Earth Shackle** | Stone climbs the legs of the enemy you look at (within 8 blocks, standing on earth) and holds it in the ground for 3 + level seconds, half again on mud or clay or if it is Soaked. It can still fight but takes 50% more damage, and struggles free sooner if it fights the ground. **Press again** at it: **Crush**, 4 + level damage and a second and a half longer, free. |
 | X | 3 (Level 6) | **Pillar** | A column of stone punches out of the earth you aim at (within 20 blocks), out of a floor or out of a wall, a block a tick (looking at a foe, it rises under the foe's feet): 3 blocks (4 from tier 3, 5 at tier 5), 4 + level damage to what it hits, and it throws it. Aimed at your own feet, it throws **you** up, and the landing hurts nothing. **Shift + X: Wall.** A wall five wide and three high rises from the ground two blocks in front of you in three ticks, and stands ten seconds. Shots stop on it. **Press X again facing it** (free): the **shove** drives it forward eight blocks as a battering ram, climbing a step or dropping with the ground, 5 + level to everything it hits. |
@@ -90,23 +89,23 @@ so anything already bought stays bought (each slot now holds its earthbending no
 
 | Node | Kind | What it does |
 | --- | --- | --- |
-| **Sei Ping Ma** | Passive | Root fills half again as fast, and in Horse Stance it never drains, not even in the air. |
-| **Stone Skin → Rebound** | Active | Plates of ground climb onto you and hold Horse Stance for six seconds, free, banking the weight of every blow you take. Press again: it all comes back out of the ground as a shockwave (radius 3 to 6, 4 to 18 damage). If Stone Skin put you in Horse Stance, you stand back up when it ends. If you were already in stance, you stay in it. |
-| **Pile Driver** | Passive | In Horse Stance a punch drives a standing enemy knee-deep for a second and a half (each enemy once every 8 s), and your shockwaves (a stance landing, Rebound, the mountain's rim) root what they hit instead of throwing it. |
+| **Sei Ping Ma** | Passive | Root fills half again as fast, and drains only half as fast in the air. |
+| **Stone Skin → Rebound** | Active | Plates of ground climb onto you for six seconds: +6 armor and +2 toughness, nothing knocks you back, and they bank the weight of every blow you take. Your feet stay quick. Press again: it all comes back out of the ground as a shockwave (radius 3 to 6, 4 to 18 damage). The plates fall away when it ends. |
+| **Pile Driver** | Passive | At a full Root a punch drives a standing enemy knee-deep for a second and a half (each enemy once every 8 s), and your shockwaves (Rebound, the mountain's rim) root what they hit instead of throwing it. |
 | **Quicksand** | Active | Press down on a point up to 16 blocks away (or under the foe you look at): after half a second's warning ring the earth there turns to quicksand for three seconds, and every enemy in it, or who walks in, sinks waist-deep for two. |
-| **Set in Stone** | Passive | Enemies you hold in the ground can't struggle free, and each blow you land on one in stance holds it a second longer (up to four). |
+| **Set in Stone** | Passive | Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four). |
 | **Entombed** | Capstone | Press Earth Shackle again at an enemy you have already crushed: the ground closes right over it for three seconds (damage every second), then throws it back up. |
 
 ### Listener (Toph)
 
 | Node | Kind | What it does |
 | --- | --- | --- |
-| **Seismic Sense** | Passive | Stand still in Horse Stance and the ground tells you who walks on it: every footstep within 20 blocks shows as a ripple, through walls, once a second. |
-| **Tunnel** | Active | Drop into the ground and move through it, feeling the footsteps above. Breath runs out in about ten seconds (sixteen at tier 5); run out and the ground throws you out, hurt. Press it again (free, whatever its cooldown) or press Horse Stance to surface, with an uppercut (3 + level, thrown up) for anyone standing over you. Coming out into a cave or off a cliff ends it on its own. |
+| **Seismic Sense** | Passive | Stand still on earth and the ground tells you who walks on it: every footstep within 20 blocks shows as a ripple, through walls, once a second. |
+| **Tunnel** | Active | Drop into the ground and move through it, feeling the footsteps above. Breath runs out in about ten seconds (sixteen at tier 5); run out and the ground throws you out, hurt. Press it again (free, whatever its cooldown) or press Earth Stamp to surface, with an uppercut (3 + level, thrown up) for anyone standing over you. Coming out into a cave or off a cliff ends it on its own. |
 | **Grasp from Below** | Passive | Rock Strike while you tunnel grabs the nearest enemy standing above you by the ankles: waist-deep for two seconds, no healing. |
 | **Earth Surf** | Active | A wave of ground carries you along at speed for six seconds and climbs a block at a step; anyone in your way is bowled over for 3 + half your level. |
 | **Uproot** | Passive | Surfacing from a tunnel under an enemy you hold in the ground tears it out: the uppercut deals double and throws twice as high. Anyone you surface under can't heal for two seconds. |
-| **Wait and Listen** | Capstone | Horse Stance costs half as much to hold. Stand still in it for a second and a half and you are **listening**: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds). |
+| **Wait and Listen** | Capstone | Stand still on earth for a second and a half and you are **listening**: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds). |
 
 ### Combos
 
@@ -134,7 +133,7 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
 | Role | Ultimate |
 | --- | --- |
 | Offense | **Earth's Embrace**: a stomp swallows the foe in front of you to the waist, two walls of rock clap shut on it, a pillar throws it up, and you heave a boulder out of the ground and punt it into the falling foe. 22 damage, and 6 to everyone near where the boulder bursts. The foe is held the whole time. |
-| Defense | **Stone Fortress**: four slabs of rock tear out of the ground and turn round you for 12 seconds. You sink into Horse Stance, free, and take half of every blow; shots stop on the slabs; foes who come close are shackled into the ground. When it ends the slabs are flung outward. |
+| Defense | **Stone Fortress**: four slabs of rock tear out of the ground and turn round you for 12 seconds. Stone plates hold you so nothing knocks you back, and you take half of every blow; shots stop on the slabs; foes who come close are shackled into the ground. When it ends the slabs are flung outward. |
 | Support | **Mountain Hall**: a dome of rock rises over you and everyone within 5 blocks for 12 seconds. Every shot breaks on it, foes are pushed out, and everyone inside mends and takes half the harm. |
 
 ## Finishers: Six Feet, Rock Clap, Heavy Hand
@@ -145,11 +144,11 @@ three at random, never the one you used last, and every one fills your Root.
 
 - **Six Feet.** You stamp; stone fingers rise round the foe's ankles and pull it into the ground to the knees; you slide
   round behind it and bring a two-fisted hammer down on its head; it is driven under and slabs fold over the spot like a
-  closing hand. Started in Horse Stance, the ground splits in a star and every foe within 4 blocks is rooted for three
+  closing hand. Started at a full Root, the ground splits in a star and every foe within 4 blocks is rooted for three
   seconds. No real blocks break.
 - **Rock Clap.** Both palms rise and two slabs of the ground stand up on either side of the foe; the palms clap and so
   do the slabs, and they break apart in chunks the colour of the ground.
-- **Heavy Hand.** You drop into stance, stone gathering on your forearm, and one overhead blow drives the foe down into a
+- **Heavy Hand.** You drop low, stone gathering on your forearm, and one overhead blow drives the foe down into a
   crater: a star of cracks and a ring of slabs that fold in and seal it.
 
 ## Look and feel
@@ -161,10 +160,10 @@ One idea runs through every move: **the ground is mass, and it moves in chunks.*
   plain stone. Pillars, walls and the tent are real blocks you can stand on.
 - **Dark cracks** split the ground wherever it gives (drawn with normal blending so they read in daylight), and **dust**
   rolls off everything that moves. Chips and slabs are lit lumps coloured like the ground they came from.
-- **A thin jade seam** (Earth Kingdom green) glows only where the bender's own will is in the ground: the stance
-  settling, the Rising Mountain's dial, a seismic pulse running out, the listening threads under your feet.
-- **The body is Hung Gar.** Horse Stance sits low with the feet wide, a bridge arm out and a fist chambered at the hip;
-  the stomp raises a knee and stamps; the punch turns the shoulders behind it; the pillar is two palms thrust up; the
+- **A thin jade seam** (Earth Kingdom green) glows only where the bender's own will is in the ground: the stamp's
+  ring, the Rising Mountain's dial, a seismic pulse running out, the listening threads under your feet.
+- **The body is Hung Gar.** Every earth gesture sits low with the feet wide, a bridge arm out and a fist chambered at the
+  hip; the stamp raises a knee and stamps; the punch turns the shoulders behind it; the pillar is two palms thrust up; the
   wall is forearms raised edge-on; the shove is two palms driven forward; the mountain is held up with straining arms and
   dropped with both fists; the slide stays upright and braced over a low palm; Earth Surf rides side-on. Every pose has
   its first-person version, with the hands at the edges of the view.
@@ -176,8 +175,8 @@ and so do gifted villagers and illagers who carry it: see [Sylar](sylar.md) and 
 
 ## Technical notes
 
-- Horse Stance is native attribute modifiers (knockback, armor, attack, speed, jump, fall damage), so the client moves
-  exactly the way the server expects. Root, the stance and Breath go to the HUD in `DensityPayload`.
+- Stone Skin's and Stone Fortress's plates (`DensityService.brace`) are native attribute modifiers (armor, toughness,
+  knockback), so the client agrees with the server. Root and Breath go to the HUD in `DensityPayload`.
 - Tunnelling uses a zero-strength attribute marker (`density_sunk` on gravity) that both sides read; `SunkPlayerMixin`
   turns off collision for that player. Bedrock, barriers and protected ground still stop you.
 - Footing, Root, materials and every number are in `phasing/EarthGeometry`; thrown rock is `phasing/Stones`; pillars,
@@ -193,10 +192,10 @@ and so do gifted villagers and illagers who carry it: see [Sylar](sylar.md) and 
 ./gradlew runClient --init-script tools/earth-preview.init.gradle              # photographs
 ```
 
-`DensityGameTests` covers Horse Stance and its drain, Root on earth and in the air, footing on planks, Rock Strike (the
+`DensityGameTests` covers Earth Stamp (a press that leaves the body alone, its jolt, its rest), Root on earth and in the air, footing on planks, Rock Strike (the
 lift, the free punch, the damage), the boulder and the pebble, Earth Shackle and Crush, a pillar that carries and throws a
-foe and crumbles back, a wall and its shove, the Rising Mountain's lift and slam, tunnelling, a stance landing and the
+foe and crumbles back, a wall and its shove, the Rising Mountain's lift and slam, tunnelling and the
 trial. `DensitySkillsGameTests` covers every lane: Stacked Stones, Know Your Stone, the Earth Gauntlet's pin, Avalanche,
-Shatterpoint, Metalbending's footing, Sei Ping Ma, Stone Skin and Rebound with Pile Driver, a stance punch, Quicksand,
+Shatterpoint, Metalbending's footing, Sei Ping Ma, Stone Skin and Rebound with Pile Driver, a punch at full Root, Quicksand,
 Set in Stone and Entombed, Seismic Stomp, Grasp from Below and Uproot, Earth Surf and Wait and Listen. The preview
 photographs every move from behind, the side, the front and first person into `build/earth-preview/screenshots/`.

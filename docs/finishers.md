@@ -433,7 +433,7 @@ All the shared rules above still apply (the threshold, the hold, half damage, in
 | Telekinesis | Cut Strings | Held shots fire as the strings snap | Grip ready again |
 | Telepathy | Last Order | No other foe near: it kneels to you | Focus on every mind near |
 | Space-Time | Closed Loop | In stopped or slowed time: three of you | Fold Space ready again |
-| Geokinesis | Six Feet | In Horse Stance: the hammer roots nearby foes | Full Root |
+| Geokinesis | Six Feet | At a full Root: the hammer roots nearby foes | Full Root |
 | Invisibility | Hall of Mirrors | Unseen Constructs hides the panes from foes | 3 s of free Fade |
 | Regeneration | Paid in Full | The punch adds what you suffered | +30 Regrowth |
 | Induced Radioactivity | Chain Reaction | During a Meltdown warning: an emergency vent | −25 Core |
@@ -630,7 +630,7 @@ It only works well with another angry mob nearby to turn the foe on; alone, the 
      hammer down on its head.
   4. (22–30) It is driven under. Slabs fold over the spot like a closing hand and sink flat, leaving only a ring of
      crumbs.
-- **Twist.** If you are in Horse Stance when you start, the hammer splits the ground in a star and roots every foe
+- **Twist.** If your Root is full when you start, the hammer splits the ground in a star and roots every foe
   within 4 blocks. No real blocks break.
 - **Reward.** Your Root fills.
 - **Drawn with.** `DensityArt` ripples, Grasp from Below's fingers, `slab`, Entombed's closing slabs, and Harden's

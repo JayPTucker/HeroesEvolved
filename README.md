@@ -59,7 +59,7 @@ buffets and breaks the sound barrier. Blitz chains from enemy to enemy, Snatch t
 blink, Cyclone runs rings, and Lightspeed streaks through everything on the line. At 80 Momentum you
 vibrate through walls.
 
-See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: a rooted Horse Stance, rocks torn up
+See [Geokinesis](docs/geokinesis.md) for earthbending after Hung Gar: an Earth Stamp that fills your Root, rocks torn up
 and punched (held, a boulder), stone shackles, pillars and walls to stand on and shove, and a disc of
 ground lifted with everyone on it and slammed back down.
 

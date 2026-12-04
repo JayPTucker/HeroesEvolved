@@ -36,23 +36,20 @@ public final class EarthGeometry {
     }
 
     // ------------------------------------------------------------------ Root and stance
-    /** Root gained a tick standing on earth (twice this in Horse Stance, half while moving), and lost a tick in the air. */
+    /** Root gained a tick standing on earth (half while moving), and lost a tick in the air. */
     public static final float ROOT_GAIN = 1 / 40F, ROOT_LOSS = 1 / 10F;
     /** How much harder a fully rooted bender's earth hits. */
     public static final float ROOT_BONUS = .25F;
     /** How far below the feet footing is looked for. */
     public static final double FOOTING_DEPTH = 2.5;
     /**
-     * Setting Horse Stance on earth stamps the ground (Trello, December 2026: the stance "seems entirely useless"): the
-     * lead foot comes down {@code STANCE_STAMP_WINDUP} ticks after the press (the {@code EARTH_STOMP} gesture's stamp,
-     * and the warning ring's fill), shoving every foe within {@code STANCE_STAMP_RADIUS} back for
-     * {@code STANCE_STAMP_DAMAGE} (times Root). Once per {@code STANCE_STAMP_REST} ticks, so toggling can't spam it.
+     * Earth Stamp (G): the lead foot comes down {@code STAMP_WINDUP} ticks after the press (the {@code EARTH_STOMP}
+     * gesture's stamp, and the warning ring's fill), shoving every foe within {@code STAMP_RADIUS} back for
+     * {@code STAMP_DAMAGE} (times Root). Its four-second rest is the action's cooldown.
      */
-    public static final double STANCE_STAMP_RADIUS = 3.5;
-    public static final int STANCE_STAMP_WINDUP = 4, STANCE_STAMP_REST = 80;
-    public static final float STANCE_STAMP_DAMAGE = 2;
-    /** How often the stone greaves of a held stance are re-sent (their piece lasts a little longer). */
-    public static final int STANCE_GREAVES_RESEND = 10;
+    public static final double STAMP_RADIUS = 3.5;
+    public static final int STAMP_WINDUP = 4;
+    public static final float STAMP_DAMAGE = 2;
 
     // ------------------------------------------------------------------ Rock Strike
     /** Where a lifted rock hovers: ahead of the chest. How long it waits to be thrown before it drops. */

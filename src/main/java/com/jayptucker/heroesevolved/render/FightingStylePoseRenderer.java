@@ -180,7 +180,7 @@ public final class FightingStylePoseRenderer {
                 drop = .38F * on;
                 pitch = 4 * on;
             }
-            // Geokinesis's earthbending (Hung Gar): the body sits low in Horse Stance, turns behind its punches, leans over a
+            // Geokinesis's earthbending (Hung Gar): the body sits low and wide, turns behind its punches, leans over a
             // shove or a slam, and rides an Earth Surf side-on.
             // Held level from one move to the next (a ramp from standing bobbed the body at every change).
             case EARTH_STANCE, EARTH_LISTEN, EARTH_LIFT, EARTH_RAISE, EARTH_WALL, EARTH_HEAVE, EARTH_TENT, EARTH_CRUSH -> drop = .1F;

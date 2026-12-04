@@ -373,7 +373,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `phasing_shift` | 1 | 4 + 3.3/s | 0.3s | 4 / 0.3s, Level 1 | Horse Stance toggle; setting it on earth stamps (2 x Root, a 3.5-block shove, every 4 s); holding it drains 3.3 a second (half with Wait and Listen). Shift: Seismic Stomp |
+| 1 | `phasing_shift` | 1 | 10 | 4s | 4 / 0.3s, Level 1 | Earth Stamp: 2 x Root to foes within 3.5 blocks, a shove and a second's slow, and Root filled at once; every 4 s (Trello, December 2026: Horse Stance, a held toggle, was removed). Shift: Seismic Stomp |
 | 2 | `phasing_reach` | 1 | 14 | 2s | 16 / 3s, Level 1 | Rock Strike: lift a stone (6 + tier) or hold for a boulder; the punch is free |
 | 3 | `phasing_embed` | 3 | 19 | 5.75s | 24 / 10s, Level 3 | Earth Shackle: a 3 + tier s hold, 50% more taken; Crush (4 + tier) is free |
 | 4 | `phasing_sink` | 6 | 20 | 3s | 20 / 2s, Level 6 | Pillar (4 + tier and a throw, or a lift for you) or a wall that stops shots and shoves (5 + tier) |

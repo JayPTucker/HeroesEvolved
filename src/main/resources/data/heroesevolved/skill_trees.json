@@ -3257,13 +3257,13 @@
       [
         {
           "name": "Sei Ping Ma",
-          "description": "Your Horse Stance runs deep: Root fills half again as fast, and in stance it never drains, not even in the air.",
+          "description": "Your roots run deep: Root fills half again as fast, and drains only half as fast in the air.",
           "mechanic": "sei_ping_ma",
           "level": 1
         },
         {
           "name": "Stone Skin",
-          "description": "Plates of ground climb onto you and hold Horse Stance for six seconds, free of upkeep, banking the weight of every blow you take. Press again to Rebound: it all comes back out of the ground as a shockwave (wider and harder the more you took, up to 18 damage).",
+          "description": "Plates of ground climb onto you for six seconds: your skin turns to stone, nothing knocks you back, and they bank the weight of every blow you take. Press again to Rebound: it all comes back out of the ground as a shockwave (wider and harder the more you took, up to 18 damage).",
           "energy": 20,
           "cooldown": 300,
           "level": 2,
@@ -3272,7 +3272,7 @@
         },
         {
           "name": "Pile Driver",
-          "description": "In Horse Stance a punch drives a standing enemy knee-deep into the ground for a second and a half (each enemy once every eight seconds), and your shockwaves root the enemies they hit instead of throwing them.",
+          "description": "At a full Root a punch drives a standing enemy knee-deep into the ground for a second and a half (each enemy once every eight seconds), and your shockwaves root the enemies they hit instead of throwing them.",
           "mechanic": "pile_driver",
           "level": 3
         },
@@ -3293,7 +3293,7 @@
         {
           "id": "phasing_long_lock",
           "name": "Set in Stone",
-          "description": "Enemies you hold in the ground can't struggle free, and each blow you land on one in stance holds it a second longer (up to four).",
+          "description": "Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four).",
           "active": false,
           "level": 4,
           "cost": 1,
@@ -3331,7 +3331,7 @@
       [
         {
           "name": "Seismic Sense",
-          "description": "Stand still in Horse Stance and the ground tells you who walks on it: every footstep within 20 blocks shows as a ripple, through walls, once a second.",
+          "description": "Stand still on earth and the ground tells you who walks on it: every footstep within 20 blocks shows as a ripple, through walls, once a second.",
           "mechanic": "seismic_sense",
           "level": 1
         },
@@ -3377,7 +3377,7 @@
         {
           "id": "phasing_untouchable",
           "name": "Wait and Listen",
-          "description": "Horse Stance costs half as much to hold. Stand still in it for a second and a half and you are listening: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds).",
+          "description": "Stand still on earth for a second and a half and you are listening: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds).",
           "active": false,
           "capstone": true,
           "level": 5,
@@ -3411,7 +3411,7 @@
         "id": "phasing_dense_bulwark",
         "role": "defense",
         "name": "Stone Fortress",
-        "description": "Defense Ultimate. Four slabs of rock tear out of the ground and turn round you for 12 seconds. You sink into a free Horse Stance and take half of every blow, shots stop on the slabs, and foes who come close are shackled into the ground. When it ends the slabs are flung outward.",
+        "description": "Defense Ultimate. Four slabs of rock tear out of the ground and turn round you for 12 seconds. Stone plates hold you so nothing knocks you back, you take half of every blow, shots stop on the slabs, and foes who come close are shackled into the ground. When it ends the slabs are flung outward.",
         "energy": 50,
         "cooldown": 2400,
         "cost": 3,

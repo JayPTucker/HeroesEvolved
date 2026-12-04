@@ -29,7 +29,7 @@ import java.util.UUID;
  * A flyer's overload: the shared tornado ({@code speed/TornadoShape}) come down round them, {@link OverloadGeometry#scale}
  * times a Tempest's size, lifting them into its calm eye and wandering the village with them at a walk. Its wall
  * ({@link TornadoWind#storm}) drags things in, whirls them up and throws them out to fall; the eye is still. A runner
- * faster than {@link OverloadGeometry#OUTRUN} goes through the wall untouched, and an earthbender in Horse Stance can't be lifted.
+ * faster than {@link OverloadGeometry#OUTRUN} goes through the wall untouched, and an earthbender planted at a full Root (or braced in stone) can't be lifted.
  * A Tempest or a Cyclone nearby holds it back. The break is Touchdown: it swells to
  * {@link OverloadGeometry#TOUCHDOWN_SCALE} and runs through the village's bell and out the far side.
  */
@@ -210,7 +210,7 @@ final class Supercell implements Weather {
 
     /** Not taken: the storm's own (the same power), anyone moving faster than it grabs, anyone too dense to lift. */
     static boolean spared(Overload o, State s, Entity e) {
-        return Overloads.spared(o, e) || s.fast.contains(e.getUUID()) || DensityService.dense(e);
+        return Overloads.spared(o, e) || s.fast.contains(e.getUUID()) || DensityService.anchored(e);
     }
 
     @Override

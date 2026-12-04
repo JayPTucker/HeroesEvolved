@@ -270,7 +270,7 @@ public enum Piece {
     AMP_DOME(12), AMP_STORM(10), AMP_AWAKEN(30), AMP_BACKLASH(16),
     FINISH_JUICE(30), FINISH_RED_WAVE(28), FINISH_REVERSE(26),
     // Geokinesis's earthbending (phasing/, art in EarthArt). Earth pieces made of a block carry its id in the seed.
-    EARTH_STANCE(16), EARTH_LIFT(14), EARTH_THROW(8), EARTH_SHATTER(16), EARTH_SHACKLE(20), EARTH_CRUSH(14), EARTH_TUNNEL(16),
+    EARTH_STAMP(16), EARTH_LIFT(14), EARTH_THROW(8), EARTH_SHATTER(16), EARTH_SHACKLE(20), EARTH_CRUSH(14), EARTH_TUNNEL(16),
     EARTH_PILLAR(14), EARTH_WALL(14), EARTH_SHOVE(10), EARTH_MOUNTAIN_MARK(15), EARTH_MOUNTAIN(12), EARTH_MOUNTAIN_SLAM(30),
     EARTH_GAUNTLET(16), EARTH_AVALANCHE(20), EARTH_TENT(20), EARTH_SURF(12), EARTH_STOMP(24), EARTH_LISTEN(12), EARTH_CLAW(8),
     EARTH_SLAB(12), EARTH_SPIKES(16), EARTH_SLIDE(14),
@@ -484,11 +484,6 @@ public enum Piece {
     // person found (bound to them, LINK | their power's index). MIMIC_OVERCHARGE: rings closing on both hands (scale the
     // channelled power's index).
     MIMIC_LASH(18), MIMIC_SURGE(30), MIMIC_CALM(34), MIMIC_ABSORB(30), MIMIC_SENSE(44), MIMIC_OVERCHARGE(20),
-    // EARTH_GREAVES: Horse Stance held (bound to the bender, re-sent every EarthGeometry.STANCE_GREAVES_RESEND ticks): stone
-    // of the ground underfoot climbs round each shin and grips the feet. Scale under .2 is the first sending (the stone
-    // climbs up), .2 to .6 the stance ending (it sinks back), otherwise 1 + Root (the seams' glow). It lasts four re-sends,
-    // so a slow server never lets it blink out between them.
-    EARTH_GREAVES(40),
     // HYDRO_POUR: a water bucket poured into a hydrokinetic's reservoir (bound to them): water spills from the main hand,
     // arcs down into the waist and closes round it as a ring, joining the water they carry (HydroService.pour).
     HYDRO_POUR(14);

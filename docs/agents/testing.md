@@ -115,7 +115,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   fresh checkout does. When a test passes alone but fails in the full run, compare the run's config before blaming code.
 <!-- from Telepathy -->
 - **A zombie burns in daylight even with no AI.** `setNoAi` stops the brain, not `Zombie.aiStep`'s sunburn, and
-  the full suite reaches a test at any time of day. Horse Stance's stamp test passed alone and failed in the suite
+  the full suite reaches a test at any time of day. Earth Stamp's test passed alone and failed in the suite
   when its out-of-range zombie caught fire ("a foe beyond the ring is untouched"). Use husks (or a mob that never
   burns) wherever a test asserts exact health.
 - **Tests that wait on a chunk wait for it.** A freshly loaded chunk can take seconds to start entity-ticking while the

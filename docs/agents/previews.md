@@ -362,7 +362,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, Superspeed's awakening photographed from first person (woke, charge, run, gust, home) | `-Ponly=cryokinesis,quake`, `-Psound`, `-Pphotos` |
 | `cryo-preview.init.gradle`, `cryo-skills-preview.init.gradle` | Cryokinesis ice, skating, the six skills; the reworked Glacier Ride from the side (push-off, tuck, gauge, a ram, the leap and its landing, the launch: `cryo-21` to `cryo-29`) | `-PcryoFrom=1185` skips to the Glacier Ride scenes (about a minute) |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
-| `earth-preview.init.gradle` | Geokinesis's earthbending: Horse Stance's stamp (`00`, `00b`) and stone greaves, every key, Tiger and Crane, the tree, the classes, Rock Clap, first person, the Root ring | |
+| `earth-preview.init.gradle` | Geokinesis's earthbending: Earth Stamp's warning, jolt and slabs (`00` to `00c`) and the body after it, every key, Tiger and Crane, the tree, the classes, Rock Clap, first person, the Root ring | |
 | `electro-preview.init.gradle`, `lightning-preview.init.gradle` | Electrokinesis, and its lightning style | |
 | `skill-anim-preview.init.gradle` | Electrokinesis and Superspeed skills | |
 | `flight-preview.init.gradle`, `rework-preview.init.gradle` | Flight maneuvers; Tempest, a standing tornado, Matter Assembly | |

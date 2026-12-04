@@ -1758,7 +1758,7 @@ public final class PowerArmPoses {
     }
 
     /**
-     * Geokinesis's earthbending, after Hung Gar. The feet are always set wide (Horse Stance) and the power comes up from them:
+     * Geokinesis's earthbending, after Hung Gar. The feet are always set wide and low and the power comes up from them:
      * a bridge arm out in front and a fist chambered at the hip; palms rising to lift a stone; a straight punch from the
      * hip; a knee raised and stamped; palms thrust up for a pillar; forearms brought up edge-on for a wall; both palms
      * driven forward; arms straining overhead to hold a mountain up and fists brought down to drop it; a tiger claw raked
@@ -1767,7 +1767,7 @@ public final class PowerArmPoses {
      */
     private static void earthbend(ArmPose pose, ModelPart main, ModelPart off, ModelPart rear, ModelPart lead,
                                   float inward, float aimX, float aimY, float age, float ticks, boolean rightHanded) {
-        // Horse Stance's legs under every earth pose: wide, the lead knee a touch forward. Always fully set (a ramp from
+        // Low, wide legs under every earth pose, the lead knee a touch forward. Always fully set (a ramp from
         // legs-together made every change of move snap the legs shut and open again).
         float wide = 1;
         set(lead, -.12F * wide, 0, inward * .5F * wide);
