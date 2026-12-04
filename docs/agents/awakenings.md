@@ -27,6 +27,14 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   one gold arc out and back per visit every three ticks, `SpeedUltimates.RescueRun.spot` to set people down, a gust
   at the end) and adds a solo mode that cuts down weak threats. A rescue that leaves the ward where the danger is
   must say so with `Rescue.carries() == false`, or `PerilRelease` skips the blast and fall answers.
+- **A borrowed beat borrows its camera too.** `SpeedRelay` copied the Rescue Run but not its `cinema(cam)`, so the
+  awakening played in first person while the Ultimate it imitates is filmed from outside (Trello, December 2026).
+  Any scene can now fly the Ultimate camera: `Ultimates.Cam.of(origin, facing)`, keys, then `send(player, length)`, and
+  `Cam.end(player)` when the scene is cut short. Two paths in a row (`SpeedRelay.charge` while the power charges,
+  `lapCam` from the release) share one frame (`Session.facing`, taken as the charge begins) and the second starts on
+  the first's last key, so they join without a jump; `UltimateCamera` keeps the letterbox shut when a path takes over
+  from one still playing. `PowerIntroService.cancel` sends the end. `RescueGameTests` catches the packets with a real
+  `ServerPlayer` whose connection's `send` records them.
 - **Powers are blocked during an intro.** `PowerRules.canAct` is false while `PowerIntroService.isActive`, so
   `FlightDynamicsService` forgets any burst. Intro movement sends `SkyburstMotionPayload` itself instead.
 - **Each power wakes for the dangers it can answer.** `Danger.Peril` (FIGHT, BLAST, FALL, FIRE, DROWNING, LOW) and

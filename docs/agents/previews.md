@@ -350,7 +350,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
 | `amp-preview.init.gradle` | Power Amplification: Supercharge, Overcharges, the tree, the HUD ring | `-Ponly=boost` (the twenty boosted powers) |
-| `awakening-preview.init.gradle` | every power's awakening and every danger, live | `-Ponly=cryokinesis,quake`, `-Psound` |
+| `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, Superspeed's awakening photographed from first person (woke, charge, run, gust, home) | `-Ponly=cryokinesis,quake`, `-Psound`, `-Pphotos` |
 | `cryo-preview.init.gradle`, `cryo-skills-preview.init.gradle` | Cryokinesis ice, skating, the six skills; the reworked Glacier Ride from the side (push-off, tuck, gauge, a ram, the leap and its landing, the launch: `cryo-21` to `cryo-29`) | `-PcryoFrom=1185` skips to the Glacier Ride scenes (about a minute) |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `earth-preview.init.gradle` | Geokinesis's earthbending: Horse Stance's stamp (`00`, `00b`) and stone greaves, every key, Tiger and Crane, the tree, the classes, Rock Clap, first person, the Root ring | |

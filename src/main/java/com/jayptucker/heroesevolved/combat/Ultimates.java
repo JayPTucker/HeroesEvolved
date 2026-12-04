@@ -390,7 +390,7 @@ public final class Ultimates {
         /** Starts the camera path (only the caster sees it; off in their settings, they keep their own view). */
         public void cinema(Cam cam) {
             cinematic = true;
-            if (player.connection != null) PacketDistributor.sendToPlayer(player, cam.payload(player.getId(), length()));
+            cam.send(player, length());
         }
 
         /** A short hero shot for a Defense or Support Ultimate: the view swings out and round you, then hands back. */
@@ -498,6 +498,9 @@ public final class Ultimates {
             this.side = new Vec3(-facing.z, 0, facing.x);
         }
 
+        /** A path in a frame of your own (where it starts, the flat way it faces), for a scene that isn't an Ultimate. */
+        public static Cam of(Vec3 origin, Vec3 facing) { return new Cam(origin, facing); }
+
         private Vec3 at(double f, double s, double u) { return origin.add(facing.scale(f)).add(side.scale(s)).add(0, u, 0); }
 
         /** The eye at (f, s, u), looking at (lf, ls, lu), from {@code tick}. */
@@ -531,10 +534,24 @@ public final class Ultimates {
             return this;
         }
 
-        UltimateCameraPayload payload(int player, int length) {
+        /** The path as it is sent: keys in order, {@code length} ticks unless {@link #until} said otherwise. */
+        public UltimateCameraPayload payload(int player, int length) {
             List<UltimateCameraPayload.Key> sorted = new ArrayList<>(keys);
             sorted.sort(Comparator.comparingInt(UltimateCameraPayload.Key::tick));
             return new UltimateCameraPayload(player, until < 0 ? length : until, sorted);
+        }
+
+        /**
+         * Plays the path for {@code player} (they alone see it; off in their settings, they keep their own view). A path
+         * sent while another still plays takes over from it with the letterbox kept shut.
+         */
+        public void send(ServerPlayer player, int length) {
+            if (player.connection != null) PacketDistributor.sendToPlayer(player, payload(player.getId(), length));
+        }
+
+        /** Ends whatever path {@code player} is watching: the view comes home. */
+        public static void end(ServerPlayer player) {
+            if (player.connection != null) PacketDistributor.sendToPlayer(player, UltimateCameraPayload.end(player.getId()));
         }
     }
 

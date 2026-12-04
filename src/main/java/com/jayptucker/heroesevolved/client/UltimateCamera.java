@@ -28,12 +28,15 @@ import java.util.List;
  * wherever it goes; one whose eye follows keeps its offset from it. The eye is kept out of blocks by
  * {@link CameraClearance}; a body that is gone (killed mid-move) is replaced by your own, and a shot with nowhere open
  * to stand hands this frame to the ordinary third-person view instead of showing the inside of a wall. Off in the
- * client settings ({@code ultimateCamera}), nothing here happens.
+ * client settings ({@code ultimateCamera}), nothing here happens. Superspeed's awakening plays its paths here too
+ * ({@code intro/SpeedRelay}): one while the power charges, then one for the run, which takes over without opening the bars.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class UltimateCamera {
     private static List<UltimateCameraPayload.Key> keys = List.of();
     private static long start = Long.MIN_VALUE, endsAt = Long.MIN_VALUE;
+    /** When the letterbox began to close: a path that takes over from one still playing keeps it shut. */
+    private static long opened = Long.MIN_VALUE;
     private static int ticks;
     private static CameraType before;
     /** Closer than this to what it looks at, a shot would be inside the body it frames: the ordinary view takes over. */
@@ -50,6 +53,8 @@ public final class UltimateCamera {
             release(mc);
             return;
         }
+        // A path that follows on from one still playing (an awakening's charge, then its run) keeps the bars shut.
+        if (!playing()) opened = mc.level.getGameTime();
         keys = payload.keys();
         ticks = payload.ticks();
         start = mc.level.getGameTime();
@@ -121,7 +126,7 @@ public final class UltimateCamera {
         Minecraft mc = Minecraft.getInstance();
         if (!playing() || mc.level == null) return 0;
         float t = (float) (mc.level.getGameTime() - start) + partial;
-        float in = Mth.clamp(t / 6, 0, 1), out = Mth.clamp((ticks - t) / 6, 0, 1);
+        float in = Mth.clamp((mc.level.getGameTime() - opened + partial) / 6, 0, 1), out = Mth.clamp((ticks - t) / 6, 0, 1);
         float k = Math.min(in, out);
         return k * k * (3 - 2 * k);
     }

@@ -53,6 +53,10 @@ import java.util.stream.Collectors;
  * danger rules wake it: husks wearing them down, a creeper hissing, a forty-block drop, a lava pit, a flooded shaft.
  * A title names the power and the danger. The run ends on Space-Time stopping time for a creeper, and the Odessa vision
  * that follows; the game stays open afterwards. {@code -Ponly=cryokinesis,time_manipulation} keeps some scenes.
+ * <p>
+ * {@code -Pphotos} starts in first person instead and photographs Superspeed's scenes as the awakening plays (into
+ * {@code build/awakening-preview/screenshots/}): the moment it wakes, the charge, the run, the gust and the view back
+ * home, checking the view left the runner's eyes for the Ultimate camera and came back to first person after.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AwakeningPreview {
@@ -111,6 +115,12 @@ public final class AwakeningPreview {
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.awakening"); }
 
+    private static boolean photos() { return Boolean.getBoolean("heroes.preview.awakening.photos"); }
+
+    /** The photograph to take on the next frame, and how many were taken. */
+    private static volatile String pending;
+    private static int taken, asked;
+
     // ------------------------------------------------------------------
     // Client: open a fresh flat world, get the player out of the prologue
     // ------------------------------------------------------------------
@@ -139,7 +149,7 @@ public final class AwakeningPreview {
         ++age;
         if (age == 104) server(mc, com.jayptucker.heroesevolved.story.prologue.PrologueService::skip);
         if (age == 110) {
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.setCameraType(photos() ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
             server(mc, p -> {
                 CryoChamberService.release(p);
@@ -290,6 +300,7 @@ public final class AwakeningPreview {
         }
         if (p.getHealth() < 1.5F) p.setHealth(4);
         if (awokeAt >= 0) {
+            if (photos() && scene.power.equals("superspeed")) film(scene, sceneAge - awokeAt);
             if (scene.power.equals("time_manipulation") && !visionLogged && TimeIntroService.isQueued(p)) {
                 visionLogged = true;
                 log("time started again and the vision is queued");
@@ -302,6 +313,49 @@ public final class AwakeningPreview {
                 ACTORS.stream().filter(a -> a instanceof Mob && !(a instanceof Wolf)).findFirst()
                         .ifPresent(husk -> AwakeningService.recordCombat(wolf, wolf.damageSources().mobAttack((Mob) husk)));
         if (scene.danger == Danger.DROWN) p.setAirSupply(0);
+    }
+
+    /**
+     * Superspeed's awakening, {@code since} server ticks after it woke: still in the eyes as it wakes, outside them while
+     * it charges and runs (the Ultimate camera, letterboxed), and back in them once it is over.
+     */
+    private static void film(Scene scene, int since) {
+        String shot = switch (since) {
+            case 1 -> "1-woke";
+            case 9 -> "2-charge";
+            case 21 -> "3-run";
+            case 29 -> "4-gust";
+            case 70 -> "5-home";
+            default -> null;
+        };
+        if (shot == null) return;
+        String name = "awakening-superspeed-" + scene.danger.name().toLowerCase() + "-" + shot + ".png";
+        asked++;
+        Minecraft.getInstance().execute(() -> {
+            var mc = Minecraft.getInstance();
+            boolean outside = com.jayptucker.heroesevolved.client.UltimateCamera.playing() && !mc.options.getCameraType().isFirstPerson();
+            switch (since) {
+                case 9, 21, 29 -> PreviewQuiet.check("AWAKENING", outside, scene.danger + " " + shot + ": the view is outside the runner");
+                case 70 -> PreviewQuiet.check("AWAKENING", !outside && mc.options.getCameraType() == CameraType.FIRST_PERSON,
+                        scene.danger + " " + shot + ": back in first person");
+                default -> { }
+            }
+            pending = name;
+        });
+    }
+
+    @SubscribeEvent public static void render(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        String name = pending;
+        if (name == null) return;
+        pending = null;
+        var mc = Minecraft.getInstance();
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            var path = mc.gameDirectory.toPath().resolve("screenshots").resolve(name);
+            java.nio.file.Files.createDirectories(path.getParent());
+            image.writeToFile(path);
+            taken++;
+            log("photographed " + name);
+        } catch (Exception ex) { PreviewQuiet.report("AWAKENING FAIL screenshot " + ex); }
     }
 
     private static Mob mob(ServerLevel world, EntityType<? extends Mob> type, Vec3 at) {
@@ -333,7 +387,10 @@ public final class AwakeningPreview {
         title(p, Component.literal("That's every awakening").withStyle(ChatFormatting.GOLD),
                 Component.literal("Closing in five seconds").withStyle(ChatFormatting.GRAY));
         log("all scenes done");
-        Minecraft.getInstance().execute(() -> closing = 100);
+        Minecraft.getInstance().execute(() -> {
+            if (photos()) PreviewQuiet.check("AWAKENING", taken == asked && asked > 0, "every photograph taken (" + taken + " of " + asked + ")");
+            closing = 100;
+        });
     }
 
     private static void title(ServerPlayer p, Component title, Component subtitle) {

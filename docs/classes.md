@@ -24,7 +24,7 @@ An Ultimate is rare: it costs a lot of stamina and waits a long time before you 
 
 An Offense Ultimate needs a foe in front of you, in sight; with nobody there, it is refused and costs nothing. Nothing else can be cast while an Ultimate plays. Dying, logging out, changing dimension or having your power dampened ends it at once: a held foe is let go and gets its mind back, and you are never left inside a wall.
 
-You can turn the cinematic camera off under **Settings** in the hero menu (**Ultimate camera: Your own eyes**); the scene still plays, seen from your own eyes.
+You can turn the cinematic camera off under **Settings** in the hero menu (**Ultimate camera: Your own eyes**); the scene still plays, seen from your own eyes. The same setting covers Superspeed's awakening, which is filmed the way its Rescue Run is ([power-intros.md](power-intros.md#rescues)).
 
 ## Every Ultimate
 

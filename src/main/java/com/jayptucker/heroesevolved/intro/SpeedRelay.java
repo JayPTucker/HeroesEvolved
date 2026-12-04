@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.intro;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -40,6 +41,12 @@ import java.util.List;
  * </ul>
  * Either way the runner stops in a gust that throws anyone close back, and everyone it touched (the runner too) gets
  * "How Did I Get Here?".
+ * <p>
+ * The runner watches it from outside, the way the Ultimate's camera shows it (Trello, December 2026: it played in first
+ * person). While the power charges ({@link #charge}) the view swings from over their shoulder round to their side; when
+ * it releases, the run's own path takes over from there, rises high behind them to watch the lap, and comes down to
+ * the gust they stop in before it hands back ({@link #lapCam}). Both are paths in one frame, where the runner stood and
+ * the flat way they faced as it began, so the second starts exactly where the first ends.
  */
 final class SpeedRelay implements PowerIntroService.Rescue {
     /** Ticks between one friend (or foe) and the next, and before the first. */
@@ -50,6 +57,10 @@ final class SpeedRelay implements PowerIntroService.Rescue {
     /** Threats with less health than this are cut down; tougher ones take {@link #BLOW} and are thrown. */
     static final float LETHAL = 50, BLOW = 10;
     static final ResourceLocation ADVANCEMENT = ResourceLocation.fromNamespaceAndPath("heroesevolved", "how_did_i_get_here");
+    /** Ticks the charge's view holds past the release (the run's path takes over well before), and the run's past the gust. */
+    static final int CHARGE_HOLD = 12, LINGER = 12;
+    /** The view at the end of the charge, where the run's path begins: in the frame, back, right, up, and the height it looks at. */
+    static final double SIDE_BACK = 1.2, SIDE_RIGHT = 3.4, SIDE_UP = 1.6, SIDE_LOOK = 1.15;
 
     private final ServerPlayer runner;
     private final LivingEntity ward;
@@ -60,13 +71,15 @@ final class SpeedRelay implements PowerIntroService.Rescue {
     private int age;
     private boolean done;
 
-    SpeedRelay(ServerPlayer runner, LivingEntity ward) {
+    SpeedRelay(ServerPlayer runner, LivingEntity ward) { this(runner, ward, null); }
+
+    /** {@code facing} is the frame the charge's view was in (from {@link #charge}), or null to take the runner's look now. */
+    SpeedRelay(ServerPlayer runner, LivingEntity ward, Vec3 facing) {
         this.runner = runner;
         this.ward = ward;
         this.level = runner.serverLevel();
         this.origin = runner.position();
-        Vec3 look = runner.getLookAngle().multiply(1, 0, 1);
-        this.facing = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
+        this.facing = facing != null ? facing : facing(runner);
         // An ally going down is fetched first, then any other ally near. The owner's own danger (or a grant) runs the
         // lap through the threats instead.
         if (ward != runner && ward.isAlive()) {
@@ -89,6 +102,7 @@ final class SpeedRelay implements PowerIntroService.Rescue {
                 threat.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
         }
         ScreenTintPayload.send(runner, 0x40FFBE45, 30, ScreenTintPayload.Style.VIGNETTE);
+        lapCam(origin, this.facing, (alone ? threats : allies).size(), alone).send(runner, 0);
         ArmPosePayload.show(runner, ArmPose.SPEED_ESCORT, 10);
         hide(true);
         AbilityEffects.send(level, Kind.SPEED_ZIP, origin, origin, 1);
@@ -99,6 +113,48 @@ final class SpeedRelay implements PowerIntroService.Rescue {
         level.playSound(null, runner.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, .6F, 1.7F);
         level.playSound(null, runner.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 1.4F);
     }
+
+    /** The flat way the runner faces (their look, or south if they look straight up or down). */
+    static Vec3 facing(ServerPlayer runner) {
+        Vec3 look = runner.getLookAngle().multiply(1, 0, 1);
+        return look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
+    }
+
+    /**
+     * The power is charging ({@code ticks} until it releases): the runner's view leaves their eyes for a path that swings
+     * from over their shoulder round to their side. Returns the frame's facing, which the run keeps.
+     */
+    static Vec3 charge(ServerPlayer runner, int ticks) {
+        Vec3 facing = facing(runner);
+        chargeCam(runner.position(), facing, ticks).send(runner, ticks + CHARGE_HOLD);
+        return facing;
+    }
+
+    /** The charge's path: over the shoulder (where the Rescue Run's begins), round to the runner's side by the release. */
+    static Ultimates.Cam chargeCam(Vec3 origin, Vec3 facing, int ticks) {
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, -3, 1.6, 2, 0, 0, 1.2)
+                .key(ticks, -SIDE_BACK, SIDE_RIGHT, SIDE_UP, 0, 0, SIDE_LOOK);
+    }
+
+    /** The tick of the run its gust comes at, after {@code visits} friends fetched or foes struck. */
+    static int gustTick(int visits) { return START + visits * STEP + 2; }
+
+    /**
+     * The run's path, from where the charge's ended: up high behind the runner while the lap goes out (higher for
+     * allies up to {@link #RANGE} away than for threats close by), down to the gust, and home {@link #LINGER} ticks after.
+     */
+    static Ultimates.Cam lapCam(Vec3 origin, Vec3 facing, int visits, boolean alone) {
+        int gust = gustTick(visits), rise = Mth.clamp(gust - 2, 5, 12);
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, -SIDE_BACK, SIDE_RIGHT, SIDE_UP, 0, 0, SIDE_LOOK)
+                .key(rise, alone ? -7 : -8, 0, alone ? 10 : 16, alone ? 3 : 2, 0, 0)
+                .key(gust + 4, -5.5, 2.5, 3.5, 0, 0, 1)
+                .until(gust + LINGER);
+    }
+
+    /** The awakening was cut short: the runner's view comes home now. */
+    static void cut(ServerPlayer runner) { Ultimates.Cam.end(runner); }
 
     /** Who it fetched (allies) or ran through (threats), for tests. */
     List<LivingEntity> allies() { return allies; }

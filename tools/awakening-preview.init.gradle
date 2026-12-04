@@ -1,5 +1,6 @@
 // A live run through every power's awakening and the dangers each one answers (uitest/AwakeningPreview), to watch.
-// -Ponly=cryokinesis,time_manipulation keeps some powers; -Psound turns the game's sound back on.
+// -Ponly=cryokinesis,time_manipulation keeps some powers; -Psound turns the game's sound back on; -Pphotos starts in
+// first person and photographs Superspeed's awakening into build/awakening-preview/screenshots/ (with -Ponly=superspeed).
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -17,6 +18,7 @@ allprojects {
                         systemProperty('heroes.preview.awakening', 'true')
                         if (project.hasProperty('only')) systemProperty('heroes.preview.awakening.only', project.property('only'))
                         if (project.hasProperty('sound')) systemProperty('heroes.preview.sound', 'true')
+                        if (project.hasProperty('photos')) systemProperty('heroes.preview.awakening.photos', 'true')
                     }
                 }
             }

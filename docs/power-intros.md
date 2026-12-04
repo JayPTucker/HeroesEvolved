@@ -115,6 +115,14 @@ anyone close back (`intro/SpeedRelay`):
 - The runner gets ten seconds of Speed III. The runner, and every player it fetched, get
   the advancement **How Did I Get Here?**
 
+The speedster watches it from outside, as their Rescue Run is shown. As the power charges,
+the view leaves their eyes for a spot over their shoulder and swings round to their side
+while letterbox bars close in. When it releases, the view rises high behind them to watch
+the arcs go out and come back. It comes down to the gust they stop in, then hands back to
+their own view. If the awakening is cut short (they die, log out or lose the power), the
+view comes straight home. **Ultimate camera: Your own eyes** in the hero menu's Settings
+turns this off too.
+
 **Flight** answers allies up to 64 blocks away, and only out under open sky: the owner
 must have no solid block above them (leaves don't count), and so must the ward. In a
 cave, the power strains toward the sky (an action-bar line) and stays asleep; a grant
@@ -219,7 +227,8 @@ powershell -File tools/verify-effect-geometry.ps1
 ```
 
 The isolated server suite includes the dangers (`PerilGameTests`: a creeper about to blow stops time and holds its fuse, Space-Time answers a player under two hearts that regeneration ignores, a telekinetic catches a deadly fall that electrokinesis ignores, a cryokinetic turns the lava round a burning ally to obsidian), the rescues (`RescueGameTests`: a speedster
-running an ally out, a flyer carrying one into the sky, Flight staying asleep under a
+running an ally out, a speedster watching their own awakening from outside (the charge's camera path, then the
+run's, starting where the first ends and staying on the gust) and the view coming home when it is cut short, a flyer carrying one into the sky, Flight staying asleep under a
 roof, and allies out of reach or still standing going unanswered), first-grant and dormant-unlock routing,
 duplicate callback handling, Quake charge timing, actual stone destruction,
 radius limits, bedrock, footing, canceled block breaks, persisted history,

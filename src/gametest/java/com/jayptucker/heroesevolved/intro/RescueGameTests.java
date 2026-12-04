@@ -14,6 +14,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import com.jayptucker.heroesevolved.network.UltimateCameraPayload;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -31,6 +33,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** Awakenings answer danger to their owner or a nearby ally, and the release saves whoever was going down. */
@@ -50,14 +54,20 @@ public final class RescueGameTests {
     /** The one being carried must be a real ServerPlayer: a FakePlayer refuses to ride anything. */
     private static ServerPlayer carriable(GameTestHelper helper, String name, int x) { return carriable(helper, name, x, 6); }
 
-    private static ServerPlayer carriable(GameTestHelper helper, String name, int x, int z) {
+    private static ServerPlayer carriable(GameTestHelper helper, String name, int x, int z) { return carriable(helper, name, x, z, null); }
+
+    /** A real ServerPlayer whose camera paths sent to it land in {@code paths} (when not null). */
+    private static ServerPlayer carriable(GameTestHelper helper, String name, int x, int z, List<UltimateCameraPayload> paths) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), name);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, ClientInformation.createDefault());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         player.connection = new ServerGamePacketListenerImpl(player.getServer(), connection, player,
                 CommonListenerCookie.createInitial(profile, false)) {
-            @Override public void send(Packet<?> packet) {}
+            @Override public void send(Packet<?> packet) {
+                if (paths != null && packet instanceof ClientboundCustomPayloadPacket custom
+                        && custom.payload() instanceof UltimateCameraPayload path) paths.add(path);
+            }
         };
         try {
             Field grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
@@ -127,6 +137,84 @@ public final class RescueGameTests {
                         "The fetched ally gets How Did I Get Here?");
                 helper.succeed();
             } finally { zombie.discard(); remove(runner, ally); }
+        });
+    }
+
+    /** The speedster awakens fighting alone, two husks on them; returns the runner, whose camera paths land in {@code paths}. */
+    private static ServerPlayer endangered(GameTestHelper helper, List<UltimateCameraPayload> paths, List<Zombie> husks) {
+        ServerPlayer runner = carriable(helper, "runner", 5, 6, paths);
+        husks.add(attacker(helper, runner, 3, 1));
+        husks.add(attacker(helper, runner, -3, 2));
+        runner.setYRot(0);
+        runner.setXRot(0);
+        helper.assertTrue(PlayerAbilityService.assignDormantAbility(runner, ModAbilities.SUPERSPEED_ID), "Dormant speed assigned");
+        runner.setHealth(6);
+        DamageSource blow = runner.damageSources().mobAttack(husks.getFirst());
+        AwakeningService.recordCombat(runner, blow);
+        AwakeningService.interceptDamage(runner, blow, 20);
+        helper.assertTrue(!AwakeningService.hasDormantPower(runner) && PowerIntroService.isActive(runner),
+                "Losing the fight wakes the speedster");
+        return runner;
+    }
+
+    /**
+     * Trello, December 2026: the speedster's awakening played in first person. The runner watches it from outside: a
+     * path while it charges, then the run's, which begins exactly where the first ends, rises high behind them and
+     * stays on the gust they stop in before it hands back.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "RescueGameTests.speedster_camera")
+    public static void aSpeedsterWatchesTheirAwakeningFromOutside(GameTestHelper helper) {
+        List<UltimateCameraPayload> paths = new ArrayList<>();
+        List<Zombie> husks = new ArrayList<>();
+        ServerPlayer runner;
+        try { runner = endangered(helper, paths, husks); }
+        catch (RuntimeException failure) { husks.forEach(Entity::discard); throw failure; }
+        Vec3 stood = runner.position(), facing = new Vec3(0, 0, 1);
+        helper.runAfterDelay(6, () -> {
+            try {
+                helper.assertTrue(paths.size() == 1 && paths.getFirst().ticks() > 0, "The charge leaves the runner's eyes at once ("
+                        + paths.size() + " paths)");
+                UltimateCameraPayload charge = paths.getFirst();
+                Vec3 first = charge.keys().getFirst().eye();
+                helper.assertTrue(first.subtract(stood).dot(facing) < -1 && first.distanceTo(runner.getEyePosition()) > 2,
+                        "It starts behind the runner, outside their head (" + first.subtract(stood) + ")");
+                helper.assertTrue(charge.ticks() > 16, "The charge's view is still playing when the power releases");
+            } catch (RuntimeException failure) { husks.forEach(Entity::discard); remove(runner); throw failure; }
+        });
+        helper.runAfterDelay(70, () -> {
+            try {
+                helper.assertTrue(!PowerIntroService.isActive(runner), "The awakening is over");
+                helper.assertTrue(paths.size() == 2, "The run plays its own path after the charge's (" + paths.size() + " paths)");
+                UltimateCameraPayload charge = paths.get(0), lap = paths.get(1);
+                var end = charge.keys().getLast();
+                var start = lap.keys().getFirst();
+                helper.assertTrue(start.tick() == 0 && start.eye().distanceTo(end.eye()) < 1e-6 && start.look().distanceTo(end.look()) < 1e-6,
+                        "The run's path begins exactly where the charge's ended");
+                helper.assertTrue(lap.keys().stream().anyMatch(k -> k.eye().y - stood.y >= 10 && k.eye().subtract(stood).dot(facing) < 0),
+                        "The view rises high behind the runner to watch the lap");
+                helper.assertTrue(lap.ticks() >= SpeedRelay.gustTick(2) + 4, "The view stays on the gust they stop in ("
+                        + lap.ticks() + " ticks)");
+                helper.assertTrue(husks.stream().noneMatch(Zombie::isAlive), "The lap still cuts both husks down");
+                helper.succeed();
+            } finally { husks.forEach(Entity::discard); remove(runner); }
+        });
+    }
+
+    /** An awakening cut short (here, the power taken away while it charges) sends the speedster's view home at once. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "RescueGameTests.speedster_cut")
+    public static void aSpeedsterAwakeningCutShortBringsTheViewHome(GameTestHelper helper) {
+        List<UltimateCameraPayload> paths = new ArrayList<>();
+        List<Zombie> husks = new ArrayList<>();
+        ServerPlayer runner;
+        try { runner = endangered(helper, paths, husks); }
+        catch (RuntimeException failure) { husks.forEach(Entity::discard); throw failure; }
+        helper.runAfterDelay(6, () -> {
+            try {
+                helper.assertTrue(paths.size() == 1 && paths.getFirst().ticks() > 0, "The charge's view is playing");
+                PowerIntroService.cancel(runner);
+                helper.assertTrue(paths.size() == 2 && paths.getLast().ticks() == 0, "Cutting it short ends the view at once");
+                helper.succeed();
+            } finally { husks.forEach(Entity::discard); remove(runner); }
         });
     }
 
