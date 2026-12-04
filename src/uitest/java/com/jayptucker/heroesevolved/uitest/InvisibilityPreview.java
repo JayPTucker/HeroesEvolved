@@ -344,11 +344,27 @@ public final class InvisibilityPreview {
             case 870 -> shot("19-bridge-diagonal-form");
             case 874 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1236, GROUND + 5, 14), new Vec3(1245, GROUND + 4, 5));
             case 878 -> shot("19-bridge-diagonal-stairs");
+            // The other side's stepped edge: each outer block shows its own side, not a corner cut away (Trello).
+            case 879 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1254, GROUND + 6, -6), new Vec3(1244, GROUND + 5, 4));
+            case 881 -> shot("19-bridge-diagonal-stairs-far-side");
             case 882 -> { com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null); look(mc, -45, 20); mc.options.keyUp.setDown(true); }
             case 916 -> mc.options.keyUp.setDown(false);
             case 918 -> shot("19-bridge-diagonal-walked");
             case 922 -> server(mc, p -> System.out.println("FORCE_DIAGONAL climbed=" + (p.getY() - GROUND)));
-            case 930 -> PreviewQuiet.quit();
+            // A level diagonal bridge off a pillar, from both sides: its zigzag edges are solid block sides.
+            case 924 -> server(mc, p -> {
+                ForceFieldService.forget(p);
+                for (int y = 0; y < 5; y++) p.serverLevel().setBlockAndUpdate(BlockPos.containing(1290.5, GROUND + y, .5), Blocks.STONE.defaultBlockState());
+                p.teleportTo(p.serverLevel(), 1290.5, GROUND + 5, .5, -45, 0);
+            });
+            case 928 -> look(mc, -45, 0);
+            case 932 -> server(mc, ForceFieldService::bridge);
+            case 936 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1287, GROUND + 8, 13), new Vec3(1295, GROUND + 4.5, 5));
+            case 940 -> shot("19-bridge-diagonal-level");
+            case 942 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1303, GROUND + 8, -3), new Vec3(1295, GROUND + 4.5, 5));
+            case 946 -> shot("19-bridge-diagonal-level-far-side");
+            case 948 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+            case 956 -> PreviewQuiet.quit();
             default -> { }
         }
     }

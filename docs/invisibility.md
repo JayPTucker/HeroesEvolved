@@ -119,7 +119,7 @@ halo, `B6A2FF` violet sheen, `1E2A44` stress cracks (drawn with normal blending)
   behind it and a wake of pressure rings.
 - **Force Bridge and Force Barrier**: a bright seam runs along the span (or rises up the wall) and leaves the
   faceted panes behind; rails glow along the bridge's edges and risers mark each step (on a diagonal, every cell's
-  top is its own pane and the rails follow its stepped edges). The panes are exactly the solid cells (temporary
+  top is its own pane, each outer cell shows its own side down the stepped edges, and the rails follow them). The panes are exactly the solid cells (temporary
   `minecraft:barrier` blocks, which are invisible on their own).
 - **Bubble**: a geodesic cage with a violet sheen closes round the foe and turns slowly; a shelter is larger,
   paler and without the sheen. **Crush**: the cage shrinks to a third of its size as dark stress cracks spread

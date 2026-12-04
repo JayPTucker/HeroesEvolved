@@ -42,6 +42,14 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   can't be walked. The piece's target is one step past the end (`bridgeEnd`/`bridgeSpan`), so even a one-step span
   says its heading; the art draws a diagonal cell by cell (`ForceArt.diagonalSteps`). The game test walks every
   heading at ±45 and ±60 degrees and checks the band is connected and walkable.
+- **A shape drawn cell by cell needs every open face, not only its top.** The diagonal bridge first drew each cell's
+  top, risers to lower neighbours and a rail on open edges; its zigzag outer faces were left open, so seen from the
+  side every step looked like a block with a corner cut away and the riser behind showed through (Trello, December
+  2026). `diagonalSteps` now draws each face with no bridge beside it as the block's whole side, but only when it
+  faces the camera (`n.dot(c.camera() - point on the face) > 0`): the fills are additive, and with both sides drawn
+  the near side, the far side and the risers between stacked to plain white against the sky. Photograph a shape like
+  this from both sides (`19-bridge-diagonal-stairs-far-side`, `19-bridge-diagonal-level-far-side`): a camera on one
+  side only sees half its open faces.
 - **Solid constructs that are drawn, not textured.** Force Bridges and Barriers are temporary `minecraft:barrier`
   blocks placed with `cryo/TemporaryBlocks.place` (so they restore after a crash) and removed with
   `TemporaryBlocks.restore`, which skips the ice-melt particles. The client draws the panes from the same

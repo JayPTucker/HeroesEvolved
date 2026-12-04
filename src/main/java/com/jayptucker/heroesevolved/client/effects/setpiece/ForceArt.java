@@ -317,9 +317,12 @@ final class ForceArt {
     }
 
     /**
-     * A diagonal bridge, cell by cell, exactly as the server laid it: each cell's top is a pane, a riser fills the
-     * face down to a lower neighbour, and a rail runs along every top edge with no bridge beside it, so its stepped
-     * edges read as the solid cells' own.
+     * A diagonal bridge, cell by cell, exactly as the server laid it (a barrier block in each): each cell's top is a
+     * pane, a riser fills the face down to a lower neighbour, and every face with no bridge beside it is drawn as the
+     * block's own side, its whole height, with a rail along its top edge, so the stepped edges read as solid cells.
+     * Those sides were once left open, only a rail on top, and every step's outer corner looked cut away (Trello,
+     * December 2026). A side is drawn only from the side it faces: seen across the band, the near sides, the far sides
+     * and the risers between lined up, and their additive fills stacked to plain white against the sky.
      */
     private static void diagonalSteps(Canvas c, Span s, float alpha, float shown) {
         java.util.Map<Long, Integer> tops = new java.util.HashMap<>();
@@ -338,6 +341,9 @@ final class ForceArt {
                     Vec3 start = new Vec3(cell.getX() + .5, top, cell.getZ() + .5).add(n.scale(.5)).subtract(edge.scale(.5));
                     Integer beside = tops.get(BlockPos.asLong(cell.getX() + face.getStepX(), 0, cell.getZ() + face.getStepZ()));
                     if (beside == null) {
+                        double bottom = cell.getY() + .01;
+                        if (n.dot(c.camera().subtract(start)) > 0)
+                            pane(c, new Vec3(start.x, bottom, start.z), edge, new Vec3(0, top - bottom, 0), k * 0.6F, 0.55F, false);
                         if (c.glow()) line3(c, new Vec3[] {start, start.add(edge)}, 0.04F, k);
                     } else if (beside < cell.getY() + 1) {
                         double low = beside + .01;
