@@ -91,6 +91,11 @@ public final class PreviewQuiet {
      * What every run is checked for, whatever its driver checks itself: no crash report written during the run, at least
      * one photograph, and not too many blank ones (a black or one-colour frame is the dark, the void or an unloaded sky).
      */
+    private static boolean photographs = true;
+
+    /** For a run that only measures (MotionLint): the audit then doesn't ask for photographs. */
+    public static void numbersOnly() { photographs = false; }
+
     static java.util.List<String> audit(java.nio.file.Path game) {
         java.util.List<String> lines = new java.util.ArrayList<>();
         try (var crashes = java.nio.file.Files.exists(game.resolve("crash-reports"))
@@ -107,6 +112,10 @@ public final class PreviewQuiet {
             } catch (java.io.IOException e) {
                 lines.add("PREVIEW_AUDIT could not read screenshots: " + e);
             }
+        }
+        if (taken.isEmpty() && !photographs) {
+            lines.add("PREVIEW_AUDIT PASS a run of numbers only, with no photographs");
+            return lines;
         }
         if (taken.isEmpty()) {
             lines.add("PREVIEW_AUDIT FAIL no photographs were written to " + shots);

@@ -41,12 +41,24 @@ done in one pass on this path, is the cost to expect.
 Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prints it (`regeneration`, `telekinesis`),
 `<pkg>` its package (`regeneration`, `telekinesis`) and `<P>_` its gesture prefix (`REGEN_`, `KINETIC_`).
 
-1. **Shoot "before", in the background, before reading any code:**
+0. **Work in a git worktree of your own** (Claude: the `EnterWorktree` tool; others: `git worktree add
+   ../he-<pkg> -b motion-<pkg>`), never in the shared checkout. Other sessions edit the shared checkout, and their
+   half-finished code has broken the compile in the middle of a reshoot (Cryokinesis waited on the Last Day's). Your
+   branch holds only your rework; the user merges it. Every command below runs in the worktree, whose `build/` is its
+   own; the first Gradle run there compiles everything once (a few minutes).
+1. **Get "before".** It is usually shot already: `tools/motion-befores.sh` shoots every unfinished power's strips in
+   one background run from a clean checkout (re-run it after a merge that changed gestures). If
+   `build/motion-preview/screenshots/<pkg>-before` and `<pkg>-before-first` exist in the **main checkout**, copy both
+   folders and `build/motion-strips-<pkg>-before.log` into the same places in your worktree, and the step-7 gate is
+   already met. Otherwise shoot them, in the background, before reading any code:
    `sh tools/motion-strips.sh <pkg>-before $(py -3 tools/pose-audit.py --strip-list <power>)`. That is every gesture
    the power shows (its own, the shared poses it borrows, its awakening), standing and in first person, about 5
    minutes. Read and design while it runs, but **run no patch and no `compileJava` until
    `grep -c "=== first exit" build/motion-strips-<pkg>-before.log` prints 1**: the run compiles the code twice, and a
-   patch landing before the second compile photographs the new arms as "before" (step 7 repeats this gate).
+   patch landing before the second compile photographs the new arms as "before" (step 7 repeats this gate). Also run
+   `py -3 tools/motion-lint.py --power <power>` (the numbers from the last whole-mod lint, if
+   `build/motion-preview/lint/all.csv` exists): every CHECK it prints is a known fault in today's motion for the
+   rework to fix.
 2. **List the job:** `py -3 tools/pose-audit.py --powers <power>`. Every line under "arms only" and "whole body only",
    and a "counter shows no gesture", is work; nothing else is. Then find where each is shown:
    `grep -rn "ArmPose\.\(<P>_\|STYLE_\|ARMS_\|TWO_HANDS\|GROUND\|TEMPLE\|ONE_HAND\)" src/main/java --include=*.java | grep -v "client/\|motion/\|ability/ArmPose"`
@@ -86,17 +98,27 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
    starts its arm at −0.8), `FirstPersonArmGeometry` the same way, the call sites, the `Spec`. Anchor each edit on a
    method signature or comment; a line like `float side = …` repeats and is refused. Then
    `./gradlew compileJava -q` and `py -3 tools/pose-audit.py --check`.
-8. **Check before photographing:** arms raised to the front spread with **`yRot`**, never `zRot` (this exact trap hit
-   Quake's shell, Sonic's Crescendo and Regeneration's Payback); fists meant to reach the ground use the fold and stance
-   in shapes.md; first-person poses go through `py -3 tools/first-person-aim.py --file poses.txt`; hands leaving the
-   first-person view use shapes.md's "gone" rows. On the server, show the gesture before sending its effect.
+8. **Check with numbers before photographing:** `sh tools/motion-lint.sh <power>` (about 2 minutes, no photographs:
+   the game steps every gesture at every quarter tick and `tools/motion-lint.py` checks the hands). It flags a hand up
+   behind the back (`behind`), a hand through the floor (`ground`), hands crossed in front of the face (`face`), a
+   first-person arm that sits as a sliver at the edge for 2 ticks or more (`sliver`), and first-person arms covering
+   over 55% of the view for 2 ticks or more (`fills`). **Fix every CHECK before shooting "after".** A flagged shape
+   that is meant (a superhero landing's arm flung up behind) goes in `tools/motion-lint-expected.txt` with its reason,
+   and only after you have looked at that strip. The script runs again on the saved numbers in a second
+   (`py -3 tools/motion-lint.py --power <power>`, or gesture names), so change a rule's threshold without the game.
+   Also: arms raised to the front spread with **`yRot`**, never `zRot` (this exact trap hit Quake's shell, Sonic's
+   Crescendo and Regeneration's Payback); fists meant to reach the ground use the fold and stance in shapes.md;
+   first-person poses go through `py -3 tools/first-person-aim.py --file poses.txt`; hands leaving the first-person
+   view use shapes.md's "gone" rows. On the server, show the gesture before sending its effect.
 9. **Shoot "after" and look at all of it:**
    `sh tools/motion-strips.sh <pkg>-after <P>_` (plus any renamed or new names without the prefix), then
    `sh tools/motion-strips.sh <pkg>-long <P>_AWAKEN -- -Pticks=<A+30> -Pages=-1,<.15A>,<.4A>,<.7A>,<A-4>,<A+.75>,<A+2>,<A+3.5>,<A+8>,<A+16>,<A+28>`
    with `A` = `AWAKENED` (and the same for any held move), and `MOTION_ONLY=standing … -- -Plook=crouch` for moves that
    reach the ground. Make sheets with
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\motion-sheets.ps1 -Label <pkg>-after` (and
-   `-Label <pkg>-after-first`) and **read every sheet**. For each strip check, in this order: the hips move before the
+   `-Label <pkg>-after-first`) and **read every sheet**. Sheets are half size, four strips each, which is enough to
+   judge a silhouette; read at full size (`-Scale 1 -Only name,name`) only the strips the lint flagged or that look
+   wrong at half size. For each strip check, in this order: the hips move before the
    arm; the feet touch the ground in every standing frame; arms that should open, open; nothing passes through the head
    or chest; the last frame matches standing (it blends back); in first person, no hand fills the middle and no sliver
    sits at an edge. Fix, reshoot only what changed (`… <pkg>-fix NAME NAME`), and look again.
@@ -118,6 +140,8 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
     families, the beat constants, what was renamed, what the counter and awakening do now, anything that read wrong
     and why); "Where it stands" below (counts from `py -3 tools/pose-audit.py`); the "Finished on the rig" line in
     power-movement.md; shapes.md if a new kind of move was added; and this list if a step cost more than it should have.
+    Remove the power from the list in `tools/motion-befores.sh`, and `sh tools/motion-lint.sh <power>` must end with
+    "0 to look at". Commit on your worktree's branch only when the user asks, and tell them the branch to merge.
 
 ## Where it stands (update this when it changes)
 
