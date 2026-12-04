@@ -11,8 +11,8 @@ import java.util.Map;
  * Geokinesis, reworked as earthbending after Hung Gar (the registry id stays {@code phasing} so saved worlds keep the
  * power, and the action ids stay so loadouts and the balance table still match).
  * <ul>
- *   <li>Level 1, Horse Stance: drop low and set your feet (no knockback, stone skin, heavy fists, Root fills twice as
- *   fast); held, it costs stamina. With Shift, Seismic Stomp: every footstep within 24 blocks, through walls.</li>
+ *   <li>Level 1, Earth Stamp: the ground jolts out round you (a shove, a second's slow, a little damage) and Root fills
+ *   at once; every four seconds. With Shift, Seismic Stomp: every footstep within 24 blocks, through walls.</li>
  *   <li>Level 1, Rock Strike: a stomp tears a stone out of the ground (hold for a boulder); press again to punch it at
  *   what you look at. Free.</li>
  *   <li>Level 3, Earth Shackle: stone climbs a foe's legs and holds them. Press again for Crush (free).</li>
@@ -23,9 +23,9 @@ import java.util.Map;
  */
 public final class PhasingAbility implements Ability {
     private static final Map<AbilitySlot, AbilityAction> ACTIONS = Map.of(
-            // While tunnelling, the stance key surfaces you, free.
-            AbilitySlot.PRIMARY, SimpleAction.builder("phasing_shift", 1).cost(() -> 4, () -> 6)
-                    .activate(c -> DensityService.stanceKey(c.player(), c.modifierHeld()))
+            // While tunnelling, the stamp key surfaces you, free.
+            AbilitySlot.PRIMARY, SimpleAction.builder("phasing_shift", 1).cost(() -> 10, () -> 80)
+                    .activate(c -> DensityService.stampKey(c.player(), c.modifierHeld()))
                     .followUp(c -> DensityService.sinking(c.player()) && DensityService.surface(c.player(), true)).build(),
             // The punch that throws a lifted rock is free and ignores the cooldown; while tunnelling, Grasp from Below.
             AbilitySlot.SECONDARY, SimpleAction.builder("phasing_reach", 1).cost(() -> 16, () -> 60)

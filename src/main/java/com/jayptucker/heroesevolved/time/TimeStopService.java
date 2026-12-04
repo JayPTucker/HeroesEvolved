@@ -219,10 +219,7 @@ public final class TimeStopService {
         playTemporalCue(level, player.position(), player);
 
         UUID companion = carryCompanion ? level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                player.getBoundingBox().inflate(1), e -> e != player && e.isAlive() && !e.isSpectator()
-                        && !(e instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
-                        && !TemporalEntityEchoService.isReplaying(e)
-                        && (!(e instanceof ServerPlayer other) || player.isAlliedTo(other) || other.isShiftKeyDown()))
+                player.getBoundingBox().inflate(TimeGeometry.COMPANY_TOUCH), e -> SpaceTimeService.takes(player, e))
                 .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)))
                 .map(Entity::getUUID).orElse(null) : null;
         if (companion != null) TemporalStoryService.reach(player, TemporalStoryService.RESCUE);
@@ -437,7 +434,8 @@ public final class TimeStopService {
                 0.90F,
                 1.0F
         );
-        level.playSound(
+        // Everyone in reach hears time stop and start again, even those it holds.
+        TimeVeil.aloud(() -> level.playSound(
                 owner,
                 position.x,
                 position.y,
@@ -446,7 +444,7 @@ public final class TimeStopService {
                 SoundSource.PLAYERS,
                 0.90F,
                 1.0F
-        );
+        ));
     }
 
     private static final class TimeStopField {

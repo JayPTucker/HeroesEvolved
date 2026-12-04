@@ -185,8 +185,9 @@ act("radiation_emp", "radiation", 3, "heavy", "kills machines for 10 s, shoves, 
 act("radiation_meltdown_beam", "radiation", 4, "skill", "a held beam that spends Core; 12 a second while held (up to 5 s)", fixed=18, cd=6, drain=12)
 act("radiation_exploding_man", "radiation", 5, "ultimate", "Critical Mass: a 24-block nuclear blast after 25 s", fixed=120, cd=300)
 # --- Geokinesis (earthbending)
-act("phasing_shift", "phasing", 1, "basic", "Horse Stance toggle; setting it on earth stamps (2 x Root, a 3.5-block shove, every 4 s); holding it drains 3.3 a second (half with Wait and Listen). "
-    "Shift: Seismic Stomp", fixed=4, cd=.3, drain=3.3)
+act("phasing_shift", "phasing", 1, "basic", "Earth Stamp: 2 x Root to foes within 3.5 blocks, a shove and a second's slow, and Root "
+    "filled at once; every 4 s (Trello, December 2026: Horse Stance, a held toggle, was removed). Shift: Seismic Stomp",
+    dmg=2, n=2, ctrl=1, cd=4)
 act("phasing_reach", "phasing", 1, "quick", "Rock Strike: lift a stone (6 + tier) or hold for a boulder; the punch is free",
     dmg=7 * .85, util=2)
 act("phasing_embed", "phasing", 2, "skill", "Earth Shackle: a 3 + tier s hold, 50% more taken; Crush (4 + tier) is free",
@@ -353,7 +354,7 @@ reviewed("superspeed_1_1", "speed/SpeedService#skill", "6+tier, plus a swept rus
 reviewed("superspeed_lightning_throw", "expansion/AdvancedTechniques#activate", "6+Momentum/10; requires at least 30 Momentum", 9,
          note="Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops require another upgrade.")
 utility_reviews("speed/SpeedService; expansion/AdvancedTechniques", [("superspeed_0_1", "Reflex Focus evades projectiles, each evasion pays again"), ("superspeed_mirage", "Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade"),
-    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world")])
+    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world; held, 3 a second (2 with Long Perception), recovery waits")])
 reviewed("pyrokinesis_0_1", "pyro/PyroService#skill", "6+tier plus 5 s burn; lash movement itself does no second hit", 8, extra=5*.6)
 reviewed("pyrokinesis_ember_mine", "pyro/PyroService#detonate", "6+tier plus 5 s burn; exactly 30% high, retained", 9, n=2, factor=.75, extra=5*.6)
 reviewed("pyrokinesis_1_1", "pyro/PyroService#tickMantles", "8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning", 12, .8, n=2, factor=.6, extra=10*.6, util=8)
@@ -701,8 +702,10 @@ ULTIMATES = {"offense": (58, 150), "defense": (50, 120), "support": (52, 135)}
 ULTIMATE_PREMIUM = 0.2
 LANE_LEVELS = [1, 2, 3, 3, 4, 5]
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
-# no cooldown (Trello, November 2026); it can't be repeated while one is still under way.
-SKILL_FIXED = {"flight_1_1": (4, 0)}
+# no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
+# start, then 3 a second (2 with Long Perception, in AdvancedTechniques) while recovery waits, like Between Seconds'
+# 10 + 5/s; its 3 seconds of cooldown only stop a restart straight after ending it (Trello, December 2026).
+SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60)}
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {

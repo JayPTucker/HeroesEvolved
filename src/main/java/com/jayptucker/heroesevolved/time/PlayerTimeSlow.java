@@ -29,6 +29,8 @@ public final class PlayerTimeSlow {
         set(player.getAttribute(Attributes.MOVEMENT_SPEED), move);
         set(player.getAttribute(NeoForgeMod.SWIM_SPEED), move);
         set(player.getAttribute(Attributes.ATTACK_SPEED), hands);
+        // Their client shows a small note while time holds them, by these same numbers.
+        TimeHeld.update(player, interval, drag);
     }
 
     public static double movementScale(Player player) {

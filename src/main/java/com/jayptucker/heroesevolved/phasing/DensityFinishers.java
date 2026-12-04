@@ -20,7 +20,7 @@ import net.minecraft.sounds.SoundEvents;
  * <ul>
  *   <li><b>Rock Clap</b>: both palms rise and two slabs of ground stand up on either side of the foe; the palms clap
  *   together and so do the slabs, and break apart.</li>
- *   <li><b>Heavy Hand</b>: you drop into stance, stone gathering on your forearm, and one overhead blow drives the foe
+ *   <li><b>Heavy Hand</b>: you drop low, stone gathering on your forearm, and one overhead blow drives the foe
  *   down into a crater that seals over it.</li>
  * </ul>
  *

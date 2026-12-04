@@ -52,6 +52,17 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   lightning burst off the body is `SPEED_PULSE`, sent once from `startPerception`. Perception used to hold
   `SPEED_STILL` for two seconds, which left the hands useless right when shots needed catching (Trello, November
   2026). A cast that the player fights through gets an effect, not a pose.
+- **Perception is held on stamina, like Between Seconds.** It was a fixed six seconds (ten with Long Perception), too
+  short for a speedster sharing their pace with friends (Trello, December 2026). `startPerception` now opens a field
+  that outlasts any bar and starts a `StaminaDrain` under the node's id (`PERCEPTION_ID`, `perceptionDrain`: 3 a
+  second, 2 with Long Perception, recovery held); `stopPerception` ends it with its closing sound, `endPerception`
+  quietly. A held skill technique ends on the key pressed again or Shift and the key through
+  `ExpansionSkills.running`/`end`, which `SkillCatalog`'s default builder wires into `deactivateOnPress`/`deactivate`:
+  give the next held technique a branch there, not its own key handling. Skill nodes have no row in
+  `power_balance.json` (the table's rows must be core actions), so the start price is `SKILL_FIXED` in `balance.py`
+  and the per-second numbers are constants beside the code (as Levitate's are). The action bar says what it costs and
+  how long the bar lasts, or only how to end it with unlimited stamina ("-0 stamina/s, 0s left" read as about to stop).
+  Tests: `PerceptionHeldGameTests` (through `AbilityUseService`, so the real key path).
 - **Bursts teleport, swept.** `SpeedService.move` teleports along a `swept` path and draws the trail; build any new
   dash on it (Momentum Strike, Slipstream Rescue and the dodge all do).
 - **First-person gestures stay out of the camera.** A raised or cocked arm in `FirstPersonArmGeometry` must sit at the

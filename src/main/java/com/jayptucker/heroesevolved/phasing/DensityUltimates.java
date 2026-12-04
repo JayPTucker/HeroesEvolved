@@ -138,8 +138,8 @@ public final class DensityUltimates {
     // ------------------------------------------------------------------
 
     /**
-     * Four slabs of rock tear out of the ground and stand round her, turning slowly, for twelve seconds. She sinks into
-     * Horse Stance (free), takes half of every blow, and every shot that meets a slab stops there; anyone who comes in
+     * Four slabs of rock tear out of the ground and stand round her, turning slowly, for twelve seconds. Stone plates
+     * hold her ({@link DensityService#brace}: nothing knocks her back), she takes half of every blow, and every shot that meets a slab stops there; anyone who comes in
      * close is shackled into the ground. When it ends, the slabs are flung outward and hit whatever is in their way.
      */
     public static final class StoneFortress extends Run {
@@ -162,7 +162,7 @@ public final class DensityUltimates {
             cue();
             pose(ArmPose.EARTH_STANCE, 24);
             heroShot(INTRO, .8);
-            DensityService.setNotch(player, DensityService.FULL_DENSE, TICKS);
+            DensityService.brace(player, TICKS);
             piece(Piece.EARTH_ULT_FORTRESS, player.position(), player.position(), (float) RADIUS, player, block);
             sound(player.position(), SoundEvents.WARDEN_DIG, 1.4F, .6F);
         }

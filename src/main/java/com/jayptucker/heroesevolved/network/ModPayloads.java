@@ -17,7 +17,7 @@ public final class ModPayloads {
     public static void registerPayloadHandlers(
         RegisterPayloadHandlersEvent event
     ) {
-        event.registrar("148")
+        event.registrar("150")
             .playToClient(FutureLookPayload.TYPE, FutureLookPayload.STREAM_CODEC, FutureLookPayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
             .playToServer(GuidanceActionPayload.TYPE, GuidanceActionPayload.STREAM_CODEC, GuidanceActionPayload::handle)
@@ -34,6 +34,7 @@ public final class ModPayloads {
             .playToClient(TemporalCatchStatePayload.TYPE, TemporalCatchStatePayload.STREAM_CODEC, TemporalCatchStatePayload::handle)
             .playToClient(SkyburstMotionPayload.TYPE, SkyburstMotionPayload.STREAM_CODEC, SkyburstMotionPayload::handle)
             .playToClient(BurnPayload.TYPE, BurnPayload.STREAM_CODEC, BurnPayload::handle)
+            .playToClient(TimeHeldPayload.TYPE, TimeHeldPayload.STREAM_CODEC, TimeHeldPayload::handle)
             .playToClient(FrictionPayload.TYPE, FrictionPayload.STREAM_CODEC, FrictionPayload::handle)
             .playToClient(CycloneStatusPayload.TYPE, CycloneStatusPayload.STREAM_CODEC, CycloneStatusPayload::handle)
             .playToServer(CycloneSpeedInputPayload.TYPE, CycloneSpeedInputPayload.STREAM_CODEC, CycloneSpeedInputPayload::handle)

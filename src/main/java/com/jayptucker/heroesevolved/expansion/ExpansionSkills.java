@@ -78,6 +78,16 @@ public final class ExpansionSkills {
             default -> true;
         };
     }
+    /** Whether pressing this technique's key now ends it: a held one that is running (Perception). */
+    public static boolean running(AbilityUseContext c, String mechanic) {
+        return mechanic.equals("perception") && AdvancedTechniques.perceiving(c.player());
+    }
+
+    /** Ends a held technique (its key pressed again, or Shift and its key); false if nothing was running. */
+    public static boolean end(AbilityUseContext c, String mechanic) {
+        return mechanic.equals("perception") && AdvancedTechniques.stopPerception(c.player());
+    }
+
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
             case "blackout" -> { return com.jayptucker.heroesevolved.electro.BlackoutService.activate(c.player(), c.abilityLevel()); }

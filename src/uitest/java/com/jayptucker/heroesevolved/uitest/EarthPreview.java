@@ -54,7 +54,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Photographs Geokinesis's earthbending (flag {@code heroes.preview.earth}): Horse Stance, Rock Strike (stone, boulder),
+ * Photographs Geokinesis's earthbending (flag {@code heroes.preview.earth}): Earth Stamp, Rock Strike (stone, boulder),
  * Earth Shackle and Crush, pillars and walls, the Rising Mountain, tunnelling, Tiger and Crane, the tree's actives, the
  * classes, Rock Clap, first person and the Root ring, into {@code build/earth-preview/screenshots/}. Every scene stands
  * on force-loaded overworld ground about 150 blocks from the bunker, on grass (earth).
@@ -202,19 +202,18 @@ public final class EarthPreview {
 
     private static void script(Minecraft mc, int t) {
         switch (t) {
-            // ---------------------------------------------------------- Horse Stance
-            // Setting it stamps: the warning ring fills as the foot rises, then the ground jolts out under two pillagers.
+            // ---------------------------------------------------------- Earth Stamp
+            // The warning ring fills as the foot rises, then the ground jolts out under two pillagers; nothing stays on
+            // the body afterwards.
             case 0 -> server(mc, p -> { reset(p, 0, 0, false); actor(p, 2.3, .6); actor(p, -1.7, 2); });
             case 4 -> side(4.5, 2.4, 4, 0, .5, .6);
             case 10 -> server(mc, p -> cast(p, AbilitySlot.PRIMARY));
-            case 12 -> shoot("00-stance-stamp-warning.png");
-            case 16 -> shoot("00b-stance-stamp.png");
-            case 20 -> mc.execute(() -> TempestCamera.fix(null, null));
-            case 26 -> shoot("01-stance-back.png");
-            case 28 -> side(4, 1.5, 0, 0, .7, 0);
-            case 32 -> shoot("02-stance-side.png");
-            case 34 -> side(0, 1.6, 3.5, 0, .7, 0);
-            case 38 -> shoot("03-stance-front.png");
+            case 12 -> shoot("00-earth-stamp-warning.png");
+            case 16 -> shoot("00b-earth-stamp.png");
+            case 19 -> shoot("00c-earth-stamp-slabs.png");
+            case 28 -> side(0, 1.6, 3.5, 0, .8, 0);
+            case 34 -> shoot("01-after-the-stamp.png");
+            case 36 -> mc.execute(() -> TempestCamera.fix(null, null));
             // ---------------------------------------------------------- Rock Strike
             case 40 -> server(mc, p -> { reset(p, 1, 0, false); actor(p, 0, 8); look(p); });
             case 44 -> side(5, 1.6, 2, 0, 1.2, 2);
@@ -337,7 +336,7 @@ public final class EarthPreview {
             case 818 -> side(4, 1.5, 6, 0, 1, 10);
             case 822 -> shoot("48-earth-surf-side.png");
             case 826 -> mc.options.keyUp.setDown(false);
-            case 850 -> server(mc, p -> { reset(p, 7, 0, true); DensityService.setNotch(p, DensityService.FULL_DENSE, 400); });
+            case 850 -> server(mc, p -> { reset(p, 7, 0, true); DensityService.fillRoot(p); });
             case 854 -> side(3, 1.6, 2.5, 0, .8, 0);
             case 892 -> shoot("49-wait-and-listen.png");
             // ---------------------------------------------------------- Rock Clap
@@ -359,8 +358,8 @@ public final class EarthPreview {
                 server(mc, p -> { reset(p, 2, 0, false); actor(p, 0, 7); look(p); });
             }
             case 1066 -> server(mc, p -> cast(p, AbilitySlot.PRIMARY));
-            case 1072 -> shoot("57-first-person-stance.png");
-            case 1074 -> server(mc, p -> { cast(p, AbilitySlot.PRIMARY); cast(p, AbilitySlot.SECONDARY); com.jayptucker.heroesevolved.phasing.Stones.release(p); });
+            case 1072 -> shoot("57-first-person-stamp.png");
+            case 1074 -> server(mc, p -> { cast(p, AbilitySlot.SECONDARY); com.jayptucker.heroesevolved.phasing.Stones.release(p); });
             case 1080 -> shoot("58-first-person-lift.png");
             case 1082 -> server(mc, p -> { look(p); cast(p, AbilitySlot.SECONDARY); });
             case 1083 -> shoot("59-first-person-strike.png");

@@ -28,6 +28,7 @@
     "SoulFireBlockMixin",
     "InvertedHealMixin",
     "ServerSoundCountMixin",
+    "TemporalSoundMixin",
     "ProjectileAccess",
     "ArrowAccess",
     "BreachEntityDataAccess",
@@ -44,6 +45,8 @@
     "ServerFloatingMixin"
   ],
   "client": [
+    "BossOverlayAccess",
+    "ToastsAccess",
     "EnderDragonRendererPoseMixin",
     "DragonModelPoseMixin",
     "TemporalMobAnimationMixin",

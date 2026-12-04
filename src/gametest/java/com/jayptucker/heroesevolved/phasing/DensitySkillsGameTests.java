@@ -182,7 +182,11 @@ public final class DensitySkillsGameTests {
         var attacker = mob(h, EntityType.ZOMBIE, new BlockPos(5, 2, 8));
         var near = mob(h, EntityType.PILLAGER, new BlockPos(6, 2, 6));
         try {
-            h.assertTrue(DensitySkills.harden(p) && DensityService.stance(p), "Stone Skin holds Horse Stance");
+            double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            h.assertTrue(DensitySkills.harden(p) && DensityService.braced(p), "Stone Skin's plates hold you");
+            h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1 && p.getAttributeValue(Attributes.ARMOR) >= 6,
+                    "Nothing knocks you back, and your skin is stone");
+            h.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "Your feet stay quick");
             blow(p, attacker, 6);
             h.assertTrue(DensitySkills.hardened(p) > 0, "The blow is banked: " + DensitySkills.hardened(p));
             h.assertTrue(DensitySkills.rebound(p), "Rebound");
@@ -192,17 +196,22 @@ public final class DensitySkillsGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "density.skills.pile")
-    public static void aPunchInStanceDrivesAFoeIntoTheGround(GameTestHelper h) {
+    public static void aPunchAtFullRootDrivesAFoeIntoTheGround(GameTestHelper h) {
         floor(h, Blocks.STONE);
         var p = bender(h, new BlockPos(5, 2, 5), DensitySkills.PILE_DRIVER);
         var t = mob(h, EntityType.PILLAGER, new BlockPos(5, 2, 6));
+        var u = mob(h, EntityType.PILLAGER, new BlockPos(4, 2, 6));
         try {
-            DensityService.setNotch(p, DensityService.FULL_DENSE, 200);
+            DensityService.track(p);
+            u.invulnerableTime = 0;
+            u.hurt(p.damageSources().playerAttack(p), 4);
+            h.assertTrue(!DensityService.embedded(u), "Without a full Root a punch is only a punch");
+            DensityService.fillRoot(p);
             t.invulnerableTime = 0;
             t.hurt(p.damageSources().playerAttack(p), 4);
-            h.assertTrue(DensityService.embedded(t), "Driven knee-deep");
+            h.assertTrue(DensityService.embedded(t), "At a full Root, driven knee-deep");
             h.succeed();
-        } finally { done(p, t); }
+        } finally { done(p, t, u); }
     }
 
     @GameTest(template = "rewind_empty", batch = "density.skills.quicksand", timeoutTicks = 60)
@@ -245,8 +254,7 @@ public final class DensitySkillsGameTests {
         floor(h, Blocks.STONE);
         var p = bender(h, new BlockPos(5, 2, 5), DensitySkills.SEISMIC);
         try {
-            h.assertTrue(DensityService.stanceKey(p, true) && DensitySkills.sensing(p), "Shift + G: the stomp, and four seconds of sight");
-            h.assertTrue(!DensityService.stance(p), "The stomp isn't the stance");
+            h.assertTrue(DensityService.stampKey(p, true) && DensitySkills.sensing(p), "Shift + G: the stomp, and four seconds of sight");
             h.succeed();
         } finally { done(p); }
     }
@@ -279,8 +287,8 @@ public final class DensitySkillsGameTests {
             p.teleportTo(h.getLevel(), p.getX(), floor, p.getZ(), 0, 0);
             p.setOnGround(true);
             h.assertTrue(DensityService.sinkOrSurface(p, 5) && DensityService.sinking(p), "Down again");
-            h.assertTrue(DensityService.stanceKey(p, false) && !DensityService.sinking(p) && !DensityService.stance(p),
-                    "Horse Stance brings you up too (and doesn't drop you into the stance)");
+            h.assertTrue(DensityService.stampKey(p, false) && !DensityService.sinking(p),
+                    "Earth Stamp brings you up too");
             h.succeed();
         } finally { done(p); }
     }
@@ -303,11 +311,11 @@ public final class DensitySkillsGameTests {
         var attacker = mob(h, EntityType.ZOMBIE, new BlockPos(5, 2, 7));
         var t = mob(h, EntityType.PILLAGER, new BlockPos(2, 2, 2));
         try {
-            DensityService.stanceKey(p, false);
+            DensityService.track(p);
         } catch (RuntimeException e) { done(p, attacker, t); throw e; }
         h.runAfterDelay(DensitySkills.LISTEN_STILL + 5, () -> {
             try {
-                h.assertTrue(DensitySkills.listening(p), "Standing still in stance, you listen");
+                h.assertTrue(DensitySkills.listening(p), "Standing still on earth, you listen (no stance needed)");
                 h.assertTrue(blow(p, attacker, 6).isCanceled(), "The blow you heard never lands");
                 h.assertTrue(DensityService.root(p) > .99F, "Your Root fills");
                 t.invulnerableTime = 0;
@@ -338,23 +346,20 @@ public final class DensitySkillsGameTests {
         } finally { done(p); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "density.fixes.stance", timeoutTicks = 60)
-    public static void aLentStanceEndsAndAChosenOneStays(GameTestHelper h) {
+    @GameTest(template = "rewind_empty", batch = "density.fixes.brace", timeoutTicks = 60)
+    public static void aBraceEndsWithTheMoveThatGaveIt(GameTestHelper h) {
         floor(h, Blocks.STONE);
-        var lent = bender(h, new BlockPos(3, 2, 5), DensitySkills.HARDEN);
-        var chosen = bender(h, new BlockPos(8, 2, 5), DensitySkills.HARDEN);
+        var p = bender(h, new BlockPos(3, 2, 5), DensitySkills.HARDEN);
         try {
-            DensityService.setNotch(lent, DensityService.FULL_DENSE, 10);
-            DensityService.stanceKey(chosen, false);
-            DensityService.setNotch(chosen, DensityService.FULL_DENSE, 10);
-            h.assertTrue(DensityService.stance(lent) && DensityService.stance(chosen), "Both are in Horse Stance");
-        } catch (RuntimeException e) { done(lent); done(chosen); throw e; }
+            DensityService.brace(p, 10);
+            h.assertTrue(DensityService.braced(p) && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1, "Braced in stone");
+        } catch (RuntimeException e) { done(p); throw e; }
         h.runAfterDelay(14, () -> {
             try {
-                h.assertTrue(!DensityService.stance(lent), "A stance a move lent you ends with the move");
-                h.assertTrue(DensityService.stance(chosen), "A stance you chose stays yours");
+                h.assertTrue(!DensityService.braced(p) && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1,
+                        "The plates fall away when the move ends, and nothing is left to pay for");
                 h.succeed();
-            } finally { done(lent); done(chosen); }
+            } finally { done(p); }
         });
     }
 

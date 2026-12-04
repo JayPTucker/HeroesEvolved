@@ -81,7 +81,7 @@ public final class SpaceTimeSkillsGameTests {
             TimeStopService.start(p, 5);
             h.assertTrue(fold.energyCost(context) == 0 && fold.cooldownTicks(context) == 0, "Inside your Still World, folds are free");
             h.assertTrue(!fold.cooldownId(context).equals(fold.definition().id()), "Free folds keep a cooldown of their own");
-            for (int i = 0; i < SpaceTimeSkills.FREE_FOLDS; i++) SpaceTimeSkills.folded(p, p.position(), p.position(), true, null);
+            for (int i = 0; i < SpaceTimeSkills.FREE_FOLDS; i++) SpaceTimeSkills.folded(p, p.position(), p.position(), true, java.util.List.of());
             h.assertTrue(fold.energyCost(context) == cost, "Only three folds are free");
             h.succeed();
         } finally { done(p); }
@@ -153,7 +153,7 @@ public final class SpaceTimeSkillsGameTests {
         var far = mob(h, EntityType.PILLAGER, from.add(-5, 0, 3));
         try {
             float health = near.getHealth();
-            SpaceTimeSkills.folded(p, from, from.add(0, 0, 6), false, null);
+            SpaceTimeSkills.folded(p, from, from.add(0, 0, 6), false, java.util.List.of());
             h.assertTrue(near.getHealth() < health && near.getDeltaMovement().x < 0, "An enemy beside the hole is dragged in and hurt");
             h.assertTrue(near.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "and slowed");
             h.assertTrue(far.getHealth() == far.getMaxHealth(), "Enemies out of reach are untouched");

@@ -28,13 +28,20 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
     packet for every listener, and close them on `PlayerDisconnectedEvent`. The effect itself is a plain class
     (`telepathy/PsychicVoice`) so a game test can feed it a tone.
   - **Speaking so only one mind hears.** `event.cancel()` on a `MicrophonePacketEvent` stops the voice chat's own
-    proximity and group broadcast; relay the packet yourself first. That is the inner voice (Shift + Mind Link).
+    proximity and group broadcast; relay the packet yourself first. That is the inner voice (Shift + Mind Link), and
+    holding Shift while talking: `TelepathySkills.inward` adds anyone in a link group, Hive, or Mind Network reach
+    (either side) who is crouching to the toggled `INNER` set each tick, and that one set feeds both
+    `MindVoiceRoutes.compute` (in-head routes however near) and `publish` (the cancel). Speaking telepathically was
+    heard out loud by everyone nearby, and a linked friend had no way to stop it (Trello, December 2026). Crouching is
+    also how a friend says yes to a link, so a test that checks "side by side, nothing is relayed" must stand its
+    volunteers up after linking.
 - **Work routes out on the server thread, read them on the voice thread.** `MindVoiceRoutes.compute(...)` builds an
   immutable map each tick and `publish` swaps it into a `volatile` field; the voice thread only reads it and records who
   was heard in concurrent maps (`drain`, `speaking`). The rules have no voice chat imports, so game tests check them
   directly (`TelepathyReworkGameTests.farHearing...`).
 - **Time also gates voice deliveries.** `time/TemporalVoiceState` publishes an immutable coverage/perception snapshot
-  after the server's time services. `MindVoice` cancels frozen microphones before Simple Radio (priority 1000; the same
+  after the server's time services (game sounds ask the same snapshot, `TemporalVoiceState.unheard`, through
+  `TimeVeil.unheard`; see [time.md](time.md)). `MindVoice` cancels frozen microphones before Simple Radio (priority 1000; the same
   handler cuts anyone in the Last Day's cutscene, `PrologueService.silenced`, so add any other "can't speak" to it) and gates
   all three concrete outgoing packet events, including groups, telepathy, breaches and radio output. Its voice worker
   stretches only the last already-delivered fragment through `time/TemporalVoice` into three seconds of reverb; no new

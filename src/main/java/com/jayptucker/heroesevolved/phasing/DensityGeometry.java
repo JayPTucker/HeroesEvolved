@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * and the hand effects start from.
  */
 public final class DensityGeometry {
-    /** Pile Driver: how long a punch in Horse Stance roots an enemy, and how often the same enemy can be driven down. */
+    /** Pile Driver: how long a punch at a full Root roots an enemy, and how often the same enemy can be driven down. */
     public static final int PILE_TICKS = 30, PILE_COOLDOWN = 160;
     /** Stone Skin: how long it lasts, the weight it can bank, and Rebound's reach. */
     public static final int HARDEN_TICKS = 120;
@@ -26,7 +26,7 @@ public final class DensityGeometry {
     /** Quicksand: reach, radius, the warning before the ground goes soft, and how long it stays soft. */
     public static final double SINKHOLE_RANGE = 16, SINKHOLE_RADIUS = 2.5;
     public static final int SINKHOLE_WARN = 10, SINKHOLE_TICKS = 60, SINKHOLE_HOLD = 40;
-    /** Set in Stone: how much longer each blow in stance holds an embedded enemy, up to a limit. */
+    /** Set in Stone: how much longer each blow holds an embedded enemy, up to a limit. */
     public static final int SET_STEP = 20, SET_MAX = 80;
     /** Entombed: how long the ground closes over them. */
     public static final int ENTOMB_TICKS = 60;

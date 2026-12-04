@@ -32,6 +32,16 @@ public final class TemporalVoiceState {
                 && !((from == null || from.perceives) && to != null && to.perceives);
     }
 
+    /**
+     * Whether a sound {@code source} makes (their footsteps, a block they place or break) is lost on {@code listener}:
+     * the source moves in time and the listener is caught in the changed time, so, like a voice, it never reaches them.
+     * Narrower than {@link #blocks}: two players both caught still hear each other's world.
+     */
+    public static boolean unheard(UUID source, UUID listener) {
+        Listener from = players.get(source), to = players.get(listener);
+        return from != null && from.perceives && to != null && to.affected && !to.perceives;
+    }
+
     /** Cancel before Simple Radio or another microphone plugin can retransmit a frozen speaker. */
     public static boolean frozen(UUID speaker) {
         Listener from = players.get(speaker);

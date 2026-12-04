@@ -31,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.UUID;
 
 /**
- * Geokinesis's earthbending core: Horse Stance and Root, footing, Rock Strike (stone, boulder, pebble), Earth Shackle and
+ * Geokinesis's earthbending core: Earth Stamp and Root, footing, Rock Strike (stone, boulder, pebble), Earth Shackle and
  * Crush, the pillar, the wall and its shove, the Rising Mountain, tunnelling, a stance landing, and the trial.
  */
 @GameTestHolder("heroesevolved")
@@ -80,29 +80,38 @@ public final class DensityGameTests {
         for (Entity e : others) if (e != null) { if (e instanceof LivingEntity l) DensityService.release(l); e.discard(); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "density.stance", timeoutTicks = 100)
-    public static void horseStanceSetsTheFeetAndCostsToHold(GameTestHelper h) {
+    /**
+     * Horse Stance is gone (Trello, December 2026: "so bad"): G is Earth Stamp, a press with nothing held. It changes
+     * nothing about the body (no slowing, no armor, no held pose or drain), and needs earth underfoot.
+     */
+    @GameTest(template = "rewind_empty", batch = "density.stamp_press", timeoutTicks = 40)
+    public static void earthStampIsAPressThatLeavesTheBodyAlone(GameTestHelper h) {
         floor(h, Blocks.STONE);
         var p = bender(h, 3, new BlockPos(5, 2, 5));
+        double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED), armor = p.getAttributeValue(Attributes.ARMOR),
+                knockback = p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), jump = p.getAttributeValue(Attributes.JUMP_STRENGTH);
         try {
-            h.assertTrue(DensityService.stanceKey(p, false) && DensityService.stance(p), "G drops you into Horse Stance");
-            h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1, "Nothing knocks you back");
-            h.assertTrue(p.getAttributeValue(Attributes.ARMOR) >= 6, "Stone-hard skin: " + p.getAttributeValue(Attributes.ARMOR));
+            h.assertTrue(DensityService.stampKey(p, false), "G stamps");
         } catch (RuntimeException e) { done(p); throw e; }
         double stamina = PlayerEnergyService.getStamina(p);
-        h.runAfterDelay(40, () -> {
+        h.runAfterDelay(20, () -> {
             try {
-                h.assertTrue(PlayerEnergyService.getStamina(p) < stamina - 3, "Holding it costs stamina: " + stamina + " -> " + PlayerEnergyService.getStamina(p));
-                h.assertTrue(DensityService.root(p) > .99F, "Root fills twice as fast in stance, planted on stone: " + DensityService.root(p));
-                h.assertTrue(DensityService.stanceKey(p, false) && !DensityService.stance(p), "G again: you stand");
-                h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1, "And the stance's body goes");
+                h.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed && p.getAttributeValue(Attributes.JUMP_STRENGTH) == jump,
+                        "Your feet are as quick as ever");
+                h.assertTrue(p.getAttributeValue(Attributes.ARMOR) == armor && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) == knockback,
+                        "and nothing about your body is held");
+                h.assertTrue(PlayerEnergyService.getStamina(p) >= stamina, "Nothing drains afterwards: " + stamina + " -> " + PlayerEnergyService.getStamina(p));
+                h.assertTrue(!DensityService.braced(p), "No stance stays on");
+                p.setOnGround(false);
+                p.setPos(p.getX(), p.getY() + 3, p.getZ());
+                h.assertTrue(!DensityService.stampKey(p, false), "In the air there is nothing to stamp on");
                 h.succeed();
             } finally { done(p); }
         });
     }
 
-    @GameTest(template = "rewind_empty", batch = "density.stance_stamp", timeoutTicks = 60)
-    public static void settingTheStanceStampsTheGroundOnceAWhile(GameTestHelper h) {
+    @GameTest(template = "rewind_empty", batch = "density.stamp", timeoutTicks = 60)
+    public static void earthStampJoltsTheGroundAndFillsRoot(GameTestHelper h) {
         floor(h, Blocks.STONE);
         var p = bender(h, 3, new BlockPos(5, 2, 5));
         // Husks: a zombie burns in daylight even without AI, and the full suite reaches this test at any time of day.
@@ -110,29 +119,35 @@ public final class DensityGameTests {
         var far = mob(h, EntityType.HUSK, new BlockPos(5, 2, 10));
         double before = zombie.position().distanceTo(p.position());
         try {
-            h.assertTrue(DensityService.stanceKey(p, false) && DensityService.stance(p), "G drops you into Horse Stance");
+            h.assertTrue(DensityService.stampKey(p, false), "G stamps");
             h.assertTrue(zombie.getHealth() == 100, "Nothing is struck before the foot comes down");
         } catch (RuntimeException e) { done(p, zombie, far); throw e; }
-        h.runAfterDelay(EarthGeometry.STANCE_STAMP_WINDUP + 2, () -> {
+        h.runAfterDelay(EarthGeometry.STAMP_WINDUP + 2, () -> {
             try {
-                h.assertTrue(zombie.getHealth() < 100 && zombie.getHealth() >= 100 - EarthGeometry.STANCE_STAMP_DAMAGE * 1.3F,
+                h.assertTrue(zombie.getHealth() < 100 && zombie.getHealth() >= 100 - EarthGeometry.STAMP_DAMAGE * 1.3F,
                         "The stamp hurts a foe in the ring a little: " + zombie.getHealth());
                 h.assertTrue(zombie.getDeltaMovement().horizontalDistance() > .3 && zombie.getDeltaMovement().z > 0
                                 || zombie.position().distanceTo(p.position()) > before + .3,
                         "and shoves it away: " + zombie.getDeltaMovement());
                 h.assertTrue(zombie.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "and slows it");
                 h.assertTrue(far.getHealth() == 100, "A foe beyond the ring is untouched");
-                h.assertTrue(DensityService.root(p) > .99F, "Setting the stance fills Root at once: " + DensityService.root(p));
-                float hurt = zombie.getHealth();
-                h.assertTrue(DensityService.stanceKey(p, false) && !DensityService.stance(p), "G again: you stand");
-                h.assertTrue(DensityService.stanceKey(p, false) && DensityService.stance(p), "and drop back in");
-                h.runAfterDelay(EarthGeometry.STANCE_STAMP_WINDUP + 2, () -> {
-                    try {
-                        h.assertTrue(zombie.getHealth() == hurt, "Not a second stamp so soon: " + hurt + " -> " + zombie.getHealth());
-                        h.succeed();
-                    } finally { done(p, zombie, far); }
-                });
-            } catch (RuntimeException e) { done(p, zombie, far); throw e; }
+                h.assertTrue(DensityService.root(p) > .99F, "The stamp fills Root at once: " + DensityService.root(p));
+                // Its rest is the key's own cooldown, which the HUD shows (the key's sync needs a channel to write to).
+                try {
+                    var connection = p.connection.getConnection();
+                    var channel = net.minecraft.network.Connection.class.getDeclaredField("channel");
+                    channel.setAccessible(true);
+                    if (connection.channel() == null) channel.set(connection, new io.netty.channel.embedded.EmbeddedChannel());
+                } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+                h.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
+                        com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY, false) == com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS,
+                        "The key stamps");
+                h.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
+                        com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY, false) == com.jayptucker.heroesevolved.ability.AbilityUseResult.ON_COOLDOWN,
+                        "and rests a while before the next");
+                h.succeed();
+            } finally { done(p, zombie, far); }
         });
     }
 
@@ -321,21 +336,6 @@ public final class DensityGameTests {
             h.assertTrue(above.getHealth() < 100 && above.getDeltaMovement().y > 0, "Whoever stood above you is thrown up");
             h.succeed();
         } finally { done(p, above); }
-    }
-
-    @GameTest(template = "rewind_empty", batch = "density.fall")
-    public static void aFallInHorseStanceLandsAsAShockwave(GameTestHelper h) {
-        floor(h, Blocks.STONE);
-        var p = bender(h, 3, new BlockPos(3, 2, 3));
-        var zombie = mob(h, EntityType.ZOMBIE, new BlockPos(4, 2, 4));
-        try {
-            DensityService.setNotch(p, DensityService.FULL_DENSE, 200);
-            float health = p.getHealth();
-            p.causeFallDamage(12, 1, p.damageSources().fall());
-            h.assertTrue(p.getHealth() == health, "Stone doesn't break its legs");
-            h.assertTrue(zombie.getHealth() < 100, "But the ground around it shakes");
-            h.succeed();
-        } finally { done(p, zombie); }
     }
 
     @GameTest(template = "rewind_empty", batch = "density.trial", timeoutTicks = 40)

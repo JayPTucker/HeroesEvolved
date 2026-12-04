@@ -64,7 +64,9 @@ public final class PlayerGuidance {
                 && mc.level.dimension().equals(Level.OVERWORLD) && mc.player.isAlive() && !mc.player.isSpectator()
                 && !mc.player.isSleeping() && TelepathyClient.role() == 0 && !DazeView.active()
                 && !com.jayptucker.heroesevolved.gui.TimeIntroCaption.recent()
-                && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null;
+                && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null
+                // A note that time holds you takes the top of the screen; a field note waits, its time with it.
+                && !TimeHeldClient.showing();
     }
 
     /** Whether a note is on screen now (for previews). */

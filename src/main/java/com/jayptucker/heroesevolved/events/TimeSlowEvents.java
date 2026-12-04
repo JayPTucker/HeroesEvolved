@@ -46,6 +46,11 @@ public final class TimeSlowEvents {
     }
 
     @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) com.jayptucker.heroesevolved.time.TimeHeld.forget(player);
+    }
+
+    @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Pre event) {
         if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide) {
             com.jayptucker.heroesevolved.time.TemporalMobTime.brain(mob);

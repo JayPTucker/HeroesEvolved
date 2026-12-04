@@ -11,9 +11,9 @@ These are the default keys; rebinding and the inventory skill tree still work.
 
 | Level | Key | Ability | Use |
 | --- | --- | --- | --- |
-| 1 | G | Fold Space | Blink to a visible surface or into open air. Cancels falling momentum. It costs **4 stamina plus 0.3 for every block folded** (9 for a 16-block fold, 49 for the full 150, less up to 30% as you level past it), so a short hop is cheap and a long jump is a commitment. From Level 3, Shift carries one nearby living companion if there is room. Players must be teammates or crouching. |
+| 1 | G | Fold Space | Blink to a visible surface or into open air. Cancels falling momentum. It costs **4 stamina plus 0.3 for every block folded** (9 for a 16-block fold, 49 for the full 150, less up to 30% as you level past it), so a short hop is cheap and a long jump is a commitment. From Level 3, **Shift makes it a Group Teleport**: up to three companions fold with you, each landing where they stood beside you (or round you when that spot is blocked). Companions are friends within 3 blocks (any player while PvP is off; with PvP on, teammates or players crouching to be taken; your pets), friends first, and a creature you're touching that is no monster, such as a villager you're pulling out of danger. |
 | 1 | H | Between Seconds | Slows everything on the server: creatures and shots, and other players' movement and attack recharge. Every screen takes a faint amber cast. Everyone sees you move as a blur of amber afterimages (see [Faster than time](#faster-than-time) and [Bent time](#bent-time)). It lasts **as long as you pay for it**: 10 stamina to start, then 5 a second (4 at Level 15), and your stamina doesn't recover meanwhile. Press H again to end it. |
-| 3 | Z | Still World | Stops everything on the server but you (and one companion): creatures, shots and other players. Every screen turns drained and cold, and everyone else sees you frozen where you started (see [Faster than time](#faster-than-time)). Your attacks accumulate and land when time resumes. It lasts **until you press Z again or your stamina runs out**: 20 stamina to start (about 21 at Level 10 and 15 once practice discounts it), then 12 a second at Level 6, 10 at Level 10 and 8 at Level 15, with no recovery while the world is still. A full bar holds time for about 8 seconds at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20. Shift while starting includes one touching companion; pressing Z again resumes time for free. |
+| 3 | Z | Still World | Stops everything on the server but you (and one companion): creatures, shots and other players. Every screen turns drained and cold, and everyone else sees you frozen where you started (see [Faster than time](#faster-than-time)). Your attacks accumulate and land when time resumes. It lasts **until you press Z again or your stamina runs out**: 20 stamina to start (about 21 at Level 10 and 15 once practice discounts it), then 12 a second at Level 6, 10 at Level 10 and 8 at Level 15, with no recovery while the world is still. A full bar holds time for about 8 seconds at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20. Shift while starting includes one companion touching you (anyone a Group Teleport would take); pressing Z again resumes time for free. |
 | 4 | X | Rewrite the Moment | Restore the recorded timeline from fifteen seconds ago, including changed blocks, containers, and recorded entities, everywhere you have been in those seconds. Anyone who died in reach lives again. Everyone it reaches is carried back through their own fifteen seconds (see [Going back](#going-back)), even across a portal, and lands where they were. You recover lost health. It costs **120 stamina** (hold Shift to overexert when you're short) and recovers in **4 minutes at Level 10, 2½ minutes at Level 15**. While it's ready, a faint ghost of you, ringed in violet and visible only to you, stands where it would take you. |
 | 5 | V | Walk the Past | Shift + V records an area; V visits the recorded past with nearby companions. Each recording can be entered once and is consumed on entry. V in the past returns without energy cost or an entry-cooldown delay. |
 
@@ -102,6 +102,16 @@ time feel their body lag behind their thoughts ("Your body is still, but your br
 normal... what's happening?"), or stop altogether when time is stopped, and when it is over they are told so ("That
 was weird..."). Each has a few variants. Speedsters and time travellers only sense it ("Someone may be messing with
 time."). The lines are in `en_us.json` under `time.heroesevolved.veil`.
+
+While time holds you, a small note sits at the top of your screen (below any boss bars, and below a toast it would
+reach under), cold violet when time is stopped ("You can't move... almost like someone is messing with time.") and
+amber when it is slowed ("Your body won't keep up with your thoughts..."). It fades in as time takes you and out when it lets go, and the field notes at the top
+of the screen wait until it is gone. The Guide's "When you're stuck" topic explains it.
+
+**Those caught in it hear nothing of those moving through it.** Someone who moves in time (the one who bent it, a
+traveller sharing it, a speedster at speed) can walk round you, place and break blocks and swing at the air, and you
+hear none of it, as with their voice in voice chat. Nor do you hear anything played right beside their hidden body.
+Players slowed together still hear each other, and everyone still hears time stop, slow and run again.
 
 ### Going back
 
@@ -194,7 +204,7 @@ feels them all at once.
 | Skill | Kind | What it does |
 | --- | --- | --- |
 | **Behind You** | Passive | Fold Space aimed at an enemy lands you just behind it, facing it (round its side if its back is to a wall). Your next hit on it within two seconds lands 50% harder, or twice as hard if it is held in stopped time. |
-| **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three friends beside you (teammates, players crouching, your own pets), each in the same place beside you. The destination survives relogging and death, but must be loaded and clear. |
+| **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three companions beside you (the same ones Fold Space's Group Teleport takes), each in the same place beside you. The destination survives relogging and death, but must be loaded and clear. |
 | **Snap Shut** | Passive | The hole Fold Space leaves behind snaps shut: enemies within 3 blocks of where you stood are dragged into it, take 3 damage and are slowed. The **Singularity** hangs from this node. |
 | **Moment's Edge** | Technique (27 stamina, 12 s) | Time stops for a heartbeat. You fold from enemy to enemy, up to three within 12 blocks (nearest first, then nearest to that one), cutting each for 2 + level and landing behind the last. They feel every cut at once when time resumes. |
 | **Long Edge** | Upgrade | Moment's Edge reaches 20 blocks and five enemies. |
@@ -286,6 +296,18 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 `SpaceTimeSkillsGameTests` covers the skill tree: Still Point's free folds, stored and compounded blows under Selective
 Stasis, the seal holding and throwing shots and creatures, Behind You, Snap Shut, Moment's Edge's delayed cuts, Fast
 Forward with Era's End, Foreknowledge, Shared Hour and the anchor bringing a pet home. The older suite includes anchor serialization/blocked arrivals, personal-state restoration without inventory changes, consumed history, real selective tick suspension, companion immunity, projectile release, open-air Blink/fall momentum, and idempotent story flags, alongside existing rewind and other-power regressions.
+
+`GroupTeleportGameTests` folds a traveller with Shift through a friend in a world with PvP off, their wolf, a pig
+in their arms, a pillager at their elbow and a pig a few steps off: the first three arrive where they stood beside
+them, nobody inside anybody, and the other two stay. A plain fold moves the traveller alone, the anchor brings that
+friend home, and with PvP on a stranger comes only by crouching.
+
+`TimeSoundGameTests` walks and builds round a stopped player and a slowed one: neither hears the traveller's
+footsteps, a block placed or broken, or a sound by their hidden body, while a second traveller hears it all; two slowed
+players still hear each other; everyone hears the cues as time stops and runs again; and each client is told when time
+holds them and lets them go. The veil preview (`tools/veil-preview.init.gradle`) photographs the note stopped and
+slowed (`veil-9-stopped-note`, `veil-10-slowed-note`, `veil-11-note-gone`) and checks the caster's knock is unheard
+while time is stopped.
 
 `./gradlew runClient --init-script tools/time-skills-preview.init.gradle` photographs every skill into `build/time-skills-preview/screenshots/`.
 

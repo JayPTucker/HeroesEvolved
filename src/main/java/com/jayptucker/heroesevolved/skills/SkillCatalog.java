@@ -37,6 +37,8 @@ public final class SkillCatalog {
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.canUse(c, mechanic))
                     .activate(c -> mechanic.isEmpty() ? SkillActionService.activate(c, branch)
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.activate(c, mechanic))
+                    .deactivateOnPress(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.running(c, mechanic))
+                    .deactivate(c -> !mechanic.isEmpty() && com.jayptucker.heroesevolved.expansion.ExpansionSkills.end(c, mechanic))
                     .followUp(c -> power.equals("cryokinesis") ? (mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.cryo.CryoCombatSkills.followUp(c, branch)
                             : com.jayptucker.heroesevolved.cryo.CryoTechniqueService.followUp(c, mechanic))

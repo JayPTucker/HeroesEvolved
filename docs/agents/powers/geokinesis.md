@@ -7,7 +7,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns from the earthbending rework
 
-Geokinesis was rebuilt as earthbending in November 2026: Horse Stance and Root, Rock Strike, Earth Shackle, Pillar and
+Geokinesis was rebuilt as earthbending in November 2026: Root (and, since December, Earth Stamp), Rock Strike, Earth Shackle, Pillar and
 Wall, Rising Mountain, the Tiger and Crane style, the Boulder, Mountain and Listener tree, three classes and Rock Clap.
 The power id, the action ids and the tree's node ids were all kept, so saved worlds, loadouts and `power_balance.json`
 still match (each node slot now holds its earthbending node).
@@ -20,18 +20,20 @@ still match (each node slot now holds its earthbending node).
 - **Never let the resource lock the kit.** With no earth underfoot, Rock Strike still throws a pebble at 60% for a
   little more stamina (`Stones.lift`, `PEBBLE_*`), as Hydrokinesis pulls water "thin from the air". Moves that act where
   you aim (pillars, the shackle, the mountain) need earth there and say so.
-- **A stance that pays.** Horse Stance is native attribute modifiers plus a per-tick `PlayerEnergyService.drain` of
-  `PowerBalance.scaledDrain("phasing_shift", …)` (code that drains on its own uses the scaled drain). Root fills while
-  planted (`ROOT_GAIN`, twice in stance) and drains in the air; `EarthGeometry.rooted(root)` is the one multiplier every
-  earth hit uses. The HUD reads Root, the stance and Breath from `DensityPayload`.
-- **A toggle needs a payoff on the press (December 2026).** Players called Horse Stance "entirely useless and silly": it
-  only changed numbers, and slowed you a third. Setting it now stamps (`DensityService.stamp`, after
-  `EarthGeometry.STANCE_STAMP_WINDUP` ticks, the `EARTH_STOMP` gesture's foot-fall and the warning ring's fill, from the
-  spot the press was made), only on the player's own press (`stanceKey`, not `setNotch`, so Stone Skin and the
-  Ultimates never stamp) and once per `STANCE_STAMP_REST`. Its body shows on the body: `EARTH_GREAVES`, a bound piece
-  re-sent while the stance is held, puts the ground's own block round each shin and foot (it replaced the old
-  `DENSITY_DENSE` dust particles). The greaves' offsets copy the stance's leg pose (splay 0.5 rad, the rig's 12-pixel
-  leg); change both together.
+- **Root is the resource.** It fills while planted (`ROOT_GAIN`, half while moving; Sei Ping Ma half again, and halves
+  the drain) and drains in the air; `EarthGeometry.rooted(root)` is the one multiplier every earth hit uses, and
+  `DensityService.fullRoot` the one "full" question (Pile Driver's punch, Six Feet's star, `anchored` for the Supercell).
+  The HUD reads Root and Breath from `DensityPayload`.
+- **No held stance: a press that pays at once (December 2026).** Horse Stance went through two rounds of complaints
+  ("entirely useless and silly", then "so bad, remove it from everything"): a held toggle that slowed you, held a pose,
+  drew stone greaves and drained stamina, and everything else in the kit asked whether you were in it. G is now
+  **Earth Stamp** (`DensityService.stampKey`, action id `phasing_shift` kept): the `EARTH_STOMP` gesture, a warning
+  ring filling for `EarthGeometry.STAMP_WINDUP` ticks from the spot the press was made, then `stamp` (a 3.5-block shove,
+  a second's slow, `STAMP_DAMAGE` times Root, Root filled at once). Its four-second rest is the action's own cooldown
+  (balance.py `cd=4`), so the HUD shows it; a hidden rest made earlier presses do nothing visible. What used to ask "in
+  stance?" now asks something the player already has: standing still on earth (Seismic Sense, Wait and Listen), a full
+  Root (Pile Driver, Six Feet) or a timed `DensityService.brace` (Stone Skin, Stone Fortress: armor, toughness and no
+  knockback, nothing on the feet). Don't bring a held body-state back to this kit.
 - **Rock wears the ground's texture.** `Canvas.block` queues a real block (its model and texture) in the SOLID pass,
   drawn after it with `renderSingleBlock`, turned exactly as `Canvas.box` turns (yaw, pitch, roll) so a box call swaps
   for a block call one for one. `EarthArt.Rock` carries the block and its map colour (for spikes and glints that can't
@@ -97,15 +99,15 @@ still match (each node slot now holds its earthbending node).
   disc hung in the air after it landed.
 - **A block display re-reads its block on every data load.** `BlockDebris.resize` puts the block in the tag with the new
   transformation: without it the display turned to air, and every growing boulder vanished.
-- **A held pose re-sent on a timer must not cut a move short, and must keep its age.** Horse Stance re-sent itself
-  every ten ticks over whatever move was playing, and wasn't on the held list (now `Gestures.HELD`), so every move
-  snapped back to the stance's first frame. `ArmPosePayload.playing(player)` says what gesture the server last sent and
-  whether it is still running; the stance is sent only when nothing else is, and the earth poses that are held
-  (stance, heave, surf, listen) are continuous. The earth poses also keep the legs fully set: ramping them out from
+- **A held pose re-sent on a timer must not cut a move short, and must keep its age.** The old Horse Stance re-sent
+  itself every ten ticks over whatever move was playing, and wasn't on the held list (now `Gestures.HELD`), so every
+  move snapped back to its first frame. `ArmPosePayload.playing(player)` says what gesture the server last sent and
+  whether it is still running; Wait and Listen's pose is re-sent only over itself or nothing, and the earth poses that
+  are held (heave, surf, listen) are continuous. The earth poses also keep the legs fully set: ramping them out from
   together made every change of move snap them shut. They never copied the legs onto the skin's outer trousers, which
   stood straight inside the stance until November 28, 2026; `PowerArmPoses.apply` now copies both layers at its end.
 - **A toggle's way back must be free.** Tunnel surfaced on a second press, but the press met Tunnel's own cooldown and
-  nothing happened. The second press is a free follow-up (`DensitySkills.followUp`, branch 2), and Horse Stance
+  nothing happened. The second press is a free follow-up (`DensitySkills.followUp`, branch 2), and Earth Stamp
   surfaces you too.
 - **Aim on the server with the current rotation.** `pick(range, 0, …)` uses last tick's head rotation; a real player
   aims a tick late, and a test FakePlayer (whose old rotation never updates after `lookAt`) aims wherever it first faced.
@@ -120,9 +122,9 @@ still match (each node slot now holds its earthbending node).
 - **Photographs:** `tools/earth-preview.init.gradle` (`uitest/EarthPreview`, flag `heroes.preview.earth`) stages every
   scene on force-loaded overworld grass and shoots into `build/earth-preview/screenshots/`.
 
-- **A stance a move lends ends with the move.** `setNotch` with free ticks marks the stance `lent` only if the player
-  was standing normally. Without that, Stone Skin, Unmoving Mountain and the awakening left the player in a stance that
-  began draining stamina when the free time ran out. Pressing the stance key makes it the player's own.
+- **What a move lends ends with the move.** `DensityService.brace(p, ticks)` keeps the latest end time and takes its
+  modifiers off in the tick when it passes; nothing it gives can outlast the move or start costing stamina (the old
+  lent stance did both).
 - **Bosses go through `DensityService.immovable`.** The earth hurts them but doesn't grip, pin, carry, lift or throw them.
   Any new move that relocates a body asks it first. A construct cell a boss stands in stays open, because
   `TemporaryBlocks.place` refuses an occupied cell.

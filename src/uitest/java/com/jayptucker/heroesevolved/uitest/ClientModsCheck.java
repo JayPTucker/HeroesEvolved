@@ -45,7 +45,8 @@ import java.util.function.Consumer;
  * {@code heroes.preview.clientmods}): our title screen with whatever the other mods add to it, a world with a power in
  * use (seen from the front, so anything drawn on the player shows), the pause menu and the Powers screen. Written for
  * Essential, which rebuilds the title and pause menus and draws cosmetics and emotes on the player; it reports which of
- * {@code heroes.check.mods} (a comma-separated list of mod ids) actually loaded, and fails if one didn't.
+ * {@code heroes.check.mods} (a comma-separated list of mod ids) actually loaded, and fails if one didn't. With FancyMenu
+ * it also checks that our title screen keeps a modpack's FancyMenu main menu out (compat/fancymenu/FancyMenuLink).
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ClientModsCheck {
@@ -91,7 +92,17 @@ public final class ClientModsCheck {
                 }
             }
             int reveal = (int) (TitleMenu.CONTROLS_REVEAL_MS / 50);
-            if (clock == titleAt + reveal + 60) capture = "1-title.png";
+            if (clock == titleAt + reveal + 60) {
+                capture = "1-title.png";
+                // A modpack's FancyMenu main menu must not take over ours, nor bring back the logo and splash we hide.
+                if (com.jayptucker.heroesevolved.compat.fancymenu.FancyMenuLink.present()) {
+                    PreviewQuiet.check("CLIENT_MODS_CHECK", !com.jayptucker.heroesevolved.compat.fancymenu.FancyMenuLink.customizes(mc.screen),
+                            "FancyMenu leaves our title screen alone (no layout on it)");
+                    PreviewQuiet.check("CLIENT_MODS_CHECK", mc.screen.children().stream()
+                                    .noneMatch(com.jayptucker.heroesevolved.compat.fancymenu.FancyMenuLink::vanillaArt),
+                            "FancyMenu's own Minecraft logo and splash are off our title screen");
+                }
+            }
             // Escape closes a notice another mod opened over the menu (Essential's, for an offline account), so the next
             // shot shows both menus side by side.
             if (clock == titleAt + reveal + 66 || clock == titleAt + reveal + 67) {

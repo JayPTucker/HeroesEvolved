@@ -160,7 +160,7 @@ across to an ally ward (`intro/WardRelease`):
 | --- | --- | --- |
 | Superspeed | Under a second of golden sparks while every threat slows to a crawl. | The relay above: every ally fetched to your side and patched up, or, alone, a lap that cuts down everything weak that was attacking you. |
 | Invisibility | Two seconds of the owner's outline dissolving into violet and silver strips. | A shattering optic burst. The owner fades for five seconds, every threat targeting them loses them, a burst of force shoves everything within six blocks away (3 damage), and they get Speed II to slip away. |
-| Geokinesis | Two seconds of the ground humming, cracks creeping out from the feet. | The feet set into Horse Stance with full Root, and the ground jumps under whatever was attacking, shoving it away. |
+| Geokinesis | Two seconds of the ground humming, cracks creeping out from the feet. | The feet set wide and low with full Root, and the ground jumps under whatever was attacking, shoving it away. |
 | Empathic Mimicry | Two and a half seconds of gold threads to every heartbeat nearby. | A nearby power is remembered if one exists; threats within eight blocks are weakened and pushed back while their strength drains into the owner (Strength I). |
 | Telepathy | Three seconds of growing whispers while nearby minds light up. | Every mind within 24 blocks glows; hostile minds within twelve lose their target, are slowed, weakened and confused, and turn on the nearest of each other. |
 | Cryokinesis | Three seconds of frost creeping outward and snow settling. | A crown of ice spikes and the large awakening cold dome freezes everything around the owner. |

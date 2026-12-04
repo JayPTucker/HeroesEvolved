@@ -881,13 +881,12 @@
     "power": "phasing",
     "action": "phasing_shift",
     "unlock": 1,
-    "energy": 4,
-    "cooldown": 6,
-    "base_energy": 4,
-    "base_cooldown": 6,
-    "drain": 3.3,
+    "energy": 10,
+    "cooldown": 80,
+    "base_energy": 10,
+    "base_cooldown": 80,
     "role": "basic",
-    "note": "Horse Stance toggle; setting it on earth stamps (2 x Root, a 3.5-block shove, every 4 s); holding it drains 3.3 a second (half with Wait and Listen). Shift: Seismic Stomp"
+    "note": "Earth Stamp: 2 x Root to foes within 3.5 blocks, a shove and a second's slow, and Root filled at once; every 4 s (Trello, December 2026: Horse Stance, a held toggle, was removed). Shift: Seismic Stomp"
   },
   {
     "power": "phasing",

@@ -212,8 +212,23 @@ public final class SlowTimePreview {
                 TempestCamera.fix(new Vec3(at.x + 7, FLOOR + 1.4, Z + 1.6), at.add(0, 0.8, 0));
             }
             case 600 -> capture = "14-speedster-front.png";
-            case 606 -> { press(false); server(AdvancedTechniques::endPerception); }
-            case 620 -> PreviewQuiet.quit();
+            // Perception is held on stamina now (Trello, December 2026): past its old six seconds it still runs, the
+            // action bar saying what it costs and how to end it, and stopping it ends its drain.
+            case 606 -> { press(false); TempestCamera.fix(null, null); mc.options.hideGui = false; mc.options.setCameraType(CameraType.FIRST_PERSON); }
+            case 684 -> server(p -> PreviewQuiet.check("SLOWTIME", AdvancedTechniques.perceiving(p)
+                    && com.jayptucker.heroesevolved.energy.StaminaDrain.active(p, AdvancedTechniques.PERCEPTION_ID),
+                    "Perception still runs on its drain past its old six seconds"));
+            case 688 -> capture = "15-perception-held.png";
+            // With an ordinary stamina bar the line says what it costs and how long the bar will last.
+            case 689 -> server(p -> { PlayerEnergyService.setUnlimitedEnergy(p, false);
+                PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p)); });
+            case 702 -> capture = "16-perception-paid.png";
+            case 704 -> server(p -> PreviewQuiet.check("SLOWTIME", PlayerEnergyService.getStamina(p) < PlayerEnergyService.getMaximumEnergy(p),
+                    "Held Perception spends an ordinary bar"));
+            case 708 -> server(p -> PreviewQuiet.check("SLOWTIME", AdvancedTechniques.stopPerception(p) && !AdvancedTechniques.perceiving(p)
+                    && !com.jayptucker.heroesevolved.energy.StaminaDrain.active(p, AdvancedTechniques.PERCEPTION_ID),
+                    "Stopping Perception ends it and its drain"));
+            case 720 -> PreviewQuiet.quit();
             default -> { }
         }
     }
