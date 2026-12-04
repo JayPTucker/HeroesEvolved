@@ -30,6 +30,7 @@ public final class GuidanceLivePreview {
     private static boolean started;
     private static int startup, age, step, stepTicks;
     private static volatile boolean receipt, disabled, restored;
+    private static float leftBefore;
     private static String capture;
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
@@ -78,7 +79,21 @@ public final class GuidanceLivePreview {
         });
         stepTicks++;
         if (step == 0 && receipt) { capture = "live-field-note"; step = 1; }
-        if (step == 2 && stepTicks > 5) {
+        // A note stays up through a jump (it once vanished on every jump and came back on landing), its time draining
+        // along its foot.
+        if (step == 2 && stepTicks == 5) { leftBefore = PlayerGuidance.left(); mc.player.jumpFromGround(); }
+        if (step == 2 && stepTicks > 6 && !mc.player.onGround()) {
+            float left = PlayerGuidance.left();
+            boolean up = PlayerGuidance.showing(), draining = left > 0 && left < leftBefore;
+            PreviewQuiet.report("GUIDANCE_LIVE a note stays up through a jump, its time draining " + (up && draining ? "PASS" : "FAIL")
+                    + " (showing " + up + ", left " + leftBefore + " then " + left + ")");
+            capture = "live-field-note-jumping"; step = 6;
+        }
+        if (step == 2 && stepTicks > 40) {
+            PreviewQuiet.report("GUIDANCE_LIVE FAIL the player never left the ground to test a note through a jump");
+            step = 7; stepTicks = 0;
+        }
+        if (step == 7 && stepTicks > 5) {
             mc.setScreen(new GuideScreen(null)); step = 3; stepTicks = 0;
         }
         if (step == 3 && stepTicks == 5) clickTips(mc);
@@ -105,6 +120,7 @@ public final class GuidanceLivePreview {
             picture.writeToFile(directory.resolve(capture + ".png"));
             if (step == 1) step = 2;
             if (step == 4) step = 5;
+            if (step == 6) step = 7;
             stepTicks = 0;
         } catch (Exception error) { PreviewQuiet.report("GUIDANCE_LIVE capture FAIL " + error); }
         capture = null;

@@ -109,6 +109,7 @@ final class PieceArt {
             case RAD_HEAT, RAD_LEAP, RAD_SLAM, RAD_ZONE, RAD_EMP, RAD_BEAM, RAD_CHARGE, RAD_LANCE -> RadiationArt.draw(c, a, t);
             case RAD_SHOCK, RAD_FIELD, RAD_FLAKE, RAD_DISINTEGRATE -> HazardArt.draw(c, a, t);
             case SPEED_VACUUM -> CycloneArt.vacuum(c, a, t);
+            case SPEED_GASP -> CycloneArt.gasp(c, a, t);
             case FORCE_SHIELD, FORCE_PUSH, FORCE_FORM, FORCE_BRIDGE, FORCE_WALL, FORCE_BUBBLE, FORCE_CRUSH, FORCE_BEAD,
                     FORCE_NOVA_CHARGE, FORCE_NOVA, FORCE_DISC, FORCE_VANISH, FORCE_NET, FORCE_SHATTER, FORCE_RIPPLE -> ForceArt.draw(c, a, t);
             case OVERRUN_DEPART -> SpeedArt.depart(c, a, t);
@@ -139,7 +140,7 @@ final class PieceArt {
             case HYDRO_WHIP, HYDRO_SNARE, HYDRO_WAVE, HYDRO_TENDRIL, HYDRO_BURST, HYDRO_SPLASH, HYDRO_WHIRLPOOL,
                     HYDRO_DELUGE, HYDRO_LASH, HYDRO_DAGGER, HYDRO_WHEEL, HYDRO_FLOW, HYDRO_VAULT, HYDRO_UNDERTOW, HYDRO_LOADED,
                     HYDRO_GEYSER_MARK, HYDRO_GEYSER, HYDRO_JET, HYDRO_WALL, HYDRO_HEAL, HYDRO_RAIN,
-                    HYDRO_AWAKEN -> HydroArt.draw(c, a, t);
+                    HYDRO_AWAKEN, HYDRO_POUR -> HydroArt.draw(c, a, t);
             case STYLE_LENS_JAB, STYLE_SHARDS, STYLE_FORCE_BURST, STYLE_FIELD_SLAM, STYLE_LENS_SLIDE,
                     STYLE_BOUNCE -> StyleArt.draw(c, a, t);
             case STYLE_TK_PALM, STYLE_TK_GRASP, FINISH_STRINGS, FINISH_CRUSH, FINISH_TOSS -> KineticArt.draw(c, a, t);

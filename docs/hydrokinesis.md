@@ -9,7 +9,8 @@ you, carries you and makes you stronger; without it, you pull what you can out o
 ## Passive: the water you carry
 
 - You **carry water**, seen as a stream flowing round your waist: a short arc when you have little, a full loop and a
-  second, tilted strand when you are full. Up to 100 (150 with Water Skin).
+  second, tilted strand when you are full. Below about a third it also turns fainter, until the last of it thins
+  away to nothing. Up to 100 (150 with Water Skin).
 - The **WATER ring** in the row of rings by your ability keys counts it: teal while you carry some, pale foam and
   FULL when the reservoir is full (when "Your water is full" appears), grey and DRY when it is empty.
 - It **fills** quickly while you stand or swim in water (10 a second), more slowly in rain (5 a second) and a little
@@ -21,6 +22,12 @@ you, carries you and makes you stronger; without it, you pull what you can out o
   the reservoir fills as usual.
 - Every move **spends some**. With too little carried, the move pulls its water thin out of the air instead: it is
   drawn paler and thinner, hits 30% softer, and the effort costs a little stamina. Standing in water you never run out.
+- **Water buckets and water bottles top it up.** When a move needs more than you carry, water from your inventory is
+  poured in first: it spills from your hand and rings into your waist. A bucket gives 50 and is left empty; a water
+  bottle gives 15 and is left a glass bottle (in creative both stay full). A bottle is used first when it covers what
+  the move is missing, so a whole bucket isn't spent on a sip. One at a time, only when a move runs short, so none are
+  spent while your water lasts; brewed potions are never poured. Octopus Form pours one in too when its water runs
+  out. Not in the Nether: it boils away.
 - **The sea strengthens its own.** In water every move hits 25% harder, you heal 0.75 health a second and your
   stamina recovers 2 a second faster; you also breathe underwater and swim with Dolphin's Grace. In rain every move
   hits 10% harder, you heal 0.5 a second and stamina recovers 1 a second faster. Sea's Blessing doubles the healing.
@@ -100,7 +107,8 @@ water, not light: only thin glints sparkle.
   The waterspout is the same tornado Superspeed and Flight raise, in water's colours: a funnel of spinning sea-blue
   water and white spray, foam bands spiralling up its wall, a crown of spray at its foot. The Deluge drops a column of
   water and runs a breaking ring out over the ground.
-- **The carried water** flows round your waist all the time, longer and thicker the more you carry.
+- **The carried water** flows round your waist all the time, longer, thicker and clearer the more you carry; low on
+  water it fades to a faint wisp.
 - **Waterbending** keeps the same shapes small: lashes bow out to their hand's side, daggers are spinning blades of ice
   that shatter into glints, the wheel is a ring with a foaming leading edge flung outward at the end of its turn, a
   Flow Step leaves a wet sheet along the ground, and a vault is a geyser column with a crown of spray.

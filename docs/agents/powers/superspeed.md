@@ -115,6 +115,18 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   seconds. While a Cyclone holds the runner, heat comes from `SpeedFriction.cycloneHeat(setting, fastest)` instead
   (none at the vacuum or below the top two settings) and the smoothed pace is zeroed so the laps don't linger after.
   Any other move that carries the body on a set path (a finisher's glide, a rescue) should do the same.
+- **A suffocation must outrun vanilla's refill, and the undead don't breathe.** The vacuum never seemed to choke
+  anything (Trello, December 2026). It took 10 air a tick, but vanilla gives back 4 a tick out of water, so a full
+  breath lasted 2.7 s and a tapped three-second ring hit at most once; and it skipped anything that
+  `canBreatheUnderwater()`, which in 1.21 is the whole `#undead` tag (zombies, skeletons, husks, drowned) through
+  `can_breathe_under_water`. `SpeedKit.suffocate` now takes `VACUUM_AIR` (20) a tick, so breath is gone in a second,
+  and counts ticks held without air per creature (`Cyclone.airless`, cleared when it leaves the ring): a creature
+  that doesn't breathe is torn at after the same `VACUUM_GASP` ticks. Choking is `DamageTypes.DROWN` credited to the
+  runner (it ignores armour, throws nobody back, isn't a punch for `SpeedEvents`, and reads "drowned whilst trying
+  to escape"), and each choke sends `SPEED_GASP` bound to the creature (`CycloneArt.gasp`: wisps from its mouth to
+  the eye). Test: `aTappedVacuumChokesTheLivingAndTheUndeadAlike` (a husk, which neither breathes nor burns in
+  daylight, so its harm can only be the vacuum's). Any other "no air" effect should check undead the same way
+  (`TornadoWind.choke` still skips them; the tornado's own wind hurts them).
 - **Targetable mirages reuse `ShapeDecoy`.** `AdvancedTechniques.Mirage` keeps the owner and three speedster decoys,
   whose `runMirage` moves through swept, terrain-aware steps. They reuse the player's profile and Jade disguise
   question. `ShapeshiftTricks.burst` branches before shapeshifter confusion or damage: a struck speed copy only bursts.

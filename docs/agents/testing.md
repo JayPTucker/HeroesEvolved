@@ -78,7 +78,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 <!-- from the Living Seal rework, November 2026 -->
 - **The endgame package's server can hang after passing.** On this Windows machine,
-  `-PtestPackages=endgame` logs "All N required tests passed", then "Saving worlds", and never exits (the commit before
+  `-PtestPackages=endgame` (and, in December 2026, `vibe/VibeFrequencyGameTests.java`) logs "All N required tests
+  passed", then "Saving worlds", and never exits (the commit before
   the Dragon rework, `18b8775`, hangs the same way). Run it with a `timeout`, read the log for "required tests passed"
   rather than trusting the exit code, and stop the leftover `java.exe` (match `*<your build folder>*` in its command
   line, never the shared Gradle daemon) before the next run.
@@ -102,6 +103,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   the stasis hall's, forced when the day starts, were still waking under the suite's load: the test now waits for all ten
   of the cast and for every hall chunk to be entity-ticking before the blast, and counts the deepslate tiles the blast
   drops as rubble too.
+  `afallingstarlandshurtsandleavesmeteorite` failed once in a full run (December 4, 2026: "Close by, it hurts: 10.0",
+  the pig beside the impact unhurt) during a Vibe change that touches no meteor code, and the meteor tests all passed
+  alone straight after.
 - **The speedster tornado's tests race chunk loading** (as the retired Sylar hunt tests did). They have failed with no
   code change, sometimes twice running. Re-run them alone before blaming a change.
 <!-- from Telepathy -->

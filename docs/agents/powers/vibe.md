@@ -72,6 +72,20 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   cover or a target in front of the opening take the normal hit. Map the crossing point and rotate the full velocity
   between the mouths. The shot resumes its own collision logic from the far mouth on the next tick. `TaczLink`
   maps the round's damage falloff origin and carries TaCZ's runtime-only round fields if it changes dimension.
+- **Clients move their own copy of a shot through, the same tick (December 2026).** The server routed shots
+  correctly, but each client flies its own copy of every arrow and TaCZ round, and the server's word
+  (`ProjectileTimeService.throughBreach`'s warped `TemporalProjectilePayload`) arrives a tick or more later, several
+  on a hosted world. Until then the copy flew on past the entrance, as if it had missed, then jumped to the exit
+  (Trello: "Guns / other projectiles not going through vibe breaches properly"). Each mouth's `BreachViewPayload`
+  now carries a `route` (none for a Glimpse or a scene's window, this world, or another world), and
+  `client/BreachShotsClient` screens each client projectile's step in `EntityTickEvent.Pre` against the mouths
+  `BreachViewClient.shotRoute` shows: same plane, same cover test, and the same `VibeGeometry.route` the server's
+  `BreachProjectiles` uses, so both put the shot in the same place, at the same speed and heading. A shot leaving for
+  another world is discarded on the client. When the server's warped payload arrives, `ClientProjectileTime` leaves a
+  copy that already went through alone if it lies on the server's line (`BreachShotsClient.agrees`), or it would be
+  pulled back by the packet's delay. Tests: `clientsAreToldToRouteShotsWhereTheServerDoes`, plus the real-flight
+  `realShotsFlyThroughABreachAndHitWhatIsBeyondIt` and `aRealGunFiresThroughABreachAtWhatIsBeyondIt`. The `-Pbreaches`
+  preview fires a second arrow that lives only on the client, which only the client's routing can take through.
 - **Photographs:** `tools/vibe-preview.init.gradle` (`uitest/VibePreview`) shoots every core move, active skill, class
   ability, Through the Seam, Overflow, the awakening, the frequency wheel and the view through a breach into a built
   garden into `build/vibe-preview/screenshots/`. It skips the Last Day and stages every scene on one strip of forced

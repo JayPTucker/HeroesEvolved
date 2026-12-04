@@ -17,9 +17,9 @@ These are the default keys; learned active skills can replace them as usual.
 | Key | Level | Action (ID) | What it does | Stamina / cooldown |
 | --- | --- | --- | --- | --- |
 | G | 1 | **Fade** (`invisibility_fade`) | Toggle invisibility. Friends (allies, crouching players) and your tamed pets within 3 blocks fade with you while they stay close. Press again or Shift + key to reappear. | 6 / 0.5 s, then 2 a second walking (1 crouched or standing still, 4 sprinting) plus 1 a second per friend sharing it |
-| H | 1 | **Lens Shield → Force Push** (`invisibility_silent_step`) | A curved lens of force follows your aim for 3 seconds. It stops projectiles reaching it and cuts harm from the front by 70%; each hit it takes stores a **Pressure** (up to 6). **Press again** (free) to throw it: a wall of force travels 24 blocks at 2.6 blocks a tick, dealing 4 + level + 2 per Pressure and throwing foes harder for each Pressure. Walls stop it. | 14 / 4 s |
+| H | 1 | **Lens Shield → Force Push** (`invisibility_silent_step`) | A curved lens of force follows your aim for 3 seconds. It **takes every blow, shot and blast from the front whole** until it has taken 14 + 6 × tier, then shatters and the rest gets through (see [Shells](#shells-and-what-breaks-them)); each hit it takes stores a **Pressure** (up to 6). **Press again** (free) to throw it: a wall of force travels 24 blocks at 2.6 blocks a tick, dealing 4 + level + 2 per Pressure and throwing foes harder for each Pressure. Walls stop it. | 14 / 4 s |
 | Z | 2 | **Force Bridge** (`invisibility_unseen_strike`) | A walkable span of force, three blocks wide and up to 12 long, runs the way you face, straight or diagonal (the nearest of the eight compass and in-between directions), and rises or falls as steeply as you look, up to 45 degrees: look up along a diagonal for a diagonal staircase. A diagonal span is a band of cells joined edge to edge, never more than a block apart. Cast while falling, it starts under your feet. It stops where a wall blocks your headroom. You and your friends on it step up its one-block stairs without jumping. Lasts 10 seconds; you can keep two. | 16 / 4 s |
-| X | 3 | **Bubble → Crush** (`invisibility_shroud`) | **Aimed at a foe** (up to 20 blocks): seal it in a sphere for 5 seconds. It is held where it was sealed and cannot hurt anyone outside it. **Press again** (free) to crush every foe you hold: 6 + 2 × level + 1.5 per second held. **Aimed at a friend or at nothing**: shelter yourself and up to five friends and pets within 3.5 blocks for 6 seconds; projectiles stop at the shells and other harm from outside is halved. **Aimed at primed TNT or a TNT minecart**: seal it where it is. A blast inside a bubble can be held in: see [Holding a blast in](#holding-a-blast-in). | 25 / 10 s |
+| X | 3 | **Bubble → Crush** (`invisibility_shroud`) | **Aimed at a foe** (up to 20 blocks): seal it in a sphere for 5 seconds. It is held where it was sealed and cannot hurt anyone outside it. **Press again** (free) to crush every foe you hold: 6 + 2 × level + 1.5 per second held. **Aimed at a friend or at nothing**: shelter yourself and up to five friends and pets within 3.5 blocks for 6 seconds; each shell **takes every blow, shot and blast from outside whole** until it has taken 100 + 20 × tier (enough for TNT going off beside you), then shatters (see [Shells](#shells-and-what-breaks-them)). **Aimed at primed TNT or a TNT minecart**: seal it where it is. A blast inside a bubble can be held in: see [Holding a blast in](#holding-a-blast-in). | 25 / 10 s |
 | V | 5 | **Force Nova** (`invisibility_ghost_protocol`) | One second of visible wind-up (shells close round you; a ring marks the 12-block reach on the ground), then a burst: up to 12 + 2 × level damage, less toward the edge, and a throw outward. Foes held in bubbles take **double** and are released. Hostile projectiles in range vanish. Your bridges and barriers break into shards that cut foes beside them (4 + level). Then you vanish for 3 seconds. Walls shelter what is behind them. | 90 / 90 s |
 
 ### How the moves play together
@@ -33,6 +33,25 @@ These are the default keys; learned active skills can replace them as usual.
 - **Bridges and barriers are ammunition.** Build them where the fight will be: the Nova turns them into shrapnel.
 - **Fade, then strike.** Force moves are attacks: casting one while faded flickers you visible (unless you
   learn Unseen Force).
+
+### Shells and what breaks them
+
+The Lens Shield and a shelter's shells are strong but not endless: each takes blows whole until it is worn through.
+
+| Shell | Takes | Tier 1 | Tier 5 |
+| --- | --- | --- | --- |
+| Lens Shield | blows, shots and blasts from the front | 20 | 44 |
+| Shelter (each shell) | blows, shots and blasts from outside; a friend's blows pass | 120 | 200 |
+
+- **Worn, not broken:** every hit it takes ripples where it lands, and dark cracks spread over it as it wears.
+  The hit that breaks it shatters it into shards, and whatever it couldn't take gets through.
+- **Blasts:** primed TNT going off beside you (around 45 harm on Normal) is taken whole by any shelter, so it
+  survives one at every tier; a few more wear it through. A blast a shell takes whole doesn't throw you either.
+- **Shots** stopped before they land wear it by the damage they would have done (an arrow's, a trident's), others
+  by 5. The shot that breaks it goes on through.
+- **Not blocked:** falls, fire and lava, drowning, hunger, poison and magic, and anything else a shield couldn't
+  stop. Your own blows never wear your shield, but your own TNT does.
+- The **Force Barrier** is a wall of solid blocks and doesn't wear; Bastion still halves harm under its dome.
 
 ### Holding a blast in
 
@@ -114,15 +133,18 @@ halo, `B6A2FF` violet sheen, `1E2A44` stress cracks (drawn with normal blending)
 - **Fade**: the refracted silhouette peels away (the existing optical effects), and your own hands become
   faint contours. Pets beside you go with you.
 - **Lens Shield**: the palms rise and a bowed lens opens in front of them, held up by two threads of light from
-  the hands. Each Pressure adds a violet ring inside the rim; a hit makes a facet ripple where it lands.
+  the hands. Each Pressure adds a violet ring inside the rim; a hit makes a facet ripple where it lands, and
+  jagged cracks (a dark core and a faint bright seam) spread out from its middle as it wears. Worn through, it
+  bursts into shards with a flash.
 - **Force Push**: a white flash at the palms, then the lens flies forward and widens, with two fading ghosts
   behind it and a wake of pressure rings.
 - **Force Bridge and Force Barrier**: a bright seam runs along the span (or rises up the wall) and leaves the
   faceted panes behind; rails glow along the bridge's edges and risers mark each step (on a diagonal, every cell's
-  top is its own pane and the rails follow its stepped edges). The panes are exactly the solid cells (temporary
+  top is its own pane, each outer cell shows its own side down the stepped edges, and the rails follow them). The panes are exactly the solid cells (temporary
   `minecraft:barrier` blocks, which are invisible on their own).
 - **Bubble**: a geodesic cage with a violet sheen closes round the foe and turns slowly; a shelter is larger,
-  paler and without the sheen. **Crush**: the cage shrinks to a third of its size as dark stress cracks spread
+  paler and without the sheen; each hit on it ripples where it lands and cracks spread over it as it wears, until it
+  pops into facets. **Crush**: the cage shrinks to a third of its size as dark stress cracks spread
   over it, then pops into tumbling facets. A **rolling** bubble spins about its direction of travel.
 - **Force Nova**: shells close in round the body while the reach is drawn on the ground; then a flash, a
   geodesic shell racing out to 12 blocks with a violet one behind it, a three-layer shock ring on the ground and
@@ -177,10 +199,11 @@ Each press of C plays one of three at random, never the one you used last. Hall 
 ## Verification
 
 `InvisibilityGameTests` covers Fade, Exposure, reveals, shared Fades, potion restoring, a borrowed Fade, the
-shield stopping arrows and storing Pressure, the Push hurting and throwing, Rebound, the bridge (solid, three
+shield stopping arrows and storing Pressure, the shield taking blows and blasts whole until it shatters, the Push hurting and throwing, Rebound, the bridge (solid, three
 lanes, stopped by a wall, a step-up for those on it, restored exactly; laid on the diagonal as a band joined edge to
 edge; every heading's steepest climb and drop walkable, a block at most between neighbours), the barrier, the bubble holding and silencing a foe, the crush,
-the roll, the shelter halving harm and stopping arrows, the Nova's wind-up and double damage, Vanishing Touch,
+the roll, the shelter taking blows and arrows whole and being worn by them, a tier-one shelter living through TNT
+beside you and breaking under more, the Nova's wind-up and double damage, Vanishing Touch,
 Vanishing Squad, the disc, Safety Net, Pinpoint, Kinetic Shell, Pressure Chain, Implosion, Unseen Force and
 saved node identities. The full suite runs with
 `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`.

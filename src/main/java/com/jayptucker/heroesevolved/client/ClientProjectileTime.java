@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 /** Mirrors server-owned motion, including TACZ rounds that do not track velocity by default. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -53,7 +54,21 @@ public final class ClientProjectileTime {
         else SHOTS.put(payload.entityId(), new State(payload, world.getGameTime(), shot));
     }
 
+    /**
+     * A shot this client moved through a breach itself keeps its time state, turned with it, so a slowed shot isn't set
+     * back on its old heading before the server's word arrives.
+     */
+    static void turned(Projectile shot, Vec3 position, UnaryOperator<Vec3> turn) {
+        State state = shot.level() == level ? SHOTS.get(shot.getId()) : null;
+        if (state == null) return;
+        var old = state.payload;
+        SHOTS.put(shot.getId(), new State(new TemporalProjectilePayload(old.entityId(), old.interval(), position,
+                turn.apply(old.motion()), turn.apply(old.direction()), true), state.received, shot));
+    }
+
     private static void applyMotion(Projectile shot, TemporalProjectilePayload payload) {
+        // Already moved through the breach here: pulling it back to where the server routed it would replay the trip.
+        if (payload.warped() && BreachShotsClient.agrees(shot, payload.position(), payload.motion())) return;
         shot.setPos(payload.position());
         shot.setDeltaMovement(payload.motion());
         if (payload.warped()) {

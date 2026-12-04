@@ -170,6 +170,31 @@ public final class BreachViewClient {
 
     public static int count() { return VIEWS.size(); }
 
+    /** A mouth this client shows that a shot crosses, and where on its face. */
+    public record ShotRoute(BreachViewPayload mouth, Vec3 hit) {}
+
+    /**
+     * The nearest mouth that carries shots which the step from {@code from} to {@code to} crosses, by the same plane and
+     * opening the server routes by ({@code VibeBreaches.shotCrossing}). Not in a view's last ticks, which outlast the
+     * breach itself so the tear can be seen shutting.
+     */
+    public static @Nullable ShotRoute shotRoute(ClientLevel level, Vec3 from, Vec3 to) {
+        if (level != world || VIEWS.isEmpty()) return null;
+        long now = level.getGameTime();
+        ShotRoute nearest = null;
+        double distance = Double.POSITIVE_INFINITY;
+        for (View view : VIEWS.values()) {
+            var info = view.info;
+            if (info.route() == BreachViewPayload.ROUTE_NONE || now - view.born > info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) continue;
+            Vec3 hit = VibeGeometry.crossing(from, to, info.center(), info.normal(), VibeGeometry.PORTAL_WIDTH,
+                    VibeGeometry.PORTAL_HEIGHT);
+            if (hit == null || hit.distanceToSqr(from) >= distance) continue;
+            nearest = new ShotRoute(info, hit);
+            distance = hit.distanceToSqr(from);
+        }
+        return nearest;
+    }
+
     public static int actorCount() { return VIEWS.values().stream().mapToInt(view -> view.actors.count()).sum(); }
 
     public static void acceptActors(BreachActorsPayload payload) {

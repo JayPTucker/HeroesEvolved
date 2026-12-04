@@ -24,6 +24,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** A small, non-modal field note. No queues of stale advice, repeated nags, or story overlays. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class PlayerGuidance {
+    /** How long a field note stays up, counted while it is drawn: thirty seconds, shown as a bar draining under it. */
+    public static final int NOTE_TICKS = 600;
+    /** How long after a note goes before the next may come, on top of the ten calm seconds every note waits for. */
+    private static final int QUIET_AFTER = 400;
     private static GuidanceData data = GuidanceData.empty();
     private static boolean known;
     private static boolean needsRest;
@@ -44,27 +48,46 @@ public final class PlayerGuidance {
         data = GuidanceData.empty(); known = false; needsRest = false; quietTicks = 0; remaining = 0; current = null;
     }
 
-    /** Shared by selection and rendering: suppressed in scenes, menus, flight, danger, and with F1. */
-    private static boolean readable(Minecraft mc) {
+    /** When a new note may come: calm, on the ground, out of water, fire, danger and a hard fight, and {@link #shown}. */
+    private static boolean calm(Minecraft mc) {
+        return shown(mc) && mc.player.onGround() && !mc.player.isInWater() && !mc.player.isOnFire() && mc.player.hurtTime == 0
+                && (!ClientStamina.known() || ClientStamina.calm());
+    }
+
+    /**
+     * When a note that is up is drawn, and its time runs: not in scenes, menus, blackouts, other worlds or with F1. A
+     * jump, a swim, a hit or a hard fight once hid it too, so it vanished on every jump and came back on landing
+     * (Trello); those only stop a new note coming now.
+     */
+    private static boolean shown(Minecraft mc) {
         return mc.player != null && mc.level != null && mc.screen == null && !mc.isPaused() && !mc.options.hideGui
                 && mc.level.dimension().equals(Level.OVERWORLD) && mc.player.isAlive() && !mc.player.isSpectator()
-                && !mc.player.isSleeping() && mc.player.onGround() && !mc.player.isInWater() && !mc.player.isOnFire()
-                && mc.player.hurtTime == 0 && TelepathyClient.role() == 0
-                && (!ClientStamina.known() || ClientStamina.calm()) && !DazeView.active()
+                && !mc.player.isSleeping() && TelepathyClient.role() == 0 && !DazeView.active()
                 && !com.jayptucker.heroesevolved.gui.TimeIntroCaption.recent()
                 && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null;
     }
+
+    /** Whether a note is on screen now (for previews). */
+    public static boolean showing() { return known && data.enabled() && current != null && shown(Minecraft.getInstance()); }
+
+    /** How much of the note's time is left, 1 to 0 (0 with none up). */
+    public static float left() { return current == null ? 0 : remaining / (float) NOTE_TICKS; }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (known && ClientStamina.known() && ClientStamina.maximum() > 0
                 && ClientStamina.stamina() < ClientStamina.maximum() * .2F) needsRest = true;
-        if (!known || !data.enabled() || !readable(mc)) return;
-        if (current != null && --remaining <= 0) current = null;
-        if (++quietTicks < 200 || current != null) return;
+        if (!known || !data.enabled()) return;
+        if (current != null) {
+            // Its thirty seconds run only while it is drawn, so a menu or a scene doesn't eat them.
+            if (shown(mc) && --remaining <= 0) current = null;
+            return;
+        }
+        if (!calm(mc) || ++quietTicks < 200) return;
         Hint hint = choose(mc);
         if (hint == null) return;
-        current = hint; remaining = 240; quietTicks = -600; // ten quiet seconds first; forty between notes.
+        // Ten calm seconds before the first note; thirty quiet ones after each before the next.
+        current = hint; remaining = NOTE_TICKS; quietTicks = -QUIET_AFTER;
     }
 
     private static Hint choose(Minecraft mc) {
@@ -78,13 +101,16 @@ public final class PlayerGuidance {
                 ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved()));
     }
 
-    /** Also used by the render-only preview to photograph the exact in-game card. */
-    public static void draw(GuiGraphics g, Hint hint) {
+    /** Also used by the render-only preview to photograph the exact in-game card, its time full. */
+    public static void draw(GuiGraphics g, Hint hint) { draw(g, hint, 1); }
+
+    /** The card, with a bar along its foot showing how much of its time is {@code left} (1 to 0). */
+    public static void draw(GuiGraphics g, Hint hint, float left) {
         Minecraft mc = Minecraft.getInstance();
         int width = Math.min(240, g.guiWidth() - 16), x = g.guiWidth() - width - 8, y = 8;
         var lines = mc.font.split(GuideScreen.text(hint.key()), width - 18);
         var footer = mc.font.split(GuideScreen.text("guide.heroesevolved.more"), width - 18);
-        int height = 28 + (lines.size() + footer.size()) * 10;
+        int height = 34 + (lines.size() + footer.size()) * 10;
         g.fill(x, y, x + width, y + height, 0xF018100C);
         g.fill(x, y, x + 2, y + height, 0xFFF2D27A);
         g.drawString(mc.font, Component.translatable("guide.heroesevolved.note").append(" · ")
@@ -92,14 +118,18 @@ public final class PlayerGuidance {
         int lineY = y + 21;
         for (var line : lines) { g.drawString(mc.font, line, x + 9, lineY, 0xFFEDE3D6, false); lineY += 10; }
         for (var line : footer) { g.drawString(mc.font, line, x + 9, lineY + 5, 0xFFB8A99A, false); lineY += 10; }
+        // Its time: a thin track along the foot, the gold draining from the right as the thirty seconds run out.
+        int barX = x + 9, barWidth = width - 18, barY = y + height - 6;
+        g.fill(barX, barY, barX + barWidth, barY + 2, 0x40F2D27A);
+        g.fill(barX, barY, barX + Math.round(barWidth * Math.max(0, Math.min(1, left))), barY + 2, 0xFFF2D27A);
     }
 
     @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class Layers {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent e) {
             e.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "field_notes"), (g, delta) -> {
-                if (known && data.enabled() && current != null && readable(Minecraft.getInstance())) {
-                    draw(g, current);
+                if (known && data.enabled() && current != null && shown(Minecraft.getInstance())) {
+                    draw(g, current, (remaining - delta.getGameTimeDeltaPartialTick(false)) / NOTE_TICKS);
                     // Only a rendered note is a receipt; menus, hidden HUDs and canceled layers cannot consume it.
                     if (!data.hasSeen(current)) {
                         data = data.mark(current);

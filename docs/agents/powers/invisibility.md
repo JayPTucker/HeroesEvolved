@@ -42,6 +42,30 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   can't be walked. The piece's target is one step past the end (`bridgeEnd`/`bridgeSpan`), so even a one-step span
   says its heading; the art draws a diagonal cell by cell (`ForceArt.diagonalSteps`). The game test walks every
   heading at ±45 and ±60 degrees and checks the band is connected and walkable.
+- **A shape drawn cell by cell needs every open face, not only its top.** The diagonal bridge first drew each cell's
+  top, risers to lower neighbours and a rail on open edges; its zigzag outer faces were left open, so seen from the
+  side every step looked like a block with a corner cut away and the riser behind showed through (Trello, December
+  2026). `diagonalSteps` now draws each face with no bridge beside it as the block's whole side, but only when it
+  faces the camera (`n.dot(c.camera() - point on the face) > 0`): the fills are additive, and with both sides drawn
+  the near side, the far side and the risers between stacked to plain white against the sky. Photograph a shape like
+  this from both sides (`19-bridge-diagonal-stairs-far-side`, `19-bridge-diagonal-level-far-side`): a camera on one
+  side only sees half its open faces.
+- **Shells that are worn through, not percentages (December 2026).** The Lens Shield cut frontal harm by 70% and a
+  shelter halved harm from outside, so TNT still hurt and nothing could break through (Trello). Both now hold a
+  `ForceFieldService.Guard` (what they can still take, like the Vanishing Act Ultimate's bubbles): a guarded blow
+  (`guarded`: it has a source position and isn't tagged `BYPASSES_SHIELD` or `BYPASSES_INVULNERABILITY`) is taken
+  whole until the guard is spent, then the shell shatters and the rest passes. Blasts are always guarded, whoever lit
+  them; a shot stopped in flight wears by `shotWear`. `ExplosionKnockbackEvent` zeroes the throw of a blast a shell
+  took whole (vanilla hurts before it throws, so a shell the blast broke is already gone). Tests:
+  `theLensShieldTakesBlowsAndBlastsWholeUntilItShatters`, `aShelterSurvivesTntBesideYouAndBreaksUnderMore`.
+  - Wear rides on the pieces: the shield's target `z`, a shelter's target height above its centre, drawn as
+    `ForceArt.wearCracks` (seeded by the covered body, so the cracks stay put between re-sends).
+  - **One send a tick.** Copies of one piece sent in the same tick supersede each other on the client
+    (`SetPieceClient.superseded` lets a same-piece copy win once two ticks old, and equal starts all win), so none
+    is drawn. Several blasts in one tick, each re-sending the shell, made the shelter vanish. A struck shell sets
+    `worn` and the tick re-sends it once.
+  - A preview player is `abilities.invulnerable`, and vanilla refuses an invulnerable player's hits before any event,
+    so a preview that shows a shell being struck turns that off and gives Resistance V instead (`InvisibilityPreview.tough`).
 - **Solid constructs that are drawn, not textured.** Force Bridges and Barriers are temporary `minecraft:barrier`
   blocks placed with `cryo/TemporaryBlocks.place` (so they restore after a crash) and removed with
   `TemporaryBlocks.restore`, which skips the ice-melt particles. The client draws the panes from the same

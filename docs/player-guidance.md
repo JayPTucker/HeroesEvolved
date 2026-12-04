@@ -23,8 +23,11 @@ return a day later with a visitor's warning. It needs no input or owned power an
 ## Occasional field notes
 
 A small card introduces useful controls and explains an unusual rule when you encounter it. Each note appears once
-for your character in that world. Notes wait while you are in a menu, hiding the HUD, fighting, flying, in the
-scripted dimensions, or recovering from a scene. They do not pause the game. There is a quiet interval between notes.
+for your character in that world. A new note waits until you are calm and on your feet: not fighting, flying, in
+water or on fire, in a menu, hiding the HUD, in the scripted dimensions, or recovering from a scene. Once it is up it
+stays for thirty seconds, shown by a gold bar draining along its foot, and stays up while you jump, run, swim or fight.
+Only a menu, the hidden HUD or a scene puts it away, and its time waits until it is back. Notes do not pause the game.
+There are thirty quiet seconds between notes.
 Low-stamina advice waits until you can safely read it.
 
 Use **Tips: On/Off** in Guide to switch them off. The preference and the notes already shown survive death,

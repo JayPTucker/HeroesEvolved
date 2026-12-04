@@ -15,8 +15,16 @@ moves, waterbending, an eighteen-node tree and three classes. What the player se
   DRY), and `HydroService.sync` sends reaching full or empty at once instead of waiting for a change of 4.
   `HydroStatePayload` (water, capacity and state
   flags, sent to the bender and everyone tracking them, on change and on `StartTracking`) feeds `ClientHydroState`, and
-  `HydroArt.drawLive` draws the water flowing round the waist, longer and thicker the fuller. Ease the drawn value toward
-  the server's each client tick so it never jumps.
+  `HydroArt.drawLive` draws the water flowing round the waist, longer and thicker the fuller, and fainter below a third
+  (`carried`'s `presence`), so running dry reads as the water thinning away rather than a short arc popping out of
+  sight. Ease the drawn value toward the server's each client tick so it never jumps.
+- **A carried item that refills a resource is spent only when it is needed.** Water buckets and water bottles top the
+  reservoir up (Trello, December 2026), but `HydroService.pour` runs only inside `draw` when a move needs more than is
+  carried (and when Octopus Form's water runs out): a passive top-up would eat buckets a player was keeping for
+  something else and waste water on a nearly full reservoir. One container at a time until the move is covered (a
+  bottle first when it covers the shortfall), the empty container back, kept in creative, and a `HYDRO_POUR` piece
+  from the hand into the waist so the player sees where it went. A water bottle is `Items.POTION` whose
+  `POTION_CONTENTS` is `Potions.WATER` (`HydroService.waterBottle`); any other potion is left alone.
 - **Where an element can't live.** `ability/service/Elements` is the one rule: Hydrokinesis is snuffed in an ultra-warm
   dimension (the Nether), Pyrokinesis under rain (`doused`: rain at the feet or head). `AbilityUseService` refuses a
   snuffed press before follow-ups, cost and cooldown (an Echo counts as the borrowed power), `FightingStyles` turns a

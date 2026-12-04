@@ -229,6 +229,9 @@ public enum Piece {
     CRYO_TERRAIN_FROST(80),
     // A slow Cyclone's vacuum (re-sent every ten ticks while it holds; scale its radius): the air dragged out of the ring
     SPEED_VACUUM(12),
+    // A breath torn out of a creature choking in that vacuum (bound to it; origin its eyes, target the eye of the ring,
+    // scale its width), sent each time it chokes
+    SPEED_GASP(14),
     // Gifted mobs (gifted/GiftedMob): a gift waking (scale the power's colour index plus .75 if it woke evil, .25 if good),
     // a villager turning into an illager (scale the colour index), and a mini-boss going unbound at half health (bound to
     // it; scale the colour index plus .5). All drawn by GiftArt.
@@ -485,7 +488,10 @@ public enum Piece {
     // of the ground underfoot climbs round each shin and grips the feet. Scale under .2 is the first sending (the stone
     // climbs up), .2 to .6 the stance ending (it sinks back), otherwise 1 + Root (the seams' glow). It lasts four re-sends,
     // so a slow server never lets it blink out between them.
-    EARTH_GREAVES(40);
+    EARTH_GREAVES(40),
+    // HYDRO_POUR: a water bucket poured into a hydrokinetic's reservoir (bound to them): water spills from the main hand,
+    // arcs down into the waist and closes round it as a ring, joining the water they carry (HydroService.pour).
+    HYDRO_POUR(14);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

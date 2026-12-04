@@ -305,9 +305,9 @@ final class LastDayBreach {
             if (sent.containsKey(p.getUUID())) continue;
             sent.put(p.getUUID(), p);
             PacketDistributor.sendToPlayer(p, new BreachViewPayload(LastDayFinale.STREET_VIEW, street, 0, normal, hall, 0, normal,
-                    VIEW_TICKS, hallSeen));
+                    VIEW_TICKS, BreachViewPayload.ROUTE_NONE, hallSeen));
             PacketDistributor.sendToPlayer(p, new BreachViewPayload(LastDayFinale.HALL_VIEW, hall, 0, normal, street, 0, normal,
-                    VIEW_TICKS, streetSeen));
+                    VIEW_TICKS, BreachViewPayload.ROUTE_NONE, streetSeen));
         }
         if (u % BreachActorsPayload.UPDATE_TICKS == 0) {
             actors(city, LastDayFinale.STREET_VIEW, hall, members);

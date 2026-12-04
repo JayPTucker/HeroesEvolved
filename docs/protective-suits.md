@@ -36,7 +36,9 @@ blocks, and so does the near-field at the end), anyone to carry the villager awa
 
 - **Players** burning up (in a meltdown's heat, sick with radiation, or from friction) peel: their own skin flakes away
   pixel by pixel, the edges glowing then charring, over a charred body with ember-lit cracks and a skull's glowing eyes.
-  It heals back slowly once the burning stops, and quickly for a Regeneration user.
+  It heals back slowly once the burning stops, and quickly for a Regeneration user. Everyone sees it heal: someone who
+  walked off, changed worlds or respawned looks as burnt as they really are when you see them again, not as they were
+  when you last saw them.
 - **Creatures** badly burnt or badly dosed (sickness stage 3+) shed small glowing cubes that drift up and cool to ash.
 - **Anyone who dies of radiation** burns away: the body breaks apart into glowing cubes from the head down, each drifting
   up on the heat and cooling to ash, and no corpse is left. Items still drop. It counts as radiation if a meltdown's heat

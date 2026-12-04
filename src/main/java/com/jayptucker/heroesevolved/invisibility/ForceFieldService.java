@@ -28,7 +28,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -53,6 +56,7 @@ import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.ExplosionKnockbackEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -87,11 +91,34 @@ public final class ForceFieldService {
      */
     public static final int REACTOR_TIER = 4, REACTOR_DEFUSE_TICKS = 200, REACTOR_CORE = 30;
     public static final double REACTOR_DRAIN = 8, REACTOR_REACH = 24;
+    /**
+     * How much harm a shell takes before it shatters (Trello, December 2026: the Lens Shield only cut harm by 70% and a
+     * shelter halved it, so neither stopped a blast and neither could be worn through). A Lens Shield takes
+     * 14 + 6 a tier from the front; a shelter's shell 100 + 20 a tier, enough for primed TNT going off beside you at
+     * any tier on any difficulty. A shot stopped in flight wears a shell by its own damage when that is known (an
+     * arrow, a trident), otherwise {@link #SHOT_WEAR}.
+     */
+    public static final float LENS_GUARD = 14, LENS_GUARD_TIER = 6, SHELTER_GUARD = 100, SHELTER_GUARD_TIER = 20, SHOT_WEAR = 5;
 
     // ---------------------------------------------------------------- state
+    /** What a shell can still take: blows wear it down, and it shatters when nothing is left. */
+    static final class Guard {
+        final float full; float left;
+        Guard(float full) { this.full = full; this.left = full; }
+        /** Takes what it can of a blow; returns what gets through. */
+        float take(float amount) { float taken = Math.min(left, amount); left -= taken; return amount - taken; }
+        boolean spent() { return left <= 1e-3F; }
+        float wear() { return 1 - left / full; }
+    }
+    /**
+     * A worn shell is re-drawn by the next tick, once: copies of one piece sent in the same tick supersede each other
+     * on the client and none is drawn, which several blows landing together (a blast and its shrapnel) once did.
+     */
     private static final class Shield {
-        final ServerPlayer owner; final long until; final double radius; int pressure;
-        Shield(ServerPlayer owner, long until, double radius) { this.owner = owner; this.until = until; this.radius = radius; }
+        final ServerPlayer owner; final long until; final double radius; final Guard guard; int pressure; boolean worn;
+        Shield(ServerPlayer owner, long until, double radius, float guard) {
+            this.owner = owner; this.until = until; this.radius = radius; this.guard = new Guard(guard);
+        }
     }
     private static final class Wave {
         final ServerPlayer owner; final ServerLevel level; final Vec3 start, dir; final double range, radius, knock; final float damage;
@@ -108,6 +135,8 @@ public final class ForceFieldService {
         final ServerPlayer owner; final LivingEntity target; final ServerLevel level; final boolean shelter; final long began;
         long until, crushAt = -1, rollUntil = -1; Vec3 anchor, roll; boolean unseen;
         float crushScale = 1;
+        /** A shelter's shell (null while it holds a foe), and whether it was struck since it was last drawn. */
+        Guard guard; boolean worn;
         /** When it began holding someone about to blow, or -1. */
         long reactorFrom = -1;
         final Set<Integer> rolledOver = new HashSet<>();
@@ -171,6 +200,13 @@ public final class ForceFieldService {
     public static boolean explosive(Entity e) { return e instanceof PrimedTnt || e instanceof MinecartTNT; }
     /** The biggest blast (its radius in blocks) this caster's bubble holds in: 2 + tier, one more with Tight Seal. */
     public static int blastHold(ServerPlayer p) { return 2 + level(p) + (has(p, InvisibilitySkills.TIGHT_SEAL) ? 1 : 0); }
+    /** The harm this caster's Lens Shield, and a shelter's shell, take before they shatter. */
+    public static float lensGuard(ServerPlayer p) { return LENS_GUARD + LENS_GUARD_TIER * level(p); }
+    public static float shelterGuard(ServerPlayer p) { return SHELTER_GUARD + SHELTER_GUARD_TIER * level(p); }
+    /** What this player's raised Lens Shield can still take, or 0 with none up. */
+    public static float shieldLeft(ServerPlayer p) { Shield s = SHIELDS.get(p.getUUID()); return s == null ? 0 : s.guard.left; }
+    /** What the shell sheltering this body can still take, or 0 with none. */
+    public static float shelterLeft(LivingEntity e) { Bubble b = BUBBLES.get(e.getUUID()); return b == null || !b.shelter ? 0 : b.guard.left; }
     public static int constructs(ServerPlayer p, Kind kind) {
         return (int) CONSTRUCTS.stream().filter(c -> c.owner == p && c.kind == kind).count();
     }
@@ -226,7 +262,7 @@ public final class ForceFieldService {
         if (!PowerRules.canAct(p)) return false;
         boolean wide = has(p, InvisibilitySkills.WIDE_LENS);
         Shield shield = new Shield(p, now(p) + (wide ? WIDE_SHIELD_TICKS : SHIELD_TICKS),
-                wide ? ForceGeometry.WIDE_SHIELD_RADIUS : ForceGeometry.SHIELD_RADIUS);
+                wide ? ForceGeometry.WIDE_SHIELD_RADIUS : ForceGeometry.SHIELD_RADIUS, lensGuard(p));
         SHIELDS.put(p.getUUID(), shield);
         ArmPosePayload.show(p, ArmPose.FORCE_SHIELD, wide ? WIDE_SHIELD_TICKS : SHIELD_TICKS);
         showShield(shield, true);
@@ -234,8 +270,30 @@ public final class ForceFieldService {
         sound(p.serverLevel(), p.getEyePosition(), SoundEvents.BEACON_ACTIVATE, .5F, 1.9F);
         return true;
     }
+    /** The lens: its target carries the stored Pressure, whether it is just rising, and its wear (the art's cracks). */
     private static void showShield(Shield s, boolean first) {
-        show(s.owner, Piece.FORCE_SHIELD, s.owner.getEyePosition(), new Vec3(s.pressure, first ? 1 : 0, 0), (float) s.radius, s.owner, true);
+        show(s.owner, Piece.FORCE_SHIELD, s.owner.getEyePosition(), new Vec3(s.pressure, first ? 1 : 0, s.guard.wear()), (float) s.radius, s.owner, true);
+    }
+
+    /** A blow on the Lens Shield: it takes what it can, ripples, and shatters when spent. Returns what gets through. */
+    private static float wear(Shield s, float amount) {
+        float through = s.guard.take(amount);
+        ServerPlayer p = s.owner;
+        Vec3 at = ForceGeometry.shieldCentre(p.getEyePosition(), p.getLookAngle());
+        show(p, Piece.FORCE_RIPPLE, at, at.add(p.getLookAngle()), (float) s.radius, null, false);
+        if (s.guard.spent()) breakShield(s);
+        else s.worn = true;
+        return through;
+    }
+    private static void breakShield(Shield s) {
+        ServerPlayer p = s.owner;
+        SHIELDS.remove(p.getUUID(), s);
+        Vec3 at = ForceGeometry.shieldCentre(p.getEyePosition(), p.getLookAngle());
+        show(p, Piece.FORCE_SHATTER, at, at, (float) s.radius, p, false);
+        sound(p.serverLevel(), at, SoundEvents.GLASS_BREAK, 1, 1.3F);
+        ArmPosePayload.clearIf(p, ArmPose.FORCE_SHIELD);
+        // The shatter is bound to the caster, which also stops their own shelter being drawn: draw it again.
+        if (BUBBLES.get(p.getUUID()) instanceof Bubble b && b.shelter) b.worn = true;
     }
 
     /** The second press: the shield leaves the hands as a travelling wall of force. Free, like any follow-up. */
@@ -459,9 +517,33 @@ public final class ForceFieldService {
     private static void shelter(ServerPlayer p, LivingEntity t, int ticks) {
         Bubble old = BUBBLES.get(t.getUUID());
         if (old != null && !old.shelter) return;
-        BUBBLES.put(t.getUUID(), new Bubble(p, t, true, now(p), now(p) + ticks));
-        show(p, Piece.FORCE_BUBBLE, ForceGeometry.bubbleCentre(t), ForceGeometry.bubbleCentre(t),
-                ForceGeometry.SHELTER_FLAG + (float) ForceGeometry.bubbleRadius(t), t, true);
+        Bubble b = new Bubble(p, t, true, now(p), now(p) + ticks);
+        b.guard = new Guard(shelterGuard(p));
+        BUBBLES.put(t.getUUID(), b);
+        showShelter(b);
+    }
+    /** A shelter's shell: its wear rides on the target's height above the centre (the art's cracks). */
+    private static void showShelter(Bubble b) {
+        Vec3 c = ForceGeometry.bubbleCentre(b.target);
+        show(b.owner, Piece.FORCE_BUBBLE, c, c.add(0, b.guard.wear(), 0),
+                ForceGeometry.SHELTER_FLAG + (float) ForceGeometry.bubbleRadius(b.target), b.target, true);
+    }
+
+    /**
+     * A blow on a shelter's shell: it takes what it can, ripples where it was struck, and shatters when spent.
+     * Returns what gets through.
+     */
+    private static float wear(Bubble b, float amount, Vec3 from) {
+        float through = b.guard.take(amount);
+        Vec3 centre = ForceGeometry.bubbleCentre(b.target);
+        Vec3 out = from == null ? new Vec3(0, 1, 0) : from.subtract(centre);
+        out = out.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : out.normalize();
+        Vec3 at = centre.add(out.scale(ForceGeometry.bubbleRadius(b.target) * 1.08));
+        show(b.owner, Piece.FORCE_RIPPLE, at, at.add(out), (float) Math.min(1.6, .5 + amount / 15), null, false);
+        sound(b.level, at, SoundEvents.AMETHYST_BLOCK_HIT, 1, 1.3F);
+        if (b.guard.spent()) endBubble(b, true);
+        else b.worn = true;
+        return through;
     }
 
     /** The second press: every foe this caster is holding is crushed as its bubble closes. */
@@ -507,11 +589,15 @@ public final class ForceFieldService {
             double radius = ForceGeometry.bubbleRadius(t);
             if (b.shelter) {
                 if (time >= b.until) { endBubble(b, false); continue; }
+                // Each shot stopped wears the shell; the one that breaks it goes on through.
                 for (Projectile shot : b.level.getEntitiesOfClass(Projectile.class, t.getBoundingBox().inflate(radius + 1.2),
-                        s -> hostileShot(b.owner, s) && s.position().distanceTo(centre) < radius + 1.2))
-                    deflect(b.owner, shot, shot.position(), shot.position().subtract(centre).normalize(), null);
-                if ((time - b.began) % 10 == 0 && time != b.began)
-                    show(b.owner, Piece.FORCE_BUBBLE, centre, centre, ForceGeometry.SHELTER_FLAG + (float) radius, t, true);
+                        s -> hostileShot(b.owner, s) && s.position().distanceTo(centre) < radius + 1.2)) {
+                    if (wear(b, shotWear(shot), shot.position()) <= 0)
+                        deflect(b.owner, shot, shot.position(), shot.position().subtract(centre).normalize(), null);
+                    if (b.guard.spent()) break;
+                }
+                if (BUBBLES.get(t.getUUID()) != b) continue;
+                if (b.worn || (time - b.began) % 10 == 0 && time != b.began) { showShelter(b); b.worn = false; }
                 continue;
             }
             if (b.crushAt >= 0) {
@@ -915,10 +1001,13 @@ public final class ForceFieldService {
             Vec3 centre = ForceGeometry.shieldCentre(eye, look);
             for (Projectile shot : p.serverLevel().getEntitiesOfClass(Projectile.class, new AABB(centre, centre).inflate(s.radius + 1.5),
                     shot -> hostileShot(p, shot) && ForceGeometry.onShield(eye, look, s.radius, shot.position(), 1.4))) {
-                deflect(p, shot, shot.position(), look, null);
                 s.pressure = Math.min(MAX_PRESSURE * (com.jayptucker.heroesevolved.amplify.Amplification.surged(p) ? 2 : 1), s.pressure + 1);
+                // Each shot stopped wears the lens; the one that breaks it goes on through.
+                if (wear(s, shotWear(shot)) <= 0) deflect(p, shot, shot.position(), look, null);
+                if (s.guard.spent()) break;
             }
-            if ((s.until - time) % 10 == 0) showShield(s, false);
+            if (SHIELDS.get(p.getUUID()) != s) continue;
+            if (s.worn || (s.until - time) % 10 == 0) { showShield(s, false); s.worn = false; }
         }
         tickWaves();
         tickConstructs(time);
@@ -930,27 +1019,55 @@ public final class ForceFieldService {
     }
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
 
+    /**
+     * Shells take blows whole until they shatter: a shelter's shell every blast and every blow but a friend's, the Lens
+     * Shield whatever comes at it from the front (blasts included). What a spent shell can't take gets through.
+     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void damage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        Entity source = event.getSource().getEntity(), direct = event.getSource().getDirectEntity();
+        DamageSource harm = event.getSource();
+        Entity source = harm.getEntity();
         // A held foe cannot reach out of its bubble.
         if (source instanceof LivingEntity attacker && contained(attacker) && attacker != victim) { event.setCanceled(true); return; }
-        Bubble bubble = BUBBLES.get(victim.getUUID());
-        if (bubble != null && bubble.shelter && source != null && !(source instanceof LivingEntity l && friend(bubble.owner, l))) {
-            if (direct instanceof Projectile) { event.setCanceled(true); return; }
-            event.setAmount(event.getAmount() * .5F);
+        if (event.getAmount() <= 0 || !guarded(harm)) return;
+        Vec3 from = harm.getSourcePosition();
+        boolean blast = harm.is(DamageTypeTags.IS_EXPLOSION);
+        if (BUBBLES.get(victim.getUUID()) instanceof Bubble b && b.shelter && (blast || !(source instanceof LivingEntity l && friend(b.owner, l)))) {
+            float through = wear(b, event.getAmount(), from);
+            if (through <= 0) { event.setCanceled(true); return; }
+            event.setAmount(through);
         }
-        if (victim instanceof ServerPlayer p && SHIELDS.get(p.getUUID()) instanceof Shield s && source != null && source != p) {
-            Vec3 from = (direct != null ? direct : source).position();
-            if (ForceGeometry.shieldFaces(p.getEyePosition(), p.getLookAngle(), from)) {
-                s.pressure = Math.min(MAX_PRESSURE * (com.jayptucker.heroesevolved.amplify.Amplification.surged(p) ? 2 : 1), s.pressure + 1);
-                Vec3 at = ForceGeometry.shieldCentre(p.getEyePosition(), p.getLookAngle());
-                show(p, Piece.FORCE_RIPPLE, at, at.add(p.getLookAngle()), (float) s.radius, null, false);
-                if (direct instanceof Projectile) { event.setCanceled(true); return; }
-                event.setAmount(event.getAmount() * .3F);
-            }
+        if (victim instanceof ServerPlayer p && SHIELDS.get(p.getUUID()) instanceof Shield s && (blast || source != p)
+                && ForceGeometry.shieldFaces(p.getEyePosition(), p.getLookAngle(), from)) {
+            s.pressure = Math.min(MAX_PRESSURE * (com.jayptucker.heroesevolved.amplify.Amplification.surged(p) ? 2 : 1), s.pressure + 1);
+            float through = wear(s, event.getAmount());
+            if (through <= 0) { event.setCanceled(true); return; }
+            event.setAmount(through);
         }
+    }
+
+    /** Harm a shell can stand in front of: it comes from somewhere, and it is the kind a shield blocks. */
+    static boolean guarded(DamageSource harm) {
+        return harm.getSourcePosition() != null && !harm.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !harm.is(DamageTypeTags.BYPASSES_SHIELD);
+    }
+
+    /** What a shot stopped in flight takes out of a shell: an arrow's or trident's own damage, otherwise {@link #SHOT_WEAR}. */
+    static float shotWear(Projectile shot) {
+        if (shot instanceof AbstractArrow arrow) return (float) Math.max(1, Math.ceil(shot.getDeltaMovement().length() * arrow.getBaseDamage()));
+        return SHOT_WEAR;
+    }
+
+    /**
+     * A blast a shell took whole doesn't throw whoever it covers either. Vanilla hurts before it throws, so a shell
+     * that blast broke is already gone and the throw lands.
+     */
+    @SubscribeEvent public static void knockback(ExplosionKnockbackEvent event) {
+        Entity e = event.getAffectedEntity();
+        if (e instanceof LivingEntity l && sheltered(l)
+                || e instanceof ServerPlayer p && SHIELDS.containsKey(p.getUUID())
+                && ForceGeometry.shieldFaces(p.getEyePosition(), p.getLookAngle(), event.getExplosion().center()))
+            event.setKnockbackVelocity(Vec3.ZERO);
     }
 
     /** Safety Net: a pad of force catches a long fall, once every ten seconds. */

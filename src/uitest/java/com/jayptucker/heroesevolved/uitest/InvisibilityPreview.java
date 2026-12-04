@@ -107,6 +107,20 @@ public final class InvisibilityPreview {
     }
     private static AbilityUseContext cast(ServerPlayer p) { return new AbilityUseContext(p, ModAbilities.INVISIBILITY_ID, 5, false); }
     private static void shot(String name) { pending = "force-" + name + ".png"; }
+    /**
+     * Shrugs off what gets through a shell, so a shell can be shown breaking. The preview's player is otherwise
+     * invulnerable, and an invulnerable player is never struck at all, so no shell would see the blow.
+     */
+    private static void tough(ServerPlayer p) {
+        p.getAbilities().invulnerable = false; p.onUpdateAbilities();
+        p.setHealth(p.getMaxHealth());
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 1200, 4, false, false));
+    }
+    /** Primed TNT going off at {@code at}, breaking no blocks. */
+    private static void tnt(ServerPlayer p, Vec3 at) {
+        var bomb = new net.minecraft.world.entity.item.PrimedTnt(p.serverLevel(), at.x, at.y, at.z, null);
+        p.serverLevel().explode(bomb, at.x, at.y, at.z, 4, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+    }
     private static void camera(Minecraft mc, CameraType type) { mc.options.setCameraType(type); }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -344,11 +358,83 @@ public final class InvisibilityPreview {
             case 870 -> shot("19-bridge-diagonal-form");
             case 874 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1236, GROUND + 5, 14), new Vec3(1245, GROUND + 4, 5));
             case 878 -> shot("19-bridge-diagonal-stairs");
+            // The other side's stepped edge: each outer block shows its own side, not a corner cut away (Trello).
+            case 879 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1254, GROUND + 6, -6), new Vec3(1244, GROUND + 5, 4));
+            case 881 -> shot("19-bridge-diagonal-stairs-far-side");
             case 882 -> { com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null); look(mc, -45, 20); mc.options.keyUp.setDown(true); }
             case 916 -> mc.options.keyUp.setDown(false);
             case 918 -> shot("19-bridge-diagonal-walked");
             case 922 -> server(mc, p -> System.out.println("FORCE_DIAGONAL climbed=" + (p.getY() - GROUND)));
-            case 930 -> PreviewQuiet.quit();
+            // A level diagonal bridge off a pillar, from both sides: its zigzag edges are solid block sides.
+            case 924 -> server(mc, p -> {
+                ForceFieldService.forget(p);
+                for (int y = 0; y < 5; y++) p.serverLevel().setBlockAndUpdate(BlockPos.containing(1290.5, GROUND + y, .5), Blocks.STONE.defaultBlockState());
+                p.teleportTo(p.serverLevel(), 1290.5, GROUND + 5, .5, -45, 0);
+            });
+            case 928 -> look(mc, -45, 0);
+            case 932 -> server(mc, ForceFieldService::bridge);
+            case 936 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1287, GROUND + 8, 13), new Vec3(1295, GROUND + 4.5, 5));
+            case 940 -> shot("19-bridge-diagonal-level");
+            case 942 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1303, GROUND + 8, -3), new Vec3(1295, GROUND + 4.5, 5));
+            case 946 -> shot("19-bridge-diagonal-level-far-side");
+            case 948 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+
+            // Shells wear and shatter (Trello): a Lens Shield worn by blows from the front, then broken; a shelter
+            // that takes TNT beside it whole, worn by more, then broken. Resistance keeps the photographer alive.
+            case 950 -> { camera(mc, CameraType.THIRD_PERSON_BACK); server(mc, p -> { clear(); ForceFieldService.forget(p);
+                place(p, 1340, 0, 0, 0); tough(p); spawn(p, EntityType.HUSK, 1341.2, 2.4); }); }
+            case 954 -> server(mc, ForceFieldService::raiseShield);
+            case 956 -> server(mc, p -> {
+                float full = ForceFieldService.lensGuard(p);
+                for (int i = 0; i < 30 && ForceFieldService.shieldLeft(p) > .3F * full; i++)
+                    p.hurt(MOBS.getLast().damageSources().mobAttack(MOBS.getLast()), 6);
+                PreviewQuiet.report("FORCE_GUARD lens worn " + (ForceFieldService.shielding(p) && ForceFieldService.shieldLeft(p) <= .3F * full
+                        ? "PASS" : "FAIL") + " left=" + ForceFieldService.shieldLeft(p) + " of " + full);
+            });
+            // Three-quarters from the front, beside the husk, so the lens faces the camera.
+            case 958 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1336.6, GROUND + 2.4, 6.2), new Vec3(1340.5, GROUND + 1.5, 1.2));
+            case 962 -> shot("20-shield-worn");
+            case 963 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1343.6, GROUND + 2.1, 2.2), new Vec3(1340.5, GROUND + 1.5, 1.3));
+            case 966 -> shot("20-shield-worn-side");
+            case 967 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1336.6, GROUND + 2.4, 6.2), new Vec3(1340.5, GROUND + 1.5, 1.2));
+            case 968 -> server(mc, p -> {
+                p.hurt(MOBS.getLast().damageSources().mobAttack(MOBS.getLast()), 60);
+                PreviewQuiet.report("FORCE_GUARD lens shattered " + (!ForceFieldService.shielding(p) ? "PASS" : "FAIL"));
+            });
+            case 970 -> shot("20-shield-shatter");
+            case 974 -> { camera(mc, CameraType.THIRD_PERSON_BACK); server(mc, p -> { clear(); ForceFieldService.forget(p);
+                place(p, 1380, 0, 0, -60); tough(p); }); }
+            case 977 -> look(mc, 0, -60);
+            case 980 -> server(mc, ForceFieldService::bubble);
+            case 983 -> { look(mc, 0, 10); server(mc, p -> {
+                float health = p.getHealth();
+                tnt(p, p.position().add(-1, .5, -.8));
+                PreviewQuiet.report("FORCE_GUARD shelter took tnt " + (ForceFieldService.sheltered(p) && p.getHealth() == health
+                        && ForceFieldService.shelterLeft(p) < ForceFieldService.shelterGuard(p) ? "PASS" : "FAIL")
+                        + " left=" + ForceFieldService.shelterLeft(p) + " of " + ForceFieldService.shelterGuard(p));
+            }); }
+            case 984 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1383.8, GROUND + 2.2, 3.2), new Vec3(1380.5, GROUND + 1, .5));
+            case 988 -> shot("21-shelter-after-tnt");
+            case 990 -> server(mc, p -> {
+                float full = ForceFieldService.shelterGuard(p);
+                for (int i = 0; i < 10 && ForceFieldService.shelterLeft(p) > .3F * full; i++) {
+                    float left = ForceFieldService.shelterLeft(p);
+                    if (left < 30) break;
+                    tnt(p, p.position().add(-1, .5, -.8));
+                }
+                PreviewQuiet.report("FORCE_GUARD shelter worn " + (ForceFieldService.sheltered(p) && ForceFieldService.shelterLeft(p) < .5F * full
+                        ? "PASS" : "FAIL") + " left=" + ForceFieldService.shelterLeft(p));
+            });
+            case 994 -> shot("21-shelter-worn");
+            case 996 -> server(mc, p -> {
+                for (int i = 0; i < 10 && ForceFieldService.sheltered(p); i++) tnt(p, p.position().add(-1, .5, -.8));
+                PreviewQuiet.report("FORCE_GUARD shelter shattered " + (!ForceFieldService.sheltered(p) ? "PASS" : "FAIL"));
+            });
+            case 998 -> shot("21-shelter-shatter");
+            case 1002 -> server(mc, p -> { com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+                p.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE); p.setHealth(p.getMaxHealth());
+                p.getAbilities().invulnerable = true; p.onUpdateAbilities(); });
+            case 1008 -> PreviewQuiet.quit();
             default -> { }
         }
     }

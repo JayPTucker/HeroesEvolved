@@ -106,6 +106,19 @@ final class HydroArt {
                 }
                 splash(c, body.add(0, .1, 0), 1.1F, t, alpha * .7F, seed, pale, false);
             }
+            case HYDRO_POUR -> {
+                // A bucket poured into the reservoir: water spills from the main hand, arcs down into the waist and
+                // closes round it as a ring that joins the stream carried there (the Undertow's climb, the other way).
+                if (owner == null) return;
+                Vec3 hand = hand(c, owner, true);
+                Vec3 waist = HydroGeometry.waist(owner, c.partial);
+                float pour = smooth(0, 6, t), join = smooth(5, 11, t);
+                Vec3 into = waist.add(cos(phase * .2F) * .62, 0, sin(phase * .2F) * .62);
+                arm(c, hand, hand.lerp(into, pour), .1F, .05F, UP.scale(.45), phase, alpha * (1 - .7F * join), seed, pale);
+                ringTube(c, waist, .95F - .33F * join, .07F + .03F * join, phase * 2, TWO_PI * (.35F + .65F * join), alpha * join, pale);
+                if (t < 8) splash(c, hand, .35F, t, alpha * .6F, seed, pale, false);
+                if (t > 5) splash(c, into, .45F, t - 5, alpha * .7F, seed, pale, false);
+            }
             case HYDRO_LOADED -> {
                 if (owner == null) return;
                 float live = fade(t, a.piece().ticks, 1.5F, 1.5F);
@@ -731,10 +744,12 @@ final class HydroArt {
 
     /**
      * The water a hydrokinetic carries: a stream flowing round their waist, longer and thicker the fuller they are, a
-     * second strand winding at a tilt once they carry more than half, drops shaken off its ends.
+     * second strand winding at a tilt once they carry more than half, drops shaken off its ends. Below a third it fades
+     * as well as shrinking, so the last of it thins away to nothing instead of vanishing (Trello, December 2026).
      */
     private static void carried(Canvas c, Player player, Vec3 feet, float fullness, float phase) {
         if (fullness < .03F) return;
+        float presence = Math.min(1, (fullness - .03F) / .3F), clear = .15F + .85F * presence;
         Vec3 waist = feet.add(0, player.isCrouching() ? .65 : .95, 0);
         int strands = fullness > .55F ? 2 : 1;
         for (int s = 0; s < strands; s++) {
@@ -750,11 +765,11 @@ final class HydroArt {
                 double y = sin(angle) * tilt * radius + .08 * sin(angle * 2 + phase * .3F);
                 spine[i] = waist.add(cos(angle) * radius, y + s * .25, sin(angle) * radius);
                 r[i] = (.035F + .05F * amount) * sin(PI * (.08F + .84F * u));
-                a[i] = .85F * clearance(c, spine[i], 1.05F);
+                a[i] = .85F * clear * clearance(c, spine[i], 1.05F);
             }
             tube(c, spine, r, a, 0);
             if (!minimal() && s == 0) spray(c, spine[0], new Vec3(cos(spin) * .3, .2, sin(spin) * .3).normalize(), .4F, .05F,
-                    (phase * 1.3F) % 7, 7, .6F * clearance(c, spine[0], 1.05F), player.getId(), 2, 0);
+                    (phase * 1.3F) % 7, 7, .6F * clear * clearance(c, spine[0], 1.05F), player.getId(), 2, 0);
         }
     }
 

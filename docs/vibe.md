@@ -107,8 +107,9 @@ range and private groups follow Simple Voice Chat's rules. Relayed voices have t
 
 Arrows and TaCZ rounds can fly through either mouth. The shot keeps its speed, pitch, and aim relative to the opening,
 even when the exit faces another direction or opens in another dimension. Cover and targets in front of the entrance
-still intercept a shot. On the far side, the projectile resumes its normal hit and damage rules. Glimpse lets you see
-entities without letting shots or travelers through.
+still intercept a shot. On the far side, the projectile resumes its normal hit and damage rules. Everyone near a
+mouth sees the shot go in and come straight out of the other one, even on a server with lag; it never seems to fly on
+past the tear first. Glimpse lets you see entities without letting shots or travelers through.
 
 ## Aiming a breach
 

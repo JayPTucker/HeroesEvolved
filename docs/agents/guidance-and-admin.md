@@ -15,6 +15,12 @@ The existing event cancellation rules remain in [village-events.md](village-even
 - Add timely mechanical advice to `guidance/GuidanceData.Hint` and `PlayerGuidance` using existing synced gameplay
   state. Hint IDs are saved bits: append IDs, never reorder/reuse them. `GuidanceData.next` owns priority and repeat
   suppression; `GuidanceService` persists personal preferences and receipts in a copy-on-death attachment.
+- **Starting a note and keeping it up are two questions (December 2026).** One readability check (on the ground, out
+  of water, unhurt, stamina calm, no menu or scene) chose a note and also drew it, so every jump hid the card and
+  landing brought it back (Trello: "Tooltips/hints disappear when jumping and reappear"). `PlayerGuidance.calm` now
+  only gates a new note; `PlayerGuidance.shown` (menus, F1, scenes, blackouts, scripted dimensions) gates drawing and
+  the note's clock, so a note lasts `NOTE_TICKS` (thirty seconds) of being on screen, drawn as a draining bar along
+  its foot (`draw(g, hint, left)`). `GuidanceLivePreview` jumps with a note up and checks it stays and drains.
 - A selected note is not yet a read note. `PlayerGuidance.Layers` records it only after drawing; menus, F1 and
   cancelled HUD layers must not consume it. The shared readability check defers notes around combat, narration,
   blackouts, flight and scripted dimensions. Keep the off switch and the quiet interval; story dialogue stays in the dialogue box or speech bubbles, and the Last Day's chat holds only its bold » guiding lines.
