@@ -3,3 +3,5 @@
 # are changed when only line endings change.
 src/generated/**/.cache/* text eol=lf
 src/generated/**/*.json text eol=lf
+# Shell scripts run under sh (tools/motion-*.sh): a CR at each line end breaks them in a fresh checkout or worktree
+*.sh text eol=lf

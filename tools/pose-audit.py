@@ -237,6 +237,13 @@ def powers(names, info, only=None, mode="report"):
                 for g in re.findall(r"ArmPose\.([A-Z][A-Z0-9_]+)\b", body):
                     if g in known:
                         used[power][g].add("technique")
+    # Class skills: each `case "power" ->` in SkillActionService (Electrokinesis's Arc Lance was missed without this).
+    skills = code(JAVA / "skills/SkillActionService.java")
+    for label in re.finditer(r'case "([a-z_]+)"\s*->\s*', skills):
+        if label.group(1) in POWERS:
+            for g in re.findall(r"ArmPose\.([A-Z][A-Z0-9_]+)\b", skills[label.end():case_end(skills, label.end())]):
+                if g in known:
+                    used[label.group(1)][g].add("class skill")
     for power, g in re.findall(r'Map\.entry\("([a-z_]+)", new Spec\([^;]*?ArmPose\.([A-Z_]+)',
                                code(JAVA / "intro/PowerIntroService.java")):
         used[power][g].add("awakening")

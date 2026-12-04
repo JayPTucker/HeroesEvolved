@@ -1,0 +1,7 @@
+# Shapes tools/motion-lint.py flags that are meant, each judged against a photograph: POSE RULE REASON.
+# Add a line only after looking at the strip; a line whose shape is no longer found is reported as stale.
+FLIGHT_LAND       behind  the superhero landing: the off arm flung up behind for balance (Flight rework, photographed)
+QUAKE_PUNCH_DOWN  behind  the superhero landing: the fist on the ground, the off arm thrown up behind (Quake rework)
+QUAKE_TRACE       behind  crouched over the fault line, the off arm raised behind as a counterweight (Quake rework)
+QUAKE_DASH        behind  the shoulder charge: the trailing arm swung back past the hip as she drives in (Quake rework)
+SPEED_GUARD       fills   a 16-tick block: forearms crossed in front of the face are the guard

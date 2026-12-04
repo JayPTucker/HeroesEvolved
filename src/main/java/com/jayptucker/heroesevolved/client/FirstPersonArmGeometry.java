@@ -76,7 +76,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_CALL, ELECTRO_COIL, ELECTRO_RELEASE -> true;
+            case ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_CALL, ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_AWAKEN -> true;
             default -> false;
         }) {
             electro(stack, side, pose, poseAge);
@@ -457,7 +457,7 @@ public final class FirstPersonArmGeometry {
         float spread = .38F, height = -.43F, depth = -.43F, pitch = -90, yaw = 0;
         switch (pose) {
             case ELECTRO_DRAW -> {
-                float draw = smooth(age / 5);
+                float draw = Beats.move(age, 0, com.jayptucker.heroesevolved.electro.ElectroMotion.DRAWN, Ease.SMOOTH);
                 spread -= .13F * draw;
                 depth += .13F * draw;
                 pitch += 27 * draw;
@@ -473,7 +473,7 @@ public final class FirstPersonArmGeometry {
                 yaw = -9;
             }
             case ELECTRO_CALL -> {
-                float lift = smooth(age / 9);
+                float lift = Beats.move(age, 0, com.jayptucker.heroesevolved.electro.ElectroMotion.RAISED, Ease.SMOOTH) * (1 - Beats.move(age, com.jayptucker.heroesevolved.electro.ElectroMotion.CALLED - 1, com.jayptucker.heroesevolved.electro.ElectroMotion.CALLED + 1, Ease.SNAP));
                 height += .22F * lift;
                 pitch += 41 * lift;
             }
@@ -488,6 +488,14 @@ public final class FirstPersonArmGeometry {
                 float spreadOut = 1 - smooth((age - 3) / 9);
                 spread += .29F * spreadOut;
                 yaw = 37 * spreadOut;
+            }
+            case ELECTRO_AWAKEN -> {
+                // Fists low in the middle of the view, jittering as the current climbs, then gone: out under the bottom
+                // edge and apart (thrown up out of the top, a speck of each arm stayed in the bottom corners).
+                float up = Beats.move(age, com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED, com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED + 2, Ease.SNAP);
+                float jitter = Mth.sin(age * 2.6F) * .01F * Beats.between(age, 0, com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED) * (1 - up);
+                spread = Mth.lerp(up, .3F, .82F) + jitter; height = Mth.lerp(up, -.5F, -1.05F) + jitter; depth = -.43F;
+                pitch = Mth.lerp(up, -70, -65); yaw = 12 * (1 - up);
             }
             default -> { }
         }
@@ -524,9 +532,11 @@ public final class FirstPersonArmGeometry {
             }
             case ELECTRO_TOUCH -> {
                 float reach = smooth(age / 4);
-                if (main) { spread = .34F; height = -.42F - .14F * reach; depth = -.38F - .14F * reach;
-                    pitch = -90 - 30 * reach + Mth.sin(time * 3.1F) * 1.5F; }
-                else { spread = .55F; height = -.62F; pitch = -55; }
+                // The palm stays in view on the metal (tipped further up, only a sliver of it showed at the edge); the
+                // other hand is gone below the view.
+                if (main) { spread = .32F; height = -.42F - .06F * reach; depth = -.38F - .14F * reach;
+                    pitch = -90 - 12 * reach + Mth.sin(time * 3.1F) * 1.5F; }
+                else { spread = .55F; height = -1.05F; pitch = -65; }
             }
             case ELECTRO_OVERCHARGE -> {
                 // Fists low at the edges of the view, shaking, then flexed outward.
@@ -536,7 +546,7 @@ public final class FirstPersonArmGeometry {
                 pitch = -62 - 14 * flex; yaw = -14 * flex;
             }
             case ELECTRO_GROUND -> {
-                float drive = smooth((age - 2) / 4);
+                float drive = Beats.move(age, com.jayptucker.heroesevolved.electro.ElectroMotion.DRIVE, com.jayptucker.heroesevolved.electro.ElectroMotion.DRIVEN, Ease.SNAP);
                 if (main) { spread = .3F; height = -.16F - .5F * drive; depth = -.42F; pitch = -50 - 95 * drive; }
                 else { spread = .6F; height = -.5F; pitch = -70; yaw = -25; }
             }

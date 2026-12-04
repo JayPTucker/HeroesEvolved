@@ -42,3 +42,6 @@ repo/
 
 # A game run started from the repository root writes its log here.
 logs/
+
+# Per-rework git worktrees (the animation skill's fast path, step 0)
+.claude/worktrees/

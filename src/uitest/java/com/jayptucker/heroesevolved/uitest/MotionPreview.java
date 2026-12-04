@@ -199,6 +199,19 @@ public final class MotionPreview {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 PreviewQuiet.report("MOTION stands on " + mc.level.getBlockState(mc.player.blockPosition().below()) + " in "
                         + mc.level.dimension().location());
+                // -Pset=lint: the numbers only, no photographs (MotionLint, tools/motion-lint.py).
+                if (System.getProperty("heroes.motion.set", "").contains("lint")) {
+                    String label = System.getProperty("heroes.motion.label", "all");
+                    PreviewQuiet.numbersOnly();
+                    PreviewQuiet.guard("lint", () -> {
+                        try {
+                            MotionLint.run(mc, mc.gameDirectory.toPath().resolve("lint").resolve((label.isBlank() ? "all" : label) + ".csv"));
+                        } catch (java.io.IOException e) { PreviewQuiet.report("MOTION FAIL lint: " + e); }
+                    });
+                    ClientArmPoseState.clock(null);
+                    PreviewQuiet.quit();
+                    return;
+                }
                 ClientArmPoseState.clock(() -> time);
                 list();
                 PreviewQuiet.guard("pops", () -> pops(mc));

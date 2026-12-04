@@ -331,8 +331,13 @@ Lessons:
   when drawn solid. It now swaps `/slim/` and `/wide/` in the texture's path. Real players never have the mismatch.
 - **Helpers, so a power's rework needs no scripts of its own:** `sh tools/motion-strips.sh LABEL PREFIX...` shoots a
   power's gestures standing and in first person in one call (`py -3 tools/pose-audit.py --strip-list <power>` lists
-  everything a power shows, borrowed poses and awakening included); `tools\motion-sheets.ps1 -Label LABEL` lays the
-  strips two to a sheet under their names, so a whole power is a few pictures; `java tools/strip-frames.java STRIP OUT
+  everything a power shows, borrowed poses and awakening included); `sh tools/motion-befores.sh` shoots every
+  unfinished power's "before" strips in one background run; `sh tools/motion-lint.sh [POWER]` checks every gesture
+  with numbers and no photographs (`-Pset=lint`: `uitest/MotionLint` writes hands, shoulders, torso and first-person
+  screen coverage at every quarter tick to `lint/all.csv`, and `tools/motion-lint.py` holds the rules, with meant
+  shapes in `tools/motion-lint-expected.txt`; a numbers-only run calls `PreviewQuiet.numbersOnly()` so the audit does
+  not fail it for taking no photographs); `tools\motion-sheets.ps1 -Label LABEL` lays the strips four to a sheet at
+  half size under their names (`-Scale 1 -Only a,b` for full size), so a whole power is a few pictures; `java tools/strip-frames.java STRIP OUT
   11 2 4 6` cuts frames out of a strip at full size; `py -3 tools/first-person-aim.py` says where a first-person arm
   lands on screen; `py -3 tools/motion-page.py SPEC.json OUT` builds the old-and-new page and its `files` map for
   publishing (`before_names` maps a renamed move to the name it was photographed under); `tools/patchkit.py` makes a
