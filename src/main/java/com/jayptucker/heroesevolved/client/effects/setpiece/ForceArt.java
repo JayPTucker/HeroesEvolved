@@ -214,9 +214,10 @@ final class ForceArt {
 
     private static void shield(Canvas c, Active a, float t) {
         Entity e = a.bound(c);
-        if (e == null || gone(c, a, Piece.FORCE_PUSH, Piece.FORCE_SHIELD)) return;
+        if (e == null || gone(c, a, Piece.FORCE_PUSH, Piece.FORCE_SHIELD, Piece.FORCE_SHATTER)) return;
         boolean first = a.target().y > 0.5;
         int pressure = (int) a.target().x;
+        float wear = (float) a.target().z;
         float radius = a.scale() * (first ? out(t / 4) : 1);
         float alpha = Mth.clamp(t / 2, 0, 1) * Mth.clamp((a.piece().ticks - t) / 2, 0, 1);
         // Through your own eyes the lens sits right in front of you: keep it a faint rim, not a window frame.
@@ -228,6 +229,7 @@ final class ForceArt {
         float spin = clock(c, t) * 0.02F;
         float flash = first ? 1 - smooth(0, 6, t) : 0.15F * pressure;
         lens(c, centre, look, radius, (float) ForceGeometry.SHIELD_SAG, spin, alpha * 0.95F, own ? flash * 0.3F : flash);
+        wearCracks(c, centre, look, radius, wear, e.getId(), alpha);
         if (!c.glow()) return;
         // Stored Pressure shows as violet rings tightening inside the rim.
         for (int i = 0; i < pressure; i++) {
@@ -418,13 +420,18 @@ final class ForceArt {
         float radius = shelter ? a.scale() - ForceGeometry.SHELTER_FLAG : a.scale();
         Vec3 at = bubbleAt(c, a);
         float alpha = Mth.clamp(t / 2, 0, 1) * Mth.clamp((a.piece().ticks - t) / 2, 0, 1);
-        Vec3 rolling = a.target().subtract(a.origin());
+        // A held bubble's target says where it rolls; a shelter's rises above its centre by how worn its shell is.
+        Vec3 rolling = shelter ? Vec3.ZERO : a.target().subtract(a.origin());
+        float wear = shelter ? (float) (a.target().y - a.origin().y) : 0;
         float time = clock(c, t);
         Vec3 axis = rolling.lengthSqr() > 0.01 ? rolling.normalize().cross(UP) : UP;
         if (axis.lengthSqr() < 1e-4) axis = UP;
         float spin = rolling.lengthSqr() > 0.01 ? time * 0.45F : time * (shelter ? 0.015F : 0.04F);
-        if (shelter) cage(c, at, radius * 1.08F, spin, axis, alpha * 0.7F, 0, EDGE);
-        else {
+        if (shelter) {
+            cage(c, at, radius * 1.08F, spin, axis, alpha * 0.7F, 0, EDGE);
+            Entity e = a.bound(c);
+            wearCracks(c, at, null, radius * 1.08F, wear, e == null ? a.seed() : e.getId(), alpha);
+        } else {
             cage(c, at, radius, spin, axis, alpha, 0.8F, EDGE);
             if (c.glow()) c.ring(at.add(0, -radius * 0.98F, 0), UP, radius * 0.25F, 0.05F, 0, TWO_PI, SHEEN, alpha * 0.3F);
         }
@@ -481,6 +488,40 @@ final class ForceArt {
             int n = detail() ? 24 : 12;
             for (int i = 0; i < n; i++) facet(c, at.add(0, 1.5, 0), a.seed(), i, reach * .8F * k, t, reach * .06F, fade * .8F);
         }
+    }
+
+    /**
+     * Stress cracks over a worn shell (a Lens Shield, a shelter): a dark core with a faint bright seam, so they read
+     * against sky and grass alike, more of them and darker the nearer it is to shattering. Seeded by the body it covers,
+     * so they stay put as the shell is re-sent. A sphere of {@code radius} round {@code at} when {@code look} is null,
+     * otherwise the bowed lens facing {@code look}.
+     */
+    private static void wearCracks(Canvas c, Vec3 at, Vec3 look, float radius, float wear, int seed, float alpha) {
+        if (wear <= 0.02F || !c.soft() && !c.glow()) return;
+        int n = Math.max(2, Math.round(wear * (minimal() ? 6 : 14)));
+        Vec3[] ax = look == null ? null : across(look);
+        float dark = alpha * (0.55F + 0.45F * wear), seam = alpha * 0.45F * (0.4F + 0.6F * wear);
+        for (int i = 0; i < n; i++) {
+            Vec3 from, to;
+            if (ax == null) {
+                float th = hash(seed, i) * TWO_PI, ph = 0.4F + hash(seed, i + 20) * 2.3F;
+                Vec3 n1 = new Vec3(sin(ph) * cos(th), cos(ph), sin(ph) * sin(th));
+                Vec3 n2 = new Vec3(sin(ph + 0.6F) * cos(th + 0.5F), cos(ph + 0.6F), sin(ph + 0.6F) * sin(th + 0.5F));
+                from = at.add(n1.scale(radius * 1.01)); to = at.add(n2.scale(radius * 1.01));
+            } else {
+                // From near the middle out toward the rim, bowed with the lens.
+                float th = hash(seed, i) * TWO_PI, r0 = radius * 0.15F * hash(seed, i + 40), r1 = radius * (0.55F + 0.4F * hash(seed, i + 60));
+                from = lensPoint(at, look, ax, radius, r0, th);
+                to = lensPoint(at, look, ax, radius, r1, th + 0.5F * (hash(seed, i + 80) - 0.5F));
+            }
+            if (c.soft()) c.bolt(from, to, seed + i, 0.12F, 0.04F, STRESS, dark);
+            else c.bolt(from, to, seed + i, 0.12F, 0.07F, EDGE, seam);
+        }
+    }
+    /** A point {@code r} from the middle of a lens of {@code radius} facing {@code look}, on its bowed face. */
+    private static Vec3 lensPoint(Vec3 centre, Vec3 look, Vec3[] ax, float radius, float r, float th) {
+        float bow = (float) ForceGeometry.SHIELD_SAG * (1 - (r * r) / (radius * radius));
+        return centre.add(look.scale(bow + 0.01)).add(ax[0].scale(r * cos(th))).add(ax[1].scale(r * sin(th)));
     }
 
     private static void crush(Canvas c, Active a, float t) {

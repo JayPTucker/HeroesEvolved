@@ -579,26 +579,91 @@ public final class InvisibilityGameTests {
         });
     }
     @GameTest(template = "rewind_empty", batch = "force.shelter")
-    public static void aShelterBubbleStopsArrowsAndHalvesOtherHarm(GameTestHelper h) {
+    public static void aShelterBubbleTakesBlowsAndArrowsWholeAndIsWornByThem(GameTestHelper h) {
         ServerPlayer p = player(h, 5, 3), bare = player(h, 5, 9);
         p.setXRot(-90);
         var archer = enemy(h, p, 2, 9);
         try {
             h.assertTrue(ForceFieldService.bubble(p) && ForceFieldService.sheltered(p) && !ForceFieldService.sheltered(bare),
                     "Aiming at nothing shelters the caster and those close by, not a player six blocks off");
+            float full = ForceFieldService.shelterLeft(p), health = p.getHealth();
+            h.assertTrue(full == ForceFieldService.shelterGuard(p), "A new shelter's shell is whole: " + full);
             p.hurt(archer.damageSources().mobAttack(archer), 8);
             bare.hurt(archer.damageSources().mobAttack(archer), 8);
-            float sheltered = p.getMaxHealth() - p.getHealth(), open = bare.getMaxHealth() - bare.getHealth();
-            h.assertTrue(open > 0 && Math.abs(sheltered - open / 2) < .01, "Harm from outside the shelter is halved: " + sheltered + " vs " + open);
+            float open = bare.getMaxHealth() - bare.getHealth(), worn = full - ForceFieldService.shelterLeft(p);
+            h.assertTrue(open > 0 && p.getHealth() == health && Math.abs(worn - open) < .01,
+                    "A blow from outside is taken whole by the shell, and wears it by what it would have done: " + worn + " vs " + open);
         } catch (RuntimeException e) { discard(archer); clean(p, bare); throw e; }
-        float health = p.getHealth();
+        float health = p.getHealth(), before = ForceFieldService.shelterLeft(p);
         var shot = arrow(h, archer, p.position().add(0, 1, 3), p.position().add(0, 1, 0));
         h.runAfterDelay(5, () -> {
             try {
                 h.assertTrue(shot.isRemoved() && p.getHealth() == health, "The shelter must stop an arrow at its shell");
+                h.assertTrue(ForceFieldService.shelterLeft(p) < before, "An arrow stopped wears the shell: " + ForceFieldService.shelterLeft(p));
                 h.succeed();
             } finally { discard(archer); clean(p, bare); }
         });
+    }
+
+    /** A shelter takes primed TNT going off beside you whole, even at tier one, and a few more blasts wear it through. */
+    @GameTest(template = "rewind_empty", batch = "force.shelter_tnt")
+    public static void aShelterSurvivesTntBesideYouAndBreaksUnderMore(GameTestHelper h) {
+        ServerPlayer p = player(h, 1, 3);
+        tough(p);
+        p.setXRot(-90);
+        try {
+            h.assertTrue(ForceFieldService.bubble(p) && ForceFieldService.sheltered(p), "Aiming at nothing shelters the caster");
+            float full = ForceFieldService.shelterLeft(p), health = p.getHealth();
+            h.assertTrue(full == ForceFieldService.SHELTER_GUARD + ForceFieldService.SHELTER_GUARD_TIER, "A tier-one shell takes 120: " + full);
+            blast(h, p.position().add(0, .5, 1.2), 4);
+            float left = ForceFieldService.shelterLeft(p);
+            h.assertTrue(p.getHealth() == health && ForceFieldService.sheltered(p) && left < full - 10,
+                    "TNT going off beside a tier-one shelter is taken whole: health=" + p.getHealth() + " left=" + left);
+            h.assertTrue(p.getDeltaMovement().length() < .05, "A blast the shell took whole doesn't throw who it covers: " + p.getDeltaMovement());
+            int blasts = 1;
+            while (ForceFieldService.sheltered(p) && blasts < 10) { blast(h, p.position().add(0, .5, 1.2), 4); blasts++; }
+            h.assertTrue(!ForceFieldService.sheltered(p) && p.getHealth() < health,
+                    "Blast after blast wears the shell through, and the rest gets through: blasts=" + blasts + " health=" + p.getHealth());
+            h.succeed();
+        } finally { clean(p); }
+    }
+
+    /** The Lens Shield takes blows and blasts from the front whole until it is worn through; then it shatters. */
+    @GameTest(template = "rewind_empty", batch = "force.shield_guard")
+    public static void theLensShieldTakesBlowsAndBlastsWholeUntilItShatters(GameTestHelper h) {
+        ServerPlayer p = player(h, 5, 3);
+        tough(p);
+        var foe = enemy(h, p, 2);
+        try {
+            float full = ForceFieldService.lensGuard(p);
+            h.assertTrue(full == ForceFieldService.LENS_GUARD + 5 * ForceFieldService.LENS_GUARD_TIER, "A tier-five lens takes 44: " + full);
+            h.assertTrue(ForceFieldService.raiseShield(p) && ForceFieldService.shieldLeft(p) == full, "The Lens Shield must rise whole");
+            float health = p.getHealth();
+            p.hurt(foe.damageSources().mobAttack(foe), 6);
+            float afterBlow = ForceFieldService.shieldLeft(p);
+            h.assertTrue(p.getHealth() == health && afterBlow < full && ForceFieldService.pressure(p) == 1,
+                    "A blow from the front is taken whole, wears the lens and stores a Pressure: left=" + afterBlow);
+            blast(h, p.getEyePosition().add(0, -.3, 3), 3);
+            float afterBlast = ForceFieldService.shieldLeft(p);
+            h.assertTrue(p.getHealth() == health && ForceFieldService.shielding(p) && afterBlast < afterBlow,
+                    "A creeper-sized blast in front is taken whole: health=" + p.getHealth() + " left=" + afterBlast);
+            h.assertTrue(p.getDeltaMovement().length() < .05, "A blast the lens took whole doesn't throw its holder: " + p.getDeltaMovement());
+            blast(h, p.getEyePosition().add(0, -.3, 2), 6);
+            h.assertTrue(!ForceFieldService.shielding(p) && p.getHealth() < health,
+                    "A charged-creeper-sized blast wears the lens through, shatters it, and the rest gets through: health=" + p.getHealth());
+            h.succeed();
+        } finally { discard(foe); clean(p); }
+    }
+
+    /** A test player who lives through blasts: four hundred health. */
+    private static void tough(ServerPlayer p) {
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+        p.setHealth(400);
+    }
+    /** Primed TNT's blast of {@code radius} going off at {@code at}, breaking no blocks. */
+    private static void blast(GameTestHelper h, Vec3 at, float radius) {
+        PrimedTnt bomb = new PrimedTnt(h.getLevel(), at.x, at.y, at.z, null);
+        h.getLevel().explode(bomb, at.x, at.y, at.z, radius, Level.ExplosionInteraction.NONE);
     }
 
     // ================================================================ Force Nova
