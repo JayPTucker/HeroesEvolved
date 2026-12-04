@@ -22,6 +22,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -36,7 +37,9 @@ import java.util.UUID;
  * Calls carry a long way, but only to those with a radio ({@link #hasRadio}): within {@link #range()} blocks (768 by
  * default) they hear that a village is calling when it starts, with a line in chat and a far-off bell, are reminded
  * every thirty seconds which way it is, and see a flare burning over it from far off ({@link DistressPayload}, drawn by
- * the client's {@code ClientDistress}). Without a radio a call is never seen. A radio tuned to the band gets the words
+ * the client's {@code ClientDistress}). Without a radio a call is never seen, and neither is the line each village event
+ * puts in chat as it starts ({@link #withRadio}); how it goes on and ends reaches those with a radio and those near
+ * enough to see it ({@link #sawOrHeard}). A radio tuned to the band gets the words
  * every three seconds, anywhere in the same world. Village events keep their village loaded
  * while they last ({@code village/VillageTickets}), so a call from hundreds of blocks away is still in trouble when help
  * arrives.
@@ -234,6 +237,43 @@ public final class EmergencyBand {
         return band.contains(p.getUUID()) || RadioLink.carriesRadio(p);
     }
     public static boolean hasRadio(ServerPlayer p) { return hasRadio(p, onTheBand(p.serverLevel())); }
+
+    /**
+     * Closer than this to a village's trouble, a player sees it for themself: how it goes on and how it ends reach them in
+     * chat with or without a radio ({@link #sawOrHeard}).
+     */
+    public static final int SIGHT = 48;
+
+    /**
+     * Of {@code players} (those near a village's trouble), the ones told in chat that it has begun: only those with a
+     * radio. Without one, a village's trouble is never news in chat, however near they are (Trello, December 2026: the
+     * line each event put in chat as it started still reached everyone within a hundred blocks or more).
+     */
+    public static List<ServerPlayer> withRadio(Collection<ServerPlayer> players) {
+        List<ServerPlayer> out = new ArrayList<>();
+        Set<UUID> band = null;
+        for (ServerPlayer p : players) {
+            if (band == null) band = onTheBand(p.serverLevel());
+            if (hasRadio(p, band)) out.add(p);
+        }
+        return out;
+    }
+
+    /**
+     * Of {@code players}, the ones told in chat (or over the hotbar) how a village's trouble goes on and ends: those with a
+     * radio, and those within {@link #SIGHT} blocks of any of {@code at} (where it is happening), who can see it.
+     */
+    public static List<ServerPlayer> sawOrHeard(Collection<ServerPlayer> players, Vec3... at) {
+        List<ServerPlayer> out = new ArrayList<>();
+        Set<UUID> band = null;
+        for (ServerPlayer p : players) {
+            boolean saw = false;
+            for (Vec3 a : at) saw |= p.position().distanceToSqr(a) <= (double) SIGHT * SIGHT;
+            if (!saw && band == null) band = onTheBand(p.serverLevel());
+            if (saw || hasRadio(p, band)) out.add(p);
+        }
+        return out;
+    }
 
     /** Players listening on the band: holding a radio tuned to it, or within 8 blocks of a radio block tuned to it. */
     static Set<UUID> onTheBand(ServerLevel level) {

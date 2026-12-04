@@ -113,6 +113,8 @@ public final class PowerIntroService {
         QuakeIntroBlast blast;
         Rescue rescue;
         boolean rescued;
+        /** The frame Superspeed's camera was set in as it charged, which its run keeps ({@link SpeedRelay#charge}). */
+        Vec3 facing;
         int age;
         Session(ServerPlayer player, ResourceLocation power, Spec spec, LivingEntity ward, Danger.Peril peril) {
             this.player = player; this.power = power; this.spec = spec; this.ward = ward; this.peril = peril;
@@ -286,6 +288,8 @@ public final class PowerIntroService {
             ScreenTintPayload.send(player, 0x24000000 | session.spec.color, session.spec.chargeTicks,
                     ScreenTintPayload.Style.PULSE);
         ArmPosePayload.show(player, session.spec.pose, 15);
+        // A speedster watches their awakening from outside, the way their Rescue Run is shown.
+        if (session.power.getPath().equals("superspeed")) session.facing = SpeedRelay.charge(player, session.spec.chargeTicks - 1);
         SoundEvent sound = switch (session.power.getPath()) {
             case "quake" -> SoundEvents.WARDEN_SONIC_CHARGE;
             case "electrokinesis" -> SoundEvents.BEACON_POWER_SELECT;
@@ -389,7 +393,7 @@ public final class PowerIntroService {
             case "superspeed" -> {
                 // Everywhere at once: every ally fetched to their side and patched up, or, alone, a lap through
                 // everything threatening them that cuts the weak ones down.
-                session.rescue = new SpeedRelay(player, ward ? session.ward : player);
+                session.rescue = new SpeedRelay(player, ward ? session.ward : player, session.facing);
             }
             case "sonic_resonance" -> {
                 com.jayptucker.heroesevolved.sonic.SonicService.burst(player, 1, true);
@@ -763,6 +767,8 @@ public final class PowerIntroService {
     public static void cancel(ServerPlayer player) {
         Session session = SESSIONS.remove(player.getUUID());
         if (session != null && session.rescue != null && !session.rescued) session.rescue.stop();
+        // Cut short (death, logout, the power taken away): the speedster's view comes home now.
+        if (session != null && session.age > 0 && session.power.getPath().equals("superspeed")) SpeedRelay.cut(player);
         if (session != null && session.power.getPath().equals("radiation")) {
             com.jayptucker.heroesevolved.radiation.RadiationDecay.clear(player);
             endRadiation(session);

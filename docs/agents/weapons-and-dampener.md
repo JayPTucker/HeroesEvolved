@@ -60,6 +60,13 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   `DAMPENED` effect. `PowerRules.canActWithoutPreservation` asks it beside the Suppressor and the Eclipse, so every key,
   sustained power and passive goes quiet with no per-power code. NPCs with powers (Sylar) and
   `MimicryService.imprintOf` ask it too. A new way to block powers is one more branch there.
+- **Every system that runs a power must ask it, and stop all of it.** A villager's meltdown never asked, so a Nullifier
+  round did nothing to him, and a gifted mob only stopped its next cast while its holds, flurries, a move's later steps
+  and Regeneration's healing went on (Trello, December 2026). `VillagerMeltdown.tick` now defuses on `dampened`
+  (credit from `Dampening.struckBy`, the round's shooter), and `GiftedMob.quiet` drops everything its power was doing.
+  TaCZ posts `EntityHurtByGunEvent.Post` even when the hurt was cancelled, so a round still lands on a body whose
+  damage is refused; a body that answers blows (the meltdown's countdown) checks `PowerWeapons.isDampenerRound` on the
+  direct entity so the round is never taken for a blow. When you add a power-driven event or mob, add its branch here.
 - **A timed status as a mob effect.** The round's hold is a real `MobEffect` (`ModItems.DAMPENED`): it syncs, shows an
   icon, refreshes rather than stacks, and survives milk (`fillEffectCures` left empty). Prefer this to a hand-rolled map
   when a status should be visible to the player.

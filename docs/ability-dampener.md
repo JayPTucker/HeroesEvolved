@@ -48,7 +48,8 @@ I B I     B = block of copper
 A Primatech pistol (TaCZ's Desert Eagle frame, repainted slate with a pale battery cell) that fires **dampener
 rounds**. Whoever a round hits loses their power: **8 seconds** for a player, 10 for anything else. A second hit
 refreshes the time, it doesn't stack. Milk doesn't wash it out. A round also cuts short Sylar's windup and leaves him
-only his hands (no move from his cases) until it wears off. An Empathic Mimic
+only his hands (no move from his cases) until it wears off. It switches off all of a gifted mob's power, a renegade's
+too (its windup, holds and flurries), and a villager in a meltdown cools at once. An Empathic Mimic
 finds nothing to copy in a dampened body.
 
 It does almost no damage (2). It is for shutting a power off, not for killing.
@@ -90,7 +91,9 @@ of redstone.
 - `DampenerArt` draws the field, the shot, the hit, a dampened body's collar and the gun charging.
 - Textures: `java tools/GenerateDampenerTextures.java` (block and effect icon) and
   `java tools/GenerateWeaponTextures.java` (the gun and its round).
-- Tests: `DampenerGameTests`. Photographs (`uitest/DampenerPreview`, saved to `build/dampener-preview/screenshots/`):
+- Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown) and
+  `GiftedMobGameTests.aDampenedRenegadesPowerStopsAllAtOnce`. Photographs (`uitest/DampenerPreview`, saved to
+  `build/dampener-preview/screenshots/`; the last three are the meltdown cooled):
 
 ```bash
 ./gradlew runClient --init-script tools/dampener-preview.init.gradle

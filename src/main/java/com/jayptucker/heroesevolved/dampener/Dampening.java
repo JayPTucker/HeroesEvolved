@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -46,6 +47,8 @@ public final class Dampening {
     private static final Set<AbilityDampenerBlockEntity> FIELDS = Collections.newSetFromMap(new WeakHashMap<>());
     /** Bodies a round has marked, so the server can keep their mark drawn while the effect lasts. */
     private static final Set<LivingEntity> MARKED = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Who fired the round each marked body carries, for the credit when it ends something (a meltdown). */
+    private static final Map<LivingEntity, LivingEntity> STRUCK_BY = new WeakHashMap<>();
     /** Players who were inside a field last tick, to tell them once when they cross its edge. */
     private static final Set<UUID> INSIDE = new HashSet<>();
 
@@ -65,6 +68,11 @@ public final class Dampening {
 
     /** True while a dampener round's effect lasts on {@code entity}. */
     public static boolean struck(LivingEntity entity) { return entity.hasEffect(ModItems.DAMPENED); }
+
+    /** The player whose round dampens {@code entity} now, or null (a field, a Suppressor, or no one's round). */
+    public static @Nullable ServerPlayer struckBy(LivingEntity entity) {
+        return struck(entity) && STRUCK_BY.get(entity) instanceof ServerPlayer player ? player : null;
+    }
 
     /** The live projector whose field {@code entity} stands in, or null. */
     public static @Nullable AbilityDampenerBlockEntity field(Entity entity) {
@@ -102,6 +110,7 @@ public final class Dampening {
         boolean fresh = !struck(target);
         target.addEffect(new MobEffectInstance(ModItems.DAMPENED, ticks, 0, false, false, true), attacker);
         MARKED.add(target);
+        if (attacker != null) STRUCK_BY.put(target, attacker); else STRUCK_BY.remove(target);
         SetPiecePayload.send(level, Piece.DAMPENER_HIT, at, target.getBoundingBox().getCenter(), target.getBbHeight(), target);
         mark(level, target);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.9F, 1.7F);
@@ -128,7 +137,7 @@ public final class Dampening {
         if (!MARKED.isEmpty()) {
             for (LivingEntity target : List.copyOf(MARKED)) {
                 if (target.getServer() != server) continue;
-                if (target.isRemoved() || !target.isAlive() || !struck(target)) { MARKED.remove(target); continue; }
+                if (target.isRemoved() || !target.isAlive() || !struck(target)) { MARKED.remove(target); STRUCK_BY.remove(target); continue; }
                 if (target.level() instanceof ServerLevel level && target.tickCount % DampenerGeometry.MARK_RESEND == 0) mark(level, target);
             }
         }
@@ -155,6 +164,7 @@ public final class Dampening {
     public static void clear() {
         FIELDS.clear();
         MARKED.clear();
+        STRUCK_BY.clear();
         INSIDE.clear();
     }
 

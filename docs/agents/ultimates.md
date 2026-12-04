@@ -32,7 +32,9 @@ changed.
   from where it began), `watch`/`follow` to track a body, `until(tick)` to hand back. `cinema(cam)` sends one
   `UltimateCameraPayload`; `client/UltimateCamera` eases between keys, keeps the eye out of blocks, draws the
   letterbox bars and holds the player's input; `TempestCamera` asks it after a finisher and before a tornado. Defense and Support open
-  with `heroShot(ticks, height)` and then play live. The client setting `ultimateCamera` turns it off.
+  with `heroShot(ticks, height)` and then play live. The client setting `ultimateCamera` turns it off. Scenes
+  outside an Ultimate fly it with `Cam.of(origin, facing)` and `send(player, length)` (Superspeed's awakening,
+  [awakenings.md](awakenings.md)); a path sent while another plays takes over with the bars kept shut.
 - **Defense and Support act through hooks:** `incoming` (change or cancel a blow on anyone; check the victim is yours),
   `lethal` (the damage that should land instead of a killing blow), and `Deflecting` for shots that never fly as an
   entity: TaCZ rounds ask `Ultimates.deflect(body, bullet)` in `TaczLink`, and the run's `turn(shot)` answers it.

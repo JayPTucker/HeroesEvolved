@@ -46,6 +46,14 @@ abilities will meet. Reuse these instead of starting again. What the player sees
     `EntityCarryService.canTravelTo`, so an overhead load must fit too.
   - If the swept move comes back near zero, the dash has hit something: end it there (`applySkyburst` returns
     false and zeroes the push).
+- **A held move's cooldown counts from the end of what it does.** Skyburst's cooldown started at the press
+  (`AbilityUseService` starts every cooldown there) and was shorter than a full hold and the thrust together, so a
+  flier pressed again mid-dash and chained dash into dash with no wait at all (Trello, December 2026). Now
+  `FlightDynamicsService` reads the press's cooldown back on the first charging tick (`noteWait`, before a long hold
+  can let it lapse), stretches it over the whole dash on release (`holdWait`, so the key is refused and shows cooling
+  down while it flies), and restarts it wherever the dash really ends (`recharge`: run out, stopped by a wall or the
+  ground, taken over, or flight ended). It never lengthens what is left, so a reward that readies it (Downburst) or
+  Borrowed Hours still counts. Copy this for any charge-and-release move whose effect outlasts its cooldown.
 - **Fast orbits follow an ideal point.** Tempest's flyer circles at the configured turn rate (never over 3.6 blocks
   a tick). Aiming straight at a
   target from the position the client reported a tick ago oscillates and flings the player off.

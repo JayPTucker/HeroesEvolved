@@ -200,7 +200,7 @@ public final class Overloads {
             Vec3 at = o.villager.position();
             o.level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 2.0F, 0.6F);
             o.level.playSound(null, at.x, at.y, at.z, SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.2F, 0.8F);
-            for (ServerPlayer p : watchers(o)) p.sendSystemMessage(Component.literal(o.storm.told).withStyle(ChatFormatting.GOLD));
+            for (ServerPlayer p : EmergencyBand.withRadio(watchers(o))) p.sendSystemMessage(Component.literal(o.storm.told).withStyle(ChatFormatting.GOLD));
         }
     }
 
@@ -240,7 +240,7 @@ public final class Overloads {
                     if (o.fuse <= 0) {
                         o.fuse = 0;
                         stage(o, Overload.Stage.BREAKING);
-                        for (ServerPlayer p : watchers(o))
+                        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(o), v.position(), Vec3.atCenterOf(o.bell)))
                             p.displayClientMessage(Component.literal("It's breaking!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
                         o.level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.NEUTRAL, 3.0F, 0.6F);
                     }
@@ -399,7 +399,7 @@ public final class Overloads {
         Villager v = o.villager;
         o.level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.NEUTRAL, 2.0F, 0.8F);
         o.level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.5F, 1.2F);
-        for (ServerPlayer p : watchers(o))
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(o), v.position(), Vec3.atCenterOf(o.bell)))
             p.sendSystemMessage(Component.literal(o.calmedBy + " calmed them down. The " + o.storm.title.toLowerCase() + " is dying away.")
                     .withStyle(ChatFormatting.GREEN));
     }
@@ -409,7 +409,7 @@ public final class Overloads {
         o.dampened = true;
         stage(o, Overload.Stage.DYING);
         o.level.playSound(null, o.villager.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.NEUTRAL, 2.0F, 0.5F);
-        for (ServerPlayer p : watchers(o))
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(o), o.villager.position(), Vec3.atCenterOf(o.bell)))
             p.sendSystemMessage(Component.literal("The dampener switched their gift off. The storm is dying, and the gift with it.")
                     .withStyle(ChatFormatting.GOLD));
     }
@@ -458,7 +458,7 @@ public final class Overloads {
         int alive = o.alive(), all = o.village.size();
         boolean everyone = alive == all;
         String head = broke ? "The " + o.storm.title.toLowerCase() + " has burnt itself out, and their gift with it. " : "";
-        for (ServerPlayer p : watching) {
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, o.villager.position(), Vec3.atCenterOf(o.bell))) {
             if (p.isRemoved()) continue;
             p.sendSystemMessage(Component.literal(head + (all == 0 ? "" : everyone ? "All " + all + " of the village made it." : alive + " of " + all + " of the village made it."))
                     .withStyle(everyone ? ChatFormatting.GREEN : ChatFormatting.GOLD));
@@ -593,7 +593,7 @@ public final class Overloads {
         if (o != null) {
             List<ServerPlayer> watching = watchers(o);
             finish(o);
-            for (ServerPlayer p : watching)
+            for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, o.villager.position(), Vec3.atCenterOf(o.bell)))
                 p.sendSystemMessage(Component.literal("They're gone, and the storm with them.").withStyle(ChatFormatting.GRAY));
             return;
         }

@@ -44,8 +44,9 @@ public final class ClientVisualSettings {
         FINISHER_CAMERA = b.comment("Finishers: the camera pulls back to a still side view while your finisher plays. Off: the",
                         "camera stays where it is.")
                 .define("finisherCamera", true);
-        ULTIMATE_CAMERA = b.comment("Ultimates: the camera flies the shots of your own Ultimate, with letterbox bars, and your",
-                        "feet stay put while it plays. Off: the camera stays where it is and you keep walking.")
+        ULTIMATE_CAMERA = b.comment("Ultimates: the camera flies the shots of your own Ultimate (and of a speedster's awakening),",
+                        "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
+                        "you keep walking.")
                 .define("ultimateCamera", true);
         SPEC = b.build();
     }

@@ -136,22 +136,25 @@ public final class GiftedMob {
 
     private void tickInTime() {
         int now = now();
-        runLater(now);
-        tickPin(now);
-        tickHold(now);
-        tickFlurry(now);
+        // Dampened (a Nullifier round, a field, a Suppressor's quiet): all of its power stops at once, not only its next
+        // cast (Trello, December 2026: a renegade's hold, flurry and a move's later steps went on through a round).
+        boolean dampened = com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob);
+        if (dampened) quiet();
+        else {
+            runLater(now);
+            tickPin(now);
+            tickHold(now);
+            tickFlurry(now);
+        }
         if (grownUntil > 0 && now >= grownUntil) { grownUntil = 0; MobMoves.shrink(mob); }
-        passives(now);
+        passives(now, dampened);
         if (now % 40 == 0) party(now);
         // A hostile gift on the move leaves a trail players can follow (trace/Traces).
         if (gift.evil() && now % 100 == 0) com.jayptucker.heroesevolved.trace.Traces.trail(mob, gift);
         // A lookout shouts when monsters come near, fighting or not (village/GiftedWork).
         if (mob instanceof Villager v && !gift.evil() && now % 40 == 0) com.jayptucker.heroesevolved.village.GiftedWork.alarm(v, gift.power(), gift.home());
         if (now % 10 == 0) { tickBar(); sync(); }
-        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob)) {
-            if (casting != null) cancelCast(true);
-            return;
-        }
+        if (dampened) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
         if (staggered()) { mob.getNavigation().stop(); return; }
         if (gift.rarity().boss() && !unbound && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
@@ -211,10 +214,10 @@ public final class GiftedMob {
         mob.setHealth(Math.max(1, share * mob.getMaxHealth()));
     }
 
-    private void passives(int now) {
-        // Regeneration heals as it fights; everyone else heals once the fight has been over a while (or, for a
-        // renegade, once it has walked home), so leaving and coming back doesn't win a fight.
-        if (gift.power().equals(ModAbilities.REGENERATION_ID) && now % 30 == 0 && mob.getHealth() < mob.getMaxHealth()) {
+    private void passives(int now, boolean dampened) {
+        // Regeneration heals as it fights (not while dampened); everyone else heals once the fight has been over a while
+        // (or, for a renegade, once it has walked home), so leaving and coming back doesn't win a fight.
+        if (!dampened && gift.power().equals(ModAbilities.REGENERATION_ID) && now % 30 == 0 && mob.getHealth() < mob.getMaxHealth()) {
             mob.heal(1 + gift.rarity().ordinal() * .5F);
             if (now % 120 == 0) AbilityEffects.send(level(), Kind.REGEN_MEND, mob.position(), mob.getEyePosition(), .8);
         }
@@ -394,6 +397,22 @@ public final class GiftedMob {
     // ------------------------------------------------------------------
     // Holding things
     // ------------------------------------------------------------------
+
+    /**
+     * Its power switched off: a windup breaks (it staggers), what it holds or pins is let go, a flurry stops, a move's
+     * later steps are dropped, and a grown body shrinks back.
+     */
+    private void quiet() {
+        if (casting != null) cancelCast(true);
+        later.clear();
+        pinned = null;
+        held = null;
+        flurryLeft = 0;
+        if (grownUntil > 0) { grownUntil = 0; MobMoves.shrink(mob); }
+    }
+
+    /** Whether its power is still doing something it started: a pin, a hold, a flurry or a move's later steps. */
+    boolean acting() { return pinned != null || held != null || flurryLeft > 0 || !later.isEmpty(); }
 
     private void tickPin(int now) {
         if (pinned == null) return;

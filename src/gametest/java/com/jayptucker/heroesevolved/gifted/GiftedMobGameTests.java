@@ -182,6 +182,8 @@ public final class GiftedMobGameTests {
             helper.assertTrue(!villager.isRemoved() && Renegades.turnedFrom(id) == null,
                     "While the cracks climb they are still a villager: the swap waits for the flash");
             helper.assertTrue(Renegades.awaken(villager, true) == null, "and a turning villager can't be woken twice");
+            // Far from any player nothing else held their village while they turned, and it unloaded (Trello, December 2026).
+            helper.assertTrue(com.jayptucker.heroesevolved.village.VillageTickets.held("turning:" + id), "Their village is held loaded while they turn");
         } catch (RuntimeException e) { cleanup(neighbour, villager); throw e; }
         Mob[] copy = {null};
         helper.runAfterDelay(Renegades.TURN_TICKS + 3, () -> {
@@ -198,6 +200,9 @@ public final class GiftedMobGameTests {
                 helper.assertTrue(terror != null && terror.villageSize() == 1, "It lays siege to its village (the neighbour): " + (terror == null ? 0 : terror.villageSize()));
                 helper.assertTrue(EmergencyBand.live(terror.call()) && terror.call().trouble() == EmergencyBand.Trouble.RENEGADE, "The village calls for help");
                 helper.assertTrue(renegade.getPersistentData().contains(Renegades.TAG), "The siege is saved on the renegade");
+                helper.assertTrue(!com.jayptucker.heroesevolved.village.VillageTickets.held("turning:" + id)
+                        && com.jayptucker.heroesevolved.village.VillageTickets.held("terror:" + renegade.getUUID()),
+                        "Once they have turned, the siege holds the village instead");
                 // A renegade fights only with its gift (Trello, November 2026): no crossbow, and no goal that would use one.
                 helper.assertTrue(renegade.getMainHandItem().isEmpty() && renegade.getOffhandItem().isEmpty(),
                         "A renegade carries no weapon: " + renegade.getMainHandItem());
@@ -273,6 +278,60 @@ public final class GiftedMobGameTests {
             helper.assertTrue(!g.casting() && g.staggered(), "A heavy one breaks the cast and staggers it");
             helper.succeed();
         } finally { cleanup(caster, target); }
+    }
+
+    /**
+     * A dampener switches a gifted mob's power off, all of it at once (Trello, December 2026: a Nullifier round only
+     * stopped a renegade's next cast). Its windup breaks, what it pins or holds is let go, a flurry stops, a move's later
+     * steps never land, and a regenerating gift stops healing.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "gifted.dampened")
+    public static void aDampenedRenegadesPowerStopsAllAtOnce(GameTestHelper helper) {
+        Villager villager = mob(helper, EntityType.VILLAGER, 4, 4);
+        IronGolem golem = mob(helper, EntityType.IRON_GOLEM, 8, 8);
+        Pillager healer = mob(helper, EntityType.PILLAGER, 2, 8);
+        GiftedVillagers.give(villager, ModAbilities.TELEKINESIS_ID);
+        UUID id = villager.getUUID();
+        Renegades.awaken(villager, true);
+        boolean[] landed = {false};
+        helper.runAfterDelay(Renegades.TURN_TICKS + 3, () -> {
+            Mob renegade = Renegades.turnedFrom(id);
+            GiftedMob mender = GiftedMobs.bestow(healer, ModAbilities.REGENERATION_ID, Rarity.RARE, true, Gift.Origin.ADMIN, null, null);
+            try {
+                helper.assertTrue(renegade != null, "They turned");
+                GiftedMob g = GiftedMobs.of(renegade);
+                g.start(MobMoves.byId("thunderstrike"), golem);
+                g.pin(golem, 200);
+                g.hold(golem, 200);
+                g.flurry(golem, 20, 0.5F);
+                g.later(10, () -> landed[0] = true);
+                helper.assertTrue(g.casting() && g.acting(), "It winds up, and its power holds the golem");
+                healer.hurt(healer.damageSources().generic(), healer.getMaxHealth() / 2);
+                com.jayptucker.heroesevolved.dampener.Dampening.strike(null, renegade, renegade.getBoundingBox().getCenter());
+                com.jayptucker.heroesevolved.dampener.Dampening.strike(null, healer, healer.getBoundingBox().getCenter());
+            } catch (RuntimeException | AssertionError e) {
+                cleanup(renegade, golem, healer, villager);
+                throw e;
+            }
+            float wounded = healer.getHealth();
+            helper.runAfterDelay(2, () -> {
+                GiftedMob g = GiftedMobs.of(renegade);
+                try {
+                    helper.assertTrue(!g.casting() && g.staggered(), "A dampener breaks its windup");
+                    helper.assertTrue(!g.acting(), "and lets go of everything its power was doing: the pin, the hold, the flurry, the later steps");
+                } catch (RuntimeException | AssertionError e) {
+                    cleanup(renegade, golem, healer, villager);
+                    throw e;
+                }
+            });
+            helper.runAfterDelay(64, () -> {
+                try {
+                    helper.assertTrue(!landed[0], "A move's later step never lands once it is dampened");
+                    helper.assertTrue(healer.getHealth() <= wounded, "A dampened Regeneration gift stops healing (" + wounded + " to " + healer.getHealth() + ")");
+                    helper.succeed();
+                } finally { cleanup(renegade, golem, healer, villager); }
+            });
+        });
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.unbound")
@@ -392,6 +451,26 @@ public final class GiftedMobGameTests {
             helper.getLevel().removePlayerImmediately(near, Entity.RemovalReason.DISCARDED);
             helper.getLevel().removePlayerImmediately(deaf, Entity.RemovalReason.DISCARDED);
         }
+    }
+
+    /**
+     * A village's trouble is never news in chat without a radio (Trello, December 2026): the line each event puts in chat
+     * as it starts reaches only those with one, however near; how it goes on reaches them and whoever is near enough to see.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "gifted.distress")
+    public static void aVillagesTroubleIsOnlyNewsInChatOnARadio(GameTestHelper helper) {
+        Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(5, 2, 5)));
+        ServerPlayer radio = player(helper, at.add(100, 0, 0));
+        ServerPlayer near = player(helper, at.add(EmergencyBand.SIGHT - 8, 0, 0));
+        ServerPlayer far = player(helper, at.add(-100, 0, 0));
+        radio.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                ResourceLocation.fromNamespaceAndPath("simpleradio", "walkie_talkie"))));
+        List<ServerPlayer> all = List.of(radio, near, far);
+        helper.assertTrue(EmergencyBand.withRadio(all).equals(List.of(radio)), "Only a radio hears that a village's trouble has begun, however near the rest are");
+        helper.assertTrue(EmergencyBand.sawOrHeard(all, at).equals(List.of(radio, near)), "How it goes reaches the radio and whoever is near enough to see it");
+        helper.assertTrue(EmergencyBand.sawOrHeard(all, at, at.add(-90, 0, 0)).contains(far), "near any of the places it is happening");
+        helper.assertTrue(EmergencyBand.withRadio(List.of()).isEmpty(), "and nobody near is nobody told");
+        helper.succeed();
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "gifted.crater")
