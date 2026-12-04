@@ -28,7 +28,7 @@ public final class Gestures {
             ArmPose.CRYO_WEAVE, ArmPose.CRYO_WHITEOUT, ArmPose.CRYO_SURF, ArmPose.CRYO_LANCE, ArmPose.CRYO_LOOM,
             ArmPose.CRYO_SHELTER, ArmPose.SONIC_SCREAM, ArmPose.SONIC_GATHER, ArmPose.SONIC_DIVE, ArmPose.SONIC_HUM,
             ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BEAM, ArmPose.QUAKE_FLY, ArmPose.QUAKE_RUMBLE, ArmPose.QUAKE_TUNE,
-            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.MIMIC_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
+            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.MIMIC_AWAKEN, ArmPose.VIBE_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
             ArmPose.VIBE_CHANNEL, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
             ArmPose.DENSITY_BRACE, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_PUSH,
@@ -86,6 +86,9 @@ public final class Gestures {
                     com.jayptucker.heroesevolved.invisibility.ForceMotion.body(pose, age);
             case MIMIC_TOUCH, MIMIC_ABSORB, MIMIC_LASH, MIMIC_ALL, MIMIC_SHIFT, MIMIC_CALM, MIMIC_SENSE, MIMIC_SURGE,
                     MIMIC_OPEN, MIMIC_AWAKEN -> com.jayptucker.heroesevolved.mimicry.MimicMotion.body(pose, age);
+            case VIBE_PALM, VIBE_CROSS, VIBE_KICK, VIBE_GROUND, VIBE_SIDESTEP, VIBE_HOP, VIBE_STEP, VIBE_READ, VIBE_GUARD,
+                    VIBE_CHANNEL, VIBE_OPEN, VIBE_LANCE, VIBE_LOCK, VIBE_RIFT,
+                    VIBE_AWAKEN -> com.jayptucker.heroesevolved.vibe.VibeMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

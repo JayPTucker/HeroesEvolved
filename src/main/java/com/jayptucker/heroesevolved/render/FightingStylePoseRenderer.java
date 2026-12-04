@@ -51,7 +51,7 @@ public final class FightingStylePoseRenderer {
                 float punch = smooth(age / 1.5F) * (1 - smooth((age - 4) / 4F));
                 twist = (pose == ArmPose.FIRE_CROSS ? 14 : -10) * handed * punch;
             }
-            case FIRE_KICK -> {
+            case FIRE_KICK, VIBE_KICK -> {
                 float swing = Mth.sin(Mth.PI * Mth.clamp(age / 10F, 0, 1));
                 twist = 48 * handed * swing;
                 pitch = -10 * swing;
@@ -136,11 +136,6 @@ public final class FightingStylePoseRenderer {
             }
             case STYLE_HOOK -> twist = -22 * handed * smooth(age / 1.8F) * (1 - smooth((age - 6) / 4F));
             case STYLE_HAMMER -> pitch = 20 * smooth((age - 3) / 2F) * (1 - smooth((age - 8) / 4F)) - 6 * smooth(age / 2.5F) * (1 - smooth((age - 3) / 2F));
-            case STYLE_GROUND -> {
-                float down = smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
-                drop = .34F * down;
-                pitch = 24 * down;
-            }
             case SPEED_SLIDE -> {
                 float on = smooth(age / 1.5F) * (1 - smooth((age - 8) / 4F));
                 drop = .5F * on;

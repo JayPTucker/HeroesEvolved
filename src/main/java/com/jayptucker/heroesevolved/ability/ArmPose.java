@@ -197,7 +197,7 @@ public enum ArmPose {
      *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
      *  raised to lift something unseen (lift). */
     STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
-    STYLE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
+    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
     /** Finishers. Dragon Coil's landing: dropped into a low horse stance, the rear palm thrust out at the foe, the lead
      *  fist drawn back to the hip. */
     FINISH_DRAGON,
@@ -295,5 +295,10 @@ public enum ArmPose {
     /** Empathic Mimicry (mimicry/MimicMotion). Open: both hands at the heart, then opened wide to everyone (a Chorus,
      *  the Ultimates). All: both hands clasped at the heart, then driven out at the foes together (a Chorus's last
      *  verse). Awaken: hunched over the heart as everyone's feelings pour in, then thrown open half a beat late. */
-    MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN
+    MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN,
+    /** Vibe (vibe/VibeMotion). Kick: Breach Kick, the firebender's kick arms and turn with its own lean. Sidestep: the
+     *  shared sidestep's arms with its own duck. Awaken: wound round the middle with a hand out, feeling for the
+     *  frequency, then the tear pulled apart and the body knocked back with one arm still on its edge. (Its seam on
+     *  the ground, VIBE_GROUND, sits with the style poses: it was the shared STYLE_GROUND, which only Vibe showed.) */
+    VIBE_KICK, VIBE_SIDESTEP, VIBE_AWAKEN
 }

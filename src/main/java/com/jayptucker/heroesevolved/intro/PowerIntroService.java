@@ -75,7 +75,7 @@ public final class PowerIntroService {
             Map.entry("phasing", new Spec(40, 40, 0x5FA36A, ArmPose.TWO_HANDS, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
             Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
             Map.entry("matter_assembly", new Spec(50, 40, 0xE7B771, ArmPose.TWO_HANDS, Kind.MATTER_WEAVE, Kind.MATTER_SHIELD)),
-            Map.entry("vibe", new Spec(28, 25, 0x46BDFF, ArmPose.VIBE_READ, null, null)),
+            Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(30, 25, 0x8FCFC6, ArmPose.TEMPLE, null, null)),
             Map.entry("hydrokinesis", new Spec(30, 30, 0x3CC2D6, ArmPose.WATER_CALL, null, null)),
             Map.entry("power_amplification", new Spec(30, 25, 0xE0263A, ArmPose.AMP_CUP, null, null)));

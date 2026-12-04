@@ -513,7 +513,8 @@ public final class VibeService {
     }
 
     public static void awaken(ServerPlayer owner, LivingEntity ward, List<LivingEntity> threats) {
-        ArmPosePayload.show(owner, ArmPose.VIBE_OPEN, 20);
+        // The same held gesture the charge showed, so it keeps its age and tears open on its beat.
+        ArmPosePayload.show(owner, ArmPose.VIBE_AWAKEN, 30);
         VibeBreaches.rescue(owner, ward, threats);
         Vec3 at = ward.position();
         SetPiecePayload.send(owner.serverLevel(), Piece.VIBE_LOCK, at, at, 4, null);

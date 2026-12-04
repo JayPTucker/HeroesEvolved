@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.regeneration.RegenMotion;
 import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
+import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
@@ -40,6 +41,9 @@ public final class FirstPersonArmGeometry {
         if (pose == ArmPose.FORCE_CROSS) pose = ArmPose.STYLE_CROSS;
         if (pose == ArmPose.FORCE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.FORCE_FLIP) pose = ArmPose.FIRE_FLIP;
+        // Vibe's kick and sidestep throw the shared arms; only the body is theirs.
+        if (pose == ArmPose.VIBE_KICK) pose = ArmPose.FIRE_KICK;
+        if (pose == ArmPose.VIBE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.PORTAL_CHANNEL) {
             float reach = net.minecraft.util.Mth.clamp(poseAge / 10, 0, 1);
             stack.translate(side * (.42 - .1 * reach), -.31, -.32);
@@ -61,7 +65,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT -> true;
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN -> true;
             default -> false;
         }) {
             vibe(stack, arm, side, pose, poseAge);
@@ -186,7 +190,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
-                    STYLE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
+                    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
                     SPEED_SKID_BACK, SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP -> true;
             default -> false;
         }) {
@@ -239,8 +243,8 @@ public final class FirstPersonArmGeometry {
     private static void vibe(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float age) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean main = player == null ? arm == HumanoidArm.RIGHT : arm == player.getMainArm();
-        float push = smooth(age / (pose == ArmPose.VIBE_PALM ? 3F : 6F));
-        float settle = smooth((age - 10) / 7F);
+        float push = Beats.move(age, 0, pose == ArmPose.VIBE_PALM ? VibeMotion.STRUCK : VibeMotion.PUSHED, Ease.SMOOTH);
+        float settle = Beats.move(age, VibeMotion.SETTLING, VibeMotion.SETTLED, Ease.SMOOTH);
         float x = .35F, y = -.39F, z = -.41F, pitch = -86, yaw = 0, roll = 0;
         switch (pose) {
             case VIBE_PALM -> {
@@ -262,14 +266,14 @@ public final class FirstPersonArmGeometry {
                 roll = 18 * (1 - push);
             }
             case VIBE_OPEN -> {
-                float open = smooth(age / 9F);
+                float open = Beats.move(age, 0, VibeMotion.TORN, Ease.SMOOTH);
                 x = .22F + .34F * open;
                 y += .10F;
                 yaw = -24 + 48 * open;
                 roll = 16;
             }
             case VIBE_READ -> {
-                float sight = smooth((age - 7) / 8F);
+                float sight = Beats.move(age, VibeMotion.SIGHTING, VibeMotion.SIGHTED, Ease.SMOOTH);
                 y += main ? .41F * sight : -.15F;
                 z += main ? .17F * sight : .14F;
                 pitch -= main ? 34 * sight : -32;
@@ -282,23 +286,25 @@ public final class FirstPersonArmGeometry {
                 roll = 19;
             }
             case VIBE_LOCK -> {
-                float fall = smooth((age - 12) / 6F);
+                float fall = Beats.move(age, VibeMotion.FALLING, VibeMotion.FALLEN, Ease.SNAP);
                 y += .29F * push - .30F * fall;
                 pitch += -26 * push + 43 * fall;
                 x += .18F * push;
                 yaw = 18;
             }
             case VIBE_RIFT -> {
-                // Hands thrown up past the top of the view, then whipped down through it when the ground opens.
-                float up = smooth(age / 5F), down = smooth((age - 20) / 3F);
-                y += .55F * up - .7F * down;
-                z -= .1F * up;
-                pitch -= 70 * up - 85 * down;
+                // Hands thrown up out of the top of the view, then whipped down through it and out of the bottom when
+                // the ground opens. (Raised only to its top edge, they covered 62% of the view while the ring filled.)
+                float up = Beats.move(age, 0, VibeMotion.RAISED, Ease.SMOOTH);
+                float down = Beats.move(age, VibeMotion.DRAGGING, VibeMotion.DRAGGED, Ease.SNAP);
+                x = Mth.lerp(down, .35F + .6F * up, .4F);
+                y = Mth.lerp(down, -.39F + .55F * up, -1.05F);
+                pitch = Mth.lerp(down, -86 - 84 * up, -65);
                 roll = (main ? -1 : 1) * 12;
             }
             case VIBE_HOP -> {
                 // Both forearms flick up across the bottom of the view as you dive, then drop away.
-                float tuck = smooth(age / 2F) * (1 - smooth((age - 6) / 4F));
+                float tuck = Beats.move(age, 0, VibeMotion.TUCKED, Ease.SNAP) * (1 - Beats.move(age, VibeMotion.OPENING, VibeMotion.LANDED, Ease.SMOOTH));
                 x -= .14F * tuck;
                 y += .1F * tuck;
                 pitch += 28 * tuck;
@@ -306,12 +312,21 @@ public final class FirstPersonArmGeometry {
             }
             case VIBE_CHANNEL -> {
                 // The casting hand pushed out toward the middle of the view, trembling; the other drops away.
-                float reach = smooth(age / 4F), shake = .012F * net.minecraft.util.Mth.sin(age * 2.7F);
+                float reach = Beats.move(age, 0, VibeMotion.REACHED, Ease.SMOOTH), shake = .012F * net.minecraft.util.Mth.sin(age * 2.7F);
                 x -= main ? .11F * reach : -.1F;
                 y += main ? .07F * reach + shake : -.26F;
                 z -= main ? .2F * reach : 0;
                 pitch += main ? 6 : 55;
                 roll = main ? -8 : 14;
+            }
+            case VIBE_AWAKEN -> {
+                // The lead hand out just off the crosshair, feeling, the other below the view; then pulled out to the
+                // side as the tear opens, the other flung out under the bottom edge.
+                float go = Beats.move(age, VibeMotion.AWAKENED, VibeMotion.AWAKENED + 2, Ease.SNAP);
+                float shake = .01F * Mth.sin(age * 2.7F) * (1 - go);
+                if (main) { x = Mth.lerp(go, .3F, .62F); y = Mth.lerp(go, -.4F, -.3F) + shake; z = -.5F;
+                    pitch = Mth.lerp(go, -90, -70); yaw = Mth.lerp(go, 8, -30); roll = -60 * (1 - go); }
+                else { x = Mth.lerp(go, .3F, .82F); y = -1.05F; z = -.4F; pitch = -65; yaw = Mth.lerp(go, 20, -42); roll = 5; }
             }
             case VIBE_STEP -> {
                 x += main ? 0 : .14F;
@@ -1918,7 +1933,12 @@ public final class FirstPersonArmGeometry {
                     yaw = side * (5 + 15 * on); roll = side * (4 - 35 * on);
                 }
             }
-            case STYLE_GROUND, SPEED_SLIDE -> {
+            case VIBE_GROUND -> {
+                // Both hands go below the view: a palm on the ground, the other tucked across the chest.
+                float on = Beats.move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP) * (1 - Beats.move(age, 10, 14, Ease.SMOOTH));
+                height = Mth.lerp(on, -.4F, -1.05F); pitch = Mth.lerp(on, -82, -65);
+            }
+            case SPEED_SLIDE -> {
                 float drop = smooth(age / 2F) * (1 - smooth((age - 9) / 4F));
                 height = -.4F - .3F * drop; depth = -.25F - .1F * drop; pitch = -82 - 50 * drop;
                 spread = .43F + (main ? 0 : .15F) * drop;

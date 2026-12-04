@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.cryo.CryoBlastGeometry;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
+import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
@@ -505,7 +506,7 @@ public final class PowerArmPoses {
                     QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT, QUAKE_RECOIL, QUAKE_AWAKEN ->
                     quake(model, pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks, rightHanded);
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT ->
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN ->
                     time(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
@@ -697,6 +698,13 @@ public final class PowerArmPoses {
             case FORCE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            // Vibe's kick and sidestep throw the shared arms and legs; only the body is theirs (VibeMotion).
+            case VIBE_KICK -> firebend(model, entity, ArmPose.FIRE_KICK, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case VIBE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case FORCE_GROUND -> {
                 // The main palm flat on the floor under a body folded down to it (aimed, so the turn doesn't carry it);
                 // the other forearm stays up across the chest, sheltering.
@@ -830,7 +838,7 @@ public final class PowerArmPoses {
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
-                    STYLE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
+                    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
@@ -1422,8 +1430,8 @@ public final class PowerArmPoses {
     }
 
     private static void vibe(ArmPose pose, ModelPart main, ModelPart off, float inward, float aimX, float aimY, float age) {
-        float push = smooth(age / (pose == ArmPose.VIBE_PALM ? 3F : 6F));
-        float settle = smooth((age - 10) / 7F);
+        float push = move(age, 0, pose == ArmPose.VIBE_PALM ? VibeMotion.STRUCK : VibeMotion.PUSHED, Ease.SMOOTH);
+        float settle = move(age, VibeMotion.SETTLING, VibeMotion.SETTLED, Ease.SMOOTH);
         switch (pose) {
             case VIBE_PALM -> {
                 set(main, aimX + .61F * (1 - push) + .42F * settle, aimY - inward * .09F, inward * (.16F - .10F * push));
@@ -1438,12 +1446,12 @@ public final class PowerArmPoses {
                 set(off, aimX + .48F * (1 - push), aimY - inward * (.36F - .57F * push), -inward * .23F);
             }
             case VIBE_OPEN -> {
-                float open = smooth(age / 9F);
+                float open = move(age, 0, VibeMotion.TORN, Ease.SMOOTH);
                 set(main, -1.52F + .22F * settle, inward * (.26F - .79F * open), inward * (.08F + .31F * open));
                 set(off, -1.52F + .22F * settle, -inward * (.26F - .79F * open), -inward * (.08F + .31F * open));
             }
             case VIBE_READ -> {
-                float sight = smooth((age - 7) / 8F);
+                float sight = move(age, VibeMotion.SIGHTING, VibeMotion.SIGHTED, Ease.SMOOTH);
                 set(main, aimX - .76F * sight, aimY + inward * (.08F + .50F * sight), inward * .13F);
                 set(off, -.27F, -.11F * inward, -.22F * inward);
             }
@@ -1452,7 +1460,7 @@ public final class PowerArmPoses {
                 set(off, -1.21F - .28F * push, .31F * inward, -.37F * inward);
             }
             case VIBE_LOCK -> {
-                float fall = smooth((age - 12) / 6F);
+                float fall = move(age, VibeMotion.FALLING, VibeMotion.FALLEN, Ease.SNAP);
                 set(main, -1.26F - .86F * push + 1.45F * fall, -.43F * inward, .52F * inward);
                 set(off, -1.26F - .86F * push + 1.45F * fall, .43F * inward, -.52F * inward);
             }
@@ -1462,21 +1470,29 @@ public final class PowerArmPoses {
             }
             case VIBE_RIFT -> {
                 // Both arms up at the sky, shaking; when the ring is full, dragged down hard.
-                float up = smooth(age / 5F), down = smooth((age - 20) / 3F), shake = .05F * net.minecraft.util.Mth.sin(age * 3.1F) * (1 - down);
+                float up = move(age, 0, VibeMotion.RAISED, Ease.SMOOTH), down = move(age, VibeMotion.DRAGGING, VibeMotion.DRAGGED, Ease.SNAP), shake = .05F * net.minecraft.util.Mth.sin(age * 3.1F) * (1 - down);
                 set(main, -2.95F * up + 2.3F * down + shake, inward * (.22F - .1F * down), inward * (.35F - .2F * down));
                 set(off, -2.95F * up + 2.3F * down - shake, -inward * (.22F - .1F * down), -inward * (.35F - .2F * down));
             }
             case VIBE_HOP -> {
                 // Forearms crossed up in front of the face, diving through.
-                float tuck = smooth(age / 2F) * (1 - smooth((age - 6) / 4F));
+                float tuck = move(age, 0, VibeMotion.TUCKED, Ease.SNAP) * (1 - move(age, VibeMotion.OPENING, VibeMotion.LANDED, Ease.SMOOTH));
                 set(main, -1.2F - .9F * tuck, inward * (.2F + .45F * tuck), inward * .3F);
                 set(off, -1.2F - .9F * tuck, -inward * (.2F + .45F * tuck), -inward * .3F);
             }
             case VIBE_CHANNEL -> {
                 // Arm locked straight at the tear, shaking with the blast; the other hand drawn back to brace.
-                float reach = smooth(age / 4F), shake = .035F * net.minecraft.util.Mth.sin(age * 2.7F);
+                float reach = move(age, 0, VibeMotion.REACHED, Ease.SMOOTH), shake = .035F * net.minecraft.util.Mth.sin(age * 2.7F);
                 set(main, aimX + .5F * (1 - reach) + shake, aimY - inward * .04F, inward * (.05F + shake));
                 set(off, -.38F - .2F * reach, -.36F * inward, -.33F * inward);
+            }
+            case VIBE_AWAKEN -> {
+                // The lead hand out, feeling for the frequency, the other crossed under it, trembling as it is found;
+                // then both pulled apart and the body knocked back, the lead arm still up on the tear's edge.
+                float go = move(age, VibeMotion.AWAKENED, VibeMotion.AWAKENED + 2, Ease.SNAP);
+                float shake = .04F * Mth.sin(age * 2.7F) * Beats.between(age, 0, VibeMotion.AWAKENED) * (1 - go);
+                set(main, Mth.lerp(go, -1.45F, -1.6F) + shake, Mth.lerp(go, inward * .35F, -inward * .55F), inward * .1F);
+                set(off, Mth.lerp(go, -1.25F, -.35F) - shake, -inward * .7F * (1 - go), inward * 1.1F * go);
             }
             default -> { }
         }
@@ -2156,12 +2172,12 @@ public final class PowerArmPoses {
                 set(off, x, -inward * .35F, 0);
                 stance(lead, rear, inward, .3F, 0, 0);
             }
-            case STYLE_GROUND -> {
-                float drop = smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
-                set(main, -.75F * drop, inward * .2F * drop, -inward * .08F);
-                set(off, .5F * drop, -inward * .1F, inward * .5F * drop);
-                set(lead, -1.25F * drop, 0, inward * .08F * drop);
-                set(rear, .95F * drop, 0, -inward * .12F * drop);
+            case VIBE_GROUND -> {
+                // Seam Sweep: a palm flat on the ground under the folded body (VibeMotion), the other forearm across
+                // the chest. The legs are the body's stance.
+                float on = move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP) * (1 - move(age, 10, 14, Ease.SMOOTH));
+                set(main, -.12F * on, inward * .1F * on, -inward * .06F * on);
+                set(off, -1.5F * on, -inward * .9F * on, inward * .1F * on);
             }
             case SPEED_SLIDE -> {
                 // Down on one hip, lead leg out ahead, lead arm reaching forward and the other back for balance.

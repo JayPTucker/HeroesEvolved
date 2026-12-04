@@ -114,7 +114,8 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
 9. **Shoot "after" and look at all of it:**
    `sh tools/motion-strips.sh <pkg>-after <P>_` (plus any renamed or new names without the prefix), then
    `sh tools/motion-strips.sh <pkg>-long <P>_AWAKEN -- -Pticks=<A+30> -Pages=-1,<.15A>,<.4A>,<.7A>,<A-4>,<A+.75>,<A+2>,<A+3.5>,<A+8>,<A+16>,<A+28>`
-   with `A` = `AWAKENED` (and the same for any held move), and `MOTION_ONLY=standing … -- -Plook=crouch` for moves that
+   with `A` = `AWAKENED` (and the same for any held move), **every age rounded to a quarter tick** (the preview steps
+   in quarters and waits for an exact match: 4.2 sat in first person until the 5-minute stuck check), and `MOTION_ONLY=standing … -- -Plook=crouch` for moves that
    reach the ground. Make sheets with
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\motion-sheets.ps1 -Label <pkg>-after` (and
    `-Label <pkg>-after-first`) and **read every sheet**. Sheets are half size, four strips each, which is enough to
@@ -161,19 +162,20 @@ the first done in its own worktree, with the lint (`tools/motion-lint.sh`) befor
 the same day** (`invisibility/ForceMotion`: careful, side-on behind the forearms; gather, a low step and a push, then
 lean into the field). Its fighting style got gestures of its own (`FORCE_JAB` and others hand off to the shared
 `STYLE_*` arms), and `pose-audit.py` counts shared arms borrowed that way as shown. **Empathic Mimicry followed**
-(`mimicry/MimicMotion`: from the heart, opened toward them half a beat late).
+(`mimicry/MimicMotion`: from the heart, opened toward them half a beat late), **then Vibe** (`vibe/VibeMotion`: the
+hand feels it out until the tear catches and pulls the body; wound, pulled apart, knocked back).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **171 gestures bend the body on the rig: Quake's 23, Regeneration's 22, Electrokinesis's 22, Telekinesis's 21,
-  Sonic's 19, Cryokinesis's 18, Invisibility's 16, Superspeed's 11, Flight's 11 and Empathic Mimicry's 10;**
+- **186 gestures bend the body on the rig: Quake's 23, Regeneration's 22, Electrokinesis's 22, Telekinesis's 21,
+  Sonic's 19, Cryokinesis's 18, Invisibility's 16, Vibe's 15, Superspeed's 11, Flight's 11 and Empathic Mimicry's 10;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **84 of the 306 gestures (27%) still move only the arms,** and outside these ten powers none bends the torso or moves
-  the head. Every other power's awakening is still a plain shared pose, and Vibe's fighting style's counter shows no
-  gesture at all.
+- **73 of the 309 gestures (24%) still move only the arms,** and outside these eleven powers none bends the torso or moves
+  the head. Every other power's awakening is still a plain shared pose; every fighting style's counter now shows
+  a gesture.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
   casts.
 - **A lot of effort is drawn as trembling** (a sine on the arm) rather than as weight.

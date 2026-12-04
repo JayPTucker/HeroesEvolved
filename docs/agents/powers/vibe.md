@@ -4,6 +4,31 @@ Cisco Ramon's power: blasts, two-way breaches you can see through, visions, holo
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`vibe/VibeMotion`** bends all 15 gestures. Feeling out a frequency, then tearing it: the hand leads, light and
+  searching, until the tear catches and pulls the whole body. Every strong move is the same three beats: the arms
+  cross and the body winds round its middle, both hands pull apart as the hips twist open (`VIBE_CROSS`), then knocked
+  back with one arm still holding the edge (`VIBE_LANCE`, the awakening). Families: the hand in a fight (palm, cross,
+  kick, seam, sidestep, hop), feeling it out (read, guard, channel, step), tearing (open, lance, lock, rift) and the
+  awakening. Fighting moves come back to `READY`.
+- **Timings are the server's:** a lock collapses between `FALLING` and `FALLEN` (`VibeGeometry.LOCK_WARNING_TICKS` + 2);
+  Rift Fall is dragged down from `RiftFall.WARNING` (`DRAGGING`), when the ring is full; the arms read the same
+  constants (`move(age, …)` in place of `smooth(age / n)`).
+- **Shared poses became its own:** `STYLE_GROUND` (Seam Sweep), which only Vibe showed, was renamed `VIBE_GROUND`, its
+  renderer drop removed, and given a palm flat on the ground under a fold of 62 (shapes.md's "a fist on the ground")
+  with the other forearm across the chest; in first person both hands go under the bottom edge. Breach Kick is
+  `VIBE_KICK` (the firebender's `FIRE_KICK` arms, legs and turn through `firebend(...)`, plus its own lean back), the
+  blink is `VIBE_SIDESTEP` (the shared sidestep's arms through `fighting(...)`, its own duck).
+- **The counter shows a gesture:** loading a strike raises `VIBE_GUARD` for 8 ticks (it showed nothing before; it was
+  the last fighting style with a silent counter).
+- **The awakening is `VIBE_AWAKEN`** (it was `VIBE_READ`, then `VIBE_OPEN` on the release): wound round the middle with
+  the lead hand out, trembling harder until `VibeMotion.AWAKENED` (28, the intro's charge, which the `Spec` reads),
+  then the tear pulled apart, the hips twisted open and the body knocked back with the lead arm still up on its edge,
+  held. `VibeService.awaken` shows the same held gesture, so it keeps its age.
+- **Rift Fall's first-person hands go out of the top of the view** (shapes.md's "gone above") while the ring fills,
+  then are whipped down out of the bottom: held at the top edge they covered 62% of the view for 12 ticks.
+
 ## Reusable patterns from Vibe
 
 Vibe (`vibe/`, art in `client/effects/setpiece/VibeArt`) is Cisco Ramon's power, added in November 2026: Vibe Blast,
