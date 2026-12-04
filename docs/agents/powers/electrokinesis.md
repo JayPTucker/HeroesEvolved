@@ -4,6 +4,34 @@ Elle Bishop's current as a player power (`electro/`, `ElectroArt`). The lightnin
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How her body moves (December 4, 2026, on the shared rig)
+
+- **`electro/ElectroMotion`** bends all 22 of her gestures. Elle is playful and showing off, and every strong move is
+  the same three beats: an unhurried lean back with the weight on one hip, a fast snap from the front shoulder, then
+  off-centre with a little shake-out (`shaken(...)`: a short `Beats.wave` on turn and tilt that dies in four ticks,
+  as if the current is still in her). Dodges are pulled along by the bolt. Four families: sparks (jab, cross, clap,
+  slam, step, Flashback, the two-finger flick), the bolt from the hand (draw, cast, stream, Arc Lance, calling the
+  strike, the orb, the rod to the ground), current through the body (coil, release, overcharge, the palm on a
+  conductor, riding the bolt, the awakening) and metal on a line (Counterweight, Winchline).
+- **Her fighting style's turns moved onto the rig:** `FightingStylePoseRenderer` keeps only `ELECTRO_STEP`'s lean
+  along the line of travel; the jab and cross twist, the clap's lean, the slam's drop and the Flashback's lean back are
+  `ElectroMotion`'s now (both at once would double them). The arms stay in `PowerArmPoses.lightningStyle`; the rig's
+  `stand` plants the legs over the ones the style sets.
+- **Timings come from the server:** the draw loads over `ElectroService.TAP_TICKS` (`DRAWN`); Thunderstrike's hand is
+  up by `RAISED` and snaps down at the foe on `ElectroGeometry.STRIKE_DELAY` (`CALLED`), when the bolt lands; the rod
+  is driven at the ground between `DRIVE` and `DRIVEN`; the cast's arm starts early (`move(age, -.8F, 1, SNAP)`).
+- **Her awakening is `ELECTRO_AWAKEN`** (it was the shared `ARMS_WIDE`, and the release the shared `ARMS_RAISED`):
+  hunched round her fists, jittering harder until `ElectroMotion.AWAKENED` (50, the intro's charge), then thrown up
+  in a V at the sky on her toes and held. The intro's release shows the same held gesture.
+- **Arc Lance** (`ELECTRO_LANCE`, a class skill in `skills/SkillActionService`) was missing from `pose-audit.py`'s
+  lists, so it had no "before" strip; the audit now reads each `case "<power>" ->` there.
+- **Read wrong, caught by the lint before any photo:** Ride the Lightning's arms swept back to `xRot` 1.35 rose up
+  behind her back once the body leaned 30° into the bolt (`behind`); they now stop at 0.95. Grounding Touch's palm,
+  tipped up to pitch −120, left a sliver of arm at the edge; it now stops at −102, and the other hand goes below the
+  view. The awakening's hands thrown up out of the top of the view left a 1% speck of each arm in the bottom corners
+  (the lint ignored specks under 3% then; it now flags any that last two ticks); they now go out under the bottom
+  edge and apart, as Cryokinesis's do.
+
 ## Reusable patterns from the Electrokinesis rework
 
 Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is Elle Bishop's current: Charge,

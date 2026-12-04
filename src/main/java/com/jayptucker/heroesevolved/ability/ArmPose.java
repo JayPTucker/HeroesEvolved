@@ -283,5 +283,8 @@ public enum ArmPose {
     KINETIC_HAMMER, KINETIC_SIDESTEP, KINETIC_AWAKEN,
     /** Cryokinesis (cryo/CryoMotion): the shared jab and cross with her own body, both palms pressed to the ice, and her
      *  awakening: hunched and hugging herself as the cold climbs, then thrown open as the dome breaks out. */
-    CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_AWAKEN
+    CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_AWAKEN,
+    /** Electrokinesis (electro/ElectroMotion): her awakening, hunched round her fists while the current climbs, then
+     *  thrown up at the sky as the lightning answers. */
+    ELECTRO_AWAKEN
 }

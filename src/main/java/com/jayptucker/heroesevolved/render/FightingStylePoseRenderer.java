@@ -76,28 +76,13 @@ public final class FightingStylePoseRenderer {
                 pitch = 7 * settle;
                 twist = 14 * handed * settle;
             }
-            // Lightning: a quicker, smaller turn into each spark, a lean into the clap, a drop to one knee for the slam,
-            // a lean along a flash sideways and a lean back into a Flashback.
-            case ELECTRO_JAB, ELECTRO_CROSS -> {
-                float punch = smooth(age / 1.2F) * (1 - smooth((age - 3.5F) / 4F));
-                twist = (pose == ArmPose.ELECTRO_CROSS ? 12 : -8) * handed * punch;
-            }
-            case ELECTRO_CLAP -> {
-                float lean = smooth((age - 1) / 1.5F) * (1 - smooth((age - 7) / 5F));
-                pitch = 9 * lean;
-            }
-            case ELECTRO_SLAM -> {
-                float down = smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
-                drop = .34F * down;
-                pitch = 24 * down;
-            }
+            // Lightning: a lean along a flash sideways (the rest of her body is electro/ElectroMotion's).
             case ELECTRO_STEP -> {
                 Vec3 travel = FlightVisualGeometry.travel(player);
                 double yaw = Math.toRadians(body);
                 double sideways = travel.x * -Math.cos(yaw) + travel.z * -Math.sin(yaw);
                 roll = (float) Math.clamp(sideways * 14, -20, 20) * (1 - smooth((age - 2) / 5F));
             }
-            case ELECTRO_FLASH -> pitch = -17 * smooth(age / 1.2F) * (1 - smooth((age - 4) / 5F));
             // Water: the body flows with the arms. The whip winds away and cracks through, the heave leans back then
             // drives forward, the wheel spins once, the vault flips over backward, the surfer stands sideways on the
             // wave and leans into each turn.

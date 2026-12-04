@@ -86,9 +86,14 @@ Every move is built from the kit's own lightning (indigo halo, blue channel, whi
   until the static bursts. Short Circuit uses the same charged facade; none of these effects draw line skeletons.
   Ground rings pop at both ends of the dodge. Minimal particles keeps the main field and omits the outer sheen.
 
-The body moves too. Sparks are boxer's punches from a high guard, snapped out and straight back with the shoulders
-turning into each one. The clap leans into the swing. The slam drops you to one knee. A sideways flash leans along its
-line with both arms flung back, and a Flashback throws the body back with the arms swept forward.
+The body moves too, and every move shows off: an easy lean back onto one hip, a fast snap from the front shoulder,
+then a little shake-out as if the current is still in you. Sparks are boxer's punches from a high guard, with the
+shoulders turning into each one. The clap leans back with the arms wide, then folds into the swing. The slam drops you
+to one knee with a hand driven at the floor. A sideways flash leans along its line with both arms flung back, and a
+Flashback throws the body back as the bolt yanks you. Casting leans back while the hand loads and snaps through as the
+bolt goes; Thunderstrike holds a hand up at the sky until the bolt lands; the stream is held loose on one hip. Your
+awakening hunches you round your fists, jittering as the current climbs, then throws your arms up at the sky as the
+lightning answers.
 
 The controls can be switched off with `fightingStyleStrikes` and `fightingStyleDodges` in the client config. Stamina costs
 and the dodge cooldown are under `electrokinesis` in the common config.

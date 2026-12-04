@@ -80,7 +80,7 @@ Check every pose with `py -3 tools/first-person-aim.py --file poses.txt` before 
 | Kicked up by a blast | add `height +.09 * kick, depth +.2 * kick, pitch +24 * kick` |
 | Low at the edges, waiting | `.58 to .62, -.62 to -.66, (default), -50, -25` |
 | **Gone below the view** (a crouch, a set, a hand on the ground) | `height -1.05`, pitch about −60 to −70 |
-| **Gone above the view** (arms raised overhead) | `spread .8, height 0, pitch -165` (one arm); both arms: `spread .3 + .5 * up, height +.42 * up, pitch -165`. At spread .66 / height −0.05 a sliver stayed at the edge; at −0.2 / −150 the sleeves filled the screen |
+| **Gone above the view** (arms raised overhead) | `spread .8, height 0, pitch -165` (one arm); both arms: `spread .3 + .5 * up, height +.42 * up, pitch -165`. Rising from a pose low in the view, it left a 1% speck of each arm in the bottom corners (Electrokinesis's awakening; the lint's `sliver` finds it): send those hands out under the bottom edge instead ("gone below"). At spread .66 / height −0.05 a sliver stayed at the edge; at −0.2 / −150 the sleeves filled the screen |
 | Hands to the ears, up past the top corners | `spread .68, height -.1, pitch -160, yaw 10` |
 | Flung wide out of the view | `spread .8 to .85, height -.55 to -.75, pitch -30 to -40, yaw -40 to -45`. Coming from below the view, keep `height -1.05, pitch -65` and change only `spread` (any rise, even eased, left a sliver at the edges for a frame, `CRYO_AWAKEN`) |
 
