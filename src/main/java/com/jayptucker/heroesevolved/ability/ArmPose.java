@@ -286,5 +286,9 @@ public enum ArmPose {
     CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_AWAKEN,
     /** Electrokinesis (electro/ElectroMotion): her awakening, hunched round her fists while the current climbs, then
      *  thrown up at the sky as the lightning answers. */
-    ELECTRO_AWAKEN
+    ELECTRO_AWAKEN,
+    /** Invisibility's force fields (invisibility/ForceMotion): the shared jab, cross and sidestep with their own body, a
+     *  palm to the floor on one knee, the Bounce (the firebender's backflip arms with their own tuck), and the
+     *  awakening: sheltered behind crossed forearms, then thrown open. */
+    FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN
 }

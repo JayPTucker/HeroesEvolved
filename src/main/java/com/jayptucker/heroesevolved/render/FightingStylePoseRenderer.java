@@ -68,7 +68,8 @@ public final class FightingStylePoseRenderer {
                 float lean = 1 - smooth((age - 3) / 6F);
                 roll = (float) Math.clamp(sideways * 18, -16, 16) * lean;
             }
-            case FIRE_FLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
+            // The Bounce turns over the same way; its tuck is invisibility/ForceMotion's.
+            case FIRE_FLIP, FORCE_FLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
             // Dragon Coil's landing: dropped into a low stance, leaning a little into the thrust palm.
             case FINISH_DRAGON -> {
                 float settle = smooth(age / 2F) * (1 - smooth((age - 11) / 4F));

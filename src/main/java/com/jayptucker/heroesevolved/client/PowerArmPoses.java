@@ -656,6 +656,32 @@ public final class PowerArmPoses {
                 set(model.leftArm, -.35F, .15F, -.65F);
             }
 
+            case FORCE_JAB, FORCE_CROSS -> fighting(model, pose == ArmPose.FORCE_JAB ? ArmPose.STYLE_JAB : ArmPose.STYLE_CROSS, main,
+                            rightHanded ? model.leftArm : model.rightArm, rightHanded ? model.rightLeg : model.leftLeg,
+                            rightHanded ? model.leftLeg : model.rightLeg, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case FORCE_FLIP -> firebend(model, entity, ArmPose.FIRE_FLIP, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case FORCE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case FORCE_GROUND -> {
+                // The main palm flat on the floor under a body folded down to it (aimed, so the turn doesn't carry it);
+                // the other forearm stays up across the chest, sheltering.
+                float age = ClientArmPoseState.ageTicks(id);
+                float on = move(age, -.8F, 1.5F, Ease.SNAP) * (1 - move(age, 10, 14, Ease.SMOOTH));
+                set(main, -.12F * on, inward * .1F * on, -inward * .06F * on);
+                set(rightHanded ? model.leftArm : model.rightArm, -1.5F * on, -inward * .9F * on, inward * .1F * on);
+            }
+            case FORCE_AWAKEN -> {
+                // Forearms crossed in front of the face, shaking harder as the field builds; then thrown open, low and wide.
+                float age = ClientArmPoseState.ageTicks(id);
+                float go = move(age, com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED + 2, Ease.SNAP);
+                float shake = Mth.sin(age * 2.3F) * .05F * Beats.between(age, 0, com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED) * (1 - go);
+                set(main, Mth.lerp(go, -1.75F, -.5F) + shake, inward * .75F * (1 - go), -inward * 1.2F * go);
+                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(go, -1.55F, -.5F) - shake, -inward * .75F * (1 - go),
+                        inward * 1.2F * go);
+            }
             case FORCE_SHIELD -> {
                 float age = ClientArmPoseState.ageTicks(entity.getId());
                 float open = smooth(age / 4F), sway = Mth.sin(age * .2F) * .03F;

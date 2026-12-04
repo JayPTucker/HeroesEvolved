@@ -34,6 +34,11 @@ public final class FirstPersonArmGeometry {
         // Cryokinesis's jab and cross throw the shared arms; only the body is hers.
         if (pose == ArmPose.CRYO_JAB) pose = ArmPose.STYLE_JAB;
         if (pose == ArmPose.CRYO_CROSS) pose = ArmPose.STYLE_CROSS;
+        // Invisibility's jab, cross and sidestep throw the shared arms; only the body is theirs.
+        if (pose == ArmPose.FORCE_JAB) pose = ArmPose.STYLE_JAB;
+        if (pose == ArmPose.FORCE_CROSS) pose = ArmPose.STYLE_CROSS;
+        if (pose == ArmPose.FORCE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
+        if (pose == ArmPose.FORCE_FLIP) pose = ArmPose.FIRE_FLIP;
         if (pose == ArmPose.PORTAL_CHANNEL) {
             float reach = net.minecraft.util.Mth.clamp(poseAge / 10, 0, 1);
             stack.translate(side * (.42 - .1 * reach), -.31, -.32);
@@ -123,7 +128,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE, FORCE_CRUSH, FORCE_NOVA -> true;
+            case FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE, FORCE_CRUSH, FORCE_NOVA, FORCE_GROUND, FORCE_AWAKEN -> true;
             default -> false;
         }) {
             force(stack, side, pose, poseAge);
@@ -1313,6 +1318,19 @@ public final class FirstPersonArmGeometry {
             case FORCE_CRUSH -> {
                 float close = smooth(age / 8F), shake = Mth.sin(age * 2.1F) * .006F * close;
                 spread = .38F - .12F * close + shake; yaw = side * (-6 - 14 * close); roll = side * (12 + 30 * close); depth = -.44F;
+            }
+            case FORCE_GROUND -> {
+                // Both hands go below the view: one on the floor, one tucked across the chest.
+                float on = Beats.move(age, -.8F, 1.5F, Ease.SNAP) * (1 - Beats.move(age, 10, 14, Ease.SMOOTH));
+                height = Mth.lerp(on, -.48F, -1.05F); pitch = Mth.lerp(on, -85, -65);
+            }
+            case FORCE_AWAKEN -> {
+                // Crossed below the view while the field builds, then flung wide out of it (under the bottom edge the
+                // whole way, so no sliver crosses the view).
+                float go = Beats.move(age, com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED,
+                        com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED + 2, Ease.SNAP);
+                spread = Mth.lerp(go, .3F, .82F); height = -1.05F; depth = -.4F; pitch = -65;
+                yaw = side * Mth.lerp(go, 20, -42); roll = side * 5;
             }
             case FORCE_NOVA -> {
                 float gather = smooth(age / 12F), fling = smooth((age - 20) / 3F);

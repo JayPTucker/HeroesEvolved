@@ -71,7 +71,7 @@ public final class PowerIntroService {
             Map.entry("superspeed", new Spec(com.jayptucker.heroesevolved.speed.SpeedMotion.AWAKENED, 20, 0xFFBE45, ArmPose.SPEED_AWAKEN, Kind.SPEED_BURST, Kind.SPEED_VORTEX)),
             Map.entry("regeneration", new Spec(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED, 40, 0xFFD89B, ArmPose.REGEN_AWAKEN, Kind.REGEN_AWAKEN_CHARGE, Kind.REGEN_AWAKEN_RELEASE)),
             Map.entry("pyrokinesis", new Spec(50, 40, 0xFF8A2A, ArmPose.TWO_HANDS_STRAIN, Kind.PYRO_AWAKEN_CHARGE, Kind.PYRO_AWAKEN_RELEASE)),
-            Map.entry("invisibility", new Spec(40, 40, 0x9CC8FF, ArmPose.ARMS_WIDE, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
+            Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
             Map.entry("phasing", new Spec(40, 40, 0x5FA36A, ArmPose.TWO_HANDS, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
             Map.entry("empathic_mimicry", new Spec(50, 40, 0xE8C27A, ArmPose.TEMPLE, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
             Map.entry("matter_assembly", new Spec(50, 40, 0xE7B771, ArmPose.TWO_HANDS, Kind.MATTER_WEAVE, Kind.MATTER_SHIELD)),
@@ -409,6 +409,8 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.pyro.PyroService.awaken(player);
             }
             case "invisibility" -> {
+                // The same held gesture: it carries on, thrown open, instead of starting again.
+                ArmPosePayload.show(player, ArmPose.FORCE_AWAKEN, 30);
                 com.jayptucker.heroesevolved.invisibility.InvisibilityService.awaken(player);
                 // Whatever was fighting you has nothing left to aim at.
                 for (LivingEntity threat : threats(player, 24)) {

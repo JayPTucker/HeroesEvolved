@@ -91,6 +91,15 @@ def audit():
             if name in known:
                 info[name]["shown"] += 1
 
+    # Shared arms borrowed by a power's own gesture (`case FORCE_JAB -> fighting(model, ArmPose.STYLE_JAB, ...)`) are
+    # shown whenever that gesture is, even if nothing sends the shared one itself any more.
+    for path in POSERS:
+        for found, body in cases(code(path), known):
+            if body.startswith("fighting(") and any(info[n]["shown"] for n in found):
+                for name in re.findall(r"\bArmPose\.([A-Z][A-Z0-9_]+)\b", body):
+                    if name in known and name not in found:
+                        info[name]["shown"] += 1
+
     for path in POSERS:
         text = code(path)
         for found, body in cases(text, known):

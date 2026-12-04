@@ -28,7 +28,7 @@ public final class Gestures {
             ArmPose.CRYO_WEAVE, ArmPose.CRYO_WHITEOUT, ArmPose.CRYO_SURF, ArmPose.CRYO_LANCE, ArmPose.CRYO_LOOM,
             ArmPose.CRYO_SHELTER, ArmPose.SONIC_SCREAM, ArmPose.SONIC_GATHER, ArmPose.SONIC_DIVE, ArmPose.SONIC_HUM,
             ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BEAM, ArmPose.QUAKE_FLY, ArmPose.QUAKE_RUMBLE, ArmPose.QUAKE_TUNE,
-            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
+            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
             ArmPose.VIBE_CHANNEL, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
             ArmPose.DENSITY_BRACE, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_PUSH,
@@ -81,6 +81,9 @@ public final class Gestures {
                     ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_LANCE, ELECTRO_CALL, ELECTRO_CUP, ELECTRO_GROUND,
                     ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_RIDE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_HAUL,
                     ELECTRO_REEL, ELECTRO_AWAKEN -> com.jayptucker.heroesevolved.electro.ElectroMotion.body(pose, age);
+            case FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE,
+                    FORCE_CRUSH, FORCE_NOVA, FORCE_AWAKEN, OPTICAL_VEIL, OPTICAL_SPLIT, OPTICAL_DISPERSE ->
+                    com.jayptucker.heroesevolved.invisibility.ForceMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }
