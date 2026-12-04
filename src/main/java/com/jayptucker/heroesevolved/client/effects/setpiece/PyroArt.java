@@ -18,7 +18,7 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
 
 /** Dense flame tongues roll outward, cool at their edges, and lift away as embers. */
-final class PyroArt {
+public final class PyroArt {
     private record Fire(float[] edge, float[] body, float[] gold) {}
     private static final Fire EMBER = new Fire(rgb(0xA32813), rgb(0xF76A13), rgb(0xFFBE42));
     private static final Fire BLUE = new Fire(rgb(0x38409E), rgb(0x447EF4), rgb(0x74CCF3));
@@ -694,9 +694,10 @@ final class PyroArt {
 
     /**
      * Pyrokinesis's own ember flame, for fire that is the power but not a player's move: an overload's wildfire
-     * ({@code OverloadArt}). Draw it in the soft and glow passes only.
+     * ({@code OverloadArt}), the road burning round Ted in the Last Day's film ({@code LastDayCinematic}). Draw it in the
+     * soft and glow passes only.
      */
-    static void emberFlame(Canvas c, Vec3 base, Vec3 tip, float width, float phase, float alpha) {
+    public static void emberFlame(Canvas c, Vec3 base, Vec3 tip, float width, float phase, float alpha) {
         flame(c, base, tip, width, phase, alpha, EMBER);
     }
 

@@ -66,7 +66,7 @@ public final class RegenFinishers {
             Vec3 fwd = toward.lengthSqr() < 1e-4 ? StyleHits.level(p) : toward.normalize();
             run.state = new Walk(p.position(), fwd, Math.max(0, gap));
             Takedowns.show(run.level(), Piece.FINISH_NO_PAIN, p.position(), run.anchor, Math.max(.6F, run.target.getBbHeight()), p, run.target.getId());
-            ArmPosePayload.show(p, ArmPose.REGEN_DEFY, NO_PAIN_SWING);
+            ArmPosePayload.show(p, ArmPose.REGEN_DEFY, NO_PAIN_LAND - 2);
         }
 
         @Override public void tick(Run run) {
@@ -75,8 +75,9 @@ public final class RegenFinishers {
             if (run.state instanceof Walk w && age < NO_PAIN_SWING) Takedowns.glide(p, walked(w, age), walked(w, age + 1));
             if (age == NO_PAIN_SWING) Takedowns.still(p);
             for (int blow : NO_PAIN_BLOWS) if (age == blow) taken(run);
+            // The haymaker turns away and comes through in two ticks, landing on the blow.
+            if (age == NO_PAIN_LAND - 2) ArmPosePayload.show(p, ArmPose.REGEN_HAYMAKER, 10);
             if (age == NO_PAIN_SWING) {
-                ArmPosePayload.show(p, ArmPose.STYLE_HAYMAKER, 10);
                 Takedowns.sound(run, p.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1F, .6F);
             }
         }
@@ -119,7 +120,7 @@ public final class RegenFinishers {
                 Takedowns.sound(run, run.anchor, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1F, .7F);
             }
             if (age == GRIP_CATCH + 4) Takedowns.sound(run, p.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1F, .6F);
-            if (age == GRIP_BUTT) ArmPosePayload.show(p, ArmPose.STYLE_HEADBUTT, 8);
+            if (age == GRIP_BUTT) ArmPosePayload.show(p, ArmPose.REGEN_HEADBUTT, 8);
         }
 
         @Override public void land(Run run) {

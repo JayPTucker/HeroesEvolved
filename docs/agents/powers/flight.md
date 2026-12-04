@@ -6,6 +6,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## How her body moves (December 2026, on the shared rig)
 
+- **Since December 3, 2026 every move she makes is her own gesture.** The eight call sites that borrowed shared poses
+  became four kinds of move: `FLIGHT_LAND` (Dive Bomb's impact and Skyburst's ground blast: hips take the drop, one
+  hand slapped to the ground, then up), `FLIGHT_CALL` (Thermal, Sanctuary, Microburst: a hand on the spot, the other
+  raised and brought down on `FlightMotion.CALLED`, which is Microburst's slam), `FLIGHT_LIFT` (Stratosphere's grab,
+  Skyhook's spin, Airlift) and `FLIGHT_GATHER` (Vacuum Clap's breath in, before `FLIGHT_CLAP`). Stratosphere's punch is
+  `FLIGHT_UPPERCUT`, timed to land a tick after it is shown. Her awakening is `FLIGHT_AWAKEN`: crouched to spring with a
+  hand on the ground, launched on `FlightMotion.AWAKENED` (the intro's charge), after which the rescue flight's own
+  pose takes over.
+
 - **`FlightPoseRenderer` already lays the body along the flight path and banks it;** `flight/FlightMotion` bends it
   inside that, at the waist and neck only, because in the air the legs are the flight's (the rig drops the hips and
   feet off the ground by itself). Skyburst's coil curls tight round the gathering wind, a burst or dive streamlines
@@ -248,7 +257,9 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   and out without overshooting; a plain lerp started with a jolt, and the old tornado-only camera cut. Into first
   person it stops 2.5 blocks behind the head and cuts the last step, so the view never passes through the skull.
   It moves only the camera at the end of `Camera.setup`. **Never use `Minecraft.setCameraEntity(otherEntity)`**:
-  it stops the local player moving and reporting their position.
+  it stops the local player moving and reporting their position. Vanilla centres the drawn sections on the player, so
+  while one of our shots holds the view, `mixin/CameraSectionsMixin` centres them on the camera
+  (`TempestCamera.placed()`); a shot far from the player otherwise shows no world at all.
 - **Speed tuning lives in one place.** `FlightSpeedControl.speed(step, max)` maps wheel steps to cruise speed;
   Skyburst's numbers are constants at the top of `FlightDynamicsService`.
 

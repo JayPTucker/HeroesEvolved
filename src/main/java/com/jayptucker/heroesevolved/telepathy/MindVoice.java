@@ -101,10 +101,13 @@ public final class MindVoice implements VoicechatPlugin {
             BREACH_CHANNELS.remove(event.getPlayerUuid());
             HOLOGRAM_CHANNELS.remove(event.getPlayerUuid());
         });
-        // Ahead of Simple Radio (priority 0): a frozen mouth must never enter a transmitter's buffer.
+        // Ahead of Simple Radio (priority 0): a frozen mouth must never enter a transmitter's buffer. Nor anyone in the
+        // Last Day's cutscene: nobody talks over the film, the dark or the title.
         registration.registerEvent(MicrophonePacketEvent.class, event -> {
             var sender = event.getSenderConnection();
-            if (sender != null && sender.getPlayer() != null && TemporalVoiceState.frozen(sender.getPlayer().getUuid())) event.cancel();
+            if (sender == null || sender.getPlayer() == null) return;
+            java.util.UUID id = sender.getPlayer().getUuid();
+            if (TemporalVoiceState.frozen(id) || com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(id)) event.cancel();
         }, 1000);
         // Still ahead of Simple Radio, proximity and groups, so every way a frozen mouth is heard carries the ice.
         registration.registerEvent(MicrophonePacketEvent.class, ICE::microphone, 900);

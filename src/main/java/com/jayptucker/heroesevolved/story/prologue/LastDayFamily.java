@@ -873,14 +873,8 @@ final class LastDayFamily {
         if (actor == null || actor.isRemoved() || !(actor.level() instanceof ServerLevel level)) return;
         hush();
         // Nobody can be lifted or held with something riding them (the carry drops a passenger-laden cargo at once): while
-        // he's free and not yet safe, what he says goes to chat, as a rescued stranger's does.
-        if (freed && !saved) {
-            net.minecraft.network.chat.Component chat = net.minecraft.network.chat.Component.literal("<")
-                    .append(net.minecraft.network.chat.Component.literal("Guynorman").withStyle(net.minecraft.ChatFormatting.YELLOW))
-                    .append(net.minecraft.network.chat.Component.literal("> " + line));
-            for (ServerPlayer p : members) p.sendSystemMessage(chat);
-            return;
-        }
+        // he's free and not yet safe he says nothing aloud (and never to chat: the story's chat is only what to do).
+        if (freed && !saved) return;
         call = SpeechBubble.show(level, actor, line, shout, PrologueService.TAG);
         callUntil = level.getGameTime() + 20 * 4 + line.length() * 2L;
     }

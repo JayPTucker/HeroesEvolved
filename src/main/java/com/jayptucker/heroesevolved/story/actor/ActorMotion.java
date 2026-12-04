@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.story.actor;
 
+import com.jayptucker.heroesevolved.story.prologue.LastDayFinale;
+
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.motion.BodyPose;
@@ -171,9 +173,34 @@ public final class ActorMotion {
         // Down on one knee, doubled over: the front foot planted ahead, the back leg folded under him to the knee.
         TRACKS.put(Pose.KNEEL, new Track(shape().arms(-.6F, 0, .3F, -.6F, 0, -.3F).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
                 .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(20, 0, 0)).head(24, 0).drop(KNEE_DROP)));
-        // Ted: on his knees, arms flung out, arched back with what is coming up through him.
-        TRACKS.put(Pose.GLOW, new Track(shape().arms(-.3F, 0, 1.25F, -.3F, 0, -1.25F).legs(-1.45F, 0, -.05F, 0)
-                .body(BodyPose.torso(-14, 0, 0)).head(-38, 0).drop(.42F)));
+        // Ted: on both knees (each like a kneel's back leg, the shins flat on the road), arms flung out, arched back with
+        // what is coming up through him. Without folded knees it read as a lunge in the film's close shot of him.
+        TRACKS.put(Pose.GLOW, new Track(shape().arms(-.3F, 0, 1.25F, -.3F, 0, -1.25F).legs(KNEE_BACK, .1F, KNEE_BACK, -.1F)
+                .knees(FOLD_BACK, FOLD_BACK).body(BodyPose.torso(-14, 0, 0)).head(-38, 0).drop(KNEE_DROP)));
+        // Ted's last six seconds (the film's beats, LastDayFinale.Finale.TED_*): kneeling, arched and shaking, as in GLOW;
+        // a push off the right foot, folded forward over it, head down; up on his feet, wide and arched, the right arm
+        // flung high and the left lower and late, chin to the sky; folded down into a crouch round the light, arms
+        // crossed in over his chest; thrown open as he goes, everything flung wide.
+        Shape kneeling = shape().arms(-.3F, 0, 1.25F, -.3F, 0, -1.25F).legs(KNEE_BACK, .1F, KNEE_BACK, -.1F)
+                .knees(FOLD_BACK, FOLD_BACK).body(BodyPose.torso(-14, 0, 0)).head(-38, 0).drop(KNEE_DROP);
+        Shape tall = shape().arms(-.55F, 0, 2.25F, -.25F, 0, -1.55F).legs(-.05F, .2F, .08F, -.2F)
+                .body(BodyPose.torso(-26, 6, 0).stand(1.6, -1.5, 1.6, 2)).head(-42, -6);
+        Shape folded = shape().arms(-1.25F, .7F, -.15F, -1.1F, -.75F, .2F).legs(KNEE_FRONT, .14F, KNEE_FRONT, -.14F)
+                .knees(FOLD_FRONT, FOLD_FRONT).body(BodyPose.torso(42, 0, 0)).head(30, 0).drop(KNEE_DROP);
+        Shape open = shape().arms(-.75F, 0, 2.05F, -.65F, 0, -2.1F).legs(-.25F, .22F, -.25F, -.22F).knees(.6F, .6F)
+                .body(BodyPose.torso(-30, 0, 0)).head(-46, 0).drop(.12F);
+        int rise = LastDayFinale.Finale.TED_RISE, tall0 = LastDayFinale.Finale.TED_TALL, fold = LastDayFinale.Finale.TED_FOLD,
+                crouched = LastDayFinale.Finale.TED_CROUCHED, thrown = LastDayFinale.Finale.TED_OPEN;
+        TRACKS.put(Pose.SURGE, new Track(kneeling).to(rise, kneeling.copy(), Ease.SMOOTH)
+                .to(rise + 8, shape().arms(-.45F, 0, .5F, -.2F, 0, -.9F).legs(KNEE_FRONT, .1F, KNEE_BACK, -.08F)
+                        .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(26, 0, 0)).head(18, 0).drop(.16F), Ease.SMOOTH)
+                .to(tall0, tall, Ease.SNAP)
+                .to(fold, tall.copy(), Ease.SMOOTH)
+                .to(crouched, folded, Ease.SMOOTH)
+                .to(thrown, folded.copy(), Ease.SMOOTH)
+                // The snap open: a tenth past, then back (it lasts the four ticks left before he goes).
+                .to(thrown + 2, open.copy().add(BODY, -.08F).add(RIGHT_ARM + 2, .12F).add(LEFT_ARM + 2, -.12F), Ease.SNAP)
+                .to(thrown + 4, open, Ease.SMOOTH));
         // The left wrist brought up across the chest, the right hand pulling the cuff back, head bowed to read it.
         TRACKS.put(Pose.WATCH, new Track(shape().arms(-1.1F, -.35F, 0, -1.35F, .55F, .1F)
                 .body(BodyPose.torso(6, -8, 0)).head(30, 11)));
@@ -359,6 +386,17 @@ public final class ActorMotion {
             case GLOW -> {
                 float hard = wave(age, 2.99F, .15);
                 s.add(RIGHT_ARM, hard).add(LEFT_ARM, -hard).add(BODY, hard * .2F).add(HEAD, hard * .3F);
+            }
+            case SURGE -> {
+                // Shaking on his knees; staggering on his feet, a lurch and a turn each step, the arms jerking; a fine fast
+                // tremble folded round the light; and violent once he's thrown open.
+                int t0 = LastDayFinale.Finale.TED_TALL, f0 = LastDayFinale.Finale.TED_FOLD, o0 = LastDayFinale.Finale.TED_OPEN;
+                float hard = age < t0 ? wave(age, 2.99F, .15) : age < f0 ? wave(age, 3.4F, .1) : age < o0 ? wave(age, 2.1F, .05) : wave(age, 1.7F, .2);
+                float stagger = age >= t0 && age < f0 ? Beats.settled(age - t0, 6) * (1 - Beats.settled(age - f0 + 8, 8)) : 0;
+                s.add(RIGHT_ARM, hard).add(LEFT_ARM, -hard * .8F).add(BODY, hard * .2F).add(HEAD, hard * .3F)
+                        .add(BODY + 1, stagger * (float) Math.toRadians(wave(age, 16, 11)))
+                        .add(BODY + 2, stagger * (float) Math.toRadians(wave(age + 4, 16, 6)))
+                        .add(RIGHT_ARM + 2, stagger * wave(age, 16, .18)).add(LEFT_ARM + 2, -stagger * wave(age + 5, 16, .22));
             }
             case PINNED -> s.add(RIGHT_ARM, wave(age, 31, .25)).add(RIGHT_ARM + 2, wave(age, 2.7F, .03)).add(LEFT_ARM, wave(age, 2.3F, .05))
                     .add(HEAD, wave(age, 53, .12));

@@ -147,6 +147,8 @@ public final class ModSounds {
             STORY_WARD = story("story_ward"), STORY_WAKE_MUSIC = story("story_wake_music"),
             /** The Last Day's film, from its first frame into the dark after it (the user's own track). */
             STORY_PETER = story("story_peter"),
+            /** The Last Day's film while it is on Ted, fading in and out over his shot (the user's own track). */
+            STORY_TED = story("story_ted"),
             /** The Last Day after the wave, from getting up in the street until the film (the user's own track). */
             STORY_AFTER_BLAST = story("story_after_blast"),
             /** The Last Day from the street doors opening until the wave (the user's own track). */

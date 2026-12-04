@@ -43,15 +43,41 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
     private static final float DUST = 0.7F;
 
     private final boolean villager;
+    /** Only on the body itself, not the skin's outer layer: grit on an empty hat or jacket box is a plate round them. */
+    private final boolean inner;
 
-    private LastDayGrimeLayer(RenderLayerParent<T, M> renderer, boolean villager) {
+    private LastDayGrimeLayer(RenderLayerParent<T, M> renderer, boolean villager) { this(renderer, villager, false); }
+
+    private LastDayGrimeLayer(RenderLayerParent<T, M> renderer, boolean villager, boolean inner) {
         super(renderer);
         this.villager = villager;
+        this.inner = inner;
     }
 
     /** For a story actor's renderer ({@code StoryActorRenderer}). */
     public static LastDayGrimeLayer<StoryActorEntity, PlayerModel<StoryActorEntity>> actors(RenderLayerParent<StoryActorEntity, PlayerModel<StoryActorEntity>> renderer) {
         return new LastDayGrimeLayer<>(renderer, false);
+    }
+
+    /** For any renderer on the player model: Odessa's people ({@code CivilianRenderer}). */
+    public static <T extends LivingEntity> LastDayGrimeLayer<T, PlayerModel<T>> players(RenderLayerParent<T, PlayerModel<T>> renderer) {
+        return new LastDayGrimeLayer<>(renderer, false, true);
+    }
+
+    /**
+     * Draws {@code model} with only the body's own parts showing, the outer layer (hat, jacket, sleeves, trouser legs)
+     * hidden: for anything laid over a player-model skin whose outer layer is mostly empty (dust, frost).
+     */
+    public static void inner(PlayerModel<?> model, Runnable draw) {
+        boolean hat = model.hat.visible, jacket = model.jacket.visible, rs = model.rightSleeve.visible, ls = model.leftSleeve.visible,
+                rp = model.rightPants.visible, lp = model.leftPants.visible;
+        model.hat.visible = model.jacket.visible = model.rightSleeve.visible = model.leftSleeve.visible = false;
+        model.rightPants.visible = model.leftPants.visible = false;
+        try { draw.run(); }
+        finally {
+            model.hat.visible = hat; model.jacket.visible = jacket; model.rightSleeve.visible = rs; model.leftSleeve.visible = ls;
+            model.rightPants.visible = rp; model.leftPants.visible = lp;
+        }
     }
 
     @SubscribeEvent
@@ -91,10 +117,14 @@ public final class LastDayGrimeLayer<T extends LivingEntity, M extends EntityMod
         net.minecraft.client.model.geom.ModelPart hat = villager ? ((VillagerModel<?>) model).getHead().getChild("hat") : null;
         boolean shown = hat != null && hat.visible;
         if (hat != null) hat.visible = false;
-        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(villager ? VILLAGER_DUST : PLAYER_DUST)), light,
-                OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color((int) (255 * DUST * g[0]), 255, 255, 255));
-        if (g[1] > 0) model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(villager ? VILLAGER_BLOOD : PLAYER_BLOOD)),
-                light, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color((int) (255 * g[1]), 255, 255, 255));
+        Runnable draw = () -> {
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(villager ? VILLAGER_DUST : PLAYER_DUST)), light,
+                    OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color((int) (255 * DUST * g[0]), 255, 255, 255));
+            if (g[1] > 0) model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(villager ? VILLAGER_BLOOD : PLAYER_BLOOD)),
+                    light, OverlayTexture.NO_OVERLAY, FastColor.ARGB32.color((int) (255 * g[1]), 255, 255, 255));
+        };
+        if (inner && model instanceof PlayerModel<?> player) inner(player, draw);
+        else draw.run();
         if (hat != null) hat.visible = shown;
     }
 }

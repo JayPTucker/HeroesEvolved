@@ -40,6 +40,27 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | `telekinesis_skyfall` | **Skyfall** (signature) | Haul, hang, drop on one curve (`KineticGeometry.skyfallLift`); the ring fills on `skyfallWarning` |
 | classes `implosion`, `debris_halo`, `gathering_hand` | Clench, Warding Hands, Gathering Hand | Mechanics unchanged; drawn by `KINETIC_CLENCH`, `KINETIC_WARD`, `KINETIC_GATHER` |
 
+## How her body moves (December 3, 2026, on the shared rig)
+
+- **`telekinesis/KineticMotion`** bends all 21 of her gestures: the hand is light but the thing is heavy, so the body
+  is pulled toward the far weight and then sits back against it (negative fold, hips back). Four families: the grip at
+  a distance (hold, pin, clench, catch, levitate, storm, skyfall), the throw (fling, slam, release, swat, hammer: the
+  body follows the weight through), the pull (pluck, beckon, lift) and moving herself (backstep, sidestep, juggle).
+- **Her fighting style's poses are her own:** `STYLE_LIFT`, `STYLE_SWAT`, `STYLE_SWAT_OFF` and `STYLE_BACKSTEP` were
+  only hers and were renamed in place to `KINETIC_…` (their arm code stays in `PowerArmPoses.fighting`); the shared
+  hammer and sidestep became `KINETIC_HAMMER` and `KINETIC_SIDESTEP`, which draw the shared arms under her body.
+  Grip, her counter, now shows `KINETIC_HOLD` instead of nothing.
+- **The fling and the release land on the press now** (`KineticMotion.WHIPPED`, `ARRIVED`); they used to reach full
+  stretch 3.5 and 4.5 ticks after the throw had left.
+- **Her awakening is `KINETIC_AWAKEN`:** one hand up, shaking as things round her begin to rise; on
+  `KineticMotion.AWAKENED` (the intro's charge) both arms are thrown up into a V and everything lifts. The intro's
+  release shows the same held gesture again, so it carries on instead of restarting.
+- **Matter Assembly borrows `KINETIC_GATHER`, `KINETIC_HOLD` and `KINETIC_RELEASE`;** its row moves the same way, so
+  it shares the bodies too. `KINETIC_GATHER` is only Matter Assembly's and is left for its own rework.
+- **Read wrong first:** the awakening's raised arms crossed in front of her face (overhead, `zRot` spreads the other
+  way round, shapes.md), and Skyfall's raised arm and the shared hammer's raised fists filled the first-person view
+  with sleeves (pushed out past the top corner, shapes.md's "gone above the view").
+
 ## Reusable patterns
 
 - **A blow that lands when the drawing reaches it.** A cone used to hit everything at once while its palm was still

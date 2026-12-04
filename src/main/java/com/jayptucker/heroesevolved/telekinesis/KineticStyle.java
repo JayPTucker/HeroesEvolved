@@ -82,7 +82,7 @@ public final class KineticStyle extends ComboStyle {
             SetPiecePayload.send(world(p), Piece.STYLE_TK_PALM, center, center.add(throwing.normalize()), loaded ? 1.6F : 1, null);
             StyleHits.sound(p, center, SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8F, 1.3F);
         }
-        pose(p, rear ? ArmPose.STYLE_SWAT : ArmPose.STYLE_SWAT_OFF, 8);
+        pose(p, rear ? ArmPose.KINETIC_SWAT : ArmPose.KINETIC_SWAT_OFF, 8);
         StyleHits.sound(p, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .3F, 1.9F);
     }
 
@@ -97,7 +97,7 @@ public final class KineticStyle extends ComboStyle {
             TelekinesisService.show(world(p), Piece.KINETIC_SEND, TelekinesisService.hand(p), target.getBoundingBox().getCenter(), 1, p, p.getId());
             SetPiecePayload.send(world(p), Piece.STYLE_TK_GRASP, target.position(), target.position(), LIFT_HANG, target);
         }
-        pose(p, ArmPose.STYLE_LIFT, LIFT_HANG + 6);
+        pose(p, ArmPose.KINETIC_LIFT, LIFT_HANG + 6);
         StyleHits.sound(p, SoundEvents.ILLUSIONER_CAST_SPELL, .6F, 1.4F);
     }
 
@@ -121,12 +121,12 @@ public final class KineticStyle extends ComboStyle {
             StyleMotion.dash(p, direction.scale(.6), .62, 1, 12, true, false);
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
             TelekinesisService.show(world(p), Piece.KINETIC_STEP, from, from.add(direction), 1, p, p.getId());
-            pose(p, ArmPose.STYLE_BACKSTEP, 12);
+            pose(p, ArmPose.KINETIC_BACKSTEP, 12);
         } else {
             // The telekinetic shoves themself.
             StyleMotion.dash(p, direction.scale(1.15), .12, 4, 6, false, false);
             TelekinesisService.show(world(p), Piece.KINETIC_STEP, from, from.add(direction), 1, p, p.getId());
-            pose(p, ArmPose.STYLE_SIDESTEP, 10);
+            pose(p, ArmPose.KINETIC_SIDESTEP, 10);
         }
         StyleHits.sound(p, SoundEvents.BREEZE_JUMP, .7F, 1.3F);
     }
@@ -140,6 +140,8 @@ public final class KineticStyle extends ComboStyle {
             TelekinesisService.show(world(p), Piece.KINETIC_SEND, TelekinesisService.hand(p), attacker.getBoundingBox().getCenter(), 1, p, p.getId());
             SetPiecePayload.send(world(p), Piece.STYLE_TK_GRASP, attacker.position(), attacker.position(), GRIP_TICKS, attacker);
         }
+        // Her hand held out on them: the grip.
+        pose(p, ArmPose.KINETIC_HOLD, 12);
         StyleHits.sound(p, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, .6F, 1.6F);
         say(p, "telekinesis.heroesevolved.grip");
     }

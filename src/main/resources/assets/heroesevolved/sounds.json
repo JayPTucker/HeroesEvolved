@@ -1151,6 +1151,15 @@
       }
     ]
   },
+  "story_ted": {
+    "subtitle": "subtitles.heroesevolved.story_ted",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/story_ted",
+        "stream": true
+      }
+    ]
+  },
   "story_wake_music": {
     "subtitle": "subtitles.heroesevolved.story_wake_music",
     "sounds": [

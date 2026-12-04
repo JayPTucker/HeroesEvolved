@@ -505,7 +505,9 @@ public final class LastDayArt {
         // Ted, on his knees in the light, shaking with it, until he goes off.
         tedGlow = !ending || fin.c(lt) < LastDayFinale.Finale.DETONATE;
         if (tedGlow) {
-            place(ted, LastDayFight.TED, LastDayFight.TED.add(0, 1, 5), StoryActorEntity.Pose.GLOW, lt);
+            // In the film's shot of him, his last six seconds (forced up, staggering, folded round the light, thrown open).
+            boolean surging = ending && fin.c(lt) >= LastDayFinale.Finale.TED;
+            place(ted, LastDayFight.TED, LastDayFight.TED.add(0, 1, 5), surging ? StoryActorEntity.Pose.SURGE : StoryActorEntity.Pose.GLOW, lt);
             draw(ted, cam, partial, pose, buffers, level);
         }
         // Peter is black with the fight's soot and bleeding once it's over.

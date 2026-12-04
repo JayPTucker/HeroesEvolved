@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * sides so the server, the carrier's client and every onlooker agree.
  *
  * <ul>
- *   <li><b>{@link Hold#ARMS}</b>: a person (a player, a villager, a zombie) lies across both arms in
+ *   <li><b>{@link Hold#ARMS}</b>: a person (a player, a villager, one of Odessa's people, a zombie) lies across both arms in
  *   front of your chest, a bridal carry, head toward your left arm and knees over your right.</li>
  *   <li><b>{@link Hold#CRADLE}</b>: anything else about your size or smaller (a pig, a sheep, a cat) is
  *   held in both arms against your chest.</li>
@@ -47,7 +47,8 @@ public final class CarryGeometry {
 
     /** A body shaped like a person: drawn lying across the arms instead of simply held. */
     public static boolean biped(Entity e) {
-        return e instanceof Player || e instanceof AbstractVillager || e instanceof AbstractIllager || e instanceof Witch
+        return e instanceof Player || e instanceof AbstractVillager || e instanceof com.jayptucker.heroesevolved.story.actor.CivilianEntity
+                || e instanceof AbstractIllager || e instanceof Witch
                 || e instanceof Zombie || e instanceof AbstractSkeleton || e instanceof AbstractPiglin;
     }
 

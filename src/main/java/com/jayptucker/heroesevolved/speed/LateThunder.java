@@ -78,7 +78,7 @@ public final class LateThunder {
             }
             if (age == LAND - 1) {
                 Takedowns.face(p, run.target.getBoundingBox().getCenter());
-                ArmPosePayload.show(p, ArmPose.STYLE_CROSS, 10);
+                ArmPosePayload.show(p, ArmPose.SPEED_CROSS, 10);
             }
             if (age == BOOM) {
                 Takedowns.sound(run, run.anchor, ModSounds.SKYBURST_BOOM.get(), 1.2F, 1F);

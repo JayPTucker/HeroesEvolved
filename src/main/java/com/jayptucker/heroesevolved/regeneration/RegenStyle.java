@@ -79,7 +79,7 @@ public final class RegenStyle extends ComboStyle {
         }
         if (loaded) f.banked = 0;
         else bleed(p, 1);
-        pose(p, rear ? ArmPose.STYLE_HAYMAKER : ArmPose.STYLE_HOOK, 10);
+        pose(p, rear ? ArmPose.REGEN_HAYMAKER : ArmPose.REGEN_HOOK, 10);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_STRONG, .8F, loaded ? .7F : .95F);
     }
 
@@ -96,7 +96,7 @@ public final class RegenStyle extends ComboStyle {
             CameraShakePayload.sendAround(world(p), target.position(), 8, .2F, 4);
         }
         bleed(p, 2);
-        pose(p, ArmPose.STYLE_HEADBUTT, 12);
+        pose(p, ArmPose.REGEN_HEADBUTT, 12);
         StyleHits.sound(p, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, .6F, 1.3F);
     }
 
@@ -112,7 +112,7 @@ public final class RegenStyle extends ComboStyle {
             SetPiecePayload.send(world(p), Piece.REGEN_IMPACT, target.position(), target.position(), 1.2F, null);
         }
         AbilityEffects.send(world(p), Kind.REGEN_RECKLESS, from.add(0, 1, 0), from.add(forward.scale(TACKLE_REACH)).add(0, 1, 0), 1);
-        pose(p, ArmPose.STYLE_TACKLE, 12);
+        pose(p, ArmPose.REGEN_TACKLE, 12);
         StyleHits.sound(p, SoundEvents.RAVAGER_ATTACK, .5F, 1.4F);
     }
 
@@ -125,7 +125,7 @@ public final class RegenStyle extends ComboStyle {
         StyleMotion.push(p, new Vec3(0, p.getDeltaMovement().y, 0));
         f.banked = 0;
         AbilityEffects.send(world(p), Kind.REGEN_MEND, p.position(), p.getEyePosition(), .8);
-        pose(p, ArmPose.STYLE_BRACE, BRACE_TICKS);
+        pose(p, ArmPose.REGEN_GUARD, BRACE_TICKS);
         StyleHits.sound(p, SoundEvents.ARMOR_EQUIP_NETHERITE.value(), .8F, .7F);
     }
 
@@ -143,6 +143,8 @@ public final class RegenStyle extends ComboStyle {
 
     @Override
     protected void onCounter(ServerPlayer p, Fighter f, DamageSource source) {
+        // The blow lands and she opens through it: Payback is loaded.
+        pose(p, ArmPose.REGEN_PAYBACK, 10);
         SetPiecePayload.send(world(p), Piece.REGEN_PAYBACK, p.position(), p.position(), 1, p);
         say(p, "regen.heroesevolved.payback");
     }

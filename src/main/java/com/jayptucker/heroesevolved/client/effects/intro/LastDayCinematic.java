@@ -17,7 +17,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.VillagerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -31,10 +30,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -52,9 +47,10 @@ import java.util.List;
 /**
  * The Last Day's cinematic, about a minute long, for everyone once the last of them is through Peter's breach
  * ({@link Finale}: the timing, the places, the shots and what's said, shared with the server). The camera cuts between the
- * stasis hall and the street on the finale's own clock; letterbox bars; two lines of Claire's. Peter on one knee holding
- * the blast back, time slowed round him (rings and frozen dust); the front taking people in the street and a parent and
- * child behind a shop window, who come apart and char and blow away; Peter up and going for the breach; Sylar out of
+ * stasis hall and the street on the finale's own clock; letterbox bars; two lines of Claire's. Ted's light swelling until
+ * he goes off, under a white flash; the city from high above as the blast spreads over it. Peter on one knee holding
+ * the blast back, time slowed round him (rings and frozen dust); the front taking people in the street, who come apart
+ * and char and blow away; the hall watching through the breach, slowed with the street; Peter up and going for the breach; Sylar out of
  * nowhere with Hiro Nakamura's sword; time back, the breach shut, the shockwave through it. Then the player's own eyes,
  * thrown into the wall, and the dark (the server's).
  */
@@ -62,10 +58,9 @@ import java.util.List;
 public final class LastDayCinematic {
     private static final float[] SLOW = Canvas.rgb(0xE8A43C), SLOW_CORE = Canvas.rgb(0xFFD27A), EMBER = Canvas.rgb(0xFF6A1C),
             ASH = Canvas.rgb(0x2E2824), WHITE = Canvas.rgb(0xFFF6E6), HEAT = Canvas.rgb(0xFF9A3C), DUST = Canvas.rgb(0x9A968E);
-    private static final ResourceLocation VILLAGER = ResourceLocation.withDefaultNamespace("textures/entity/villager/villager.png");
 
     private static StoryActorEntity peter, sylar, claire, noah;
-    private static Villager runner, pairA, pairB, parent, child;
+    private static com.jayptucker.heroesevolved.story.actor.CivilianEntity runner, pairA, pairB;
     private static ClientLevel actorsOf;
     private static CameraType before;
     private static int playedFor = Integer.MIN_VALUE, played;
@@ -85,6 +80,40 @@ public final class LastDayCinematic {
     /** Whether the cinematic is playing (and the scene's own drawing of Peter, Sylar and Ted stands down). */
     public static boolean playing() { return c(0) >= 0; }
 
+    /** The film's clock in ticks ({@code Finale}'s {@code c}), or -1 when it isn't playing (for its music, FinaleMusic). */
+    public static float clock() { return c(0); }
+
+    /** Whether the film is in its shot from high over the city (the haze is thinned so the whole of it shows). */
+    static boolean aerial() { float c = c(0); return c >= 0 && Finale.overhead(c); }
+
+    /** Ticks the white of Ted going off takes to clear from the screen. */
+    private static final float FLASH = 22;
+
+    /** Ticks before he goes off that his full light floods the frame. */
+    private static final float FLOOD = 10;
+
+    /** How far Ted's light has swelled toward going off, 0 when his shot begins to 1 as he goes. */
+    static float swell(float c) {
+        float k = Mth.clamp((c - Finale.TED) / (Finale.DETONATE - Finale.TED), 0, 1);
+        return k * k;
+    }
+
+    /**
+     * How bright Ted is in the film, from how bright the day had him ({@code day}): swelling to unbearable through his
+     * shot, then gone a moment after the flash (the fireball is all there is of him).
+     */
+    static float tedLight(float day) {
+        float c = c(0);
+        if (c < Finale.TED) return day;
+        // Up close his great halo would fill the frame and white out the street: through his shot it's held low (the
+        // swelling is drawn close round him, tedSwells) and only floods in over the last moments before he goes.
+        if (c < Finale.DETONATE) {
+            float flood = Mth.clamp((c - (Finale.DETONATE - FLOOD)) / FLOOD, 0, 1);
+            return Mth.lerp(flood * flood, 0.12F, 1);
+        }
+        return Mth.clamp(1 - (c - Finale.DETONATE) / 5, 0, 1);
+    }
+
     // ------------------------------------------------------------------
     // The camera, the bars and the words
     // ------------------------------------------------------------------
@@ -95,9 +124,16 @@ public final class LastDayCinematic {
         if (c < 0) return null;
         Vec3[] cam = finale().camera(c);
         if (cam == null) return null;
+        // From above: no higher than this player's render distance reaches down (chunks further below aren't drawn).
+        if (Finale.overhead(c)) {
+            float reach = Minecraft.getInstance().gameRenderer.getRenderDistance() - 24;
+            cam = Finale.aerial(c, Mth.clamp(reach, 100, Finale.AERIAL_HIGH));
+        }
         Vec3 look = cam[1].subtract(cam[0]);
-        // A little of the ground's shaking reaches the lens.
+        // A little of the ground's shaking reaches the lens: a tremble growing as Ted's light swells, the blast, and the
+        // shock still rolling under the shot from above.
         float shake = c >= Finale.DETONATE && c < Finale.DETONATE + 30 ? 0.06F * (1 - (c - Finale.DETONATE) / 30) : 0;
+        if (c >= Finale.TED && c < Finale.DETONATE) shake = 0.035F * swell(c) * swell(c);
         if (c >= Finale.RESUMES && c < Finale.THROWN) shake = 0.05F;
         float jx = shake * Mth.sin(c * 2.9F), jy = shake * Mth.sin(c * 3.7F + 1);
         return new TempestCamera.Shot(cam[0], (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG) + jx * 20,
@@ -263,11 +299,14 @@ public final class LastDayCinematic {
     private static void slowTime(Minecraft mc, float c) {
         Finale f = finale();
         if (f.slowed(c) < 0.25F || c >= Finale.RESUMES) return;
-        Vec3 at = f.peter(c);
-        com.jayptucker.heroesevolved.client.ClientTimeFlow.scene(at, SLOW_REACH, SLOW_INTERVAL);
-        boolean inside = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(at) <= SLOW_REACH * SLOW_REACH;
+        Vec3 at = f.peter(c), hall = f.hallSlowCenter();
+        // The street round Peter, and the hall where everyone watches through the breach: both crawl.
+        com.jayptucker.heroesevolved.client.ClientTimeFlow.scene(0, at, SLOW_REACH, SLOW_INTERVAL);
+        com.jayptucker.heroesevolved.client.ClientTimeFlow.scene(1, hall, Finale.HALL_SLOW_REACH, SLOW_INTERVAL);
+        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        boolean inside = com.jayptucker.heroesevolved.client.ClientTimeFlow.sceneRate(camera.x, camera.y, camera.z) < 1;
         var style = com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.HOLD;
-        // Cut away from the street (the hall isn't slowed), the cast goes at once rather than fading after the cut.
+        // A shot outside both, the cast goes at once rather than fading after the cut.
         if (!inside) com.jayptucker.heroesevolved.network.ClientScreenTintState.add(
                 new com.jayptucker.heroesevolved.network.ScreenTintPayload(SLOW_TINT, 0, style));
         int tick = (int) c;
@@ -275,6 +314,8 @@ public final class LastDayCinematic {
         pulsed = tick;
         com.jayptucker.heroesevolved.client.effects.AbilityEffectRenderer.play(new com.jayptucker.heroesevolved.network.AbilityEffectPayload(
                 com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_SLOW_PULSE, at, at.add(0, 1, 0), SLOW_REACH));
+        com.jayptucker.heroesevolved.client.effects.AbilityEffectRenderer.play(new com.jayptucker.heroesevolved.network.AbilityEffectPayload(
+                com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_SLOW_PULSE, hall.add(0, -1, 0), hall, Finale.HALL_SLOW_REACH));
         if (inside) com.jayptucker.heroesevolved.network.ClientScreenTintState.add(
                 new com.jayptucker.heroesevolved.network.ScreenTintPayload(SLOW_TINT, 14, style));
     }
@@ -333,6 +374,13 @@ public final class LastDayCinematic {
         if (c < 0 || c >= Finale.BLACK) return;
         var g = event.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * 0.11F);
+        // Ted goes off: white fills the screen, and the cut to the city from above happens under it. Drawn here with the
+        // bars, not as a screen tint: the film hides every HUD layer, the tints' included.
+        float flash = c < Finale.DETONATE ? Finale.surge(c) * 0.92F : 1 - (c - Finale.DETONATE) / FLASH;
+        if (flash > 0) {
+            int alpha = Math.round(255 * com.jayptucker.heroesevolved.client.VisualComfort.flashAlpha(255) / 255F * Math.min(1, flash * 1.6F));
+            if (alpha > 0) g.fill(0, 0, w, h, alpha << 24 | 0xFFF6E4);
+        }
         float in = Mth.clamp(c / 12F, 0, 1);
         int b = Math.round(bar * in);
         g.fill(0, 0, w, b, 0xFF000000);
@@ -347,6 +395,17 @@ public final class LastDayCinematic {
         int x = (w - tw) / 2, y = h - b / 2 - 4;
         g.drawString(font, name, x, y, 0xFFFFFFFF, true);
         g.drawString(font, text, x + font.width(name), y, 0xFFF4EEE2, true);
+    }
+
+    /**
+     * In the cutscene, from the film's first frame until they wake in the bunker (the server's word on it is
+     * {@code PrologueService.silenced}, which drops their voice and chat): set as the film is cued, cleared as the day ends.
+     */
+    static boolean silent;
+
+    /** Nobody talks over the cutscene: the chat box doesn't open (the server drops anything sent anyway). */
+    @SubscribeEvent public static void noChat(net.neoforged.neoforge.client.event.ScreenEvent.Opening event) {
+        if (silent && event.getNewScreen() instanceof net.minecraft.client.gui.screens.ChatScreen) event.setCanceled(true);
     }
 
     /** Held still: you're watching, and then you're out. */
@@ -375,10 +434,11 @@ public final class LastDayCinematic {
         return a;
     }
 
-    private static Villager villager(ClientLevel level, VillagerProfession job, boolean baby) {
-        Villager v = new Villager(EntityType.VILLAGER, level, VillagerType.PLAINS);
-        v.setVillagerData(v.getVillagerData().setProfession(job));
-        if (baby) v.setAge(-24000);
+    /** One of Odessa's people for the film: a person in look {@code look} (a child drawn smaller). */
+    private static com.jayptucker.heroesevolved.story.actor.CivilianEntity civilian(ClientLevel level, int look, boolean child) {
+        var v = new com.jayptucker.heroesevolved.story.actor.CivilianEntity(ModEntities.CIVILIAN.get(), level);
+        v.look(look);
+        v.child(child);
         return v;
     }
 
@@ -391,11 +451,10 @@ public final class LastDayCinematic {
         sylar.setItemInHand(InteractionHand.MAIN_HAND, sword.copy());
         claire = actor(level, Role.CLAIRE);
         noah = actor(level, Role.NOAH);
-        runner = villager(level, VillagerProfession.NONE, false);
-        pairA = villager(level, VillagerProfession.LIBRARIAN, false);
-        pairB = villager(level, VillagerProfession.FARMER, false);
-        parent = villager(level, VillagerProfession.NONE, false);
-        child = villager(level, VillagerProfession.NONE, true);
+        // A man running, and a couple holding each other (a woman and a man).
+        runner = civilian(level, 8, false);
+        pairA = civilian(level, 13, false);
+        pairB = civilian(level, 20, false);
     }
 
     /** Draws everyone in the cinematic (called after the world's entities). */
@@ -415,15 +474,6 @@ public final class LastDayCinematic {
         person(runner, ran, 180, ran.distanceTo(Finale.RUNNER_AT), 1, f, c, cam, partial, pose, buffers, level, 0);
         person(pairA, Finale.PAIR_AT, 150, 0, 0, f, c, cam, partial, pose, buffers, level, 1);
         person(pairB, Finale.PAIR_B, 200, 0, 0, f, c, cam, partial, pose, buffers, level, 2);
-        // The parent hurries to the door, tries it, and comes back to the child; the light comes through the glass.
-        float yawIn = (float) Math.toDegrees(Math.atan2(f.windowOut().x, -f.windowOut().z));
-        Vec3 door = f.parent().subtract(f.windowOut().scale(1.6)).add(f.windowOut().cross(new Vec3(0, 1, 0)).scale(1.2));
-        float k = c < 440 ? 0 : c < 480 ? Mth.clamp((c - 440) / 40, 0, 1) : c < 500 ? 1 : 1 - Mth.clamp((c - 500) / 22, 0, 1);
-        Vec3 at = f.parent().lerp(door, k);
-        double there = f.parent().distanceTo(door), covered = c < 500 ? k * there : (2 - k) * there;
-        boolean going = c >= 440 && c < 480 || c >= 500 && c < 522;
-        person(parent, at, k > 0.5F ? yawIn + 180 : yawIn, covered, going ? .7F : 0, f, c, cam, partial, pose, buffers, level, 3);
-        person(child, f.child(), yawIn, 0, 0, f, c, cam, partial, pose, buffers, level, 4);
         buffers.endBatch();
     }
 
@@ -550,16 +600,33 @@ public final class LastDayCinematic {
         float thrown = Mth.clamp((c - Finale.SHOCK - 2) / 8F, 0, 1);
         Vec3 back = new Vec3(0, 0, 2.6 * (1 - (1 - thrown) * (1 - thrown)));
         boolean down = c >= Finale.SHOCK + 2;
+        // Their bodies move on the hall's own clock, slowed with the street (where they stand and what they do stay on
+        // the film's, so every beat keeps its place in the song).
+        float slow = hallClock(f, c);
         Vec3 at = f.claire(c).add(back);
         if (beyond(eye, mouth, at)) {
-            place(claire, at, f.hallLook(), down ? StoryActorEntity.Pose.DEAD : f.clairePose(c), c);
-            draw(claire, eye, partial, pose, buffers, level);
+            place(claire, at, f.hallLook(), down ? StoryActorEntity.Pose.DEAD : f.clairePose(c), slow);
+            draw(claire, eye, slow - (int) slow, pose, buffers, level);
         }
         at = f.noah(c).add(back.scale(1.2));
         if (beyond(eye, mouth, at)) {
-            place(noah, at, f.claire(c).add(0, 1.4, 0), down ? StoryActorEntity.Pose.DEAD : f.noahPose(c), c);
-            draw(noah, eye, partial, pose, buffers, level);
+            place(noah, at, f.claire(c).add(0, 1.4, 0), down ? StoryActorEntity.Pose.DEAD : f.noahPose(c), slow);
+            draw(noah, eye, slow - (int) slow, pose, buffers, level);
         }
+    }
+
+    /**
+     * The hall's clock at film tick {@code c}: the film's own, except that while time is slowed it runs at the slowed
+     * pace ({@link #SLOW_INTERVAL}), eased in and out with {@link Finale#slowed}. Summed tick by tick (at most the film's
+     * length, a thousand small steps a frame).
+     */
+    static float hallClock(Finale f, float c) {
+        if (c <= Finale.HOLD) return c;
+        float lost = 0, keep = 1 - 1F / SLOW_INTERVAL;
+        int whole = (int) c;
+        for (int u = Finale.HOLD; u < whole; u++) lost += keep * f.slowed(u + 0.5F);
+        lost += keep * f.slowed(c) * (c - whole);
+        return c - lost;
     }
 
     /** Whether {@code at} lies beyond a far mouth from the eye carried through it (always, with no mouth). Mouths face along z. */
@@ -721,7 +788,7 @@ public final class LastDayCinematic {
     }
 
     /** One of the street's people, on their feet and striding over what they've covered: whole, or coming apart in the front. */
-    private static void person(Villager v, Vec3 at, float yaw, double covered, float amount, Finale f, float c, Vec3 cam, float partial,
+    private static void person(com.jayptucker.heroesevolved.story.actor.CivilianEntity v, Vec3 at, float yaw, double covered, float amount, Finale f, float c, Vec3 cam, float partial,
                                PoseStack pose, MultiBufferSource buffers, ClientLevel level, int seed) {
         float k = burned(f, at, c);
         if (k >= 1) return;
@@ -740,21 +807,22 @@ public final class LastDayCinematic {
      * glowing edge and carried off the way the blast is going, shrinking and fading as it goes; ash and embers come off
      * them (on the canvas, {@link #drawLive}).
      */
-    private static void dissolve(Villager v, Vec3 at, float yaw, float k, Finale f, Vec3 cam, PoseStack pose, MultiBufferSource buffers,
-                                 ClientLevel level, int seed) {
+    private static void dissolve(com.jayptucker.heroesevolved.story.actor.CivilianEntity v, Vec3 at, float yaw, float k, Finale f, Vec3 cam,
+                                 PoseStack pose, MultiBufferSource buffers, ClientLevel level, int seed) {
         var renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(v);
-        if (!(renderer instanceof LivingEntityRenderer<?, ?> living) || !(living.getModel() instanceof VillagerModel<?> raw)) return;
-        @SuppressWarnings("unchecked") VillagerModel<Villager> model = (VillagerModel<Villager>) raw;
-        model.young = v.isBaby();
+        if (!(renderer instanceof LivingEntityRenderer<?, ?> living) || !(living.getModel() instanceof net.minecraft.client.model.PlayerModel<?> raw)) return;
+        @SuppressWarnings("unchecked") var model = (net.minecraft.client.model.PlayerModel<com.jayptucker.heroesevolved.story.actor.CivilianEntity>) raw;
+        model.young = false;
         model.setupAnim(v, 0, 0, v.tickCount, 0, 0);
         Vec3 wind = at.subtract(LastDayFinale.mouth(f.entry()).add(0, 0, -260)).multiply(1, 0, 1).normalize();
-        String[] parts = {"head", "arms", "body", "right_leg", "left_leg"};
+        // Each piece with its outer layer (hair, jacket, sleeve, trouser leg) on it.
+        ModelPart[][] parts = {{model.head, model.hat}, {model.rightArm, model.rightSleeve}, {model.body, model.jacket},
+                {model.leftArm, model.leftSleeve}, {model.rightLeg, model.rightPants}, {model.leftLeg, model.leftPants}};
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(at.add(0, 1, 0)));
-        float scale = 0.9375F * (v.isBaby() ? 0.5F : 1);
-        var buffer = buffers.getBuffer(RenderType.entityTranslucent(VILLAGER));
+        float scale = 0.9375F * v.getScale();
+        var buffer = buffers.getBuffer(RenderType.entityTranslucent(com.jayptucker.heroesevolved.entity.client.CivilianRenderer.skin(v.look())));
         for (int i = 0; i < parts.length; i++) {
-            ModelPart part;
-            try { part = model.root().getChild(parts[i]); } catch (RuntimeException e) { continue; }
+            ModelPart[] part = parts[i];
             float own = Mth.clamp((k - i * 0.08F) / 0.6F, 0, 1);
             if (own >= 1) continue;
             float hash = Canvas.hash(31 + seed, i);
@@ -770,7 +838,7 @@ public final class LastDayCinematic {
             float burn = Mth.clamp(own * 1.8F, 0, 1);
             int r = (int) Mth.lerp(burn, 255, 46), g = (int) Mth.lerp(burn, 255, 38), b = (int) Mth.lerp(burn, 255, 34);
             int a = (int) (255 * (1 - Mth.clamp((own - 0.45F) / 0.55F, 0, 1)));
-            part.render(pose, buffer, light, OverlayTexture.NO_OVERLAY, a << 24 | r << 16 | g << 8 | b);
+            for (ModelPart piece : part) piece.render(pose, buffer, light, OverlayTexture.NO_OVERLAY, a << 24 | r << 16 | g << 8 | b);
             pose.popPose();
         }
     }
@@ -792,6 +860,7 @@ public final class LastDayCinematic {
             com.jayptucker.heroesevolved.client.effects.setpiece.VibeArt.scriptedBreach(c, LastDayFinale.mouth(f.exit()), new Vec3(0, 0, 1),
                     LastDayFinale.BREACH_W, LastDayFinale.BREACH_H, open, 1, time);
         }
+        if (t >= Finale.TED && t < Finale.DETONATE) tedSwells(c, t);
         // Ted goes off: the street mouth flares white, and the hall's with it.
         if (t >= Finale.DETONATE && t < Finale.DETONATE + 30 && c.glow()) {
             float k = 1 - (t - Finale.DETONATE) / 30;
@@ -841,9 +910,87 @@ public final class LastDayCinematic {
         ash(c, f, f.runner(t), t, 0);
         ash(c, f, Finale.PAIR_AT, t, 1);
         ash(c, f, Finale.PAIR_B, t, 2);
-        ash(c, f, f.parent(), t, 3);
-        ash(c, f, f.child(), t, 4);
         burst(c, f, t);
+    }
+
+    /**
+     * Ted's light swelling through his shot until he goes off: a white core through him that grows and throbs faster,
+     * light splitting out of him in rays that lengthen and multiply, rings of heat racing over the road under him closer
+     * and closer together, and the grit of the road lifting round him.
+     */
+    private static void tedSwells(Canvas c, float t) {
+        Vec3 ted = com.jayptucker.heroesevolved.time.intro.IntroBlast.CENTER, chest = ted.add(0, Finale.tedChest(t), 0);
+        roadBurns(c, ted, t);
+        if (t >= Finale.TED_CLOSE && t < Finale.TED_LOW) heatPast(c, chest, t);
+        float s = swell(t), beat = 0.5F + 0.5F * Mth.sin(t * (0.35F + 1.1F * s));
+        if (c.glow()) {
+            c.glow(chest, 0.7F + 1.6F * s + 0.25F * beat, WHITE, 0.45F + 0.5F * s);
+            c.glow(chest, 1.8F + 3.2F * s, HEAT, 0.18F + 0.3F * s * beat);
+            int rays = 3 + (int) (s * 10);
+            for (int i = 0; i < rays; i++) {
+                // Each ray holds for a few ticks, then breaks out somewhere new.
+                int phase = (int) (t / 4) + i * 13;
+                float yaw = Canvas.hash(301, phase) * Mth.TWO_PI, up = (Canvas.hash(303, phase) - 0.3F) * 1.3F;
+                Vec3 dir = new Vec3(Mth.cos(yaw), up, Mth.sin(yaw)).normalize();
+                float len = (0.8F + 3.8F * s) * (0.6F + 0.4F * Canvas.hash(307, phase));
+                c.bolt(chest, chest.add(dir.scale(len)), phase * 7, 0.12F, 0.04F + 0.06F * s, WHITE, 0.45F + 0.45F * s);
+            }
+            float period = Mth.lerp(s, 18, 6);
+            for (int i = 0; i < 3; i++) {
+                float age = ((t + i * period / 3) % period) / period;
+                c.ring(ted.add(0, 0.06, 0), Canvas.UP, 0.8F + age * (3 + 6 * s), 0.18F, 0, Mth.TWO_PI, HEAT,
+                        0.6F * (1 - age) * (0.4F + 0.6F * s));
+            }
+        }
+        if (c.soft() && s > 0.05F)
+            for (int i = 0; i < 12; i++) {
+                float h = Canvas.hash(311, i), rise = (t * 0.025F + h) % 1;
+                float a = Canvas.hash(313, i) * Mth.TWO_PI, out = 1.2F + 3.5F * Canvas.hash(317, i);
+                Vec3 at = ted.add(Mth.cos(a) * out, 0.1 + rise * 2.6 * s, Mth.sin(a) * out);
+                float r = 0.12F + 0.25F * rise;
+                c.cloud(at, r, r * 0.8F, r, i, t * 0.02F, 0.45F * s * (1 - rise), Shades.smoke(c, DUST, 0));
+            }
+    }
+
+    /**
+     * The road catching fire round him as his heat builds: a ring of flame tongues a couple of blocks out that starts as
+     * a few and closes up, leaning out from him and taller the closer he is to going off, over a scorched disc of road.
+     */
+    private static void roadBurns(Canvas c, Vec3 ted, float t) {
+        float s = swell(t), lit = Mth.clamp((t - Finale.TED) / 30F, 0, 1);
+        if (lit <= 0) return;
+        if (c.soft()) c.disc(ted.add(0, 0.03, 0), Canvas.UP, 1.8F + 1.6F * s, ASH, 0.7F * lit, 0.0F);
+        if (!c.soft() && !c.glow()) return;
+        int tongues = 10 + (int) (14 * s);
+        for (int i = 0; i < tongues; i++) {
+            // Each takes its place round the ring as it catches, a little out of order.
+            if (Canvas.hash(401, i) > lit + s) continue;
+            float a = (i + 0.4F * Canvas.hash(403, i)) / tongues * Mth.TWO_PI;
+            float out = 1.9F + 0.9F * Canvas.hash(405, i) + 0.8F * s;
+            Vec3 base = ted.add(Mth.cos(a) * out, 0.05, Mth.sin(a) * out);
+            float tall = (0.5F + 0.9F * Canvas.hash(407, i)) * (0.5F + 1.3F * s) * (0.75F + 0.25F * Mth.sin(t * 0.5F + i * 1.7F));
+            Vec3 lean = new Vec3(Mth.cos(a), 0, Mth.sin(a)).scale(0.25 + 0.6 * s);
+            com.jayptucker.heroesevolved.client.effects.setpiece.PyroArt.emberFlame(c, base, base.add(lean).add(0, tall, 0),
+                    0.16F + 0.12F * s, t * 0.31F + i * 2.1F, 0.85F * lit);
+        }
+    }
+
+    /**
+     * Close on his head, the heat coming off him in sheets: flame streaming sideways off his shoulders and past his face,
+     * away from the lens, the way a strong wind would carry it.
+     */
+    private static void heatPast(Canvas c, Vec3 chest, float t) {
+        if (!c.soft() && !c.glow()) return;
+        Vec3 cam = c.camera(), toCam = cam.subtract(chest).multiply(1, 0, 1).normalize();
+        Vec3 across = toCam.cross(Canvas.UP).normalize();
+        float k = Mth.clamp((t - Finale.TED_CLOSE) / 6F, 0, 1);
+        for (int i = 0; i < 7; i++) {
+            float h = Canvas.hash(411, i), cycle = (t * 0.09F + h) % 1;
+            Vec3 base = chest.add(0, -0.3 + 0.8 * Canvas.hash(413, i), 0).add(toCam.scale(-0.15 + 0.3 * Canvas.hash(417, i)));
+            Vec3 tip = base.add(across.scale(1.2 + 1.8 * cycle)).add(0, 0.25 + 0.5 * cycle, 0);
+            com.jayptucker.heroesevolved.client.effects.setpiece.PyroArt.emberFlame(c, base, tip, 0.14F + 0.1F * h,
+                    t * 0.45F + i * 1.9F, 0.8F * k * (1 - cycle * cycle));
+        }
     }
 
     /**

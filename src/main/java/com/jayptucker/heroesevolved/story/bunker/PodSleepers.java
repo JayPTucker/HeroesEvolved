@@ -10,9 +10,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
@@ -29,22 +29,19 @@ import java.util.List;
  * spawn, about half of the hall's pods no sleeper has woken in still hold them ({@link #keeps}): frosted over, head bowed,
  * under a red nameplate, deceased, cause unknown. The other half failed, and stand wrecked and empty.
  * <p>
- * A sleeper is a villager with no will (no AI, so it never moves, falls or is pushed), never hurt, silent, a little
- * smaller than a villager is (a pod is under two blocks inside), and tagged so it is found again and never traded with.
- * No village event counts, picks or moves one ({@link com.jayptucker.heroesevolved.village.Villagers#inStasis}). The
- * present's bodies are kept in step with who has a pod ({@link #present}): a new sleeper's pod is emptied and made whole.
+ * A sleeper is one of Odessa's people ({@link CivilianEntity}, never a villager) with no will (no AI, so it never moves,
+ * falls or is pushed), never hurt, silent, and tagged so it is found again and never spoken to. No event counts, picks or
+ * moves one ({@link com.jayptucker.heroesevolved.village.Villagers#inStasis}). The present's bodies are kept in step with
+ * who has a pod ({@link #present}): a new sleeper's pod is emptied and made whole, and a villager an older world sealed
+ * in one is swapped for a person.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class PodSleepers {
     /** On every body in a pod, of the past or the present. */
     public static final String TAG = "heroesevolved_pod_sleeper";
-    /** How big a sleeper is drawn, so a villager fits under a pod's lid. */
-    static final float SCALE = 0.88F;
     /** The names on the nameplates, by pod: the same in the past and the present. Original, ordinary names. */
     private static final String[] NAMES = {"M. ALVAREZ", "D. KOWALSKI", "J. PRUITT", "L. HAYES", "T. NGUYEN", "R. OKAFOR",
             "S. BAKER", "K. FOSTER", "A. REYES", "B. COLLINS", "E. WARD", "G. MORENO", "H. PATEL", "C. BENNET", "N. BRANDT"};
-    private static final VillagerType[] LOOKS = {VillagerType.PLAINS, VillagerType.TAIGA, VillagerType.SAVANNA,
-            VillagerType.DESERT, VillagerType.SNOW, VillagerType.JUNGLE, VillagerType.SWAMP};
 
     private PodSleepers() {}
 
@@ -83,9 +80,9 @@ public final class PodSleepers {
     /** The space inside pod {@code base}. */
     private static AABB inside(BlockPos base) { return new AABB(base).expandTowards(0, 1, 0).deflate(0.05); }
 
-    /** Whoever is sealed in the pod at {@code base} (none if its chunk's entities aren't loaded). */
-    public static List<Villager> in(ServerLevel level, BlockPos base) {
-        return level.getEntitiesOfClass(Villager.class, inside(base), v -> v.getTags().contains(TAG));
+    /** Whoever is sealed in the pod at {@code base} (none if its chunk's entities aren't loaded); a villager only in older worlds. */
+    public static List<Mob> in(ServerLevel level, BlockPos base) {
+        return level.getEntitiesOfClass(Mob.class, inside(base), v -> v.getTags().contains(TAG));
     }
 
     /** Whether someone is sealed in the pod at {@code base}. */
@@ -95,21 +92,20 @@ public final class PodSleepers {
      * Seals {@code body} in pod {@code index} of the bunker at {@code origin}: on the pod's floor (its feet in the base
      * plate), facing out of the glass, a little smaller, still for good; {@code dead}, its head bowed. The pod shuts on it.
      */
-    public static void seal(ServerLevel level, BlockPos origin, BunkerLayout layout, int index, Villager body, boolean dead) {
+    public static void seal(ServerLevel level, BlockPos origin, BunkerLayout layout, int index, CivilianEntity body, boolean dead) {
         BlockPos base = origin.offset(layout.podOffset(index));
         Direction facing = layout.podFacing(index);
         float yaw = CryoChamberBlock.yaw(facing);
         body.stopRiding();
         body.ejectPassengers();
         body.setPose(net.minecraft.world.entity.Pose.STANDING);
-        body.getBrain().clearMemories();
-        body.getNavigation().stop();
+        body.stopWalking();
+        body.stopLooking();
         body.setNoAi(true);
         body.setInvulnerable(true);
         body.setSilent(true);
         body.setPersistenceRequired();
-        AttributeInstance scale = body.getAttribute(Attributes.SCALE);
-        if (scale != null) scale.setBaseValue(SCALE);
+        body.child(false);
         Vec3 at = Vec3.atBottomCenterOf(base);
         body.moveTo(at.x, at.y, at.z, yaw, dead ? 38 : 0);
         body.setYHeadRot(yaw);
@@ -120,13 +116,9 @@ public final class PodSleepers {
         if (level.getBlockState(base).getBlock() instanceof CryoChamberBlock) CryoChamberBlock.setOpen(level, base, false);
     }
 
-    /** A new body for pod {@code index}: one of Odessa's people, in an ordinary robe, not a child. */
-    public static Villager body(ServerLevel level, int index) {
-        Villager villager = com.jayptucker.heroesevolved.village.Villagers.actor(level);
-        if (villager == null) return null;
-        villager.setVillagerData(villager.getVillagerData().setType(LOOKS[Math.floorMod(index * 3 + 1, LOOKS.length)])
-                .setProfession(VillagerProfession.NONE));
-        return villager;
+    /** A new body for pod {@code index}: one of Odessa's people in everyday clothes, not a child, the same look every time. */
+    public static CivilianEntity body(ServerLevel level, int index) {
+        return CivilianEntity.create(level, Math.floorMod(index * 7 + 3, CivilianEntity.LOOKS));
     }
 
     /**
@@ -143,7 +135,13 @@ public final class PodSleepers {
             BlockPos base = data.origin.offset(layout.podOffset(i));
             if (!level.isLoaded(base) || !level.areEntitiesLoaded(ChunkPos.asLong(base))) continue;
             if (!(level.getBlockState(base).getBlock() instanceof CryoChamberBlock)) continue;
-            List<Villager> there = in(level, base);
+            List<Mob> there = new java.util.ArrayList<>(in(level, base));
+            // An older world's villager in the pod: the person it stood for takes its place.
+            there.removeIf(body -> {
+                if (!(body instanceof Villager)) return false;
+                body.discard();
+                return true;
+            });
             if (data.pods.containsValue(i)) {
                 // Someone's pod: theirs, whole, and nobody else in it.
                 there.forEach(Entity::discard);
@@ -168,7 +166,7 @@ public final class PodSleepers {
                 continue;
             }
             if (there.isEmpty()) {
-                Villager body = body(level, i);
+                CivilianEntity body = body(level, i);
                 if (body == null) continue;
                 seal(level, data.origin, layout, i, body, true);
                 if (!level.addFreshEntity(body)) continue;
@@ -185,10 +183,10 @@ public final class PodSleepers {
     }
 
     /** Whatever reached a body saved before they were out of every event's reach: no flames, and no gift to wake. */
-    private static void still(Villager body) {
+    private static void still(Mob body) {
         body.clearFire();
-        if (com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(body) != null)
-            com.jayptucker.heroesevolved.mimicry.GiftedVillagers.give(body, null);
+        if (body instanceof Villager villager && com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(villager) != null)
+            com.jayptucker.heroesevolved.mimicry.GiftedVillagers.give(villager, null);
     }
 
     /** Pod {@code index}'s nameplate in the present, if it doesn't already say {@code state}. */

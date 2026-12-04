@@ -14,9 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -52,13 +50,15 @@ final class LastDayRescue {
     /** Their names: ordinary people on an ordinary evening. */
     static final String[] NAMES = {"Marisol, a cashier", "Mr. Pruitt", "Gus, a welder", "June, a nurse", "Ray, a night clerk",
             "Nell, a retired teacher"};
+    /** Each one's look ({@code CivilianEntity}): odd looks are women's, even men's, to go with the names. */
+    private static final int[] LOOK = {9, 14, 22, 27, 40, 33};
     private static final String[] CRIES = {"Help! Somebody, please!", "I can't move my legs!", "Is anyone there? Help me!",
             "Please... it's on my chest...", "Don't leave me here!"};
 
     static final class Victim {
         final int index;
         final String name;
-        final Villager body;
+        final CivilianEntity body;
         final Vec3 spot;
         State state = State.WAITING;
         /** The stone on them: every piece must go before they're free. */
@@ -72,7 +72,7 @@ final class LastDayRescue {
 
         void hush() { if (bubble != null) { bubble.discard(); bubble = null; } }
 
-        Victim(int index, String name, Villager body, Vec3 spot) { this.index = index; this.name = name; this.body = body; this.spot = spot; }
+        Victim(int index, String name, CivilianEntity body, Vec3 spot) { this.index = index; this.name = name; this.body = body; this.spot = spot; }
         boolean waiting() { return state == State.PINNED || state == State.FREE || state == State.CARRIED; }
         /** Their name without the description, for the story's own lines ("Marisol", "Mr. Pruitt"). */
         String shortName() { int comma = name.indexOf(','); return comma < 0 ? name : name.substring(0, comma); }
@@ -109,20 +109,13 @@ final class LastDayRescue {
             if (avoid != null && Math.abs(want.x - avoid.x) < 3 && Math.abs(want.z - avoid.z) < 4.5)
                 want = want.add(0, 0, want.z < avoid.z ? -5 : 5);
             Vec3 spot = pileSpot(city, want);
-            Villager body = com.jayptucker.heroesevolved.village.Villagers.actor(city);
+            // Their look goes with their name: Marisol, June and Nell are women, the others men (the skins alternate).
+            CivilianEntity body = CivilianEntity.create(city, LOOK[i % LOOK.length]);
             if (body == null) continue;
             body.moveTo(spot.x, spot.y, spot.z, 180, 0);
             body.setYHeadRot(180);
             body.setYBodyRot(180);
-            VillagerType[] looks = {VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.TAIGA, VillagerType.DESERT, VillagerType.SNOW, VillagerType.JUNGLE};
-            VillagerProfession[] jobs = {VillagerProfession.NONE, VillagerProfession.MASON, VillagerProfession.CLERIC, VillagerProfession.LIBRARIAN,
-                    VillagerProfession.NITWIT, VillagerProfession.CARTOGRAPHER};
-            body.setVillagerData(body.getVillagerData().setType(looks[i % looks.length]).setProfession(jobs[i % jobs.length]).setLevel(2));
-            body.setVillagerXp(1);
             body.setNoAi(true);
-            body.setInvulnerable(true);
-            body.setSilent(true);
-            body.setPersistenceRequired();
             body.setCustomName(Component.literal(NAMES[i]));
             body.addTag(tag);
             if (!city.addFreshEntity(body)) continue;
@@ -206,7 +199,7 @@ final class LastDayRescue {
                 case WAITING -> {
                     // Staring at the light; thrown flat by the wave; then the stone comes down on them.
                     if (t >= PrologueTimeline.hits(v.spot.x, v.spot.z) && v.body.getPose() != Pose.SLEEPING) lie(v);
-                    if (ft >= LastDayFight.pinnedAt(v.index)) pin(city, v, listeners);
+                    if (ft >= LastDayFight.pinnedAt(v.index)) pin(city, v, listeners, t);
                 }
                 case PINNED -> {
                     v.pins.removeIf(pos -> {
@@ -217,8 +210,8 @@ final class LastDayRescue {
                     if (v.pins.isEmpty()) {
                         v.hush();
                         v.state = State.FREE;
-                        say(listeners, v, "I'm out... I can't stand. Please, don't leave me here.");
-                        city.playSound(null, v.body.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.8F, 0.9F);
+                        say(city, v, "I'm out... I can't stand. Please, don't leave me here.", t);
+                        city.playSound(null, v.body.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.NEUTRAL, 0.8F, 0.9F);
                     } else if (t >= v.nextCry && t > PrologueTimeline.SIRENS) cry(city, v, t);
                 }
                 case FREE -> {
@@ -227,7 +220,6 @@ final class LastDayRescue {
                         v.state = State.CARRIED;
                         v.carrier = carrier.getUUID();
                         v.body.setPose(Pose.STANDING);
-                        if (!v.laid) say(listeners, v, "Primatech... everyone's going to Primatech. The stairs in the lobby.");
                         v.laid = true;
                     } else if (v.body.getPose() != Pose.SLEEPING) lie(v);
                 }
@@ -241,7 +233,6 @@ final class LastDayRescue {
                     } else if (inside.test(carrier)) {
                         v.state = State.SAVED;
                         v.slot = savedSoFar++;
-                        say(listeners, v, "You came back for me. You didn't have to.");
                     }
                 }
                 default -> { }
@@ -284,7 +275,6 @@ final class LastDayRescue {
 
     /** The day is over for whoever is still out on the street. */
     void deadline(List<ServerPlayer> listeners, Predicate<ServerPlayer> inside) {
-        boolean lost = false;
         for (Victim v : victims) {
             if (!v.waiting()) continue;
             // Carried down past the turn on this very tick: saved, not lost.
@@ -295,11 +285,7 @@ final class LastDayRescue {
                 continue;
             }
             v.state = State.LOST;
-            lost = true;
         }
-        Component line = Component.translatable(lost ? "prologue.heroesevolved.left_behind" : "prologue.heroesevolved.all_saved")
-                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
-        if (!victims.isEmpty()) tell(listeners, line);
     }
 
     /** Whether a player may break this block: only the stone the day put down. */
@@ -332,8 +318,8 @@ final class LastDayRescue {
      * Those carried down to the hall, let go of: no longer this rescue's, so {@link #discard} leaves them (they go into the
      * pods, {@link LastDayShelter#seal}).
      */
-    List<Villager> takeSaved() {
-        List<Villager> saved = new ArrayList<>();
+    List<CivilianEntity> takeSaved() {
+        List<CivilianEntity> saved = new ArrayList<>();
         victims.removeIf(v -> {
             if (v.state != State.SAVED || v.body.isRemoved()) return false;
             v.hush();
@@ -397,7 +383,6 @@ final class LastDayRescue {
         for (ServerPlayer p : listeners)
             if (p.level() == city && p.distanceToSqr(at) < 48 * 48)
                 PacketDistributor.sendToPlayer(p, new CameraShakePayload((float) (0.35 * (1 - Math.sqrt(p.distanceToSqr(at)) / 48)), 18));
-        if (which == 0) tell(listeners, Component.translatable("prologue.heroesevolved.rubble").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         shocks.add(at);
     }
 
@@ -483,7 +468,7 @@ final class LastDayRescue {
     }
 
     /** The stone lands on them: down on their back under it. */
-    private void pin(ServerLevel city, Victim v, List<ServerPlayer> listeners) {
+    private void pin(ServerLevel city, Victim v, List<ServerPlayer> listeners, int t) {
         v.state = State.PINNED;
         BlockPos feet = BlockPos.containing(v.spot);
         double y = v.spot.y;
@@ -515,8 +500,8 @@ final class LastDayRescue {
         city.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, GRAVEL), v.spot.x, v.spot.y + 1, v.spot.z, 50, 0.8, 0.5, 0.8, 0.12);
         city.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, v.spot.x, v.spot.y + 0.5, v.spot.z, 6, 0.8, 0.3, 0.8, 0.01);
         city.playSound(null, feet, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 2.5F, 0.6F);
-        city.playSound(null, feet, SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.2F, 0.9F);
-        say(listeners, v, CRIES[v.index % 2]);
+        city.playSound(null, feet, SoundEvents.PLAYER_HURT, SoundSource.NEUTRAL, 1.2F, 0.9F);
+        say(city, v, CRIES[v.index % 2], t);
         v.nextCry = PrologueTimeline.SIRENS + 40 + v.index * 30;
         // A pile whose pieces all fell somewhere else (a lamp post, a bench) still holds them down by one.
         if (v.pins.isEmpty() && place(city, legs, GRAVEL)) v.pins.add(legs);
@@ -562,6 +547,8 @@ final class LastDayRescue {
      */
     boolean lift(ServerPlayer player, Victim v) {
         if (v.state != State.FREE) return false;
+        // Words riding them would ride along into the carry: they go first.
+        v.hush();
         v.body.setPose(Pose.STANDING);
         if (EntityCarryService.pickUpBeside(player, v.body)) return true;
         lie(v);
@@ -573,14 +560,14 @@ final class LastDayRescue {
         v.hush();
         v.bubble = com.jayptucker.heroesevolved.effects.SpeechBubble.show(city, v.body, CRIES[(t / 7 + v.index) % CRIES.length], true, PrologueService.TAG);
         v.bubbleUntil = t + 60;
-        city.playSound(null, v.body.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.9F, 0.85F + (v.index % 3) * 0.08F);
+        city.playSound(null, v.body.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.NEUTRAL, 0.9F, 0.85F + (v.index % 3) * 0.08F);
         v.nextCry = t + 150 + v.index * 13;
     }
 
-    private static void say(List<ServerPlayer> listeners, Victim v, String line) {
-        Component chat = Component.literal("<").append(Component.literal(v.name).withStyle(ChatFormatting.YELLOW)).append(Component.literal("> " + line));
-        tell(listeners, chat);
+    /** What they say goes over their head, never to chat: the story's chat is only what to do. */
+    private static void say(ServerLevel city, Victim v, String line, int t) {
+        v.hush();
+        v.bubble = com.jayptucker.heroesevolved.effects.SpeechBubble.show(city, v.body, line, false, PrologueService.TAG);
+        v.bubbleUntil = t + 50 + line.length();
     }
-
-    private static void tell(List<ServerPlayer> listeners, Component line) { for (ServerPlayer p : listeners) p.sendSystemMessage(line); }
 }

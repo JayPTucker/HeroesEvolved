@@ -6,7 +6,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## How her body moves (the pilot for the rig, November 2026)
 
-Quake was the first power reworked on the shared rig (the animation skill), so her 21 gestures are the example to copy.
+Quake was the first power reworked on the shared rig (the animation skill), so her gestures are the example to copy.
+Since December 3, 2026 every move she makes uses her own body: Double Palm is her `QUAKE_RELEASE` push, the Recoil
+dodge has `QUAKE_RECOIL`, Rebound throws `QUAKE_PALM`, and her awakening is `QUAKE_AWAKEN`, a held gesture whose
+release lands on `QuakeMotion.AWAKENED`, the awakening's charge. The shared `STYLE_DOUBLE_PALM` only she used is gone.
+
+- **An awakening resends its pose every 10 ticks,** so a power's own awakening gesture must be on `Gestures.HELD` and
+  read the charge length from the same constant as `PowerIntroService`'s `Spec`, or it restarts every half second.
 
 - **`quake/QuakeMotion`** holds each body as `motion/Beats` and names the beats both sides share (`THRUST`, `KNOCKED`,
   `SLAM`, `COILED`, `STRUCK`, `STOMPED`...). `PowerArmPoses` and `FirstPersonArmGeometry` time her arms from the same

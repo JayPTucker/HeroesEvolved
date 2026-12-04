@@ -89,7 +89,7 @@ public final class KineticFinishers {
         @Override public void start(Run run) {
             ServerPlayer p = run.player;
             Takedowns.show(run.level(), Piece.FINISH_TOSS, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()), run.target, p.getId());
-            ArmPosePayload.show(p, ArmPose.STYLE_LIFT, TOSS_PULL);
+            ArmPosePayload.show(p, ArmPose.KINETIC_LIFT, TOSS_PULL);
             Takedowns.sound(run, run.anchor, SoundEvents.BEACON_ACTIVATE, .5F, 1.4F);
         }
 
@@ -102,7 +102,7 @@ public final class KineticFinishers {
             }
             if (age == TOSS_HIGH) Takedowns.flinch(foe);
             if (age == TOSS_PULL) {
-                ArmPosePayload.show(run.player, ArmPose.STYLE_HAMMER, 10);
+                ArmPosePayload.show(run.player, ArmPose.KINETIC_HAMMER, 10);
                 Takedowns.sound(run, run.player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1F, .6F);
             }
         }

@@ -63,6 +63,8 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      */
     public static final int PROLOGUE_LIFT_GUY = 43, PROLOGUE_BREACH_CARRY = 44, PROLOGUE_BREACH = 45, PROLOGUE_RESCUE = 46,
             PROLOGUE_FINALE = 47;
+    /** Inside the City Market on the errand: look round for what you came for. */
+    public static final int PROLOGUE_MARKET = 48;
     public static final Type<TimeIntroPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
             HeroesEvolved.MOD_ID, "time_intro"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TimeIntroPayload> STREAM_CODEC =

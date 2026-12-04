@@ -11,14 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
-import net.minecraft.world.entity.ai.behavior.EntityTracker;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -30,9 +23,11 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The people on Odessa's streets in the vision's last half-minute. Some stand in twos and threes
- * talking, and their talk drops hints about the day: Sprague looking sick, Isaac's painting, the paper
- * company's guards. Some walk round the block; some look in shop windows. When the light starts they
+ * The people on Odessa's streets ({@link CivilianEntity}: people, never villagers) in the vision's last half-minute and
+ * on the Last Day. Some stand in twos and threes talking, and what they say is picked at random: mostly an ordinary
+ * evening (dinner, the bus, the game), now and then a hint of the day (the heat from downtown, dogs barking at nothing,
+ * the paper company's guards, a painter's burning street). Nobody knows the glowing man's name. Some walk round the
+ * block; some look in shop windows. When the light starts they
  * stop and stare north; when the sirens start they run south down their street, shouting, and their
  * screams come from where they run. Speech hangs over a speaker's head for a few seconds; only the
  * people near a visitor talk, and never more than a couple of conversations at once.
@@ -53,7 +48,7 @@ public final class VisionCrowd {
     }
 
     static final class Person {
-        final Villager body;
+        final CivilianEntity body;
         final Role role;
         final Vec3 spot;
         final int group;
@@ -64,10 +59,10 @@ public final class VisionCrowd {
         boolean below;
         /** The block a walker goes round (block x, block z), or null for the plan's own loops. */
         int[] loop;
-        Person(Villager body, Role role, Vec3 spot, int group) { this.body = body; this.role = role; this.spot = spot; this.group = group; }
+        Person(CivilianEntity body, Role role, Vec3 spot, int group) { this.body = body; this.role = role; this.spot = spot; this.group = group; }
     }
 
-    private record Bubble(Display.TextDisplay display, Villager speaker, int until) {}
+    private record Bubble(Display.TextDisplay display, CivilianEntity speaker, int until) {}
     private static final class Talk {
         final List<Person> people;
         final String[] lines;
@@ -75,31 +70,55 @@ public final class VisionCrowd {
         Talk(List<Person> people, String[] lines, int startAt) { this.people = people; this.lines = lines; this.nextAt = startAt; }
     }
 
-    /** Before the light: everyday talk, and in it, what this day is. Original lines. */
+    /**
+     * Before the light, picked at random: mostly an ordinary evening, now and then a hint of what this day is. Nobody here
+     * knows the glowing man's name. Original lines.
+     */
     private static final String[][] TALK = {
-            {"Did you see Ted Sprague today?", "He looked sick. Burning up, he said."},
-            {"Mendez painted this street on fire.", "Isaac paints a lot of things."},
-            {"Guards on every door at Primatech.", "For a paper company?"},
-            {"A man asked me what time it was.", "And?", "He said, \"Not yet.\""},
-            {"The watchmaker fixed my watch for free.", "Gray? He stares at people."},
-            {"Bennet's girl walked out of that fire.", "Without a scratch, they say."},
-            {"They tested the sirens twice this week.", "And nobody's said why."},
-            {"Mara at the map shop drew the skyline burning.", "Everyone's dreaming about fire lately."},
+            // An ordinary evening.
             {"Dinner at seven?", "If the bus ever comes."},
+            {"You coming to the game Friday?", "Wouldn't miss it. Our kicker finally learned to kick."},
+            {"I told him, one more late shift and I'm done.", "You said that last month.", "I meant it last month too."},
+            {"Is the diner on Fifth still doing the two-for-one?", "Tuesdays only. Today's Tuesday, isn't it?"},
+            {"My sister's flying in Sunday.", "The one who hates the heat?", "That's the one."},
+            {"They finally fixed the light on Elm.", "Took them long enough."},
+            {"Smell that? Somebody's grilling.", "Now I'm hungry. Thanks."},
+            {"How's the new job?", "Same as the old job, but the coffee's worse."},
+            {"Did you see the score last night?", "Don't. I'm still not over it."},
+            {"I need a vacation.", "You need a nap.", "Both. I need both."},
+            {"Are you still seeing that guy from the bank?", "Ugh. Don't ask.", "So that's a yes."},
+            {"Ice cream after?", "If they're still open."},
+            {"Mom wants us over for Thanksgiving.", "Again?", "Every year, and every year you say again."},
+            {"I lost my keys twice today.", "Were they in your hand both times?", "...Maybe."},
+            {"Nice evening.", "It really is."},
+            {"Did you pay the electric?", "I thought you paid the electric."},
+            {"We should take the long way home.", "We always take the long way home."},
+            {"The kid wants a dog.", "Every kid wants a dog.", "This one's naming it already."},
+            {"Movie tonight?", "Only if it's not another one about robots."},
+            {"I swear this town gets smaller every year.", "Or you just know everybody now."},
+            // A hint of the day.
             {"Warm for this late in the day.", "Feels like it's coming from downtown."},
-            {"Men in suits were asking about Sprague.", "Company men. Don't get involved."}};
-    /** When the light starts. */
+            {"Dogs have been barking at nothing all afternoon.", "Not a bird anywhere, either. You notice that?"},
+            {"Guards on every door at the paper company.", "For a paper company?"},
+            {"They tested the sirens twice this week.", "And nobody's said why."},
+            {"That painter on Fourth did the whole street on fire.", "He paints a lot of strange things.", "Not like this one."},
+            {"My radio's been nothing but static since noon.", "Mine too. Thought it was just me."},
+            {"A man asked me what time it was.", "And?", "He said, \"Not yet.\""},
+            {"The watchmaker fixed my watch for free.", "That quiet one? He stares at people."},
+            {"Bennet's girl walked out of that fire.", "Without a scratch, they say."},
+            {"I had the strangest dream last night.", "The city on fire?", "...How did you know?"},
+            {"Men in suits were asking questions at the diner.", "About what?", "Wouldn't say. Don't get involved."},
+            {"The lights in our building keep flickering.", "Ours too. The super says it's the heat."},
+            {"Did you feel that? Like a hum under the street.", "Probably the subway.", "We don't have a subway."},
+            {"My watch stopped at a quarter past six.", "Mine's fine.", "For now."},
+            {"There were police cars by the plaza.", "Probably nothing."}};
+    /** When the light starts. Nobody knows who he is. */
     private static final String[] STARE = {"What is that, up the avenue?", "Is that a fire?", "There's a man in the street... glowing.",
-            "Someone call 911!", "Why is it so bright?", "It's getting hot.", "Don't look straight at it."};
+            "Someone call 911!", "Why is it so bright?", "It's getting hot.", "Don't look straight at it.", "Is he okay? Somebody help him!",
+            "Who is that?", "Get back, get back!", "My eyes... it's so bright."};
     /** When the sirens start. */
     private static final String[] SHOUT = {"RUN!", "Go south! Go!", "Get off the street!", "Where's my daughter?!",
             "The paper company has a basement!", "Don't look back!", "Keep running!", "Help us!"};
-
-    private static final VillagerType[] LOOKS = {VillagerType.PLAINS, VillagerType.TAIGA, VillagerType.SAVANNA,
-            VillagerType.DESERT, VillagerType.SNOW, VillagerType.JUNGLE, VillagerType.SWAMP};
-    private static final VillagerProfession[] JOBS = {VillagerProfession.NONE, VillagerProfession.NITWIT, VillagerProfession.LIBRARIAN,
-            VillagerProfession.CLERIC, VillagerProfession.FARMER, VillagerProfession.CARTOGRAPHER, VillagerProfession.BUTCHER,
-            VillagerProfession.WEAPONSMITH, VillagerProfession.FLETCHER, VillagerProfession.SHEPHERD};
 
     final List<Person> people = new ArrayList<>();
     private final List<List<Person>> groups = new ArrayList<>();
@@ -125,13 +144,13 @@ public final class VisionCrowd {
     public void shelter(Vec3 door, Vec3 stair) { shelter(door, stair, null); }
 
     /** Who takes the runners at the head of the stair and leads them down ({@code null}: they are gone from the street). */
-    private java.util.function.Consumer<Villager> below;
+    private java.util.function.Consumer<CivilianEntity> below;
 
     /**
      * As {@link #shelter(Vec3, Vec3)}, but at the head of the stair each runner is handed to {@code below} (the Last Day's
      * shelter, which leads them down to the safe house) and the crowd lets go of them.
      */
-    public void shelter(Vec3 door, Vec3 stair, java.util.function.Consumer<Villager> below) {
+    public void shelter(Vec3 door, Vec3 stair, java.util.function.Consumer<CivilianEntity> below) {
         shelterDoor = door; shelterStair = stair; this.below = below;
     }
 
@@ -148,8 +167,7 @@ public final class VisionCrowd {
             p.downUntil = until;
             Vec3 away = p.body.position().subtract(IntroBlast.CENTER).multiply(1, 0, 1);
             away = away.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : away.normalize();
-            p.body.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
-            p.body.getNavigation().stop();
+            p.body.stopWalking();
             p.body.setDeltaMovement(away.scale(0.7).add(0, 0.25, 0));
             p.body.setNoAi(true);
             p.body.setPose(net.minecraft.world.entity.Pose.SLEEPING);
@@ -283,19 +301,14 @@ public final class VisionCrowd {
     }
 
     private Person add(ServerLevel city, String tag, int i, Vec3 at, Role role, int group) {
-        Villager villager = com.jayptucker.heroesevolved.village.Villagers.actor(city);
-        if (villager == null) return null;
-        villager.moveTo(at.x, at.y, at.z, city.random.nextFloat() * 360, 0);
-        villager.setVillagerData(villager.getVillagerData().setType(LOOKS[i % LOOKS.length])
-                .setProfession(JOBS[CityGrid.hash(i, 9) % JOBS.length]).setLevel(2));
-        villager.setVillagerXp(1);
-        if (i % 11 == 6) villager.setAge(-24000);
-        villager.setInvulnerable(true);
-        villager.setSilent(true); // Their voices are the scene's own, not trading chatter.
-        villager.setPersistenceRequired();
-        villager.addTag(tag);
-        if (!city.addFreshEntity(villager)) return null;
-        Person person = new Person(villager, role, at, group);
+        // Every look at random, so the same street never shows the same faces twice; now and then a kid.
+        CivilianEntity civilian = CivilianEntity.create(city, city.random.nextInt(CivilianEntity.LOOKS));
+        if (civilian == null) return null;
+        civilian.moveTo(at.x, at.y, at.z, city.random.nextFloat() * 360, 0);
+        if (i % 11 == 6) civilian.child(true);
+        civilian.addTag(tag);
+        if (!city.addFreshEntity(civilian)) return null;
+        Person person = new Person(civilian, role, at, group);
         people.add(person);
         return person;
     }
@@ -329,8 +342,8 @@ public final class VisionCrowd {
             if (ticks >= nextShout) {
                 // Someone near a visitor says what everyone is thinking.
                 Person who = near(visitors, 22);
-                if (who != null) say(city, who.body, run ? SHOUT[CityGrid.hash(ticks, 3) % SHOUT.length]
-                        : STARE[CityGrid.hash(ticks, 5) % STARE.length], run, 50, tag);
+                if (who != null) say(city, who.body, run ? SHOUT[city.random.nextInt(SHOUT.length)]
+                        : STARE[city.random.nextInt(STARE.length)], run, 50, tag);
                 nextShout = ticks + (run ? 26 : stareGap);
             }
         }
@@ -341,9 +354,9 @@ public final class VisionCrowd {
      * street to the road before the shelter, along it toward the door, through the door, and to the head of the stair,
      * where they go below: handed on to whoever leads them down, or gone from the street.
      */
-    private void runForShelter(Person person, Brain<Villager> brain, int i) {
-        Villager body = person.body;
-        brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+    private void runForShelter(Person person, int i) {
+        CivilianEntity body = person.body;
+        body.stopLooking();
         double x = body.getX(), z = body.getZ();
         if (body.position().distanceToSqr(shelterStair) < 4) {
             if (below == null) body.discard();
@@ -361,55 +374,52 @@ public final class VisionCrowd {
             double toward = Math.clamp(timing.runToZ() - z, -40, 40);
             target = BlockPos.containing(x + Math.sin(i * 1.7) * 2, CityGrid.STREET_Y, z + toward);
         }
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.95F, 1));
+        body.walk(target, 0.95F, 1);
     }
 
     private void steer(Person person, int i, int ticks, boolean stare, boolean run) {
-        Villager body = person.body;
+        CivilianEntity body = person.body;
         if (!body.isAlive()) return;
-        var brain = body.getBrain();
         if (run && shelterDoor != null) {
-            runForShelter(person, brain, i);
+            runForShelter(person, i);
             return;
         }
         if (run) {
             // Away from the light, down whichever street they are on.
             double x = body.getX() + Math.sin(i * 1.7) * 2, z = Math.min(timing.runToZ(), body.getZ() + 45);
-            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(BlockPos.containing(x, CityGrid.STREET_Y, z), 0.95F, 2));
-            brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
+            body.walk(BlockPos.containing(x, CityGrid.STREET_Y, z), 0.95F, 2);
+            body.stopLooking();
             return;
         }
         if (stare) {
             // Everyone stops to look; a few walk a little way toward it.
             BlockPos light = BlockPos.containing(IntroBlast.CENTER.x, IntroBlast.CENTER.y + 18, IntroBlast.CENTER.z);
-            brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(light));
-            if (i % 4 == 0) brain.setMemory(MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(BlockPos.containing(body.getX(), CityGrid.STREET_Y, Math.max(timing.stareFloorZ(), body.getZ() - 10)), 0.4F, 2));
-            else brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+            body.look(Vec3.atCenterOf(light));
+            if (i % 4 == 0) body.walk(BlockPos.containing(body.getX(), CityGrid.STREET_Y, Math.max(timing.stareFloorZ(), body.getZ() - 10)), 0.4F, 2);
+            else body.stopWalking();
             return;
         }
         switch (person.role) {
             case TALK -> {
-                if (body.position().distanceToSqr(person.spot) > 2.5) brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(person.spot, 0.45F, 0));
-                else brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+                if (body.position().distanceToSqr(person.spot) > 2.5) body.walk(person.spot, 0.45F, 0);
+                else body.stopWalking();
                 // Face the others in the group.
                 Person other = partner(person);
-                if (other != null) brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(other.body, true));
+                if (other != null) body.look(other.body);
             }
             case BROWSE -> {
-                if (body.position().distanceToSqr(person.spot) > 2.5) brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(person.spot, 0.4F, 0));
+                if (body.position().distanceToSqr(person.spot) > 2.5) body.walk(person.spot, 0.4F, 0);
                 else {
-                    brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+                    body.stopWalking();
                     double yaw = Math.toRadians(WINDOWS[i % WINDOWS.length][2]);
-                    brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(BlockPos.containing(
-                            body.getX() - Math.sin(yaw) * 3, body.getEyeY(), body.getZ() + Math.cos(yaw) * 3)));
+                    body.look(new Vec3(body.getX() - Math.sin(yaw) * 3, body.getEyeY(), body.getZ() + Math.cos(yaw) * 3));
                 }
             }
             case WALK -> {
                 int[] loop = person.loop != null ? person.loop : LOOPS[i % LOOPS.length];
                 Vec3 target = corner(loop, person.leg);
                 if (body.position().distanceToSqr(target) < 3) { person.leg = (person.leg + 1) % 4; target = corner(loop, person.leg); }
-                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target, 0.5F, 1));
+                body.walk(target, 0.5F, 1);
             }
         }
     }
@@ -433,12 +443,10 @@ public final class VisionCrowd {
                 if (d < best) { best = d; group = g; }
             }
             if (group == null) { nextTalk.put(visitor.getUUID(), ticks + 40); continue; }
-            int pick = -1;
-            for (int k = 0; k < TALK.length; k++) {
-                int candidate = (script + k) % TALK.length;
-                if (!spoken.contains(candidate)) { pick = candidate; break; }
-            }
-            if (pick < 0) { spoken.clear(); pick = script % TALK.length; }
+            // A conversation nobody near has heard yet, at random.
+            if (spoken.size() >= TALK.length) spoken.clear();
+            int pick = city.random.nextInt(TALK.length);
+            while (spoken.contains(pick)) pick = (pick + 1) % TALK.length;
             spoken.add(pick);
             script = pick + 1;
             used.add(group);
@@ -472,7 +480,7 @@ public final class VisionCrowd {
     // ------------------------------------------------------------------
 
     /** Words over someone's head for a few seconds, riding with them as they move. */
-    private void say(ServerLevel city, Villager speaker, String text, boolean shout, int ticks, String tag) {
+    private void say(ServerLevel city, CivilianEntity speaker, String text, boolean shout, int ticks, String tag) {
         for (Bubble b : bubbles) if (b.speaker == speaker) { b.display.discard(); }
         bubbles.removeIf(b -> b.speaker == speaker);
         Display.TextDisplay display = com.jayptucker.heroesevolved.effects.SpeechBubble.show(city, speaker, text, shout, tag);

@@ -31,6 +31,7 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.COMPANY_AGENT.get(), CompanyAgentRenderer::new);
         event.registerEntityRenderer(ModEntities.SHAPE_DECOY.get(), ShapeDecoyRenderer::new);
         event.registerEntityRenderer(ModEntities.STORY_ACTOR.get(), StoryActorRenderer::new);
+        event.registerEntityRenderer(ModEntities.CIVILIAN.get(), CivilianRenderer::new);
         event.registerEntityRenderer(ModEntities.EMP_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(
                 ModEntities.TEMPORAL_ECHO.get(),

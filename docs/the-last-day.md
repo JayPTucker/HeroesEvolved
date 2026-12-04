@@ -13,26 +13,29 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
 ## What happens
 
 1. **Your apartment.** You wake in the **Odessa Arms**, a brick walk-up a block west of Primatech Paper, with a fire
-   escape up its front and a water tank on its roof. The caption reads *Odessa · 6:02 PM*, and your name is on the plate
-   by your door. There are twelve apartments on three floors, each with a bed under the window, a kitchen, a table and a
+   escape up its front and a water tank on its roof. The first line in chat sets the scene: ***» The time is 6:10 PM...
+   That nap was the worst. Nightmares of a city falling and people flying. How weird. Time to pick yourself up and go
+   to the store like you promised.*** Your name is on the plate by your door. There are twelve apartments on three floors, each with a bed under the window, a kitchen, a table and a
    radio. A wooden stairwell winds down from every floor to the lobby: two short flights and a half landing a storey,
    round an open well with a rail, under a skylight. With more than twelve new players at once, they
    share: the emptiest apartment takes the next person, and the plate lists who lives there.
    - **Meeting in the lobby.** Your apartment door is open; the building's street doors are not. A **thread of light**
      (see below) leads you down the stairwell. Everyone who woke with you meets in the lobby downstairs, and each of you
      says you're ready: coming down puts a line in chat with an **[I'm ready]** button, or just type *ready* (or *I'm
-     ready*) in chat. Saying it upstairs doesn't count, and going back up takes your word back.
-   - In a group, once you're ready you're told to **wait for your friends** (and how many are still getting ready), and
-     the others see who is ready (*Sam is ready (2 of 3)*). The street doors open the moment the last of you says it.
-     Trying the doors early gives you the button again, or says who you're still waiting on.
+     ready*) in chat. Saying it upstairs doesn't count (a note over your hotbar says so), and going back up takes your
+     word back.
+   - In a group, once you're ready you're told to **wait for your friends** (and how many are still getting ready). The
+     street doors open the moment the last of you says it. Trying the doors early gives you the button again, or says
+     over your hotbar who you're still waiting on.
    - **Nothing starts on a timer.** If someone never readies (they went AFK), the ones who are ready wait two minutes,
      then get a **[Go without them]** button. Clicking it opens the doors; whoever is still upstairs can follow when they
      come down. Alone, you just click the button and go.
 2. **The evening.** The doors open on an ordinary evening, three minutes long, and its music fades in as they do (a
    recorded track, looped). It fades away as the wave hits.
-   - **An errand.** You're sent for groceries at the **City Market**, a grocery up the avenue a block south of Odessa
-     Square, with produce out on the sidewalk, aisles of shelves and a checkout. The thread of light leads up the avenue,
-     in at the shop's door and to a spot in front of Guynorman.
+   - **An errand.** You're sent for groceries at the **City Market** (***» Follow the line to the grocery store.***), a
+     grocery up the avenue a block south of Odessa Square, with produce out on the sidewalk, aisles of shelves and a
+     checkout. The thread of light leads up the avenue, in at the shop's door and to a spot in front of Guynorman. Step
+     inside and the line changes: ***» Look around, find the ingredients you need.***
    - **Guynorman.** A neighbour from the Odessa Arms is **inside the market**, at the end of the first aisle by the
      checkout, looking over the shelves. As you come in he waves and calls across the store (*"Hey! Over here,
      neighbor!"*, in a bubble over his head). Walk up to him (or right-click him) and you talk face to face in the
@@ -62,10 +65,16 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      over or shouting from under the stone, Peter shouting in the street) show as words over the speaker's head, not in
      chat.
    - The whole city is open to walk, out to the suburbs and the prairie; nothing turns you back at the edge of town.
-   - Odessa's people chat on the sidewalks, look in shop windows and walk round the block. It's unhurried: a
-     conversation every thirteen seconds or so near you, with a breath between lines.
-   - Their talk has hints of what's coming: Ted Sprague looked sick today, Isaac Mendez painted the street on fire, and
-     there are guards on every door at Primatech.
+   - **Odessa's people** are people, not villagers: men, women, older neighbours and the odd kid, each in one of 48
+     everyday looks (tees, polos, hoodies, flannels, blazers, dresses, caps and beards). They chat on the sidewalks,
+     look in shop windows and walk round the block. It's unhurried: a conversation every thirteen seconds or so near
+     you, with a breath between lines, in small bubbles over their heads.
+   - What they talk about is drawn at random, so no two evenings sound alike. Most of it is just an evening (the game
+     on Friday, a sister flying in, a kid who wants a dog, keys lost twice); now and then something is off (dogs barking at
+     nothing and not a bird anywhere, radios full of static, lights that keep flickering, a hum under the street, the
+     sirens tested twice this week, guards on every door at the paper company, a painter who did the whole street on
+     fire, a dream of the city burning). When the light starts they stare and wonder who that is: nobody knows the man
+     up the avenue by name.
    - Two Company agents stand outside Primatech's lobby, their TaCZ pistols **holstered on their hips**: nothing has
      happened yet. They draw the moment the fight starts.
 3. **The light.** Far up the avenue, in the middle of the street, **Ted Sprague** is down on his knees, glowing.
@@ -106,12 +115,12 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    - **Dust and blood.** Everyone the wave went over is grey with dust from then on, thickest on the head and shoulders,
      and about half of Odessa's people (and everyone pinned under stone) carry cuts from the flying debris.
    - **Guynorman under the stone.** The wave brought the market's front down on him by the door: he lies on his back with
-     his legs under a block of stone that won't move by hand (try, and he tells you it's no use). The thread of light
+     his legs under a block of stone that won't move by hand (try, and a note over your hotbar says so). The thread of light
      leads you to him first; he calls out until you come (*"Hey... hey! Over here! I'm stuck!"*). Come up to him and
      everyone is brought in front of him again: he can't feel his legs, and Theresa was up the avenue, toward the plaza,
      right where that light was. *"Find her. Please. Find my wife."* Answer **I'll find her.** (he tells you what she
      looks like: dark curly hair, a mustard cardigan) or **I'm not leaving you here.** (he won't hear of it); either way,
-     *"Tell her I'm okay. Tell her I'm coming."*
+     *"Tell her I'm okay. Tell her I'm coming."* The line in chat: ***» Find Guynorman's wife.***
    - **Theresa.** The thread leads up the avenue toward the light, to the west sidewalk a block and a half north of the
      market. Theresa lies dead under the facade's stone. Come up to her and the box tells you so, with no portrait:
      *Theresa isn't breathing. The stone came down on her before anyone could reach her.*, then *Guynorman is still under
@@ -173,29 +182,49 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      got out*). Nobody holds the group up.
 5. **What it cost.** The moment the last of you is through the breach, the game takes the camera for **a little over a
    minute** (1120 ticks, 56 seconds), and its song fades in from the first frame (Peter's last stand: one recorded track
-   that plays over the whole film, the dark and the title). Everything else goes quiet as it starts and stays quiet: no
+   that plays over the whole film, the dark and the title). While the camera is on Ted, a second recorded track of his
+   fades in over it, the song dipping underneath, and fades out under the white flash as he goes off. Everything else goes quiet as it starts and stays quiet: no
    screaming, no sirens, and the explosion itself is silent; the song carries it, and you hear only time stopping and
    coming back, the sword, and the wall. Black bars close in at the top and bottom, the HUD and your hands go, and you
-   can't move: you stand a few steps back from the breach in the stasis hall, beside the aisle and turned to it, and watch. What Claire says shows in the lower bar.
+   can't move or talk (your microphone is cut and the chat box won't open, from the film's first frame through the dark
+   and the title until you wake in the bunker): you stand a few steps back from the breach in the stasis hall, beside the aisle and turned to it, and watch. What Claire says shows in the lower bar.
    Most of it is in slowed time.
    - **When Peter slows time** you hear Space-Time's own stop-time sound, the one a player's Between Seconds makes, and
      again as time runs on.
    - **0 s.** Claire Bennet comes running down the aisle at the breach (*"PETER!"*), and her father catches her a few
      steps short of it and holds her back.
-   - **3 s.** Through the breach, far up the avenue, **Ted goes off.**
-   - **Everyone in the street walks on their feet:** the runner, the parent at the window and Peter staggering step over
-     the ground they cover, each foot planted, and nobody floats over the kerbs.
-   - **5.5 s.** Peter, in the street by the breach, drops onto one knee (the back knee and shin flat on the road, the
-     front foot planted), and **throws both hands up against the blast**. By **7.5 s time has slowed round him**, as a
+   - **3 s to 9 s.** **Ted Sprague's last six seconds**, at ground zero up the avenue, in three shots, each cut hidden
+     under a white surge of his light:
+     - **From straight overhead**, high up, the camera turning slowly and sinking: Ted on his knees in the middle of the
+       street, shaking, the road scorched black round him and catching fire in a ring of flame that closes up as his
+       heat builds. Then the light **forces him up onto his feet**: a push off one foot, folded over it, then up, arched
+       back, one arm flung high and the other lower, his face to the sky, staggering.
+     - **Close on his head** from his side, the heat coming off him in sheets of flame streaming past his face.
+     - **Low overhead again**, turning faster: he **folds down into a crouch** round the light, arms crossed over his
+       chest, trembling, and at the last moment is **thrown open**, everything flung wide.
+     All through it his light swells (a white core throbbing faster, rays splitting out of him, rings of heat racing
+     over the road), and the ground trembles harder.
+   - **9 s.** **Ted goes off**: a white flash fills the screen and the fireball takes the camera.
+   - **9.5 s.** **The city from high above**, drifting slowly round: the fireball rising at ground zero and the wall of
+     dust pouring out through the streets in every direction, racing at first, then slowing as it nears Peter.
+   - **Everyone in the street walks on their feet:** the runner and Peter staggering step over the ground they cover,
+     each foot planted, and nobody floats over the kerbs.
+   - **13 s.** Peter, in the street by the breach, drops onto one knee (the back knee and shin flat on the road, the
+     front foot planted), and **throws both hands up against the blast**. By **15 s time has slowed round him**, as a
      time traveller's Between Seconds slows it: the ground lifts round his feet and the chips hang there, fine dust rises
      and hangs in the air, an amber ring and a clock with crawling hands lie on the road under him, amber rings turn
-     about him, and the street takes Space-Time's faint amber cast (the hall, out of his reach, doesn't). When time comes
-     back everything hanging in the air falls. Seen from in front of him, the breach behind him shows Claire in the
+     about him, and the street takes Space-Time's faint amber cast. **The stasis hall slows with it**: the same rings and
+     hanging dust, Claire straining in Noah's arms and everyone along the walls moving at the same crawl. When time
+     comes back everything hanging in the air falls. Seen from in front of him, the breach behind him shows Claire in the
      hall, held back.
-   - **13 s to 29 s.** The front crawls down the avenue. It takes a man running toward the market, looking back; then two
-     people holding each other by the curb; then, behind a shop window, a parent who tries the door, can't get out, and
-     goes back to their child. Each of them **comes apart** as the wall of dust reaches them, not before: their body
-     chars, breaks into pieces and blows away as ash. The camera always stays just ahead of the dust, so you see it come.
+   - **17.5 s to 23.5 s.** The front crawls down the avenue. It takes a man running toward the market, looking back; then
+     two people holding each other by the curb. Each of them **comes apart** as the wall of dust reaches them, not
+     before: their body chars, breaks into pieces and blows away as ash. The camera always stays just ahead of the dust,
+     so you see it come.
+   - **23.5 s to 30 s.** **Back in the hall, through the eyes of someone at the back of it**, walking slowly in down the
+     aisle: everyone watching through the breach (you and the others on either side, Claire in Noah's arms, Odessa's
+     people along the walls), all of it slowed, the amber cast over it, and beyond the breach Peter on one knee holding
+     the light back.
    - **35 s.** Peter gets up, turns, and **staggers for the breach**.
    - **41 s.** **Sylar steps out of nowhere** behind him in a curl of black smoke and **runs him through with Hiro
      Nakamura's sword**: the blade goes in at his back and out through his belly, and Sylar **lifts him on it**, limp,
@@ -253,15 +282,17 @@ ground. Each player has their own, and it changes as the day does:
 | You're carrying someone, or nobody needs help, and the breach is open | the breach |
 | Through the breach | nowhere: you're in the hall |
 
-Everything else the story says goes to chat, one line per beat, and nothing is laid over the scene. What is said to you
-face to face (Guynorman, and finding Theresa) is only in the dialogue box, and what is called out is words over the
-speaker's head. Lifting, freeing and saving someone gives no chat line: the instruction line changes instead.
-- **Where you are:** a caption line with a grey subtitle (*Odessa · 6:02 PM*, *Something is wrong downtown.*).
-- **What to do:** a line starting », written once when it changes (*go down to the lobby*, *find Theresa*, *go back to
-  Guynorman*, *stay with him*, *lift him*, *carry him through the breach*).
-- **Who speaks:** the agents and the people you dig out as `<Name> line`. Someone still under the rubble cries for help in
-  a bubble over their head every few seconds, as the crowd's chatter does. In the cinematic, Claire's two lines show in
-  the lower black bar.
+**Chat carries only what to do next.** Every line the day puts in chat is a bold guiding line starting », written once
+when it changes; nobody speaks in chat, and nothing is laid over the scene.
+- **What to do:** the waking line, *Follow the line to the grocery store*, *Look around, find the ingredients you need*,
+  *Go outside and look*, *Find Guynorman's wife*, *Go back to Guynorman*, *Stay with him*, *Lift him*, *Carry him through
+  the breach*, and in the lobby the ready button and *wait for your friends*.
+- **Who speaks:** what is said to you face to face (Guynorman, and finding Theresa) is only in the dialogue box. What is
+  called out (Guynorman from under the stone, the agents at Primatech's doors, Peter in the street, someone under the
+  rubble crying for help, the people you dig out) is words in a bubble over the speaker's head. Lifting, freeing and
+  saving someone gives no line at all: the guiding line changes instead.
+- **Small refusals** (*it's too heavy*, *dig them out first*, *go downstairs to say you're ready*, *no room*) show for a
+  moment over your hotbar, not in chat. In the cinematic, Claire's two lines show in the lower black bar.
 
 The only text on screen is the vanilla title card *103 years later...*, the cinematic's two lines, and the *PAST* label
 in the corner, which hides while the screen is black. Odessa's people still talk in small speech bubbles in the street:
@@ -421,6 +452,9 @@ Commands:
   - `PrologueCommands`.
   - `story/actor/StoryActorEntity` and `entity/client/StoryActorRenderer`: Noah, Claire, Peter (and `PETER_WORN`), Ted,
     Sylar's stand-in, Guynorman and Theresa.
+  - `story/actor/CivilianEntity` and `entity/client/CivilianRenderer`: Odessa's people (the crowd, the people under the
+    rubble, the runners, the pod sleepers, the film's stand-ins), on the player model in one of 48 skins drawn by
+    `tools/GenerateCivilianSkins.java`. What they say is `time/intro/VisionCrowd`'s `TALK` and `STARE`.
   - `item/HiroSwordItem`: the sword.
   - `time/intro/city/Apartments`: the Odessa Arms.
   - `story/bunker/PastBunker`: the bunker as it was, shared with Night Three.

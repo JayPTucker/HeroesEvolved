@@ -99,7 +99,7 @@ public final class SkyhookLift {
         lift.spinAge = 0;
         lift.direction = player.getRandom().nextInt(FlightVisualGeometry.SKYHOOK_DIRECTIONS);
         push(player, Vec3.ZERO);
-        ArmPosePayload.show(player, ArmPose.TWO_HANDS, FlightVisualGeometry.SKYHOOK_SPIN_TICKS);
+        ArmPosePayload.show(player, ArmPose.FLIGHT_LIFT, FlightVisualGeometry.SKYHOOK_SPIN_TICKS);
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BREEZE_WHIRL,
                 SoundSource.PLAYERS, 1, 1.2F);
         FlightVisualSyncService.syncToTrackingPlayers(player);

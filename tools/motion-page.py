@@ -10,6 +10,7 @@ SPEC.json (paths are labels under build/motion-preview/screenshots, as tools/mot
       "lede": "All 18 of Emma's gestures ... (one paragraph: how this power moves now)",
       "before": "sonic-before", "after": "sonic-after",      (each also has LABEL-first for first person)
       "moves": [["sonic_cry", "Canary Cry", "G, tapped. What the move looks like now."], ...],
+      "before_names": {"regen_haymaker": "style_haymaker", "regen_awaken": "arms_wide"},   (renamed moves; optional)
       "extra": {"label": "sonic-long", "title": "The held moves, over 60 ticks", "lede": "...", "caption": "held 60 ticks",
                 "moves": [["sonic_gather", "Crescendo, building"], ...]}          (optional)
     }
@@ -29,11 +30,15 @@ def main(spec_path, out):
     spec = json.load(open(spec_path, encoding="utf-8"))
     head = open(os.path.join(ROOT, "tools/motion-page-head.html"), encoding="utf-8").read()
     files = {}
+    # A move that was renamed (a shared pose given the power's prefix, an awakening that had a plain pose) was
+    # photographed "before" under its old name: "before_names": {"regen_haymaker": "style_haymaker"}.
+    old_names = spec.get("before_names", {})
     for move in spec["moves"]:
         name = move[0] + ".png"
-        for key, label in (("before", spec["before"]), ("after", spec["after"]),
-                           ("first-old", spec["before"] + "-first"), ("first-new", spec["after"] + "-first")):
-            files[f"{key}/{name}"] = SHOTS + label + "/" + name
+        old = old_names.get(move[0], move[0]) + ".png"
+        for key, label, source in (("before", spec["before"], old), ("after", spec["after"], name),
+                                   ("first-old", spec["before"] + "-first", old), ("first-new", spec["after"] + "-first", name)):
+            files[f"{key}/{name}"] = SHOTS + label + "/" + source
     extra = spec.get("extra")
     if extra:
         for move in extra["moves"]:
@@ -123,7 +128,11 @@ show(saved === "after" || saved === "before" ? saved : "both");
     os.makedirs(out, exist_ok=True)
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(head.replace("{{TITLE}}", escape(spec["title"])) + body)
     json.dump(files, open(os.path.join(out, "files.json"), "w", encoding="utf-8"))
-    print(f"{os.path.join(out, 'index.html')}: {len(spec['moves'])} moves, {len(files)} strips; files map in files.json")
+    # What to pass as the artifact's `files`, absolute paths and all: publish it as it is.
+    publish = [{"as": "index.html", "path": os.path.abspath(os.path.join(out, "index.html"))}]
+    publish += [{"as": key, "path": os.path.abspath(os.path.join(ROOT, path))} for key, path in files.items()]
+    json.dump(publish, open(os.path.join(out, "publish.json"), "w", encoding="utf-8"))
+    print(f"{os.path.join(out, "index.html")}: {len(spec["moves"])} moves, {len(files)} strips; publish.json is the files list to publish")
     return 0
 
 

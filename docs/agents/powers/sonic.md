@@ -6,6 +6,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## How her body moves (December 2026, on the shared rig)
 
+- **Her awakening is `SONIC_AWAKEN`** (December 3, 2026): hunched with her hands over her ears as the world gets too
+  loud, shaking harder as it builds, then thrown open, head back, by her first scream on `SonicMotion.AWAKENED`, the
+  intro's charge. Every move she makes is now on the rig.
+
 The second power reworked on the rig, after Quake (the animation skill's fast path).
 
 - **`sonic/SonicMotion`** holds her 18 bodies as `motion/Beats`, in four families that share a shape and differ in

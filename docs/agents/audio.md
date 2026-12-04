@@ -264,7 +264,13 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   OUT.wav OUT.ogg`. libsndfile's Vorbis encoder overflows its stack (0xC00000FD) on one big write, so the script writes
   in 4096-frame blocks. Their music is never remixed, only peak-limited. The Last Day film's song is
   `story/story_peter.ogg`, played by `client/sound/FinaleMusic` (fades in over 3 s, out over 2 s, on the music channel,
-  keeping vanilla's music away). It was turned up with `--normalize` (one gain to a 0.95 peak, +6.6 dB) because it
+  keeping vanilla's music away). Over Ted's shot the user's `ted-explodes.m4a` (`story/story_ted.ogg`, 11.7 s,
+  `--normalize --peak 0.9`, about -12 dBFS) plays as `FinaleMusic.TedTrack`: in over 2 s from `Finale.TED`, out over
+  2.25 s from `Finale.DETONATE` (`tedLevel`, from the film's clock `LastDayCinematic.clock()`), at most `TED_PEAK` (0.7),
+  with the song dipped only to `DUCK` (0.55) under it, so the two blend (the first cut, at full volume with the song
+  down to a quarter over 1 s fades, was "a bit" loud and didn't blend). It arrived with an even level all through (no climax to line up), so it follows the shot. **Never `SoundManager.play` from inside a
+  tickable sound's `tick()`:** the engine is walking its list of ticking sounds and the new one joins it mid-walk
+  (ConcurrentModificationException in `SoundEngine.tickNonPaused`, a game crash). Queue it with `mc.tell` (`FinaleMusic.cueTed`). It was turned up with `--normalize` (one gain to a 0.95 peak, +6.6 dB) because it
   arrived peaking at 0.45. While the film plays, every other sound stops (`IntroDirector`, PROLOGUE_FINALE) and stays
   out (`LastDayCinematic.hush`, a `PlaySoundEvent` filter that lets through only the song and the film's own `ui`
   sounds): the user wanted no screaming and a silent explosion under the song. The film's start stops every sound

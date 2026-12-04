@@ -11,7 +11,8 @@ import net.minecraft.network.chat.TextColor;
 /**
  * The story's narration for awakenings and trips into the past: where you are and what is happening (a caption), and what
  * to do now (an instruction). Both go to chat, once each, so nothing is laid over the scene: a caption is one line with
- * its subtitle in grey after it; an instruction is a line starting {@code »}, written only when it changes.
+ * its subtitle in grey after it; an instruction is a bold line starting {@code »}, written only when it changes. The Last
+ * Day writes only instructions: the user found its captions, narration and other people's lines "way too many".
  */
 public final class TimeIntroCaption {
     private static final TextColor CAPTION = TextColor.fromRgb(0xF5EADC), SUBTITLE = TextColor.fromRgb(0xA9A6A0),
@@ -72,7 +73,7 @@ public final class TimeIntroCaption {
         lastHint = plain;
         lastStoryAt = Minecraft.getInstance().gui.getGuiTicks();
         Minecraft.getInstance().gui.getChat().addMessage(Component.literal("» ").append(text)
-                .withStyle(Style.EMPTY.withColor(INSTRUCTION)));
+                .withStyle(Style.EMPTY.withColor(INSTRUCTION).withBold(true)));
     }
 
     /** The current instruction is done with: the next one is written even if it reads the same. */

@@ -106,7 +106,6 @@ final class LastDayWave {
             } else if (p.getForcedPose() == Pose.SLEEPING && up.add(p.getUUID())) {
                 // Up again (on the very tick, or the first one after it if the day jumped).
                 p.setForcedPose(null);
-                p.sendSystemMessage(Component.translatable("prologue.heroesevolved.come_to").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             }
         }
     }
@@ -123,7 +122,6 @@ final class LastDayWave {
         PacketDistributor.sendToPlayer(p, new DazePayload(PrologueTimeline.DAZE, true, PrologueTimeline.BLACKOUT));
         PacketDistributor.sendToPlayer(p, new CameraShakePayload(0.9F, 34));
         ScreenTintPayload.send(p, 0xF0FFF6E8, 18, ScreenTintPayload.Style.FLASH);
-        p.sendSystemMessage(Component.translatable("prologue.heroesevolved.wave").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 
     /**

@@ -31,11 +31,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -110,18 +107,21 @@ public final class AvenueService {
             {-28.5, 60.5}, {36.5, 36.5}, {-40.5, 36.5}, {2.5, 20.5}, {5.5, 4.5}, {24.5, 4.5},
             {-20.5, 4.5}, {68.5, 52.5}, {-60.5, 68.5}, {1.5, -12.5}, {6.5, -27.5}, {-30.5, -27.5},
             {40.5, -27.5}, {2.5, -44.5}, {5.5, -59.5}, {-44.5, -59.5}, {52.5, -59.5}, {-60.5, 20.5}};
-    private static final VillagerType[] LOOKS = {VillagerType.PLAINS, VillagerType.TAIGA, VillagerType.SAVANNA,
-            VillagerType.DESERT, VillagerType.SNOW, VillagerType.JUNGLE, VillagerType.SWAMP};
+    /**
+     * Each of the twenty-four's look ({@code CivilianEntity}): odd looks are women's and even men's, with the names; the
+     * old ones (Old Walt, Grandpa Leo, Mrs. Okafor, Mr. Abernathy) in older looks.
+     */
+    private static final int[] LOOKS = {1, 6, 17, 12, 7, 24, 11, 16, 38, 15, 19, 18, 21, 10, 23, 28, 25, 30, 29, 36, 31, 32, 35, 2};
     private static final String[] FOLLOW_LINES = {
             "I'll follow you. Go!", "Where are we going? ...OK. I'm right behind you.",
             "Is that man glowing? Yes. Yes, I'm coming.", "Bennet? From the paper company? Lead the way."};
 
     static final class Citizen {
         final String name;
-        final Villager body;
+        final CivilianEntity body;
         final boolean child;
         boolean following, sent, safe;
-        Citizen(String name, Villager body, boolean child) { this.name = name; this.body = body; this.child = child; }
+        Citizen(String name, CivilianEntity body, boolean child) { this.name = name; this.body = body; this.child = child; }
     }
 
     static final class Run {
@@ -129,7 +129,7 @@ public final class AvenueService {
         final List<Citizen> citizens = new ArrayList<>();
         final List<String> safe = new ArrayList<>();
         final Set<UUID> knockedOut = new HashSet<>(), burned = new HashSet<>(), warned = new HashSet<>();
-        Villager bennet, mara, ivo, sprague;
+        net.minecraft.world.entity.Mob bennet, mara, ivo, sprague;
         SylarEntity gray;
         int ticks, turns, lastTurn = -TURN_COOLDOWN, staggeredUntil, goneAt = -1, nextHelper = HELPER_FIRST;
         double lastGrayZ = GRAY_START.z;
@@ -258,13 +258,13 @@ public final class AvenueService {
         stale.forEach(Entity::discard);
         buildShelter(city);
         for (int i = 0; i < CITIZENS; i++) {
-            Villager body = person(city, SPOTS[i][0], SPOTS[i][1], 180, NAMES.get(i), i, CHILDREN.contains(i));
+            CivilianEntity body = person(city, SPOTS[i][0], SPOTS[i][1], 180, NAMES.get(i), LOOKS[i], CHILDREN.contains(i));
             if (body != null) next.citizens.add(new Citizen(NAMES.get(i), body, CHILDREN.contains(i)));
         }
-        next.bennet = person(city, 1.5, 88.3, 180, "Noah Bennet", 0, false);
-        next.mara = person(city, 6.5, 87.5, 180, "Mara, the Cartographer", 2, false);
-        next.ivo = person(city, 6.5, 85.5, 180, "Ivo, the Relay Keeper", 1, false);
-        next.sprague = person(city, SPRAGUE.x, SPRAGUE.z, 0, "Ted Sprague", 0, false);
+        next.bennet = actor(city, StoryActorEntity.Role.NOAH, 1.5, 88.3, 180, StoryActorEntity.Pose.IDLE);
+        next.mara = person(city, 6.5, 87.5, 180, "Mara, the Cartographer", 3, false);
+        next.ivo = person(city, 6.5, 85.5, 180, "Ivo, the Relay Keeper", 14, false);
+        next.sprague = actor(city, StoryActorEntity.Role.TED, SPRAGUE.x, SPRAGUE.z, 0, StoryActorEntity.Pose.GLOW);
         if (next.sprague != null) next.sprague.addEffect(new MobEffectInstance(MobEffects.GLOWING, -1, 0, false, false));
         SylarEntity gray = ModEntities.SYLAR.get().create(city);
         if (gray != null) {
@@ -276,22 +276,27 @@ public final class AvenueService {
         }
     }
 
-    private static Villager person(ServerLevel city, double x, double z, float yaw, String name, int look, boolean child) {
-        Villager villager = com.jayptucker.heroesevolved.village.Villagers.actor(city);
-        if (villager == null) return null;
-        villager.moveTo(x, 64, z, yaw, 0);
-        villager.setYHeadRot(yaw);
-        villager.setVillagerData(villager.getVillagerData().setType(LOOKS[look % LOOKS.length])
-                .setProfession(VillagerProfession.NONE));
-        if (child) villager.setBaby(true);
-        villager.setCustomName(Component.literal(name));
-        villager.setCustomNameVisible(true);
-        villager.setInvulnerable(true);
-        villager.setNoAi(true); // Standing still, staring north at the glow, until someone comes for them.
-        villager.setSilent(true);
-        villager.setPersistenceRequired();
-        villager.addTag(TAG);
-        return city.addFreshEntity(villager) ? villager : null;
+    /** One of the avenue's people: a person, never a villager. */
+    private static CivilianEntity person(ServerLevel city, double x, double z, float yaw, String name, int look, boolean child) {
+        CivilianEntity person = CivilianEntity.create(city, look);
+        if (person == null) return null;
+        person.moveTo(x, 64, z, yaw, 0);
+        person.setYHeadRot(yaw);
+        person.child(child);
+        person.setCustomName(Component.literal(name));
+        person.setCustomNameVisible(true);
+        person.setNoAi(true); // Standing still, staring north at the glow, until someone comes for them.
+        person.addTag(TAG);
+        return city.addFreshEntity(person) ? person : null;
+    }
+
+    /** Noah Bennet at the door, Ted Sprague glowing up the avenue: the story's own people, as the Last Day draws them. */
+    private static StoryActorEntity actor(ServerLevel city, StoryActorEntity.Role role, double x, double z, float yaw, StoryActorEntity.Pose pose) {
+        StoryActorEntity actor = StoryActorEntity.spawn(city, role, new Vec3(x, 64, z), yaw, TAG);
+        if (actor == null) return null;
+        actor.pose(pose);
+        actor.setCustomNameVisible(true);
+        return actor;
     }
 
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
@@ -367,7 +372,7 @@ public final class AvenueService {
         List<ServerPlayer> runners = runners(server, current);
         Vec3 door = Vec3.atBottomCenterOf(DOOR);
         for (Citizen citizen : current.citizens) {
-            Villager body = citizen.body;
+            CivilianEntity body = citizen.body;
             if (citizen.safe || !body.isAlive()) continue;
             if (inShelter(body.position())) { shelter(server, current, citizen); continue; }
             if (EntityCarryService.isBeingCarried(body)) { citizen.following = true; continue; }
@@ -377,12 +382,12 @@ public final class AvenueService {
                     .filter(player -> player.distanceToSqr(body) <= 24 * 24)
                     .min(Comparator.comparingDouble(player -> player.distanceToSqr(body))).orElse(null);
             if (guide != null) {
-                body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(guide, FOLLOW_SPEED, 1));
+                body.walk(guide.position(), FOLLOW_SPEED, 1);
             } else if (citizen.sent || body.position().distanceToSqr(door) <= 40 * 40) {
                 // Close enough to see the door: they make for it on their own.
-                body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(DOOR, DOOR_SPEED, 0));
+                body.walk(DOOR, DOOR_SPEED, 0);
             } else {
-                body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+                body.stopWalking();
             }
         }
     }
@@ -473,7 +478,7 @@ public final class AvenueService {
     }
 
     private static void helper(MinecraftServer server, Run current) {
-        Villager caller = current.maraNext ? current.mara : current.ivo;
+        net.minecraft.world.entity.Mob caller = current.maraNext ? current.mara : current.ivo;
         current.maraNext = !current.maraNext;
         if (caller == null) return;
         Vec3 door = Vec3.atBottomCenterOf(DOOR);
@@ -714,7 +719,7 @@ public final class AvenueService {
         player.sendSystemMessage(Component.literal(message).withStyle(colour));
     }
 
-    static List<Villager> citizens() { return run == null ? List.of() : run.citizens.stream().filter(c -> !c.safe).map(c -> c.body).toList(); }
+    static List<CivilianEntity> citizens() { return run == null ? List.of() : run.citizens.stream().filter(c -> !c.safe).map(c -> c.body).toList(); }
     static int safeCount() { return run == null ? 0 : run.safe.size(); }
     static SylarEntity gray() { return run == null ? null : run.gray; }
     static boolean grayTurned() { return run != null && run.grayTurned; }

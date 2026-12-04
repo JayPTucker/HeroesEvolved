@@ -25,78 +25,124 @@ Read before you start:
 - [references/rig.md](references/rig.md) before writing any pose code. It has how the vanilla model really works, the
   tested maths for bending at the waist, and the traps (one library call is wrong, some angles leak between players).
 - [references/power-movement.md](references/power-movement.md) for how each power should move.
+- [references/shapes.md](references/shapes.md): proven numbers for every kind of move. Start every shape there.
 - The power's own notes in `docs/agents/powers/`, and [fighting-styles.md](../../../docs/agents/fighting-styles.md) for
   anything that fights.
 - [docs/agents/previews.md](../../../docs/agents/previews.md) before photographing.
 
 ## The fast path for reworking a power (read this first)
 
-Quake, the pilot, cost about three times what the next power should, mostly in re-deriving things now written down.
-Sonic, the second, took the same steps at about half the cost. Follow this order and read nothing else unless a step
-sends you there. Every tool below exists; don't write throwaway scripts for these jobs.
+**Follow these steps exactly, in order, and decide with the rules written here, not by taste.** They were written so
+that a run at any effort level makes the same choices and ends in the same place; every rule below was a judgment call
+once and cost a redo. Read nothing else unless a step sends you there. Every tool named here exists; don't write
+throwaway scripts for these jobs. Quake (the pilot) cost about three times what a power should; Regeneration, the first
+done in one pass on this path, is the cost to expect.
 
-1. **Start the "before" strips first, in the background, before reading code:**
-   `sh tools/motion-strips.sh <power>-before PREFIX [PREFIX...]` shoots every gesture with those prefixes standing and
-   in first person (about 5 minutes). Read while it runs. Don't edit `PowerArmPoses` or `FirstPersonArmGeometry` until
-   its first-person pass has compiled (its log shows `compileJava` a second time).
-2. **Find everything in one go.** `py -3 tools/pose-audit.py PREFIX` lists the gestures;
-   `grep -rn "ArmPose.PREFIX_" src/main/java --include=*.java | grep -v "client/\|motion/"` lists every place that shows
-   one, with its duration. In that list look for: **other powers borrowing a gesture** (Crush borrowed Quake's clench,
-   Pyro's Hearth finisher borrows Flight's clap: reuse the body if it suits both, or give the borrower its own),
-   `effects/ArmPoseActions` (replaces a gesture after the move), **effects that start at the body**
-   (`grep -n "Geometry\.\(hand\|palm\|mouth\)"` in the power's package: each must use `BodyAnchors`) and **the
-   renderer that already turns the body** (`FightingStylePoseRenderer` for skids and styles, `FlightPoseRenderer` in
-   flight): leave what it does well and bend inside it.
-3. **Get the server's tick for each hit** from those call sites. Almost every move acts on the press, so nothing winds
-   up; check each old arm pose for a raise *before* the hit (Shatter Note snapped three ticks late, Lightning Throw two).
-4. **Group the gestures into a few families** (Sonic's: the loud voice, the quiet head, the hand, the whole body) from
-   the power's row in [power-movement.md](references/power-movement.md), one base shape each. Reuse another power's
-   shape only when that row says it moves the same way; copy timings (`Beats`), not silhouettes.
-5. **Copy `sonic/SonicMotion`** (the smallest complete example; `quake/QuakeMotion` is the biggest). One
-   `<Power>Motion` class: beat constants tied to the server's own timing constants, one `Beats` per gesture, a
-   `body(pose, age)` switch, waves from `Beats.wave` and `Beats.settled`; list the gestures in `Gestures.body`. In
-   `PowerArmPoses` and `FirstPersonArmGeometry` replace each `smooth(age / n)` with `move(age, from, to, ease)` on
-   those constants; an instant move starts its arm move before 0 (`move(age, -.8F, ARRIVED, SNAP)`) so it is mostly
-   there on the press. Airborne gestures (flight, vaults, dives) get torso and head only: the legs are the fall's.
-6. **Check with arithmetic before any photo:** legs have no knees (hips stay midway in a lunge); crouching halves the
-   fold, stance and hips; **an arm raised to the front spreads with `yRot`, never `zRot`** (Quake's shell and Sonic's
-   Crescendo both "spread" with z and never opened); and every first-person pose, old and new, goes through
-   `py -3 tools/first-person-aim.py --file poses.txt` (fist in view, within about 20° of straight ahead, no roll;
-   a clap's fists must end nearer the middle than they start). That one file caught every crooked hand in Sonic.
-7. **On the server, show the gesture before sending its effect,** and redraw any effect that sits on a limb every
-   tick (`QuakeFractures`).
-8. **Photograph after:** `sh tools/motion-strips.sh <power>-after PREFIX...`, plus
-   `... <power>-long PREFIX_HELD -- -Pticks=60 -Pages=-1,2,5,8,12,16,20,30,45,59.75,63` for charged or held moves and
-   `-- -Plook=crouch` for moves that reach the ground. Read 4 to 6 frames of each strip up close with
-   `java tools/strip-frames.java STRIP OUT 11 2 4 6`; open whole strips only to compare old and new.
-   `-Ptrace=GESTURE` prints frame-by-frame jumps if the report flags one.
-9. **Test once focused, once in full:** `-PtestPackages=motion,<package>` with
-   `tools/structure-gametest.init.gradle`, then the whole suite; chain them with the last photographs in one
-   background script. A focused run that fails to compile with "cannot find symbol ...GameTests" means the package's
-   tests borrow another package's helpers (`speed` borrows `radiation`'s): add that package too. A power that is drawn
-   only in the air also needs its own live preview (Flight: `tools/flight-preview.init.gradle`), because the strips
-   stand on the ground.
-10. **Show the user old and new on one page:** write a small spec and run `py -3 tools/motion-page.py SPEC.json OUT`,
-    then publish `OUT/index.html` with the `files` map from `OUT/files.json`. Update "Where it stands", the power's
-    agent notes and player doc, and this list if a step cost more than it should have.
+Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prints it (`regeneration`, `telekinesis`),
+`<pkg>` its package (`regeneration`, `telekinesis`) and `<P>_` its gesture prefix (`REGEN_`, `KINETIC_`).
+
+1. **Shoot "before", in the background, before reading any code:**
+   `sh tools/motion-strips.sh <pkg>-before $(py -3 tools/pose-audit.py --strip-list <power>)`. That is every gesture
+   the power shows (its own, the shared poses it borrows, its awakening), standing and in first person, about 5
+   minutes. Read and design while it runs, but **run no patch and no `compileJava` until
+   `grep -c "=== first exit" build/motion-strips-<pkg>-before.log` prints 1**: the run compiles the code twice, and a
+   patch landing before the second compile photographs the new arms as "before" (step 7 repeats this gate).
+2. **List the job:** `py -3 tools/pose-audit.py --powers <power>`. Every line under "arms only" and "whole body only",
+   and a "counter shows no gesture", is work; nothing else is. Then find where each is shown:
+   `grep -rn "ArmPose\.\(<P>_\|STYLE_\|ARMS_\|TWO_HANDS\|GROUND\|TEMPLE\|ONE_HAND\)" src/main/java --include=*.java | grep -v "client/\|motion/\|ability/ArmPose"`
+   (the duration is the last number on each line). Also open: the power's `*Style.java` (its fighting moves and
+   `onCounter`), its `*Finishers.java`, `*Ultimates.java`, its awakening's `Spec` and release in
+   `intro/PowerIntroService.java`, and its techniques (`expansion/ExpansionSkills.java`, `AdvancedTechniques.java`).
+3. **Get the server's tick for each move** from those call sites: almost everything acts on the key press (tick 0). Note
+   the few that land later (a constant like `LANCE_DELAY`, a finisher's `*_LAND`, an Ultimate's beat ages) and the
+   awakening's charge (its `Spec`'s first number). A finisher that shows a strike gesture should show it two ticks
+   before its land tick, not on its swing.
+4. **Decide what each leftover becomes, by this table:**
+
+   | Leftover | Do this |
+   | --- | --- |
+   | A shared pose **only this power shows** (the `--powers` line has no `*`) | Rename it to `<P>_NAME` in every file that names it (`patchkit.rename` over the files `grep -rlw STYLE_NAME src` lists), delete its `FightingStylePoseRenderer` case, and give it a body. **Renaming in place is enough:** its arm code stays in `fighting(...)` under the new name, and the shared dispatch lists carry the new name too (Telekinesis). Rename `STYLE_X_OFF` before `STYLE_X` |
+   | A shared pose **other powers show too** (`*`), used by a fighting move | A new `<P>_NAME` gesture whose arms reuse the shared ones: in `PowerArmPoses`, `case <P>_NAME -> fighting(model, ArmPose.STYLE_NAME, …same arguments…)`; in `FirstPersonArmGeometry.pose`, `if (pose == ArmPose.<P>_NAME) pose = ArmPose.STYLE_NAME;` at the top; the body is the power's own (Regeneration's `REGEN_HOOK`) |
+   | A plain shared pose (`ARMS_WIDE`, `ARMS_RAISED`, `TWO_HANDS`, `GROUND`, `TEMPLE`) at several call sites | **One new gesture per kind of move, not per call site** (Flight's eight became `FLIGHT_LAND`, `_CALL`, `_LIFT`, `_GATHER`). If one of the power's own gestures already is that move, use it (Double Palm is `QUAKE_RELEASE`) |
+   | The awakening (`Spec`'s pose) | A new `<P>_AWAKEN`: charge, release and aftermath on one `Beats`; an `AWAKENED` constant in `<Power>Motion` equal to the old charge length, which the `Spec` now reads (`new Spec(<Power>Motion.AWAKENED, …)`); add it to `Gestures.HELD` (the intro resends every 10 ticks). Read the release first: if it flies or teleports, only the charge stands |
+   | A counter showing no gesture | Show the power's own gesture that fits, with `pose(p, ArmPose.<P>_…, 6 to 10)` (Rebound: `QUAKE_PALM`; Too Slow: `SPEED_GUARD`; Payback: `REGEN_PAYBACK`) |
+   | A gesture another power borrows | Leave the borrower alone unless its row moves differently; then give the borrower its own (`KINETIC_CLENCH`) |
+   | A whole-body turn that already reads well (Superspeed's skids) | Leave it, and add it to `WHOLE_BY_DESIGN` in `tools/pose-audit.py` with the reason in the power's notes |
+
+   New gestures go at the end of `ArmPose` with a one-line doc comment each; bump the protocol string in
+   `network/ModPayloads` once.
+5. **Group the gestures into three to five families** from the power's row in
+   [power-movement.md](references/power-movement.md) (Regeneration: the wound, the giving hand, daring it, the brawler),
+   and **take every shape from [shapes.md](references/shapes.md):** find the row for the kind of move and copy its
+   numbers; vary them only toward what the power's row says (heavier: more fold and lower hips; quieter: smaller).
+6. **Write `<pkg>/<Power>Motion.java` by copying `regeneration/RegenMotion`** (the newest, plainest example): a class
+   comment naming the families; public beat constants (in ticks) tied to the server's own constants where they exist;
+   one `Beats` per gesture; `body(pose, age)` switch; held moves breathe with `Beats.wave(...) * Beats.settled(...)`.
+   List the gestures in `motion/Gestures.body` (one `case …, … -> <Power>Motion.body(pose, age);`).
+7. **Gate: `grep -c "=== first exit" build/motion-strips-<pkg>-before.log` must print 1 first.** Then **make every
+   other edit in one patch script** written with the Write tool and run with `py -3` (never a heredoc), on
+   `tools/patchkit.py` (its docstring has the template): `ArmPose`, `ModPayloads`, `Gestures`, the arm method in
+   `PowerArmPoses` (each `smooth(age / n)` becomes `move(age, from, to, Ease.…)` on the beat constants; an instant move
+   starts its arm at −0.8), `FirstPersonArmGeometry` the same way, the call sites, the `Spec`. Anchor each edit on a
+   method signature or comment; a line like `float side = …` repeats and is refused. Then
+   `./gradlew compileJava -q` and `py -3 tools/pose-audit.py --check`.
+8. **Check before photographing:** arms raised to the front spread with **`yRot`**, never `zRot` (this exact trap hit
+   Quake's shell, Sonic's Crescendo and Regeneration's Payback); fists meant to reach the ground use the fold and stance
+   in shapes.md; first-person poses go through `py -3 tools/first-person-aim.py --file poses.txt`; hands leaving the
+   first-person view use shapes.md's "gone" rows. On the server, show the gesture before sending its effect.
+9. **Shoot "after" and look at all of it:**
+   `sh tools/motion-strips.sh <pkg>-after <P>_` (plus any renamed or new names without the prefix), then
+   `sh tools/motion-strips.sh <pkg>-long <P>_AWAKEN -- -Pticks=<A+30> -Pages=-1,<.15A>,<.4A>,<.7A>,<A-4>,<A+.75>,<A+2>,<A+3.5>,<A+8>,<A+16>,<A+28>`
+   with `A` = `AWAKENED` (and the same for any held move), and `MOTION_ONLY=standing … -- -Plook=crouch` for moves that
+   reach the ground. Make sheets with
+   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\motion-sheets.ps1 -Label <pkg>-after` (and
+   `-Label <pkg>-after-first`) and **read every sheet**. For each strip check, in this order: the hips move before the
+   arm; the feet touch the ground in every standing frame; arms that should open, open; nothing passes through the head
+   or chest; the last frame matches standing (it blends back); in first person, no hand fills the middle and no sliver
+   sits at an edge. Fix, reshoot only what changed (`… <pkg>-fix NAME NAME`), and look again.
+10. **Test:** `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle -PtestPackages=motion,<pkg>`
+    (add any package its tests borrow from if it fails to compile), then in the background the whole suite and checks:
+    `./gradlew build runGameTestServer --init-script tools/rewind-gametest.init.gradle`, `py -3 tools/pose-audit.py --check`,
+    `py -3 tools/balance.py --check`, `py -3 tools/verify-skill-content.py`. A power drawn only in the air also needs
+    its own live preview (Flight's `tools/flight-preview.init.gradle`). **One failure in another package:** re-run the
+    whole suite once (`./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`) before looking;
+    [testing.md](../../../docs/agents/testing.md) lists the known flaky tests (`hisneighboursscreamandrun` is one).
+11. **Show the user old and new on one page:** write `SPEC.json` (see `tools/motion-page.py`'s docstring) with every
+    move, a one-line "what it does now" each, and `"before_names"` for every renamed move (new name to the old one it
+    was photographed under, the awakening to its old plain pose); copy any reshot strip (`<pkg>-fix`) over the one in
+    `<pkg>-after` or `<pkg>-after-first` first; run `py -3 tools/motion-page.py SPEC.json OUT`; publish with the
+    artifact tool's `files` set to the contents of `OUT/publish.json` (every path is already absolute) and a title.
+    Run the sheet tool on its own, never piped to `Select-Object -First`, which stops it part way.
+12. **Done means `py -3 tools/pose-audit.py --done <power>` prints DONE** and every box below is ticked. Then update, in
+    the same change: the power's agent notes (a "How her body moves" section above "Reusable patterns": the class, the
+    families, the beat constants, what was renamed, what the counter and awakening do now, anything that read wrong
+    and why); "Where it stands" below (counts from `py -3 tools/pose-audit.py`); the "Finished on the rig" line in
+    power-movement.md; shapes.md if a new kind of move was added; and this list if a step cost more than it should have.
 
 ## Where it stands (update this when it changes)
 
-`py -3 tools/pose-audit.py` prints today's numbers; `py -3 tools/pose-audit.py QUAKE_` lists one group. **The shared rig
-was built on November 28, 2026, and Quake, the pilot, was reworked on it the same week:** all 21 of her gestures bend
-the body (`quake/QuakeMotion`, the example to copy). **Sonic Resonance followed on December 1** (`sonic/SonicMotion`:
-18 gestures in four families, and the first anchor that isn't a shoulder, `BodyAnchors.neck`, for a voice that
-leaves the mouth), **then Superspeed and Flight** (`speed/SpeedMotion`, `flight/FlightMotion`: Flight bends inside
-`FlightPoseRenderer`'s flight pose, torso and head only; Superspeed's skids stay in `FightingStylePoseRenderer`).
+`py -3 tools/pose-audit.py` prints today's numbers, and `py -3 tools/pose-audit.py --powers` what is left, power by
+power. **The shared rig was built on November 28, 2026, and Quake, the pilot, was reworked on it the same week**
+(`quake/QuakeMotion`, the example to copy). **Sonic Resonance followed on December 1** (`sonic/SonicMotion`: four
+families, and the first anchor that isn't a shoulder, `BodyAnchors.neck`, for a voice that leaves the mouth), **then
+Superspeed and Flight** (`speed/SpeedMotion`, `flight/FlightMotion`: Flight bends inside `FlightPoseRenderer`'s flight
+pose, torso and head only; Superspeed's skids stay in `FightingStylePoseRenderer`), **then Regeneration**
+(`regeneration/RegenMotion`, December 3: the first done in one pass on the fast path) **and Telekinesis**
+(`telekinesis/KineticMotion`, December 3) **and Cryokinesis** (`cryo/CryoMotion`, December 3: holds that never
+breathe, a skater's stillness). **On December 3 all seven were
+finished:** every move each shows, awakening, finishers, Ultimates and counter included, is on the rig.
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **Quake's 21, Sonic's 18, Superspeed's 7 and Flight's 5 gestures bend the body on the rig;** `Gestures.body` gives
-  every other gesture `BodyPose.NONE`.
-- **155 of the 277 gestures (56%) still move only the arms,** and outside these four powers none bends the torso or moves
-  the head.
+- **124 gestures bend the body on the rig: Quake's 23, Regeneration's 22, Telekinesis's 21, Sonic's 19, Cryokinesis's 18,
+  Superspeed's 11 and Flight's 11;**
+  `Gestures.body`
+  gives every other gesture `BodyPose.NONE`.
+- **115 of the 296 gestures (39%) still move only the arms,** and outside these seven powers none bends the torso or moves
+  the head. Every other power's awakening is still a plain shared pose, and two fighting styles' counters show no
+  gesture at all (Invisibility, Vibe).
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
   casts.
 - **A lot of effort is drawn as trembling** (a sine on the arm) rather than as weight.
@@ -106,8 +152,11 @@ leaves the mouth), **then Superspeed and Flight** (`speed/SpeedMotion`, `flight/
 - **Even Pyrokinesis is mixed:** its firebending moves the whole body, but nine of its fifteen gestures (its casts)
   are arms only.
 
-**Next:** the user judges Quake's old and new strips, and only then the rest, one power at a time, in the user's order.
-Show them each power's strips before starting the next ([rig.md](references/rig.md), "Building the rig", has what the Quake pilot taught).
+**Next:** the user picks the next power. Quake and Superspeed are finished (December 3, 2026): every move uses her own body,
+her awakening and Pressure Palm's Double Palm, Recoil and Rebound included; Superspeed's flurry, slide, cross,
+counter and awakening likewise. Every other power's awakening still uses
+a plain shared pose (give each its own, held, as Quake's `QUAKE_AWAKEN`), and the shared `STYLE_` poses only tip
+the whole model.
 
 ## Who poses what
 
@@ -176,6 +225,9 @@ Starting numbers to tune by eye. Ticks are 1/20 of a second.
 Quiet powers use the small end. Their drama is stillness broken by one precise move, not a smaller version of a punch.
 
 ## How to build one
+
+For one new gesture (a new move added to a power that is already on the rig). Reworking a whole power is the fast path
+above. Either way, take the shape from [shapes.md](references/shapes.md) first.
 
 1. **See what it does today.** Find its gesture (`tools/pose-audit.py <PREFIX>`), every place that shows it, and its
    timing on the server. **Check `effects/ArmPoseActions` doesn't list the action:** that table is applied after the

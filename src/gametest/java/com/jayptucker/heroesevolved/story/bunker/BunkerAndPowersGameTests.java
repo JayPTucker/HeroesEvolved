@@ -244,7 +244,7 @@ public final class BunkerAndPowersGameTests {
                         "...and its nameplate says which");
             }
             com.jayptucker.heroesevolved.story.bunker.PodSleepers.present(overworld, data);
-            int bodies = overworld.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+            int bodies = overworld.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
                     new net.minecraft.world.phys.AABB(data.origin).inflate(30, 6, 80),
                     v -> v.getTags().contains(com.jayptucker.heroesevolved.story.bunker.PodSleepers.TAG)).size();
             long kept = java.util.stream.IntStream.range(0, com.jayptucker.heroesevolved.story.bunker.BunkerLayout.HALL_PODS)
@@ -254,10 +254,10 @@ public final class BunkerAndPowersGameTests {
                     .filter(i -> com.jayptucker.heroesevolved.story.bunker.PodSleepers.keeps(data.origin, i)).count();
             h.assertTrue(allKept == 7, "About half the hall's thirteen pods keep their sleeper: " + allKept);
             // No village event can see them, even with a bell right over the bunker.
-            overworld.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, new net.minecraft.world.phys.AABB(data.origin).inflate(30, 6, 80),
+            overworld.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(data.origin).inflate(30, 6, 80),
                     com.jayptucker.heroesevolved.village.Villagers::inStasis).forEach(body -> {
-                h.assertTrue(!com.jayptucker.heroesevolved.village.Villages.belongs(overworld, body.blockPosition(), body),
-                        "A body in a pod belongs to no village");
+                h.assertTrue(body instanceof com.jayptucker.heroesevolved.story.actor.CivilianEntity,
+                        "A body in a pod is one of Odessa's people, never a villager: " + body.getType());
                 h.assertTrue(!body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40)),
                         "...and no effect takes on it");
             });

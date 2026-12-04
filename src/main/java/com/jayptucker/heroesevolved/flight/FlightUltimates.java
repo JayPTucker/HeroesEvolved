@@ -115,7 +115,7 @@ public final class FlightUltimates {
             if (age == GRAB) {
                 hit(foe, 2);
                 Takedowns.flinch(foe);
-                pose(ArmPose.TWO_HANDS, LIFT - GRAB + 2);
+                pose(ArmPose.FLIGHT_LIFT, LIFT - GRAB + 2);
                 sound(foeCentre(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, .8F);
             }
             if (age >= GRAB) lift(rise(age, height));
@@ -132,7 +132,7 @@ public final class FlightUltimates {
             }
             // The uppercut: two ticks up and in, and the foe leaves.
             if (age > PUNCH - 2 && age <= PUNCH) {
-                if (age == PUNCH - 1) pose(ArmPose.STYLE_UPPERCUT, 14);
+                if (age == PUNCH - 1) pose(ArmPose.FLIGHT_UPPERCUT, 14);
                 float k0 = (age - 1 - (PUNCH - 2)) / 2F, k1 = (age - (PUNCH - 2)) / 2F;
                 glide(cocked.lerp(struck, k0), cocked.lerp(struck, k1));
             }
@@ -249,7 +249,7 @@ public final class FlightUltimates {
 
         @Override protected void open() {
             cue();
-            pose(ArmPose.ARMS_RAISED, 20);
+            pose(ArmPose.FLIGHT_LIFT, 20);
             cinema(cam().key(0, -3.2, 1.8, 1.6, 0, 0, 1.4).key(INTRO, -9, 5, 3, 0, 0, 4.5).until(INTRO));
             lifted.addAll(friends(RANGE));
             for (LivingEntity f : lifted) {

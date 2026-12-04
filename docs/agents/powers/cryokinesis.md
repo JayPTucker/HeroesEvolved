@@ -5,6 +5,32 @@ One art class (`client/effects/setpiece/CryoArt`), terrain freezing (`cryo/Terra
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How her body moves (December 3, 2026, on the shared rig)
+
+- **`cryo/CryoMotion`** bends all 18 of her gestures. She moves like a skater: a slow turn away, one long line
+  through, then **perfectly still on the last shape**. Her holds never breathe (no `Beats.wave` on a hold); only the
+  awakening shivers, and Ice Loom's shoulders turn with its weaving hands. Three families: the edge (jab, cross,
+  uppercut, a palm on the ice, the spin, the skate), forging in the hands (lance, sculpt, loom, weave, whiteout) and
+  closing the cold round something (prison, snap, shatter, guard, shelter, stars).
+- **Her fighting style's poses are her own:** `STYLE_UPPERCUT` and `STYLE_SPIN` were only hers and were renamed in
+  place to `CRYO_UPPERCUT` and `CRYO_SPIN` (arm code still in `PowerArmPoses.fighting`; the spin keeps its 360° turn
+  in `FightingStylePoseRenderer`). The shared jab and cross became `CRYO_JAB` / `CRYO_CROSS` (shared arms, her body);
+  the frost ring's palm on the ground became `CRYO_GROUND` with its own arms, since Force and Vibe still show
+  `STYLE_GROUND`. Cold Snap, her counter, now shows `CRYO_PRISON` instead of nothing.
+- **Timings come from the server:** the uppercut's spike and the shatter grow on the press, so their arms arrive on it
+  (`move(age, -.8F, …, SNAP)`; the uppercut used to dip first and rise 3.5 ticks late). The lance is thrown on
+  `CryoCombatSkills.LANCE_FORGED` (12), which `CryoMotion.THROWN` reads; the arm used to throw over ticks 11 to 15.
+- **Her awakening is `CRYO_AWAKEN`:** hunched and hugging herself, shivering harder until `CryoMotion.AWAKENED` (60,
+  the intro's charge), then thrown open with the arms flung low and wide, and frozen there. The intro's release shows
+  the same held gesture so it carries on.
+- **Read wrong first (before photos):** Whiteout, Star Field, Shatter and Sculpt spread arms raised to the front with
+  `zRot`, which only spins them; they now open with `yRot` (shapes.md's "flung wide, raised to the front").
+- **Read wrong in the photos:** with the body folded 62° and turned 30°, an off arm that belongs to the torso ("thrown
+  back", `xRot` .6, or hanging, 0) is carried round and up behind her back; at −.45 it rose by her head. Both palms
+  now go on the ice, both arms `aim`ed (`aim(1, 1)`), so the turn doesn't carry them. The awakening's first-person
+  fling crossed the view as a sliver at the edges for a frame even with its height eased; the hands now stay at
+  `height` −1.05, pitch −65 the whole way out and only spread.
+
 ## Reusable patterns from terrain freezing
 
 Cold hits freeze the terrain they land on (`cryo/TerrainFrost`, art in `CryoArt.terrainFrost`): Ice Blast, Crystal

@@ -18,8 +18,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerData;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,12 +30,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The people of Odessa, run back. Every villager in the vision is followed from the moment the visitor
+ * The people of Odessa, run back. Every one of them ({@code CivilianEntity}) in the vision is followed from the moment the visitor
  * arrives. When time stops they hold where they are, mid-stride, and while it runs back they run back too,
  * along the very paths they took, with violet trails behind them the way Rewrite the Moment draws a path
  * through time: in step with the wave while it goes home, then all the way back past the sirens to where
  * they stood talking, browsing and walking before anyone screamed or ran. Those the dust had taken come
- * back out of it as it passes them. The real villagers are hidden meanwhile and stand-ins drawn in their
+ * back out of it as it passes them. The real ones are hidden meanwhile and stand-ins drawn in their
  * place, on this client only.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -49,11 +48,12 @@ final class CrowdRewind {
     private static final class Track {
         final float[] samples = new float[MOST * 5];
         int first = -1, last = -1;
-        VillagerData data;
-        Villager puppet;
+        int look = -1;
+        float scale = 1;
+        CivilianEntity puppet;
         float lastX, lastZ;
 
-        void record(int tick, Villager v) {
+        void record(int tick, CivilianEntity v) {
             if (tick < 0 || tick >= MOST) return;
             if (first < 0) first = tick;
             // Fill any gap (out of sight for a moment) with where they were last seen.
@@ -62,7 +62,8 @@ final class CrowdRewind {
             samples[i] = (float) v.getX(); samples[i + 1] = (float) v.getY(); samples[i + 2] = (float) v.getZ();
             samples[i + 3] = v.yBodyRot; samples[i + 4] = v.yHeadRot;
             last = tick;
-            data = v.getVillagerData();
+            look = v.look();
+            scale = v.getScale();
         }
 
         boolean present(float clock) { return first >= 0 && clock >= first && clock <= last + 0.5F; }
@@ -82,7 +83,7 @@ final class CrowdRewind {
     }
 
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
-    /** True while the stand-ins are being drawn, so hiding the real villagers doesn't hide them too. */
+    /** True while the stand-ins are being drawn, so hiding the real people doesn't hide them too. */
     private static boolean drawing;
 
     private CrowdRewind() {}
@@ -96,7 +97,7 @@ final class CrowdRewind {
         if (!running() || IntroScene.stopped() || mc.level == null) return;
         int tick = (int) (mc.level.getGameTime() - IntroScene.arrival);
         for (Entity e : mc.level.entitiesForRendering())
-            if (e instanceof Villager v) TRACKS.computeIfAbsent(v.getId(), id -> new Track()).record(tick, v);
+            if (e instanceof CivilianEntity v) TRACKS.computeIfAbsent(v.getId(), id -> new Track()).record(tick, v);
     }
 
     /**
@@ -111,9 +112,9 @@ final class CrowdRewind {
         return det - k * (det - BEFORE_PANIC);
     }
 
-    /** Hides the real villagers once time has stopped: their stand-ins are drawn instead. */
+    /** Hides the real people once time has stopped: their stand-ins are drawn instead. */
     @SubscribeEvent public static void hide(RenderLivingEvent.Pre<?, ?> event) {
-        if (!drawing && event.getEntity() instanceof Villager && running() && IntroScene.stopped() && !TRACKS.isEmpty()) event.setCanceled(true);
+        if (!drawing && event.getEntity() instanceof CivilianEntity && running() && IntroScene.stopped() && !TRACKS.isEmpty()) event.setCanceled(true);
     }
 
     /** Each client tick while stopped: the stand-ins' legs move as fast as they are carried. */
@@ -143,11 +144,12 @@ final class CrowdRewind {
             double dx = p[0] - camera.x, dy = p[1] - camera.y, dz = p[2] - camera.z;
             if (dx * dx + dy * dy + dz * dz > 128 * 128) continue;
             if (track.puppet == null) {
-                track.puppet = new Villager(EntityType.VILLAGER, mc.level);
-                if (track.data != null) track.puppet.setVillagerData(track.data);
+                track.puppet = new CivilianEntity(com.jayptucker.heroesevolved.registry.ModEntities.CIVILIAN.get(), mc.level);
+                if (track.look >= 0) track.puppet.look(track.look);
+                track.puppet.child(track.scale < 0.9F);
                 track.lastX = p[0]; track.lastZ = p[2];
             }
-            Villager v = track.puppet;
+            CivilianEntity v = track.puppet;
             v.setPos(p[0], p[1], p[2]);
             v.xo = p[0]; v.yo = p[1]; v.zo = p[2];
             v.setYRot(p[3]); v.yRotO = p[3];

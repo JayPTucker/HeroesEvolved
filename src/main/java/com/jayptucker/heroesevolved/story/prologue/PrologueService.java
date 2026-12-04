@@ -247,18 +247,14 @@ public final class PrologueService {
         Member member = run == null ? null : run.members.get(player.getUUID());
         if (member == null || run.phase != Phase.APARTMENT || member.ready) return;
         if (!Apartments.inLobby(player.position())) {
-            player.sendSystemMessage(Component.translatable("prologue.heroesevolved.ready_downstairs").withStyle(ChatFormatting.GRAY));
+            player.displayClientMessage(Component.translatable("prologue.heroesevolved.ready_downstairs"), true);
             return;
         }
         member.ready = true;
         if (run.firstReady < 0) run.firstReady = run.age;
         long waiting = run.members.values().stream().filter(m -> !m.ready).count();
         if (waiting == 0) return;   // Everyone: the doors simply open on the next tick.
-        player.sendSystemMessage(Component.translatable("prologue.heroesevolved.wait_for_friends", waiting).withStyle(ChatFormatting.GOLD));
-        // The others hear who is waiting on them.
-        Component word = Component.translatable("prologue.heroesevolved.is_ready", player.getGameProfile().getName(),
-                run.members.size() - waiting, run.members.size()).withStyle(ChatFormatting.GRAY);
-        forEach(player.getServer(), run, (other, m) -> { if (other != player) other.sendSystemMessage(word); });
+        player.sendSystemMessage(guide(Component.translatable("prologue.heroesevolved.wait_for_friends", waiting)));
     }
 
     /** Whether a member may break this block: only the rubble the fight brought down on someone. */
@@ -315,7 +311,7 @@ public final class PrologueService {
         }
         LastDayRescue.Victim buried = run.rescue.near(near, 2.5, LastDayRescue.State.PINNED);
         if (buried == null) return false;
-        player.sendSystemMessage(Component.translatable("prologue.heroesevolved.dig_first", buried.shortName()).withStyle(ChatFormatting.GRAY));
+        player.displayClientMessage(Component.translatable("prologue.heroesevolved.dig_first", buried.shortName()), true);
         return true;
     }
 
@@ -343,8 +339,6 @@ public final class PrologueService {
     public static void goWithout(ServerPlayer player) {
         Member member = run == null ? null : run.members.get(player.getUUID());
         if (member == null || run.phase != Phase.APARTMENT || !member.ready || !run.voteOffered) return;
-        Component word = Component.translatable("prologue.heroesevolved.went_without", player.getGameProfile().getName()).withStyle(ChatFormatting.GRAY);
-        forEach(player.getServer(), run, (p, m) -> p.sendSystemMessage(word));
         evening(player.getServer(), city(player.getServer()), run, true);
     }
 
@@ -354,8 +348,15 @@ public final class PrologueService {
                 .withColor(ChatFormatting.GREEN).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lastday ready"))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("prologue.heroesevolved.ready_hover"))));
-        return Component.translatable(alone ? "prologue.heroesevolved.lobby_alone" : "prologue.heroesevolved.lobby", button)
-                .withStyle(ChatFormatting.GOLD);
+        return guide(Component.translatable(alone ? "prologue.heroesevolved.lobby_alone" : "prologue.heroesevolved.lobby", button));
+    }
+
+    /**
+     * A line of the story's guidance in chat: bold, after {@code »}, in the instruction colour the client's own lines use
+     * ({@code gui/TimeIntroCaption}). The day writes nothing else to chat: no narration, no one else's words.
+     */
+    static Component guide(Component text) {
+        return Component.literal("» ").append(text).withStyle(style -> style.withColor(0xFFE3A8).withBold(true));
     }
 
     /** The vote to go on without whoever hasn't readied. */
@@ -364,7 +365,7 @@ public final class PrologueService {
                 .withColor(ChatFormatting.YELLOW).withBold(true)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lastday go"))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("prologue.heroesevolved.go_hover"))));
-        return Component.translatable("prologue.heroesevolved.vote", waiting, button).withStyle(ChatFormatting.GRAY);
+        return guide(Component.translatable("prologue.heroesevolved.vote", waiting, button));
     }
 
     /** Whether a hand can open or shut this: a wooden door or a fence gate (iron needs power; the vault is iron). */
@@ -422,7 +423,7 @@ public final class PrologueService {
         if (!front) return false;
         long waiting = run.members.values().stream().filter(m -> !m.ready).count();
         if (!member.ready) player.sendSystemMessage(readyPrompt(run.members.size() == 1));
-        else player.sendSystemMessage(Component.translatable("prologue.heroesevolved.front_locked", waiting).withStyle(ChatFormatting.GRAY));
+        else player.displayClientMessage(Component.translatable("prologue.heroesevolved.front_locked", waiting), true);
         return true;
     }
 
@@ -456,11 +457,7 @@ public final class PrologueService {
             // Late: the others are already out, so the door is open and the evening has begun.
             member.ready = true;
             cue(player, TimeIntroPayload.PROLOGUE_EVENING);
-            player.sendSystemMessage(Component.translatable("prologue.heroesevolved.wake_late", Apartments.number(member.unit)).withStyle(ChatFormatting.GOLD));
-            return;
         }
-        player.sendSystemMessage(Component.translatable("prologue.heroesevolved.wake", Apartments.number(member.unit))
-                .withStyle(ChatFormatting.GOLD));
     }
 
     // ------------------------------------------------------------------
@@ -476,6 +473,7 @@ public final class PrologueService {
         if (cityData.ready()) LastDayData.get(city).build(city);
         holdWaiting(server, cityData);
         if (run == null) {
+            silenced = Set.of();
             if (!WAITING.isEmpty() && cityData.ready() && !TimeIntroService.sceneRunning() && !AvenueService.running()) {
                 start(server, city);
                 if (podsNext && run != null) skipTo(server, "pods", 0);
@@ -518,7 +516,36 @@ public final class PrologueService {
             case CINEMATIC -> cinematic(server, city, current);
             case PODS -> pods(server, city, current);
         }
+        silenced = run == current && (current.phase == Phase.CINEMATIC || current.phase == Phase.PODS)
+                ? Set.copyOf(current.members.keySet()) : Set.of();
+        FilmChunks.update(city, run == current ? filmWatchers(server, current) : List.of(), city.getGameTime());
     }
+
+    /**
+     * Whoever waits in the stasis hall for the film, and everyone once it plays: what they're sent is centred toward
+     * ground zero ({@link FilmChunks}), from the moment they're through the breach so the city round Ted is there by his
+     * shot.
+     */
+    private static List<ServerPlayer> filmWatchers(MinecraftServer server, Run current) {
+        if (current.phase != Phase.LIGHT && current.phase != Phase.CINEMATIC) return List.of();
+        BoundingBox hall = PastBunker.bounds(LastDayData.origin());
+        List<ServerPlayer> watching = new java.util.ArrayList<>();
+        forEach(server, current, (player, member) -> {
+            if (TimeIntroService.isCity(player.level()) && (current.phase == Phase.CINEMATIC || hall.isInside(player.blockPosition())))
+                watching.add(player);
+        });
+        return watching;
+    }
+
+    /**
+     * Everyone in the cutscene, from the film through the dark and the title until they wake in the bunker: they can't
+     * talk, by voice (their microphone is cut before Simple Radio or anyone can hear it, {@code MindVoice}) or in chat
+     * ({@code TimeIntroEvents}). Published once a tick, because the voice plugin asks from its own thread.
+     */
+    private static volatile Set<java.util.UUID> silenced = Set.of();
+
+    /** Whether {@code player} is in the Last Day's cutscene and can't talk. Safe from any thread. */
+    public static boolean silenced(java.util.UUID player) { return silenced.contains(player); }
 
     /** Keeps a member fed, unhurt and where they belong. */
     private static void care(ServerPlayer player) {
@@ -562,7 +589,7 @@ public final class PrologueService {
                 player.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
             } else if (!lobby && member.ready && current.age % 10 == 0) {
                 member.ready = member.prompted = false;
-                player.sendSystemMessage(Component.translatable("prologue.heroesevolved.unready").withStyle(ChatFormatting.GRAY));
+                player.displayClientMessage(Component.translatable("prologue.heroesevolved.unready"), true);
             } else if (!lobby && !member.ready) member.prompted = false;
             // The thread of light down the stairwell to the lobby, until they're there.
             if (current.age % 10 == 0) {
@@ -728,9 +755,10 @@ public final class PrologueService {
                 boolean there = Market.arrived(player.position()) || family != null && player.position().distanceToSqr(family.stage()) < 2.5 * 2.5;
                 if (!member.shopped && there) {
                     member.shopped = true;
-                    player.sendSystemMessage(Component.translatable("prologue.heroesevolved.groceries").withStyle(ChatFormatting.GOLD));
                     player.playNotifySound(SoundEvents.BUNDLE_INSERT, SoundSource.PLAYERS, 0.8F, 1);
                 }
+                // Inside the market: look round for what they came for.
+                if (Market.inside(player.position())) hint(player, member, TimeIntroPayload.PROLOGUE_MARKET);
                 current.guide.guide(city, player, !member.shopped || family != null && !family.talked ? street(goal) : null);
             });
         }
@@ -1097,7 +1125,7 @@ public final class PrologueService {
             current.agents.forEach(Entity::discard);
             current.agents.clear();
             // Those the players carried down stay below (into the pods, after the players have theirs).
-            List<net.minecraft.world.entity.npc.Villager> saved = current.rescue != null ? current.rescue.takeSaved() : List.of();
+            List<com.jayptucker.heroesevolved.story.actor.CivilianEntity> saved = current.rescue != null ? current.rescue.takeSaved() : List.of();
             if (current.rescue != null) current.rescue.discard();
             current.guide.clear(listeners(server, current));
             // Knocked out, they're sealed in their pods without ever seeing or hearing it: the dark holds through the
@@ -1220,8 +1248,10 @@ public final class PrologueService {
     private static void end(MinecraftServer server) {
         Run current = run;
         run = null;
+        silenced = Set.of();
         if (current == null) return;
         ServerLevel city = city(server);
+        if (city != null) FilmChunks.update(city, List.of(), 0);
         if (current.crowd != null) current.crowd.discard();
         if (current.rescue != null) current.rescue.discard();
         if (current.family != null) current.family.discard();
@@ -1268,9 +1298,10 @@ public final class PrologueService {
             if (time % 40 == 0) {
                 ScreenTintPayload.send(player, 0xFF000000, 60, ScreenTintPayload.Style.HOLD);
                 // One line for each kind of wait (the city being built, another group's day), not a running count.
+                // On the action bar over the dark, not in chat.
                 String news = cityData.ready() ? "queued" : "building";
-                if (!news.equals(NOTICE.put(id, news)))
-                    player.sendSystemMessage(Component.translatable("prologue.heroesevolved." + news).withStyle(ChatFormatting.GRAY));
+                NOTICE.put(id, news);
+                player.displayClientMessage(Component.translatable("prologue.heroesevolved." + news), true);
             }
         }
     }
@@ -1348,20 +1379,6 @@ public final class PrologueService {
         if (!city.addFreshEntity(agent)) return null;
         if (run != null) run.agents.add(agent);
         return agent;
-    }
-
-    /** A Company agent calls out, in chat to everyone in the run. */
-    private static void shout(MinecraftServer server, Run current, Entity speaker, String text) {
-        Component line = Component.literal("<").append(Component.literal("Company Agent").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.literal("> " + text));
-        forEach(server, current, (player, member) -> player.sendSystemMessage(line));
-    }
-
-    /** An actor speaks: in chat to everyone in the run, and over their head. */
-    private static void say(MinecraftServer server, Run current, StoryActorEntity actor, String line, boolean shout) {
-        List<ServerPlayer> listeners = new ArrayList<>();
-        forEach(server, current, (player, member) -> listeners.add(player));
-        actor.say(line, shout, listeners, TAG);
     }
 
     private static void cue(ServerPlayer player, int stage) { PacketDistributor.sendToPlayer(player, new TimeIntroPayload(stage)); }
@@ -1635,7 +1652,7 @@ public final class PrologueService {
     public static Vec3[] familySpots() { return run == null || run.family == null ? null : new Vec3[] {run.family.pinned, run.family.mother}; }
 
     /** For tests: the people the rubble catches (their bodies), in order. */
-    public static List<net.minecraft.world.entity.npc.Villager> victims() {
+    public static List<com.jayptucker.heroesevolved.story.actor.CivilianEntity> victims() {
         return run == null || run.rescue == null ? List.of() : run.rescue.victims.stream().map(v -> v.body).toList();
     }
 
@@ -1657,7 +1674,7 @@ public final class PrologueService {
     public static int shutOut() { return run == null ? 0 : run.shelter.shutOut(); }
 
     /** For tests: someone from the street at {@code at}, handed straight to the shelter to be led down. */
-    public static net.minecraft.world.entity.npc.Villager shelterSomeone(ServerLevel city, Vec3 at) {
+    public static com.jayptucker.heroesevolved.story.actor.CivilianEntity shelterSomeone(ServerLevel city, Vec3 at) {
         if (run == null) return null;
         var villager = LastDayShelter.person(city, run.shelter.people.size());
         if (villager == null) return null;

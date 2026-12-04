@@ -4,6 +4,9 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.quake.QuakeMotion;
+import com.jayptucker.heroesevolved.regeneration.RegenMotion;
+import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
+import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
@@ -25,7 +28,7 @@ public final class Gestures {
             ArmPose.CRYO_WEAVE, ArmPose.CRYO_WHITEOUT, ArmPose.CRYO_SURF, ArmPose.CRYO_LANCE, ArmPose.CRYO_LOOM,
             ArmPose.CRYO_SHELTER, ArmPose.SONIC_SCREAM, ArmPose.SONIC_GATHER, ArmPose.SONIC_DIVE, ArmPose.SONIC_HUM,
             ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BEAM, ArmPose.QUAKE_FLY, ArmPose.QUAKE_RUMBLE, ArmPose.QUAKE_TUNE,
-            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
+            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
             ArmPose.VIBE_CHANNEL, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
             ArmPose.DENSITY_BRACE, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_PUSH,
@@ -55,12 +58,25 @@ public final class Gestures {
         return switch (pose) {
             case QUAKE_PALM, QUAKE_PALM_OFF, QUAKE_TUNE, QUAKE_CLENCH, QUAKE_PUNCH_DOWN, QUAKE_PLUNGE, QUAKE_UPHEAVAL,
                     QUAKE_BEAM, QUAKE_FLY, QUAKE_RUMBLE, QUAKE_AFTERSHOCK, QUAKE_FEEL, QUAKE_FRACTURED, QUAKE_UPPERCUT,
-                    QUAKE_TRACE, QUAKE_SHELL, QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT -> QuakeMotion.body(pose, age);
+                    QUAKE_TRACE, QUAKE_SHELL, QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT,
+                    QUAKE_RECOIL, QUAKE_AWAKEN -> QuakeMotion.body(pose, age);
             case SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE,
                     SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH,
-                    SONIC_CONDUCT, SONIC_SING -> SonicMotion.body(pose, age);
-            case SPEED_GUARD, SPEED_LUNGE, SPEED_SPLIT, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, WIND_ARMS -> SpeedMotion.body(pose, age);
-            case FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST -> FlightMotion.body(pose, age);
+                    SONIC_CONDUCT, SONIC_SING, SONIC_AWAKEN -> SonicMotion.body(pose, age);
+            case SPEED_GUARD, SPEED_LUNGE, SPEED_SPLIT, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, WIND_ARMS, SPEED_FLURRY,
+                    SPEED_SLIDE, SPEED_CROSS, SPEED_AWAKEN -> SpeedMotion.body(pose, age);
+            case FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST,
+                    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_GATHER, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN -> FlightMotion.body(pose, age);
+            case REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND, REGEN_EMBRACE, REGEN_PAYBACK,
+                    REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS, REGEN_DEFY,
+                    REGEN_HOOK, REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD, REGEN_AWAKEN -> RegenMotion.body(pose, age);
+            case KINETIC_HOLD, KINETIC_PIN, KINETIC_CLENCH, KINETIC_CATCH, KINETIC_LEVITATE, KINETIC_STORM, KINETIC_SKYFALL,
+                    KINETIC_FLING, KINETIC_SLAM, KINETIC_RELEASE, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_HAMMER, KINETIC_PLUCK,
+                    KINETIC_BECKON, KINETIC_LIFT, KINETIC_BACKSTEP, KINETIC_SIDESTEP, KINETIC_JUGGLE,
+                    KINETIC_AWAKEN -> KineticMotion.body(pose, age);
+            case CRYO_JAB, CRYO_CROSS, CRYO_UPPERCUT, CRYO_GROUND, CRYO_SPIN, CRYO_SURF, CRYO_LANCE, CRYO_SCULPT, CRYO_LOOM,
+                    CRYO_WEAVE, CRYO_WHITEOUT, CRYO_PRISON, CRYO_SNAP, CRYO_SHATTER, CRYO_GUARD, CRYO_SHELTER, CRYO_STARS,
+                    CRYO_AWAKEN -> CryoMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

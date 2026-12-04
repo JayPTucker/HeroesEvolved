@@ -87,7 +87,8 @@ public final class QuakeStyle extends ComboStyle {
         AbilityEffects.send(world(p), Kind.QUAKE_RINGS, chest, chest.add(forward.scale(DOUBLE_REACH)), 1.3);
         AbilityEffects.send(world(p), Kind.QUAKE_CONTACT, chest.add(forward.scale(.4)), chest.add(forward.scale(2)), 1.6);
         QuakeKit.strain(p, 6);
-        pose(p, ArmPose.STYLE_DOUBLE_PALM, 12);
+        // Both palms, the same push as Counterforce's release.
+        pose(p, ArmPose.QUAKE_RELEASE, 12);
         StyleHits.sound(p, SoundEvents.WARDEN_SONIC_BOOM, .45F, 1.6F);
         CameraShakePayload.sendAround(world(p), chest, 12, .2F, 5);
     }
@@ -123,7 +124,7 @@ public final class QuakeStyle extends ComboStyle {
             for (LivingEntity target : StyleHits.foes(p, chest.add(forward.scale(2)), 2.5))
                 StyleHits.shove(target, forward.scale(.8).add(0, .25, 0));
             AbilityEffects.send(world(p), Kind.QUAKE_RINGS, chest, chest.add(forward.scale(4)), .9);
-            pose(p, ArmPose.STYLE_DOUBLE_PALM, 10);
+            pose(p, ArmPose.QUAKE_RECOIL, 10);
         } else {
             // She kicks off the air itself: a ring hangs where she pushed.
             StyleMotion.dash(p, direction.scale(1.15), .14, 4, 6, false, false);
@@ -146,6 +147,8 @@ public final class QuakeStyle extends ComboStyle {
             StyleHits.away(attacker, p.position(), StyleHits.level(p), .9, .35);
             AbilityEffects.send(world(p), Kind.QUAKE_RINGS, chest, attacker.getBoundingBox().getCenter(), .8);
         }
+        // A palm sends it back: the same blast as her Shockwave.
+        pose(p, ArmPose.QUAKE_PALM, 9);
         AbilityEffects.send(world(p), Kind.QUAKE_PULSE, p.position(), p.position(), 2);
         QuakeKit.strain(p, 4);
         StyleHits.sound(p, SoundEvents.WARDEN_SONIC_CHARGE, .4F, 1.9F);

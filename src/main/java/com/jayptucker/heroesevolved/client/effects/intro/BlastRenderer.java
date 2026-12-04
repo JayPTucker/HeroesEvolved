@@ -111,6 +111,13 @@ final class BlastRenderer {
             FOG[2] = Mth.lerp(near * 0.85F, FOG[2], 0.26F);
         }
         dusty = gap < 90 ? (float) Mth.clamp(1 - gap / 90, 0, 1) * (film ? 0.45F : 1) : 0;
+        if (film && LastDayCinematic.aerial()) {
+            // The film's shot from high over the city, the ground up to 260 blocks below: the haze only beyond it, so the
+            // streets and the whole spread of the blast show (IntroDirector lets this fog run past the render distance).
+            start = 300;
+            end = 470;
+            dusty = 0;
+        }
         fogStart = start;
         fogEnd = Math.max(end, start + 1);
     }
@@ -558,7 +565,7 @@ final class BlastRenderer {
     static float glowStrength(float t) {
         if (IntroScene.prologue) {
             float since = IntroScene.sinceLight(0);
-            return since < 0 ? 0 : com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.glow(since, IntroScene.run);
+            return since < 0 ? 0 : LastDayCinematic.tedLight(com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.glow(since, IntroScene.run));
         }
         int lead = IntroScene.lead();
         float start = IntroScene.vision ? TimeIntroService.GLOW_TICK - 120 : 0;
