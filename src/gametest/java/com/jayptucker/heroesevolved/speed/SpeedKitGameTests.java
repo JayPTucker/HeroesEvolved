@@ -185,6 +185,55 @@ public final class SpeedKitGameTests {
         h.succeed();
     }
 
+    /** {@code ticks} moves of a runner's stride along +x, on the ground and sprinting; returns where they end up. */
+    private static Vec3 stride(ServerPlayer p, int ticks, double step) {
+        for (int i = 0; i < ticks; i++) {
+            p.setSprinting(true);
+            p.setOnGround(true);
+            p.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(step, -.0784, 0));
+        }
+        return p.position();
+    }
+
+    /**
+     * Trello, December 2026: a speedster running up stairs crawled up them at half a block a tick (a block on full-block
+     * steps), whatever their pace, because a step-up climbs one tread a tick. With Accelerate on they climb at their
+     * running pace; a wall is still a wall.
+     */
+    @GameTest(template = "cryo_rework_arena", batch = "speedkit.stairs")
+    public static void aRunnerClimbsStairsAtTheirRunningPace(GameTestHelper h) {
+        var p = runner(h, 5);
+        var level = h.getLevel();
+        BlockPos foot = p.blockPosition();
+        for (int x = -2; x <= 16; x++) {
+            level.setBlockAndUpdate(foot.offset(x, -1, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            for (int y = 0; y < 14; y++) level.setBlockAndUpdate(foot.offset(x, y, 0), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        }
+        for (int i = 0; i < 10; i++) {
+            for (int y = 0; y < i; y++) level.setBlockAndUpdate(foot.offset(3 + i, y, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(foot.offset(3 + i, i, 0), net.minecraft.world.level.block.Blocks.OAK_STAIRS.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.EAST));
+        }
+        Vec3 start = p.position();
+        try {
+            p.setSprinting(true);
+            Vec3 walked = stride(p, 5, 1.6);
+            h.assertTrue(walked.x - start.x < 4.5, "Without Accelerate the step-up climbs a tread a tick (" + (walked.x - start.x) + " blocks)");
+            p.setPos(start);
+            SpeedService.toggle(p); p.setSprinting(true);
+            Vec3 ran = stride(p, 5, 1.6);
+            h.assertTrue(ran.x - start.x > 7.5, "A runner covers the stairs at their pace (" + (ran.x - start.x) + " blocks in five strides)");
+            h.assertTrue(ran.y - start.y >= 4.5, "and climbs them as they go (" + (ran.y - start.y) + " blocks up)");
+            h.assertTrue(level.noCollision(p, p.getBoundingBox().deflate(.01)), "never inside the steps");
+            // A wall is not a staircase: three blocks high, a runner stops at it.
+            p.setPos(start);
+            for (int y = 0; y < 3; y++) level.setBlockAndUpdate(foot.offset(2, y, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            Vec3 stopped = stride(p, 2, 1.6);
+            h.assertTrue(stopped.x - start.x < 1.5 && Math.abs(stopped.y - start.y) < .01, "A wall still stops the run (" + (stopped.x - start.x) + ")");
+            h.succeed();
+        } finally { SpeedService.forget(p); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "speedkit.vibrate")
     public static void atEightyMomentumYouVibrateThroughTheWallYouRunInto(GameTestHelper h) {
         var p = runner(h, 4);

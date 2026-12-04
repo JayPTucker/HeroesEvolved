@@ -22,6 +22,16 @@ Superspeed (`speed/`, effects in `client/effects/SpeedEffects`, `SpeedAfterimage
 `setpiece/SpeedArt`) is the guide's reference for "the body is the effect". Its six optional skills were brought up to
 the core's standard in November 2026. What the player sees is in [docs/superspeed.md](../../../docs/superspeed.md).
 
+- **A big step height is not a fast climb.** Vanilla's `Entity.collide` tries the step heights it finds in ascending
+  order and takes the first that gets the body further, so any walker climbs one tread a tick: a speedster at two
+  blocks a tick went up stairs at exactly half a block a tick (a block on full-block steps), colliding with every riser
+  (Trello, December 2026). `mixin/SpeedStairsMixin` (common, so prediction and the server's move check agree) asks
+  `SpeedMovement.shortOnStairs` (a runner's move that stepped up and still had ground to cover) and has
+  `SpeedMovement.climb` collide the rest again from where each tread left the box, up to `MAX_TREADS`. A pass that
+  climbs nothing (a wall, or the top) ends it. The server needs nothing more: its check of the move goes up first and
+  then across, so it already accepts the climb. Measure it with `tools/speed-stairs-preview.init.gradle`, which logs
+  every tick on both sides at four paces; `SpeedKitGameTests.aRunnerClimbsStairsAtTheirRunningPace` checks it.
+
 - **Afterimages are the speedster's signature.** `SpeedAfterimages` snapshots the real skin and limb pose and leaves it
   fading for 18 ticks. Use `along(from, to, n)` for a burst, `ring(center, r, n, phase)` for a lap, and
   `at(near, position, yaw)` for one placed anywhere (the Mirage's crowd, a dodge's leftover stance). The runner must

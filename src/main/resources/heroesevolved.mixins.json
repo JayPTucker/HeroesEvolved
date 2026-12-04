@@ -16,6 +16,7 @@
     "TemporalMobSensesMixin",
     "SlowedFlightMovementMixin",
     "SpeedWaterCollisionMixin",
+    "SpeedStairsMixin",
     "SunkPlayerMixin",
     "CarriedPickMixin",
     "PossessionInputMixin",
