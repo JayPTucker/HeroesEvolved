@@ -38,6 +38,15 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   (burnt pixels clear, a glowing then charred edge), and `mixin/BurnSkinMixin` returns it from
   `PlayerRenderer.getTextureLocation`. The player's translucent skin shader discards the cleared pixels. Use this for any
   effect that changes the skin itself (frost creeping, stone spreading).
+- **A state sent only as it changes must be forgotten when the body is out of sight (December 2026).** `BodyBurn`
+  sends a burn to whoever tracks the player as it changes, and `BurnClient` kept it by entity id for good. A viewer who
+  lost sight of a burnt player (distance, another world, a respawn) never heard them heal, and saw them burnt from then
+  on (Trello: "skin changed due to nuclear radiation (burnt) does not heal back properly"). `BurnClient` now forgets a
+  body on the client's `EntityLeaveLevelEvent` and every body when the client's world changes; `BodyBurn.tracking`
+  tells a viewer the burn again when they see the body anew, and `BodyBurn.dimension` tells the player their own after
+  a change of world. Any per-entity look kept on the client from a payload (not synced entity data) needs the same.
+  Tests: `BodyBurnGameTests`; the end of `SuitPreview` checks a departed body is forgotten, the player's burn survives
+  a trip to the Nether and back, and the skin grows back whole.
 - **Something under the skin.** `BurnClient.EmberLayer` draws the player's own model parts again, thinner
   (`ModelPart.xScale`/`zScale` 0.9, `yScale` 0.97, restored after), with its own texture and an `eyes` glow pass. Where
   the skin is whole it hides the layer by depth; where it is clear the layer shows.

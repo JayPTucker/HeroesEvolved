@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.client.BurnClient;
 import com.jayptucker.heroesevolved.hazard.BodyBurn;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
@@ -75,6 +76,21 @@ public final class SuitPreview {
     private static ServerLevel world(ServerPlayer p) { return p.getServer().overworld(); }
 
     private static void log(String what) { System.out.println("SUIT_PREVIEW " + what); }
+
+    private static volatile int pigId = -1;
+    private static volatile float serverBurn = -1;
+    private static int grownAt = -1;
+
+    private static void failed(String what) { PreviewQuiet.report("SUIT_PREVIEW FAIL " + what); }
+
+    /** The player's own burn survives a change of world: the client forgets the old world's bodies, and is told again. */
+    private static void drawnBurnt(Minecraft mc, String where) {
+        float burnt = BurnClient.level(mc.player, 1);
+        boolean ok = burnt > 0.3F && burnt < 0.65F && mc.screen == null;
+        log("still drawn burnt " + where + " " + (ok ? "PASS" : "FAIL") + " (" + burnt + ", in " + mc.level.dimension().location()
+                + (mc.screen == null ? "" : ", still loading") + ")");
+        if (!ok) failed("the player's burn was lost " + where + ": " + burnt);
+    }
 
     private static void side(Vec3 at, Vec3 look) {
         Minecraft mc = Minecraft.getInstance();
@@ -294,8 +310,68 @@ public final class SuitPreview {
                 side(ANCHOR.add(0, 2.2, 1.2), ANCHOR.add(0, 0.5, 5.5));
             }
             case 372 -> capture = "12-blocks.png";
-            case 380 -> PreviewQuiet.quit();
-            default -> { }
+            // Burnt skin is told only as it changes, so a client must forget a body it stops seeing and be told again
+            // when it sees it anew, or a player who healed out of sight looks burnt for good (Trello). A pig given a
+            // burn here is forgotten when it goes; the player, burnt, goes to another world and back and is still drawn
+            // burnt each time, then grows back whole.
+            case 374 -> {
+                side(null, null);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                server(mc, p -> {
+                    // Facing north, so the front camera stands clear of the blocks set out to the south.
+                    p.teleportTo(world(p), ANCHOR.x, ANCHOR.y, ANCHOR.z, 180, 0);
+                    for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
+                        p.setItemSlot(slot, ItemStack.EMPTY);
+                    var pig = EntityType.PIG.create(world(p));
+                    pig.moveTo(ANCHOR.x + 3, ANCHOR.y, ANCHOR.z + 3);
+                    world(p).addFreshEntity(pig);
+                    pigId = pig.getId();
+                    BodyBurn.atLeast(p, 0.6F);
+                });
+            }
+            case 380 -> {
+                if (mc.level.getEntity(pigId) == null) failed("the pig never reached this client");
+                BurnClient.set(pigId, 0.8F);
+            }
+            case 382 -> server(mc, p -> { var pig = world(p).getEntity(pigId); if (pig != null) pig.discard(); });
+            case 388 -> {
+                boolean forgot = !BurnClient.knows(pigId);
+                log("a body that left is forgotten " + (forgot ? "PASS" : "FAIL"));
+                if (!forgot) failed("the client kept the burn of a body it no longer sees");
+            }
+            case 392 -> capture = "13-burnt-before-another-world.png";
+            // Each change of world gets four seconds to load before it is checked or photographed, and the player is
+            // burnt afresh before each, so the burn has no time to grow back before it is looked at.
+            case 394 -> server(mc, p -> {
+                BodyBurn.atLeast(p, 0.6F);
+                p.teleportTo(p.getServer().getLevel(net.minecraft.world.level.Level.NETHER), 8.5, 128, 8.5, 180, 0);
+            });
+            case 474 -> drawnBurnt(mc, "in another world");
+            case 476 -> capture = "14-burnt-in-another-world.png";
+            case 478 -> server(mc, p -> {
+                BodyBurn.atLeast(p, 0.6F);
+                p.teleportTo(world(p), ANCHOR.x, ANCHOR.y, ANCHOR.z, 180, 0);
+            });
+            case 558 -> drawnBurnt(mc, "back home");
+            case 560 -> capture = "15-burnt-back-home.png";
+            default -> {
+                // 0.6 heals at 0.004 a server tick after 30 of nothing burning. The server falls behind this client's
+                // clock while it builds the Nether, so wait on the server's own burn reaching nothing, then on this
+                // client drawing the skin whole.
+                if (t < 562 || t > 1000) return;
+                if (grownAt < 0) {
+                    server(mc, p -> serverBurn = BodyBurn.level(p));
+                    float left = BurnClient.level(mc.player, 1);
+                    if (serverBurn == 0 && left == 0) {
+                        grownAt = t;
+                        log("grown back whole PASS at " + t);
+                    } else if (t == 1000) {
+                        failed("the skin did not grow back whole: server " + serverBurn + ", drawn " + left);
+                        PreviewQuiet.quit();
+                    }
+                } else if (t == grownAt + 2) capture = "16-grown-back.png";
+                else if (t == grownAt + 10) PreviewQuiet.quit();
+            }
         }
     }
 

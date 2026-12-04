@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -30,6 +31,8 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 
 import java.util.HashMap;
@@ -53,7 +56,15 @@ public final class BurnClient {
     static final float RISE = 0.06F, FALL = 0.03F;
 
     private static final class Burn { float target, shown, last; long fell = Long.MIN_VALUE / 2; }
+    /**
+     * Burns by entity id, for the bodies this client sees now. The server sends a burn only as it changes, to whoever
+     * sees the body then, so a body this client stops seeing (out of range, another world, respawned, gone) is
+     * forgotten here, and the server tells it again ({@code BodyBurn.tracking}) if it is still burnt when it is seen
+     * next. Kept, it stayed burnt for good: a player who healed out of sight came back looking burnt (Trello).
+     */
     private static final Map<Integer, Burn> BURNS = new HashMap<>();
+    /** The world those ids belong to. */
+    private static @Nullable ClientLevel world;
 
     private static final class Peel {
         ResourceLocation source, id;
@@ -67,6 +78,7 @@ public final class BurnClient {
     private BurnClient() {}
 
     public static void set(int entity, float level) {
+        sameWorld();
         Burn b = BURNS.computeIfAbsent(entity, id -> new Burn());
         float next = Mth.clamp(level, 0, 1);
         var world = Minecraft.getInstance().level;
@@ -88,8 +100,26 @@ public final class BurnClient {
         return b != null && (b.target < b.shown - 0.001F || world != null && world.getGameTime() - b.fell < 15);
     }
 
+    /** Ids mean nothing in another world: start it knowing no burns (the server re-sends the player's own). */
+    private static void sameWorld() {
+        var level = Minecraft.getInstance().level;
+        if (level != world) {
+            BURNS.clear();
+            world = level;
+        }
+    }
+
+    /** Whether this client holds a burn for the body with this id at all (for previews). */
+    public static boolean knows(int entity) { return BURNS.containsKey(entity); }
+
+    @SubscribeEvent
+    public static void leave(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide()) BURNS.remove(event.getEntity().getId());
+    }
+
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
+        sameWorld();
         for (Iterator<Burn> it = BURNS.values().iterator(); it.hasNext(); ) {
             Burn b = it.next();
             b.last = b.shown;
@@ -197,6 +227,7 @@ public final class BurnClient {
     @SubscribeEvent
     public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) {
         BURNS.clear();
+        world = null;
         for (Peel peel : PEELS.values()) release(peel);
         PEELS.clear();
     }

@@ -98,12 +98,30 @@ public final class BodyBurn {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(b.player, new BurnPayload(b.player.getId(), b.level));
     }
 
+    /**
+     * Whoever starts seeing a burnt player is told how burnt they are. Clients forget a body they stop seeing
+     * ({@code BurnClient}), so a player who healed out of sight is drawn whole again, and one who is still burnt is
+     * told again here.
+     */
     @SubscribeEvent
     public static void tracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
             Burn b = BURNS.get(target.getUUID());
             if (b != null && b.level > 0) PacketDistributor.sendToPlayer(viewer, new BurnPayload(target.getId(), b.level));
         }
+    }
+
+    /**
+     * A new world: the player's client forgets every body it knew in the old one (ids mean nothing across worlds), its
+     * own included, so tell it the burn again. Everyone there who sees them is told by {@link #tracking}.
+     */
+    @SubscribeEvent
+    public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        Burn b = BURNS.get(p.getUUID());
+        if (b == null) return;
+        b.player = p;
+        sync(b, true);
     }
 
     /** A new body: whole skin. */
