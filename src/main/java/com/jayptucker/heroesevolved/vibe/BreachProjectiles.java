@@ -32,15 +32,14 @@ public final class BreachProjectiles {
         if (VibeService.hasGuard() && VibeService.intercept(level, shot, from, crossing == null ? end : crossing.hit())) return true;
         if (crossing == null) return false;
 
+        var entry = crossing.from();
         var exit = crossing.to();
-        Vec3 velocity = crossing.rotate(motion);
-        double side = Math.copySign(.025, velocity.dot(exit.direction()));
-        Vec3 out = crossing.map(crossing.hit()).add(exit.direction().scale(side));
+        var routed = VibeGeometry.route(crossing.hit(), motion, shot.getYRot(), shot.getXRot(), entry.center(), entry.direction(),
+                entry.yaw(), exit.center(), exit.direction(), exit.yaw());
+        Vec3 out = routed.position(), velocity = routed.velocity();
         BlockPos cell = BlockPos.containing(out);
         if (!exit.level().hasChunkAt(cell) || !exit.level().getWorldBorder().isWithinBounds(cell)) return false;
-        // Projectile rotations use atan2(+x, z), the opposite of player yaw.
-        Vec3 heading = crossing.rotate(Vec3.directionFromRotation(-shot.getXRot(), -shot.getYRot()));
-        float yaw = -VibeGeometry.yaw(heading), pitch = -VibeGeometry.pitch(heading);
+        float yaw = routed.yaw(), pitch = routed.pitch();
         var transition = new DimensionTransition(exit.level(), out, velocity, yaw, pitch, DimensionTransition.DO_NOTHING);
         Entity owner = shot.getOwner();
         Projectile moved;

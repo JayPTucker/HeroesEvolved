@@ -38,6 +38,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
@@ -264,10 +265,76 @@ public final class VibePreview {
             case 297 -> capture = "41-breach-upward.png";
             case 299 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 305 -> capture = "42-breach-upward-third-person.png";
-            case 313 -> PreviewQuiet.quit();
+            // A shot through a breach to an exit turned to face east, six blocks along: the arrow must come out of the
+            // far mouth heading east on this client too, not fly on past the near one (vanilla re-syncs an arrow
+            // only once a second). A second arrow lives on this client only, so nothing the server says can move it:
+            // only this client's own routing (BreachShotsClient) can take it through, as it must on a laggy server.
+            case 308 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, p -> {
+                    reset(p, 214, -90, 0, 6000);
+                    p.setOnGround(true);
+                    System.out.println("VIBE_PREVIEW shot exit tuned " + VibeFrequencies.mark(p, 0));
+                    reset(p, 208, 0, 0, 6000);
+                    p.setOnGround(true);
+                    VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+                });
+            }
+            case 346 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(211.5, -57.6, -5.2), new Vec3(212, -58.9, 1.8));
+            case 350 -> {
+                server(mc, p -> {
+                    Arrow arrow = new Arrow(EntityType.ARROW, p.serverLevel());
+                    arrow.setOwner(p);
+                    arrow.setPos(208.55, -58.85, 1.0);
+                    arrow.setDeltaMovement(0, .035, .7);
+                    p.serverLevel().addFreshEntity(arrow);
+                    shot = arrow;
+                });
+                Arrow local = new Arrow(EntityType.ARROW, mc.level);
+                local.setPos(208.25, -58.85, 1.0);
+                local.setDeltaMovement(0, .035, .7);
+                local.setNoGravity(true);
+                mc.level.addEntity(local);
+                ghost = local;
+                overshot = false;
+            }
+            case 351, 352, 353, 354, 355, 356, 357, 358 -> {
+                Entity seen = shot == null ? null : mc.level.getEntity(shot.getId());
+                System.out.println("VIBE_PREVIEW shot t=" + tick + " server " + (shot == null ? "-" : fmt(shot.position()) + " v " + fmt(shot.getDeltaMovement()))
+                        + " client " + (seen == null ? "-" : fmt(seen.position()) + " v " + fmt(seen.getDeltaMovement()))
+                        + " client-only " + (ghost == null ? "-" : fmt(ghost.position()) + " v " + fmt(ghost.getDeltaMovement())));
+                // Behind the entrance, where a copy that missed would fly on: the arrows reach z 2.39 the tick before they
+                // cross, so the plane lies short of 3.08, and a copy that flew straight on is past 3.2 a tick later.
+                for (Entity copy : new Entity[]{seen, ghost})
+                    if (copy != null && copy.getZ() > 3.2 && Math.abs(copy.getX() - 208.5) < 1.5) overshot = true;
+                if (tick == 352) capture = "46-shot-into-breach.png";
+                if (tick == 355) capture = "47-shot-out-of-breach.png";
+                if (tick == 357) {
+                    capture = "47b-shot-out-of-breach.png";
+                    boolean out = seen != null && seen.getX() > 214.4 && seen.getDeltaMovement().x > .3 && Math.abs(seen.getZ() - .5) < 1;
+                    boolean local = ghost != null && !ghost.isRemoved() && ghost.getX() > 214.4 && ghost.getDeltaMovement().x > .3
+                            && com.jayptucker.heroesevolved.client.BreachShotsClient.routed(ghost);
+                    boolean pass = out && local && !overshot;
+                    System.out.println("VIBE_PREVIEW shot through breach " + (pass ? "PASS" : "FAIL")
+                            + ": this client draws the arrow out of the far mouth heading east (server's " + out
+                            + ", client-only " + local + ", seen past the entrance " + overshot + ")");
+                    if (!pass) PreviewQuiet.report("VIBE_PREVIEW FAIL the arrow is not drawn going through the breach");
+                }
+            }
+            case 360 -> {
+                com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+                if (ghost != null) ghost.discard();
+            }
+            case 364 -> PreviewQuiet.quit();
             default -> { }
         }
     }
+
+    private static Arrow shot;
+    private static Arrow ghost;
+    private static boolean overshot;
+
+    private static String fmt(Vec3 v) { return String.format("(%.2f %.2f %.2f)", v.x, v.y, v.z); }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         if (!Boolean.getBoolean("heroes.preview.vibe")) return;

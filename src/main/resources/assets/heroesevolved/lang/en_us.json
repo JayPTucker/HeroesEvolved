@@ -1352,7 +1352,7 @@
   "action.heroesevolved.vibe_blast": "Vibe Blast",
   "action.heroesevolved.vibe_blast.desc": "Hold to pour a steady blast from your palm. It shoves and hurts the first enemy in its path and drains stamina for as long as you hold it.",
   "action.heroesevolved.vibe_breach": "Breach",
-  "action.heroesevolved.vibe_breach.desc": "Hold Breach: a vibe blast leaves your palm and slowly tears a two-way portal open where you look, angled with your view. It goes to the last frequency you used (or where you aim, if none; hold Shift too to aim). Let go too soon and it pinches shut. Tap Breach to pick a frequency on the wheel. Look steeply down to open a hole underfoot. Press again to close.",
+  "action.heroesevolved.vibe_breach.desc": "Hold Breach: a vibe blast leaves your palm and slowly tears a two-way portal open where you look, angled with your view. It goes to the last frequency you used (or where you aim, if none; hold Shift too to aim). Let go too soon and it pinches shut. Tap Breach to pick a frequency on the wheel. Look steeply down to open a hole underfoot. Arrows and bullets fly through it too, keeping their aim. Press again to close.",
   "action.heroesevolved.vibe_read": "Read the Vibe",
   "action.heroesevolved.vibe_read.desc": "Reach toward a nearby witness or scene to replay recent combat. Revealed aggressors take stronger Vibe Blasts and Rift Falls. Put your hand on another player's bed, chest or furnace, or their tamed animal, for a vision of them.",
   "action.heroesevolved.vibe_breach_guard": "Breach Guard",

@@ -861,7 +861,7 @@ public final class VibeBreaches {
 
     /** Sends each mouth's view to players near it who don't have it yet, and forgets those who left its world. */
     private static void share(Gate gate, long now) {
-        int left = (int) Math.max(1, gate.lifetime - (now - gate.opened)) + 10;
+        int left = (int) Math.max(1, gate.lifetime - (now - gate.opened)) + VibeGeometry.VIEW_LINGER_TICKS;
         for (View view : gate.views) {
             view.sent.values().removeIf(viewer -> viewer.isRemoved() || viewer.level() != view.here.level());
             Vec3 center = view.here.center();
@@ -875,10 +875,23 @@ public final class VibeBreaches {
                     view.snapshot = BreachSnapshot.capture(view.there.level(), view.there.center());
                 }
                 view.sent.put(viewer.getUUID(), viewer);
-                PacketDistributor.sendToPlayer(viewer, new BreachViewPayload(view.id, center, view.here.yaw(), view.here.direction(),
-                        view.there.center(), view.there.yaw(), view.there.direction(), left, view.snapshot));
+                PacketDistributor.sendToPlayer(viewer, viewPayload(gate, view, left));
             }
         }
+    }
+
+    /** What a viewer is sent of one mouth: both mouths' frames, how long to show it, where shots through it go, the far side. */
+    private static BreachViewPayload viewPayload(Gate gate, View view, int ticks) {
+        int route = gate.kind == Kind.GLIMPSE ? BreachViewPayload.ROUTE_NONE
+                : view.here.level() == view.there.level() ? BreachViewPayload.ROUTE_SAME_WORLD : BreachViewPayload.ROUTE_OTHER_WORLD;
+        return new BreachViewPayload(view.id, view.here.center(), view.here.yaw(), view.here.direction(), view.there.center(),
+                view.there.yaw(), view.there.direction(), ticks, route, view.snapshot);
+    }
+
+    /** Package-visible for tests: the view clients are sent of one of a viber's open mouths (0 near, 1 far). */
+    static BreachViewPayload viewPayload(ServerPlayer owner, int mouth) {
+        Gate gate = GATES.get(owner.getUUID());
+        return gate == null || gate.views == null ? null : viewPayload(gate, gate.views[mouth], gate.lifetime);
     }
 
     /** Package-visible for tests: what one of a viber's open mouths shows (0 the near mouth, 1 the far one). */

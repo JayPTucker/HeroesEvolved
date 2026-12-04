@@ -18,6 +18,8 @@ public final class VibeGeometry {
     public static final double PORTAL_HEIGHT = 1.27, PORTAL_WIDTH = .96;
     public static final float GUARD_WIDTH = 1.28F;
     public static final int BREACH_OPEN_TICKS = 8, LOCK_WARNING_TICKS = 16;
+    /** How long a mouth's view outlasts its breach, so the tear can be seen shutting. Shots don't cross in that time. */
+    public static final int VIEW_LINGER_TICKS = 10;
     public static final Vec3 UP = new Vec3(0, 1, 0);
 
     private VibeGeometry() {}
@@ -62,6 +64,24 @@ public final class VibeGeometry {
     public static Vec3 rotate(Vec3 vector, Vec3 from, float fromYaw, Vec3 to, float toYaw) {
         Vector3d turned = rotation(from, fromYaw, to, toYaw).transform(new Vector3d(vector.x, vector.y, vector.z));
         return new Vec3(turned.x, turned.y, turned.z);
+    }
+
+    /** Where a shot comes out of a breach: its place, velocity and heading (in a projectile's rotation convention). */
+    public record Routed(Vec3 position, Vec3 velocity, float yaw, float pitch) {}
+
+    /**
+     * A shot that crosses the mouth at {@code center} at {@code hit} leaves the other mouth at the same place across its
+     * face, just past it, turned with it, at full speed. The server routes real shots with this, and each client moves
+     * its own copy of the shot with it the same tick, so the shot is never seen flying on past the mouth it entered.
+     */
+    public static Routed route(Vec3 hit, Vec3 motion, float shotYaw, float shotPitch, Vec3 center, Vec3 normal, float yaw,
+                               Vec3 farCenter, Vec3 farNormal, float farYaw) {
+        Vec3 velocity = rotate(motion, normal, yaw, farNormal, farYaw);
+        double side = Math.copySign(.025, velocity.dot(farNormal));
+        Vec3 out = farCenter.add(rotate(hit.subtract(center), normal, yaw, farNormal, farYaw)).add(farNormal.scale(side));
+        // Projectile rotations use atan2(+x, z), the opposite of player yaw.
+        Vec3 heading = rotate(Vec3.directionFromRotation(-shotPitch, -shotYaw), normal, yaw, farNormal, farYaw);
+        return new Routed(out, velocity, -yaw(heading), -pitch(heading));
     }
 
     public static Vec3 clip(ServerPlayer player, Vec3 from, Vec3 to) {

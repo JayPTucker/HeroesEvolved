@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.BreachActorsPayload;
+import com.jayptucker.heroesevolved.network.BreachViewPayload;
 import com.jayptucker.heroesevolved.network.FrequencyChoicePayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.Loadout;
@@ -395,6 +396,8 @@ public final class VibeFrequencyGameTests {
             arrow.setPos(start.add(0, 1.2, .5));
             arrow.setDeltaMovement(0, 0, 3);
             h.assertFalse(BreachProjectiles.beforeTick(p.serverLevel(), arrow), "A Glimpse does not transport arrows");
+            h.assertTrue(VibeBreaches.viewPayload(p, 0).route() == BreachViewPayload.ROUTE_NONE,
+                    "and its window tells clients so, so they don't move their own copy of a shot through it either");
         }));
         h.runAfterDelay(12, () -> p.setPos(start.add(0, 0, 2.35)));
         h.runAfterDelay(14, () -> done(h, p, () -> h.assertTrue(p.position().distanceToSqr(start.add(0, 0, 2.35)) < .01,
@@ -450,6 +453,128 @@ public final class VibeFrequencyGameTests {
         }));
     }
 
+    /**
+     * Shots fired for real (added to the world and flown by its own ticks, not stepped by hand) go in at one mouth and
+     * hit what stands beyond the other, never what stands behind the mouth they entered.
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.breach_shots", timeoutTicks = 120)
+    public static void realShotsFlyThroughABreachAndHitWhatIsBeyondIt(GameTestHelper h) {
+        ServerPlayer p = viber(h, 15);
+        Vec3 near = p.position().add(0, VibeGeometry.PORTAL_HEIGHT, 2);
+        Vec3 far = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(7, 2, 8))).add(0, VibeGeometry.PORTAL_HEIGHT, 0);
+        var level = h.getLevel();
+        net.minecraft.world.entity.monster.Pillager beyond = EntityType.PILLAGER.create(level);
+        net.minecraft.world.entity.monster.Pillager behind = EntityType.PILLAGER.create(level);
+        guarded(p, () -> {
+            place(h, p, 7, 8, 90);
+            h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
+            place(h, p, 5, 2, 0);
+            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.hurry(p);
+            // One beyond the exit, in the line a shot leaves it (toward -X); one behind the entrance, where a shot
+            // that wasn't routed would carry on.
+            for (var pillager : List.of(beyond, behind)) { pillager.setNoAi(true); pillager.setPersistenceRequired(); }
+            beyond.moveTo(far.x - 4, far.y - VibeGeometry.PORTAL_HEIGHT, far.z, 90, 0);
+            behind.moveTo(near.x, near.y - VibeGeometry.PORTAL_HEIGHT, near.z + 2.6, 180, 0);
+            level.addFreshEntity(beyond);
+            level.addFreshEntity(behind);
+        });
+        Arrow arrow = new Arrow(EntityType.ARROW, level);
+        h.runAfterDelay(12, () -> guarded(p, () -> {
+            arrow.setOwner(p);
+            arrow.setPos(near.add(.05, -.1, -1.6));
+            arrow.setDeltaMovement(0, .04, 2.4);
+            arrow.setBaseDamage(2);
+            h.assertTrue(level.addFreshEntity(arrow), "The arrow is loosed into the world");
+        }));
+        h.runAfterDelay(26, () -> guarded(p, () -> {
+            h.assertTrue(beyond.getHealth() < beyond.getMaxHealth() && beyond.getLastDamageSource() != null
+                    && beyond.getLastDamageSource().getDirectEntity() == arrow,
+                    "The arrow came out of the exit and struck what stood beyond it (" + beyond.getHealth() + ", arrow at " + arrow.position() + ")");
+            h.assertTrue(behind.getHealth() == behind.getMaxHealth(), "Nothing behind the entrance was struck");
+            beyond.discard();
+            behind.discard();
+        }));
+        Entity round = PowerWeapons.testBullet(level, 0);
+        h.runAfterDelay(28, () -> guarded(p, () -> {
+            h.assertTrue(round instanceof Projectile, "TaCZ test round is available");
+            Projectile bullet = (Projectile) round;
+            bullet.setOwner(p);
+            bullet.setPos(near.add(.05, -.1, -1.6));
+            bullet.setDeltaMovement(0, .02, 7);
+            h.assertTrue(level.addFreshEntity(bullet), "The round is fired into the world");
+        }));
+        h.runAfterDelay(31, () -> done(h, p, () -> {
+            h.assertTrue(round.level() == level && round.getZ() < far.z + 1 && round.getZ() > far.z - 1 && round.getX() < far.x - 2,
+                    "The round flew out of the exit and on toward -X, not past the entrance: " + round.position()
+                            + " heading " + round.getDeltaMovement());
+            round.discard();
+        }));
+    }
+
+    private static long lastTick;
+
+    /** TaCZ times its draw and cooldowns by the clock, so a test that fires a real gun runs at real speed. */
+    private static void realTime(GameTestHelper h) {
+        h.onEachTick(() -> {
+            long wait = 50 - (System.currentTimeMillis() - lastTick);
+            if (wait > 0 && wait <= 50) try { Thread.sleep(wait); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            lastTick = System.currentTimeMillis();
+        });
+    }
+
+    /** A real gun (TaCZ's own firing, its own rounds) shot into a breach hits what stands beyond the other mouth. */
+    @GameTest(template = "rewind_empty", batch = "vibe.breach_gun", timeoutTicks = 240)
+    public static void aRealGunFiresThroughABreachAtWhatIsBeyondIt(GameTestHelper h) {
+        ServerPlayer p = viber(h, 15);
+        Vec3 near = p.position().add(0, VibeGeometry.PORTAL_HEIGHT, 2);
+        Vec3 far = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(7, 2, 8))).add(0, VibeGeometry.PORTAL_HEIGHT, 0);
+        var level = h.getLevel();
+        net.minecraft.world.entity.monster.Pillager beyond = EntityType.PILLAGER.create(level);
+        net.minecraft.world.entity.monster.Pillager behind = EntityType.PILLAGER.create(level);
+        var stand = EntityType.ARMOR_STAND.create(level);
+        guarded(p, () -> {
+            place(h, p, 7, 8, 90);
+            h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
+            place(h, p, 5, 2, 0);
+            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.hurry(p);
+            for (var pillager : List.of(beyond, behind)) { pillager.setNoAi(true); pillager.setPersistenceRequired(); }
+            beyond.moveTo(far.x - 4, far.y - VibeGeometry.PORTAL_HEIGHT, far.z, 90, 0);
+            behind.moveTo(near.x, near.y - VibeGeometry.PORTAL_HEIGHT, near.z + 2.6, 180, 0);
+            level.addFreshEntity(beyond);
+            level.addFreshEntity(behind);
+            stand.moveTo(near.x, near.y - VibeGeometry.PORTAL_HEIGHT, near.z - 2.6, 0, 0);
+            stand.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.AGENT_PISTOL));
+            level.addFreshEntity(stand);
+            PowerWeapons.draw(stand);
+        });
+        realTime(h);
+        Map<String, Integer> results = new java.util.TreeMap<>();
+        h.runAfterDelay(10, () -> guarded(p, () -> {
+            // The viber steps aside, out of the line of fire; the breach stays open.
+            place(h, p, 2.5, 2, 0);
+            h.assertTrue(VibeBreaches.isOpen(p), "The breach is open");
+        }));
+        h.onEachTick(() -> {
+            if (stand.tickCount > 20 && stand.tickCount % 5 == 0 && beyond.getHealth() == beyond.getMaxHealth() && !stand.isRemoved()) {
+                if (PowerWeapons.rounds(stand.getMainHandItem()) <= 1) PowerWeapons.reload(stand.getMainHandItem());
+                results.merge(PowerWeapons.fire(stand, near.add(0, -.2, 3)), 1, Integer::sum);
+            }
+        });
+        h.succeedWhen(() -> {
+            try {
+                h.assertTrue(beyond.getHealth() < beyond.getMaxHealth(), "The pistol's round came out of the exit and hit what stood beyond it (shots: "
+                        + results + ")");
+                h.assertTrue(behind.getHealth() == behind.getMaxHealth(), "and nothing behind the entrance was hit");
+            } catch (RuntimeException | AssertionError notYet) { throw notYet; }
+            beyond.discard();
+            behind.discard();
+            stand.discard();
+            clean(p);
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.frequency")
     public static void aBreachActorPacketPreservesModelPoseAndEquipment(GameTestHelper h) {
         var level = h.getLevel();
@@ -473,6 +598,62 @@ public final class VibeFrequencyGameTests {
         } finally {
             buffer.release();
         }
+    }
+
+    /**
+     * Each client moves its own copy of a shot through a breach it shows, the tick the shot gets there, rather than
+     * letting it fly on past the mouth until the server's word arrives. It can only do that from what the mouth's view
+     * tells it, so the view must say where shots go, survive the packet, and route a shot exactly where the server does.
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.frequency")
+    public static void clientsAreToldToRouteShotsWhereTheServerDoes(GameTestHelper h) {
+        ServerPlayer p = viber(h, 15);
+        Vec3 near = p.position().add(0, VibeGeometry.PORTAL_HEIGHT, 2);
+        guarded(p, () -> {
+            place(h, p, 7, 8, 90);
+            h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
+            place(h, p, 5, 2, 0);
+            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.hurry(p);
+        });
+        h.runAfterDelay(12, () -> done(h, p, () -> {
+            for (int mouth = 0; mouth < 2; mouth++) {
+                BreachViewPayload view = VibeBreaches.viewPayload(p, mouth);
+                h.assertTrue(view != null && view.route() == BreachViewPayload.ROUTE_SAME_WORLD,
+                        "A breach within one world tells clients shots come out of its other mouth");
+                Vec3 start = mouth == 0 ? near.add(.15, -.15, -1.7) : view.center().add(view.normal().scale(-1.5)).add(0, .1, .2);
+                Vec3 incoming = mouth == 0 ? new Vec3(.16, .09, 3.2) : view.normal().scale(2).add(0, .05, -.1);
+                Vec3 hit = VibeGeometry.crossing(start, start.add(incoming), view.center(), view.normal(), VibeGeometry.PORTAL_WIDTH,
+                        VibeGeometry.PORTAL_HEIGHT);
+                h.assertTrue(hit != null, "The shot crosses the mouth the client shows (" + mouth + ")");
+                Arrow arrow = new Arrow(EntityType.ARROW, p.serverLevel());
+                arrow.setOwner(p);
+                arrow.setPos(start);
+                arrow.setDeltaMovement(incoming);
+                arrow.setYRot((float) Math.toDegrees(Math.atan2(incoming.x, incoming.z)));
+                arrow.setXRot((float) Math.toDegrees(Math.atan2(incoming.y, incoming.horizontalDistance())));
+                var client = VibeGeometry.route(hit, incoming, arrow.getYRot(), arrow.getXRot(), view.center(), view.normal(),
+                        view.yaw(), view.farCenter(), view.farNormal(), view.farYaw());
+                h.assertTrue(BreachProjectiles.beforeTick(p.serverLevel(), arrow), "The server routes the same shot (" + mouth + ")");
+                h.assertTrue(arrow.position().distanceToSqr(client.position()) < 1e-10
+                                && arrow.getDeltaMovement().distanceToSqr(client.velocity()) < 1e-10
+                                && Math.abs(net.minecraft.util.Mth.wrapDegrees(arrow.getYRot() - client.yaw())) < 1e-3
+                                && Math.abs(arrow.getXRot() - client.pitch()) < 1e-3,
+                        "The client's copy comes out exactly where, how fast and facing where the server's does (" + mouth
+                                + "): server " + arrow.position() + " " + arrow.getDeltaMovement() + ", client " + client);
+            }
+            BreachSnapshot snapshot = BreachSnapshot.capture(h.getLevel(), Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5))));
+            for (int route : new int[]{BreachViewPayload.ROUTE_NONE, BreachViewPayload.ROUTE_SAME_WORLD, BreachViewPayload.ROUTE_OTHER_WORLD}) {
+                var sent = new BreachViewPayload(9, new Vec3(1, 2, 3), 45, new Vec3(0, 0, 1), new Vec3(4, 5, 6), -90,
+                        new Vec3(1, 0, 0), 120, route, snapshot);
+                var buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+                BreachViewPayload.STREAM_CODEC.encode(buf, sent);
+                var read = BreachViewPayload.STREAM_CODEC.decode(buf);
+                h.assertTrue(read.route() == route && read.ticks() == 120 && read.farYaw() == -90 && read.farNormal().equals(sent.farNormal())
+                        && read.snapshot() != null && buf.readableBytes() == 0, "The route crosses the network with the view: " + route);
+                buf.release();
+            }
+        }));
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.frequency")
