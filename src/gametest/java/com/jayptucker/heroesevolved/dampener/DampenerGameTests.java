@@ -8,6 +8,8 @@ import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
+import com.jayptucker.heroesevolved.village.VillagerMeltdown;
+import net.minecraft.world.entity.npc.Villager;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -218,6 +220,38 @@ public final class DampenerGameTests {
                 "Its rounds have no recipe: they come from the battery");
         h.assertTrue(recipes.byKey(ResourceLocation.fromNamespaceAndPath("heroesevolved", "ability_dampener")).isPresent(), "The projector has a recipe");
         h.succeed();
+    }
+
+    /**
+     * A real Nullifier shot at a villager in a meltdown switches his gift off and the heat goes out of him (Trello,
+     * December 2026: it did nothing).
+     */
+    @GameTest(template = "rewind_empty", batch = "dampener.meltdown", timeoutTicks = 200)
+    public static void aRealNullifierShotEndsAMeltdown(GameTestHelper h) {
+        Villager him = h.spawn(EntityType.VILLAGER, new BlockPos(7, 2, 3));
+        him.setPersistenceRequired();
+        him.setNoAi(true);
+        VillagerMeltdown.Meltdown m = VillagerMeltdown.start(him, 4000);
+        h.assertTrue(m != null && VillagerMeltdown.critical(him), "He is melting down");
+        ArmorStand stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(2, 2, 3));
+        stand.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.DAMPENER_GUN));
+        PowerWeapons.draw(stand);
+        h.onEachTick(() -> {
+            long wait = 50 - (System.currentTimeMillis() - lastTick);
+            if (wait > 0 && wait <= 50) try { Thread.sleep(wait); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            lastTick = System.currentTimeMillis();
+            if (VillagerMeltdown.critical(him) && stand.tickCount > 12 && stand.tickCount % 5 == 0) {
+                if (PowerWeapons.rounds(stand.getMainHandItem()) <= 1) PowerWeapons.reload(stand.getMainHandItem());
+                PowerWeapons.fire(stand, him.getBoundingBox().getCenter());
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertFalse(VillagerMeltdown.critical(him), "A Nullifier round switches his gift off and the heat goes out of him");
+            h.assertTrue(him.isAlive(), "and he lives");
+            VillagerMeltdown.cancel(him);
+            stand.discard();
+            him.discard();
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "dampener.shot", timeoutTicks = 160)

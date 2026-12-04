@@ -275,6 +275,60 @@ public final class GiftedMobGameTests {
         } finally { cleanup(caster, target); }
     }
 
+    /**
+     * A dampener switches a gifted mob's power off, all of it at once (Trello, December 2026: a Nullifier round only
+     * stopped a renegade's next cast). Its windup breaks, what it pins or holds is let go, a flurry stops, a move's later
+     * steps never land, and a regenerating gift stops healing.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "gifted.dampened")
+    public static void aDampenedRenegadesPowerStopsAllAtOnce(GameTestHelper helper) {
+        Villager villager = mob(helper, EntityType.VILLAGER, 4, 4);
+        IronGolem golem = mob(helper, EntityType.IRON_GOLEM, 8, 8);
+        Pillager healer = mob(helper, EntityType.PILLAGER, 2, 8);
+        GiftedVillagers.give(villager, ModAbilities.TELEKINESIS_ID);
+        UUID id = villager.getUUID();
+        Renegades.awaken(villager, true);
+        boolean[] landed = {false};
+        helper.runAfterDelay(Renegades.TURN_TICKS + 3, () -> {
+            Mob renegade = Renegades.turnedFrom(id);
+            GiftedMob mender = GiftedMobs.bestow(healer, ModAbilities.REGENERATION_ID, Rarity.RARE, true, Gift.Origin.ADMIN, null, null);
+            try {
+                helper.assertTrue(renegade != null, "They turned");
+                GiftedMob g = GiftedMobs.of(renegade);
+                g.start(MobMoves.byId("thunderstrike"), golem);
+                g.pin(golem, 200);
+                g.hold(golem, 200);
+                g.flurry(golem, 20, 0.5F);
+                g.later(10, () -> landed[0] = true);
+                helper.assertTrue(g.casting() && g.acting(), "It winds up, and its power holds the golem");
+                healer.hurt(healer.damageSources().generic(), healer.getMaxHealth() / 2);
+                com.jayptucker.heroesevolved.dampener.Dampening.strike(null, renegade, renegade.getBoundingBox().getCenter());
+                com.jayptucker.heroesevolved.dampener.Dampening.strike(null, healer, healer.getBoundingBox().getCenter());
+            } catch (RuntimeException | AssertionError e) {
+                cleanup(renegade, golem, healer, villager);
+                throw e;
+            }
+            float wounded = healer.getHealth();
+            helper.runAfterDelay(2, () -> {
+                GiftedMob g = GiftedMobs.of(renegade);
+                try {
+                    helper.assertTrue(!g.casting() && g.staggered(), "A dampener breaks its windup");
+                    helper.assertTrue(!g.acting(), "and lets go of everything its power was doing: the pin, the hold, the flurry, the later steps");
+                } catch (RuntimeException | AssertionError e) {
+                    cleanup(renegade, golem, healer, villager);
+                    throw e;
+                }
+            });
+            helper.runAfterDelay(64, () -> {
+                try {
+                    helper.assertTrue(!landed[0], "A move's later step never lands once it is dampened");
+                    helper.assertTrue(healer.getHealth() <= wounded, "A dampened Regeneration gift stops healing (" + wounded + " to " + healer.getHealth() + ")");
+                    helper.succeed();
+                } finally { cleanup(renegade, golem, healer, villager); }
+            });
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.unbound")
     public static void anEpicMobTurnsUnboundAtHalfHealthAndCallsFollowers(GameTestHelper helper) {
         Pillager boss = mob(helper, EntityType.PILLAGER, 5, 5);

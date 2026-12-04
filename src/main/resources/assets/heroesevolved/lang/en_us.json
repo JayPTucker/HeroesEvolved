@@ -500,7 +500,7 @@
   "heroesevolved.ammo.taser_cartridge.name": "Taser Cartridge",
   "heroesevolved.ammo.taser_cartridge.desc": "Two barbs on wires, for the Company Taser.",
   "heroesevolved.gun.dampener_gun.name": "Nullifier",
-  "heroesevolved.gun.dampener_gun.desc": "Fires dampener rounds made from its own RF battery: whoever one hits loses their power for eight seconds. Charge it, don't load it.",
+  "heroesevolved.gun.dampener_gun.desc": "Fires dampener rounds made from its own RF battery: whoever one hits loses their power for eight seconds, and a villager in a meltdown cools at once. Charge it, don't load it.",
   "heroesevolved.ammo.dampener_round.name": "Dampener Round",
   "heroesevolved.ammo.dampener_round.desc": "Made inside the Nullifier from Forge Energy. Can't be crafted: charge the gun instead.",
   "item.heroesevolved.nullifier.battery": "Battery: %s / %s rounds (%s FE)",

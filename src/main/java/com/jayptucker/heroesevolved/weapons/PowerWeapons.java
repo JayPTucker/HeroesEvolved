@@ -70,6 +70,9 @@ public final class PowerWeapons {
     /** Cold pulses are freezing damage, so continued contact cannot shatter the shell it just made. */
     public static boolean isColdBullet(@Nullable Entity entity) { return TaczLink.coldBullet(entity); }
 
+    /** A Nullifier's round: it switches a power off, so it is never a blow (a meltdown's villager isn't made hotter by it). */
+    public static boolean isDampenerRound(@Nullable Entity entity) { return TaczLink.bulletOf(entity, DAMPENER_GUN); }
+
     public static boolean bulletObstructed(Projectile round, Vec3 from, Vec3 to) {
         return TaczLink.bulletObstructed(round, from, to);
     }

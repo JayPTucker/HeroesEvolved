@@ -302,13 +302,15 @@ final class TaczLink {
         }
     }
 
-    static boolean coldBullet(@Nullable Entity entity) {
+    static boolean coldBullet(@Nullable Entity entity) { return bulletOf(entity, PowerWeapons.COLD_GUN); }
+
+    /** Whether {@code entity} is a bullet in flight fired by {@code gun}. */
+    static boolean bulletOf(@Nullable Entity entity, ResourceLocation gun) {
         if (broken || entity == null) return false;
         try {
-            return entity instanceof com.tacz.guns.entity.EntityKineticBullet bullet
-                    && PowerWeapons.COLD_GUN.equals(bullet.getGunId());
+            return entity instanceof com.tacz.guns.entity.EntityKineticBullet bullet && gun.equals(bullet.getGunId());
         } catch (Throwable t) {
-            fail("cold bullet", t);
+            fail("bullet's gun", t);
             return false;
         }
     }

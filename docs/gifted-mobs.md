@@ -125,7 +125,9 @@ they will land (a ring of fire, a telegraph bolt, a geyser's mark, a frequency r
 - **Punish the signature.** After its signature move a mob is spent for three seconds and takes half again as much
   damage; its sigil dims and cracks.
 - **Dampen it.** An Ability Dampener's field or a Nullifier round switches a gifted mob's power off, as it does a
-  player's.
+  player's: all of it at once. A windup breaks and it staggers, whoever it pins or holds is let go, a flurry of blows
+  stops, a move still landing in steps lands no more, and a Regeneration gift stops healing. A renegade stands quiet
+  until it wears off (10 seconds), so it is the moment to close in.
 - **Freeze it or stop its time.** It can't cast while frozen solid or held in stopped time.
 
 **Unbound.** At half health an Epic or Mythic mob stops holding back: rings burst along the ground, a pillar of light

@@ -77,7 +77,9 @@ import java.util.UUID;
  *   <li>a radioactive player crouches beside him and draws the heat into themselves;</li>
  *   <li>a cryokinetic holds Ice Blast on him: it holds the countdown, and twelve seconds of it cool him ({@link com.jayptucker.heroesevolved.cryo.CryoBlastService});</li>
  *   <li>freezing him solid (Cryokinesis) or stopping his time (Space-Time) pauses the countdown while it lasts;</li>
- *   <li>carrying him well clear of the village means the blast hits no one there.</li>
+ *   <li>carrying him well clear of the village means the blast hits no one there;</li>
+ *   <li>a dampener (a Nullifier round, an Ability Dampener's field, a Suppressor's quiet) switches his gift off, and the
+ *       heat goes out of him at once, as a dampener ends an overload.</li>
  * </ul>
  * Hurting him makes it worse (cold is not a blow): every hit takes {@link #HIT_PENALTY} ticks off the countdown, and if he dies he goes off at
  * once. Rare: {@link HeroesEvolvedConfig.Common#villagerMeltdownChance} each Eclipse.
@@ -369,6 +371,11 @@ public final class VillagerMeltdown {
             if (v.isAlive()) pause(m);
             return;
         }
+        // A dampener switches his gift off, and with it the heat (Trello, December 2026: a Nullifier round did nothing).
+        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(v)) {
+            defuse(v, com.jayptucker.heroesevolved.dampener.Dampening.struckBy(v));
+            return;
+        }
         long now = m.level.getGameTime();
         boolean frozen = CryoService.isFrozen(v) || TimeStopService.isStopped(v);
         boolean held = m.heldAt == now || m.heldAt == now - 1;
@@ -654,8 +661,9 @@ public final class VillagerMeltdown {
         Meltdown m = of(event.getEntity());
         if (m == null || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         event.setCanceled(true);
-        // Cold is how a cryokinetic holds him back, not a blow.
-        if (CryoService.isApplyingColdDamage() || event.getSource().is(DamageTypeTags.IS_FREEZING)) return;
+        // Cold is how a cryokinetic holds him back, not a blow; nor is a Nullifier's round, which switches his gift off.
+        if (CryoService.isApplyingColdDamage() || event.getSource().is(DamageTypeTags.IS_FREEZING)
+                || com.jayptucker.heroesevolved.weapons.PowerWeapons.isDampenerRound(event.getSource().getDirectEntity())) return;
         long now = m.level.getGameTime();
         if (now - m.hitAt < 20 || !(event.getSource().getEntity() instanceof LivingEntity)) return;
         m.hitAt = now;

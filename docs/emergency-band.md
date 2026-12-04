@@ -135,6 +135,7 @@ again, and players are warned.
 | Holding Ice Blast on him (Cryokinesis) | Holds the countdown while the stream stays on him, and never hurts him. Twelve seconds of unbroken contact and he is cool, as for a radioactive player; looking away starts the twelve seconds again. Near the end his near-field reaches as far as Ice Blast, so a cryokinetic needs a suit. |
 | Freezing him solid (Cryokinesis) or stopping his time (Space-Time) | Pauses the countdown for as long as it lasts. |
 | Carrying him well away from the village | He still goes off, but where he is, not among his neighbours. Whoever carries him needs a suit, or Regeneration. |
+| Dampening him (a Nullifier round, an Ability Dampener's field, or a Company Suppressor's quiet) | Switches his gift off, and the heat goes out of him at once. Whoever fired the round gets the credit. The round is no blow: it takes nothing off the countdown. |
 
 **Hurting him makes it worse.** Blows don't hurt him: each takes ten seconds off the countdown, at most once a second. Cold from a cryokinetic is not a blow and takes nothing off.
 If he dies anyway (by `/kill`, for instance), he goes off at once.
