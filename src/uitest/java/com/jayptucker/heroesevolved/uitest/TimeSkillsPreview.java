@@ -58,6 +58,8 @@ public final class TimeSkillsPreview {
             "time_manipulation_far_fold", "time_manipulation_wayfinder", "time_manipulation_2_0", "time_manipulation_2_1",
             "time_manipulation_2_2", "time_manipulation_accelerate", "time_manipulation_era_radius", "time_manipulation_eras_end");
     private static final List<Pillager> ACTORS = new ArrayList<>();
+    /** Who should come along on the Group Teleport (read on the server thread only). */
+    private static final List<net.minecraft.world.entity.LivingEntity> GROUP = new ArrayList<>();
     private static boolean started;
     private static int startup, age;
     private static String capture;
@@ -281,7 +283,39 @@ public final class TimeSkillsPreview {
             case 915 -> server(mc, p -> { reset(p, 480, 0, 0, 6000); actor(p, 2, 4, 200); actor(p, -2, 7, 160); });
             case 930 -> server(mc, p -> cast(p, "time_manipulation_shared_blink"));
             case 932 -> capture = "32-edge-first-person.png";
-            case 960 -> PreviewQuiet.quit();
+            // ---------------------------------------------------------- Group Teleport: Shift + Fold Space
+            case 960 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> {
+                    reset(p, 500, 0, 12, 6000);
+                    var wolf = EntityType.WOLF.create(p.serverLevel());
+                    wolf.moveTo(p.getX() - 1.6, p.getY(), p.getZ() - .3, 0, 0);
+                    wolf.setTame(true, false); wolf.setOwnerUUID(p.getUUID()); wolf.setOrderedToSit(true);
+                    p.serverLevel().addFreshEntity(wolf);
+                    // The villager in their arms comes; the pillager at their elbow, touching them too, stays.
+                    Villager held = EntityType.VILLAGER.create(p.serverLevel());
+                    held.setNoAi(true);
+                    held.moveTo(p.getX() + .95, p.getY(), p.getZ() + .1, 0, 0);
+                    p.serverLevel().addFreshEntity(held);
+                    actor(p, -.9, -.4, 0);
+                    GROUP.clear(); GROUP.add(wolf); GROUP.add(held);
+                });
+            }
+            case 975 -> capture = "33-group-teleport-before.png";
+            case 980 -> server(mc, p -> System.out.println("TIME_PREVIEW group teleport "
+                    + AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, true)));
+            case 983 -> capture = "34-group-teleport-arrive.png";
+            case 986 -> capture = "35-group-teleport-arrived.png";
+            case 990 -> server(mc, p -> {
+                boolean came = GROUP.size() == 2 && GROUP.stream().allMatch(e -> e.isAlive() && e.distanceTo(p) < 3.2);
+                boolean stayed = !ACTORS.isEmpty() && ACTORS.get(0).distanceTo(p) > 5;
+                PreviewQuiet.check("TIME_PREVIEW", came && stayed, "Group Teleport brings the wolf and the villager and leaves the pillager ("
+                        + GROUP.stream().map(e -> String.format("%.1f", e.distanceTo(p))).toList() + ", pillager "
+                        + (ACTORS.isEmpty() ? "gone" : String.format("%.1f", ACTORS.get(0).distanceTo(p))) + ")");
+            });
+            case 995 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            case 1000 -> capture = "36-group-teleport-front.png";
+            case 1010 -> PreviewQuiet.quit();
             default -> { }
         }
     }

@@ -30,7 +30,16 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   *and* `cooldownId(context)`: during a Still World the fold uses a cooldown id of its own that never starts, so a fold
   made just before the Still World doesn't block the free ones. Count the uses where the move succeeds
   (`SpaceTimeSkills.folded`), not in the cost check, which runs on failed presses too.
-- **Hooks at the end of a core move.** Fold Space calls `SpaceTimeSkills.folded(player, from, to, free, carried)` once it
+- **Who comes along is one question.** Fold Space's Group Teleport (Shift, Level 3), Spatial Anchor's recall and Still
+  World's Shift companion all ask `SpaceTimeService.takes(player, creature)`: friends by `StyleOps.isFriend` (so any
+  player while PvP is off), a player crouching to be taken, their pets by owner UUID (fake players aren't in the list
+  `getOwner` reads), and a creature that is no monster only while touching. `company(player)` lists up to three, friends
+  first, and `bringAll(player, company, from, to)` lands each where it stood beside you, standing on ground where there is
+  some, clear of the traveller and one another. Each move once kept its own copy: the HUD called Shift + Fold Space
+  "Group Teleport" while the fold took one creature touching you and a player only on your team or crouching, so a friend
+  beside you in an ordinary world was left behind (Trello). Test with players joined to the level
+  (`GroupTeleportGameTests.joined`), or the search never finds them.
+- **Hooks at the end of a core move.** Fold Space calls `SpaceTimeSkills.folded(player, from, to, free, company)` once it
   has moved you, and asks `SpaceTimeSkills.behind(player, reach)` for a destination before its own search. Passives that
   change a core move (Behind You, Snap Shut, Still Point) live in the tree's class; the move only asks.
 - **Bonuses before storage.** Damage bonuses (Behind You, Foreknowledge's marks) run at `EventPriority.HIGH` on

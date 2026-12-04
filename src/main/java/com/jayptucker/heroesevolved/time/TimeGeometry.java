@@ -33,7 +33,12 @@ public final class TimeGeometry {
     public static final int BEHIND_TICKS = 40;
     /** Foreknowledge: how long you remember them. Second Chance and Shared Hour reach back five seconds. */
     public static final int MARK_TICKS = 200, SECOND_TICKS = 100;
-    public static final double SHARED_RADIUS = 6, ANCHOR_CARRY = 3;
+    public static final double SHARED_RADIUS = 6;
+    /** Who comes along when space folds or the anchor calls you home: friends this near you, at most this many. */
+    public static final double COMPANY_REACH = 3;
+    public static final int COMPANY_MOST = 3;
+    /** Anyone else comes only touching you (a villager pulled out of danger): this near your body. */
+    public static final double COMPANY_TOUCH = 1;
 
     private TimeGeometry() {}
 

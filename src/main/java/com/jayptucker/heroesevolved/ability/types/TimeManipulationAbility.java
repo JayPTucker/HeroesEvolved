@@ -44,8 +44,6 @@ import java.util.List;
 import java.util.Map;
 
 public final class TimeManipulationAbility implements Ability {
-    private static final double BLINK_CARRY_RANGE = 1.0D;
-    private static final double BLINK_CARRY_OFFSET = 1.2D;
     public static final ResourceLocation TEMPORAL_SNAPSHOT_CREATE_COOLDOWN =
             ResourceLocation.fromNamespaceAndPath(
                     HeroesEvolved.MOD_ID,
@@ -263,18 +261,9 @@ public final class TimeManipulationAbility implements Ability {
             ServerPlayer player = context.player();
             ServerLevel level = player.serverLevel();
             boolean free = SpaceTimeSkills.freeFold(player);
-            Vec3 direction = player.getLookAngle().normalize();
             Vec3 behind = SpaceTimeSkills.behind(player, SpaceTimeService.blinkRange(context.abilityLevel()));
             Vec3 destination = destination(player, context.abilityLevel());
             if (destination == null) return AbilityActivationResult.REJECTED;
-
-            // Carry Blink is intentionally folded into the familiar Blink
-            // input: beginning at Level 2, Sneak selects the nearest living
-            // target within one block and brings it along when space permits.
-            LivingEntity carriedEntity = context.abilityLevel() >= 2
-                    && context.modifierHeld()
-                    ? findBlinkCarryTarget(player, level)
-                    : null;
 
             AABB destinationBox = player.getBoundingBox().move(
                     destination.subtract(player.position())
@@ -283,15 +272,10 @@ public final class TimeManipulationAbility implements Ability {
                 return AbilityActivationResult.REJECTED;
             }
 
-            Vec3 carriedDestination = carriedEntity == null
-                    ? null
-                    : findSafeCarriedDestination(
-                            level,
-                            carriedEntity,
-                            destination,
-                            direction,
-                            destinationBox
-                    );
+            // Group Teleport: from Level 3, Shift folds everyone you'd take along (SpaceTimeService.takes) with you,
+            // each landing where they stood beside you, or round you when that is blocked.
+            List<LivingEntity> company = context.abilityLevel() >= 2 && context.modifierHeld()
+                    ? SpaceTimeService.company(player) : List.of();
 
             Vec3 leftBehind = player.position();
             com.jayptucker.heroesevolved.network.TimeGhostPayload.echo(player, leftBehind, player.yBodyRot, 16, 0);
@@ -309,16 +293,7 @@ public final class TimeManipulationAbility implements Ability {
                     com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.FLASH
             );
 
-            if (carriedDestination != null && carriedEntity.isAlive()) {
-                carriedEntity.teleportTo(
-                        carriedDestination.x,
-                        carriedDestination.y,
-                        carriedDestination.z
-                );
-                carriedEntity.resetFallDistance();
-                carriedEntity.setDeltaMovement(Vec3.ZERO);
-                carriedEntity.hurtMarked = true;
-                if (carriedEntity instanceof ServerPlayer passenger) passenger.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(passenger));
+            if (!company.isEmpty() && SpaceTimeService.bringAll(player, company, leftBehind, destination) > 0) {
                 TemporalStoryService.reach(player, TemporalStoryService.RESCUE);
             }
 
@@ -335,7 +310,7 @@ public final class TimeManipulationAbility implements Ability {
                     1.0F
             );
 
-            SpaceTimeSkills.folded(player, leftBehind, destination, free, carriedDestination != null ? carriedEntity : null);
+            SpaceTimeSkills.folded(player, leftBehind, destination, free, company);
 
             MasteryService.markPowerUse(
                     player,
@@ -345,80 +320,6 @@ public final class TimeManipulationAbility implements Ability {
             return AbilityActivationResult.SUCCESS;
         }
 
-
-        private static LivingEntity findBlinkCarryTarget(
-                ServerPlayer player,
-                ServerLevel level
-        ) {
-            List<LivingEntity> candidates = level.getEntitiesOfClass(
-                    LivingEntity.class,
-                    player.getBoundingBox().inflate(BLINK_CARRY_RANGE),
-                    candidate -> candidate != player
-                            && candidate.isAlive()
-                            && !candidate.isPassenger()
-                            // Echoes and replaying Past mobs are recordings,
-                            // not bodies that can be carried out of history.
-                            && !(candidate instanceof TemporalEchoEntity)
-                            && !TemporalEntityEchoService.isReplaying(candidate)
-                            && (!(candidate instanceof Player otherPlayer)
-                            || !otherPlayer.isSpectator() && (player.isAlliedTo(otherPlayer) || otherPlayer.isShiftKeyDown()))
-            );
-
-            return candidates.stream()
-                    .min(Comparator.comparingDouble(
-                            candidate -> candidate.distanceToSqr(player)
-                    ))
-                    .orElse(null);
-        }
-
-        private static Vec3 findSafeCarriedDestination(
-                ServerLevel level,
-                LivingEntity carriedEntity,
-                Vec3 playerDestination,
-                Vec3 direction,
-                AABB playerDestinationBox
-        ) {
-            Vec3 horizontalDirection = new Vec3(
-                    direction.x,
-                    0.0D,
-                    direction.z
-            );
-
-            if (horizontalDirection.lengthSqr() < 0.0001D) {
-                horizontalDirection = new Vec3(0.0D, 0.0D, 1.0D);
-            } else {
-                horizontalDirection = horizontalDirection.normalize();
-            }
-
-            Vec3 sideways = new Vec3(
-                    -horizontalDirection.z,
-                    0.0D,
-                    horizontalDirection.x
-            );
-
-            // Try positions beside the player first, then just behind them.
-            List<Vec3> offsets = List.of(
-                    sideways.scale(BLINK_CARRY_OFFSET),
-                    sideways.scale(-BLINK_CARRY_OFFSET),
-                    horizontalDirection.scale(-BLINK_CARRY_OFFSET)
-            );
-
-            for (Vec3 offset : offsets) {
-                Vec3 candidateDestination = playerDestination.add(offset);
-                AABB candidateBox = carriedEntity.getBoundingBox().move(
-                        candidateDestination.subtract(carriedEntity.position())
-                );
-
-                if (!candidateBox.intersects(playerDestinationBox)
-                        && SpaceTimeService.safe(carriedEntity, candidateDestination)) {
-                    return candidateDestination;
-                }
-            }
-
-            // The player can still Blink normally if there is no safe space
-            // for the selected target at the destination.
-            return null;
-        }
 
         /**
          * A valid Blink destination is the centre of the air space directly

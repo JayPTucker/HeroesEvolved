@@ -138,30 +138,93 @@ public final class SpaceTimeService {
         if (!a.set() || !a.dimension.equals(p.level().dimension().location().toString())) return message(p, "anchor_dimension");
         // Fixed budget: no chunk generation and no tickets retained by travel.
         if (p.position().distanceToSqr(a.position()) > 512 * 512 || !safe(p, a.position())) return message(p, "anchor_blocked");
-        // Friends beside you (teammates, or players crouching to be taken) come back with you.
+        // Friends beside you come back with you, each in the same place beside you.
         Vec3 from = p.position();
-        List<LivingEntity> friends = p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(TimeGeometry.ANCHOR_CARRY),
-                t -> t != p && t.isAlive() && !t.isSpectator() && !t.isPassenger() && t.distanceToSqr(p) <= TimeGeometry.ANCHOR_CARRY * TimeGeometry.ANCHOR_CARRY
-                        && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
-                        && (t instanceof ServerPlayer other ? p.isAlliedTo(other) || other.isShiftKeyDown()
-                        : t instanceof net.minecraft.world.entity.OwnableEntity pet && p.getUUID().equals(pet.getOwnerUUID())))
-                .stream().limit(3).toList();
+        List<LivingEntity> friends = company(p);
         com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.TIME_RECALL, 16);
         travel(p, a); TemporalStoryService.reach(p, TemporalStoryService.ANCHOR);
-        int brought = 0;
-        for (LivingEntity friend : friends) {
-            Vec3 to = a.position().add(friend.position().subtract(from).multiply(1, 0, 1));
-            if (!safe(friend, to)) to = a.position().add(Math.cos(brought * 2.1) * 1.2, 0, Math.sin(brought * 2.1) * 1.2);
-            if (!safe(friend, to)) continue;
-            AbilityEffects.send(p.serverLevel(), Kind.TIME_FOLD, friend.position(), to, .8);
-            friend.teleportTo(to.x, to.y, to.z);
-            friend.setDeltaMovement(Vec3.ZERO); friend.resetFallDistance(); friend.hurtMarked = true;
-            if (friend instanceof ServerPlayer other) other.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(other));
-            brought++;
-        }
-        if (brought > 0) TemporalStoryService.reach(p, TemporalStoryService.RESCUE);
+        if (bringAll(p, friends, from, a.position()) > 0) TemporalStoryService.reach(p, TemporalStoryService.RESCUE);
         plant(p, a.position());
         return true;
+    }
+
+    /**
+     * Who a traveller takes along when space folds (Group Teleport) or the anchor calls them home, and who shares their
+     * Still World: friends by the shared question (teammates, any player while PvP is off, their own pets), a player
+     * crouching to be taken, and, only while touching them, a creature that is no monster (a villager pulled out of
+     * danger). Each move once asked its own narrower copy (a teammate or a crouching player, and Fold Space only one,
+     * touching), so a friend standing beside you was left behind (Trello).
+     */
+    public static boolean takes(ServerPlayer p, LivingEntity t) {
+        if (t == p || !t.isAlive() || t.isSpectator() || t.isPassenger() || t.level() != p.level()
+                || t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity
+                || TemporalEntityEchoService.isReplaying(t) || isSuspended(t)) return false;
+        if (friend(p, t)) return t.distanceToSqr(p) <= TimeGeometry.COMPANY_REACH * TimeGeometry.COMPANY_REACH;
+        return !(t instanceof net.minecraft.world.entity.player.Player) && !(t instanceof net.minecraft.world.entity.monster.Enemy)
+                && t.getBoundingBox().intersects(p.getBoundingBox().inflate(TimeGeometry.COMPANY_TOUCH));
+    }
+
+    private static boolean friend(ServerPlayer p, LivingEntity t) {
+        // A pet asks by its owner's UUID too: game-test and other mods' fake players aren't in the list getOwner reads.
+        return com.jayptucker.heroesevolved.styles.StyleOps.isFriend(p, t) || t instanceof ServerPlayer other && other.isShiftKeyDown()
+                || t instanceof net.minecraft.world.entity.OwnableEntity pet && p.getUUID().equals(pet.getOwnerUUID());
+    }
+
+    /** Everyone a traveller would take along now: up to three, friends before anyone else, nearest first. */
+    public static List<LivingEntity> company(ServerPlayer p) {
+        return p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(TimeGeometry.COMPANY_REACH), t -> takes(p, t))
+                .stream().sorted(Comparator.comparing((LivingEntity t) -> !friend(p, t)).thenComparingDouble(t -> t.distanceToSqr(p)))
+                .limit(TimeGeometry.COMPANY_MOST).toList();
+    }
+
+    /**
+     * Brings {@code company} from beside a traveller who left {@code from} to beside them at {@code to}: each where it
+     * stood beside them if that is clear, else round them, never inside them or one another. Returns how many came;
+     * one with nowhere clear to stand stays behind.
+     */
+    public static int bringAll(ServerPlayer p, List<LivingEntity> company, Vec3 from, Vec3 to) {
+        List<net.minecraft.world.phys.AABB> taken = new ArrayList<>();
+        taken.add(p.getBoundingBox());
+        int brought = 0;
+        for (LivingEntity friend : company) {
+            if (!friend.isAlive() || friend.level() != p.level()) continue;
+            Vec3 spot = beside(friend, to, friend.position().subtract(from), taken);
+            if (spot == null) continue;
+            AbilityEffects.send(p.serverLevel(), Kind.TIME_FOLD, friend.position(), spot, .8);
+            friend.teleportTo(spot.x, spot.y, spot.z);
+            friend.setDeltaMovement(Vec3.ZERO); friend.resetFallDistance(); friend.hurtMarked = true;
+            if (friend instanceof ServerPlayer other) other.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(other));
+            // Whoever watches is told now, not at the body's next tracker update (up to three ticks for a mob), so it
+            // arrives with the traveller and the seam instead of trailing in after them.
+            p.serverLevel().getChunkSource().broadcast(friend, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(friend));
+            brought++;
+        }
+        return brought;
+    }
+
+    /**
+     * Where a companion lands beside a traveller arriving at {@code to}: {@code offset} from them as it stood before,
+     * else a ring round them, standing on something where it can (so nobody is left over a drop when there is ground),
+     * and clear of everyone already {@code taken}, which it joins.
+     */
+    static Vec3 beside(LivingEntity friend, Vec3 to, Vec3 offset, List<net.minecraft.world.phys.AABB> taken) {
+        Vec3 flat = offset.multiply(1, 0, 1);
+        if (flat.lengthSqr() > TimeGeometry.COMPANY_REACH * TimeGeometry.COMPANY_REACH) flat = flat.normalize().scale(TimeGeometry.COMPANY_REACH);
+        List<Vec3> spots = new ArrayList<>();
+        if (flat.lengthSqr() > .04) spots.add(to.add(flat));
+        double start = flat.lengthSqr() > .04 ? Math.atan2(flat.z, flat.x) : 0;
+        for (double radius : new double[] {1.2, 2.2}) for (int i = 0; i < 8; i++) {
+            double angle = start + i * Math.PI / 4;
+            spots.add(to.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+        }
+        for (boolean grounded : new boolean[] {true, false}) for (Vec3 spot : spots) {
+            var box = friend.getBoundingBox().move(spot.subtract(friend.position()));
+            if (taken.stream().anyMatch(box::intersects) || !safe(friend, spot)) continue;
+            if (grounded && friend.level().noCollision(friend, box.move(0, -.5, 0))) continue;
+            taken.add(box);
+            return spot;
+        }
+        return null;
     }
     /** The anchor's clock face, its hands showing the hour of the day (carried in the piece's scale). */
     private static void plant(ServerPlayer p, Vec3 at) {

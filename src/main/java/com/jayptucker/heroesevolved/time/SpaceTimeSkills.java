@@ -272,7 +272,7 @@ public final class SpaceTimeSkills {
     }
 
     /** Everything Fold Space sets off once you've moved: Still Point's count and Snap Shut. */
-    public static void folded(ServerPlayer p, Vec3 from, Vec3 to, boolean free, Entity carried) {
+    public static void folded(ServerPlayer p, Vec3 from, Vec3 to, boolean free, List<? extends Entity> carried) {
         com.jayptucker.heroesevolved.amplify.AmpHooks.folded(p, from, to);
         if (free) {
             FOLDS.computeIfPresent(p.getUUID(), (k, n) -> n > 1 ? n - 1 : null);
@@ -283,7 +283,7 @@ public final class SpaceTimeSkills {
         Vec3 hole = from.add(0, .9, 0);
         double r = TimeGeometry.SNAP_RADIUS;
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(hole, hole).inflate(r),
-                t -> t != carried && hostile(p, t) && t.getBoundingBox().getCenter().distanceToSqr(hole) <= r * r)) {
+                t -> !carried.contains(t) && hostile(p, t) && t.getBoundingBox().getCenter().distanceToSqr(hole) <= r * r)) {
             // Hurt first, then pull: the blow's own knockback would otherwise throw them away from the hole.
             t.hurt(p.damageSources().playerAttack(p), 3);
             Vec3 in = hole.subtract(t.getBoundingBox().getCenter());

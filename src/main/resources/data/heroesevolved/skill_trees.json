@@ -1793,7 +1793,7 @@
         },
         {
           "name": "Spatial Anchor",
-          "description": "Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three friends beside you (teammates, players crouching, your pets). The destination must be loaded and clear.",
+          "description": "Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three friends beside you (any player while PvP is off, otherwise teammates or anyone crouching; your pets, and a creature you're touching). The destination must be loaded and clear.",
           "energy": 16,
           "cooldown": 65,
           "level": 2,
