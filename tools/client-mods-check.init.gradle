@@ -5,9 +5,12 @@
 //     ./gradlew runClient --init-script tools/client-mods-check.init.gradle "-PclientMods=C:/path/Essential.jar" -PcheckMods=essential
 //
 // -PclientMods is a list of jar paths separated by ';', copied into the run's mods folder (nothing is downloaded);
-// -PcheckMods lists the mod ids that must load. The game directory is build/client-mods-check, and the photographs land
-// in its screenshots folder. Read the log for "heroesevolved.mixins.json" warnings too: a mixin another mod has already
-// changed fails there first. Never bundled into the mod JAR.
+// -PcheckMods lists the mod ids that must load. -PclientConfigs is a list of folders separated by ';', each copied whole
+// into the run's config folder under its own name: a modpack's config/fancymenu, say, so FancyMenu brings that pack's
+// own main menu (a run with FancyMenu also checks that our title screen keeps it out). The game directory is
+// build/client-mods-check, and the photographs land in its screenshots folder. Read the log for
+// "heroesevolved.mixins.json" warnings too: a mixin another mod has already changed fails there first. Never bundled
+// into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -18,6 +21,7 @@ allprojects {
             }
             def gameDir = project.file('build/client-mods-check')
             def jars = (findProperty('clientMods') ?: '').toString().split(';').findAll { !it.isBlank() }.collect { new File(it.trim()) }
+            def configs = (findProperty('clientConfigs') ?: '').toString().split(';').findAll { !it.isBlank() }.collect { new File(it.trim()) }
             neoForge {
                 mods { heroesevolved { sourceSet(preview) } }
                 runs {
@@ -38,6 +42,18 @@ allprojects {
                     jars.each { jar ->
                         if (!jar.isFile()) throw new GradleException("No such jar for -PclientMods: ${jar}")
                         java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+                    }
+                    configs.each { folder ->
+                        if (!folder.isDirectory()) throw new GradleException("No such folder for -PclientConfigs: ${folder}")
+                        def into = new File(gameDir, "config/${folder.name}")
+                        into.deleteDir()
+                        into.mkdirs()
+                        def from = folder.toPath()
+                        java.nio.file.Files.walk(from).each { path ->
+                            def to = into.toPath().resolve(from.relativize(path).toString())
+                            if (java.nio.file.Files.isDirectory(path)) java.nio.file.Files.createDirectories(to)
+                            else java.nio.file.Files.copy(path, to)
+                        }
                     }
                 }
             }

@@ -1,4 +1,4 @@
-# Playing on a server, hosting friends, and Essential
+# Playing on a server, hosting friends, Essential and modpacks
 
 Heroes Evolved works on dedicated servers, in worlds you host for friends (Open to LAN, or Essential's Host World), and
 alongside the Essential mod.
@@ -13,6 +13,7 @@ alongside the Essential mod.
 | Simple Radio, with Lexiconfig | required | required |
 | JEI, Jade | optional | optional |
 | Essential | not needed | optional |
+| FancyMenu | not needed | optional |
 
 A player whose Heroes Evolved version doesn't match the server's is turned away when they join, with a message about
 mismatched mod versions. Update both to the same version.
@@ -48,3 +49,9 @@ guests the same as on a dedicated server.
 
 Essential's character preview and sidebar sit beside Heroes Evolved's title menu, and its pause menu works as usual.
 Heroes Evolved changes nothing in Essential and needs nothing from it.
+
+## Modpacks with their own main menu (FancyMenu)
+
+Many modpacks use FancyMenu to replace the main menu with one of their own. Heroes Evolved's main menu (the eclipse, its
+music and its buttons) always takes the main menu's place instead: FancyMenu's layout, and any custom menu set to
+replace the title screen, are left off it. Every other screen FancyMenu customizes stays as the modpack made it.

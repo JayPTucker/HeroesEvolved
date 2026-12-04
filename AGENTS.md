@@ -53,7 +53,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Player guidance, the Guide tab, contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md) |
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
-| Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential | [servers.md](docs/agents/servers.md) |
+| Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu | [servers.md](docs/agents/servers.md) |
 | Writing, running or fixing game tests, or the effect geometry check | [testing.md](docs/agents/testing.md) |
 | Screenshots of anything in game | [previews.md](docs/agents/previews.md) |
 | A trailer, teaser or any video of the mod (shots, camera moves, slow motion, grade, titles, its music) | **the trailer skill**: [.claude/skills/minecraft-trailer/SKILL.md](.claude/skills/minecraft-trailer/SKILL.md), then the plan in [docs/trailer/storyboard.md](docs/trailer/storyboard.md) and the lessons in [previews.md](docs/agents/previews.md), "Filming the trailer". Its music: the skill's "Scoring" and [trailer-music.md](.claude/skills/minecraft-trailer/references/trailer-music.md) (researched trailer composition), or "A finished track instead" for a Suno track |
@@ -205,7 +205,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 - **Never `@Redirect` or `@Overwrite`;** another mod on the same call crashes the game. Use MixinExtras
   (`@WrapOperation`, `@WrapWithCondition`, `@ModifyExpressionValue`) ([servers.md](docs/agents/servers.md)).
 - **Another mod is touched by one guarded class** (`TaczLink`, `RadioLink`, `MindVoice`; an optional mod gets one
-  plugin package, `compat/jei`, `compat/jade`): every call in try/catch, a `broken` flag, and a fallback, so an update
+  plugin package, `compat/jei`, `compat/jade`, `compat/fancymenu`): every call in try/catch, a `broken` flag, and a fallback, so an update
   to that mod never crashes ours.
 - **An entity removed by unloading is not dead.** `isRemoved()` is true for an entity whose chunk unloaded; ask
   `getRemovalReason().shouldDestroy()` before treating it as killed, keep an event's place loaded with

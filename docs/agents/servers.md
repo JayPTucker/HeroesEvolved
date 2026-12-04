@@ -1,7 +1,7 @@
 # Servers, hosted worlds and other mods: notes for agents
 
 How the mod stays playable on a dedicated server, in a world hosted for friends (LAN, Essential's Host World), and next
-to big client mods such as Essential, and the checks that prove it. Written from the November 2026 compatibility pass.
+to big client mods such as Essential and FancyMenu, and the checks that prove it. Written from the November 2026 compatibility pass.
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
@@ -84,6 +84,30 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
   payload handlers, and `ServerLifecycleHooks` only in a prologue debug helper). Keep it that way.
 - Essential's Host World publishes the integrated server like Open to LAN; nothing in the mod asks whether a server is
   single-player, published or dedicated, which is right: decide by players, not by server type.
+- **The hosted-world check** (`uitest/HostedWorldCheck`, `tools/hosted-world-check.init.gradle`) is two real clients:
+  the host makes a flat world and publishes it without online sign-in (`setUsesAuthentication(false)`,
+  `publishServer`), the guest joins it over the network, and the host's driver plays a scene for both. Each flies round
+  the other, then each makes a gesture at the other; each client checks that it draws the other player in the flight
+  pose (`ClientFlightVisualState`, `FlightPoseRenderer.frame`) and the gesture (`ClientArmPoseState`), and photographs
+  both sides. While one flies, both clients sample every tick how often it is posed and how even its steps are. It is
+  the only check where one player watches another's powers over a real connection. Run the host, then the guest, as
+  two background runs (the one exception, with the multiplayer check, to one Gradle job at a time):
+  `-Prole=host`, then `-Prole=guest`, optionally `-Plag=120` on the guest.
+- **What the December 2026 run showed** (Trello: "flight and other animations broke on an Essential server"): a plain
+  hosted world, and the same with 120 to 180 ms of lag each way, drew both players' flight and gestures correctly from
+  both sides, every sampled tick posed. Essential's own posing (`resetPose` at the head of `HumanoidModel.setupAnim`,
+  its pose transform before the hat copies the head) changes nothing without an emote or cosmetic playing. Not covered:
+  signed-in Essential (emotes, cosmetics, its relay), which a dev account can't reach.
+- **Lessons from building it:**
+  - **A delayed connection must keep its order.** The lag handler first gave every message its own Netty timer;
+    messages overtook each other, the compressed stream broke ("incorrect header check") and the guest was dropped.
+    Hold messages in one queue per direction, each due no earlier than the one before, with one timer per queue (the
+    `heroes_check_lag` handler in `HostedWorldCheck`, added first in the pipeline).
+  - **Tell a client what to do before you move it.** A "look ahead" line sent after the teleport reached a lagged guest
+    after its new position, so it flew its first second staring at the ground. Commands for a scene go out first.
+  - **Judge smoothness only from the flyer's own client.** Watched from another client, a flyer's steps stall and jump
+    with network jitter whatever the mod does; the watcher's check is that it is drawn posed.
+  - **Stand the scene clear of the origin:** the stasis bunker is built there, so a watcher at (0, 0) stood inside it.
 
 ## Essential
 
@@ -113,6 +137,32 @@ compatibility problems: never copy or port it, and don't open its emote code to 
   title screen (Escape closes it). Not covered without a signed-in account: cosmetics, emotes and Host World itself
   (its server side is the hosted-world case above).
 
+## FancyMenu
+
+FancyMenu (Keksuccino) lets modpacks lay out their own title screen; All the Mods 10 and many others ship one. Over ours
+it hid the eclipse and left our icon buttons poking through its layout, so **our title screen wins** (Trello, December
+2026). Its licence (DSMSL) allows reading, not copying; FancyMenu is optional and not on our classpath.
+
+- **One guarded class, `compat/fancymenu/FancyMenuLink`,** reaches it by name, every call in try/catch with a `broken`
+  flag that logs once:
+  - **the blacklist hook FancyMenu offers other mods:** `ScreenCustomization.addScreenBlacklistRule` takes a
+    `ScreenBlacklistRule` (made with `java.lang.reflect.Proxy`, since the interface isn't on our classpath) that
+    returns true for `TitleScreen`; FancyMenu then puts no layout, background or editor on it;
+  - **a custom GUI set to replace the title screen** (`overridden_screens` in its config) arrives as a
+    `CustomGuiBaseScreen` in `ScreenEvent.Opening`; its `getOverriddenScreen()` is our `TitleScreen`, which is set back;
+  - **its logo and splash widgets:** FancyMenu's `MixinTitleScreen` adds the Minecraft logo and splash back as widgets
+    of its own whatever its settings (labelled `fancymenu.widgetified_screens.title_screen.logo` and `.splash`), so
+    `ScreenEvent.Init.Post` removes those two. Its branding and Realms-notification widgets stay: they stand in for
+    vanilla's, which FancyMenu cancels.
+- **Checking it:** the client-mods check with FancyMenu and its two libraries (Konkrete, Melody) as `-PclientMods`,
+  `-PcheckMods=fancymenu`, and `-PclientConfigs=<a modpack's config/fancymenu folder>` to bring a real layout (copied
+  whole into the check's `config/`). At the title shot it asserts FancyMenu doesn't customize the screen and none of its
+  logo or splash widgets are on it. Run it once with a layout on the title screen and once with an
+  `overridden_screens` entry for `net.minecraft.client.gui.screens.TitleScreen`.
+- **What the December 2026 run showed** (FancyMenu 3.9.14 with All the Mods 10's layout): before, ATM10's menu replaced
+  ours; after, our eclipse title is whole with both the layout and the override, and FancyMenu still customizes every
+  other screen.
+
 ## Other mods' mixins
 
 - **Never `@Redirect`.** Two mods redirecting the same call is a hard failure, and with `"defaultRequire": 1` our
@@ -133,10 +183,13 @@ compatibility problems: never copy or port it, and don't open its emote code to 
 | --- | --- |
 | `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` | every test, plus no client class loaded on the server (the tracer) |
 | `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse; every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots` |
-| `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential) |
+| `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
+| `./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host`, then the same with `-Prole=guest` | a world hosted for a second real client: each sees the other fly and gesture, sampled every tick; `-Plag=N` delays the guest's connection. Photographs: `build/hosted-world-check/<role>/screenshots` |
 
 - **A fresh game folder opens the accessibility onboarding screen, not the title screen.** A driver that waits for
   `TitleScreen` waits forever; `MultiplayerCheckClient` connects from whatever screen is up, and `ClientModsCheck`
   moves on to the title screen.
 - **Two Gradle builds at once are fine** here: the server run and the client run each configure the same source set,
-  and the second finds it compiled.
+  and the second finds it compiled. The same holds for the hosted-world check's host and guest. Start each as its own
+  background run and wait on both `preview-result.txt` files, not on a word in the log ("FAILURE" also matches a chat
+  line about the stasis bunker).

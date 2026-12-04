@@ -1,0 +1,44 @@
+// The hosted-world check: two real clients, one hosting its world for the other as Open to LAN and Essential's Host
+// World do (uitest/HostedWorldCheck). A hosted world is the only place one player watches another's powers over a real
+// connection: single-player has one player, the game tests none, and the multiplayer check one. Run the host first,
+// then the guest once the host has its world open:
+//
+//     ./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host
+//     ./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=guest
+//
+// The host makes a flat world, publishes it on -PcheckPort (25598 by default) without online sign-in, waits for the
+// guest, then flies round the guest, has the guest fly round it, and has each gesture at the other. Each client checks
+// that it draws the other player's flight pose and gesture, and photographs both sides into
+// build/hosted-world-check/<role>/screenshots. While each flies, both clients sample it every tick (is it drawn in the
+// flight pose, are its steps even). -Plag=N on the guest holds its connection back N to 1.5N ms each way, as a relay
+// such as Essential's does (try 120). Either run fails on a FAIL line or a disconnect. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def check = sourceSets.create('hostedWorldCheck') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            def role = (findProperty('role') ?: 'host').toString()
+            if (!(role in ['host', 'guest'])) throw new GradleException("-Prole must be host or guest, not ${role}")
+            def port = (findProperty('checkPort') ?: '25598').toString()
+            neoForge {
+                mods { heroesevolved { sourceSet(check) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/hosted-world-check/${role}")
+                        programArguments.addAll('--width', '1100', '--height', '800',
+                                '--username', role == 'host' ? 'HostHero' : 'GuestHero')
+                        systemProperty('heroes.preview.hosted', 'true')
+                        systemProperty('heroes.check.role', role)
+                        systemProperty('heroes.check.port', port)
+                        systemProperty('heroes.check.lag', (findProperty('lag') ?: '0').toString())
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('hostedWorldCheckClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}
