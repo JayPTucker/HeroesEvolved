@@ -14,6 +14,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 - **The four skids stay in `FightingStylePoseRenderer`:** they already lean, drop and turn the whole model and read
   well, so they weren't moved onto the rig.
 - **Wind Arms is shared** with Flight's Ultimate and lives here; both brace and lean into the wind they make.
+- **Since December 3, 2026 every move she makes uses her own body.** The flurry and the slide were shared style poses
+  only she used, so they became `SPEED_FLURRY` and `SPEED_SLIDE` (the flurry now pumps for as long as it is shown:
+  Hundred Fists holds it for fifteen ticks, and it used to stop after seven). The last blow of Hundred Fists and Late
+  Thunder is `SPEED_CROSS`, the other fist after the lunge. Too Slow, the counter, drops into the guard. Her awakening is
+  `SPEED_AWAKEN`: a sprinter's set, still, then already gone on `SpeedMotion.AWAKENED`, the awakening's charge.
 - The first-person lunge's other hand braces low instead of pointing up and out.
 
 ## Reusable patterns from the Superspeed rework

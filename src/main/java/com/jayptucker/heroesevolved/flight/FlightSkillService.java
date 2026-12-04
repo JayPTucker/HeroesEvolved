@@ -368,7 +368,7 @@ public final class FlightSkillService {
         State state = state(player);
         state.sanctuary = new Sanctuary(center, state.age + 120);
         tickSanctuary(player, state.sanctuary);
-        ArmPosePayload.show(player, ArmPose.ARMS_WIDE, 12);
+        ArmPosePayload.show(player, ArmPose.FLIGHT_CALL, 12);
         player.serverLevel().playSound(null, center.x, center.y, center.z,
                 SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, .85F, 1.2F);
         return true;
@@ -504,7 +504,7 @@ public final class FlightSkillService {
         state.thermal = new Thermal(center, state.age + 8,
                 SkillTreeService.has(player, "flight_2_2") ? 2 : 1);
         markThermal(player, center);
-        ArmPosePayload.show(player, ArmPose.ARMS_RAISED, 8);
+        ArmPosePayload.show(player, ArmPose.FLIGHT_CALL, 8);
         return true;
     }
 

@@ -330,10 +330,14 @@ Lessons:
   slim texture on wide arms, which left a blank column down each arm: holes in first-person fists, and black stripes
   when drawn solid. It now swaps `/slim/` and `/wide/` in the texture's path. Real players never have the mismatch.
 - **Helpers, so a power's rework needs no scripts of its own:** `sh tools/motion-strips.sh LABEL PREFIX...` shoots a
-  power's gestures standing and in first person in one call (`py -3 tools/pose-audit.py --names PREFIX` lists them);
-  `java tools/strip-frames.java STRIP OUT 11 2 4 6` cuts frames out of a strip at full size;
-  `py -3 tools/first-person-aim.py` says where a first-person arm lands on screen; and
-  `py -3 tools/motion-page.py SPEC.json OUT` builds the old-and-new page and its `files` map for publishing.
+  power's gestures standing and in first person in one call (`py -3 tools/pose-audit.py --strip-list <power>` lists
+  everything a power shows, borrowed poses and awakening included); `tools\motion-sheets.ps1 -Label LABEL` lays the
+  strips two to a sheet under their names, so a whole power is a few pictures; `java tools/strip-frames.java STRIP OUT
+  11 2 4 6` cuts frames out of a strip at full size; `py -3 tools/first-person-aim.py` says where a first-person arm
+  lands on screen; `py -3 tools/motion-page.py SPEC.json OUT` builds the old-and-new page and its `files` map for
+  publishing (`before_names` maps a renamed move to the name it was photographed under); `tools/patchkit.py` makes a
+  rework's edits across many files all or nothing; and `py -3 tools/pose-audit.py --done <power>` says whether a power
+  is finished. The animation skill's fast path uses them in order.
 - **`-Ptrace=GESTURE`** prints every frame's jump as a gesture starts and ends, with the limb that moved. Read the
   "bigger with blending" line as (unblended start > blended start, unblended end > blended end) before chasing it.
 - **Keep the window's shape in first-person cells.** They were squashed to 400 by 232 from a 1100 by 800 window, which

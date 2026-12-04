@@ -6,6 +6,12 @@
     py -3 tools/pose-audit.py --all        every gesture
     py -3 tools/pose-audit.py --check      fail on a gesture nothing shows, or one with no pose or first-person hands
     py -3 tools/pose-audit.py --names SPEED_ WIND_   just their names, comma-separated (for -Pgestures=)
+    py -3 tools/pose-audit.py --powers [quake]       what is left to rework: every gesture each power shows, from its
+                                                     own code, its techniques, its awakening and the old pose table,
+                                                     split into on the rig, whole body only and arms only, with the
+                                                     ones it shares and any counter that shows no gesture at all
+    py -3 tools/pose-audit.py --strip-list regen     the same gestures as names, for tools/motion-strips.sh
+    py -3 tools/pose-audit.py --done regen           exit 0 only when the power is finished (the skill's last check)
 
 A gesture is an ArmPose. For each one this reads:
   shown   how many places in the game send it (0 is dead code: remove it everywhere)
@@ -178,6 +184,120 @@ def problems(names, info):
             yield f"{n} has no first-person hands (it falls back to the general hold)"
 
 
+# A power's id (as skill_trees.json and PowerIntroService name it), its name, and its packages.
+POWERS = {
+    "quake": ("Quake", ["quake"]), "sonic_resonance": ("Sonic Resonance", ["sonic"]),
+    "superspeed": ("Superspeed", ["speed"]), "flight": ("Flight", ["flight"]),
+    "regeneration": ("Regeneration", ["regeneration"]), "telekinesis": ("Telekinesis", ["telekinesis"]),
+    "vibe": ("Vibe", ["vibe"]), "telepathy": ("Telepathy", ["telepathy"]),
+    "space_time_manipulation": ("Space-Time", ["time"]), "shapeshifting": ("Shapeshifting", ["shapeshift"]),
+    "power_amplification": ("Power Amplification", ["amplify"]), "empathic_mimicry": ("Empathic Mimicry", ["mimicry"]),
+    "radiation": ("Induced Radioactivity", ["radiation"]), "matter_assembly": ("Matter Assembly", ["assembly"]),
+    "invisibility": ("Invisibility", ["invisibility"]), "phasing": ("Geokinesis", ["phasing"]),
+    "cryokinesis": ("Cryokinesis", ["cryo"]), "electrokinesis": ("Electrokinesis", ["electro"]),
+    "pyrokinesis": ("Pyrokinesis", ["pyro"]), "hydrokinesis": ("Hydrokinesis", ["hydro"]),
+}
+# The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
+ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}
+
+
+def kind(gesture):
+    return "rig" if gesture["bends"] else "whole" if gesture["legs"] or gesture["body"] else "arms"
+
+
+# Left whole-body on purpose (the animation skill says why): they already read well where they are.
+WHOLE_BY_DESIGN = {"SPEED_SKID_BACK", "SPEED_SKID_LEFT", "SPEED_SKID_RIGHT", "SPEED_SKID_STOP"}
+
+
+def powers(names, info, only=None, mode="report"):
+    """Prints each power's gestures by how much of the body they move, weakest power first."""
+    import json
+    known = set(names)
+    used = defaultdict(lambda: defaultdict(set))  # power -> gesture -> where it comes from
+    for power, (_, packages) in POWERS.items():
+        for package in packages:
+            for path in (JAVA / package).rglob("*.java"):
+                if not path.name.endswith("Motion.java"):
+                    for g in re.findall(r"ArmPose\.([A-Z][A-Z0-9_]+)\b", code(path)):
+                        if g in known:
+                            used[power][g].add("own")
+    # Techniques: each `case "mechanic"` in ExpansionSkills belongs to the tree that lists that mechanic.
+    owner = {}
+    for tree in json.loads((ROOT / "src/main/resources/data/heroesevolved/skill_trees.json").read_text(encoding="utf-8")):
+        for branch in tree.get("branches", []):
+            for node in branch:
+                for key in ("mechanic", "id"):
+                    if node.get(key):
+                        owner[node[key]] = tree["power"]
+    for techniques in ("ExpansionSkills.java", "AdvancedTechniques.java"):
+        expansion = code(JAVA / "expansion" / techniques)
+        for label in re.finditer(r'case ((?:"[a-z0-9_]+"(?:,\s*)?)+)\s*->\s*', expansion):
+            body = expansion[label.end():case_end(expansion, label.end())]
+            for power in {owner.get(m) for m in re.findall(r'"([a-z0-9_]+)"', label.group(1))} - {None}:
+                for g in re.findall(r"ArmPose\.([A-Z][A-Z0-9_]+)\b", body):
+                    if g in known:
+                        used[power][g].add("technique")
+    for power, g in re.findall(r'Map\.entry\("([a-z_]+)", new Spec\([^;]*?ArmPose\.([A-Z_]+)',
+                               code(JAVA / "intro/PowerIntroService.java")):
+        used[power][g].add("awakening")
+    for action, g in re.findall(r'Map\.entry\("([a-z_]+)", new Pose\(ArmPose\.([A-Z_]+)', code(JAVA / "effects/ArmPoseActions.java")):
+        for prefix, power in ACTION_PREFIXES.items():
+            if action.startswith(prefix):
+                used[power][g].add("old pose table")
+    sharers = defaultdict(set)
+    for power, gestures in used.items():
+        for g in gestures:
+            sharers[g].add(power)
+    rows = []
+    for power, (name, packages) in POWERS.items():
+        if only and only.lower() not in (power, name.lower(), *packages):
+            continue
+        gs = sorted(used[power])
+        # A fighting style's counter (Rebound, Too Slow) easily ends up showing no gesture at all.
+        silent = []
+        for package in packages:
+            for path in (JAVA / package).glob("*.java"):
+                text = code(path)
+                at = text.find("void onCounter(")
+                if at >= 0:
+                    body = text[text.index("{", at):case_end(text, text.index("{", at))]
+                    if "ArmPose" not in body and "pose(" not in body:
+                        silent.append(path.name)
+        rows.append((sum(kind(info[g]) == "rig" for g in gs) / max(1, len(gs)), name, power, gs, silent))
+    if mode == "strip-list":
+        # Everything to photograph before a rework: the power's gestures, the shared poses it shows, its awakening.
+        print(" ".join(g for _, _, _, gs, _ in rows for g in gs))
+        return 0
+    if mode == "done":
+        left = []
+        for _, name, power, gs, silent in rows:
+            left += [f"{g} is {'arms only' if kind(info[g]) == 'arms' else 'whole body only'}"
+                     for g in gs if kind(info[g]) != "rig" and g not in WHOLE_BY_DESIGN]
+            left += [f"its counter (onCounter in {s}) shows no gesture" for s in silent]
+            print(f"{name}: " + ("DONE, every gesture it shows is on the rig" if not left else "NOT DONE\n  " + "\n  ".join(left)))
+        return 1 if left else 0
+    for _, name, power, gs, silent in sorted(rows):
+        count = {k: sum(kind(info[g]) == k for g in gs) for k in ("rig", "whole", "arms")}
+        print(f"\n{name}: {len(gs)} gestures, {count['rig']} on the rig, {count['whole']} whole body only, {count['arms']} arms only")
+        for k, label in (("arms", "arms only"), ("whole", "whole body only")):
+            group = [g for g in gs if kind(info[g]) == k]
+            if group:
+                print(f"  {label}: " + ", ".join(
+                    g + ("*" if len(sharers[g]) > 1 else "")
+                    + (" (" + ", ".join(sorted(used[power][g] - {"own"})) + ")" if used[power][g] - {"own"} else "")
+                    for g in group))
+        shared = [g for g in gs if len(sharers[g]) > 1]
+        if shared:
+            print("  * shared with: " + "; ".join(
+                f"{g} ({', '.join(POWERS[o][0] for o in sorted(sharers[g]) if o != power)})" for g in shared))
+        for name_ in silent:
+            print(f"  its counter (onCounter in {name_}) shows no gesture")
+    if not only:
+        print("\nRig = bends on the shared rig (done). Whole body only = FightingStylePoseRenderer or the power's own renderer tips"
+              "\nthe model as one block. Arms only = nothing below the shoulders moves. A power is finished when nothing it shows"
+              "\nis arms only, nothing is shared with a power that moves differently, and its counter shows a gesture.")
+
+
 def main():
     args = sys.argv[1:]
     names, info = audit()
@@ -188,6 +308,17 @@ def main():
     if "--names" in args:
         prefixes = tuple(a for a in args if a != "--names")
         print(",".join(n for n in names if n.startswith(prefixes)))
+        return 0
+    for flag, mode in (("--strip-list", "strip-list"), ("--done", "done")):
+        if flag in args:
+            rest = [a for a in args if a != flag]
+            if not rest:
+                print(f"usage: py -3 tools/pose-audit.py {flag} POWER")
+                return 2
+            return powers(names, info, rest[0], mode)
+    if "--powers" in args:
+        rest = [a for a in args if a != "--powers"]
+        powers(names, info, rest[0] if rest else None)
         return 0
     if "--all" in args:
         table(names, info)

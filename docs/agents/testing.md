@@ -92,7 +92,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   during this work and passed on the next run with no change. Re-run before blaming new code.
   `hisneighboursscreamandrun` (the meltdown crowd) was flaky too, and is fixed: it read a runner's walk target at one
   tick, but the meltdown re-sets it every five and the brain drops a target it can't path to in a walled arena, so it
-  now looks across a window. Check a re-sent brain memory over a window, never at one tick.
+  now looks across a window. Check a re-sent brain memory over a window, never at one tick. **It still fails about one
+  full run in a few** ("They break into a run ... distance 3.1", December 3, 2026, during a body-motion change that
+  touches no villager code) and passes on the next run: re-run the suite once before looking at it. Its package can't be
+  run alone: `village` borrows `radiation`'s helpers, which borrow the root `PowerOwnershipTestSupport`, which focused
+  runs don't compile.
   `thelastdayrunsfromapartmenttopod` failed four full runs in a row once another batch was added ("The guards, Noah and
   Claire are all placed: 8", "Rubble comes down...: 2") and passed alone every time; it is fixed. The guards' chunks and
   the stasis hall's, forced when the day starts, were still waking under the suite's load: the test now waits for all ten

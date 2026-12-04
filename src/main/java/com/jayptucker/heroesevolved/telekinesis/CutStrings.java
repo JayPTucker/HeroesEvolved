@@ -63,7 +63,7 @@ public final class CutStrings {
             LivingEntity foe = run.target;
             run.state = new Puppet(foe.getYRot());
             Takedowns.show(run.level(), Piece.FINISH_STRINGS, p.getEyePosition(), run.anchor, Math.max(.6F, foe.getBbHeight()), foe, p.getId());
-            ArmPosePayload.show(p, ArmPose.STYLE_LIFT, CUT);
+            ArmPosePayload.show(p, ArmPose.KINETIC_LIFT, CUT);
             Takedowns.sound(run, run.anchor, SoundEvents.AMETHYST_BLOCK_RESONATE, .8F, 1.4F);
             // Disarm: a mob's weapon is torn from its hand and floats to yours.
             if (foe instanceof Mob mob && !mob.getMainHandItem().isEmpty()) {
@@ -92,7 +92,7 @@ public final class CutStrings {
             if (age == LIFT) Takedowns.sound(run, run.anchor, SoundEvents.AMETHYST_BLOCK_CHIME, 1F, .8F);
             if (age == 13 || age == 17) Takedowns.flinch(foe);
             if (age == CUT) {
-                ArmPosePayload.show(run.player, ArmPose.STYLE_SWAT, 8);
+                ArmPosePayload.show(run.player, ArmPose.KINETIC_SWAT, 8);
                 for (int i = 0; i < 5; i++)
                     Takedowns.sound(run, run.anchor.add(0, 1.5, 0), SoundEvents.TRIPWIRE_DETACH, .7F, 1.3F + i * .1F);
             }

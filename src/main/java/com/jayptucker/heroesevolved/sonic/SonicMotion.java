@@ -68,6 +68,18 @@ public final class SonicMotion {
             .to(5, BodyPose.torso(-6, 0, 0).stand(1.5, -3.5, 1.5, 3).head(-6, 0), Ease.SMOOTH)
             .to(12, BodyPose.torso(4, 0, 0).stand(1, -3, 1, 2.5).head(2, 0), Ease.SMOOTH);
 
+    /** Her awakening: the noise builds until here (the awakening's charge, in ticks), then the first scream. */
+    public static final int AWAKENED = 45;
+
+    /** Hunched round her ears as the world gets too loud; then thrown open by her own first scream. */
+    private static final Beats AWAKEN = Beats
+            .from(BodyPose.torso(8, 0, 0).stand(1, -2, 1, 2).head(10, .3))
+            .to(AWAKENED - 4, BodyPose.torso(26, 0, 0).hips(0, -.5).stand(2, -3, 2, 3).head(20, .4), Ease.SMOOTH)
+            .hold(AWAKENED)
+            .to(AWAKENED + 1.5F, BodyPose.torso(-17, 0, 0).hips(0, .5).stand(2, -3.5, 2, 3).head(-16, 0), Ease.SNAP)
+            .to(AWAKENED + 10, BodyPose.torso(-6, 0, 0).stand(2, -3.5, 2, 3).head(-8, 0), Ease.SMOOTH)
+            .to(AWAKENED + 25, BodyPose.torso(6, 0, 0).stand(1.5, -3, 1.5, 2.5).head(4, 0), Ease.SMOOTH);
+
     private static final Beats SING = Beats
             .from(singer(-4, 0, 0).head(-4, 0))
             .to(5, singer(-9, 0, 0).head(-10, 0), Ease.SMOOTH);
@@ -167,6 +179,9 @@ public final class SonicMotion {
             case SONIC_SING -> SING.at(age).sway(Beats.wave(age, SWAY * 2, 1.5), 0, Beats.wave(age, SWAY, 2) * Beats.settled(age, 1),
                     Beats.wave(age, SWAY, .8) * Beats.settled(age, 1), 0);
             case SONIC_CUP -> CUP.at(age);
+            // Shaking harder as the noise builds, then still: the scream is out.
+            case SONIC_AWAKEN -> AWAKEN.at(age).sway(age < AWAKENED ? Beats.wave(age, 2.6F, .3 + 1.6 * Beats.between(age, 0, AWAKENED)) : 0,
+                    0, 0, 0, 0);
             case SONIC_LISTEN -> LISTEN.at(age).sway(Beats.wave(age, 40, .8), 0, 0, 0, 0);
             case SONIC_HUM -> HUM.at(age).sway(Beats.wave(age, 18, 1.5), 0, 0, 0, 0);
             case SONIC_HUSH -> HUSH.at(age).sway(Beats.wave(age, 40, .6), 0, 0, 0, 0);

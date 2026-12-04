@@ -320,7 +320,7 @@ public final class FlightDynamicsService {
                 SoundSource.PLAYERS, (float) (.7 + .3 * s), 1.1F);
         player.serverLevel().playSound(null, center.x, center.y, center.z, SoundEvents.WIND_CHARGE_BURST.value(),
                 SoundSource.PLAYERS, 1F, .8F);
-        ArmPosePayload.show(player, ArmPose.GROUND, 10);
+        ArmPosePayload.show(player, ArmPose.FLIGHT_LAND, 12);
     }
 
     private record Skyburst(Vec3 direction, double peak, int ticks) {}

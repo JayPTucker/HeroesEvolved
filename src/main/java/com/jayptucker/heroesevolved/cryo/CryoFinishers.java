@@ -54,7 +54,7 @@ public final class CryoFinishers {
             }
             if (age == COFFIN_SEALED) Takedowns.sound(run, run.anchor, SoundEvents.AMETHYST_BLOCK_PLACE, 1F, .7F);
             if (age == COFFIN_JAB) {
-                ArmPosePayload.show(run.player, ArmPose.STYLE_JAB, 6);
+                ArmPosePayload.show(run.player, ArmPose.CRYO_JAB, 6);
                 Takedowns.sound(run, run.player.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1F, 1.2F);
             }
         }

@@ -80,7 +80,7 @@ public final class CryoStyle extends ComboStyle {
             if (loaded) AbilityEffects.send(world(p), Kind.CRYO_SHATTER, target.position(), target.getEyePosition(), 1.2);
         }
         AbilityEffects.send(world(p), Kind.CRYO_BOLT, fist, end, .5);
-        pose(p, rear ? ArmPose.STYLE_CROSS : ArmPose.STYLE_JAB, 8);
+        pose(p, rear ? ArmPose.CRYO_CROSS : ArmPose.CRYO_JAB, 8);
         StyleHits.sound(p, SoundEvents.GLASS_HIT, .6F, 1.6F);
         StyleHits.sound(p, SoundEvents.PLAYER_HURT_FREEZE, .3F, 1.8F);
     }
@@ -96,7 +96,7 @@ public final class CryoStyle extends ComboStyle {
         }
         AbilityEffects.send(world(p), Kind.CRYO_ICE_GROWTH, base, base.add(0, 2.6, 0), 1.6);
         AbilityEffects.send(world(p), Kind.CRYO_SHATTER, base.add(0, 1, 0), base.add(0, 2.4, 0), .9);
-        pose(p, ArmPose.STYLE_UPPERCUT, 12);
+        pose(p, ArmPose.CRYO_UPPERCUT, 12);
         StyleHits.sound(p, base, SoundEvents.AMETHYST_BLOCK_BREAK, 1, .7F);
         StyleHits.sound(p, base, SoundEvents.GLASS_BREAK, .6F, 1.2F);
     }
@@ -113,7 +113,7 @@ public final class CryoStyle extends ComboStyle {
         }
         AbilityEffects.send(world(p), Kind.CRYO_CHILL, feet, feet.add(0, 1.2, 0), FROST_RADIUS * 2);
         AbilityEffects.send(world(p), Kind.CRYO_FREEZE, feet, feet.add(0, .8, 0), FROST_RADIUS);
-        pose(p, ArmPose.STYLE_GROUND, 14);
+        pose(p, ArmPose.CRYO_GROUND, 14);
         StyleHits.sound(p, SoundEvents.POWDER_SNOW_PLACE, 1, .6F);
         StyleHits.sound(p, SoundEvents.PLAYER_HURT_FREEZE, .5F, .8F);
     }
@@ -127,7 +127,7 @@ public final class CryoStyle extends ComboStyle {
             StyleMotion.dash(p, direction.scale(1.0), .18, 5, 8, false, false);
             for (LivingEntity target : StyleHits.foes(p, from, 2.8)) CryoService.chill(target, 50, p);
             AbilityEffects.send(world(p), Kind.CRYO_CHILL, from, from.add(0, 1, 0), 5);
-            pose(p, ArmPose.STYLE_SPIN, 12);
+            pose(p, ArmPose.CRYO_SPIN, 12);
         } else {
             StyleMotion.dash(p, direction.scale(1.2), .04, 5, 7, false, false);
             pose(p, ArmPose.CRYO_SURF, 10);
@@ -149,6 +149,8 @@ public final class CryoStyle extends ComboStyle {
             AbilityEffects.send(world(p), Kind.CRYO_FREEZE, attacker.position(), attacker.getEyePosition(), 1.4);
         }
         AbilityEffects.send(world(p), Kind.CRYO_CHILL, p.position(), p.getEyePosition(), 2);
+        // Both hands closing on the one who swung, as their ice shuts.
+        pose(p, ArmPose.CRYO_PRISON, 10);
         StyleHits.sound(p, SoundEvents.GLASS_BREAK, .7F, 1.8F);
         say(p, "cryo.heroesevolved.cold_snap");
     }

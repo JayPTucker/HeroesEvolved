@@ -31,6 +31,8 @@ public final class QuakeMotion {
     public static final float LIFTED = 1.4F, STOMPED = QuakeFinishers.FAULT_STOMP;
     /** A written fault: how long the hand takes to trail across. */
     public static final float WRITTEN = 12;
+    /** Her awakening: the tremor builds until here, when it lets go (the awakening's charge, in ticks). */
+    public static final int AWAKENED = 60;
     /** Resonate hurts its target this often, and each pulse rocks her. */
     public static final float PULSE = 10;
 
@@ -139,6 +141,25 @@ public final class QuakeMotion {
             .to(STOMPED + 1, BodyPose.torso(31, 12, 7).hips(.3, .2).stand(6.6, 4, 6.6, -4).head(14, .4), Ease.SNAP)
             .to(STOMPED + 4, BodyPose.torso(15, 7, 3).stand(6.6, 3.5, 6.6, -3.5).head(0, .15), Ease.SMOOTH);
 
+    /** Both palms fire forward and the blast throws her back and up: arched away from it, chin down, watching. */
+    private static final Beats RECOIL = Beats
+            .from(BodyPose.torso(-4, 4, 0).head(4, .2).aim(1, 1))
+            .to(1.5F, BodyPose.torso(-24, 6, -2).head(16, .4).aim(1, 1), Ease.SNAP)
+            .to(8, BodyPose.torso(-6, 3, 0).head(6, .2).aim(1, 1), Ease.SMOOTH);
+
+    /**
+     * Her first tremor: it starts in her hands, she hunches round them and sinks as it builds, then it lets go and
+     * throws her open and up onto her toes, and pushes her back half a step. She ends looking at her hands.
+     */
+    private static final Beats AWAKEN = Beats
+            .from(BodyPose.torso(6, 0, 0).head(10, .3))
+            .to(22, BodyPose.torso(14, -6, -3).hips(0, -.5).stand(1.5, -2, 1.5, 2).head(16, .45), Ease.SMOOTH)
+            .to(AWAKENED - 4, BodyPose.torso(25, -10, -5).hips(0, -.4).stand(3, -3, 3, 3).head(20, .5), Ease.SMOOTH)
+            .hold(AWAKENED)
+            .to(AWAKENED + 2.5F, BodyPose.torso(-24, 4, 0).lift(1.6).stand(3, -2, 3, 2).head(-14, .4), Ease.SNAP)
+            .to(AWAKENED + 6, BodyPose.torso(-9, 3, 0).hips(0, -1.4).stand(2, -6, 2, 3).head(-2, .25), Ease.SMOOTH)
+            .to(AWAKENED + 15, BodyPose.torso(10, 0, 0).hips(0, -.6).stand(2, -5, 2, 3).head(16, .45), Ease.SMOOTH);
+
     /** Her fall: arched back further and further, ready to hammer down. The legs are the fall's own. */
     private static final Beats PLUNGE = Beats
             .from(BodyPose.torso(-8, 4, 0).head(16, .2))
@@ -183,6 +204,12 @@ public final class QuakeMotion {
             case QUAKE_RELEASE -> RELEASE.at(age);
             case QUAKE_DASH -> DASH.at(age);
             case QUAKE_TOUCH -> TOUCH.at(age).sway(Beats.wave(age, 12, .9), 0, 0, 0, 0);
+            case QUAKE_RECOIL -> RECOIL.at(age);
+            case QUAKE_AWAKEN -> {
+                // An involuntary tremor, growing until it lets go: the one Quake move where shaking is the point.
+                float build = Beats.move(age, 0, AWAKENED, Ease.DRIVE) * (age < AWAKENED ? 1 : 0);
+                yield AWAKEN.at(age).sway(Beats.wave(age, 3, .4 + 2.2 * build), 0, Beats.wave(age, 4.3F, .3 + 1.8 * build), 0, 0);
+            }
             case QUAKE_ROOT -> ROOT.at(age).sway(Beats.wave(age - 7, 28, 1.4) * Beats.settled(age, 7), 0, 0, 0, 0);
             default -> BodyPose.NONE;
         };

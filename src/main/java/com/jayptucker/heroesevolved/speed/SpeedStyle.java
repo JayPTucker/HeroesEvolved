@@ -104,7 +104,7 @@ public final class SpeedStyle extends ComboStyle {
         } else {
             AbilityEffects.send(world(p), Kind.SPEED_BURST, fist, fist.add(StyleHits.level(p)), .35);
         }
-        pose(p, ArmPose.STYLE_FLURRY, 8);
+        pose(p, ArmPose.SPEED_FLURRY, 8);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .35F, 1.9F);
     }
 
@@ -155,7 +155,7 @@ public final class SpeedStyle extends ComboStyle {
         }
         AbilityEffects.send(world(p), Kind.SPEED_TRAIL, from, from.add(forward.scale(3.6)), 1.6);
         AbilityEffects.send(world(p), Kind.SPEED_BOOM, from.add(forward.scale(1.8)), from.add(forward.scale(2.8)), .9);
-        pose(p, ArmPose.STYLE_SLIDE, 12);
+        pose(p, ArmPose.SPEED_SLIDE, 12);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, .9F, .8F);
     }
 
@@ -170,7 +170,7 @@ public final class SpeedStyle extends ComboStyle {
         }
         AbilityEffects.send(world(p), Kind.SPEED_MIRAGE, center, center, 2);
         StyleHits.shove(target, new Vec3(0, .55, 0));
-        pose(p, ArmPose.STYLE_FLURRY, 12);
+        pose(p, ArmPose.SPEED_FLURRY, 12);
         StyleHits.sound(p, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1, 1.3F);
         CameraShakePayload.sendAround(world(p), center, 10, .18F, 5);
     }
@@ -245,6 +245,8 @@ public final class SpeedStyle extends ComboStyle {
 
     @Override
     protected void onCounter(ServerPlayer p, Fighter f, DamageSource source) {
+        // The one coil before anything happens: she has seen it coming.
+        pose(p, ArmPose.SPEED_GUARD, 6);
         AbilityEffects.send(world(p), Kind.SPEED_FOCUS, p.position(), p.getEyePosition(), 1);
         StyleHits.sound(p, SoundEvents.EXPERIENCE_ORB_PICKUP, .6F, 1.9F);
         say(p, "speed.heroesevolved.too_slow");

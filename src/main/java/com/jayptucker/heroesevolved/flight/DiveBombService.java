@@ -163,7 +163,7 @@ public final class DiveBombService {
         push(player, Vec3.ZERO);
         player.resetFallDistance();
         cushion(player, 40);
-        ArmPosePayload.show(player, ArmPose.GROUND, 10);
+        ArmPosePayload.show(player, ArmPose.FLIGHT_LAND, 12);
         Vec3 normal = contact == null ? new Vec3(0, 1, 0) : Vec3.atLowerCornerOf(contact.getDirection().getNormal());
         Vec3 surface = (contact == null ? center : contact.getLocation()).add(normal.scale(.09));
         PressureWave.blast(player, player.damageSources().playerAttack(player), center, surface, normal, radius, damage,

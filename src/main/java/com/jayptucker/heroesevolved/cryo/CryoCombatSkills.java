@@ -38,6 +38,8 @@ import java.util.UUID;
 /** Forged projectiles, finite ice plates and a travelling cold front. All collision is server-owned. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class CryoCombatSkills {
+    /** A forged lance is thrown on this tick after the press; {@link CryoMotion#THROWN} draws the throw on it. */
+    public static final int LANCE_FORGED = 12;
     private static final int MAX_SHOTS = 128, MAX_FORGES = 32, MAX_SNAPS = 32, MAX_GUARDS = 32;
     private record Forge(ServerPlayer owner, ServerLevel level, int tier, long began) {}
     private static final class Shot {
@@ -205,7 +207,7 @@ public final class CryoCombatSkills {
             if (forge.level.getServer() != server) continue;
             if (!valid(forge.owner, forge.level)) { FORGES.remove(forge.owner.getUUID()); continue; }
             long age = forge.level.getGameTime() - forge.began;
-            if (age < 12) { if (age % 2 == 0) forgeEffect(forge, (float)age / 12); continue; }
+            if (age < LANCE_FORGED) { if (age % 2 == 0) forgeEffect(forge, (float)age / LANCE_FORGED); continue; }
             FORGES.remove(forge.owner.getUUID());
             if (SHOTS.size() < MAX_SHOTS) SHOTS.add(new Shot(forge.owner, palm(forge.owner), forge.owner.getLookAngle(), true, 8 + forge.tier, ProjectileRanges.CRYSTAL_LANCE));
             forge.level.playSound(null, forge.owner.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, .9F, 1.5F);

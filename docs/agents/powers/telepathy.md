@@ -34,7 +34,8 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   was heard in concurrent maps (`drain`, `speaking`). The rules have no voice chat imports, so game tests check them
   directly (`TelepathyReworkGameTests.farHearing...`).
 - **Time also gates voice deliveries.** `time/TemporalVoiceState` publishes an immutable coverage/perception snapshot
-  after the server's time services. `MindVoice` cancels frozen microphones before Simple Radio (priority 1000) and gates
+  after the server's time services. `MindVoice` cancels frozen microphones before Simple Radio (priority 1000; the same
+  handler cuts anyone in the Last Day's cutscene, `PrologueService.silenced`, so add any other "can't speak" to it) and gates
   all three concrete outgoing packet events, including groups, telepathy, breaches and radio output. Its voice worker
   stretches only the last already-delivered fragment through `time/TemporalVoice` into three seconds of reverb; no new
   speech feeds the tail. Codecs, rolling buffers and tails are bounded and closed on disconnect/server stop. Category

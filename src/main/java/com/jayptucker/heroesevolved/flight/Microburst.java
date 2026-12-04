@@ -45,7 +45,7 @@ public final class Microburst {
         if (centre.distanceToSqr(p.position()) > 28 * 28) return false;
         Run run = new Run(p, tier, centre);
         if (!Signatures.start(ID, run)) return false;
-        ArmPosePayload.show(p, ArmPose.ARMS_RAISED, SLAM - 2);
+        ArmPosePayload.show(p, ArmPose.FLIGHT_CALL, SLAM - 2);
         SetPiecePayload.sendSeeded(run.level, Piece.FLIGHT_MICROBURST, centre, centre.add(0, CLOUD, 0), (float) RADIUS, null, 0, p.getId());
         run.level.playSound(null, aim, SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 1.2F, .5F);
         return true;

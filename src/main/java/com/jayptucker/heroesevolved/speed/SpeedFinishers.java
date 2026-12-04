@@ -55,12 +55,12 @@ public final class SpeedFinishers {
         @Override public void tick(Run run) {
             ServerPlayer p = run.player;
             int age = run.age();
-            if (age == FISTS_START) ArmPosePayload.show(p, ArmPose.STYLE_FLURRY, FISTS_LAND - FISTS_START);
+            if (age == FISTS_START) ArmPosePayload.show(p, ArmPose.SPEED_FLURRY, FISTS_LAND - FISTS_START);
             if (age > FISTS_START && age < FISTS_LAND) {
                 if (age % 2 == 0) Takedowns.flinch(run.target);
                 Takedowns.sound(run, run.anchor, SoundEvents.PLAYER_ATTACK_WEAK, .5F, 1.3F + run.target.getRandom().nextFloat() * .5F);
             }
-            if (age == FISTS_LAND - 1) ArmPosePayload.show(p, ArmPose.STYLE_CROSS, 10);
+            if (age == FISTS_LAND - 1) ArmPosePayload.show(p, ArmPose.SPEED_CROSS, 10);
         }
 
         @Override public void land(Run run) {

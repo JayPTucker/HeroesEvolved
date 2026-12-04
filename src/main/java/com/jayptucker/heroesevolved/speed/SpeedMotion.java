@@ -22,6 +22,10 @@ public final class SpeedMotion {
     public static final float BOUNCE = 7;
     /** The split's mirage flickers for this long. */
     public static final float FLICKER = 12;
+    /** Her fists pump once every this many ticks in a flurry (both arms and the shoulders read it). */
+    public static final float PUMP = (float) (2 * Math.PI / 3.1);
+    /** Her awakening: set and still until here (the awakening's charge, in ticks), then already gone. */
+    public static final int AWAKENED = 16;
     /** Wind Arms' hands go round once every this many ticks. */
     public static final float CIRCLE = 3.3F;
 
@@ -54,6 +58,28 @@ public final class SpeedMotion {
     /** Braced and leaning into the wind her hands are making. */
     private static final BodyPose WIND = BodyPose.torso(10, 0, 0).hips(0, .6).stand(2, -4.5, 2, 3.5).head(-2, 0).aim(1, 1);
 
+    /** Low and square behind the fists; the shoulders snap round with each one, so the hips drive the blows. */
+    private static final BodyPose FLURRY = BodyPose.torso(12, 0, 0).hips(0, .8).stand(1.8, -4.5, 1.8, 3.5).head(6, 0);
+
+    /** Leaning back into the slide, chin down to watch under it. The legs and the drop are the slide's own. */
+    private static final BodyPose SLIDE = BodyPose.torso(-20, 10, 0).head(14, .3);
+
+    /** The other fist after the lunge: thrown further through, everything behind it, then stopped harder. */
+    private static final Beats CROSS = Beats
+            .from(BodyPose.torso(22, 34, 6).hips(0, 1.8).stand(.5, -8, .5, 7).head(-8, 0).aim(1, 0))
+            .hold(ARRIVED)
+            .to(STOPPED, BodyPose.torso(2, 20, 2).hips(0, -1.2).stand(.5, -8, .5, 7.4).head(-2, 0).aim(1, 0), Ease.SNAP)
+            .to(STEADY + 2, BodyPose.torso(6, 12, 0).stand(.5, -6, .5, 5).aim(1, 0), Ease.SMOOTH);
+
+    /** A sprinter's set, perfectly still; then stretched long and already gone; then leaning hard against the stop. */
+    private static final Beats AWAKEN = Beats
+            .from(BodyPose.torso(10, 0, 0).head(0, 0))
+            .to(AWAKENED - 4, BodyPose.torso(36, 0, 0).hips(0, -.6).stand(1.5, -7.5, 1.5, 5).head(-16, .15), Ease.SMOOTH)
+            .hold(AWAKENED)
+            .to(AWAKENED + 1.5F, BodyPose.torso(28, 0, 0).hips(0, 2.4).stand(.5, -9, .5, 4).head(-12, .1), Ease.SNAP)
+            .to(AWAKENED + 5, BodyPose.torso(-12, 0, 0).hips(0, -1.4).stand(1, -6, 1, 6).head(-2, .1), Ease.SNAP)
+            .to(AWAKENED + 12, BodyPose.torso(4, 0, 0).stand(1, -5, 1, 4.5).head(0, .1), Ease.SMOOTH);
+
     private SpeedMotion() {}
 
     /** Her body for one of her gestures at an age in ticks. */
@@ -68,6 +94,11 @@ public final class SpeedMotion {
             case SPEED_ESCORT -> ESCORT;
             case SPEED_STILL -> STILL;
             case WIND_ARMS -> WIND.sway(Beats.wave(age, CIRCLE, 1), 0, 0, 0, 0);
+            // In step with the arms: the main shoulder comes forward with the main fist.
+            case SPEED_FLURRY -> FLURRY.sway(0, Beats.wave(age, PUMP, 14) * Beats.move(age, 0, 1, Ease.SMOOTH), 0, 0, 0);
+            case SPEED_SLIDE -> SLIDE;
+            case SPEED_CROSS -> CROSS.at(age).mirrored();
+            case SPEED_AWAKEN -> AWAKEN.at(age);
             default -> BodyPose.NONE;
         };
     }
