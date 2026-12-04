@@ -1,6 +1,6 @@
 # How each power moves
 
-**Finished on the rig (December 3 and 4, 2026): Quake, Sonic Resonance, Superspeed, Flight, Regeneration, Telekinesis, Cryokinesis, Electrokinesis, Invisibility, Empathic Mimicry, Vibe and Telepathy.** Their rows are now the
+**Finished on the rig (December 3 and 4, 2026): Quake, Sonic Resonance, Superspeed, Flight, Regeneration, Telekinesis, Cryokinesis, Electrokinesis, Invisibility, Empathic Mimicry, Vibe, Telepathy and Space-Time.** Their rows are now the
 rules their motion was built to. The rest are **proposals (November 28, 2026), not decisions.** Show the user a power's row, with strips of its moves
 today, before reworking it. When they choose something different, change the row: it becomes the power's rule.
 

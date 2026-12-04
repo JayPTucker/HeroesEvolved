@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 1
 LIST="$*"
 [ -z "$LIST" ] && LIST="phasing:geokinesis hydro:hydrokinesis
   radiation:induced_radioactivity amplify:power_amplification pyro:pyrokinesis
-  shapeshift:shapeshifting time:space-time assembly:matter_assembly"
+  shapeshift:shapeshifting assembly:matter_assembly"
 : > build/motion-befores.log
 for pair in $LIST; do
   label=${pair%%:*}; power=$(echo "${pair#*:}" | tr _ ' ')

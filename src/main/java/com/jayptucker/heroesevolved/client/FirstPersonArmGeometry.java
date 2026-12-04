@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.telepathy.TeleMotion;
+import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
@@ -73,7 +74,8 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN -> true;
+            case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
+                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -351,68 +353,103 @@ public final class FirstPersonArmGeometry {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean main = player == null ? arm == HumanoidArm.RIGHT : arm == player.getMainArm();
         float x = .35F, y = -.39F, z = -.41F, pitch = -86, yaw = 0, roll = 0;
-        boolean both = pose == ArmPose.TIME_FRAME || pose == ArmPose.TIME_WIND;
+        boolean both = pose == ArmPose.TIME_FRAME || pose == ArmPose.TIME_WIND || pose == ArmPose.TIME_STILL;
         if (!main && !both) {
             // The idle hand drops out of view.
             y -= .5F; pitch += 55;
         } else switch (pose) {
             case TIME_HALT -> {
-                float push = smooth(age / 3F), settle = smooth((age - 8) / 5F);
+                float push = Beats.move(age, 0, TimeMotion.THRUST, Ease.SNAP), settle = Beats.move(age, TimeMotion.CLOSING, TimeMotion.CLOSED, Ease.SMOOTH);
                 z -= .14F * push - .05F * settle;
                 x -= .06F;
                 yaw = -8;
                 pitch -= 6 * push;
             }
             case TIME_SNAP -> {
-                float rise = smooth(age / 3F), flick = Mth.sin(Mth.clamp((age - 3) / 3F, 0, 1) * Mth.PI);
+                float rise = Beats.move(age, 0, TimeMotion.RAISED, Ease.SMOOTH), flick = Mth.sin(Beats.between(age, TimeMotion.RAISED, TimeMotion.SNAPPED) * Mth.PI);
                 y += .2F * rise;
                 pitch -= 28 * rise - 10 * flick;
                 roll = -20 * rise;
             }
             case TIME_PLANT -> {
-                float press = smooth((age - 1) / 5F);
+                float press = Beats.move(age, TimeMotion.PRESSING, TimeMotion.PRESSED, Ease.SNAP);
                 y += .12F - .3F * press;
                 pitch += -30 + 70 * press;
             }
             case TIME_RECALL -> {
-                float open = smooth((age - 7) / 4F);
+                float open = Beats.move(age, TimeMotion.OPENING, TimeMotion.OPENED, Ease.SNAP);
                 x = Mth.lerp(open, .14F, .46F);
                 y += .04F;
                 roll = Mth.lerp(open, 35, -20);
             }
             case TIME_WIND -> {
-                float lift = smooth(age / 3F);
+                float lift = Beats.move(age, 0, TimeMotion.LIFTED, Ease.SMOOTH);
                 x = main ? .16F : .22F;
                 y = main ? -.3F : -.44F;
                 pitch += main ? 0 : 22;
                 roll = main ? Mth.sin(clock * 1.4F) * 18 * lift : -10;
             }
             case TIME_FRAME -> {
-                float lift = smooth(age / 4F);
+                float lift = Beats.move(age, 0, TimeMotion.FRAMED, Ease.SMOOTH);
                 x = Mth.lerp(lift, .35F, .22F);
                 y += .1F * lift;
                 z -= .08F * lift;
                 roll = (main ? -14 : 14) * lift;
             }
             case TIME_THROW -> {
-                float whip = smooth((age - 1) / 3F);
+                float whip = Beats.move(age, TimeMotion.WHIPPING, TimeMotion.WHIPPED, Ease.SNAP);
                 y += .26F * (1 - whip);
                 pitch += -38 * (1 - whip);
                 z -= .1F * whip;
             }
             case TIME_DRAW -> {
-                float draw = smooth(age / 3F);
+                float draw = Beats.move(age, 0, TimeMotion.DRAWN, Ease.SNAP);
                 x = Mth.lerp(draw, -.12F, .5F);
                 y = Mth.lerp(draw, -.46F, -.32F);
                 yaw = Mth.lerp(draw, 32, -26);
                 roll = Mth.lerp(draw, 40, -30);
             }
             case TIME_TURN -> {
-                float flick = smooth((age - 6) / 3F);
+                float flick = Beats.move(age, TimeMotion.FLICKING, TimeMotion.FLICKED, Ease.SNAP);
                 x = Mth.lerp(flick, .26F, .34F);
                 y = Mth.lerp(flick, -.3F, -.37F);
                 z -= .14F * flick;
                 roll = Mth.sin(clock * 1.4F) * 18 * (1 - flick);
+            }
+            case TIME_CRUSH -> {
+                // Out at the point, then the fingers close and the hand is drawn in a touch.
+                float reach = Beats.move(age, 0, TimeMotion.REACHED, Ease.SMOOTH);
+                float close = Beats.move(age, TimeMotion.CLOSING_IN, TimeMotion.CRUSHED, Ease.SNAP);
+                z -= .14F * reach - .05F * close;
+                x -= .08F * reach;
+                pitch -= 8 * reach - 12 * close;
+                roll = -25 * close;
+            }
+            case TIME_BLINK -> {
+                // Pulled in and down for the step, then back where it was.
+                float fold = Beats.move(age, 0, TimeMotion.FOLDED, Ease.SNAP)
+                        * (1 - Beats.move(age, TimeMotion.FOLDED, TimeMotion.UNFOLDED, Ease.SMOOTH));
+                x -= .08F * fold;
+                y -= .12F * fold;
+                pitch += 20 * fold;
+            }
+            case TIME_CUT -> {
+                // The return of the draw: from out on the open side back across.
+                float cut = Beats.move(age, 0, TimeMotion.CUT, Ease.SNAP);
+                x = Mth.lerp(cut, .5F, -.12F);
+                y = Mth.lerp(cut, -.32F, -.46F);
+                yaw = Mth.lerp(cut, -26, 32);
+                roll = Mth.lerp(cut, -30, 40);
+            }
+            case TIME_STILL -> {
+                // Both fists drawn in at the bottom corners, shaking, then locked.
+                float in = Beats.move(age, 0, TimeMotion.CLENCHED, Ease.SMOOTH);
+                float lock = Beats.move(age, TimeMotion.CLENCHED, TimeMotion.LOCKED, Ease.SNAP);
+                float shake = Mth.sin(clock * 3.3F) * .008F * in * (1 - lock);
+                x = .3F - .06F * in + shake;
+                y = -.42F - .06F * lock + shake;
+                pitch = -80 + 10 * lock;
+                roll = 18 * in;
             }
             default -> { }
         }

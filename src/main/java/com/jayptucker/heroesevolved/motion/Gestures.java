@@ -92,6 +92,9 @@ public final class Gestures {
             case TELE_READ, TELE_LISTEN, TELE_MEMORY, TELE_SUGGEST, TELE_PERSUADE, TELE_COMMAND, TELE_NIGHTMARE, TELE_LINK,
                     TELE_HIVE, TELE_PUPPET, TELE_WEAVE,
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
+            case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
+                    TIME_CRUSH, TIME_BLINK, TIME_CUT,
+                    TIME_STILL -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

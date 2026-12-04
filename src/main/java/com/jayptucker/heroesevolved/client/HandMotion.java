@@ -41,7 +41,7 @@ public final class HandMotion {
     private HandMotion() {}
 
     /** True for a gesture made by the main hand alone, which leaves the other hand to vanilla. */
-    public static boolean oneHanded(ArmPose pose) { return pose == ArmPose.ONE_HAND || pose == ArmPose.TEMPLE; }
+    public static boolean oneHanded(ArmPose pose) { return pose == ArmPose.TEMPLE; }
 
     /**
      * Which hands to draw, or null for vanilla's. {@code pose} is the gesture to show now, or null for none; call it once

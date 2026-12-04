@@ -53,7 +53,7 @@ public final class TimeFinishers {
             int age = run.age();
             for (int i = 0; i < STOPPED_CUTS.length; i++) if (age == STOPPED_CUTS[i] - 1) {
                 // Six cuts with nothing answering them: no flinch, no sound from the foe, only the blade.
-                ArmPosePayload.show(p, i % 2 == 0 ? ArmPose.STYLE_CROSS : ArmPose.STYLE_HOOK, 4);
+                ArmPosePayload.show(p, i % 2 == 0 ? ArmPose.TIME_DRAW : ArmPose.TIME_CUT, 4);
                 Takedowns.sound(run, run.anchor, SoundEvents.PLAYER_ATTACK_SWEEP, .6F, 1.5F + i * .05F);
             }
             if (age == STOPPED_RESUME) {

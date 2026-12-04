@@ -7,8 +7,6 @@ package com.jayptucker.heroesevolved.ability;
  * says which parts each gesture moves, and fails with {@code --check} on one that is never shown.
  */
 public enum ArmPose {
-    /** The main arm thrust out toward where the player is looking. */
-    ONE_HAND,
     /** Both arms out, palms forward, toward where the player is looking. */
     TWO_HANDS,
     /** Both arms out and trembling with the strain of a sustained power. */
@@ -303,5 +301,10 @@ public enum ArmPose {
     VIBE_KICK, VIBE_SIDESTEP, VIBE_AWAKEN,
     /** Telepathy (telepathy/TeleMotion): its awakening, fingers at both temples as every mind near floods in, folding
      *  and shaking, then the head thrown back and the arms flung open as it breaks through. */
-    TELE_AWAKEN
+    TELE_AWAKEN,
+    /** Space-Time (time/TimeMotion): a hand reached at a point in space whose fingers close on it (Singularity); folded
+     *  in for a step through space (Blink, the group fold); the blade's return across the body (the stopped finisher's
+     *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Still World, Between
+     *  Seconds). */
+    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL
 }

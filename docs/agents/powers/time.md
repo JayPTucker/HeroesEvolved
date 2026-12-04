@@ -4,6 +4,25 @@ Space-Time Manipulation (`time/`, `TimeArt`), the time veil, the mob clock and s
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`time/TimeMotion`** bends all 13 gestures. A precise conductor, in the hands, exact: the body turns slowly
+  against the gesture, one crisp movement is stopped dead, and after it the body is held exactly still while the world
+  moves. Unlike Telepathy there is no breath and no sway once it stops: the stillness is the point. Families: the wrist
+  (snap, wind, turn, recall: a watch held at the chest, the head bowed over it), the hand thrown at the world (halt,
+  plant, throw, crush, blink), the blade (draw, cut) and holding time itself (still, frame).
+- **The arms read the same constants:** every `smooth(age / n)` in `PowerArmPoses.time` and the TIME cases of
+  `FirstPersonArmGeometry` became `move(age, from, to, Ease)` on `TimeMotion`'s beats.
+- **Shared poses became its own:** `ONE_HAND` became `TIME_BLINK` (Blink, the group fold in the intro) and
+  `TIME_CRUSH` (Singularity: reached out, the fingers close on the point); `TEMPLE` became `TIME_STILL` (Still World
+  and Between Seconds: drawn in and clenched, shaking, then locked dead still) and `TIME_WIND` (Rewind). The stopped
+  finisher's six cuts were the shared `STYLE_CROSS`/`STYLE_HOOK` punches; they are now the blade, `TIME_DRAW` and its
+  return `TIME_CUT`. Snapshot (`temporal_snapshot`) frames the moment with `TIME_FRAME`.
+- **`ONE_HAND` is gone from `ArmPose`:** Space-Time was the last power to show it. `ArmPosePayload.clear` now sends a
+  zero-length `TWO_HANDS`, which drops any pose just the same.
+- **Space-Time has no awakening gesture of its own:** its awakening is the Odessa vision (`TimeIntroService`), a
+  scene, not a `Spec` pose.
+
 ## Reusable patterns from the Space-Time rework
 
 Space-Time Manipulation's tree (`time/SpaceTimeSkills`, numbers in `time/TimeGeometry`, art in

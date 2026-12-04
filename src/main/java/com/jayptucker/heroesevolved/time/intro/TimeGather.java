@@ -176,7 +176,7 @@ public final class TimeGather {
             member.fallDistance = 0;
             ScreenTintPayload.send(member, 0x707E58B8, 14, ScreenTintPayload.Style.FLASH);
         }
-        ArmPosePayload.show(owner, ArmPose.ONE_HAND, 24);
+        ArmPosePayload.show(owner, ArmPose.TIME_BLINK, 24);
         there.playSound(null, center.x, center.y, center.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, 1.1F, 0.8F);
         there.playSound(null, center.x, center.y, center.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2F, 0.7F);
         AbilityEffects.at(target, AbilityEffectPayload.Kind.TEMPORAL_BURST, 2);
