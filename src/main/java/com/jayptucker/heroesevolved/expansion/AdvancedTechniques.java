@@ -66,6 +66,15 @@ public final class AdvancedTechniques {
     /** Perception: the world around a runner moves at a fraction of its speed. */
     private record Perception(ServerPlayer owner, long until, double radius, int interval) {}
     private static final Map<UUID, Perception> PERCEPTION = new HashMap<>();
+    /** Perception's node, and the id of its stamina drain. */
+    public static final String PERCEPTION_ID = "superspeed_perception";
+    /**
+     * Stamina a second to hold Perception, less with Long Perception. It was a fixed six seconds (ten with Long
+     * Perception), too short to share with friends (Trello, December 2026); now it lasts as long as it is paid for.
+     */
+    public static final double PERCEPTION_DRAIN = 3, LONG_PERCEPTION_DRAIN = 2;
+    /** A held Perception's field outlasts any stamina bar; the drain ends it. */
+    private static final int PERCEPTION_HELD_TICKS = 20 * 60 * 10;
     private static final Map<UUID, Long> COOLDOWNS = new HashMap<>();
     private static int sharing;
 
@@ -255,12 +264,21 @@ public final class AdvancedTechniques {
         return Math.floorMod(entity.getId(), interval) != Math.floorMod(level.getGameTime(), interval);
     }
 
-    /** Perception: twelve blocks (sixteen with Long Perception) of the world slowed to a third, a sixth with Flash Time. */
+    /**
+     * Perception: twelve blocks (sixteen with Long Perception) of the world slowed to a third, a sixth with Flash Time,
+     * for as long as the runner pays for it ({@link #perceptionDrain}, recovery held meanwhile, as Between Seconds does).
+     * Pressing the key again, or Shift and the key, ends it ({@link #stopPerception}); so does an empty bar.
+     */
     public static void startPerception(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         boolean longer = has(p, "superspeed_long_perception"), flashTime = has(p, "superspeed_flash_time");
-        Perception field = new Perception(p, now(p) + (longer ? 200 : 120), longer ? 16 : 12, flashTime ? 6 : 3);
+        Perception field = new Perception(p, now(p) + PERCEPTION_HELD_TICKS, longer ? 16 : 12, flashTime ? 6 : 3);
         PERCEPTION.put(p.getUUID(), field);
+        com.jayptucker.heroesevolved.energy.StaminaDrain.start(p, PERCEPTION_ID, perceptionDrain(p), true, () -> {
+            if (!perceiving(p)) return;
+            p.displayClientMessage(Component.translatable("speed.heroesevolved.perception_out"), true);
+            stopPerception(p);
+        });
         // Everyone else sees a runner standing perfectly still, and never sees them move.
         com.jayptucker.heroesevolved.time.TimeVeil.begin(p, com.jayptucker.heroesevolved.time.TimeVeil.Style.SPEED,
                 com.jayptucker.heroesevolved.time.TimeVeil.PERCEPTION);
@@ -274,8 +292,23 @@ public final class AdvancedTechniques {
         ScreenTintPayload.send(p, 0x40FFC23A, 10, ScreenTintPayload.Style.FLASH);
     }
 
-    /** Ends Perception at once (tests, power loss). */
+    /** Stamina a second to hold Perception: 3, or 2 with Long Perception. */
+    public static double perceptionDrain(ServerPlayer p) {
+        return com.jayptucker.heroesevolved.ability.PowerBalance.drain(PERCEPTION_ID,
+                has(p, "superspeed_long_perception") ? LONG_PERCEPTION_DRAIN : PERCEPTION_DRAIN);
+    }
+
+    /** Ends a running Perception with its closing sound (the key pressed again, Shift and the key, an empty bar). */
+    public static boolean stopPerception(ServerPlayer p) {
+        if (!perceiving(p)) return false;
+        endPerception(p);
+        if (p.isAlive() && !p.isRemoved()) p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
+        return true;
+    }
+
+    /** Ends Perception at once, quietly (tests, power loss). */
     public static void endPerception(ServerPlayer p) {
+        com.jayptucker.heroesevolved.energy.StaminaDrain.stop(p, PERCEPTION_ID);
         if (PERCEPTION.remove(p.getUUID()) != null) {
             com.jayptucker.heroesevolved.time.ProjectileTimeService.releaseInactive();
             com.jayptucker.heroesevolved.time.TimeVeil.end(p, com.jayptucker.heroesevolved.time.TimeVeil.PERCEPTION);
@@ -406,14 +439,19 @@ public final class AdvancedTechniques {
         for (Perception field : List.copyOf(PERCEPTION.values())) {
             ServerPlayer p = field.owner;
             if (!active(field)) {
-                endPerception(p);
-                if (p.isAlive() && !p.isRemoved()) p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
+                stopPerception(p);
                 continue;
             }
             ServerLevel level = p.serverLevel();
             if (now % 10 == 0) {
                 AbilityEffects.send(level, Kind.SPEED_PERCEPTION, p.position(), p.getEyePosition(), (float) field.radius);
                 ScreenTintPayload.send(p, 0x24FFB040, 14, ScreenTintPayload.Style.HOLD);
+                // What it costs, how long the bar lasts at that, and how to end it (with unlimited stamina, only how to
+                // end it: "-0 stamina/s, 0s left" read as if it were about to stop).
+                double rate = com.jayptucker.heroesevolved.energy.StaminaDrain.rate(p);
+                p.displayClientMessage(rate <= 0 ? Component.translatable("speed.heroesevolved.perception_free")
+                        : Component.translatable("speed.heroesevolved.perception_held", String.format("%.0f", rate),
+                        (int) (PlayerEnergyService.getStamina(p) / rate)), true);
             }
             // A slow heartbeat only the runner hears.
             if (now % 24 == 0) p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 0.9F, 0.6F);

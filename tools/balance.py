@@ -353,7 +353,7 @@ reviewed("superspeed_1_1", "speed/SpeedService#skill", "6+tier, plus a swept rus
 reviewed("superspeed_lightning_throw", "expansion/AdvancedTechniques#activate", "6+Momentum/10; requires at least 30 Momentum", 9,
          note="Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops require another upgrade.")
 utility_reviews("speed/SpeedService; expansion/AdvancedTechniques", [("superspeed_0_1", "Reflex Focus evades projectiles, each evasion pays again"), ("superspeed_mirage", "Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade"),
-    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world")])
+    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world; held, 3 a second (2 with Long Perception), recovery waits")])
 reviewed("pyrokinesis_0_1", "pyro/PyroService#skill", "6+tier plus 5 s burn; lash movement itself does no second hit", 8, extra=5*.6)
 reviewed("pyrokinesis_ember_mine", "pyro/PyroService#detonate", "6+tier plus 5 s burn; exactly 30% high, retained", 9, n=2, factor=.75, extra=5*.6)
 reviewed("pyrokinesis_1_1", "pyro/PyroService#tickMantles", "8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning", 12, .8, n=2, factor=.6, extra=10*.6, util=8)
@@ -701,8 +701,10 @@ ULTIMATES = {"offense": (58, 150), "defense": (50, 120), "support": (52, 135)}
 ULTIMATE_PREMIUM = 0.2
 LANE_LEVELS = [1, 2, 3, 3, 4, 5]
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
-# no cooldown (Trello, November 2026); it can't be repeated while one is still under way.
-SKILL_FIXED = {"flight_1_1": (4, 0)}
+# no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
+# start, then 3 a second (2 with Long Perception, in AdvancedTechniques) while recovery waits, like Between Seconds'
+# 10 + 5/s; its 3 seconds of cooldown only stop a restart straight after ending it (Trello, December 2026).
+SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60)}
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {

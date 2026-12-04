@@ -539,7 +539,7 @@ is its control.
 | superspeed | Lightning Throw | skill | 20 (was 18) | 5s |
 | superspeed | Lightning Round | skill | 52 | 35s |
 | superspeed | Slipstream Rescue | skill | 23 (was 24) | 6s |
-| superspeed | Perception | skill | 23 (was 22) | 15s |
+| superspeed | Perception | skill | 14 (was 22) | 3s (was 15s) |
 | superspeed | Around the World | ultimate:offense | 58 | 150s |
 | superspeed | Between Heartbeats | ultimate:defense | 50 | 120s |
 | superspeed | Rescue Run | ultimate:support | 52 | 135s |
@@ -730,7 +730,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `superspeed_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reflex Focus evades projectiles, each evasion pays again (`speed/SpeedService; expansion/AdvancedTechniques`) |
 | `superspeed_mirage` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade (`speed/SpeedService; expansion/AdvancedTechniques`) |
 | `superspeed_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Slipstream Rescue carries a friend (`speed/SpeedService; expansion/AdvancedTechniques`) |
-| `superspeed_perception` | 3 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Perception slows the world (`speed/SpeedService; expansion/AdvancedTechniques`) |
+| `superspeed_perception` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Perception slows the world; held, 3 a second (2 with Long Perception), recovery waits (`speed/SpeedService; expansion/AdvancedTechniques`) |
 | `pyrokinesis_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | 11 / 10.5 | within 30% | 6+tier plus 5 s burn; lash movement itself does no second hit (`pyro/PyroService#skill`) |
 | `pyrokinesis_ember_mine` | 3 | 21 | 2 | 0 | 0 / 0 blocks | 9.75 / 7.5 | within 30% | 6+tier plus 5 s burn; exactly 30% high, retained (`pyro/PyroService#detonate`) |
 | `pyrokinesis_1_1` | 2 | 26 | 2 | 0 | 8 / 0 blocks | 6.48 / 6.43 | changed | 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning (`pyro/PyroService#tickMantles`) |
