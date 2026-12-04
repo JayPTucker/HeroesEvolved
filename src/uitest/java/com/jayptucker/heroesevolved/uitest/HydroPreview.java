@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.electro.ElectroCombat;
 import com.jayptucker.heroesevolved.electro.ElectroService;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.hydro.HydroCombat;
+import com.jayptucker.heroesevolved.hydro.HydroGeometry;
 import com.jayptucker.heroesevolved.hydro.HydroService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
@@ -219,6 +220,43 @@ public final class HydroPreview {
     // Hydrokinesis
     // ------------------------------------------------------------------
 
+    /** A dry bender with a water bucket in hand. */
+    private static void bucket(ServerPlayer p) {
+        HydroService.fill(p, -200);
+        p.getInventory().setItem(p.getInventory().selected, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+    }
+
+    /** A dry bender with a water bottle in hand. */
+    private static void bottle(ServerPlayer p) {
+        HydroService.fill(p, -200);
+        p.getInventory().setItem(p.getInventory().selected, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER));
+    }
+
+    /** A move that needs 10 water with none carried: the bottle in hand is poured in. */
+    private static void sip(ServerPlayer p) {
+        HydroService.Draw draw = HydroService.draw(p, 10);
+        boolean emptied = p.getMainHandItem().is(net.minecraft.world.item.Items.GLASS_BOTTLE);
+        log("bottle " + (!draw.thin() && HydroService.water(p) == HydroGeometry.BOTTLE_WATER - 10 && emptied ? "PASS" : "FAIL")
+                + " thin=" + draw.thin() + " water=" + HydroService.water(p) + " hand=" + p.getMainHandItem());
+    }
+
+    /** The reservoir set to {@code water}, and the client told at once. */
+    private static void level(ServerPlayer p, int water) {
+        HydroService.fill(p, -200);
+        HydroService.fill(p, water);
+        HydroService.sync(p, true);
+        log("water now " + HydroService.water(p));
+    }
+
+    /** A move that needs 25 water with none carried: the bucket in hand is poured in first. */
+    private static void pour(ServerPlayer p) {
+        HydroService.Draw draw = HydroService.draw(p, 25);
+        boolean emptied = p.getMainHandItem().is(net.minecraft.world.item.Items.BUCKET);
+        log("pour " + (!draw.thin() && HydroService.water(p) == HydroGeometry.BUCKET_WATER - 25 && emptied ? "PASS" : "FAIL")
+                + " thin=" + draw.thin() + " water=" + HydroService.water(p) + " hand=" + p.getMainHandItem());
+    }
+
     private static void hydroScript(Minecraft mc, int age) {
         switch (age) {
             // The carried water, idle, behind and in front
@@ -391,7 +429,42 @@ public final class HydroPreview {
             case 1280 -> server(mc, p -> HydroService.endOctopus(p));
             case 1290 -> server(mc, p -> reset(p, 830, 30));
             case 1295 -> capture = "70-carried-first-person.png";
-            case 1310 -> PreviewQuiet.quit();
+            // A water bucket poured in when a move runs short: from the side, then first person
+            case 1300 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> { reset(p, 850, 0); bucket(p); });
+                side(-2.4, 1.5, 2.2, 0, 1.1, .3);
+            }
+            case 1310 -> server(mc, HydroPreview::pour);
+            case 1312 -> capture = "71-pour-spill.png";
+            case 1315 -> capture = "72-pour-arc.png";
+            case 1319 -> capture = "73-pour-ring.png";
+            case 1330 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                server(mc, p -> { reset(p, 870, 25); bucket(p); });
+            }
+            case 1340 -> server(mc, HydroPreview::pour);
+            case 1342 -> capture = "74-pour-first-person.png";
+            case 1346 -> capture = "75-pour-first-person-ring.png";
+            // A water bottle: a small pour from the hand
+            case 1350 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> { reset(p, 890, 0); bottle(p); });
+                side(-2.4, 1.5, 2.2, 0, 1.1, .3);
+            }
+            case 1360 -> server(mc, HydroPreview::sip);
+            case 1364 -> capture = "76-bottle-pour.png";
+            // The water round the waist as it empties: full, forty, eight (shorter, thinner and fainter)
+            case 1380 -> {
+                server(mc, p -> { reset(p, 910, 0); level(p, 100); });
+                side(-2.2, 1.3, 2.0, 0, 1.0, 0);
+            }
+            case 1400 -> capture = "77-water-full.png";
+            case 1402 -> server(mc, p -> level(p, 40));
+            case 1425 -> capture = "78-water-forty.png";
+            case 1427 -> server(mc, p -> level(p, 8));
+            case 1450 -> capture = "79-water-eight.png";
+            case 1460 -> PreviewQuiet.quit();
             default -> { }
         }
     }

@@ -485,7 +485,10 @@ public enum Piece {
     // of the ground underfoot climbs round each shin and grips the feet. Scale under .2 is the first sending (the stone
     // climbs up), .2 to .6 the stance ending (it sinks back), otherwise 1 + Root (the seams' glow). It lasts four re-sends,
     // so a slow server never lets it blink out between them.
-    EARTH_GREAVES(40);
+    EARTH_GREAVES(40),
+    // HYDRO_POUR: a water bucket poured into a hydrokinetic's reservoir (bound to them): water spills from the main hand,
+    // arcs down into the waist and closes round it as a ring, joining the water they carry (HydroService.pour).
+    HYDRO_POUR(14);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

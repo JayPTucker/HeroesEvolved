@@ -176,6 +176,8 @@ public final class HydroService {
     public static Draw draw(ServerPlayer player, int amount) {
         Tide tide = tide(player);
         float boost = boost(player);
+        if (tide.water < amount && !player.isInWaterOrBubble() && !com.jayptucker.heroesevolved.amplify.Amplification.surged(player))
+            pour(player, tide, amount);
         if (player.isInWaterOrBubble() || tide.water >= amount || com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) {
             if (!player.isInWaterOrBubble() && !com.jayptucker.heroesevolved.amplify.Amplification.surged(player)) tide.water -= amount;
             return new Draw(boost, false);
@@ -183,6 +185,50 @@ public final class HydroService {
         tide.water = 0;
         PlayerEnergyService.consumeUpTo(player, Math.max(1, amount / 4));
         return new Draw(.7F * boost, true);
+    }
+
+    /**
+     * Water buckets and water bottles carried in the inventory are poured into the reservoir, one at a time, until it
+     * holds {@code need} (Trello, December 2026). Only when a move needs more than is carried, so none is spent while the
+     * water lasts or wasted on a full reservoir. A bucket pours {@link HydroGeometry#BUCKET_WATER} and is left empty, a
+     * bottle {@link HydroGeometry#BOTTLE_WATER} and is left a glass bottle; a bottle goes first when it covers what is
+     * missing (or there is no bucket), so a bucket is not spilled for a sip. In creative they stay full. Never in the
+     * Nether, where water boils away. Returns whether any was poured.
+     */
+    static boolean pour(ServerPlayer player, Tide tide, float need) {
+        if (player.level().dimensionType().ultraWarm()) return false;
+        var inventory = player.getInventory();
+        int poured = 0;
+        boolean anyBucket = false;
+        while (tide.water < need && tide.water < capacity(player)) {
+            int bucket = -1, bottle = -1;
+            for (int i = 0; i < inventory.getContainerSize(); i++) {
+                var stack = inventory.getItem(i);
+                if (bucket < 0 && stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) bucket = i;
+                else if (bottle < 0 && waterBottle(stack)) bottle = i;
+            }
+            boolean sip = bottle >= 0 && (bucket < 0 || need - tide.water <= HydroGeometry.BOTTLE_WATER);
+            int slot = sip ? bottle : bucket;
+            if (slot < 0) break;
+            if (!player.getAbilities().instabuild)
+                inventory.setItem(slot, new net.minecraft.world.item.ItemStack(sip ? net.minecraft.world.item.Items.GLASS_BOTTLE : net.minecraft.world.item.Items.BUCKET));
+            tide.water = Math.min(capacity(player), tide.water + (sip ? HydroGeometry.BOTTLE_WATER : HydroGeometry.BUCKET_WATER));
+            anyBucket |= !sip;
+            poured++;
+        }
+        if (poured == 0) return false;
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                anyBucket ? SoundEvents.BUCKET_EMPTY : SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, .8F, 1.1F);
+        HydroGeometry.show(player.serverLevel(), Piece.HYDRO_POUR, HydroGeometry.hand(player, 1, true), HydroGeometry.waist(player, 1), poured, player);
+        sync(player, true);
+        return true;
+    }
+
+    /** A plain water bottle (the potion of water a glass bottle is filled with), not a brewed potion. */
+    static boolean waterBottle(net.minecraft.world.item.ItemStack stack) {
+        if (!stack.is(net.minecraft.world.item.Items.POTION)) return false;
+        var contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        return contents != null && contents.is(net.minecraft.world.item.alchemy.Potions.WATER);
     }
 
     /** Health a second in water and in rain (doubled by Sea's Blessing). */
@@ -523,6 +569,8 @@ public final class HydroService {
 
     private static void tickOctopus(ServerPlayer player, Tide tide, long now) {
         Octopus octopus = tide.octopus;
+        // Its water running out: a carried bucket or water bottle keeps the form going.
+        if (tide.water <= 0 && !player.isInWaterOrBubble() && canBend(player)) pour(player, tide, 1);
         if (now >= octopus.until || !canBend(player) || tide.water <= 0 && !player.isInWaterOrBubble()) {
             endOctopus(player);
             return;

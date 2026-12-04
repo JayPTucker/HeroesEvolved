@@ -27,6 +27,8 @@ public final class HydroGeometry {
 
     /** How much water a hydrokinetic carries, and with Water Skin. */
     public static final int WATER = 100, SKIN_WATER = 150;
+    /** Water a bucket, and a water bottle (a third of one, as in a cauldron), pour into the reservoir ({@code HydroService.pour}). */
+    public static final int BUCKET_WATER = 50, BOTTLE_WATER = 15;
     /** Scale added to a piece whose water was pulled thin from the air (too little carried): drawn thinner and paler. */
     public static final float THIN = 32;
 

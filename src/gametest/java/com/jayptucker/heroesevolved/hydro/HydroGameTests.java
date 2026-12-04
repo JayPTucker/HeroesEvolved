@@ -22,6 +22,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
@@ -121,6 +123,54 @@ public final class HydroGameTests {
         }).run();
         forget(p);
         h.succeed();
+    }
+
+    /**
+     * Water buckets carried are poured into the reservoir when a move needs more than is carried (Trello, December
+     * 2026): one at a time, fifty each, each left an empty bucket, and never while the water lasts.
+     */
+    @GameTest(template = "rewind_empty", batch = "hydro.bucket")
+    public static void aCarriedWaterBucketIsPouredInWhenAMoveRunsShort(GameTestHelper h) {
+        ServerPlayer p = bender(h, 1);
+        guard(p, () -> {
+            p.getInventory().setItem(4, new ItemStack(Items.WATER_BUCKET));
+            p.getInventory().setItem(9, new ItemStack(Items.WATER_BUCKET));
+            HydroService.Draw full = HydroService.draw(p, 25);
+            h.assertTrue(!full.thin() && HydroService.water(p) == 75 && count(p, Items.WATER_BUCKET) == 2,
+                    "While the water lasts, no bucket is touched");
+            HydroService.fill(p, -200);
+            HydroService.Draw poured = HydroService.draw(p, 25);
+            h.assertTrue(!poured.thin(), "With a bucket carried, a dry bender's move is at full strength, not pulled thin");
+            h.assertTrue(HydroService.water(p) == HydroGeometry.BUCKET_WATER - 25, "One bucket pours in fifty and the move takes its share: " + HydroService.water(p));
+            h.assertTrue(count(p, Items.WATER_BUCKET) == 1 && count(p, Items.BUCKET) == 1, "and is left an empty bucket");
+            HydroService.fill(p, -200);
+            HydroService.draw(p, 40);
+            HydroService.fill(p, -200);
+            HydroService.Draw dry = HydroService.draw(p, 25);
+            h.assertTrue(dry.thin() && count(p, Items.WATER_BUCKET) == 0 && count(p, Items.BUCKET) == 2,
+                    "With every bucket poured, the water is pulled thin again");
+            // Water bottles pour too: a third of a bucket, and first when one covers what the move is missing.
+            p.getInventory().setItem(5, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER));
+            p.getInventory().setItem(6, new ItemStack(Items.WATER_BUCKET));
+            p.getInventory().setItem(7, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.HEALING));
+            HydroService.fill(p, -200);
+            HydroService.Draw sip = HydroService.draw(p, 10);
+            h.assertTrue(!sip.thin() && HydroService.water(p) == HydroGeometry.BOTTLE_WATER - 10, "A water bottle pours in fifteen: " + HydroService.water(p));
+            h.assertTrue(count(p, Items.GLASS_BOTTLE) == 1 && count(p, Items.WATER_BUCKET) == 1,
+                    "A small want takes the bottle, left a glass bottle, and keeps the bucket");
+            HydroService.fill(p, -200);
+            HydroService.draw(p, 10);
+            h.assertTrue(count(p, Items.WATER_BUCKET) == 0 && count(p, Items.POTION) == 1,
+                    "With no water bottle left the bucket goes, and a brewed potion is never poured");
+        }).run();
+        forget(p);
+        h.succeed();
+    }
+
+    private static int count(ServerPlayer p, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(item)) n += p.getInventory().getItem(i).getCount();
+        return n;
     }
 
     // ------------------------------------------------------------------
