@@ -46,7 +46,9 @@ import java.util.function.Consumer;
  * off), glides further out as the tornado rises, and glides home when they step out of it. Then the same for Flight's
  * Tempest: its flyer lapping the eye while the funnel forms (its plan lighting ring by ring), forming, and breaking up
  * against a pillar on a second try. Shot from the player's own camera (no other camera entity), except two side views held with
- * {@link TempestCamera#fix}. Reports FAIL if the view is not pulled back for a ring, or does not come home.
+ * {@link TempestCamera#fix}. Reports FAIL if the view is not pulled back for a ring, or does not come home. Last, a
+ * vacuum held round a pillager (which breathes) and a husk (which doesn't), from the side and close: each chokes once its
+ * breath is gone, its breath drawn out toward the eye; FAIL if either is not choked.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class CycloneCameraPreview {
@@ -195,6 +197,68 @@ public final class CycloneCameraPreview {
             default -> { }
         }
         tempest(mc);
+        vacuum(mc);
+    }
+
+    private static int vacuumAt = -1;
+    private static Vec3 eye;
+
+    private static Mob spawnAs(ServerPlayer p, EntityType<? extends Mob> type, Vec3 at, float yaw) {
+        Mob mob = type.create(p.serverLevel());
+        mob.setPersistenceRequired();
+        mob.moveTo(at.x, at.y, at.z, yaw, 0);
+        mob.setYHeadRot(yaw);
+        p.serverLevel().addFreshEntity(mob);
+        MOBS.add(mob);
+        return mob;
+    }
+
+    /** What the vacuum has done to its pillager and husk, reported from the server. */
+    private static void choking(Minecraft mc, String what, boolean check) {
+        onServer(mc, p -> {
+            StringBuilder s = new StringBuilder("CYCLONE_CAMERA vacuum " + what + " t=" + worldTicks);
+            for (LivingEntity m : MOBS) {
+                float lost = m.getMaxHealth() - m.getHealth();
+                s.append(String.format(" | %s air=%d held=%d lost=%.1f last=%s", m.getType().getDescriptionId(), m.getAirSupply(),
+                        SpeedKit.airless(p, m), lost, m.getLastDamageSource() == null ? "-" : m.getLastDamageSource().getMsgId()));
+                if (check) expect(lost > 0 && m.getLastDamageSource() != null && m.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.DROWN),
+                        "the vacuum chokes the " + m.getType().getDescriptionId());
+            }
+            PreviewQuiet.report(s.toString());
+        });
+    }
+
+    /** A vacuum held round a pillager and a husk, close and from the side. */
+    private static void vacuum(Minecraft mc) {
+        if (vacuumAt < 0) return;
+        int since = worldTicks - vacuumAt;
+        switch (since) {
+            case 0 -> {
+                TempestCamera.fix(null, null);
+                onServer(mc, p -> {
+                    MOBS.forEach(LivingEntity::discard); MOBS.clear();
+                    com.jayptucker.heroesevolved.speed.SpeedService.forget(p);
+                    grant(p, ModAbilities.SUPERSPEED_ID);
+                    place(p, 300, 180, 0);
+                    Vec3 o = p.position();
+                    // One each side of the eye, so from the south both breaths stream in across the shot.
+                    spawnAs(p, EntityType.PILLAGER, o.add(-2.2, 0, 0.4), -90);
+                    spawnAs(p, EntityType.HUSK, o.add(2.2, 0, 0.4), 90);
+                });
+            }
+            case 6 -> eye = mc.player.position();
+            case 10 -> onServer(mc, p -> { SpeedKit.cyclone(p, 5, true); for (int i = 0; i < 6; i++) SpeedKit.cycloneSpeed(p, -1); });
+            case 12 -> TempestCamera.fix(eye.add(0, 2.6, -5.7), eye.add(0, 1.0, 0.4));
+            case 22 -> { shot("20-vacuum-held"); choking(mc, "held", false); }
+            case 33 -> { shot("21-vacuum-gasp"); choking(mc, "first-gasp", false); }
+            case 36 -> shot("21b-vacuum-gasp");
+            case 52 -> { shot("22-vacuum-choking"); choking(mc, "choking", false); }
+            case 75 -> { shot("23-vacuum-choking-late"); choking(mc, "choking-late", true); }
+            case 78 -> onServer(mc, SpeedKit::releaseCyclone);
+            case 120 -> { TempestCamera.fix(null, null); choking(mc, "after", false); }
+            case 126 -> PreviewQuiet.quit();
+            default -> { }
+        }
     }
 
     private static int lapsAt = -1, formedAt = -1, brokeAt = -1;
@@ -254,9 +318,9 @@ public final class CycloneCameraPreview {
         if (brokeAt > 0 && brokeAt != Integer.MAX_VALUE) {
             int since = worldTicks - brokeAt;
             if (since == 4) shot("18b-tempest-broke");
-            if (since == 40) { shot("19-broke-home"); state(mc, "broke-home"); PreviewQuiet.quit(); }
+            if (since == 40) { shot("19-broke-home"); state(mc, "broke-home"); vacuumAt = worldTicks + 4; }
         }
-        if (worldTicks > 1100) { expect(false, "the Tempest shots finished in time (laps " + lapsAt + ", formed " + formedAt + ", broke " + brokeAt + ")"); PreviewQuiet.quit(); }
+        if (worldTicks > 1500) { expect(false, "the Tempest shots finished in time (laps " + lapsAt + ", formed " + formedAt + ", broke " + brokeAt + ")"); PreviewQuiet.quit(); }
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {

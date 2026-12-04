@@ -75,6 +75,13 @@ public final class SpeedKit {
      * nobody lifts a reactor into the wind.
      */
     public static final int VACUUM_UP_TO = 2, VACUUM_TICKS = 200;
+    /**
+     * How a vacuum takes the breath of whatever it holds: {@code VACUUM_AIR} air dragged out a tick (vanilla gives back
+     * four out of water, so a full breath is gone in a second), and how long something that doesn't breathe (the
+     * undead, a fish, a guardian) holds out before the falling pressure tears at it instead: the same second. From
+     * then it chokes every half second until it leaves the ring, so even a tapped three-second vacuum bites.
+     */
+    public static final int VACUUM_AIR = 20, VACUUM_GASP = 20;
 
     private static final class Chain {
         final int tier; int left; long until; final Set<UUID> struck = new HashSet<>();
@@ -86,6 +93,8 @@ public final class SpeedKit {
         /** When the run began (never reset, unlike {@code start}), and the laps the body is carried round from then. */
         final long born; CycloneGeometry.Laps laps;
         final Set<UUID> caught = new HashSet<>();
+        /** How many ticks each creature has been held in the vacuum without a breath; out of the ring, it breathes again. */
+        final Map<UUID, Integer> airless = new HashMap<>();
         /** The key is still down; the tick its tornado began to rise, or -1; the runner has left it standing alone. */
         boolean held, free; long tornado = -1;
         /** How fast it runs (the scroll wheel), and whether a reactor in the ring has kept it from rising. */
@@ -477,11 +486,12 @@ public final class SpeedKit {
 
     /**
      * A slow Cyclone: the air is dragged out of the ring. Whatever is caught is held where it is (no lift), can't
-     * breathe (its air runs out, then it suffocates every half second), and burns out; shots are still flung away.
+     * breathe (see {@link #suffocate}), and burns out; shots are still flung away.
      */
     private static void vacuumRing(Cyclone c, long age) {
         ServerPlayer p = c.player;
         if (age % 10 == 0) SetPiecePayload.send(c.level, Piece.SPEED_VACUUM, c.center, c.center.add(0, 1, 0), (float) CYCLONE_RADIUS, p);
+        Set<UUID> inside = new HashSet<>();
         for (Entity e : c.level.getEntities(p, new AABB(c.center, c.center).inflate(CYCLONE_RADIUS + 1),
                 e -> e instanceof Projectile || e instanceof LivingEntity l && SpeedService.canHit(p, l))) {
             Vec3 radial = e.position().subtract(c.center).multiply(1, 0, 1);
@@ -499,12 +509,34 @@ public final class SpeedKit {
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 2, false, false));
             living.fallDistance = 0;
             if (living.isOnFire()) living.clearFire();
-            if (!living.canBreatheUnderwater()) {
-                living.setAirSupply(Math.max(-20, living.getAirSupply() - 10));
-                if (living.getAirSupply() <= -20 && age % 10 == 0)
-                    SpeedService.hit(p, living, (1.0F + c.tier * 0.25F) * (living instanceof ServerPlayer ? 0.6F : 1));
-            }
+            inside.add(living.getUUID());
+            suffocate(c, living, c.airless.merge(living.getUUID(), 1, Integer::sum));
         }
+        c.airless.keySet().retainAll(inside);
+    }
+
+    /**
+     * Held in the vacuum for {@code held} ticks. Anything that breathes has its air dragged out ({@link #VACUUM_AIR} a
+     * tick, so a player watches their bubbles go); once it's gone, or after {@link #VACUUM_GASP} ticks for something
+     * that doesn't breathe (the undead once shrugged the vacuum off: Trello, December 2026), it chokes every half
+     * second, and its breath is drawn out of it toward the eye. Choking is drowning in the air: it ignores armour,
+     * throws nobody back, and the runner is credited with the death.
+     */
+    private static void suffocate(Cyclone c, LivingEntity living, int held) {
+        if (living instanceof net.minecraft.world.entity.player.Player player && player.getAbilities().invulnerable) return;
+        boolean breathes = !living.canBreatheUnderwater();
+        if (breathes) living.setAirSupply(Math.max(-20, living.getAirSupply() - VACUUM_AIR));
+        boolean out = breathes ? living.getAirSupply() <= -20 : held >= VACUUM_GASP;
+        if (!out || held % 10 != 0) return;
+        float harm = (1.0F + c.tier * 0.25F) * (living instanceof ServerPlayer ? 0.6F : 1);
+        living.hurt(c.player.damageSources().source(net.minecraft.world.damagesource.DamageTypes.DROWN, c.player), harm);
+        SetPiecePayload.send(c.level, Piece.SPEED_GASP, living.getEyePosition(), c.center.add(0, 1, 0), living.getBbWidth(), living);
+    }
+
+    /** How many ticks this creature has been held without a breath in a runner's vacuum, or 0 (for tests). */
+    public static int airless(ServerPlayer runner, LivingEntity caught) {
+        Cyclone c = CYCLONES.get(runner.getUUID());
+        return c == null ? 0 : c.airless.getOrDefault(caught.getUUID(), 0);
     }
 
     private static void fling(ServerPlayer p, Projectile shot, Vec3 out) {

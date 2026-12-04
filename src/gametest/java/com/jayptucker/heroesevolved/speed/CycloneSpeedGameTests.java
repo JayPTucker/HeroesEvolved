@@ -8,7 +8,11 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -59,13 +63,58 @@ public final class CycloneSpeedGameTests {
             h.assertTrue(SpeedKit.cycloneSpeed(p) == 1 && SpeedKit.vacuum(p), "Scrolled down to 1: a vacuum");
         } catch (RuntimeException e) { done(p, t); throw e; }
         double y = t.getY();
+        h.runAfterDelay(SpeedKit.VACUUM_GASP / 2, () -> {
+            try {
+                h.assertTrue(t.getAirSupply() < t.getMaxAirSupply() / 2, "Whatever is caught can't breathe: air " + t.getAirSupply());
+            } catch (RuntimeException e) { done(p, t); throw e; }
+        });
         h.runAfterDelay(SpeedKit.VACUUM_TICKS - 5, () -> {
             try {
                 h.assertTrue(!SpeedKit.tornado(p), "Held past the moment a fast one rises, a vacuum never does");
-                h.assertTrue(t.getAirSupply() < t.getMaxAirSupply() - 50, "Whatever is caught can't breathe: air " + t.getAirSupply());
+                h.assertTrue(t.isDeadOrDying(), "Held, the vacuum suffocates what it holds: the pillager has " + t.getHealth());
                 h.assertTrue(t.getY() - y < 0.5, "And it isn't lifted");
                 h.succeed();
             } finally { done(p, t); }
+        });
+    }
+
+    /** The vacuum's choking: drowning in the air, credited to the runner. */
+    private static boolean choked(LivingEntity t, ServerPlayer by) {
+        DamageSource last = t.getLastDamageSource();
+        return last != null && last.is(DamageTypes.DROWN) && last.getEntity() == by;
+    }
+
+    @GameTest(template = "cryo_rework_arena", timeoutTicks = 160, batch = "speed.cyclone.vacuum_tap")
+    public static void aTappedVacuumChokesTheLivingAndTheUndeadAlike(GameTestHelper h) {
+        ServerPlayer p = runner(h);
+        Pillager t = target(h);
+        // A husk doesn't breathe (it never drowns) and doesn't burn in daylight, so any harm it takes is the vacuum's.
+        Husk husk = EntityType.HUSK.create(h.getLevel());
+        husk.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(16, 2, 19))));
+        husk.setNoAi(true);
+        h.getLevel().addFreshEntity(husk);
+        try {
+            h.assertTrue(husk.canBreatheUnderwater(), "The undead don't breathe");
+            h.assertTrue(SpeedKit.cyclone(p, 5, false), "The Cyclone starts, tapped");
+            slowTo(p, 1);
+            h.assertTrue(SpeedKit.vacuum(p), "Scrolled down to 1: a vacuum");
+        } catch (RuntimeException e) { done(p, t, husk); throw e; }
+        float harm = 1.0F + 5 * 0.25F;
+        h.runAfterDelay(SpeedKit.CYCLONE_TICKS - 4, () -> {
+            try {
+                h.assertTrue(SpeedKit.vacuum(p), "A tapped vacuum still runs out its three seconds");
+                h.assertTrue(t.getAirSupply() <= 0, "The pillager's breath is gone: air " + t.getAirSupply());
+                h.assertTrue(SpeedKit.airless(p, husk) >= SpeedKit.VACUUM_GASP, "The husk has been held without air: "
+                        + SpeedKit.airless(p, husk) + " ticks");
+                for (LivingEntity e : new LivingEntity[] {t, husk}) {
+                    float lost = e.getMaxHealth() - e.getHealth();
+                    h.assertTrue(lost >= 2 * harm - 0.01F, "Even tapped, the vacuum chokes " + e.getName().getString()
+                            + " every half second once its air is gone: lost " + lost);
+                    h.assertTrue(choked(e, p), "It chokes " + e.getName().getString() + " (drowning in the air, credited to the runner), not "
+                            + (e.getLastDamageSource() == null ? "nothing" : e.getLastDamageSource().getMsgId()));
+                }
+                h.succeed();
+            } finally { done(p, t, husk); }
         });
     }
 

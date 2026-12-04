@@ -229,6 +229,9 @@ public enum Piece {
     CRYO_TERRAIN_FROST(80),
     // A slow Cyclone's vacuum (re-sent every ten ticks while it holds; scale its radius): the air dragged out of the ring
     SPEED_VACUUM(12),
+    // A breath torn out of a creature choking in that vacuum (bound to it; origin its eyes, target the eye of the ring,
+    // scale its width), sent each time it chokes
+    SPEED_GASP(14),
     // Gifted mobs (gifted/GiftedMob): a gift waking (scale the power's colour index plus .75 if it woke evil, .25 if good),
     // a villager turning into an illager (scale the colour index), and a mini-boss going unbound at half health (bound to
     // it; scale the colour index plus .5). All drawn by GiftArt.
