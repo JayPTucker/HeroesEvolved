@@ -1,15 +1,18 @@
 package com.jayptucker.heroesevolved.flight;
 
+import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
+import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.FlightVisualSyncService;
+import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.SkyburstMotionPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
@@ -20,6 +23,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,6 +42,8 @@ public final class FlightDynamicsService {
     public static final int SKYBURST_FULL_CHARGE_TICKS = 30;
     public static final int SKYBURST_AUTO_RELEASE_TICKS = 40;
     private static final double SKYBURST_MAX_SPEED = 10;
+    /** Skyburst's cooldown, which the key's press starts and its dash's end starts again ({@link #recharge}). */
+    private static final ResourceLocation SKYBURST = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "flight_launch");
     private static final double SKYBURST_EXIT_SPEED = 1.25;
     /** A Skyburst driven into the ground at least this fast (blocks a tick) blasts everything round it back. */
     public static final double GROUND_BLAST_MIN_SPEED = 2;
@@ -87,6 +93,7 @@ public final class FlightDynamicsService {
     public static void beginBurst(ServerPlayer player, int ticks) {
         if (ticks <= 0 || !FlightService.hasActiveSession(player)) return;
         Dynamics dynamics = state(player);
+        recharge(player, dynamics);
         dynamics.skyburst = null;
         dynamics.burstTicks = Math.clamp(ticks, 1, 40);
         FlightVisualSyncService.syncToTrackingPlayers(player);
@@ -96,6 +103,7 @@ public final class FlightDynamicsService {
     public static void endBurst(ServerPlayer player) {
         Dynamics dynamics = STATES.get(player.getUUID());
         if (dynamics == null || dynamics.burstTicks == 0 && dynamics.skyburst == null) return;
+        recharge(player, dynamics);
         dynamics.skyburst = null;
         dynamics.burstTicks = 0;
         push(player, Vec3.ZERO);
@@ -109,6 +117,8 @@ public final class FlightDynamicsService {
         Dynamics dynamics = state(player);
         if (dynamics.skyburst != null) push(player, Vec3.ZERO);
         dynamics.skyburst = null;
+        dynamics.recharge = dynamics.wait = 0;
+        dynamics.pressedAt = player.serverLevel().getGameTime();
         dynamics.charging = true;
         dynamics.heldTicks = 0;
         dynamics.burstTicks = 0;
@@ -144,6 +154,7 @@ public final class FlightDynamicsService {
         int ticks = (20 + (int) Math.round(charge * 6 + reserve * 3)) * (com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player) ? 3 : 1);
         dynamics.skyburst = new Skyburst(direction, peak, ticks);
         dynamics.burstTicks = ticks;
+        holdWait(player, dynamics, ticks);
         applySkyburst(player, dynamics);
         FlightVisualSyncService.syncToTrackingPlayers(player);
 
@@ -187,6 +198,7 @@ public final class FlightDynamicsService {
         if (DiveBombService.isDiving(player) || FlightService.isCycloneActive(player)
                 || FlightSkillService.isRolling(player) || FlightSkillService.isChanneling(player)) {
             if (dynamics.burstTicks > 0) {
+                recharge(player, dynamics);
                 dynamics.skyburst = null;
                 dynamics.burstTicks = 0;
                 FlightVisualSyncService.syncToTrackingPlayers(player);
@@ -196,6 +208,7 @@ public final class FlightDynamicsService {
         }
         if (dynamics.burstTicks > 0) {
             if (--dynamics.burstTicks == 0) {
+                recharge(player, dynamics);
                 dynamics.skyburst = null;
                 FlightVisualSyncService.syncToTrackingPlayers(player);
             } else if (dynamics.skyburst != null && !applySkyburst(player, dynamics)) {
@@ -205,6 +218,7 @@ public final class FlightDynamicsService {
             return;
         }
         if (dynamics.charging) {
+            noteWait(player, dynamics);
             dynamics.heldTicks++;
             push(player, Vec3.ZERO);
             player.resetFallDistance();
@@ -236,11 +250,52 @@ public final class FlightDynamicsService {
     public static void forget(ServerPlayer player) {
         Dynamics dynamics = STATES.remove(player.getUUID());
         if (dynamics == null) return;
+        recharge(player, dynamics);
         if (dynamics.skyburst != null) push(player, Vec3.ZERO);
         if (dynamics.charging || dynamics.skyburst != null) ArmPosePayload.clear(player);
     }
 
     public static void clear() { STATES.clear(); }
+
+    /**
+     * Reads back, once, the cooldown the key's press started (the table's, after skills and ranks): the action starts
+     * it just after {@link #pressSkyburst}, so it is on record by the first charging tick or the release, whichever
+     * comes first, and is read before a long hold can let it lapse.
+     */
+    private static void noteWait(ServerPlayer player, Dynamics dynamics) {
+        if (dynamics.pressedAt < 0) return;
+        Long expires = player.getData(ModDataAttachments.PLAYER_COOLDOWNS.get()).expirationTimes().get(SKYBURST);
+        if (expires != null && expires > dynamics.pressedAt) dynamics.wait = (int) Math.min(Integer.MAX_VALUE, expires - dynamics.pressedAt);
+        dynamics.pressedAt = -1000;
+    }
+
+    /**
+     * Skyburst's wait counts from the end of its dash, not the press. It used to run from the press, and was shorter
+     * than a full hold and the thrust together, so a flier could fire dash into dash with no wait at all (Trello,
+     * December 2026). On release the cooldown is stretched over the whole dash, so the key is refused (and shows
+     * cooling down) while it flies; {@link #recharge} starts the wait again where the dash really ends.
+     */
+    private static void holdWait(ServerPlayer player, Dynamics dynamics, int dashTicks) {
+        noteWait(player, dynamics);
+        dynamics.recharge = dynamics.wait;
+        dynamics.wait = 0;
+        if (dynamics.recharge <= 0) return;
+        CooldownService.startCooldown(player, SKYBURST, dashTicks + dynamics.recharge);
+        PlayerPowerSyncService.sync(player);
+    }
+
+    /**
+     * The dash is over (run out, stopped by a wall or the ground, taken over by another maneuver, or flight ended): the
+     * wait runs its full length from now. Never longer than what is left of it, so a cooldown made ready meanwhile
+     * (Downburst's reward, the admin menu) or shortened (Borrowed Hours) stays as it is.
+     */
+    private static void recharge(ServerPlayer player, Dynamics dynamics) {
+        int wait = dynamics.recharge;
+        dynamics.recharge = 0;
+        if (wait <= 0 || CooldownService.getRemainingTicks(player, SKYBURST) <= wait) return;
+        CooldownService.startCooldown(player, SKYBURST, wait);
+        if (!player.hasDisconnected()) PlayerPowerSyncService.sync(player);
+    }
 
     private static boolean eligible(ServerPlayer player) {
         return PowerRules.canAct(player) && !player.isPassenger() && !player.isFallFlying()
@@ -284,6 +339,7 @@ public final class FlightDynamicsService {
                 point -> EntityCarryService.canTravelTo(player, point)).subtract(start);
         player.resetFallDistance();
         if (velocity.lengthSqr() < .0001) {
+            recharge(player, dynamics);
             dynamics.burstTicks = 0;
             dynamics.skyburst = null;
             push(player, Vec3.ZERO);
@@ -334,6 +390,12 @@ public final class FlightDynamicsService {
         int heldTicks;
         int burstTicks;
         Skyburst skyburst;
+        /**
+         * When the press that began this charge came (until its cooldown is read back), that cooldown, and the wait to
+         * start again once the dash it fired is over (0: none, as for a maneuver that only borrows the burst pose).
+         */
+        long pressedAt = -1000;
+        int wait, recharge;
         Dynamics(ResourceKey<Level> dimension, Vec3 position) {
             this.dimension = dimension;
             this.lastPosition = position;

@@ -193,6 +193,51 @@ public final class FlightReworkGameTests {
         } finally { forget(p); }
     }
 
+    /**
+     * Skyburst's wait counts from the end of its dash (Trello, December 2026: it ran from the press and was shorter than
+     * a full hold and the thrust together, so dash ran into dash). In real ticks: held to the automatic release, the key
+     * is refused all through the dash, even once the press's own cooldown would have run out, and the whole wait starts
+     * when the dash is over.
+     */
+    @GameTest(template = "rewind_empty", batch = "flight.skyburst_wait", timeoutTicks = 300)
+    public static void skyburstsWaitStartsWhenItsDashEnds(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var id = new FlightAbility().actions().get(AbilitySlot.SECONDARY).definition().id();
+        h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS,
+                "The Skyburst key starts its charge");
+        long pressed = h.getLevel().getGameTime(), wait = CooldownService.getRemainingTicks(p, id);
+        h.assertTrue(wait > 0 && wait < FlightDynamicsService.SKYBURST_AUTO_RELEASE_TICKS + 20,
+                "The press starts a wait shorter than a full hold and the thrust (" + wait + " ticks)");
+        long[] ended = {-1};
+        boolean[] dashed = {false}, refused = {false};
+        h.onEachTick(() -> {
+            if (ended[0] >= 0) return;
+            FlightDynamicsService.tick(p);
+            long now = h.getLevel().getGameTime();
+            if (FlightDynamicsService.isBursting(p)) {
+                dashed[0] = true;
+                h.assertTrue(CooldownService.isOnCooldown(p, id), "Skyburst stays cooling down all through its dash");
+                if (!refused[0] && now >= pressed + wait) {
+                    h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.ON_COOLDOWN,
+                            "A press mid-dash is refused even after the press's own wait would have run out");
+                    h.assertTrue(FlightDynamicsService.isBursting(p), "and the dash flies on");
+                    refused[0] = true;
+                }
+            } else if (dashed[0]) {
+                ended[0] = now;
+                long left = CooldownService.getRemainingTicks(p, id);
+                h.assertTrue(left == wait, "The whole wait (" + wait + " ticks) starts when the dash ends, not " + left);
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(ended[0] >= 0 && refused[0], "The dash ends after a refused press");
+            long now = h.getLevel().getGameTime();
+            h.assertTrue(now >= ended[0] + wait, "Waiting out the wait");
+            h.assertFalse(CooldownService.isOnCooldown(p, id), "Skyburst is ready once the wait has run from the dash's end");
+            forget(p);
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "flight.skyburst_release")
     public static void skyburstTapAndLostReleaseBothFinishTheManeuver(GameTestHelper h) {
         ServerPlayer p = player(h);

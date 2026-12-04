@@ -213,7 +213,7 @@
   "action.heroesevolved.flight_toggle": "Free Flight",
   "action.heroesevolved.flight_toggle.desc": "Take to the air or settle out of flight. Double-tap Jump also toggles Flight. Scroll to select your speed, hold Forward to cruise, and release Forward to brake.",
   "action.heroesevolved.flight_launch": "Skyburst",
-  "action.heroesevolved.flight_launch.desc": "Tap to burst forward with a sonic boom. Hold to brake and coil the wind, then release along your aim for a faster, longer dash. Momentum boosts the launch. Aim it into the ground and the boom goes off there, blasting foes back. Shift + key cancels the charge.",
+  "action.heroesevolved.flight_launch.desc": "Tap to burst forward with a sonic boom. Hold to brake and coil the wind, then release along your aim for a faster, longer dash. Momentum boosts the launch. Aim it into the ground and the boom goes off there, blasting foes back. Its cooldown starts when the dash ends. Shift + key cancels the charge.",
   "action.heroesevolved.flight_cyclone": "Tempest",
   "action.heroesevolved.flight_cyclone.desc": "Gather wind for one second, then circle tight round the eye: three seconds of laps form the funnel. Nothing is pulled until it has formed, and if you run into anything before then the wind breaks up. Once it stands, aim to steer its eye; enemies spiral upward before a final pressure burst. Stored Momentum strengthens it. Your view pulls back to frame the storm. Shift + key cancels. Tempest drains 12 stamina per second, including its windup, and ends if stamina runs out.",
   "action.heroesevolved.flight_skyward_grab": "Skyhook",

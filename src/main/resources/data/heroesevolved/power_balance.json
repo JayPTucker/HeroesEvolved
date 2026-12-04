@@ -183,11 +183,11 @@
     "action": "flight_launch",
     "unlock": 1,
     "energy": 12,
-    "cooldown": 35,
+    "cooldown": 40,
     "base_energy": 18,
     "base_cooldown": 60,
     "role": "quick",
-    "note": "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash)"
+    "note": "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash); its wait counts from the dash's end"
   },
   {
     "power": "flight",
