@@ -113,7 +113,7 @@ public final class MimicUltimates {
                 sound(foeCentre(), SoundEvents.AMETHYST_CLUSTER_HIT, 1.2F, .8F + i * .15F);
                 sound(foeCentre(), SoundEvents.ILLUSIONER_CAST_SPELL, .6F, 1.2F + i * .1F);
             }
-            if (age == BRAID) { pose(ArmPose.ARMS_WIDE, LANCE - BRAID); sound(player.position(), SoundEvents.BEACON_POWER_SELECT, 1.2F, 1.4F); }
+            if (age == BRAID) { pose(ArmPose.MIMIC_OPEN, LANCE - BRAID); sound(player.position(), SoundEvents.BEACON_POWER_SELECT, 1.2F, 1.4F); }
             if (age == LANCE) {
                 pose(ArmPose.MIMIC_SHIFT, 10);
                 zap(foe, 14);
@@ -152,7 +152,7 @@ public final class MimicUltimates {
 
         @Override protected void open() {
             cue();
-            pose(ArmPose.ARMS_WIDE, 22);
+            pose(ArmPose.MIMIC_OPEN, 22);
             heroShot(INTRO, .5);
             piece(Piece.MIMIC_CHORUS, player.position(), player.position(), 1, player, Chorus.pack(voices));
             sound(player.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4F, .7F);
@@ -199,7 +199,7 @@ public final class MimicUltimates {
 
         @Override protected void open() {
             cue();
-            pose(ArmPose.ARMS_WIDE, 24);
+            pose(ArmPose.MIMIC_OPEN, 24);
             heroShot(INTRO, 1);
             List<LivingEntity> friends = friends(RANGE);
             for (int i = 0; i < friends.size(); i++) {

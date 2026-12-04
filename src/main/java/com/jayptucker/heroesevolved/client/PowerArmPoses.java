@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.flight.FlightMotion;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.cryo.CryoBlastGeometry;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
+import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
@@ -353,15 +354,16 @@ public final class PowerArmPoses {
                 set(rightHanded ? model.leftArm : model.rightArm, -.9F, -inward * .3F, .1F * inward);
             }
             case MIMIC_TOUCH -> {
-                // An open palm laid flat on the person in front of you; the other hand held at the heart.
-                float reach = smooth(ClientArmPoseState.ageTicks(id) / 3F);
+                // An open palm laid flat on the person in front of you as the body leans in; the other hand at the heart.
+                float reach = move(ClientArmPoseState.ageTicks(id), 0, MimicMotion.REACHED, Ease.SMOOTH);
                 set(main, Mth.lerp(reach, -.6F, aimX + .12F), aimY, -.05F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, -1.05F, -inward * .62F, .05F * inward);
             }
             case MIMIC_SHIFT -> {
-                // A hand drawn to the heart as the old power goes, then opened outward as the new one answers.
+                // A hand drawn to the heart as the old power goes, then opened outward, half a beat late, as the new one answers.
                 float age = ClientArmPoseState.ageTicks(id);
-                float draw = smooth(age / 5F), open = smooth((age - 5F) / 5F);
+                float draw = move(age, 0, MimicMotion.DRAWN, Ease.SMOOTH);
+                float open = move(age, MimicMotion.DRAWN + MimicMotion.LATE, MimicMotion.OPENED, Ease.SMOOTH);
                 set(main, Mth.lerp(open, -1.15F * draw, -.75F), Mth.lerp(open, inward * .75F * draw, -inward * .2F),
                         Mth.lerp(open, .05F, -.65F * inward));
                 set(rightHanded ? model.leftArm : model.rightArm, -.15F, 0, .12F * inward);
@@ -369,7 +371,8 @@ public final class PowerArmPoses {
             case MIMIC_LASH -> {
                 // The rear hand at the heart; the lead hand drawn to it, then thrown open at the foe like a whip's crack.
                 float age = ClientArmPoseState.ageTicks(id);
-                float lash = smooth((age - 1) / 2F), back = smooth((age - 7) / 5F);
+                float lash = move(age, MimicMotion.COCKED, MimicMotion.LASHED, Ease.SNAP);
+                float back = move(age, MimicMotion.LASH_BACK, MimicMotion.LASH_DONE, Ease.SMOOTH);
                 float x = Mth.lerp(lash, -1.15F, aimX), y = Mth.lerp(lash, inward * .75F, aimY);
                 set(main, Mth.lerp(back, x, -.25F), Mth.lerp(back, y, 0), Mth.lerp(lash, .05F, -.12F * inward));
                 set(rightHanded ? model.leftArm : model.rightArm, -1.05F, -inward * .62F, .05F * inward);
@@ -377,22 +380,22 @@ public final class PowerArmPoses {
             case MIMIC_SURGE -> {
                 // Both arms flung wide, palms forward, pushing out a little more on each heartbeat.
                 float age = ClientArmPoseState.ageTicks(id);
-                float open = smooth(age / 4F);
-                float pulse = (Math.max(0, 1 - Math.abs(age - 4) / 3F) + Math.max(0, 1 - Math.abs(age - 10) / 3F)) * .14F;
+                float open = move(age, 0, MimicMotion.SURGED, Ease.SNAP), pulse = MimicMotion.heartbeat(age) * .14F;
                 set(model.rightArm, Mth.lerp(open, -.3F, -.5F), 0, Mth.lerp(open, .1F, 1.2F + pulse));
                 set(model.leftArm, Mth.lerp(open, -.3F, -.5F), 0, Mth.lerp(open, -.1F, -1.2F - pulse));
             }
             case MIMIC_CALM -> {
                 // A hand flat on the heart, breathing; the other held out palm down and pressed slowly toward the ground.
                 float age = ClientArmPoseState.ageTicks(id);
-                float press = smooth(age / 20F), breathe = Mth.sin(ageInTicks * .3F) * .03F;
+                float press = move(age, 0, MimicMotion.PRESSED, Ease.SMOOTH), breathe = Mth.sin(ageInTicks * .3F) * .03F;
                 set(rightHanded ? model.leftArm : model.rightArm, -1.05F + breathe, -inward * .62F, .05F * inward);
                 set(main, Mth.lerp(press, -1.35F, -.35F), inward * .12F, -.1F * inward);
             }
             case MIMIC_ABSORB -> {
                 // Both hands reached out toward the friend, then drawn in to the chest.
                 float age = ClientArmPoseState.ageTicks(id);
-                float reach = smooth(age / 3F), pull = smooth((age - 5F) / 8F);
+                float reach = move(age, 0, MimicMotion.REACHED, Ease.SMOOTH);
+                float pull = move(age, MimicMotion.HOLDING, MimicMotion.PULLED, Ease.SMOOTH);
                 float x = Mth.lerp(pull, Mth.lerp(reach, -.4F, aimX), -1.1F);
                 set(model.rightArm, x, Mth.lerp(pull, aimY - .12F, -.55F), 0);
                 set(model.leftArm, x, Mth.lerp(pull, aimY + .12F, .55F), 0);
@@ -400,9 +403,38 @@ public final class PowerArmPoses {
             case MIMIC_SENSE -> {
                 // A hand on the heart; the other open, low and a little out from the side, still, listening.
                 float age = ClientArmPoseState.ageTicks(id);
-                float settle = smooth(age / 5F), sway = Mth.sin(ageInTicks * .12F) * .04F * settle;
+                float settle = move(age, 0, MimicMotion.SETTLED, Ease.SMOOTH), sway = Mth.sin(ageInTicks * .12F) * .04F * settle;
                 set(rightHanded ? model.leftArm : model.rightArm, -1.05F, -inward * .62F, .05F * inward);
                 set(main, -.25F * settle + sway, 0, Mth.lerp(settle, 0, -.45F * inward));
+            }
+            case MIMIC_OPEN -> {
+                // Both hands gathered at the heart, then opened wide and low, palms out, to everyone at once.
+                float age = ClientArmPoseState.ageTicks(id);
+                float in = move(age, -.8F, MimicMotion.GATHERED, Ease.SMOOTH);
+                float open = move(age, MimicMotion.GATHERED, MimicMotion.SPREAD, Ease.SMOOTH);
+                set(main, Mth.lerp(open, -1.0F * in, -.25F), inward * .8F * in * (1 - open), -inward * 1.25F * open);
+                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(open, -.9F * in, -.25F),
+                        -inward * .75F * in * (1 - open), inward * 1.25F * open);
+            }
+            case MIMIC_ALL -> {
+                // Both hands clasped at the heart, then driven out together at the foes: every voice at once.
+                float age = ClientArmPoseState.ageTicks(id);
+                float done = move(age, MimicMotion.ALL_BACK, MimicMotion.ALL_DONE, Ease.SMOOTH);
+                float in = move(age, -.8F, MimicMotion.CLASPED, Ease.SMOOTH) * (1 - done);
+                float out = move(age, MimicMotion.CLASPED, MimicMotion.LOOSED, Ease.DRIVE) * (1 - done);
+                set(main, Mth.lerp(out, -1.0F * in, aimX), Mth.lerp(out, inward * .8F * in, aimY + inward * .15F), 0);
+                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(out, -.9F * in, aimX),
+                        Mth.lerp(out, -inward * .75F * in, aimY - inward * .15F), 0);
+            }
+            case MIMIC_AWAKEN -> {
+                // Both hands pressed over the heart as everyone's feelings pour in, shaking harder; then, half a beat
+                // late, flung wide and low as it echoes them all back.
+                float age = ClientArmPoseState.ageTicks(id);
+                float go = move(age, MimicMotion.AWAKENED + MimicMotion.LATE, MimicMotion.AWAKENED + MimicMotion.LATE + 3, Ease.SNAP);
+                float shake = Mth.sin(age * 2.3F) * .05F * Beats.between(age, 0, MimicMotion.AWAKENED) * (1 - go);
+                set(main, Mth.lerp(go, -1.05F, -.3F) + shake, inward * .8F * (1 - go), -inward * 1.25F * go);
+                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(go, -.9F, -.3F) - shake, -inward * .75F * (1 - go),
+                        inward * 1.25F * go);
             }
             case SPEED_GUARD -> {
                 // A boxer's guard, both forearms up at the face, bouncing light on the toes with the body (SpeedMotion).

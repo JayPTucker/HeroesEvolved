@@ -73,7 +73,7 @@ public final class PowerIntroService {
             Map.entry("pyrokinesis", new Spec(50, 40, 0xFF8A2A, ArmPose.TWO_HANDS_STRAIN, Kind.PYRO_AWAKEN_CHARGE, Kind.PYRO_AWAKEN_RELEASE)),
             Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
             Map.entry("phasing", new Spec(40, 40, 0x5FA36A, ArmPose.TWO_HANDS, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
-            Map.entry("empathic_mimicry", new Spec(50, 40, 0xE8C27A, ArmPose.TEMPLE, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
             Map.entry("matter_assembly", new Spec(50, 40, 0xE7B771, ArmPose.TWO_HANDS, Kind.MATTER_WEAVE, Kind.MATTER_SHIELD)),
             Map.entry("vibe", new Spec(28, 25, 0x46BDFF, ArmPose.VIBE_READ, null, null)),
             Map.entry("shapeshifting", new Spec(30, 25, 0x8FCFC6, ArmPose.TEMPLE, null, null)),
@@ -696,7 +696,7 @@ public final class PowerIntroService {
 
     private static void releaseMimicry(Session session) {
         ServerPlayer player = session.player;
-        ArmPosePayload.show(player, ArmPose.ARMS_WIDE, 30);
+        ArmPosePayload.show(player, ArmPose.MIMIC_AWAKEN, 30);
         com.jayptucker.heroesevolved.mimicry.MimicryService.awaken(player);
         // The first thing it learns is the fight itself: their strength drains into you.
         for (LivingEntity threat : threats(player, 8)) {

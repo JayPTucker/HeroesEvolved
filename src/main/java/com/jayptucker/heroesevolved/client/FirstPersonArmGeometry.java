@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.quake.QuakeMotion;
 import com.jayptucker.heroesevolved.regeneration.RegenMotion;
 import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
+import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
@@ -93,6 +94,7 @@ public final class FirstPersonArmGeometry {
                     MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL,
                     SPEED_GUARD, SPEED_SPLIT, SPEED_LUNGE, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, SPEED_CROSS, SPEED_AWAKEN,
                     MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
+                    MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN,
                     SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE,
                     SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH,
                     SONIC_CONDUCT, SONIC_SING, SONIC_AWAKEN,
@@ -605,7 +607,7 @@ public final class FirstPersonArmGeometry {
             }
             case MIMIC_TOUCH -> {
                 // The palm pressed forward, flat, into the person in front of you.
-                float reach = smooth(age / 3);
+                float reach = Beats.move(age, 0, MimicMotion.REACHED, Ease.SMOOTH);
                 if (main) { spread = .26F; height = -.38F; depth = -.3F - .2F * reach; pitch = -95; yaw = 8; roll = -side * 70; }
                 else { spread = .22F; height = -.58F; depth = -.28F; pitch = -55; yaw = 40; }
             }
@@ -668,15 +670,17 @@ public final class FirstPersonArmGeometry {
                 pitch = Mth.lerp(drive, Mth.lerp(raise, -50, -10), -120);
             }
             case MIMIC_SHIFT -> {
-                // Drawn in to the chest, then opened out to the side.
-                float draw = smooth(age / 5), open = smooth((age - 5) / 5);
+                // Drawn in to the chest, then opened out to the side half a beat late.
+                float draw = Beats.move(age, 0, MimicMotion.DRAWN, Ease.SMOOTH);
+                float open = Beats.move(age, MimicMotion.DRAWN + MimicMotion.LATE, MimicMotion.OPENED, Ease.SMOOTH);
                 if (main) { spread = .38F - .2F * draw + .28F * open; height = -.52F + .06F * draw; depth = -.3F;
                     pitch = -60 - 15 * draw + 10 * open; yaw = 30 * draw - 45 * open; }
                 else { spread = .55F; height = -.66F; pitch = -50; }
             }
             case MIMIC_LASH -> {
                 // The lead hand drawn in low, then thrown open at the crosshair; the rear hand low at the heart's edge.
-                float lash = smooth((age - 1) / 2), back = smooth((age - 7) / 5);
+                float lash = Beats.move(age, MimicMotion.COCKED, MimicMotion.LASHED, Ease.SNAP);
+                float back = Beats.move(age, MimicMotion.LASH_BACK, MimicMotion.LASH_DONE, Ease.SMOOTH);
                 if (main) {
                     float out = lash * (1 - back);
                     spread = Mth.lerp(out, .2F, .24F); height = Mth.lerp(out, -.58F, -.34F); depth = -.3F - .26F * out;
@@ -685,28 +689,49 @@ public final class FirstPersonArmGeometry {
             }
             case MIMIC_SURGE -> {
                 // Both hands flung out to the edges of the view, palms forward.
-                float open = smooth(age / 4);
-                float pulse = (Math.max(0, 1 - Math.abs(age - 4) / 3) + Math.max(0, 1 - Math.abs(age - 10) / 3)) * .03F;
+                float open = Beats.move(age, 0, MimicMotion.SURGED, Ease.SNAP), pulse = MimicMotion.heartbeat(age) * .03F;
                 spread = Mth.lerp(open, .45F, .74F) + pulse; height = Mth.lerp(open, -.6F, -.42F); depth = -.4F;
                 pitch = Mth.lerp(open, -50, -80); roll = side * 30 * open;
             }
             case MIMIC_CALM -> {
-                // The main hand held out palm down at the bottom of the view and pressed slowly lower; the other at the heart.
-                float press = smooth(age / 20);
-                if (main) { spread = .3F; height = Mth.lerp(press, -.36F, -.7F); depth = -.42F; pitch = -88; roll = -side * 85; }
+                // The main hand held out palm down low in the view and pressed slowly lower (never out of it, which left
+                // a sliver at the bottom edge); the other at the heart.
+                float press = Beats.move(age, 0, MimicMotion.PRESSED, Ease.SMOOTH);
+                if (main) { spread = .3F; height = Mth.lerp(press, -.36F, -.46F); depth = -.42F; pitch = -88; roll = -side * 85; }
                 else { spread = .22F; height = -.6F; depth = -.28F; pitch = -55; yaw = 40; }
             }
             case MIMIC_ABSORB -> {
                 // Both hands reach toward the crosshair, then draw back down toward the chest.
-                float reach = smooth(age / 3), pull = smooth((age - 5) / 8);
+                float reach = Beats.move(age, 0, MimicMotion.REACHED, Ease.SMOOTH);
+                float pull = Beats.move(age, MimicMotion.HOLDING, MimicMotion.PULLED, Ease.SMOOTH);
                 float out = reach * (1 - pull);
                 spread = Mth.lerp(out, .4F, .18F); height = Mth.lerp(out, -.62F, -.32F) - .1F * pull; depth = -.3F - .25F * out;
                 pitch = Mth.lerp(out, -50, -90); yaw = 20 * pull; roll = -side * 30 * out;
             }
             case MIMIC_SENSE -> {
                 // Both hands low and still at the edges of the view.
-                float settle = smooth(age / 5);
+                float settle = Beats.move(age, 0, MimicMotion.SETTLED, Ease.SMOOTH);
                 spread = .5F + .1F * settle; height = -.66F; depth = -.3F; pitch = -50 + 10 * settle; yaw = 20 * settle;
+            }
+            case MIMIC_OPEN -> {
+                // Opened wide out of the view, under its bottom edge the whole way (any rise left a sliver at the edges).
+                float open = Beats.move(age, MimicMotion.GATHERED, MimicMotion.SPREAD, Ease.SMOOTH);
+                spread = Mth.lerp(open, .3F, .82F); height = -1.05F; depth = -.4F; pitch = -65;
+                yaw = side * Mth.lerp(open, 20, -42); roll = side * 5;
+            }
+            case MIMIC_ALL -> {
+                // Both hands low at the heart, then driven up to the crosshair together, then back down.
+                float done = Beats.move(age, MimicMotion.ALL_BACK, MimicMotion.ALL_DONE, Ease.SMOOTH);
+                float out = Beats.move(age, MimicMotion.CLASPED, MimicMotion.LOOSED, Ease.DRIVE) * (1 - done);
+                spread = Mth.lerp(out, .22F, .24F); height = Mth.lerp(out, -.6F, -.38F); depth = -.3F - .22F * out;
+                pitch = Mth.lerp(out, -55, -90); yaw = Mth.lerp(out, 40, 8); roll = -side * 65 * out;
+            }
+            case MIMIC_AWAKEN -> {
+                // Pressed to the heart below the view while the feelings pour in, then flung wide out of it (under the
+                // bottom edge the whole way, so no sliver crosses the view).
+                float go = Beats.move(age, MimicMotion.AWAKENED + MimicMotion.LATE, MimicMotion.AWAKENED + MimicMotion.LATE + 3, Ease.SNAP);
+                spread = Mth.lerp(go, .3F, .82F); height = -1.05F; depth = -.4F; pitch = -65;
+                yaw = side * Mth.lerp(go, 20, -42); roll = side * 5;
             }
             case SPEED_GUARD -> {
                 // Fists up either side of the crosshair.

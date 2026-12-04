@@ -11,7 +11,7 @@
 # Remove a power from the list below once its rework is finished.
 cd "$(dirname "$0")/.." || exit 1
 LIST="$*"
-[ -z "$LIST" ] && LIST="mimicry:mimicry phasing:geokinesis hydro:hydrokinesis
+[ -z "$LIST" ] && LIST="phasing:geokinesis hydro:hydrokinesis
   radiation:induced_radioactivity amplify:power_amplification pyro:pyrokinesis
   shapeshift:shapeshifting time:space-time telepathy:telepathy vibe:vibe assembly:matter_assembly"
 : > build/motion-befores.log

@@ -291,5 +291,9 @@ public enum ArmPose {
     /** Invisibility's force fields (invisibility/ForceMotion): the shared jab, cross and sidestep with their own body, a
      *  palm to the floor on one knee, the Bounce (the firebender's backflip arms with their own tuck), and the
      *  awakening: sheltered behind crossed forearms, then thrown open. */
-    FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN
+    FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN,
+    /** Empathic Mimicry (mimicry/MimicMotion). Open: both hands at the heart, then opened wide to everyone (a Chorus,
+     *  the Ultimates). All: both hands clasped at the heart, then driven out at the foes together (a Chorus's last
+     *  verse). Awaken: hunched over the heart as everyone's feelings pour in, then thrown open half a beat late. */
+    MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN
 }

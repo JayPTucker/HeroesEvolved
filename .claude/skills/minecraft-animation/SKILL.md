@@ -160,17 +160,18 @@ followed on December 4** (`electro/ElectroMotion`: lean back on a hip, snap from
 the first done in its own worktree, with the lint (`tools/motion-lint.sh`) before any photograph, **and Invisibility
 the same day** (`invisibility/ForceMotion`: careful, side-on behind the forearms; gather, a low step and a push, then
 lean into the field). Its fighting style got gestures of its own (`FORCE_JAB` and others hand off to the shared
-`STYLE_*` arms), and `pose-audit.py` counts shared arms borrowed that way as shown.
+`STYLE_*` arms), and `pose-audit.py` counts shared arms borrowed that way as shown. **Empathic Mimicry followed**
+(`mimicry/MimicMotion`: from the heart, opened toward them half a beat late).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **161 gestures bend the body on the rig: Quake's 23, Regeneration's 22, Electrokinesis's 22, Telekinesis's 21,
-  Sonic's 19, Cryokinesis's 18, Invisibility's 16, Superspeed's 11 and Flight's 11;**
+- **171 gestures bend the body on the rig: Quake's 23, Regeneration's 22, Electrokinesis's 22, Telekinesis's 21,
+  Sonic's 19, Cryokinesis's 18, Invisibility's 16, Superspeed's 11, Flight's 11 and Empathic Mimicry's 10;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **91 of the 303 gestures (30%) still move only the arms,** and outside these nine powers none bends the torso or moves
+- **84 of the 306 gestures (27%) still move only the arms,** and outside these ten powers none bends the torso or moves
   the head. Every other power's awakening is still a plain shared pose, and Vibe's fighting style's counter shows no
   gesture at all.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the

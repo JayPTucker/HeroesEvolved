@@ -4,6 +4,28 @@ Borrowing other powers, kept sets, Echo keys and the memory wheel (`mimicry/`, `
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`mimicry/MimicMotion`** bends all 10 gestures. Feels first, then echoes: every move starts at the heart (a hand
+  there, the body drawn in over it), then opens toward the other person **half a beat late** (`LATE`, one tick held
+  after the draw before the opening starts), leaning in to them, and settles into a slightly wider stance, a hint of
+  the borrowed power. Three families: reaching for someone (`MIMIC_TOUCH`, `MIMIC_ABSORB`, `MIMIC_LASH`,
+  `MIMIC_ALL`), the heart (`MIMIC_SENSE`, `MIMIC_CALM`, `MIMIC_SHIFT`) and opening to everyone (`MIMIC_SURGE`,
+  `MIMIC_OPEN`, `MIMIC_AWAKEN`). Only Calm breathes and only Sense sways; the surge pushes out on each heartbeat
+  (`MimicMotion.heartbeat`, which the arms read too).
+- **Shared poses it borrowed became its own:** a Chorus, Mirror Soul, Shared Gift and Everything At Once's braid
+  showed `ARMS_WIDE`; they show `MIMIC_OPEN` (both hands gathered at the heart until `GATHERED`, opened wide and low by
+  `SPREAD`). A Chorus's last verse showed `TWO_HANDS`; it shows `MIMIC_ALL` (clasped at the heart, driven out at the
+  foes on `Ease.DRIVE` by `LOOSED`, back by `ALL_DONE`).
+- **The awakening is `MIMIC_AWAKEN`** (it was the shared `TEMPLE`, then `ARMS_WIDE` on the release): hunched over both
+  hands at the heart as the threads reach everyone near, shaking harder and the body turning slowly from one of them to
+  the next, until `MimicMotion.AWAKENED` (50, the intro's charge, which the `Spec` reads); then, half a beat late,
+  thrown open low and wide, and held. In first person the hands stay under the bottom edge the whole way.
+- **Calm's first-person hand stays in the view:** pressed down to height −0.7 (and still at −0.56) it left a 4% sliver at the bottom edge
+  for two ticks; it now stops at −0.46.
+- Mimicry has no fighting style of its own (it borrows the style of the power it holds), so there is no counter to
+  give a gesture.
+
 ## Reusable patterns from the Empathic Mimicry rework
 
 Empathic Mimicry (`mimicry/`, art in `client/effects/setpiece/MimicArt`, the wheel in `gui/screen/MemoryWheelScreen`)
