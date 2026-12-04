@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.telekinesis.KineticMotion;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
+import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
@@ -109,7 +110,7 @@ public final class FirstPersonArmGeometry {
                     REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS,
                     REGEN_DEFY, REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD, REGEN_AWAKEN,
                     TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE,
-                    TELE_PERSUADE, TELE_MEMORY, TELE_HIVE,
+                    TELE_PERSUADE, TELE_MEMORY, TELE_HIVE, TELE_AWAKEN,
                     SHIFT_STUDY, SHIFT_SWEEP, SHIFT_TOUCH, SHIFT_LUNGE,
                     SHIFT_SHED, SHIFT_REFLECT, SHIFT_NIGHTMARE, SHIFT_GUARD, SHIFT_SLAM -> true;
             default -> false;
@@ -1095,39 +1096,39 @@ public final class FirstPersonArmGeometry {
             // Telepathy: hands go to the temples at the top corners and gestures stay low or at the edges, so the
             // crosshair (and the mind being read) is never covered.
             case TELE_READ -> {
-                float lift = smooth(age / 4), tremble = Mth.sin(time * 2.1F) * .004F;
+                float lift = Beats.move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), tremble = Mth.sin(time * 2.1F) * .004F;
                 if (main) { spread = .5F; height = Mth.lerp(lift, -.42F, -.13F) + tremble; depth = -.32F; pitch = Mth.lerp(lift, -90, -28); yaw = -22 * lift; }
                 else { spread = .34F; height = -.46F; depth = -.4F - .1F * lift; pitch = -88; yaw = 6; }
             }
             case TELE_SUGGEST -> {
-                float press = smooth((age - 3) / 8);
+                float press = Beats.move(age, TeleMotion.PRESSING, TeleMotion.PRESSED, Ease.SMOOTH);
                 if (main) { spread = .36F; height = -.4F - .09F * press; depth = -.46F; pitch = -96 + 20 * press; yaw = 6; roll = -side * 12; }
                 else { spread = .56F; height = -.64F; pitch = -50; }
             }
             case TELE_LINK -> {
-                float open = smooth((age - 8) / 6);
+                float open = Beats.move(age, TeleMotion.OPENING, TeleMotion.OPENED, Ease.SMOOTH);
                 spread = .5F + .14F * open; height = Mth.lerp(open, -.13F, -.45F); depth = -.32F;
                 pitch = Mth.lerp(open, -28, -72); yaw = Mth.lerp(open, -22, -42);
             }
             case TELE_PUPPET -> {
-                float raise = smooth(age / 4), twitch = Mth.sin(time * 1.7F + (main ? 0 : 1.5F)) * .012F;
+                float raise = Beats.move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), twitch = Mth.sin(time * 1.7F + (main ? 0 : 1.5F)) * .012F;
                 spread = main ? .4F : .5F; height = -.42F + .14F * raise + twitch; depth = -.46F;
                 pitch = -90 - 14 * raise + twitch * 300; yaw = main ? 4 : -6;
             }
             case TELE_NIGHTMARE -> {
-                float draw = smooth(age / 6), fling = smooth((age - 6) / 3);
+                float draw = Beats.move(age, 0, TeleMotion.DRAWN, Ease.SMOOTH), fling = Beats.move(age, TeleMotion.DRAWN, TeleMotion.FLUNG, Ease.SNAP);
                 if (main) { spread = .3F + .12F * fling; height = -.2F - .28F * draw + .12F * fling; depth = -.3F - .25F * fling;
                     pitch = Mth.lerp(fling, -40 - 40 * draw, -95); yaw = 14 * (1 - fling); }
                 else { spread = .56F; height = -.64F; pitch = -50; }
             }
             case TELE_COMMAND -> {
-                float raise = smooth(age / 1.5F), snap = smooth((age - 2) / 1.5F);
+                float raise = Beats.move(age, 0, TeleMotion.POINTING - .5F, Ease.SMOOTH), snap = Beats.move(age, TeleMotion.POINTING, TeleMotion.POINTED, Ease.SNAP);
                 if (main) { spread = .38F + .12F * raise - .16F * snap; height = -.42F + .26F * raise - .2F * snap;
                     depth = -.32F - .22F * snap; pitch = -90 + 48 * raise - 50 * snap; yaw = 12 * snap; }
                 else { spread = .56F; height = -.62F; pitch = -50; }
             }
             case TELE_LISTEN -> {
-                float lift = smooth(age / 4), breath = Mth.sin(time * .3F) * .005F;
+                float lift = Beats.move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), breath = Mth.sin(time * .3F) * .005F;
                 spread = .52F; height = Mth.lerp(lift, -.42F, -.11F) + breath; depth = -.3F; pitch = Mth.lerp(lift, -90, -24); yaw = -26 * lift;
             }
             case TELE_WEAVE -> {
@@ -1135,24 +1136,33 @@ public final class FirstPersonArmGeometry {
                 spread = .3F + Mth.cos(turn) * .05F; height = -.5F + Mth.sin(turn) * .05F; depth = -.4F; pitch = -80 + Mth.sin(turn) * 8; yaw = 15;
             }
             case TELE_PERSUADE -> {
-                float reach = smooth(age / 5), sway = Mth.sin(time * .2F) * .006F;
+                float reach = Beats.move(age, 0, TeleMotion.REACHED, Ease.SMOOTH), sway = Mth.sin(time * .2F) * .006F;
                 if (main) { spread = .32F; height = -.4F + sway; depth = -.4F - .1F * reach; pitch = -92; roll = -side * 22 * reach; }
                 else { spread = .2F; height = -.62F; depth = -.3F; pitch = -40; yaw = 40; }
             }
             case TELE_MEMORY -> {
-                float sweep = smooth(age / 18);
+                float sweep = Beats.move(age, 0, TeleMotion.SWEPT, Ease.SMOOTH);
                 if (main) { spread = Mth.lerp(sweep, .5F, .08F); height = -.36F; depth = -.42F; pitch = -88; yaw = Mth.lerp(sweep, -10, 30); roll = -side * 30; }
                 else { spread = .56F; height = -.64F; pitch = -50; }
             }
             case TELE_HIVE -> {
-                float raise = smooth(age / 5), open = smooth((age - 8) / 6);
+                float raise = Beats.move(age, 0, TeleMotion.RAISED, Ease.SMOOTH), open = Beats.move(age, TeleMotion.OPENING, TeleMotion.OPENED, Ease.SMOOTH);
                 spread = .4F + .25F * open; height = -.42F + .12F * raise - .08F * open; depth = -.38F; pitch = -80 - 10 * raise; yaw = -38 * open; roll = side * 50 * raise;
+            }
+            case TELE_AWAKEN -> {
+                // At both temples, up past the top corners, shaking; then flung low and wide out of the view as it breaks
+                // through (Sonic's awakening's path, which leaves no sliver).
+                float cover = Beats.move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH);
+                float open = Beats.move(age, TeleMotion.AWAKENED, TeleMotion.AWAKENED + 2, Ease.SNAP);
+                float shake = age < TeleMotion.AWAKENED ? Mth.sin(time * 3.7F) * .01F * Beats.between(age, 0, TeleMotion.AWAKENED) : 0;
+                spread = Mth.lerp(open, .5F + .32F * cover, .8F) + shake; height = Mth.lerp(open, -.6F + .5F * cover, -.75F) + shake;
+                depth = -.3F; pitch = Mth.lerp(open, -70 - 90 * cover, -40); yaw = Mth.lerp(open, 10 * cover, -40);
             }
             case SONIC_AWAKEN -> {
                 // Up past the top corners to her ears, shaking; flung low and wide out of the view by the scream.
                 float cover = Beats.move(age, 0, 6, Ease.SMOOTH), open = Beats.move(age, SonicMotion.AWAKENED, SonicMotion.AWAKENED + 1.5F, Ease.SNAP);
                 float shake = age < SonicMotion.AWAKENED ? Mth.sin(time * 3.7F) * .012F * Beats.between(age, 0, SonicMotion.AWAKENED) : 0;
-                spread = Mth.lerp(open, .5F + .18F * cover, .8F) + shake; height = Mth.lerp(open, -.6F + .5F * cover, -.75F) + shake;
+                spread = Mth.lerp(open, .5F + .32F * cover, .8F) + shake; height = Mth.lerp(open, -.6F + .5F * cover, -.75F) + shake;
                 depth = -.3F; pitch = Mth.lerp(open, -70 - 90 * cover, -40); yaw = Mth.lerp(open, 10 * cover, -40);
             }
             case SONIC_SING -> {

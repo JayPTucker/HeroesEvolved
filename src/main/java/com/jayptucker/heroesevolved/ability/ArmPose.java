@@ -300,5 +300,8 @@ public enum ArmPose {
      *  shared sidestep's arms with its own duck. Awaken: wound round the middle with a hand out, feeling for the
      *  frequency, then the tear pulled apart and the body knocked back with one arm still on its edge. (Its seam on
      *  the ground, VIBE_GROUND, sits with the style poses: it was the shared STYLE_GROUND, which only Vibe showed.) */
-    VIBE_KICK, VIBE_SIDESTEP, VIBE_AWAKEN
+    VIBE_KICK, VIBE_SIDESTEP, VIBE_AWAKEN,
+    /** Telepathy (telepathy/TeleMotion): its awakening, fingers at both temples as every mind near floods in, folding
+     *  and shaking, then the head thrown back and the arms flung open as it breaks through. */
+    TELE_AWAKEN
 }

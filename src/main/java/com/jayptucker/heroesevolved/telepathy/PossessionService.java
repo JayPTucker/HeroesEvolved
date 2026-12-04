@@ -131,7 +131,7 @@ public final class PossessionService {
             }
             if(age%4==0) {
                 AbilityEffects.send(s.owner.serverLevel(),AbilityEffectPayload.Kind.MIND_LINK,s.owner.getEyePosition(),s.body.getEyePosition(),s.active?1.4:.7);
-                com.jayptucker.heroesevolved.network.ArmPosePayload.show(s.owner,com.jayptucker.heroesevolved.ability.ArmPose.TEMPLE,8);
+                com.jayptucker.heroesevolved.network.ArmPosePayload.show(s.owner,com.jayptucker.heroesevolved.ability.ArmPose.TELE_READ,8);
                 sync(s);
             }
         }

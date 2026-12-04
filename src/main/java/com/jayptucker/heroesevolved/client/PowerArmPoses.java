@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.cryo.CryoBlastGeometry;
 import com.jayptucker.heroesevolved.cryo.CryoMotion;
 import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
+import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
@@ -529,7 +530,7 @@ public final class PowerArmPoses {
                     regen(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case TELE_READ, TELE_SUGGEST, TELE_LINK, TELE_PUPPET, TELE_NIGHTMARE, TELE_COMMAND, TELE_LISTEN, TELE_WEAVE,
-                    TELE_PERSUADE, TELE_MEMORY, TELE_HIVE ->
+                    TELE_PERSUADE, TELE_MEMORY, TELE_HIVE, TELE_AWAKEN ->
                     telepathy(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case FLIGHT_COIL -> {
@@ -1617,45 +1618,45 @@ public final class PowerArmPoses {
         switch (pose) {
             case TELE_READ -> {
                 // Two fingers at the temple, trembling a little; the other hand reaching toward the mind.
-                float lift = smooth(age / 4F), tremble = Mth.sin(ageInTicks * 2.1F) * .02F;
+                float lift = move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), tremble = Mth.sin(ageInTicks * 2.1F) * .02F;
                 set(main, -2.35F * lift + tremble, inward * .1F * lift, inward * .55F * lift);
                 set(off, Mth.lerp(lift, -.2F, aimX + .35F), aimY * .6F, inward * .08F);
             }
             case TELE_SUGGEST -> {
                 // A palm out at the mind, then lowered slowly: easy now.
-                float press = smooth((age - 3F) / 8F);
+                float press = move(age, TeleMotion.PRESSING, TeleMotion.PRESSED, Ease.SMOOTH);
                 set(main, Mth.lerp(press, aimX, -.85F), aimY + inward * .1F, -inward * .1F);
                 set(off, -.15F, 0, inward * .1F);
             }
             case TELE_LINK -> {
                 // Both hands to the temples, then opened outward to every mind around.
-                float lift = smooth(age / 4F), open = smooth((age - 8F) / 6F);
+                float lift = move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), open = move(age, TeleMotion.OPENING, TeleMotion.OPENED, Ease.SMOOTH);
                 float x = Mth.lerp(open, -2.35F * lift, -1.3F), y = .1F * lift * (1 - open), z = Mth.lerp(open, .55F * lift, -1.0F);
                 set(main, x, inward * y, inward * z);
                 set(off, x, -inward * y, -inward * z);
             }
             case TELE_PUPPET -> {
                 // Both hands raised before the face, fingers hooked down as if on strings, twitching the body along.
-                float raise = smooth(age / 4F);
+                float raise = move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH);
                 float a = Mth.sin(ageInTicks * 1.7F) * .05F, b = Mth.sin(ageInTicks * 1.7F + 1.5F) * .05F;
                 set(main, Mth.lerp(raise, 0, aimX - .45F) + a, aimY + inward * .15F, 0);
                 set(off, Mth.lerp(raise, 0, aimX - .2F) + b, aimY - inward * .3F, inward * .1F);
             }
             case TELE_NIGHTMARE -> {
                 // A hand drawn down over the face, then flung out at the mind; the other held back, low and wide.
-                float draw = smooth(age / 6F), fling = smooth((age - 6F) / 3F);
+                float draw = move(age, 0, TeleMotion.DRAWN, Ease.SMOOTH), fling = move(age, TeleMotion.DRAWN, TeleMotion.FLUNG, Ease.SNAP);
                 set(main, Mth.lerp(fling, -2.6F + .7F * draw, aimX - .1F), Mth.lerp(fling, inward * .6F, aimY), 0);
                 set(off, .3F * fling, 0, inward * .35F);
             }
             case TELE_COMMAND -> {
                 // Two fingers raised beside the head, then a sharp point at the mind.
-                float raise = smooth(age / 1.5F), snap = smooth((age - 2F) / 1.5F);
+                float raise = move(age, 0, TeleMotion.POINTING - .5F, Ease.SMOOTH), snap = move(age, TeleMotion.POINTING, TeleMotion.POINTED, Ease.SNAP);
                 set(main, Mth.lerp(snap, -2.6F * raise, aimX - .05F), Mth.lerp(snap, inward * .2F, aimY), 0);
                 set(off, -.9F, -inward * .5F, 0);
             }
             case TELE_LISTEN -> {
                 // Fingers at both temples, still, listening.
-                float lift = smooth(age / 4F), breath = Mth.sin(ageInTicks * .3F) * .02F;
+                float lift = move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), breath = Mth.sin(ageInTicks * .3F) * .02F;
                 set(main, -2.45F * lift + breath, inward * .15F * lift, inward * .6F * lift);
                 set(off, -2.45F * lift - breath, -inward * .15F * lift, -inward * .6F * lift);
             }
@@ -1667,22 +1668,33 @@ public final class PowerArmPoses {
             }
             case TELE_PERSUADE -> {
                 // An open palm held out to the mind, swaying gently; the other hand on the heart.
-                float reach = smooth(age / 5F), sway = Mth.sin(ageInTicks * .2F) * .04F;
+                float reach = move(age, 0, TeleMotion.REACHED, Ease.SMOOTH), sway = Mth.sin(ageInTicks * .2F) * .04F;
                 set(main, Mth.lerp(reach, -.3F, aimX + .1F) + sway, aimY + inward * .05F, -inward * .05F);
                 set(off, -1.0F * reach, -inward * .8F * reach, 0);
             }
             case TELE_MEMORY -> {
                 // A palm passed slowly before the eyes, wiping back through time.
-                float lift = smooth(age / 4F), sweep = smooth(age / 18F);
+                float lift = move(age, 0, TeleMotion.LIFTED, Ease.SMOOTH), sweep = move(age, 0, TeleMotion.SWEPT, Ease.SMOOTH);
                 set(main, -1.9F * lift, Mth.lerp(sweep, inward * .6F, -inward * .4F), 0);
                 set(off, -.2F, 0, inward * .12F);
             }
             case TELE_HIVE -> {
                 // Palms raised, then pressed outward to the friends being linked.
-                float raise = smooth(age / 5F), open = smooth((age - 8F) / 6F);
+                float raise = move(age, 0, TeleMotion.RAISED, Ease.SMOOTH), open = move(age, TeleMotion.OPENING, TeleMotion.OPENED, Ease.SMOOTH);
                 float x = Mth.lerp(open, -2.0F * raise, -1.4F), out = Mth.lerp(open, .5F * raise, 1.1F);
                 set(main, x, 0, -inward * out);
                 set(off, x, 0, inward * out);
+            }
+            case TELE_AWAKEN -> {
+                // Fingers at both temples as every mind near floods in, shaking harder; then, as it breaks through, the
+                // arms flung open, low and wide.
+                float lift = move(age, -.8F, TeleMotion.LIFTED, Ease.SMOOTH);
+                float go = move(age, TeleMotion.AWAKENED, TeleMotion.AWAKENED + 2, Ease.SNAP);
+                float shake = Mth.sin(age * 2.3F) * .04F * Beats.between(age, 0, TeleMotion.AWAKENED) * (1 - go);
+                set(main, Mth.lerp(go, -2.45F * lift, -.3F) + shake, inward * .15F * lift * (1 - go),
+                        Mth.lerp(go, inward * .6F * lift, -inward * 1.2F));
+                set(off, Mth.lerp(go, -2.45F * lift, -.3F) - shake, -inward * .15F * lift * (1 - go),
+                        Mth.lerp(go, -inward * .6F * lift, inward * 1.2F));
             }
             default -> { }
         }
