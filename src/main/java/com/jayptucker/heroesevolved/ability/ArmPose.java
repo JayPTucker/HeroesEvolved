@@ -26,7 +26,7 @@ public enum ArmPose {
     /** A sharp open-handed release of stored force. */
     KINETIC_RELEASE,
     /** Arms held out and down at the sides as the body sinks into the ground. */
-    SINK,
+    EARTH_SINK,
     /** A gathered elbow, snapping wrist and drawn-back recovery. */
     FIRE_LASH,
     /** Cupped palms slowly feeding a fire core. */
@@ -306,5 +306,9 @@ public enum ArmPose {
      *  in for a step through space (Blink, the group fold); the blade's return across the body (the stopped finisher's
      *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Still World, Between
      *  Seconds). */
-    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL
+    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL,
+    /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
+     *  down from overhead (the shared hammer's arms); and its awakening, sinking into the ground with the palms pressed
+     *  toward it until the earth comes up and the body rises with it. */
+    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN
 }

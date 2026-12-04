@@ -45,6 +45,8 @@ public final class FirstPersonArmGeometry {
         if (pose == ArmPose.FORCE_FLIP) pose = ArmPose.FIRE_FLIP;
         // Vibe's kick and sidestep throw the shared arms; only the body is theirs.
         if (pose == ArmPose.VIBE_KICK) pose = ArmPose.FIRE_KICK;
+        if (pose == ArmPose.EARTH_CROSS) pose = ArmPose.STYLE_CROSS;
+        if (pose == ArmPose.EARTH_HAMMER) pose = ArmPose.STYLE_HAMMER;
         if (pose == ArmPose.VIBE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.PORTAL_CHANNEL) {
             float reach = net.minecraft.util.Mth.clamp(poseAge / 10, 0, 1);
@@ -174,7 +176,7 @@ public final class FirstPersonArmGeometry {
         if (switch (pose) {
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
-                    EARTH_SLIDE_RIGHT -> true;
+                    EARTH_SLIDE_RIGHT, EARTH_AWAKEN -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -214,10 +216,10 @@ public final class FirstPersonArmGeometry {
             return;
         }
         float shake = pose == ArmPose.TWO_HANDS_STRAIN ? (float) Math.sin(time * 2.7) * .008F : 0;
-        float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.SINK ? .6F : .42F;
+        float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.EARTH_SINK ? .6F : .42F;
         float height = switch (pose) {
             case ARMS_RAISED, TEMPLE -> -.1F;
-            case GROUND, SINK -> -.55F;
+            case GROUND, EARTH_SINK -> -.55F;
             default -> -.38F;
         };
         stack.translate(side * spread + shake, height + shake, -.22F);
@@ -226,7 +228,7 @@ public final class FirstPersonArmGeometry {
         // Smaller angles raise the hands, larger negative angles point downward.
         float pitch = switch (pose) {
             case GROUND -> -130;
-            case SINK -> -150;
+            case EARTH_SINK -> -150;
             case ARMS_RAISED -> -35;
             case TEMPLE -> -20;
             default -> -90;
@@ -1775,6 +1777,16 @@ public final class FirstPersonArmGeometry {
                 float on = smooth(age / 1.5F) * (1 - smooth((age - 8) / 5F));
                 spread = .5F + (lowSide ? .15F : -.05F) * on; height = -.48F - (lowSide ? .25F : 0) * on; depth = -.3F;
                 pitch = -78 + (lowSide ? 30 : 0) * on; roll = side * (6 + (lowSide ? 30 : 0) * on);
+            }
+            case EARTH_AWAKEN -> {
+                // Palms low over the ground, shaking; then thrust up with the earth, out past the top corners ("gone
+                // above the view"), and held there.
+                float lay = smooth(age / 5F);
+                float up = com.jayptucker.heroesevolved.motion.Beats.move(age, com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED,
+                        com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED + 3, com.jayptucker.heroesevolved.motion.Beats.Ease.SNAP);
+                float shake = age < com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED ? (float) Math.sin(time * 3.1F) * .01F * lay : 0;
+                spread = Mth.lerp(up, .52F, .8F) + shake; height = Mth.lerp(up, -.5F - .2F * lay, -.06F) + shake; depth = -.32F;
+                pitch = Mth.lerp(up, -78 + 35 * lay, -165); roll = side * (6 + 10 * lay * (1 - up));
             }
             default -> { }
         }

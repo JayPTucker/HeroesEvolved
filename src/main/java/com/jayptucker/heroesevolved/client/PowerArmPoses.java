@@ -16,6 +16,7 @@ import com.jayptucker.heroesevolved.mimicry.MimicMotion;
 import com.jayptucker.heroesevolved.vibe.VibeMotion;
 import com.jayptucker.heroesevolved.telepathy.TeleMotion;
 import com.jayptucker.heroesevolved.time.TimeMotion;
+import com.jayptucker.heroesevolved.phasing.GeoMotion;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.CarryGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
@@ -517,6 +518,9 @@ public final class PowerArmPoses {
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
                     density(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
+            case EARTH_CROSS, EARTH_HAMMER -> fighting(model, pose == ArmPose.EARTH_CROSS ? ArmPose.STYLE_CROSS : ArmPose.STYLE_HAMMER,
+                            main, rightHanded ? model.leftArm : model.rightArm, rightHanded ? model.rightLeg : model.leftLeg,
+                            rightHanded ? model.leftLeg : model.rightLeg, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case REGEN_HOOK -> fighting(model, ArmPose.STYLE_HOOK, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
@@ -828,7 +832,7 @@ public final class PowerArmPoses {
             }
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
-                    EARTH_SLIDE_RIGHT ->
+                    EARTH_SLIDE_RIGHT, EARTH_AWAKEN ->
                     earthbend(pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id), ageInTicks, rightHanded);
@@ -951,7 +955,7 @@ public final class PowerArmPoses {
                 set(main, aimX + .16F + tension, aimY + inward * .12F, -inward * .12F);
                 set(brace, -.92F - tension, aimY * .35F - inward * .25F, inward * .4F);
             }
-            case SINK -> {
+            case EARTH_SINK -> {
                 set(model.rightArm, -.25F, 0, .55F);
                 set(model.leftArm, -.25F, 0, -.55F);
             }
@@ -1605,32 +1609,32 @@ public final class PowerArmPoses {
         switch (pose) {
             case DENSITY_BRACE -> {
                 // Fists clenched low at the sides, elbows out, a tremor of held weight.
-                float set = smooth(age / 3F), shake = Mth.sin(ageInTicks * 2.6F) * .015F;
+                float set = move(age, 0, GeoMotion.BRACED, Ease.SMOOTH), shake = Mth.sin(ageInTicks * 2.6F) * .015F;
                 set(main, -.3F * set + shake, inward * .15F * set, -inward * .32F * set);
                 set(off, -.3F * set - shake, -inward * .15F * set, inward * .32F * set);
             }
             case DENSITY_BURST -> {
                 // The weight let go: both arms flung out and down from the brace.
-                float k = smooth(age / 2F);
+                float k = move(age, 0, GeoMotion.BURST, Ease.SNAP);
                 set(main, Mth.lerp(k, -.35F, .15F), 0, -inward * Mth.lerp(k, .3F, 1.15F));
                 set(off, Mth.lerp(k, -.35F, .15F), 0, inward * Mth.lerp(k, .3F, 1.15F));
             }
             case DENSITY_PRESS -> {
                 // Raised, then a palm pressed down at the far point; the other arm out for balance.
-                float press = smooth((age - 1F) / 4F);
+                float press = move(age, GeoMotion.PRESSING, GeoMotion.PRESSED, Ease.SMOOTH);
                 set(main, Mth.lerp(press, -2.1F, aimX + .25F), aimY, -inward * .05F);
                 set(off, -.3F, 0, inward * .55F);
             }
             case DENSITY_CLOSE -> {
                 // Both hands raised together, then pressed down and closed, as if shutting a lid.
-                float rise = smooth(age / 3F), press = smooth((age - 3F) / 4F);
+                float rise = move(age, 0, GeoMotion.CLOSE_RISEN, Ease.SMOOTH), press = move(age, GeoMotion.CLOSE_RISEN, GeoMotion.CLOSED, Ease.SNAP);
                 float x = Mth.lerp(press, -2F * rise, -.75F);
                 set(main, x, inward * Mth.lerp(press, .25F, .55F), inward * .1F);
                 set(off, x, -inward * Mth.lerp(press, .25F, .55F), -inward * .1F);
             }
             case DENSITY_GRASP -> {
                 // A hand thrust straight up through the rock, clutching; the other braced down.
-                float thrust = smooth(age / 2F), clutch = Mth.sin(Mth.clamp((age - 2F) / 4F, 0, 1) * Mth.PI) * .15F;
+                float thrust = move(age, 0, GeoMotion.GRASPED, Ease.SNAP), clutch = Mth.sin(Mth.clamp((age - 2F) / 4F, 0, 1) * Mth.PI) * .15F;
                 set(main, -3F * thrust + clutch, 0, -inward * .1F);
                 set(off, .2F, 0, inward * .25F);
             }
@@ -1895,20 +1899,21 @@ public final class PowerArmPoses {
                 set(main, .3F * wide - breath, 0, -inward * .14F);
             }
             case EARTH_LIFT -> {
-                float rise = smooth(age / 5F);
+                float rise = move(age, 0, GeoMotion.LIFTED, Ease.SMOOTH);
                 float x = Mth.lerp(rise, .25F, -1.25F);
                 set(main, x, inward * .18F * rise, -inward * .12F);
                 set(off, x, -inward * .18F * rise, inward * .12F);
             }
             case EARTH_STRIKE -> {
-                float punch = smooth(age / 1.5F), recover = smooth((age - 5) / 5F);
+                float punch = move(age, -.8F, GeoMotion.STRUCK, Ease.SNAP), recover = move(age, GeoMotion.SETTLING, GeoMotion.SETTLED, Ease.SMOOTH);
                 set(main, Mth.lerp(recover, Mth.lerp(punch, .35F, aimX), -.3F), aimY * punch * (1 - recover), -inward * .1F * (1 - punch));
                 set(off, Mth.lerp(punch, -1F, .35F), 0, inward * .14F);
                 set(lead, -.35F * wide, 0, inward * .35F);
                 set(rear, .3F * wide, 0, -inward * .35F);
             }
             case EARTH_STOMP -> {
-                float raise = smooth(age / 2.5F), stamp = smooth((age - 2.5F) / 1.5F), recover = smooth((age - 9) / 5F);
+                float raise = move(age, 0, GeoMotion.RAISED, Ease.SMOOTH), stamp = move(age, GeoMotion.RAISED, GeoMotion.STAMPED, Ease.SNAP),
+                        recover = move(age, GeoMotion.STAMP_SETTLING, GeoMotion.STAMP_SETTLING + 5, Ease.SMOOTH);
                 set(lead, Mth.lerp(stamp, -1.25F * raise, -.1F), 0, inward * Mth.lerp(stamp, .15F, .5F));
                 float x = Mth.lerp(stamp, -1.5F * raise, -.35F);
                 x = Mth.lerp(recover, x, -.5F);
@@ -1916,20 +1921,22 @@ public final class PowerArmPoses {
                 set(off, x, 0, inward * (.2F + .35F * stamp));
             }
             case EARTH_RAISE -> {
-                float low = smooth(age / 1.5F), up = smooth((age - 1.5F) / 2.5F), recover = smooth((age - 9) / 5F);
+                float low = move(age, 0, GeoMotion.STRUCK, Ease.SMOOTH), up = move(age, GeoMotion.STRUCK, GeoMotion.RISEN, Ease.SNAP),
+                        recover = move(age, 9, 14, Ease.SMOOTH);
                 float x = Mth.lerp(up, Mth.lerp(low, -.3F, .35F), -2.55F);
                 x = Mth.lerp(recover, x, -.6F);
                 set(main, x, inward * .1F, -inward * .15F);
                 set(off, x, -inward * .1F, inward * .15F);
             }
             case EARTH_WALL -> {
-                float up = smooth((age - 1) / 2.5F), recover = smooth((age - 10) / 5F);
+                float up = move(age, GeoMotion.WALL_RISING, GeoMotion.WALLED, Ease.SNAP), recover = move(age, 10, 15, Ease.SMOOTH);
                 float x = Mth.lerp(recover, Mth.lerp(up, -.3F, -1.95F), -.7F);
                 set(main, x, inward * .3F * up, 0);
                 set(off, x, -inward * .3F * up, 0);
             }
             case EARTH_SHOVE -> {
-                float draw = smooth(age / 1.5F), thrust = smooth((age - 1.5F) / 1.5F), recover = smooth((age - 7) / 5F);
+                float draw = move(age, 0, GeoMotion.STRUCK, Ease.SMOOTH), thrust = move(age, GeoMotion.STRUCK, GeoMotion.SHOVED, Ease.SNAP),
+                        recover = move(age, 7, 12, Ease.SMOOTH);
                 float x = Mth.lerp(thrust, Mth.lerp(draw, -.6F, -.9F), aimX + .05F);
                 x = Mth.lerp(recover, x, -.5F);
                 set(main, x, inward * .12F * thrust + aimY * thrust, -inward * .15F * (1 - thrust));
@@ -1938,12 +1945,13 @@ public final class PowerArmPoses {
                 set(rear, .35F * wide, 0, -inward * .3F);
             }
             case EARTH_HEAVE -> {
-                float up = smooth(age / 4F), strain = Mth.sin(ticks * 1.7F) * .035F * up;
+                float up = move(age, 0, GeoMotion.LIFTED - 1, Ease.SMOOTH), strain = Mth.sin(ticks * 1.7F) * .035F * up;
                 set(main, -2.45F * up + strain, inward * .12F, -inward * (.35F + strain));
                 set(off, -2.45F * up - strain, -inward * .12F, inward * (.35F - strain));
             }
             case EARTH_SLAM -> {
-                float over = smooth(age / 1.2F), down = smooth((age - 1.2F) / 1.8F), recover = smooth((age - 8) / 5F);
+                float over = move(age, 0, GeoMotion.OVER, Ease.SMOOTH), down = move(age, GeoMotion.OVER, GeoMotion.SLAMMED, Ease.SNAP),
+                        recover = move(age, 8, 13, Ease.SMOOTH);
                 float x = Mth.lerp(down, -2.95F * over, -.4F);
                 x = Mth.lerp(recover, x, -.4F);
                 set(main, x, inward * .15F, -inward * .1F);
@@ -1974,12 +1982,13 @@ public final class PowerArmPoses {
                 set(off, -.5F * lay - breath, 0, inward * .45F * lay);
             }
             case EARTH_CRUSH -> {
-                float up = smooth(age / 1.5F), clench = smooth((age - 2) / 2F), shake = Mth.sin(ticks * 2.3F) * .04F * clench;
+                float up = move(age, 0, GeoMotion.STRUCK, Ease.SMOOTH), clench = move(age, GeoMotion.CLENCHING, GeoMotion.CLENCHED, Ease.SNAP),
+                        shake = Mth.sin(ticks * 2.3F) * .04F * clench;
                 set(main, -2.0F * up + .45F * clench + shake, inward * .1F, -inward * .1F);
                 set(off, .35F, 0, inward * .14F);
             }
             case EARTH_TENT -> {
-                float up = smooth(age / 3F), apart = smooth((age - 3) / 5F);
+                float up = move(age, 0, GeoMotion.TENT_UP, Ease.SMOOTH), apart = move(age, GeoMotion.TENT_UP, GeoMotion.TENT_APART, Ease.SMOOTH);
                 set(main, -2.6F * up + .4F * apart, 0, -inward * (.2F + .7F * apart));
                 set(off, -2.6F * up + .4F * apart, 0, inward * (.2F + .7F * apart));
             }
@@ -1992,6 +2001,19 @@ public final class PowerArmPoses {
                 set(guard, -1.15F * on, (low == off ? -inward : inward) * .3F, 0);
                 set(lead, -.1F, 0, inward * .65F * on);
                 set(rear, .1F, 0, -inward * .65F * on);
+            }
+            case EARTH_AWAKEN -> {
+                // Palms pressed down toward the ground, shaking harder; then thrust up with the earth as it rises, and
+                // brought back to the bridge and the chambered fist.
+                float lay = move(age, -.8F, 5, Ease.SMOOTH);
+                float up = move(age, GeoMotion.AWAKENED, GeoMotion.AWAKENED + 3, Ease.SNAP);
+                float settle = move(age, GeoMotion.AWAKENED + 4, GeoMotion.AWAKENED + 12, Ease.SMOOTH);
+                float shake = Mth.sin(ticks * 2.4F) * .05F * Beats.between(age, 0, GeoMotion.AWAKENED) * (1 - up);
+                float x = Mth.lerp(up, -.55F * lay, -2.55F);
+                set(main, Mth.lerp(settle, x, .3F) + shake, inward * .1F * up * (1 - settle),
+                        Mth.lerp(settle, -inward * Mth.lerp(up, .4F, .15F), -inward * .14F));
+                set(off, Mth.lerp(settle, x, -1.15F) - shake, -inward * Mth.lerp(settle, .1F * up, .25F),
+                        Mth.lerp(settle, inward * Mth.lerp(up, .4F, .15F), inward * .08F));
             }
             default -> { }
         }

@@ -91,6 +91,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 <!-- from Shapeshifting -->
 - **Known flaky tests.** `facilitybuildsinbatchesandmanualroutecansavebothcaptives` (waits on chunk loading) failed once
   during this work and passed on the next run with no change. Re-run before blaming new code.
+  `afallingstarlandshurtsandleavesmeteorite` (Starfall) failed once on December 4, 2026 with "Close by, it hurts:
+  10.0" after a change that touched only body motion, and passed on the re-run.
   `hisneighboursscreamandrun` (the meltdown crowd) was flaky too, and is fixed: it read a runner's walk target at one
   tick, but the meltdown re-sets it every five and the brain drops a target it can't path to in a walled arena, so it
   now looks across a window. Check a re-sent brain memory over a window, never at one tick. **It still fails about one

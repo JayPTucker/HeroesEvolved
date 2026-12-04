@@ -87,7 +87,7 @@ public final class DensityFinishers {
             int age = run.age();
             if (age == 6) Takedowns.sound(run, run.player.position(), SoundEvents.DEEPSLATE_PLACE, 1F, .5F);
             if (age == HEAVY_SWING) {
-                ArmPosePayload.show(run.player, ArmPose.STYLE_HAMMER, 10);
+                ArmPosePayload.show(run.player, ArmPose.EARTH_HAMMER, 10);
                 Takedowns.sound(run, run.player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1F, .5F);
             }
         }

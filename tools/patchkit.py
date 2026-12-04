@@ -27,10 +27,17 @@ def _path(path):
     return ROOT / path if str(path).startswith(("src/", "tools/", "docs/", ".claude/", "AGENTS")) else JAVA / path
 
 
+def _key(path):
+    # One buffer per file however its path is spelled ("ability/ArmPose.java" or "src/main/java/.../ArmPose.java"):
+    # two spellings once made two buffers, and the later save wrote over the earlier one's edits (Geokinesis's rename).
+    return str(_path(path).resolve())
+
+
 def text(path):
     """The file as it will be saved, with "\\n" line endings."""
+    path = _key(path)
     if path not in _FILES:
-        raw = _path(path).read_bytes().decode("utf-8")
+        raw = Path(path).read_bytes().decode("utf-8")
         _FILES[path] = [raw.replace("\r\n", "\n"), "\r\n" in raw]
     return _FILES[path][0]
 
@@ -43,7 +50,7 @@ def edit(path, *pairs):
         if n != 1:
             raise SystemExit(f"NOTHING WRITTEN: {path}: found {n} times (wanted once):\n{old}")
         t = t.replace(old, new)
-    _FILES[path][0] = t
+    _FILES[_key(path)][0] = t
 
 
 def cut(path, start, end):
@@ -55,7 +62,7 @@ def cut(path, start, end):
     b = t.find(end, a + len(start))
     if b < 0:
         raise SystemExit(f"NOTHING WRITTEN: {path}: no end after the start:\n{end}")
-    _FILES[path][0] = t[:a] + t[b:]
+    _FILES[_key(path)][0] = t[:a] + t[b:]
 
 
 def rename(paths, old, new):
@@ -64,10 +71,10 @@ def rename(paths, old, new):
         t = text(path)
         if not re.search(rf"\b{old}\b", t):
             raise SystemExit(f"NOTHING WRITTEN: {path} never names {old}")
-        _FILES[path][0] = re.sub(rf"\b{old}\b", new, t)
+        _FILES[_key(path)][0] = re.sub(rf"\b{old}\b", new, t)
 
 
 def save():
     for path, (t, crlf) in _FILES.items():
-        _path(path).write_bytes((t.replace("\n", "\r\n") if crlf else t).encode("utf-8"))
-    print(f"edited {len(_FILES)} files: " + ", ".join(sorted(str(p).split("/")[-1] for p in _FILES)))
+        Path(path).write_bytes((t.replace("\n", "\r\n") if crlf else t).encode("utf-8"))
+    print(f"edited {len(_FILES)} files: " + ", ".join(sorted(Path(p).name for p in _FILES)))

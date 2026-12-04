@@ -21,6 +21,14 @@ tiger-crane tradition (Toph fights in Southern Praying Mantis instead). Five of 
 | **Neutral jing** ("wait and listen", from Bumi and Toph) | Counters that reward standing still and reading the blow (Neutral Jing, Wait and Listen). |
 | **Substance**: earth is the stubborn element | Rock is a solid object: real pillars and walls you can stand on, boulders you can see coming. |
 
+## How you move
+
+You never step. Your feet stay planted wide and low, and every move comes up from them: a punch turns your hips and
+shoulders behind it, a shove leans your whole body in behind both palms, raising a pillar sinks you low and then
+drives you up with it, and slamming a mountain down folds you over your fists. Listening to the ground bends you low
+over your palms; Earth Surf crouches you side-on over the rock. Your awakening sinks you toward the ground, shaking,
+until the earth comes up and lifts you with it into your stance.
+
 ## Root and footing
 
 - **Footing.** Rock comes from natural ground under you or where you aim: stone, deepslate, dirt, grass, sand, gravel,

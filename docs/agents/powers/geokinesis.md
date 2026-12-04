@@ -5,6 +5,31 @@ Earthbending after Hung Gar (`phasing/`: `DensityService`, `EarthGeometry`, `Sto
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`phasing/GeoMotion`** bends all 26 gestures, after Hung Gar: rooted, the power rising from the planted feet. The
+  body never steps and never leaves its wide, low footing; every strike rises from the legs through the hips and torso,
+  then settles back into the footing (`FOOTING`, `SETTLING`..`SETTLED`). The ground moves, not the bender (Quake is
+  pushed back by her own force). Families: striking (strike, cross, claw, gauntlet, shove, hammer), raising and
+  lowering the earth (lift, raise, wall, tent, heave, slam, stomp, crush, the awakening), feeling it (stance, listen,
+  surf, slide, sink) and density (brace, burst, press, close, grasp).
+- **The rig turns, the renderer only lowers.** `FightingStylePoseRenderer` used to twist and pitch the whole model,
+  legs and all, for every earth move; those turns are now the torso's on the rig, so the feet stay planted, and the
+  renderer keeps only `drop` (how low the body sits). Earth Surf's side-on twist and the slides' lean stay in the
+  renderer: they ride the ground, which the whole body should do. The legs are still `PowerArmPoses.earthbend`'s, so
+  the `Beats` set no `stand`.
+- **The arms read the same constants:** the earthbend and density arms' `smooth(age / n)` became
+  `move(age, from, to, Ease)` on `GeoMotion`'s beats (`STRUCK`, `SHOVED`, `RAISED`/`STAMPED`, `OVER`/`SLAMMED`...).
+- **Shared poses became its own:** `SINK` (the tunnel dodge and sinking), which only Geokinesis showed, was renamed
+  `EARTH_SINK`. The rear Rock Strike's `STYLE_CROSS` is `EARTH_CROSS` and the hammer blow of Heavy Hand and Six Feet
+  Under is `EARTH_HAMMER`; both keep the shared arms through `fighting(...)` (and map to them in first person) with
+  the power's own body.
+- **The awakening is `EARTH_AWAKEN`** (it was the shared `TWO_HANDS`, then `EARTH_STANCE` on the release): sinking with
+  the palms pressed toward the ground, shaking harder until `GeoMotion.AWAKENED` (40, the intro's charge, which the
+  `Spec` reads), then the earth comes up and the body rises with it, palms thrust up, and settles into the bridge-arm
+  stance, held. `DensityService.awaken` shows the same held gesture. In first person the palms go out past the top
+  corners. The counter already raised a pillar with `EARTH_RAISE`.
+
 ## Reusable patterns from the earthbending rework
 
 Geokinesis was rebuilt as earthbending in November 2026: Root (and, since December, Earth Stamp), Rock Strike, Earth Shackle, Pillar and

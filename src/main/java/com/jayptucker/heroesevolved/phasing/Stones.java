@@ -185,7 +185,7 @@ public final class Stones {
         double speed = Mth.lerp(rock.growth, ROCK_SPEED, BOULDER_SPEED) * (know && rock.material == Material.HEAVY ? .8 : 1);
         Vec3 dir = aim != null ? aim : aimAt(p, rock.pos, speed);
         boolean rear = rock.slot > 0 || (rock.kind == Kind.STONE && rock.growth > .5F);
-        ArmPosePayload.show(p, rock.growth > .5F ? ArmPose.EARTH_SHOVE : rear ? ArmPose.STYLE_CROSS : ArmPose.EARTH_STRIKE, 10);
+        ArmPosePayload.show(p, rock.growth > .5F ? ArmPose.EARTH_SHOVE : rear ? ArmPose.EARTH_CROSS : ArmPose.EARTH_STRIKE, 10);
         // Know Your Stone: gravel bursts apart off the fist into three pellets.
         if (know && rock.material == Material.GRAVEL && rock.kind != Kind.SHRAPNEL) {
             for (int i = -1; i <= 1; i++) {

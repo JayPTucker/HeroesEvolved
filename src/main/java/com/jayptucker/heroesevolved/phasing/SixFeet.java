@@ -74,7 +74,7 @@ public final class SixFeet {
                 Takedowns.move(p, burial.behind);
                 Takedowns.face(p, foe.getEyePosition());
             }
-            if (age == HAMMER) ArmPosePayload.show(p, ArmPose.STYLE_HAMMER, 10);
+            if (age == HAMMER) ArmPosePayload.show(p, ArmPose.EARTH_HAMMER, 10);
         }
 
         @Override public void land(Run run) {
