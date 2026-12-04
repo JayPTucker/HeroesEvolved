@@ -114,7 +114,7 @@ public final class Meteors {
             gather(m);
             VillageTickets.hold(level, bell, key(m));
             m.call = EmergencyBand.call(level, bell, EmergencyBand.Trouble.METEOR, words(m), fall + 200);
-            for (ServerPlayer p : watchers(m))
+            for (ServerPlayer p : EmergencyBand.withRadio(watchers(m)))
                 p.sendSystemMessage(Component.literal("A great meteor is coming down on a village. Push it aside, hold it back, break it up, or get everyone out.")
                         .withStyle(ChatFormatting.AQUA));
             level.playSound(null, land.x, land.y + 40, land.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 6.0F, 0.4F);
@@ -303,7 +303,7 @@ public final class Meteors {
             launch(m.level, sky, land, false, fall, null);
         }
         List<ServerPlayer> watching = watchers(m);
-        for (ServerPlayer p : watching)
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, m.land))
             p.sendSystemMessage(Component.literal("It cracked apart! " + MeteorGeometry.SHARDS + " pieces are coming down instead.")
                     .withStyle(ChatFormatting.AQUA));
         if (m.bell != null)
@@ -441,10 +441,11 @@ public final class Meteors {
             }
         }
         String head = clear ? "It came down clear of the village. " : braced ? "The ground held. " : "It came down on the village. ";
+        List<ServerPlayer> told = m.bell == null ? EmergencyBand.sawOrHeard(watching, m.land) : EmergencyBand.sawOrHeard(watching, m.land, Vec3.atCenterOf(m.bell));
         for (ServerPlayer p : watching) {
             if (p.isRemoved()) continue;
             if (everyone && p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 20, 0, false, false, true));
-            p.sendSystemMessage(Component.literal(head + (all == 0 ? "" : everyone ? "All " + all + " of the village lived." : alive + " of " + all + " of the village lived."))
+            if (told.contains(p)) p.sendSystemMessage(Component.literal(head + (all == 0 ? "" : everyone ? "All " + all + " of the village lived." : alive + " of " + all + " of the village lived."))
                     .withStyle(everyone ? ChatFormatting.GREEN : ChatFormatting.GOLD));
         }
     }
@@ -488,7 +489,9 @@ public final class Meteors {
         m.bar.setColor(m.left() < 400 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.BLUE);
         Set<ServerPlayer> near = new HashSet<>(watchers(m));
         for (ServerPlayer p : List.copyOf(m.bar.getPlayers())) if (!near.contains(p)) m.bar.removePlayer(p);
-        for (ServerPlayer p : near) { m.bar.addPlayer(p); teach(m, p); }
+        for (ServerPlayer p : near) m.bar.addPlayer(p);
+        // How to stop it, once each: for those who hear of it on a radio or come near enough to see it.
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(near, m.land)) teach(m, p);
     }
 
     private static Component words(Meteor m) {

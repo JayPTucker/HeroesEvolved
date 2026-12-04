@@ -239,7 +239,10 @@ public final class Renegades {
     private static final ResourceLocation TURN_ROOT = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "renegade_turning");
 
     /** A villager in the middle of turning. */
-    private record Turning(Villager villager, ResourceLocation power, Rarity rarity, String name, BlockPos bell, long at) {}
+    private record Turning(Villager villager, ResourceLocation power, Rarity rarity, String name, BlockPos bell, long at) {
+        /** The ticket holding their village loaded while they turn ({@link VillageTickets}). */
+        String key() { return "turning:" + villager.getUUID(); }
+    }
     private static final List<Turning> TURNING = new ArrayList<>();
     /** Who each turned villager became (by the villager's id), while their siege lasts: tests and previews look them up. */
     private static final Map<UUID, Mob> TURNED = new HashMap<>();
@@ -271,7 +274,11 @@ public final class Renegades {
         if (speed != null) speed.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(TURN_ROOT, -1,
                 net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         villager.getNavigation().stop();
-        TURNING.add(new Turning(villager, power, rarity, name, bell, level.getGameTime() + TURN_TICKS));
+        Turning turning = new Turning(villager, power, rarity, name, bell, level.getGameTime() + TURN_TICKS);
+        TURNING.add(turning);
+        // Their village stays loaded until the renegade appears and its siege holds it: in a village far from any player
+        // nothing held it for that second, it unloaded, and the turning was lost with it (Trello, December 2026).
+        VillageTickets.hold(level, villager.blockPosition(), turning.key());
         frighten(level, bell, villager, true);
         return villager;
     }
@@ -303,11 +310,12 @@ public final class Renegades {
         for (Turning t : List.copyOf(TURNING)) {
             if (t.villager.getServer() != server) continue;
             // Killed or gone while turning: nothing becomes of it.
-            if (t.villager.isRemoved() || !t.villager.isAlive()) { TURNING.remove(t); continue; }
+            if (t.villager.isRemoved() || !t.villager.isAlive()) { TURNING.remove(t); VillageTickets.release(t.key()); continue; }
             if (t.villager.level().getGameTime() % 5 == 0) frighten((ServerLevel) t.villager.level(), t.bell, t.villager, false);
             if (t.villager.level().getGameTime() < t.at) continue;
             TURNING.remove(t);
             convert(t);
+            VillageTickets.release(t.key());
         }
     }
 
@@ -329,7 +337,7 @@ public final class Renegades {
             frighten(level, bell, renegade, true);
             t.nextShout = now + 80;
             Gift gift = Gift.read(renegade);
-            for (ServerPlayer p : watchers(t))
+            for (ServerPlayer p : EmergencyBand.withRadio(watchers(t)))
                 p.sendSystemMessage(Component.literal((gift != null ? gift.name() : "A villager") + " has turned on their own village!")
                         .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         }
@@ -440,12 +448,13 @@ public final class Renegades {
                     com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED,
                     source.getEntity() instanceof ServerPlayer killer ? killer : null, watching, alive, t.village.size());
         }
+        List<ServerPlayer> told = EmergencyBand.sawOrHeard(watching, mob.position(), Vec3.atCenterOf(t.bell));
         for (ServerPlayer p : watching) {
             if (alive > 0) {
                 p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 20, alive * 2 >= t.village.size() ? 1 : 0, false, false, true));
                 com.jayptucker.heroesevolved.progression.MasteryService.awardRescue(p, 5L * alive);
             }
-            p.sendSystemMessage(Component.literal(alive == t.village.size() ? "The village is saved. Nobody was lost."
+            if (p == source.getEntity() || told.contains(p)) p.sendSystemMessage(Component.literal(alive == t.village.size() ? "The village is saved. Nobody was lost."
                     : alive > 0 ? "The village is saved. " + alive + " of " + t.village.size() + " made it." : "It's over, but nobody was left to save.")
                     .withStyle(alive > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         }
@@ -458,7 +467,7 @@ public final class Renegades {
         Gift gift = Gift.read(t.renegade);
         com.jayptucker.heroesevolved.village.VillageMemory.record(t.level, t.bell, gift != null ? gift.name() : "a renegade",
                 com.jayptucker.heroesevolved.village.VillageMemory.Outcome.FALLEN, null, watching, 0, t.village.size());
-        for (ServerPlayer p : watching)
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, t.renegade.position(), Vec3.atCenterOf(t.bell)))
             p.sendSystemMessage(Component.literal("The village has fallen.").withStyle(ChatFormatting.DARK_RED));
     }
 
@@ -475,7 +484,7 @@ public final class Renegades {
                 // One taken: the next waits its turn.
                 t.nextKill = t.level.getGameTime() + killInterval();
                 if (t.renegade.getTarget() == v) t.renegade.setTarget(null);
-                for (ServerPlayer p : watchers(t))
+                for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(t), v.position(), Vec3.atCenterOf(t.bell)))
                     p.displayClientMessage(Component.literal("The village lost someone. " + t.alive() + " of " + t.village.size() + " left.")
                             .withStyle(ChatFormatting.RED), true);
             }
@@ -506,6 +515,7 @@ public final class Renegades {
         for (Turning t : List.copyOf(TURNING)) {
             var speed = t.villager.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
             if (speed != null) speed.removeModifier(TURN_ROOT);
+            VillageTickets.release(t.key());
         }
         TURNING.clear();
         for (Mob m : List.copyOf(RESUMING)) m.getPersistentData().remove(TAG);
@@ -570,6 +580,7 @@ public final class Renegades {
         for (Terror t : List.copyOf(TERRORS.values())) pause(t);
         TERRORS.clear();
         RESUMING.clear();
+        for (Turning t : TURNING) VillageTickets.release(t.key());
         TURNING.clear();
         TURNED.clear();
     }

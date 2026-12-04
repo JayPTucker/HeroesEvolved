@@ -182,6 +182,8 @@ public final class GiftedMobGameTests {
             helper.assertTrue(!villager.isRemoved() && Renegades.turnedFrom(id) == null,
                     "While the cracks climb they are still a villager: the swap waits for the flash");
             helper.assertTrue(Renegades.awaken(villager, true) == null, "and a turning villager can't be woken twice");
+            // Far from any player nothing else held their village while they turned, and it unloaded (Trello, December 2026).
+            helper.assertTrue(com.jayptucker.heroesevolved.village.VillageTickets.held("turning:" + id), "Their village is held loaded while they turn");
         } catch (RuntimeException e) { cleanup(neighbour, villager); throw e; }
         Mob[] copy = {null};
         helper.runAfterDelay(Renegades.TURN_TICKS + 3, () -> {
@@ -198,6 +200,9 @@ public final class GiftedMobGameTests {
                 helper.assertTrue(terror != null && terror.villageSize() == 1, "It lays siege to its village (the neighbour): " + (terror == null ? 0 : terror.villageSize()));
                 helper.assertTrue(EmergencyBand.live(terror.call()) && terror.call().trouble() == EmergencyBand.Trouble.RENEGADE, "The village calls for help");
                 helper.assertTrue(renegade.getPersistentData().contains(Renegades.TAG), "The siege is saved on the renegade");
+                helper.assertTrue(!com.jayptucker.heroesevolved.village.VillageTickets.held("turning:" + id)
+                        && com.jayptucker.heroesevolved.village.VillageTickets.held("terror:" + renegade.getUUID()),
+                        "Once they have turned, the siege holds the village instead");
                 // A renegade fights only with its gift (Trello, November 2026): no crossbow, and no goal that would use one.
                 helper.assertTrue(renegade.getMainHandItem().isEmpty() && renegade.getOffhandItem().isEmpty(),
                         "A renegade carries no weapon: " + renegade.getMainHandItem());
@@ -446,6 +451,26 @@ public final class GiftedMobGameTests {
             helper.getLevel().removePlayerImmediately(near, Entity.RemovalReason.DISCARDED);
             helper.getLevel().removePlayerImmediately(deaf, Entity.RemovalReason.DISCARDED);
         }
+    }
+
+    /**
+     * A village's trouble is never news in chat without a radio (Trello, December 2026): the line each event puts in chat
+     * as it starts reaches only those with one, however near; how it goes on reaches them and whoever is near enough to see.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "gifted.distress")
+    public static void aVillagesTroubleIsOnlyNewsInChatOnARadio(GameTestHelper helper) {
+        Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(5, 2, 5)));
+        ServerPlayer radio = player(helper, at.add(100, 0, 0));
+        ServerPlayer near = player(helper, at.add(EmergencyBand.SIGHT - 8, 0, 0));
+        ServerPlayer far = player(helper, at.add(-100, 0, 0));
+        radio.getInventory().setItem(20, new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                ResourceLocation.fromNamespaceAndPath("simpleradio", "walkie_talkie"))));
+        List<ServerPlayer> all = List.of(radio, near, far);
+        helper.assertTrue(EmergencyBand.withRadio(all).equals(List.of(radio)), "Only a radio hears that a village's trouble has begun, however near the rest are");
+        helper.assertTrue(EmergencyBand.sawOrHeard(all, at).equals(List.of(radio, near)), "How it goes reaches the radio and whoever is near enough to see it");
+        helper.assertTrue(EmergencyBand.sawOrHeard(all, at, at.add(-90, 0, 0)).contains(far), "near any of the places it is happening");
+        helper.assertTrue(EmergencyBand.withRadio(List.of()).isEmpty(), "and nobody near is nobody told");
+        helper.succeed();
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "gifted.crater")

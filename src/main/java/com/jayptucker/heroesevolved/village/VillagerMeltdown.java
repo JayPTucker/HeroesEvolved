@@ -200,9 +200,10 @@ public final class VillagerMeltdown {
         level.playSound(null, v.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.NEUTRAL, 2.0F, 0.6F);
         level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
         List<ServerPlayer> watching = watchers(m);
+        List<ServerPlayer> told = EmergencyBand.sawOrHeard(watching, v.position(), Vec3.atCenterOf(m.bell));
         for (ServerPlayer p : watching) {
             p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 40, 0, false, false, true));
-            p.sendSystemMessage(Component.literal((by != null ? by.getName().getString() : "Someone")
+            if (p == by || told.contains(p)) p.sendSystemMessage(Component.literal((by != null ? by.getName().getString() : "Someone")
                     + " stopped the meltdown. Everyone lived.").withStyle(ChatFormatting.GREEN));
         }
         VillageMemory.record(level, m.bell, "a meltdown", VillageMemory.Outcome.SAVED, by, watching, m.village.size(), m.village.size());
@@ -273,7 +274,7 @@ public final class VillagerMeltdown {
             Vec3 at = m.villager.position();
             m.level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 2.0F, 0.5F);
             m.level.playSound(null, at.x, at.y, at.z, SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.2F, 0.8F);
-            for (ServerPlayer p : watchers(m))
+            for (ServerPlayer p : EmergencyBand.withRadio(watchers(m)))
                 p.sendSystemMessage(Component.literal("A villager has started to glow. Get his village out, or stop him.")
                         .withStyle(ChatFormatting.GOLD));
         }
@@ -396,7 +397,7 @@ public final class VillagerMeltdown {
         if (now % 20 == 0 && now - m.warnedClose > 100
                 && m.safe.subtract(v.position()).horizontalDistanceSqr() < (double) (NuclearFallout.RADIUS + 2) * (NuclearFallout.RADIUS + 2)) {
             m.warnedClose = now;
-            for (ServerPlayer p : watchers(m))
+            for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(m), v.position(), m.safe))
                 p.displayClientMessage(Component.literal("He's too close to the safe point! Nobody there is safe while he is.")
                         .withStyle(ChatFormatting.RED), true);
         }
@@ -420,7 +421,7 @@ public final class VillagerMeltdown {
         if (m.fuse < 200 && now % 5 == 0) CameraShakePayload.sendAround(m.level, v.position(), 32, 0.2F + 0.8F * (1 - m.fuse / 200F), 6);
         if (!m.clearAnnounced && v.blockPosition().distSqr(m.bell) > (long) clearDistance() * clearDistance()) {
             m.clearAnnounced = true;
-            for (ServerPlayer p : watchers(m))
+            for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(m), v.position(), Vec3.atCenterOf(m.bell)))
                 p.displayClientMessage(Component.literal("He's clear of the village.").withStyle(ChatFormatting.GREEN), true);
         }
     }
@@ -578,10 +579,11 @@ public final class VillagerMeltdown {
         boolean everyone = alive == m.village.size();
         VillageMemory.record(m.level, m.bell, "a meltdown", m.village.size() > 0 && alive == 0 ? VillageMemory.Outcome.FALLEN
                 : everyone ? VillageMemory.Outcome.SAVED : VillageMemory.Outcome.HIT, null, watching, alive, m.village.size());
+        List<ServerPlayer> told = EmergencyBand.sawOrHeard(watching, m.villager.position(), Vec3.atCenterOf(m.bell));
         for (ServerPlayer p : watching) {
             if (p.isRemoved()) continue;
             if (everyone && p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 20, 0, false, false, true));
-            p.sendSystemMessage(Component.literal(everyone ? "He's gone, but his village got out. All " + m.village.size() + " of them."
+            if (told.contains(p)) p.sendSystemMessage(Component.literal(everyone ? "He's gone, but his village got out. All " + m.village.size() + " of them."
                     : alive + " of " + m.village.size() + " got out.").withStyle(everyone ? ChatFormatting.GREEN : ChatFormatting.GOLD));
         }
     }

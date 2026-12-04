@@ -31,6 +31,14 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   - `carriesRadio` checks the inventory by item id (`simpleradio:` radio, receiver, transceiver, walkie_talkie,
     spuddie_talkie), not Simple Radio's classes, so it still answers if the radio mod breaks.
   - Test: `aDistressCallCarriesHundredsOfBlocksToThoseWithARadio`.
+  - **Every line an event puts in chat or over the hotbar asks the radio too** (Trello, December 2026). Gating the call
+    was not enough: each event also sent its own start line ("A villager has started to glow", "... has turned on their
+    own village!", a storm's `told`, the great meteor's) to its `watchers`, everyone within 112 to 200 blocks, so players
+    with no radio still read about the trouble in chat. A start line goes to `EmergencyBand.withRadio(watchers)`;
+    everything after it (progress over the hotbar, how it ended, the meteor's `teach`) to
+    `EmergencyBand.sawOrHeard(watchers, where...)`: a radio, or within `SIGHT` (48) of any place it is happening, so
+    whoever is there fighting it still hears how it went. Rewards (Hero of the Village, rescue mastery, memory) still go
+    to every watcher. A new event's lines go through the same two. Test: `aVillagesTroubleIsOnlyNewsInChatOnARadio`.
 - **One class touches the other mod.** Simple Radio has no published API, so only `radio/RadioLink` imports it.
   - A call is a `Transmitter` on a frequency, added with `frequencies().getOrCreate("101.10", FREQUENCY)`; it takes
     48 kHz mono `short[]` audio through `push`.
@@ -306,6 +314,13 @@ where each lives:
   `releaseAll(prefix)` lets go of an operation's tickets. Overloads, sieges, raids and great meteors held one already;
   falling stars now hold their landing (moved with a push), investigations their village, convoys their village and a
   road ticket that moves every 16 blocks with them, raids the home. Release on every ending, including called off.
+  - **Hold it from the first moment, not from when the trouble starts** (Trello, December 2026). `VillageIncidents`
+    lets go of its load ticket as the incident begins, and a villager turning into a renegade (`Renegades.turn`, 21
+    ticks) had no ticket of their own: in a village far from every player the chunks unloaded before the flash, the
+    turning was dropped with the villager, and no siege ever began far away. The turning now holds
+    `"turning:" + uuid` until the siege's own ticket takes over. Anything with a delay between an incident starting and
+    its event holding the village needs the same. Checked in a real world by `uitest/RemoteEventsPreview`
+    (`tools/remote-events-preview.init.gradle`): every kind of event started in a village 400 blocks from the player.
 - **Load before you spawn.** `CompanyOps.prepare(level, at, player)` says yes only when `at` is entity-ticking;
   otherwise it holds a prep ticket (a minute) and says no, and the caller tries again (pending investigations every
   tick, `consider` every ten seconds). Spawning into an unloaded chunk puts an entity at the wrong height and outside

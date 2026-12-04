@@ -1,0 +1,28 @@
+// The client starts each kind of village event (a renegade, a meltdown, an overload, a great meteor) in a real village
+// hundreds of blocks from the player, in a normal world, with uitest/RemoteEventsPreview: each must start, keep going and
+// call for help on the radio; then beside a village with no radio, nothing about its trouble comes up in chat until a
+// radio is picked up. Shots go into build/remote-events-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('remoteEventsPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/remote-events-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.remoteevents', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('remoteEventsPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

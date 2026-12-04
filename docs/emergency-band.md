@@ -28,8 +28,12 @@ In development, Gradle fetches all three: `runClient` and the test server run wi
 ## Hearing a call
 
 **You need a radio.** Without one you never see a call: no line in chat, no reminders and no flare, however close you
-are (you can still see and hear what is happening in front of you). Any Simple Radio radio, walkie-talkie, transceiver or
-receiver counts, tuned or not, carried anywhere on you; so does standing within 8 blocks of a radio tuned to 101.10 FM.
+are (you can still see and hear what is happening in front of you). The line each kind of trouble puts in chat as it
+starts ("A villager has started to glow...", "... has turned on their own village!", a storm's or a great meteor's
+warning) reaches only those with a radio too. How it goes on and how it ends ("It's breaking!", "The village is
+saved...") reaches those with a radio and anyone within 48 blocks of it, who can see it for themselves.
+Any Simple Radio radio, walkie-talkie, transceiver or receiver counts, tuned or not, carried anywhere on you; so does
+standing within 8 blocks of a radio tuned to 101.10 FM.
 
 **Any radio.** Everyone with a radio within 768 blocks (`villages.distressRange`) of a village that starts calling:
 
@@ -75,7 +79,8 @@ the bell, `village/VillageTickets`), so it is still in trouble when help arrives
 Not only beside a player. Village incidents ([`VillageIncidents`](../src/main/java/com/jayptucker/heroesevolved/village/VillageIncidents.java))
 look for a village up to 640 blocks from a player (`villages.villageIncidentRange`), with the same search `/locate` uses,
 from a point a few hundred blocks off in a random direction so it isn't always the nearest. A village that has never
-been visited is generated and loaded for it.
+been visited is generated and loaded for it, and it stays loaded from the moment the trouble begins, a villager's gift
+turning included, so a siege, meltdown, storm or meteor happens just the same in a village no player is near.
 
 - **Every 20 minutes** (`villages.villageIncidentMinutes`) there is a 50% chance (`villages.villageIncidentChance`) that
   a gifted villager somewhere wakes. Half the time they turn on their village. In multiplayer the roll is made for each
