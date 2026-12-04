@@ -5,6 +5,15 @@ Inspired by [Hiro Nakamura's powers](https://heroes.fandom.com/wiki/Hiro_Nakamur
 Space-Time is always the first power a world sees: the first Eclipse gives it, dormant, to a random
 player online at totality (see [Who gets a power](eclipse.md#who-gets-a-power)).
 
+## Look and feel
+
+You move like a conductor: the body turns slowly against each gesture, one crisp movement is stopped dead, and then
+you stay exactly still while the world moves. Stopping or slowing time draws you in with your fists clenched, shaking
+with the strain, until it locks and you don't move at all. A snap tips your head to your raised hand; winding,
+turning or recalling bows you over a watch at your chest; a halt, a throw or a press at the ground turns your
+shoulders behind the hand and stops dead. Singularity reaches out at a point and closes your fingers on it, Blink
+folds you in for the step, and in a stopped world the blade is drawn across your body and brought back.
+
 ## Default controls
 
 These are the default keys; rebinding and the inventory skill tree still work.

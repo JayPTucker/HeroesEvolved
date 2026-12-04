@@ -129,7 +129,7 @@ public final class EarthStyle extends ComboStyle {
             EarthGeometry.show(world(p), Piece.EARTH_TUNNEL, from, from.subtract(0, 1, 0), 1, null, rock);
             StyleHits.blink(p, to);
             EarthGeometry.show(world(p), Piece.EARTH_TUNNEL, to, to.add(0, 1, 0), 1, null, rock);
-            pose(p, ArmPose.SINK, 10);
+            pose(p, ArmPose.EARTH_SINK, 10);
             StyleHits.sound(p, SoundEvents.ROOTED_DIRT_BREAK, .8F, .7F);
         } else {
             f.banked = 0;

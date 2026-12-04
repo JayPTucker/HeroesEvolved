@@ -64,7 +64,7 @@ public final class TelepathyUltimates {
         @Override protected void open() {
             face(foeCentre());
             cue();
-            pose(ArmPose.TEMPLE, SPIKE);
+            pose(ArmPose.TELE_READ, SPIKE);
             piece(Piece.TELE_ULT_MIND, origin, base, foe.getBbHeight());
             piece(Piece.TELE_ULT_FEARS, foe.position(), foe.position(), foe.getBbHeight(), foe, 0);
             sound(player.position(), SoundEvents.BEACON_DEACTIVATE, 1, .5F);
@@ -142,7 +142,7 @@ public final class TelepathyUltimates {
 
         @Override protected void open() {
             cue(true);
-            pose(ArmPose.TEMPLE, 24);
+            pose(ArmPose.TELE_READ, 24);
             heroShot(INTRO, .5);
             // The body itself is not drawn while it lasts (the doubles' piece hides it), so nobody sees where they really are.
             piece(Piece.TELE_ULT_DOUBLES, origin, origin.add(facing), 1, player, 0);

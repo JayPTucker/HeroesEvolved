@@ -64,18 +64,18 @@ public final class PowerIntroService {
             Map.entry("electrokinesis", new Spec(com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED, 40, 0x60B5FF, ArmPose.ELECTRO_AWAKEN, Kind.ELECTRIC_AWAKEN_CHARGE, Kind.ELECTRIC_AWAKEN_RELEASE)),
             Map.entry("telekinesis", new Spec(com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED, 50, 0xBC86F5, ArmPose.KINETIC_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
             // Telepathy shares the psychic visuals, tinted toward a softer violet.
-            Map.entry("telepathy", new Spec(60, 50, 0xA070FF, ArmPose.TEMPLE, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("telepathy", new Spec(com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED, 50, 0xA070FF, ArmPose.TELE_AWAKEN, Kind.PSYCHIC_AWAKEN_CHARGE, Kind.PSYCHIC_AWAKEN_RELEASE)),
             Map.entry("cryokinesis", new Spec(com.jayptucker.heroesevolved.cryo.CryoMotion.AWAKENED, 50, 0xBFEFFF, ArmPose.CRYO_AWAKEN, Kind.CRYO_AWAKEN_CHARGE, Kind.CRYO_AWAKEN_RELEASE)),
             Map.entry("radiation", new Spec(600, RADIATION_RECOVERY_TICKS, 0xFF781C, ArmPose.ARMS_WIDE, null, null)),
             Map.entry("sonic_resonance", new Spec(com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED, 35, 0xE5CB78, ArmPose.SONIC_AWAKEN, Kind.SONIC_SENSE, Kind.SONIC_BURST)),
             Map.entry("superspeed", new Spec(com.jayptucker.heroesevolved.speed.SpeedMotion.AWAKENED, 20, 0xFFBE45, ArmPose.SPEED_AWAKEN, Kind.SPEED_BURST, Kind.SPEED_VORTEX)),
             Map.entry("regeneration", new Spec(com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED, 40, 0xFFD89B, ArmPose.REGEN_AWAKEN, Kind.REGEN_AWAKEN_CHARGE, Kind.REGEN_AWAKEN_RELEASE)),
             Map.entry("pyrokinesis", new Spec(50, 40, 0xFF8A2A, ArmPose.TWO_HANDS_STRAIN, Kind.PYRO_AWAKEN_CHARGE, Kind.PYRO_AWAKEN_RELEASE)),
-            Map.entry("invisibility", new Spec(40, 40, 0x9CC8FF, ArmPose.ARMS_WIDE, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
-            Map.entry("phasing", new Spec(40, 40, 0x5FA36A, ArmPose.TWO_HANDS, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
-            Map.entry("empathic_mimicry", new Spec(50, 40, 0xE8C27A, ArmPose.TEMPLE, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
+            Map.entry("invisibility", new Spec(com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED, 40, 0x9CC8FF, ArmPose.FORCE_AWAKEN, Kind.OPTIC_FADE, Kind.OPTIC_BURST)),
+            Map.entry("phasing", new Spec(com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED, 40, 0x5FA36A, ArmPose.EARTH_AWAKEN, Kind.DENSITY_SLAM, Kind.DENSITY_RIPPLE)),
+            Map.entry("empathic_mimicry", new Spec(com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED, 40, 0xE8C27A, ArmPose.MIMIC_AWAKEN, Kind.PROPHECY_THREAD, Kind.PSYCHIC_AWAKEN_RELEASE)),
             Map.entry("matter_assembly", new Spec(50, 40, 0xE7B771, ArmPose.TWO_HANDS, Kind.MATTER_WEAVE, Kind.MATTER_SHIELD)),
-            Map.entry("vibe", new Spec(28, 25, 0x46BDFF, ArmPose.VIBE_READ, null, null)),
+            Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(30, 25, 0x8FCFC6, ArmPose.TEMPLE, null, null)),
             Map.entry("hydrokinesis", new Spec(30, 30, 0x3CC2D6, ArmPose.WATER_CALL, null, null)),
             Map.entry("power_amplification", new Spec(30, 25, 0xE0263A, ArmPose.AMP_CUP, null, null)));
@@ -409,6 +409,8 @@ public final class PowerIntroService {
                 com.jayptucker.heroesevolved.pyro.PyroService.awaken(player);
             }
             case "invisibility" -> {
+                // The same held gesture: it carries on, thrown open, instead of starting again.
+                ArmPosePayload.show(player, ArmPose.FORCE_AWAKEN, 30);
                 com.jayptucker.heroesevolved.invisibility.InvisibilityService.awaken(player);
                 // Whatever was fighting you has nothing left to aim at.
                 for (LivingEntity threat : threats(player, 24)) {
@@ -552,7 +554,7 @@ public final class PowerIntroService {
 
     private static void releaseTelepathy(Session session) {
         ServerPlayer player = session.player;
-        ArmPosePayload.show(player, ArmPose.ARMS_WIDE, 30);
+        ArmPosePayload.show(player, ArmPose.TELE_AWAKEN, 30);
         for (LivingEntity mind : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(24), mind -> mind != player && mind.isAlive()
                         && mind.distanceToSqr(player) <= 24 * 24)) {
@@ -694,7 +696,7 @@ public final class PowerIntroService {
 
     private static void releaseMimicry(Session session) {
         ServerPlayer player = session.player;
-        ArmPosePayload.show(player, ArmPose.ARMS_WIDE, 30);
+        ArmPosePayload.show(player, ArmPose.MIMIC_AWAKEN, 30);
         com.jayptucker.heroesevolved.mimicry.MimicryService.awaken(player);
         // The first thing it learns is the fight itself: their strength drains into you.
         for (LivingEntity threat : threats(player, 8)) {

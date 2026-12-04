@@ -12,6 +12,15 @@ hears, hear players talking up to 160 blocks away, and speak inside the head of 
 deeply. Voices heard inside the head are distorted to sound like thoughts. See
 [The skill tree](#the-skill-tree) and [Voices](#voices).
 
+## Look and feel
+
+A telepath barely moves. Reaching for a mind drops your chin and closes your eyes; then your head lifts and fixes on
+it, and after that only your breath moves. Pressing on a mind is a lean of an inch, never a step: a palm held out and
+lowered, a sharp point of two fingers, a hand drawn down over your face and flung at them. Linking minds opens your
+chest to them, and Puppet hunches you over hands that hold the strings, your shoulders twitching with them. Your
+awakening puts your fingers to both temples as every mind near floods in, folding you over and shaking you harder,
+until it breaks through and throws your head back and your arms open.
+
 ## Core controls
 
 - **Read Mind:** hold to establish Focus, hear surface thoughts, and see a target's current prey. Holding it costs 2 stamina a second (up to six seconds a read), and it lets go when the bar is empty.

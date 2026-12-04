@@ -102,7 +102,7 @@ public final class VibeStyle extends ComboStyle {
         Vec3 forward = StyleHits.level(p);
         LivingEntity target = StyleHits.aimed(p, KICK_REACH, .8);
         Vec3 foot = p.position().add(forward.scale(.7)).add(0, .55, 0);
-        pose(p, ArmPose.FIRE_KICK, 12);
+        pose(p, ArmPose.VIBE_KICK, 12);
         if (target == null) {
             show(p, Piece.VIBE_KICK, foot, foot.add(forward.scale(1.4)), 1, p);
             StyleHits.sound(p, ModSounds.VIBE_SHUT.get(), .5F, 1.4F);
@@ -133,7 +133,7 @@ public final class VibeStyle extends ComboStyle {
             if (++struck >= 8) break;
         }
         show(p, Piece.VIBE_SEAM, feet, feet.add(forward), SEAM_LENGTH, null);
-        pose(p, ArmPose.STYLE_GROUND, 14);
+        pose(p, ArmPose.VIBE_GROUND, 14);
         StyleHits.sound(p, ModSounds.VIBE_COLLAPSE.get(), .5F, 1.3F);
     }
 
@@ -174,7 +174,7 @@ public final class VibeStyle extends ComboStyle {
             SetPiecePayload.send(world(p), Piece.VIBE_LOCK_WARN, from, from, (float) FOLD_RADIUS, null);
             pose(p, ArmPose.VIBE_STEP, 12);
         } else {
-            pose(p, ArmPose.STYLE_SIDESTEP, 10);
+            pose(p, ArmPose.VIBE_SIDESTEP, 10);
         }
     }
 
@@ -213,6 +213,8 @@ public final class VibeStyle extends ComboStyle {
     protected void onCounter(ServerPlayer p, Fighter f, DamageSource source) {
         Vec3 at = p.position().add(0, VibeGeometry.PORTAL_HEIGHT, 0);
         show(p, Piece.VIBE_BREACH_ARRIVE, at, at.add(StyleHits.level(p)), 1, null);
+        // Forearms up, feeling the blow's frequency to send it back.
+        pose(p, ArmPose.VIBE_GUARD, 8);
         StyleHits.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2F);
         say(p, "vibe.heroesevolved.from_behind");
     }

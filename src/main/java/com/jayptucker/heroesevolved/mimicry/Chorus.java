@@ -59,7 +59,7 @@ public final class Chorus {
         Run run = new Run(p, tier, voices(p));
         if (!Signatures.start(ID, run)) return false;
         run.show();
-        ArmPosePayload.show(p, ArmPose.ARMS_WIDE, 20);
+        ArmPosePayload.show(p, ArmPose.MIMIC_OPEN, 20);
         run.level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4F, 1.2F);
         run.level.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1, 1.6F);
         p.displayClientMessage(Component.literal("Everyone at once.").withStyle(ChatFormatting.GOLD), true);
@@ -100,7 +100,7 @@ public final class Chorus {
             List<LivingEntity> foes = Signatures.foes(player, player.getEyePosition(), RANGE, true);
             if (!foes.isEmpty()) for (int i = 0; i < voices.size(); i++) sing(voices.get(i), foes.get(i % foes.size()), 2 + tier / 4F);
             level.playSound(null, player.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 1.2F, 1.4F);
-            ArmPosePayload.show(player, ArmPose.TWO_HANDS, 12);
+            ArmPosePayload.show(player, ArmPose.MIMIC_ALL, 12);
         }
 
         /** One voice speaks: a bolt in its colour, and a touch of its power. */

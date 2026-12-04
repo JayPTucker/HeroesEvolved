@@ -73,7 +73,7 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
 
    | Leftover | Do this |
    | --- | --- |
-   | A shared pose **only this power shows** (the `--powers` line has no `*`) | Rename it to `<P>_NAME` in every file that names it (`patchkit.rename` over the files `grep -rlw STYLE_NAME src` lists), delete its `FightingStylePoseRenderer` case, and give it a body. **Renaming in place is enough:** its arm code stays in `fighting(...)` under the new name, and the shared dispatch lists carry the new name too (Telekinesis). Rename `STYLE_X_OFF` before `STYLE_X` |
+   | A shared pose **only this power shows** (the `--powers` line has no `*`) | Rename it to `<P>_NAME` in every file that names it (`patchkit.rename` over the files `grep -rlw STYLE_NAME src` lists), delete its `FightingStylePoseRenderer` case, and give it a body. **Renaming in place is enough:** its arm code stays in `fighting(...)` under the new name, and the shared dispatch lists carry the new name too (Telekinesis). Rename `STYLE_X_OFF` before `STYLE_X`. A whole-body turn in `FightingStylePoseRenderer` that the rig now does (a twist or pitch behind a strike) is removed, keeping only what the rig can't (how low the body sits, a ride's lean): it turned the legs with the torso (Geokinesis) |
    | A shared pose **other powers show too** (`*`), used by a fighting move | A new `<P>_NAME` gesture whose arms reuse the shared ones: in `PowerArmPoses`, `case <P>_NAME -> fighting(model, ArmPose.STYLE_NAME, …same arguments…)`; in `FirstPersonArmGeometry.pose`, `if (pose == ArmPose.<P>_NAME) pose = ArmPose.STYLE_NAME;` at the top; the body is the power's own (Regeneration's `REGEN_HOOK`) |
    | A plain shared pose (`ARMS_WIDE`, `ARMS_RAISED`, `TWO_HANDS`, `GROUND`, `TEMPLE`) at several call sites | **One new gesture per kind of move, not per call site** (Flight's eight became `FLIGHT_LAND`, `_CALL`, `_LIFT`, `_GATHER`). If one of the power's own gestures already is that move, use it (Double Palm is `QUAKE_RELEASE`) |
    | The awakening (`Spec`'s pose) | A new `<P>_AWAKEN`: charge, release and aftermath on one `Beats`; an `AWAKENED` constant in `<Power>Motion` equal to the old charge length, which the `Spec` now reads (`new Spec(<Power>Motion.AWAKENED, …)`); add it to `Gestures.HELD` (the intro resends every 10 ticks). Read the release first: if it flies or teleports, only the charge stands |
@@ -114,7 +114,8 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
 9. **Shoot "after" and look at all of it:**
    `sh tools/motion-strips.sh <pkg>-after <P>_` (plus any renamed or new names without the prefix), then
    `sh tools/motion-strips.sh <pkg>-long <P>_AWAKEN -- -Pticks=<A+30> -Pages=-1,<.15A>,<.4A>,<.7A>,<A-4>,<A+.75>,<A+2>,<A+3.5>,<A+8>,<A+16>,<A+28>`
-   with `A` = `AWAKENED` (and the same for any held move), and `MOTION_ONLY=standing … -- -Plook=crouch` for moves that
+   with `A` = `AWAKENED` (and the same for any held move), **every age rounded to a quarter tick** (the preview steps
+   in quarters and waits for an exact match: 4.2 sat in first person until the 5-minute stuck check), and `MOTION_ONLY=standing … -- -Plook=crouch` for moves that
    reach the ground. Make sheets with
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\motion-sheets.ps1 -Label <pkg>-after` (and
    `-Label <pkg>-after-first`) and **read every sheet**. Sheets are half size, four strips each, which is enough to
@@ -157,19 +158,29 @@ pose, torso and head only; Superspeed's skids stay in `FightingStylePoseRenderer
 breathe, a skater's stillness). **On December 3 all seven were
 finished:** every move each shows, awakening, finishers, Ultimates and counter included, is on the rig. **Electrokinesis
 followed on December 4** (`electro/ElectroMotion`: lean back on a hip, snap from the front shoulder, shake it out),
-the first done in its own worktree, with the lint (`tools/motion-lint.sh`) before any photograph.
+the first done in its own worktree, with the lint (`tools/motion-lint.sh`) before any photograph, **and Invisibility
+the same day** (`invisibility/ForceMotion`: careful, side-on behind the forearms; gather, a low step and a push, then
+lean into the field). Its fighting style got gestures of its own (`FORCE_JAB` and others hand off to the shared
+`STYLE_*` arms), and `pose-audit.py` counts shared arms borrowed that way as shown. **Empathic Mimicry followed**
+(`mimicry/MimicMotion`: from the heart, opened toward them half a beat late), **then Vibe** (`vibe/VibeMotion`: the
+hand feels it out until the tear catches and pulls the body; wound, pulled apart, knocked back), **then Telepathy**
+(`telepathy/TeleMotion`: in the head, nearly still; the chin drops to reach, the head fixes, then only the breath),
+**then Space-Time** (`time/TimeMotion`: in the hands, exact; turned slowly against the gesture, stopped dead, held
+still) **and Geokinesis** (`phasing/GeoMotion`: rooted, the strike rising from planted feet; the rig turns the torso,
+the renderer only lowers the body).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **146 gestures bend the body on the rig: Quake's 23, Regeneration's 22, Electrokinesis's 22, Telekinesis's 21,
-  Sonic's 19, Cryokinesis's 18, Superspeed's 11 and Flight's 11;**
+- **237 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
+  Telekinesis's 21, Sonic's 19, Cryokinesis's 18, Invisibility's 16, Vibe's 15, Space-Time's 13, Telepathy's 12,
+  Superspeed's 11, Flight's 11 and Empathic Mimicry's 10;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **100 of the 297 gestures (34%) still move only the arms,** and outside these eight powers none bends the torso or moves
-  the head. Every other power's awakening is still a plain shared pose, and two fighting styles' counters show no
-  gesture at all (Invisibility, Vibe).
+- **46 of the 316 gestures (15%) still move only the arms,** and outside these fourteen powers none bends the torso or moves
+  the head. Every other power's awakening is still a plain shared pose; every fighting style's counter now shows
+  a gesture.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
   casts.
 - **A lot of effort is drawn as trembling** (a sine on the arm) rather than as weight.

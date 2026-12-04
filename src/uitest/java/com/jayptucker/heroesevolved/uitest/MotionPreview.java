@@ -124,7 +124,7 @@ public final class MotionPreview {
         }
         if (set.contains("first")) {
             addFirst("f1-punch-down", ArmPose.QUAKE_PUNCH_DOWN, 12, null, 0, -1, .25F, 1, 2, 4, 8, 11.75F, 13, 14, 16, 19);
-            addFirst("f2-one-hand", ArmPose.ONE_HAND, 12, null, 0, -1, .25F, 1, 2, 4, 8, 11.75F, 13, 14, 16, 19);
+            addFirst("f2-one-hand", ArmPose.TWO_HANDS, 12, null, 0, -1, .25F, 1, 2, 4, 8, 11.75F, 13, 14, 16, 19);
             addFirst("f3-pin-to-fling", ArmPose.KINETIC_PIN, 14, ArmPose.KINETIC_FLING, 5, -1, 2, 4.75F, 5, 5.5F, 6, 7, 10, 18.75F, 20.5F, 23);
         }
         if (!set.contains("moves")) return;

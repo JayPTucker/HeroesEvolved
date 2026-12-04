@@ -65,6 +65,12 @@ borrowed power shown in its own colour:
   forward while the other hand rests at your heart.
 - **Switching:** a hand drawn to the heart, then opened outward; the gold ring is drawn in, and the new power's
   colour opens out.
+- **How your body moves:** you feel first, then echo. Every move starts at your heart, the body drawn in over it, and
+  opens toward the other person a moment later, leaning in to them. Touching and Absorb Pain lean you in; Borrowed
+  Strike draws the hand to your heart and cracks it out like a whip; Calm sinks you a little as you breathe; Sense
+  Powers leaves you still and listening; a Chorus or an Ultimate opens your arms wide to everyone, and its last verse
+  drives both hands out at once. Your awakening hunches you over your heart as everyone's feelings pour in, then throws
+  you open.
 - Threads fade where they pass close to the camera, so a front view or your own first-person view isn't flooded.
 - **Your own skills** (Borrowed Strike, Empathic Surge, Calm, Sense Powers, Overcharge, Absorb Pain) speak the same
   language: a thread from your hand or heart, a heartbeat, and a bloom in the colour of the power or sickness involved

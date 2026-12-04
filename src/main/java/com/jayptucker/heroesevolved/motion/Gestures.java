@@ -28,9 +28,9 @@ public final class Gestures {
             ArmPose.CRYO_WEAVE, ArmPose.CRYO_WHITEOUT, ArmPose.CRYO_SURF, ArmPose.CRYO_LANCE, ArmPose.CRYO_LOOM,
             ArmPose.CRYO_SHELTER, ArmPose.SONIC_SCREAM, ArmPose.SONIC_GATHER, ArmPose.SONIC_DIVE, ArmPose.SONIC_HUM,
             ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BEAM, ArmPose.QUAKE_FLY, ArmPose.QUAKE_RUMBLE, ArmPose.QUAKE_TUNE,
-            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
+            ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.MIMIC_AWAKEN, ArmPose.VIBE_AWAKEN, ArmPose.TELE_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
             ArmPose.VIBE_CHANNEL, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
-            ArmPose.DENSITY_BRACE, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
+            ArmPose.DENSITY_BRACE, ArmPose.EARTH_AWAKEN, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_PUSH,
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
@@ -81,6 +81,25 @@ public final class Gestures {
                     ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_LANCE, ELECTRO_CALL, ELECTRO_CUP, ELECTRO_GROUND,
                     ELECTRO_COIL, ELECTRO_RELEASE, ELECTRO_RIDE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_HAUL,
                     ELECTRO_REEL, ELECTRO_AWAKEN -> com.jayptucker.heroesevolved.electro.ElectroMotion.body(pose, age);
+            case FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_SHIELD, FORCE_PUSH, FORCE_BUILD, FORCE_BUBBLE,
+                    FORCE_CRUSH, FORCE_NOVA, FORCE_AWAKEN, OPTICAL_VEIL, OPTICAL_SPLIT, OPTICAL_DISPERSE ->
+                    com.jayptucker.heroesevolved.invisibility.ForceMotion.body(pose, age);
+            case MIMIC_TOUCH, MIMIC_ABSORB, MIMIC_LASH, MIMIC_ALL, MIMIC_SHIFT, MIMIC_CALM, MIMIC_SENSE, MIMIC_SURGE,
+                    MIMIC_OPEN, MIMIC_AWAKEN -> com.jayptucker.heroesevolved.mimicry.MimicMotion.body(pose, age);
+            case VIBE_PALM, VIBE_CROSS, VIBE_KICK, VIBE_GROUND, VIBE_SIDESTEP, VIBE_HOP, VIBE_STEP, VIBE_READ, VIBE_GUARD,
+                    VIBE_CHANNEL, VIBE_OPEN, VIBE_LANCE, VIBE_LOCK, VIBE_RIFT,
+                    VIBE_AWAKEN -> com.jayptucker.heroesevolved.vibe.VibeMotion.body(pose, age);
+            case TELE_READ, TELE_LISTEN, TELE_MEMORY, TELE_SUGGEST, TELE_PERSUADE, TELE_COMMAND, TELE_NIGHTMARE, TELE_LINK,
+                    TELE_HIVE, TELE_PUPPET, TELE_WEAVE,
+                    TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
+            case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
+                    TIME_CRUSH, TIME_BLINK, TIME_CUT,
+                    TIME_STILL -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
+            case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
+                    EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
+                    EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,
+                    DENSITY_PRESS, DENSITY_CLOSE,
+                    DENSITY_GRASP -> com.jayptucker.heroesevolved.phasing.GeoMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

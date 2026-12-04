@@ -43,7 +43,7 @@ READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEv
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
 READER_DIRS = (JAVA / "client/effects",)
 # Plain shared poses: FirstPersonArmGeometry's general hold is meant for them.
-PLAIN = {"ONE_HAND", "TWO_HANDS", "TWO_HANDS_STRAIN", "ARMS_RAISED", "ARMS_WIDE", "TEMPLE", "GROUND", "SINK"}
+PLAIN = {"TWO_HANDS", "TWO_HANDS_STRAIN", "ARMS_RAISED", "ARMS_WIDE", "TEMPLE", "GROUND"}
 LEGS = re.compile(r"\bset\((?:lead|rear|model\.(?:right|left)Leg|outLeg|bentLeg|rightHanded \? model\.(?:right|left)Leg)"
                   r"|\bstance\(")
 
@@ -90,6 +90,15 @@ def audit():
         for name in re.findall(r"\bArmPose\.([A-Z][A-Z0-9_]+)\b", code(path)):
             if name in known:
                 info[name]["shown"] += 1
+
+    # Shared arms borrowed by a power's own gesture (`case FORCE_JAB -> fighting(model, ArmPose.STYLE_JAB, ...)`) are
+    # shown whenever that gesture is, even if nothing sends the shared one itself any more.
+    for path in POSERS:
+        for found, body in cases(code(path), known):
+            if body.startswith("fighting(") and any(info[n]["shown"] for n in found):
+                for name in re.findall(r"\bArmPose\.([A-Z][A-Z0-9_]+)\b", body):
+                    if name in known and name not in found:
+                        info[name]["shown"] += 1
 
     for path in POSERS:
         text = code(path)

@@ -80,7 +80,8 @@
     "TitleButtonMixin",
     "TitleIconButtonMixin",
     "IllagerCastPoseMixin",
-    "SoundEngineDuckMixin"
+    "SoundEngineDuckMixin",
+    "OnboardingDingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

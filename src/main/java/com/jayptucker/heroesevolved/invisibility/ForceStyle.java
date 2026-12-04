@@ -62,7 +62,7 @@ public final class ForceStyle extends ComboStyle {
             StyleHits.shove(target, aim.scale(.45).add(0, .1, 0));
         }
         show(p, Piece.STYLE_LENS_JAB, fist, end, target != null ? 1 : .6, p);
-        pose(p, rear ? ArmPose.STYLE_CROSS : ArmPose.STYLE_JAB, 8);
+        pose(p, rear ? ArmPose.FORCE_CROSS : ArmPose.FORCE_JAB, 8);
         StyleHits.sound(p, SoundEvents.AMETHYST_BLOCK_HIT, .8F, 1.6F);
     }
 
@@ -81,7 +81,7 @@ public final class ForceStyle extends ComboStyle {
             }
             show(p, Piece.STYLE_SHARDS, fist, target != null ? target.getBoundingBox().getCenter() : stop, 1, p);
         }
-        pose(p, rear ? ArmPose.STYLE_CROSS : ArmPose.STYLE_JAB, 10);
+        pose(p, rear ? ArmPose.FORCE_CROSS : ArmPose.FORCE_JAB, 10);
         StyleHits.sound(p, SoundEvents.AMETHYST_CLUSTER_BREAK, 1, 1.3F);
     }
 
@@ -115,7 +115,7 @@ public final class ForceStyle extends ComboStyle {
             StyleHits.away(target, feet, StyleHits.level(p), .8, .35);
         }
         show(p, Piece.STYLE_FIELD_SLAM, feet, feet, SLAM_RADIUS, null);
-        pose(p, ArmPose.STYLE_GROUND, 14);
+        pose(p, ArmPose.FORCE_GROUND, 14);
         StyleHits.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .7F);
     }
 
@@ -126,12 +126,12 @@ public final class ForceStyle extends ComboStyle {
             // A pane under the feet throws the body up and over, backward.
             StyleMotion.dash(p, direction.scale(.55), 1.0, 1, 12, true, false);
             show(p, Piece.STYLE_BOUNCE, from, from.add(direction), 1, null);
-            pose(p, ArmPose.FIRE_FLIP, 13);
+            pose(p, ArmPose.FORCE_FLIP, 13);
             StyleHits.sound(p, SoundEvents.SLIME_JUMP, .8F, 1.4F);
         } else {
             StyleMotion.dash(p, direction.scale(1.1), .1, 4, 6, false, false);
             show(p, Piece.STYLE_LENS_SLIDE, from, from.add(direction.scale(4.5)), 1, p);
-            pose(p, ArmPose.STYLE_SIDESTEP, 10);
+            pose(p, ArmPose.FORCE_SIDESTEP, 10);
             StyleHits.sound(p, SoundEvents.AMETHYST_BLOCK_STEP, 1, 1.4F);
         }
     }
@@ -140,6 +140,8 @@ public final class ForceStyle extends ComboStyle {
     protected void onCounter(ServerPlayer p, Fighter f, DamageSource source) {
         show(p, Piece.FORCE_SHIELD, p.getEyePosition(), p.getEyePosition().add(p.getLookAngle()), 1, p);
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 0, false, false, true));
+        // Seen taking it: the forearms come up behind the lens, side-on, as the pressure is stored.
+        pose(p, ArmPose.FORCE_SHIELD, 8);
         StyleHits.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1, .9F);
         say(p, "force.heroesevolved.pressure");
     }

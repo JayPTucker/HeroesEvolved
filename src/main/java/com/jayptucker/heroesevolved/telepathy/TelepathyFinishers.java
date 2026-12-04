@@ -48,7 +48,7 @@ public final class TelepathyFinishers {
             ServerPlayer p = run.player;
             LivingEntity foe = run.target;
             Takedowns.show(run.level(), Piece.FINISH_PRESSURE, p.getEyePosition(), foe.getEyePosition(), foe.getBbHeight(), foe, p.getId());
-            ArmPosePayload.show(p, ArmPose.TEMPLE, PRESSURE_TICKS - 6);
+            ArmPosePayload.show(p, ArmPose.TELE_READ, PRESSURE_TICKS - 6);
             Takedowns.sound(run, foe.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, .5F);
         }
 

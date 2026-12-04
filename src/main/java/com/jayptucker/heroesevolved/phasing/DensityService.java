@@ -497,7 +497,7 @@ public final class DensityService {
         p.teleportTo(p.serverLevel(), to.x, to.y, to.z, p.getYRot(), p.getXRot());
         p.setDeltaMovement(Vec3.ZERO); p.hurtMarked = true;
         p.connection.send(new ClientboundSetEntityMotionPacket(p));
-        ArmPosePayload.show(p, ArmPose.SINK, 14);
+        ArmPosePayload.show(p, ArmPose.EARTH_SINK, 14);
         p.displayClientMessage(Component.translatable("density.heroesevolved.tunnel_up").withStyle(ChatFormatting.GOLD), true);
         DensityGeometry.show(p.serverLevel(), Piece.EARTH_TUNNEL, from, from.subtract(0, 1, 0), 1, null);
         p.serverLevel().playSound(null, BlockPos.containing(from), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1, 0.4F);
@@ -673,7 +673,7 @@ public final class DensityService {
     public static void awaken(ServerPlayer player) {
         State s = state(player);
         s.root = 1;
-        ArmPosePayload.show(player, ArmPose.EARTH_STANCE, 20);
+        ArmPosePayload.show(player, ArmPose.EARTH_AWAKEN, 30);
         player.displayClientMessage(Component.translatable("phasing.heroesevolved.awakened").withStyle(ChatFormatting.GRAY), false);
     }
 

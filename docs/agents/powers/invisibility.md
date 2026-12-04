@@ -4,6 +4,31 @@ Fade and the force-field kit (`invisibility/`, `ForceArt`). What the player sees
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`invisibility/ForceMotion`** bends all 15 gestures. Careful, as if the shield could break: side-on behind the
+  forearms, chin tucked, weight on the back foot (`GUARD`, which every fighting move returns to). Every strong move is
+  the same three beats: gathered in behind the arms, a low step and a push with the hips behind it (`Ease.DRIVE`),
+  then leaning into the field as if it pushes back (`strained(...)`: a fold-and-tilt tremble faded in with
+  `Beats.settled`, growing as the field closes). Three families: the lens in a fight (jab, cross, a palm to the floor,
+  the slide, the bounce), fields (shield, push, build, bubble, crush, nova, the awakening) and light (veil, split,
+  disperse), where the body draws in small to be overlooked instead.
+- **The fighting style has its own gestures now:** `FORCE_JAB`, `FORCE_CROSS` and `FORCE_SIDESTEP` throw the shared
+  `STYLE_*` arms (one `fighting(...)` hand-off in `PowerArmPoses`, a mapping at the top of
+  `FirstPersonArmGeometry.pose`) with this body; `FORCE_GROUND` (Field Slam) has its own arms, one palm on the floor
+  and the other forearm up across the chest; `FORCE_FLIP` (Bounce) is the renderer's backflip spin with
+  `FIRE_FLIP`'s arms and a tight tuck of its own. Nothing sends `STYLE_JAB` itself any more, so `pose-audit.py` now
+  counts shared arms borrowed through `fighting(...)` as shown.
+- **The counter shows a gesture:** storing Pressure raises `FORCE_SHIELD` for 8 ticks (it showed nothing before).
+- **Timings are the server's:** the push is drawn by `DRAWN` and driven out by `PUSHED`; the nova gathers by
+  `GATHERED` and is flung on `ForceFieldService.NOVA_WINDUP` (`FLUNG`), when the server lets it go.
+- **The awakening is `FORCE_AWAKEN`** (it was the shared `ARMS_WIDE`, which left a sliver at the edge of the view):
+  folded small behind crossed forearms, shaking harder until `ForceMotion.AWAKENED` (40, the intro's charge), then
+  thrown open, low and wide, and held. The intro's release shows the same held gesture. In first person the hands stay
+  under the bottom edge the whole way, as Cryokinesis's do.
+- **Crouch with the feet, never a negative `lift`:** a lowered stance is wider feet (the rig drops the hips by what the
+  stance needs); `lift(-x)` would sink the feet into the floor.
+
 ## Reusable patterns from the Invisibility rework
 
 Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became a force-field kit in November

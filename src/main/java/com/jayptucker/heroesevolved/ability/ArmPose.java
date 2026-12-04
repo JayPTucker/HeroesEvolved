@@ -7,8 +7,6 @@ package com.jayptucker.heroesevolved.ability;
  * says which parts each gesture moves, and fails with {@code --check} on one that is never shown.
  */
 public enum ArmPose {
-    /** The main arm thrust out toward where the player is looking. */
-    ONE_HAND,
     /** Both arms out, palms forward, toward where the player is looking. */
     TWO_HANDS,
     /** Both arms out and trembling with the strain of a sustained power. */
@@ -28,7 +26,7 @@ public enum ArmPose {
     /** A sharp open-handed release of stored force. */
     KINETIC_RELEASE,
     /** Arms held out and down at the sides as the body sinks into the ground. */
-    SINK,
+    EARTH_SINK,
     /** A gathered elbow, snapping wrist and drawn-back recovery. */
     FIRE_LASH,
     /** Cupped palms slowly feeding a fire core. */
@@ -197,7 +195,7 @@ public enum ArmPose {
      *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
      *  raised to lift something unseen (lift). */
     STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
-    STYLE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
+    VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
     /** Finishers. Dragon Coil's landing: dropped into a low horse stance, the rear palm thrust out at the foe, the lead
      *  fist drawn back to the hip. */
     FINISH_DRAGON,
@@ -287,5 +285,30 @@ public enum ArmPose {
     CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_AWAKEN,
     /** Electrokinesis (electro/ElectroMotion): her awakening, hunched round her fists while the current climbs, then
      *  thrown up at the sky as the lightning answers. */
-    ELECTRO_AWAKEN
+    ELECTRO_AWAKEN,
+    /** Invisibility's force fields (invisibility/ForceMotion): the shared jab, cross and sidestep with their own body, a
+     *  palm to the floor on one knee, the Bounce (the firebender's backflip arms with their own tuck), and the
+     *  awakening: sheltered behind crossed forearms, then thrown open. */
+    FORCE_JAB, FORCE_CROSS, FORCE_GROUND, FORCE_SIDESTEP, FORCE_FLIP, FORCE_AWAKEN,
+    /** Empathic Mimicry (mimicry/MimicMotion). Open: both hands at the heart, then opened wide to everyone (a Chorus,
+     *  the Ultimates). All: both hands clasped at the heart, then driven out at the foes together (a Chorus's last
+     *  verse). Awaken: hunched over the heart as everyone's feelings pour in, then thrown open half a beat late. */
+    MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN,
+    /** Vibe (vibe/VibeMotion). Kick: Breach Kick, the firebender's kick arms and turn with its own lean. Sidestep: the
+     *  shared sidestep's arms with its own duck. Awaken: wound round the middle with a hand out, feeling for the
+     *  frequency, then the tear pulled apart and the body knocked back with one arm still on its edge. (Its seam on
+     *  the ground, VIBE_GROUND, sits with the style poses: it was the shared STYLE_GROUND, which only Vibe showed.) */
+    VIBE_KICK, VIBE_SIDESTEP, VIBE_AWAKEN,
+    /** Telepathy (telepathy/TeleMotion): its awakening, fingers at both temples as every mind near floods in, folding
+     *  and shaking, then the head thrown back and the arms flung open as it breaks through. */
+    TELE_AWAKEN,
+    /** Space-Time (time/TimeMotion): a hand reached at a point in space whose fingers close on it (Singularity); folded
+     *  in for a step through space (Blink, the group fold); the blade's return across the body (the stopped finisher's
+     *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Still World, Between
+     *  Seconds). */
+    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL,
+    /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
+     *  down from overhead (the shared hammer's arms); and its awakening, sinking into the ground with the palms pressed
+     *  toward it until the earth comes up and the body rises with it. */
+    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN
 }

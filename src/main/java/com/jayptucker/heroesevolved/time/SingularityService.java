@@ -93,7 +93,7 @@ public final class SingularityService {
         ServerLevel level = hole.level;
         level.playSound(null, center.x, center.y, center.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.9F, 0.5F);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.PLAYERS, 1.2F, 0.5F);
-        ArmPosePayload.show(player, ArmPose.ONE_HAND, 14);
+        ArmPosePayload.show(player, ArmPose.TIME_CRUSH, 20);
         return true;
     }
 

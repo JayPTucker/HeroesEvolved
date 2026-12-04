@@ -81,6 +81,13 @@ A blast that goes off inside a bubble is held in if the bubble is strong enough.
 
 With an empty hand you fight in the Force Palm style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#force-palm-invisibility)): jabs through a knuckle lens, a Force Burst fan, a Field Slam dome, a Shield Slide behind a pane, a trampoline Bounce, and stored Pressure released as shards. While you are invisible, the lens is all an enemy sees of the blow.
 
+Your whole body moves carefully, as if the shield could break: side-on behind your forearms with your chin tucked.
+Strong moves gather in behind your arms, step low and push with your hips, then lean into the field as if it pushes
+back; crushing a bubble or gathering a nova makes you tremble harder as it builds. Fading draws you in small, a
+mirror copy steps you aside, and dispersing throws you open. Taking a blow to store Pressure raises your forearms
+behind the lens. Your awakening folds you small behind crossed forearms, shaking, until the field bursts out and
+throws your arms open.
+
 ## Exposure and counterplay
 
 Fade keeps the Exposure system. Movement adds Exposure, sprinting much more than walking, and less as you

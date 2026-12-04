@@ -100,7 +100,7 @@ public record ArmPosePayload(
 
     /** Drops any pose at once, e.g. when a held power is released. */
     public static void clear(ServerPlayer player) {
-        show(player, ArmPose.ONE_HAND, 0);
+        show(player, ArmPose.TWO_HANDS, 0);
     }
 
     /** Ends one gesture without dropping a newer pose started by a different action. */

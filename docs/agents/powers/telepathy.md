@@ -4,6 +4,25 @@ The tree and the Simple Voice Chat integration (`telepathy/`, `TelepathyArt`, `M
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`telepathy/TeleMotion`** bends all 12 gestures. In the head, nearly still, with very small, exact movements: the
+  chin drops and the eyes close as they reach for a mind, then the head lifts and fixes on it (`FIXED`), and after that
+  nothing moves but a slow breath (`BREATH`, 40 ticks, faded in with `Beats.settled`). Never a step: pressing on a mind
+  is a lean of an inch. Families: reaching into a mind (read, listen, memory), pressing on it (suggest, persuade,
+  command, nightmare), holding minds (link, hive, puppet, weave: the chest opens, the head stays still) and the
+  awakening.
+- **The arms read the same constants:** every `smooth(age / n)` in `PowerArmPoses.telepathy` and the TELE cases of
+  `FirstPersonArmGeometry` became `move(age, from, to, Ease)` on `TeleMotion`'s beats, so the hands and the body land
+  together.
+- **The plain temple became its own:** `TEMPLE` (shared with Space-Time and Shapeshifting) was shown by Pressure, two
+  Ultimates and Puppet's release; they now show `TELE_READ`.
+- **The awakening is `TELE_AWAKEN`** (it was the shared `TEMPLE`, then `ARMS_WIDE` on the release): fingers at both
+  temples, folding under every mind near and shaking harder until `TeleMotion.AWAKENED` (60, the intro's charge, which
+  the `Spec` reads), then the head thrown back and the arms flung open low and wide, held. `releaseTelepathy` shows the
+  same held gesture, so it keeps its age. In first person the hands rise past the top corners and are flung out of the
+  bottom (Sonic's awakening's path, no sliver).
+
 ## Reusable patterns from the Telepathy rework
 
 Telepathy's tree (`telepathy/TelepathySkills`, art in `client/effects/setpiece/TelepathyArt`) was reworked in November
