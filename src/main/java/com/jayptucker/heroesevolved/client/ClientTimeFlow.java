@@ -38,31 +38,43 @@ public final class ClientTimeFlow {
     private static double weather, weatherStep = 1, rainDue;
     private static final Map<Integer, Double> FUSES = new HashMap<>();
     /**
-     * A scene's own slowed time, which no server field carries (the Last Day's film: Peter holding the blast back). It
-     * reads like any field here, so the ground lifts, dust hangs and particles crawl as they do round a time traveller;
-     * it lapses unless the scene renews it.
+     * A scene's own slowed time, which no server field carries (the Last Day's film: Peter holding the blast back in the
+     * street, and the hall watching through the breach). Each reads like any field here, so the ground lifts, dust hangs,
+     * particles crawl and creatures move as they do round a time traveller; each lapses unless the scene renews it.
      */
-    private static Vec3 sceneCenter;
-    private static float sceneRadius;
-    private static int sceneInterval;
-    private static long sceneUntil = -1000;
+    private record Scene(Vec3 center, float radius, int interval, long until) {}
+    private static final Map<Integer, Scene> SCENES = new HashMap<>();
 
     private ClientTimeFlow() {}
 
-    /** Slows time round {@code center} for the next few ticks, as a field of {@code radius} running 1 tick in {@code interval}. */
-    public static void scene(Vec3 center, float radius, int interval) {
+    /**
+     * Slows time round {@code center} for the next few ticks, as a field of {@code radius} running 1 tick in
+     * {@code interval}. A scene with several (the street and the hall) gives each its own {@code key}.
+     */
+    public static void scene(int key, Vec3 center, float radius, int interval) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
-        sceneCenter = center;
-        sceneRadius = radius;
-        sceneInterval = Math.max(1, interval);
-        sceneUntil = level.getGameTime() + 3;
+        SCENES.put(key, new Scene(center, radius, Math.max(1, interval), level.getGameTime() + 3));
     }
 
-    /** Where a scene's slowed time is centred, or null while there is none. */
-    public static Vec3 scene() {
+    /** Where each live scene's slowed time is centred, by key (empty while there is none). */
+    public static Map<Integer, Vec3> scenes() {
         var level = Minecraft.getInstance().level;
-        return level != null && sceneCenter != null && level.getGameTime() <= sceneUntil ? sceneCenter : null;
+        if (level == null || SCENES.isEmpty()) return Map.of();
+        Map<Integer, Vec3> live = new HashMap<>();
+        SCENES.forEach((key, scene) -> { if (level.getGameTime() <= scene.until()) live.put(key, scene.center()); });
+        return live;
+    }
+
+    /** The world's rate at a point from scenes alone (what no server packet slows): 1, or 1/n inside one. */
+    public static float sceneRate(double x, double y, double z) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || SCENES.isEmpty()) return 1;
+        float rate = 1;
+        for (Scene scene : SCENES.values())
+            if (level.getGameTime() <= scene.until() && scene.center().distanceToSqr(x, y, z) <= scene.radius() * scene.radius())
+                rate = Math.min(rate, 1F / scene.interval());
+        return rate;
     }
 
     public static void accept(TimeFlowPayload payload) {
@@ -75,16 +87,14 @@ public final class ClientTimeFlow {
     }
 
     /** Is time bent anywhere this client knows of? */
-    public static boolean active() { return !fields.isEmpty() || scene() != null; }
+    public static boolean active() { return !fields.isEmpty() || !scenes().isEmpty(); }
 
     /** The world's rate at a point: 1 normal, 1/n slowed, 0 stopped. */
     public static float rate(double x, double y, double z) {
-        Vec3 scene = scene();
-        if (fields.isEmpty() && scene == null) return 1;
+        float rate = sceneRate(x, y, z);
+        if (fields.isEmpty()) return rate;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return 1;
-        float rate = 1;
-        if (scene != null && scene.distanceToSqr(x, y, z) <= sceneRadius * sceneRadius) rate = 1F / sceneInterval;
         for (TimeFlowPayload.Field field : fields) {
             if (!everywhere) {
                 if (!field.dimension().equals(level.dimension().location())) continue;
@@ -134,8 +144,9 @@ public final class ClientTimeFlow {
         Minecraft mc = Minecraft.getInstance();
         if (world != mc.level) {
             world = mc.level;
-            fields = List.of(); MOVERS.clear(); FUSES.clear(); sceneCenter = null;
+            fields = List.of(); MOVERS.clear(); FUSES.clear(); SCENES.clear();
         }
+        if (world != null && !SCENES.isEmpty()) SCENES.values().removeIf(scene -> world.getGameTime() > scene.until() + 40);
         if (world == null || mc.isPaused()) return;
         if (!fields.isEmpty() && Math.abs(world.getGameTime() - received) > STALE) { fields = List.of(); MOVERS.clear(); }
         var camera = mc.gameRenderer.getMainCamera().getPosition();
@@ -160,6 +171,6 @@ public final class ClientTimeFlow {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null; sceneCenter = null;
+        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null; SCENES.clear();
     }
 }

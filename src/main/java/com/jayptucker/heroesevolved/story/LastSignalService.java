@@ -25,7 +25,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -60,11 +60,11 @@ public final class LastSignalService {
     private LastSignalService() {}
 
     private static final class Sleeper {
-        final Villager villager;
+        final CivilianEntity villager;
         UUID guide;
         boolean safe;
 
-        Sleeper(Villager villager) {
+        Sleeper(CivilianEntity villager) {
             this.villager = villager;
         }
     }
@@ -360,7 +360,7 @@ public final class LastSignalService {
         if (!run.sleepers.isEmpty()) return;
         List<BlockPos> pods = run.site.all("pod");
         for (int i = 0; i < NAMES.size(); i++) {
-            Villager villager = sleeper(run.site.level(), pods.get(i), NAMES.get(i), ACTOR);
+            CivilianEntity villager = sleeper(run.site.level(), pods.get(i), NAMES.get(i), ACTOR);
             run.sleepers.add(new Sleeper(villager));
             run.site.level().addFreshEntity(villager);
         }
@@ -372,7 +372,7 @@ public final class LastSignalService {
     }
 
     private static void guide(Expedition run, Sleeper sleeper) {
-        Villager villager = sleeper.villager;
+        CivilianEntity villager = sleeper.villager;
         if (sleeper.safe || !villager.isAlive()) return;
         Vec3 extraction = Vec3.atBottomCenterOf(run.site.at("extract"));
         if (villager.distanceToSqr(extraction) <= 9) {
@@ -411,7 +411,8 @@ public final class LastSignalService {
             if ((data.infirmary & bit) != 0 || !home.isPositionEntityTicking(pos)
                     || !home.isEmptyBlock(pos) || !home.isEmptyBlock(pos.above())) continue;
             String tag = AT_HOME + i;
-            boolean placed = !home.getEntitiesOfClass(Villager.class, new AABB(pos).inflate(6),
+            // A villager stood for them in worlds from before Odessa's people were people: either counts.
+            boolean placed = !home.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(pos).inflate(6),
                     villager -> villager.getTags().contains(tag)).isEmpty();
             if (placed || home.addFreshEntity(sleeper(home, pos, NAMES.get(i), tag))) {
                 data.infirmary |= bit;
@@ -420,16 +421,15 @@ public final class LastSignalService {
         }
     }
 
-    private static Villager sleeper(ServerLevel level, BlockPos pos, String name, String tag) {
-        Villager villager = com.jayptucker.heroesevolved.village.Villagers.actor(level);
-        villager.setPos(Vec3.atBottomCenterOf(pos));
-        villager.setCustomName(Component.literal(name));
-        villager.setCustomNameVisible(true);
-        villager.setPersistenceRequired();
-        villager.setInvulnerable(true);
-        villager.setNoAi(true);
-        villager.addTag(tag);
-        return villager;
+    /** Mara or Ivo: people, as the avenue at 6:14 draws them (the same looks). */
+    private static CivilianEntity sleeper(ServerLevel level, BlockPos pos, String name, String tag) {
+        CivilianEntity person = CivilianEntity.create(level, name.equals("Mara") ? 3 : 14);
+        person.setPos(Vec3.atBottomCenterOf(pos));
+        person.setCustomName(Component.literal(name));
+        person.setCustomNameVisible(true);
+        person.setNoAi(true);
+        person.addTag(tag);
+        return person;
     }
 
     @SubscribeEvent public static void oldActor(EntityJoinLevelEvent event) {

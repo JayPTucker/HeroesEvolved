@@ -124,6 +124,12 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.story.actor.StoryActorEntity::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build(id.toString()));
 
+    /** Odessa's people (story/actor/CivilianEntity): the crowd, the trapped, the sheltered and the sleepers in the pods. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.story.actor.CivilianEntity>> CIVILIAN =
+            ENTITY_TYPES.register("civilian", id -> EntityType.Builder.<com.jayptucker.heroesevolved.story.actor.CivilianEntity>of(
+                    com.jayptucker.heroesevolved.story.actor.CivilianEntity::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).eyeHeight(1.62F).noSummon().clientTrackingRange(10).updateInterval(2).build(id.toString()));
+
     /** The EMP grenade in flight (weapons/EmpGrenade): thrown, stuck where it lands, then a pulse. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown>> EMP_GRENADE =
             ENTITY_TYPES.register("emp_grenade", id -> EntityType.Builder.<com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown>of(
@@ -149,6 +155,7 @@ public final class ModEntities {
         event.put(SYLAR.get(), com.jayptucker.heroesevolved.story.sylar.SylarEntity.createAttributes().build());
         event.put(COMPANY_AGENT.get(), com.jayptucker.heroesevolved.company.CompanyAgentEntity.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());
+        event.put(CIVILIAN.get(), com.jayptucker.heroesevolved.story.actor.CivilianEntity.createAttributes().build());
         event.put(SHAPE_DECOY.get(), com.jayptucker.heroesevolved.shapeshift.ShapeDecoy.createAttributes().build());
     }
 }

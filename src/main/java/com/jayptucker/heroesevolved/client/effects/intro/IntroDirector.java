@@ -113,7 +113,8 @@ public final class IntroDirector {
                 clear();
                 TimeIntroCaption.clear();
                 TimeIntroCaption.clearHint();
-                TimeIntroCaption.showKey("intro.heroesevolved.prologue_wake");
+                // Waking from the nap: the one line that says where you are and what to do (the thread leads the way).
+                instruct("prologue_wake", -1);
             }
             case TimeIntroPayload.PROLOGUE_EVENING -> {
                 clear();
@@ -139,11 +140,8 @@ public final class IntroDirector {
                 if (hum == null) hum = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.1F, 0.6F));
                 // The screams heard while knocked out by the wave come from the panic recordings: read them now.
                 PanicSounds.preload();
-                // First just the light; what to do comes after the wave.
-                if (fresh) {
-                    TimeIntroCaption.showKey("intro.heroesevolved.prologue_light", true);
-                    TimeIntroCaption.clearHint();
-                }
+                // First just the light; what to do comes after the wave. Nothing to read: the rumble says it.
+                if (fresh) TimeIntroCaption.clearHint();
             }
             case TimeIntroPayload.PROLOGUE_SIRENS -> {
                 if (siren == null) siren = sirens();
@@ -197,7 +195,9 @@ public final class IntroDirector {
             case TimeIntroPayload.PROLOGUE_LIFT -> instruct("prologue_carry", -1);
             case TimeIntroPayload.PROLOGUE_CARRYING -> instruct("prologue_carrying", -1);
             case TimeIntroPayload.PROLOGUE_GO -> { if (!IntroScene.underground) instruct("prologue_run", -1); }
-            case TimeIntroPayload.PROLOGUE_LOBBY -> instruct("prologue_lobby", -1);
+            // The waking line already says to go: the lobby's own line is the ready button, once there.
+            case TimeIntroPayload.PROLOGUE_LOBBY -> { }
+            case TimeIntroPayload.PROLOGUE_MARKET -> instruct("prologue_market", -1);
             case TimeIntroPayload.PROLOGUE_OUTSIDE -> instruct("prologue_outside", -1);
             case TimeIntroPayload.PROLOGUE_GUYNORMAN -> instruct("prologue_guynorman", -1);
             case TimeIntroPayload.PROLOGUE_FAMILY -> instruct("prologue_family", -1);
@@ -209,6 +209,7 @@ public final class IntroDirector {
             case TimeIntroPayload.PROLOGUE_RESCUE -> IntroScene.rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.decode(players, 0);
             case TimeIntroPayload.PROLOGUE_FINALE -> {
                 IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decode(players, 0);
+                LastDayCinematic.silent = true;
                 TimeIntroCaption.clearHint();
                 // Everything else stops, screaming and explosions included, and stays out for the whole film
                 // (LastDayCinematic.hush): just the song, fading in as the music after the wave fades away under it.
@@ -267,6 +268,7 @@ public final class IntroDirector {
 
     private static void clear() {
         prologueBlastHeard = false;
+        LastDayCinematic.silent = false;
         stop(siren); stop(hum); stop(roar); stop(blast);
         siren = null;
         hum = roar = blast = null;
@@ -363,6 +365,12 @@ public final class IntroDirector {
         atmosphere(event);
         event.setFarPlaneDistance(Math.min(BlastRenderer.fogEnd, event.getFarPlaneDistance()));
         event.setNearPlaneDistance(Math.min(BlastRenderer.fogStart, event.getFarPlaneDistance() * 0.55F));
+        // The film's shot from high over the city looks down through hundreds of blocks of air, further than the render
+        // distance the fog normally ends at: its haze is pushed past the ground, or the streets under the blast are lost.
+        if (LastDayCinematic.aerial()) {
+            event.setFarPlaneDistance(BlastRenderer.fogEnd);
+            event.setNearPlaneDistance(BlastRenderer.fogStart);
+        }
         event.setCanceled(true);
     }
 

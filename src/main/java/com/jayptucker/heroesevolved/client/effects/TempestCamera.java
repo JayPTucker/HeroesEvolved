@@ -89,6 +89,18 @@ public final class TempestCamera {
                 (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
     }
 
+    /** Whether this frame's view is one of ours, set as the camera is placed ({@code TornadoCameraMixin}). */
+    private static boolean placed;
+
+    public static void placed(boolean ours) { placed = ours; }
+
+    /**
+     * Whether this frame's view is one of ours: the world's drawn sections are then centred on the camera, not on you
+     * ({@code CameraSectionsMixin}), so a shot far from where you stand (the Last Day's film at ground zero, two hundred
+     * blocks from the hall) has the city round it drawn.
+     */
+    public static boolean placed() { return placed; }
+
     /** True while the view is pulled back from you for a Cyclone or Tempest of your own (for previews and tests). */
     public static boolean watching() { return spot != null && homing < 0; }
 

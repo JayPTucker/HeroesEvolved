@@ -12,14 +12,11 @@ import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
 import com.jayptucker.heroesevolved.vibe.BreachSnapshot;
 import com.jayptucker.heroesevolved.vibe.VibeGeometry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -146,14 +143,10 @@ final class LastDayBreach {
     // The cinematic
     // ------------------------------------------------------------------
 
-    /**
-     * The last of them is through: the cinematic starts at light tick {@code t}, with the shop window it'll look into up
-     * the avenue (found in the city now, before anything else breaks).
-     */
+    /** The last of them is through: the cinematic starts at light tick {@code t}. */
     void finale(ServerLevel city, int t, List<ServerPlayer> members) {
         if (finale.on() || !rescue.on()) return;
-        Vec3[] window = window(city);
-        finale = new Finale(t, rescue.entry(), rescue.exit(), window[0], window[1]);
+        finale = new Finale(t, rescue.entry(), rescue.exit());
         holdAt.clear();
         Vec3 mouth = LastDayFinale.mouth(finale.exit());
         int i = 0;
@@ -237,40 +230,6 @@ final class LastDayBreach {
         if (c == Finale.THROWN + 20) for (ServerPlayer p : members) ScreenTintPayload.send(p, 0xB0000000, Finale.BLACK - c + 10, ScreenTintPayload.Style.EDGE);
         if (c == Finale.BLACK) for (ServerPlayer p : members) ScreenTintPayload.send(p, 0xFF000000, 600, ScreenTintPayload.Style.HOLD);
         return c >= Finale.LENGTH;
-    }
-
-    /**
-     * A shop window up the avenue between the crash and the market, its glass at head height and room behind it for two
-     * people: on the west side, or the east, nearest the middle of that stretch. Returns {the glass's centre, which way it
-     * faces out}; a fallback on the west sidewalk if there's none.
-     */
-    static Vec3[] window(ServerLevel city) {
-        Vec3[] best = null;
-        double bestScore = Double.MAX_VALUE;
-        int y = CityGrid.STREET_Y + 2;
-        for (int z = 33; z <= 41; z++)
-            for (int side : new int[] {-1, 1}) {
-                // From the middle of the road out to the first thing in the way: a window, or the wall (no use).
-                for (int x0 = 0; x0 < 12; x0++) {
-                    int x = side < 0 ? 1 - x0 : 8 + x0;
-                    BlockPos glass = new BlockPos(x, y, z);
-                    BlockState state = city.getBlockState(glass);
-                    if (state.isAir()) continue;
-                    if (!(state.getBlock() instanceof IronBarsBlock) && !state.is(net.minecraft.tags.BlockTags.IMPERMEABLE)) break;
-                    // Street air in front of it, and air for two people behind it.
-                    BlockPos front = glass.relative(side < 0 ? Direction.EAST : Direction.WEST);
-                    BlockPos back = glass.relative(side < 0 ? Direction.WEST : Direction.EAST);
-                    if (!city.getBlockState(front).isAir() || !city.getBlockState(back).isAir() || !city.getBlockState(back.below()).isAir()
-                            || !city.getBlockState(back.north()).isAir() && !city.getBlockState(back.south()).isAir()) break;
-                    double score = Math.abs(z - 36);
-                    if (score < bestScore) {
-                        bestScore = score;
-                        best = new Vec3[] {Vec3.atCenterOf(glass), new Vec3(side < 0 ? 1 : -1, 0, 0)};
-                    }
-                    break;
-                }
-            }
-        return best != null ? best : new Vec3[] {new Vec3(-2.5, CityGrid.STREET_Y + 2.5, 35.5), new Vec3(1, 0, 0)};
     }
 
     /**

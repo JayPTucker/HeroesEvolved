@@ -76,9 +76,10 @@ public final class StoryActorEntity extends PathfinderMob {
          * blast; STAND_UP is him getting up off the knee, spent; STAGGER is him stumbling for the breach, one hand out;
          * IMPALED is the blade going in; LIMP is him hanging off it. STAB is Sylar's thrust and SWORD_LIFT him lifting Peter
          * on the sword. RUN is running; PULLED_BACK and SCREAM are Claire straining toward the breach in Noah's arms,
-         * RESTRAIN is Noah holding her.
+         * RESTRAIN is Noah holding her. SURGE is Ted's last six seconds in the film: up off his knees, staggering open,
+         * folded round the light, and thrown open as he goes.
          */
-        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN
+        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN, SURGE
     }
 
     private Vec3 walkTarget;

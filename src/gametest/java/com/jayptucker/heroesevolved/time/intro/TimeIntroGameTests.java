@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -139,7 +139,7 @@ public final class TimeIntroGameTests {
             // Distant forced chunks become entity-ticking asynchronously; verify the actual
             // audience once loaded, rather than assuming every chunk completes within twelve ticks.
             helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
-                    city.getEntities(EntityType.VILLAGER, TimeIntroService::isCurrentCrowd).size() == TimeIntroService.CROWD_SIZE,
+                    city.getEntities(com.jayptucker.heroesevolved.registry.ModEntities.CIVILIAN.get(), TimeIntroService::isCurrentCrowd).size() == TimeIntroService.CROWD_SIZE,
                     "Scene must load the whole crowd on the streets"))
                     .thenExecute(() -> crowdReady[0] = true);
             // The twist: the vision's own time traveler (the owner's double, with their name) comes for Peter, and takes him.
@@ -212,7 +212,7 @@ public final class TimeIntroGameTests {
                     helper.assertTrue(city.getForcedChunks().isEmpty(), "Scene chunk tickets must be released");
                     helper.assertTrue(crowdReady[0], "The full crowd must have loaded during the scene");
                     helper.assertTrue(froze[0], "Time must have stopped for the owner before the wave reached them");
-                    helper.assertTrue(city.getEntities(EntityType.VILLAGER, villager -> true).isEmpty(), "Crowd must be removed");
+                    helper.assertTrue(city.getEntities(com.jayptucker.heroesevolved.registry.ModEntities.CIVILIAN.get(), civilian -> true).isEmpty(), "Crowd must be removed");
                     helper.assertTrue(city.getEntities(com.jayptucker.heroesevolved.registry.ModEntities.STORY_ACTOR.get(), actor -> true).isEmpty(),
                             "Peter and Ted must be removed");
                     PlayerAbilityService.removeAssignedAbility(owner);
@@ -234,7 +234,7 @@ public final class TimeIntroGameTests {
     @GameTest(template = "rewind_empty", batch = "TimeIntroGameTests.cityDetailsAndEscapeTiming")
     public static void cityDetailsAndEscapeTiming(GameTestHelper helper) {
         ServerLevel city = helper.getLevel().getServer().getLevel(TimeIntroService.DIMENSION);
-        Villager stale = EntityType.VILLAGER.create(city);
+        CivilianEntity stale = CivilianEntity.create(city, 0);
         stale.addTag("heroesevolved_time_intro_crowd");
         stale.moveTo(4, 64, 70, 0, 0);
         helper.assertTrue(!city.addFreshEntity(stale), "Saved crowd from an interrupted scene must not respawn");

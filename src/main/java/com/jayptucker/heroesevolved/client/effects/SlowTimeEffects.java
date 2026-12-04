@@ -168,16 +168,15 @@ public final class SlowTimeEffects {
             GREETED.add(field.owner());
             lift(owner.position(), detail);
         }
-        Vec3 scene = ClientTimeFlow.scene();
-        if (scene != null) {
-            owners.add(SCENE);
-            if (GREETED.add(SCENE)) lift(scene, detail);
-        }
+        ClientTimeFlow.scenes().forEach((key, scene) -> {
+            owners.add(SCENE - key);
+            if (GREETED.add(SCENE - key)) lift(scene, detail);
+        });
         GREETED.retainAll(owners);
     }
 
-    /** Stands in for a scene's field among the owners greeted. */
-    private static final int SCENE = Integer.MIN_VALUE;
+    /** Stands in for a scene's fields among the owners greeted (one below it per scene key). */
+    private static final int SCENE = Integer.MIN_VALUE + 64;
 
     /** Chips of the ground burst up round {@code feet} and hang there. */
     private static void lift(Vec3 feet, int detail) {

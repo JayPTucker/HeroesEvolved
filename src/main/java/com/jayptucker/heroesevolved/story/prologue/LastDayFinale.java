@@ -176,26 +176,46 @@ public final class LastDayFinale {
 
     /**
      * The last of them is through the breach: about a minute, most of it in slowed time. In the hall Claire runs at the
-     * breach and Noah holds her back; Ted goes off; Peter, on one knee in the street, holds the blast back with both hands
-     * while time crawls round him; the front takes people in the street, and a parent and child behind a shop window; Peter
-     * gets up and tries for the breach, and Sylar steps out of nowhere and runs him through with Hiro Nakamura's sword and
-     * lifts him on it; time comes back, and the blast bursts through the closing breach into the hall. The last of it is
+     * breach and Noah holds her back; Ted, on his knees at ground zero, swells with light until it whites everything out,
+     * and goes off; from high over the city the blast pours out through the streets; Peter, on one knee in the street,
+     * holds the blast back with both hands while time crawls round him; the front takes people in the street; back in the
+     * hall everyone watches through the breach, slowed with it; Peter gets up and tries for the breach, and Sylar steps
+     * out of nowhere and runs him through with Hiro Nakamura's sword and lifts him on it; time comes back, and the blast bursts through the closing breach into the hall. The last of it is
      * seen through everyone's own eyes: it comes down the hall at them, throws them back into the walls, and they go
      * under. Then nothing, until the pods open 103 years later.
      *
-     * @param start     the light tick it began, or -1
-     * @param entry     the street mouth's feet
-     * @param exit      the hall mouth's feet
-     * @param window    a shop window up the avenue (the glass cell's centre), with the parent and child just inside it
-     * @param windowOut which way the window faces (out of the building), flat
+     * @param start the light tick it began, or -1
+     * @param entry the street mouth's feet
+     * @param exit  the hall mouth's feet
      */
-    public record Finale(int start, Vec3 entry, Vec3 exit, Vec3 window, Vec3 windowOut) {
+    public record Finale(int start, Vec3 entry, Vec3 exit) {
         /** The whole of it, about a minute. */
         public static final int LENGTH = 1120;
-        /** Claire running at it; Ted goes off; Peter holds it; time slows round him. */
-        public static final int CLAIRE_RUNS = 6, DETONATE = 60, HOLD = 110, SLOWED = 150;
-        /** The front takes the runner, then the two by the curb, then the window (its dust at the glass at GLASS). */
-        public static final int RUNNER = 260, PAIR = 340, WINDOW = 420, GLASS = 530, CLOSE = 580;
+        /**
+         * Claire running at it; Ted on his knees, his light swelling until it whites everything out (TED); he goes off
+         * (DETONATE); the city from high above as the blast pours out over it (ABOVE); Peter holds it; time slows round him
+         * (SLOWED, Space-Time's cue).
+         */
+        public static final int CLAIRE_RUNS = 6, TED = 60, DETONATE = 180, ABOVE = 186, HOLD = 260, SLOWED = 300;
+        /**
+         * Ted's last six seconds, in ticks from {@link #TED} (his pose, {@code ActorMotion}'s SURGE, the camera and the art
+         * all read these): on his knees, shaking; forced up onto his feet (RISE to TALL), open and arched, staggering;
+         * folding down round the light (FOLD to CROUCHED); thrown open as he goes (OPEN, four ticks before he does).
+         */
+        public static final int TED_RISE = 20, TED_TALL = 36, TED_FOLD = 84, TED_CROUCHED = 100, TED_OPEN = DETONATE - TED - 4;
+        /**
+         * The cuts inside his shot, each under a white surge of his light: from high overhead, turning, to TED_CLOSE; close
+         * on his head with the heat streaming past, to TED_LOW; low overhead as he folds, to the flash.
+         */
+        public static final int TED_CLOSE = TED + 44, TED_LOW = TED + 80;
+        /** How long a surge's white takes to build before its cut, and to clear after it. */
+        public static final float SURGE_IN = 3, SURGE_OUT = 7;
+        /**
+         * The front takes the runner, then the two by the curb; then back in the hall, everyone watching through the breach
+         * in slowed time (HALL to HALL_END). Shortened when Ted's shot and the city from above came in, so everything from
+         * {@link #RISES} on keeps its place in the song.
+         */
+        public static final int RUNNER = 350, PAIR = 410, HALL = 470, HALL_END = 600;
         /** Peter gets up, turns, and goes for the breach. */
         public static final int RISES = 700, TURNS = 728, STAGGER = 748, REACHES = 836;
         /** Sylar out of nowhere, the thrust, the lift, held up. */
@@ -213,7 +233,7 @@ public final class LastDayFinale {
         public static final int RESUMES = 980, SHUT_FROM = 996, SHOCK = 1008, POV = 1022, THROWN = 1030, SHUT = 1034, BLACK = 1092;
         /** How far the blast has burst out of the hall's mouth by the cut to their own eyes, in blocks. */
         public static final float BURST = 4.5F;
-        public static final Finale NONE = new Finale(-1, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, new Vec3(1, 0, 0));
+        public static final Finale NONE = new Finale(-1, Vec3.ZERO, Vec3.ZERO);
 
         public boolean on() { return start >= 0; }
 
@@ -228,13 +248,6 @@ public final class LastDayFinale {
         /** The runner, on the avenue up toward the plaza, and the two holding each other by the curb a little nearer. */
         public static final Vec3 RUNNER_AT = new Vec3(2.5, CityGrid.STREET_Y + 1, 19.5), PAIR_AT = new Vec3(7.2, CityGrid.STREET_Y + 1, 27.5),
                 PAIR_B = PAIR_AT.add(-0.7, 0, 0.6);
-
-        /**
-         * Where the parent and child stand: just inside the window, on the shop's floor (the glass is the block above the
-         * one at the feet, with air under it inside; the client puts their feet on whatever floor is really there).
-         */
-        public Vec3 parent() { return window.subtract(windowOut.scale(1.3)).add(0, -1.5, 0).add(windowOut.cross(new Vec3(0, 1, 0)).scale(0.45)); }
-        public Vec3 child() { return window.subtract(windowOut.scale(1.1)).add(0, -1.5, 0).add(windowOut.cross(new Vec3(0, 1, 0)).scale(-0.4)); }
 
         /** How far from Ted something at {@code at} is. */
         static double far(Vec3 at) { return IntroBlast.distance(at.x, at.z); }
@@ -252,32 +265,38 @@ public final class LastDayFinale {
 
         /**
          * How far the blast's visible edge has come from Ted at {@code c}, in blocks (-1 before he goes off), slowed round
-         * Peter. Each shot's people are reached a little way into it and gone (BURN blocks past them) before it ends; the
-         * parent at the window gets to the door and back first; and it is held a few blocks short of Peter until time comes
-         * back. Never backward, wherever the window is.
+         * Peter. Each shot's people are reached a little way into it and gone (BURN blocks past them) before it ends, and it
+         * is held a few blocks short of Peter until time comes back. Never backward.
          */
         public float edge(float c) {
             if (c < DETONATE) return -1;
             float runner0 = (float) far(RUNNER_AT), runnerAt = (float) far(runner(RUNNER)), runnerGone = (float) far(runner(PAIR));
             float pairA = (float) far(PAIR_AT), pairB = (float) far(PAIR_B);
-            float nearer = (float) Math.min(far(parent()), far(child())), further = (float) Math.max(far(parent()), far(child()));
             float held = (float) far(kneel()) - HELD_SHORT;
             float hold = runner0 - 22, atRunner = Math.max(hold, runnerAt - 3);
             float byPair = Math.max(atRunner, Math.max(runnerGone + BURN + 1.5F, Math.min(pairA, pairB) - 2.5F));
             float pastPair = Math.max(byPair, Math.max(pairA, pairB) + BURN + 1.5F);
-            float atGlass = Math.max(pastPair, nearer - 0.3F), pastWindow = Math.max(atGlass, further + BURN + 1);
-            float held0 = Math.max(pastWindow, held - 1.5F), held1 = Math.max(held0, held);
-            if (c < HOLD) return Mth.lerp(span(c, DETONATE, HOLD), LEAD, hold);
+            float held0 = Math.max(pastPair, held - 1.5F), held1 = Math.max(held0, held);
+            if (c < HOLD) {
+                // He goes off at the blast's own speed (its fireball bursting out, then the front racing over the city), and
+                // it slows as it nears where Peter takes hold of it: still running when the shot from above cuts to him.
+                float k = rush(c - DETONATE) / rush(HOLD - DETONATE);
+                return Mth.lerp(k, LEAD, hold);
+            }
             if (c < RUNNER) return Mth.lerp(span(c, HOLD, RUNNER), hold, atRunner);
             if (c < PAIR) return Mth.lerp(span(c, RUNNER, PAIR), atRunner, byPair);
-            if (c < WINDOW) return Mth.lerp(span(c, PAIR, WINDOW), byPair, pastPair);
-            if (c < GLASS) return Mth.lerp(span(c, WINDOW, GLASS), pastPair, atGlass);
-            if (c < CLOSE) return Mth.lerp(span(c, GLASS, CLOSE), atGlass, pastWindow);
-            if (c < RISES) return Mth.lerp(span(c, CLOSE, RISES), pastWindow, held0);
+            if (c < HALL) return Mth.lerp(span(c, PAIR, HALL), byPair, pastPair);
+            if (c < RISES) return Mth.lerp(span(c, HALL, RISES), pastPair, held0);
             if (c < RESUMES) return Mth.lerp(span(c, RISES, RESUMES), held0, held1);
             // Time comes back: the front goes on at its full speed, over him and the breach and on.
             return held1 + IntroBlast.SPEED * 1.6F * (c - RESUMES);
         }
+
+        /** How far the blast has rushed out {@code u} ticks after the flash, easing off over about {@link #RUSH} blocks. */
+        private static float rush(float u) { return 1 - (float) Math.exp(-IntroBlast.front(u) / RUSH); }
+
+        /** Blocks over which the blast's rush eases off before Peter takes hold of it. */
+        static final float RUSH = 70;
 
         /** The blast's radius at {@code c} (what the 3D blast is drawn at): {@link #LEAD} behind its visible edge. */
         public float front(float c) {
@@ -418,17 +437,21 @@ public final class LastDayFinale {
          */
         public Vec3[] camera(float c) {
             Vec3 x = exit, p = kneel();
-            Vec3 in = windowOut.scale(-1);
             Vec3[] shot;
-            if (c < 60) shot = shot(x.add(5.5, 2.6, -5.5), x.add(0.5, 1.4, 2), c, 0, 60, 0.6);
-            else if (c < HOLD) shot = shot(x.add(-3.4, 1.8, 3.0), claire(c).add(0, 1.5, 0), c, 60, HOLD, 0.3);
-            else if (c < 180) shot = shot(p.add(3.2, 0.7, 3.4), p.add(0, 1.6, -7), c, HOLD, 180, 0.8);
-            else if (c < RUNNER) shot = shot(p.add(-1.6, 1.5, -4.6), p.add(0, 1.3, 0), c, 180, RUNNER, 0.4);
+            if (c < TED) shot = shot(x.add(5.5, 2.6, -5.5), x.add(0.5, 1.4, 2), c, 0, TED, 0.6);
+            // Ted's last six seconds at ground zero, three shots cut under his surges (tedShot): overhead, close on his
+            // head, low overhead as he folds; the fireball takes the lens and the cut to the sky is under the flash.
+            else if (c < ABOVE) return tedShot(c);
+            // From high over the city: the fireball rising at ground zero and the blast pouring out through the streets.
+            else if (c < HOLD) return aerial(c);
+            else if (c < HOLD + 45) shot = shot(p.add(3.2, 0.7, 3.4), p.add(0, 1.6, -7), c, HOLD, HOLD + 45, 0.8);
+            else if (c < RUNNER) shot = shot(p.add(-1.6, 1.5, -4.6), p.add(0, 1.3, 0), c, HOLD + 45, RUNNER, 0.4);
             else if (c < PAIR) shot = shot(runner(c).add(-4.5, 1.6, 8.5), runner(c).add(0, 1.2, 0), c, RUNNER, PAIR, 0.5);
-            else if (c < WINDOW) shot = shot(PAIR_AT.add(4.5, 1.4, 8), PAIR_AT.add(-0.4, 1.1, 0.3), c, PAIR, WINDOW, 0.5);
-            else if (c < CLOSE) shot = shot(window.add(windowOut.scale(4.5)).add(0, -0.2, 6), window.add(in.scale(1.2)).add(0, -0.5, -0.2),
-                    c, WINDOW, CLOSE, 0.6);
-            else if (c < APPEARS) shot = shot(p.add(4.6, 1.2, 1.4), p.add(0, 1.2, -0.8), c, CLOSE, APPEARS, 0.5);
+            else if (c < HALL) shot = shot(PAIR_AT.add(4.5, 1.4, 8), PAIR_AT.add(-0.4, 1.1, 0.3), c, PAIR, HALL, 0.5);
+            // Back in the hall, through the eyes of someone at the back of it: everyone watching through the breach, Claire
+            // in Noah's arms, Peter holding the light back beyond it, all of it slowed. A slow walk in down the aisle.
+            else if (c < HALL_END) shot = shot(hallEye(), mouth(x).add(0, -0.25, 0), c, HALL, HALL_END, HALL_PUSH);
+            else if (c < APPEARS) shot = shot(p.add(4.6, 1.2, 1.4), p.add(0, 1.2, -0.8), c, HALL_END, APPEARS, 0.5);
             else if (c < 900) shot = shot(peter(THRUST).add(3.2, 1.4, 0.6), peter(THRUST).add(0, 1.3, -0.6), c, APPEARS, 900, 0.3);
             else if (c < 950) shot = shot(x.add(-2.6, 1.7, 5.2), claire(c).add(0, 1.55, 0), c, 900, 950, 0.25);
             // From the hall, low, Claire at the edge of the frame: through the mouth, Peter on the sword in the street.
@@ -456,8 +479,93 @@ public final class LastDayFinale {
             return new Vec3[] {shot[0].add(out.scale(want - at)), shot[1]};
         }
 
+        /**
+         * The eye of the hall shot: at the back of the aisle, behind every row of watchers (they stand five to nine and a
+         * half blocks down the hall, either side; {@code LastDayBreach.watching}), at a standing eye's height.
+         */
+        public Vec3 hallEye() { return exit.add(0.4, 1.62, 12.5); }
+
+        /** How far the hall shot walks in toward the breach over its length: a share of the way, times 0.12 ({@link #shot}). */
+        static final double HALL_PUSH = 2.0;
+
+        /**
+         * Where the hall's own slowed time is centred and how far it reaches: the whole hall from the mouth back past the
+         * last watcher, so Claire, Noah, the watchers and Odessa's people along the walls all crawl with the street.
+         */
+        public Vec3 hallSlowCenter() { return exit.add(0, 1, 8); }
+        public static final float HALL_SLOW_REACH = 16;
+
         /** How far ahead of the visible edge a street camera stays: clear of the furthest billow by four blocks or more. */
         public static final float CLEAR = 6;
+
+        /**
+         * Ted's shot, three cuts under his light's surges: from high straight overhead, turning slowly and sinking, as he
+         * is forced up off his knees in a ring of burning road; close on his head from his side, the heat streaming past
+         * it; then low overhead again, turning faster, as he folds round the light and is thrown open.
+         */
+        static Vec3[] tedShot(float c) {
+            Vec3 ted = IntroBlast.CENTER;
+            if (c < TED_CLOSE) {
+                float k = ease(span(c, TED, TED_CLOSE));
+                return overhead(ted, Mth.lerp(k, 15, 10.5F), 25 + 55 * k);
+            }
+            if (c < TED_LOW) {
+                float k = ease(span(c, TED_CLOSE, TED_LOW));
+                Vec3 cam = lerp(ted.add(2.4, 1.75, 1.3), ted.add(1.75, 1.7, 0.95), k);
+                return new Vec3[] {cam, ted.add(0, tedChest(c) + 0.38, 0)};
+            }
+            float k = ease(span(c, TED_LOW, DETONATE));
+            return overhead(ted, Mth.lerp(k, 7.5F, 5), 150 + 110 * k);
+        }
+
+        /** Straight down from {@code high} over {@code at}, its top edge turned {@code turn} degrees. */
+        private static Vec3[] overhead(Vec3 at, float high, float turn) {
+            float a = turn * Mth.DEG_TO_RAD;
+            return new Vec3[] {at.add(0, high, 0), at.add(Mth.sin(a) * 0.35, 0, Mth.cos(a) * 0.35)};
+        }
+
+        /** How far up Ted's chest is over the road at {@code c}: on his knees, up on his feet, folded down, thrown open. */
+        public static float tedChest(float c) {
+            float u = c - TED;
+            float up = ease(span(u, TED_RISE, TED_TALL)), down = ease(span(u, TED_FOLD, TED_CROUCHED)), open = ease(span(u, TED_OPEN, TED_OPEN + 3));
+            return 0.85F + 0.45F * up - 0.45F * down + 0.15F * open;
+        }
+
+        /** How white a surge of Ted's light has the screen at {@code c} (0 to 1): the cuts inside his shot hide under them. */
+        public static float surge(float c) {
+            float most = 0;
+            for (int cut : new int[] {TED_CLOSE, TED_LOW}) {
+                float k = c < cut ? 1 - (cut - c) / SURGE_IN : 1 - (c - cut) / SURGE_OUT;
+                most = Math.max(most, Mth.clamp(k, 0, 1));
+            }
+            return most;
+        }
+
+        /**
+         * The shot from above: nearly straight down from high over ground zero, a little south of it, turning slowly as
+         * it sinks. Far over the towers (Odessa's tallest stand well over a hundred blocks) and the fireball's crown, so
+         * the whole spread of the blast through the streets is in the frame.
+         */
+        public static Vec3[] aerial(float c) { return aerial(c, AERIAL_HIGH); }
+
+        /**
+         * The shot from above at {@code high} blocks over the street (each client keeps it inside its own render distance,
+         * or the ground under it isn't drawn). Over the city south of ground zero, looking down and north at the fireball:
+         * the players stand in the stasis hall at the south end, so only the city within their view distance of it is
+         * on their clients (about 30 blocks south of ground zero, at 12 chunks). The dust ring rolls out over those streets
+         * toward the lens; what lies beyond, round Ted, is lost in the blast's haze.
+         */
+        public static Vec3[] aerial(float c, float high) {
+            float k = ease(span(c, ABOVE, HOLD));
+            Vec3 cam = lerp(new Vec3(-4, CityGrid.STREET_Y + high, 26), new Vec3(12, CityGrid.STREET_Y + high * 0.92, 16), k);
+            return new Vec3[] {cam, new Vec3(IntroBlast.CENTER.x, CityGrid.STREET_Y, IntroBlast.CENTER.z + 34)};
+        }
+
+        /** How high over the street the shot from above is, at most. */
+        public static final float AERIAL_HIGH = 260;
+
+        /** Whether the camera is in the shot from above at {@code c} (the city's haze is thinned for it). */
+        public static boolean overhead(float c) { return c >= ABOVE && c < HOLD; }
 
         /** A held shot that eases a little closer over its length. */
         private static Vec3[] shot(Vec3 cam, Vec3 look, float c, float from, float to, double push) {
@@ -469,20 +577,20 @@ public final class LastDayFinale {
 
         /** Who says what at {@code c}, as {the speaker's role, the line's lang key}, or null. Little is said. */
         public String[] line(float c) {
-            if (c >= 14 && c < 70) return new String[] {"CLAIRE", "prologue.heroesevolved.finale_peter"};
+            if (c >= 14 && c < TED) return new String[] {"CLAIRE", "prologue.heroesevolved.finale_peter"};
             if (c >= 862 && c < 960) return new String[] {"CLAIRE", "prologue.heroesevolved.finale_noo"};
             return null;
         }
 
         public List<Integer> encode() {
             List<Integer> out = new ArrayList<>(List.of(start));
-            out.addAll(tenths(entry, exit, window, windowOut));
+            out.addAll(tenths(entry, exit));
             return out;
         }
 
         public static Finale decode(List<Integer> ints, int at) {
-            if (ints.size() < at + 13 || ints.get(at) < 0) return NONE;
-            return new Finale(ints.get(at), point(ints, at + 1), point(ints, at + 4), point(ints, at + 7), point(ints, at + 10));
+            if (ints.size() < at + 7 || ints.get(at) < 0) return NONE;
+            return new Finale(ints.get(at), point(ints, at + 1), point(ints, at + 4));
         }
     }
 

@@ -70,9 +70,14 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
 - **Check where the cast stands, in a test.** Guards and actors are spawned at hand-written offsets inside rooms built
   from blueprints; two of them once stood inside a desk and a lectern. `PrologueGameTests.standing` asserts every
   scene entity is clear of blocks and on a floor once the scene is set. Do the same for any scripted scene.
-- **Story text goes to chat, once.** `TimeIntroCaption` writes captions (with their subtitle in grey) and instructions
-  (`»`) to chat, skipping repeats, instead of drawing over the scene; story actors speak in chat. Don't add action-bar
-  nags or on-screen captions to a scene: one chat line per beat. Hide corner labels while a black hold tint is up
+- **On the Last Day, chat is only bold guiding lines** (December 2026, the user: "There are way too many. The only ones
+  we should have are guiding storyline ones in bold"). `TimeIntroCaption.hint` writes the instruction (bold `» `, gold)
+  once when it changes; the server's own guiding lines (the ready button, *wait for your friends*, the vote) go through
+  `PrologueService.guide` so they look the same. Nobody speaks in chat on the Last Day: called-out lines are speech
+  bubbles (`effects/SpeechBubble`), small refusals (*too heavy*, *dig them out first*, *no room*, *come downstairs to say
+  it*) go to the action bar (`displayClientMessage(..., true)`), and "X is ready", the groceries line, the wave's lines,
+  the shut-out cries and the saved/left-behind tallies are gone. Elsewhere (the Avenue, the bunker's waking) story text
+  still goes to chat, one line per beat; don't add on-screen captions to a scene. Hide corner labels while a black hold tint is up
   (`ClientScreenTintState.blackedOut`). **The one exception is a conversation face to face** (December 2026, the user
   asked for it, "like Stardew Valley"): it goes in the dialogue box (`story/dialogue/Dialogue`, below) and nowhere
   else. The user then asked for the chat copies and "all the excessive messages" gone: a boxed character's call across
@@ -252,8 +257,8 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   out through the lid of Pod 14 (a pod is under 1.9 blocks inside: a 2-pixel base plate and a 2-pixel lid). Someone
   sealed in a pod is placed at `Vec3.atBottomCenterOf(base)`, feet in the base plate, with gravity off, not at
   `CryoChamberBlock.standing` (that is for players, who see it from inside). Arms held straight out go through the
-  glass; `Pose.SEALED` keeps the palms on it at waist height. Villagers in pods also take `Attributes.SCALE` 0.88
-  (`PodSleepers.SCALE`): a villager is taller than a player.
+  glass; `Pose.SEALED` keeps the palms on it at waist height. `CivilianRenderer` draws Odessa's people at the same
+  15/16, so they fit a pod as a player does.
 - **A dimension change stops every sound.** `Minecraft.setLevel` calls `soundManager.stop()`, so "103 years later"
   was cut off 5 seconds into its 9.5 when the waking teleported the player to the overworld. Music that has to finish
   plays before the teleport: the pods phase now waits for it (`PrologueService.PODS_WAKE` is `PODS_YEARS` plus the cue's
@@ -261,16 +266,24 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
 - **A crowd hands people on; it doesn't delete them.** `VisionCrowd.shelter(door, stair, below)` gives each runner who
   reaches the head of Primatech's stair to `LastDayShelter.take`, and the crowd lets go of them (`Person.below`). The
   shelter leads them down the way players go, on the thread of light's own maps (`LastDayGuide.route` with the same
-  `vaultGoal` and `hallGoal`, so nothing is flooded twice), setting a villager's `WALK_TARGET` to the first corner at
-  least three blocks ahead (a villager plans only about forty blocks, so never the far end). `odessasPeopleWalkDownIntoTheHall`
+  `vaultGoal` and `hallGoal`, so nothing is flooded twice), walking each one (`CivilianEntity.walk`) to the first corner
+  at least three blocks ahead (pathfinding plans only about forty blocks, so never the far end). `odessasPeopleWalkDownIntoTheHall`
   checks one walks from the stair head into the hall.
 - **A beat that needs people guarantees them.** The vault shutting "too soon" only works with someone outside, so
   `LastDayShelter.shut` makes sure at least `SHUT_OUT` are: whoever is still on the stair side, plus people put on the
   landing behind the shut door (nobody can see them get there). They are heard, not seen: fists on the steel in bursts
-  (`ZOMBIE_ATTACK_IRON_DOOR` at the vault door, so it fades as you go down the corridor) and a line through it every five
-  seconds in chat to whoever is within 40 blocks of the door. The guards' "move down the hall" is two chat lines at the
-  seal and one more 7 seconds later if a player is still out of the hall.
-- **Bodies in pods are villagers with no AI, kept in step with the claims.** `PodSleepers` is the one place for them, in
+  (`ZOMBIE_ATTACK_IRON_DOOR` at the vault door, so it fades as you go down the corridor). Their cries through the door
+  were chat and went with the rest of the Last Day's chat.
+- **Odessa's people are `story/actor/CivilianEntity`, never villagers** (December 2026: "We don't want villagers").
+  A `PathfinderMob` drawn by `CivilianRenderer` on the player model in one of 48 skins (`tools/GenerateCivilianSkins.java`,
+  which also writes a contact sheet to `build/civilian-skins.png`; change the generator, never the PNGs). It has no brain:
+  scenes call `walk(to, speed, close)`, `stopWalking`, `look(...)` and `child(true)` (SCALE 0.62), where villagers had
+  `WALK_TARGET`/`LOOK_TARGET` memories. It is invulnerable, silent, saved, opens doors, and counts as a person for the
+  arms carry (`CarryGeometry.biped`; the rubble test caught it held like a pig). Make one with
+  `CivilianEntity.create(level, look)`; a named person keeps a fixed look matched to their name and age
+  (`LastDayRescue.LOOK`, `AvenueService.LOOKS`), a crowd member a random one. The crowd's talk is `VisionCrowd.TALK`,
+  drawn at random without repeats: mostly an ordinary evening, some hints, and nobody names Ted.
+- **Bodies in pods are civilians with no AI, kept in step with the claims.** `PodSleepers` is the one place for them, in
   the past and the present: `NoAI` (so they don't fall, wander or get pushed), invulnerable, silent, scaled, tagged, and
   never traded with (`PlayerInteractEvent.EntityInteract` cancelled). In the present, about half the hall pods with no
   claim in `BunkerData.pods` keep a body (`PodSleepers.keeps`, picked per wall from the bunker's origin, so it is stable in
@@ -282,9 +295,10 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   `tools/GenerateCryoPodAssets.java` writes its textures, models and the block state file; a variant key leaves out the
   properties that don't change the drawing. A wrecked pod has no door in its shape and refuses use.
 - **Frost on a body needs no sync.** Tags don't reach the client, but `isNoAi` does and so does the block it stands in:
-  `render/PodFrostLayer` draws on a no-AI villager in a frosted pod, so the Last Day's sleepers stay clean. Hide only the
-  model's `hat` part for an overlay. Its transparent brim otherwise turns into a plate round the head, and
-  `VillagerModel.hatVisible(false)` hides the whole head.
+  `render/PodFrostLayer.civilians` draws on a no-AI civilian in a frosted pod, so the Last Day's sleepers stay clean.
+  Draw an overlay on the body's own parts only (`LastDayGrimeLayer.inner` hides the hat, jacket, sleeves and trouser
+  layers while it draws): the outer layer is mostly empty, and frost or dust on it is a floating shell. The old villager
+  layer stays for worlds saved before civilians, until `PodSleepers.present` swaps their villagers.
 - **Skulls are laid per room, once.** `BunkerBones.strew` runs when a room's whole box is loaded and records it in
   `BunkerData.strewn`, so old worlds get them too and a skull someone moved never comes back. A skull goes only against a
   wall, never on or beside a pod, door or block entity, and never in a one-wide gap or bend: it is wider than the space a
@@ -329,8 +343,8 @@ rework), a busier city, better screams, and a fiercer fight. `story/prologue/Las
   `PrologueService.refused` so trying it gets an answer. The crumble and the fight's crater never touch round them
   (`spared`, `LastDayRescue.keep`).
 - **Dust on everyone without a packet.** `IntroScene.lastDayDust` is the server's own knock-down sum
-  (`PrologueTimeline.hits`), and `render/LastDayGrimeLayer` draws it on villagers and the family; blood is picked from the
-  entity's id. Hide a villager's `hat` part for any overlay (see the pod frost).
+  (`PrologueTimeline.hits`), and `render/LastDayGrimeLayer` draws it on civilians and the family; blood is picked from the
+  entity's id. Draw it on the inner parts only (see the pod frost).
 - **One voice per runner.** Screams cut from a crowd recording were hollow, and a runner used several people's voices.
   `tools/prepare-screams.py` cuts clean single-performer CC0 recordings into `audio/panic/<voice>_<n>.ogg` (Ogg, not
   WAV: a tenth of the size), and `PanicSounds` gives each runner one voice by their id.
@@ -421,9 +435,19 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   holds everyone still, and throws them at the end; every camera, pose and burn is a pure function of `c` in `Finale`,
   so each client plays the same film (only the ending's burst bends to each player's own place in the hall). The camera is `TempestCamera`'s shot hook (`LastDayCinematic.shot`), never
   `setCameraEntity`; the HUD layers, Jade's tooltip (`JadeClient.seen` returns null) and toasts are cancelled while it
-  plays; the player's own movement input is zeroed.
+  plays; the player's own movement input is zeroed. **Nobody talks over it:** `PrologueService.silenced(uuid)` (a
+  volatile snapshot published each server tick, for the `CINEMATIC` and `PODS` phases, because Simple Voice Chat asks
+  from its own thread) cuts the microphone in `MindVoice`'s priority-1000 handler beside `TemporalVoiceState.frozen`,
+  so Simple Radio, proximity, groups and the telepathy routes all miss it; `TimeIntroEvents` drops chat and the
+  speaking commands (`msg`, `tell`, `w`, `me`, `say`, `teammsg`, `tm`); and the client won't open the chat box while
+  `LastDayCinematic.silent` (from the PROLOGUE_FINALE cue to PROLOGUE_END). That cancels
+  `ScreenTintOverlay` too, so **screen tints sent during the film never show** (the slowed-time cast, the blow's red
+  edges, the eyes closing; the server's black only appears once the film ends). Letting that one layer through (by
+  its name in `hud`) made every tinted frame lose its letterbox bars and still draw no tint, so it was put back:
+  anything the film must draw over the picture goes in `LastDayCinematic.bars` (`RenderGuiEvent.Post`), as Ted's
+  white flash does.
 - **Client-only stand-ins for anyone the film moves.** Peter, Sylar, Claire, Noah and the street's people are
-  `StoryActorEntity`/`Villager` objects the client makes and places each frame (set `tickCount` before `pose`); the
+  `StoryActorEntity`/`CivilianEntity` objects the client makes and places each frame (set `tickCount` before `pose`); the
   hall's real Claire and Noah are hidden with `RenderLivingEvent.Pre` (`hideCast`), copies drawn through the breach
   included. People coming apart are their model's parts (`ModelPart.render` with a charring tint and fading alpha),
   each carried off on the wind, with ash and embers on the canvas.
@@ -436,10 +460,50 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   `front` is drawn `LEAD` behind it. Street cameras are pushed back ahead of the edge (`Finale.clear`, `CLEAR` blocks),
   and `BlastRenderer.atmosphere` thins its dust-ahead fog while the film plays. Check a retime with arithmetic first
   (who is reached and gone in which shot, how far each camera is pushed) before any photograph.
+- **Shots before the hold run the blast at its own speed.** Ted's shot (`Finale.TED` to `ABOVE`, `tedShot`) and the
+  city from above (`ABOVE` to `HOLD`, `aerial`) return their cameras directly, not through `clear`: Ted's is meant to
+  be swallowed by the fireball (the cut is under a white flash drawn in `bars` from `DETONATE`), and the aerial is
+  over the crater north of ground zero (Odessa's tallest towers, south of it, pass 150). **Its height is each client's
+  render distance less 24** (100 to 260, `LastDayCinematic.shot`): chunk sections further below the camera than the
+  render distance are not drawn at all, so at 260 with 12 chunks the towers floated over nothing. Its fog is pushed past
+  the ground (`IntroDirector.fog` lifts the render-distance cap for it); cylinder fog doesn't help, as it still counts
+  the drop. Ted's close shot holds his day halo low
+  (`tedLight`, flooding in over the last `FLOOD` ticks) or it whites out the frame. Between `DETONATE` and `HOLD`, `edge` follows `IntroBlast.front` eased off over `RUSH` blocks so it races out
+  and still lands exactly on the hold. Ted's light in the film is `LastDayCinematic.tedLight` (it feeds
+  `BlastRenderer.glowStrength`, so the fog whitens with him), and the aerial thins the city's haze
+  (`LastDayCinematic.aerial` in `BlastRenderer.atmosphere`). **Keep everything from `RISES` on where it is:** the song
+  (`story_peter`) is the user's, and its swells sit against those beats; new shots up front were paid for by shortening
+  the kneel and street shots (the user allowed it). Ted's shot grew from 2.5 to 6 seconds (December 2026) out of the
+  hold, the runner and the pair; the shop window's parent and child were cut (the user: "so bad") for the hall shot.
+- **Ted's last seconds are beats in `Finale`, shared by camera, body and light.** `TED_RISE`, `TED_TALL`, `TED_FOLD`,
+  `TED_CROUCHED` and `TED_OPEN` (= `DETONATE - TED - 4`) drive `ActorMotion`'s `SURGE` pose (kneeling, pushed up,
+  arched tall and staggering, folded into a crouch, thrown open); `TED_CLOSE` and `TED_LOW` are `tedShot`'s cuts
+  (high overhead turning, close on his head with heat streaming sideways away from the lens, low overhead turning
+  faster), and `Finale.surge(c)` peaks white at each cut in `bars`, so the cut hides in the flash. `Finale.tedChest(c)`
+  is where his light sits on his body as he rises and folds. The road round him burns in `LastDayCinematic.roadBurns`
+  (a scorch disc in the soft pass and a ring of `PyroArt.emberFlame` tongues, the shared flame shape). Staging was taken
+  from a scene the user linked; nothing in it is copied.
+- **A shot far from the watchers needs its chunks sent and drawn: two fixes, both needed.** Watchers stand in the hall
+  about 200 blocks from ground zero, so Ted knelt on bare haze. First, the client drew **0 sections** there even once every
+  block was on it: vanilla's `LevelRenderer.setupRender` centres its grid of drawn sections on the *player*, not the
+  camera, so `mixin/CameraSectionsMixin` centres it on the camera whenever one of our shots holds the view
+  (`TempestCamera.placed()`). Prove which half is missing before fixing (the preview printed the server's tracking
+  view, the client's `hasChunk`, the block states on both sides and `getSectionStatistics()`). Second, `story/prologue/FilmChunks` (with `mixin/FilmChunkFocusMixin`, a
+  `@ModifyExpressionValue` on `ChunkMap.updateChunkTracking`'s `chunkPosition()`, and the `ChunkMapAccess` invoker)
+  moves the centre of what each watcher is sent toward ground zero until it is `MARGIN` chunks inside their view
+  distance, never so far that their own chunk drops out. `PrologueService.filmWatchers` says who (in the hall during
+  the light, anyone in the city during the film); `end()` releases them. The city is already force-loaded through the
+  run. Copy it for any scripted shot far from where the players stand.
+- **The hall shot is a POV down the aisle** (`HALL` to `HALL_END`, `hallEye`, pushed `HALL_PUSH` blocks): someone at the
+  back watching everyone else watch through the breach, slowed. The hall has its own slowed-time scene
+  (`hallSlowCenter`, `HALL_SLOW_REACH`) beside Peter's, and the film's Claire and Noah pose on `hallClock(f, c)`, the
+  film's clock integrated at the slowed rate from `HOLD`, so they move at the same crawl as the dust. Real players'
+  bodies are held still by the server, so they don't need slowing.
 - **A scene's slowed time is Space-Time's, not its own.** The user wanted Peter's slowed time to look like Between
-  Seconds. `ClientTimeFlow.scene(center, radius, interval)` is a client-only field the scene renews every tick (it
-  lapses in 3), and everything that reads the client's time flow treats it as a real one: `SlowTimeEffects` lifts the
-  ground at its centre once and hangs dust round the camera (and drops it all when it lapses), particles crawl. Add the
+  Seconds. `ClientTimeFlow.scene(key, center, radius, interval)` is a client-only field the scene renews every tick (it
+  lapses in 3; several keys can live at once, `sceneRate(x, y, z)` gives the slowest at a place), and everything that reads the client's time flow treats it as a real one: `SlowTimeEffects` lifts the
+  ground at its centre once per key and hangs dust round the camera (and drops it all when it lapses), particles crawl,
+  and `ClientMobTime` skips ticks of creatures inside a scene (and interpolates their partial ticks). Add the
   `TIME_SLOW_PULSE` effect every ten ticks (`AbilityEffectRenderer.play`, the amber ring at Between Seconds' 50 blocks
   and the clock under the caster) and its amber `ScreenTintPayload` while the camera is inside, cancelled with a zero
   duration on a cut away, or the cast lingers over a shot outside the field. Copy `LastDayCinematic.slowTime`.

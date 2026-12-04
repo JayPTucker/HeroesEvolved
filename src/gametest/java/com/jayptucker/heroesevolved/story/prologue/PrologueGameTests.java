@@ -110,7 +110,7 @@ public final class PrologueGameTests {
         int[] pods = {-1, -1, -1};
         int[] heldAt = {-1};
         // The stranger carried through (the pods take them off the rescue's list).
-        net.minecraft.world.entity.npc.Villager[] stranger = {null};
+        com.jayptucker.heroesevolved.story.actor.CivilianEntity[] stranger = {null};
         BlockPos[] window = new BlockPos[1], crumbled = new BlockPos[1], marketDoor = new BlockPos[1];
         boolean[] marketOpen = new boolean[1];
         Runnable cleanup = () -> { for (ServerPlayer p : players) if (p != null) remove(p); };
@@ -239,7 +239,7 @@ public final class PrologueGameTests {
                 // seven stair/hall guards, the Bennets, Guynorman and Theresa and the crowd before checking the whole cast.
                 .thenWaitUntil(() -> {
                     int actors = city.getEntities(ModEntities.STORY_ACTOR.get(), PrologueService::isScene).size();
-                    int crowd = city.getEntities(EntityType.VILLAGER, PrologueService::isScene).size();
+                    int crowd = city.getEntities(ModEntities.CIVILIAN.get(), PrologueService::isScene).size();
                     int guards = cast(city).size();
                     String who = city.getEntities(ModEntities.STORY_ACTOR.get(), PrologueService::isScene).stream()
                             .map(e -> ((com.jayptucker.heroesevolved.story.actor.StoryActorEntity) e).role().name())
@@ -472,12 +472,20 @@ public final class PrologueGameTests {
                 // The hall's chunks were forced when the day began, but under a full suite's load they can still be waking
                 // up here, and rubble dropped into a chunk that isn't entity-ticking hangs where nobody can see it.
                 .thenWaitUntil(() -> helper.assertTrue(hallTicking(city), "Waiting for the stasis hall's chunks to tick"))
-                .thenExecute(() -> guard(cleanup, () -> PrologueService.skipTo(server, "light", PrologueService.runTicks())))
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(!PrologueService.silenced(players[0].getUUID()), "Before the film they can still talk");
+                    PrologueService.skipTo(server, "light", PrologueService.runTicks());
+                }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
                     helper.assertTrue(PrologueService.sheltered(players[2]), "Time's up: the breach pulls the straggler through");
                     helper.assertTrue(PrologueService.phase().equals("cinematic") && PrologueService.finaleNow().on(),
                             "Everyone through: the cinematic: " + PrologueService.phase());
+                    // Nobody talks over it: voice is cut (MindVoice asks silenced), and what they type goes nowhere.
+                    for (int k = 0; k < 3; k++)
+                        helper.assertTrue(PrologueService.silenced(players[k].getUUID()), "Nobody can talk during the cutscene");
+                    var said = new net.neoforged.neoforge.event.ServerChatEvent(players[0], "hello?", net.minecraft.network.chat.Component.literal("hello?"));
+                    helper.assertTrue(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(said).isCanceled(), "Chat is dropped during the cutscene");
                     // Held where they stand: they're watching.
                     Vec3 at = players[0].position();
                     players[0].teleportTo(city, at.x + 3, at.y, at.z, 0, 0);
@@ -571,6 +579,8 @@ public final class PrologueGameTests {
                 .thenIdle(20)
                 .thenExecute(() -> guard(cleanup, () -> {
                     helper.assertTrue(!PrologueService.running(), "The day is over");
+                    for (int i = 0; i < 3; i++)
+                        helper.assertTrue(!PrologueService.silenced(players[i].getUUID()), "Awake in the bunker, they can talk again");
                     BunkerData data = BunkerData.get(server);
                     for (int i = 0; i < 3; i++) {
                         helper.assertTrue(players[i].level() == server.overworld(), "103 years later: the bunker under spawn");
@@ -579,7 +589,7 @@ public final class PrologueGameTests {
                         helper.assertTrue(players[i].getPersistentData().getBoolean(PrologueService.SLEPT), "Never lives the day twice");
                     }
                     helper.assertTrue(city.getEntities(ModEntities.STORY_ACTOR.get(), e -> true).isEmpty()
-                            && city.getEntities(EntityType.VILLAGER, PrologueService::isScene).isEmpty(), "The city is cleared for the next");
+                            && city.getEntities(ModEntities.CIVILIAN.get(), PrologueService::isScene).isEmpty(), "The city is cleared for the next");
                     helper.assertTrue(!city.getBlockState(window[0]).isAir(), "Every burst window is put back: " + window[0].toShortString());
                     helper.assertTrue(!city.getBlockState(crumbled[0]).isAir(), "Every piece of the buildings is put back: " + crumbled[0].toShortString());
                     helper.assertTrue(city.getBlockState(marketDoor[0]).getValue(DoorBlock.OPEN) == marketOpen[0],
@@ -743,7 +753,7 @@ public final class PrologueGameTests {
         var server = helper.getLevel().getServer();
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
         ServerPlayer[] player = new ServerPlayer[1];
-        net.minecraft.world.entity.npc.Villager[] runner = new net.minecraft.world.entity.npc.Villager[1];
+        com.jayptucker.heroesevolved.story.actor.CivilianEntity[] runner = new com.jayptucker.heroesevolved.story.actor.CivilianEntity[1];
         Runnable cleanup = () -> { if (player[0] != null) remove(player[0]); };
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
@@ -821,6 +831,49 @@ public final class PrologueGameTests {
      * script draws it; and the Last Day's four facades real walls, with room on the sidewalks under them for the people
      * the rubble catches.
      */
+    /**
+     * The film's far shots have a city to show: a watcher in the stasis hall is sent chunks centred far enough toward
+     * ground zero that Ted's street is inside their view distance, never so far that the hall round them drops out.
+     * And its beats run in order: Ted's cuts inside his shot, each under a surge of white; the hall's slowed shot before
+     * Peter rises.
+     */
+    @GameTest(template = "rewind_empty", batch = "PrologueGameTests.geometry")
+    public static void theFilmSeesTedAndKeepsItsBeats(GameTestHelper helper) {
+        net.minecraft.world.level.ChunkPos ted = new net.minecraft.world.level.ChunkPos(BlockPos.containing(com.jayptucker.heroesevolved.time.intro.IntroBlast.CENTER));
+        BlockPos hall = PrologueService.LastDayData.origin().offset(0, 0, 40);
+        net.minecraft.world.level.ChunkPos own = new net.minecraft.world.level.ChunkPos(hall);
+        for (int view : new int[] {8, 10, 12, 16, 32}) {
+            var center = FilmChunks.toward(own, ted, view);
+            double toTed = Math.hypot(center.x - ted.x, center.z - ted.z), toOwn = Math.hypot(center.x - own.x, center.z - own.z);
+            int keep = view - FilmChunks.MARGIN;
+            helper.assertTrue(toOwn <= keep + 0.75, "At view " + view + " the hall stays in what's sent: " + toOwn);
+            if (Math.hypot(own.x - ted.x, own.z - ted.z) <= 2 * keep)
+                helper.assertTrue(toTed <= keep + 0.75, "At view " + view + " Ted's street is sent: " + toTed);
+            if (Math.hypot(own.x - ted.x, own.z - ted.z) <= keep)
+                helper.assertTrue(center.equals(own), "Near enough already, nothing moves");
+        }
+        helper.assertTrue(Math.hypot(own.x - ted.x, own.z - ted.z) > 10, "The hall really is far from ground zero");
+        helper.assertTrue(LastDayFinale.Finale.TED < LastDayFinale.Finale.TED_CLOSE && LastDayFinale.Finale.TED_CLOSE < LastDayFinale.Finale.TED_LOW
+                && LastDayFinale.Finale.TED_LOW < LastDayFinale.Finale.DETONATE, "Ted's cuts fall inside his shot");
+        helper.assertTrue(LastDayFinale.Finale.DETONATE - LastDayFinale.Finale.TED >= 110, "Ted's shot is about six seconds");
+        helper.assertTrue(LastDayFinale.Finale.surge(LastDayFinale.Finale.TED_CLOSE) > 0.99F && LastDayFinale.Finale.surge(LastDayFinale.Finale.TED_LOW) > 0.99F
+                && LastDayFinale.Finale.surge(LastDayFinale.Finale.TED + 10) == 0, "Each cut inside it hides under a white surge");
+        helper.assertTrue(LastDayFinale.Finale.TED + LastDayFinale.Finale.TED_TALL < LastDayFinale.Finale.TED_CLOSE,
+                "He's up on his feet before the close shot of his head");
+        helper.assertTrue(LastDayFinale.Finale.TED_OPEN + LastDayFinale.Finale.TED == LastDayFinale.Finale.DETONATE - 4, "Thrown open as he goes");
+        helper.assertTrue(LastDayFinale.Finale.PAIR < LastDayFinale.Finale.HALL && LastDayFinale.Finale.HALL < LastDayFinale.Finale.HALL_END
+                && LastDayFinale.Finale.HALL_END < LastDayFinale.Finale.RISES && LastDayFinale.Finale.RISES == 700,
+                "The hall's shot comes before Peter rises, and he rises where the song has him");
+        LastDayFinale.Finale f = new LastDayFinale.Finale(0, new Vec3(4.5, CityGrid.STREET_Y + 1, 60), new Vec3(4.5, 40, 140));
+        float mid = (LastDayFinale.Finale.HALL + LastDayFinale.Finale.HALL_END) / 2F;
+        helper.assertTrue(f.slowed(mid) > 0.99F, "Time is slowed through the hall's shot");
+        Vec3[] cam = f.camera(mid);
+        helper.assertTrue(cam != null && cam[0].distanceTo(f.hallSlowCenter()) < LastDayFinale.Finale.HALL_SLOW_REACH,
+                "...and its camera stands in the hall's slowed time: " + (cam == null ? null : cam[0]));
+        helper.assertTrue(cam[0].z > f.exit().z + 9.5, "...behind every row of watchers");
+        helper.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "PrologueGameTests.geometry")
     public static void theSkyFightHasRoomAndAWallToHit(GameTestHelper helper) {
         ServerLevel city = helper.getLevel().getServer().getLevel(TimeIntroService.DIMENSION);

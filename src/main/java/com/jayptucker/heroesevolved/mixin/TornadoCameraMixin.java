@@ -24,6 +24,7 @@ public abstract class TornadoCameraMixin {
     private void heroesevolved$watchTheTornado(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
                                                float partialTick, CallbackInfo ci) {
         TempestCamera.Shot shot = TempestCamera.shot(partialTick);
+        TempestCamera.placed(shot != null);
         if (shot == null) return;
         setPosition(shot.at());
         setRotation(shot.yaw(), shot.pitch());

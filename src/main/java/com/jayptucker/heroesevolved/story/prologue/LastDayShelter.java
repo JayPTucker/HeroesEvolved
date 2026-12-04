@@ -4,21 +4,13 @@ import com.jayptucker.heroesevolved.story.bunker.BunkerBuilder;
 import com.jayptucker.heroesevolved.story.bunker.BunkerData;
 import com.jayptucker.heroesevolved.story.bunker.BunkerLayout;
 import com.jayptucker.heroesevolved.story.bunker.PodSleepers;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,16 +38,12 @@ final class LastDayShelter {
     enum State { DOWN, IN, GATHERED, SHUT_OUT }
 
     static final class Person {
-        final Villager body;
+        final CivilianEntity body;
         State state = State.DOWN;
         Vec3 spot;
-        Person(Villager body) { this.body = body; }
+        Person(CivilianEntity body) { this.body = body; }
     }
 
-    /** What the people shut out cry through the steel: each once, a few seconds apart. Original lines. */
-    private static final String[] CRIES = {"(pounding on the steel) Let us in! Please, let us in!",
-            "There's still people out here! Open the door!", "My boy's in there! Please! Open it!",
-            "(fainter) It's getting brighter... please... please..."};
     /** How many people the hall takes before the rest wait in the commons. */
     static final int HALL_ROOM = 24;
     /** At least this many are on the wrong side of the vault when it shuts. */
@@ -63,14 +51,14 @@ final class LastDayShelter {
 
     final List<Person> people = new ArrayList<>();
     /** Sealed in the pods, by pod. */
-    final List<Villager> sealed = new ArrayList<>();
+    final List<CivilianEntity> sealed = new ArrayList<>();
     private List<Vec3> hallSpots, commonsSpots;
     private boolean shut;
-    private int age, nextBang, burst, cries, nextCry;
+    private int age, nextBang, burst;
 
     /** A runner from the street, at the head of the stair: theirs to lead down from here. */
-    void take(Villager body) {
-        body.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+    void take(CivilianEntity body) {
+        body.stopLooking();
         people.add(new Person(body));
     }
 
@@ -96,9 +84,8 @@ final class LastDayShelter {
     }
 
     private void steer(ServerLevel city, LastDayGuide guide, Person p, LastDayGuide.Goal vault, LastDayGuide.Goal hall, boolean vaultOpen) {
-        Villager body = p.body;
+        CivilianEntity body = p.body;
         if (body.isNoAi()) return;
-        Brain<Villager> brain = body.getBrain();
         BlockPos o = PrologueService.LastDayData.origin();
         boolean through = body.getZ() > o.getZ() + 1.2;
         Vec3 landing = PrologueService.landing();
@@ -108,11 +95,11 @@ final class LastDayShelter {
                 if (shut) { p.state = State.SHUT_OUT; return; }
                 if (body.position().distanceToSqr(landing) < 6.25) {
                     // At the foot of the stair: through the vault if it's open, otherwise waiting at the door.
-                    walk(brain, vaultOpen ? at(o, .5, 1, 3.5) : landing, vaultOpen ? 0.9F : 0.6F, vaultOpen ? 0 : 1);
+                    walk(body, vaultOpen ? at(o, .5, 1, 3.5) : landing, vaultOpen ? 0.9F : 0.6F, vaultOpen ? 0 : 1);
                     return;
                 }
                 Vec3 next = ahead(guide.route(city, vault, body.position()), body.position());
-                walk(brain, next != null ? next : landing, 0.95F, 0);
+                walk(body, next != null ? next : landing, 0.95F, 0);
             }
             case IN -> {
                 if (p.spot == null) p.spot = spot(city);
@@ -121,14 +108,14 @@ final class LastDayShelter {
                 boolean close = body.position().distanceToSqr(gather) < 16 || body.position().distanceToSqr(p.spot) < 64;
                 if (close) { p.state = State.GATHERED; return; }
                 Vec3 next = ahead(guide.route(city, hall, body.position()), body.position());
-                walk(brain, next != null ? next : gather, 0.9F, 0);
+                walk(body, next != null ? next : gather, 0.9F, 0);
             }
             case GATHERED -> {
-                if (body.position().distanceToSqr(p.spot) > 1.2) walk(brain, p.spot, 0.6F, 0);
+                if (body.position().distanceToSqr(p.spot) > 1.2) walk(body, p.spot, 0.6F, 0);
                 else {
-                    brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+                    body.stopWalking();
                     // Watching the door they came in by, and whoever comes through it.
-                    brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(BlockPos.containing(at(o, .5, 2.5, 34.5))));
+                    body.look(at(o, .5, 2.5, 34.5));
                 }
             }
             case SHUT_OUT -> {
@@ -137,11 +124,11 @@ final class LastDayShelter {
                 if (body.position().distanceToSqr(p.spot) > 1) {
                     if (body.position().distanceToSqr(landing) > 30) {
                         Vec3 next = ahead(guide.route(city, vault, body.position()), body.position());
-                        walk(brain, next != null ? next : landing, 0.95F, 0);
-                    } else walk(brain, p.spot, 0.9F, 0);
+                        walk(body, next != null ? next : landing, 0.95F, 0);
+                    } else walk(body, p.spot, 0.9F, 0);
                 } else {
-                    brain.eraseMemory(MemoryModuleType.WALK_TARGET);
-                    brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(PrologueService.vaultDoor()));
+                    body.stopWalking();
+                    body.look(Vec3.atCenterOf(PrologueService.vaultDoor()));
                 }
             }
         }
@@ -154,9 +141,7 @@ final class LastDayShelter {
         return route.getLast();
     }
 
-    private static void walk(Brain<Villager> brain, Vec3 to, float speed, int close) {
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, speed, close));
-    }
+    private static void walk(CivilianEntity body, Vec3 to, float speed, int close) { body.walk(to, speed, close); }
 
     private static Vec3 at(BlockPos o, double x, double y, double z) { return new Vec3(o.getX() + x, o.getY() + y, o.getZ() + z); }
 
@@ -194,7 +179,6 @@ final class LastDayShelter {
         if (shut) return;
         shut = true;
         nextBang = age + 6;
-        nextCry = age + 30;
         BlockPos o = PrologueService.LastDayData.origin();
         int outside = 0;
         for (Person p : people) {
@@ -202,7 +186,7 @@ final class LastDayShelter {
             if (p.state == State.SHUT_OUT) outside++;
         }
         for (int k = outside; k < SHUT_OUT; k++) {
-            Villager late = person(city, k);
+            CivilianEntity late = person(city, k);
             if (late == null) continue;
             Vec3 at = at(o, -0.5 + k % 3, 1, -2.5 - k / 3);
             late.moveTo(at.x, at.y, at.z, 180, 0);
@@ -213,7 +197,7 @@ final class LastDayShelter {
         }
     }
 
-    /** The fists on the steel, in bursts, and every few seconds a voice through it to whoever is near the vault inside. */
+    /** The fists on the steel, in bursts (nothing to chat: the story's lines are only what to do). */
     private void pound(ServerLevel city, List<ServerPlayer> listeners) {
         Vec3 landing = PrologueService.landing();
         if (people.stream().noneMatch(p -> p.state == State.SHUT_OUT && p.body.position().distanceToSqr(landing) < 25)) return;
@@ -225,14 +209,6 @@ final class LastDayShelter {
             else burst--;
             nextBang = age + (burst > 0 ? 6 + city.random.nextInt(5) : 22 + city.random.nextInt(30));
         }
-        if (cries < CRIES.length && age >= nextCry) {
-            Component line = Component.literal("<").append(Component.literal("Someone outside").withStyle(ChatFormatting.GRAY))
-                    .append(Component.literal("> " + CRIES[cries]).withStyle(ChatFormatting.ITALIC));
-            for (ServerPlayer p : listeners)
-                if (p.level() == city && p.distanceToSqr(Vec3.atCenterOf(door)) < 40 * 40) p.sendSystemMessage(line);
-            cries++;
-            nextCry = age + 100;
-        }
     }
 
     /**
@@ -241,16 +217,16 @@ final class LastDayShelter {
      * before the players did. Whoever was shut out is gone. {@code skip} is a pod already given (Guynorman's), or -1. Returns how
      * many were sealed in.
      */
-    int seal(ServerLevel city, BunkerData data, List<Villager> saved, int skip) {
+    int seal(ServerLevel city, BunkerData data, List<CivilianEntity> saved, int skip) {
         BlockPos o = PrologueService.LastDayData.origin();
         BunkerLayout layout = BunkerLayout.STASIS;
-        Deque<Villager> who = new ArrayDeque<>(saved);
+        Deque<CivilianEntity> who = new ArrayDeque<>(saved);
         for (Person p : people) if (p.state == State.GATHERED || p.state == State.IN) who.add(p.body);
         for (Person p : people) if (p.state == State.SHUT_OUT) p.body.discard();
         int count = 0;
         for (int i = 0; i < BunkerLayout.HALL_PODS; i++) {
             if (!PodSleepers.hallPod(i) || data.pods.containsValue(i) || i == skip) continue;
-            Villager body = who.poll();
+            CivilianEntity body = who.poll();
             boolean fresh = body == null;
             if (fresh) body = PodSleepers.body(city, i);
             if (body == null) continue;
@@ -265,19 +241,12 @@ final class LastDayShelter {
         return count;
     }
 
-    /** Someone else from the street, as the crowd's people look. */
-    static Villager person(ServerLevel city, int k) {
-        Villager villager = com.jayptucker.heroesevolved.village.Villagers.actor(city);
-        if (villager == null) return null;
-        VillagerType[] looks = {VillagerType.PLAINS, VillagerType.TAIGA, VillagerType.SAVANNA, VillagerType.DESERT, VillagerType.SWAMP};
-        VillagerProfession[] jobs = {VillagerProfession.NONE, VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, VillagerProfession.BUTCHER};
-        villager.setVillagerData(villager.getVillagerData().setType(looks[k % looks.length]).setProfession(jobs[k % jobs.length]).setLevel(2));
-        villager.setVillagerXp(1);
-        villager.setInvulnerable(true);
-        villager.setSilent(true);
-        villager.setPersistenceRequired();
-        villager.addTag(PrologueService.TAG);
-        return villager;
+    /** Someone else from the street, in a look the crowd didn't wear. */
+    static CivilianEntity person(ServerLevel city, int k) {
+        CivilianEntity person = CivilianEntity.create(city, k * 5 + 31 + city.random.nextInt(CivilianEntity.LOOKS));
+        if (person == null) return null;
+        person.addTag(PrologueService.TAG);
+        return person;
     }
 
     /** The day is over: everyone goes, the sealed included. */

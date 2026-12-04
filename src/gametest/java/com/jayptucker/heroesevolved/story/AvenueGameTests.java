@@ -23,7 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.Villager;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -203,7 +203,7 @@ public final class AvenueGameTests {
         AvenueData data = AvenueData.get(server);
         Vec3 origin = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3)));
         ServerPlayer[] player = new ServerPlayer[1];
-        Villager[] follower = new Villager[1];
+        CivilianEntity[] follower = new CivilianEntity[1];
         float[] grayHealth = new float[1];
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning() && !AvenueService.running(),

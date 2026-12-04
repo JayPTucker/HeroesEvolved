@@ -9,9 +9,10 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
   melt down, overload, be carried to safety, be questioned by the Company, and be counted and remembered by their village.
 - **People the mod brings in arrive as MCA's people.** Caravan drovers, travelling healers, refugee families and the
   newcomers who move into a village's new houses get an MCA face, clothes and name, and keep any gift they carry.
-- **Story scenes keep their own cast.** The people of the Last Day, the Avenue, the bunker's sleepers, the Last Signal
-  and the facility's captives stay ordinary villagers, so every scene plays as written. They look like vanilla villagers
-  even when the rest of your world is human.
+- **Story scenes keep their own cast.** The people of Odessa (the Last Day, the Avenue, the vision, the bunker's
+  sleepers, the Last Signal) aren't villagers at all: they are the mod's own civilians in everyday clothes, and MCA
+  never touches them. The facility's captives stay ordinary villagers, so every scene plays as written; they look like
+  vanilla villagers even when the rest of your world is human.
 - **Your MCA settings are respected.** If MCA is set not to replace villagers, in a dimension or a share of villages, the
   people Heroes Evolved brings in there stay vanilla too.
 

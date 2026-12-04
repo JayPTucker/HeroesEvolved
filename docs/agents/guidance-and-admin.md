@@ -17,7 +17,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   suppression; `GuidanceService` persists personal preferences and receipts in a copy-on-death attachment.
 - A selected note is not yet a read note. `PlayerGuidance.Layers` records it only after drawing; menus, F1 and
   cancelled HUD layers must not consume it. The shared readability check defers notes around combat, narration,
-  blackouts, flight and scripted dimensions. Keep the off switch and the quiet interval; story dialogue stays in chat.
+  blackouts, flight and scripted dimensions. Keep the off switch and the quiet interval; story dialogue stays in the dialogue box or speech bubbles, and the Last Day's chat holds only its bold » guiding lines.
 - Boss/discovery clues can use `tools/survivor-journals.json`. Regenerate with
   `python tools/generate-survivor-journals.py`; `--check` detects stale loot. The generator adds an independent
   optional roll to ruin/ordinary Odessa supplies, preserving earlier signed story notes. These vanilla Book and

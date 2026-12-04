@@ -69,7 +69,24 @@ public final class TimeIntroEvents {
     }
     /** "ready" typed in chat in the Last Day's lobby says you're ready to go out (the message still goes to chat). */
     @SubscribeEvent public static void chat(net.neoforged.neoforge.event.ServerChatEvent event) {
+        // Nobody talks over the Last Day's cutscene: what they type goes nowhere.
+        if (com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(event.getPlayer().getUUID())) {
+            event.setCanceled(true);
+            return;
+        }
         com.jayptucker.heroesevolved.story.prologue.PrologueService.chat(event.getPlayer(), event.getRawText());
+    }
+
+    /** The commands that put a player's words in front of others: blocked with chat itself during the cutscene. */
+    private static final java.util.Set<String> SPEAKING = java.util.Set.of("msg", "tell", "w", "me", "say", "teammsg", "tm");
+
+    /** Whispers, emotes and announcements from someone in the Last Day's cutscene go nowhere either. */
+    @SubscribeEvent public static void speak(net.neoforged.neoforge.event.CommandEvent event) {
+        var parse = event.getParseResults();
+        if (!(parse.getContext().getSource().getEntity() instanceof ServerPlayer player)
+                || !com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(player.getUUID())) return;
+        var nodes = parse.getContext().getNodes();
+        if (!nodes.isEmpty() && SPEAKING.contains(nodes.getFirst().getNode().getName())) event.setCanceled(true);
     }
     @SubscribeEvent public static void spawn(EntityJoinLevelEvent event) {
         // Gravel that slides and lands on something it can't rest on would drop itself as an item; not in the city.
