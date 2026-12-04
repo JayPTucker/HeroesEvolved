@@ -49,6 +49,9 @@ public final class TimeVeilPreview {
     private static int ticks, worldTicks;
     private static String pending;
     private static ServerPlayer caster;
+    /** The traveller's knock: 1 while time is stopped, 2 once it runs again; and whether this client heard each. */
+    private static volatile int listening;
+    private static volatile boolean heardStopped, heardAfter;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -89,6 +92,18 @@ public final class TimeVeilPreview {
         TimeVeilPreview.<Map<UUID, ServerPlayer>>field(list, "playersByUUID").remove(caster.getUUID());
         caster.serverLevel().removePlayerImmediately(caster, Entity.RemovalReason.DISCARDED);
         caster = null;
+    }
+
+    /** The traveller sets a block down beside themselves: a sound anyone near hears, unless time holds them. */
+    private static void knock() {
+        caster.serverLevel().playSound(caster, caster.getX(), caster.getY(), caster.getZ(),
+                net.minecraft.sounds.SoundEvents.ANVIL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
+    }
+
+    @SubscribeEvent public static void heard(net.neoforged.neoforge.client.event.sound.PlaySoundEvent e) {
+        if (listening == 0 || e.getOriginalSound() == null
+                || !e.getOriginalSound().getLocation().equals(net.minecraft.sounds.SoundEvents.ANVIL_PLACE.getLocation())) return;
+        if (listening == 1) heardStopped = true; else heardAfter = true;
     }
 
     /** Moves the caster on the server; everyone else would see it, if they could see them at all. */
@@ -146,7 +161,29 @@ public final class TimeVeilPreview {
             case 294 -> shot("7-stopped-reappear");
             case 303 -> shot("8-stopped-after");
             case 310 -> onServer(mc, p -> drop());
-            case 318 -> PreviewQuiet.quit();
+            // ---- Held by time: the note on your screen, and nothing heard of the traveller until time runs again.
+            case 320 -> { mc.options.hideGui = false; onServer(mc, p -> caster = second(p, ModAbilities.TIME_MANIPULATION_ID, 900, 6, "Traveller")); }
+            case 330 -> { listening = 1; onServer(mc, p -> TimeStopService.start(caster, 5)); }
+            case 336 -> onServer(mc, p -> { step(897, 7); knock(); });
+            case 352 -> shot("9-stopped-note");
+            case 356 -> PreviewQuiet.check("VEIL", com.jayptucker.heroesevolved.client.TimeHeldClient.state() == 2
+                    && com.jayptucker.heroesevolved.client.TimeHeldClient.alpha() == 1, "a player held in stopped time is shown the note");
+            case 358 -> onServer(mc, p -> TimeStopService.stop(caster));
+            case 366 -> { listening = 2; onServer(mc, p -> knock()); }
+            case 380 -> {
+                PreviewQuiet.check("VEIL", !heardStopped && heardAfter,
+                        "the traveller is not heard while time is stopped, and is once it runs (stopped " + heardStopped + ", after " + heardAfter + ")");
+                PreviewQuiet.check("VEIL", com.jayptucker.heroesevolved.client.TimeHeldClient.state() == 0, "the note goes once time runs");
+                listening = 0;
+                onServer(mc, p -> com.jayptucker.heroesevolved.time.TimeSlowService.start(caster, 5));
+            }
+            case 400 -> shot("10-slowed-note");
+            case 404 -> PreviewQuiet.check("VEIL", com.jayptucker.heroesevolved.client.TimeHeldClient.state() == 1,
+                    "a player slowed by time is shown the slowed note");
+            case 406 -> onServer(mc, p -> com.jayptucker.heroesevolved.time.TimeSlowService.stop(caster));
+            case 424 -> shot("11-note-gone");
+            case 428 -> onServer(mc, p -> drop());
+            case 436 -> PreviewQuiet.quit();
             default -> { }
         }
     }

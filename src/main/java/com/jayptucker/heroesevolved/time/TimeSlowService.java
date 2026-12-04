@@ -113,7 +113,7 @@ public final class TimeSlowService {
 
         // Starting here, instead of inside the keybind action, keeps the
         // activation sound consistent for manual use and forced awakening.
-        level.playSound(
+        TimeVeil.aloud(() -> level.playSound(
                 null,
                 player.getX(),
                 player.getY(),
@@ -122,7 +122,7 @@ public final class TimeSlowService {
                 SoundSource.PLAYERS,
                 0.90F,
                 1.0F
-        );
+        ));
 
         com.jayptucker.heroesevolved.effects.AbilityEffects.at(player, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, HeroesEvolvedConfig.COMMON.timeSlowRadius.get());
         ACTIVE_FIELDS.put(
@@ -285,8 +285,8 @@ public final class TimeSlowService {
                 1.0F
         );
 
-        // Everyone else close to the field still hears the same cue once.
-        level.playSound(
+        // Everyone else close to the field still hears the same cue once, even those it slowed.
+        TimeVeil.aloud(() -> level.playSound(
                 owner,
                 field.center().x,
                 field.center().y,
@@ -295,7 +295,7 @@ public final class TimeSlowService {
                 SoundSource.PLAYERS,
                 0.90F,
                 1.0F
-        );
+        ));
     }
 
     private static int getTickIntervalForLevel(int powerLevel) {

@@ -1,0 +1,47 @@
+package com.jayptucker.heroesevolved.time;
+
+import com.jayptucker.heroesevolved.network.TimeHeldPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Whether changed time holds a player: stopped (their input refused, {@link TimeStopService#isStopped}), slowed (their
+ * stride and hands slowed by {@link PlayerTimeSlow}), or free. Their client is told only when it changes, and shows a
+ * small note while it lasts (TimeHeldClient). The quiet chat hint alone was easy to miss, and a frozen player didn't know
+ * why they couldn't move (Trello).
+ */
+public final class TimeHeld {
+    public static final int FREE = 0, SLOWED = 1, STOPPED = 2;
+    /** What each player was last told, by id; free players are left out. */
+    private static final Map<UUID, Integer> TOLD = new HashMap<>();
+
+    private TimeHeld() {}
+
+    /** Called every server tick with the numbers {@link PlayerTimeSlow} slows the player by. */
+    static void update(ServerPlayer player, int slowInterval, double drag) {
+        int state = held(player, slowInterval, drag);
+        if (state == TOLD.getOrDefault(player.getUUID(), FREE)) return;
+        if (state == FREE) TOLD.remove(player.getUUID());
+        else TOLD.put(player.getUUID(), state);
+        if (player.connection != null) PacketDistributor.sendToPlayer(player, new TimeHeldPayload(state));
+    }
+
+    /** Stopped, slowed (and not a runner wading through it, who moves in time), or free. */
+    static int held(ServerPlayer player, int slowInterval, double drag) {
+        if (!player.isAlive() || player.isSpectator()) return FREE;
+        if (TimeStopService.isStopped(player)) return STOPPED;
+        return slowInterval > 1 && drag >= 1 ? SLOWED : FREE;
+    }
+
+    /** What {@code player}'s client was last told (for tests and the admin view). */
+    public static int state(ServerPlayer player) { return TOLD.getOrDefault(player.getUUID(), FREE); }
+
+    /** A player who leaves starts free when they come back; their client starts free too. */
+    public static void forget(ServerPlayer player) { TOLD.remove(player.getUUID()); }
+
+    public static void clear() { TOLD.clear(); }
+}

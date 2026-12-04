@@ -86,6 +86,24 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   (`SLOW`, `STOP`, `PERCEPTION`), so overlapping fields keep one veil. The chat hints (`hint`, `over`) go out
   with the first reason and the last, and whoever was puzzled (`Veil.puzzled`) is told it is over even if the caster
   logs off.
+- **Sounds ask the veil too (`TimeVeil.unheard`).** A frozen player once heard a traveller walk round them and place
+  blocks while time was stopped (Trello, December 2026). `mixin/TemporalSoundMixin` wraps `PlayerList.broadcast`'s
+  send (`@WrapWithCondition`) for sound, entity-sound and level-event packets (2001 is a block breaking): a listener
+  caught in time (`TemporalVoiceState`'s snapshot, the same one voice chat reads) doesn't get a sound whose source
+  moves in time, nor any sound `TimeVeil.masks` near a hidden body. That covers footsteps, placing, breaking and every
+  `level.playSound(player, ...)`. A field's own cue must still reach everyone: play it inside `TimeVeil.aloud(...)`,
+  as `TimeStopService.playTemporalCue` and `TimeSlowService`'s start and end cues do, or the victims hear time stop in
+  silence.
+- **Told when time holds you (`time/TimeHeld`).** `PlayerTimeSlow.update` asks `TimeHeld.update` every tick: stopped
+  (`TimeStopService.isStopped`), slowed (interval above 1 and full drag, so a wading speedster is free) or free, sent
+  as a `TimeHeldPayload` only on change. `client/TimeHeldClient` draws the note top-centre below the boss bars
+  (`mixin/BossOverlayAccess` counts them), wrapped to 300 px, easing down below any toasts it would reach under
+  (`mixin/ToastsAccess`; toasts draw over the HUD, and the "What happened...?" advancement pops up the moment someone
+  is first frozen). The first try sat above the hotbar and ran into chat, and at a big GUI scale one line ran off both
+  sides. `PlayerGuidance.shown()` steps field notes aside meanwhile.
+- **Tests that check what a player is sent** need them in the player list, since `broadcast` and `TemporalVoiceState`
+  walk it: `TimeSoundGameTests` adds a capturing connection (`send` overridden, `hasChannel` true) and puts the player
+  in `PlayerList.players` and `playersByUUID` by reflection, removing them in `finally`.
 - **Photographs:** `tools/time-skills-preview.init.gradle` (`uitest/TimeSkillsPreview`) casts every skill into
   `build/time-skills-preview/screenshots/`. It has its own flag, `heroes.preview.timeskills`: the older `TimePreview` driver
   reads `heroes.preview.time`, and two drivers on one flag fight over the camera and the world. A back camera always hides

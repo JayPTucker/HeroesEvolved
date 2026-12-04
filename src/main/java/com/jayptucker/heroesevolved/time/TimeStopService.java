@@ -434,7 +434,8 @@ public final class TimeStopService {
                 0.90F,
                 1.0F
         );
-        level.playSound(
+        // Everyone in reach hears time stop and start again, even those it holds.
+        TimeVeil.aloud(() -> level.playSound(
                 owner,
                 position.x,
                 position.y,
@@ -443,7 +444,7 @@ public final class TimeStopService {
                 SoundSource.PLAYERS,
                 0.90F,
                 1.0F
-        );
+        ));
     }
 
     private static final class TimeStopField {

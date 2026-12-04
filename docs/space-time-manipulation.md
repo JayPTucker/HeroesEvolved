@@ -103,6 +103,16 @@ normal... what's happening?"), or stop altogether when time is stopped, and when
 was weird..."). Each has a few variants. Speedsters and time travellers only sense it ("Someone may be messing with
 time."). The lines are in `en_us.json` under `time.heroesevolved.veil`.
 
+While time holds you, a small note sits at the top of your screen (below any boss bars, and below a toast it would
+reach under), cold violet when time is stopped ("You can't move... almost like someone is messing with time.") and
+amber when it is slowed ("Your body won't keep up with your thoughts..."). It fades in as time takes you and out when it lets go, and the field notes at the top
+of the screen wait until it is gone. The Guide's "When you're stuck" topic explains it.
+
+**Those caught in it hear nothing of those moving through it.** Someone who moves in time (the one who bent it, a
+traveller sharing it, a speedster at speed) can walk round you, place and break blocks and swing at the air, and you
+hear none of it, as with their voice in voice chat. Nor do you hear anything played right beside their hidden body.
+Players slowed together still hear each other, and everyone still hears time stop, slow and run again.
+
 ### Going back
 
 A rewind (Rewrite the Moment, or a speedster's [Overrun](superspeed.md#overrun-outrunning-the-last-minute))
@@ -291,6 +301,13 @@ Forward with Era's End, Foreknowledge, Shared Hour and the anchor bringing a pet
 in their arms, a pillager at their elbow and a pig a few steps off: the first three arrive where they stood beside
 them, nobody inside anybody, and the other two stay. A plain fold moves the traveller alone, the anchor brings that
 friend home, and with PvP on a stranger comes only by crouching.
+
+`TimeSoundGameTests` walks and builds round a stopped player and a slowed one: neither hears the traveller's
+footsteps, a block placed or broken, or a sound by their hidden body, while a second traveller hears it all; two slowed
+players still hear each other; everyone hears the cues as time stops and runs again; and each client is told when time
+holds them and lets them go. The veil preview (`tools/veil-preview.init.gradle`) photographs the note stopped and
+slowed (`veil-9-stopped-note`, `veil-10-slowed-note`, `veil-11-note-gone`) and checks the caster's knock is unheard
+while time is stopped.
 
 `./gradlew runClient --init-script tools/time-skills-preview.init.gradle` photographs every skill into `build/time-skills-preview/screenshots/`.
 

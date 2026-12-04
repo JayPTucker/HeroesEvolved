@@ -257,6 +257,29 @@ public final class TimeVeil {
         return false;
     }
 
+    /**
+     * Whether {@code listener} hears nothing of a sound (or a block's break) played at {@code at} by {@code source} (null
+     * when no player made it): someone moving in time made it and the listener is caught in the changed time
+     * ({@link TemporalVoiceState#unheard}), or it was played right by a body hidden in stopped time ({@link #masks}).
+     * Frozen players once heard a traveller walk round them and place blocks (Trello).
+     */
+    public static boolean unheard(ServerPlayer listener, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.player.Player source, Vec3 at) {
+        if (aloud > 0) return false;
+        return source != null && source != listener && TemporalVoiceState.unheard(source.getUUID(), listener.getUUID()) || masks(listener, at);
+    }
+
+    /** Above zero while a sound everyone in reach must hear is going out (server thread only). */
+    private static int aloud;
+
+    /**
+     * Plays {@code sound} to everyone in reach, caught in time or not: a field's own cue as time stops, slows or runs
+     * again, which is how those caught in it know something happened.
+     */
+    public static void aloud(Runnable sound) {
+        aloud++;
+        try { sound.run(); } finally { aloud--; }
+    }
+
     /** Sends a field's own visual (a bubble, a dome) only to those who can see its caster: everyone, unless time is stopped. */
     public static void showToSeers(ServerPlayer owner, AbilityEffectPayload.Kind kind, Vec3 origin, Vec3 target, double scale) {
         var payload = new AbilityEffectPayload(kind, origin, target, (float) Math.clamp(scale, 0.1D, 64.0D));
@@ -327,5 +350,5 @@ public final class TimeVeil {
         }
     }
 
-    public static void clear() { VEILS.clear(); SHADOWS.clear(); TemporalSharing.clear(); TemporalVoiceState.clear(); }
+    public static void clear() { VEILS.clear(); SHADOWS.clear(); TemporalSharing.clear(); TemporalVoiceState.clear(); TimeHeld.clear(); }
 }

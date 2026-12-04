@@ -7,6 +7,7 @@ story leads and discovered records.
 The Guide explains things a player cannot easily infer from the world: assigning learned abilities, unbound
 keys, the wheel, stamina, Mastery, fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
 breaking out of ice (and why your voice chat sounds muffled while frozen),
+being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
 equipment, machine recipes and the powered
 End portal. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
 Scroll, use the arrow buttons, or use Up/Down and Page Up/Page Down to read; Left/Right changes topic.
@@ -26,7 +27,8 @@ A small card introduces useful controls and explains an unusual rule when you en
 for your character in that world. A new note waits until you are calm and on your feet: not fighting, flying, in
 water or on fire, in a menu, hiding the HUD, in the scripted dimensions, or recovering from a scene. Once it is up it
 stays for thirty seconds, shown by a gold bar draining along its foot, and stays up while you jump, run, swim or fight.
-Only a menu, the hidden HUD or a scene puts it away, and its time waits until it is back. Notes do not pause the game.
+Only a menu, the hidden HUD, a scene or the note that changed time holds you (top of the screen) puts it away, and
+its time waits until it is back. Notes do not pause the game.
 There are thirty quiet seconds between notes.
 Low-stamina advice waits until you can safely read it.
 
