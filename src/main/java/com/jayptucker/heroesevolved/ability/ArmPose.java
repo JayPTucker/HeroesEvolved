@@ -15,7 +15,9 @@ public enum ArmPose {
     /** Both arms spread out to the sides, palms down. */
     ARMS_WIDE,
     /** The main hand pressed to the temple in concentration. */
-    TEMPLE,
+    /** Shapeshifting's awakening (shapeshift/ShapeMotion): curled round a hand at the temple until the change takes,
+     *  then unrolled through the new shape (it was the shared TEMPLE). */
+    SHIFT_AWAKEN,
     /** Both arms driven down toward the ground. */
     /** Alternating hands draw loose matter into a telekinetic orbit. */
     KINETIC_GATHER,

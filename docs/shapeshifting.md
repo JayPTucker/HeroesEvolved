@@ -54,6 +54,14 @@ new shape grows into place behind it.
 
 Power ID: `shapeshifting`. Package `shapeshift/`, art in `client/effects/setpiece/ShapeArt`.
 
+## How you move
+
+Your body never quite fits. At rest one shoulder sits a little high and your weight leans on one hip. When you change,
+you curl up, one shoulder rising before the other, then unroll through the new shape, and for a moment afterwards you
+try the new weight from foot to foot. You curl in behind your forearms when the plates lock on, rear up crooked as a
+nightmare takes you, and throw your spine after an arm that lengthens. Your awakening curls you round a hand at your
+temple until the change takes, then opens you up and leaves you rocking on your new feet.
+
 ## The rules
 
 ### Forms

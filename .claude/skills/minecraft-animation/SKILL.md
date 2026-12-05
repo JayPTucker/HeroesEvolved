@@ -171,18 +171,20 @@ the renderer only lowers the body), **then Hydrokinesis** (`hydro/HydroMotion`: 
 the arm and following after it; held moves keep turning round the middle), **then Induced Radioactivity**
 (`radiation/RadMotion`: folded tight round the core, thrown open as it lets go, then sagging, spent), **Power
 Amplification** (`amplify/AmpMotion`: hunched round the sparks, pulled after them as they go, off balance, then
-steady) **and Pyrokinesis** (`pyro/PyroMotion`: breathe in, drive from the back foot, let it out in a deep stance).
+steady) **, Pyrokinesis** (`pyro/PyroMotion`: breathe in, drive from the back foot, let it out in a deep stance) **and
+Shapeshifting** (`shapeshift/ShapeMotion`: curled up unevenly, unrolled through the new shape, rocking on the new
+weight).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **291 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
+- **301 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
   Telekinesis's 21, Sonic's 19, Hydrokinesis's 18, Cryokinesis's 18, Invisibility's 16, Vibe's 15, Space-Time's 13,
-  Telepathy's 12, Superspeed's 11, Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Induced Radioactivity's 9 and Power Amplification's 9;**
+  Telepathy's 12, Superspeed's 11, Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Shapeshifting's 10, Induced Radioactivity's 9 and Power Amplification's 9;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **20 of the 321 gestures (6%) still move only the arms,** and outside these eighteen powers none bends the torso or moves
+- **10 of the 321 gestures (3%) still move only the arms,** and outside these nineteen powers none bends the torso or moves
   the head. Every other power's awakening is still a plain shared pose; every fighting style's counter now shows
   a gesture.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
