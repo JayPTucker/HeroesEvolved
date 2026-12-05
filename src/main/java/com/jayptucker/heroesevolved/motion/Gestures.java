@@ -32,7 +32,7 @@ public final class Gestures {
             ArmPose.VIBE_CHANNEL, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
             ArmPose.DENSITY_BRACE, ArmPose.EARTH_AWAKEN, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_AWAKEN, ArmPose.RAD_AWAKEN, ArmPose.WATER_PUSH,
-            ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
+            ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
             ArmPose.KINETIC_JUGGLE);
 
@@ -113,6 +113,8 @@ public final class Gestures {
                     FIRE_AWAKEN -> com.jayptucker.heroesevolved.pyro.PyroMotion.body(pose, age);
             case SHIFT_STUDY, SHIFT_SWEEP, SHIFT_LUNGE, SHIFT_TOUCH, SHIFT_SHED, SHIFT_REFLECT, SHIFT_GUARD, SHIFT_SLAM,
                     SHIFT_NIGHTMARE, SHIFT_AWAKEN -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);
+            case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, KINETIC_GATHER, STYLE_HAMMER,
+                    MATTER_AWAKEN -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

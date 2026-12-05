@@ -38,7 +38,7 @@ public final class Monument {
             ServerPlayer p = run.player;
             Takedowns.show(run.level(), Piece.FINISH_MONUMENT, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()),
                     run.target, p.getId());
-            ArmPosePayload.show(p, ArmPose.KINETIC_GATHER, 16);
+            ArmPosePayload.show(p, ArmPose.KINETIC_GATHER, 16); // its body: assembly/AssemblyMotion
             Takedowns.sound(run, run.anchor, SoundEvents.STONE_BREAK, 1F, .7F);
         }
 

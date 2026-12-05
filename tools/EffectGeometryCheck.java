@@ -155,8 +155,7 @@ public class EffectGeometryCheck {
             var root = LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, slim), 64, 64).bakeRoot();
             PlayerModel<AbstractClientPlayer> model = new PlayerModel<>(root, slim);
             for (var pose : new com.jayptucker.heroesevolved.ability.ArmPose[]{
-                    com.jayptucker.heroesevolved.ability.ArmPose.TWO_HANDS,
-                    com.jayptucker.heroesevolved.ability.ArmPose.TWO_HANDS_STRAIN}) {
+                    com.jayptucker.heroesevolved.ability.ArmPose.TWO_HANDS}) {
                 for (var side : net.minecraft.world.entity.HumanoidArm.values()) {
                     var arm = side == net.minecraft.world.entity.HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
                     var sleeve = side == net.minecraft.world.entity.HumanoidArm.RIGHT ? model.rightSleeve : model.leftSleeve;

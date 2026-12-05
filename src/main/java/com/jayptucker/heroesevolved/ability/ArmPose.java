@@ -11,13 +11,15 @@ public enum ArmPose {
     TWO_HANDS,
     /** Both arms out and trembling with the strain of a sustained power. */
     /** Both arms raised overhead. */
-    ARMS_RAISED,
     /** Both arms spread out to the sides, palms down. */
     ARMS_WIDE,
     /** The main hand pressed to the temple in concentration. */
     /** Shapeshifting's awakening (shapeshift/ShapeMotion): curled round a hand at the temple until the change takes,
      *  then unrolled through the new shape (it was the shared TEMPLE). */
     SHIFT_AWAKEN,
+    /** Matter Assembly's awakening (assembly/AssemblyMotion): squatting lower to frame a shape it can't yet hold, then
+     *  rising with it and checking it (it was the shared TWO_HANDS). */
+    MATTER_AWAKEN,
     /** Both arms driven down toward the ground. */
     /** Alternating hands draw loose matter into a telekinetic orbit. */
     KINETIC_GATHER,

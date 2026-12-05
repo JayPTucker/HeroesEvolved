@@ -59,7 +59,7 @@ public final class AssemblyFinishers {
         @Override public void start(Run run) {
             ServerPlayer p = run.player;
             Takedowns.show(run.level(), Piece.FINISH_HAMMER, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()), null, p.getId());
-            ArmPosePayload.show(p, ArmPose.ARMS_RAISED, HAMMER_SWING);
+            ArmPosePayload.show(p, ArmPose.MATTER_RAISE, HAMMER_SWING);
             Takedowns.sound(run, p.position(), SoundEvents.STONE_BREAK, 1F, .6F);
         }
 

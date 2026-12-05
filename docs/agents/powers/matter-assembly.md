@@ -19,6 +19,26 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | `matter_assembly_faultline` | **Kaleidoscope** | Mechanic `kaleidoscope`; `canonical()` maps both names. A roofless mirror ring round a foe held in the middle until it closes; the owner's Shards striking it are caught and rattle `KALEIDO_RATTLE` (3) bounces round the inner faces (`AssemblyGeometry.rattle`), then strike the foe |
 | `matter_assembly_bank_shot` | Bank Shot | Now +2 bounces and +35% a bounce (ricochets are core) |
 
+## How the body moves (December 5, 2026, on the shared rig)
+
+- **`assembly/AssemblyMotion`** bends all 9 gestures it shows: a builder judging weight and balance, with the hands and
+  the knees. A build squats to frame the shape (`FRAMING`: folded over the knees, hips back, head up on it), rises with
+  it as it goes up, and checks it (`CHECKING`: one foot back, the shoulders turned a little, the head tipped to sight
+  along it). Form, Plant and Raise squat and rise; Flick turns the shoulder in after the flat hand; Call leans out
+  after the hand and comes upright as the Matter comes home; Stride balances on air, the weight easing side to side.
+  The arms stay in `PowerArmPoses` and `FirstPersonArmGeometry` on `AssemblyMotion`'s numbers; they leave the legs
+  alone, so the `Beats` set `stand`.
+- **The finishers' borrowed poses:** Hammer raises with `MATTER_RAISE` (it was the shared `ARMS_RAISED`, now removed:
+  Phoenix has `FIRE_RISE`) and strikes with `STYLE_HAMMER`, whose arch and fold moved from
+  `FightingStylePoseRenderer` to the rig here (only this finisher shows it). Monument's gather is `KINETIC_GATHER`,
+  which only Monument shows now; its body is here too.
+- **The awakening is `MATTER_AWAKEN`** (it was the shared `TWO_HANDS`, which the flight rescue still uses): squatting
+  lower to frame a shape the hands can't yet hold, the head tipping as it judges it, until `AssemblyMotion.AWAKENED`
+  (50, which the `Spec` reads); then it rises with the shape and checks it, the main hand left out. The release shows
+  the same held gesture again, which keeps its age.
+- **`MATTER_RAISE` crossed the hands over the face** at the top with the low-arm side-swing sign; overhead the right
+  arm swings out with a negative `z` (the animation skill's references/shapes.md).
+
 ## Reusable patterns
 
 - **A resource the player can see, that comes home.** `assembly/Matter` holds a pool per assembler (keeping the

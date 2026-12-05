@@ -11,7 +11,7 @@
 # Remove a power from the list below once its rework is finished.
 cd "$(dirname "$0")/.." || exit 1
 LIST="$*"
-[ -z "$LIST" ] && LIST="assembly:matter_assembly"
+[ -z "$LIST" ] && { echo "Every power is on the rig: name LABEL:POWER pairs to shoot."; exit 0; }
 mkdir -p build; : > build/motion-befores.log
 for pair in $LIST; do
   label=${pair%%:*}; power=$(echo "${pair#*:}" | tr _ ' ')
