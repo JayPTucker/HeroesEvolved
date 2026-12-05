@@ -59,6 +59,9 @@ public final class VisionCrowd {
         boolean below;
         /** The block a walker goes round (block x, block z), or null for the plan's own loops. */
         int[] loop;
+        /** Running: where they were when last seen making progress, and when (the crowd's clock), to tell they're stuck. */
+        Vec3 progressAt;
+        int progressTick = -1;
         Person(CivilianEntity body, Role role, Vec3 spot, int group) { this.body = body; this.role = role; this.spot = spot; this.group = group; }
     }
 
@@ -365,16 +368,63 @@ public final class VisionCrowd {
         }
         BlockPos target;
         boolean atRoad = Math.abs(z - timing.runToZ()) <= 3;
+        // At the door and on the way to the stair they queue, slowly: never taken for stuck there.
+        boolean door = z > shelterDoor.z - 1.5 && Math.abs(x - shelterDoor.x) < 10 || atRoad && Math.abs(x - shelterDoor.x) < 3;
         if (z > shelterDoor.z - 1.5 && Math.abs(x - shelterDoor.x) < 10) target = BlockPos.containing(shelterStair);
         else if (atRoad && Math.abs(x - shelterDoor.x) < 3) target = BlockPos.containing(shelterDoor.x, CityGrid.STREET_Y + 1, shelterDoor.z + 1);
         else if (atRoad) {
             double step = Math.clamp(shelterDoor.x - x, -36, 36);
             target = BlockPos.containing(x + step, CityGrid.STREET_Y, timing.runToZ() + Math.sin(i * 1.3));
         } else {
+            // Down the middle of the nearest road, not along the sidewalk: a sidewalk is lined with planters and steps,
+            // and a target beside one (or inside a building's front) left runners pressed into a nook behind a planter.
             double toward = Math.clamp(timing.runToZ() - z, -40, 40);
-            target = BlockPos.containing(x + Math.sin(i * 1.7) * 2, CityGrid.STREET_Y, z + toward);
+            double lane = lane(x, i);
+            if (Math.abs(x - lane) > 3) toward = Math.clamp(toward, -6, 6);
+            target = BlockPos.containing(lane, CityGrid.STREET_Y, z + toward);
         }
+        if (door) person.progressAt = null;
+        else if (unstick(person, i)) return;
         body.walk(target, 0.95F, 1);
+    }
+
+    /** The middle of the north-south road nearest {@code x}, spread a little by {@code i} so runners don't queue. */
+    static double lane(double x, int i) {
+        int bx = CityGrid.bx((int) Math.floor(x));
+        double west = CityGrid.originX(bx) + CityGrid.ROAD / 2.0, east = CityGrid.originX(bx + 1) + CityGrid.ROAD / 2.0;
+        return (Math.abs(x - west) <= Math.abs(x - east) ? west : east) + Math.sin(i * 1.7) * 2;
+    }
+
+    /** Ticks a runner may go without moving a block and a half before they're stuck, and the way out after that. */
+    static final int STUCK = 40, STUCK_HOP = 100;
+
+    /**
+     * Whether a runner who has stopped getting anywhere is being freed (true: leave them be this step). Pressed into a
+     * nook (thrown there by the wave, or walked into one), they go sideways to the nearest road's middle first; still
+     * there after {@link #STUCK_HOP} ticks, they're put on the road beside them, nobody's run ends behind a planter.
+     */
+    private boolean unstick(Person person, int i) {
+        CivilianEntity body = person.body;
+        if (person.progressAt == null || body.position().distanceToSqr(person.progressAt) > 1.5 * 1.5) {
+            person.progressAt = body.position();
+            person.progressTick = now;
+            return false;
+        }
+        int stuck = now - person.progressTick;
+        if (stuck < STUCK) return false;
+        double lane = lane(body.getX(), i);
+        if (stuck >= STUCK_HOP) {
+            ServerLevel level = (ServerLevel) body.level();
+            BlockPos road = BlockPos.containing(lane, CityGrid.STREET_Y, body.getZ());
+            if (level.hasChunkAt(road) && level.getBlockState(road).isAir() && level.getBlockState(road.above()).isAir()) {
+                body.stopWalking();
+                body.teleportTo(lane, road.getY(), body.getZ());
+            }
+            person.progressAt = null;
+            return false;
+        }
+        body.walk(BlockPos.containing(lane, CityGrid.STREET_Y, body.getZ()), 0.95F, 1);
+        return true;
     }
 
     private void steer(Person person, int i, int ticks, boolean stare, boolean run) {
@@ -385,8 +435,9 @@ public final class VisionCrowd {
             return;
         }
         if (run) {
-            // Away from the light, down whichever street they are on.
-            double x = body.getX() + Math.sin(i * 1.7) * 2, z = Math.min(timing.runToZ(), body.getZ() + 45);
+            // Away from the light, down the middle of whichever street they are on.
+            double x = lane(body.getX(), i), z = Math.min(timing.runToZ(), body.getZ() + 45);
+            if (unstick(person, i)) { body.stopLooking(); return; }
             body.walk(BlockPos.containing(x, CityGrid.STREET_Y, z), 0.95F, 2);
             body.stopLooking();
             return;

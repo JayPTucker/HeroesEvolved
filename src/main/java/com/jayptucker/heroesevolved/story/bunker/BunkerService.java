@@ -58,6 +58,9 @@ public final class BunkerService {
     /** Those whose client has been told to play it (and hasn't since left the Overworld or logged out). */
     private static final Set<UUID> PLAYING = new HashSet<>();
 
+    /** Handed over from the Last Day this tick (their client keeps them in the dark until the pod is in place). */
+    private static final java.util.Set<UUID> FROM_LAST_DAY = new java.util.HashSet<>();
+
     private BunkerService() {}
 
     public static boolean isAwakening(ServerPlayer player) { return SESSIONS.containsKey(player.getUUID()); }
@@ -119,6 +122,9 @@ public final class BunkerService {
      */
     public static void handOff(ServerPlayer player) {
         if (!com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.bunkerEnabled.get()) return;
+        // Knocked out at the end of the Last Day, they're still in the dark on their own client, which holds it until the
+        // pod round them is drawn and then clears their blurred eyes (LastDayCinematic): no blindness or black of ours.
+        FROM_LAST_DAY.add(player.getUUID());
         begin(player);
         SESSIONS.put(player.getUUID(), 1);
         step(player, 1);
@@ -202,8 +208,10 @@ public final class BunkerService {
 
     private static void step(ServerPlayer player, int age) {
         if (age == 1) {
-            player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false));
-            ScreenTintPayload.send(player, 0xFF000000, 50, ScreenTintPayload.Style.HOLD);
+            if (!FROM_LAST_DAY.remove(player.getUUID())) {
+                player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 70, 0, false, false));
+                ScreenTintPayload.send(player, 0xFF000000, 50, ScreenTintPayload.Style.HOLD);
+            }
             caption(player, "bunker_1");
         }
         if (age == 12) {

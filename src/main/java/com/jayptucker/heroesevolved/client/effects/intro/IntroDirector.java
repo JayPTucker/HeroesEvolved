@@ -288,6 +288,7 @@ public final class IntroDirector {
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
+        LastDayCinematic.reset();
         TimeIntroCaption.clear();
     }
 

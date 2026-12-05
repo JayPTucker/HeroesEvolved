@@ -81,6 +81,21 @@ public final class TimeIntroGameTests {
     }
 
     /** The first traveller folds to each player in turn, takes them along, and moves on with everyone gathered. */
+    /** Runners keep to the middle of a road: from a planter-lined sidewalk (where one stood stuck) and from any lot. */
+    @GameTest(template = "rewind_empty", batch = "TimeIntroGameTests.runnerLanes")
+    public static void runnersKeepToTheRoad(GameTestHelper helper) {
+        for (double x : new double[] {-1.5, -3.0, 9.5, 12.0, 20.5, -18.5, 30.5, -30.5, 40.5})
+            for (int i = 0; i < 12; i++) {
+                double lane = VisionCrowd.lane(x, i);
+                helper.assertTrue(com.jayptucker.heroesevolved.time.intro.city.CityGrid.lx((int) Math.floor(lane)) < com.jayptucker.heroesevolved.time.intro.city.CityGrid.ROAD,
+                        "A runner from x " + x + " heads down a road, not a sidewalk: " + lane);
+                helper.assertTrue(Math.abs(lane - x) <= com.jayptucker.heroesevolved.time.intro.city.CityGrid.BLOCK / 2.0 + 2.5,
+                        "...the nearest one: " + x + " -> " + lane);
+            }
+        helper.assertTrue(VisionCrowd.STUCK < VisionCrowd.STUCK_HOP, "Sideways to the road first, then the hop");
+        helper.succeed();
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "TimeIntroGameTests.gatherEveryone")
     public static void gatherFetchesEachPlayerInTurn(GameTestHelper helper) {
         Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));

@@ -251,10 +251,15 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    an earlier Last Day are left for them. If two or more of you lived the day together and the Helix Ward is still
    waiting for its one sleeper, one of you, drawn at random, is carried somewhere else while out cold: a small white ward
    of your own, where you're dosed and where you'll wake (see [the Helix Ward](the-past.md#the-helix-ward)).
-   - You don't come to. The dark holds over a few bars of music (about eight seconds from the knockout; nothing of the
-     city reaches you, not the sirens or the screaming).
-   - **103 years later...**, over a slow swell of music. The title stays up for the whole of it, and you first open your
-     eyes in the pod only once the music has finished (waking takes you to another dimension, which stops every sound).
+   - **Going under.** Against the wall your vision swims out of focus, your eyes close, open a little, close for longer,
+     open less, and shut. From then on there is only the dark: no hotbar, no hearts, no hand, nothing of the game's
+     screen, and nothing of the city reaches you, not the sirens or the screaming.
+   - You don't come to. The dark holds over a few bars of music (about eight seconds from the knockout).
+   - **103 years later...**, over a slow swell of music, the only thing on the black. While it's dark you're moved to the
+     bunker under spawn and into your pod; you never see it happen.
+   - **Coming to.** Once the bunker round you has loaded and been drawn (a second or so after you arrive), your eyes
+     open over a second and a half on the inside of your pod, still blurred, and the blur clears over the next few
+     seconds. The hotbar comes back as your eyes open.
 7. **Waking.** The bunker under spawn wakes you in the pod with the same number (*STASIS FAILURE*, the alarm, and the
    pod counter reading 37,620 days), and the story carries on as [The Last Signal](the-past.md).
 
