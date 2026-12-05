@@ -4,6 +4,26 @@ The reservoir, five core moves, waterbending, the tree and three classes (`hydro
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`hydro/HydroMotion`** bends all 18 water gestures: in circles that never quite stop, from the waist. The waist
+  winds before the arm and follows through after it, the body folds into a blow and rises out of it, and a held move
+  (octopus, call, the awakening's charge) keeps turning slowly round its middle (`circling`) instead of standing still.
+  Cryokinesis stops dead; water curves. Families: the whip (whip, snare, lash, backhand, daggers), the wave (heave,
+  raise, push, call, burst, the awakening), the current (octopus, wheel, surf, flow, vault, leap) and healing.
+- **The rig bends, the renderer turns the ride.** The whole-model twists `FightingStylePoseRenderer` gave the whip,
+  snare, heave, lash, backhand, daggers and call are gone (they turned the legs with the torso); the wheel's spin, the
+  vault's flip, the leap's pitch, flow's lean and surf's side-on turn stay there, because the whole body rides them.
+  The legs are still `PowerArmPoses.waterbend`'s, so the `Beats` set no `stand`.
+- **The arms read the same constants:** the waterbend arms' `smooth(age / n)` became `move(age, from, to, Ease)` on
+  `HydroMotion`'s beats (`WOUND`/`CRACKED`, `THROWN`/`HAULING`, `SCOOPED`/`HEAVED`, `CUPPED`/`PRESSING`...).
+- **The awakening is `WATER_AWAKEN`** (it was `WATER_CALL` for 30 ticks): both arms rising apart above the head and
+  circling as the body sways harder round its middle until `HydroMotion.AWAKENED` (30, the intro's charge, which the
+  `Spec` reads), then flung out wide and up as the water bursts round them, chest open, held. `HydroService.awaken`
+  no longer sends its own `WATER_CALL`. The first shot of it brought the fists together in front of the face and the
+  burst crossed the arms over the chest: on this rig a positive `inward` side swing on `main` closes the arm, so an
+  arm thrown out wide takes `inward * z` on `main` and `-inward * z` on the other.
+
 ## Reusable patterns from Hydrokinesis (water)
 
 Hydrokinesis (`hydro/`, art in `client/effects/setpiece/HydroArt`) was added in November 2026: the reservoir, five core

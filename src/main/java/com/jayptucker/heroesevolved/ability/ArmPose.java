@@ -310,5 +310,8 @@ public enum ArmPose {
     /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
      *  down from overhead (the shared hammer's arms); and its awakening, sinking into the ground with the palms pressed
      *  toward it until the earth comes up and the body rises with it. */
-    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN
+    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN,
+    /** Hydrokinesis (hydro/HydroMotion): its awakening, arms rising and circling as the body sways harder round its
+     *  middle, calling the water up, until it bursts out round them and the chest is thrown open. */
+    WATER_AWAKEN
 }

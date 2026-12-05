@@ -46,6 +46,14 @@ you, carries you and makes you stronger; without it, you pull what you can out o
 | X | 3 | **Wave Rider** | A cresting wave rises under your feet and you surf it for six seconds, steering with your look: faster on water, climbing single steps, knocking enemies in the way aside and soaking them. **Press again** to leap off the crest; the landing is cushioned and splashes everyone near (4 + level / 2). **Shift** steps off. | 22 / 8 s |
 | V | 5 | **Maelstrom** | A whirlpool opens where you look (up to 28 blocks) and, after a second and a half, rises as a **waterspout** for eight seconds. It drifts toward wherever you look, drags enemies in, whirls them up its wall and drowns them. When it ends, or when you press **Shift**, it comes down as a **Deluge**: everything it held is slammed to the ground (8 + level) and a ring of water runs out. | 95 / 75 s |
 
+## How you move
+
+Water never quite stops, and neither do you. Your waist winds up before your arm and follows through after it, so a
+whip cracks out from your hips; a heave scoops you low and lifts you up behind the wave; healing bows you over cupped
+hands before you press them out. While you hold a move (Octopus Form, calling water) your body keeps turning slowly
+round its middle. Your awakening raises your arms apart above your head, circling as you sway harder, until the water
+bursts out round you and throws your arms out wide.
+
 ## Waterbending: the fighting style
 
 With an empty hand, a hydrokinetic fights with the water they carry, built on Pyrokinesis's firebending (see

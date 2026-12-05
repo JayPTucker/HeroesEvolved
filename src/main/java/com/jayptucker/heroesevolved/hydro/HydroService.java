@@ -1012,6 +1012,7 @@ public final class HydroService {
     public static void awaken(ServerPlayer player, LivingEntity ward, List<LivingEntity> threats) {
         fill(player, capacity(player));
         Vec3 at = ward.position();
+        ArmPosePayload.show(player, ArmPose.WATER_AWAKEN, 30);
         HydroGeometry.show(player.serverLevel(), Piece.HYDRO_AWAKEN, player.position(), at, 1, player);
         for (LivingEntity threat : threats) {
             if (!threat.isAlive() || !hostile(player, threat)) continue;
@@ -1019,7 +1020,6 @@ public final class HydroService {
             Vec3 out = threat.position().subtract(at).multiply(1, 0, 1);
             push(threat, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.3).add(0, .5, 0));
         }
-        ArmPosePayload.show(player, ArmPose.WATER_CALL, 30);
         sound(player, SoundEvents.GENERIC_SPLASH, 1.5F, .6F);
         sound(player, SoundEvents.CONDUIT_ACTIVATE, 1, .9F);
         CameraShakePayload.sendAround(player.serverLevel(), at, 16, .3F, 8);

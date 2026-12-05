@@ -87,25 +87,8 @@ public final class FightingStylePoseRenderer {
             // Water: the body flows with the arms. The whip winds away and cracks through, the heave leans back then
             // drives forward, the wheel spins once, the vault flips over backward, the surfer stands sideways on the
             // wave and leans into each turn.
-            case WATER_WHIP -> {
-                float wind = smooth(age / 2F), crack = smooth((age - 2) / 1.6F), recover = smooth((age - 7) / 3F);
-                twist = handed * (-12 * wind * (1 - crack) + 18 * crack * (1 - recover));
-                pitch = 9 * crack * (1 - recover);
-            }
-            case WATER_SNARE -> {
-                float haul = smooth((age - 4) / 4F) * (1 - smooth((age - 10) / 3F));
-                twist = -12 * handed * haul;
-                pitch = -9 * haul;
-            }
-            case WATER_HEAVE -> {
-                float scoop = smooth(age / 2.5F), heave = smooth((age - 2.5F) / 3F), recover = smooth((age - 9) / 5F);
-                pitch = (-8 * scoop * (1 - heave) + 12 * heave) * (1 - recover);
-            }
-            case WATER_LASH, WATER_BACKHAND -> {
-                float flick = smooth(age / 1.3F) * (1 - smooth((age - 4) / 4F));
-                twist = (pose == ArmPose.WATER_BACKHAND ? 15 : -11) * handed * flick;
-            }
-            case WATER_DAGGERS -> pitch = 8 * smooth((age - 2) / 1.5F) * (1 - smooth((age - 7) / 5F));
+            // The whip, snare, heave, lash, backhand, daggers and call wind and fold at the waist on the rig
+            // (hydro/HydroMotion), with the feet where they are; only the whole-body spin, flip, skate and ride are here.
             case WATER_WHEEL -> {
                 float spin = Mth.clamp(age / com.jayptucker.heroesevolved.hydro.HydroGeometry.WHEEL_SPIN, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
@@ -126,7 +109,6 @@ public final class FightingStylePoseRenderer {
                 drop = (.12F + .04F * Mth.sin(age * .21F)) * settle;
             }
             case WATER_LEAP -> pitch = 16 * Mth.sin(Mth.PI * Mth.clamp(age / 14F, 0, 1));
-            case WATER_CALL -> pitch = -5 * smooth(age / 5F);
             // The shared styles: the shoulders turn into every blow, the haymaker and hook twist the hips, the hammer and
             // headbutt pitch forward into the target, the slide drops onto a hip leaning back, the spin turns once, the
             // tackle drives the shoulder down, and a side step leans along its line.
