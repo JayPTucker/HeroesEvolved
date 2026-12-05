@@ -338,7 +338,9 @@ are in [previews.md](../../../docs/agents/previews.md), "Body motion as strips".
 - [ ] **Vanilla's own motion is untouched:** the preview prints `MOTION ok vanilla`.
 - [ ] **What borrows the body:** afterimages, copies and ghosts, morphs, severed limbs, suits, Regrowth's veins and the
       Supercharge field.
-- [ ] **Another player sees it too,** not only the caster.
+- [ ] **Another player sees it too,** not only the caster (the hosted-world check, [servers.md](../../../docs/agents/servers.md)).
+      A pose that reads speed or heading takes it from `FlightVisualGeometry.travel`, never another player's
+      `getDeltaMovement()`, which is stale on your client ([powers/flight.md](../../../docs/agents/powers/flight.md)).
 - [ ] `py -3 tools/pose-audit.py --check` passes; `ArmPose` changes bumped the protocol in `ModPayloads`; the focused
       tests and the full suite pass.
 - [ ] **The user has seen the old and new strips.** They judge the look.

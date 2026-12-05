@@ -54,6 +54,16 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   down while it flies), and restarts it wherever the dash really ends (`recharge`: run out, stopped by a wall or the
   ground, taken over, or flight ended). It never lengthens what is left, so a reward that readies it (Downburst) or
   Borrowed Hours still counts. Copy this for any charge-and-release move whose effect outlasts its cooldown.
+- **Predict a takeoff the client asked for.** A flight session ends when the player touches down once it has been
+  airborne (`FlightService`, `hasBeenAirborne`), and vanilla turns `flying` off on the ground too. The double tap is
+  sent mid-jump, so over a slow connection (120 ms each way, a hosted world through a relay) the player had landed
+  before the server's answer came back: the server saw them airborne, then grounded, and ended the flight it had just
+  started, and the double tap never took off (Trello, December 2026). `ClientKeyEvents.predictTakeoff` sets
+  `flying` on the client at the second tap and stops the fall, so the player hangs where the server will start the
+  flight; `holdTakeoff` waits ten ticks plus twice the connection's latency for `ClientFlightVisualState` to say the
+  flight started, and lets go if it didn't (no stamina, a dampener). The hold stops at three seconds: a dedicated
+  server without `allow-flight` kicks a player who floats 80 ticks without permission. Any move that must start in the air and is asked
+  for by a key should hold the player up the same way, not trust the round trip.
 - **Fast orbits follow an ideal point.** Tempest's flyer circles at the configured turn rate (never over 3.6 blocks
   a tick). Aiming straight at a
   target from the position the client reported a tick ago oscillates and flings the player off.
@@ -212,8 +222,18 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   dashing player (and their cargo) along the last tick's travel. Without it, a 10-blocks-a-tick dash leaves
   the model culled before its drawn position catches up.
 - **Face where you're going, not where you're looking.** `FlightVisualGeometry.travel(player)` gives a real
-  travel vector even for other players, whose velocity isn't known on your client: it falls back to the
-  position change since last tick. The pose renderer, vapor trails and banking all use it.
+  travel vector for anyone: the velocity on the server and on the flyer's own client, and for anyone else the
+  position change since last tick. The pose renderer, vapor trails, banking, the flying arms, Flame Flight
+  (`PyroFlightGeometry`) and Hydrokinesis's ride all use it.
+- **Another player's `getDeltaMovement()` is stale; never draw from it.** A client holds another player's
+  velocity only as the server last broadcast it, which happens on an impulse (a jump, a knockback), while
+  `setPlayerVelocity` sends a flight's velocity to the flyer alone. Every real takeoff starts with a jump (the
+  double tap), so watchers kept `(0, 0.42, 0)` for the whole flight, and `travel()`, which used to trust any
+  velocity over a small threshold, pitched the body straight up: in a hosted world each player saw the other fly
+  upright with the head thrown back (Trello, December 2026). Single-player never shows another flyer, and the
+  first hosted-world check started its flights mid-air from the server, with no jump, so neither caught it.
+  `FlightVisualGeometry.ownsMotion(player)` (the server, or `isLocalPlayer()`) says whose velocity is real; ask it
+  before any drawing reads a velocity, for any power. The hosted-world check now flies by the keys.
 
 ### Bodies and state
 

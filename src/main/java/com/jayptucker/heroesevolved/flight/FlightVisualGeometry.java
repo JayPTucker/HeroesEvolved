@@ -19,7 +19,7 @@ public final class FlightVisualGeometry {
     }
 
     public static float yaw(Player player, boolean cycloneActive, float partialTick) {
-        Vec3 velocity = player.getDeltaMovement();
+        Vec3 velocity = ownsMotion(player) ? player.getDeltaMovement() : steps(player);
         if (cycloneActive && velocity.horizontalDistanceSqr() >= 0.01D) {
             return (float) Math.toDegrees(Math.atan2(-velocity.x, velocity.z));
         }
@@ -35,12 +35,28 @@ public final class FlightVisualGeometry {
                 yaw(player, cycloneActive, partialTick));
     }
 
-    /** Tracked players may have interpolated positions but no useful local velocity. */
+    /**
+     * How a flyer is moving, for drawing it. Only the server and the flyer's own client hold its real velocity. Every
+     * other client holds whatever velocity the server last broadcast for it, and for a flyer that is the jump it took
+     * off with, since a flight's velocity is sent to the flyer alone; there the steps between ticks are the truth
+     * (Trello, December 2026: in a hosted world each player saw the other fly upright, pitched along that old jump).
+     */
     public static Vec3 travel(Player player) {
-        Vec3 velocity = player.getDeltaMovement();
-        if (velocity.lengthSqr() >= .03) return velocity;
+        if (ownsMotion(player)) {
+            Vec3 velocity = player.getDeltaMovement();
+            if (velocity.lengthSqr() >= .03) return velocity;
+        }
+        return steps(player);
+    }
+
+    /** Whether this side moves the player itself, and so knows its velocity: the server, or the player's own client. */
+    public static boolean ownsMotion(Player player) {
+        return !player.level().isClientSide() || player.isLocalPlayer();
+    }
+
+    /** How far the player moved since the last tick; a teleport or a newly tracked player counts as standing still. */
+    private static Vec3 steps(Player player) {
         Vec3 displacement = player.position().subtract(new Vec3(player.xOld, player.yOld, player.zOld));
-        // A teleport or newly tracked player can be far from the previous render position.
         return displacement.lengthSqr() <= 16 * 16 ? displacement : Vec3.ZERO;
     }
 

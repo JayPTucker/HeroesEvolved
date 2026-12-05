@@ -161,7 +161,9 @@ public final class PowerArmPoses {
                 model.leftSleeve.copyFrom(model.leftArm);
             } else if (flying) {
                 // A leading fist and a trailing stabilizer give cruising a readable silhouette.
-                float speed = (float) Math.clamp(entity.getDeltaMovement().length() / 2.8, 0, 1);
+                float speed = (float) Math.clamp((entity instanceof Player player
+                        ? com.jayptucker.heroesevolved.flight.FlightVisualGeometry.travel(player)
+                        : entity.getDeltaMovement()).length() / 2.8, 0, 1);
                 float turn = Mth.clamp(Mth.wrapDegrees(entity.getYRot() - entity.yRotO) * .015F, -.25F, .25F);
                 float breath = Mth.sin(ageInTicks * .16F) * .018F;
                 boolean rightHanded = entity.getMainArm() == HumanoidArm.RIGHT;

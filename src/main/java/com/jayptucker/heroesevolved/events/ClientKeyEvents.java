@@ -44,6 +44,8 @@ public final class ClientKeyEvents {
     private static boolean strideScrollWasActive;
     private static int forwardInputResendTicks;
     private static long lastJumpPressGameTime = Long.MIN_VALUE;
+    /** Ticks left that this client holds itself up after asking for Flight mid-jump, waiting for the server's answer. */
+    private static int takeoffHeldTicks;
 
     // Minecraft's normal double-tap window is short enough to feel natural
     // without accidentally enabling Flight during ordinary jumping.
@@ -91,6 +93,7 @@ public final class ClientKeyEvents {
         }
 
         handleFlightDoubleTap(minecraft);
+        holdTakeoff(minecraft);
 
         // Forward flight uses the wheel-selected speed. Sprint/Ctrl is not a boost input.
         boolean movingForward = hasAwakenedFlight()
@@ -233,6 +236,8 @@ public final class ClientKeyEvents {
                         minecraft.options.keyShift.isDown()
                 ));
 
+                predictTakeoff(minecraft);
+
                 // A completed double tap cannot combine with the next jump.
                 lastJumpPressGameTime = Long.MIN_VALUE;
             } else {
@@ -241,6 +246,37 @@ public final class ClientKeyEvents {
         }
 
         jumpWasDown = jumpIsDown;
+    }
+
+    /**
+     * Holds the player up at once when they ask for Flight mid-jump, as the server will. The answer is a round trip
+     * away, and a player who has landed by then ends the flight it starts (touching down ends a flight once airborne):
+     * over a slow connection, such as a hosted world reached through a relay, the double tap never took off (Trello,
+     * December 2026). If the server hasn't started Flight within twice the connection's delay and half a second, the
+     * player is let go: never past three seconds, inside the 80 ticks a server lets a player float unpermitted before it
+     * kicks them for flying.
+     */
+    private static void predictTakeoff(Minecraft minecraft) {
+        var player = minecraft.player;
+        if (player == null || player.onGround() || player.getAbilities().flying
+                || ClientFlightVisualState.isFlightEnabled(player.getId())) return;
+        player.getAbilities().flying = true;
+        var motion = player.getDeltaMovement();
+        player.setDeltaMovement(motion.x, Math.max(0, motion.y), motion.z);
+        var info = minecraft.getConnection() == null ? null : minecraft.getConnection().getPlayerInfo(player.getUUID());
+        int latency = info == null ? 0 : Math.max(0, info.getLatency());
+        takeoffHeldTicks = 10 + Math.min(50, 2 * latency / 50);
+    }
+
+    private static void holdTakeoff(Minecraft minecraft) {
+        var player = minecraft.player;
+        if (takeoffHeldTicks <= 0 || player == null) return;
+        if (ClientFlightVisualState.isFlightEnabled(player.getId())) {
+            takeoffHeldTicks = 0;
+        } else if (--takeoffHeldTicks == 0 && !player.mayFly()) {
+            // The server refused (no stamina, a dampener, ...): fall as before.
+            player.getAbilities().flying = false;
+        }
     }
 
     private static boolean hasAwakenedFlight() {

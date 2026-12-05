@@ -84,20 +84,32 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
   payload handlers, and `ServerLifecycleHooks` only in a prologue debug helper). Keep it that way.
 - Essential's Host World publishes the integrated server like Open to LAN; nothing in the mod asks whether a server is
   single-player, published or dedicated, which is right: decide by players, not by server type.
+- **Essential opens a world as `publishServer(null, false, port)`:** no game mode forced on anyone (so survival
+  players stay in survival) and commands off for guests (`McIntegratedServerManager`). Its guests reach the host
+  through ICE, which under the hood is a `LocalChannel` that `Mixin_IceChannelIsNotLocal` marks as not in memory, so
+  packets are encoded as on any network.
 - **The hosted-world check** (`uitest/HostedWorldCheck`, `tools/hosted-world-check.init.gradle`) is two real clients:
-  the host makes a flat world and publishes it without online sign-in (`setUsesAuthentication(false)`,
-  `publishServer`), the guest joins it over the network, and the host's driver plays a scene for both. Each flies round
-  the other, then each makes a gesture at the other; each client checks that it draws the other player in the flight
-  pose (`ClientFlightVisualState`, `FlightPoseRenderer.frame`) and the gesture (`ClientArmPoseState`), and photographs
-  both sides. While one flies, both clients sample every tick how often it is posed and how even its steps are. It is
-  the only check where one player watches another's powers over a real connection. Run the host, then the guest, as
-  two background runs (the one exception, with the multiplayer check, to one Gradle job at a time):
-  `-Prole=host`, then `-Prole=guest`, optionally `-Plag=120` on the guest.
-- **What the December 2026 run showed** (Trello: "flight and other animations broke on an Essential server"): a plain
-  hosted world, and the same with 120 to 180 ms of lag each way, drew both players' flight and gestures correctly from
-  both sides, every sampled tick posed. Essential's own posing (`resetPose` at the head of `HumanoidModel.setupAnim`,
-  its pose transform before the hat copies the head) changes nothing without an emote or cosmetic playing. Not covered:
-  signed-in Essential (emotes, cosmetics, its relay), which a dev account can't reach.
+  the host makes a flat survival world and publishes it the way Essential does, without online sign-in
+  (`setUsesAuthentication(false)`), the guest joins it over the network, and the host's driver plays the scenes for
+  both. Each flies round the other (started by the server), then each makes a gesture at the other, then each flies
+  **by its keys** as a player does (jump twice, a scroll notch, forward held: `pilot` presses them), then both reload
+  their resources and the host flies once more. Each client checks that it draws the other player in the flight pose
+  (`ClientFlightVisualState`, `FlightPoseRenderer.frame`) and the gesture (`ClientArmPoseState`), and photographs both
+  sides. While one flies, both clients sample every tick how often it is posed and how even its steps are. It is the
+  only check where one player watches another's powers over a real connection. Run the host, then the guest, as two
+  background runs (the one exception, with the multiplayer check, to one Gradle job at a time): `-Prole=host`, then
+  `-Prole=guest`, optionally `-Plag=120` on the guest.
+- **What it found (Trello, December 2026: "flight and other animations broke on an Essential server", the user
+  hosting):** flights started by the server looked right, but a flight taken off **by the keys** was drawn upright on
+  the other client, 0 of 45 ticks posed, both ways. The takeoff's jump was the last velocity the watcher was sent, and
+  the drawing trusted it ([powers/flight.md](powers/flight.md), "Another player's `getDeltaMovement()` is stale").
+  Nothing in it was Essential's: Essential's own posing (`resetPose` at the head of `HumanoidModel.setupAnim`, its
+  pose transform before the hat copies the head) changes nothing without an emote or cosmetic playing. Still not
+  covered: signed-in Essential (emotes, cosmetics, its relay), which a dev account can't reach.
+- **With `-Plag=120` it found a second bug:** the guest's double tap never took off. The guest had landed from its
+  jump before the server's answer arrived, and landing ends a flight once airborne. The client now holds the player
+  up while it waits ([powers/flight.md](powers/flight.md), "Predict a takeoff the client asked for"). Run the check
+  with lag as well as without whenever a change touches what a key starts.
 - **Lessons from building it:**
   - **A delayed connection must keep its order.** The lag handler first gave every message its own Netty timer;
     messages overtook each other, the compressed stream broke ("incorrect header check") and the guest was dropped.
@@ -108,6 +120,11 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
   - **Judge smoothness only from the flyer's own client.** Watched from another client, a flyer's steps stall and jump
     with network jitter whatever the mod does; the watcher's check is that it is drawn posed.
   - **Stand the scene clear of the origin:** the stasis bunker is built there, so a watcher at (0, 0) stood inside it.
+  - **Drive what a player drives.** The first version started flights from the server, mid-air, and passed while every
+    real flight was drawn wrong for everyone else: real play starts with a jump. Press the keys (`KeyMapping.setDown`,
+    a posted `InputEvent.MouseScrollingEvent`) for the path players take.
+  - **A client keeps the last way it was told to look.** A watcher still turned toward the guest on the ground steered
+    its next flight into the grass; level the look before a new flight.
 
 ## Essential
 
@@ -184,7 +201,7 @@ it hid the eclipse and left our icon buttons poking through its layout, so **our
 | `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` | every test, plus no client class loaded on the server (the tracer) |
 | `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse; every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots` |
 | `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
-| `./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host`, then the same with `-Prole=guest` | a world hosted for a second real client: each sees the other fly and gesture, sampled every tick; `-Plag=N` delays the guest's connection. Photographs: `build/hosted-world-check/<role>/screenshots` |
+| `./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host`, then the same with `-Prole=guest` | a survival world hosted as Essential hosts it, for a second real client: each sees the other fly (started by the server and by the keys) and gesture, sampled every tick, and again after a resource reload; `-Plag=N` delays the guest's connection. Photographs: `build/hosted-world-check/<role>/screenshots` |
 
 - **A fresh game folder opens the accessibility onboarding screen, not the title screen.** A driver that waits for
   `TitleScreen` waits forever; `MultiplayerCheckClient` connects from whatever screen is up, and `ClientModsCheck`
