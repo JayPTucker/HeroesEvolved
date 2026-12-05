@@ -143,6 +143,18 @@ public final class PowersScreen extends HeroScreen {
                     entry != null ? entry.energy() : action.energyCost(Math.max(1, power.level())),
                     entry != null ? entry.cooldownTicks() : action.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), id));
         }
+        // Gifts: every holder has them without learning them (an elemental coat, conjured armour).
+        for (AbilityAction gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(power.abilityId())) {
+            String key = gift.definition().id().getPath();
+            LoadoutPayload.Entry entry = ClientLoadout.entry(key);
+            String nameKey = gift.definition().displayNameKey();
+            Component description = Component.translatable(nameKey + ".desc");
+            list.add(new Ability(key, Component.translatable(nameKey), description, roleOf("", description.getString()), "Gift (always yours)",
+                    entry != null ? entry.unlocked() : awake && power.level() >= gift.definition().unlockLevel(),
+                    entry != null ? entry.unlockLevel() : PowerLevels.levelForTier(gift.definition().unlockLevel()),
+                    entry != null ? entry.energy() : gift.energyCost(Math.max(1, power.level())),
+                    entry != null ? entry.cooldownTicks() : gift.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), key));
+        }
         Set<String> learned = learned();
         List<SkillCatalog.Node> nodes = new ArrayList<>(SkillCatalog.styles(path));
         nodes.addAll(SkillCatalog.nodes(path));

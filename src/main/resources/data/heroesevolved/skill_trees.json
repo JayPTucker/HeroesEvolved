@@ -3314,7 +3314,7 @@
         {
           "id": "phasing_mountain_armor",
           "name": "Mountain Armor",
-          "description": "Call the ground up onto yourself: plates of stone tear out of the floor and snap onto your body in half a second. For eight seconds you wear the mountain: +10 armor, +4 toughness, no knockback, a little slower, and every punch lands 3 + tier/2 harder and shoves. When it runs out, or when you press again, the plates blast off: 5 + tier to every foe within 5 blocks, thrown back.",
+          "description": "Rouse your Bedrock Mail: the ground cracks round your feet and the mail is called up onto every bare slot (closed in a second), or, already worn, wakes at once. For eight seconds you wear the mountain, its jade blazing: +10 armor and +4 toughness on top of the mail, no knockback, a little slower, and every punch lands 3 + tier/2 harder and shoves. When it runs out, or when you press again, the plates blast off: 5 + tier to every foe within 5 blocks, thrown back, and the mail is gone until you call it again.",
           "active": true,
           "signature": true,
           "icon": "minecraft:deepslate",

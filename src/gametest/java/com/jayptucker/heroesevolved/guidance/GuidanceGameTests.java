@@ -29,6 +29,9 @@ public final class GuidanceGameTests {
         h.assertTrue(data.next(active) == GuidanceData.Hint.AWAKENED, "Introduce using powers before spending points");
         data = data.mark(GuidanceData.Hint.AWAKENED).mark(GuidanceData.Hint.SKILLS).mark(GuidanceData.Hint.STYLE);
         h.assertTrue(data.next(active) == null, "Read notes do not repeat");
+        var gifted = new GuidanceData.Context(false, true, false, false, false, false, false, true);
+        h.assertTrue(data.next(gifted) == GuidanceData.Hint.GIFTS, "An unbound coat or armour is pointed out once it opens");
+        h.assertTrue(data.mark(GuidanceData.Hint.GIFTS).next(gifted) == null, "Once");
         h.assertTrue(data.enabled(false).next(portal) == null, "The off switch suppresses contextual notes too");
         h.succeed();
     }

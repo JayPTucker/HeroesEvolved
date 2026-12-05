@@ -100,7 +100,11 @@ public final class PlayerGuidance {
         boolean awake = ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked());
         return data.next(new GuidanceData.Context(portal, awake, needsRest, ClientDistress.any(),
                 ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && mc.player.getMainHandItem().isEmpty(),
-                ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved()));
+                ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved(),
+                // A coat (or armour) that has opened but isn't on a key or the wheel yet: gifts appear nowhere else.
+                ClientLoadout.known() && ClientLoadout.get().entries().stream().anyMatch(e -> e.unlocked()
+                        && (e.actionKey().endsWith("_imbue") || e.actionKey().endsWith("_armor"))
+                        && ClientLoadout.keyOf(e.actionKey()) == 0 && ClientLoadout.wheelPosition(e.actionKey()) == 0)));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

@@ -181,6 +181,12 @@ casts the base powers, the Ball Lightning combo, Blackout and Static Screen, and
 photographs the fighting style (sparks, the Thunderclap, Grounding Strike, Arc Step, Flashback, Ground Out and first
 person) into `build/lightning-preview/screenshots/`; its checks are in `ElectroCombatGameTests.java`.
 
+## Charged Edge
+
+From Power Level 3 you can charge the tool or weapon in your hand (**Charged Edge**: +1 damage, half of each blow
+jumps to the nearest other foe, to two if the one you hit is wet, and you dig a quarter faster). Put it on a key from
+Loadout. The details: [conjuring.md](conjuring.md).
+
 ## Finishers: Short Circuit, Lightning Rod, Overload
 
 From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md).

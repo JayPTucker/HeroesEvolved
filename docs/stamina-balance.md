@@ -420,6 +420,21 @@ recovery, so a long exchange of blows is paid for.
 Every finisher costs 8 stamina and shares one 3 s cooldown across all powers; a finished
 foe gives 10 stamina back. Entries: `finisher_pyrokinesis`, `finisher_time_manipulation`, `finisher_telepathy`, `finisher_electrokinesis`, `finisher_hydrokinesis`, `finisher_cryokinesis`, `finisher_quake`, `finisher_sonic_resonance`, `finisher_radiation`, `finisher_superspeed`, `finisher_flight`, `finisher_telekinesis`, `finisher_phasing`, `finisher_invisibility`, `finisher_regeneration`, `finisher_vibe`, `finisher_matter_assembly`, `finisher_empathic_mimicry`, `finisher_shapeshifting`, `finisher_power_amplification`.
 
+## Coats and conjured armour
+
+Gifts every holder of the power has, put on a key like a skill. Each is held for as long as its upkeep is paid; a
+coat also pays 1.5 a blow that lands and 0.35 a block it digs (Flame, Charge, Stone) or 0.25 a point of wear kept
+off the tool (Frost), and armour pays 5 to regrow a broken piece.
+
+| Action | Power | Level | Stamina | Upkeep | Cooldown | What it does |
+| --- | --- | --- | --- | --- | --- | --- |
+| `cryo_imbue` | cryokinesis | 3 | 8 | 1/s | 1 s | Frost coat: +1 damage, chills, keeps the tool from wearing |
+| `pyro_imbue` | pyrokinesis | 3 | 8 | 1/s | 1 s | Flame coat: +1 damage, sets alight, smelts what it digs |
+| `electro_imbue` | electrokinesis | 3 | 8 | 1/s | 1 s | Charge coat: +1 damage, arcs to a second foe, digs faster |
+| `phasing_imbue` | phasing | 3 | 8 | 1/s | 1 s | Stone coat: +2 damage, shoves, digs stone faster |
+| `cryo_armor` | cryokinesis | 6 | 16 | 2/s | 5 s | Rime Mail: bare slots only; chills whoever strikes it |
+| `phasing_armor` | phasing | 6 | 18 | 2.5/s | 5 s | Bedrock Mail: bare slots only; heavy, knockback-proof |
+
 ## Skill-tree and class abilities
 
 Actives keep their designed order and are pulled 30% toward the middle of their band, then clamped: early actives

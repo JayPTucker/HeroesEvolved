@@ -270,6 +270,8 @@ public final class AdminEvents {
                 "Sieges: " + Renegades.all().size() + " | turning: " + Renegades.turningCount() + " | meteors: " + Meteors.all().size(),
                 "Company operations: " + CompanyOps.all().size(),
                 "Radio: " + (EmergencyBand.onAir() ? "connected" : "subtitle fallback") + " | distress calls: " + EmergencyBand.calls(),
-                "Last Day: " + PrologueService.phase() + " | Collection: " + (CollectionArena.open() ? "open" : "closed"));
+                "Last Day: " + PrologueService.phase() + " | Collection: " + (CollectionArena.open() ? "open" : "closed"),
+                "Coats: " + com.jayptucker.heroesevolved.conjure.Imbue.count() + " | conjured armour: " + com.jayptucker.heroesevolved.conjure.ConjuredArmor.count()
+                        + (target == null ? "" : " | " + com.jayptucker.heroesevolved.conjure.ConjureCommands.describe(target)));
     }
 }

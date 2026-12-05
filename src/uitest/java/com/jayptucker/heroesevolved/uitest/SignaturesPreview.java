@@ -186,14 +186,14 @@ public final class SignaturesPreview {
                 p.serverLevel().addFreshEntity(arrow);
             }
         }, at(d6 + 12, 5, -9), at(d6, 2, 0), new int[] {4, 9, 30, 43}, 40, "bastion"));
-        // Mountain Armor: the plates flying on, worn, blasting off.
+        // Mountain Armor: Bedrock Mail called up, roused, blasting off.
         d = 30 * i++;
         final double d7 = d;
         s.add(new Scene("mountain-armor", ModAbilities.PHASING_ID, "phasing_mountain_armor", p -> {
             place(p, d7, 0, 0, 0);
             puppet(p, EntityType.PILLAGER, d7 + 1.5, 3); puppet(p, EntityType.HUSK, d7 - 2, 2.5);
             check("mountain armor", com.jayptucker.heroesevolved.phasing.MountainArmor.activate(p, 5));
-        }, at(d7 + 3.2, 1.9, 3.6), at(d7, 1.1, 0), new int[] {5, 8, 16, 33}, 30, "mountain_armor"));
+        }, at(d7 + 3.2, 1.9, 3.6), at(d7, 1.1, 0), new int[] {6, 14, 24, 33}, 30, "mountain_armor"));
         // Chorus: the ring of voices, one voice, all together.
         d = 30 * i++;
         final double d8 = d;

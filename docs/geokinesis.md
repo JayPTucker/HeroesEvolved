@@ -128,11 +128,12 @@ so anything already bought stays bought (each slot now holds its earthbending no
 
 ### Signature: Mountain Armor
 
-Under Mountain, after Pile Driver. Call the ground up onto yourself: cracks open round your feet and
-**plates of stone tear out of the floor and fly onto your body** one after another, legs first and crown last, each
-snapping in with a pale flash. Once they have closed (half a second) you wear the mountain for **eight seconds**:
-**+10 armor, +4 toughness, no knockback**, a little slower, and **every punch lands 3 + tier/2 harder and shoves**. When it
-runs out, or when you **press again**, the plates **blast off**: **5 + tier** to every foe within 5 blocks, thrown back.
+Under Mountain, after Pile Driver. Geokinesis has one armour, Bedrock Mail, and this **rouses it**: cracks open round
+your feet and, if you aren't wearing the mail, it is **called up onto every bare slot** from your feet up (closed in a
+second, and it costs nothing more to keep up); mail you already wear wakes at once. For **eight seconds** you wear the
+mountain, the mail's jade blazing: **+10 armor and +4 toughness on top of the mail, no knockback**, a little slower, and
+**every punch lands 3 + tier/2 harder and shoves**. When it runs out, or when you **press again**, the plates **blast
+off**: **5 + tier** to every foe within 5 blocks, thrown back, and the mail is gone until you call it again.
 
 ## Classes
 
@@ -143,6 +144,13 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
 | Offense | **Earth's Embrace**: a stomp swallows the foe in front of you to the waist, two walls of rock clap shut on it, a pillar throws it up, and you heave a boulder out of the ground and punt it into the falling foe. 22 damage, and 6 to everyone near where the boulder bursts. The foe is held the whole time. |
 | Defense | **Stone Fortress**: four slabs of rock tear out of the ground and turn round you for 12 seconds. Stone plates hold you so nothing knocks you back, and you take half of every blow; shots stop on the slabs; foes who come close are shackled into the ground. When it ends the slabs are flung outward. |
 | Support | **Mountain Hall**: a dome of rock rises over you and everyone within 5 blocks for 12 seconds. Every shot breaks on it, foes are pushed out, and everyone inside mends and takes half the harm. |
+
+## Stone Edge and Bedrock Mail
+
+From Power Level 3 you can case the tool or weapon in your hand in stone (**Stone Edge**: +2 damage, a harder shove,
+stone dug half again as fast), and from Level 6 pull **Bedrock Mail** up over every slot you aren't wearing armour
+in: tougher than ice, hard to knock back, a little slow, weak to explosions, mended by your Stone Edge's blows. Both
+go on a key from Loadout. The details: [conjuring.md](conjuring.md).
 
 ## Finishers: Six Feet, Rock Clap, Heavy Hand
 

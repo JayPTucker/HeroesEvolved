@@ -46,6 +46,7 @@
     "ServerFloatingMixin"
   ],
   "client": [
+    "ImbueCoatMixin",
     "BossOverlayAccess",
     "ToastsAccess",
     "EnderDragonRendererPoseMixin",

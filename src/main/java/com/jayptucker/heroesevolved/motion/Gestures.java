@@ -56,6 +56,8 @@ public final class Gestures {
         Trial bodies = trial;
         if (bodies != null) return bodies.body(pose, age);
         return switch (pose) {
+            case CRYO_COAT, FIRE_COAT, ELECTRO_COAT, EARTH_COAT, CRYO_MAIL, EARTH_MAIL ->
+                    com.jayptucker.heroesevolved.conjure.ConjureMotion.body(pose, age);
             case QUAKE_PALM, QUAKE_PALM_OFF, QUAKE_TUNE, QUAKE_CLENCH, QUAKE_PUNCH_DOWN, QUAKE_PLUNGE, QUAKE_UPHEAVAL,
                     QUAKE_BEAM, QUAKE_FLY, QUAKE_RUMBLE, QUAKE_AFTERSHOCK, QUAKE_FEEL, QUAKE_FRACTURED, QUAKE_UPPERCUT,
                     QUAKE_TRACE, QUAKE_SHELL, QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT,

@@ -15,7 +15,8 @@ import java.util.Map;
  * Every ability a player can cast, and which of their eight ability keys each one is on.
  *
  * <p>An ability is named by an <b>action key</b>: {@code base:<SLOT>} for one of the power's five
- * built-in abilities, or a skill node's id for a learned active skill. Any action can go on any key,
+ * built-in abilities, a skill node's id for a learned active skill, or a gift's id (an action every holder of the
+ * power has without learning it, {@code conjure/ConjureActions}). Any action can go on any key,
  * or on none. Keys 1 to 5 default to the five built-in
  * abilities in order; keys 6 to 8 start empty. Bindings are saved in the skill build under "PRIMARY"
  * to "QUINARY" (the names older saves already use) and "KEY6" to "KEY8"; an empty value is a key
@@ -63,6 +64,9 @@ public final class Loadout {
         var build = SkillTreeService.build(player, power);
         for (SkillCatalog.Node node : SkillCatalog.all(power.getPath()))
             if (node.active() && !node.innate() && build.learned().contains(node.id())) entries.add(new Entry(node.id(), node.action(), null, node));
+        // Gifts every holder has without learning them: an elemental coat for a tool, conjured armour (conjure/).
+        for (AbilityAction gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(power))
+            entries.add(new Entry(gift.definition().id().getPath(), gift, null, null));
         return entries;
     }
 
@@ -86,6 +90,8 @@ public final class Loadout {
                 return null;
             }
         }
+        AbilityAction gift = com.jayptucker.heroesevolved.conjure.ConjureActions.find(power, actionKey);
+        if (gift != null) return gift;
         var build = SkillTreeService.build(player, power);
         return SkillCatalog.find(power.getPath(), actionKey)
                 .filter(node -> node.active() && !node.innate() && build.learned().contains(node.id()))

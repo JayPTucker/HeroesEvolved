@@ -1431,6 +1431,78 @@
     "role": "style"
   },
   {
+    "power": "cryokinesis",
+    "action": "cryo_imbue",
+    "unlock": 2,
+    "energy": 8,
+    "cooldown": 20,
+    "base_energy": 8,
+    "base_cooldown": 20,
+    "drain": 1.0,
+    "role": "kit",
+    "note": "Frost coat: +1 damage, chills, keeps the tool from wearing"
+  },
+  {
+    "power": "pyrokinesis",
+    "action": "pyro_imbue",
+    "unlock": 2,
+    "energy": 8,
+    "cooldown": 20,
+    "base_energy": 8,
+    "base_cooldown": 20,
+    "drain": 1.0,
+    "role": "kit",
+    "note": "Flame coat: +1 damage, sets alight, smelts what it digs"
+  },
+  {
+    "power": "electrokinesis",
+    "action": "electro_imbue",
+    "unlock": 2,
+    "energy": 8,
+    "cooldown": 20,
+    "base_energy": 8,
+    "base_cooldown": 20,
+    "drain": 1.0,
+    "role": "kit",
+    "note": "Charge coat: +1 damage, arcs to a second foe, digs faster"
+  },
+  {
+    "power": "phasing",
+    "action": "phasing_imbue",
+    "unlock": 2,
+    "energy": 8,
+    "cooldown": 20,
+    "base_energy": 8,
+    "base_cooldown": 20,
+    "drain": 1.0,
+    "role": "kit",
+    "note": "Stone coat: +2 damage, shoves, digs stone faster"
+  },
+  {
+    "power": "cryokinesis",
+    "action": "cryo_armor",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 100,
+    "base_energy": 18,
+    "base_cooldown": 100,
+    "drain": 2.0,
+    "role": "kit",
+    "note": "Rime Mail: bare slots only; chills whoever strikes it"
+  },
+  {
+    "power": "phasing",
+    "action": "phasing_armor",
+    "unlock": 3,
+    "energy": 18,
+    "cooldown": 100,
+    "base_energy": 18,
+    "base_cooldown": 100,
+    "drain": 2.5,
+    "role": "kit",
+    "note": "Bedrock Mail: bare slots only; heavy, knockback-proof"
+  },
+  {
     "power": "pyrokinesis",
     "action": "finisher_pyrokinesis",
     "energy": 8,

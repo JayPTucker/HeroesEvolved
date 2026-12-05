@@ -72,7 +72,8 @@ public final class HandMotion {
         }
         // Keeps vanilla's own hand below the view, so it comes up from there as ours has gone.
         var vanilla = Minecraft.getInstance().gameRenderer.itemInHandRenderer;
-        vanilla.itemUsed(InteractionHand.MAIN_HAND);
+        // ...except a tool being coated, which is drawn where vanilla holds it and handed straight back.
+        if (!ConjurePoses.holdsTool(shown)) vanilla.itemUsed(InteractionHand.MAIN_HAND);
         if (!oneHanded(shown)) vanilla.itemUsed(InteractionHand.OFF_HAND);
         return new Shown(shown, shownAge, gone);
     }

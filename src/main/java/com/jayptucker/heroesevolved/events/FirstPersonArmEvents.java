@@ -88,6 +88,21 @@ public final class FirstPersonArmEvents {
                 .getEntityRenderDispatcher().getRenderer(player);
         var arm = side == HumanoidArm.RIGHT ? renderer.getModel().rightArm : renderer.getModel().leftArm;
         var sleeve = side == HumanoidArm.RIGHT ? renderer.getModel().rightSleeve : renderer.getModel().leftSleeve;
+        if (side == player.getMainArm() && com.jayptucker.heroesevolved.client.ConjurePoses.holdsTool(frame.pose())) {
+            // A coat is laid on the tool in hand: it stays where vanilla holds it (no arm, as vanilla draws none),
+            // lifted a little, and the free palm runs along it.
+            boolean left = side == HumanoidArm.LEFT;
+            poseStack.pushPose();
+            try {
+                com.jayptucker.heroesevolved.client.ConjurePoses.firstTool(poseStack, left ? -1 : 1, frame.age());
+                Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, player.getMainHandItem(),
+                        left ? net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND : net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                        left, poseStack, event.getMultiBufferSource(), event.getPackedLight());
+            } finally {
+                poseStack.popPose();
+            }
+            return;
+        }
         var oldArm = arm.storePose();
         var oldSleeve = sleeve.storePose();
         boolean showSleeve = player.isModelPartShown(side == HumanoidArm.RIGHT
