@@ -134,7 +134,7 @@ public final class SpeedService {
                 && !EclipseService.arePowersSuppressed(p);
     }
     static boolean canHit(ServerPlayer p, LivingEntity t) {
-        return t != p && t.isAlive() && !t.isSpectator() && !p.isAlliedTo(t)
+        return t != p && t.isAlive() && !t.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
                 && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other));
     }

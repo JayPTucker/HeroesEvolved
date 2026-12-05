@@ -9,7 +9,8 @@ keys, the wheel, stamina, Mastery, fighting controls, your class's Ultimate (Fig
 breaking out of ice (and why your voice chat sounds muffled while frozen),
 being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
 equipment, machine recipes and the powered
-End portal. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
+End portal. **Teams & allies** explains inviting a player, what allies get and Team PvP ([teams.md](teams.md)); the first time
+you are near another player with no team, a field note points to it. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
 Scroll, use the arrow buttons, or use Up/Down and Page Up/Page Down to read; Left/Right changes topic.
 Growing stronger also shows your own Evolved trial and progress after awakening.
 
@@ -79,7 +80,8 @@ Operators can open the admin console with **O** (or their rebound admin key), or
 Story includes **Wither: Containment Failure**: open a breach near the selected player, enter an eligible fighter,
 advance the encounter's phase, finish it (the death scene, detonation and exit), read its live status or cancel and
 return every fighter safely.
-Debug includes **Replay tips** for the selected player and **Give civilian journal** for a random recovered notebook.
+Debug includes **Replay tips** for the selected player and **Give civilian journal** for a random recovered notebook,
+and **Hero team → Remove from team**; the Players page shows each player's team.
 Story includes **Future-self warning** with omen, immediate warning, live status, cancellation and reset for the selected
 player. Cancel all events also clears saved warnings for offline players.
 The **Commands** tab searches the live server's registered mod commands, including village projects, traces,

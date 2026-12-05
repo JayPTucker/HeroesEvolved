@@ -414,8 +414,7 @@ public final class MatterAssemblyService {
         for (LivingEntity e : pad.level.getEntitiesOfClass(LivingEntity.class, AssemblyGeometry.padZone(pad.center),
                 e -> e.isAlive() && !e.isSpectator() && !e.isPassenger())) {
             if (REARM.getOrDefault(e, -1000L) > now) continue;
-            boolean friend = e == pad.owner || e instanceof Player && !canHarm(pad.owner, e)
-                    || e instanceof TamableAnimal pet && pet.isOwnedBy(pad.owner);
+            boolean friend = com.jayptucker.heroesevolved.team.Allies.allied(pad.owner, e) || e instanceof Player && !canHarm(pad.owner, e);
             boolean foe = !friend && canHarm(pad.owner, e) && hostileTo(pad.owner, e);
             if (!friend && !foe) continue;
             Vec3 throwV;
@@ -584,7 +583,7 @@ public final class MatterAssemblyService {
         return panels == null ? 0 : (int) panels.stream().filter(c -> JOBS.contains(c.job) || standing(p, c)).count();
     }
     private static boolean canHarm(ServerPlayer p, LivingEntity target) {
-        if (target == p || !target.isAlive() || target.isSpectator() || p.isAlliedTo(target)) return false;
+        if (target == p || !target.isAlive() || target.isSpectator() || com.jayptucker.heroesevolved.team.Allies.shielded(p, target)) return false;
         if (target instanceof Player other && (other.isCreative() || !p.server.isPvpAllowed() || !p.canHarmPlayer(other))) return false;
         if (target instanceof TamableAnimal pet && pet.isOwnedBy(p)) return false;
         return true;

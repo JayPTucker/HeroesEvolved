@@ -439,10 +439,10 @@ public final class RegenerationService {
                 entity -> entity.isAlive()
                         && entity.distanceToSqr(player) <= AURA_RADIUS * AURA_RADIUS)) {
             if (entity.isInvertedHealAndHarm()) {
-                entity.hurt(player.damageSources().indirectMagic(player, player), potency);
-            } else if (entity == player || entity instanceof ServerPlayer
-                    || !(entity instanceof net.minecraft.world.entity.monster.Enemy)) {
-                // Allies and peaceful creatures only; monsters are not healed.
+                // The undead burn in it, unless one is an ally in an undead form.
+                if (!com.jayptucker.heroesevolved.team.Allies.spares(player, entity)) entity.hurt(player.damageSources().indirectMagic(player, player), potency);
+            } else if (entity == player || bonded(player, entity)) {
+                // Allies and peaceful creatures only: monsters, and players she is fighting, are not healed.
                 entity.heal(potency);
                 if (entity != player) {
                     AbilityEffects.send(level, Kind.BLOOD_THREAD,

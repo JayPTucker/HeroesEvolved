@@ -30,7 +30,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -211,8 +210,7 @@ public final class FlightSkillService {
 
     /** A friend is the caster, a real teammate, or a pet owned by the caster. */
     public static boolean isFriend(ServerPlayer player, LivingEntity target) {
-        return target == player || player.isAlliedTo(target) || target.isAlliedTo(player)
-                || target instanceof TamableAnimal pet && player.getUUID().equals(pet.getOwnerUUID());
+        return com.jayptucker.heroesevolved.team.Allies.allied(player, target);
     }
 
     public static void onSkyburst(ServerPlayer player, Vec3 start, Vec3 direction, double spent) {
@@ -681,7 +679,7 @@ public final class FlightSkillService {
     }
 
     public static boolean hostile(ServerPlayer player, LivingEntity target) {
-        return !isFriend(player, target) && target.isAlive() && !target.isSpectator()
+        return !com.jayptucker.heroesevolved.team.Allies.shielded(player, target) && target.isAlive() && !target.isSpectator()
                 && !com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(target)
                 && !(target instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 && (!(target instanceof ServerPlayer other)
@@ -690,7 +688,7 @@ public final class FlightSkillService {
 
     private static boolean hostileProjectile(ServerPlayer player, Projectile shot) {
         Entity shooter = shot.getOwner();
-        return shooter != player && !(shooter instanceof LivingEntity living && isFriend(player, living));
+        return shooter != player && !(shooter instanceof LivingEntity living && com.jayptucker.heroesevolved.team.Allies.shielded(player, living));
     }
 
     private static boolean visible(ServerPlayer player, LivingEntity target) {

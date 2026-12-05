@@ -100,7 +100,9 @@ public final class PlayerGuidance {
         boolean awake = ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked());
         return data.next(new GuidanceData.Context(portal, awake, needsRest, ClientDistress.any(),
                 ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && mc.player.getMainHandItem().isEmpty(),
-                ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved()));
+                ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved(),
+                ClientTeam.known() && !ClientTeam.get().onTeam() && mc.level.players().stream()
+                        .anyMatch(other -> other != mc.player && !other.isSpectator() && other.distanceToSqr(mc.player) < 24 * 24)));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

@@ -11,7 +11,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -31,16 +30,16 @@ public final class StyleOps {
     private StyleOps() {}
 
     public static boolean isFoe(ServerPlayer source, LivingEntity target) {
-        return target != source && target.isAlive() && !target.isSpectator() && !source.isAlliedTo(target)
-                && !(target instanceof OwnableEntity pet && pet.getOwner() == source)
+        return target != source && target.isAlive() && !target.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(source, target)
                 && !(target instanceof net.minecraft.world.entity.decoration.ArmorStand)
                 && (!(target instanceof ServerPlayer other) || source.getServer().isPvpAllowed() && source.canHarmPlayer(other));
     }
 
     public static boolean isFriend(ServerPlayer source, LivingEntity target) {
-        if (target == source) return true;
-        if (target instanceof OwnableEntity pet && pet.getOwner() == source) return true;
-        return target instanceof ServerPlayer other && (source.isAlliedTo(other) || !source.getServer().isPvpAllowed() && !(source.getTeam() != null && other.getTeam() != null));
+        // Yourself, your team (ours or the server's), and the pets of either.
+        if (com.jayptucker.heroesevolved.team.Allies.allied(source, target)) return true;
+        // With PvP off any other player is a friend too, unless both are on teams that are not the same one.
+        return target instanceof ServerPlayer other && !source.getServer().isPvpAllowed() && !(source.getTeam() != null && other.getTeam() != null);
     }
 
     /** Foes within {@code radius} of a point, nearest first, at most 32. */

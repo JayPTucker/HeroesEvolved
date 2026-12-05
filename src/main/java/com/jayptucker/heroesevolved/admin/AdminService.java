@@ -142,6 +142,9 @@ public final class AdminService {
                 for (var book : books) if (!target.getInventory().add(book)) target.drop(book, false);
                 yield books.isEmpty() ? "No journal in the configured survivor loot table." : "Gave " + name + " a recovered civilian journal.";
             }
+            case REMOVE_FROM_TEAM -> com.jayptucker.heroesevolved.team.HeroTeams.kick(target.getServer(), target.getUUID())
+                    ? "Took " + name + " off their team. Their allies are no longer spared."
+                    : name + " is not on a team.";
             case GIVE_POWER -> givePower(target, request.argument(), false);
             case GIVE_DORMANT_POWER -> givePower(target, request.argument(), true);
             case TOGGLE_GOD_MODE -> {
@@ -408,8 +411,19 @@ public final class AdminService {
                 GodModeService.enabled(player),
                 player.level().dimension().location().getPath().replace('_', ' ') + "  "
                         + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ(),
-                story(player)
+                story(player),
+                team(player)
         );
+    }
+
+    /** Their hero team, short enough for the player panel. */
+    private static String team(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) return "";
+        var team = com.jayptucker.heroesevolved.team.HeroTeams.teamOf(server, player.getUUID());
+        if (team == null) return "";
+        String name = team.name().length() > 40 ? team.name().substring(0, 40) : team.name();
+        return name + " (" + team.members().size() + (team.friendlyFire() ? ", PvP on" : "") + ")";
     }
 
     /** Where Sylar's story stands with them. */
