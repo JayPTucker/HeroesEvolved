@@ -265,6 +265,16 @@ public final class ShapeshiftTricks {
         }
     }
 
+    /**
+     * Sets one creature on another for {@code ticks}: it goes for that victim and won't be talked out of it (Telepathy's
+     * awakening turns attackers on each other with this). The one place a creature is set upon another.
+     */
+    public static void setUpon(Mob mob, LivingEntity victim, int ticks) {
+        mob.setTarget(victim);
+        mob.setLastHurtByMob(victim);
+        TURNED.put(mob.getUUID(), new Turned(mob, victim, mob.level().getGameTime() + ticks));
+    }
+
     /** Whether a creature is set upon its own kind now (for tests). */
     public static boolean turned(Entity who) { return TURNED.containsKey(who.getUUID()); }
 
@@ -289,10 +299,8 @@ public final class ShapeshiftTricks {
             for (Mob m : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(12),
                     m -> m != mob && m.isAlive() && kin.equals(ShapeshiftForms.kin(m))))
                 if (other == null || m.distanceToSqr(mob) < other.distanceToSqr(mob)) other = m;
-            if (other != null) {
-                mob.setTarget(other);
-                TURNED.put(mob.getUUID(), new Turned(mob, other, mob.level().getGameTime() + 100));
-            } else confuse(mob, 100);
+            if (other != null) setUpon(mob, other, 100);
+            else confuse(mob, 100);
         }
     }
 

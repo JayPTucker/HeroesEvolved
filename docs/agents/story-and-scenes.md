@@ -108,8 +108,8 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
   `TUMBLE` one. `shouldRenderAtSqrDistance` is raised so actors read from across the city; their update interval is 1.
 - **A player's double in a scene.** `Role.TRAVELER` with `StoryActorEntity.doubleOf(uuid, name)` syncs whose double it is;
   `StoryActorRenderer` draws that player's own skin as this client knows it (on the slim model if their arms are slim)
-  and shows their name over the head, and the actor speaks in chat under that name. The vision's twist uses it: the
-  time traveler whose power the vision is comes back for Peter (`VisionFight.travelerArrives`).
+  and shows their name over the head, and the actor speaks in chat under that name. (The vision's old twist, the
+  traveller's double taking Peter, used it; the December 2026 rebuild retired the twist.)
 - **Vanilla does the frost and the title.** The pods' creeping frost is `setTicksFrozen` (the powder-snow overlay,
   kept below the damage threshold), and *103 years later...* is a vanilla title packet over a held black tint
   (`ScreenTintPayload.Style.HOLD`). No new overlay was needed.
@@ -118,6 +118,38 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
 - **Returning a group together.** The vision's `together(...)` lands everyone in a ring of open standing spots round
   the traveler's return point, falling back to each player's own ticket if the traveler's is gone. Reuse it for any
   scene that should end with the party side by side.
+
+### The Space-Time vision, played (December 2026)
+
+The user rebuilt the vision as two played acts ([time-manipulation-intro.md](../time-manipulation-intro.md)): the Last
+Day's ending held still (grab Sylar's sword), then Ted's side minutes earlier (send Peter off, reach for Ted, his wave),
+then the freeze, a rewind of everyone to the arrival and the beginning (Sylar's hand on Ted), Sylar's push, home.
+`TimeIntroService` runs phases `SWORD, GRAB, TED, STOPPED, BEGINNING, PUSH`, with beats inside `TED`.
+
+- **A held film is an act.** Act one draws the Last Day's film (`LastDayCinematic`) at a fixed tick: `IntroScene.still`
+  and `stillAt(partial)` give the tick, `LastDayCinematic.drawn` draws at it. Only the drawing follows a still; the
+  film's camera, bars, hush and hold on the player stay on its own clock (`c`), so walking round a frozen film works.
+  The grab spins it back (`stillSpun`) toward `Finale.HOLD` while `VisionSpin` rolls the view.
+- **Scene interactions use the Finisher key.** `client/effects/intro/VisionReach` claims C before finishers do
+  (`FinisherClient.tick`), outlines its target through `FinisherClient.outlined` (Ted; Sylar, who is only drawn, goes
+  into the outline buffer by hand) and draws its prompt in the finisher's slot. The prompt reads the same
+  `VisionGeometry` reach the server checks in `TimeIntroService.reach`, so it never shows where the press is refused.
+- **A world that swims with distance:** `DazeView.fuzzy` (0 to 1, set each tick) borrows the menu blur, and
+  `DazeView.heat` burns the edges of sight orange. Any scene can set them.
+- **One hurt through a protected scene.** Visitors take no damage except the `MELTDOWN` burn while
+  `TimeIntroService.burning(player)`, floored at six health in the service, not the event.
+- **Scripted one-offs fire when the clock passes them, not on the exact tick.** `VisionFight.tick` crashed Sylar and
+  landed Peter only at `t == impactAt/landAt`, so a skip past them (`skipTo`, a preview, the admin's Next beat) left Peter
+  in the sky forever and the act stuck. Use a done flag and `t >= at` (`crashed`, `down`).
+- **Running back players too.** `CrowdRewind` records civilians, actors (with their pose) and players each tick into
+  growable tracks and draws stand-ins on the vision's clock (`IntroScene.visionClock`): a player's ghost is a
+  `RemotePlayer` with their profile and a copy of their gear (afterimages are the player), shown only while running back
+  and once it has left where that player stands, with its name tag denied.
+- **Test players are hard to hurt twice over.** NeoForge's `FakePlayer.isInvulnerableTo` returns true, and
+  `ServerPlayer.spawnInvulnerableTime` (60) only counts down in `ServerPlayer.tick`, which game-test players never get.
+  To test damage that should land, override `isInvulnerableTo` and zero the field by reflection (`TimeIntroGameTests.player`).
+- **Act two's crowd leaves out anyone spawned too near Ted,** so tests compare against `TimeIntroService.crowdSize()`,
+  not `VISION_CROWD`.
 
 ## Reusable patterns from the prisoner and the list (how you meet Sylar)
 
@@ -424,6 +456,13 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
   track wrote degrees: a nod of -4 turned the head round backwards and the user saw it at once. Write head angles in
   degrees, like `BodyPose`'s. A lying actor's head is held in line with its body (`StoryActorEntity.tick`): a look
   target twists the head of a body laid flat.
+- **A portrait is drawn in 3D, and a face is drawn to be seen big.** A speaker standing upright gets a live bust; one
+  kneeling, lying or held gets `DialogueScreen.head`: their model's own head and outer layer, turned toward the line and
+  lit by its own two lights (`KEY`, `FILL`: the inventory's come from above and behind and leave a face turned to you
+  dull grey), with no glow layer (Ted's light covered his eyes at that size). It once blew the 8-pixel face up flat, and Ted's (cap, hair and beard in one brown, a pale cap patch that read as a stripe) looked like a smear
+  to the user (December 2026). The box shows a face at nine times a pixel, so an actor's face needs four tones that
+  never touch (cap or hair, skin, beard, brows), whites to the eyes, and no noise; `GenerateStoryActorTextures.ted` is
+  the one to copy. Check a face by composing the head's faces with the outer layer, upscaled, before photographing it.
 
 ## The Last Day's ending: the breach and the film (December 2026)
 

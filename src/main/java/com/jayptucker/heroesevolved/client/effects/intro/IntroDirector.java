@@ -40,6 +40,8 @@ import java.util.function.Supplier;
 public final class IntroDirector {
     private static SynthSound siren;
     private static Loop hum, roar;
+    /** The vision's held moment: the low ring of time standing still. */
+    private static Loop held;
     private static Loop blast;
     private static boolean rewindHeard;
     private static boolean prologueBlastHeard;
@@ -78,14 +80,51 @@ public final class IntroDirector {
                 // The avenue has had its sirens from the start; the vision's start later.
                 if (!IntroScene.vision) siren = sirens();
                 else PanicSounds.preload();
-                TimeIntroCaption.show(stage);
+                // Thrown back to Ted's side: minutes before the light.
+                if (IntroScene.vision) TimeIntroCaption.showKey("intro.heroesevolved.earlier");
+                else TimeIntroCaption.show(stage);
                 instruct(IntroScene.vision ? "vision_arrival" : "avenue", -1);
             }
             case TimeIntroPayload.GLOW -> {
                 if (hum == null) hum = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.1F, 0.6F));
-                TimeIntroCaption.show(stage);
-                instruct("vision_glow", -1);
             }
+            case TimeIntroPayload.VISION_SWORD -> {
+                // The Last Day's ending, held still the instant Sylar appears.
+                clear();
+                IntroScene.active = IntroScene.vision = true;
+                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decode(players, 0);
+                IntroScene.still = players.size() > 7 ? players.get(7) / 10F : com.jayptucker.heroesevolved.time.intro.VisionGeometry.STILL;
+                held = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.14F, 0.5F));
+                TimeIntroCaption.show(TimeIntroPayload.ARRIVAL);
+                instruct("vision_sword", -1);
+            }
+            case TimeIntroPayload.VISION_GRAB -> {
+                // Hands on the sword: time spins back, the held film running backwards under the whirl.
+                IntroScene.stillSpun = now;
+                VisionSpin.begin(now);
+                stop(held); held = null;
+                TimeIntroCaption.clearHint();
+            }
+            case TimeIntroPayload.VISION_REACH -> {
+                if (!players.isEmpty()) VisionReach.ted(players.getFirst());
+                instruct("vision_reach", -1, FINISHER);
+            }
+            case TimeIntroPayload.VISION_REACH_END -> { VisionReach.done(); TimeIntroCaption.clearHint(); }
+            case TimeIntroPayload.VISION_BURN -> VisionReach.burn(now);
+            case TimeIntroPayload.VISION_WAVE -> {
+                IntroScene.wave = now;
+                IntroScene.waveLead = players.isEmpty() ? 30 : players.getFirst();
+            }
+            case TimeIntroPayload.VISION_BEGINNING -> {
+                // Run all the way back, and held: the moment before any of it.
+                IntroScene.beginning = true;
+                IntroScene.freeze = -1;
+                RewindSigil.reset();
+                CrowdRewind.reset();
+                TimeIntroCaption.showKey("intro.heroesevolved.beginning");
+                instruct("vision_beginning", -1);
+            }
+            case TimeIntroPayload.VISION_PUSH -> TimeIntroCaption.clearHint();
             case TimeIntroPayload.SIREN -> {
                 if (siren == null) siren = sirens();
                 PanicSounds.panic(now);
@@ -232,6 +271,8 @@ public final class IntroDirector {
         if (!IntroScene.active || IntroScene.detonation < 0) return;
         IntroScene.frozenAt = IntroScene.t(0);
         IntroScene.freeze = now;
+        // The vision runs back over everything since the arrival, as long as the server holds everyone for it.
+        if (IntroScene.vision && IntroScene.arrival >= 0) IntroScene.rewind = IntroBlast.visionRewind((int) (now - IntroScene.arrival));
         RewindSigil.begin(players);
         rewindHeard = false;
         stop(roar); roar = null;
@@ -245,14 +286,15 @@ public final class IntroDirector {
         TimeIntroCaption.show(TimeIntroPayload.FREEZE);
     }
 
-    private static final Object JOURNAL = new Object();
+    private static final Object JOURNAL = new Object(), FINISHER = new Object();
     /** The instruction line, by key: what to do now. {@code JOURNAL} in the arguments becomes the Journal key. */
     private static String instruction;
 
     private static void instruct(String key, int ticks, Object... args) {
         Object[] resolved = new Object[args.length];
         for (int i = 0; i < args.length; i++)
-            resolved[i] = args[i] == JOURNAL ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.open_journal") : args[i];
+            resolved[i] = args[i] == JOURNAL ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.open_journal")
+                    : args[i] == FINISHER ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.finisher") : args[i];
         instruction = key;
         TimeIntroCaption.hint(net.minecraft.network.chat.Component.translatable("hint.heroesevolved." + key, resolved), ticks);
     }
@@ -269,9 +311,10 @@ public final class IntroDirector {
     private static void clear() {
         prologueBlastHeard = false;
         LastDayCinematic.silent = false;
-        stop(siren); stop(hum); stop(roar); stop(blast);
+        stop(siren); stop(hum); stop(roar); stop(blast); stop(held);
         siren = null;
-        hum = roar = blast = null;
+        hum = roar = blast = held = null;
+        VisionReach.reset();
         PanicSounds.stop();
         com.jayptucker.heroesevolved.client.sound.StoryTrack.AFTER_BLAST.stop();
         com.jayptucker.heroesevolved.client.sound.StoryTrack.LEAVING.stop();

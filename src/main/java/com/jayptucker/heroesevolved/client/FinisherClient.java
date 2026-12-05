@@ -67,6 +67,7 @@ public final class FinisherClient {
 
     /** Whether the outline should show (the setting can leave only the prompt). */
     public static boolean outlined(Entity entity) {
+        if (com.jayptucker.heroesevolved.client.effects.intro.VisionReach.glows(entity)) return true;
         return ClientVisualSettings.FINISHER_GLISTEN.get() && glistens(entity);
     }
 
@@ -105,6 +106,8 @@ public final class FinisherClient {
         aimed = mc.screen == null ? pick(mc) : null;
         while (ModKeyMappings.FINISHER.consumeClick()) {
             if (mc.screen != null) continue;
+            // The Space-Time vision's reaches (the sword, Ted) take the key first.
+            if (!Screen.hasShiftDown() && com.jayptucker.heroesevolved.client.effects.intro.VisionReach.press()) continue;
             if (Screen.hasShiftDown()) PacketDistributor.sendToServer(new FinisherPayload(FinisherPayload.TOGGLE, -1));
             else if (aimed != null) PacketDistributor.sendToServer(new FinisherPayload(FinisherPayload.FINISH, aimed.getId()));
         }
@@ -186,8 +189,10 @@ public final class FinisherClient {
         @SubscribeEvent public static void register(RegisterGuiLayersEvent event) {
             event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "finisher_prompt"), (gui, delta) -> {
                 Minecraft mc = Minecraft.getInstance();
-                if (aimed == null || mc.options.hideGui || mc.screen != null) return;
-                Component text = Component.translatable("finisher.heroesevolved.prompt", ModKeyMappings.FINISHER.getTranslatedKeyMessage());
+                if (mc.options.hideGui || mc.screen != null) return;
+                Component text = aimed != null ? Component.translatable("finisher.heroesevolved.prompt", ModKeyMappings.FINISHER.getTranslatedKeyMessage())
+                        : com.jayptucker.heroesevolved.client.effects.intro.VisionReach.prompt();
+                if (text == null) return;
                 gui.drawCenteredString(mc.font, text, gui.guiWidth() / 2, gui.guiHeight() / 2 + 12, GLISTEN);
             });
         }

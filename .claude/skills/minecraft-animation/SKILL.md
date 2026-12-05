@@ -185,9 +185,9 @@ back). **Every power is now on the rig.**
   Telepathy's 12, Superspeed's 11, Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Shapeshifting's 10, Matter Assembly's 9, Induced Radioactivity's 9 and Power Amplification's 9;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **2 of the 321 gestures (1%) still move only the arms:** the plain shared `TWO_HANDS` (the flight rescue's carry)
-  and `ARMS_WIDE` (Quake's awakening release). Every power's awakening is its own held gesture; every fighting
-  style's counter shows a gesture.
+- **1 of the 320 gestures still moves only the arms:** the plain shared `TWO_HANDS` (the flight rescue's carry).
+  `ARMS_WIDE` went in December 2026, when Quake's awakening release became its own held `QUAKE_AWAKEN`. Every power's
+  awakening is its own held gesture, release included; every fighting style's counter shows a gesture.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
   casts.
 - **A lot of effort is drawn as trembling** (a sine on the arm) rather than as weight.

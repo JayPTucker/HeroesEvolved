@@ -1009,20 +1009,70 @@ public final class HydroService {
     }
 
     /** The awakening: the water rises round the bender and their ward, and throws back everything that was on them. */
+    /**
+     * The awakening (December 2026; only near water, {@code Danger.nearWater}). Alone, the water spirals up round the
+     * bender and breaks outward as a wave at {@link HydroGeometry#AWAKEN_FLING}: everything it reaches is thrown back,
+     * and anything under the kill line ({@code Danger.LETHAL}) is drowned outright. For an ally, a geyser bursts under
+     * each of their attackers and throws it into the air.
+     */
     public static void awaken(ServerPlayer player, LivingEntity ward, List<LivingEntity> threats) {
         fill(player, capacity(player));
-        Vec3 at = ward.position();
         ArmPosePayload.show(player, ArmPose.WATER_AWAKEN, 30);
-        HydroGeometry.show(player.serverLevel(), Piece.HYDRO_AWAKEN, player.position(), at, 1, player);
-        for (LivingEntity threat : threats) {
-            if (!threat.isAlive() || !hostile(player, threat)) continue;
-            hit(player, threat, 6);
-            Vec3 out = threat.position().subtract(at).multiply(1, 0, 1);
-            push(threat, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.3).add(0, .5, 0));
+        ServerLevel level = player.serverLevel();
+        if (ward != player) {
+            HydroGeometry.show(level, Piece.HYDRO_AWAKEN, player.position(), ward.position(), 2, player);
+            int marked = 0;
+            for (LivingEntity threat : threats) {
+                if (!threat.isAlive() || !hostile(player, threat) || marked++ >= HydroGeometry.AWAKEN_GEYSERS) continue;
+                // The spot is fixed as the mark goes down: the geyser bursts there.
+                Vec3 spot = com.jayptucker.heroesevolved.styles.StyleOps.ground(level, threat.position().add(0, .2, 0));
+                HydroGeometry.show(level, Piece.HYDRO_GEYSER_MARK, spot, spot, HydroGeometry.GEYSER_RADIUS, null);
+                com.jayptucker.heroesevolved.combat.Takedowns.later(player.getServer(), HydroGeometry.GEYSER_DELAY,
+                        () -> awakenGeyser(player, level, spot));
+            }
+            sound(player, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1.4F, .8F);
+        } else {
+            Vec3 at = player.position();
+            HydroGeometry.show(level, Piece.HYDRO_AWAKEN, at, at, HydroGeometry.AWAKEN_REACH, player);
+            com.jayptucker.heroesevolved.combat.Takedowns.later(player.getServer(), HydroGeometry.AWAKEN_FLING,
+                    () -> awakenWave(player, at));
         }
         sound(player, SoundEvents.GENERIC_SPLASH, 1.5F, .6F);
         sound(player, SoundEvents.CONDUIT_ACTIVATE, 1, .9F);
-        CameraShakePayload.sendAround(player.serverLevel(), at, 16, .3F, 8);
         sync(player, true);
+    }
+
+    /** The awakening's wave breaking outward from {@code at}: everything in its reach thrown back, the weak drowned. */
+    private static void awakenWave(ServerPlayer player, Vec3 at) {
+        if (player.isRemoved() || !player.isAlive()) return;
+        ServerLevel level = player.serverLevel();
+        for (LivingEntity threat : com.jayptucker.heroesevolved.intro.Danger.threats(player, player, HydroGeometry.AWAKEN_REACH)) {
+            if (!hostile(player, threat)) continue;
+            soak(threat, 120);
+            if (com.jayptucker.heroesevolved.intro.Danger.strike(player, threat, player.damageSources().playerAttack(player),
+                    HydroGeometry.AWAKEN_WAVE_DAMAGE)) continue;
+            Vec3 out = threat.position().subtract(at).multiply(1, 0, 1);
+            push(threat, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.6).add(0, .55, 0));
+        }
+        sound(level, at, SoundEvents.GENERIC_SPLASH, 2, .5F);
+        sound(level, at, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.6F, .7F);
+        CameraShakePayload.sendAround(level, at, 20, .45F, 10);
+        douse(player, at, (int) HydroGeometry.AWAKEN_REACH);
+    }
+
+    /** One of the awakening's geysers under an ally's attacker: whatever stands on the spot is thrown into the air. */
+    private static void awakenGeyser(ServerPlayer player, ServerLevel level, Vec3 spot) {
+        if (player.isRemoved() || player.level() != level) return;
+        double radius = HydroGeometry.GEYSER_RADIUS;
+        for (LivingEntity target : enemies(player, spot.add(0, 1, 0), radius + 1.5)) {
+            if (target.position().subtract(spot).horizontalDistance() > radius + target.getBbWidth() * .5
+                    || target.getY() < spot.y - 1.5 || target.getY() > spot.y + 3) continue;
+            hit(player, target, HydroGeometry.AWAKEN_GEYSER_DAMAGE);
+            push(target, new Vec3(0, 1.35, 0).add(target.getDeltaMovement().multiply(.3, 0, .3)));
+        }
+        HydroGeometry.show(level, Piece.HYDRO_GEYSER, spot, spot, radius, null);
+        sound(level, spot, SoundEvents.GENERIC_SPLASH, 1.5F, .7F);
+        sound(level, spot, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.5F, 1.1F);
+        CameraShakePayload.sendAround(level, spot, 12, .2F, 5);
     }
 }

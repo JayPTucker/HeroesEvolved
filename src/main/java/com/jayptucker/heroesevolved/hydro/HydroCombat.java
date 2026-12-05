@@ -114,7 +114,7 @@ public final class HydroCombat {
 
     /** Throws the next strike. Returns 1 if thrown, 0 if it's too soon, and -1 if no water can be bent at all. */
     public static int strike(ServerPlayer player) {
-        if (!player.getMainHandItem().isEmpty() || !canFight(player)) return -1;
+        if (!FightingStyles.handsFree(player) || !canFight(player)) return -1;
         long now = now(player);
         Fighter fighter = fighter(player);
         if (now < fighter.readyAt) return 0;

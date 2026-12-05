@@ -182,10 +182,13 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
 
 ## Awakening
 
-Hydrokinesis wakes when you or a friend nearby is in danger, like the other powers. A whirlpool opens at your feet as
-the water gathers; then three streams of water spiral up round you, a bubble of water closes over the one you are
-saving, and the water is flung outward, throwing back everyone who was on you and drenching them. You wake with your
-water full.
+Hydrokinesis wakes when you or a friend nearby is in danger, like the other powers, but only with water within about
+48 blocks (standing in water or rain counts). Far from water it reaches for some and finds none, and stays asleep; a
+grant or the Formula far from water waits until you are near some. A whirlpool opens at your feet as the water
+gathers. Alone, three streams of water spiral up round you and break outward as one wave to ten blocks: everything
+it reaches is thrown back and drenched, and anything with less than 30 health left drowns. For a friend, a geyser's
+mark opens under each thing attacking them and the geysers throw them into the air a moment later. You wake with
+your water full.
 
 **Evolution trial:** carry 60 enemies away on your waves.
 

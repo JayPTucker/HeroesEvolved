@@ -457,42 +457,75 @@ public final class GenerateStoryActorTextures {
      * Ted Sprague, as the user's reference shows him: a brown trucker cap with a mesh back pulled low; shaggy brown hair to
      * the jaw sticking out under it; a full brown beard; an open red-brown plaid flannel over a brown tee; worn blue jeans;
      * brown work boots. The cap's crown and band are on the outer layer.
+     *
+     * <p>The head is drawn to read at a glance, because the dialogue box shows it big: four tones that never run together,
+     * lightest to darkest the cap, the skin, the beard and the hair; the forehead in the brim's shadow under low, heavy
+     * brows; whites to the eyes; the beard on the cheeks and jaw with the moustache over the mouth. (December 2026: the
+     * first face had cap, hair and beard in one brown and a pale patch on the cap that read as a stripe; the user called
+     * it a smear.)
      */
     private static BufferedImage ted() {
         Random random = new Random(1977);
         int skin = rgb(224, 176, 148), tee = rgb(94, 66, 46), jeans = rgb(56, 68, 92), boot = rgb(74, 50, 32);
         int flannel = rgb(120, 58, 46), band = rgb(70, 36, 30), thread = rgb(156, 128, 96);
         BufferedImage image = figure(skin, flannel, 12, jeans, boot);
-        int hair = rgb(104, 74, 50), hairDark = rgb(78, 54, 36), beard = rgb(96, 66, 44), beardDark = rgb(72, 48, 32);
-        int cap = rgb(92, 64, 44), capDark = rgb(62, 42, 28), mesh = rgb(150, 132, 108);
-        // Hair under the cap: shaggy at the sides and the back, down past the ears to the jaw.
+        int hair = rgb(58, 40, 29), hairLight = rgb(84, 60, 42), brow = rgb(44, 30, 22);
+        int beard = rgb(108, 72, 46), beardDark = rgb(78, 52, 34), beardLight = rgb(130, 92, 62), stubble = rgb(168, 122, 92);
+        int cap = rgb(140, 104, 68), capLight = rgb(162, 124, 84), capEdge = rgb(112, 80, 52), brim = rgb(74, 50, 32);
+        int mesh = rgb(182, 166, 138), meshDark = rgb(116, 98, 76);
+        int shadow = rgb(182, 132, 104), nose = shade(skin, -22), noseLit = shade(skin, -10);
+        int white = rgb(236, 232, 224), iris = rgb(72, 52, 36), mouth = rgb(112, 58, 50);
+
+        // Hair all over under the cap: shaggy at the sides and the back, down past the ears to the jaw.
         fill(image, 8, 0, 15, 7, hair);
         fill(image, 0, 8, 7, 15, hair); fill(image, 16, 8, 23, 15, hair); fill(image, 24, 8, 31, 15, hair);
         for (int x = 0; x <= 31; x++) for (int y = 8; y <= 15; y++)
-            if ((x < 8 || x > 15) && (x + y * 2) % 4 == 0) image.setRGB(x, y, hairDark);
-        fill(image, 8, 8, 15, 9, hair);
-        image.setRGB(8, 10, hair); image.setRGB(15, 10, hair);
-        face(image, skin, hairDark, rgb(84, 72, 54), rgb(150, 92, 82));
-        // A full beard: the cheeks, the jaw and the chin, a moustache over the mouth.
-        image.setRGB(8, 11, hair); image.setRGB(15, 11, hair);
-        fill(image, 8, 12, 9, 15, beard); fill(image, 14, 12, 15, 15, beard);
-        fill(image, 10, 13, 13, 13, beardDark);
-        image.setRGB(10, 14, beard); image.setRGB(13, 14, beard);
-        fill(image, 11, 14, 12, 14, rgb(122, 72, 64));
-        fill(image, 8, 15, 15, 15, beardDark);
-        for (int x = 8; x <= 15; x++) if (x % 3 == 0) image.setRGB(x, 15, beard);
-        fill(image, 0, 12, 7, 15, beard); fill(image, 16, 12, 23, 15, beard);
-        // The cap on the outer layer: the crown, a band round the head, the mesh at the back, the brim's shadow over his eyes.
+            if ((x < 8 || x > 15) && (x * 3 + y * 2) % 5 == 0) image.setRGB(x, y, hairLight);
+        // The beard down the sides of the jaw, toward the face (the right side's front edge is x 7, the left's x 16).
+        fill(image, 3, 13, 7, 15, beard); fill(image, 5, 12, 7, 12, beard);
+        fill(image, 16, 13, 20, 15, beard); fill(image, 16, 12, 18, 12, beard);
+        image.setRGB(4, 15, beardDark); image.setRGB(6, 13, beardDark); image.setRGB(17, 14, beardDark); image.setRGB(19, 15, beardDark);
+
+        // The face, row by row (x 8..15): hair under the cap (hidden by it); the forehead in the brim's shadow, low heavy
+        // brows; the eyes; the nose between the beard's edge on his cheeks; the moustache over the mouth; the chin's beard.
+        fill(image, 8, 8, 15, 10, hair);
+        int[][] rows = {
+                {hairLight, brow, brow, shadow, shadow, brow, brow, hairLight},
+                {hair, white, iris, skin, skin, iris, white, hair},
+                {beard, stubble, skin, noseLit, nose, skin, stubble, beard},
+                {beard, beard, beardDark, mouth, mouth, beardDark, beard, beard},
+                {beardDark, beard, beard, beardLight, beardLight, beard, beard, beardDark}};
+        for (int r = 0; r < rows.length; r++) for (int c = 0; c < 8; c++) image.setRGB(8 + c, 11 + r, rows[r][c]);
+
+        // The cap on the outer layer. The crown: the panel over the front half, mesh over the back, a button on top (the
+        // top face's row 7 meets the front).
         clearLayer(image, HAT_X, HAT_Y, 8, 8, 8);
-        fill(image, 40, 0, 47, 7, cap);
-        for (int x = 40; x <= 47; x++) image.setRGB(x, 3, capDark);
-        fill(image, 32, 8, 63, 10, cap);
-        fill(image, 56, 8, 63, 10, mesh);
-        for (int x = 56; x <= 63; x++) for (int y = 8; y <= 10; y++) if ((x + y) % 2 == 0) image.setRGB(x, y, capDark);
-        fill(image, 40, 10, 47, 10, capDark);
-        fill(image, 43, 8, 44, 9, rgb(176, 150, 106));   // the patch on the front
-        // Hair sticking out under the cap at the back and sides.
-        for (int x = 32; x <= 63; x++) if (x < 40 || x > 47) image.setRGB(x, 11 + (x % 3 == 0 ? 1 : 0), hair);
+        fill(image, 40, 4, 47, 7, cap);
+        fill(image, 40, 0, 47, 3, mesh);
+        for (int x = 40; x <= 47; x++) for (int y = 0; y <= 3; y++) if ((x + y) % 2 == 0) image.setRGB(x, y, meshDark);
+        image.setRGB(43, 4, capLight); image.setRGB(44, 4, capEdge);
+        // The front: a lighter top row, the panel, then the brim low over his eyes.
+        fill(image, 40, 8, 47, 8, capLight);
+        fill(image, 40, 9, 47, 9, cap);
+        fill(image, 40, 10, 47, 10, brim);
+        image.setRGB(40, 8, cap); image.setRGB(47, 8, cap); image.setRGB(40, 9, capEdge); image.setRGB(47, 9, capEdge);
+        // The sides: the panel toward the front, mesh toward the back, and the cap's edge along the bottom (the right
+        // side's front is x 39, the left's x 48).
+        fill(image, 36, 8, 39, 9, cap); fill(image, 48, 8, 51, 9, cap);
+        fill(image, 32, 8, 35, 9, mesh); fill(image, 52, 8, 55, 9, mesh);
+        fill(image, 56, 8, 63, 9, mesh);
+        for (int x = 32; x <= 63; x++) for (int y = 8; y <= 9; y++)
+            if (image.getRGB(x, y) == mesh && (x + y) % 2 == 0) image.setRGB(x, y, meshDark);
+        fill(image, 32, 10, 39, 10, capEdge); fill(image, 48, 10, 63, 10, capEdge);
+        fill(image, 59, 10, 60, 10, 0);   // the strap's gap at the back, the hair showing through
+        image.setRGB(39, 10, brim); image.setRGB(48, 10, brim);
+        // Hair sticking out under it all round the sides and the back, in uneven tufts; two at the corners of the face.
+        for (int x = 32; x <= 63; x++) {
+            if (x >= 40 && x <= 47) continue;
+            if ((x * 7) % 5 != 0) image.setRGB(x, 11, (x % 4 == 0) ? hairLight : hair);
+            if ((x * 5) % 7 < 2) image.setRGB(x, 12, hair);
+        }
+        image.setRGB(40, 11, hair); image.setRGB(47, 11, hair);
         // The flannel: checked all over the shirt and sleeves, open down the front over the brown tee, the collar open.
         plaid(image, 16, 20, 39, 31, flannel, band, thread);
         for (int[] arm : ARMS) plaid(image, arm[0], arm[1], arm[0] + 15, arm[1] + 4 + 10, flannel, band, thread);
@@ -512,7 +545,11 @@ public final class GenerateStoryActorTextures {
         weave(image, random, 0, 20, 15, 31, 4);
         weave(image, random, 16, 52, 31, 63, 4);
         weave(image, random, 22, 20, 25, 31, 3);
-        weave(image, random, 0, 0, 31, 15, 3);
+        // A little grain in the hair and the cap's cloth; the face stays clean so it reads.
+        weave(image, random, 0, 0, 7, 15, 3);
+        weave(image, random, 16, 0, 31, 15, 3);
+        weave(image, random, 8, 0, 15, 7, 3);
+        weave(image, random, 32, 0, 63, 12, 4);
         return image;
     }
 
@@ -704,11 +741,11 @@ public final class GenerateStoryActorTextures {
         Random random = new Random(614);
         BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         int hot = argb(255, 255, 236, 180), warm = argb(255, 255, 196, 110), dim = argb(255, 170, 110, 50);
-        // Eyes and mouth burning white.
-        image.setRGB(10, 11, hot); image.setRGB(13, 11, hot); image.setRGB(9, 11, warm); image.setRGB(14, 11, warm);
-        fill(image, 10, 14, 13, 14, warm);
-        // Veins: random walks of light across the skin and through the shirt.
-        int[][] regions = {{8, 8, 15, 15}, {0, 8, 7, 15}, {16, 8, 23, 15}, {20, 20, 27, 31}, {44, 20, 47, 31}, {36, 52, 39, 63},
+        // Eyes and mouth burning white (where his skin draws them: the eyes on row 12, the mouth under the moustache).
+        image.setRGB(10, 12, hot); image.setRGB(13, 12, hot); image.setRGB(9, 12, warm); image.setRGB(14, 12, warm);
+        fill(image, 11, 14, 12, 14, warm);
+        // Veins: random walks of light across the skin and through the shirt (on the face, below the cap's brim).
+        int[][] regions = {{8, 11, 15, 15}, {0, 8, 7, 15}, {16, 8, 23, 15}, {20, 20, 27, 31}, {44, 20, 47, 31}, {36, 52, 39, 63},
                 {40, 20, 43, 31}, {32, 52, 35, 63}, {16, 20, 19, 31}, {28, 20, 31, 31}};
         for (int[] r : regions) {
             for (int vein = 0; vein < 3; vein++) {

@@ -39,6 +39,21 @@ public final class IntroScene {
     static float frozenAt;
     /** Where the rewind ends: a second before the flash. */
     static final float REWOUND = -20;
+    /**
+     * The Space-Time vision's first act: the Last Day's film held at this tick (-1 when not), and when the grab spun it
+     * back (-1 before), after which it runs back toward Peter taking hold of the blast over {@link #SPIN_BACK} ticks.
+     */
+    static float still = -1;
+    static long stillSpun = -1;
+    static final float SPIN_BACK = 24;
+    /** Act two: when Ted's wave went out (-1 before) and the ticks from it to the light. */
+    static long wave = -1;
+    static int waveLead = 30;
+    /** Act two's rewind: how long it takes (set as time stops), and the beginning it holds at once it has run back. */
+    static int rewind = IntroBlast.REWIND_TICKS;
+    static boolean beginning;
+    /** Before Ted's wave, how long before the light the vision's clock says it is (his glow steady, not yet rising). */
+    static final float BEFORE_WAVE = 300;
 
     private IntroScene() {}
 
@@ -52,6 +67,34 @@ public final class IntroScene {
         rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.NONE;
         finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.NONE;
         frozenAt = 0;
+        still = -1;
+        stillSpun = wave = -1;
+        waveLead = 30;
+        rewind = IntroBlast.REWIND_TICKS;
+        beginning = false;
+    }
+
+    /** Whether the vision's first act is showing the Last Day's film held still (or spinning back from it). */
+    public static boolean isStill() { return active && still >= 0; }
+
+    /** The held film's tick this frame: the still, or running back toward the blast being taken hold of after the grab. */
+    static float stillAt(float partial) {
+        if (!active || still < 0) return -1;
+        if (stillSpun < 0) return still;
+        float k = Mth.clamp((now(partial) - stillSpun) / SPIN_BACK, 0, 1);
+        return Mth.lerp(k * k * (3 - 2 * k), still, com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.HOLD);
+    }
+
+    /**
+     * The vision's own clock while time is stopped, in ticks since arriving at Ted's side: held where it stopped, then
+     * run back to the arrival over {@link #rewind} ticks (eased at both ends), where the beginning holds.
+     */
+    static float visionClock(float partial) {
+        float span = freeze - arrival;
+        float since = now(partial) - freeze;
+        if (since < IntroBlast.FREEZE_TICKS) return span;
+        float r = Mth.clamp((since - IntroBlast.FREEZE_TICKS) / rewind, 0, 1);
+        return span * (1 - r * r * (3 - 2 * r));
     }
 
     static float now(float partial) {
@@ -59,8 +102,8 @@ public final class IntroScene {
         return mc.level == null ? 0 : mc.level.getGameTime() + partial;
     }
 
-    /** Ticks from arrival to the flash. */
-    static int lead() { return vision ? TimeIntroService.DETONATION_TICK : AvenueService.LIGHT_TICK; }
+    /** Ticks from arrival to the flash, on the avenue at 6:14 (the vision's light comes when Ted's wave does). */
+    static int lead() { return AvenueService.LIGHT_TICK; }
 
     /** Ticks since the flash, as the scene shows them: still while frozen, falling while rewinding. */
     public static float t(float partial) {
@@ -70,15 +113,24 @@ public final class IntroScene {
             if (finale.playing(since) || finale.on() && since >= finale.start()) return finale.blastTime(finale.c(since));
             return NEVER;
         }
+        // The vision's first act: the film's blast, held where it was when Sylar appeared.
+        if (still >= 0) return finale.blastTime(stillAt(partial));
+        // It has all run back: long before the light.
+        if (vision && beginning) return -10000;
         float now = now(partial);
         if (freeze >= 0) {
             float since = now - freeze;
             if (since < IntroBlast.FREEZE_TICKS) return frozenAt;
+            // The vision runs all the way back to the arrival, the blast with it (its own clock is the scene's, less
+            // the ticks from arriving to the light).
+            if (vision && detonation >= 0) return visionClock(partial) - (detonation - arrival);
             float r = Mth.clamp((since - IntroBlast.FREEZE_TICKS) / IntroBlast.REWIND_TICKS, 0, 1);
             float eased = r * r * (3 - 2 * r);
             return Mth.lerp(eased, frozenAt, REWOUND);
         }
         if (detonation >= 0) return now - detonation;
+        // At Ted's side the light comes when his wave says: steady till then, rising over the wave's last ticks.
+        if (vision) return wave >= 0 ? now - wave - waveLead : -BEFORE_WAVE;
         if (arrival >= 0) return now - arrival - lead();
         return Float.NEGATIVE_INFINITY;
     }

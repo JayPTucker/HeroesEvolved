@@ -29,7 +29,7 @@ import java.util.Set;
  * The dialogue box: a face-to-face conversation from story/dialogue/Dialogue, a page at a time. A wide parchment box
  * along the bottom of the screen; the line types itself out on the left ({@link DialogueTiming}, the server's own
  * pace) with a soft blip in the speaker's voice; on the right, their portrait (a live bust of them as they stand, or
- * their face when they're lying or sitting) over a nameplate. When the line is typed a small arrow bobs: click, Space,
+ * their head, lit and turned toward the line, when they're kneeling, lying or sitting) over a nameplate. When the line is typed a small arrow bobs: click, Space,
  * Enter or the inventory key goes on (or finishes the typing first). A question lists its replies under it: click one,
  * press its number, or move with the arrows and press Enter. Escape leaves the conversation. The game keeps running
  * behind it; it never pauses.
@@ -314,7 +314,7 @@ public final class DialogueScreen extends Screen {
                 // A bust: framed on the shoulders and head, turned a little toward the box.
                 InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + PORTRAIT, y + PORTRAIT, 54, 0.52F,
                         x + PORTRAIT * 0.5F - 26, y + PORTRAIT * 0.32F, living);
-            } else face(g, speaker, x + 8, y + 8, PORTRAIT - 16);
+            } else head(g, living, x, y, PORTRAIT, partial);
         }
         // The nameplate.
         int py = y + PORTRAIT + 5;
@@ -325,12 +325,68 @@ public final class DialogueScreen extends Screen {
         g.drawString(font, name.getString(), x + (PORTRAIT - font.width(name.getString())) / 2, py + 3, nameColor, true);
     }
 
-    /** Their face from their skin, scaled up square: for when they're lying, sitting or held. */
-    private void face(GuiGraphics g, Entity speaker, int x, int y, int size) {
+    /** How far the head turns toward the line, and how far it is seen from above, in degrees. */
+    private static final float HEAD_TURN = 18, HEAD_TILT = 12;
+    /**
+     * The portrait's two lights, in the screen's own space (x right, y down, z toward you): a key from the front, upper
+     * left, on the face; a fill from the upper right on the crown and the far side. The inventory's lights come from
+     * above and behind, which left a face turned to you in ambient light only, dull grey.
+     */
+    private static final org.joml.Vector3f KEY = new org.joml.Vector3f(-0.25F, -0.45F, 1F).normalize(),
+            FILL = new org.joml.Vector3f(0.5F, -1F, 0.6F).normalize();
+
+    /**
+     * Their head in 3D, from their own model and skin with its outer layer, lit from the front, turned toward the line
+     * and swaying a little: for when they're kneeling, lying, sitting or held, where a bust would frame the wrong part of
+     * them. The first version blew their 8-pixel face up flat, and it read as a smear (Ted, December 2026). Light a
+     * speaker gives off (Ted's glow layer) is left out: at this size it covered his eyes and blotched his face. A
+     * speaker whose model has no head gets the flat face still.
+     */
+    private void head(GuiGraphics g, LivingEntity speaker, int x, int y, int size, float partial) {
         if (minecraft == null) return;
-        ResourceLocation skin = minecraft.getEntityRenderDispatcher().getRenderer(speaker).getTextureLocation(speaker);
-        g.blit(skin, x, y, size, size, 8, 8, 8, 8, 64, 64);
-        g.blit(skin, x, y, size, size, 40, 8, 8, 8, 64, 64);
+        var renderer = minecraft.getEntityRenderDispatcher().getRenderer(speaker);
+        ResourceLocation skin = renderer.getTextureLocation(speaker);
+        if (!(renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> living)
+                || !(living.getModel() instanceof net.minecraft.client.model.HeadedModel headed)) {
+            g.blit(skin, x + 8, y + 8, size - 16, size - 16, 8, 8, 8, 8, 64, 64);
+            g.blit(skin, x + 8, y + 8, size - 16, size - 16, 40, 8, 8, 8, 64, 64);
+            return;
+        }
+        net.minecraft.client.model.geom.ModelPart head = headed.getHead();
+        net.minecraft.client.model.geom.ModelPart hat = living.getModel() instanceof net.minecraft.client.model.HumanoidModel<?> humanoid ? humanoid.hat : null;
+        var headPose = head.storePose();
+        var hatPose = hat == null ? null : hat.storePose();
+        float hx = head.xScale, hy = head.yScale, hz = head.zScale;
+        head.loadPose(net.minecraft.client.model.geom.PartPose.ZERO);
+        head.xScale = head.yScale = head.zScale = 1;
+        if (hat != null) hat.loadPose(net.minecraft.client.model.geom.PartPose.ZERO);
+
+        float t = age + partial;
+        // The head is half a block across; it fills a little over half the well, centred, a touch low for the neck.
+        float scale = size * 1.12F;
+        var pose = g.pose();
+        g.enableScissor(x, y, x + size, y + size);
+        pose.pushPose();
+        pose.translate(x + size / 2F, y + size * 0.55F, 150);
+        // Model space has y down, as the screen does; z is flipped so the face looks out of it, as an inventory figure's.
+        pose.scale(scale, scale, -scale);
+        // Positive pitch here tips the crown toward the viewer (seen from a little above, the cap's top showing).
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(HEAD_TILT + (float) Math.sin(t * 0.045) * 1.5F));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(HEAD_TURN + (float) Math.sin(t * 0.03) * 3));
+        pose.translate(0, 0.25, 0);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderLights(KEY, FILL);
+        int light = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        var buffer = g.bufferSource().getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(skin));
+        head.render(pose, buffer, light, overlay);
+        if (hat != null && hat.visible) hat.render(pose, buffer, light, overlay);
+        g.flush();
+        com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+        pose.popPose();
+        g.disableScissor();
+
+        head.loadPose(headPose);
+        head.xScale = hx; head.yScale = hy; head.zScale = hz;
+        if (hat != null) hat.loadPose(hatPose);
     }
 
     private static void arrowDown(GuiGraphics g, int x, int y) {

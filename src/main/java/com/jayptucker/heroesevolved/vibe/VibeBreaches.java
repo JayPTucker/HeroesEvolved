@@ -692,26 +692,82 @@ public final class VibeBreaches {
         return true;
     }
 
+    /** Ticks from an awakening's breach opening under someone to their dropping through it. */
+    public static final int AWAKEN_DROP = 6;
+    /** How far a breach takes an awakening traveller from the fight when they are alone: the first safe spot from the far end. */
+    public static final double[] AWAKEN_DISTANCES = {28, 24, 20, 16};
+    private static final int[] AWAKEN_TURNS = {0, 25, -25, 50, -50, 90, -90};
+
+    /**
+     * Vibe's awakening (December 2026). A breach opens flat in the ground under {@code ward} (the owner themself, or
+     * the ally they woke for), and {@link #AWAKEN_DROP} ticks later they drop through it and out of another breach
+     * overhead: alone, the first safe spot {@link #AWAKEN_DISTANCES} away from the threats; an ally, beside the owner.
+     * Whatever was hunting them loses them.
+     */
     static void rescue(ServerPlayer owner, net.minecraft.world.entity.LivingEntity ward, List<net.minecraft.world.entity.LivingEntity> threats) {
-        Vec3 escape = threats.isEmpty() ? StyleOps.facing(owner)
-                : ward.position().subtract(threats.getFirst().position()).multiply(1, 0, 1).normalize();
-        if (escape.lengthSqr() < .1) escape = StyleOps.facing(owner);
-        if (ward.isPassenger() || ward.isVehicle()) return;
-        // swept returns the furthest safe position, not a displacement.
-        Vec3 move = com.jayptucker.heroesevolved.speed.SpeedService.swept(ward, escape.scale(7)).subtract(ward.position());
-        if (move.lengthSqr() < 9) return;
-        Vec3 to = StyleOps.ground(owner.serverLevel(), ward.position().add(move).add(0, .35, 0));
-        if (!SpaceTimeService.safe(ward, to) || Math.abs(to.y - ward.getY()) > 1.1) return;
-        Vec3 from = ward.position().add(0, VibeGeometry.PORTAL_HEIGHT, 0);
-        SetPiecePayload.send(owner.serverLevel(), Piece.VIBE_BREACH_ARRIVE, from, from.add(escape), 1, null);
-        if (ward instanceof ServerPlayer player) {
-            if (move(player, owner.serverLevel(), to)) arrival(player, escape);
-        } else {
-            ward.teleportTo(to.x, to.y, to.z);
-            ward.resetFallDistance();
-            SetPiecePayload.send(owner.serverLevel(), Piece.VIBE_BREACH_ARRIVE, to.add(0, VibeGeometry.PORTAL_HEIGHT, 0),
-                    to.add(escape).add(0, VibeGeometry.PORTAL_HEIGHT, 0), 1, null);
+        ServerLevel level = owner.serverLevel();
+        Vec3 under = ward.position().add(0, .06, 0);
+        SetPiecePayload.send(level, Piece.VIBE_BREACH_ARRIVE, under, under.add(0, 1, 0), 1, null);
+        StyleOps.sound(level, under, ModSounds.VIBE_BREACH.get(), .9F, .8F);
+        boolean alone = ward == owner;
+        Vec3 away = com.jayptucker.heroesevolved.intro.Danger.away(ward.position(), threats, StyleOps.facing(owner));
+        com.jayptucker.heroesevolved.combat.Takedowns.later(owner.getServer(), AWAKEN_DROP, () -> {
+            if (!ward.isAlive() || ward.level() != level || owner.isRemoved() || owner.level() != level) return;
+            Vec3 to = alone ? far(owner, away, threats) : beside(owner, ward);
+            if (to == null) return;
+            if (ward.isPassenger()) ward.stopRiding();
+            SetPiecePayload.send(level, Piece.VIBE_BREACH_CLOSE, under, under.add(0, 1, 0), 1, null);
+            Vec3 exit = to.add(0, ward.getBbHeight() + 1.3, 0);
+            SetPiecePayload.send(level, Piece.VIBE_BREACH_ARRIVE, exit, exit.add(0, -1, 0), 1, null);
+            // Dropped out of the mouth overhead, a little above the ground.
+            Vec3 arrive = to.add(0, .5, 0);
+            Vec3 direction = alone ? away : StyleOps.facing(owner).scale(-1);
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, ward.getBoundingBox().inflate(32), mob -> mob.getTarget() == ward))
+                mob.setTarget(null);
+            if (ward instanceof ServerPlayer player) {
+                if (move(player, level, arrive)) arrival(player, direction);
+            } else {
+                ward.teleportTo(arrive.x, arrive.y, arrive.z);
+                ward.resetFallDistance();
+                arrival(ward, direction);
+            }
+        });
+    }
+
+    /** The first safe place to stand far from the fight along {@code away}, turning off it if that way is blocked. */
+    private static Vec3 far(ServerPlayer owner, Vec3 away, List<net.minecraft.world.entity.LivingEntity> threats) {
+        for (double distance : AWAKEN_DISTANCES) {
+            for (int turn : AWAKEN_TURNS) {
+                double angle = Math.toRadians(turn), cos = Math.cos(angle), sin = Math.sin(angle);
+                Vec3 dir = new Vec3(away.x * cos - away.z * sin, 0, away.x * sin + away.z * cos);
+                Vec3 spot = landing(owner, owner.position().add(dir.scale(distance)));
+                if (spot == null) continue;
+                boolean hunted = false;
+                for (var threat : threats) if (threat.isAlive() && threat.distanceToSqr(spot) < 64) hunted = true;
+                if (!hunted) return spot;
+            }
         }
+        return null;
+    }
+
+    /** A safe place for {@code ward} to stand at the owner's side (in front, to either side, behind, or where they stand). */
+    private static Vec3 beside(ServerPlayer owner, net.minecraft.world.entity.LivingEntity ward) {
+        Vec3 facing = StyleOps.facing(owner), side = new Vec3(-facing.z, 0, facing.x);
+        double gap = Math.max(1.4, (owner.getBbWidth() + ward.getBbWidth()) * .5 + .8);
+        for (Vec3 offset : List.of(facing.scale(gap), side.scale(gap), side.scale(-gap), facing.scale(-gap))) {
+            Vec3 spot = landing(ward, owner.position().add(offset));
+            if (spot != null) return spot;
+        }
+        return owner.position();
+    }
+
+    /** The ground under {@code at} (looked for from a few blocks above it) if {@code body} could stand there, or null. */
+    private static Vec3 landing(net.minecraft.world.entity.LivingEntity body, Vec3 at) {
+        ServerLevel level = (ServerLevel) body.level();
+        if (!level.hasChunkAt(BlockPos.containing(at))) return null;
+        Vec3 spot = StyleOps.ground(level, at.add(0, 6, 0));
+        if (spot.y > at.y + 6 - 1e-3 && spot.y < at.y + 6 + 1e-3) return null;
+        return SpaceTimeService.safe(body, spot) && SpaceTimeService.safe(body, spot.add(0, .5, 0)) ? spot : null;
     }
 
     public static boolean close(ServerPlayer player) {

@@ -65,6 +65,16 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
             PROLOGUE_FINALE = 47;
     /** Inside the City Market on the errand: look round for what you came for. */
     public static final int PROLOGUE_MARKET = 48;
+    /**
+     * The Space-Time vision (December 2026). VISION_SWORD: the first act, the Last Day's ending held still at the moment
+     * Sylar appears ({@code players}: the film's places, {@code Finale.encode}, then the still's film tick in tenths).
+     * VISION_GRAB: someone took hold of the sword, and time spins back. VISION_REACH: Ted can be reached for
+     * ({@code players}: his entity id), VISION_REACH_END: not any more. VISION_BURN: the reaching hand burns. VISION_WAVE:
+     * Ted's wave goes out ({@code players}: the ticks until he goes off). VISION_BEGINNING: it has all run back to the
+     * start, held still: Sylar's hand on Ted. VISION_PUSH: time comes back and Sylar throws everyone off.
+     */
+    public static final int VISION_SWORD = 49, VISION_GRAB = 50, VISION_REACH = 51, VISION_REACH_END = 52, VISION_BURN = 53,
+            VISION_WAVE = 54, VISION_BEGINNING = 55, VISION_PUSH = 56;
     public static final Type<TimeIntroPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
             HeroesEvolved.MOD_ID, "time_intro"));
     public static final StreamCodec<RegistryFriendlyByteBuf, TimeIntroPayload> STREAM_CODEC =

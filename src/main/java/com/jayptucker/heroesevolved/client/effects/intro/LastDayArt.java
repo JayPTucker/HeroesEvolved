@@ -699,7 +699,8 @@ public final class LastDayArt {
     private static boolean tedGlow;
 
     public static void drawLive(Canvas c) {
-        if (!live()) return;
+        // The Space-Time vision's held moment draws only the film's own art (the breach, the held time round Peter).
+        if (!live()) { if (IntroScene.isStill()) LastDayCinematic.drawLive(c); return; }
         float lt = since(c.partial()), t = fight(lt);
         LastDayFight.Facades f = IntroScene.facades;
         // Sylar's grip on whoever he has taken: his power from his hand to their throat, writhing.

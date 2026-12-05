@@ -27,9 +27,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 /**
- * Flight's awakening. Out under open sky, the flyer swoops to whoever is going down (themself, or an
- * ally in reach), takes them in a Skyhook carry, and climbs away from the fight in a straight line at
- * Skyburst speed. They end in a normal flight session, still carrying their ward.
+ * Flight's awakening. Out under open sky, the flyer leaves the ground in a Skyburst that blows a small crater out of
+ * it ({@link Crater#takeoff}, its blocks dropped) and throws everything round them back, hurt
+ * ({@link #TAKEOFF_DAMAGE}). Alone they climb straight away from the fight; for an ally in reach they swoop to them
+ * first, take them in a Skyhook carry (the downdraft flinging their attackers off) and climb away with them. They end
+ * in a normal flight session, still carrying their ward. The view keeps pace with them, behind and above, until the
+ * climb ends ({@link #CAMERA_TICKS} at most).
  *
  * <p>Movement is the Skyburst's: each tick's step is swept ({@link SpeedService#swept}) and sent to the
  * flyer's client in full precision ({@link SkyburstMotionPayload}), because it outruns the vanilla motion
@@ -47,20 +50,29 @@ final class FlightRescue implements PowerIntroService.Rescue {
     static final double RISE = 1.6;
     /** The Skyhook's reach. */
     static final double REACH = 6;
+    /** The take-off's blast: how far it throws, and what it does to each (December 2026: "decent damage"). */
+    static final double TAKEOFF_BLAST = 7;
+    static final float TAKEOFF_DAMAGE = 8;
+    /** The longest the view follows the flyer: a whole swoop and the climb (it hands back when the climb ends). */
+    static final int CAMERA_TICKS = SWOOP_TICKS + CLIMB_TICKS;
 
     private enum Phase { SWOOP, CLIMB, DONE }
 
     private final ServerPlayer flyer;
     private final LivingEntity ward;
     private final ServerLevel level;
+    private final Vec3 facing;
     private Phase phase;
     private Vec3 direction;
     private int age, climb, stuck;
+    private Crater crater;
 
-    FlightRescue(ServerPlayer flyer, LivingEntity ward) {
+    FlightRescue(ServerPlayer flyer, LivingEntity ward, Vec3 facing) {
         this.flyer = flyer;
         this.ward = ward;
         this.level = flyer.serverLevel();
+        this.facing = facing;
+        takeoff();
         FlightService.launch(flyer);
         if (ward != flyer) {
             phase = Phase.SWOOP;
@@ -83,6 +95,7 @@ final class FlightRescue implements PowerIntroService.Rescue {
             return true;
         }
         flyer.resetFallDistance();
+        if (crater != null && crater.advance(flyer, age)) crater = null;
         if (phase == Phase.SWOOP) swoop();
         else if (phase == Phase.CLIMB) climbStep();
         if (ward != flyer && wardHere()) ward.resetFallDistance();
@@ -147,7 +160,40 @@ final class FlightRescue implements PowerIntroService.Rescue {
         CameraShakePayload.sendAround(level, center, 64, .55F, 10);
         ArmPosePayload.show(flyer, ward != flyer && EntityCarryService.isCarrying(flyer) ? ArmPose.TWO_HANDS
                 : ArmPose.FLIGHT_BRACE, CLIMB_TICKS);
-        if (ward == flyer) gust(flyer.position(), 7);
+    }
+
+    /**
+     * Leaving the ground: the Skyburst's blast throws everything round the flyer back and hurts it, and blows a shallow
+     * crater out of the ground they stood on (from the block under them, if they are still close enough to it).
+     */
+    private void takeoff() {
+        Vec3 at = flyer.position();
+        for (LivingEntity threat : Danger.threats(flyer, flyer, TAKEOFF_BLAST)) {
+            if (threat == ward) continue;
+            threat.hurt(flyer.damageSources().playerAttack(flyer), TAKEOFF_DAMAGE);
+            Vec3 away = threat.position().subtract(at).multiply(1, 0, 1);
+            away = away.lengthSqr() < 1.0E-4 ? facing : away.normalize();
+            threat.setDeltaMovement(away.scale(1.7).add(0, .6, 0));
+            threat.hurtMarked = true;
+            if (threat instanceof ServerPlayer player) player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        }
+        net.minecraft.core.BlockPos ground = groundUnder(flyer);
+        if (ground != null) {
+            crater = Crater.takeoff(ground.above());
+            FlightService.showRelease(level, Vec3.atBottomCenterOf(ground.above()).add(0, .1, 0), new Vec3(0, 1, 0), 3.2F);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.1F, .75F);
+        }
+        CameraShakePayload.sendAround(level, at, 32, .7F, 12);
+    }
+
+    /** The solid block under {@code body}'s feet within two blocks, or null when they are higher than that. */
+    private static net.minecraft.core.BlockPos groundUnder(LivingEntity body) {
+        net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(body.position().add(0, -.05, 0));
+        for (int down = 0; down <= 2; down++) {
+            net.minecraft.core.BlockPos pos = feet.below(down);
+            if (!body.level().getBlockState(pos).getCollisionShape(body.level(), pos).isEmpty()) return pos;
+        }
+        return null;
     }
 
     private void climbStep() {
@@ -168,6 +214,14 @@ final class FlightRescue implements PowerIntroService.Rescue {
         if (phase == Phase.DONE) return;
         phase = Phase.DONE;
         ArmPosePayload.clear(flyer);
+        if (crater != null) {
+            crater.advance(flyer, Crater.TAKEOFF_TICKS);
+            crater = null;
+        }
+        // The view comes home as the climb ends.
+        com.jayptucker.heroesevolved.combat.Ultimates.Cam.end(flyer);
+        // An empath who borrowed the climb has no flight to keep: they drift down instead.
+        if (!FlightService.hasActiveSession(flyer)) flyer.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 10, 0));
         if (ward != flyer && wardHere()) {
             ward.resetFallDistance();
             if (!ward.hasEffect(MobEffects.SLOW_FALLING)) ward.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 8, 0));

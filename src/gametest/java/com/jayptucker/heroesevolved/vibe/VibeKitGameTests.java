@@ -403,8 +403,13 @@ public final class VibeKitGameTests {
                 "The interference clears when its time runs out")));
     }
 
+    /**
+     * December 2026's awakening: a breach opens under an ally in trouble and, on its beat
+     * ({@link VibeBreaches#AWAKEN_DROP}), they drop through it and out of another at the owner's side. What was hunting
+     * them loses them.
+     */
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void theAwakeningBreachesAWardAwayFromItsAttacker(GameTestHelper h) {
+    public static void theAwakeningBreachesAWardToItsOwner(GameTestHelper h) {
         ServerPlayer owner = viber(h);
         place(h, owner, 2, 2);
         Villager ward = EntityType.VILLAGER.create(h.getLevel());
@@ -412,31 +417,31 @@ public final class VibeKitGameTests {
         ward.setPos(owner.position().add(6, 0, 5.5));
         h.getLevel().addFreshEntity(ward);
         Pillager threat = target(h, ward.position().add(0, 0, 1.5));
+        threat.setTarget(ward);
         Vec3 before = ward.position();
         var cleanup = track(owner, ward, threat);
-        finish(h, cleanup, () -> {
-            VibeService.awaken(owner, ward, List.of(threat));
-            h.assertTrue(ward.position().distanceToSqr(before) > 9 && ward.getZ() < before.z,
-                    "The ward is breached away from the attacker: " + ward.position().subtract(before));
-        });
+        VibeService.awaken(owner, ward, List.of(threat));
+        boolean waited = ward.position().distanceToSqr(before) < .01;
+        h.runAfterDelay(VibeBreaches.AWAKEN_DROP + 2, () -> finish(h, cleanup, () -> {
+            h.assertTrue(waited, "The ward waits on the breach under them for its beat");
+            h.assertTrue(ward.distanceToSqr(owner) < 9,
+                    "The ward comes out beside the owner: " + ward.position().subtract(owner.position()));
+            h.assertTrue(threat.getTarget() != ward, "The attacker loses the ward");
+        }));
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
-    public static void aBlockedAwakeningPushesTheAttackerBackInstead(GameTestHelper h) {
+    public static void theAwakeningKnocksTheAttackerOutOfStep(GameTestHelper h) {
         ServerPlayer owner = viber(h);
         place(h, owner, 2, 2);
         Villager ward = EntityType.VILLAGER.create(h.getLevel());
         ward.setNoAi(true);
         ward.setPos(owner.position().add(6, 0, 5));
         h.getLevel().addFreshEntity(ward);
-        // A wall just behind the ward leaves no room to breach it away from the attacker.
-        for (int x = 7; x <= 10; x++) for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(x, y, 9), net.minecraft.world.level.block.Blocks.STONE);
         Pillager threat = target(h, ward.position().add(0, 0, -2));
-        Vec3 before = ward.position();
         var cleanup = track(owner, ward, threat);
         finish(h, cleanup, () -> {
             VibeService.awaken(owner, ward, List.of(threat));
-            h.assertTrue(ward.position().distanceToSqr(before) < .01, "With no room, the ward stays put");
             h.assertTrue(threat.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The interference slows the attacker");
             h.assertTrue(threat.getDeltaMovement().z < 0, "and shoves it away from the ward");
         });

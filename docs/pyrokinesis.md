@@ -232,8 +232,9 @@ Each reaction gives two training points the first time you discover it, the same
 ## Awakening
 
 *Something is burning*: for 2.5 seconds your hands smoulder while a flame helix rises around you.
-Then **FLASHPOINT**: two rings of real fire burst outward, at radii 5 and 8, and nearby enemies are
-thrown back and set alight. You're protected throughout, and the intro only ever plays once.
+Then **FLASHPOINT**: two rings of real fire burst outward, at radii 5 and 8, and enemies within eight
+blocks are burned for 14, thrown back and set alight. Woken for a friend, the ring rises round them
+instead. You're protected throughout, and the intro only ever plays once.
 
 Sylar can learn Pyrokinesis. His copied version throws fire bolts that set you alight.
 

@@ -1,0 +1,150 @@
+package com.jayptucker.heroesevolved.intro;
+
+import com.jayptucker.heroesevolved.combat.Ultimates;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Every awakening is filmed the way an Ultimate is (December 2026: "when an ability intro happens it should be similar
+ * to a super; 3rd person camera"). The owner's view leaves their eyes as the power takes hold and plays as a
+ * letterboxed shot on the Ultimate camera ({@link Ultimates.Cam}), then hands back when the release has played:
+ * <ul>
+ *   <li><b>The charge</b> ({@link #charge}): from over the shoulder, round to their side, ending low in front of them,
+ *   looking up at a body that is no longer its own.</li>
+ *   <li><b>The release</b> starts exactly where the charge ended and goes one of three ways: {@link #wide}, out and up
+ *   until the power's whole reach is in frame (a ring of fire, a cold dome, a fracture); {@link #ward}, out to the
+ *   side so the owner and the ally it woke for are both in frame; or {@link #follow}, keeping pace with a body that
+ *   leaves (a breach), which a take-off ({@link #launch}) starts by holding still outside the crater.</li>
+ * </ul>
+ * All of it is in one frame per awakening, where the owner stood and the flat way they faced as it began
+ * ({@code Session.facing}), so the shots join without a jump. Superspeed keeps its own pair ({@link SpeedRelay#charge},
+ * {@link SpeedRelay#lapCam}), Space-Time is left as it was (December 2026: "ignore the intro for Space-Time for now"),
+ * and Radiation a far shot of its blast ({@link #blast}). The client setting "Ultimate camera: your own eyes" turns all
+ * of it off.
+ */
+public final class AwakeningCamera {
+    /** Where the charge's shot ends (forward, right, up in the frame, and the height it looks at). */
+    static final double END_F = 2.6, END_S = 1.9, END_U = .75, END_LOOK = 1.35;
+    /** Ticks the charge's shot holds past the release; the release's own shot takes over at once. */
+    static final int CHARGE_HOLD = 10;
+    /** Ticks after the last key before the view hands back. */
+    static final int LINGER = 4;
+
+    private AwakeningCamera() {}
+
+    /** The flat way someone faces (their look, or south if they look straight up or down). */
+    public static Vec3 facing(Entity body) {
+        Vec3 look = body.getLookAngle().multiply(1, 0, 1);
+        return look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
+    }
+
+    /** The charge's path over {@code ticks}: over the shoulder, round to the side, low in front as it peaks. */
+    public static Ultimates.Cam charge(Vec3 origin, Vec3 facing, int ticks) {
+        int round = Math.max(2, Math.round(ticks * .55F));
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, -3, 1.6, 2, 0, 0, 1.2)
+                .key(round, .4, 3.6, 1.7, 0, 0, 1.15)
+                .key(Math.max(round + 1, ticks), END_F, END_S, END_U, 0, 0, END_LOOK);
+    }
+
+    /** Starts the charge's shot for {@code owner}; returns the frame's facing, which the release keeps. */
+    static Vec3 charge(ServerPlayer owner, int ticks) {
+        Vec3 facing = facing(owner);
+        charge(owner.position(), facing, ticks).send(owner, ticks + CHARGE_HOLD);
+        return facing;
+    }
+
+    /**
+     * Out and up from the charge's last frame until a ring of {@code reach} round the owner is all in view, seen from in
+     * front and to the side so their face is in it too, then a slow drift while it plays, handing back at {@code hold}.
+     */
+    public static Ultimates.Cam wide(Vec3 origin, Vec3 facing, double reach, int hold) {
+        double f = 2 + reach * .55, s = 3 + reach * .8, u = 2.5 + reach * .55;
+        int out = Mth.clamp((int) Math.round(4 + reach * .4), 5, 12);
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, END_F, END_S, END_U, 0, 0, END_LOOK)
+                .key(out, f, s, u, 0, 0, 1)
+                .key(Math.max(out + 1, hold), f * .8, s * 1.12 + 1, u * 1.05, 0, 0, 1)
+                .until(Math.max(out + 1, hold) + LINGER);
+    }
+
+    /**
+     * Owner and ward both in frame: the eye out to the side of the line between them (the side the charge's shot was
+     * on), far enough back to hold both, looking at the point between them, handing back at {@code hold}.
+     */
+    public static Ultimates.Cam ward(Vec3 origin, Vec3 facing, Vec3 owner, Vec3 ward, int hold) {
+        Vec3 line = ward.subtract(owner).multiply(1, 0, 1);
+        double d = line.length();
+        Vec3 along = d < 1e-3 ? facing : line.scale(1 / d);
+        Vec3 side = new Vec3(-along.z, 0, along.x);
+        // The side the charge's shot ended on: the frame's right.
+        Vec3 right = new Vec3(-facing.z, 0, facing.x);
+        if (side.dot(right) < 0) side = side.scale(-1);
+        Vec3 mid = owner.add(ward).scale(.5).add(0, 1, 0);
+        double back = Math.max(7, d * .8 + 5), up = 3 + d * .25;
+        Vec3 eye = mid.add(side.scale(back)).subtract(along.scale(back * .25)).add(0, up, 0);
+        Vec3 later = mid.add(side.scale(back + 1.5)).add(along.scale(back * .15)).add(0, up + .6, 0);
+        int out = Mth.clamp((int) Math.round(5 + d * .3), 6, 12);
+        Ultimates.Cam cam = Ultimates.Cam.of(origin, facing).key(0, END_F, END_S, END_U, 0, 0, END_LOOK);
+        cam.key(out, eye, mid);
+        cam.key(Math.max(out + 1, hold), later, mid);
+        return cam.until(Math.max(out + 1, hold) + LINGER);
+    }
+
+    /** Keeps pace with {@code body} (behind, to the side and above it, looking at it) until {@code hold}. */
+    public static Ultimates.Cam follow(Vec3 origin, Vec3 facing, Entity body, double back, double up, int hold) {
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, END_F, END_S, END_U, 0, 0, END_LOOK)
+                .follow(6, -back, back * .45, up, body)
+                .follow(Math.max(7, hold), -back * 1.1, back * .5, up * 1.1, body)
+                .until(Math.max(7, hold) + LINGER);
+    }
+
+    /** Ticks a take-off holds on its crater before the view tilts up after the flyer. */
+    public static final int LAUNCH_WATCH = 12;
+
+    /**
+     * A take-off. The climb leaves at {@code FlightRescue.PEAK} blocks a tick, out of any fixed frame in a tick or two,
+     * so the shot holds on what it leaves behind: a fast pull-out to the side of the crater, looking just above it, as
+     * the bowl blows open and everything near is thrown out of it (the flyer a streak up out of frame); then a whip-tilt
+     * up after them and keeping pace with the climb ({@link #follow}'s offsets) until {@code hold}. Watching the flyer
+     * from the ground instead showed only sky and a speck.
+     */
+    public static Ultimates.Cam launch(Vec3 origin, Vec3 facing, Entity body, int hold) {
+        int end = Math.max(LAUNCH_WATCH + 12, hold);
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, END_F, END_S, END_U, 0, 0, END_LOOK)
+                .key(3, 2, 12, 2.5, 0, 0, 2.5)
+                .key(LAUNCH_WATCH, 1.2, 13, 3.4, 0, 0, 3.5)
+                .follow(LAUNCH_WATCH + 5, -7, 3.2, 3, body)
+                .follow(end, -7.7, 3.5, 3.3, body)
+                .until(end + LINGER);
+    }
+
+    /**
+     * The release's shot for an owner whose power reaches {@code reach} (or who saved an ally, then both in frame), sent
+     * at once; it begins where the charge's shot ended.
+     */
+    static void release(ServerPlayer owner, Vec3 origin, Vec3 facing, LivingEntity ward, double reach, int hold) {
+        Ultimates.Cam cam = ward != null && ward != owner && ward.isAlive()
+                ? ward(origin, facing, owner.position(), ward.position(), hold)
+                : wide(origin, facing, reach, hold);
+        cam.send(owner, hold + LINGER);
+    }
+
+    /**
+     * Radiation's last seconds, seen from far off: the view leaves over the shoulder and rises to a high distant shot
+     * over {@code ticks}, and cuts at the flash ({@code PowerIntroService} ends it then), when the blackout and the
+     * waking on the crater floor are seen from inside.
+     */
+    public static Ultimates.Cam blast(Vec3 origin, Vec3 facing, int ticks) {
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, -3, 1.6, 2, 0, 0, 1.2)
+                .key(ticks / 3, -9, 6, 4, 0, 0, 1.4)
+                .key(ticks, -38, 22, 24, 0, 0, 6)
+                .until(ticks + 2);
+    }
+}

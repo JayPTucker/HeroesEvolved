@@ -57,8 +57,8 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      its three minutes are up.
    - **The dialogue box.** Whatever is said to you face to face opens a wide box along the bottom of the screen: the line
      types itself out (about thirty letters a second, with a breath at each full stop) with a soft blip in the speaker's
-     voice, and on the right is their portrait (a bust of them as they stand, or their face when they're lying or
-     sitting) over their name. **Click, or press Space, Enter or E,** to finish the line or go on. A question lists its
+     voice, and on the right is their portrait (a bust of them as they stand, or their head, turned toward you, when
+     they're kneeling, lying or sitting) over their name. **Click, or press Space, Enter or E,** to finish the line or go on. A question lists its
      replies under it: **click one, or press its number** (or move with the arrows and press Enter). **Escape** leaves
      the conversation. The game doesn't pause, and you stand still while you talk. Nothing of the conversation goes to
      chat, and chat is hidden while the box is up. Words called out rather than said face to face (Guynorman calling you

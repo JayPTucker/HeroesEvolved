@@ -353,7 +353,7 @@ streak of lightning along the path; each strike flashes and rings on the body. *
 ## Power interactions and awakening
 
 - Only one player can own Superspeed, through the existing persistent ownership system. It participates in the normal assignment pool and admin menus.
-- The awakening has compact captions, rising amber arcs, a wind-ring release, and a non-damaging push to nearby enemies. It records completion through the existing intro history and does not forcibly launch the player into terrain.
+- The awakening is the relay in [power-intros.md](power-intros.md#rescues): every ally fetched to your side and patched up, or, alone, a lap that cuts down every threat under 30 health (the kill line every awakening shares) and throws tougher ones back with a blow of 10. It records completion through the existing intro history.
 - An actively sprinting, moving speedster can move through Between Seconds and Still World. Standing still does not confer immunity. Selective Stasis remains a separate counter. Being frozen solid, suppression, death, riding, elytra flight, dimension changes, logout or power removal ends enhanced running.
 - Sylar notices successful activations normally. Once he learns Superspeed, his copied-power attack can rush through a checked path and strike at close range.
 - **Wind puts fire out.** Running through fire fast enough (well past a sprint) blows it out with a hiss and a puff

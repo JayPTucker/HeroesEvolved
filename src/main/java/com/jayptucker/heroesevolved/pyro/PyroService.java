@@ -678,11 +678,15 @@ public final class PyroService {
         awaken(player, player.position());
     }
 
+    /** What the awakening's ring of fire does to each foe it throws back (December 2026: "a lot of damage"). */
+    public static final float AWAKEN_BURN = 14;
+
     /** The awakening's ring of fire, raised round {@code center}: the owner, or an ally they woke to save. */
     public static void awaken(ServerPlayer player, Vec3 center) {
         for (LivingEntity target : enemies(player, center, 8)) {
-            burn(player, target, 6, 5);
-            push(target, target.position().subtract(center).multiply(1, 0, 1).normalize().scale(1.1).add(0, 0.3, 0));
+            burn(player, target, AWAKEN_BURN, 5);
+            Vec3 out = target.position().subtract(center).multiply(1, 0, 1);
+            push(target, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.5).add(0, 0.45, 0));
         }
         boolean blue = isBlue(player);
         igniteCircle(player, center, 5, 20, blue);

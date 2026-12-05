@@ -306,11 +306,20 @@ public final class InvisibilityService {
         return PowerBalance.scaledDrain("invisibility_fade", FADE_UPKEEP) * stance + sharing * PowerBalance.costScale();
     }
 
+    /**
+     * Whether the owner's powers are locked, which ends a Fade. An awakening locks them while its release plays, but a
+     * timed Fade given then is that release (Invisibility's solo awakening), so the awakening alone doesn't end it: it
+     * once did on the very next tick, and the owner it was meant to hide was found and beaten standing still.
+     */
+    private static boolean locked(ServerPlayer p, Fade fade) {
+        return !PowerRules.canAct(p) && (fade.drains || !com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(p));
+    }
+
     public static void tick(MinecraftServer server) {
         long time = now(server);
         for (Fade fade : List.copyOf(FADES.values())) {
             ServerPlayer p = fade.player;
-            if (p.isRemoved() || p.level() != fade.level || !PowerRules.canAct(p) || time >= fade.until
+            if (p.isRemoved() || p.level() != fade.level || locked(p, fade) || time >= fade.until
                     || fade.drains && !isInvisibilityOwner(p)
                     && !com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingInvisibility(p)) { unfade(p); continue; }
             if (fade.drains && time % 10 == 0) share(p, fade);

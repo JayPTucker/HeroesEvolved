@@ -24,8 +24,27 @@ public final class SuggestionService {
         if(pending==null||pending.until<now||command<0||command>4||!PowerRules.canAct(p))return;
         Mob m=pending.mob;if(!m.isAlive()||m.level()!=p.level()||m.distanceToSqr(p)>48*48||!p.hasLineOfSight(m))return;
         if(command==4&&TelepathyFocus.focus(p,m)<60){p.displayClientMessage(Component.literal("Defend Me needs a deeper mind thread: 60 Focus."),true);return;}
-        Vec3 point=command==0?p.pick(20,0,false).getLocation():command==2?m.position().add(m.position().subtract(p.position()).normalize().scale(12)):p.position();
-        ORDERS.put(m.getUUID(),new Order(p,m,command,point,now+TelepathySkills.suggestionTicks(p,m,200)));m.setTarget(null);m.getNavigation().stop();TelepathyFocus.strain(p,5);
+        order(p,m,command);TelepathyFocus.strain(p,5);
+    }
+    /** The menu's commands, by the number it sends. */
+    public static final int LOOK=0,COME=1,LEAVE=2,FORGET=3,DEFEND=4;
+    /**
+     * A suggestion planted without its menu, for a power using itself: an awakening's surge fights through an owner who
+     * only watches, so nobody chooses on screen (it once opened this menu over the owner's view mid-fight, and the menu
+     * stayed). Defend Me still needs the menu's Focus, so it isn't offered.
+     */
+    public static boolean plant(ServerPlayer p,Mob m,int command){
+        if(command<LOOK||command>FORGET||!m.isAlive()||m.level()!=p.level())return false;
+        order(p,m,command);return true;
+    }
+    /** Whether the menu is open for {@code p}, waiting for a choice. */
+    public static boolean choosing(ServerPlayer p){return PENDING.containsKey(p.getUUID());}
+    /** Whether {@code m} is following a telepath's suggestion. */
+    public static boolean ordered(Mob m){return ORDERS.containsKey(m.getUUID());}
+    private static void order(ServerPlayer p,Mob m,int command){
+        long now=p.serverLevel().getGameTime();
+        Vec3 point=command==LOOK?p.pick(20,0,false).getLocation():command==LEAVE?m.position().add(m.position().subtract(p.position()).normalize().scale(12)):p.position();
+        ORDERS.put(m.getUUID(),new Order(p,m,command,point,now+TelepathySkills.suggestionTicks(p,m,200)));m.setTarget(null);m.getNavigation().stop();
     }
     /** Shock Therapy (Power Amplification) jolts a creature out of a telepath's command. Returns whether it was under one. */
     public static boolean release(Mob m){Order o=ORDERS.remove(m.getUUID());if(o==null)return false;m.getNavigation().stop();return true;}

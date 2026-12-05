@@ -1,8 +1,10 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.time.intro.IntroBlast;
-import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
+import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -13,124 +15,213 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import com.jayptucker.heroesevolved.story.actor.CivilianEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import org.joml.Matrix4f;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The people of Odessa, run back. Every one of them ({@code CivilianEntity}) in the vision is followed from the moment the visitor
- * arrives. When time stops they hold where they are, mid-stride, and while it runs back they run back too,
- * along the very paths they took, with violet trails behind them the way Rewrite the Moment draws a path
- * through time: in step with the wave while it goes home, then all the way back past the sirens to where
- * they stood talking, browsing and walking before anyone screamed or ran. Those the dust had taken come
- * back out of it as it passes them. The real ones are hidden meanwhile and stand-ins drawn in their
- * place, on this client only.
+ * Everything at Ted's side, run back. Every person there ({@code CivilianEntity}), Peter, Sylar and Ted, and every player
+ * is followed from the moment the visitors arrive. When time stops they hold where they are, mid-stride, and while it
+ * runs back they run back too, all the way to the arrival, along the very paths they took, with violet trails behind them
+ * the way Rewrite the Moment draws a path through time. The players' ghosts are themselves (their skin and their gear),
+ * walking backwards through everything they did since arriving, drawn only once they have left where the player stands.
+ * The real people and actors are hidden meanwhile and stand-ins drawn in their place, on this client only; at the
+ * beginning the server has put the real ones back where it all started.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 final class CrowdRewind {
-    /** How far back the crowd goes: a little before the sirens started and everyone ran. */
-    static final int BEFORE_PANIC = TimeIntroService.SIREN_TICK - 10;
-    private static final int MOST = 1400;
+    /** Samples a tick holds: x, y, z, body yaw, head yaw, pitch. */
+    private static final int S = 6;
+    /** The longest act followed, in ticks (the scene's own cap is fifteen minutes). */
+    private static final int MOST = 20 * 60 * 16;
+    /** A player's ghost is drawn only this far from where the player stands (they'd be inside each other). */
+    private static final double GHOST_CLEAR = 0.8;
 
-    /** One person's path: a sample per tick since the visitor arrived (x, y, z, body yaw, head yaw). */
+    private enum Kind { CIVILIAN, ACTOR, PLAYER }
+
+    /** One body's path: a sample per tick since the visitors arrived. */
     private static final class Track {
-        final float[] samples = new float[MOST * 5];
+        final Kind kind;
+        float[] samples = new float[256 * S];
+        byte[] poses;
         int first = -1, last = -1;
         int look = -1;
         float scale = 1;
-        CivilianEntity puppet;
+        StoryActorEntity.Role role;
+        GameProfile profile;
+        LivingEntity puppet;
         float lastX, lastZ;
 
-        void record(int tick, CivilianEntity v) {
-            if (tick < 0 || tick >= MOST) return;
-            if (first < 0) first = tick;
-            // Fill any gap (out of sight for a moment) with where they were last seen.
-            for (int t = Math.max(first, last + 1); t < tick; t++) System.arraycopy(samples, last * 5, samples, t * 5, 5);
-            int i = tick * 5;
-            samples[i] = (float) v.getX(); samples[i + 1] = (float) v.getY(); samples[i + 2] = (float) v.getZ();
-            samples[i + 3] = v.yBodyRot; samples[i + 4] = v.yHeadRot;
-            last = tick;
-            look = v.look();
-            scale = v.getScale();
+        Track(Kind kind) {
+            this.kind = kind;
+            if (kind == Kind.ACTOR) poses = new byte[256];
         }
 
-        boolean present(float clock) { return first >= 0 && clock >= first && clock <= last + 0.5F; }
+        void record(int tick, LivingEntity e) {
+            if (tick < 0 || tick >= MOST) return;
+            if (first < 0) first = tick;
+            if ((tick + 1) * S > samples.length) {
+                samples = Arrays.copyOf(samples, Math.min(MOST * S, Math.max(samples.length * 2, (tick + 1) * S)));
+                if (poses != null) poses = Arrays.copyOf(poses, samples.length / S);
+            }
+            // Fill any gap (out of sight for a moment) with where they were last seen.
+            for (int t = Math.max(first, last + 1); t < tick; t++) {
+                System.arraycopy(samples, last * S, samples, t * S, S);
+                if (poses != null) poses[t] = poses[last];
+            }
+            int i = tick * S;
+            samples[i] = (float) e.getX(); samples[i + 1] = (float) e.getY(); samples[i + 2] = (float) e.getZ();
+            samples[i + 3] = e.yBodyRot; samples[i + 4] = e.yHeadRot; samples[i + 5] = e.getXRot();
+            if (poses != null && e instanceof StoryActorEntity a) {
+                poses[tick] = (byte) a.pose().ordinal();
+                role = a.role();
+            }
+            if (e instanceof CivilianEntity v) look = v.look();
+            if (e instanceof AbstractClientPlayer p) profile = p.getGameProfile();
+            scale = e.getScale();
+            last = tick;
+        }
+
+        /** Whether they were here at {@code clock} (a few ticks' grace at the arrival, for those who came a moment late). */
+        boolean present(float clock) { return first >= 0 && clock >= Math.max(0, first - 3) && clock <= last + 0.5F; }
 
         /** Where they were at {@code clock} (in ticks since arrival), between samples. */
         float[] at(float clock) {
             float c = Mth.clamp(clock, first, last);
             int a = (int) Math.floor(c), b = Math.min(last, a + 1);
             float k = c - a;
-            float[] out = new float[5];
-            for (int j = 0; j < 5; j++) {
-                float va = samples[a * 5 + j], vb = samples[b * 5 + j];
+            float[] out = new float[S];
+            for (int j = 0; j < S; j++) {
+                float va = samples[a * S + j], vb = samples[b * S + j];
                 out[j] = j >= 3 ? va + Mth.wrapDegrees(vb - va) * k : Mth.lerp(k, va, vb);
             }
             return out;
         }
+
+        StoryActorEntity.Pose pose(float clock) {
+            int t = Math.round(Mth.clamp(clock, first, last));
+            StoryActorEntity.Pose[] all = StoryActorEntity.Pose.values();
+            return all[Math.clamp(poses[t], 0, all.length - 1)];
+        }
+    }
+
+    /** A player's ghost: their profile (so their skin and cape) and their gear, never added to the world. */
+    private static final class Ghost extends RemotePlayer {
+        Ghost(ClientLevel level, GameProfile profile) { super(level, profile); }
+
+        void dress(Player owner) {
+            entityData.set(DATA_PLAYER_MODE_CUSTOMISATION, owner.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
+            for (EquipmentSlot slot : EquipmentSlot.values()) setItemSlot(slot, owner.getItemBySlot(slot).copy());
+        }
     }
 
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
-    /** True while the stand-ins are being drawn, so hiding the real people doesn't hide them too. */
+    /** True while the stand-ins are being drawn, so hiding the real ones doesn't hide them too. */
     private static boolean drawing;
 
     private CrowdRewind() {}
 
     static void reset() { TRACKS.clear(); }
 
-    private static boolean running() { return IntroScene.active && IntroScene.vision && IntroScene.arrival >= 0; }
+    private static boolean running() { return IntroScene.active && IntroScene.vision && IntroScene.arrival >= 0 && !IntroScene.beginning; }
 
     /** Each client tick before time stops: where everyone is. */
     static void record(Minecraft mc) {
         if (!running() || IntroScene.stopped() || mc.level == null) return;
         int tick = (int) (mc.level.getGameTime() - IntroScene.arrival);
-        for (Entity e : mc.level.entitiesForRendering())
-            if (e instanceof CivilianEntity v) TRACKS.computeIfAbsent(v.getId(), id -> new Track()).record(tick, v);
+        for (Entity e : mc.level.entitiesForRendering()) {
+            Kind kind = e instanceof CivilianEntity ? Kind.CIVILIAN : e instanceof StoryActorEntity ? Kind.ACTOR
+                    : e instanceof AbstractClientPlayer p && !p.isSpectator() ? Kind.PLAYER : null;
+            if (kind != null && e instanceof LivingEntity living && living.isAlive())
+                TRACKS.computeIfAbsent(e.getId(), id -> new Track(kind)).record(tick, living);
+        }
     }
 
-    /**
-     * The crowd's own clock, in ticks since arrival: held while time is stopped, then run back with the scene's
-     * clock while the wave goes home, and on from the flash back to before the sirens in the rewind's last moments.
-     */
-    static float clock(float partial) {
-        float det = IntroScene.detonation >= 0 ? IntroScene.detonation - IntroScene.arrival : TimeIntroService.DETONATION_TICK;
-        float t = IntroScene.rewinding(partial) ? IntroScene.t(partial) : IntroScene.frozenAt;
-        if (t >= 0) return det + t;
-        float k = Mth.clamp(t / IntroScene.REWOUND, 0, 1);
-        return det - k * (det - BEFORE_PANIC);
-    }
+    /** Everyone's clock, in ticks since arrival: held while time is stopped, then run back to the arrival. */
+    static float clock(float partial) { return IntroScene.visionClock(partial); }
 
-    /** Hides the real people once time has stopped: their stand-ins are drawn instead. */
+    /** Hides the real people and actors once time has stopped: their stand-ins are drawn instead. */
     @SubscribeEvent public static void hide(RenderLivingEvent.Pre<?, ?> event) {
-        if (!drawing && event.getEntity() instanceof CivilianEntity && running() && IntroScene.stopped() && !TRACKS.isEmpty()) event.setCanceled(true);
+        if (drawing || !running() || !IntroScene.stopped()) return;
+        LivingEntity e = event.getEntity();
+        if ((e instanceof CivilianEntity || e instanceof StoryActorEntity) && TRACKS.containsKey(e.getId())) event.setCanceled(true);
     }
 
-    /** Each client tick while stopped: the stand-ins' legs move as fast as they are carried. */
+    /** No name over anyone's ghost. */
+    @SubscribeEvent public static void nameTag(RenderNameTagEvent event) {
+        if (event.getEntity() instanceof Ghost) event.setCanRender(TriState.FALSE);
+    }
+
+    /** Each client tick while stopped: the stand-ins' legs move as fast as they are carried, and their poses play. */
     static void tick(Minecraft mc) {
         if (!running() || !IntroScene.stopped() || mc.level == null) return;
         float clock = clock(0);
+        boolean moving = IntroScene.rewinding(0);
         for (Track track : TRACKS.values()) {
             if (track.puppet == null || !track.present(clock)) continue;
             float[] p = track.at(clock);
             float moved = Mth.sqrt((p[0] - track.lastX) * (p[0] - track.lastX) + (p[2] - track.lastZ) * (p[2] - track.lastZ));
             track.lastX = p[0]; track.lastZ = p[2];
-            track.puppet.walkAnimation.update(IntroScene.rewinding(0) ? Math.min(1, moved * 3) : 0, 0.4F);
+            track.puppet.walkAnimation.update(moving ? Math.min(1, moved * 3) : 0, 0.4F);
+            if (moving) track.puppet.tickCount++;
         }
     }
 
-    /** The stand-ins, where the crowd's clock says everyone was. */
+    /** Makes the stand-in a track is drawn with, the first time it is needed. */
+    private static LivingEntity puppet(Minecraft mc, Track track) {
+        if (track.puppet != null) return track.puppet;
+        switch (track.kind) {
+            case CIVILIAN -> {
+                CivilianEntity v = new CivilianEntity(ModEntities.CIVILIAN.get(), mc.level);
+                if (track.look >= 0) v.look(track.look);
+                v.child(track.scale < 0.9F);
+                track.puppet = v;
+            }
+            case ACTOR -> {
+                StoryActorEntity a = new StoryActorEntity(ModEntities.STORY_ACTOR.get(), mc.level);
+                if (track.role != null) a.role(track.role);
+                track.puppet = a;
+            }
+            case PLAYER -> {
+                if (track.profile == null) return null;
+                Ghost g = new Ghost(mc.level, track.profile);
+                for (Player live : mc.level.players())
+                    if (live.getUUID().equals(track.profile.getId())) { g.dress(live); break; }
+                track.puppet = g;
+            }
+        }
+        return track.puppet;
+    }
+
+    /** Whether a player's ghost shows: only while running back, and once it has left where that player stands. */
+    private static boolean ghostShows(Minecraft mc, Track track, float[] p, float partial) {
+        if (!IntroScene.rewinding(partial) || track.profile == null) return false;
+        for (Player live : mc.level.players())
+            if (live.getUUID().equals(track.profile.getId()))
+                return live.position().distanceToSqr(p[0], p[1], p[2]) > GHOST_CLEAR * GHOST_CLEAR;
+        return true;
+    }
+
+    /** The stand-ins, where everyone's clock says they were. */
     static void render(Vec3 camera, float partial, PoseStack pose, MultiBufferSource.BufferSource buffers) {
         Minecraft mc = Minecraft.getInstance();
         if (!running() || !IntroScene.stopped() || mc.level == null || TRACKS.isEmpty()) return;
@@ -138,28 +229,31 @@ final class CrowdRewind {
         var dispatcher = mc.getEntityRenderDispatcher();
         drawing = true;
         try {
-        for (Track track : TRACKS.values()) {
-            if (!track.present(clock)) continue;
-            float[] p = track.at(clock);
-            double dx = p[0] - camera.x, dy = p[1] - camera.y, dz = p[2] - camera.z;
-            if (dx * dx + dy * dy + dz * dz > 128 * 128) continue;
-            if (track.puppet == null) {
-                track.puppet = new CivilianEntity(com.jayptucker.heroesevolved.registry.ModEntities.CIVILIAN.get(), mc.level);
-                if (track.look >= 0) track.puppet.look(track.look);
-                track.puppet.child(track.scale < 0.9F);
-                track.lastX = p[0]; track.lastZ = p[2];
+            for (Track track : TRACKS.values()) {
+                if (!track.present(clock)) continue;
+                float[] p = track.at(clock);
+                double dx = p[0] - camera.x, dy = p[1] - camera.y, dz = p[2] - camera.z;
+                if (dx * dx + dy * dy + dz * dz > 128 * 128) continue;
+                if (track.kind == Kind.PLAYER && !ghostShows(mc, track, p, partial)) continue;
+                boolean fresh = track.puppet == null;
+                LivingEntity v = puppet(mc, track);
+                if (v == null) continue;
+                if (fresh) { track.lastX = p[0]; track.lastZ = p[2]; }
+                if (v instanceof StoryActorEntity a) {
+                    StoryActorEntity.Pose was = a.pose(), now = track.pose(clock);
+                    if (was != now) a.pose(now);
+                }
+                v.setPos(p[0], p[1], p[2]);
+                v.xo = p[0]; v.yo = p[1]; v.zo = p[2];
+                v.setYRot(p[3]); v.yRotO = p[3];
+                v.yBodyRot = v.yBodyRotO = p[3];
+                v.yHeadRot = v.yHeadRotO = p[4];
+                v.setXRot(p[5]); v.xRotO = p[5];
+                pose.pushPose();
+                pose.translate(dx, dy, dz);
+                dispatcher.render(v, 0, 0, 0, p[3], partial, pose, buffers, dispatcher.getPackedLightCoords(v, partial));
+                pose.popPose();
             }
-            CivilianEntity v = track.puppet;
-            v.setPos(p[0], p[1], p[2]);
-            v.xo = p[0]; v.yo = p[1]; v.zo = p[2];
-            v.setYRot(p[3]); v.yRotO = p[3];
-            v.yBodyRot = v.yBodyRotO = p[3];
-            v.yHeadRot = v.yHeadRotO = p[4];
-            pose.pushPose();
-            pose.translate(dx, dy, dz);
-            dispatcher.render(v, 0, 0, 0, p[3], partial, pose, buffers, dispatcher.getPackedLightCoords(v, partial));
-            pose.popPose();
-        }
         } finally { drawing = false; }
         buffers.endBatch();
     }
@@ -171,10 +265,11 @@ final class CrowdRewind {
         Minecraft mc = Minecraft.getInstance();
         if (!running() || !IntroScene.rewinding(partial) || mc.level == null || TRACKS.isEmpty()) return;
         float clock = clock(partial);
-        // How much crowd-time a trail covers: longer while they move fast.
-        float since = IntroScene.now(partial) - IntroScene.freeze - IntroBlast.FREEZE_TICKS;
-        float span = Mth.clamp(6 + since * 0.8F, 6, 40);
-        float fade = Mth.clamp(since / 4, 0, 1) * Mth.clamp((IntroBlast.REWIND_TICKS - since) / 6, 0, 1);
+        float since = IntroScene.now(partial) - IntroScene.freeze - com.jayptucker.heroesevolved.time.intro.IntroBlast.FREEZE_TICKS;
+        // How much of everyone's time a trail covers: about a third of a second of the rewind, however fast it runs.
+        float speed = Math.max(1, (IntroScene.freeze - IntroScene.arrival) / (float) Math.max(1, IntroScene.rewind));
+        float span = Mth.clamp(speed * 7 * Mth.clamp(since / 8, 0.3F, 1), 6, 140);
+        float fade = Mth.clamp(since / 4, 0, 1) * Mth.clamp((IntroScene.rewind - since) / 6, 0, 1);
         if (fade <= 0.01F) return;
         Matrix4f m = new Matrix4f();
         RenderSystem.enableDepthTest();
@@ -189,6 +284,7 @@ final class CrowdRewind {
                 if (!track.present(clock)) continue;
                 float[] head = track.at(clock);
                 if ((head[0] - camera.x) * (head[0] - camera.x) + (head[2] - camera.z) * (head[2] - camera.z) > 96 * 96) continue;
+                if (track.kind == Kind.PLAYER && !ghostShows(mc, track, head, partial)) continue;
                 int n = 10;
                 float[][] pts = new float[n + 1][];
                 for (int i = 0; i <= n; i++) {

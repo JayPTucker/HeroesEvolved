@@ -219,13 +219,13 @@ public final class FirstPersonArmGeometry {
             return;
         }
         float shake = 0;
-        float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.EARTH_SINK ? .6F : .42F;
+        float spread = pose == ArmPose.EARTH_SINK ? .6F : .42F;
         float height = switch (pose) {
             case EARTH_SINK -> -.55F;
             default -> -.38F;
         };
         stack.translate(side * spread + shake, height + shake, -.22F);
-        stack.mulPose(Axis.YP.rotationDegrees(side * (pose == ArmPose.ARMS_WIDE ? -30 : 4)));
+        stack.mulPose(Axis.YP.rotationDegrees(side * 4));
         // Model arms extend along +Y; -90 degrees points them along camera -Z.
         // Smaller angles raise the hands, larger negative angles point downward.
         float pitch = switch (pose) {
@@ -1813,13 +1813,19 @@ public final class FirstPersonArmGeometry {
             }
             case EARTH_AWAKEN -> {
                 // Palms low over the ground, shaking; then thrust up with the earth, out past the top corners ("gone
-                // above the view"), and held there.
+                // above the view"), and held there under the rocks; then swung down and out to the sides of the view,
+                // palms driving outward, as they are thrown.
+                int awakened = com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED;
+                int thrown = awakened + com.jayptucker.heroesevolved.phasing.EarthGeometry.AWAKEN_THROW;
                 float lay = smooth(age / 5F);
-                float up = com.jayptucker.heroesevolved.motion.Beats.move(age, com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED,
-                        com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED + 3, com.jayptucker.heroesevolved.motion.Beats.Ease.SNAP);
-                float shake = age < com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED ? (float) Math.sin(time * 3.1F) * .01F * lay : 0;
-                spread = Mth.lerp(up, .52F, .8F) + shake; height = Mth.lerp(up, -.5F - .2F * lay, -.06F) + shake; depth = -.32F;
-                pitch = Mth.lerp(up, -78 + 35 * lay, -165); roll = side * (6 + 10 * lay * (1 - up));
+                float up = com.jayptucker.heroesevolved.motion.Beats.move(age, awakened, awakened + 3,
+                        com.jayptucker.heroesevolved.motion.Beats.Ease.SNAP);
+                float drive = com.jayptucker.heroesevolved.motion.Beats.move(age, thrown - 2, thrown + 1,
+                        com.jayptucker.heroesevolved.motion.Beats.Ease.SNAP);
+                float shake = age < awakened ? (float) Math.sin(time * 3.1F) * .01F * lay : 0;
+                spread = Mth.lerp(drive, Mth.lerp(up, .52F, .8F), .95F) + shake;
+                height = Mth.lerp(drive, Mth.lerp(up, -.5F - .2F * lay, -.06F), -.36F) + shake; depth = -.32F;
+                pitch = Mth.lerp(drive, Mth.lerp(up, -78 + 35 * lay, -165), -88); roll = side * Mth.lerp(drive, 6 + 10 * lay * (1 - up), 34);
             }
             default -> { }
         }

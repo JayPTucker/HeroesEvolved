@@ -80,6 +80,22 @@ public final class LastDayCinematic {
     /** Whether the cinematic is playing (and the scene's own drawing of Peter, Sylar and Ted stands down). */
     public static boolean playing() { return c(0) >= 0; }
 
+    /**
+     * The tick the film is drawn at: its own while it plays, or the Space-Time vision's held moment
+     * ({@link IntroScene#stillAt}); -1 when neither. Only the drawing follows a still: the film's camera, bars, hush,
+     * sounds and hold on the player are its own clock's ({@link #c}).
+     */
+    static float drawn(float partial) {
+        float c = c(partial);
+        return c >= 0 ? c : IntroScene.stillAt(partial);
+    }
+
+    /** Whether the film is being drawn, playing or held still. */
+    public static boolean showing() { return drawn(0) >= 0; }
+
+    /** Held dead still (the vision's moment before the grab spins it back): the bodies are drawn at a whole tick. */
+    private static boolean held() { return c(0) < 0 && IntroScene.isStill() && IntroScene.stillSpun < 0; }
+
     /** The film's clock in ticks ({@code Finale}'s {@code c}), or -1 when it isn't playing (for its music, FinaleMusic). */
     public static float clock() { return c(0); }
 
@@ -560,8 +576,9 @@ public final class LastDayCinematic {
 
     /** Draws everyone in the cinematic (called after the world's entities). */
     static void render(Vec3 cam, float partial, PoseStack pose, MultiBufferSource.BufferSource buffers) {
-        float c = c(partial);
+        float c = drawn(partial);
         if (c < 0) return;
+        if (held()) partial = 0;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return;
@@ -630,6 +647,13 @@ public final class LastDayCinematic {
         if (s != null) {
             place(sylar, s, f.sylarLook(), f.sylarPose(c), c);
             if (beyond(eye, mouth, s)) draw(sylar, eye, partial, pose, buffers, level);
+            // The vision's held moment: he glints as a finisher's target does (VisionReach), the sword in his hand with him.
+            if (mouth == null && VisionReach.swordGlows()) {
+                var outline = Minecraft.getInstance().renderBuffers().outlineBufferSource();
+                outline.setColor(0xFF, 0xD2, 0x7A, 255);
+                draw(sylar, eye, partial, pose, outline, level);
+                Minecraft.getInstance().levelRenderer.requestOutlineEffect();
+            }
             Vec3 from = StoryActorRenderer.palm(sylar);
             if (from != null) palm = s.add(from);
         }
@@ -949,10 +973,11 @@ public final class LastDayCinematic {
     // ------------------------------------------------------------------
 
     static void drawLive(Canvas c) {
-        float t = c(c.partial());
+        float t = drawn(c.partial());
         if (t < 0) return;
         Finale f = finale();
-        float time = (float) (Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime() % 24000) + c.partial();
+        // Held still, nothing turns but what the film's own tick turns (and that runs back as time spins).
+        float time = c(c.partial()) < 0 ? t : (float) (Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime() % 24000) + c.partial();
         // Both mouths of the breach, shutting as time comes back.
         float open = f.open(t);
         if (open > 0.001F) {

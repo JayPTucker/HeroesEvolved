@@ -83,6 +83,61 @@ public final class EarthGeometry {
     public static final int MOUNTAIN_WARN = 15, MOUNTAIN_RISE = 30, MOUNTAIN_HOLD = 50, MOUNTAIN_FALL = 5;
     public static final float MOUNTAIN_DAMAGE = 8;
 
+    // ------------------------------------------------------------------ The awakening (December 2026)
+    /**
+     * Alone ({@code Piece.EARTH_AWAKEN}): {@link #AWAKEN_ROCKS} rocks tear up out of the ground round the bender over
+     * {@link #AWAKEN_RISE} ticks and hover in a ring {@link #AWAKEN_RING} out, held there until {@link #AWAKEN_THROW}
+     * ticks after the release, when all of them fly out at once ({@link #AWAKEN_FLY} ticks to {@link #AWAKEN_REACH})
+     * and everything in that reach is thrown back with them, unhurt. {@link #awakenRock} is the one path the drawing and
+     * the tests read.
+     */
+    public static final double AWAKEN_REACH = 12, AWAKEN_RING = 3.4;
+    public static final int AWAKEN_ROCKS = 12, AWAKEN_RISE = 10, AWAKEN_THROW = 16, AWAKEN_FLY = 6;
+    /**
+     * For an ally ({@code Piece.EARTH_AWAKEN_SHELL}): a shell of rock closes round them in {@link #SHELL_CLOSE} ticks and
+     * holds {@link #SHELL_TICKS} (nothing reaches them; jade light leaks through its seams for the last
+     * {@link #SHELL_WARN}, the warning), then bursts, and its pieces throw everything within {@link #SHELL_BURST} clear.
+     */
+    public static final int SHELL_TICKS = 100, SHELL_CLOSE = 8, SHELL_WARN = 14;
+    public static final double SHELL_BURST = 7;
+
+    /** How wide the shell round {@code body} is: a little more than half its height, so it closes over the head. */
+    public static double shellRadius(Entity body) {
+        return Math.max(1.3, Math.max(body.getBbWidth(), body.getBbHeight()) * .5 + .7);
+    }
+
+    /** Where the awakening's rock {@code i} is {@code t} ticks after the release, round {@code origin} (the bender's feet). */
+    public static Vec3 awakenRock(Vec3 origin, int i, float t) {
+        double g = (i + .35 * jitter(i, 1)) * Math.PI * 2 / AWAKEN_ROCKS;
+        double from = awakenTear(i), height = 1.1 + .9 * jitter(i, 3);
+        if (t < AWAKEN_RISE) {
+            // Torn up where it lay and lifted out to the ring, turning a little with it.
+            double k = ease(t / AWAKEN_RISE), r = from + (AWAKEN_RING - from) * k, turn = g + .15 * k;
+            return origin.add(Math.cos(turn) * r, -.4 + (height + .4) * k, Math.sin(turn) * r);
+        }
+        double held = Math.min(t, AWAKEN_THROW) - AWAKEN_RISE, turn = g + .15 + .012 * held;
+        double bob = .12 * Math.sin((Math.min(t, AWAKEN_THROW) + i * 3) * .35);
+        if (t < AWAKEN_THROW) return origin.add(Math.cos(turn) * AWAKEN_RING, height + bob, Math.sin(turn) * AWAKEN_RING);
+        // Out at once, fastest at the start, dipping as it goes.
+        double k = Math.min(1, (t - AWAKEN_THROW) / AWAKEN_FLY), out = 1 - (1 - k) * (1 - k);
+        double r = AWAKEN_RING + (AWAKEN_REACH - AWAKEN_RING) * out;
+        return origin.add(Math.cos(turn) * r, height + bob - .9 * k * k, Math.sin(turn) * r);
+    }
+
+    /** How far from the bender the awakening's rock {@code i} tears up out of the ground. */
+    public static double awakenTear(int i) { return AWAKEN_RING * (.45 + .35 * jitter(i, 2)); }
+
+    /** A fixed number in [0, 1) for {@code i} and {@code salt}: the same on the server and in the drawing. */
+    public static double jitter(int i, int salt) {
+        double v = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+        return v - Math.floor(v);
+    }
+
+    private static double ease(double k) {
+        k = Math.max(0, Math.min(1, k));
+        return k * k * (3 - 2 * k);
+    }
+
     private EarthGeometry() {}
 
     // ------------------------------------------------------------------ Footing

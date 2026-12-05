@@ -74,6 +74,15 @@ public final class HydroGeometry {
     public static final double VAULT_RADIUS = 2.2;
     /** A Geyser (the skill) marks its spot this long before it bursts, and reaches this far round it. */
     public static final int GEYSER_DELAY = 14;
+    /**
+     * The awakening (December 2026; {@code HydroService.awaken}). Alone, three columns of water spiral up round the
+     * bender and at {@link #AWAKEN_FLING} ticks break outward as one wave to {@link #AWAKEN_REACH}, which is when it
+     * lands. For an ally, a geyser's mark under each of their attackers and the geysers {@link #GEYSER_DELAY} later.
+     */
+    public static final int AWAKEN_FLING = 12;
+    public static final double AWAKEN_REACH = 10;
+    public static final float AWAKEN_WAVE_DAMAGE = 6, AWAKEN_GEYSER_DAMAGE = 6;
+    public static final int AWAKEN_GEYSERS = 12;
     public static final double GEYSER_RADIUS = 2.4;
 
     // ------------------------------------------------------------------

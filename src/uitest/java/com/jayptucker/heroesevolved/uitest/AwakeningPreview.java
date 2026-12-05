@@ -54,13 +54,17 @@ import java.util.stream.Collectors;
  * A title names the power and the danger. The run ends on Space-Time stopping time for a creeper, and the Odessa vision
  * that follows; the game stays open afterwards. {@code -Ponly=cryokinesis,time_manipulation} keeps some scenes.
  * <p>
- * {@code -Pphotos} starts in first person instead and photographs Superspeed's scenes as the awakening plays (into
- * {@code build/awakening-preview/screenshots/}): the moment it wakes, the charge, the run, the gust and the view back
- * home, checking the view left the runner's eyes for the Ultimate camera and came back to first person after.
+ * {@code -Pphotos} starts in first person instead and photographs every scene as the awakening plays (into
+ * {@code build/awakening-preview/screenshots/}). Superspeed's: the moment it wakes, the charge, the run, the gust and
+ * the view back home. Every other power's: the charge, the release and after, plus its own beats (Geokinesis's rocks
+ * hovering and thrown, its shell's warning and burst; Flight's take-off; a breach; the wave and the geysers; the strike,
+ * follow-ups and discharge or the chain; an empath's copy), checking the view is outside the owner (the Ultimate
+ * camera) while it charges and releases. Hydrokinesis's scenes get a pool to wake by; the empath's copy scene a gifted
+ * pyrokinetic villager standing by.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AwakeningPreview {
-    private enum Danger { FIGHT, ALLY, BLAST, FALL, LAVA, DROWN }
+    private enum Danger { FIGHT, ALLY, COPY, BLAST, FALL, LAVA, DROWN }
 
     private record Scene(String power, Danger danger, String what) {}
 
@@ -85,6 +89,18 @@ public final class AwakeningPreview {
             new Scene("vibe", Danger.FIGHT, "Losing a fight"),
             new Scene("shapeshifting", Danger.FIGHT, "Losing a fight"),
             new Scene("hydrokinesis", Danger.FIGHT, "Losing a fight"),
+            new Scene("empathic_mimicry", Danger.COPY, "Losing a fight beside a pyrokinetic: it wakes as theirs"),
+            // For an ally (December 2026): each power's own way of saving someone else.
+            new Scene("phasing", Danger.ALLY, "Your wolf is going down: a shell of rock"),
+            new Scene("invisibility", Danger.ALLY, "Your wolf is going down: a shield that bursts"),
+            new Scene("electrokinesis", Danger.ALLY, "Your wolf is going down: a chain of lightning"),
+            new Scene("telepathy", Danger.ALLY, "Your wolf is going down: they turn on each other"),
+            new Scene("hydrokinesis", Danger.ALLY, "Your wolf is going down: geysers"),
+            new Scene("vibe", Danger.ALLY, "Your wolf is going down: a breach brings it to you"),
+            new Scene("quake", Danger.ALLY, "Your wolf is going down: the ground crushes them"),
+            new Scene("cryokinesis", Danger.ALLY, "Your wolf is going down: everything round it freezes"),
+            new Scene("sonic_resonance", Danger.ALLY, "Your wolf is going down: a circular blast"),
+            new Scene("pyrokinesis", Danger.ALLY, "Your wolf is going down: a ring of fire round it"),
             // The new dangers.
             new Scene("telekinesis", Danger.BLAST, "A creeper is about to go off: thrown at the sky"),
             new Scene("cryokinesis", Danger.BLAST, "A creeper is about to go off: frozen, fuse run back"),
@@ -184,6 +200,10 @@ public final class AwakeningPreview {
         }
         Scene scene = scenes.get(index);
         ++sceneAge;
+        if (p.isDeadOrDying() && !diedIn.contains(index)) {
+            diedIn.add(index);
+            PreviewQuiet.check("AWAKENING", false, scene.power + " " + scene.danger + ": the owner survives the scene");
+        }
         if (sceneAge == SETTLE) danger(p, scene);
         if (sceneAge > SETTLE) during(p, scene);
     }
@@ -211,14 +231,29 @@ public final class AwakeningPreview {
             surgeSeen = surging;
             log((surging ? "surge started: " : "surge over: ") + scene.power + " at scene tick " + sceneAge);
         }
-        if (PowerIntroService.isActive(p) || TimeAwakening.stopping(p) || surging) { quietFor = 0; return false; }
-        return ++quietFor > AFTER;
+        if (PowerIntroService.isActive(p) || TimeAwakening.stopping(p)) { quietFor = 0; return false; }
+        // Its awakening has played: the stand-in only waits now, and an idle body would be beaten by whatever the
+        // release left standing (Quake's survivors, everything searching for an Invisible one when the fade ends).
+        p.setInvulnerable(true);
+        if (surging) { quietFor = 0; return false; }
+        return ++quietFor > after(scene);
+    }
+
+    /** How long a scene stays after its intro ends: long enough for an ally's shell or shield to burst. */
+    private static int after(Scene scene) {
+        if (scene.danger != Danger.ALLY) return AFTER;
+        return switch (scene.power) {
+            case "phasing" -> com.jayptucker.heroesevolved.phasing.EarthGeometry.SHELL_TICKS + 30;
+            case "invisibility" -> 230;
+            default -> AFTER;
+        };
     }
 
     private static void begin(ServerPlayer p, Scene scene) {
         sceneAge = 0;
         awokeAt = -1;
         quietFor = 0;
+        acts = null;
         clearActors();
         PowerIntroService.forget(p);
         AwakeningService.forget(p);
@@ -249,7 +284,35 @@ public final class AwakeningPreview {
     private static void danger(ServerPlayer p, Scene scene) {
         ServerLevel world = p.serverLevel();
         Vec3 at = p.position();
+        // Hydrokinesis wakes only with water near: a pool to the side.
+        if (scene.power.equals("hydrokinesis") && scene.danger != Danger.DROWN) {
+            BlockPos pool = p.blockPosition().below().offset(-6, 0, 0);
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                world.setBlockAndUpdate(pool.offset(dx, 0, dz), Blocks.WATER.defaultBlockState());
+            com.jayptucker.heroesevolved.intro.Danger.forgetWater();
+        }
         switch (scene.danger) {
+            case COPY -> {
+                // A gifted pyrokinetic stands by, out of the fight, for the empath to feel.
+                var keeper = com.jayptucker.heroesevolved.village.Villagers.actor(world);
+                if (keeper != null) {
+                    keeper.moveTo(at.x - 5, at.y, at.z + 3, 90, 0);
+                    keeper.setNoAi(true);
+                    keeper.setPersistenceRequired();
+                    world.addFreshEntity(keeper);
+                    ACTORS.add(keeper);
+                    com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(keeper,
+                            ResourceLocation.fromNamespaceAndPath("heroesevolved", "pyrokinesis"),
+                            com.jayptucker.heroesevolved.gifted.Rarity.UNCOMMON, false,
+                            com.jayptucker.heroesevolved.gifted.Gift.Origin.GUARDIAN, keeper.blockPosition(), "Mara");
+                }
+                p.setHealth(6);
+                for (int i = 0; i < 3; i++) {
+                    double angle = Math.PI * 2 * i / 3 + 0.4;
+                    Mob husk = mob(world, EntityType.HUSK, at.add(Math.sin(angle) * 3.5, 0, Math.cos(angle) * 3.5 + 1.5));
+                    husk.setTarget(p);
+                }
+            }
             case FIGHT -> {
                 p.setHealth(6);
                 for (int i = 0; i < 3; i++) {
@@ -261,6 +324,9 @@ public final class AwakeningPreview {
             case ALLY -> {
                 Wolf wolf = (Wolf) mob(world, EntityType.WOLF, at.add(0, 0, 14));
                 wolf.tame(p);
+                // Sitting, or it teleports to its owner at once and leaves its attackers off the frame.
+                wolf.setOrderedToSit(true);
+                wolf.setInSittingPose(true);
                 wolf.setHealth(3);
                 for (int i = 0; i < 3; i++) {
                     Mob husk = mob(world, EntityType.HUSK, wolf.position().add(Math.sin(i * 2.1) * 2, 0, Math.cos(i * 2.1) * 2));
@@ -301,6 +367,7 @@ public final class AwakeningPreview {
         if (p.getHealth() < 1.5F) p.setHealth(4);
         if (awokeAt >= 0) {
             if (photos() && scene.power.equals("superspeed")) film(scene, sceneAge - awokeAt);
+            else if (photos()) shoot(p, scene, sceneAge - awokeAt);
             if (scene.power.equals("time_manipulation") && !visionLogged && TimeIntroService.isQueued(p)) {
                 visionLogged = true;
                 log("time started again and the vision is queued");
@@ -344,6 +411,139 @@ public final class AwakeningPreview {
         });
     }
 
+    /** What the awakening plays as now (an empath's copy changes it), and the tick after waking that it began. */
+    private static String acts;
+    private static int actsFrom;
+
+    private record Shot(int at, String label) {}
+
+    /** Whether the shot being taken moved the view beside the ally, to put back once it is taken. */
+    private static boolean fixedView;
+
+    /** Scenes in which the owner died (each reported once). */
+    private static final Set<Integer> diedIn = new java.util.HashSet<>();
+
+    /** Every other power's awakening, {@code since} server ticks after it woke: see the class comment. */
+    private static void shoot(ServerPlayer p, Scene scene, int since) {
+        String now = PowerIntroService.acting(p);
+        if (now != null && !now.equals(acts)) { acts = now; actsFrom = since; }
+        if (acts == null) return;
+        int t = since - actsFrom, c = charge(acts);
+        String playing = acts;
+        Entity ward = scene.danger == Danger.ALLY
+                ? ACTORS.stream().filter(a -> a instanceof Wolf && a.isAlive()).findFirst().orElse(null) : null;
+        Vec3 wardAt = ward == null ? null : ward.position();
+        Vec3 across = ward == null ? null : ward.position().subtract(p.position()).multiply(1, 0, 1);
+        for (Shot shot : shots(playing, scene.danger, c)) {
+            if (shot.at != t) continue;
+            String name = "awakening-" + scene.power + "-" + scene.danger.name().toLowerCase()
+                    + (playing.equals(scene.power) ? "" : "-as-" + playing) + "-" + shot.label + ".png";
+            boolean during = shot.at <= c + 5 && !playing.equals("time_manipulation") && !playing.equals("radiation");
+            asked++;
+            Minecraft.getInstance().execute(() -> {
+                var mc = Minecraft.getInstance();
+                boolean outside = com.jayptucker.heroesevolved.client.UltimateCamera.playing() && !mc.options.getCameraType().isFirstPerson();
+                if (during) PreviewQuiet.check("AWAKENING", outside, scene.power + " " + scene.danger + " " + shot.label
+                        + ": the view is outside the owner");
+                PreviewQuiet.check("AWAKENING", mc.screen == null, scene.power + " " + scene.danger + " " + shot.label
+                        + ": no menu is open over the view");
+                // The frame itself, not the story lines and toasts over it.
+                mc.gui.getChat().clearMessages(false);
+                mc.getToasts().clear();
+                // Once the view has come home, an ally's shell or shield is seen from beside them, not the owner's eyes.
+                if (wardAt != null && !com.jayptucker.heroesevolved.client.UltimateCamera.playing()) {
+                    Vec3 along = across.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : across.normalize();
+                    Vec3 side = new Vec3(-along.z, 0, along.x);
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(
+                            wardAt.add(side.scale(7)).subtract(along.scale(3)).add(0, 3.5, 0), wardAt.add(0, .8, 0));
+                    fixedView = true;
+                }
+                pending = name;
+            });
+        }
+    }
+
+    /** Ticks each power's awakening charges for (its gesture's {@code AWAKENED}). */
+    private static int charge(String power) {
+        return switch (power) {
+            case "flight" -> com.jayptucker.heroesevolved.flight.FlightMotion.AWAKENED;
+            case "phasing" -> com.jayptucker.heroesevolved.phasing.GeoMotion.AWAKENED;
+            case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED;
+            case "vibe" -> com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED;
+            case "invisibility" -> com.jayptucker.heroesevolved.invisibility.ForceMotion.AWAKENED;
+            case "electrokinesis" -> com.jayptucker.heroesevolved.electro.ElectroMotion.AWAKENED;
+            case "telepathy" -> com.jayptucker.heroesevolved.telepathy.TeleMotion.AWAKENED;
+            case "empathic_mimicry" -> com.jayptucker.heroesevolved.mimicry.MimicMotion.AWAKENED;
+            case "pyrokinesis" -> com.jayptucker.heroesevolved.pyro.PyroMotion.AWAKENED;
+            case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicMotion.AWAKENED;
+            case "quake" -> com.jayptucker.heroesevolved.quake.QuakeMotion.AWAKENED;
+            case "cryokinesis" -> com.jayptucker.heroesevolved.cryo.CryoMotion.AWAKENED;
+            case "telekinesis" -> com.jayptucker.heroesevolved.telekinesis.KineticMotion.AWAKENED;
+            case "regeneration" -> com.jayptucker.heroesevolved.regeneration.RegenMotion.AWAKENED;
+            case "matter_assembly" -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.AWAKENED;
+            case "shapeshifting" -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED;
+            case "power_amplification" -> com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED;
+            case "radiation" -> com.jayptucker.heroesevolved.radiation.RadMotion.AWAKENED;
+            default -> 40;
+        };
+    }
+
+    /** The moments worth a photograph in one power's awakening, in ticks from its charge beginning. */
+    private static List<Shot> shots(String power, Danger danger, int c) {
+        List<Shot> shots = new ArrayList<>(List.of(new Shot(c / 2, "1-charge"), new Shot(c + 5, "2-release")));
+        boolean ally = danger == Danger.ALLY;
+        int release = c + 1;
+        switch (power) {
+            case "phasing" -> {
+                if (ally) {
+                    int shell = com.jayptucker.heroesevolved.phasing.EarthGeometry.SHELL_TICKS;
+                    shots.add(new Shot(release + 12, "3-shell"));
+                    shots.add(new Shot(release + shell - 5, "4-warning"));
+                    shots.add(new Shot(release + shell + 3, "5-burst"));
+                } else {
+                    int thrown = com.jayptucker.heroesevolved.phasing.EarthGeometry.AWAKEN_THROW;
+                    shots.add(new Shot(release + thrown - 3, "3-hover"));
+                    shots.add(new Shot(release + thrown + 2, "4-throw"));
+                    shots.add(new Shot(release + thrown + 7, "5-out"));
+                }
+            }
+            case "invisibility" -> {
+                if (ally) {
+                    shots.add(new Shot(release + 20, "3-shield"));
+                    shots.add(new Shot(release + 200 + 2, "4-burst"));
+                } else shots.add(new Shot(release + 16, "3-after"));
+            }
+            case "flight" -> {
+                int watch = com.jayptucker.heroesevolved.intro.AwakeningCamera.LAUNCH_WATCH;
+                shots.add(new Shot(release + watch - 3, "3-takeoff"));
+                shots.add(new Shot(release + watch + 8, "4-climb"));
+                shots.add(new Shot(release + watch + 16, "5-high"));
+            }
+            case "vibe" -> {
+                shots.add(new Shot(release + 3, "3-breach"));
+                shots.add(new Shot(release + com.jayptucker.heroesevolved.vibe.VibeBreaches.AWAKEN_DROP + 3, "4-through"));
+            }
+            case "hydrokinesis" -> {
+                if (ally) shots.add(new Shot(release + com.jayptucker.heroesevolved.hydro.HydroGeometry.GEYSER_DELAY + 3, "3-geysers"));
+                else {
+                    shots.add(new Shot(release + 8, "3-rise"));
+                    shots.add(new Shot(release + com.jayptucker.heroesevolved.hydro.HydroGeometry.AWAKEN_FLING + 3, "4-wave"));
+                }
+            }
+            case "electrokinesis" -> {
+                if (ally) shots.add(new Shot(release + 7, "3-chain"));
+                else {
+                    shots.add(new Shot(release + 10, "3-followup"));
+                    shots.add(new Shot(release + 34, "4-discharge"));
+                }
+            }
+            case "empathic_mimicry" -> shots.add(new Shot(c - 2, "0-peak"));
+            default -> shots.add(new Shot(release + 16, "3-after"));
+        }
+        return shots;
+    }
+
     @SubscribeEvent public static void render(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
         String name = pending;
         if (name == null) return;
@@ -356,6 +556,11 @@ public final class AwakeningPreview {
             taken++;
             log("photographed " + name);
         } catch (Exception ex) { PreviewQuiet.report("AWAKENING FAIL screenshot " + ex); }
+        if (fixedView) {
+            fixedView = false;
+            com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
     }
 
     private static Mob mob(ServerLevel world, EntityType<? extends Mob> type, Vec3 at) {
@@ -373,6 +578,7 @@ public final class AwakeningPreview {
     }
 
     private static void heal(ServerPlayer p) {
+        p.setInvulnerable(false);
         p.removeAllEffects();
         p.clearFire();
         p.setHealth(p.getMaxHealth());

@@ -214,7 +214,8 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         // A double of a player with slim arms is drawn on the slim model, everyone else on the wide one.
         model = role == Role.TRAVELER && skin(actor).model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM ? slim : wide;
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.
-        if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && TimeIntroService.isCity(actor.level()) && IntroScene.t(partial) >= 0) return;
+        if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && !IntroScene.isStill() && TimeIntroService.isCity(actor.level())
+                && IntroScene.t(partial) >= 0) return;
         frame = ActorMotion.blend(actor.previousPose, actor.previousAge, actor.shownPose, actor.poseAge(partial));
         feet = new Matrix4f(pose.last().pose());
         pose.pushPose();

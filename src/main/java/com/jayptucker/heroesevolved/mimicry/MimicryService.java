@@ -208,7 +208,7 @@ public final class MimicryService {
         return power != null && !power.equals(ModAbilities.MIMICRY_ID) && AbilityRegistry.ABILITIES.containsKey(power);
     }
 
-    private static Component name(ResourceLocation power) {
+    public static Component name(ResourceLocation power) {
         return Component.translatable("ability." + power.getNamespace() + "." + power.getPath());
     }
 
@@ -647,6 +647,53 @@ public final class MimicryService {
         List<Imprint> slots = memory(player).slots();
         if (!slots.isEmpty()) recall(player, 1 + player.getRandom().nextInt(slots.size()));
         player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120));
+    }
+
+    /** How far a dormant empath feels powers, and how far their awakening reaches for one to copy. */
+    public static final double AWAKENING_REACH = 24;
+
+    /**
+     * A dormant empath already feels the powers round them (once a second, from {@code AwakeningService.tick}): the
+     * nearest within {@link #AWAKENING_REACH} becomes the set they are near, quietly, so the awakening can take the shape
+     * of the last one they were near even when nobody with a power is there when it happens.
+     */
+    public static void feel(ServerPlayer player) {
+        Imprint found = nearest(player, imprint -> true);
+        if (found == null) return;
+        Memory memory = memory(player);
+        if (found.same(memory.near().orElse(null))) return;
+        store(player, new Memory(Optional.of(found), memory.kept(), memory.channel()));
+    }
+
+    /** The nearest power within {@link #AWAKENING_REACH} that {@code wanted} accepts, or null. */
+    private static Imprint nearest(ServerPlayer player, java.util.function.Predicate<Imprint> wanted) {
+        Imprint found = null;
+        double best = AWAKENING_REACH * AWAKENING_REACH;
+        for (LivingEntity other : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(AWAKENING_REACH), e -> e != player)) {
+            double distance = other.distanceToSqr(player);
+            if (distance > best) continue;
+            Imprint imprint = imprintOf(player, other);
+            if (imprint == null || !wanted.test(imprint)) continue;
+            best = distance;
+            found = imprint;
+        }
+        return found;
+    }
+
+    /**
+     * The power an awakening empath copies (December 2026): whoever is nearest with one, or the last one they were near,
+     * as long as {@code usable} says that power could act here. The empath is attuned to it, so they carry it after.
+     * Null when there is nothing to copy.
+     */
+    public static Imprint awakeningCopy(ServerPlayer player, java.util.function.Predicate<String> usable) {
+        Imprint found = nearest(player, imprint -> usable.test(imprint.power().getPath()));
+        if (found == null) {
+            Imprint last = memory(player).near().orElse(null);
+            if (last != null && copyable(last.power()) && usable.test(last.power().getPath())) found = last;
+        }
+        if (found != null) setNear(player, found, true);
+        return found;
     }
 
     /** The awakening attunes to whoever is nearest with a power. */

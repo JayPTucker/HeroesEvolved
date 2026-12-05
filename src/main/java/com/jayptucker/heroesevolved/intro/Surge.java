@@ -141,6 +141,15 @@ public final class Surge {
             return true;
         }
         if (beat != 0) return true;
+        if (run.path.equals("telepathy") && moves.get(run.step) == AbilitySlot.SECONDARY) {
+            // A suggestion, planted without its menu (the owner only watches): the attacker turns and walks away.
+            if (target instanceof net.minecraft.world.entity.Mob mob)
+                com.jayptucker.heroesevolved.telepathy.SuggestionService.plant(owner, mob,
+                        com.jayptucker.heroesevolved.telepathy.SuggestionService.LEAVE);
+            com.jayptucker.heroesevolved.network.ArmPosePayload.show(owner, com.jayptucker.heroesevolved.ability.ArmPose.TELE_SUGGEST, 20);
+            advance(run);
+            return true;
+        }
         AbilityAction action = AbilityRegistry.ABILITIES.get(run.power).action(moves.get(run.step)).orElse(null);
         if (action != null) {
             PlayerEnergyService.restore(owner, 999);

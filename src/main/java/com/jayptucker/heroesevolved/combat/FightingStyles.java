@@ -98,6 +98,16 @@ public final class FightingStyles {
         return null;
     }
 
+    /**
+     * Whether a style may strike for this player: with empty hands, or whatever they hold while the power fights through
+     * them on its own (an awakening's surge). A new player wakes holding Guynorman's photo, and the surge once threw
+     * nothing at all for every fighting power woken with it in hand. A click of the player's own still needs empty hands
+     * ({@link #strikeInput}), so a held item keeps doing what it does.
+     */
+    public static boolean handsFree(ServerPlayer player) {
+        return player.getMainHandItem().isEmpty() || com.jayptucker.heroesevolved.intro.Surge.active(player);
+    }
+
     /** Does this player fight with {@code style} (their own power, or borrowed)? Each style's own checks use this. */
     public static boolean fights(ServerPlayer player, Style style) { return of(player) == style; }
 

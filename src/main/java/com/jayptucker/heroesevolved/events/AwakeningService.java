@@ -150,6 +150,11 @@ public final class AwakeningService {
             return;
         }
 
+        // A dormant empath already feels the powers round them, so their awakening has a shape to take.
+        if (player.tickCount % 20 == 0 && "empathic_mimicry".equals(dormantPower(player))) {
+            com.jayptucker.heroesevolved.mimicry.MimicryService.feel(player);
+        }
+
         // The dormant power stirs as the fight turns: a heartbeat that quickens toward awakening.
         float adrenaline = adrenaline(player);
         if (adrenaline >= 0.5F) {
@@ -202,7 +207,7 @@ public final class AwakeningService {
         }
 
         if (!answers(player, player, power)) {
-            hintSky(player);
+            hint(player, power);
             return false;
         }
 
@@ -241,7 +246,7 @@ public final class AwakeningService {
         }
 
         if (ward == null && blocked) {
-            hintSky(owner);
+            hint(owner, power);
         }
 
         return ward != null && awakenFromAdrenaline(owner, ward, wardPeril);
@@ -284,18 +289,25 @@ public final class AwakeningService {
         }
 
         if (blocked) {
-            hintSky(owner);
+            hint(owner, power);
         }
         return false;
     }
 
     /**
      * Whether this power can answer for this ward right now. Flight only wakes under open sky, and can
-     * only carry off someone who is out under it too; every other power answers anywhere.
+     * only carry off someone who is out under it too; Hydrokinesis only with water near (December 2026);
+     * Radiation and Shapeshifting only for their owner's own danger. Every other power answers anywhere.
      */
     public static boolean answers(ServerPlayer owner, LivingEntity ward, String power) {
+        if (ward != owner && Danger.soloOnly(power)) {
+            return false;
+        }
         if ("flight".equals(power)) {
             return Danger.openSky(owner) && Danger.openSky(ward);
+        }
+        if ("hydrokinesis".equals(power)) {
+            return Danger.nearWater(owner);
         }
 
         return true;
@@ -321,7 +333,7 @@ public final class AwakeningService {
         }
 
         if (!answers(player, player, power)) {
-            hintSky(player);
+            hint(player, power);
             return damage;
         }
 
@@ -362,7 +374,7 @@ public final class AwakeningService {
                 continue;
             }
             if (!answers(owner, victim, power)) {
-                hintSky(owner);
+                hint(owner, power);
                 continue;
             }
             rescuer = owner;
@@ -527,15 +539,23 @@ public final class AwakeningService {
         return true;
     }
 
-    /** Flight in a cave: the power strains toward the sky but cannot wake until there is sky above. */
-    private static void hintSky(ServerPlayer player) {
+    /**
+     * A power that would answer but can't here says so on the action bar: Flight in a cave strains toward the sky,
+     * Hydrokinesis far from water reaches for it. A solo power watching an ally says nothing.
+     */
+    private static void hint(ServerPlayer player, String power) {
+        String key = "flight".equals(power) ? "awakening.heroesevolved.needs_sky"
+                : "hydrokinesis".equals(power) ? "awakening.heroesevolved.needs_water" : null;
+        if (key == null) {
+            return;
+        }
         long now = player.serverLevel().getGameTime();
         Long last = SKY_HINTS.get(player.getUUID());
         if (last != null && now - last < 60) {
             return;
         }
         SKY_HINTS.put(player.getUUID(), now);
-        player.displayClientMessage(Component.translatable("awakening.heroesevolved.needs_sky")
+        player.displayClientMessage(Component.translatable(key)
                 .withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC), true);
     }
 

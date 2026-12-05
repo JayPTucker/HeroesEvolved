@@ -209,6 +209,7 @@ public final class AdminGameTests {
             String result = AdminEvents.start(server, p, "vision", 0);
             helper.assertTrue(result.startsWith("Queued") && com.jayptucker.heroesevolved.time.intro.TimeIntroService.isQueued(p), "Operator can queue the vision without a power");
             helper.assertTrue(!PlayerAbilityService.getData(p).hasAssignedPower(), "Replay never grants or replaces the player's power");
+            helper.assertTrue(AdminEvents.start(server, p, "vision", 1).startsWith("No vision"), "Next beat with no vision running says so");
             AdminEvents.cancel(server, p, "vision");
             helper.assertTrue(!com.jayptucker.heroesevolved.time.intro.TimeIntroService.isQueued(p), "Cancelled vision cannot start later");
             helper.succeed();

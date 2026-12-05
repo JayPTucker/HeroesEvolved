@@ -50,7 +50,7 @@ Company convoys need a suitable loaded village and prisoner. Refused starts expl
 | Hourglass Annex | **Prepare annex**, then **Enter annex** once its construction is ready. Cancel returns the selected visitor. |
 | The avenue | Enter the playable avenue mission; cancel returns all runners. Operator entry bypasses the usual story unlock. |
 | Night Three | Enter the past bunker; cancel returns all runners. Operator entry bypasses the usual story unlock. |
-| Odessa vision | Replay the awakening vision for the selected player without changing their power. It waits for the city to be available. Cancel returns all vision viewers and stops queued visions and gathers. |
+| Odessa vision | **Replay vision** plays the awakening vision for the selected player without changing their power. It waits for the city to be available. **Next beat** moves a running vision on one step (grabs the sword, skips the fight to Peter, closes the open conversation, burns the reach, or lets Sylar push), and the entry's status shows the act and beat it is on. Cancel returns all vision viewers and stops queued visions and gathers. |
 
 Scene availability still matters: a player already in another scene, a full encounter, a city still preparing, or a
 disabled Sylar fight can refuse entry. Cancellation uses each scene's normal return path.

@@ -486,7 +486,12 @@ public enum Piece {
     MIMIC_LASH(18), MIMIC_SURGE(30), MIMIC_CALM(34), MIMIC_ABSORB(30), MIMIC_SENSE(44), MIMIC_OVERCHARGE(20),
     // HYDRO_POUR: a water bucket poured into a hydrokinetic's reservoir (bound to them): water spills from the main hand,
     // arcs down into the waist and closes round it as a ring, joining the water they carry (HydroService.pour).
-    HYDRO_POUR(14);
+    HYDRO_POUR(14),
+    // Geokinesis's awakening (December 2026; EarthArt, EarthGeometry). EARTH_AWAKEN: alone, rocks tear up round the
+    // bender, hover in a ring and fly out all at once (origin the feet, the block in the seed, scale the reach).
+    // EARTH_AWAKEN_SHELL: for an ally, a shell of rock closes round them, holds, leaks jade light and bursts (bound to
+    // them, the block in the seed, scale its radius).
+    EARTH_AWAKEN(32), EARTH_AWAKEN_SHELL(116);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

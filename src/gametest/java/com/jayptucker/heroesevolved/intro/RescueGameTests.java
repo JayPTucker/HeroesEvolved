@@ -231,7 +231,7 @@ public final class RescueGameTests {
             SpeedRelay relay = new SpeedRelay(runner, runner);
             helper.assertTrue(relay.alone() && relay.threats().size() == 3, "Alone, the lap runs through all three threats ("
                     + relay.threats().size() + ")");
-            helper.assertTrue(SpeedRelay.lethal(weak) && !SpeedRelay.lethal(tough), "Under 50 health is cut down; a ravager is not");
+            helper.assertTrue(SpeedRelay.lethal(weak) && !SpeedRelay.lethal(tough), "Under the kill line (30 health) is cut down; a ravager is not");
             int ticks = 0;
             while (!relay.tick() && ticks++ < 60) { }
             helper.assertTrue(ticks < 60, "The lap ends in a breath");

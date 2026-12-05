@@ -67,7 +67,7 @@ final class RewindSigil {
             // In whole ticks first, so an old world's large game time loses no precision.
             var level = Minecraft.getInstance().level;
             float since = level == null ? 0 : (level.getGameTime() - IntroScene.freeze) + partial;
-            float end = IntroBlast.FREEZE_TICKS + IntroBlast.REWIND_TICKS;
+            float end = IntroBlast.FREEZE_TICKS + IntroScene.rewind;
             float alpha = Mth.clamp(since / 2, 0, 1) * Mth.clamp(1 - (since - end) / 4, 0, 1);
             float open = backOut(Mth.clamp(since / OPEN, 0, 1));
             float close = Mth.clamp((since - (end - CLOSE)) / CLOSE, 0, 1);

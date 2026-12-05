@@ -75,6 +75,13 @@ Palm (`quake/QuakeStyle`), Ice Skater (`cryo/CryoStyle`), Ghost Fist (`phasing/D
 (`regeneration/RegenStyle`), Force Palm (`invisibility/ForceStyle`) and Puppeteer (`telekinesis/KineticStyle`). What the
 player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
 
+- **Empty hands are for the player's own clicks, not for the power.** `FightingStyles.handsFree` answers whether a style
+  may strike: empty hands, or anything held while the power fights through its owner on its own (`Surge.active`).
+  Every `strike` asks it (`ComboStyle` and the three first styles, `PyroCombat`, `ElectroCombat`, `HydroCombat`, which
+  each had their own copy); `strikeInput` keeps its own empty-hand check so a held item still does its job. Every new player wakes holding
+  Guynorman's photo, and the awakening surge (`intro/Surge`, which calls `style.strike` directly) once threw nothing for
+  any fighting power woken with it in hand. A new way for a power to fight by itself asks `handsFree`, not the hand.
+
 - **A style is only its moves.** `combat/ComboStyle` holds the combo (lead, rear, a finisher from level 2, crouch for the
   low move), the dodges (back is the special one from level 2), the counter that loads the next strike and marks the
   attacker, costs, cooldowns and the tired message. A subclass writes `throwMove`, `dodgeMove` and `onCounter`, and can

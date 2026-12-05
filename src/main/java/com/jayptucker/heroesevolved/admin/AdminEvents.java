@@ -97,9 +97,11 @@ public final class AdminEvents {
                 AvenueService.running(), player, "Enter avenue"));
         out.add(entry("night", "Night Three", true, near + " / cancel: all runners", "Operator entry bypasses the story unlock. Cancellation returns all runners to the present.",
                 NightThreeService.running(), player, "Enter Night Three"));
-        out.add(entry("vision", "Odessa vision", true, near + " / cancel: all vision viewers", "Replay the awakening vision for this player without changing their power. It waits until Odessa is available.",
+        out.add(entry("vision", "Odessa vision", true, near + " / next beat: the vision running / cancel: all vision viewers",
+                "Now: " + TimeIntroService.status() + ". Replay the awakening vision for this player without changing their power "
+                        + "(it waits until Odessa is available); Next beat moves a running vision on as its first visitor.",
                 TimeIntroService.sceneRunning() || player && (TimeIntroService.isQueued(target)
-                || com.jayptucker.heroesevolved.time.intro.TimeGather.gathering(target)), player, "Replay vision"));
+                || com.jayptucker.heroesevolved.time.intro.TimeGather.gathering(target)), player, "Replay vision", "Next beat"));
         out.add(entry("futurewarning", "Future-self warning", true, near + " / cancel: this player (no selection: server)",
                 com.jayptucker.heroesevolved.story.future.FutureWarning.status(server, target),
                 player ? com.jayptucker.heroesevolved.story.future.FutureWarning.active(target)
@@ -159,7 +161,8 @@ public final class AdminEvents {
                     : FacilityService.enter(target) ? "Entered the annex." : "The annex is not ready, or this player is in another scene. Prepare it first.";
             case "avenue" -> AvenueService.enter(target, true) ? "Entered the avenue." : "Avenue entry refused: city preparing, scene busy, or player unavailable.";
             case "night" -> NightThreeService.enter(target, true) ? "Entered Night Three." : "Night Three entry refused: scene busy or player unavailable.";
-            case "vision" -> TimeIntroService.replay(target) ? "Queued the Odessa vision for this player." : "This player is already in a scene or queued for a vision.";
+            case "vision" -> variant == 1 ? TimeIntroService.advance(server)
+                    : TimeIntroService.replay(target) ? "Queued the Odessa vision for this player." : "This player is already in a scene or queued for a vision.";
             case "futurewarning" -> {
                 if (variant == 2) {
                     com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, true);

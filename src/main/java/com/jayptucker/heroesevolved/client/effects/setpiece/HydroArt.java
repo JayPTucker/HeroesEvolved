@@ -143,7 +143,7 @@ final class HydroArt {
             case HYDRO_WALL -> wall(c, at, end, size, fade(t, a.piece().ticks, 2, 2) * (thin ? .75F : 1), phase, seed, pale);
             case HYDRO_HEAL -> heal(c, a, at, end, size, t, alpha, phase, seed);
             case HYDRO_RAIN -> rain(c, owner != null ? owner.getPosition(c.partial) : at, size, fade(t, a.piece().ticks, 2, 2), phase, seed);
-            case HYDRO_AWAKEN -> awaken(c, owner != null ? owner.getPosition(c.partial) : at, end, t, alpha, phase, seed);
+            case HYDRO_AWAKEN -> awaken(c, owner != null ? owner.getPosition(c.partial) : at, end, size, t, alpha, phase, seed);
             default -> { }
         }
     }
@@ -698,15 +698,17 @@ final class HydroArt {
     }
 
     /** The awakening: water spirals up round the bender, a bubble closes over the ward, then the water is flung out. */
-    private static void awaken(Canvas c, Vec3 feet, Vec3 ward, float t, float alpha, float phase, int seed) {
-        float rise = smooth(0, 12, t), fling = smooth(12, 20, t);
+    private static void awaken(Canvas c, Vec3 feet, Vec3 ward, float reach, float t, float alpha, float phase, int seed) {
+        // Up round the bender, then out as one wave at AWAKEN_FLING, which is when the server lands it.
+        int flung = com.jayptucker.heroesevolved.hydro.HydroGeometry.AWAKEN_FLING;
+        float rise = smooth(0, flung, t), fling = smooth(flung, flung + 6, t), out = Math.max(1.5F, reach) - 1.1F;
         for (int s = 0; s < 3; s++) {
             int n = 18;
             Vec3[] spine = new Vec3[n];
             float[] r = new float[n], a = new float[n];
             for (int i = 0; i < n; i++) {
                 float u = i / (n - 1F) * rise, angle = s * TWO_PI / 3 + u * TWO_PI * 1.4F + phase * .8F;
-                float rad = 1.1F + 5 * fling;
+                float rad = 1.1F + out * .6F * fling;
                 spine[i] = feet.add(cos(angle) * rad, u * 3.2 * (1 - fling * .7F), sin(angle) * rad);
                 r[i] = .13F * (1 - fling * .6F);
                 a[i] = alpha * (1 - fling * .8F) * clearance(c, spine[i], 1.1F);
@@ -714,8 +716,10 @@ final class HydroArt {
             tube(c, spine, r, a, 0);
         }
         if (c.soft() && ward.distanceToSqr(feet) > 1) c.shell(ward.add(0, .9, 0), 1.2F, 1.2F, 1.2F, PI, TEAL, alpha * .3F, .25F, wobble(phase), phase * .1F);
-        if (t > 12) splash(c, feet, 2.5F, t - 12, alpha, seed, 0, true);
-        ripple(c, feet.add(0, .05, 0), 1 + 8 * fling, .12F, alpha * (1 - fling));
+        if (t > flung) splash(c, feet, 2.5F, t - flung, alpha, seed, 0, true);
+        ripple(c, feet.add(0, .05, 0), 1 + out * fling, .12F, alpha * (1 - fling * .7F));
+        if (reach > 3 && t > flung) ripple(c, feet.add(0, .08, 0), 1 + out * smooth(flung, flung + 8, t), .3F,
+                alpha * .6F * (1 - smooth(flung + 4, flung + 12, t)));
     }
 
     // ------------------------------------------------------------------

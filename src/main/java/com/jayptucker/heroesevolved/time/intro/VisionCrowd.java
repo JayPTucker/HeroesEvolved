@@ -41,11 +41,20 @@ public final class VisionCrowd {
      */
     public record Timing(int glow, int siren, int detonation, int runToZ, int stareFloorZ) {}
 
-    /** The Time vision's half-minute. */
+    /**
+     * The Time vision's second act, at Ted's side: the light is already up when the visitors arrive, so everyone stares
+     * from the start; they run (north, away from it) when Peter goes and the sirens start, and nothing takes them (the
+     * stop comes first). {@link #run} and {@link #stop} move the times on as the beats happen.
+     */
     static Timing vision() {
-        return new Timing(TimeIntroService.GLOW_TICK, TimeIntroService.SIREN_TICK, TimeIntroService.DETONATION_TICK,
-                TimeIntroService.CROWD_RUN_Z, TimeIntroService.CROWD_STARE_Z);
+        return new Timing(0, NEVER, NEVER, TimeIntroService.CROWD_RUN_Z, TimeIntroService.CROWD_STARE_Z);
     }
+
+    /** A beat that hasn't come yet. */
+    static final int NEVER = Integer.MAX_VALUE;
+
+    /** The sirens: everyone runs from {@code tick} on (the crowd's clock). */
+    void run(int tick) { timing = new Timing(timing.glow(), tick, timing.detonation(), timing.runToZ(), timing.stareFloorZ()); }
 
     static final class Person {
         final CivilianEntity body;
@@ -62,7 +71,11 @@ public final class VisionCrowd {
         /** Running: where they were when last seen making progress, and when (the crowd's clock), to tell they're stuck. */
         Vec3 progressAt;
         int progressTick = -1;
-        Person(CivilianEntity body, Role role, Vec3 spot, int group) { this.body = body; this.role = role; this.spot = spot; this.group = group; }
+        /** Where they stood when the crowd was made (the vision runs everyone back to it). */
+        final Vec3 start;
+        Person(CivilianEntity body, Role role, Vec3 spot, int group) {
+            this.body = body; this.role = role; this.spot = spot; this.group = group; this.start = body.position();
+        }
     }
 
     private record Bubble(Display.TextDisplay display, CivilianEntity speaker, int until) {}
@@ -194,8 +207,53 @@ public final class VisionCrowd {
     /** Shop windows people stop at (x, z, the way they face). */
     private static final double[][] WINDOWS = {{12.5, 87.5, 90}, {-5.5, 66.5, 270}, {12.5, 52.5, 90}, {-5.5, 40.5, 270}};
 
+    /**
+     * The vision's second act: the plan's own crowd moved {@link TimeIntroService#CROWD_SHIFT} blocks north, round where
+     * the visitors arrive north of Ted, less anyone it would put within {@link #CLEAR_OF_TED} blocks of him or off the
+     * city's north edge. {@code size} are made; a few more are asked for to make up those left out.
+     */
     static VisionCrowd spawn(ServerLevel city, String tag, int size) {
-        return spawn(city, tag, size, vision(), TimeIntroService.CROWD_SHIFT);
+        VisionCrowd crowd = spawn(city, tag, size + 12, vision(), TimeIntroService.CROWD_SHIFT);
+        crowd.people.removeIf(p -> {
+            boolean out = IntroBlast.distance(p.start.x, p.start.z) < CLEAR_OF_TED || p.start.z < CityGrid.MIN + 3
+                    || p.start.x < CityGrid.MIN + 3 || p.start.x > CityGrid.MIN + CityGrid.WIDTH - 3;
+            if (out) p.body.discard();
+            return out;
+        });
+        while (crowd.people.size() > size) crowd.people.removeLast().body.discard();
+        return crowd;
+    }
+
+    /** How close to Ted nobody is standing when the visitors come (anyone nearer has long since backed away). */
+    static final double CLEAR_OF_TED = 15;
+
+    /** Time stops: everyone holds where they are (the client draws them run back; the server only keeps them still). */
+    public void freeze() {
+        for (Person p : people) {
+            if (!p.body.isAlive()) continue;
+            p.body.stopWalking();
+            p.body.stopLooking();
+            p.body.setDeltaMovement(Vec3.ZERO);
+            p.body.setNoAi(true);
+        }
+        bubbles.forEach(b -> b.display.discard());
+        bubbles.clear();
+        talks.clear();
+    }
+
+    /** It has all run back: everyone where they stood when the visitors came, still held. */
+    public void rewound() {
+        for (Person p : people) {
+            if (!p.body.isAlive()) continue;
+            p.body.setPose(net.minecraft.world.entity.Pose.STANDING);
+            p.body.teleportTo(p.start.x, p.start.y, p.start.z);
+            p.body.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    /** Time comes back: everyone goes on with their evening. */
+    public void thaw() {
+        for (Person p : people) if (p.body.isAlive() && p.downUntil < 0) p.body.setNoAi(false);
     }
 
     /**
@@ -434,9 +492,10 @@ public final class VisionCrowd {
             runForShelter(person, i);
             return;
         }
+        boolean north = timing.runToZ() < IntroBlast.CENTER.z;
         if (run) {
             // Away from the light, down the middle of whichever street they are on.
-            double x = lane(body.getX(), i), z = Math.min(timing.runToZ(), body.getZ() + 45);
+            double x = lane(body.getX(), i), z = north ? Math.max(timing.runToZ(), body.getZ() - 45) : Math.min(timing.runToZ(), body.getZ() + 45);
             if (unstick(person, i)) { body.stopLooking(); return; }
             body.walk(BlockPos.containing(x, CityGrid.STREET_Y, z), 0.95F, 2);
             body.stopLooking();
@@ -446,7 +505,8 @@ public final class VisionCrowd {
             // Everyone stops to look; a few walk a little way toward it.
             BlockPos light = BlockPos.containing(IntroBlast.CENTER.x, IntroBlast.CENTER.y + 18, IntroBlast.CENTER.z);
             body.look(Vec3.atCenterOf(light));
-            if (i % 4 == 0) body.walk(BlockPos.containing(body.getX(), CityGrid.STREET_Y, Math.max(timing.stareFloorZ(), body.getZ() - 10)), 0.4F, 2);
+            double toward = north ? Math.min(timing.stareFloorZ(), body.getZ() + 10) : Math.max(timing.stareFloorZ(), body.getZ() - 10);
+            if (i % 4 == 0) body.walk(BlockPos.containing(body.getX(), CityGrid.STREET_Y, toward), 0.4F, 2);
             else body.stopWalking();
             return;
         }

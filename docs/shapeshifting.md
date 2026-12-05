@@ -313,8 +313,9 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
 **Evolved trial:** spend 30 minutes in total in disguise among your shape's own kind (within 8 blocks of one). Time in
 a person's shape doesn't count.
 
-**Awakening:** the owner ripples into the nearest threat's shape. Every threat loses the owner and the ward and turns
-on the nearest of its own kind for five seconds; a threat with none of its kind near stands confused.
+**Awakening:** the owner ripples into the nearest threat's shape. Every threat loses the owner and turns on the
+nearest of its own kind for five seconds; a threat with none of its kind near stands confused. It wakes only to save
+its owner, never for an ally.
 
 ## Look and feel
 

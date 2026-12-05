@@ -1,9 +1,8 @@
 # Time Manipulation introduction
 
 The first unlocked Time Manipulation assignment queues a one-time vision of
-Odessa in the last half-minute before 6:14 PM on the Last Day, which in this
-world happened 103 years before [The Last Signal](the-past.md) (and is the evening new players live as
-[the Last Day](the-last-day.md)).
+Odessa on the Last Day, at 6:14 PM, which in this world happened 103 years before [The Last Signal](the-past.md)
+(and is the evening new players live as [the Last Day](the-last-day.md)).
 The HUD reads PAST · ODESSA, THE LAST DAY for everyone there. Natural awakening,
 `/heroes` grants, and admin replacements all enter through `PlayerAbilityService`.
 Dormant assignment alone does not trigger it. An existing unlocked time user who
@@ -28,44 +27,49 @@ remain eligible for their own introduction if they later acquire the power.
 
 ## The vision
 
-You arrive on the avenue near its south end, looking north. You can walk:
-the whole southern half of the city is open, from the street in front of city
-hall down to the cross street before Primatech Paper, edge to edge (x -92 to
-96, z -4 to 96). About forty people are on the sidewalks around you, going about
-their evening: some walk their block, some look in shop windows, and small groups
-stand talking, a line or two at a time in a bubble over the speaker's head. Listen
-and they mention Ted Sprague looking sick, Isaac Mendez's painting, the men in
-suits at Primatech: the first hints of what is coming.
+The vision is played, not watched (December 2026). It has two acts and an ending, and everyone the traveller brought
+goes through it together. Follow the gold » lines in chat; when a gold prompt shows under your crosshair, press the
+**Finisher key** (C by default).
 
-| When | What happens |
+### Act one: the moment before the sword
+
+| What you see | What you do |
 | --- | --- |
-| 0 s | Arrival: the blink, the onboarding music, *This already happened.* Right ahead, high between the towers lining the avenue, Peter Petrelli and Sylar are fighting in the sky. |
-| 0–11 s | Four passes down the avenue toward you and back over the cross street: they fly at each other and meet. When Peter lands one, a pressure front bursts off his fist and Elle's lightning cracks into Sylar, who is knocked back tumbling; when Sylar does, his telekinetic grip clamps round Peter and flings him away. |
-| 11 s | Peter catches Sylar, winds up and hurls him into the tower on the left of the avenue, about thirty blocks from you: the wall caves in round him in a burst of stone, glass and dust, and the ground shakes where you stand. Sylar doesn't come out. |
-| 12–14 s | Peter dives up the avenue to the plaza and lands hard beside Ted, then takes him by the shoulders and tries to talk him down: *"Ted! Ted, look at me!"* … *"I'm not leaving you. We do this together."* |
-| 10 s | A light appears at the north end of the avenue: Ted Sprague is glowing at ground zero, a halo and a pillar of light over the rooftops, with a low hum that rises as he brightens. |
-| 20 s | The sirens start: three across the city, one after another, each winding up from a low growl into a long wail. Everyone runs south, down whichever street they are on. The crowd's panic rises from every street, and people run past you screaming and away. |
-| 29 s | The ground starts to tremble. |
-| 29 s | **The twist:** a figure folds out of nowhere beside Peter in violet rings, with a clock running backward under it, and its name over its head is yours: the time traveler, from further along than now. *"Peter! It's too late. Come with me!"* Peter: *"Who... who are you?"* *"Someone who's already seen how this ends."* It takes hold of him (*"No! Ted-"*), and space snaps shut on the two of them. Ted is alone: *"I'm sorry..."* Everyone in the vision sees it, with the traveler's own skin and name. |
-| 32 s | **6:14.** The flash whites out the sky. A fireball swells over the north end, the blast lands half a second later, and a pale dome of condensed air races out with the shock. |
-| after | The fireball rises and rolls over into a mushroom cap on a stem of dust, lit from below by its own fire and from the west by the low sun. A wall of dust and debris, a ring around ground zero with billows rolling along its crest, comes down every street at about 23 blocks a second. Ahead of it windows burst, awnings, leaves and street furniture tear away, cars and pieces of facades are flung toward you, and the heat of the flash has already set roofs and trees alight. Its roar grows as it gets closer. People it reaches are gone. |
-| 20 blocks away | **Time stops.** The wave, the dust, the debris in the air and the sound hold still for two and a half seconds. Then it all runs backwards: the debris flies home, every window and car goes back where it was, the fires go out, the cloud shrinks into the fireball and the fireball into the man, back to a second before the flash. Then time stays stopped for three seconds more, the city whole and everyone back where they stood, so you can take in what you undid, and then you are home. It is your power doing it: a clock of gold light snaps open under your feet with its hands at 6:14, inside a bezel and outer arcs, a thread of light rising from each hour and bands circling you. While time holds, only its second hand moves, straining to tick. As time runs back the whole clock turns backwards with it, rings of light close in on you like the wave going home, and motes stream into you; at the end it all draws into a column of light where you stand. Everyone in the vision sees it on whoever has the power. The people of Odessa run back too: they hold mid-stride while time is stopped, then run backwards along the very paths they took, violet trails behind them, past the sirens to where they stood talking, browsing and walking before anyone screamed or ran. Those the dust took come back out of it as it passes them. |
+| You arrive up the avenue, south of the market, and time is already stopped: the end of the Last Day, held. Peter has hold of Ted's blast a few blocks off the ground, the breach open behind him, and Sylar has just stepped out of nowhere at his back, Hiro's sword drawn back for the thrust. Nothing moves; a low ring hangs in the air. Chat: *This already happened.* and » *Walk up to Sylar.* | Walk up the avenue. |
+| From ten blocks off, the world starts to swim: the nearer Sylar you come, the more it blurs, worst at arm's length. Within ten blocks Sylar glints gold, the way a finisher's target does. | Keep going. |
+| At his elbow, facing the sword: **[C] Grab the sword**. | Press the Finisher key. |
+| A cutscene: you and everyone you brought close round Sylar's sword hand, reaching for it, filmed from beside his arm as your hands close on the grip. At the touch there is a flash, the held moment spins backwards (the film runs back toward Peter taking hold of the blast), and your view rolls twice round and swims. | Watch. |
 
-### In chat
+### Act two: Ted's side
 
-There is little to read: the city, the light and the wave tell it, and nothing is laid over the scene. A few one-line
-**captions** go to chat, each with its subtitle in grey (*This already happened.* on arrival, *6:14* at the flash, *Time
-stops.* at the freeze, *You were there.* at home). An **instruction** line starting » follows when there is something
-to do: *Look around. Find out where you are.* on arrival, *Look north,
-up the avenue.* when the glow starts, nothing from the flash on, and *Press J for your Journal* at
-home (using whatever key the Journal is bound to).
+| What you see | What you do |
+| --- | --- |
+| Thrown back to minutes before the light: up the avenue north of Kirby Plaza, facing south toward Ted Sprague, glowing steady in the plaza. Chat: *Minutes earlier.* and » *Approach the glowing man.* Peter and Sylar fight high over the avenue; Peter throws Sylar into a tower and lands beside Ted. The people of Odessa are on the streets north of the plaza, going about their evening. | Walk down to the plaza. |
+| Within eight blocks of Peter, he talks to you in the dialogue box: *"Get back! Get away from him, he's going to blow!"* then *"Wait... who are you?"* | Reply: *"Did you save the guy down the street yet?"* |
+| Peter is lost: *"What? What guy?"* | Reply: *"The man pinned under the rubble by the market. Go save him. I'll take care of Ted."* |
+| *"...Okay. Okay! Keep him talking. I'll be right back!"* He flies off south toward the market (this is the man he saves on the Last Day). The sirens start and the street runs. | |
+| Once he's gone, a thought of your own: *There's got to be a way to fix all of this.* Ted talks to you as best he can, holding it in: he asks whether you have abilities. | Reply: *"Time travel. Or... something like that."* |
+| *"Then you can move people... You should be able to teleport me..."* He glints gold, and » *Press C to reach for Ted.* Within seven blocks, facing him: **[C] Reach for Ted**. | Press the Finisher key. |
+| Your hand goes out into his light and burns before it is halfway there (filmed over your shoulder): flames on your palm, the edges of your sight burning orange, three burns of a heart and a half each (never below three hearts), and you're thrown back a step. You can't get close enough to even try. | Watch. |
+| Ted: *"It's no use... RUN!"* then *"Get as far from here as you can... and find Hiro Nakamura..."* *"...if he isn't already dead."* (these go on by themselves) | |
+| He can't hold it. A ring of heat bursts out of him across the plaza and throws everyone back off their feet; a second and a half later, **6:14**: the flash. | |
 
-How long the wave takes to reach you depends on where you stand when the light
-falls: about five seconds from the arrival point, a little over one from the
-north edge of the walk, nearly seven from the farthest corner. Time stops for
-each visitor separately, 20 blocks before the front reaches them, so a group can
-watch each other freeze. The air between you and the wall fills with dust as it comes, and the
-haze closes in.
+If nobody reaches for Ted within a minute and a half, his last words come anyway. If nobody grabs the sword within four
+minutes, the first visitor takes hold of it.
+
+### The ending
+
+| What you see | What you do |
+| --- | --- |
+| The fireball swells and the wall of dust comes, and a few blocks before it reaches the nearest of you, **time stops**: *Time stops.* Everything holds for two and a half seconds; the clock of your power snaps open under whoever has it. | |
+| Then it all runs back, all the way to your arrival: the wave goes home, the fireball shrinks into the man, and everyone round you runs backwards along the very paths they took, violet trails behind them. So do Peter, Sylar and Ted, and so do **ghosts of you and the other players** (your own skin and gear), walking backwards through everything you did since arriving. The longer the act ran, the faster it runs back (five to eleven seconds). | Watch. |
+| It holds at the very beginning: *Before any of it.* Ted standing in the plaza, barely glowing, and **Sylar beside him, his hand on Ted's shoulder**. A thought: *Sylar. His hand on Ted's shoulder... He brought him here. He started all of this.* » *Go after Sylar.* | Walk toward him. |
+| Within twelve blocks of him (or after 25 seconds), time comes back: Sylar turns, and his telekinesis throws all of you back. | |
+| Then you are home: everyone lands together beside the traveller, where they were when the power woke. Chat: *You were there.* | |
+
+You can't be hurt in the vision except by reaching into Ted's light, and that never takes you below three hearts.
+Powers, mining, placement, item use and trading are blocked. In act one you can walk the avenue round the breach (no
+further north than Sylar's back); in act two the streets round the plaza, never nearer Ted than his heat allows.
 
 The model of the blast is shared: `IntroBlast` gives the front's radius at any
 moment, the server decides from it when time stops for each visitor, and the
@@ -183,19 +187,19 @@ With JDK 21, run:
 ./gradlew.bat runClient --init-script tools/time-city-preview.init.gradle
 ```
 
-`TimeIntroGameTests` checks the actual dimension, waiting for the city, the
-ten-block audience boundary, arrival on the avenue, power and damage
-protection, the forty-person crowd, time stopping just ahead of the wave,
-serialized recovery tickets, logout and reconnect recovery, complete return to
-each visitor's own position and orientation, one-time eligibility, crowd
-cleanup, chunk-ticket release, that even the closest visitor sees the wave
-coming, old-roof removal, a clear avenue end to end, facade windows, city
-hall's sign, the park and the tallest tower. The test-only flat world preset
-includes the city because Minecraft's GameTest server normally omits custom
-dimensions; it is not shipped in the production jar.
+`TimeIntroGameTests` drives the whole vision as players would: the actual dimension, waiting for the city, the
+ten-block audience boundary, arriving in sight of the held moment, the sword refused from up the avenue and taken at
+Sylar's elbow, everyone gathered round it, the throw back to Ted's side with Peter and Sylar in the sky, the crowd, Peter
+landing and the conversation that sends him off, Ted's plea, the burning reach (it hurts, never past a few hearts),
+time stopping before the blast reaches anyone, the beginning with Sylar's hand on Ted, the push, power and damage
+protection, serialized recovery tickets, logout and reconnect recovery, complete return to each visitor's own position
+and orientation, one-time eligibility, crowd cleanup and chunk-ticket release. Its geometry test checks the blur starts
+ten blocks from Sylar, the walks reach the sword and Ted, and the city's details. The test-only flat world preset
+includes the city because Minecraft's GameTest server normally omits custom dimensions; it is not shipped in the
+production jar.
 
-The intro preview plays the whole vision in a fresh world and photographs it
-beat by beat into `build/time-intro-preview/screenshots/`; the city preview
+The intro preview plays the whole vision in a fresh world as a player would (walking up, pressing the key, answering
+Peter and Ted) and photographs it beat by beat into `build/time-intro-preview/screenshots/`; the city preview
 photographs the city from the street and the air into
 `build/time-city-preview/screenshots/`.
 

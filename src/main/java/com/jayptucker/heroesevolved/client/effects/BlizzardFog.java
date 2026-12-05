@@ -56,9 +56,13 @@ public final class BlizzardFog {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != world || mc.player == null) { clear(); world = mc.level; return; }
         STORMS.values().removeIf(storm -> mc.level.getGameTime() >= storm.expires);
+        // Measured from where the view is, not the body: an awakening's camera (the Ultimate camera) can stand outside the
+        // storm its owner is in the eye of, and once saw nothing but a white wall eight blocks deep.
+        var camera = mc.gameRenderer.getMainCamera();
+        Vec3 view = camera.isInitialized() ? camera.getPosition() : mc.player.position();
         float desired = 0;
         for (Storm storm : STORMS.values()) {
-            Vec3 delta = mc.player.position().subtract(storm.center);
+            Vec3 delta = view.subtract(storm.center);
             double above = Math.max(0, delta.y);
             float inside = delta.y < -6 ? 0 : (float) ((storm.radius
                     - Math.sqrt(delta.x * delta.x + delta.z * delta.z + above * above)) / 1.5);
@@ -67,7 +71,7 @@ public final class BlizzardFog {
         WHITEOUTS.values().removeIf(w -> mc.level.getGameTime() >= w.expires);
         float far = mc.options.getEffectiveRenderDistance() * 16;
         for (Whiteout w : WHITEOUTS.values()) {
-            Vec3 delta = mc.player.position().subtract(w.center);
+            Vec3 delta = view.subtract(w.center);
             if (delta.y < -12) continue;
             double d = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
             // Thickest near the eye, gone at the edge; under a roof the snow can't reach you, so half as thick.

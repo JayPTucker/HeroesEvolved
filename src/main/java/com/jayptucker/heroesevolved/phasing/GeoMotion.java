@@ -146,14 +146,20 @@ public final class GeoMotion {
 
     /**
      * The first time: sinking into the ground with both palms pressed toward it, folding lower and shaking harder until
-     * the charge is full; then the earth comes up and the body rises with it, chest open and chin up, and holds.
+     * the charge is full; then the earth comes up and the body rises with it, chest open and chin up, holding the rocks
+     * up round it; and when they are thrown ({@link EarthGeometry#AWAKEN_THROW} after the release) it drops into a wide
+     * low stance and drives them out, chest forward, before settling.
      */
+    static final int THROWN = AWAKENED + EarthGeometry.AWAKEN_THROW;
     private static final Beats AWAKEN = Beats
             .from(BodyPose.torso(10, 0, 0).head(8, 0))
             .to(AWAKENED * .6F, BodyPose.torso(26, 0, 0).hips(0, -.3).head(14, 0), Ease.SMOOTH)
             .hold(AWAKENED)
             .to(AWAKENED + 3, BodyPose.torso(-12, 0, 0).hips(0, .3).head(-16, 0), Ease.SNAP)
-            .to(AWAKENED + 12, BodyPose.torso(2, -8, 0).head(-4, .2), Ease.SMOOTH);
+            .to(THROWN - 3, BodyPose.torso(-16, 0, 0).hips(0, .4).head(-18, 0), Ease.SMOOTH)
+            .to(THROWN + 1, BodyPose.torso(18, 0, 0).hips(0, -.35).head(4, 0), Ease.SNAP)
+            .hold(THROWN + 5)
+            .to(THROWN + 14, BodyPose.torso(2, -8, 0).head(-4, .2), Ease.SMOOTH);
 
     // Feeling the earth: low and still.
 

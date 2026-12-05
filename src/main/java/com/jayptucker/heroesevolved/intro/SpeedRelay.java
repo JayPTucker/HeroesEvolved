@@ -36,7 +36,7 @@ import java.util.List;
  *   <li><b>For an ally going down</b> (them first, then any other ally within {@link #RANGE}), it fetches each one
  *   to their side, healed, cleansed and quickened, and plucks every hostile shot out of the air.</li>
  *   <li><b>For themself</b> (the danger was their own, or a grant or the Formula woke it), it runs the same lap through whatever is threatening
- *   them instead: anything with under {@link #LETHAL} health left is cut down, anything tougher takes one hard blow
+ *   them instead: anything under the kill line ({@link Danger#LETHAL}) is cut down, anything tougher takes one hard blow
  *   and is thrown back.</li>
  * </ul>
  * Either way the runner stops in a gust that throws anyone close back, and everyone it touched (the runner too) gets
@@ -54,8 +54,8 @@ final class SpeedRelay implements PowerIntroService.Rescue {
     /** How far it reaches for allies, and for threats when alone; how many of each it visits. */
     static final double RANGE = 32, THREAT_RANGE = 16;
     static final int MAX_ALLIES = 8, MAX_THREATS = 12;
-    /** Threats with less health than this are cut down; tougher ones take {@link #BLOW} and are thrown. */
-    static final float LETHAL = 50, BLOW = 10;
+    /** Threats under the awakenings' kill line ({@link Danger#LETHAL}) are cut down; tougher ones take this and are thrown. */
+    static final float BLOW = 10;
     static final ResourceLocation ADVANCEMENT = ResourceLocation.fromNamespaceAndPath("heroesevolved", "how_did_i_get_here");
     /** Ticks the charge's view holds past the release (the run's path takes over well before), and the run's past the gust. */
     static final int CHARGE_HOLD = 12, LINGER = 12;
@@ -226,12 +226,7 @@ final class SpeedRelay implements PowerIntroService.Rescue {
         Vec3 at = threat.position();
         SetPiecePayload.sendSeeded(level, Piece.SPEED_ULT_RESCUE, origin, at, 1, runner, 0, i);
         AbilityEffects.send(level, Kind.SPEED_STRIKE, origin.add(0, 1, 0), threat.getBoundingBox().getCenter(), 1);
-        threat.setLastHurtByPlayer(runner);
-        if (lethal(threat)) {
-            threat.hurt(runner.damageSources().playerAttack(runner), threat.getHealth() + threat.getAbsorptionAmount() + 100);
-            if (threat.isAlive()) threat.kill();
-        } else {
-            threat.hurt(runner.damageSources().playerAttack(runner), BLOW);
+        if (!Danger.strike(runner, threat, runner.damageSources().playerAttack(runner), BLOW)) {
             Vec3 away = at.subtract(origin).multiply(1, 0, 1);
             away = away.lengthSqr() < 1e-4 ? facing : away.normalize();
             threat.setDeltaMovement(away.scale(1.2).add(0, .45, 0));
@@ -240,10 +235,8 @@ final class SpeedRelay implements PowerIntroService.Rescue {
         level.playSound(null, threat.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, .9F, 1.4F);
     }
 
-    /** Whether the lap cuts this threat down outright: under {@link #LETHAL} health, and never a boss. */
-    static boolean lethal(LivingEntity threat) {
-        return threat.getHealth() < LETHAL && !com.jayptucker.heroesevolved.expansion.Signatures.boss(threat);
-    }
+    /** Whether the lap cuts this threat down outright: the awakenings' one kill line ({@link Danger#lethal}). */
+    static boolean lethal(LivingEntity threat) { return Danger.lethal(threat); }
 
     private void finish() {
         if (done) return;

@@ -596,4 +596,20 @@ public final class LastDayFinale {
 
     /** Where Peter stands beside Ted once the fight is over (the rescue starts from here). */
     public static Vec3 peterAfterFight() { return SkyFight.LANDING; }
+
+    /**
+     * The Space-Time vision's first act (TimeIntroService): the film's own places as the Last Day would have them,
+     * Guynorman's slab two steps south of the market's door, the hall's mouth in the safe house under Primatech. Never
+     * started: it is only ever drawn held still, at {@link #VISION_STILL}.
+     */
+    public static Finale visionFinale() {
+        Vec3 pinned = new Vec3(9.5, CityGrid.STREET_Y + 1, Math.floor(com.jayptucker.heroesevolved.time.intro.city.Market.front().z) + 2.5);
+        return new Finale(0, LastDayBreach.entry(pinned), LastDayBreach.exit(PrologueService.LastDayData.origin()));
+    }
+
+    /**
+     * The vision's frozen moment, in the film's ticks: Sylar just out of nowhere behind Peter, his sword drawn back for
+     * the thrust, his smoke still unrolling round him, Peter a stumble from the breach, the blast held three blocks off.
+     */
+    public static final float VISION_STILL = 840;
 }

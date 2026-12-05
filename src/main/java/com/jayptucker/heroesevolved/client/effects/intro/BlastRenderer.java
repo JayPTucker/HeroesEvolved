@@ -100,7 +100,8 @@ final class BlastRenderer {
         double gap = gap(t, distance);
         // The Last Day's film keeps its cameras just ahead of the wall to watch it take people: the dust ahead of it is
         // thinner there, or the people it's about to take are lost in brown before it reaches them.
-        boolean film = LastDayCinematic.playing();
+        // The vision's first act holds the film still, and is seen as the film sees it.
+        boolean film = LastDayCinematic.showing();
         if (gap < 90) {
             // The air ahead of the wall is already full of dust.
             float near = (float) Mth.clamp(1 - gap / 90, 0, 1) * (film ? 0.45F : 1);
@@ -567,9 +568,13 @@ final class BlastRenderer {
             float since = IntroScene.sinceLight(0);
             return since < 0 ? 0 : LastDayCinematic.tedLight(com.jayptucker.heroesevolved.story.prologue.PrologueTimeline.glow(since, IntroScene.run));
         }
+        if (IntroScene.vision) {
+            if (IntroScene.beginning) return 0.04F;
+            if (t < 0) return Mth.clamp(0.55F + 0.45F * (1 + t / Math.max(1, IntroScene.waveLead)), 0.55F, 1);
+            return Mth.clamp(1 - t / 5, 0, 1);
+        }
         int lead = IntroScene.lead();
-        float start = IntroScene.vision ? TimeIntroService.GLOW_TICK - 120 : 0;
-        if (t < 0) return Mth.clamp((t + lead - start) / (lead - start), 0.05F, 1);
+        if (t < 0) return Mth.clamp((t + lead) / lead, 0.05F, 1);
         return Mth.clamp(1 - t / 5, 0, 1);
     }
 

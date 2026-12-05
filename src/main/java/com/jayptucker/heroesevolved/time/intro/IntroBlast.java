@@ -25,6 +25,18 @@ public final class IntroBlast {
     public static final int STOPPED_TICKS = FREEZE_TICKS + REWIND_TICKS + HOLD_TICKS;
     /** The fireball's full radius. */
     public static final float FIREBALL = 42;
+    /**
+     * The vision's stop (December 2026): Ted's wave has thrown everyone a few blocks back, and time stops for all of them at
+     * once as the fireball's edge comes within this many blocks of the nearest.
+     */
+    public static final double VISION_MARGIN = 4;
+
+    /**
+     * How long the vision's rewind takes to run everything back over {@code span} ticks (from arriving at Ted's side to
+     * the stop), all the way to the moment before anyone arrived: about fourteen times as fast, five to eleven seconds.
+     * The server holds everyone still for it and the client draws it on the same length.
+     */
+    public static int visionRewind(int span) { return Math.clamp(span / 14, 100, 220); }
 
     private IntroBlast() {}
 

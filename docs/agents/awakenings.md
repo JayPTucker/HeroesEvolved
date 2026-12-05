@@ -1,6 +1,6 @@
 # Awakenings and danger: notes for agents
 
-How a power wakes in danger and saves the person in it (`intro/Danger`, `intro/SpeedRelay`, `intro/FlightRescue`, `intro/WardRelease`, `intro/PerilRelease`). A new power must add itself to `Danger` and `PerilRelease`. What the player sees: [power-intros.md](../power-intros.md), [eclipse.md](../eclipse.md).
+How a power wakes in danger and saves the person in it (`intro/Danger`, `intro/SpeedRelay`, `intro/FlightRescue`, `intro/WardRelease`, `intro/PerilRelease`, `intro/AwakeningCamera`, `intro/Crater`). A new power must add itself to `Danger` and `PerilRelease`. What the player sees: [power-intros.md](../power-intros.md), [eclipse.md](../eclipse.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
@@ -60,6 +60,58 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **Watching awakenings live:** `tools/awakening-preview.init.gradle` (`uitest/AwakeningPreview`, flag
   `heroes.preview.awakening`) plays every power's awakening and every danger in one run and closes itself.
   `-Ponly=cryokinesis,quake` keeps some; `-Psound` keeps the sound on (every other preview is silent).
+- **Every awakening flies the Ultimate camera, from one class** (December 2026: "similar to a super; 3rd person").
+  `intro/AwakeningCamera` has the shots: `charge` (over the shoulder, round to the side, low in front), then a release
+  that starts on the charge's last key in the same frame (`Session.frame`, `Session.facing`, taken as the charge
+  begins): `wide` (out until the power's `PowerIntroService.reach` is in view), `ward` (owner and ally both in frame) or
+  `follow` (a breach) or `launch` (Flight: the climb leaves at `FlightRescue.PEAK`, 8.5 blocks a tick, so the shot
+  holds on the crater from the side for `LAUNCH_WATCH` ticks, looking just above it, then whip-tilts into `follow`;
+  following at once, or watching the flyer from the ground, showed only sky and a speck), plus `blast` (Radiation's far
+  shot). A new power gets a `reach` entry, or a case in `PowerIntroService.camera` if its release moves its owner.
+  **A scene that saves and restores the camera type must end the Ultimate camera first:** Radiation's recovery
+  (`DazeView`) saved THIRD_PERSON from the blast shot and restored it afterwards, so `releaseRadiation` calls
+  `Ultimates.Cam.end` before the blackout. A rescue that ends early (`FlightRescue.finish`) ends its camera itself.
+- **One kill line, one place.** `Danger.LETHAL` (30, absorption counted; never a player or a `Signatures.boss`) and
+  `Danger.strike(owner, threat, source, damage)` (kills under the line, else the blow; true if it died). Superspeed's
+  lap, Hydrokinesis's wave, Quake's crush and Electrokinesis's chain all use it; a new "cuts down the weak" release
+  must too, not a number of its own (Superspeed's 50 was the old second copy).
+- **Who a power may wake for, and what it needs, are answered in `AwakeningService.answers`.** Solo-only powers
+  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
+  `Danger.nearWater` (in water or rain, or water within 48 blocks: a cached heightmap scan plus a small box below,
+  `Danger.forgetWater` clears the cache). A grant far from what it needs waits in `PowerIntroService.waiting`, and
+  `AwakeningService.hint` says why in the action bar. Add a new requirement in those three places.
+- **An empath's awakening restarts the session as another power** (`PowerIntroService.copy`, at the charge's peak):
+  `MimicryService.awakeningCopy` picks the nearest usable imprint (or the one `feel` stored while dormant), and the
+  session's `acts`, `spec` and `voice` switch, `copied` is set and `age` goes back to 0, so the copied charge, release,
+  camera and captions all play unchanged. Space-Time hands over to `TimeAwakening.begin`. `session.power` stays the
+  empath's own (the history, the surge check); a copy never surges. `copyable` applies the same limits as the real
+  power. Anything new that reads the session's power must ask whether it means `power` (who woke) or `acts` (what plays).
+- **An awakening locks its owner's powers until its release has played** (`PowerRules.canAct` is false while
+  `PowerIntroService.isActive`). Anything the release gives that a power's own tick ends when `canAct` fails must be
+  let through for that session: Invisibility's solo Fade was dropped on the next tick by `InvisibilityService.tick`, so
+  the owner it was meant to hide stood in plain sight (the preview's player was beaten to death standing still).
+  `InvisibilityService.locked` keeps a timed Fade through the awakening; copy it for any other held release.
+- **A release's blow lands before its fade.** A player attack from someone faded gives them away
+  (`InvisibilityService.attack`) and makes zombies turn on them, so Invisibility's burst is thrown first, then the
+  Fade, then every threat's target and `lastHurtByMob` are cleared. Test: `theFadesBurstDoesNotGiveItAway`.
+- **A surge fights whatever is in its owner's hand** (`FightingStyles.handsFree`): a new player wakes holding
+  Guynorman's photo, and a fighting power's surge once did nothing with it there. Test: `aSurgeFightsWhateverIsInHand`.
+- **A surge uses its owner's moves with nobody at the controls,** so no move it throws may open a screen. Telepathy's
+  Plant a Suggestion opens a menu; `Surge.kit` plants it with `SuggestionService.plant` instead (Leave, on each
+  attacker), which shares the order with the menu's own choice. The menu once opened mid-fight and stayed over every
+  later scene of the preview. A new kit move that asks the player anything needs the same: test
+  `aTelepathsSurgeOpensNoMenu`; the preview fails a shot taken with any screen open.
+- **Ally effects that outlast the session ride `Takedowns.later`.** Geokinesis's shell bursts at
+  `EarthGeometry.SHELL_TICKS`, Electrokinesis's chain leaps every `WardRelease.CHAIN_STEP`, Hydrokinesis's geysers fire
+  at `GEYSER_DELAY` and Vibe's breach drops at `VibeBreaches.AWAKEN_DROP`, each check the ward is still alive and here.
+  Invisibility's shield is a `ForceFieldService` shelter with `burst` set, so the bubble's own expiry throws. A test
+  of a paced release waits for its beat (`runAfterDelay(AWAKEN_DROP + 2, ...)`): Vibe's kit tests once asserted the
+  ward had moved the moment `awaken` returned and failed when the breach began waiting for its drop
+  (`theAwakeningBreachesAWardToItsOwner`).
+- **The ground an awakening breaks is a `Crater`.** `Crater.quake` (the sphere, no drops, a footing) and
+  `Crater.takeoff` (Flight's bowl, drops) share the budgeted, permission-checked breaking; add a shape, not a class.
+- **Drawn rocks follow the server's beat.** Geokinesis's solo rocks fly on `EarthGeometry.awakenRock` and the server
+  throws at `AWAKEN_THROW`; the body's drive (`GeoMotion.THROWN`) and both arm poses read the same constant.
 - **Hold back one system's start for another.** Space-Time's danger awakening stops time (`intro/TimeAwakening`)
   before the vision: `TimeAwakening.arm` runs before the unlock so `PowerIntroService.acquired` and the ability's
   `onAwaken` see `claims(player)` and wait; `end` starts the vision. A logout during the stop leaves the vision to

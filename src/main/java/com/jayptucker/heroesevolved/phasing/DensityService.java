@@ -673,7 +673,8 @@ public final class DensityService {
     public static void awaken(ServerPlayer player) {
         State s = state(player);
         s.root = 1;
-        ArmPosePayload.show(player, ArmPose.EARTH_AWAKEN, 30);
+        // The same held gesture carries on through the throw (EarthGeometry.AWAKEN_THROW) and settles.
+        ArmPosePayload.show(player, ArmPose.EARTH_AWAKEN, EarthGeometry.AWAKEN_THROW + 16);
         player.displayClientMessage(Component.translatable("phasing.heroesevolved.awakened").withStyle(ChatFormatting.GRAY), false);
     }
 

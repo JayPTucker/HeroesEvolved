@@ -983,10 +983,6 @@ public final class PowerArmPoses {
                 set(model.rightArm, aimX + Mth.sin(spin) * r, aimY - .06F + Mth.cos(spin) * r, 0);
                 set(model.leftArm, aimX + Mth.sin(-spin) * r, aimY + .06F + Mth.cos(-spin) * -r, 0);
             }
-            case ARMS_WIDE -> {
-                set(model.rightArm, -0.2F, 0.0F, 1.35F);
-                set(model.leftArm, -0.2F, 0.0F, -1.35F);
-            }
             case KINETIC_GATHER -> {
                 float pull = .5F + .5F * Mth.sin(ClientArmPoseState.ageTicks(entity.getId()) * .38F);
                 set(model.rightArm, -1.32F + pull * .42F, aimY * .35F - .22F, .32F);
@@ -2047,17 +2043,21 @@ public final class PowerArmPoses {
                 set(rear, .1F, 0, -inward * .65F * on);
             }
             case EARTH_AWAKEN -> {
-                // Palms pressed down toward the ground, shaking harder; then thrust up with the earth as it rises, and
+                // Palms pressed down toward the ground, shaking harder; then thrust up with the earth as it rises and
+                // held up under the rocks; swung down and out wide as they are thrown, palms driving outward; and
                 // brought back to the bridge and the chambered fist.
+                int thrown = GeoMotion.AWAKENED + com.jayptucker.heroesevolved.phasing.EarthGeometry.AWAKEN_THROW;
                 float lay = move(age, -.8F, 5, Ease.SMOOTH);
                 float up = move(age, GeoMotion.AWAKENED, GeoMotion.AWAKENED + 3, Ease.SNAP);
-                float settle = move(age, GeoMotion.AWAKENED + 4, GeoMotion.AWAKENED + 12, Ease.SMOOTH);
+                float drive = move(age, thrown - 2, thrown + 1, Ease.SNAP);
+                float settle = move(age, thrown + 6, thrown + 14, Ease.SMOOTH);
                 float shake = Mth.sin(ticks * 2.4F) * .05F * Beats.between(age, 0, GeoMotion.AWAKENED) * (1 - up);
-                float x = Mth.lerp(up, -.55F * lay, -2.55F);
-                set(main, Mth.lerp(settle, x, .3F) + shake, inward * .1F * up * (1 - settle),
-                        Mth.lerp(settle, -inward * Mth.lerp(up, .4F, .15F), -inward * .14F));
-                set(off, Mth.lerp(settle, x, -1.15F) - shake, -inward * Mth.lerp(settle, .1F * up, .25F),
-                        Mth.lerp(settle, inward * Mth.lerp(up, .4F, .15F), inward * .08F));
+                float x = Mth.lerp(drive, Mth.lerp(up, -.55F * lay, -2.55F), -1.5F);
+                float outward = Mth.lerp(drive, Mth.lerp(up, .4F, .15F), 1.05F);
+                set(main, Mth.lerp(settle, x, .3F) + shake, inward * .1F * up * (1 - drive) * (1 - settle),
+                        Mth.lerp(settle, -inward * outward, -inward * .14F));
+                set(off, Mth.lerp(settle, x, -1.15F) - shake, -inward * Mth.lerp(settle, .1F * up * (1 - drive), .25F),
+                        Mth.lerp(settle, inward * outward, inward * .08F));
             }
             default -> { }
         }

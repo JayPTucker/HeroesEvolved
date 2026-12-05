@@ -17,7 +17,7 @@ public final class ModPayloads {
     public static void registerPayloadHandlers(
         RegisterPayloadHandlersEvent event
     ) {
-        event.registrar("161")
+        event.registrar("162")
             .playToClient(FutureLookPayload.TYPE, FutureLookPayload.STREAM_CODEC, FutureLookPayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
             .playToServer(GuidanceActionPayload.TYPE, GuidanceActionPayload.STREAM_CODEC, GuidanceActionPayload::handle)
@@ -53,6 +53,7 @@ public final class ModPayloads {
             .playToServer(PyroFlightInputPayload.TYPE, PyroFlightInputPayload.STREAM_CODEC, PyroFlightInputPayload::handle)
             .playToServer(FightingStylePayload.TYPE, FightingStylePayload.STREAM_CODEC, FightingStylePayload::handle)
             .playToServer(FinisherPayload.TYPE, FinisherPayload.STREAM_CODEC, FinisherPayload::handle)
+            .playToServer(VisionReachPayload.TYPE, VisionReachPayload.STREAM_CODEC, VisionReachPayload::handle)
             .playToClient(FinisherStatePayload.TYPE, FinisherStatePayload.STREAM_CODEC, FinisherStatePayload::handle)
             .playToClient(FinisherRunPayload.TYPE, FinisherRunPayload.STREAM_CODEC, FinisherRunPayload::handle)
             .playToClient(UltimateCameraPayload.TYPE, UltimateCameraPayload.STREAM_CODEC, UltimateCameraPayload::handle)

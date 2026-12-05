@@ -167,6 +167,12 @@ public final class DazeView {
     public static boolean held;
     /** For previews photographing someone else's view of it: no blur or closing in. */
     public static boolean clearSight;
+    /**
+     * The Space-Time vision's swimming sight, 0 to 1, set each tick by {@code VisionReach}: the held moment blurring the
+     * nearer Sylar you come, and time spinning back. {@code heat}: the edges of sight burning while a hand reaches into
+     * Ted's light.
+     */
+    public static float fuzzy, heat;
 
     @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
         if (!active() && !held) return;
@@ -206,7 +212,7 @@ public final class DazeView {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void blur(RenderGuiEvent.Pre event) {
-        if (!active() && strangled <= 0) return;
+        if (!active() && strangled <= 0 && fuzzy <= 0) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float age = active() ? age(partial) : 1000;
         int radius = active() ? Math.round(8 * (1 - smooth(92, 136, age)) * (0.6F + 0.4F * Mth.sin(age * 0.09F) * Mth.sin(age * 0.09F))) : 0;
@@ -216,6 +222,8 @@ public final class DazeView {
             float pulse = 0.75F + 0.25F * Mth.sin((mc.level.getGameTime() + partial) * 0.42F);
             radius = Math.max(radius, Math.round(9 * strangled * pulse));
         }
+        // Heavy, but never so thick the held moment can't be made out at arm's length.
+        if (fuzzy > 0 && !clearSight) radius = Math.max(radius, Math.round(5 * Math.min(1, fuzzy)));
         if (radius <= 0) return;
         var option = mc.options.menuBackgroundBlurriness();
         int was = option.get();
@@ -230,7 +238,8 @@ public final class DazeView {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void eyes(RenderGuiEvent.Post event) {
-        if (strangled > 0 && !clearSight) vignette(event.getGuiGraphics(), strangled);
+        if (strangled > 0 && !clearSight) vignette(event.getGuiGraphics(), strangled, 0x1A0204);
+        if (heat > 0 && !clearSight) vignette(event.getGuiGraphics(), Math.min(1, heat) * 0.8F, 0x8A2A06);
         if (!active()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float age = age(partial);
@@ -260,19 +269,19 @@ public final class DazeView {
         }
     }
 
-    /** The edges of sight closing in, dark red, as the air runs out: soft from every side. */
-    private static void vignette(net.minecraft.client.gui.GuiGraphics g, float k) {
+    /** The edges of sight closing in, in {@code rgb} (dark red as the air runs out, orange in a burn): soft from every side. */
+    private static void vignette(net.minecraft.client.gui.GuiGraphics g, float k, int rgb) {
         int w = g.guiWidth(), h = g.guiHeight();
         int edge = Math.round(190 * k);
         if (edge <= 0) return;
-        int dark = edge << 24 | 0x1A0204, none = 0x001A0204;
+        int dark = edge << 24 | rgb, none = rgb;
         int band = Math.round(h * 0.34F);
         g.fillGradient(0, 0, w, band, dark, none);
         g.fillGradient(0, h - band, w, h, none, dark);
         int side = Math.round(w * 0.26F);
         for (int x = 0; x < side; x++) {
             float f = 1 - x / (float) side;
-            int c = Math.round(edge * f * f) << 24 | 0x1A0204;
+            int c = Math.round(edge * f * f) << 24 | rgb;
             g.fill(x, 0, x + 1, h, c);
             g.fill(w - x - 1, 0, w - x, h, c);
         }

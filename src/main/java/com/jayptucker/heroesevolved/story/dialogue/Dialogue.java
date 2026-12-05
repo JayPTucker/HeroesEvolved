@@ -67,6 +67,16 @@ public final class Dialogue {
         public Script shout(String text, Runnable onShow) { return page(Component.literal(text), DialoguePayload.SHOUT | DialoguePayload.SHAKE, onShow, List.of()); }
         /** What the player sees rather than hears: no portrait, in italics. */
         public Script narrate(Component text) { return page(text, DialoguePayload.NARRATION, null, List.of()); }
+        /** As {@link #narrate(Component)}, going on by itself {@code ticks} after it appeared (a scene that won't wait). */
+        public Script narrate(Component text, int ticks) {
+            pages.add(new Page(text, DialoguePayload.NARRATION, null, List.of(), ticks));
+            return this;
+        }
+        /** As {@link #shout(String, Runnable)}, going on by itself {@code ticks} after it appeared. */
+        public Script shout(String text, Runnable onShow, int ticks) {
+            pages.add(new Page(Component.literal(text), DialoguePayload.SHOUT | DialoguePayload.SHAKE, onShow, List.of(), ticks));
+            return this;
+        }
         /** A question, answered by picking one of {@code options}. */
         public Script ask(String text, Runnable onShow, Option... options) { return page(Component.literal(text), 0, onShow, List.of(options)); }
         /** Something that happens between pages, with nothing said. */

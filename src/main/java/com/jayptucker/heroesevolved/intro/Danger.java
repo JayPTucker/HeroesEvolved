@@ -34,8 +34,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Who an awakening has to save and from what. The endangered one is the <em>ward</em>: the owner
@@ -68,6 +71,27 @@ public final class Danger {
     private static final Set<String> ANSWERS_FIRE = Set.of("cryokinesis", "hydrokinesis", "pyrokinesis", "regeneration",
             "time_manipulation");
     private static final Set<String> ANSWERS_DROWNING = Set.of("hydrokinesis", "regeneration", "time_manipulation");
+    /**
+     * Powers that wake only for their owner's own danger, never for an ally's (December 2026): Radiation's blast would
+     * take the ally with it, and Shapeshifting's change hides only the one who changes.
+     */
+    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting");
+
+    /**
+     * The one kill line for every awakening that cuts foes down (December 2026): anything with less health than this
+     * left dies outright (Superspeed's lap, Quake's crush, Electrokinesis's chain, Hydrokinesis's wave and geysers).
+     * Never a player, and never a boss.
+     */
+    public static final float LETHAL = 30;
+
+    /** How far water may be for Hydrokinesis to wake (any water block, or rain falling on its owner). */
+    public static final int WATER_REACH = 48;
+    /** Underground water (a cave pool, an aquifer) only counts this close, across and up or down. */
+    private static final int WATER_BELOW = 12, WATER_BELOW_HEIGHT = 8;
+    /** How long a water search is trusted for one creature, in ticks. */
+    private static final int WATER_MEMORY = 40;
+    private record Water(long at, boolean near) {}
+    private static final Map<UUID, Water> WATER = new HashMap<>();
 
     /** How far down a fall is looked at, and how soon the landing must be (ticks) to count as about to happen. */
     private static final int FALL_SCAN = 48, FALL_SOON = 12;
@@ -86,6 +110,70 @@ public final class Danger {
             default -> 24;
         };
     }
+
+    /** Whether this power only wakes for its owner's own danger ({@link #SOLO_ONLY}). */
+    public static boolean soloOnly(String power) { return SOLO_ONLY.contains(power); }
+
+    /** Whether an awakening cuts this threat down outright: under {@link #LETHAL} health, never a player or a boss. */
+    public static boolean lethal(LivingEntity threat) {
+        return threat.isAlive() && !(threat instanceof Player) && threat.getHealth() + threat.getAbsorptionAmount() < LETHAL
+                && !com.jayptucker.heroesevolved.expansion.Signatures.boss(threat);
+    }
+
+    /**
+     * Lands an awakening's blow: a {@link #lethal} threat is cut down outright, anything tougher takes {@code damage}.
+     * Returns whether it died.
+     */
+    public static boolean strike(ServerPlayer owner, LivingEntity threat, net.minecraft.world.damagesource.DamageSource source,
+                                 float damage) {
+        threat.setLastHurtByPlayer(owner);
+        threat.invulnerableTime = 0;
+        if (lethal(threat)) {
+            threat.hurt(source, threat.getHealth() + threat.getAbsorptionAmount() + 100);
+            if (threat.isAlive()) threat.kill();
+            return true;
+        }
+        if (damage > 0) threat.hurt(source, damage);
+        return !threat.isAlive();
+    }
+
+    /**
+     * Whether there is water for Hydrokinesis to answer with: rain on them, water within {@link #WATER_REACH} blocks at
+     * the surface (a lake, a river, the sea), or underground water close by. Remembered for two seconds, because the
+     * damage hooks ask on every blow.
+     */
+    public static boolean nearWater(Entity entity) {
+        if (entity.isInWaterOrRain()) return true;
+        Level level = entity.level();
+        long now = level.getGameTime();
+        Water known = WATER.get(entity.getUUID());
+        if (known != null && now - known.at() < WATER_MEMORY && known.at() <= now) return known.near();
+        if (WATER.size() > 256) WATER.clear();
+        boolean near = searchWater(level, entity.blockPosition());
+        WATER.put(entity.getUUID(), new Water(now, near));
+        return near;
+    }
+
+    private static boolean searchWater(Level level, BlockPos at) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -WATER_REACH; dx <= WATER_REACH; dx++) {
+            for (int dz = -WATER_REACH; dz <= WATER_REACH; dz++) {
+                if (dx * dx + dz * dz > WATER_REACH * WATER_REACH) continue;
+                int x = at.getX() + dx, z = at.getZ() + dz;
+                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                cursor.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+                if (level.getFluidState(cursor).is(net.minecraft.tags.FluidTags.WATER)) return true;
+            }
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-WATER_BELOW, -WATER_BELOW_HEIGHT, -WATER_BELOW),
+                at.offset(WATER_BELOW, WATER_BELOW_HEIGHT, WATER_BELOW))) {
+            if (level.hasChunkAt(pos) && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) return true;
+        }
+        return false;
+    }
+
+    /** Forgets every water search (a test that pours or drains water, server shutdown). */
+    public static void forgetWater() { WATER.clear(); }
 
     /** Whether this power can do anything about this danger. Every power answers a fight and a blast. */
     public static boolean answers(String power, Peril peril) {

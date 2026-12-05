@@ -70,7 +70,8 @@ borrowed power shown in its own colour:
   Strike draws the hand to your heart and cracks it out like a whip; Calm sinks you a little as you breathe; Sense
   Powers leaves you still and listening; a Chorus or an Ultimate opens your arms wide to everyone, and its last verse
   drives both hands out at once. Your awakening hunches you over your heart as everyone's feelings pour in, then throws
-  you open.
+  you open. At that peak it takes the shape of the nearest power (or the last one you felt while dormant) and plays
+  that power's whole awakening, alone or for a friend, as described in [power-intros.md](power-intros.md#empathic-mimicry-takes-another-powers-shape).
 - Threads fade where they pass close to the camera, so a front view or your own first-person view isn't flooded.
 - **Your own skills** (Borrowed Strike, Empathic Surge, Calm, Sense Powers, Overcharge, Absorb Pain) speak the same
   language: a thread from your hand or heart, a heartbeat, and a bloom in the colour of the power or sickness involved

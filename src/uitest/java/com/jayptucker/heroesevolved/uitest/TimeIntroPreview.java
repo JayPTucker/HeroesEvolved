@@ -2,76 +2,148 @@ package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.network.VisionReachPayload;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.time.intro.FractureCity;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
+import com.jayptucker.heroesevolved.time.intro.SkyFight;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
+import com.jayptucker.heroesevolved.time.intro.TimeIntroService.Beat;
+import com.jayptucker.heroesevolved.time.intro.TimeIntroService.Phase;
+import com.jayptucker.heroesevolved.time.intro.VisionGeometry;
+import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.world.phys.Vec3;
-import com.jayptucker.heroesevolved.time.intro.SkyFight;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 
 import java.nio.file.*;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
-/** Plays the whole Time Manipulation awakening and photographs it, beat by beat. */
+/**
+ * Plays the whole Space-Time vision as a player would and photographs it beat by beat: the held moment (from up the
+ * avenue, nearer and blurring, at Sylar's elbow with the prompt), the grab and the spin, Ted's side, Peter sent off, Ted's
+ * plea, the burning reach, the wave, time stopped and run back with everyone's ghosts, the beginning, the push, home.
+ */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class TimeIntroPreview {
     private static boolean started, granted, home;
-    private static int ticks, worldTicks, step, homeTicks;
+    private static int ticks, worldTicks, step, homeTicks, stepAt = -1;
     private static String pending, shot;
     private static int shotAt = -1;
+    /** Give up if the scene stalls on a beat that never comes. */
+    private static final int LIMIT = 20 * 60 * 8;
 
-    /** When time stops for someone standing at the vantage, where the wave shots are taken. */
-    private static final int FROZEN = TimeIntroService.DETONATION_TICK + IntroBlast.arrival(IntroBlast.distance(4.5, -14.5));
+    /** A beat: once {@code ready} holds, wait {@code delay} ticks, do {@code act}, then photograph {@code shot}. */
+    private record Step(BooleanSupplier ready, int delay, Consumer<Minecraft> act, String shot) {}
 
-    private static final SkyFight.Script FIGHT = SkyFight.VISION;
-    private static final int CLASH_1 = FIGHT.clashAt(1), CLASH_2 = FIGHT.clashAt(2), IMPACT = FIGHT.impactAt(), LANDED = FIGHT.landAt();
+    private static boolean phase(Phase p) { return TimeIntroService.phase() == p; }
+    private static boolean beat(Beat b) { return TimeIntroService.phase() == Phase.TED && TimeIntroService.beat() == b; }
+    private static final BooleanSupplier NEXT = () -> true;
 
-    /** Scene tick, then what to do: a position to stand (x, z, yaw, pitch) and/or a photograph. */
-    private static final Object[][] STEPS = {
-            {40, 4.5, -14.5, 180f, -32f, "1-arrival-sky-fight"},
-            // Peter and Sylar over the plaza: a clash Sylar takes (his grip), one Peter takes (lightning), the throw.
-            {CLASH_1, null, null, null, -32f, "1b-sylar-grips-peter"},
-            {CLASH_2, null, null, null, -32f, "1c-peter-strikes"},
-            {IMPACT - 2, 4.5, -14.5, 166f, -38f, "2-sylar-into-the-tower"},
-            {IMPACT + 18, null, null, null, -38f, "2b-crater"},
-            {LANDED - 2, 4.5, -20.5, 180f, -4f, "2c-peter-lands-by-ted"},
-            {300, 4.5, -20.5, 180f, -4f, "3-glow-early"},
-            {440, 4.5, -20.5, 180f, -4f, "3b-peter-holds-ted", CameraType.FIRST_PERSON},
-            {520, 4.5, -14.5, 180f, -6f, "4-glow-bright"},
-            {560, null, null, null, -4f, "5-sirens-crowd", CameraType.THIRD_PERSON_FRONT},
-            // Close in on ground zero (a preview camera): the traveler's double folds in beside Peter, and the two are gone.
-            {584, null, null, null, -4f, null, CameraType.FIRST_PERSON, new Vec3[] {new Vec3(9.5, 67.2, -69.5), new Vec3(4.8, 65.4, -76.5)}},
-            {590, null, null, null, null, "5b-traveler-arrives"},
-            {607, null, null, null, null, "5b2-who-are-you"},
-            {614, null, null, null, null, "5c-traveler-takes-hold"},
-            {619, null, null, null, null, "5d-gone"},
-            {626, null, null, null, null, null, null, "clear"},
-            {TimeIntroService.DETONATION_TICK - 2, null, null, null, -4f, null, CameraType.FIRST_PERSON},
-            {TimeIntroService.DETONATION_TICK + 2, null, null, null, null, "6-flash"},
-            {TimeIntroService.DETONATION_TICK + 8, null, null, null, -8f, "7-fireball"},
-            // Time stops: the clock of the power opens under them, holds, then runs back.
-            {FROZEN + 1, null, null, null, 55f, "12-frozen-dial"},
-            {FROZEN + 16, null, null, null, 20f, "12b-frozen-behind", CameraType.THIRD_PERSON_BACK},
-            {FROZEN + 28, null, null, null, -4f, "12c-frozen-ahead", CameraType.FIRST_PERSON},
-            {FROZEN + 46, null, null, null, 4f, "12e-crowd-frozen", CameraType.THIRD_PERSON_FRONT},
-            {FROZEN + IntroBlast.FREEZE_TICKS + 9, null, null, null, 20f, "13-rewinding", CameraType.THIRD_PERSON_BACK},
-            {FROZEN + IntroBlast.FREEZE_TICKS + 21, null, null, null, 62f, "13b-rewinding-dial", CameraType.FIRST_PERSON},
-            {FROZEN + IntroBlast.FREEZE_TICKS + 33, null, null, null, 4f, "13e-crowd-running-back", CameraType.THIRD_PERSON_FRONT},
-            // Time holds a few seconds more after the rewind: everyone back where they stood, Peter and Ted again.
-            {FROZEN + IntroBlast.FREEZE_TICKS + IntroBlast.REWIND_TICKS + 30, null, null, null, -4f, "13g-held", CameraType.FIRST_PERSON},
-    };
+    private static Step at(BooleanSupplier ready, int delay, String shot) { return new Step(ready, delay, null, shot); }
+    private static Step act(BooleanSupplier ready, int delay, Consumer<Minecraft> act, String shot) { return new Step(ready, delay, act, shot); }
+
+    /** Stands the player at {@code feet}, looking at {@code target}, and sets the camera. */
+    private static Consumer<Minecraft> stand(Vec3 feet, Vec3 target, CameraType camera) {
+        return mc -> {
+            Vec3 look = target.subtract(feet.add(0, 1.62, 0));
+            float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+            float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+            onServer(mc, p -> p.teleportTo(p.serverLevel(), feet.x, feet.y, feet.z, yaw, pitch));
+            mc.options.setCameraType(camera);
+        };
+    }
+
+    private static Consumer<Minecraft> camera(CameraType camera) { return mc -> mc.options.setCameraType(camera); }
+    private static Consumer<Minecraft> server(Consumer<ServerPlayer> action) { return mc -> onServer(mc, action); }
+
+    private static Vec3 sylarChest() { return VisionGeometry.sylar().add(0, 1.3, 0); }
+    private static Vec3 street(double x, double z) { return new Vec3(x, CityGrid.STREET_Y, z); }
+    private static final Vec3 TED = IntroBlast.CENTER.add(0, 1.3, 0);
+    /** Where the player waits by the plaza: north of Ted, inside his reach and outside his heat. */
+    private static final Vec3 BY_TED = street(IntroBlast.CENTER.x - 0.6, IntroBlast.CENTER.z - 5);
+
+    private static final List<Step> STEPS = List.of(
+            // Act one: the Last Day's ending, held the instant Sylar appears.
+            act(() -> phase(Phase.SWORD), 50, stand(VisionGeometry.swordArrival(), sylarChest(), CameraType.FIRST_PERSON), null),
+            at(NEXT, 6, "1-held-moment"),
+            act(NEXT, 6, mc -> stand(street(VisionGeometry.sylar().x + 0.6, VisionGeometry.sylar().z + 7), sylarChest(), CameraType.FIRST_PERSON).accept(mc), null),
+            at(NEXT, 8, "1b-nearer-it-swims"),
+            act(NEXT, 6, stand(street(VisionGeometry.swordHand().x + 0.3, VisionGeometry.swordHand().z + 1.6), VisionGeometry.swordHand(), CameraType.FIRST_PERSON), null),
+            at(NEXT, 8, "1c-grab-the-sword"),
+            act(NEXT, 4, camera(CameraType.THIRD_PERSON_BACK), "1d-sylar-glints"),
+            act(NEXT, 6, mc -> { mc.options.setCameraType(CameraType.FIRST_PERSON); onServer(mc, p -> TimeIntroService.reach(p, VisionReachPayload.SWORD)); }, null),
+            at(() -> phase(Phase.GRAB), 16, "2-hands-on-the-sword"),
+            at(() -> phase(Phase.GRAB), 18, "2b-time-spins-back"),
+            // Act two: thrown back to Ted's side, minutes before the light.
+            at(() -> phase(Phase.TED), 8, "3-thrown-back"),
+            act(NEXT, 34, mc -> onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 0, -24)), null),
+            at(NEXT, 6, "3b-teds-side-fight-overhead"),
+            act(NEXT, 2, mc -> { stand(BY_TED, TED, CameraType.FIRST_PERSON).accept(mc); TimeIntroService.skipTo(SkyFight.VISION.landAt() + 2); }, null),
+            at(() -> beat(Beat.PETER), 14, "4-peter-get-back"),
+            act(NEXT, 2, server(Dialogue::advance), null),
+            at(NEXT, 40, "4b-who-are-you"),
+            act(NEXT, 2, server(p -> Dialogue.choose(p, 0)), null),
+            at(NEXT, 40, "4c-what-guy"),
+            act(NEXT, 2, server(p -> Dialogue.choose(p, 0)), null),
+            at(NEXT, 40, "4d-keep-him-talking"),
+            act(NEXT, 2, server(Dialogue::finish), null),
+            act(() -> beat(Beat.PETER_GOES), 10, stand(BY_TED, TED.add(0, 3, 6), CameraType.FIRST_PERSON), null),
+            at(NEXT, 4, "4e-peter-flies-off"),
+            act(() -> beat(Beat.TED), 2, stand(BY_TED, TED, CameraType.FIRST_PERSON), null),
+            at(NEXT, 40, "5-got-to-be-a-way"),
+            act(NEXT, 2, server(Dialogue::advance), null),
+            at(NEXT, 50, "5b-cant-hold-it"),
+            act(NEXT, 2, server(Dialogue::advance), null),
+            at(NEXT, 60, "5c-abilities"),
+            act(NEXT, 2, server(p -> Dialogue.choose(p, 0)), null),
+            at(NEXT, 50, "5d-teleport-me"),
+            act(NEXT, 2, server(Dialogue::finish), null),
+            act(() -> beat(Beat.REACH), 4, stand(BY_TED, TED, CameraType.FIRST_PERSON), null),
+            at(NEXT, 8, "5e-reach-for-ted"),
+            act(NEXT, 2, server(p -> TimeIntroService.reach(p, VisionReachPayload.TED)), null),
+            at(() -> beat(Beat.BURN), 14, "6-hand-burns"),
+            at(() -> beat(Beat.BURN), 14, "6b-thrown-back"),
+            act(() -> beat(Beat.LAST), 4, stand(BY_TED.add(0, 0, -1.5), TED, CameraType.FIRST_PERSON), null),
+            at(NEXT, 30, "6c-its-no-use"),
+            at(NEXT, 100, "6d-find-hiro"),
+            at(() -> beat(Beat.WAVE), 8, "7-the-wave"),
+            at(() -> beat(Beat.BLAST), 2, "7b-the-light"),
+            // Time stops, and everything runs back: the crowd, Peter, Sylar, Ted, and the visitors' own ghosts.
+            at(() -> phase(Phase.STOPPED), 4, "8-time-stops"),
+            act(NEXT, 20, camera(CameraType.THIRD_PERSON_BACK), "8b-held-behind"),
+            act(NEXT, IntroBlast.FREEZE_TICKS - 10, camera(CameraType.THIRD_PERSON_FRONT), "8c-running-back"),
+            // Where the player stood by Ted: their ghost walks back through it.
+            act(NEXT, 12, mc -> TempestCamera.fix(BY_TED.add(5, 2.6, -4), BY_TED.add(0, 1.1, 0)), null),
+            at(NEXT, 4, "8d-ghosts-walk-back"),
+            act(NEXT, 2, mc -> TempestCamera.fix(null, null), null),
+            act(NEXT, 20, camera(CameraType.FIRST_PERSON), "8e-running-back-ahead"),
+            at(NEXT, 40, "8f-nearly-back"),
+            // The beginning: Sylar with his hand on Ted's shoulder.
+            at(() -> phase(Phase.BEGINNING), 12, "9-before-any-of-it"),
+            act(NEXT, 2, mc -> TempestCamera.fix(IntroBlast.CENTER.add(4.5, 2.4, -3.5), IntroBlast.CENTER.add(0.4, 1.4, 0)), null),
+            at(NEXT, 4, "9b-sylars-hand-on-ted"),
+            act(NEXT, 2, mc -> TempestCamera.fix(null, null), null),
+            act(NEXT, 2, mc -> {
+                StoryActorEntity sylar = TimeIntroService.actor(StoryActorEntity.Role.SYLAR);
+                if (sylar != null) stand(street(sylar.getX(), sylar.getZ() - 8), sylar.position().add(0, 1.4, 0), CameraType.FIRST_PERSON).accept(mc);
+            }, null),
+            act(() -> phase(Phase.PUSH), 8, camera(CameraType.THIRD_PERSON_FRONT), "9c-thrown-off"));
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -87,7 +159,7 @@ public final class TimeIntroPreview {
         ticks++;
         if (!started && ticks > 40 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
-            mc.options.hideGui = false; // captions and the instruction line are part of what is checked
+            mc.options.hideGui = false; // the prompt, the captions and the instruction line are part of what is checked
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(12);
             var rules = new GameRules();
@@ -111,35 +183,36 @@ public final class TimeIntroPreview {
             onServer(mc, p -> PlayerAbilityService.grantAbility(p, ModAbilities.TIME_MANIPULATION_ID));
         }
         if (!granted) return;
-        int scene = TimeIntroService.sceneTicks();
-        if (shot != null && scene >= shotAt) { pending = shot; shot = null; }
-        if (scene < 0 && step > 0) {
-            if (!home) { home = true; homeTicks = 0; mc.options.setCameraType(CameraType.FIRST_PERSON); System.out.println("INTRO_HOME"); }
-            if (++homeTicks == 30) pending = "intro-14-home.png";
-            if (homeTicks > 50) PreviewQuiet.quit();
+        if (worldTicks > LIMIT) {
+            PreviewQuiet.report("FAIL vision preview stalled at step " + step + " (phase " + TimeIntroService.phase() + ", beat "
+                    + TimeIntroService.beat() + ")");
+            PreviewQuiet.quit();
             return;
         }
-        if (step >= STEPS.length || scene < 0) return;
-        Object[] s = STEPS[step];
-        if (scene < (int) s[0]) return;
+        if (shot != null) {
+            if (worldTicks >= shotAt) { pending = shot; shot = null; }
+            return;
+        }
+        if (!TimeIntroService.sceneRunning() && step > 0) {
+            if (!home) { home = true; homeTicks = 0; mc.options.setCameraType(CameraType.FIRST_PERSON); System.out.println("INTRO_HOME"); }
+            if (step < STEPS.size()) PreviewQuiet.report("FAIL vision ended before step " + step + " of " + STEPS.size());
+            if (++homeTicks == 30) pending = "vision-10-home.png";
+            if (homeTicks > 50) PreviewQuiet.quit();
+            step = STEPS.size();
+            return;
+        }
+        if (step >= STEPS.size()) return;
+        Step s = STEPS.get(step);
+        if (stepAt < 0) {
+            if (!s.ready().getAsBoolean()) return;
+            stepAt = worldTicks;
+        }
+        if (worldTicks - stepAt < s.delay()) return;
+        if (s.act() != null) s.act().accept(mc);
+        if (s.shot() != null) { shotAt = worldTicks + 3; shot = "vision-" + s.shot() + ".png"; }
         step++;
-        if (s[1] != null) {
-            double x = (double) s[1], z = (double) s[2];
-            float yaw = (float) s[3], pitch = (float) s[4];
-            onServer(mc, p -> {
-                p.teleportTo(p.serverLevel(), x, 64, z, yaw, pitch);
-            });
-        } else if (s[4] != null) {
-            float pitch = (float) s[4];
-            onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), p.getYRot(), pitch));
-        }
-        if (s.length > 6 && s[6] != null) mc.options.setCameraType((CameraType) s[6]);
-        if (s.length > 7) {
-            if (s[7] instanceof Vec3[] v) com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(v[0], v[1]);
-            else com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
-        }
-        if (s[5] != null) { shotAt = scene + 3; shot = "intro-" + s[5] + ".png"; }
-        System.out.println("INTRO_STEP " + step + " at scene " + scene);
+        stepAt = -1;
+        System.out.println("VISION_STEP " + step + " phase " + TimeIntroService.phase() + " beat " + TimeIntroService.beat());
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
@@ -148,7 +221,7 @@ public final class TimeIntroPreview {
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             Path out = mc.gameDirectory.toPath().resolve("screenshots").resolve(pending);
             Files.createDirectories(out.getParent()); image.writeToFile(out);
-            System.out.println("INTRO_CAPTURE " + pending + " fps=" + mc.getFps() + " " + mc.getSoundManager().getDebugString());
+            System.out.println("INTRO_CAPTURE " + pending + " fps=" + mc.getFps());
         } catch (Exception ex) { throw new RuntimeException(ex); }
         pending = null;
     }

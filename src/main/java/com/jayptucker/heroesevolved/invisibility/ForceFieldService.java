@@ -139,6 +139,8 @@ public final class ForceFieldService {
         Guard guard; boolean worn;
         /** When it began holding someone about to blow, or -1. */
         long reactorFrom = -1;
+        /** An awakening's shield: it bursts outward when it ends, throwing back whatever was on them. */
+        boolean burst;
         final Set<Integer> rolledOver = new HashSet<>();
         Bubble(ServerPlayer owner, LivingEntity target, boolean shelter, long began, long until) {
             this.owner = owner; this.target = target; this.level = (ServerLevel) target.level(); this.shelter = shelter;
@@ -514,6 +516,47 @@ public final class ForceFieldService {
         show(p, Piece.FORCE_BUBBLE, ForceGeometry.bubbleCentre(t), ForceGeometry.bubbleCentre(t), (float) ForceGeometry.bubbleRadius(t), t, true);
         if (old == null) sound((ServerLevel) t.level(), t.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 1.6F);
     }
+    /** What an awakening's shield takes before anything gets through: all of it, for its ten seconds. */
+    static final float AWAKEN_GUARD = 100_000;
+    /** How far an awakening's shield throws things when it bursts, and what it does to them. */
+    public static final double AWAKEN_BURST = 6;
+    public static final float AWAKEN_BURST_DAMAGE = 3;
+
+    /**
+     * Invisibility's awakening for an ally (December 2026): a shelter projected round them that nothing gets through for
+     * {@code ticks}, and that bursts outward when it ends, throwing whatever was on them back.
+     */
+    public static void awakenShield(ServerPlayer p, LivingEntity t, int ticks) {
+        Bubble b = new Bubble(p, t, true, now(p), now(p) + ticks);
+        b.guard = new Guard(AWAKEN_GUARD);
+        b.burst = true;
+        BUBBLES.put(t.getUUID(), b);
+        showShelter(b);
+        sound(p.serverLevel(), t.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2F, 1.1F);
+        sound(p.serverLevel(), t.position(), SoundEvents.BEACON_ACTIVATE, .7F, 1.4F);
+    }
+
+    /** Whether {@code t} is inside an awakening's shield now (for tests). */
+    public static boolean awakenShielded(LivingEntity t) {
+        Bubble b = BUBBLES.get(t.getUUID());
+        return b != null && b.burst;
+    }
+
+    /** An awakening's shield ends: it bursts, and everything on the one inside is thrown back. */
+    private static void burst(Bubble b) {
+        Vec3 c = ForceGeometry.bubbleCentre(b.target);
+        for (LivingEntity threat : com.jayptucker.heroesevolved.intro.Danger.threats(b.owner, b.target, AWAKEN_BURST)) {
+            Vec3 away = threat.position().subtract(b.target.position()).multiply(1, 0, 1);
+            away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
+            threat.invulnerableTime = 0;
+            threat.hurt(b.owner.damageSources().indirectMagic(b.owner, b.owner), AWAKEN_BURST_DAMAGE);
+            threat.setDeltaMovement(away.scale(1.5).add(0, .5, 0));
+            threat.hurtMarked = true;
+        }
+        show(b.owner, Piece.FORCE_RIPPLE, c, c.add(0, 1, 0), (float) AWAKEN_BURST, b.target, false);
+        sound(b.level, c, SoundEvents.WIND_CHARGE_BURST.value(), 1.4F, .8F);
+    }
+
     private static void shelter(ServerPlayer p, LivingEntity t, int ticks) {
         Bubble old = BUBBLES.get(t.getUUID());
         if (old != null && !old.shelter) return;
@@ -588,7 +631,11 @@ public final class ForceFieldService {
             Vec3 centre = ForceGeometry.bubbleCentre(t);
             double radius = ForceGeometry.bubbleRadius(t);
             if (b.shelter) {
-                if (time >= b.until) { endBubble(b, false); continue; }
+                if (time >= b.until) {
+                    if (b.burst) burst(b);
+                    endBubble(b, b.burst);
+                    continue;
+                }
                 // Each shot stopped wears the shell; the one that breaks it goes on through.
                 for (Projectile shot : b.level.getEntitiesOfClass(Projectile.class, t.getBoundingBox().inflate(radius + 1.2),
                         s -> hostileShot(b.owner, s) && s.position().distanceTo(centre) < radius + 1.2)) {

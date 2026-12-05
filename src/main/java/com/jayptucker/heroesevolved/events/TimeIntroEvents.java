@@ -52,6 +52,9 @@ public final class TimeIntroEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void damage(LivingIncomingDamageEvent event) {
+        // The vision's one hurt gets through: a hand reached into Ted's heat (never past a few hearts; see TimeIntroService).
+        if (event.getEntity() instanceof ServerPlayer player && TimeIntroService.burning(player)
+                && event.getSource().is(com.jayptucker.heroesevolved.hazard.HazardDamage.MELTDOWN)) return;
         if (event.getEntity() instanceof ServerPlayer player && (TimeIntroService.isVisiting(player)
                 || com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player) || com.jayptucker.heroesevolved.story.prologue.PrologueService.isWaiting(player))) event.setCanceled(true);
     }

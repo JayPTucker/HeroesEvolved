@@ -58,6 +58,8 @@ final class EarthArt {
             case EARTH_SLAB -> slab(c, a, t);
             case EARTH_SPIKES -> spikes(c, a, t);
             case EARTH_SLIDE -> slide(c, a, t);
+            case EARTH_AWAKEN -> awaken(c, a, t);
+            case EARTH_AWAKEN_SHELL -> shell(c, a, t);
             default -> { }
         }
     }
@@ -625,6 +627,115 @@ final class EarthArt {
             chunk(c, p, .13F, i + t * .3F, .6F, 0, rock, (1 - go * .6F) * f, a.seed() + i);
         }
         dust(c, feet.add(dir.scale(.3)).add(0, .2, 0), .3F + .2F * go, .45F * f, a.seed() & 7);
+    }
+
+    // ------------------------------------------------------------------
+    // The awakening (December 2026)
+    // ------------------------------------------------------------------
+
+    /**
+     * Alone: the ground tears up round the bender. Each rock leaves a dark divot and cracks where it lay, rises with dust
+     * off it to hover in a ring held by a jade seam on the ground, and at {@code AWAKEN_THROW} all of them fly out at
+     * once on {@link EarthGeometry#awakenRock} (dust tearing off their backs, a shock ring running out under them) and
+     * break apart at the edge of the reach.
+     */
+    private static void awaken(Canvas c, Active a, float t) {
+        Vec3 feet = a.origin();
+        Rock rock = rock(c, a.seed());
+        float life = a.piece().ticks, f = fade(t, life, 0, 6), reach = a.scale();
+        int n = EarthGeometry.AWAKEN_ROCKS, rise = EarthGeometry.AWAKEN_RISE, thrown = EarthGeometry.AWAKEN_THROW,
+                fly = EarthGeometry.AWAKEN_FLY;
+        float held = 1 - smooth(thrown, thrown + 3, t);
+        // The bender's will in the ground: cracks from the feet, a jade ring under the hovering rocks.
+        for (int i = 0; i < 8; i++)
+            crack(c, feet, i * Mth.TWO_PI / 8 + hash(a.seed(), i), 2.6F * smooth(0, 6, t), a.seed() + i, .8F * held, f);
+        seam(c, feet.add(0, .05, 0), UP, (float) EarthGeometry.AWAKEN_RING, .05F, 0, Mth.TWO_PI * smooth(0, rise, t), .8F * held);
+        if (t >= thrown) {
+            // The throw: a shock ring runs out under the rocks to the edge of the reach.
+            float k = smooth(thrown, thrown + fly + 2, t);
+            float out = (float) EarthGeometry.AWAKEN_RING + (reach - (float) EarthGeometry.AWAKEN_RING) * k;
+            seam(c, feet.add(0, .06, 0), UP, out, .09F * (1 - .6F * k), 0, Mth.TWO_PI, 1 - k);
+            if (c.glow() && t < thrown + 3) c.glow(feet.add(0, 1.2, 0), 2.2F, JADE_PALE, .5F * (1 - (t - thrown) / 3));
+            dust(c, feet.add(0, .2, 0), 1.2F + out * .35F, .45F * (1 - k), a.seed() & 7);
+        }
+        for (int i = 0; i < n; i++) {
+            double g = (i + .35 * EarthGeometry.jitter(i, 1)) * Math.PI * 2 / n, from = EarthGeometry.awakenTear(i);
+            Vec3 bed = feet.add(Math.cos(g) * from, 0, Math.sin(g) * from);
+            // Where it tore up: a dark hollow, cracks and chips, dust lifting.
+            if (c.soft()) c.disc(bed.add(0, .03, 0), UP, .55F * smooth(0, 3, t), CRACK, .75F * f, .1F * f);
+            for (int k = 0; k < 3; k++) crack(c, bed, (float) g + (k - 1) * 1.1F + hash(a.seed(), i * 3 + k), .7F * smooth(0, 3, t), a.seed() + i * 5 + k, 0, f);
+            if (t < rise) dust(c, bed.add(0, .3 + .05 * t, 0), .45F + .04F * t, .5F * (1 - t / rise), (a.seed() + i) & 7);
+            float end = thrown + fly, gone = 1 - smooth(end, end + 3, t);
+            Vec3 at = EarthGeometry.awakenRock(feet, i, t);
+            float size = .48F + .14F * (float) EarthGeometry.jitter(i, 4), spin = t < thrown ? t * .04F : t * .25F;
+            chunk(c, at, size, (float) -g + spin, spin * .6F * (hash(a.seed(), i + 30) - .5F) * 2, .2F * hash(a.seed(), i + 40), rock, gone, a.seed() + i);
+            if (t >= thrown && t < end + 2) {
+                Vec3 back = feet.add(at.subtract(feet).multiply(1, 0, 1).normalize().scale(-.8)).subtract(feet);
+                dust(c, at.add(back), .35F + .1F * (t - thrown), .4F * gone, (a.seed() + i + 2) & 7);
+            }
+            // At the edge it breaks apart.
+            if (t >= end) burst(c, EarthGeometry.awakenRock(feet, i, end), at.subtract(feet).multiply(1, 0, 1).add(0, .6, 0),
+                    minimal() ? 2 : 4, .14F, .12F, t - end, life - end, rock, a.seed() + i * 7);
+        }
+    }
+
+    /**
+     * For an ally: a shell of rock plates rises out of the ground round them row by row and closes over their head, holds
+     * with a jade seam round its foot, shakes and leaks jade light through its seams for the last {@code SHELL_WARN}
+     * ticks, then bursts outward, its plates thrown off and breaking, a shock ring running out to {@code SHELL_BURST}.
+     */
+    private static void shell(Canvas c, Active a, float t) {
+        Entity body = a.bound(c);
+        Vec3 feet = body != null ? body.getPosition(c.partial) : a.origin();
+        Rock rock = rock(c, a.seed());
+        float r = a.scale(), h = r * 1.3F;
+        int close = EarthGeometry.SHELL_CLOSE, hold = EarthGeometry.SHELL_TICKS, warn = EarthGeometry.SHELL_WARN;
+        float age = t - hold, life = a.piece().ticks - hold;
+        float tremble = smooth(hold - warn, hold, t) * (age < 0 ? 1 : 0);
+        int rows = 4;
+        for (int row = 0; row <= rows; row++) {
+            double lat = row * Math.PI / 2 / rows, ring = row == rows ? 0 : r * Math.cos(lat), y = .25 + h * Math.sin(lat);
+            int per = row == rows ? 1 : Math.max(3, Math.round((float) (Math.PI * 2 * ring / (minimal() ? 1.3 : .9))));
+            float up = smooth(row * 1.5F, row * 1.5F + close - 2, t);
+            for (int i = 0; i < per; i++) {
+                int seed = row * 37 + i;
+                double g = (i + row * .5) * Math.PI * 2 / per;
+                Vec3 out = new Vec3(Math.cos(g), 0, Math.sin(g));
+                // Rising out of the ground from a little wider, sliding in to its place.
+                Vec3 at = feet.add(out.scale(ring + (1 - up) * .6)).add(0, y * up - (1 - up) * 1.2, 0);
+                float scale = 1;
+                if (tremble > 0) at = at.add((hash(seed, (int) t) - .5) * .12 * tremble, 0, (hash(seed + 5, (int) t) - .5) * .12 * tremble);
+                if (age >= 0) {
+                    // Thrown off and falling, breaking.
+                    Vec3 away = row == rows ? UP : out.add(0, .35 + .3 * Math.sin(lat), 0).normalize();
+                    float sp = .45F + .2F * hash(seed, 3);
+                    at = at.add(away.scale(sp * age)).add(0, -.035 * age * age, 0);
+                    scale = 1 - smooth(life * .45F, life, age);
+                }
+                chunk(c, at, .55F - row * .05F, (float) -g + (age > 0 ? age * .3F : 0), (float) lat, age > 0 ? age * .2F * (hash(seed, 9) - .5F) : 0,
+                        rock, scale, a.seed() + seed);
+            }
+        }
+        if (t < close + 6) for (int i = 0; i < 6; i++) {
+            double g = i * Math.PI / 3 + .3;
+            dust(c, feet.add(Math.cos(g) * r, .3, Math.sin(g) * r), .8F, .5F * (1 - t / (close + 6)), i);
+        }
+        if (age < 0) {
+            seam(c, feet.add(0, .05, 0), UP, r + .15F, .05F, 0, Mth.TWO_PI, .6F * smooth(0, close, t));
+            // The warning: jade light leaking through the seams, brighter until it bursts.
+            if (c.glow() && tremble > 0) {
+                c.glow(feet.add(0, h * .5 + .3, 0), r * 1.4F, JADE, .45F * tremble);
+                for (int k = 0; k < 4; k++) seam(c, feet.add(0, .25 + h * (k + .5) / 4.5, 0), UP, r * (float) Math.cos(k * Math.PI / 9) + .05F,
+                        .03F, 0, Mth.TWO_PI, .8F * tremble);
+            }
+            return;
+        }
+        float k = smooth(0, 8, age), f = fade(age, life, 0, 6);
+        float reach = r + ((float) EarthGeometry.SHELL_BURST - r) * k;
+        seam(c, feet.add(0, .06, 0), UP, reach, .09F * (1 - .6F * k), 0, Mth.TWO_PI, 1 - k);
+        if (c.glow() && age < 3) c.glow(feet.add(0, h * .5, 0), r * 2.2F, JADE_PALE, .7F * (1 - age / 3));
+        dust(c, feet.add(0, h * .45, 0), r + age * .25F, .6F * f * (1 - smooth(4, 14, age)), a.seed() & 7);
+        for (int i = 0; i < 8; i++) crack(c, feet, i * Mth.TWO_PI / 8 + hash(a.seed(), i), (r + 1.4F) * smooth(0, 4, age), a.seed() + i, .6F * (1 - k), f);
     }
 
     // ------------------------------------------------------------------

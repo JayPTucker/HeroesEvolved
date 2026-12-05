@@ -151,7 +151,10 @@ Every move is drawn in 3D on every nearby client (`client/effects/setpiece/Radia
 ## Awakening and stress
 
 The first unlocked acquisition of the power starts a thirty-second uncontrolled
-charge. Ability inputs and direct attempts to vent or calm down cannot stop it.
+charge. It wakes only to save its owner, never for an ally (anything attacking a
+friend within eight blocks of them is burned all the same, 3 every half second and
+a dose). Its last three seconds are seen from far off, and the view cuts to black
+at the flash. Ability inputs and direct attempts to vent or calm down cannot stop it.
 Damage and death protection last through the intro's recovery. The buildup uses
 the same reactor light, rising pose, sound, shock waves, lethal radiation field
 and crumbling ground as pressing V for Critical Mass, including its suit protection

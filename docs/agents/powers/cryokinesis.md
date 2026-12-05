@@ -31,6 +31,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   fling crossed the view as a sliver at the edges for a frame even with its height eased; the hands now stay at
   `height` −1.05, pitch −65 the whole way out and only spread.
 
+## The awakening's dome and the camera (December 2026)
+
+- **Fog is measured from the view, not the body.** `BlizzardFog` thickens by how deep the camera is in a storm
+  (`Camera.getPosition`), so a cinematic camera outside the awakening's 24-block cold dome sees the dome, not a white wall
+  eight blocks deep round an owner standing in its eye. The awakening's release shot pulls out to
+  `ColdDomeService.AWAKENING_RADIUS` for the same reason (`PowerIntroService.reach`).
+
 ## Reusable patterns from terrain freezing
 
 Cold hits freeze the terrain they land on (`cryo/TerrainFrost`, art in `CryoArt.terrainFrost`): Ice Blast, Crystal

@@ -273,7 +273,13 @@ What it paid to learn:
     `PrologueService.age()` (the clash is at `LastDayFight.CLASH`, 574 ticks into the light). Anything filmed
     elsewhere afterwards first leaves it with `skip` and `CryoChamberService.release`.
   - *An awakening* needs what the awakening preview has: Normal difficulty, no Resistance, a hurt fighter and the
-    creeper close, or the blast is not a danger and nothing wakes.
+    creeper close, or the blast is not a danger and nothing wakes. Once its release has played, the stand-in is made
+    invulnerable until the next scene heals it (an idle player was beaten to death by the husks a Quake left standing,
+    and a death now fails the run), and every photograph clears chat and toasts first, or the story lines cover half
+    the frame; a shot with any screen open fails (Telepathy's surge once left its menu over every later scene). The
+    ally's wolf sits: a tamed wolf 14 blocks from its owner teleports to them at once, and every ally scene once
+    had the wolf beside the owner and its attackers off the frame. Moments after the view has come home (a shell's
+    burst, a shield's) are shot from beside the ally with `TempestCamera.fix`, then the view is put back.
   - *No bare TaCZ rounds:* a bullet made without a gun has no start point, and `EntityKineticBullet.getDamage` crashed
     the server when one hit after Still World ended. *Mob griefing is off* in the trailer world, so fireballs, creepers
     and the Wither leave the next shot's ground alone.
@@ -359,7 +365,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
 | `amp-preview.init.gradle` | Power Amplification: Supercharge, Overcharges, the tree, the HUD ring | `-Ponly=boost` (the twenty boosted powers) |
-| `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, Superspeed's awakening photographed from first person (woke, charge, run, gust, home) | `-Ponly=cryokinesis,quake`, `-Psound`, `-Pphotos` |
+| `awakening-preview.init.gradle` | every power's awakening and every danger, live; with `-Pphotos`, every awakening photographed on its own beats (charge, release, then each power's moments: rocks, shell, crater, breach, wave, chain, an empath's copy), checking the view is outside the owner | `-Ponly=cryokinesis,quake`, `-Psound`, `-Pphotos` |
 | `cryo-preview.init.gradle`, `cryo-skills-preview.init.gradle` | Cryokinesis ice, skating, the six skills; the reworked Glacier Ride from the side (push-off, tuck, gauge, a ram, the leap and its landing, the launch: `cryo-21` to `cryo-29`) | `-PcryoFrom=1185` skips to the Glacier Ride scenes (about a minute) |
 | `terrain-frost-preview.init.gradle` | Ice Blast freezing stone, obsidian, water and lava | |
 | `earth-preview.init.gradle` | Geokinesis's earthbending: Earth Stamp's warning, jolt and slabs (`00` to `00c`) and the body after it, every key, Tiger and Crane, the tree, the classes, Rock Clap, first person, the Root ring | |

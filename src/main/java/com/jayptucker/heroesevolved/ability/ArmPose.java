@@ -11,8 +11,6 @@ public enum ArmPose {
     TWO_HANDS,
     /** Both arms out and trembling with the strain of a sustained power. */
     /** Both arms raised overhead. */
-    /** Both arms spread out to the sides, palms down. */
-    ARMS_WIDE,
     /** The main hand pressed to the temple in concentration. */
     /** Shapeshifting's awakening (shapeshift/ShapeMotion): curled round a hand at the temple until the change takes,
      *  then unrolled through the new shape (it was the shared TEMPLE). */

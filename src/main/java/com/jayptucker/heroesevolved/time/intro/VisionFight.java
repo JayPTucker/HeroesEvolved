@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.time.intro;
 
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
-import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
@@ -25,51 +24,58 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
- * Ground zero in the Time vision, as the visitors watch it from the vantage: Peter Petrelli and Sylar fighting in the sky
- * over Kirby Plaza ({@link SkyFight#VISION}), Peter hurling Sylar into the tower west of the plaza (a real crater, put
- * back when the fireball covers it), diving to Ted Sprague and trying to talk him down, and then the twist: the time
- * traveler whose power this vision is (a double of that player, with their skin and their name over their head) folds
- * in beside Peter and takes him away the instant before the light falls. The powers' own effects draw it: Flight's
- * pressure fronts and landings, Elle's lightning, the Watchmaker's telekinetic grip, the Space-Time rings and fold.
+ * Ground zero in the Space-Time vision's second act (December 2026), the real actors on the server: Ted Sprague glowing
+ * in the plaza from the moment the visitors arrive, Peter Petrelli and Sylar fighting in the sky over him
+ * ({@link SkyFight#VISION}), Peter hurling Sylar into the tower west of the plaza (a real crater, put back when the
+ * fireball covers it) and diving in beside Ted; Peter flying off south when a visitor sends him for the man under the
+ * slab by the market (the Last Day's Guynorman, closing the loop); Ted's last wave throwing everyone back before he
+ * goes off; and once it has all run back, the moment before any of it: Sylar's hand on Ted, and the push that throws the
+ * visitors out of the past. Who talks and when is {@link TimeIntroService}'s (the lines are {@link VisionTalks}).
  */
 final class VisionFight {
     private static final SkyFight.Script S = SkyFight.VISION;
-    /** When the traveler arrives, takes hold of Peter, and the two of them are gone. */
-    static final int TRAVELER_ARRIVES = 588, TRAVELER_TAKES = 612, TRAVELER_GONE = 620;
+    /** Ticks from Peter taking off to being gone over the rooftops toward the market. */
+    static final int PETER_FLIES = 36;
+    /** Ted's wave: from leaving him to the light, in ticks. */
+    static final int WAVE_LEAD = 30;
+    /** How far Ted's wave reaches, and how hard it throws whoever it reaches (blocks a tick, and up). */
+    static final double WAVE_REACH = 26, WAVE_THROW = 1.7, WAVE_LIFT = 0.55;
+    /** Where Sylar stands at the beginning: at Ted's right shoulder, his palm laid on it. */
+    static final Vec3 SYLAR_BESIDE = IntroBlast.CENTER.add(0.78, 0, 0.12);
+    /** How hard Sylar's push throws a visitor (blocks a tick, and up). */
+    static final double PUSH_THROW = 2.3, PUSH_LIFT = 0.75;
 
     private final ServerLevel city;
     private final String tag;
     private final Supplier<List<ServerPlayer>> viewers;
-    private final BiConsumer<StoryActorEntity, String> say;
-    /** Who the traveler is: the player whose power the vision is (or, if they've gone, someone still watching). */
-    private final Supplier<ServerPlayer> traveler;
-    private StoryActorEntity peter, sylar, ted, double_;
+    private StoryActorEntity peter, sylar, ted;
     private final Vec3 impact;
     private BlockPos craterMin, craterMax;
+    /** The act's tick Peter took off for the market, or -1. */
+    private int peterGoing = -1;
+    private Vec3 peterFrom;
+    /** Whether Sylar has gone into the tower and Peter come down: once the clock passes them, even if it skipped them. */
+    private boolean crashed, down;
 
-    private VisionFight(ServerLevel city, String tag, Supplier<List<ServerPlayer>> viewers, BiConsumer<StoryActorEntity, String> say,
-                        Supplier<ServerPlayer> traveler) {
+    private VisionFight(ServerLevel city, String tag, Supplier<List<ServerPlayer>> viewers) {
         this.city = city;
         this.tag = tag;
         this.viewers = viewers;
-        this.say = say;
-        this.traveler = traveler;
         this.impact = findImpact(city);
-        ted = StoryActorEntity.spawn(city, Role.TED, IntroBlast.CENTER, 0, tag);
-        if (ted != null) ted.pose(Pose.KNEEL);
+        // Facing up the avenue, toward where the visitors come from, already burning.
+        ted = StoryActorEntity.spawn(city, Role.TED, IntroBlast.CENTER, 180, tag);
+        if (ted != null) ted.pose(Pose.GLOW);
         Vec3[] at = SkyFight.at(S, 0, impact);
         peter = StoryActorEntity.spawn(city, Role.PETER, at[0], 90, tag);
         sylar = StoryActorEntity.spawn(city, Role.SYLAR, at[1], 270, tag);
         for (StoryActorEntity flyer : new StoryActorEntity[] {peter, sylar}) if (flyer != null) { flyer.glide(flyer.position(), null); flyer.pose(Pose.HOVER); }
     }
 
-    static VisionFight start(ServerLevel city, String tag, Supplier<List<ServerPlayer>> viewers, BiConsumer<StoryActorEntity, String> say,
-                             Supplier<ServerPlayer> traveler) {
-        return new VisionFight(city, tag, viewers, say, traveler);
+    static VisionFight start(ServerLevel city, String tag, Supplier<List<ServerPlayer>> viewers) {
+        return new VisionFight(city, tag, viewers);
     }
 
     /**
@@ -85,8 +91,16 @@ final class VisionFight {
     }
 
     Vec3 impact() { return impact; }
+    StoryActorEntity peter() { return peter; }
+    StoryActorEntity ted() { return ted; }
+    StoryActorEntity sylar() { return sylar; }
 
+    /** Whether Peter is down beside Ted, at the act's tick {@code t} (and hasn't gone yet). */
+    boolean landed(int t) { return peter != null && peterGoing < 0 && t > S.landAt(); }
+
+    /** The act's tick {@code t}: the sky fight, the landing, and Peter's flight south once he goes. */
     void tick(int t) {
+        if (peterGoing >= 0) { flyOff(t - peterGoing); return; }
         if (t <= S.landAt()) fly(t);
         for (int k = 0; k < S.passes(); k++) {
             if (t == S.clashAt(k)) clash(k);
@@ -100,17 +114,19 @@ final class VisionFight {
             SetPiecePayload.send(city, Piece.FLIGHT_SKYBURST, from, from.add(impact.subtract(from).normalize()), 5, null);
             city.playSound(null, sylar.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 4, 0.6F);
         }
-        if (t == S.impactAt()) crash();
-        if (t == S.landAt() && peter != null) {
+        if (t >= S.impactAt() && !crashed) { crashed = true; crash(); }
+        if (t >= S.landAt() && !down && peter != null) {
+            down = true;
             peter.land();
             peter.teleportTo(SkyFight.LANDING.x, SkyFight.LANDING.y, SkyFight.LANDING.z);
             peter.pose(Pose.IDLE);
+            if (ted != null) peter.face(ted.getEyePosition());
             SetPiecePayload.send(city, Piece.FLIGHT_IMPACT, SkyFight.LANDING, SkyFight.LANDING.add(0, 1, 0), 1.8F, null);
             city.playSound(null, BlockPos.containing(SkyFight.LANDING), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.5F, 1.5F);
             shake(0.1F, 16);
         }
-        if (ted != null && t == TimeIntroService.GLOW_TICK) ted.pose(Pose.GLOW);
-        talk(t);
+        // On the ground he keeps Ted in sight, his hands out to him, until someone talks to him.
+        if (landed(t) && t % 20 == 0 && ted != null && peter.pose() == Pose.IDLE) peter.face(ted.getEyePosition());
     }
 
     private void fly(int t) {
@@ -137,7 +153,7 @@ final class VisionFight {
         };
     }
 
-    /** Pass {@code k} meets: Peter's fist and Elle's lightning, or Sylar's grip from across the sky. */
+    /** Pass {@code k} meets: Peter's fist and a bolt of borrowed lightning, or Sylar's grip from across the sky. */
     private void clash(int k) {
         if (peter == null || sylar == null) return;
         Vec3 p = peter.position().add(0, 1.1, 0), q = sylar.position().add(0, 1.1, 0), mid = p.add(q).scale(0.5);
@@ -180,64 +196,98 @@ final class VisionFight {
         shake(0.18F, 24);
     }
 
-    /** On the ground beside Ted: Peter talks to him until the traveler comes for him. */
-    private void talk(int t) {
-        if (peter != null && ted != null && t > S.landAt() && t < TRAVELER_ARRIVES && t % 20 == 0) peter.face(ted.getEyePosition());
-        switch (t) {
-            case 282 -> { if (peter != null) { peter.pose(Pose.REACH); speak(peter, "Ted! Ted, look at me!"); } }
-            case 322 -> speak(ted, "Stay back! I can't hold it!");
-            case 368 -> speak(peter, "Breathe. You can control this. I've held it before.");
-            case 418 -> speak(ted, "It's burning... everything's burning!");
-            case 466 -> speak(peter, "I'm not leaving you. We do this together.");
-            case 516 -> speak(ted, "Peter, it's too much. Run!");
-            case 562 -> speak(peter, "I've got you. Hold on to me!");
-            case TRAVELER_ARRIVES -> travelerArrives();
-            case TRAVELER_ARRIVES + 3 -> speak(double_, "Peter! It's too late. Come with me!");
-            case TRAVELER_ARRIVES + 10 -> {
-                if (peter != null && double_ != null) peter.face(double_.getEyePosition());
-                speak(peter, "Who... who are you?");
-            }
-            case TRAVELER_ARRIVES + 18 -> speak(double_, "Someone who's already seen how this ends.");
-            case TRAVELER_TAKES -> {
-                if (double_ != null) double_.pose(Pose.REACH);
-                speak(peter, "No! Ted-");
-            }
-            case TRAVELER_GONE -> travelerGone();
-            case TRAVELER_GONE + 8 -> speak(ted, "I'm sorry...");
-            default -> { }
+    /**
+     * Peter goes for the man under the slab: up off the road in a burst of air and away south over the rooftops toward
+     * the market, gone in {@link #PETER_FLIES} ticks (the Last Day's rescue is where he was going).
+     */
+    void peterGoes(int t) {
+        if (peter == null || peterGoing >= 0) return;
+        peterGoing = t;
+        peterFrom = peter.position();
+        peter.pose(Pose.FLY);
+        SetPiecePayload.send(city, Piece.FLIGHT_SKYBURST, peterFrom.add(0, 0.4, 0), peterFrom.add(0, -1, 0), 3, null);
+        city.playSound(null, BlockPos.containing(peterFrom), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 2.5F, 0.8F);
+        shake(0.06F, 10);
+    }
+
+    /** Peter's flight south, {@code u} ticks after he took off: climbing out over the avenue, then gone. */
+    private void flyOff(int u) {
+        if (peter == null) return;
+        if (u >= PETER_FLIES) { peter.discard(); peter = null; return; }
+        double k = u / (double) PETER_FLIES;
+        Vec3 at = peterFrom.add(0, 30 * (1 - (1 - k) * (1 - k)), 6 + 140 * k * k);
+        peter.glide(at, at.add(0, 0, 4));
+    }
+
+    /**
+     * Ted can't hold it: thrown up open in the light, a ring of heat bursts out of him across the plaza, and everyone it
+     * reaches is thrown back off their feet. He goes off {@link #WAVE_LEAD} ticks later.
+     */
+    void wave(List<ServerPlayer> visitors) {
+        if (ted == null) return;
+        ted.pose(Pose.SURGE);
+        Vec3 feet = ted.position();
+        SetPiecePayload.send(city, Piece.RAD_SHOCK, feet.add(0, 0.2, 0), feet.add(0, 3, 0), (float) WAVE_REACH, null);
+        SetPiecePayload.send(city, Piece.RAD_PULSE, feet.add(0, 1.2, 0), feet.add(0, 2.4, 0), 4, null);
+        city.playSound(null, BlockPos.containing(feet), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 4, 0.6F);
+        city.playSound(null, BlockPos.containing(feet), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3, 0.5F);
+        for (ServerPlayer p : visitors) {
+            if (p.level() != city || p.distanceToSqr(feet) > WAVE_REACH * WAVE_REACH) continue;
+            throwFrom(p, feet, WAVE_THROW, WAVE_LIFT);
+        }
+        shake(0.3F, 30);
+    }
+
+    /** Throws {@code p} away from {@code from}, flat along the ground and up off it, and tells their client. */
+    static void throwFrom(ServerPlayer p, Vec3 from, double speed, double lift) {
+        Vec3 away = p.position().subtract(from).multiply(1, 0, 1);
+        away = away.lengthSqr() < 1e-4 ? new Vec3(0, 0, -1) : away.normalize();
+        p.setDeltaMovement(away.scale(speed).add(0, lift, 0));
+        p.hurtMarked = true;
+        p.fallDistance = 0;
+        if (p.connection != null) p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
+    }
+
+    /**
+     * It has all run back to before anyone came: Peter not here yet, and Ted on his feet in the plaza, dazed, not yet
+     * burning, with Sylar beside him and a hand on his shoulder. He brought him here.
+     */
+    void beginning() {
+        if (peter != null) { peter.discard(); peter = null; }
+        if (sylar != null) sylar.discard();
+        if (ted == null) ted = StoryActorEntity.spawn(city, Role.TED, IntroBlast.CENTER, 180, tag);
+        if (ted != null) {
+            ted.land();
+            ted.place(IntroBlast.CENTER, 180);
+            ted.pose(Pose.IDLE);
+        }
+        sylar = StoryActorEntity.spawn(city, Role.SYLAR, SYLAR_BESIDE, 90, tag);
+        if (sylar != null) {
+            sylar.pose(Pose.HAND_ON_GLASS);
+            if (ted != null) sylar.face(ted.getEyePosition().add(0, -0.25, 0));
         }
     }
 
-    /** The twist: the time traveler, from further along than now, folds in beside Peter in their power's violet rings. */
-    private void travelerArrives() {
-        ServerPlayer who = traveler.get();
-        if (peter == null || who == null) return;
-        Vec3 at = SkyFight.LANDING.add(1.5, 0, 1.4);
-        double_ = StoryActorEntity.spawn(city, Role.TRAVELER, at, 0, tag);
-        if (double_ == null) return;
-        double_.doubleOf(who.getUUID(), who.getGameProfile().getName());
-        double_.face(peter.position());
-        SetPiecePayload.send(city, Piece.TIME_SECOND, at, at.add(0, 1, 0), 1, double_);
-        SetPiecePayload.send(city, Piece.TIME_SNAP, at.add(0, 1, 0), at.add(0, 2, 0), 1.6F, null);
-        city.playSound(null, BlockPos.containing(at), ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, 3, 1.1F);
-    }
-
-    /** Space folds shut on the two of them: gone, a heartbeat before the light. */
-    private void travelerGone() {
-        // Without a traveler (nobody left to be one), Peter stays with Ted to the end, as he said he would.
-        if (double_ == null) return;
-        for (StoryActorEntity who : new StoryActorEntity[] {peter, double_}) {
-            if (who == null) continue;
-            Vec3 at = who.position().add(0, 1, 0);
-            SetPiecePayload.send(city, Piece.TIME_SNAP, at, at.add(0, 1, 0), 1.6F, null);
-            who.discard();
+    /**
+     * Time comes back, and Sylar knows they're there: he turns on them, and his power throws every one of them off their
+     * feet and away down the avenue.
+     */
+    void push(List<ServerPlayer> visitors) {
+        if (sylar == null) return;
+        ServerPlayer nearest = null;
+        for (ServerPlayer p : visitors) if (p.level() == city && (nearest == null || p.distanceToSqr(sylar) < nearest.distanceToSqr(sylar))) nearest = p;
+        if (nearest != null) sylar.face(nearest.getEyePosition());
+        sylar.pose(Pose.STRIKE);
+        Vec3 hand = sylar.position().add(0, 1.4, 0);
+        for (ServerPlayer p : visitors) {
+            if (p.level() != city) continue;
+            SetPiecePayload.send(city, Piece.STORY_GRIP, hand, p.getEyePosition(), 0.4F, sylar);
+            throwFrom(p, sylar.position(), PUSH_THROW, PUSH_LIFT);
         }
-        city.playSound(null, BlockPos.containing(SkyFight.LANDING), ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, 3, 0.8F);
-        peter = null;
-        double_ = null;
+        city.playSound(null, sylar.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 4, 0.5F);
+        city.playSound(null, sylar.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.HOSTILE, 4, 0.5F);
+        shake(0.28F, 20);
     }
-
-    private void speak(StoryActorEntity who, String line) { if (who != null) say.accept(who, line); }
 
     private void shake(float strength, int ticks) {
         for (ServerPlayer viewer : viewers.get()) PacketDistributor.sendToPlayer(viewer, new CameraShakePayload(strength, ticks));
@@ -251,8 +301,8 @@ final class VisionFight {
     }
 
     void end() {
-        for (StoryActorEntity who : new StoryActorEntity[] {peter, sylar, ted, double_}) if (who != null) who.discard();
-        peter = sylar = ted = double_ = null;
+        for (StoryActorEntity who : new StoryActorEntity[] {peter, sylar, ted}) if (who != null) who.discard();
+        peter = sylar = ted = null;
         restore();
     }
 }

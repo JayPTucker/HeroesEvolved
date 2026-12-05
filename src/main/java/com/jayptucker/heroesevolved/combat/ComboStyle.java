@@ -120,7 +120,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
 
     @Override
     public int strike(ServerPlayer player) {
-        if (!player.getMainHandItem().isEmpty() || !canFight(player)) return -1;
+        if (!FightingStyles.handsFree(player) || !canFight(player)) return -1;
         long now = now(player);
         Fighter fighter = fighter(player);
         if (now < fighter.readyAt) return 0;

@@ -250,7 +250,7 @@ Wayfinder's signature ability hangs under **Accelerated Force Mastery**, after S
 
 ## Story: The Way Back
 
-The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](the-past.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
+The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](the-past.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. It is played in two acts ([time-manipulation-intro.md](time-manipulation-intro.md)): the Last Day's ending held still, where you walk up to Sylar through a world that blurs the nearer you come and grab his sword with the Finisher key; then thrown back to Ted's side minutes earlier, where you send Peter to save the man under the rubble, try to reach Ted and are burned back, and freeze his blast and run it all back to the beginning, Sylar's hand on Ted's shoulder. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
 
 1. **The Last Day** — stand in Odessa at 6:14 PM and escape the light.
 2. **No One Left Behind** — carry a companion through space or share stopped time by touch.
