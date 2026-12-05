@@ -507,6 +507,12 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   `TIME_SLOW_PULSE` effect every ten ticks (`AbilityEffectRenderer.play`, the amber ring at Between Seconds' 50 blocks
   and the clock under the caster) and its amber `ScreenTintPayload` while the camera is inside, cancelled with a zero
   duration on a cut away, or the cast lingers over a shot outside the field. Copy `LastDayCinematic.slowTime`.
+- **Runners keep to the middle of a road, and nobody's run ends behind a planter.** After the first wave a civilian
+  stood stuck for good in a nook between a planter and a building: the run's target was their own x along the sidewalk
+  (plus a jitter), which can sit inside a planter or a front, so the pathfinder stopped them at the nearest spot.
+  `VisionCrowd.lane(x, i)` sends every street leg down the nearest north-south road's middle, and `unstick` frees a
+  runner who hasn't moved a block and a half in `STUCK` ticks (sideways to that road, then a hop onto it at `STUCK_HOP`),
+  never while they queue at Primatech's door or stair.
 - **Actors have knees.** A vanilla player model's legs are single blocks, so a one-knee kneel read as a lunge from every
   side. `ActorMotion` frames carry `knees(right, left)` (radians the shin folds back) and `StoryActorRenderer` draws a
   folded leg as `Knee`: thigh and shin cut from the skin's own leg (the shin's sides from the lower rows, its sole from the
@@ -568,6 +574,16 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   `LastDayBreach.KNOCKED_DOWN` (forced SLEEPING pose, still) so the view sinks as they slide down the wall, and the pods
   no longer move them into a pod while out (`CryoChamberService.enter` was dropped from `seal`): the user saw the pod
   before "103 years later". `LastDayWave` lets a player up only once (`up`), or it would undo the later knockout.
+- **One blackout from the wall to the pod, held by the client.** The user saw the knockout blur, then the game's
+  screen pop back (standing, hotbar visible), then the teleport, then the view at once. Three causes: the film hides
+  every HUD layer, the screen tints included, so its eye-closing tints never showed; its clock stopping at `LENGTH`
+  gave the camera, hand and HUD back before the server's black arrived; and `ScreenTintOverlay` sits below the hotbar.
+  `LastDayCinematic` now keeps one state from the blow (`out`) to the waking: `darkness` (the blinks, `eyesShut`, then
+  black) and `blur` drawn in `swim` under every layer, all layers hidden but `TITLE` (and `CHAT` once coming to), no
+  hand. `IntroDirector`'s PROLOGUE_END calls `wake`, which now starts `comeTo`: still black until the new world is in
+  place (not the city, no screen open, chunk loaded, `SETTLE` ticks and `hasRenderedAllSections`, at most `WAIT`), then
+  the eyes open over `OPEN` and the blur clears over `CLEAR`. A logout calls `reset`. `BunkerService.handOff` marks the
+  player (`FROM_LAST_DAY`) so the waking skips its own blindness and black, which fought the unblur.
 - **A forced pose isn't synced to its own player.** `setForcedPose(SLEEPING)` on the server lays the body down for
   everyone else, but the player's own client keeps them standing, so the first fix left them upright against the wall.
   Set it on their own client too, every tick, as `DazeView` does for the wave: `LastDayCinematic.lying` from three ticks

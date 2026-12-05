@@ -156,6 +156,7 @@ public final class LastDayCinematic {
             before = null;
         }
         lying(mc);
+        if (c < 0) unconscious(mc);
         if (c >= 0) {
             sounds(mc, c);
             // Nothing pops up over the film (advancements, recipes, tutorials).
@@ -202,11 +203,8 @@ public final class LastDayCinematic {
         if (struck < 0) return;
         // A beat after the blow they slide down the wall and lie on the floor, and stay there through the dark.
         if (c - struck >= SLIDE) out = true;
-        // The eyes close, open a little, close for longer, open less, and stay shut (the server's black follows).
-        int since = (int) (c - struck);
-        if (since == 18) tint(0xFF000000, 5, com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.HOLD);
-        if (since == 32) tint(0xFF000000, 11, com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.HOLD);
-        if (since == 48) tint(0xFF000000, Math.max(10, (int) (Finale.BLACK - c) + 10), com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.HOLD);
+        // The eyes close, open a little, close for longer, open less, and stay shut: drawn by the blackout (eyesShut),
+        // which holds from here through the title and the move to the bunker until they come to in the pod.
     }
 
     /** Ticks after the blow against the wall before they're down on the floor. */
@@ -219,19 +217,109 @@ public final class LastDayCinematic {
      * player it belongs to (the server's alone left them standing against the wall, as DazeView found for the wave).
      */
     private static void lying(Minecraft mc) {
-        if (!out || mc.player == null) return;
+        if (!out || comingTo || mc.player == null) return;
         if (mc.player.getForcedPose() != net.minecraft.world.entity.Pose.SLEEPING) mc.player.setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
         Vec3 v = mc.player.getDeltaMovement();
         mc.player.setDeltaMovement(0, Math.min(0, v.y), 0);
     }
 
-    /** Awake (or the day is over): up again. */
+    /**
+     * The day is over and they're handed to the bunker: if they were knocked out, they stay in the dark (blurred, nothing
+     * of the game's screen but the title) until the pod round them is loaded and drawn, then come to there
+     * ({@link #unconscious}); otherwise up again at once.
+     */
     public static void wake() {
+        if (out) { comeTo(); return; }
+        reset();
+    }
+
+    /** Coming to: held dark until the world they wake in is in place, then the eyes open and the blur clears. */
+    private static void comeTo() {
+        if (comingTo) return;
+        comingTo = true;
+        cameTo = -1;
+        settled = waited = 0;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING
+                && !com.jayptucker.heroesevolved.client.DazeView.active())
+            mc.player.setForcedPose(null);
+    }
+
+    /** Everything back as it was, at once (leaving the world, or nobody was knocked out). */
+    public static void reset() {
         Minecraft mc = Minecraft.getInstance();
         if (out && mc.player != null && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING
                 && !com.jayptucker.heroesevolved.client.DazeView.active())
             mc.player.setForcedPose(null);
-        out = false;
+        out = comingTo = false;
+        cameTo = -1;
+    }
+
+    // ------------------------------------------------------------------
+    // Out cold: one blackout from the wall to the pod
+    // ------------------------------------------------------------------
+
+    /**
+     * Coming to in the pod. The user's order: the vision blurs, they black out to "103 years later...", they're moved to
+     * the overworld and into their pod while it's dark, and only then does the vision clear. Before, the film's clock
+     * stopping gave the game's screen back for a moment (standing, hotbar and all) before the server's black, and the
+     * view came back the instant they arrived. Now nothing of it shows until the bunker round them is drawn.
+     */
+    private static boolean comingTo;
+    /** Ticks since the eyes began to open in the pod (-1: still dark), ticks the pod has been in place, ticks waited. */
+    private static int cameTo = -1, settled, waited;
+    /** In place this long before the eyes open; the eyes open over OPEN; the blur clears over CLEAR; never dark past WAIT. */
+    static final int SETTLE = 20, OPEN = 30, CLEAR = 90, WAIT = 200;
+
+    /** Whether they're out cold (or still coming to): nothing of the game's screen but the title shows. */
+    public static boolean unconscious() { return out; }
+
+    /** Each tick out of the film while out cold: wait for the pod's world, then open the eyes and clear the blur. */
+    private static void unconscious(Minecraft mc) {
+        if (!out || !comingTo) return;
+        if (cameTo >= 0) {
+            if (++cameTo > Math.max(OPEN, CLEAR)) { out = comingTo = false; cameTo = -1; }
+            return;
+        }
+        waited++;
+        boolean arrived = mc.level != null && mc.player != null && mc.screen == null
+                && !com.jayptucker.heroesevolved.time.intro.TimeIntroService.isCity(mc.level)
+                && mc.level.hasChunkAt(mc.player.blockPosition());
+        if (arrived) settled++;
+        // Arrived, the sections round them drawn (or long enough that they must be), or a hand-off that never moved them.
+        if (arrived && settled >= SETTLE && (mc.levelRenderer.hasRenderedAllSections() || settled >= 3 * SETTLE) || waited > WAIT) cameTo = 0;
+    }
+
+    /** How dark the screen is now, 0 to 1: the eyes closing against the wall, then shut until they come to. */
+    static float darkness(float partial) {
+        float c = c(partial);
+        if (c >= 0) return struck < 0 ? 0 : eyesShut(c - struck);
+        if (!out) return 0;
+        if (cameTo < 0) return 1;
+        return 1 - ease(Mth.clamp((cameTo + partial) / OPEN, 0, 1));
+    }
+
+    /** The eyes against the wall: shut, a little open, shut for longer, open less, and shut for good. */
+    static float eyesShut(float since) {
+        return Math.max(Math.max(blink(since, 18, 24, 0.85F), blink(since, 32, 44, 0.95F)), blink(since, 48, Float.MAX_VALUE, 1));
+    }
+
+    private static float blink(float t, float from, float to, float depth) {
+        float in = Mth.clamp((t - from) / 3, 0, 1), back = to == Float.MAX_VALUE ? 1 : Mth.clamp((to - t) / 4, 0, 1);
+        return depth * ease(Math.min(in, back));
+    }
+
+    /** How far the world swims out of focus, in the menu blur's radius: deepening as they go under, clearing as they wake. */
+    static int blur(float partial) {
+        float c = c(partial);
+        float breathe = 0.7F + 0.3F * Mth.sin((c >= 0 ? c : waited + cameTo) * 0.11F) * Mth.sin((c >= 0 ? c : waited + cameTo) * 0.11F);
+        if (c >= 0) {
+            float down = down(c);
+            return down <= 0 ? 0 : Math.round(10 * Mth.clamp((down - 2) / 40, 0, 1) * breathe);
+        }
+        if (!out) return 0;
+        if (cameTo < 0) return 10;
+        return Math.round(10 * (1 - ease(Mth.clamp((cameTo + partial) / CLEAR, 0, 1))));
     }
 
     private static void tint(int argb, int ticks, com.jayptucker.heroesevolved.network.ScreenTintPayload.Style style) {
@@ -262,26 +350,31 @@ public final class LastDayCinematic {
     /** Going under: the world swims out of focus (the game's own menu blur, as DazeView borrows it), more as they go. */
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
     public static void swim(RenderGuiEvent.Pre event) {
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true), c = c(partial), down = down(c);
-        if (down <= 0) return;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         Minecraft mc = Minecraft.getInstance();
-        float k = Mth.clamp((down - 2) / 40, 0, 1);
-        int radius = Math.round(10 * k * (0.7F + 0.3F * Mth.sin(c * 0.11F) * Mth.sin(c * 0.11F)));
-        if (radius <= 0) return;
-        var option = mc.options.menuBackgroundBlurriness();
-        int was = option.get();
-        try {
-            option.set(radius);
-            mc.gameRenderer.processBlurEffect(partial);
-        } finally {
-            option.set(was);
+        int radius = blur(partial);
+        if (radius > 0) {
+            var option = mc.options.menuBackgroundBlurriness();
+            int was = option.get();
+            try {
+                option.set(radius);
+                mc.gameRenderer.processBlurEffect(partial);
+            } finally {
+                option.set(was);
+            }
+            mc.getMainRenderTarget().bindWrite(false);
         }
-        mc.getMainRenderTarget().bindWrite(false);
+        // The dark, under every layer still drawn (the title alone, and the bunker's first words as they come to).
+        float dark = darkness(partial);
+        if (dark > 0) {
+            var g = event.getGuiGraphics();
+            g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.round(255 * Mth.clamp(dark, 0, 1)) << 24);
+        }
     }
 
     /** No hand in the film, their own eyes included. */
     @SubscribeEvent public static void hand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
-        if (c((float) event.getPartialTick()) >= 0) event.setCanceled(true);
+        if (c((float) event.getPartialTick()) >= 0 || out && cameTo < 0) event.setCanceled(true);
     }
 
     /** Between Seconds' own reach and its first level's pace: the street slowed round Peter as a time traveller slows it. */
@@ -365,7 +458,15 @@ public final class LastDayCinematic {
 
     /** Nothing of the game's screen while it plays (their own eyes at the end included): just the film. */
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) {
-        if (c(0) >= 0) event.setCanceled(true);
+        if (c(0) >= 0) { event.setCanceled(true); return; }
+        if (!out) return;
+        // Out cold: the title ("103 years later...") over the dark, and the bunker's first words once they're there;
+        // nothing else (no hotbar, no hearts) until the eyes are open.
+        var name = event.getName();
+        if (name.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.TITLE)) return;
+        if (comingTo && name.equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT)) return;
+        if (cameTo >= OPEN) return;
+        event.setCanceled(true);
     }
 
     /** Letterbox bars, and the few words said, in the lower bar, until they're out. */
