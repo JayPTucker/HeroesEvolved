@@ -8,8 +8,13 @@ Minecraft day (`eclipse.intervalDays`, default 10), with totality centred on noo
 A solar eclipse can only happen at a new moon, so the Overworld's lunar month is stretched to the
 Eclipse interval. Eclipse day (days 10, 20, 30... counting the first day as day 1) is always a new
 moon. The moon waxes afterwards, is full halfway between Eclipses, and wanes back to new. The moon
-phase drives moon rendering, slime spawning and moon brightness exactly as in vanilla. Dimensions
-with a fixed time (the Nether, the End, the city) are unchanged.
+phase drives moon rendering, slime spawning and moon brightness exactly as in vanilla, so every
+night between Eclipses shows its phase. Dimensions with a fixed time (the Nether, the End, the city)
+are unchanged.
+
+There is only ever one moon. While an Eclipse is under way the moon is the one in front of the sun,
+so the usual moon opposite the sun is not drawn; an Eclipse started by hand in the evening no longer
+shows a second, full moon rising in the east.
 
 The schedule follows the day clock, not a tick counter. Sleeping skips nights but not Eclipse days.
 A server that starts mid-Eclipse joins it in progress, so the peak still lands at noon. Winding
@@ -22,9 +27,9 @@ Meteorite in their craters, and now and then a great one comes down on a village
 
 | Phase | Default length | What happens |
 | --- | --- | --- |
-| Approach | 3 min (`approachTicks`) | A dark square moon slides steadily onto the square sun. Daylight barely changes until the last sliver. |
-| Totality | 3.5 min (`totalityTicks`) | The umbra sweeps over everyone outside, the sky goes near-night and the stars come out. Like vanilla's sun and moon, the moon is square: a pearly square corona and pink prominences frame it, with a diamond-ring flare at each end. **Dormant powers are handed out, and every power is suppressed.** |
-| Departure | 3 min (`departureTicks`) | The moon slides off the other side and daylight returns. Powers work again. |
+| Approach | 3 min (`approachTicks`) | A dark square moon slides steadily onto the square sun, darkening to the title screen's blue-black as it covers it. Daylight barely changes until the last sliver; then a pale rim and a soft corona appear, and the last light blazes on the moon's upper corner as a warm bead with a long level streak. |
+| Totality | 3.5 min (`totalityTicks`) | The umbra sweeps over everyone outside, the sky goes near-night and the stars come out. The black square looks as it does on the title screen: a thin pale rim, warm on the side the light left, a soft blue-white corona and faint green and violet light around it, and a held glow on the hot corner that moves to the opposite corner, where the sun will return. **Dormant powers are handed out, and every power is suppressed.** |
+| Departure | 3 min (`departureTicks`) | The first light flares on the moon's lower corner, the moon slides off the other side and daylight returns. Powers work again. |
 
 The shadow works through the lightmap: anything lit by the sky darkens, while torch-lit
 interiors keep their light. Players with open sky above them also get a screen-space shadow

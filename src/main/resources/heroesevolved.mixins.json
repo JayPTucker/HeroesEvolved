@@ -67,6 +67,7 @@
     "SeveredArmorMixin",
     "SeveredHandItemMixin",
     "EclipseSkyMixin",
+    "EclipseOneMoonMixin",
     "TornadoCameraMixin",
     "CarriedCameraMixin",
     "VeiledShadowMixin",
