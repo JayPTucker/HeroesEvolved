@@ -14,6 +14,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * drawn over nothing: the Last Day's film looks at Ted two hundred blocks from the hall, and his street drew 0 sections
  * though every block of it was on the client. Only the grid's centre changes; the blocks it draws are whatever the client
  * holds ({@code story/prologue/FilmChunks} sends them).
+ * <p>
+ * Left out when Sodium or Embeddium is installed ({@link HeroesMixinPlugin}): they overwrite {@code setupRender} with a
+ * section graph that already searches outward from the camera, and Mixin refuses to inject into an overwritten method,
+ * so this stopped the game at launch in any pack with Sodium (December 2026).
  */
 @Mixin(LevelRenderer.class)
 public abstract class CameraSectionsMixin {

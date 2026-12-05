@@ -1,0 +1,286 @@
+"""Launches a CurseForge modpack with our mod in it, the way the launcher does, and runs the client mods check there.
+
+A moddev run (tools/client-mods-check.init.gradle) breaks big packs in ways players never see: it recompiles
+Minecraft (renumbering the lambdas other mods' mixins target), passes log4j a Windows path some mods parse as a URI,
+and makes Jade assert every plugin's translations. So a modpack is checked in production: the pack's own NeoForge
+from the CurseForge install, its mods, configs and scripts, and our mod as a jar. Build the jar first:
+
+    ./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle
+    py -3 tools/find-mixin-clashes.py "<instance>/mods"
+    py -3 tools/modpack-check.py "C:/Users/<you>/curseforge/minecraft/Instances/<pack>"
+
+It copies the instance (never its saves) into build/modpack-check, adds our jar and any required mod the pack lacks
+(Simple Voice Chat, Simple Radio, Lexiconfig), starts the game offline as "Player" with the check's flags (a normal
+world, then every base action of every power at three zombies and an Eclipse; uitest/ClientModsCheck), and waits.
+Photographs land in build/modpack-check/screenshots. It prints the check's result lines, our mixin warnings and any
+exception that names our package, and exits 1 if the game crashed or the check reported a failure. Nothing is
+downloaded: every library must already be in the CurseForge install, which it is once the pack has been played.
+
+Options: --install <CurseForge minecraft/Install folder>, --game-dir <folder>, --xmx <size> (default 10G),
+--no-drill (title, world, one power and the menus only), --timeout <minutes> (default 45).
+"""
+import argparse
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BUILT = ROOT / "build/modpack-check-jar"
+# Instance folders that are the player's, or the launcher's, not the pack's: never copied.
+SKIP = {"saves", "logs", "crash-reports", "screenshots", "downloads", "simplebackups", "journeymap", "mods", "local",
+        "backups", "minecraftinstance.json", "manifest.json", "modlist.html", "usercache.json", "usernamecache.json"}
+# Mods we require that a pack may not ship, by mod id -> jar name prefix in build/modpack-check-jar/required.
+REQUIRED = {"voicechat": "simple-voice-chat", "simpleradio": "simple-radio", "lexiconfig": "lexiconfig"}
+
+
+def rules_allow(rules, features=()):
+    """Mojang's library and argument rules for 64-bit Windows (or this OS), with the named features on."""
+    if not rules:
+        return True
+    os_name = {"nt": "windows", "posix": "osx" if sys.platform == "darwin" else "linux"}[os.name]
+    allowed = False
+    for rule in rules:
+        ok = True
+        if "os" in rule:
+            want = rule["os"]
+            if "name" in want and want["name"] != os_name:
+                ok = False
+            # Mojang names only 32-bit "x86" in its rules; this runs 64-bit.
+            if "arch" in want and want["arch"] not in ("x86_64", "amd64"):
+                ok = False
+        if "features" in rule:
+            ok = ok and all(bool(v) == (k in features) for k, v in rule["features"].items())
+        if ok:
+            allowed = rule["action"] == "allow"
+    return allowed
+
+
+def library_path(lib):
+    artifact = lib.get("downloads", {}).get("artifact")
+    if artifact and artifact.get("path"):
+        return artifact["path"]
+    group, name, version, *rest = lib["name"].split(":")
+    classifier = "-" + rest[0] if rest else ""
+    return f"{group.replace('.', '/')}/{name}/{version}/{name}-{version}{classifier}.jar"
+
+
+def load_version(install, name):
+    """The version JSON with its parents merged in, as the launcher reads it."""
+    data = json.loads((install / "versions" / name / f"{name}.json").read_text(encoding="utf-8"))
+    if "inheritsFrom" not in data:
+        return data
+    parent = load_version(install, data["inheritsFrom"])
+    merged = dict(parent)
+    merged.update({k: v for k, v in data.items() if k not in ("libraries", "arguments")})
+    # The child's libraries come first and win over the parent's copy of the same artifact.
+    seen, libraries = set(), []
+    for lib in data.get("libraries", []) + parent.get("libraries", []):
+        group, artifact, *_ = lib["name"].split(":")
+        key = (group, artifact, lib["name"].split(":")[3] if lib["name"].count(":") > 2 else "")
+        if key not in seen:
+            seen.add(key)
+            libraries.append(lib)
+    merged["libraries"] = libraries
+    merged["arguments"] = {kind: parent.get("arguments", {}).get(kind, []) + data.get("arguments", {}).get(kind, [])
+                           for kind in ("jvm", "game")}
+    merged["jar_owner"] = data["inheritsFrom"] if not (install / "versions" / name / f"{name}.jar").is_file() else name
+    return merged
+
+
+def expand(args, values, features=()):
+    out = []
+    for arg in args:
+        if isinstance(arg, dict):
+            if not rules_allow(arg.get("rules"), features):
+                continue
+            value = arg["value"]
+            items = value if isinstance(value, list) else [value]
+        else:
+            items = [arg]
+        for item in items:
+            out.append(re.sub(r"\$\{(\w+)\}", lambda m: values.get(m.group(1), m.group(0)), item))
+    return out
+
+
+def mod_ids(jar):
+    try:
+        with zipfile.ZipFile(jar) as z:
+            if "META-INF/neoforge.mods.toml" not in z.namelist():
+                return []
+            data = tomllib.loads(z.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace"))
+            return [m.get("modId") for m in data.get("mods", [])]
+    except Exception:
+        return []
+
+
+def place(source, target):
+    """Hard-links a jar when it can (same drive, never written), else copies it; skips one already there."""
+    if target.exists() and target.stat().st_size == source.stat().st_size:
+        return
+    target.unlink(missing_ok=True)
+    try:
+        os.link(source, target)
+    except OSError:
+        shutil.copy2(source, target)
+
+
+def sync(source, target):
+    """Makes target a copy of source, copying only files that differ (a pack has tens of thousands of small ones)."""
+    if source.is_file():
+        stat = source.stat()
+        if not (target.is_file() and target.stat().st_size == stat.st_size
+                and int(target.stat().st_mtime) == int(stat.st_mtime)):
+            shutil.copy2(source, target)
+        return
+    if target.is_file():
+        target.unlink()
+    target.mkdir(exist_ok=True)
+    names = {child.name for child in source.iterdir()}
+    for old in target.iterdir():
+        if old.name not in names:
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
+    for child in source.iterdir():
+        sync(child, target / child.name)
+
+
+def prepare(instance, game, extra):
+    game.mkdir(parents=True, exist_ok=True)
+    for item in instance.iterdir():
+        if item.name in SKIP or item.name.endswith(".bak"):
+            continue
+        sync(item, game / item.name)
+    mods = game / "mods"
+    mods.mkdir(exist_ok=True)
+    wanted = {jar.name: jar for jar in sorted((instance / "mods").glob("*.jar"))}
+    wanted.update({jar.name: jar for jar in extra})
+    for old in mods.glob("*.jar"):
+        if old.name not in wanted:
+            old.unlink()
+    for name, jar in wanted.items():
+        place(jar, mods / name)
+    for leftover in ("preview-result.txt", "launch.log"):
+        (game / leftover).unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("instance", type=pathlib.Path)
+    parser.add_argument("--install", type=pathlib.Path, default=pathlib.Path.home() / "curseforge/minecraft/Install")
+    parser.add_argument("--game-dir", type=pathlib.Path, default=ROOT / "build/modpack-check")
+    parser.add_argument("--xmx", default="10G")
+    parser.add_argument("--no-drill", action="store_true")
+    parser.add_argument("--timeout", type=float, default=45)
+    args = parser.parse_args()
+
+    ours = BUILT / "heroesevolved-check.jar"
+    if not ours.is_file():
+        sys.exit(f"No {ours}: run ./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle first")
+    meta = json.loads((args.instance / "minecraftinstance.json").read_text(encoding="utf-8"))
+    version = meta["baseModLoader"]["name"]
+    install = args.install
+    profile = load_version(install, version)
+
+    present = {i for jar in (args.instance / "mods").glob("*.jar") for i in mod_ids(jar)}
+    extra = [ours]
+    for mod, prefix in REQUIRED.items():
+        if mod in present:
+            print(f"The pack already has {mod}")
+            continue
+        jars = sorted((BUILT / "required").glob(prefix + "*.jar"))
+        if not jars:
+            sys.exit(f"The pack lacks {mod} and build/modpack-check-jar/required has no {prefix} jar")
+        print(f"The pack lacks {mod}: adding {jars[0].name}")
+        extra.append(jars[0])
+
+    libraries = install / "libraries"
+    classpath, missing = [], []
+    for lib in profile["libraries"]:
+        if not rules_allow(lib.get("rules")):
+            continue
+        path = libraries / library_path(lib)
+        (classpath if path.is_file() else missing).append(str(path))
+    if missing:
+        sys.exit("Libraries missing from the CurseForge install (play the pack once from CurseForge):\n  "
+                 + "\n  ".join(missing))
+    classpath.append(str(install / "versions" / profile["jar_owner"] / f"{profile['jar_owner']}.jar"))
+
+    game = args.game_dir.resolve()
+    print(f"Preparing {game} from {args.instance}")
+    prepare(args.instance, game, extra)
+    natives = game / "natives"
+    natives.mkdir(exist_ok=True)
+    values = {
+        "natives_directory": str(natives), "launcher_name": "heroes-modpack-check", "launcher_version": "1",
+        "classpath": os.pathsep.join(classpath), "classpath_separator": os.pathsep,
+        "library_directory": str(libraries), "version_name": version, "game_directory": str(game),
+        "assets_root": str(install / "assets"), "assets_index_name": profile["assetIndex"]["id"],
+        "auth_player_name": "Player", "auth_uuid": "0d9b1b8a3c4f4e0e9a6b3f2c1d7e5a40", "auth_access_token": "0",
+        "clientid": "", "auth_xuid": "", "user_type": "msa", "version_type": "release",
+        "resolution_width": "1280", "resolution_height": "800",
+    }
+    java = install / "runtime" / profile.get("javaVersion", {}).get("component", "java-runtime-delta") / "windows-x64"
+    java = next(java.glob("*/bin/java.exe"), None) if java.is_dir() else None
+    if java is None:
+        java = pathlib.Path(os.environ.get("JAVA_HOME", r"C:\Program Files\Java\jdk-21")) / "bin" / "java.exe"
+    flags = {"heroes.preview.clientmods": "true", "heroes.check.world": "normal",
+             "heroes.check.everypower": "false" if args.no_drill else "true",
+             "heroes.check.mods": "heroesevolved,voicechat,simpleradio,lexiconfig,tacz"}
+    command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"]
+               + [f"-D{k}={v}" for k, v in flags.items()]
+               + expand(profile["arguments"]["jvm"], values)
+               + [profile["mainClass"]]
+               + expand(profile["arguments"]["game"], values, features=("has_custom_resolution",)))
+    print(f"Launching {version} with {len(classpath)} libraries and {len(list((game / 'mods').glob('*.jar')))} mods")
+    started = time.time()
+    with open(game / "launch.log", "w", encoding="utf-8", errors="replace") as log:
+        process = subprocess.Popen(command, cwd=game, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            process.wait(timeout=args.timeout * 60)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            print(f"Timed out after {args.timeout} minutes")
+    print(f"The game ran {int(time.time() - started)} s and exited with {process.returncode}")
+
+    failed = False
+    result = game / "preview-result.txt"
+    if result.is_file():
+        lines = result.read_text(encoding="utf-8").splitlines()
+        for line in lines:
+            if line != "PREVIEW_DONE":
+                print(line)
+        failed = any("FAIL" in line for line in lines)
+    else:
+        print("The check never finished: see launch.log, logs/latest.log and crash-reports")
+        failed = True
+    crashes = sorted((game / "crash-reports").glob("*.txt"), key=lambda p: p.stat().st_mtime)
+    if crashes and crashes[-1].stat().st_mtime > started:
+        print(f"Crash report: {crashes[-1]}")
+        failed = True
+    latest = game / "logs" / "latest.log"
+    if latest.is_file():
+        text = latest.read_text(encoding="utf-8", errors="replace").splitlines()
+        ours_lines = [line for line in text if "heroesevolved.mixins.json" in line and ("WARN" in line or "ERROR" in line)]
+        traces = [i for i, line in enumerate(text) if "at com.jayptucker.heroesevolved" in line]
+        for line in ours_lines[:20]:
+            print("MIXIN " + line)
+        shown = set()
+        for i in traces:
+            start = i
+            while start > 0 and text[start].lstrip().startswith(("at ", "...", "Caused by")) and i - start < 40:
+                start -= 1
+            if start not in shown:
+                shown.add(start)
+                print("EXCEPTION " + text[start].strip() + " / " + text[i].strip())
+        print(f"{len(ours_lines)} mixin warning(s) of ours, {len(shown)} exception(s) through our code: see {latest}")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

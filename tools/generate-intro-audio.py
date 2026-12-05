@@ -1,7 +1,7 @@
 """Build intro audio: original siren/blast and edited CC0 human panic recordings.
 
 Requires numpy and soundfile. The source recording is cached under build/;
-see the shipped CREDITS.txt for its author, license, and processing details.
+see the shipped credits.txt for its author, license, and processing details.
 """
 from pathlib import Path
 from urllib.request import Request, urlopen
