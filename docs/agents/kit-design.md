@@ -91,7 +91,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive) share one runner, `expansion/Sign
 
 | I need... | Pattern | Read |
 | --- | --- | --- |
-| One friend/foe rule for a whole power | `isFriend` / `hostile` | [powers/flight.md](powers/flight.md); "hostile is not not-a-friend" in [powers/regeneration.md](powers/regeneration.md) |
+| One friend/foe rule for a whole power | `isFriend` / `hostile` on `team/Allies.allied`; `Allies.spares` before any push, freeze or pull | [teams.md](teams.md), [powers/flight.md](powers/flight.md); "hostile is not not-a-friend" in [powers/regeneration.md](powers/regeneration.md) |
 | One place every hit of the power goes through | a single damage helper | [powers/sonic.md](powers/sonic.md) (`SonicService.hit`) |
 | A rule between two powers | one line where the damage is dealt | [fighting-styles.md](fighting-styles.md) (lightning style, shared styles) |
 | A status other powers can read | a real `MobEffect` | [powers/hydrokinesis.md](powers/hydrokinesis.md) (Soaked), [weapons-and-dampener.md](weapons-and-dampener.md) (Dampened) |

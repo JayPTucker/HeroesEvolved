@@ -165,6 +165,12 @@ regular fire could stay. Soul Fire deals twice the contact damage of regular fir
 - Server owners can make all pyrokinetic fire cosmetic with `pyrokinesis.worldFire = false` in the
   common config. Creatures still burn, but no blocks catch.
 
+## Flame Edge
+
+From Power Level 3 you can wrap the tool or weapon in your hand in fire (**Flame Edge**: +1 damage, each blow sets
+the foe alight, and what you dig comes out smelted). Water puts it out. Put it on a key from Loadout. The details:
+[conjuring.md](conjuring.md).
+
 ## Finishers: Dragon Coil, Phoenix Kick, Hearth
 
 From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks) for Dragon Coil.

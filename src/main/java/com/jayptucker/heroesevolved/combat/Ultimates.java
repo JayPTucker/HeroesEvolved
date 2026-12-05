@@ -299,6 +299,9 @@ public final class Ultimates {
                 other.connection.teleport(anchor.x, anchor.y, anchor.z, other.getYRot(), other.getXRot());
             else foe.teleportTo(anchor.x, anchor.y, anchor.z);
             foe.absMoveTo(anchor.x, anchor.y, anchor.z);
+            // Sent every tick, not every third (a mob's usual interval): a held foe thrown fast would otherwise be drawn
+            // tens of blocks behind where it is.
+            foe.hasImpulse = true;
         }
 
         /** Moves the held foe toward {@code to}, swept so it stops at a wall; returns where it is. */

@@ -290,6 +290,13 @@ The six optional skills have their own live control and mesh preview:
 It photographs forging and flying lances, armor plate loss/countershots, the travelling cold
 front, a guided rising weave, pressure-bearing cocoon release and the staged crystal network.
 
+## Frost Edge and Rime Mail
+
+From Power Level 3 you can lay a coat of ice on the tool or weapon in your hand (**Frost Edge**: +1 damage, each blow
+chills, and the ice takes the tool's wear), and from Level 6 grow **Rime Mail** over every slot you aren't wearing
+armour in; whoever strikes it is chilled, fire melts it twice as fast and your Frost Edge's blows mend it. Both go on
+a key from Loadout. The details: [conjuring.md](conjuring.md).
+
 ## Finishers: Last Warmth, Coffin, Icicle Ring
 
 From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md).

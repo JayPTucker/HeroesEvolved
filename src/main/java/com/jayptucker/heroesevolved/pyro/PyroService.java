@@ -224,16 +224,9 @@ public final class PyroService {
     /** One pyrokinetic hit: a thermal-shock check, attributed fire damage, then ignition. */
     public static void burn(ServerPlayer player, LivingEntity target, float damage, int fireSeconds) {
         if (!hostile(player, target)) return;
-        // A hydrokinetic's soaking boils off as steam: the burn is blunted and it can't catch, this time.
-        if (com.jayptucker.heroesevolved.hydro.HydroService.soaked(target) && !com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player)) {
-            target.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.SOAKED);
+        if (steamed(player, target)) {
             damage *= .6F;
             fireSeconds = 0;
-            if (target.level() instanceof ServerLevel level) {
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, target.getX(), target.getY() + target.getBbHeight() * .6,
-                        target.getZ(), 6, .25, .3, .25, .02);
-                level.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.PLAYERS, .6F, 1.4F);
-            }
         }
         powerDamageDepth++;
         try {
@@ -244,6 +237,28 @@ public final class PyroService {
             powerDamageDepth--;
         }
         if (fireSeconds > 0 && target.isAlive()) target.igniteForSeconds(fireSeconds);
+    }
+
+    /** Sets a foe burning without a hit of its own (a Flame Edge blow carries the damage): soaked foes steam instead. */
+    public static void kindle(ServerPlayer player, LivingEntity target, int fireSeconds) {
+        if (!hostile(player, target) || steamed(player, target) || !target.isAlive()) return;
+        target.igniteForSeconds(fireSeconds);
+    }
+
+    /**
+     * A hydrokinetic's soaking boils off as steam: the burn is blunted and it can't catch, this time (an Overcharge burns
+     * through). Returns whether it steamed. The one place every pyrokinetic burn asks.
+     */
+    private static boolean steamed(ServerPlayer player, LivingEntity target) {
+        if (!com.jayptucker.heroesevolved.hydro.HydroService.soaked(target) || com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player))
+            return false;
+        target.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.SOAKED);
+        if (target.level() instanceof ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, target.getX(), target.getY() + target.getBbHeight() * .6,
+                    target.getZ(), 6, .25, .3, .25, .02);
+            level.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.PLAYERS, .6F, 1.4F);
+        }
+        return true;
     }
 
     static List<LivingEntity> enemies(ServerPlayer player, Vec3 center, double radius) {

@@ -64,7 +64,8 @@ public record AdminActionPayload(
         SET_ATTENTION,
         CANCEL_INTRO,
         RESET_GUIDANCE,
-        GIVE_SURVIVOR_JOURNAL
+        GIVE_SURVIVOR_JOURNAL,
+        REMOVE_FROM_TEAM
     }
 
     public static final Type<AdminActionPayload> TYPE =

@@ -1,0 +1,79 @@
+package com.jayptucker.heroesevolved.team;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.UUID;
+
+/**
+ * The one question of who is on whose side, for every power and every skill.
+ *
+ * <ul>
+ *     <li>{@link #allied}: the same team (one of ours, or the server's own scoreboard team), with a pet standing in for
+ *     its owner. Your own pets are on your side; so are your allies' pets.</li>
+ *     <li>{@link #shielded}: whether a blow must pass a creature by. The same as {@link #allied}, except between two
+ *     players on one hero team with team PvP on (sparring): they may hurt each other. Pets stay shielded.</li>
+ *     <li>{@link #spares}: whether a power must pass a creature by: an ally, or a player the caster may not hurt (PvP
+ *     off, or the scoreboard's friendly fire). Area effects that otherwise reach everything near (a blizzard, a quake,
+ *     a shove, a pull) ask this before they push, freeze, hold or curse anyone. Damage itself is also refused by
+ *     vanilla ({@code ServerPlayer.hurt} asks {@code canHarmPlayer}), but a push, a freeze or a slow is not damage.</li>
+ * </ul>
+ *
+ * <p>Support (heals, shields, carries, shared jumps, boosts) asks the friend questions that already exist
+ * ({@code StyleOps.isFriend}, {@code FlightSkillService.isFriend}); they ask {@code isAlliedTo}, which a team's
+ * scoreboard mirror answers, and {@link #allied} for pets.</p>
+ */
+public final class Allies {
+    private Allies() {}
+
+    /** Whether {@code a} and {@code b} are on the same side. */
+    public static boolean allied(Entity a, Entity b) {
+        if (a == null || b == null) return false;
+        if (a == b) return true;
+        UUID sideA = side(a), sideB = side(b);
+        if (sideA.equals(sideB)) return true;
+        MinecraftServer server = a.getServer();
+        if (server != null && !a.level().isClientSide && HeroTeams.sameTeam(server, sideA, sideB)) return true;
+        Entity ownerA = owner(a), ownerB = owner(b);
+        return ownerA.isAlliedTo(ownerB) || ownerB.isAlliedTo(ownerA) || a.isAlliedTo(b) || b.isAlliedTo(a);
+    }
+
+    /**
+     * Whether {@code a}'s blows, shots and harmful powers must pass {@code b} by: allies, unless both are players on a hero
+     * team whose PvP is on. Help (heals, shields, carries) asks {@link #allied} and still reaches a sparring teammate.
+     */
+    public static boolean shielded(Entity a, Entity b) {
+        return allied(a, b) && !sparring(a, b);
+    }
+
+    /** Two different players on the same hero team with team PvP on. */
+    public static boolean sparring(Entity a, Entity b) {
+        if (!(a instanceof Player) || !(b instanceof Player) || a == b) return false;
+        MinecraftServer server = a.getServer();
+        return server != null && !a.level().isClientSide && HeroTeams.sparring(server, a.getUUID(), b.getUUID());
+    }
+
+    /**
+     * Whether a power cast by {@code caster} must leave {@code target} alone: their allies (and allies' pets), and players
+     * they may not harm. The caster themself is not spared here; each move decides about its own caster.
+     */
+    public static boolean spares(ServerPlayer caster, Entity target) {
+        if (target == null || target == caster) return false;
+        if (shielded(caster, target)) return true;
+        return target instanceof Player other && (caster.getServer() != null && !caster.getServer().isPvpAllowed() || !caster.canHarmPlayer(other));
+    }
+
+    /** Whose side a creature is on: its owner's, if it has one, otherwise its own. */
+    static UUID side(Entity entity) {
+        if (entity instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return pet.getOwnerUUID();
+        return entity.getUUID();
+    }
+
+    private static Entity owner(Entity entity) {
+        if (entity instanceof OwnableEntity pet && pet.getOwner() != null) return pet.getOwner();
+        return entity;
+    }
+}

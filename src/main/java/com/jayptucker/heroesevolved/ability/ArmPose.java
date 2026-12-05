@@ -324,5 +324,12 @@ public enum ArmPose {
     EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN,
     /** Hydrokinesis (hydro/HydroMotion): its awakening, arms rising and circling as the body sways harder round its
      *  middle, calling the water up, until it bursts out round them and the chest is thrown open. */
-    WATER_AWAKEN
+    WATER_AWAKEN,
+    /** Coats (conjure/Imbue; conjure/ConjureMotion and client/ConjurePoses): the tool raised across the body while the
+     *  free palm is drawn along it from the grip to the tip, laying the element on it; each power's body its own (the
+     *  skater's stillness, the firebender's snap, the lean back, the rooted stance). */
+    CRYO_COAT, FIRE_COAT, ELECTRO_COAT, EARTH_COAT,
+    /** Conjured armour (conjure/ConjuredArmor): the arms crossed tight over the chest, then flung down and out as the
+     *  pieces climb from the feet; ice with the body rising onto the toes, stone sinking into a wide stance. */
+    CRYO_MAIL, EARTH_MAIL
 }

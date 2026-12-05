@@ -132,8 +132,17 @@ public final class UltimatePreview {
         return list;
     }
 
+    /** Stratosphere is staged on a floor this high, so its climb goes above the clouds as it would from the surface. */
+    private static final double SKY_FLOOR = 130;
+
+    /** How far up a scene's floor is (the superflat ground, but Stratosphere's raised one). */
+    private static double floor(String mechanic) { return mechanic.equals("tempest_drill") ? SKY_FLOOR : 0; }
+
     /** When to photograph: through the Ultimate's own camera while it plays, then from the side. */
-    private static int[] cinemaShots(Ultimates.Kind kind) {
+    private static int[] cinemaShots(Ultimates.Kind kind, String mechanic) {
+        // Stratosphere: every beat, from the gathering to the landing.
+        if (mechanic.equals("tempest_drill"))
+            return new int[]{6, 13, 18, 27, 37, 41, 47, 53, 60, 66, 72, 77, 83, 87, 93, 99, 105, 112, 118, 124, 129, 132, 134, 140, 148};
         return kind == Ultimates.Kind.OFFENSE ? new int[]{7, 20, 40, 68, 84, 96, 108, 118} : new int[]{6, 16};
     }
 
@@ -141,11 +150,16 @@ public final class UltimatePreview {
         // Between Heartbeats: the vibration, the split, the illusions fighting, one struck (at 57) and stepping aside,
         // and the run home.
         if (mechanic.equals("phase_blur")) return new int[]{10, 18, 22, 30, 45, 59, 60, 90, 120, 200, 250};
+        // Stratosphere: the dash, the wind-up, the crouch, then (with SKY_SHOTS) the two blows and the catch, and the landing.
+        if (mechanic.equals("tempest_drill")) return new int[]{15, 34, 44, 75, 90, 102, 136};
         return kind == Ultimates.Kind.OFFENSE ? new int[]{132} : new int[]{30, 60, 120, 200};
     }
 
-    /** Long enough for the longest of its kind to end (Offense 140 ticks; Defense and Support up to 300). */
-    private static int span(Ultimates.Kind kind) { return kind == Ultimates.Kind.OFFENSE ? 150 : 320; }
+    /** Stratosphere's side shots taken in the sky, from beside where the fight is up there. */
+    private static final Set<Integer> SKY_SHOTS = Set.of(75, 90, 102);
+
+    /** Long enough for the longest of its kind to end (Offense up to 160 ticks; Defense and Support up to 300). */
+    private static int span(Ultimates.Kind kind) { return kind == Ultimates.Kind.OFFENSE ? 172 : 320; }
 
     private static void schedule(Minecraft mc) {
         List<Scene> list = scenes();
@@ -154,13 +168,22 @@ public final class UltimatePreview {
             final int start = t0;
             double dx = 40 * sc.index();
             String name = sc.node().mechanic();
+            double fy = floor(name);
             EVENTS.put(start - 8, () -> server(mc, p -> { reset(p); grant(p, sc.power(), sc.node().id()); }));
             EVENTS.put(start - 4, () -> server(mc, p -> {
-                p.teleportTo(p.server.overworld(), X + dx, Y, Z, 0, 0);
-                foe = actor(p, EntityType.PILLAGER, at(dx, 0, 4), 180);
+                if (fy > 0) {
+                    // A grass floor up in the air, wide enough for the whole fight and the camera beside it.
+                    var level = p.serverLevel();
+                    for (int x = -14; x <= 14; x++)
+                        for (int z = -12; z <= 18; z++)
+                            level.setBlock(net.minecraft.core.BlockPos.containing(at(dx + x, fy - 1, z)),
+                                    net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                }
+                p.teleportTo(p.server.overworld(), X + dx, Y + fy, Z, 0, 0);
+                foe = actor(p, EntityType.PILLAGER, at(dx, fy, 4), 180);
                 foeHealth = foe.getHealth();
-                actor(p, EntityType.VINDICATOR, at(dx + 2.5, 0, 6), 200);
-                Mob wolf = actor(p, EntityType.WOLF, at(dx - 1.5, 0, -.5), 0);
+                actor(p, EntityType.VINDICATOR, at(dx + 2.5, fy, 6), 200);
+                Mob wolf = actor(p, EntityType.WOLF, at(dx - 1.5, fy, -.5), 0);
                 if (wolf instanceof Wolf w) { w.tame(p); w.setHealth(w.getMaxHealth() * .4F); }
             }));
             EVENTS.put(start, () -> {
@@ -183,11 +206,17 @@ public final class UltimatePreview {
                 });
             });
             int n = 1;
-            for (int shot : cinemaShots(sc.kind())) {
+            for (int shot : cinemaShots(sc.kind(), name)) {
                 String file = String.format("%02d-%s-%d", sc.index() + 1, name, n++);
                 EVENTS.merge(start + shot, () -> photo(file), (a, b) -> () -> { a.run(); b.run(); });
             }
-            Vec3 eye = at(dx + 9, 3.5, 1.5), look = at(dx, 1, 2.5);
+            Vec3 eye = at(dx + 9, fy + 3.5, 1.5), look = at(dx, fy + 1, 2.5);
+            // Up where Stratosphere's fight is: the run's own height, read the way the run reads it under an open sky.
+            double sky = fy + com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.apex(Math.clamp(
+                    com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.ABOVE_CLOUDS - (Y + fy),
+                    com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.SKY,
+                    com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.MAX_HEIGHT));
+            Vec3 skyEye = at(dx + 15, sky + 4, 6), skyLook = at(dx - 1, sky + 1.5, 6);
             if (name.equals("phase_blur")) {
                 // A blow on an illusion: it should step aside and leave the speedster's own afterimage standing.
                 EVENTS.merge(start + 57, () -> server(mc, p -> {
@@ -202,10 +231,28 @@ public final class UltimatePreview {
                     } else check("phase_blur is running at 57", false);
                 }), (a, b) -> () -> { a.run(); b.run(); });
             }
+            boolean between = name.equals("tempest_drill");
+            if (between && Boolean.getBoolean("heroes.preview.trace"))
+                for (int k = 40; k <= 160; k += 2) {
+                    final int at = k;
+                    EVENTS.merge(start + k, () -> {
+                        double cy = mc.player.getY();
+                        var cf = foe == null ? null : mc.level.getEntity(foe.getId());
+                        double cfy = cf == null ? Double.NaN : cf.getY();
+                        server(mc, p -> {
+                            var run = Ultimates.run(p);
+                            PreviewQuiet.report(String.format("STRAT t=%d age=%s client=%.1f server=%.1f foeClient=%.1f foeServer=%.1f",
+                                    at, run == null ? "-" : String.valueOf(run.age), cy, p.getY(), cfy, foe == null ? Double.NaN : foe.getY()));
+                        });
+                    }, (a, b) -> () -> { a.run(); b.run(); });
+                }
             for (int shot : sideShots(sc.kind(), name)) {
                 String file = String.format("%02d-%s-%d", sc.index() + 1, name, n++);
-                EVENTS.merge(start + shot - 1, () -> TempestCamera.fix(eye, look), (a, b) -> () -> { a.run(); b.run(); });
+                boolean up = between && SKY_SHOTS.contains(shot);
+                EVENTS.merge(start + shot - 1, () -> TempestCamera.fix(up ? skyEye : eye, up ? skyLook : look), (a, b) -> () -> { a.run(); b.run(); });
                 EVENTS.merge(start + shot, () -> photo(file), (a, b) -> () -> { a.run(); b.run(); });
+                // Side shots taken while it plays hand the view back to the Ultimate's own camera afterwards.
+                if (between) EVENTS.merge(start + shot + 1, () -> TempestCamera.fix(null, null), (a, b) -> () -> { a.run(); b.run(); });
             }
             int end = start + span(sc.kind());
             EVENTS.put(end - 2, () -> server(mc, p -> {

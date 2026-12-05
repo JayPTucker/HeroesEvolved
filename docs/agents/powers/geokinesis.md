@@ -32,6 +32,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns from the earthbending rework
 
+- **One armour: Bedrock Mail.** Mountain Armor (the Mountain signature) is Bedrock Mail roused, not a drawing of its
+  own: it calls the mail up or wakes it, the mail's jade blazes, and the blast ends it. Its floating slabs (until 5
+  December 2026) ignored the limbs and read as a shell of cubes. See [conjuring.md](../conjuring.md), "One armour per
+  power".
+
 Geokinesis was rebuilt as earthbending in November 2026: Root (and, since December, Earth Stamp), Rock Strike, Earth Shackle, Pillar and
 Wall, Rising Mountain, the Tiger and Crane style, the Boulder, Mountain and Listener tree, three classes and Rock Clap.
 The power id, the action ids and the tree's node ids were all kept, so saved worlds, loadouts and `power_balance.json`

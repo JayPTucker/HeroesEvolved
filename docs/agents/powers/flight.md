@@ -11,7 +11,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   hand slapped to the ground, then up), `FLIGHT_CALL` (Thermal, Sanctuary, Microburst: a hand on the spot, the other
   raised and brought down on `FlightMotion.CALLED`, which is Microburst's slam), `FLIGHT_LIFT` (Stratosphere's grab,
   Skyhook's spin, Airlift) and `FLIGHT_GATHER` (Vacuum Clap's breath in, before `FLIGHT_CLAP`). Stratosphere's punch is
-  `FLIGHT_UPPERCUT`, timed to land a tick after it is shown. Her awakening is `FLIGHT_AWAKEN`: crouched to spring with a
+  `FLIGHT_UPPERCUT`, timed to land a tick after it is shown (its launch and its first blow in the sky); its swat in
+  the sky is `FLIGHT_CAST`, its crouch before the leap and its landing `FLIGHT_LAND`, its turn over `FLIGHT_ROLL`.
+  Her awakening is `FLIGHT_AWAKEN`: crouched to spring with a
   hand on the ground, launched on `FlightMotion.AWAKENED` (the intro's charge), after which the rescue flight's own
   pose takes over.
 
@@ -118,14 +120,37 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 - **The sound barrier is a crossing, not a state.** `SoundBarrier.check` runs on each tick's real displacement (the
   `Rushed` record that also blows out fire). Past `BARRIER` it booms once and shatters glass through
   `Elements.shatterGlass` (the shared "a shock shatters glass" helper: tags, nearest first, `canEdit` only at the
-  real break). It re-arms below `REARM`, so cruising fast doesn't boom every tick.
-- **Stratosphere launches the foe; the flyer stays below** (Trello, November 2026: it was a climb together and a
-  drive back down). `FlightUltimates.Stratosphere.rise(t, height)` is the foe's height by tick (lifted to `held`,
-  punched up fast and slowing, a hang, a fall that gathers speed), and both the server (`lift`) and `FlightArt.sky`
-  read it, so the condensation rings burst exactly as the foe passes them. The flyer's own path is separate (hold,
-  wind-up, two-tick uppercut, drop back to wait). Gaps between glides need a `still()`, or the last glide's velocity
-  keeps drifting them under `hover`. `UltimateGameTests.stratosphereUppercutsTheFoeHighAboveTheFlyer` checks the
-  heights.
+  real break). It re-arms below `REARM`, so cruising fast doesn't boom every tick. A barrel roll (and the second
+  after it) and any running Ultimate count as already past it, so they never boom: a roll flies at up to 2.7 blocks
+  a tick and set off a boom every time (December 2026), and Stratosphere plays its own booms where it means them.
+- **Stratosphere takes the fight above the clouds and back down** (December 2026, from the user's reference video
+  of a fighting game's super move: punch, launch, chase into the sky, blows up there, a drive back into the ground).
+  It replaced November's launch-and-wait, where the flyer stayed below; this is the user's later call.
+  `FlightUltimates.Stratosphere.foe(t, height, base, facing)` is the foe's path by tick (knocked back, lifted, thrown
+  to `apex`, a hang, two throws by the blows in the sky, carried as the flyer turns over, driven down faster and
+  faster), read by the server (`place`) and by `FlightArt.sky`, so every boom bursts where the foe is. The flyer's
+  path (`flyer(t)`) is the server's alone; the art reads the flyer's drawn body. Height: above the clouds from the
+  surface (`ABOVE_CLOUDS` 214, clamped to `SKY` 48 to `MAX_HEIGHT` 150), `SKY` outside the Overworld, and only what
+  fits under a roof. `UltimateGameTests.stratosphereTakesTheFightIntoTheSkyAndBackDown` checks the heights, the
+  chase and the landing.
+  - **The flyer is drawn in full flight for the fast stretches** (dash, climb, chases, dive) by a `flown` flag the run
+    syncs (`FlightVisualSyncService` asks `Stratosphere.flown()`), and upright for the blows, so the gestures read.
+  - **Turn the flyer mid-run with a rotation-only teleport** (`look`: the position flags relative, zero deltas).
+    `Takedowns.face` sends an absolute teleport, which snaps a fast-moving client back to the server's last position.
+  - **A thrown foe is drawn behind the server.** A mob's position went out every third tick and each client eases
+    toward it, so at 8 blocks a tick the body was drawn tens of blocks behind. `Ultimates.Run.pin` now sets
+    `hasImpulse` so a held foe is sent every tick, and the remaining lag (`Stratosphere.LAG`, 3 ticks, measured with
+    `-Ptrace`) is allowed for: the flyer rides the dive that far behind the foe's path (less half a tick, which its
+    own client runs behind what it is sent), and the crater, its sound and damage come at `IMPACT` (`SLAM + LAG`).
+    The dive is filmed riding down above the flyer and cut to the ground only for its last three ticks: watched from
+    the ground the whole way, both bodies were specks against the sky.
+  - **A long glide loses the steps its client never gets.** The client moves by the velocity it is sent; when the
+    server hitched (two ticks at once as the climb began), only the last payload counted and the flyer climbed 15
+    blocks short of the foe for the rest of the fight. `Takedowns.glide`'s own correction (an eighth of a block a tick)
+    can't win that back at climbing speed, so `Stratosphere.steer` takes back a third of the gap each tick (at most 4
+    blocks), measured against where the path was a round trip ago (`connection.latency()`), so ping alone is never
+    read as falling behind. It runs on a few ticks past the landing (`SETTLED`) before `still()` and letting go.
+  - Gaps between glides need a `still()`, or the last glide's velocity keeps drifting the flyer under `hover`.
 
 ### Choosing targets
 

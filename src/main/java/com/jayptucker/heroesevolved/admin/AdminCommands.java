@@ -9,7 +9,7 @@ import java.util.TreeSet;
 
 /** The admin browser reads the live command tree, including branches registered by other parts of the mod. */
 public final class AdminCommands {
-    private static final List<String> ROOTS = List.of("heroesevolved", "lastday");
+    private static final List<String> ROOTS = List.of("heroesevolved", "heroteam", "lastday");
     private AdminCommands() {}
 
     public static List<String> describe(ServerPlayer admin) {

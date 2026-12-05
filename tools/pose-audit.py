@@ -37,7 +37,7 @@ GESTURES = JAVA / "motion/Gestures.java"
 BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
-          ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java")]
+          ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ConjurePoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}

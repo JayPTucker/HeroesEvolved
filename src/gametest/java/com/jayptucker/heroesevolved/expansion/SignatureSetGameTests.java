@@ -16,6 +16,9 @@ import com.jayptucker.heroesevolved.hydro.Leviathan;
 import com.jayptucker.heroesevolved.invisibility.Bastion;
 import com.jayptucker.heroesevolved.mimicry.Chorus;
 import com.jayptucker.heroesevolved.phasing.MountainArmor;
+import com.jayptucker.heroesevolved.conjure.ConjureGeometry;
+import com.jayptucker.heroesevolved.conjure.ConjuredArmor;
+import com.jayptucker.heroesevolved.conjure.Element;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.quake.Epicenter;
 import com.jayptucker.heroesevolved.radiation.FissionStar;
@@ -225,14 +228,37 @@ public final class SignatureSetGameTests {
         double armor = p.getAttributeValue(Attributes.ARMOR);
         h.assertTrue(cast(p), "It casts");
         h.assertTrue(!MountainArmor.wearing(p), "Not until the plates have closed");
+        h.assertTrue(ConjuredArmor.suit(p) != null && ConjuredArmor.suit(p).element == Element.STONE, "It calls up Bedrock Mail, the one armour");
         at(h, MountainArmor.ASSEMBLE + 1, p, foes, false, () -> {
+            h.assertTrue(ConjuredArmor.suit(p).pieces() == 4, "Every piece of the mail has landed");
+            h.assertTrue(ConjuredArmor.suit(p).roused() >= 0, "And it is roused (its jade blazes)");
             h.assertTrue(MountainArmor.wearing(p) && p.getAttributeValue(Attributes.ARMOR) >= armor + 10, "Closed: +10 armor");
             h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= 1, "And no knockback");
         });
         at(h, MountainArmor.ASSEMBLE + 3, p, foes, true, () -> {
-            h.assertTrue(cast(p), "A second press blasts the plates off");
-            h.assertTrue(near.getHealth() < 100, "Into the foe beside her");
-            h.assertTrue(p.getAttributeValue(Attributes.ARMOR) == armor, "And the armor is gone");
+            try {
+                h.assertTrue(cast(p), "A second press blasts the plates off");
+                h.assertTrue(near.getHealth() < 100, "Into the foe beside her");
+                h.assertTrue(!ConjuredArmor.wearing(p), "The mail breaks away with them");
+                h.assertTrue(p.getAttributeValue(Attributes.ARMOR) == armor, "And the armor is gone");
+            } finally { ConjuredArmor.forget(p); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "signatures.mountain_armor_worn", timeoutTicks = 60)
+    public static void theMountainRousesMailAlreadyWorn(GameTestHelper h) {
+        ServerPlayer p = caster(h, ModAbilities.PHASING_ID, "phasing_mountain_armor", 0);
+        List<Mob> foes = new ArrayList<>();
+        h.assertTrue(ConjuredArmor.start(p, Element.STONE), "Bedrock Mail goes on first");
+        at(h, ConjureGeometry.formed() + 1, p, foes, false, () -> {
+            h.assertTrue(cast(p), "It casts over the mail");
+            h.assertTrue(!MountainArmor.wearing(p), "Not closed on the tick it is pressed");
+        });
+        at(h, ConjureGeometry.formed() + MountainArmor.ROUSE + 3, p, foes, true, () -> {
+            try {
+                h.assertTrue(MountainArmor.wearing(p), "Worn mail rouses quickly, without forming again");
+                h.assertTrue(ConjuredArmor.suit(p).pieces() == 4 && ConjuredArmor.suit(p).roused() >= 0, "The same four pieces, blazing");
+            } finally { ConjuredArmor.forget(p); }
         });
     }
 

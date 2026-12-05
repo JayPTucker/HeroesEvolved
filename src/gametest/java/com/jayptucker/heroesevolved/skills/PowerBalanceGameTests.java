@@ -66,6 +66,10 @@ public final class PowerBalanceGameTests {
                         .anyMatch(f -> com.jayptucker.heroesevolved.combat.Takedowns.action(f).equals(name)), "No finisher for " + name);
                 continue;
             }
+            // A gift's entry must belong to a gift its power has (a coat, conjured armour).
+            if (com.jayptucker.heroesevolved.conjure.ConjureActions.find(ResourceLocation.fromNamespaceAndPath("heroesevolved", tuning.power()), name) != null) {
+                continue;
+            }
             h.assertTrue(ability.actions().values().stream().anyMatch(a -> a.definition().id().getPath().equals(name)), "Invalid balance action " + name);
             covered.add(name);
         }
@@ -74,6 +78,8 @@ public final class PowerBalanceGameTests {
         for (var ability : AbilityRegistry.ABILITIES)
             for (var action : ability.actions().values())
                 h.assertTrue(covered.contains(action.definition().id().getPath()), "Missing from the balance table: " + action.definition().id());
+        for (var gift : com.jayptucker.heroesevolved.conjure.ConjureActions.all())
+            h.assertTrue(PowerBalance.tuning(gift.definition().id()) != null, "Missing from the balance table: " + gift.definition().id());
         // Values the code computes for another tier scale in proportion to the table's base.
         var stop = ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_stop");
         var tuning = PowerBalance.tuning(stop);

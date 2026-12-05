@@ -59,6 +59,10 @@ public final class FirstPersonArmGeometry {
             stack.mulPose(Axis.ZP.rotationDegrees(side * -8));
             return;
         }
+        if (ConjurePoses.owns(pose)) {
+            ConjurePoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (AmpPoses.owns(pose)) {
             AmpPoses.first(stack, arm, side, pose, time, poseAge);
             return;

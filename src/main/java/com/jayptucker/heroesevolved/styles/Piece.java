@@ -372,15 +372,15 @@ public enum Piece {
     // the thrown core (re-sent every other tick) and its blast (origin where it went off, target the ground under it).
     // SONIC_STANDING / STANDING_BREAK: the column of sound (re-sent each beat, the beat in the seed) and its breaking.
     // SPEED_ROUND / ROUND_HIT: one hop of a Lightning Round (seed the hop) and a strike. FORCE_BASTION / BASTION_BURST: the dome
-    // (re-sent each second; seed 0 raises it) and its burst. DENSITY_ARMOR / ARMOR_BURST: Mountain Armor assembling and
-    // held (bound; seed 0 assembles) and blasting off. MIMIC_CHORUS / VOICE: the ring of voices (bound; voices packed in
+    // (re-sent each second; seed 0 raises it) and its burst. DENSITY_ARMOR / ARMOR_BURST: the ground answering Mountain Armor
+    // (bound; the scale is the ticks until it closes) and its plates blasting off. MIMIC_CHORUS / VOICE: the ring of voices (bound; voices packed in
     // the seed) and one voice's bolt (the power's index in the scale). MATTER_BALLISTA / TURRET: the ballista folding
     // together and one beat of it (seed 1 fires). HYDRO_LEVIATHAN_RISE / STRIKE / DIVE: the water serpent (origin the
     // pool; a strike's target is the spot, its index the seed). AMP_OVERDRIVE / DISCHARGE: a linked body held open (bound,
     // the amplifier's id in the seed) and one fork of the overflow.
     QUAKE_EPICENTER(54), FLIGHT_MICROBURST(50), TELEPATHY_STRINGS(12), TELEPATHY_SNIP(14),
     RAD_STAR_CHARGE(32), RAD_STAR(3), RAD_STAR_BLAST(34), SONIC_STANDING(22), SONIC_STANDING_BREAK(26),
-    SPEED_ROUND(10), SPEED_ROUND_HIT(8), FORCE_BASTION(22), FORCE_BASTION_BURST(24), DENSITY_ARMOR(22), DENSITY_ARMOR_BURST(26),
+    SPEED_ROUND(10), SPEED_ROUND_HIT(8), FORCE_BASTION(22), FORCE_BASTION_BURST(24), DENSITY_ARMOR(28), DENSITY_ARMOR_BURST(26),
     MIMIC_CHORUS(22), MIMIC_VOICE(12), MATTER_BALLISTA(22), MATTER_TURRET(20),
     HYDRO_LEVIATHAN_RISE(12), HYDRO_LEVIATHAN_STRIKE(18), HYDRO_LEVIATHAN_DIVE(12), AMP_OVERDRIVE(22), AMP_DISCHARGE(12),
     // The class Ultimates (combat/Ultimates). ULT_HIDE: the body it is bound to is not drawn (re-sent every 8 ticks while
@@ -414,7 +414,7 @@ public enum Piece {
     // Flight. FLIGHT_ULT_SKY: Stratosphere (bound to the flyer, the foe's id in the seed, scale the climb's height).
     // FLIGHT_ULT_EYE: Eye of the Storm (re-sent each second, -1 the break; scale its radius). FLIGHT_ULT_WINGS: Airlift's
     // wings on a friend (bound; re-sent every three seconds; scale their height).
-    FLIGHT_ULT_SKY(140), FLIGHT_ULT_EYE(24), FLIGHT_ULT_WINGS(64),
+    FLIGHT_ULT_SKY(160), FLIGHT_ULT_EYE(24), FLIGHT_ULT_WINGS(64),
     // Quake. QUAKE_ULT_HEART: Heartquake (bound to her, the foe's id in the seed, scale its height). QUAKE_ULT_BARRIER: the
     // Pressure Barrier (re-sent each second, -1 the pop; scale its radius). QUAKE_ULT_RIPPLE: a ring across a blow (origin
     // where, target from where; scale its size). QUAKE_ULT_SWELL: Groundswell on a friend (bound; re-sent every two seconds).
@@ -491,7 +491,14 @@ public enum Piece {
     // bender, hover in a ring and fly out all at once (origin the feet, the block in the seed, scale the reach).
     // EARTH_AWAKEN_SHELL: for an ally, a shell of rock closes round them, holds, leaks jade light and bursts (bound to
     // them, the block in the seed, scale its radius).
-    EARTH_AWAKEN(32), EARTH_AWAKEN_SHELL(116);
+    EARTH_AWAKEN(32), EARTH_AWAKEN_SHELL(116),
+    // Coats and conjured armour (conjure/; ConjureArt), the element's ordinal in the seed's low byte. CONJURE_COAT: the
+    // element drawn from the free hand onto the held tool (origin the free hand, target the tool hand, bound to the
+    // caster). CONJURE_STRIKE: a coated blow landing, or a coat let go (origin the point, target toward the eye; scale
+    // its size). CONJURE_FORM: armour fragments leaving the hand for each piece's place, landing on ConjureGeometry's
+    // schedule (bound to the wearer; the pieces' mask in the seed's second byte; bit 16 a single piece growing back,
+    // landing at tick 4). CONJURE_BREAK: a piece falling away (the piece's index in the second byte; scale 1.4 broken).
+    CONJURE_COAT(16), CONJURE_STRIKE(12), CONJURE_FORM(26), CONJURE_BREAK(28);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

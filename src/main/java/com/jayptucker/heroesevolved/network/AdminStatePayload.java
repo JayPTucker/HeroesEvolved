@@ -82,7 +82,9 @@ public record AdminStatePayload(
             boolean godMode,
             /** Where they are, and how far the stories have got with them. */
             String whereabouts,
-            String story
+            String story,
+            /** Their hero team, as "Name (n members)", or empty. */
+            String team
     ) {
         public static final StreamCodec<RegistryFriendlyByteBuf, PlayerEntry>
                 STREAM_CODEC = StreamCodec.of(
@@ -100,6 +102,7 @@ public record AdminStatePayload(
                             buffer.writeBoolean(entry.godMode());
                             buffer.writeUtf(entry.whereabouts(), 128);
                             buffer.writeUtf(entry.story(), 256);
+                            buffer.writeUtf(entry.team(), 64);
                         },
                         buffer -> new PlayerEntry(
                                 UUIDUtil.STREAM_CODEC.decode(buffer),
@@ -114,7 +117,8 @@ public record AdminStatePayload(
                                 buffer.readBoolean(),
                                 buffer.readBoolean(),
                                 buffer.readUtf(128),
-                                buffer.readUtf(256)
+                                buffer.readUtf(256),
+                                buffer.readUtf(64)
                         )
                 );
     }

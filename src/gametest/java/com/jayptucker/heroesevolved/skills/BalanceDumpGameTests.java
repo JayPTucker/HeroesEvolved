@@ -43,6 +43,10 @@ public final class BalanceDumpGameTests {
                 AbilityAction action = power.actions().get(slot);
                 if (action != null) out.add(describe(p, powerId.getPath(), "core:" + slot.name(), action, action.definition().unlockLevel()));
             }
+            // Gifts (a coat, conjured armour): on a key like a skill, priced by the balance table's KIT.
+            for (AbilityAction action : com.jayptucker.heroesevolved.conjure.ConjureActions.of(powerId)) {
+                out.add(describe(p, powerId.getPath(), "kit", action, action.definition().unlockLevel()));
+            }
             for (var node : SkillCatalog.all(powerId.getPath())) {
                 if (!node.active()) continue;
                 try {

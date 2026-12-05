@@ -108,7 +108,9 @@ public final class MultiplayerCheckServer {
                             Dialogue.option("The first one.", b -> b.say("Heard: the first one.").then(() -> chose[0] = 0)),
                             Dialogue.option("The second one.", b -> b.say("Heard: the second one.").then(() -> chose[0] = 1)));
             Dialogue.start(p, speaker, Component.literal("Check"), 100, script,
-                    () -> line("MULTIPLAYER_CHECK dialogue over, reply " + chose[0]));
+                    () -> line("MULTIPLAYER_CHECK dialogue over, reply " + chose[0] + " (speaker removed=" + speaker.isRemoved()
+                            + " alive=" + speaker.isAlive() + " distance=" + String.format("%.1f", Math.sqrt(p.distanceToSqr(speaker)))
+                            + " vehicle=" + p.getVehicle() + " pose=" + p.getForcedPose() + " sleeping=" + p.isSleeping() + ")"));
         });
         at(t + 420, "dialogue answered", () -> {
             if (chose[0] < 0) fail("the dialogue box's replies never came back over the network");

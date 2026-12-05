@@ -120,11 +120,11 @@ public final class UltimateGameTests {
     }
 
     /**
-     * Flight's Stratosphere (Trello, November 2026): the flyer lifts the foe off the ground, uppercuts it high above
-     * themselves and waits below while it falls back down.
+     * Flight's Stratosphere (December 2026): the flyer lifts the foe and uppercuts it high into the sky, chases it up
+     * and fights it there, then drives it back down into the ground and lands beside it.
      */
     @GameTest(template = "rewind_empty", batch = "ultimate.stratosphere_launch", timeoutTicks = 400, skyAccess = true)
-    public static void stratosphereUppercutsTheFoeHighAboveTheFlyer(GameTestHelper h) {
+    public static void stratosphereTakesTheFightIntoTheSkyAndBackDown(GameTestHelper h) {
         ResourceLocation flight = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "flight");
         ServerPlayer p = caster(h, flight);
         Pillager foe = foe(h, p, 3.5, false);
@@ -135,21 +135,30 @@ public final class UltimateGameTests {
             h.assertTrue(Ultimates.cast(c, "tempest_drill"), "Stratosphere starts");
             h.assertTrue(Ultimates.run(p) instanceof FlightUltimates.Stratosphere, "Flight's Offense Ultimate is Stratosphere");
             FlightUltimates.Stratosphere run = (FlightUltimates.Stratosphere) Ultimates.run(p);
-            h.runAfterDelay(FlightUltimates.Stratosphere.PUNCH - 3, () -> guarded(p, () -> {
+            h.assertTrue(run.height >= FlightUltimates.Stratosphere.SKY, "under an open sky it goes at least "
+                    + FlightUltimates.Stratosphere.SKY + " up (" + run.height + ")");
+            h.runAfterDelay(FlightUltimates.Stratosphere.LAUNCH - 3, () -> guarded(p, () -> {
                 double up = foe.getY() - ground;
-                h.assertTrue(up > 1.5 && up < 4, "the flyer holds the foe up off the ground before the punch (" + up + ")");
+                h.assertTrue(up > 1.5 && up < 4, "the flyer holds the foe up off the ground before the uppercut (" + up + ")");
             }));
-            h.runAfterDelay(FlightUltimates.Stratosphere.APEX + 2, () -> guarded(p, () -> {
-                double up = foe.getY() - ground, over = foe.getY() - p.getY();
-                h.assertTrue(up > run.height - 2, "the uppercut sends the foe to the top (" + up + " of " + run.height + ")");
-                h.assertTrue(over > run.height * .6, "the flyer stays below while the foe goes up (" + over + " above them)");
+            h.runAfterDelay(FlightUltimates.Stratosphere.HIT1 + 1, () -> guarded(p, () -> {
+                double up = foe.getY() - ground, apart = foe.position().distanceTo(p.position());
+                h.assertTrue(up > FlightUltimates.Stratosphere.apex(run.height) - 2, "the uppercut throws the foe to the top ("
+                        + up + " of " + run.height + ")");
+                h.assertTrue(apart < 5, "the flyer has chased it up and is fighting it there (" + apart + " apart)");
+            }));
+            h.runAfterDelay(FlightUltimates.Stratosphere.TURN + 3, () -> guarded(p, () -> {
+                double apart = foe.position().distanceTo(p.position()), up = foe.getY() - ground;
+                h.assertTrue(up > run.height * .8, "the foe is still high above the ground when the flyer catches it (" + up + ")");
+                h.assertTrue(p.getY() > foe.getY() && apart < 4, "the flyer is on top of the foe, turned over for the dive ("
+                        + apart + " apart)");
             }));
             h.runAfterDelay(run.ticks() + 4, () -> guarded(p, () -> {
                 h.assertFalse(Ultimates.running(p), "Stratosphere ends on time");
                 float dealt = FOE_HEALTH - (foe.isAlive() ? foe.getHealth() : 0);
-                h.assertTrue(dealt >= 18, "the grab, the uppercut and the fall land their damage (dealt " + dealt + ")");
-                h.assertTrue(foe.getY() - ground < 1.5, "the foe has fallen back to the ground (" + (foe.getY() - ground) + " up)");
-                h.assertTrue(p.getY() - ground < 2.5, "the flyer has come down too (" + (p.getY() - ground) + " up)");
+                h.assertTrue(dealt >= 18, "the punches, the blows in the air and the slam land their damage (dealt " + dealt + ")");
+                h.assertTrue(foe.getY() - ground < 1.5, "the foe has been driven back to the ground (" + (foe.getY() - ground) + " up)");
+                h.assertTrue(p.getY() - ground < 2.5, "the flyer has landed too (" + (p.getY() - ground) + " up)");
                 foe.discard();
                 h.succeed();
             }));

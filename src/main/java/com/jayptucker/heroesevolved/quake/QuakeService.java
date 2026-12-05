@@ -242,7 +242,7 @@ public final class QuakeService {
                 continue;
             }
 
-            if (!(target instanceof LivingEntity living) || target.isSpectator()) {
+            if (!(target instanceof LivingEntity living) || target.isSpectator() || com.jayptucker.heroesevolved.team.Allies.spares(player, target)) {
                 continue;
             }
             if (level.clip(new ClipContext(origin, living.getBoundingBox().getCenter(),
@@ -719,7 +719,7 @@ public final class QuakeService {
         for (LivingEntity entity : level.getEntitiesOfClass(
                 LivingEntity.class, area,
                 entity -> entity != owner && entity.isAlive()
-                        && !entity.isSpectator()
+                        && !entity.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.spares(owner, entity)
                         && entity.position().distanceToSqr(quake.center)
                         <= quake.radius * quake.radius)) {
             if (!entity.onGround()) {
@@ -942,7 +942,7 @@ public final class QuakeService {
         }
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(3.0D),
-                entity -> entity != player && entity.isAlive())) {
+                entity -> entity != player && entity.isAlive() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity))) {
             Vec3 away = entity.position().subtract(player.position())
                     .multiply(1.0D, 0.0D, 1.0D);
             if (away.lengthSqr() < 0.01D) {
@@ -1118,7 +1118,7 @@ public final class QuakeService {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                 area, Entity::isAlive)) {
             if (entity.getUUID().equals(wave.ownerId) || entity.isSpectator()
-                    || wave.hit.contains(entity.getUUID())) {
+                    || wave.hit.contains(entity.getUUID()) || owner != null && com.jayptucker.heroesevolved.team.Allies.spares(owner, entity)) {
                 continue;
             }
 

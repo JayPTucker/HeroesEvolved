@@ -25,6 +25,7 @@ final class PieceArt {
                     WITHER_SPARED, WITHER_STEP, WITHER_CAGE, WITHER_WELL -> WitherArt.draw(c,a,t);
             case END_PORTAL_DORMANT, END_PORTAL_CHANNEL, END_PORTAL_IMPRINT, END_PORTAL_OPEN, END_PORTAL_CANCEL -> PortalArt.draw(c, a, t);
             case OVEREXERTION -> OverexertionArt.draw(c, a, t);
+            case CONJURE_COAT, CONJURE_STRIKE, CONJURE_FORM, CONJURE_BREAK -> ConjureArt.draw(c, a, t);
             case FLIGHT_RELEASE, FLIGHT_SKYBURST, FLIGHT_IMPACT, FLIGHT_RESCUE, FLIGHT_SHELTER,
                     FLIGHT_CURRENT, FLIGHT_THERMAL_MARK, FLIGHT_THERMAL_RISE, FLIGHT_INTERCEPT -> FlightArt.draw(c, a, t);
             case PYRO_FORGE, PYRO_SPEAR, PYRO_BREATH, PYRO_FIRESTORM_PRIME, PYRO_FIRESTORM,

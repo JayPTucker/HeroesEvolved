@@ -86,6 +86,14 @@ changed.
 - **`heroShot` makes a run cinematic for its whole length,** so a Defense or Support run that opens with one already
   halves every blow on its caster (`Ultimates.incoming`). Don't halve again in the run's own `incoming`: Between
   Heartbeats' first draft did, and blows landed at a quarter.
+- **A held foe is sent to clients every tick** (`Run.pin` sets `hasImpulse`; a mob's own interval is every third
+  tick), and each client still draws it about three ticks behind. An Ultimate that throws a foe fast and moves the
+  caster with it (Stratosphere, [powers/flight.md](powers/flight.md)) offsets the caster's path and its effects by
+  that lag.
+- **A long, fast glide needs steering, not just feed-forward.** `glide` sends a velocity and corrects an eighth of a
+  block a tick; a skipped server tick loses a step for good, which is nothing on a 10-block dash and 15 blocks on a
+  150-block climb. Copy `Stratosphere.steer`: measure the caster against the path a round trip back and take a third
+  of the gap a tick.
 - **A run can drive bodies of its own.** Between Heartbeats keeps three `ShapeDecoy` illusions and moves, aims and
   times them from `beat` (see [powers/superspeed.md](powers/superspeed.md)); its `tidy` removes them on any ending, and
   anything angry at one forgets it as it goes. A Defense whose promise is "they hunt something else" is listed in

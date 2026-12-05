@@ -14,7 +14,7 @@ public record GuidanceData(boolean enabled, long seen) {
     public enum Hint {
         WELCOME(0, "start"), AWAKENED(1, "controls"), STAMINA(2, "growth"),
         SKILLS(3, "growth"), STYLE(4, "combat"), PORTAL(5, "portal"),
-        DISTRESS(6, "world"), EVOLVE(7, "growth");
+        DISTRESS(6, "world"), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear");
 
         public final int id;
         public final String topic;
@@ -29,7 +29,17 @@ public record GuidanceData(boolean enabled, long seen) {
     public static GuidanceData empty() { return new GuidanceData(true, 0); }
     /** Observations use existing client state; no second set of gameplay eligibility rules. */
     public record Context(boolean portal, boolean awake, boolean needsRest, boolean distress,
-                          boolean skills, boolean styled, boolean evolve) {}
+                          boolean skills, boolean styled, boolean evolve, boolean playmate, boolean gifts) {
+        /** {@code playmate}: another player is near and you are on no team, so your powers would treat them as anyone else.
+         *  {@code gifts}: a coat or armour has opened but is on no key and not on the wheel. */
+        public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled,
+                       boolean evolve, boolean playmate) {
+            this(portal, awake, needsRest, distress, skills, styled, evolve, playmate, false);
+        }
+        public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled, boolean evolve) {
+            this(portal, awake, needsRest, distress, skills, styled, evolve, false);
+        }
+    }
 
     public Hint next(Context c) {
         if (!enabled) return null;
@@ -39,9 +49,11 @@ public record GuidanceData(boolean enabled, long seen) {
         if (!hasSeen(Hint.WELCOME)) return Hint.WELCOME;
         if (!c.awake) return null;
         if (!hasSeen(Hint.AWAKENED)) return Hint.AWAKENED;
+        if (c.playmate && !hasSeen(Hint.TEAM)) return Hint.TEAM;
         if (c.skills && !hasSeen(Hint.SKILLS)) return Hint.SKILLS;
         if (c.styled && !hasSeen(Hint.STYLE)) return Hint.STYLE;
         if (c.evolve && !hasSeen(Hint.EVOLVE)) return Hint.EVOLVE;
+        if (c.gifts && !hasSeen(Hint.GIFTS)) return Hint.GIFTS;
         return null;
     }
 

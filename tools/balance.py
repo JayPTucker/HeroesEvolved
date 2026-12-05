@@ -235,6 +235,20 @@ FINISHER_POWERS = ["pyrokinesis", "time_manipulation", "telepathy", "electrokine
                    "regeneration", "vibe", "matter_assembly", "empathic_mimicry", "shapeshifting",
                    "power_amplification"]
 FINISHER = (8, 60)  # stamina, cooldown in ticks
+LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
+
+# Gifts (conjure/ConjureActions): a coat on a held tool and conjured armour, put on a key like a skill. Each entry is
+# (stamina to start, cooldown in ticks, stamina a second while it lasts, unlock tier, note). On top of the upkeep a coat
+# pays 1.5 a blow that lands, 0.35 a block a Flame, Charge or Stone coat digs, and Frost 0.25 a point of wear it keeps off
+# the tool; armour pays 5 to regrow a broken piece (conjure/Imbue and conjure/ConjuredArmor hold those).
+KIT = {
+    "cryo_imbue": ("cryokinesis", 8, 20, 1.0, 2, "Frost coat: +1 damage, chills, keeps the tool from wearing"),
+    "pyro_imbue": ("pyrokinesis", 8, 20, 1.0, 2, "Flame coat: +1 damage, sets alight, smelts what it digs"),
+    "electro_imbue": ("electrokinesis", 8, 20, 1.0, 2, "Charge coat: +1 damage, arcs to a second foe, digs faster"),
+    "phasing_imbue": ("phasing", 8, 20, 1.0, 2, "Stone coat: +2 damage, shoves, digs stone faster"),
+    "cryo_armor": ("cryokinesis", 16, 100, 2.0, 3, "Rime Mail: bare slots only; chills whoever strikes it"),
+    "phasing_armor": ("phasing", 18, 100, 2.5, 3, "Bedrock Mail: bare slots only; heavy, knockback-proof"),
+}
 
 # Damage that moved to match its stamina (the code carries each change; this list documents them).
 DAMAGE_CHANGES = [
@@ -414,7 +428,7 @@ for action, held, splash, ctrl, formula in [
     ("matter_assembly_forge_cannon", 20, 6, 5.5, "2 as the cage shuts, 18 from the hammer; shards 6 within 6 (AssemblyUltimates.GrandDesign)"),
     ("cryokinesis_hailstorm", 21, 6, 5, "3 as the prism seals, 18 as the glacier shatters it; 6 within the impact (CryoUltimates.GlacierFall)"),
     ("electrokinesis_tesla_spire", 22, 4, 5.5, "five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near (ElectroUltimates.Thunderhead)"),
-    ("flight_tempest_drill", 21, 6, 6.5, "2 on the grab, 6 from the uppercut, 13 from the fall; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
+    ("flight_tempest_drill", 21, 6, 6.5, "2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
     ("hydro_tsunami", 25, 9, 5.5, "six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near (HydroUltimates.RiptideBarrel)"),
     ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; shards 6 within 5 (ForceUltimates.CrushBox)"),
     ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4 (MimicUltimates.EverythingAtOnce)"),
@@ -687,6 +701,13 @@ def core_table(dump):
                 row.update(cooldown=STYLE_DODGE_COOLDOWN_OVERRIDES.get(power, STYLE_DODGE_COOLDOWN), base_cooldown=18)
             row["role"] = "style"
             rows.append(row)
+    for action, (power, energy, cooldown, drain, unlock, note) in KIT.items():
+        d = dump.get(action)
+        if d is None or d["kind"] != "kit":
+            sys.exit(f"{action} isn't a kit action in the dump")
+        raw = d["raw"][unlock - 1]
+        rows.append(dict(power=power, action=action, unlock=unlock, energy=energy, cooldown=cooldown,
+                         base_energy=raw["energy"], base_cooldown=raw["cooldown"], drain=drain, role="kit", note=note))
     for power in FINISHER_POWERS:
         energy, cooldown = FINISHER
         rows.append(dict(power=power, action=f"finisher_{power}", energy=energy, base_energy=8, cooldown=cooldown,
@@ -916,7 +937,7 @@ def doc(rows, dump, skill_changes, reviews):
     w("")
     by_power = {}
     for r in rows:
-        if r.get("role") in ("style", "finisher"):
+        if r.get("role") in ("style", "finisher", "kit"):
             continue
         by_power.setdefault(r["power"], []).append(r)
     for power, items in by_power.items():
@@ -948,6 +969,17 @@ def doc(rows, dump, skill_changes, reviews):
     w("")
     w(f"Every finisher costs {FINISHER[0]} stamina and shares one {FINISHER[1] / 20:g} s cooldown across all powers; a finished")
     w("foe gives 10 stamina back. Entries: " + ", ".join(f"`finisher_{p}`" for p in FINISHER_POWERS) + ".")
+    w("")
+    w("## Coats and conjured armour")
+    w("")
+    w("Gifts every holder of the power has, put on a key like a skill. Each is held for as long as its upkeep is paid; a")
+    w("coat also pays 1.5 a blow that lands and 0.35 a block it digs (Flame, Charge, Stone) or 0.25 a point of wear kept")
+    w("off the tool (Frost), and armour pays 5 to regrow a broken piece.")
+    w("")
+    w("| Action | Power | Level | Stamina | Upkeep | Cooldown | What it does |")
+    w("| --- | --- | --- | --- | --- | --- | --- |")
+    for action, (power, energy, cooldown, drain, unlock, note) in KIT.items():
+        w(f"| `{action}` | {power} | {LEVELS[unlock]} | {energy} | {drain:g}/s | {cooldown / 20:g} s | {note} |")
     w("")
     w("## Skill-tree and class abilities")
     w("")
@@ -1040,7 +1072,7 @@ def main():
     PORTAL_TUNING.write_text(portal_text, encoding="utf-8")
     END_BATTLE_TUNING.write_text(end_battle_text, encoding="utf-8")
     for r in rows:
-        if r.get("role") not in ("style", "finisher"):
+        if r.get("role") not in ("style", "finisher", "kit"):
             print(f"{r['action']:34} T{r['unlock']}  {r['energy']:>4}  {r.get('cooldown', 0) / 20:>6g}s")
     print(len(rows), "table rows;", len(skill_changes), "skills and class abilities")
 

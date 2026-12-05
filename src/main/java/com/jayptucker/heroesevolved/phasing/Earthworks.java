@@ -271,7 +271,7 @@ public final class Earthworks {
         if (c.facing != Direction.UP) return;
         BlockPos top = c.cells.get(c.cells.size() - 1);
         for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, new AABB(top.above()).inflate(.3, .6, .3))) {
-            if (e == c.owner && !c.launchSelf || DensityService.immovable(e)) continue;
+            if (e == c.owner && !c.launchSelf || DensityService.immovable(e) || com.jayptucker.heroesevolved.team.Allies.spares(c.owner, e)) continue;
             double up = .9 + .1 * c.cells.size();
             e.setDeltaMovement(e.getDeltaMovement().multiply(1, 0, 1).add(0, up, 0));
             e.hurtMarked = true;
