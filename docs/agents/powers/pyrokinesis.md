@@ -4,6 +4,30 @@ The kit and its art (`pyro/`, `PyroArt`). Firebending, the melee style every phy
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 5, 2026, on the shared rig)
+
+- **`pyro/PyroMotion`** bends all 18 of its own gestures: firebending's breath and power from the hips. Every move
+  breathes in (`INHALE`: the chest lifts, the weight sits back), drives from the back foot (the hips go forward first
+  and the shoulders turn after them) and lands in a deep stance with the breath let out (`EXHALED`). Held casts
+  (Forge, Breath, Sun, the awakening) breathe: a slow fold in and out on `Beats.wave`.
+- **The fighting moves set no `stand`:** `PowerArmPoses.firebend` sets their legs. Only the punches' turn, the kick's
+  lean back, the sweep's fold and Dragon Coil's turn into the palm moved to the rig; the roundhouse's whole-body turn,
+  the sweep's spin, the jet-step's roll, the backflip and Dragon Coil's drop stay in `FightingStylePoseRenderer`
+  (the kick and flip there are shared with `VIBE_KICK` and `FORCE_FLIP`, which have their own bodies). The casts leave
+  the legs alone, so their `Beats` set `stand`.
+- **The arms run on `PyroMotion`'s numbers** in `PowerArmPoses` and `FirstPersonArmGeometry` (`move(age, from, to,
+  ease)` in place of `smooth(age / n)`), so the punch lands, the lash snaps and the release drives out on the body's
+  beat.
+- **Two shared gestures became its own.** Phoenix shows `FIRE_RISE` (thrown up with the bird; it was `ARMS_RAISED`,
+  which Matter Assembly still uses). The awakening is `FIRE_AWAKEN` (it was `TWO_HANDS_STRAIN`, now removed, then
+  `ARMS_WIDE`, which Quake still uses): breathing in deeper over the fists, shaking, until `PyroMotion.AWAKENED` (50,
+  which the `Spec` reads); then the fire breaks out, the chest thrown open and the arms wide, and the breath is let out
+  into the stance. The release shows the same held gesture again, which keeps its age.
+- **The Sun's first-person arms filled 65% of the view** halfway up (the lint's `fills`); they now spread wider as they
+  lift. **Raised overhead, the Sun's and Phoenix's fists crossed over the face** with the low-arm side-swing sign
+  (Phoenix copied `ARMS_RAISED`'s, which has the same fault): overhead, the right arm swings out with a negative `z`
+  (the animation skill's references/shapes.md).
+
 ## Reusable patterns from the Pyrokinesis rework
 
 Pyrokinesis (`pyro/`, art in `client/effects/setpiece/PyroArt`) was reworked alongside Flight. What the player

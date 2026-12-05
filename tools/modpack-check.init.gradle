@@ -1,0 +1,41 @@
+// Builds what tools/modpack-check.py needs to launch a real modpack with our mod in it, the way a launcher does:
+//
+//     ./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle
+//
+// build/modpack-check-jar/heroesevolved-check.jar is the mod as it ships plus the uitest drivers (ClientModsCheck and
+// EveryPowerDrill, which do nothing unless their system properties are set), and build/modpack-check-jar/required holds
+// the required mods we take from Gradle's cache (Simple Voice Chat, Simple Radio, Lexiconfig) for a pack that lacks
+// them. A modpack is checked in production rather than in a moddev run because a dev run breaks other mods in ways a
+// player never sees (docs/agents/servers.md, "Modpacks"). Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def drivers = sourceSets.create('modpackCheck') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            def out = project.file('build/modpack-check-jar')
+            def required = ['simple-voice-chat', 'simple-radio', 'lexiconfig']
+            def requiredJars = configurations.runtimeClasspath.incoming.artifactView {
+                componentFilter { id ->
+                    id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier
+                            && id.group == 'maven.modrinth' && required.contains(id.module)
+                }
+            }.files
+            def copyRequired = tasks.register('modpackCheckRequired', Sync) {
+                from requiredJars
+                into new File(out, 'required')
+            }
+            tasks.register('modpackCheckJar', Jar) {
+                dependsOn copyRequired
+                archiveFileName = 'heroesevolved-check.jar'
+                destinationDirectory = out
+                duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+                from sourceSets.main.output
+                from drivers.output
+                manifest.from(tasks.named('jar', Jar).get().manifest)
+            }
+        }
+    }
+}

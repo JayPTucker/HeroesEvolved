@@ -647,7 +647,8 @@ public final class AmpService {
         }
         amp(p).charge = MAX_CHARGE;
         SetPiecePayload.send(p.serverLevel(), Piece.AMP_AWAKEN, p.position(), p.position().add(0, 2, 0), 6, p);
-        ArmPosePayload.show(p, ArmPose.AMP_RAISE, 24);
+        // The awakening's own held gesture goes on through the release (shown again, it keeps its age).
+        ArmPosePayload.show(p, ArmPose.AMP_AWAKEN, 24);
         sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 1F, 1.6F);
         CameraShakePayload.sendAround(p.serverLevel(), p.position(), 24, .3F, 8);
     }

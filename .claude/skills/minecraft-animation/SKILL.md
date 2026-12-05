@@ -46,8 +46,8 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
    half-finished code has broken the compile in the middle of a reshoot (Cryokinesis waited on the Last Day's). Your
    branch holds only your rework; the user merges it. Every command below runs in the worktree, whose `build/` is its
    own; the first Gradle run there compiles everything once (a few minutes).
-1. **Get "before".** It is usually shot already: `tools/motion-befores.sh` shoots every unfinished power's strips in
-   one background run from a clean checkout (re-run it after a merge that changed gestures). If
+1. **Get "before".** It is usually shot already: `tools/motion-befores.sh LABEL:POWER ...` shoots the named powers' strips in
+   one background run (every power is on the rig since December 5, 2026, so it has no default list) from a clean checkout (re-run it after a merge that changed gestures). If
    `build/motion-preview/screenshots/<pkg>-before` and `<pkg>-before-first` exist in the **main checkout**, copy both
    folders and `build/motion-strips-<pkg>-before.log` into the same places in your worktree, and the step-7 gate is
    already met. Otherwise shoot them, in the background, before reading any code:
@@ -168,21 +168,26 @@ hand feels it out until the tear catches and pulls the body; wound, pulled apart
 **then Space-Time** (`time/TimeMotion`: in the hands, exact; turned slowly against the gesture, stopped dead, held
 still), **then Geokinesis** (`phasing/GeoMotion`: rooted, the strike rising from planted feet; the rig turns the torso,
 the renderer only lowers the body), **then Hydrokinesis** (`hydro/HydroMotion`: in circles from the waist, wound before
-the arm and following after it; held moves keep turning round the middle) **and Induced Radioactivity**
-(`radiation/RadMotion`: folded tight round the core, thrown open as it lets go, then sagging, spent).
+the arm and following after it; held moves keep turning round the middle), **then Induced Radioactivity**
+(`radiation/RadMotion`: folded tight round the core, thrown open as it lets go, then sagging, spent), **Power
+Amplification** (`amplify/AmpMotion`: hunched round the sparks, pulled after them as they go, off balance, then
+steady) **, Pyrokinesis** (`pyro/PyroMotion`: breathe in, drive from the back foot, let it out in a deep stance) **,
+Shapeshifting** (`shapeshift/ShapeMotion`: curled up unevenly, unrolled through the new shape, rocking on the new
+weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, rises with it, checks it with one foot
+back). **Every power is now on the rig.**
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **264 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
+- **310 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
   Telekinesis's 21, Sonic's 19, Hydrokinesis's 18, Cryokinesis's 18, Invisibility's 16, Vibe's 15, Space-Time's 13,
-  Telepathy's 12, Superspeed's 11, Flight's 11, Empathic Mimicry's 10 and Induced Radioactivity's 9;**
+  Telepathy's 12, Superspeed's 11, Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Shapeshifting's 10, Matter Assembly's 9, Induced Radioactivity's 9 and Power Amplification's 9;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **38 of the 319 gestures (12%) still move only the arms,** and outside these sixteen powers none bends the torso or moves
-  the head. Every other power's awakening is still a plain shared pose; every fighting style's counter now shows
-  a gesture.
+- **2 of the 321 gestures (1%) still move only the arms:** the plain shared `TWO_HANDS` (the flight rescue's carry)
+  and `ARMS_WIDE` (Quake's awakening release). Every power's awakening is its own held gesture; every fighting
+  style's counter shows a gesture.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the
   casts.
 - **A lot of effort is drawn as trembling** (a sine on the arm) rather than as weight.

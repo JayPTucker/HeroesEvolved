@@ -19,7 +19,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do PREFIXES="$PREFIXES $1"; shift; done
 GESTURES=$(PYTHONIOENCODING=utf-8 py -3 tools/pose-audit.py --names $PREFIXES)
 if [ -z "$LABEL" ] || [ -z "$GESTURES" ]; then echo "usage: sh tools/motion-strips.sh LABEL PREFIX [PREFIX...] [-- options]"; exit 2; fi
 LOG=build/motion-strips-$LABEL.log
-: > "$LOG"
+mkdir -p build; : > "$LOG"
 echo "gestures: $GESTURES" >> "$LOG"
 if [ "$MOTION_ONLY" != "first" ]; then
   ./gradlew runClient --init-script tools/motion-preview.init.gradle -Pgestures=$GESTURES -Plabel=$LABEL "$@" >> "$LOG" 2>&1

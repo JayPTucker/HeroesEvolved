@@ -192,7 +192,58 @@ it hid the eclipse and left our icon buttons poking through its layout, so **our
     (`EndFightBattleMixin`).
   The November 2026 pass replaced all eight `@Redirect`s this way.
 - **`@Overwrite` is the same problem, worse.** We have none; keep it so.
+- **Another mod's `@Overwrite` stops our injectors in that method too, whatever `require` says.** Mixin refuses to
+  inject into a method a mixin of the same or a higher priority has overwritten ("cannot inject into ... merged by
+  ..."), and that is a hard error, not a missed target. All the Mods 10 + Aeronautics hit it twice (December 2026):
+  Sodium overwrites `LevelRenderer.setupRender` (`CameraSectionsMixin`, a crash at launch) and Sable overwrites
+  `PlayerList.broadcast` (`TemporalSoundMixin`, a failed mod load). Two answers:
+  - **raise our priority** above theirs when their new body still has our target (`checkPriority` lets a mixin of
+    higher priority inject into an overwritten method): `TemporalSoundMixin` at 1100, since Sable's body still sends
+    each packet through `connection.send`;
+  - **leave our mixin out** when that mod is installed and does the job itself: `HeroesMixinPlugin.REPLACED_BY`
+    (`IMixinConfigPlugin.shouldApplyMixin`, reading `FMLLoader.getLoadingModList()`), as `CameraSectionsMixin` is
+    under Sodium or Embeddium, whose section graph already searches from the camera.
+
+  `py -3 tools/find-mixin-clashes.py "<instance>/mods"` reads our mixins and every `@Overwrite` in a pack's jars
+  (nested ones too) and prints each clash, handled or not, before you spend ten minutes launching the pack.
 - HEAD, TAIL and RETURN `@Inject`s are safe; an `INVOKE`/`FIELD` target is where another mod can get there first.
+
+## Modpacks
+
+A big pack breaks the mod in ways no single other mod does, so check it in the pack before telling a player it works.
+All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two launch failures, both other mods'
+`@Overwrite`s (see "Other mods' mixins" above), and is the pack to repeat this on.
+
+- **Check a pack in production, never in a moddev run.** A dev run of ATM10A failed three times for reasons a player
+  never meets: moddev passes log4j its config as a Windows path, which Create: Numismatics feeds to `URI.create`;
+  moddev recompiles Minecraft, which renumbers lambdas, so Accessories' mixin on `lambda$createEntityRenderers$26`
+  found nothing; and Jade asserts every plugin's config translations only when `isDevEnv()`, and three of the pack's
+  plugins lack them. Fixing those one by one in the init script is a chase with no end. Instead:
+  1. `./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle` builds the mod as it ships plus the
+     uitest drivers (inert unless their flags are set), and gathers the required mods we take from Gradle's cache.
+  2. `py -3 tools/find-mixin-clashes.py "<instance>/mods"` finds overwrite clashes in a minute.
+  3. `py -3 tools/modpack-check.py "<CurseForge instance folder>"` builds the launch command from the instance's own
+     NeoForge version JSON (and its parent, with Mojang's rules) in the CurseForge install, copies the pack's configs,
+     scripts and mods (never `saves` or the player's `local`) into `build/modpack-check`, adds our jar and any
+     required mod the pack lacks, and runs `ClientModsCheck` with `heroes.check.world=normal` and
+     `heroes.check.everypower`: a normal world with the pack's generation, every base action of every power
+     (`EveryPowerDrill`, shared with the multiplayer check) and an Eclipse. It prints the check's lines, our mixin
+     warnings and every exception that runs through our package, and exits 1 on a crash or a FAIL.
+- **A pack ships its own NeoForge.** Ours needs 21.1.242 or later; ATM10A runs 21.1.265. A pack's mods may need a
+  newer one than our dev runs use (daffasarsenal needs 21.1.256), which is another reason to launch the pack's own.
+- **Required mods a pack lacks are the player's to add.** ATM10A has TaCZ, JEI and Jade but not Simple Voice Chat,
+  Simple Radio or Lexiconfig; the player doc ([multiplayer.md](../multiplayer.md)) says so.
+- **Crash Assistant** (in ATM packs) leaves its window open after a crash, holding files in the game folder's `local`;
+  close it before running the check again.
+- **What ATM10A showed once both fixes were in (December 2026):** 510 mods load with ours in about three minutes, the
+  log says `leaving out CameraSectionsMixin: sodium replaces ...`, our title screen keeps the pack's FancyMenu menu
+  out, all 100 base actions fire without an exception (73 succeed), an Eclipse runs, and no mixin warning of ours
+  appears. Which actions a run refuses (no target, no ground, nothing to copy) varies between two plain multiplayer
+  checks as much as between them and the pack, so compare exceptions and photographs, not refusals.
+- **A pack's spawn is not a test range.** ATM10A spawns in a village; with walls between the player and the zombies,
+  Telepathy found "no mind there" and Hydrokinesis's funnel hit a roof. In a normal world `ClientModsCheck.field`
+  clears an open field first and puts the player back in its middle before each power, and the client holds its clock
+  while "Loading terrain" is up, since a big pack takes seconds to load the world the prologue skip sends you to.
 
 ## The checks
 
@@ -201,6 +252,8 @@ it hid the eclipse and left our icon buttons poking through its layout, so **our
 | `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` | every test, plus no client class loaded on the server (the tracer) |
 | `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse; every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots` |
 | `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
+| `./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle`, then `py -3 tools/modpack-check.py "<instance>"` | a real modpack (ATM10A) launched as its launcher would, with our mod as a jar: it loads, makes a normal world, fires every power and runs an Eclipse ("Modpacks" above). Photographs: `build/modpack-check/screenshots` |
+| `py -3 tools/find-mixin-clashes.py "<instance>/mods"` | no other mod `@Overwrite`s a method we inject into without our priority or `HeroesMixinPlugin` answering it |
 | `./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host`, then the same with `-Prole=guest` | a survival world hosted as Essential hosts it, for a second real client: each sees the other fly (started by the server and by the keys) and gesture, sampled every tick, and again after a resource reload; `-Plag=N` delays the guest's connection. Photographs: `build/hosted-world-check/<role>/screenshots` |
 
 - **A fresh game folder opens the accessibility onboarding screen, not the title screen.** A driver that waits for

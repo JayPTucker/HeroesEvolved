@@ -43,7 +43,7 @@ READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEv
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
 READER_DIRS = (JAVA / "client/effects",)
 # Plain shared poses: FirstPersonArmGeometry's general hold is meant for them.
-PLAIN = {"TWO_HANDS", "TWO_HANDS_STRAIN", "ARMS_RAISED", "ARMS_WIDE", "TEMPLE"}
+PLAIN = {"TWO_HANDS", "ARMS_WIDE"}
 LEGS = re.compile(r"\bset\((?:lead|rear|model\.(?:right|left)Leg|outLeg|bentLeg|rightHanded \? model\.(?:right|left)Leg)"
                   r"|\bstance\(")
 

@@ -24,6 +24,14 @@ Supercharging, or red lightning. The kit builds new ideas from what he does in t
 | Drugged, his hands spark on their own. | Above 80 Charge the hands spark on their own. |
 | Nobody knows if he could supercharge himself, or a passive power like Claire's healing. | He can't amplify himself. Passive powers *can* be amplified: an overcharged Regenerator heals the friends round them. |
 
+## How you move
+
+You are someone nervous giving away more than you should. When the charge comes to your hands, your shoulders hunch
+round the sparks and you tremble, harder the longer you hold it. Letting it go pulls you after it: a zap draws your
+shoulder after your hand, a thrown ball drags you forward a stumbling step, and a beam kicks you back on your heels
+before you lean in. Your awakening hunches you round sparks you can't stop until they are thrown up and away, and you
+reel before you find your feet.
+
 ## Charge
 
 Charge is red energy held in the hands: a red ring on the HUD (0 to 100, a notch at 50). It drifts up to 25 on its own

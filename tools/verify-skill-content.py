@@ -80,4 +80,11 @@ for java in source.rglob("*.java"):
         line = text[:match.start()].count("\n") + 1
         assert full in ids, f"{java.relative_to(source)}:{line} checks skill '{key}', which no skill tree defines"
         lookups += 1
-print(f"PASS: {nodes} skill nodes, {actives} optional actions, {lookups} skill lookups, all custom sound files/subtitles and voice provenance.")
+
+# Minecraft rejects a resource path with anything outside [a-z0-9/._-] and logs an error on every launch: three sound
+# folders' CREDITS.txt did (December 2026). Everything under assets/ and data/ must be a valid path.
+valid = re.compile(r"[a-z0-9/._-]+")
+bad = [str(path.relative_to(resources)) for kind in ("assets", "data") for namespace in (resources / kind).iterdir()
+       for path in namespace.rglob("*") if path.is_file() and not valid.fullmatch(path.relative_to(namespace).as_posix())]
+assert not bad, f"Resource paths Minecraft rejects (use lowercase letters, digits, / . _ -): {bad}"
+print(f"PASS: {nodes} skill nodes, {actives} optional actions, {lookups} skill lookups, all custom sound files/subtitles and voice provenance; every resource path is valid.")

@@ -215,7 +215,7 @@ Each voice is one performer from clean CC0 recordings, cut by
 runner keeps one voice. Minecraft
 only streams about eight sounds at once, so at the flash only the nearest voice
 goes on, leaving room for the blast. See
-`assets/heroesevolved/sounds/intro/CREDITS.txt` and
+`assets/heroesevolved/sounds/intro/credits.txt` and
 `assets/heroesevolved/audio/panic/credits.txt` for the recordings. The hum, the
 roar of the wave, breaking glass and the sound of time stopping are vanilla
 sounds.

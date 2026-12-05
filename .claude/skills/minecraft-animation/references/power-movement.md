@@ -1,8 +1,8 @@
 # How each power moves
 
-**Finished on the rig (December 3 and 4, 2026): Quake, Sonic Resonance, Superspeed, Flight, Regeneration, Telekinesis, Cryokinesis, Electrokinesis, Invisibility, Empathic Mimicry, Vibe, Telepathy, Space-Time, Geokinesis, Hydrokinesis and Induced Radioactivity.** Their rows are now the
-rules their motion was built to. The rest are **proposals (November 28, 2026), not decisions.** Show the user a power's row, with strips of its moves
-today, before reworking it. When they choose something different, change the row: it becomes the power's rule.
+**Finished on the rig (December 3 to 5, 2026; every power): Quake, Sonic Resonance, Superspeed, Flight, Regeneration, Telekinesis, Cryokinesis, Electrokinesis, Invisibility, Empathic Mimicry, Vibe, Telepathy, Space-Time, Geokinesis, Hydrokinesis, Induced Radioactivity, Power Amplification, Pyrokinesis, Shapeshifting and Matter Assembly.** Their rows are now the
+rules their motion was built to. A new power's row starts as a **proposal, not a decision:** show the user the row, with strips of its moves
+today, before building or reworking it. When they choose something different, change the row: it becomes the power's rule.
 
 A power's movement is as much its signature as its colours. Two powers may both throw something forward, but one
 **stamps it out of the ground** and the other **lets it go with a fingertip**. Read this with the power's player doc and

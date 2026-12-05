@@ -4,6 +4,15 @@ Matter Assembly is **the engineer**: it folds amber crystal out of thin air and 
 Its constructs are real blocks you can stand on, hide behind and bounce shots off, and they all come apart again
 without leaving anything behind. It never takes a block from your inventory.
 
+## How you move
+
+You move like a builder judging weight and balance. To make something you squat to frame it with your hands, rise
+with it as it goes up, then step one foot back with a hand out and tip your head to sight along it. Planting a pad
+takes you right down onto your knees and up again as it locks; raising the turrets lifts you out of a squat with your
+chin following them up; a flick turns your shoulder in after the flat hand; calling Matter home leans you out after
+your hand and back upright. Striding on air, your weight eases from side to side. Your awakening has you squatting
+lower and lower over a shape you can't yet hold, until you rise with it and check it.
+
 ## Matter
 
 You carry **Matter**: amber crystal fragments orbiting your chest, two rings turning opposite ways. Everyone can see

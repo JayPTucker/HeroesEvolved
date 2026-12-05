@@ -99,7 +99,7 @@ public final class PhoenixService {
         level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.2F, 0.6F);
         level.playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0F, 1.5F);
         level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 0.9F, 1.6F);
-        ArmPosePayload.show(player, ArmPose.ARMS_RAISED, 16);
+        ArmPosePayload.show(player, ArmPose.FIRE_RISE, (int) PyroMotion.RISE_DOWN);
         return true;
     }
 

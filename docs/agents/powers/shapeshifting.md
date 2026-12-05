@@ -4,6 +4,20 @@ Forms, the body, Instinct, tricks, Suspicion and the tree (`shapeshift/`, `Morph
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 5, 2026, on the shared rig)
+
+- **`shapeshift/ShapeMotion`** bends all 10 gestures: a body that doesn't quite fit, moving from the spine. At rest it
+  is `UNEASY` (one shoulder a little high, the weight on one hip). A change curls it up (`CURLED`: folded, the near
+  shoulder hiked with a large `tilt`), then it unrolls through the new shape, and afterwards it tries the new weight
+  from foot to foot: `rocking` sways the hips side to side (period 14) for a second after Sweep, Shed and the
+  awakening, dying away. Guard curls behind the crossed forearms, Nightmare rears up crooked, Lunge throws the spine
+  after the lengthening arm. The arms stay in `PowerArmPoses` and `FirstPersonArmGeometry` on `ShapeMotion`'s numbers;
+  they leave the legs alone, so the `Beats` set `stand`.
+- **The awakening is `SHIFT_AWAKEN`** (it was the shared one-handed `TEMPLE`, now removed; `HandMotion.oneHanded` has
+  no gesture left): curled tighter round fingers at the temple, the shoulders hitching unevenly harder, until
+  `ShapeMotion.AWAKENED` (30, which the `Spec` reads); then it unrolls, both arms thrown open low and wide, and rocks
+  from foot to foot. The release in `PowerIntroService` shows the same held gesture again, which keeps its age.
+
 ## Reusable patterns from Shapeshifting
 
 Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/effects/setpiece/ShapeArt`,

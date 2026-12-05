@@ -4,6 +4,24 @@ Ando Masahashi's red lightning, which makes other people's powers stronger (`amp
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`amplify/AmpMotion`** bends all 9 gestures: someone nervous giving away more than they should. The charge comes to
+  the hands and the body tries to contain it: the shoulders hunch round the sparks (`HUNCHED`) and it trembles, harder
+  the longer it holds (cup, show, temples, raise). Letting go pulls the body after the hands and leaves it off balance
+  before it recovers: the zap's shoulder follows the hand, the throw drags the body forward into a stumble
+  (`WHIPPED`..`STEADIED`), the beam kicks it back on its heels. Electrokinesis enjoys its lightning and stays loose;
+  an amplifier is tense. The arms stay in `client/AmpPoses` on these beats; they leave the legs alone, so the `Beats`
+  set `stand`.
+- **The awakening is `AMP_AWAKEN`** (it was `AMP_CUP` for the charge, then `AMP_RAISE` from `AmpService.awaken`):
+  hunched tighter round sparks it can't stop, shaking harder, until `AmpMotion.AWAKENED` (30, which the `Spec` reads);
+  then thrown up and away, pulling the body up after them, reeling, and steady by `AWAKE_STEADY`. `AmpService.awaken`
+  shows the same held gesture again, which keeps its age and carries it through the release.
+- **Raised arms flip the side swing's sign** (the animation skill's references/shapes.md). Raise and the awakening's
+  release used the low-arm sign from `AmpPoses`' comment and crossed the fists over the face; Temples' hands crossed
+  in front of it (the lint's `face`) until their swing was made smaller. Overhead, outward is `z = inward * k` on
+  `main` and `-inward * k` on the other arm; `AmpPoses`' comment now says so.
+
 ## Reusable patterns from Power Amplification
 
 Power Amplification (`amplify/`, art in `client/effects/setpiece/AmpArt`, poses in `client/AmpPoses`) is Ando Masahashi's

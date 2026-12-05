@@ -10,13 +10,16 @@ public enum ArmPose {
     /** Both arms out, palms forward, toward where the player is looking. */
     TWO_HANDS,
     /** Both arms out and trembling with the strain of a sustained power. */
-    TWO_HANDS_STRAIN,
     /** Both arms raised overhead. */
-    ARMS_RAISED,
     /** Both arms spread out to the sides, palms down. */
     ARMS_WIDE,
     /** The main hand pressed to the temple in concentration. */
-    TEMPLE,
+    /** Shapeshifting's awakening (shapeshift/ShapeMotion): curled round a hand at the temple until the change takes,
+     *  then unrolled through the new shape (it was the shared TEMPLE). */
+    SHIFT_AWAKEN,
+    /** Matter Assembly's awakening (assembly/AssemblyMotion): squatting lower to frame a shape it can't yet hold, then
+     *  rising with it and checking it (it was the shared TWO_HANDS). */
+    MATTER_AWAKEN,
     /** Both arms driven down toward the ground. */
     /** Alternating hands draw loose matter into a telekinetic orbit. */
     KINETIC_GATHER,
@@ -76,6 +79,11 @@ public enum ArmPose {
     WIND_ARMS,
     FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST,
     FIRE_DIVE,
+    /** Pyrokinesis (pyro/PyroMotion): Phoenix's release, thrown up with the bird (it was the shared ARMS_RAISED). */
+    FIRE_RISE,
+    /** Pyrokinesis's awakening: breathing in deeper over the fists until the fire breaks out and throws the arms wide
+     *  (it was TWO_HANDS_STRAIN, then ARMS_WIDE on the release). */
+    FIRE_AWAKEN,
     ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_CALL, ELECTRO_COIL, ELECTRO_RELEASE,
     /** Invisibility's force fields: palms up behind a lens, a two-handed thrust, a low sweep that lays a span,
      *  an open hand sealing a bubble, a closing fist, and arms gathering then flung wide for Force Nova. */
@@ -212,6 +220,9 @@ public enum ArmPose {
      *  (temples, Shock Therapy); a palm laid flat on a block or machine (palm, Jumpstart); both arms raised over the head
      *  (raise, A Thousand Times, held); hands held up and open while sparks dance between the fingers (show, held). */
     AMP_ZAP, AMP_CUP, AMP_THROW, AMP_BEAM, AMP_TEMPLES, AMP_PALM, AMP_RAISE, AMP_SHOW,
+    /** Power Amplification (amplify/AmpMotion): its awakening, hunched round sparks it can't stop until they are thrown
+     *  up and away and pull the body after them (it was AMP_CUP, then AMP_RAISE on the release). */
+    AMP_AWAKEN,
     /** Vibe channelling a breach (vibe/VibeBreaches): the casting arm held straight out at the tear, palm open and
      *  trembling with the blast, the other drawn back to brace. Re-sent while it opens, so it holds. */
     VIBE_CHANNEL,
