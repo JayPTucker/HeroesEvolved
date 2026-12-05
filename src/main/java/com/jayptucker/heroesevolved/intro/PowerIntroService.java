@@ -78,7 +78,7 @@ public final class PowerIntroService {
             Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(30, 25, 0x8FCFC6, ArmPose.TEMPLE, null, null)),
             Map.entry("hydrokinesis", new Spec(com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED, 30, 0x3CC2D6, ArmPose.WATER_AWAKEN, null, null)),
-            Map.entry("power_amplification", new Spec(30, 25, 0xE0263A, ArmPose.AMP_CUP, null, null)));
+            Map.entry("power_amplification", new Spec(com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED, 25, 0xE0263A, ArmPose.AMP_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */

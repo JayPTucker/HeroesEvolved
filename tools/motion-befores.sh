@@ -11,9 +11,9 @@
 # Remove a power from the list below once its rework is finished.
 cd "$(dirname "$0")/.." || exit 1
 LIST="$*"
-[ -z "$LIST" ] && LIST="amplify:power_amplification pyro:pyrokinesis
+[ -z "$LIST" ] && LIST="pyro:pyrokinesis
   shapeshift:shapeshifting assembly:matter_assembly"
-: > build/motion-befores.log
+mkdir -p build; : > build/motion-befores.log
 for pair in $LIST; do
   label=${pair%%:*}; power=$(echo "${pair#*:}" | tr _ ' ')
   gestures=$(PYTHONIOENCODING=utf-8 py -3 tools/pose-audit.py --strip-list "$power")
