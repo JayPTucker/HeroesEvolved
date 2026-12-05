@@ -6,9 +6,11 @@
 //     ./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host
 //     ./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=guest
 //
-// The host makes a flat world, publishes it on -PcheckPort (25598 by default) without online sign-in, waits for the
-// guest, then flies round the guest, has the guest fly round it, and has each gesture at the other. Each client checks
-// that it draws the other player's flight pose and gesture, and photographs both sides into
+// The host makes a flat survival world, publishes it on -PcheckPort (25598 by default) as Essential's Host World does
+// and without online sign-in, waits for the guest, then flies round the guest, has the guest fly round it, has each
+// gesture at the other, has each fly by its own keys (jump twice, scroll, forward), and flies once more after both
+// reload their resources. Each client checks that it draws the other player's flight pose and gesture, and photographs
+// both sides into
 // build/hosted-world-check/<role>/screenshots. While each flies, both clients sample it every tick (is it drawn in the
 // flight pose, are its steps even). -Plag=N on the guest holds its connection back N to 1.5N ms each way, as a relay
 // such as Essential's does (try 120). Either run fails on a FAIL line or a disconnect. Never bundled into the mod JAR.

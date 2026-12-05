@@ -54,6 +54,11 @@ import java.nio.file.Path;
  * and when to photograph with system chat lines that start with {@link #PREFIX} (the guest hides them). Before every
  * photograph the watching client checks what it is about to draw: the other player in the flight pose, or showing a
  * gesture.
+ * <p>
+ * The world is opened the way Essential's Host World opens it (survival, no game mode forced on anyone, commands off
+ * for guests). Besides flights started by the server, each player also flies the way a player does, with the keys:
+ * jump twice to take off, a scroll notch for speed, forward held. Then both clients reload their resources (as a
+ * server's resource pack makes a guest do) and one more flight is checked.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class HostedWorldCheck {
@@ -73,6 +78,10 @@ public final class HostedWorldCheck {
     private static String sampled;
     private static int samples, posed;
     private static final java.util.List<net.minecraft.world.phys.Vec3> TRAIL = new java.util.ArrayList<>();
+    /** Ticks since this client began flying by its keys, or -1 when its keys are its own. */
+    private static int pilot = -1;
+    /** When the host tells the guest the check is over, by ticks since the scenes began. */
+    private static final int DONE = 640;
 
     private HostedWorldCheck() {
     }
@@ -105,6 +114,7 @@ public final class HostedWorldCheck {
         }
         if (look != null) lookAt(mc, look);
         if (sampled != null) sample(mc);
+        if (pilot >= 0) pilot(mc);
     }
 
     // ------------------------------------------------------------------
@@ -121,7 +131,7 @@ public final class HostedWorldCheck {
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
             mc.createWorldOpenFlows().createFreshLevel("Hosted-" + System.currentTimeMillis(),
-                    new LevelSettings("Hosted world check", GameType.CREATIVE, false, Difficulty.EASY, true, rules,
+                    new LevelSettings("Hosted world check", GameType.SURVIVAL, false, Difficulty.EASY, true, rules,
                             WorldDataConfiguration.DEFAULT),
                     new WorldOptions(91L, false, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(),
@@ -136,7 +146,8 @@ public final class HostedWorldCheck {
             // A guest signs in as the host's server asks; a development client has no account to sign in with, so the
             // world is opened without online sign-in, as Essential's own relay effectively does for its guests.
             server.setUsesAuthentication(false);
-            published = server.publishServer(GameType.CREATIVE, true, port());
+            // As Essential's Host World opens a world: no game mode forced on anyone, and commands off for guests.
+            published = server.publishServer(null, false, port());
             PreviewQuiet.check("HOSTED_CHECK", published, "the host opened its world on port " + port());
             if (!published) { end(); return; }
         }
@@ -154,7 +165,7 @@ public final class HostedWorldCheck {
         }
         if (worldTicks % 20 == 0) server.execute(() -> guestHere = server.getPlayerList().getPlayerByName(GUEST) != null);
         int t = worldTicks - joinedAt - 100;
-        if (t >= 0 && t < 270 && !guestHere) {
+        if (t >= 0 && t < DONE && !guestHere) {
             PreviewQuiet.report("HOSTED_CHECK FAIL the guest left the hosted world during the check");
             end();
             return;
@@ -233,13 +244,137 @@ public final class HostedWorldCheck {
             case 219 -> tell(server, "shoot guest-sees-host-gesture.png pose " + HOST + " " + ArmPose.EARTH_STOMP);
             case 240 -> both(server, (h, g) -> ArmPosePayload.show(g, ArmPose.EARTH_STOMP, 40));
             case 244 -> shoot("host-sees-guest-gesture.png", "pose " + GUEST + " " + ArmPose.EARTH_STOMP);
-            case 270 -> tell(server, "done");
+            // The host flies by its keys round the guest, as a player does.
+            case 260 -> {
+                look = null;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                both(server, (h, g) -> {
+                    clear(h);
+                    clear(g);
+                    stand(h, RADIUS, 0, 0);
+                    stand(g, 0, 0, 0);
+                    PlayerEnergyService.restore(h, 999);
+                    tell(g, "camera first", "look " + HOST);
+                });
+            }
+            case 270 -> pilot = 0;
+            case 302 -> circle = CIRCLE;
+            case 310 -> {
+                startSampling(HOST);
+                tell(server, "sample " + HOST);
+            }
             case 330 -> {
+                tell(server, "shoot guest-sees-host-by-keys.png fly " + HOST);
+                shoot("host-by-keys-self.png", "fly " + HOST);
+            }
+            case 336 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
+            case 340 -> shoot("host-by-keys-first-person.png", "fly " + HOST);
+            case 344 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 355 -> {
+                stopSampling();
+                tell(server, "sample -");
+            }
+            case 360 -> {
+                stopPilot(mc);
+                circle = 0;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                both(server, (h, g) -> land(h));
+            }
+            // Then the guest flies by its keys round the host.
+            case 380 -> {
+                look = GUEST;
+                both(server, (h, g) -> {
+                    clear(h);
+                    clear(g);
+                    stand(h, 0, 0, 0);
+                    stand(g, RADIUS, 0, 0);
+                    PlayerEnergyService.restore(g, 999);
+                    tell(g, "look -", "camera back", "keys");
+                });
+            }
+            case 412 -> tell(server, "circle " + CIRCLE);
+            case 425 -> {
+                startSampling(GUEST);
+                tell(server, "sample " + GUEST);
+            }
+            case 445 -> {
+                shoot("host-sees-guest-by-keys.png", "fly " + GUEST);
+                tell(server, "shoot guest-by-keys-self.png fly " + GUEST);
+            }
+            case 470 -> {
+                stopSampling();
+                tell(server, "sample -");
+            }
+            case 475 -> both(server, (h, g) -> {
+                tell(g, "keys -", "circle 0", "camera first");
+                land(g);
+            });
+            // Both reload their resources, as a server's resource pack makes a guest do, and the host flies once more.
+            case 495 -> {
+                // Level, and no longer turned to the guest on the ground, or the next flight steers into the grass.
+                look = null;
+                mc.player.setXRot(0);
+                tell(server, "reload");
+                mc.reloadResourcePacks();
+            }
+            case 560 -> both(server, (h, g) -> {
+                fly(h, g);
+                tell(g, "look " + HOST);
+            });
+            case 562 -> {
+                look = null;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                circle = CIRCLE;
+            }
+            case 580 -> {
+                startSampling(HOST);
+                tell(server, "sample " + HOST);
+            }
+            case 600 -> {
+                tell(server, "shoot guest-sees-host-after-reload.png fly " + HOST);
+                shoot("host-after-reload-self.png", "fly " + HOST);
+            }
+            case 625 -> {
+                stopSampling();
+                tell(server, "sample -");
+            }
+            case 630 -> {
+                circle = 0;
+                both(server, (h, g) -> land(h));
+            }
+            case DONE -> tell(server, "done");
+            case DONE + 60 -> {
                 PreviewQuiet.report("HOSTED_CHECK the host ran every scene");
                 end();
             }
             default -> { }
         }
+    }
+
+    /**
+     * Flies this client by its own keys, as a player does: jump pressed twice inside Flight's double-tap window, then
+     * (once the takeoff is over) one scroll notch for the first cruise speed, then forward held. Checks that each step
+     * took: the double tap started Flight, and forward put the body in the flight pose.
+     */
+    private static void pilot(Minecraft mc) {
+        int t = pilot++;
+        var options = mc.options;
+        options.keyJump.setDown(t == 0 || t == 1 || t == 4 || t == 5);
+        if (t == 30) net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.client.event.InputEvent
+                .MouseScrollingEvent(0, 1, false, false, false, mc.mouseHandler.xpos(), mc.mouseHandler.ypos()));
+        options.keyUp.setDown(t >= 32);
+        String who = (host() ? "host" : "guest") + " (" + mc.player.getGameProfile().getName() + ")";
+        if (t == 26) PreviewQuiet.check("HOSTED_CHECK", ClientFlightVisualState.isFlightEnabled(mc.player.getId()),
+                who + " took off by pressing jump twice");
+        if (t == 60) PreviewQuiet.check("HOSTED_CHECK", ClientFlightVisualState.isFlightActive(mc.player.getId())
+                && ClientFlightVisualState.speedStep(mc.player.getId()) > 0, who + " cruises with a scroll notch and forward held"
+                + " (speed " + ClientFlightVisualState.speedStep(mc.player.getId()) + ")");
+    }
+
+    private static void stopPilot(Minecraft mc) {
+        pilot = -1;
+        mc.options.keyJump.setDown(false);
+        mc.options.keyUp.setDown(false);
     }
 
     private static void both(IntegratedServer server, java.util.function.BiConsumer<ServerPlayer, ServerPlayer> action) {
@@ -352,6 +487,11 @@ public final class HostedWorldCheck {
             });
             case "look" -> look = words[1].equals("-") ? null : words[1];
             case "circle" -> circle = Float.parseFloat(words[1]);
+            case "keys" -> {
+                if (words.length > 1 && words[1].equals("-")) stopPilot(mc);
+                else pilot = 0;
+            }
+            case "reload" -> mc.reloadResourcePacks();
             case "sample" -> {
                 if (words[1].equals("-")) stopSampling();
                 else startSampling(words[1]);
