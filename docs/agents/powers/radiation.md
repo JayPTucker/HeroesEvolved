@@ -4,6 +4,27 @@ Fission Leap, Critical Mass, the blasts and the eighteen-node tree (`radiation/`
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
+## How the body moves (December 4, 2026, on the shared rig)
+
+- **`radiation/RadMotion`** bends all 9 gestures: holding back something that wants out. The core sits at the chest,
+  so the body folds tight round the heat (`HUNCHED`) and trembles while it holds it (cup, raise, palms); when it lets
+  go the chest is thrown open and the head goes back (flare, the awakening's end), and afterwards it sags forward,
+  spent (`OPEN`..`SPENT`). Families: holding (cup, raise, the awakening), letting go (palms, flare, point, grip) and
+  the leap (launch, dive). The arms stay in `client/RadiationPoses` and read `RadMotion`'s beats through
+  `Beats.move`; those arms leave the legs alone, so the `Beats` set `stand`.
+- **Shared poses became its own.** The leap showed the shared `GROUND` for both its launch and its dive; they are now
+  `RAD_LAUNCH` (palms at the blast, flung down behind as it throws the body up) and `RAD_DIVE` (folded over both
+  fists along the dive), and `GROUND`, which nothing else showed, is gone from `ArmPose`. The awakening was the shared
+  `ARMS_WIDE` (still Quake's and Pyrokinesis's release); it is `RAD_AWAKEN`, held: folding tighter round a core that
+  will not stop and shaking harder for `RadMotion.AWAKENED` (600 ticks, the intro's charge, which the `Spec` reads),
+  then thrown open, arms wide, just before it goes (`BREAKING`, 14 ticks earlier, since the release clears the pose).
+- **Wide arms are a side swing on a low arm.** The awakening's first burst set the arms forward (`xRot` -1.6) and swung
+  them out (`zRot`): on an arm already pointing forward the side swing only rolls it, so they read as punches. Wide
+  is Flare's: `xRot` about -0.5, `zRot` about ±1.9.
+- **Raise first had the fists over the face** (the body arched back under the arms, which tipped them forward). The
+  arch is small now (torso -4, chin -6) and the arms go to -3.15, apart; in first person they sit high and wide so
+  they cover under 60% of the view (the lint's `fills`).
+
 ## Reusable patterns from the Induced Radioactivity rework
 
 - **One hand, read by both sides.** `RadiationGeometry` (`hand`, `offHand`, `cupped`, `core`) is where light leaves the body; the server

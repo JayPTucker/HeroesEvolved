@@ -219,7 +219,7 @@ public final class FirstPersonArmGeometry {
         float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.EARTH_SINK ? .6F : .42F;
         float height = switch (pose) {
             case ARMS_RAISED, TEMPLE -> -.1F;
-            case GROUND, EARTH_SINK -> -.55F;
+            case EARTH_SINK -> -.55F;
             default -> -.38F;
         };
         stack.translate(side * spread + shake, height + shake, -.22F);
@@ -227,7 +227,6 @@ public final class FirstPersonArmGeometry {
         // Model arms extend along +Y; -90 degrees points them along camera -Z.
         // Smaller angles raise the hands, larger negative angles point downward.
         float pitch = switch (pose) {
-            case GROUND -> -130;
             case EARTH_SINK -> -150;
             case ARMS_RAISED -> -35;
             case TEMPLE -> -20;

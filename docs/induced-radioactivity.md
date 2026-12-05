@@ -111,6 +111,14 @@ it showing what it will cover, and goes off when it touches a wall, the ground o
 **press again**: a white sphere bursts, and everyone within **5 blocks** with a clear line to it takes **8 + tier**, is
 dosed with radiation sickness, and the ground there **stays contaminated** for five seconds.
 
+## How you move
+
+You are holding back something that wants out. Holding the core folds you tight round your chest and you tremble with
+it; letting it go throws your chest open and your head back, and afterwards you sag forward, spent. A Fission Leap
+crouches you over the blast and throws you up out of it, arms flung down behind; the slam folds you over both fists
+on the way down. Your awakening folds you tighter and tighter for thirty seconds, shaking harder, until your arms are
+thrown wide as the core goes.
+
 ## Look and feel
 
 Every move is drawn in 3D on every nearby client (`client/effects/setpiece/RadiationArt`), in three colours:

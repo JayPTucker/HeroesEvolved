@@ -941,10 +941,6 @@ public final class PowerArmPoses {
                 set(model.leftArm, -0.2F, 0.0F, -1.35F);
             }
             case TEMPLE -> set(main, -2.35F, inward * 0.1F, inward * 0.55F);
-            case GROUND -> {
-                set(model.rightArm, -0.55F, -0.15F, 0.1F);
-                set(model.leftArm, -0.55F, 0.15F, -0.1F);
-            }
             case KINETIC_GATHER -> {
                 float pull = .5F + .5F * Mth.sin(ClientArmPoseState.ageTicks(entity.getId()) * .38F);
                 set(model.rightArm, -1.32F + pull * .42F, aimY * .35F - .22F, .32F);
