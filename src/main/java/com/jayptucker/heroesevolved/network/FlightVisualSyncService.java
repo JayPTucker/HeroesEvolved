@@ -39,7 +39,8 @@ public final class FlightVisualSyncService {
         return new FlightVisualStatePayload(player.getId(),
                 flight.visualPoseActive() || DiveBombService.isDiving(player)
                 || FlightDynamicsService.isBursting(player) || FlightSkillService.isRolling(player)
-                || flight.launchTicksRemaining() > 0 || com.jayptucker.heroesevolved.flight.SkyhookLift.isLifting(player),
+                || flight.launchTicksRemaining() > 0 || com.jayptucker.heroesevolved.flight.SkyhookLift.isLifting(player)
+                || com.jayptucker.heroesevolved.combat.Ultimates.run(player) instanceof com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere sky && sky.flown(),
                 FlightService.isCycloneActive(player), flight.flightEnabled(), flight.speedStep(), telemetry(player));
     }
 

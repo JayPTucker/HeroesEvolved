@@ -414,7 +414,7 @@ public enum Piece {
     // Flight. FLIGHT_ULT_SKY: Stratosphere (bound to the flyer, the foe's id in the seed, scale the climb's height).
     // FLIGHT_ULT_EYE: Eye of the Storm (re-sent each second, -1 the break; scale its radius). FLIGHT_ULT_WINGS: Airlift's
     // wings on a friend (bound; re-sent every three seconds; scale their height).
-    FLIGHT_ULT_SKY(140), FLIGHT_ULT_EYE(24), FLIGHT_ULT_WINGS(64),
+    FLIGHT_ULT_SKY(160), FLIGHT_ULT_EYE(24), FLIGHT_ULT_WINGS(64),
     // Quake. QUAKE_ULT_HEART: Heartquake (bound to her, the foe's id in the seed, scale its height). QUAKE_ULT_BARRIER: the
     // Pressure Barrier (re-sent each second, -1 the pop; scale its radius). QUAKE_ULT_RIPPLE: a ring across a blow (origin
     // where, target from where; scale its size). QUAKE_ULT_SWELL: Groundswell on a friend (bound; re-sent every two seconds).

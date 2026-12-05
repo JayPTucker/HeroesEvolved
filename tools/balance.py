@@ -428,7 +428,7 @@ for action, held, splash, ctrl, formula in [
     ("matter_assembly_forge_cannon", 20, 6, 5.5, "2 as the cage shuts, 18 from the hammer; shards 6 within 6 (AssemblyUltimates.GrandDesign)"),
     ("cryokinesis_hailstorm", 21, 6, 5, "3 as the prism seals, 18 as the glacier shatters it; 6 within the impact (CryoUltimates.GlacierFall)"),
     ("electrokinesis_tesla_spire", 22, 4, 5.5, "five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near (ElectroUltimates.Thunderhead)"),
-    ("flight_tempest_drill", 21, 6, 6.5, "2 on the grab, 6 from the uppercut, 13 from the fall; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
+    ("flight_tempest_drill", 21, 6, 6.5, "2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater (FlightUltimates.Stratosphere)"),
     ("hydro_tsunami", 25, 9, 5.5, "six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near (HydroUltimates.RiptideBarrel)"),
     ("invisibility_shadow_strike", 22, 6, 5, "four slams of 2.5, 12 as the box bursts; shards 6 within 5 (ForceUltimates.CrushBox)"),
     ("empathic_mimicry_prismatic_overflow", 21.5, 4, 5.5, "one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4 (MimicUltimates.EverythingAtOnce)"),

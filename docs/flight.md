@@ -96,6 +96,20 @@ shoulder through as you cast.
   hands together and reverses the incoming wind into an expanding front. The Ultimates
   (Stratosphere, Eye of the Storm, Airlift) use the same wind shapes. Reduced particle settings keep
   the strongest cues.
+- Stratosphere takes the fight into the sky. Wind gathers round you, you shoot in and punch the foe off its feet,
+  lift it, and an uppercut breaks the sound barrier and throws it straight up. You drop to a crouch and spring after
+  it with a boom off the ground, chase it up (above the clouds from the surface; under a roof, as high as fits), hit
+  it with an uppercut from below and a swat from its far side, catch it, turn over and drive it head-first all the way
+  down into a crater of mist, landing beside it. You fly in full flight pose for the dash, the climb, the chases and
+  the dive. The camera follows the whole fight and hands back as you stand up.
+
+  | Beat | When | Damage |
+  | --- | --- | --- |
+  | Dash punch | 0.8 s | 2 |
+  | Uppercut, the launch | 1.9 s | 4 |
+  | Uppercut in the sky | 3.7 s | 2 |
+  | Swat in the sky | 4.4 s | 2 |
+  | Driven into the ground | 6.6 s | 11, and 6 to everyone else within 6 |
 
 ## Purchasable skills
 

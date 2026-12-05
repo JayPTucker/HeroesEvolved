@@ -7,7 +7,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +26,10 @@ public final class SoundBarrier {
     private static final int LIMIT = 96;
     /** Flyers above the barrier right now. */
     private static final Set<UUID> BROKEN = new HashSet<>();
+    /** Ticks after a barrel roll during which the barrier stays quiet. */
+    private static final int ROLL_GRACE = 20;
+    /** The last tick each flyer was in a barrel roll. */
+    private static final Map<UUID, Long> ROLLED = new HashMap<>();
 
     private SoundBarrier() {}
 
@@ -31,6 +37,18 @@ public final class SoundBarrier {
     public static void check(ServerPlayer player, Vec3 from, Vec3 to) {
         double speed = to.distanceTo(from);
         if (speed > 30) return; // a teleport, not a flight
+        // A barrel roll (and the second after it) never breaks the barrier: crossing it then counts as already broken,
+        // so neither the roll nor coming out of it sets off a boom.
+        long now = player.serverLevel().getGameTime();
+        if (FlightSkillService.isRolling(player)) ROLLED.put(player.getUUID(), now);
+        // An Ultimate that flies the body (Stratosphere) plays its own booms where it means them.
+        if (com.jayptucker.heroesevolved.combat.Ultimates.running(player)) ROLLED.put(player.getUUID(), now);
+        Long rolled = ROLLED.get(player.getUUID());
+        if (rolled != null && now - rolled <= ROLL_GRACE) {
+            if (speed > BARRIER) BROKEN.add(player.getUUID());
+            return;
+        }
+        ROLLED.remove(player.getUUID());
         if (speed < REARM) {
             BROKEN.remove(player.getUUID());
             return;
@@ -47,5 +65,8 @@ public final class SoundBarrier {
         Elements.shatterGlass(player, level, center, RADIUS, LIMIT);
     }
 
-    public static void forget(ServerPlayer player) { BROKEN.remove(player.getUUID()); }
+    public static void forget(ServerPlayer player) {
+        BROKEN.remove(player.getUUID());
+        ROLLED.remove(player.getUUID());
+    }
 }

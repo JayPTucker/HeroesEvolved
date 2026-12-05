@@ -2,6 +2,7 @@
 // from the side. Never bundled into the mod JAR.
 //   ./gradlew runClient --init-script tools/ultimate-preview.init.gradle
 //   -Ponly=lightning_flurry,phase_blur      (class mechanics, or a power's id path such as superspeed)
+//   -Ptrace                                 (Stratosphere: print where server and client have the flyer and foe)
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -18,6 +19,7 @@ allprojects {
                         programArguments.addAll('--width', '1200', '--height', '800')
                         systemProperty('heroes.preview.ultimate', 'true')
                         if (project.hasProperty('only')) systemProperty('heroes.preview.only', project.property('only'))
+                        if (project.hasProperty('trace')) systemProperty('heroes.preview.trace', 'true')
                     }
                 }
             }

@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.flight.FlightService;
+import com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.speed.TornadoShape;
@@ -696,81 +697,147 @@ public final class FlightArt {
     // ------------------------------------------------------------------
 
     /**
-     * Stratosphere ({@code FlightUltimates.Stratosphere}): the vapour streak of the dive in, wind wound under the foe as
-     * it is lifted, the uppercut's sonic boom (a flash, a collar of vapour round the fist and a ring blown flat across
-     * the air), rings of condensation burst off the foe's rise every five blocks with a trail twisting up behind it, a
-     * thin halo of high air at the top, the vapour cone of the fall, and the crater of mist where it lands (the scale is
-     * the rise's height).
+     * Stratosphere ({@code FlightUltimates.Stratosphere}), each beat drawn where the foe's path puts it: wind drawn in
+     * round the flyer as it gathers; the vapour streak of the dash and a ring off the punch; wind wound under the foe as
+     * it is lifted; the uppercut's sonic boom (a flash, a collar shed off the fist, a ring blown flat across the air); a
+     * twisting trail up behind the foe with a ring of condensation each time it passes eight more blocks; the boom off
+     * the ground as the flyer springs after it and the column of vapour it climbs; a boom in the air at each blow, blown
+     * along the way the foe is thrown, with the streak it leaves; a ring round both at the catch; the vapour cone and
+     * column of the dive; and the crater of mist and a burst of spray where they land. The scale is the run's height.
      */
     static void sky(Canvas c, Active a, float t) {
         if (UltArt.cut(c, a)) return;
-        net.minecraft.world.entity.Entity foe = UltArt.foe(c, a);
+        net.minecraft.world.entity.Entity foe = UltArt.foe(c, a), flyer = a.bound(c);
         Vec3 base = a.target(), facing = a.facing();
-        double height = a.scale();
+        double height = a.scale(), held = Stratosphere.held(height), apex = Stratosphere.apex(height), knock = Stratosphere.KNOCK;
         float phase = c.time() * .2F;
         int seed = a.seed() * 7 + 3;
-        int grab = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.GRAB,
-                punch = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.PUNCH,
-                apex = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.APEX,
-                hang = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.HANG,
-                impact = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.IMPACT;
-        double now = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.rise(t, height),
-                held = com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.held(height);
-        Vec3 body = foe != null ? foe.getPosition(c.partial).add(0, foe.getBbHeight() * .5, 0) : base.add(0, now + 1, 0);
-        // The dive in: a streak of vapour along the way to the foe.
-        float dive = UltArt.window(t, 0, grab + 10, 1, 8);
-        if (dive > 0) spiral(c, a.origin().add(0, 1, 0), base.subtract(a.origin()).multiply(1, 0, 1), (float) Math.max(.5, base.distanceTo(a.origin())),
-                .15F, .5F, phase, 4, .1F, dive);
+        // Bodies where they are drawn; without them, where the server has them.
+        Vec3 body = foe != null ? foe.getPosition(c.partial).add(0, foe.getBbHeight() * .5, 0)
+                : Stratosphere.foe(t - Stratosphere.LAG, height, base, facing).add(0, 1, 0);
+        Vec3 chest = flyer != null ? flyer.getPosition(c.partial).add(0, .9, 0) : a.origin().add(0, 1, 0);
+        Vec3 spot = UltArt.frame(base, facing, knock, 0, 0);
+        // The gathering: wind drawn in tight round the flyer.
+        float gather = UltArt.window(t, 0, Stratosphere.CHARGE + 2, 2, 3);
+        if (gather > 0) {
+            float k = smooth(0, Stratosphere.CHARGE, t);
+            Vec3 feet = chest.add(0, -.9, 0);
+            for (int i = 0; i < (minimal() ? 1 : 3); i++)
+                spiral(c, feet, UP, 2.1F, 1.9F - 1.2F * k, .45F, phase * 4 + i * TWO_PI / 3, 2.4F, .12F, gather * .8F);
+            if (c.glow()) c.glow(chest, 1 + k, CORE, gather * .3F * k);
+        }
+        // The dash: a streak of vapour laid along the way in, and a ring off the punch.
+        Vec3 from = a.origin().add(0, 1, 0), reach = UltArt.frame(base, facing, -1, 0, 1);
+        float dash = UltArt.window(t, Stratosphere.CHARGE, Stratosphere.STRIKE + 8, 1, 7);
+        double run = reach.distanceTo(from);
+        if (dash > 0 && run > .5)
+            spiral(c, from, reach.subtract(from).normalize(), (float) Math.max(.5, run * smooth(Stratosphere.CHARGE, Stratosphere.STRIKE, t)),
+                    .15F, .5F, phase, 4, .1F, dash);
+        if (t >= Stratosphere.STRIKE && t < Stratosphere.STRIKE + 22) {
+            float age = t - Stratosphere.STRIKE;
+            Vec3 at = UltArt.frame(base, facing, -.3, 0, 1.1);
+            impact(c, at, facing, 3.4F, age, 1, seed + 1);
+            release(c, at, facing, 1.2F, age, 1 - smooth(10, 22, age), phase);
+            flash(c, at, age, 2);
+        }
         // The lift: wind wound tight under the foe while it is held up.
-        float lift = UltArt.window(t, grab, punch + 2, 3, 3);
-        if (lift > 0) spiral(c, base.add(0, .1, 0), UP, (float) Math.max(.6, now + .3), .35F, .9F, phase * 3, 3, .1F, lift * .75F);
+        float lift = UltArt.window(t, Stratosphere.GRAB, Stratosphere.LAUNCH + 2, 3, 3);
+        double up = Stratosphere.foe(t, height, base, facing).y - base.y;
+        if (lift > 0) spiral(c, spot.add(0, .1, 0), UP, (float) Math.max(.6, Math.min(up, held) + .3), .35F, .9F, phase * 3, 3, .1F, lift * .75F);
         // The uppercut: a flash at the fist, a collar of vapour shed down off it and a ring blown flat across the air.
-        if (t >= punch && t < punch + 26) {
-            float age = t - punch;
-            Vec3 fist = base.subtract(facing.scale(.6)).add(0, held + .4, 0);
+        int launch = Stratosphere.LAUNCH;
+        if (t >= launch && t < launch + 26) {
+            float age = t - launch;
+            Vec3 fist = UltArt.frame(base, facing, knock - .6, 0, held + .4);
             release(c, fist, UP, 2.4F, age, 1, phase);
             impact(c, fist, UP, 7, age, 1 - smooth(14, 26, age), seed);
-            if (c.glow()) {
-                float flash = 1 - smooth(0, 7, age);
-                c.glow(fist, 3 * flash + .5F, CORE, .9F * flash);
-            }
+            flash(c, fist, age, 3);
         }
-        // The launch: a twisting trail from the fist to the foe, and a ring burst each time it passes five more blocks.
-        float trail = UltArt.window(t, punch, hang + 6, 1, 8);
-        if (trail > 0 && now > held + .5) for (int s = 0; s < 2; s++)
-            spiral(c, base.add(0, held + .6, 0), UP, (float) Math.max(.5, Math.min(now, height) - held), .3F, 1.1F,
-                    phase + s * PI, 6, .16F, trail);
-        for (int i = 1; held + i * 5 < height; i++) {
-            double h = held + i * 5;
+        // The launch: a twisting trail from the fist to the foe, and a ring burst each time it passes eight more blocks.
+        Vec3 fist = UltArt.frame(base, facing, knock, 0, held + .6);
+        float trail = UltArt.window(t, launch, Stratosphere.HIT1 + 4, 1, 8);
+        double risen = body.y - fist.y;
+        if (trail > 0 && risen > .5) for (int s = 0; s < 2; s++)
+            spiral(c, fist, UP, (float) risen, .3F, 1.1F, phase + s * PI, 6, .16F, trail);
+        for (int i = 1; held + i * 8 < apex; i++) {
+            double h = held + i * 8;
             float crossed = -1;
-            for (int k = punch; k <= apex; k++) if (com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere.rise(k, height) >= h) { crossed = k; break; }
-            if (crossed < 0 || t < crossed) continue;
-            float age = t - crossed;
-            if (age > 22) continue;
-            float k = smooth(0, 14, age), f = 1 - smooth(6, 22, age);
-            arc(c, base.add(0, h + .6, 0), UP, 1 + 3.2F * k, .3F * (1 - .5F * k), i * 1.3F + age * .05F, TWO_PI, f);
+            for (int k = launch; k <= Stratosphere.APEX; k++)
+                if (Stratosphere.foe(k, height, base, facing).y - base.y >= h) { crossed = k + Stratosphere.LAG; break; }
+            if (crossed < 0 || t < crossed || t > crossed + 22) continue;
+            float age = t - crossed, k = smooth(0, 14, age), f = 1 - smooth(6, 22, age);
+            arc(c, UltArt.frame(base, facing, knock, 0, h + .6), UP, 1 + 3.2F * k, .3F * (1 - .5F * k), i * 1.3F + age * .05F, TWO_PI, f);
         }
-        // The top: a still halo of thin air, and the sun's glare on it.
-        float top = UltArt.window(t, apex - 2, hang + 2, 3, 3);
-        if (top > 0) {
-            arc(c, body, UP, 2.4F + .2F * sin(phase), .12F, phase, TWO_PI, top * .7F);
-            if (c.glow()) c.glow(body.add(0, 2, 0), 3, CORE, top * .2F);
+        // The leap: a boom off the ground, and a column of vapour up after the flyer.
+        int leap = Stratosphere.LEAP;
+        Vec3 crouch = UltArt.frame(base, facing, knock - 1.6, 0, .1);
+        if (t >= leap && t < leap + 26) {
+            float age = t - leap;
+            impact(c, crouch, UP, 6.5F, age, 1 - smooth(16, 26, age), seed + 2);
+            flash(c, crouch.add(0, .6, 0), age, 2.5F);
         }
-        // The fall: a cone of vapour shed back up the way it came, widening as it gathers speed.
-        if (t >= hang && t < impact + 4) {
-            float f = UltArt.window(t, hang, impact + 4, 2, 4);
-            release(c, body.add(0, -.6, 0), new Vec3(0, -1, 0), 1.4F + smooth(hang, impact, t), t - hang, f, phase);
+        float climb = UltArt.window(t, leap, Stratosphere.HIT1 + 6, 1, 10);
+        double climbed = chest.distanceTo(crouch);
+        if (climb > 0 && climbed > 1) {
+            Vec3 way = chest.subtract(crouch).normalize();
+            for (int s = 0; s < (minimal() ? 1 : 2); s++)
+                spiral(c, crouch, way, (float) climbed, .5F, .25F, phase * 2 + s * PI, 5, .2F, climb * .8F);
+            if (t < Stratosphere.HIT1 - 2) release(c, chest.add(0, 1, 0), UP, 1.2F, t - leap, climb * .7F, phase);
         }
-        // The landing: fronts of mist across the ground, a ring of dust rolling out.
-        if (t >= impact) {
-            float age = t - impact, f = fade(age, a.piece().ticks - impact, 0, 16);
-            impact(c, base.add(0, .1, 0), UP, 8, age, f, seed);
+        // Above the clouds: a boom at each blow, blown the way the foe is thrown.
+        int flung = Stratosphere.FLUNG;
+        airBlow(c, t - Stratosphere.HIT1, Stratosphere.foe(Stratosphere.HIT1, height, base, facing),
+                Stratosphere.foe(Stratosphere.HIT1 + flung, height, base, facing), body, seed + 3, phase);
+        airBlow(c, t - Stratosphere.HIT2, Stratosphere.foe(Stratosphere.HIT2, height, base, facing),
+                Stratosphere.foe(Stratosphere.HIT2 + flung, height, base, facing), body, seed + 4, phase);
+        // The catch: a ring round them both as the flyer turns over.
+        float caught = UltArt.window(t, Stratosphere.CATCH, Stratosphere.DIVE + 2, 2, 4);
+        if (caught > 0) arc(c, body, UP, 1.6F + .4F * smooth(Stratosphere.CATCH, Stratosphere.DIVE, t), .12F, phase * 2, TWO_PI, caught * .7F);
+        // The dive: a cone of vapour shed back up the way they came, and the column they leave.
+        int dive = Stratosphere.DIVE, landed = Stratosphere.IMPACT;
+        if (t >= dive && t < landed + 2) {
+            float f = UltArt.window(t, dive, landed + 2, 2, 3);
+            release(c, body.add(0, -.8, 0), new Vec3(0, -1, 0), 1.4F + 1.2F * smooth(dive, landed, t), t - dive, f, phase);
+            Vec3 top = Stratosphere.foe(dive, height, base, facing).add(0, 1, 0);
+            double fallen = top.y - body.y;
+            if (fallen > 1) for (int s = 0; s < (minimal() ? 1 : 2); s++)
+                spiral(c, body, top.subtract(body).normalize(), (float) fallen, .9F, .3F, phase * 2 + s * PI, 6, .2F, f * .8F);
+        }
+        // The landing: fronts of mist across the ground, a ring of dust rolling out, spray thrown up.
+        if (t >= landed) {
+            float age = t - landed, f = fade(age, a.piece().ticks - landed, 0, 16);
+            Vec3 crater = spot.add(0, .1, 0);
+            impact(c, crater, UP, 9, age, f, seed);
+            flash(c, crater.add(0, .5, 0), age, 4);
             if (c.soft()) for (int i = 0; i < (minimal() ? 4 : 10); i++) {
                 float ang = i * TWO_PI / 10 + hash(seed, i);
-                double d = 1 + 5 * (1 - Math.exp(-age / 6));
-                c.cloud(base.add(cos(ang) * d, .4 + age * .02, sin(ang) * d), 1.1F, .6F, 1.1F, i, ang, .45F * f, Shades.smoke(c, CONDENSATION, 0));
+                double d = 1 + 6 * (1 - Math.exp(-age / 6));
+                c.cloud(crater.add(cos(ang) * d, .3 + age * .02, sin(ang) * d), 1.2F, .6F, 1.2F, i, ang, .45F * f, Shades.smoke(c, CONDENSATION, 0));
             }
+            float spray = (1 - smooth(4, 20, age)) * f;
+            if (spray > 0) for (int s = 0; s < (minimal() ? 1 : 3); s++)
+                spiral(c, crater, UP, 4 + 10 * smooth(0, 10, age), 1.4F, .5F + 1.5F * smooth(0, 12, age), phase + s * TWO_PI / 3, 2, .3F, spray);
         }
+    }
+
+    /** One blow in the air ({@code age} since it landed): a boom along the throw, its collar and the streak behind. */
+    private static void airBlow(Canvas c, float age, Vec3 from, Vec3 to, Vec3 body, int seed, float phase) {
+        if (age < 0 || age > 30) return;
+        Vec3 at = from.add(0, 1, 0), way = to.subtract(from);
+        way = way.lengthSqr() < 1e-4 ? UP : way.normalize();
+        float f = 1 - smooth(18, 30, age);
+        impact(c, at, way, 5, age, f, seed);
+        release(c, at, way, 1.6F, age, f, phase);
+        flash(c, at, age, 3.2F);
+        double gone = body.distanceTo(at);
+        if (age < 20 && gone > .6) spiral(c, at, body.subtract(at).normalize(), (float) gone, .2F, .7F, phase * 3, 3, .14F, 1 - smooth(10, 20, age));
+    }
+
+    /** A blow's white flash, gone in a third of a second. */
+    private static void flash(Canvas c, Vec3 at, float age, float size) {
+        if (!c.glow()) return;
+        float f = 1 - smooth(0, 7, age);
+        if (f > 0) c.glow(at, size * f + .5F, CORE, .9F * f);
     }
 
     /**
