@@ -42,7 +42,7 @@ public final class SkillActionService {
     }
     private SkillActionService() {}
     private static boolean hostile(ServerPlayer source, LivingEntity target) {
-        return target != source && target.isAlive() && !target.isSpectator() && !source.isAlliedTo(target)
+        return target != source && target.isAlive() && !target.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(source, target)
                 && (!(target instanceof ServerPlayer other) || source.getServer().isPvpAllowed() && source.canHarmPlayer(other));
     }
     private static List<LivingEntity> nearby(ServerPlayer player, double radius) {

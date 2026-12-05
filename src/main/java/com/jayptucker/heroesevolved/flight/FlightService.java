@@ -805,7 +805,7 @@ public final class FlightService {
         // Damage and knockback are separate explosion paths. Protect the owner,
         // allies and carried passengers from both, including rescue takeoffs.
         java.util.function.Predicate<Entity> protectedEntity = entity -> entity == player
-                || player.isAlliedTo(entity) || entity.isAlliedTo(player)
+                || com.jayptucker.heroesevolved.team.Allies.shielded(player, entity)
                 || com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(entity);
         ExplosionDamageCalculator calculator = new ExplosionDamageCalculator() {
             @Override public boolean shouldDamageEntity(Explosion explosion, Entity entity) {

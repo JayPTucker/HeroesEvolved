@@ -362,8 +362,9 @@ public final class CryoService {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
         double range = ProjectileRanges.ICE_BOLT;
+        // The bolt flies past allies to whatever is behind them.
         LivingEntity target = Targeting.livingEntityInRange(player, range, ClipContext.Fluid.ANY,
-                entity -> !(entity instanceof TemporalEchoEntity));
+                entity -> !(entity instanceof TemporalEchoEntity) && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
 
         BlockHitResult blockHit = level.clip(new ClipContext(eye, eye.add(look.scale(range)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
@@ -398,7 +399,7 @@ public final class CryoService {
     /** Tracy's touch: whatever she reaches freezes solid where it stands. */
     public static boolean flashFreeze(ServerPlayer player, int powerLevel) {
         LivingEntity target = Targeting.livingEntityInSight(player, 6.0D,
-                entity -> !(entity instanceof TemporalEchoEntity));
+                entity -> !(entity instanceof TemporalEchoEntity) && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
         if (target == null) {
             player.displayClientMessage(Component.literal(
                     "You need to be close enough to touch them."), true);
@@ -511,7 +512,7 @@ public final class CryoService {
 
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                 new AABB(ground.above()).inflate(0.8D, 1.0D, 0.8D),
-                entity -> entity != player && entity.isAlive())) {
+                entity -> entity != player && entity.isAlive() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity))) {
             coldHit(player, entity, damage);
             chill(entity, 80, player);
             if (!isFrozen(entity)) push(entity, new Vec3(0.0D, 0.9D, 0.0D));
@@ -571,7 +572,7 @@ public final class CryoService {
         // Deep Freeze: anything frozen through by the storm locks solid.
         for (LivingEntity entity : player.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(BLIZZARD_RADIUS),
-                entity -> entity != player && entity.isAlive() && entity.isFullyFrozen()
+                entity -> entity != player && entity.isAlive() && entity.isFullyFrozen() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity)
                         && ColdDomeShape.contains(player.position(), entity.position(), BLIZZARD_RADIUS))) {
             freezeSolid(entity, 60, player);
         }
@@ -590,7 +591,7 @@ public final class CryoService {
         if (gameTime % 10 == 0) {
             for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                     player.getBoundingBox().inflate(BLIZZARD_RADIUS),
-                    entity -> entity != player && entity.isAlive()
+                    entity -> entity != player && entity.isAlive() && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity)
                             && ColdDomeShape.contains(center, entity.position(), BLIZZARD_RADIUS))) {
                 chill(entity, 45 + blizzard.powerLevel * 5, player);
                 if (gameTime % 20 == 0) {

@@ -9,7 +9,8 @@ keys, the wheel, stamina, Mastery, fighting controls, your class's Ultimate (Fig
 breaking out of ice (and why your voice chat sounds muffled while frozen),
 being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
 equipment, coats on your tools and conjured armour (Gear & machines), machine recipes and the powered
-End portal. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
+End portal. **Teams & allies** explains inviting a player, what allies get and Team PvP ([teams.md](teams.md)); the first time
+you are near another player with no team, a field note points to it. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
 Scroll, use the arrow buttons, or use Up/Down and Page Up/Page Down to read; Left/Right changes topic.
 Growing stronger also shows your own Evolved trial and progress after awakening.
 
@@ -20,6 +21,23 @@ can be read before entering.
 
 Following leads also describes the [warning from a future self](future-self-warning.md): a flickering breach can
 return a day later with a visitor's warning. It needs no input or owned power and waits while its recipient is unavailable.
+
+## Key clashes
+
+The first time you press a Heroes Evolved key that Minecraft or another mod also uses, a **Key clash** box opens
+instead of doing both at once (nothing fires on that press). It names the other actions and offers:
+
+| Choice | What it does |
+| --- | --- |
+| Keep *key* for this, unbind the others | The other actions become unbound; give them new keys in Key bindings later |
+| Choose a new key for this | Press the new key (Shift, Ctrl or Alt with it makes a combination; middle and side mouse buttons work). If the new key is also shared, the box asks about that one |
+| Keep both (don't ask again) | Both stay on the key; asked again only if either moves to another key |
+| All key bindings… | Opens Minecraft's controls list |
+| Decide later | Closes the box; the next press asks again |
+
+Out of the box this comes up for the Ability Wheel's R (gun reload and unload with Timeless & Classics Guns), Ability 4's X
+and the Finisher's C (Minecraft's creative hotbar keys). **Settings → Key clash pop-up** turns it off; turning it back on
+asks again about the pairs you kept. The Guide's "When you're stuck" topic explains it.
 
 ## Occasional field notes
 
@@ -62,7 +80,8 @@ Operators can open the admin console with **O** (or their rebound admin key), or
 Story includes **Wither: Containment Failure**: open a breach near the selected player, enter an eligible fighter,
 advance the encounter's phase, finish it (the death scene, detonation and exit), read its live status or cancel and
 return every fighter safely.
-Debug includes **Replay tips** for the selected player and **Give civilian journal** for a random recovered notebook.
+Debug includes **Replay tips** for the selected player and **Give civilian journal** for a random recovered notebook,
+and **Hero team → Remove from team**; the Players page shows each player's team.
 Story includes **Future-self warning** with omen, immediate warning, live status, cancellation and reset for the selected
 player. Cancel all events also clears saved warnings for offline players.
 The **Commands** tab searches the live server's registered mod commands, including village projects, traces,
@@ -76,6 +95,8 @@ Run `gradlew.bat runGameTestServer --init-script tools/structure-gametest.init.g
 hint selection, personal preferences, persistence, invalid receipts and real loot generation. Run
 `gradlew.bat runClient --init-script tools/guidance-preview.init.gradle` for the Guide at two GUI scales, every
 field note, rebound/unbound keys and every journal page. Photos land in `build/guidance-preview/screenshots/`.
+`gradlew.bat runClient --init-script tools/keyclash-preview.init.gradle` presses clashing keys, clicks each Key clash choice,
+checks what it changed and photographs it into `build/keyclash-preview/screenshots/`.
 Add `-Plive` for an actual login, HUD delivery and Tips-button check against an integrated server; its photographs
 land in `build/guidance-live-preview/screenshots/`.
 

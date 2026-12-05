@@ -59,7 +59,7 @@ public final class SpaceTimeService {
         return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getKey().equals(ModAbilities.TIME_MANIPULATION_ID) && e.getValue().isUnlocked()).isPresent();
     }
     private static LivingEntity aimed(ServerPlayer p) {
-        return Targeting.livingEntityInSight(p, 20, t -> !p.isAlliedTo(t)
+        return Targeting.livingEntityInSight(p, 20, t -> !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
                 && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 && !TemporalEntityEchoService.isReplaying(t)
                 && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other)));

@@ -101,6 +101,8 @@ public final class PlayerGuidance {
         return data.next(new GuidanceData.Context(portal, awake, needsRest, ClientDistress.any(),
                 ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && mc.player.getMainHandItem().isEmpty(),
                 ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved(),
+                ClientTeam.known() && !ClientTeam.get().onTeam() && mc.level.players().stream()
+                        .anyMatch(other -> other != mc.player && !other.isSpectator() && other.distanceToSqr(mc.player) < 24 * 24),
                 // A coat (or armour) that has opened but isn't on a key or the wheel yet: gifts appear nowhere else.
                 ClientLoadout.known() && ClientLoadout.get().entries().stream().anyMatch(e -> e.unlocked()
                         && (e.actionKey().endsWith("_imbue") || e.actionKey().endsWith("_armor"))

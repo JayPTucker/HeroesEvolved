@@ -16,7 +16,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class EffectsSettingsScreen extends Screen {
     private static final double[] STEPS = {1.0D, 0.75D, 0.5D, 0.25D, 0.0D};
     private static final int PANEL_WIDTH = 260;
-    private static final int PANEL_HEIGHT = 240;
+    private static final int PANEL_HEIGHT = 278;
 
     private final Screen parent;
 
@@ -59,6 +59,16 @@ public final class EffectsSettingsScreen extends Screen {
                 })
                 .bounds(x, top + 154, buttonWidth, 20)
                 .build());
+        addRenderableWidget(Button.builder(clashLabel(), button -> {
+                    boolean on = !ClientVisualSettings.KEY_CLASH_PROMPT.get();
+                    ClientVisualSettings.KEY_CLASH_PROMPT.set(on);
+                    // Switching it back on asks again about every pair kept before.
+                    if (on) ClientVisualSettings.KEPT_KEY_CLASHES.set(java.util.List.of());
+                    ClientVisualSettings.SPEC.save();
+                    button.setMessage(clashLabel());
+                })
+                .bounds(x, top + 178, buttonWidth, 20)
+                .build());
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(left + PANEL_WIDTH / 2 - 40, top + PANEL_HEIGHT - 28, 80, 20)
@@ -67,6 +77,10 @@ public final class EffectsSettingsScreen extends Screen {
 
     private static Component ultimateLabel() {
         return Component.literal("Ultimate camera: " + (ClientVisualSettings.ULTIMATE_CAMERA.get() ? "Cinematic" : "Your own eyes"));
+    }
+
+    private static Component clashLabel() {
+        return Component.literal("Key clash pop-up: " + (ClientVisualSettings.KEY_CLASH_PROMPT.get() ? "Ask" : "Off"));
     }
 
     private static Component limbsLabel() {
@@ -120,14 +134,14 @@ public final class EffectsSettingsScreen extends Screen {
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xFF16090D);
         graphics.drawCenteredString(font, title, width / 2, top + 12, 0xFFFFD7DC);
         graphics.drawCenteredString(font, Component.literal(
-                        "Only changes what you see. Click to cycle."),
-                width / 2, top + 182, 0xFFB89A9F);
+                        "Only changes this computer. Click to cycle."),
+                width / 2, top + 206, 0xFFB89A9F);
         graphics.drawCenteredString(font, Component.literal(
                         "Minecraft's Hide Lightning Flashes and Distortion"),
-                width / 2, top + 194, 0xFF8A7075);
+                width / 2, top + 218, 0xFF8A7075);
         graphics.drawCenteredString(font, Component.literal(
                         "Effects options are respected too."),
-                width / 2, top + 204, 0xFF8A7075);
+                width / 2, top + 228, 0xFF8A7075);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

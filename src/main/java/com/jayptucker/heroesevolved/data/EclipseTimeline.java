@@ -83,6 +83,6 @@ public record EclipseTimeline(long startGameTime, int approachTicks, int totalit
     }
 
     /** Fraction of the moon's offset left during totality, so it visibly drifts but never uncovers. */
-    private static final float TOTALITY_DRIFT = 0.04F;
+    public static final float TOTALITY_DRIFT = 0.04F;
     private static final float PARTIAL_SHADOW = 0.45F;
 }

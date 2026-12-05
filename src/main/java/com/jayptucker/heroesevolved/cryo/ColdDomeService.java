@@ -50,6 +50,7 @@ public final class ColdDomeService {
     private static void freeze(Dome dome) {
         for (LivingEntity target : dome.level.getEntitiesOfClass(LivingEntity.class,
                 ColdDomeShape.bounds(dome.center, dome.radius), target -> target != dome.owner && target.isAlive()
+                        && !com.jayptucker.heroesevolved.team.Allies.spares(dome.owner, target)
                         && !target.isSpectator() && (!(target instanceof ServerPlayer player) || !player.isCreative())
                         && ColdDomeShape.contains(dome.center, target.position(), dome.radius))) {
             CryoService.freezeSolid(target, target instanceof ServerPlayer ? 40 : 80, dome.owner);

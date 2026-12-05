@@ -91,7 +91,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive) share one runner, `expansion/Sign
 
 | I need... | Pattern | Read |
 | --- | --- | --- |
-| One friend/foe rule for a whole power | `isFriend` / `hostile` | [powers/flight.md](powers/flight.md); "hostile is not not-a-friend" in [powers/regeneration.md](powers/regeneration.md) |
+| One friend/foe rule for a whole power | `isFriend` / `hostile` on `team/Allies.allied`; `Allies.spares` before any push, freeze or pull | [teams.md](teams.md), [powers/flight.md](powers/flight.md); "hostile is not not-a-friend" in [powers/regeneration.md](powers/regeneration.md) |
 | One place every hit of the power goes through | a single damage helper | [powers/sonic.md](powers/sonic.md) (`SonicService.hit`) |
 | A rule between two powers | one line where the damage is dealt | [fighting-styles.md](fighting-styles.md) (lightning style, shared styles) |
 | A status other powers can read | a real `MobEffect` | [powers/hydrokinesis.md](powers/hydrokinesis.md) (Soaked), [weapons-and-dampener.md](weapons-and-dampener.md) (Dampened) |
@@ -191,6 +191,8 @@ Read [animation-guide.md](../animation-guide.md) first; these are the code patte
 | A changed skin | repaint a copy of the skin | [hazards-and-suits.md](hazards-and-suits.md) (`BurnClient`) |
 | A screen effect | a post chain | [powers/vibe.md](powers/vibe.md) |
 | A camera that watches a big effect | `TempestCamera`; never `setCameraEntity` | [powers/flight.md](powers/flight.md) |
+| A soft glow texture (halo, corona, flare) in the world | draw it with `GameRenderer.getPositionTexShader` and tint it with `RenderSystem.setShaderColor` (reset after): vanilla's `position_tex_color` shader throws away every pixel under 0.1 alpha and cut the Eclipse's corona into hard-edged blobs | `render/EclipseSkyRenderer.sprite` |
+| Something in the sky that rides with the sun | draw at `AFTER_SKY` in the sun's frame (`YP -90`, then `XP` by `getTimeOfDay`); hide vanilla's moon while it stands in for it (`EclipseOneMoonMixin`), and turn clouds off in previews, which draw in front of the sky | `render/EclipseSkyRenderer`, `uitest/EclipsePreview` |
 | Something seen from very far off | live drawing, scaled near the camera | [village-events.md](village-events.md) (flares), [story-and-scenes.md](story-and-scenes.md) (the sky fight) |
 | A fast mover that doesn't vanish | widen culling along its travel | [powers/flight.md](powers/flight.md) |
 | A readout on the HUD | a ring gauge in `HudGauges` | [hazards-and-suits.md](hazards-and-suits.md) |

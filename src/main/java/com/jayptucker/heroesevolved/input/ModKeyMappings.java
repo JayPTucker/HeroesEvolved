@@ -147,6 +147,12 @@ public final class ModKeyMappings {
             "key.categories.heroesevolved"
     );
 
+    /** Every key we register, for the clash check ({@link KeyConflicts}). */
+    public static KeyMapping[] all() {
+        return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
+                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, ABILITY_WHEEL, MEMORY_WHEEL, FINISHER};
+    }
+
     private ModKeyMappings() {
     }
 

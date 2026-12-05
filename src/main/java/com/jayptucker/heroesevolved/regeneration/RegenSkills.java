@@ -251,6 +251,7 @@ public final class RegenSkills {
             Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
             if (to.length() > 6.5 || to.normalize().dot(aim) < 0.55 || !p.hasLineOfSight(t)) continue;
             if (t.isInvertedHealAndHarm()) {
+                if (com.jayptucker.heroesevolved.team.Allies.spares(p, t)) continue;
                 t.invulnerableTime = 0;
                 t.hurt(p.damageSources().indirectMagic(p, p), amount);
             } else if (RegenerationService.bonded(p, t)) {

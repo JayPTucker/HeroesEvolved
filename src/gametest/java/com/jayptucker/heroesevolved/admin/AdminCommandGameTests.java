@@ -32,7 +32,8 @@ public final class AdminCommandGameTests {
         h.assertTrue(AdminCommands.describe(dispatcher, source).contains("/heroesevolved new_debug_tool"), "A new registered branch appears without changing the menu");
         h.assertTrue(AdminCommands.describe(dispatcher, source.withPermission(0)).isEmpty(), "A non-operator cannot browse the operator root");
         var actual = AdminCommands.describe(h.getLevel().getServer().getCommands().getDispatcher(), source);
-        for (String prefix : new String[]{"/heroesevolved trace clear", "/heroesevolved village project", "/heroesevolved blueprint place", "/heroesevolved mimic gift", "/heroesevolved prologue jump"})
+        for (String prefix : new String[]{"/heroesevolved trace clear", "/heroesevolved village project", "/heroesevolved blueprint place", "/heroesevolved mimic gift", "/heroesevolved prologue jump",
+                "/heroesevolved teams list", "/heroesevolved teams kick", "/heroteam invite", "/heroteam leave"})
             h.assertTrue(actual.stream().anyMatch(c -> c.startsWith(prefix)), "Real registered tools are exposed: " + prefix);
         h.succeed();
     }

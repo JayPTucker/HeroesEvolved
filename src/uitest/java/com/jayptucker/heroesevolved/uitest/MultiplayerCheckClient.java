@@ -104,6 +104,9 @@ public final class MultiplayerCheckClient {
             case 150 -> capture = "multiplayer-powers-screen.png";
             case 160 -> mc.setScreen(new GuideScreen(null));
             case 190 -> capture = "multiplayer-guide-screen.png";
+            // The Team page asks the server for its state (TeamActionPayload) and draws the answer (TeamStatePayload).
+            case 195 -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.TeamScreen(null));
+            case 198 -> capture = "multiplayer-team-screen.png";
             case 200 -> mc.setScreen(null);
             default -> {
                 if (age > 200 && age % 300 == 0) capture = "multiplayer-" + String.format("%02d", ++shots) + ".png";

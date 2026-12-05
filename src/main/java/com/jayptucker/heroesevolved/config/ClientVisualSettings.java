@@ -2,6 +2,8 @@ package com.jayptucker.heroesevolved.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
+import java.util.List;
+
 /**
  * Per-player comfort and accessibility settings for power effects. They
  * change only what this client sees; gameplay is unaffected. Editable in
@@ -21,6 +23,9 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue FINISHER_GLISTEN, FINISHER_CAMERA;
     /** Ultimates: the cinematic camera (and letterbox) that frames your own Ultimate. */
     public static final ModConfigSpec.BooleanValue ULTIMATE_CAMERA;
+    /** Key clashes: whether pressing one of our keys that another action shares asks what to do, and the clashes kept. */
+    public static final ModConfigSpec.BooleanValue KEY_CLASH_PROMPT;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> KEPT_KEY_CLASHES;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -48,6 +53,11 @@ public final class ClientVisualSettings {
                         "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
                         "you keep walking.")
                 .define("ultimateCamera", true);
+        KEY_CLASH_PROMPT = b.comment("Controls: when a Heroes Evolved key you press is also bound to another action (Minecraft's or",
+                        "another mod's), ask whether to free the key, pick a new one, or keep both.")
+                .define("askAboutKeyClashes", true);
+        KEPT_KEY_CLASHES = b.comment("Key clashes you chose to keep, as \"our key|other key|shared key\". Asked again if either moves.")
+                .defineListAllowEmpty("keptKeyClashes", List.of(), () -> "", o -> o instanceof String);
         SPEC = b.build();
     }
 

@@ -1,0 +1,22 @@
+// The Team page alone and leading a team, the Guide topic, and the admin console's Hero team controls.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('teamPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory = project.file('build/team-preview')
+                    systemProperty('heroes.preview.team', 'true')
+                    programArguments.addAll('--width', '1100', '--height', '800')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('teamPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

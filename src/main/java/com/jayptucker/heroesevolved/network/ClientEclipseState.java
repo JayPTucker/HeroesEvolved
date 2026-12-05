@@ -43,6 +43,12 @@ public final class ClientEclipseState {
         return timeline.darkness(level.getGameTime() + partialTick);
     }
 
+    /** True while the moon is in front of the sun, so the sky draws no second moon opposite it. */
+    public static boolean hidesVanillaMoon() {
+        double now = now(0);
+        return now >= 0 && timeline.phaseAt(now) != EclipseTimeline.Phase.NONE;
+    }
+
     public static float darkness(float partialTick) {
         ClientLevel level = Minecraft.getInstance().level;
         return level == null ? 0 : darkness(level, partialTick);

@@ -36,7 +36,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -833,18 +832,17 @@ public final class TelekinesisService {
     }
 
     static boolean friendly(ServerPlayer player, LivingEntity target) {
-        return target == player || player.isAlliedTo(target) || target.isAlliedTo(player)
-                || target instanceof TamableAnimal pet && player.getUUID().equals(pet.getOwnerUUID());
+        return com.jayptucker.heroesevolved.team.Allies.allied(player, target);
     }
 
     static boolean hostile(ServerPlayer player, LivingEntity target) {
-        return eligibleTarget(player, target) && !friendly(player, target)
+        return eligibleTarget(player, target) && !com.jayptucker.heroesevolved.team.Allies.shielded(player, target)
                 && (!(target instanceof ServerPlayer other) || player.getServer().isPvpAllowed() && player.canHarmPlayer(other));
     }
 
     private static boolean hostileProjectile(ServerPlayer player, Projectile projectile) {
         Entity owner = projectile.getOwner();
-        return owner != player && !(owner instanceof LivingEntity living && friendly(player, living));
+        return owner != player && !(owner instanceof LivingEntity living && com.jayptucker.heroesevolved.team.Allies.shielded(player, living));
     }
 
     /** Where the force leaves the caster on the server: a little ahead of the eye and below it (the drawing uses the visible hand). */

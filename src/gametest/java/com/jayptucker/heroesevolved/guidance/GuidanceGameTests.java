@@ -29,7 +29,12 @@ public final class GuidanceGameTests {
         h.assertTrue(data.next(active) == GuidanceData.Hint.AWAKENED, "Introduce using powers before spending points");
         data = data.mark(GuidanceData.Hint.AWAKENED).mark(GuidanceData.Hint.SKILLS).mark(GuidanceData.Hint.STYLE);
         h.assertTrue(data.next(active) == null, "Read notes do not repeat");
-        var gifted = new GuidanceData.Context(false, true, false, false, false, false, false, true);
+        var together = new GuidanceData.Context(false, true, false, false, true, true, false, true);
+        h.assertTrue(data.next(together) == GuidanceData.Hint.TEAM, "Another player near and no team: explain allies");
+        h.assertTrue(data.mark(GuidanceData.Hint.TEAM).next(together) == null, "The team note is read once");
+        h.assertTrue(GuidanceData.empty().mark(GuidanceData.Hint.WELCOME).next(new GuidanceData.Context(false, false, false, false, false, false, false, true)) == null,
+                "No team note before a power wakes");
+        var gifted = new GuidanceData.Context(false, true, false, false, false, false, false, false, true);
         h.assertTrue(data.next(gifted) == GuidanceData.Hint.GIFTS, "An unbound coat or armour is pointed out once it opens");
         h.assertTrue(data.mark(GuidanceData.Hint.GIFTS).next(gifted) == null, "Once");
         h.assertTrue(data.enabled(false).next(portal) == null, "The off switch suppresses contextual notes too");

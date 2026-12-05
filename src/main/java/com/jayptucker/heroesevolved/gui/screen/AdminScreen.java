@@ -102,7 +102,7 @@ public final class AdminScreen extends Screen {
         label(15, powerName(p.powerId()) + (p.powerId().isEmpty() ? "" : p.awakened() ? " (awake)" : " (dormant)"), TEXT);
         label(30, "Mastery " + NumberFormat.getIntegerInstance().format(p.mastery()) + " / " + NumberFormat.getIntegerInstance().format(p.masteryForNextLevel()), MUTED);
         label(44, "Stamina " + (p.unlimitedEnergy() ? "unlimited" : p.energy() + " / " + p.maximumEnergy()), TEAL);
-        label(59, p.whereabouts(), MUTED); heading(81, "POWER ASSIGNMENT");
+        label(59, p.whereabouts() + (p.team().isEmpty() ? "" : "  |  Team: " + p.team()), MUTED); heading(81, "POWER ASSIGNMENT");
         if (!state.powers().isEmpty()) {
             powerIndex = Math.floorMod(powerIndex, state.powers().size()); String power = state.powers().get(powerIndex);
             body("<", x(), 97, 22, () -> { powerIndex--; rebuildWidgets(); }, true, "Previous power");
@@ -178,6 +178,9 @@ public final class AdminScreen extends Screen {
         heading(at, "PLAYER GUIDANCE"); at += 17;
         row(at, spec("Replay tips", Action.RESET_GUIDANCE, player, "Enable tips and clear this player's saved field-note receipts."),
                 spec("Give civilian journal", Action.GIVE_SURVIVOR_JOURNAL, player, "Give one of the recovered Book and Quills from the live loot table.")); at += 32;
+        heading(at, "HERO TEAM"); at += 17;
+        at = wrap(x(), at, w(), player && !p.team().isEmpty() ? "On " + p.team() + ". Allies are spared by every power." : "Not on a team.", MUTED) + 5;
+        row(at, spec("Remove from team", Action.REMOVE_FROM_TEAM, player && !p.team().isEmpty(), "Take them off their team. A team left with one member closes. /heroesevolved teams has more.")); at += 32;
         heading(at, "COMPANY ATTENTION"); at += 17;
         row(at, spec("Clear", Action.SET_ATTENTION, "", 0, player, "Set attention to zero. Cancel operations under Events."), spec("Noticed", Action.SET_ATTENTION, "", 25, player, "Set attention to 25."), spec("Watched", Action.SET_ATTENTION, "", 50, player, "Set attention to 50."), spec("Hunted", Action.SET_ATTENTION, "", 100, player, "Set attention to 100.")); at += 34;
         heading(at, "EVENT CLEANUP / ENTIRE SERVER"); at += 17;

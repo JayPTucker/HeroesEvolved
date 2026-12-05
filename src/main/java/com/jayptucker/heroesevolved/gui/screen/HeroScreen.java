@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * The frame every page of the hero menu shares: your power and level along the top, the tabs (Loadout,
- * Skill Tree, Class, Journal, Settings) under it, your Mastery and stamina along the bottom, and a few small
+ * Skill Tree, Class, Team, Journal, Guide, Settings) under it, your Mastery and stamina along the bottom, and a few small
  * drawing helpers so every page looks like the same book.
  */
 public abstract class HeroScreen extends Screen {
@@ -32,7 +32,7 @@ public abstract class HeroScreen extends Screen {
     public static final int OFFENSE = 0xFFE3685A, DEFENSE = 0xFF5FA8E0, SUPPORT = 0xFF7ACB6A, UTILITY = 0xFFB8A99A;
 
     public enum Tab {
-        LOADOUT("LOADOUT"), TREE("SKILL TREE"), CLASS("CLASS"), JOURNAL("JOURNAL"), GUIDE("GUIDE"), SETTINGS("SETTINGS");
+        LOADOUT("LOADOUT"), TREE("SKILL TREE"), CLASS("CLASS"), TEAM("TEAM"), JOURNAL("JOURNAL"), GUIDE("GUIDE"), SETTINGS("SETTINGS");
         final String label;
         Tab(String label) { this.label = label; }
     }
@@ -59,6 +59,7 @@ public abstract class HeroScreen extends Screen {
     protected void open(Tab tab) {
         Screen root = parent;
         switch (tab) {
+            case TEAM -> minecraft.setScreen(new TeamScreen(root));
             case JOURNAL -> JournalScreen.open(root);
             case GUIDE -> minecraft.setScreen(new GuideScreen(root));
             case SETTINGS -> minecraft.setScreen(new EffectsSettingsScreen(this));

@@ -36,6 +36,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Finishers | [finishers.md](docs/agents/finishers.md) |
 | Classes and their Ultimates | [ultimates.md](docs/agents/ultimates.md) |
 | Awakenings, intros, saving someone in danger | [awakenings.md](docs/agents/awakenings.md) |
+| Teams, allies, who a power spares or helps | [teams.md](docs/agents/teams.md) |
 | Two powers acting on each other | [power-interactions.md](docs/agents/power-interactions.md) |
 | Opening the End portal, shared channeling or a solo offering | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
@@ -167,7 +168,7 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
 
 Each rule cost a bug once. The file in brackets has the story and the code to copy.
 
-- **One question, one place.** Who is a friend (`isFriend` / `hostile`), who holds a creature in stopped time
+- **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
   (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), what can a power answer (`Danger.answers`), what a power does to a boss's lock
   (`BossLocks.key`). Add a branch to
