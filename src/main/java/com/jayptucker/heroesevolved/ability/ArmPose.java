@@ -10,7 +10,6 @@ public enum ArmPose {
     /** Both arms out, palms forward, toward where the player is looking. */
     TWO_HANDS,
     /** Both arms out and trembling with the strain of a sustained power. */
-    TWO_HANDS_STRAIN,
     /** Both arms raised overhead. */
     ARMS_RAISED,
     /** Both arms spread out to the sides, palms down. */
@@ -76,6 +75,11 @@ public enum ArmPose {
     WIND_ARMS,
     FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST,
     FIRE_DIVE,
+    /** Pyrokinesis (pyro/PyroMotion): Phoenix's release, thrown up with the bird (it was the shared ARMS_RAISED). */
+    FIRE_RISE,
+    /** Pyrokinesis's awakening: breathing in deeper over the fists until the fire breaks out and throws the arms wide
+     *  (it was TWO_HANDS_STRAIN, then ARMS_WIDE on the release). */
+    FIRE_AWAKEN,
     ELECTRO_DRAW, ELECTRO_CAST, ELECTRO_STREAM, ELECTRO_CALL, ELECTRO_COIL, ELECTRO_RELEASE,
     /** Invisibility's force fields: palms up behind a lens, a two-handed thrust, a low sweep that lays a span,
      *  an open hand sealing a bubble, a closing fist, and arms gathering then flung wide for Force Nova. */

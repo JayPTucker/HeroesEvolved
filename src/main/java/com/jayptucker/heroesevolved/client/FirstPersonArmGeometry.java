@@ -14,6 +14,7 @@ import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.sonic.SonicMotion;
 import com.jayptucker.heroesevolved.speed.SpeedMotion;
 import com.jayptucker.heroesevolved.flight.FlightMotion;
+import com.jayptucker.heroesevolved.pyro.PyroMotion;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
@@ -151,7 +152,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case FIRE_LASH, FIRE_FORGE, FIRE_RELEASE, FIRE_BREATH, FIRE_SHEPHERD,
-                    FIRE_CAUTERIZE, FIRE_SUN, FIRE_SWEEP, FIRE_DIVE -> true;
+                    FIRE_CAUTERIZE, FIRE_SUN, FIRE_SWEEP, FIRE_DIVE, FIRE_RISE, FIRE_AWAKEN -> true;
             default -> false;
         }) {
             fire(stack, side, pose, poseAge);
@@ -215,7 +216,7 @@ public final class FirstPersonArmGeometry {
             stack.mulPose(Axis.XP.rotationDegrees(-90 + Mth.sin(spin) * 9));
             return;
         }
-        float shake = pose == ArmPose.TWO_HANDS_STRAIN ? (float) Math.sin(time * 2.7) * .008F : 0;
+        float shake = 0;
         float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.EARTH_SINK ? .6F : .42F;
         float height = switch (pose) {
             case ARMS_RAISED, TEMPLE -> -.1F;
@@ -1458,7 +1459,8 @@ public final class FirstPersonArmGeometry {
         float spread = .43F, height = -.4F, depth = -.25F, pitch = -82, yaw = side * 5, roll = side * 4;
         switch (pose) {
             case FIRE_LASH -> {
-                float wind = smooth(age / 5F), snap = smooth((age - 5) / 3F), recover = smooth((age - 10) / 6F);
+                float wind = move(age, 0, PyroMotion.WOUND, Ease.SMOOTH), snap = move(age, PyroMotion.WOUND, PyroMotion.SNAPPED, Ease.SNAP),
+                        recover = move(age, PyroMotion.LASH_RECOVERING, PyroMotion.LASH_RECOVERED, Ease.SMOOTH);
                 spread += .16F * wind - .1F * snap;
                 depth += .12F * wind - .35F * snap + .16F * recover;
                 pitch += 24 * wind - 38 * snap + 20 * recover;
@@ -1466,7 +1468,7 @@ public final class FirstPersonArmGeometry {
                 roll += side * 12 * wind;
             }
             case FIRE_FORGE -> {
-                float gather = smooth(age / 12F), pulse = (float) Math.sin(age * .3) * .012F;
+                float gather = move(age, 0, PyroMotion.GATHERED, Ease.SMOOTH), pulse = (float) Math.sin(age * .3) * .012F;
                 spread = .4F - gather * .035F;
                 height = -.42F + gather * .04F + pulse;
                 pitch = -65 - gather * 15;
@@ -1474,7 +1476,7 @@ public final class FirstPersonArmGeometry {
                 roll = side * 12;
             }
             case FIRE_RELEASE -> {
-                float thrust = 1 - smooth((age - 4) / 8F);
+                float thrust = move(age, 0, PyroMotion.DRIVEN, Ease.SNAP) * (1 - move(age, PyroMotion.HELD_OUT, PyroMotion.DRAWN, Ease.SMOOTH));
                 depth -= thrust * .31F;
                 pitch = -58 - thrust * 36;
                 spread -= thrust * .055F;
@@ -1495,7 +1497,7 @@ public final class FirstPersonArmGeometry {
                 roll = side * 12;
             }
             case FIRE_CAUTERIZE -> {
-                float open = smooth((age - 6) / 14F);
+                float open = move(age, PyroMotion.BOWED, PyroMotion.SEALED, Ease.SMOOTH);
                 spread = .44F + open * .23F;
                 depth = -.4F - open * .03F;
                 height = -.5F + open * .03F;
@@ -1504,15 +1506,15 @@ public final class FirstPersonArmGeometry {
                 roll = side * (12 + open * 15);
             }
             case FIRE_SUN -> {
-                float lift = smooth(age / 45F);
+                float lift = move(age, 0, PyroMotion.LIFTED, Ease.SMOOTH);
                 height = -.45F + lift * .35F;
-                spread += lift * .06F;
+                spread += lift * .18F;
                 pitch = -75 + lift * 45;
                 yaw = side * 12;
                 roll = side * (10 + lift * 8);
             }
             case FIRE_SWEEP -> {
-                float sweep = smooth(age / 12F);
+                float sweep = move(age, 0, PyroMotion.SWEPT, Ease.SMOOTH);
                 spread = .35F + sweep * .25F;
                 height = -.55F + sweep * .16F;
                 depth = -.18F - sweep * .17F;
@@ -1520,12 +1522,25 @@ public final class FirstPersonArmGeometry {
                 yaw = side * (-15 + sweep * 38);
             }
             case FIRE_DIVE -> {
-                float tuck = smooth(age / 5F), plunge = smooth((age - 6) / 4F);
+                float tuck = move(age, 0, PyroMotion.DIVE_TUCKED, Ease.SMOOTH), plunge = move(age, PyroMotion.PLUNGING, PyroMotion.PLUNGED, Ease.SNAP);
                 spread = .44F - tuck * .15F + plunge * .22F;
                 height = -.42F + tuck * .08F - plunge * .12F;
                 depth = -.27F - tuck * .08F + plunge * .19F;
                 pitch = -74 - tuck * 15 - plunge * 27;
                 yaw = side * (9 + tuck * 18 - plunge * 22);
+            }
+            case FIRE_RISE -> {
+                // Thrown up past the top of the view with the bird, then eased down.
+                float up = move(age, 0, PyroMotion.RISEN_UP, Ease.SNAP) * (1 - .45F * move(age, PyroMotion.RISE_HOLD, PyroMotion.RISE_DOWN, Ease.SMOOTH));
+                spread = .43F + .12F * up; height = -.4F + .4F * up; pitch = -82 + 50 * up; roll = side * (4 + 8 * up);
+            }
+            case FIRE_AWAKEN -> {
+                // Fists low at the belly, shaking; flung out past the top corners as the fire breaks out.
+                float shake = (float) Math.sin(age * 2.4) * .012F * Beats.between(age, 0, PyroMotion.AWAKENED);
+                float open = move(age, PyroMotion.AWAKENED, PyroMotion.AWAKE_OPEN, Ease.SNAP)
+                        * (1 - .5F * move(age, PyroMotion.AWAKE_HELD, PyroMotion.AWAKE_SETTLED, Ease.SMOOTH));
+                spread = Mth.lerp(open, .26F, .7F) + shake; height = Mth.lerp(open, -.6F, -.22F) + shake;
+                depth = -.38F; pitch = Mth.lerp(open, -70, -115); yaw = -side * 25 * open; roll = side * 6;
             }
             default -> { }
         }
@@ -1545,7 +1560,7 @@ public final class FirstPersonArmGeometry {
         switch (pose) {
             case FIRE_JAB, FIRE_CROSS -> {
                 boolean striking = main == (pose == ArmPose.FIRE_CROSS);
-                float punch = smooth(age / 1.5F) * (1 - smooth((age - 4) / 4F));
+                float punch = move(age, 0, PyroMotion.PUNCHED, Ease.SNAP) * (1 - move(age, PyroMotion.RETURNING, PyroMotion.RETURNED, Ease.SMOOTH));
                 if (striking) {
                     spread = .4F - .2F * punch;
                     height = -.42F + .08F * punch;
@@ -2041,6 +2056,8 @@ public final class FirstPersonArmGeometry {
         stack.mulPose(Axis.XP.rotationDegrees(pitch));
         stack.mulPose(Axis.ZP.rotationDegrees(roll));
     }
+
+    private static float move(float age, float from, float to, Ease ease) { return Beats.move(age, from, to, ease); }
 
     private static float smooth(float value) {
         float t = Math.clamp(value, 0, 1);

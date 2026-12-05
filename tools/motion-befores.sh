@@ -11,8 +11,7 @@
 # Remove a power from the list below once its rework is finished.
 cd "$(dirname "$0")/.." || exit 1
 LIST="$*"
-[ -z "$LIST" ] && LIST="pyro:pyrokinesis
-  shapeshift:shapeshifting assembly:matter_assembly"
+[ -z "$LIST" ] && LIST="shapeshift:shapeshifting assembly:matter_assembly"
 mkdir -p build; : > build/motion-befores.log
 for pair in $LIST; do
   label=${pair%%:*}; power=$(echo "${pair#*:}" | tr _ ' ')

@@ -46,11 +46,8 @@ public final class FightingStylePoseRenderer {
         float handed = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
         float twist = 0, pitch = 0, roll = 0, drop = 0;
         if (posed) switch (pose) {
-            case FIRE_JAB, FIRE_CROSS -> {
-                // The shoulders turn into the punch.
-                float punch = smooth(age / 1.5F) * (1 - smooth((age - 4) / 4F));
-                twist = (pose == ArmPose.FIRE_CROSS ? 14 : -10) * handed * punch;
-            }
+            // Fire: the punches' turn, the kick's lean and Dragon Coil's turn are on the rig (pyro/PyroMotion); only the
+            // whole body's turn, spin, roll, flip and drop are here.
             case FIRE_KICK, VIBE_KICK -> {
                 float swing = Mth.sin(Mth.PI * Mth.clamp(age / 10F, 0, 1));
                 twist = 48 * handed * swing;
@@ -70,13 +67,8 @@ public final class FightingStylePoseRenderer {
             }
             // The Bounce turns over the same way; its tuck is invisibility/ForceMotion's.
             case FIRE_FLIP, FORCE_FLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
-            // Dragon Coil's landing: dropped into a low stance, leaning a little into the thrust palm.
-            case FINISH_DRAGON -> {
-                float settle = smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
-                drop = .32F * settle;
-                pitch = 7 * settle;
-                twist = 14 * handed * settle;
-            }
+            // Dragon Coil's landing: dropped into a low stance (the lean into the palm is pyro/PyroMotion's).
+            case FINISH_DRAGON -> drop = .32F * smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
             // Lightning: a lean along a flash sideways (the rest of her body is electro/ElectroMotion's).
             case ELECTRO_STEP -> {
                 Vec3 travel = FlightVisualGeometry.travel(player);

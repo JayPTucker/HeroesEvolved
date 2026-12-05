@@ -41,6 +41,15 @@ These are the default keys, and each action can also be selected from the abilit
 | X | 3 | **Flame Flight** | Toggle flight with this key or double-tap Jump. Scroll for throttle, then hold Forward to cruise in a streamlined flying pose with banking. Release to brake into a hover; toggle again for a soft landing. While airborne, Shift + X spends 16 stamina to dive into a fiery impact. | 25 / 5 s to start; 6 stamina/s hovering, 10 stamina/s moving or boosting |
 | V | 5 | **Sunfall** | Hold up to 3 s to grow a miniature sun above the locked target. Release to drop it onto the marked area. Longer charges widen the impact up to 10 blocks. Stored Heat fuels the blast, and blue Heat makes it hotter. Shift + V cancels the charge. | 75 / 48 s with default config and shared balance |
 
+## How you move
+
+You move like a firebender: power comes from your breath and your hips. Before a cast you breathe in, your chest
+lifting and your weight sitting back; then you drive from your back foot, hips first and shoulders after, and you land
+in a deep stance with the breath let out. Punches turn your shoulders into them, a roundhouse leans you back off the
+kick, a sweep folds you low over your planted hands, and Dragon Coil turns you into the thrust palm. Held fire (the
+forge, the breath, the sun) rises and falls with your breathing. Phoenix throws you up with the bird. Your awakening
+has you breathing deeper and deeper over your fists until the fire breaks out and throws your arms wide.
+
 ## Firebending: fists, feet and dodges
 
 A pyrokinetic fights with fire thrown from the fists and feet, and dodges on jets of flame. None of it needs a key:
