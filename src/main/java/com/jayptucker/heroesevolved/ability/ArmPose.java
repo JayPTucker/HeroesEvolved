@@ -18,7 +18,6 @@ public enum ArmPose {
     /** The main hand pressed to the temple in concentration. */
     TEMPLE,
     /** Both arms driven down toward the ground. */
-    GROUND,
     /** Alternating hands draw loose matter into a telekinetic orbit. */
     KINETIC_GATHER,
     /** One palm steadies a held object while the other braces its weight. */
@@ -254,6 +253,9 @@ public enum ArmPose {
      *  thrust along the aim, heels together. Flare: arms flung wide and up as the core lets go. Grip: a fist at a foe's
      *  collar, the other drawn back. Raise: the core lifted overhead. Point: two fingers flicked at the target. */
     RAD_CUP, RAD_PALMS, RAD_FLARE, RAD_GRIP, RAD_RAISE, RAD_POINT,
+    /** Induced Radioactivity (radiation/RadMotion): the leap's launch and dive (they were the shared GROUND), and its
+     *  awakening, folding tighter round a core that will not stop until it breaks out (it was ARMS_WIDE). */
+    RAD_LAUNCH, RAD_DIVE, RAD_AWAKEN,
     /** Empathic Mimicry's own skills (mimicry/MimicSkills). Lash: the rear hand at the heart, the lead hand thrown open
      *  at a foe like the crack of a whip (Borrowed Strike). Surge: both arms flung wide, palms forward, pulsing with the
      *  heartbeat (Empathic Surge). Calm: a hand flat on the heart, the other palm pressed slowly down (Calm). Absorb:
@@ -310,5 +312,8 @@ public enum ArmPose {
     /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
      *  down from overhead (the shared hammer's arms); and its awakening, sinking into the ground with the palms pressed
      *  toward it until the earth comes up and the body rises with it. */
-    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN
+    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN,
+    /** Hydrokinesis (hydro/HydroMotion): its awakening, arms rising and circling as the body sways harder round its
+     *  middle, calling the water up, until it bursts out round them and the chest is thrown open. */
+    WATER_AWAKEN
 }

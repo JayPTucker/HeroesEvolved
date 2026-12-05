@@ -90,7 +90,7 @@ public final class RadiationLeap {
         level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.1F, 1.45F);
         level.playSound(null, feet.x, feet.y, feet.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.6F);
         CameraShakePayload.sendAround(level, feet, 16, 0.6F, 8);
-        ArmPosePayload.show(p, ArmPose.GROUND, 8);
+        ArmPosePayload.show(p, ArmPose.RAD_LAUNCH, 8);
         LEAPS.put(p.getUUID(), new Leap(p, tier, now(p)));
         // Fallout Boots: the ground you left stays contaminated for a while.
         if (RadiationSkills.has(p, RadiationSkills.FALLOUT_BOOTS)) RadiationService.contaminate(p, feet, 3, RadiationSkills.zoneTicks(p, 100));
@@ -122,7 +122,7 @@ public final class RadiationLeap {
         l.slamming = true;
         l.slamStart = now(p);
         push(p, l.dive.scale(SLAM_SPEED));
-        ArmPosePayload.show(p, ArmPose.GROUND, SLAM_MAX);
+        ArmPosePayload.show(p, ArmPose.RAD_DIVE, SLAM_MAX);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.5F);
         return true;
     }

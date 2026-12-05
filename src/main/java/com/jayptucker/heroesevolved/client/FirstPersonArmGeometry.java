@@ -186,7 +186,7 @@ public final class FirstPersonArmGeometry {
         if (switch (pose) {
             case WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
                     WATER_LASH, WATER_BACKHAND, WATER_DAGGERS, WATER_WHEEL, WATER_FLOW, WATER_VAULT,
-                    WATER_PUSH, WATER_RAISE, WATER_HEAL -> true;
+                    WATER_PUSH, WATER_RAISE, WATER_HEAL, WATER_AWAKEN -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -219,7 +219,7 @@ public final class FirstPersonArmGeometry {
         float spread = pose == ArmPose.ARMS_WIDE ? .65F : pose == ArmPose.EARTH_SINK ? .6F : .42F;
         float height = switch (pose) {
             case ARMS_RAISED, TEMPLE -> -.1F;
-            case GROUND, EARTH_SINK -> -.55F;
+            case EARTH_SINK -> -.55F;
             default -> -.38F;
         };
         stack.translate(side * spread + shake, height + shake, -.22F);
@@ -227,7 +227,6 @@ public final class FirstPersonArmGeometry {
         // Model arms extend along +Y; -90 degrees points them along camera -Z.
         // Smaller angles raise the hands, larger negative angles point downward.
         float pitch = switch (pose) {
-            case GROUND -> -130;
             case EARTH_SINK -> -150;
             case ARMS_RAISED -> -35;
             case TEMPLE -> -20;
@@ -1916,6 +1915,20 @@ public final class FirstPersonArmGeometry {
                 pitch = -82 + 8 * k;
                 yaw = side * (5 + 30 * k);
                 roll = side * (4 - 70 * k);
+            }
+            case WATER_AWAKEN -> {
+                // The palms rise into view and circle, shaking, calling the water up; then flung out wide to the edges
+                // as it bursts, and held there.
+                float lift = smooth(age / 5F), circle = (float) Math.sin(age * .45F) * .04F * side;
+                float burst = com.jayptucker.heroesevolved.motion.Beats.move(age, com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED,
+                        com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED + 2, com.jayptucker.heroesevolved.motion.Beats.Ease.SNAP);
+                float shake = age < com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED ? (float) Math.sin(age * 3.3F) * .01F * lift : 0;
+                spread = Mth.lerp(burst, .45F + .05F * lift + circle, .75F) + shake;
+                height = Mth.lerp(burst, -.55F + .45F * lift, -.35F) + shake;
+                depth = -.28F;
+                pitch = Mth.lerp(burst, -70 + 40 * lift, -47);
+                yaw = side * (5 - 36 * burst);
+                roll = side * Mth.lerp(burst, 8 - 4 * lift, 36);
             }
             default -> { }
         }
