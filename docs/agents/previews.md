@@ -425,6 +425,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | **Interface and gear** | | |
 | `stamina-preview.init.gradle`, `gauge-preview.init.gradle` | the stamina bar; the HUD ring gauges | |
 | `skill-ui-preview.init.gradle`, `inventory-preview.init.gradle`, `admin-preview.init.gradle` | the skill screen; the inventory button; the admin menu | |
+| `keyclash-preview.init.gradle` | The Key clash pop-up: asking, freeing the key, choosing a new key, keeping both, the wheel's R against TaCZ reload, the Settings switch | Presses real keys through `KeyboardHandler.keyPress` and checks each result; driver `uitest/KeyClashPreview` |
 | `guidance-preview.init.gradle` | Every Guide topic at two GUI scales, each field note, rebound/unbound controls and every civilian journal page | `-Plive` checks real login sync, hint receipts and the Tips button; see [guidance-and-admin.md](guidance-and-admin.md) |
 | `compat-preview.init.gradle` | JEI and Jade with our content; checks what Jade targets and that our keys and JEI's are never live together ([compat.md](compat.md)) | `-PnoJei -PnoJade` (the same scenes without them) |
 | `client-mods-check.init.gradle` | the mod next to client mods you supply as jars (written for Essential, used for FancyMenu too): title screen, a power in use from the front, first person, the pause menu, the Powers screen ([servers.md](servers.md)) | `-PclientMods=a.jar;b.jar -PcheckMods=essential`; `-PclientConfigs=<folders>` copies config folders in (a modpack's FancyMenu layout); nothing is downloaded |
