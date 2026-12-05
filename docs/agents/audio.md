@@ -87,7 +87,7 @@ rough; the shapes, keys, band balance and width are what to design to.
   limiter, loudness to a LUFS target, stereo Vorbis written in blocks, a WAV preview in `build/music-preview/`).
 - **A track is one script** (`the_waking.py`), run with `py -3 -I`; `--report` prints each bus's share of each section
   and `--bands` each bus's share of each band. Its docstring holds the provenance: which references, their numbers,
-  and that nothing was taken from them. Credits go in the sound folder's `CREDITS.txt`.
+  and that nothing was taken from them. Credits go in the sound folder's `credits.txt`.
 - **Measure every render** with `py -3 -I tools/music/measure.py ours.ogg reference.flac --sheet out.png` and look at
   the sheet.
 
@@ -150,7 +150,7 @@ account and checking pack by pack, and Freesound's "choirs" are mostly synthesiz
   takes of Ahh (764220, 764221), O (764230, 764231), Ooh (764232, 764233), Uh (764234, 764235) and the hum (764229);
   the same session also has Eh, Ih and i, and other microphone arrays (XY, binaural, FUMA, spaced omni).
   `py -3 -I tools/music/kit.py --fetch-choir` fetches the public HQ previews (128 kbps MP3, no account needed) into
-  `build/choir-src/audio/`, which is never committed. Credit them in the sound folder's `CREDITS.txt`.
+  `build/choir-src/audio/`, which is never committed. Credit them in the sound folder's `credits.txt`.
 - **`kit.Choir`** trims each take to where it sings, measures its pitch near F3 (173 to 179 Hz), shifts it at most
   five or six semitones (notes fold into C3..B3; further and the voices turn chipmunk or giant), holds it past its
   length through the steady middle, and plays chords with a different take on each voice, spread and a few tens of

@@ -1,25 +1,13 @@
 package com.jayptucker.heroesevolved.uitest;
 
-import com.jayptucker.heroesevolved.ability.Ability;
-import com.jayptucker.heroesevolved.ability.AbilitySlot;
-import com.jayptucker.heroesevolved.ability.AbilityUseResult;
-import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
-import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
-import com.jayptucker.heroesevolved.cooldown.CooldownService;
-import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -29,7 +17,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
 
@@ -100,43 +87,16 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
-        String name = p.getGameProfile().getName();
         int t = 40;
         at(t, "stage the player", () -> stage(p));
         t += 40;
-        List<ResourceLocation> powers = new ArrayList<>(AbilityRegistry.ABILITIES.keySet());
-        powers.sort(Comparator.comparing(ResourceLocation::toString));
-        for (ResourceLocation power : powers) {
-            Ability ability = AbilityRegistry.ABILITIES.get(power);
-            at(t, "grant " + power, () -> {
-                p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
-                // The command takes the power's path as one word; a namespaced id fails to parse.
-                command(p, "heroesevolved power replace " + name + " " + power.getPath());
-                command(p, "heroesevolved power level " + name + " 20");
-                command(p, "heroesevolved stamina unlimited " + name + " true");
-            });
-            t += 30;
-            List<AbilitySlot> slots = new ArrayList<>(ability.actions().keySet());
-            Collections.sort(slots);
-            for (AbilitySlot slot : slots) {
-                String key = Loadout.base(slot);
-                String what = power.getPath() + " " + slot;
-                at(t, what, () -> {
-                    foes(p);
-                    CooldownService.clearAll(p);
-                    AbilityUseResult result = AbilityUseService.activateAction(p, key, false);
-                    fired++;
-                    line("MULTIPLAYER_CHECK " + what + " -> " + result);
-                    if (result == AbilityUseResult.NO_ASSIGNED_POWER) fail(power + " was never granted, so " + what + " did not run");
-                });
-                at(t + 25, what + " release", () -> AbilityUseService.releaseAction(p, key));
-                t += 45;
-            }
-            t += 40;
-        }
-        at(t, "eclipse start", () -> command(p, "heroesevolved eclipse start"));
+        t = EveryPowerDrill.schedule(p, t, FOES, MultiplayerCheckServer::at, (power, slot, what, result) -> {
+            fired++;
+            line("MULTIPLAYER_CHECK " + what + " -> " + result);
+        }, MultiplayerCheckServer::fail);
+        at(t, "eclipse start", () -> EveryPowerDrill.command(p, "heroesevolved eclipse start"));
         t += 100;
-        at(t, "eclipse stop", () -> command(p, "heroesevolved eclipse stop"));
+        at(t, "eclipse stop", () -> EveryPowerDrill.command(p, "heroesevolved eclipse stop"));
         // A conversation in the dialogue box: its pages go out and the client's button presses come back.
         int[] chose = {-1};
         at(t + 60, "dialogue", () -> {
@@ -166,29 +126,7 @@ public final class MultiplayerCheckServer {
         level.setDayTime(6000);
         int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
         p.teleportTo(level, 0.5, ground, 0.5, 0, 0);
-        foes(p);
-    }
-
-    /** Keeps three still zombies a few blocks in front of the player, and turns the player to face them. */
-    private static void foes(ServerPlayer p) {
-        FOES.removeIf(foe -> !foe.isAlive() || foe.isRemoved());
-        var level = p.serverLevel();
-        for (int i = FOES.size(); i < 3; i++) {
-            Mob foe = EntityType.ZOMBIE.create(level);
-            if (foe == null) continue;
-            foe.setNoAi(true);
-            foe.setPersistenceRequired();
-            Vec3 at = p.position().add(-2 + 2 * i, 0, 6);
-            foe.moveTo(at.x, at.y, at.z, 180, 0);
-            level.addFreshEntity(foe);
-            FOES.add(foe);
-        }
-        if (!FOES.isEmpty()) p.lookAt(EntityAnchorArgument.Anchor.EYES, FOES.get(FOES.size() / 2).getEyePosition());
-    }
-
-    private static void command(ServerPlayer p, String command) {
-        var server = p.getServer();
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+        EveryPowerDrill.foes(p, FOES);
     }
 
     private static void at(int tick, String what, Runnable step) {

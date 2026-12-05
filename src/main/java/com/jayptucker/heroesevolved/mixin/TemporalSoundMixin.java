@@ -18,8 +18,13 @@ import org.spongepowered.asm.mixin.injection.At;
  * Every sound the server plays near players, and every block's break (its sound and dust), goes out through
  * {@code PlayerList.broadcast}, named after the player who made it when one did. While time is slowed or stopped, those
  * caught in it are skipped for what someone moving in time does ({@link TimeVeil#unheard}); everyone else still gets it.
+ * <p>
+ * Priority 1100: Sable overwrites {@code broadcast} (to measure distance to its moving ships) at the default 1000, and
+ * Mixin refuses to inject into a method another mixin has overwritten unless the injector's priority is higher, so at
+ * 1000 this stopped the game from loading in any pack with Sable (All the Mods 10 + Aeronautics, December 2026).
+ * Sable's body still sends each packet through {@code connection.send}, so the wrap finds the same call in either.
  */
-@Mixin(PlayerList.class)
+@Mixin(value = PlayerList.class, priority = 1100)
 public abstract class TemporalSoundMixin {
     @WrapWithCondition(method = "broadcast(Lnet/minecraft/world/entity/player/Player;DDDDLnet/minecraft/resources/ResourceKey;Lnet/minecraft/network/protocol/Packet;)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))

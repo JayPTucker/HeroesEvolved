@@ -47,18 +47,34 @@ import java.util.function.Consumer;
  * Essential, which rebuilds the title and pause menus and draws cosmetics and emotes on the player; it reports which of
  * {@code heroes.check.mods} (a comma-separated list of mod ids) actually loaded, and fails if one didn't. With FancyMenu
  * it also checks that our title screen keeps a modpack's FancyMenu main menu out (compat/fancymenu/FancyMenuLink).
+ * <p>
+ * For a whole modpack ({@code tools/modpack-check.py}, which launches the pack in production with this class in our
+ * jar), {@code heroes.check.world=normal} makes the world with the pack's own
+ * world generation, and {@code heroes.check.everypower} then fires every base action of every power at three still
+ * zombies ({@link EveryPowerDrill}), photographing each power's first action, and ends with an Eclipse.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ClientModsCheck {
-    private static int clock, titleAt = -1, age;
-    private static boolean worldMade;
-    private static String capture;
+    private static final java.util.TreeMap<Integer, java.util.List<Runnable>> DRILL = new java.util.TreeMap<>();
+    private static final java.util.List<net.minecraft.world.entity.Mob> FOES = new java.util.ArrayList<>();
+    private static int clock, titleAt = -1, age, drillClock, drillFailures, drillFired;
+    private static boolean worldMade, drillStarted;
+    private static volatile boolean drillDone;
+    private static volatile String capture;
 
     private ClientModsCheck() {
     }
 
     private static boolean on() {
         return Boolean.getBoolean("heroes.preview.clientmods");
+    }
+
+    private static boolean everyPower() {
+        return Boolean.getBoolean("heroes.check.everypower");
+    }
+
+    private static boolean normalWorld() {
+        return "normal".equals(System.getProperty("heroes.check.world"));
     }
 
     private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
@@ -115,16 +131,24 @@ public final class ClientModsCheck {
                 var rules = new GameRules();
                 rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
                 rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+                // The drill's foes need a difficulty above Peaceful, which removes them; a pack's world generation needs
+                // the normal preset (with its structures) to run at all.
+                Difficulty difficulty = everyPower() ? Difficulty.NORMAL : Difficulty.PEACEFUL;
+                var preset = normalWorld() ? WorldPresets.NORMAL : WorldPresets.FLAT;
                 mc.createWorldOpenFlows().createFreshLevel("ClientMods-" + System.currentTimeMillis(),
-                        new LevelSettings("Client Mods Check", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
+                        new LevelSettings("Client Mods Check", GameType.CREATIVE, false, difficulty, true, rules,
                                 WorldDataConfiguration.DEFAULT),
-                        new WorldOptions(73L, false, false),
-                        access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT)
+                        new WorldOptions(73L, normalWorld(), false),
+                        access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(preset)
                                 .createWorldDimensions(), mc.screen);
             }
             return;
         }
         if (mc.player == null || mc.getSingleplayerServer() == null) return;
+        // A big pack takes seconds to load the world the prologue skip sends the player to; wait it out, or the shots
+        // photograph "Loading terrain".
+        if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen
+                || mc.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen) return;
         age++;
         if (age < 300 && mc.screen instanceof PauseScreen) mc.setScreen(null);
         ResourceLocation power = ModAbilities.PYROKINESIS_ID;
@@ -136,10 +160,14 @@ public final class ClientModsCheck {
                 PlayerAbilityService.replaceWithAbility(p, power);
                 PlayerProgressionService.setPowerLevel(p, 20);
                 p.setGameMode(GameType.SURVIVAL);
+                p.getAbilities().invulnerable = everyPower();
+                p.onUpdateAbilities();
                 var world = p.serverLevel();
                 world.setDayTime(6000);
-                int ground = world.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
-                p.teleportTo(world, 0.5, ground, 0.5, 0, 0);
+                // In a normal world the origin may be sea; the world's spawn is on land.
+                var spawn = normalWorld() ? world.getSharedSpawnPos() : net.minecraft.core.BlockPos.ZERO;
+                int ground = world.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
+                p.teleportTo(world, spawn.getX() + .5, ground, spawn.getZ() + .5, 0, 0);
                 PlayerEnergyService.restore(p, 999);
                 PlayerPowerSyncService.sync(p);
             });
@@ -162,12 +190,84 @@ public final class ClientModsCheck {
             case 370 -> capture = "6-powers-screen.png";
             case 380 -> mc.setScreen(null);
             case 400 -> {
-                PreviewQuiet.report("CLIENT_MODS_CHECK finished");
-                PreviewQuiet.quit();
+                if (everyPower()) {
+                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    server(mc, ClientModsCheck::drill);
+                } else {
+                    PreviewQuiet.report("CLIENT_MODS_CHECK finished");
+                    PreviewQuiet.quit();
+                }
             }
             default -> {
             }
         }
+        if (age > 400 && drillDone) {
+            drillDone = false;
+            PreviewQuiet.report("CLIENT_MODS_CHECK finished");
+            PreviewQuiet.quit();
+        }
+    }
+
+    /** Plans the drill on the server thread: every power's base actions, then an Eclipse. */
+    private static void drill(ServerPlayer p) {
+        net.minecraft.world.phys.Vec3 field = normalWorld() ? field(p) : null;
+        EveryPowerDrill.Plan plan = (tick, what, step) -> {
+            DRILL.computeIfAbsent(tick, ignored -> new java.util.ArrayList<>()).add(() -> {
+                try {
+                    // Each power starts from the middle of the field, wherever the last one's dash or flight left us.
+                    if (field != null && what.startsWith("grant ")) {
+                        p.teleportTo(p.serverLevel(), field.x, field.y, field.z, 0, 0);
+                        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                    }
+                    step.run();
+                } catch (Throwable error) {
+                    drillFailures++;
+                    PreviewQuiet.report("CLIENT_MODS_CHECK FAIL " + what + " threw " + error);
+                    error.printStackTrace();
+                }
+            });
+            // Each power's first action, photographed from behind as it reaches the foes.
+            if (what.endsWith(" " + AbilitySlot.PRIMARY))
+                DRILL.computeIfAbsent(tick + 8, ignored -> new java.util.ArrayList<>())
+                        .add(() -> capture = "7-" + what.split(" ")[0] + ".png");
+        };
+        plan.at(0, "stage the foes", () -> EveryPowerDrill.foes(p, FOES));
+        int t = EveryPowerDrill.schedule(p, 20, FOES, plan, (power, slot, what, result) -> {
+            drillFired++;
+            System.out.println("CLIENT_MODS_CHECK " + what + " -> " + result);
+        }, why -> {
+            drillFailures++;
+            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL " + why);
+        });
+        plan.at(t, "eclipse start", () -> EveryPowerDrill.command(p, "heroesevolved eclipse start"));
+        plan.at(t + 80, "eclipse photograph", () -> capture = "8-eclipse.png");
+        plan.at(t + 100, "eclipse stop", () -> EveryPowerDrill.command(p, "heroesevolved eclipse stop"));
+        plan.at(t + 140, "drill over", () -> {
+            PreviewQuiet.report("CLIENT_MODS_CHECK every power: " + drillFired + " actions fired, " + drillFailures + " failure(s)");
+            drillDone = true;
+        });
+        drillStarted = true;
+    }
+
+    /**
+     * Clears an open field where the player stands, for the drill: a pack's spawn is often among buildings and trees
+     * (All the Mods 10 + Aeronautics spawns in a village), and a wall between the player and the foes refuses a
+     * targeted power ("there is no mind there") for reasons that have nothing to do with the pack.
+     */
+    private static net.minecraft.world.phys.Vec3 field(ServerPlayer p) {
+        var at = p.blockPosition();
+        int x = at.getX(), y = at.getY(), z = at.getZ();
+        EveryPowerDrill.command(p, String.format("fill %d %d %d %d %d %d minecraft:air", x - 9, y, z - 5, x + 9, y + 10, z + 13));
+        EveryPowerDrill.command(p, String.format("fill %d %d %d %d %d %d minecraft:dirt", x - 9, y - 3, z - 5, x + 9, y - 2, z + 13));
+        EveryPowerDrill.command(p, String.format("fill %d %d %d %d %d %d minecraft:grass_block", x - 9, y - 1, z - 5, x + 9, y - 1, z + 13));
+        return net.minecraft.world.phys.Vec3.atBottomCenterOf(at);
+    }
+
+    @SubscribeEvent
+    public static void serverTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (!on() || !drillStarted || DRILL.isEmpty()) return;
+        var steps = DRILL.remove(drillClock++);
+        if (steps != null) steps.forEach(Runnable::run);
     }
 
     @SubscribeEvent

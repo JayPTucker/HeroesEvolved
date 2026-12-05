@@ -1,7 +1,7 @@
 # Playing on a server, hosting friends, Essential and modpacks
 
-Heroes Evolved works on dedicated servers, in worlds you host for friends (Open to LAN, or Essential's Host World), and
-alongside the Essential mod.
+Heroes Evolved works on dedicated servers, in worlds you host for friends (Open to LAN, or Essential's Host World),
+alongside the Essential mod, and in modpacks.
 
 ## What everyone needs
 
@@ -49,6 +49,18 @@ guests the same as on a dedicated server.
 
 Essential's character preview and sidebar sit beside Heroes Evolved's title menu, and its pause menu works as usual.
 Heroes Evolved changes nothing in Essential and needs nothing from it.
+
+## Adding Heroes Evolved to a modpack
+
+Heroes Evolved runs inside big modpacks such as All the Mods 10 + Aeronautics. Most packs don't ship every mod it
+needs, so add the missing ones to the pack's `mods` folder along with Heroes Evolved, on the server and for every
+player:
+
+- **All the Mods 10 + Aeronautics** already has TaCZ, JEI and Jade. Add **Simple Voice Chat**, **Simple Radio** and
+  **Lexiconfig** (for Minecraft 1.21.1, NeoForge).
+- Use the NeoForge version the pack comes with; Heroes Evolved needs NeoForge 21.1.242 or newer.
+- Packs with Sodium (or Embeddium) and with Sable's moving ships are fine: Heroes Evolved steps aside where those mods
+  take over the same part of the game.
 
 ## Modpacks with their own main menu (FancyMenu)
 

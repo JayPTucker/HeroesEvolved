@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.jayptucker.heroesevolved.mixin",
+  "plugin": "com.jayptucker.heroesevolved.mixin.HeroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LevelBlockRewindMixin",
