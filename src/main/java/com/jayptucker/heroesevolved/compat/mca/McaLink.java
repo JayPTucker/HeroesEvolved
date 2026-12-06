@@ -4,9 +4,11 @@ import com.jayptucker.heroesevolved.village.Villagers;
 import com.mojang.logging.LogUtils;
 import net.conczin.mca.Config;
 import net.conczin.mca.entity.VillagerEntityMCA;
+import net.conczin.mca.entity.VillagerLike;
 import net.conczin.mca.entity.ai.relationship.Gender;
 import net.conczin.mca.registry.TagsMCA;
 import net.conczin.mca.server.SpawnQueue;
+import net.conczin.mca.util.network.datasync.CDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -58,6 +60,8 @@ public final class McaLink implements Villagers.Bridge {
     private static final ResourceLocation SPAWN_BONUS = ResourceLocation.withDefaultNamespace("random_spawn_bonus");
 
     private boolean broken;
+    /** Looks only: a failure here leaves people on screen as their kind is drawn, and switches nothing else off. */
+    private volatile boolean looksBroken;
     private Queue<Villager> queue;
 
     public McaLink() {
@@ -222,5 +226,46 @@ public final class McaLink implements Villagers.Bridge {
                 && !stack.is(TagsMCA.Items.VILLAGER_EGGS)
                 && human.canInteractWithItemStackInHand(stack)
                 && !human.getVillagerBrain().isPanicking();
+    }
+    /**
+     * MCA's own tracked data, saved as it saves it (clothes, skin, hair and its colour, eyes, the genes that shape a face
+     * and body, traits and mood): the look a stand-in needs. Grown up: a child's age would shrink a body a shapeshifter
+     * fills to a grown villager's size.
+     */
+    @Override @SuppressWarnings({"unchecked", "rawtypes"})
+    public CompoundTag look(Entity body) {
+        if (looksBroken || !(body instanceof VillagerLike<?> person)) return null;
+        try {
+            CompoundTag look = new CompoundTag();
+            ((CDataManager) person.getTypeDataManager()).save(body, look);
+            look.remove("AgeState");
+            look.remove("GrowthAmount");
+            return look.isEmpty() ? null : look;
+        } catch (Throwable cause) {
+            looksFailed("reading a look", cause);
+            return null;
+        }
+    }
+
+    /** Loads a saved look into the same tracked data, and nothing else: no position, inventory, family or memories. */
+    @Override @SuppressWarnings({"unchecked", "rawtypes"})
+    public boolean dress(Entity body, CompoundTag look) {
+        if (looksBroken || !(body instanceof VillagerLike<?> person)) return false;
+        try {
+            ((CDataManager) person.getTypeDataManager()).load(body, look);
+            // Grown up. A fresh body's age is "unassigned", which MCA grows toward a baby's size (December 2026: a
+            // shapeshifter in a person's look was drawn child-sized); setting the age sets the stage and the size.
+            if (body instanceof AgeableMob ageable) ageable.setAge(0);
+            body.refreshDimensions();
+            return true;
+        } catch (Throwable cause) {
+            looksFailed("dressing a stand-in", cause);
+            return false;
+        }
+    }
+
+    private void looksFailed(String what, Throwable cause) {
+        if (!looksBroken) LOG.error("Minecraft Comes Alive looks switched off ({}); stand-ins are drawn as their kind is", what, cause);
+        looksBroken = true;
     }
 }

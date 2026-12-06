@@ -62,6 +62,12 @@ public final class PoseBracket {
         if (open.isEmpty()) OPEN.remove(key(entity, kind));
     }
 
+    /** Whether {@code entity}'s render of this kind has bent the entry now on top of {@code stack}. */
+    public static boolean bent(PoseStack stack, Entity entity, Kind kind) {
+        ArrayDeque<Saved> open = OPEN.get(key(entity, kind));
+        return open != null && !open.isEmpty() && open.peek().entry() == stack.last();
+    }
+
     private static long key(Entity entity, Kind kind) {
         return ((long) entity.getId() << 1) | kind.ordinal();
     }

@@ -4,8 +4,10 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.village.overload.Overloads;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -56,6 +58,15 @@ public final class Villagers {
 
         /** A player used a villager at a point on their body, which the other mod may answer before the plain use. */
         void usedAt(PlayerInteractEvent.EntityInteractSpecific event);
+
+        /**
+         * How one of the other mod's people looks, as it saves it (face, skin, clothes, hair), grown up; null for anyone
+         * else. Safe on either side.
+         */
+        CompoundTag look(Entity body);
+
+        /** Dresses an unspawned body of the same mod in a saved {@link #look}. False if it couldn't. Safe on either side. */
+        boolean dress(Entity body, CompoundTag look);
     }
 
     private static Bridge bridge;
@@ -99,6 +110,22 @@ public final class Villagers {
             link.holdBack(level, villager);     // the link failed: they still arrive, as themselves
         }
         return level.addFreshEntity(villager) ? villager : null;
+    }
+
+    /**
+     * How this person looks, when no two of their kind look alike (Minecraft Comes Alive's people): the other mod's own
+     * saved face, skin, clothes and hair. Null for anyone else, whose kind is look enough. A shapeshifter's form keeps it
+     * ({@code ShapeshiftService.formOf}), so the disguise is that person and not a blank body.
+     */
+    public static CompoundTag look(Entity body) {
+        Bridge link = bridge();
+        return link == null || body == null ? null : link.look(body);
+    }
+
+    /** Dresses an unspawned stand-in in a saved {@link #look}. False if it can't be: it is then drawn as its kind is. */
+    public static boolean dress(Entity body, CompoundTag look) {
+        Bridge link = bridge();
+        return link != null && body != null && look != null && link.dress(body, look);
     }
 
     /** They are leaving their village for good, as a renegade does when they turn. */

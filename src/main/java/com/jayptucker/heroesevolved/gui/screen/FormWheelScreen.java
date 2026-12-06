@@ -12,9 +12,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -149,11 +147,7 @@ public final class FormWheelScreen extends Screen {
         if (minecraft.level == null) return null;
         return models.computeIfAbsent(form.key(), key -> {
             if (form.person()) return MorphClient.person(minecraft.level, form.personOrNull());
-            Entity made;
-            try { made = form.type().create(minecraft.level); } catch (RuntimeException e) { return null; }
-            if (!(made instanceof LivingEntity living)) return null;
-            if (living instanceof Mob mob) mob.setNoAi(true);
-            return living;
+            return MorphClient.creature(minecraft.level, form);
         });
     }
 

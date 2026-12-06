@@ -180,15 +180,26 @@ public final class MorphClient {
             if (!(player.level() instanceof ClientLevel level)) return null;
             living = new Double(level, form.personOrNull(), player.getId());
         } else {
-            Entity made;
-            try { made = form.type().create(player.level()); } catch (RuntimeException e) { made = null; }
-            if (!(made instanceof LivingEntity created)) return null;
-            if (created instanceof Mob mob) mob.setNoAi(true);
-            living = created;
+            living = creature(player.level(), form);
+            if (living == null) return null;
         }
         living.setSilent(true);
         copyPosition(living, player);
         mine.put(form.key(), living);
+        return living;
+    }
+
+    /**
+     * An unspawned, still body of a creature's form, dressed in the look it was taken with (an MCA person's face, skin,
+     * clothes and hair, {@code Villagers.dress}); null if the creature can't be made. Every stand-in of a creature's form
+     * is made here: the morph, a borrowed face, a decoy and the form wheel.
+     */
+    public static @Nullable LivingEntity creature(net.minecraft.world.level.Level level, ShapeshiftForm form) {
+        Entity made;
+        try { made = form.type().create(level); } catch (RuntimeException e) { made = null; }
+        if (!(made instanceof LivingEntity living)) return null;
+        if (living instanceof Mob mob) mob.setNoAi(true);
+        form.look().ifPresent(look -> com.jayptucker.heroesevolved.village.Villagers.dress(living, look.data()));
         return living;
     }
 
@@ -321,11 +332,7 @@ public final class MorphClient {
         LivingEntity standIn = mine.get(face.key());
         if (standIn == null) {
             if (face.person() && who.level() instanceof ClientLevel level) standIn = person(level, face.personOrNull());
-            else {
-                Entity made;
-                try { made = face.type().create(who.level()); } catch (RuntimeException e) { made = null; }
-                if (made instanceof LivingEntity living) { if (living instanceof Mob mob) mob.setNoAi(true); standIn = living; }
-            }
+            else standIn = creature(who.level(), face);
             if (standIn == null) return null;
             standIn.setSilent(true);
             mine.put(face.key(), standIn);
