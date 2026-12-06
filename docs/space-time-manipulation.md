@@ -92,6 +92,15 @@ Operators see every running field, with its owner, where it began and how slow i
 or without the power, to try the settings, and its cancel ends that player's fields (with nobody selected, every
 field). `/heroesevolved timefields list`, `slow [player]`, `stop [player]`, `end [player]` and `endall` do the same.
 
+The settings above can be changed in game, without editing the config: the **Time field settings** row (Events) has a
+button each to switch the reach between an area and the whole server, make the fields or Perception a size smaller or
+larger (16, 32, 64, 96, 128, 160, 192, 224 or 256 blocks), and move who is caught on (Everyone, PvP only, No players).
+Each button says what the setting is now and what a click makes it. **Reset to defaults** puts back an area of 128
+blocks that catches everyone. Changes are saved to the config file at once. Running Between Seconds and Still World
+take a new reach or size straight away; a running Perception keeps its size until it ends. "Cancel all events" leaves
+the settings alone. The same from chat: `/heroesevolved timefields settings`, `reach area|server`,
+`radius <8-256>`, `perception <8-256>`, `catches always|pvp|never` and `defaults`.
+
 **In slowed time you are a blur.** Everyone can see you, but you move faster than the world round you, so you leave
 afterimages behind you: one every so far you travel, so standing still leaves none, walking a few, and running a
 smear of them (amber for a time traveller, gold for a speedster). Slowed creatures still swing at the spot where they

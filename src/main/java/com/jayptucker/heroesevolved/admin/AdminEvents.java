@@ -34,6 +34,15 @@ import java.util.List;
 public final class AdminEvents {
     private AdminEvents() {}
 
+    /**
+     * The row of server settings (time fields' reach, size and who they catch): its buttons change a setting and its
+     * cancel puts the defaults back, so "Cancel all events" leaves it alone.
+     */
+    public static final String SETTINGS = "timesettings";
+
+    /** Whether {@code id} is a row of settings rather than an event. */
+    public static boolean setting(String id) { return SETTINGS.equals(id); }
+
     public static List<EventEntry> describe(MinecraftServer server, ServerPlayer target) {
         boolean player = target != null;
         String near = player ? "Near " + target.getName().getString() : "Select an online player";
@@ -82,10 +91,16 @@ public final class AdminEvents {
         out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
                         + " / cancel: this player's fields (no selection: every field)",
                 com.jayptucker.heroesevolved.time.TimeFlow.status(server)
-                        + " Start runs a timed field round the player, power or not; settings are in the common config's time section.",
+                        + " Start runs a timed field round the player, power or not; change the settings in Time field settings.",
                 player ? com.jayptucker.heroesevolved.time.TimeFlow.holds(target)
                         : !com.jayptucker.heroesevolved.time.TimeFlow.fields(server).isEmpty(),
                 player && !com.jayptucker.heroesevolved.time.TimeFlow.holds(target), "Between Seconds", "Still World"));
+        out.add(new EventEntry(SETTINGS, "Time field settings", false, "Entire server; saved to the config file",
+                com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Still World"
+                        + " change size at once; a running Perception keeps its size. Reset puts back an area of 128 blocks"
+                        + " that catches everyone.",
+                com.jayptucker.heroesevolved.time.TimeFieldSettings.changed(), true,
+                com.jayptucker.heroesevolved.time.TimeFieldSettings.buttons()));
         out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward"));
@@ -187,6 +202,7 @@ public final class AdminEvents {
                         + target.blockPosition().toShortString() + ". "
                         + com.jayptucker.heroesevolved.time.TimeFlow.status(server);
             }
+            case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             default -> "Unknown event.";
         };
     }
@@ -244,6 +260,7 @@ public final class AdminEvents {
                             : target.getName().getString() + " holds no time field."
                     : "Ended the time fields of " + com.jayptucker.heroesevolved.time.TimeFlow.endAll(server) + " player(s)"
                             + blasts(com.jayptucker.heroesevolved.time.TimeBlasts.release()) + ".";
+            case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             default -> "Unknown event.";
         };
     }

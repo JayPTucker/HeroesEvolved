@@ -176,7 +176,27 @@ public final class AdminPreview {
                 PreviewQuiet.report("ADMIN_COMMAND_TEMPLATE " + (editor ? "PASS" : "FAIL") + ": opened in chat without submitting");
                 shot("16-command-template");
             }
-            case 475 -> PreviewQuiet.quit();
+            // The Time field settings row: as it comes, a size larger and catching PvP only, then reset.
+            case 475 -> { mc.setScreen(null); AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS);
+                onServer(mc, p -> { com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults(); AdminService.open(p); }); }
+            case 490 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, false); shot("17-time-settings"); }
+            case 495 -> click(mc, "Fields: 128 > 160");
+            case 505 -> click(mc, "Catches: Everyone > PvP only");
+            case 515 -> {
+                check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, true);
+                boolean shown = com.jayptucker.heroesevolved.network.ClientAdminState.get().events().stream().anyMatch(row ->
+                        row.id().equals(com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS) && row.starts().contains("Fields: 160 > 192")
+                                && row.starts().contains("Catches: PvP only > No players"));
+                boolean saved = com.jayptucker.heroesevolved.time.TimeFlow.radius() == 160;
+                PreviewQuiet.report("ADMIN_SETTINGS " + (shown && saved ? "PASS" : "FAIL") + ": the row shows 160 and PvP only, the server reads " + com.jayptucker.heroesevolved.time.TimeFlow.radius());
+                shot("18-time-settings-changed");
+            }
+            case 520 -> click(mc, "Reset to defaults");
+            case 530 -> {
+                check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, false);
+                PreviewQuiet.report("ADMIN_SETTINGS " + (com.jayptucker.heroesevolved.time.TimeFlow.radius() == 128 ? "PASS" : "FAIL") + ": reset to 128");
+            }
+            case 535 -> PreviewQuiet.quit();
             default -> { }
         }
     }

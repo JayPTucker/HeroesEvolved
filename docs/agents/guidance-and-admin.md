@@ -98,6 +98,16 @@ The existing event cancellation rules remain in [village-events.md](village-even
   structured menu. A new event must appear in both, and cancellation includes pending starts and saved resume queues.
   `AdminService` owns player operations and rechecks operator permission on every request. Append payload action
   enum entries, keep client/server payload versions in step, and return fresh state and useful feedback.
+- **Server settings an operator changes in game are a settings row, not a new payload.** The "Time field settings"
+  row (`AdminEvents.SETTINGS`, `time/TimeFieldSettings`) is an `EventEntry` whose buttons are built from the current
+  values ("Fields: 128 > 160"), whose start changes one setting and whose cancel resets the defaults. `AdminScreen`
+  draws such a row as CHANGED FROM DEFAULTS / DEFAULTS with a "Reset to defaults" button, and "Cancel all events"
+  skips it (`AdminEvents.setting`), or cleaning up events would quietly reset the server's choices. Write the value
+  with `ConfigValue.set` then `save()` (so it outlasts a restart), and give the same setters a command. A game test
+  that changes a server-wide setting changes it and puts it back in the same tick (`TimeFieldSettingsGameTests`),
+  since other tests run beside it, and turns the file write off (`TimeFieldSettings.writes`): NeoForge reloads a
+  saved config file a moment later, and that reload once put 128 blocks back over the test server's 50 and failed a
+  neighbouring time test.
 - Guidance itself has “Replay tips” and “Give civilian journal” under Debug. Journal delivery reads the actual
   loot table, so editing its content needs no duplicate admin catalogue. Resetting another player's history is an
   operator action, never a normal player's client preference request.

@@ -149,14 +149,21 @@ public final class AdminScreen extends Screen {
         labels.add(new Label(x(), bodyBottom - 11, listW, entries.size() + " events | scroll", MUTED));
         int dx = x() + listW + 12, dw = w() - listW - 12, at = 0;
         at = wrap(dx, at, dw, event.title(), GOLD) + 5;
-        at = wrap(dx, at, dw, event.active() ? "ACTIVE / QUEUED" : "IDLE", event.active() ? TEAL : MUTED) + 8;
+        // A row of settings (AdminEvents.SETTINGS) reads as settings: changed or not, buttons that change them, a reset.
+        boolean settings = com.jayptucker.heroesevolved.admin.AdminEvents.setting(event.id());
+        at = wrap(dx, at, dw, settings ? event.active() ? "CHANGED FROM DEFAULTS" : "DEFAULTS"
+                : event.active() ? "ACTIVE / QUEUED" : "IDLE", event.active() ? TEAL : MUTED) + 8;
         at = wrap(dx, at, dw, event.scope(), MUTED) + 10;
         at = wrap(dx, at, dw, event.status(), TEXT) + 12;
         for (int i = 0; i < event.starts().size(); i++) {
             int variant = i;
-            body(event.starts().get(i), dx, at, dw, () -> send(Action.EVENT_START, event.id(), variant), event.canStart(), "Start " + event.starts().get(i) + ". " + event.scope()); at += 25;
+            body(event.starts().get(i), dx, at, dw, () -> send(Action.EVENT_START, event.id(), variant), event.canStart(),
+                    (settings ? "Change " : "Start ") + event.starts().get(i) + ". " + event.scope()); at += 25;
         }
-        body("Cancel event", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), true, "Cancel this event and its queued starts. " + event.scope()); at += 35;
+        if (settings) body("Reset to defaults", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), event.active(),
+                "Put every setting here back to the mod's own. " + event.scope());
+        else body("Cancel event", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), true, "Cancel this event and its queued starts. " + event.scope());
+        at += 35;
         if (event.id().equals("sylar")) {
             body("Advance story", dx, at, dw, () -> send(Action.SYLAR_NEXT), target() != null, "Advance the prisoner's story one step."); at += 25;
             body("Give Repair Ticket", dx, at, dw, () -> send(Action.SYLAR_TICKET), target() != null, "Give this player a Collection rematch ticket."); at += 25;
