@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
+import com.jayptucker.heroesevolved.story.bunker.ClaireJournals;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -36,16 +37,40 @@ public final class StoryDiscoveries {
 
     public record Note(String title, String author, Place place) {}
 
+    /**
+     * The tales in the overworld ruins' chests (tools/generate-ruin-loot.py writes them into the loot tables), in the
+     * order they were written: the Last Day's first year, then the decades after.
+     */
+    public static final List<Note> RUIN_TALES = List.of(
+            new Note("The Men in Suits", "R.", Place.RUINS),
+            new Note("Pump Log", "Dale, night shift", Place.RUINS),
+            new Note("Day 9", "Unsigned", Place.RUINS),
+            new Note("To Whoever Finds This", "A neighbor", Place.RUINS),
+            new Note("Notes Under the Door", "Apt. 3B", Place.RUINS),
+            new Note("The Chapel Register", "Pastor E. Doyle", Place.RUINS),
+            new Note("Ration Book, Second Winter", "The Okafors", Place.RUINS),
+            new Note("On the House", "Mae, Sunrise Diner", Place.RUINS),
+            new Note("Grandma Says", "Lina, age 9", Place.RUINS),
+            new Note("When the Sun Goes Dark", "R. Doyle", Place.RUINS),
+            new Note("Starfall Night", "J. Pell", Place.RUINS),
+            new Note("Waypoint: Odessa East", "Convoy lead, K. Raines", Place.RUINS),
+            new Note("What the Company Pays", "Unsigned", Place.RUINS),
+            new Note("Road Notes", "Wen, peddler", Place.RUINS),
+            new Note("The Girl at the River", "Teo", Place.RUINS));
+
     /** Every story note the mod places, in the order the story reads best (the journal's order). */
-    public static final List<Note> ORDER = List.of(
+    public static final List<Note> ORDER = notes(
             new Note("Stasis Wing: Orientation", "Dr. M. Suresh", Place.BUNKER),
             new Note("Lockdown Order 7", "N. Bennet", Place.BUNKER),
             new Note("Day 2,190", "Dr. M. Suresh", Place.ARCHIVE),
             new Note("I Painted It", "I. Mendez", Place.RUINS),
-            new Note("Dad", "Claire", Place.RUINS),
-            new Note("The Men in Suits", "R.", Place.RUINS),
-            new Note("Day 9", "Unsigned", Place.RUINS),
-            new Note("To Whoever Finds This", "A neighbor", Place.RUINS),
+            RUIN_TALES,
+            // Claire's days up top: her note to her father (her third day) between her second and her twelfth.
+            ClaireJournals.DAYS.subList(0, 2).stream().map(day -> new Note(day.title(), ClaireJournals.AUTHOR, Place.RUINS)).toList(),
+            new Note(ClaireJournals.HOME, ClaireJournals.AUTHOR, Place.RUINS),
+            ClaireJournals.DAYS.subList(2, ClaireJournals.DAYS.size()).stream()
+                    .map(day -> new Note(day.title(), ClaireJournals.AUTHOR, Place.RUINS)).toList(),
+            new Note("If One Wakes Wrong", "N. Bennet", Place.BUNKER),
             new Note("Containment: G. Gray", "Security", Place.ARCHIVE),
             new Note("Shift Notes", "Checkpoint B", Place.ARCHIVE),
             new Note("For Claire", "N. Bennet", Place.ARCHIVE),
@@ -58,6 +83,16 @@ public final class StoryDiscoveries {
             new Note("Why You", "H. N.", Place.PAST),
             new Note("Pod 14", "Claire", Place.PAST)
     );
+
+    /** Notes and lists of notes, in order, as one list. */
+    private static List<Note> notes(Object... parts) {
+        List<Note> all = new java.util.ArrayList<>();
+        for (Object part : parts) {
+            if (part instanceof Note note) all.add(note);
+            else for (Object note : (List<?>) part) all.add((Note) note);
+        }
+        return List.copyOf(all);
+    }
     /** Title to author, for every story note the mod places. */
     public static final Map<String, String> NOTES = ORDER.stream()
             .collect(Collectors.toUnmodifiableMap(Note::title, Note::author));

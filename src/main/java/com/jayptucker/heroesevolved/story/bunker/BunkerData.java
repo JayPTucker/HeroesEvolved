@@ -41,6 +41,10 @@ public final class BunkerData extends SavedData {
     public int books;
     /** Claire's own copy has been left beside Pod 14 ({@link EvolutionBooks#claire}), once per bunker. */
     public boolean claireBook;
+    /** Noah's Nullifier and his note have been put down in maintenance ({@link BunkerNullifier}), once per bunker. */
+    public boolean nullifier;
+    /** How far this bunker's books have been brought up to date with {@link BunkerLogs} ({@link BunkerNullifier#LOGS}). */
+    public int logs;
     /**
      * The hall pod Guynorman was sealed in on the first Last Day that brought him down (-1 if none has): a hundred and
      * three years on it stands open and empty ({@link PodSleepers#present}): he woke first. No new sleeper is ever given it.
@@ -109,6 +113,8 @@ public final class BunkerData extends SavedData {
         tag.putInt("radios", radios);
         tag.putInt("books", books);
         tag.putBoolean("claireBook", claireBook);
+        tag.putBoolean("nullifier", nullifier);
+        tag.putInt("logs", logs);
         tag.putInt("guynorman", guynorman);
         return tag;
     }
@@ -131,6 +137,8 @@ public final class BunkerData extends SavedData {
         data.radios = tag.getInt("radios");
         data.books = tag.getInt("books");
         data.claireBook = tag.getBoolean("claireBook");
+        data.nullifier = tag.getBoolean("nullifier");
+        data.logs = tag.getInt("logs");
         // An older world kept the pod of the Last Day's little girl, cut since: his pod now.
         data.guynorman = tag.contains("guynorman") ? tag.getInt("guynorman") : tag.contains("lily") ? tag.getInt("lily") : -1;
         return data;

@@ -188,7 +188,10 @@ public final class ProgressionReworkGameTests {
                 "Every note appears once in story order, with its author");
         var p = player(h, ModAbilities.QUAKE_ID, 1);
         int currentRecords = StoryDiscoveries.journalTotal(p);
-        h.assertTrue(currentRecords == 9, "A new Journal counts three bunker logs, five ruin notes, and testimony");
+        // Five in the bunker (orientation, lockdown, Noah's note with his Nullifier, the assay, the testimony), and in the
+        // ruins Isaac's note, the survivors' tales, and Claire's note home with her days up top.
+        int ruins = 1 + StoryDiscoveries.RUIN_TALES.size() + 1 + com.jayptucker.heroesevolved.story.bunker.ClaireJournals.DAYS.size();
+        h.assertTrue(currentRecords == 5 + ruins, "A new Journal counts the bunker's records and the ruins' notes: " + currentRecords);
         for (var note : StoryDiscoveries.ORDER) {
             if (note.place() == StoryDiscoveries.Place.BUNKER) discover(p, note.title());
         }
@@ -199,7 +202,7 @@ public final class ProgressionReworkGameTests {
         h.assertTrue(StoryLead.next(p).equals(lead), "Finding a ruin record leaves the current objective in place");
         List<String> recovered = StoryDiscoveries.recovered(p);
         h.assertTrue(recovered.equals(List.of("Stasis Wing: Orientation", "Lockdown Order 7", "Dad",
-                        "Assay: Helixite", StoryDiscoveries.SIGNAL_TESTIMONY)),
+                        "If One Wakes Wrong", "Assay: Helixite", StoryDiscoveries.SIGNAL_TESTIMONY)),
                 "The journal lists records in story order, not the order they were found: " + recovered);
         discover(p, "For Claire");
         h.assertTrue(StoryDiscoveries.journalTotal(p) == currentRecords + 1

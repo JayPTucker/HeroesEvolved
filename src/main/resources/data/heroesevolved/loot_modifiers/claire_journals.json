@@ -1,0 +1,14 @@
+{
+  "type": "heroesevolved:claire_journals",
+  "conditions": [],
+  "amounts": {
+    "heroesevolved:chests/claire_refuge": 3.0,
+    "heroesevolved:chests/bennet_house": 1.0,
+    "heroesevolved:chests/isaac_studio": 0.6,
+    "heroesevolved:chests/ruins_house": 0.6,
+    "heroesevolved:chests/ruins_gas_station": 0.6,
+    "heroesevolved:chests/ruins_diner": 0.6,
+    "heroesevolved:chests/ruins_chapel": 0.6,
+    "heroesevolved:chests/ruins_apartments": 0.6
+  }
+}

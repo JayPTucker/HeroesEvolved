@@ -741,17 +741,36 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
 
 ### Scattered ruins
 
-- The four `ruins_*` blueprints now come from `tools/generate-scattered-ruins.py`. They are distinct 21-block plots:
-  the burnt kitchen and timber ribs, collapsed masonry and chimney, Bennet's surviving upper room with a walkable
-  stair and fallen east wing, and Isaac's loft with both paintings. Keep existing loot table IDs and painting markers;
-  regenerate every NBT export after changes. `tools/ruins-preview.init.gradle` photographs them.
+- The ten `ruins_*` blueprints come from `tools/generate-scattered-ruins.py` (December 2026: burnt, collapsed and ranch
+  houses, filling station, diner, chapel, apartments in the `ruins` set; the Bennet house, Isaac's studio and Claire's
+  refuge in `story_ruins`). Each is a 21-block plot built and aged like Odessa's outskirts, with **exactly one chest**
+  (`finish` asserts it) holding the kind's loot table. Keep existing loot table IDs and painting markers; the script
+  regenerates every NBT export and worldgen file. `tools/ruins-preview.init.gradle` photographs each from outside,
+  above, its entrance and its chest (`-Ponly=a,b` for some). A set picks one structure per region by weight, so new
+  kinds add variety, not density.
+- **Building on protected ground.** The processor never replaces soil or stone, so template y=0 only fills dips:
+  floors and paving are bottom slabs at y=1. `Ruin.chest` and `Ruin.bed` put a floor under themselves and `chest`
+  clears the block above (a heap once buried one); `settle` drops anything left unsupported. **The story chest is
+  never protected away:** with vanilla's `protected_blocks` a ruin on a slope, a riverbed or a tree trunk lost its
+  chest (and its books) in three of ten preview sites, so `RuinsTerrainProcessor` always places a cell with a
+  `LootTable` and clears the cell above it (water under the sea).
+  `ScatteredRuinsGameTests.aHillNeverSwallowsTheStoryChest` buries every ruin to check. Every ruin needs some wooden
+  slabs where `RuinWater.looseBoard` picks them (the first diner and gas station had none, so nothing floated when
+  flooded).
+- **Books in ruins are written by `tools/generate-ruin-loot.py`** (each kind's own tales plus the shared `ruin_tales`
+  and `survivor_journals` pools; pages at most 236 characters, titles 32). Every signed one is a `StoryDiscoveries`
+  note (`RUIN_TALES`). **Claire's days are per reader:** `story/bunker/ClaireLoot` is a global loot modifier
+  (`loot_modifiers/claire_journals.json`, amounts per table: whole part always, fraction a chance) that adds
+  `ClaireJournals.next(player, n)`, the first days the opener has neither found nor carries, so every player reads
+  Day 1 to Day 3892 in order. `RuinStoryGameTests` checks the order, the pages, and that every tale can drop.
 - Ordinary ruins use 48-chunk placement regions (separation 20), story houses 96 (separation 40), keeping the old salts.
   These are candidate regions, not guaranteed distances or a promise of one ruin per region: biome checks still apply.
-- Their jigsaw pools use `ancient_ruins`: protected blocks followed by `RuinsWaterProcessor`. The terrain tag keeps
-  soil, stone, tree trunks and leaves; air cells must not carve hills flat. **Water must not be protected** or it prevents
-  the ruin from being placed underwater. Keep construction in ordinary masonry
-  and timber rather than turning sparse discoveries into metal, quartz or gem quarries.
-- **Anchor in the seabed, not the water surface.** All four structures project onto `OCEAN_FLOOR_WG`;
+- Their jigsaw pools use `ancient_ruins`: `RuinsTerrainProcessor` (vanilla's protected blocks, except the loot chest)
+  followed by `RuinsWaterProcessor`. The terrain tag keeps soil, stone, tree trunks and leaves; air cells must not
+  carve hills flat. **Water must not be protected** or it prevents the ruin from being placed underwater. Keep
+  construction in ordinary masonry and timber rather than turning sparse discoveries into metal, quartz or gem
+  quarries.
+- **Anchor in the seabed, not the water surface.** Every scattered ruin projects onto `OCEAN_FLOOR_WG`;
   `OdessaRuins.ground` likewise ignores water. `RuinWater.flooded` leaves rooms flooded, waterlogs compatible blocks
   and removes terrestrial foliage. The processor raises barrels (including inventory or lazy loot NBT) and selected
   loose wooden slabs to the first air cell above their water column. Append salvage after air cells, respect the

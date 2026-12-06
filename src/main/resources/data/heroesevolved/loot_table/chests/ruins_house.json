@@ -235,7 +235,30 @@
               "function": "minecraft:set_written_book_pages",
               "pages": [
                 "They came in black cars the week before it happened. Men in suits, asking which of us had been feeling strange.",
-                "Old Mrs. Kim said she could hear what people were thinking. They took her somewhere.\n\nI hope it was somewhere safe."
+                "Old Mrs. Kim said she could hear what people were thinking. They took her somewhere.\n\nI hope it was somewhere kind."
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "Ration Book, Second Winter",
+              "author": "The Okafors",
+              "generation": 3
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                "Week 1. Flour: half the sack. Beans: 11 tins. Apples from the Garcia trees, dried: 2 jars. Candles: 6. Ada is counting with me so she learns.",
+                "Week 9. Flour gone. We trade the good coat to the Pruitts for a sack of potatoes. Ada says the coat was ugly anyway. She's right.",
+                "Week 14. Snow to the windowsills. Ada's tooth came out. We gave it to the Tooth Fairy, who pays in raisins this year, and is sorry.",
+                "Week 20. Thaw. Green at the bottom of the garden. We made it. Writing that down so I believe it."
               ],
               "mode": "replace_all"
             }
@@ -243,7 +266,23 @@
         },
         {
           "type": "minecraft:empty",
-          "weight": 3
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "name": "heroesevolved:ruin_tales",
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "heroesevolved:chests/ruin_tales"
         }
       ]
     },

@@ -15,6 +15,7 @@ allprojects {
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.ruins', 'true')
                         systemProperty('heroes.preview.ruins.ocean', providers.gradleProperty('ocean').isPresent().toString())
+                        systemProperty('heroes.preview.ruins.only', providers.gradleProperty('only').getOrElse(''))
                     }
                 }
             }

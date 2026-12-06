@@ -84,6 +84,13 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   gun's custom data, read through `TaczLink.reserve`) replaces inventory ammo for reloads, and the HUD counts it. The
   Nullifier's battery *is* this reserve, with part-made rounds kept beside it. A gun from the gun smith table has no
   reserve yet, so `Nullifier.carried` gives it one on the next player tick.
+- **A gun placed in a structure that may already exist.** Noah's Nullifier (`story/bunker/BunkerNullifier`) is put
+  down by the bunker's 20-tick upkeep, once per bunker (`BunkerData.nullifier`), into the first container among its
+  markers (`gun:nullifier`, the floor safe drawn by `tools/generate-bunker.py`; then `log:bennet4r`; then
+  `loot:security`), so bunkers built before the safe get it too. `Nullifier.charged(rounds)` makes a gun with part of a
+  battery. It waits while a marker's chunk is unloaded, but **skip cells outside the build height first**: a deep room
+  left out of a shallow world has its markers below the floor, where `isLoaded` is always false, and the first version
+  waited forever. `RuinStoryGameTests.noahsNullifierWaitsInTheBunkerOnce` checks it.
 - **Using a block with a gun in hand.** TaCZ takes right-click for aiming; its *Interact With Gun* key (O) calls the normal
   use, so `Block.useItemOn` and `PlayerInteractEvent.RightClickBlock` still see it. Say so in the docs.
 - **Keep a block's charge when it is broken.** `collectImplicitComponents` / `applyImplicitComponents` with a data

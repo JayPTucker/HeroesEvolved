@@ -60,6 +60,15 @@ It does almost no damage (2). It is for shutting a power off, not for killing.
 | Range | about 50 blocks |
 | Battery | 24 rounds, 4,000 FE each (96,000 FE full) |
 
+### Noah's Nullifier
+
+One waits in the stasis bunker: Noah Bennet's, signed out of the Company years before the Last Day and never signed
+back in. It is in the floor safe under the trapdoor by his cot, down the hatch in the airlock's security booth (the
+maintenance room), with **one magazine (6 rounds) left in its battery** and his note *If One Wakes Wrong*. In a world
+too shallow for the maintenance room, or a bunker built before the safe, it is in the security chest in the airlock
+or Noah's strongbox. There is one per world: whoever takes it keeps it. Claire found it and left it there for you
+(her Day 2902, in the ruins).
+
 ### Charging it
 
 The Nullifier isn't loaded with ammunition items: **its rounds are made from the energy in its own battery**, and a

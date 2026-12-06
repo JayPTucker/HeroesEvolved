@@ -613,7 +613,7 @@ public final class BunkerAndPowersGameTests {
     public static void storyRuinsGenerateWithTheirNotes(GameTestHelper h) {
         var server = h.getLevel().getServer();
         var structures = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-        for (String name : new String[] {"burnt_house", "collapsed_house", "bennet_house", "isaac_studio"}) {
+        for (String name : ScatteredRuinsGameTests.KINDS.keySet()) {
             h.assertTrue(structures.containsKey(ResourceLocation.fromNamespaceAndPath("heroesevolved", "ruins_" + name)), "Missing structure ruins_" + name);
             var template = server.getStructureManager().get(ResourceLocation.fromNamespaceAndPath("heroesevolved", "ruins/" + name));
             h.assertTrue(template.isPresent() && template.get().getSize().getX() > 0, "Missing template ruins/" + name);
@@ -624,7 +624,8 @@ public final class BunkerAndPowersGameTests {
                 .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.atCenterOf(h.absolutePos(BlockPos.ZERO)))
                 .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
         var items = table.getRandomItems(params);
-        var note = items.stream().filter(i -> i.is(net.minecraft.world.item.Items.WRITTEN_BOOK)).findFirst().orElse(null);
+        var note = items.stream().filter(i -> i.is(net.minecraft.world.item.Items.WRITTEN_BOOK)
+                && "Dad".equals(i.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT).title().raw())).findFirst().orElse(null);
         h.assertTrue(note != null, "Claire's chest must hold her note: " + items);
         var content = note.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
         h.assertTrue(content != null && content.title().raw().equals("Dad") && content.pages().size() == 4, "Claire's note must be addressed to her dad");

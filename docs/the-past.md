@@ -19,7 +19,7 @@ Primatech relay stations generate far apart in rings around the world origin, li
 
 ## Existing worlds
 
-Bunkers built before the Sublevel 4 rebuild (November 2026) keep their original rooms, and the players who sleep in them keep their pods; only new worlds get the rebuilt bunker and the Helix Ward. Existing bunkers receive the receiver and recovery rooms where the original fixtures are still in place; the old copper receiver becomes the radio console, and the ground round an existing ruined lobby is graded the same way. Only new worlds get the collapsed Primatech building over the stair. Look for relay stations in newly generated terrain. Previously earned story books, advancements, discovery rewards, and past outcomes remain in the save. Books from the earlier bunker layout and retired Hourglass Annex, Avenue at 6:14, and Night Three episodes remain valid discoveries when found. The game recovers players whose saves still place them in one of those visits.
+Bunkers built before the Sublevel 4 rebuild (November 2026) keep their original rooms, and the players who sleep in them keep their pods; only new worlds get the rebuilt bunker and the Helix Ward. Existing bunkers receive the receiver and recovery rooms where the original fixtures are still in place; the old copper receiver becomes the radio console, and the ground round an existing ruined lobby is graded the same way. Only new worlds get the collapsed Primatech building over the stair. Look for relay stations in newly generated terrain. Existing bunkers also get Noah's Nullifier and his note, in his strongbox in maintenance (or the security chest in the airlock where there is no maintenance room), and their orientation log and lockdown order are reworded where they still lie. Previously earned story books, advancements, discovery rewards, and past outcomes remain in the save. Books from the earlier bunker layout and retired Hourglass Annex, Avenue at 6:14, and Night Three episodes remain valid discoveries when found. The game recovers players whose saves still place them in one of those visits.
 
 ## The first five minutes
 
@@ -91,7 +91,7 @@ as reading a lectern does).
 | **Generator hall** (east) | The core, a column of light behind glass and copper; fourteen power cells (three still charged, one blown and scorched); a catwalk round three walls; the main breaker by the door. The power comes back from here |
 | **Infirmary** (west) | Four screened cots with monitors, medical cabinets, a sink and an operating table under its lamp. Mara and Ivo recover here after the rescue |
 | **Containment** (west) | Six barred cells and a watch desk. Cell 3 was Gabriel Gray's: the bars he unmade on the third night are still gone. Once his story begins, a hatch in its floor leads down to Level 5, where the Company kept him afterwards (see [Sylar](sylar.md)) |
-| **Maintenance** (under the airlock) | Down the hatch in the security booth: a workbench, a map desk, a cot, storage, and Noah Bennet's own notes on Sublevel 4-R |
+| **Maintenance** (under the airlock) | Down the hatch in the security booth: a workbench, a map desk, a cot, storage, and Noah Bennet's own notes on Sublevel 4-R. Under a trapdoor by the cot is his floor safe: the Nullifier he signed out and never returned, with one magazine left in its battery, and his note *If One Wakes Wrong* (what it's for: stopping a sleeper who wakes the way Ted did, without killing them). Charge it at any Ability Dampener ([ability-dampener.md](ability-dampener.md)) |
 | **Sublevel 4-R, the Helix Ward** (behind the blast door off the east corridor) | See below |
 | **The vault and the stair** (north of the airlock) | The vault door the Last Day's survivors came through, stuck open a hundred years, cracked and grown over with vines, moss and roots. Behind it a switchback stair climbs to a ruined lobby at world spawn, where it comes up through a railed slot in the floor under the old SUBLEVEL 4 sign. The lobby stands at the ground's middle height over its footprint, and the land round it is graded to meet its floor (cut back where a hill rose, filled where it fell away, trees cleared), so it sits in a clearing on the surface rather than in a pit. Glow lichen and glow berries light the way. (A world too shallow for the stair, such as a superflat one, gets a ladder to a hatch instead.) |
 
@@ -147,36 +147,63 @@ Isaac Mendez's paintings of the explosion and the black sun hang in his studio r
 
 ## Ruins on the surface
 
-Up top, the world is scattered with what is left of the houses. They generate naturally in plains,
-forests, savannas, taigas, snowy plains and deserts, and each has a chest to scavenge.
+Up top, the world is scattered with what is left of Odessa's outskirts a hundred years on: homes, a filling station, a
+diner, a chapel, an apartment block, built and aged the way the city is (bricks gone mossy, plaster cracked, roofs
+fallen in, trees grown up through the rooms). They generate naturally in plains, forests, savannas, taigas, snowy
+plains and deserts. Each has one chest, and what is in it is mostly the written word of the people who lived there.
 
 | Ruin | How common | What happened | What's inside |
 | --- | --- | --- | --- |
-| **Burnt house** | uncommon | A timber-frame home that burned from the kitchen outward. Only the charred frame stands | Scavenged supplies, sometimes a survivor's note |
-| **Collapsed house** | uncommon | A brick house the blast wave pushed over. The west wall and chimney still stand | Scavenged supplies, sometimes a survivor's note |
-| **The Bennet house** | very rare | The fire took the east wing; a young oak grows there now. Claire's room survived upstairs, and the burnt-out car is still in the driveway | Claire's note for her dad, and his spare glasses |
+| **Burnt house** | common | A ranch house burned to the ground: the black studs of its west wall, a bed frame, the hearth, charred boards among the ash | Scavenged supplies; the first year's notes (*To Whoever Finds This*, *Day 9*, *The Men in Suits*) and *Ration Book, Second Winter* |
+| **Collapsed house** | common | A two-storey brick house the blast wave pushed over: the upper floor slants into the rooms below, the chimney and west gable still stand | The same, the chest upstairs |
+| **Ranch house** | common | A white ranch house whose west roof still stands, a rusted car in the drive, a picket fence half down | The same |
+| **Filling station** | less common | The station on the road into town: its canopy folded down over the pumps, the store behind, the price sign by the road | Road supplies; *Pump Log* (the night shift on the Last Day) and *Waypoint: Odessa East* (a convoy that came looking) |
+| **Diner** | less common | The Sunrise Diner: booths along the broken windows, the counter and its stools, the kitchen end fallen in, its sign on the roof | Kitchen things; *On the House* (Mae, who kept feeding people) |
+| **Chapel** | less common | A white chapel whose steeple lies across the yard; pews facing what is left of the altar, a graveyard beside it | Candles and cloth; *The Chapel Register* and *When the Sun Goes Dark* (the first Eclipses) |
+| **Apartments** | less common | A three-storey block whose front fell away, so every floor is open like a dollhouse; a switchback stair still climbs it | Household things; *Notes Under the Door* (neighbours who wrote to each other) and *Grandma Says* (a child's book) |
+| **The Bennet house** | very rare | The fire took the garage wing, the car still in it and an oak grown there now. Claire's room survived upstairs, up its own stair | Claire's note to her dad, *Dad*; his other glasses; Mr. Muggles' lead; and the next of her days |
 | **Isaac Mendez's studio** | very rare | A brick loft with a collapsed corner. His painting of the man who was the bomb hangs on the wall, with a study of the black sun opposite | Isaac's note about the painting that came true |
+| **Claire's refuge** | very rare | A stone farmhouse whose north-west room someone mended with planks and a lean roof, a garden in the roofless rooms, a woodpile, and a sign at the door: *If you slept down there: take what you need. C* | Her supplies, a spare book to write in, and three of her days |
 | **Primatech relay station** | stronghold-like rarity | A ruined Company relay above a buried stasis annex | The Last Signal rescue, starting at the relay console |
 
-The rebuilt ruins have broken silhouettes, mossy foundations, rooted trees and usable interiors: Claire's upstairs room has a surviving stair, and Isaac's loft still holds both paintings. Their world-generation processor preserves native soil, stone and trees, allowing hills to bury parts of the old rooms. Ordinary ruins use 48-chunk candidate regions (previously 18), and the named houses use 96 (previously 48): roughly 86% and 75% fewer candidate sites respectively, before biome checks. Existing structures remain; the rebuild and rarity changes apply in newly generated terrain.
+Any ordinary ruin may also hold one of the later tales (*Starfall Night*, *What the Company Pays*, *Road Notes*, *The
+Girl at the River*), a survivor's unfinished journal, or one of Claire's days.
+
+### Claire's days
+
+Claire healed through the cold and woke after sixty-one years, and she doesn't get older. Up top she kept a log, one
+book a day worth writing down, from **Day 1** (pushing the vault open) through Day 2 (Mara and Ivo's annex), Day 12 (the
+first village and the Eclipse), Day 117, Day 365 (back at the pods), Day 590, Day 904 (Starfall), **Day 1389**, Day 2210,
+Day 2902 (the Nullifier) and out to **Day 3892**, where she stops counting and asks you to find her. Twelve days, and her
+note to her father, which she left at the Bennet house on her third.
+
+Her days are found **in order, for each player**: a chest gives you the next days you haven't found or aren't carrying,
+so you read her story from the start wherever you find it. Her refuge holds three, the Bennet house one with her note to
+her father, and three ordinary ruins in five hold one. Each is a story discovery (a skill point while those last, and
+Mastery) and appears in the Journal in her order.
+
+Existing structures remain; the new ruins and books appear in newly generated terrain. Ordinary ruins use 48-chunk
+candidate regions and the named houses 96, so there are more kinds of ruin, not more ruins.
 
 Where the old city or a scattered ruin reaches water, its foundations lie on the seabed and its rooms are flooded.
 Barrels rise to the surface with their contents intact, accompanied by broken wooden boards; ordinary loot chests
 remain below for divers to find. Ice and surviving ceilings can trap salvage underwater. This affects new generation;
 existing buildings and player containers are left in place.
 
-The survivor notes and the two story notes point back toward Odessa and the bunker. Find one with
-`/locate structure heroesevolved:ruins_bennet_house` (or `ruins_isaac_studio`, `ruins_burnt_house`,
-`ruins_collapsed_house`).
+Find one with `/locate structure heroesevolved:ruins_<kind>`, where the kind is `burnt_house`, `collapsed_house`,
+`ranch_house`, `gas_station`, `diner`, `chapel`, `apartments`, `bennet_house`, `isaac_studio` or `claire_refuge`.
 
-Ruins are drawn as blueprints (`blueprints/ruins_*.blueprint`) and exported to the structure files
-the world generator uses:
+The ruins are drawn by `tools/generate-scattered-ruins.py`, which writes their blueprints
+(`blueprints/ruins_*.blueprint`), exports the structure files, and writes their world generation; their loot tables
+and tales are written by `tools/generate-ruin-loot.py`, and Claire's days live in `story/bunker/ClaireJournals`:
 
 ```bash
-python3 tools/blueprint.py to-nbt src/main/resources/data/heroesevolved/blueprints/ruins_bennet_house.blueprint --out src/main/resources/data/heroesevolved/structure/ruins/bennet_house.nbt
+py -3 tools/generate-scattered-ruins.py
+py -3 tools/generate-ruin-loot.py
 ```
 
-Photograph the four house and studio ruins in-game with:
+Photograph every ruin, its entrance and its chest in-game with (`-Ponly=diner,chapel` for just those, `-Pocean` for
+flooded ones):
 
 ```bash
 ./gradlew runClient --init-script tools/ruins-preview.init.gradle

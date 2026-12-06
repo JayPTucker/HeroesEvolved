@@ -188,6 +188,9 @@ public final class BunkerService {
             // And copies of Activating Evolution, the guide: several in the same chest, and Claire's by her pod.
             EvolutionBooks.stock(server.overworld(), bunker);
             EvolutionBooks.claire(server.overworld(), bunker);
+            // Noah's Nullifier under the floor by his cot in maintenance, and books worded since the bunker was built.
+            BunkerNullifier.stock(server.overworld(), bunker);
+            BunkerNullifier.rewordLogs(server.overworld(), bunker);
             // About half the pods nobody woke in still hold Odessa's people, frosted over; the rest failed.
             PodSleepers.present(server.overworld(), bunker);
             // And what is left of the others lies about the rooms, each room strewn once.

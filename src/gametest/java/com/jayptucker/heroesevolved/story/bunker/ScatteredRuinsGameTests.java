@@ -18,18 +18,30 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class ScatteredRuinsGameTests {
+    /** Every overworld ruin (tools/generate-scattered-ruins.py), with the loot table its one chest holds. */
+    public static final java.util.Map<String, String> KINDS = java.util.Map.of(
+            "burnt_house", "ruins_house", "collapsed_house", "ruins_house", "ranch_house", "ruins_house",
+            "gas_station", "ruins_gas_station", "diner", "ruins_diner", "chapel", "ruins_chapel",
+            "apartments", "ruins_apartments", "bennet_house", "bennet_house", "isaac_studio", "isaac_studio",
+            "claire_refuge", "claire_refuge");
+
     @GameTest(template = "rewind_empty", batch = "scattered.ruins")
     public static void rebuiltRuinsKeepTheirLootAndCannotBecomeResourceQuarries(GameTestHelper h) {
-        for (String kind : new String[]{"burnt_house", "collapsed_house", "bennet_house", "isaac_studio"}) {
+        for (String kind : KINDS.keySet()) {
             var bp = Blueprint.load("ruins_" + kind);
             h.assertTrue(bp.statesMatching(RuinMaterials::valuable).isEmpty(), "Only ordinary construction materials in " + kind);
             var template = h.getLevel().getServer().getStructureManager().get(id("ruins/" + kind)).orElseThrow();
             var chests = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.CHEST);
-            String loot = kind.equals("bennet_house") || kind.equals("isaac_studio") ? kind : "ruins_house";
+            String loot = KINDS.get(kind);
             h.assertTrue(chests.size() == 1 && chests.getFirst().nbt() != null
                     && chests.getFirst().nbt().getString("LootTable").equals("heroesevolved:chests/" + loot), "The exported chest keeps its story loot: " + kind);
         }
         var sets = h.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
+        java.util.Set<String> placed = new java.util.HashSet<>();
+        for (String set : new String[]{"ruins", "story_ruins"})
+            sets.get(id(set)).structures().forEach(e -> placed.add(e.structure().unwrapKey().orElseThrow().location().getPath()));
+        h.assertTrue(placed.size() == KINDS.size() && KINDS.keySet().stream().allMatch(k -> placed.contains("ruins_" + k)),
+                "Every ruin is placed by one of the two sets: " + placed);
         var ordinary = (RandomSpreadStructurePlacement) sets.get(id("ruins")).placement();
         var story = (RandomSpreadStructurePlacement) sets.get(id("story_ruins")).placement();
         h.assertTrue(ordinary.spacing() >= 48 && story.spacing() >= ordinary.spacing() * 2, "Discoveries stay sparse and the named houses stay rarer");
@@ -45,7 +57,7 @@ public final class ScatteredRuinsGameTests {
     @GameTest(template = "rewind_empty", batch = "scattered.ocean", timeoutTicks = 200)
     public static void oceanRuinsAreFloodedAndOnlySalvageFloats(GameTestHelper h) {
         var level = h.getLevel();
-        String[] kinds = {"burnt_house", "collapsed_house", "bennet_house", "isaac_studio"};
+        String[] kinds = KINDS.keySet().stream().sorted().toArray(String[]::new);
         for (int i = 0; i < kinds.length; i++) {
             BlockPos at = new BlockPos(58000 + i * 64, 100, 58000);
             for (int cx = (at.getX() - 2) >> 4; cx <= (at.getX() + 24) >> 4; cx++)
@@ -78,6 +90,34 @@ public final class ScatteredRuinsGameTests {
             var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
             var json = net.minecraft.world.level.levelgen.structure.Structure.DIRECT_CODEC.encodeStart(ops, structure).getOrThrow().getAsJsonObject();
             h.assertTrue(json.get("project_start_to_heightmap").getAsString().equals("OCEAN_FLOOR_WG"), "Live structure registration projects onto the seabed");
+        }
+        h.succeed();
+    }
+
+    /** A hill keeps its ground in a ruin, but never takes the ruin's story chest: it is placed, with room to open it. */
+    @GameTest(template = "rewind_empty", batch = "scattered.hill", timeoutTicks = 200)
+    public static void aHillNeverSwallowsTheStoryChest(GameTestHelper h) {
+        var level = h.getLevel();
+        String[] kinds = KINDS.keySet().stream().sorted().toArray(String[]::new);
+        for (int i = 0; i < kinds.length; i++) {
+            BlockPos at = new BlockPos(58000 + i * 64, 100, 59500);
+            for (int cx = (at.getX() - 2) >> 4; cx <= (at.getX() + 24) >> 4; cx++)
+                for (int cz = (at.getZ() - 2) >> 4; cz <= (at.getZ() + 24) >> 4; cz++) level.getChunk(cx, cz);
+            // A hillside: solid ground up through the ground floor, a log where a tree stood.
+            for (int x = -1; x <= 22; x++) for (int z = -1; z <= 22; z++) for (int y = 0; y <= 30; y++)
+                level.setBlock(at.offset(x, y, z), (y <= 3 ? Blocks.DIRT : Blocks.AIR).defaultBlockState(), 2 | 16);
+            var template = level.getServer().getStructureManager().get(id("ruins/" + kinds[i])).orElseThrow();
+            BlockPos chestCell = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.CHEST).getFirst().pos();
+            level.setBlock(at.offset(chestCell), Blocks.OAK_LOG.defaultBlockState(), 2 | 16);
+            template.placeInWorld(level, at, at, wetSettings(h), level.random, 2 | 16);
+            BlockPos chest = at.offset(chestCell);
+            h.assertTrue(level.getBlockState(chest).is(Blocks.CHEST), "The story chest is placed in the hill: " + kinds[i]);
+            h.assertTrue(level.getBlockState(chest.above()).isAir(), "With room above to open it: " + kinds[i]);
+            h.assertTrue(level.getBlockEntity(chest) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity box
+                    && box.saveWithFullMetadata(level.registryAccess()).getString("LootTable").equals("heroesevolved:chests/" + KINDS.get(kinds[i])),
+                    "Still holding its story loot: " + kinds[i]);
+            h.assertTrue(level.getBlockState(at.offset(chestCell.getX() == 10 ? 11 : 10, 2, 10)).is(Blocks.DIRT),
+                    "Elsewhere the hill keeps its ground: " + kinds[i]);
         }
         h.succeed();
     }

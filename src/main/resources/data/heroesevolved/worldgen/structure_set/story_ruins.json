@@ -7,6 +7,10 @@
     {
       "structure": "heroesevolved:ruins_isaac_studio",
       "weight": 1
+    },
+    {
+      "structure": "heroesevolved:ruins_claire_refuge",
+      "weight": 1
     }
   ],
   "placement": {

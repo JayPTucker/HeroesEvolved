@@ -44,6 +44,10 @@ public final class BunkerPreview {
             new Shot("fix-02-commons-columns", 5, 4, 25, 31, 5),
             new Shot("fix-03-infirmary", -29, 1, 23, -34, 13),
             new Shot("fix-04-maintenance", 6, -7, 8, 89, 10),
+            // Noah's floor safe by his cot: the hatch, then open on the Nullifier (BunkerNullifier).
+            new Shot("safe-01-hatch", 2, -7, 6, 90, 50),
+            new Shot("safe-02-open", 2, -7, 6, 90, 62),
+            new Shot("safe-03-contents", 2, -7, 6, 90, 62),
             new Shot("fix-05-booth", 4, 1, 9, -143, 25),
             new Shot("fix-06-decon-east", 4, 1, 2, -21, 3),
             new Shot("fix-07-decon-west", -3, 1, 2, 25, 1),
@@ -107,6 +111,17 @@ public final class BunkerPreview {
             int top = shot.surface() ? server.overworld().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.getX(), origin.getZ()) + shot.y()
                     : origin.getY() + shot.y();
             player.setNoGravity(true);
+            if (shot.name().equals("safe-02-open")) {
+                BlockPos hatch = origin.offset(0, -7, 6);
+                var state = server.overworld().getBlockState(hatch);
+                if (state.hasProperty(net.minecraft.world.level.block.TrapDoorBlock.OPEN))
+                    server.overworld().setBlock(hatch, state.setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true), 2);
+                System.out.println("SAFE " + server.overworld().getBlockEntity(origin.offset(0, -8, 6)));
+            }
+            if (shot.name().equals("safe-03-contents")
+                    && server.overworld().getBlockEntity(origin.offset(0, -8, 6)) instanceof net.minecraft.world.MenuProvider safe)
+                player.openMenu(safe);
+            else if (player.containerMenu != player.inventoryMenu) player.closeContainer();
             player.teleportTo(server.overworld(), origin.getX() + shot.x() + .5, top, origin.getZ() + shot.z() + .5, shot.yaw(), shot.pitch());
         });
     }

@@ -7,6 +7,26 @@
     {
       "structure": "heroesevolved:ruins_collapsed_house",
       "weight": 3
+    },
+    {
+      "structure": "heroesevolved:ruins_ranch_house",
+      "weight": 3
+    },
+    {
+      "structure": "heroesevolved:ruins_gas_station",
+      "weight": 2
+    },
+    {
+      "structure": "heroesevolved:ruins_diner",
+      "weight": 2
+    },
+    {
+      "structure": "heroesevolved:ruins_chapel",
+      "weight": 2
+    },
+    {
+      "structure": "heroesevolved:ruins_apartments",
+      "weight": 2
     }
   ],
   "placement": {

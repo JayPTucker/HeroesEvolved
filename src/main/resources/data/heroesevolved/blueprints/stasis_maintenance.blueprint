@@ -6,23 +6,25 @@ name: stasis_maintenance
 anchor: 0 0 0
 palette:
   A = polished_deepslate
-  B = deepslate_bricks
-  C = spruce_slab[type=top]
-  D = cartography_table
-  E = barrel[facing=up]
-  F = crafting_table
-  G = smithing_table
-  H = spruce_stairs[facing=south]
-  I = barrel[facing=west]
-  J = red_bed[facing=north,part=head]
-  K = red_bed[facing=north,part=foot]
-  L = chest[facing=east,type=single,waterlogged=false] @log:bennet4r
-  M = ladder[facing=north]
-  N = cracked_deepslate_bricks
-  O = white_carpet
-  P = spruce_wall_sign[facing=south] @sign:office
-  Q = waxed_weathered_copper_bulb[lit=true,powered=false]
-  R = pearlescent_froglight
+  B = chest[facing=north,type=single,waterlogged=false] @gun:nullifier
+  C = deepslate_bricks
+  D = spruce_slab[type=top]
+  E = cartography_table
+  F = barrel[facing=up]
+  G = crafting_table
+  H = smithing_table
+  I = spruce_stairs[facing=south]
+  J = barrel[facing=west]
+  K = spruce_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]
+  L = red_bed[facing=north,part=head]
+  M = red_bed[facing=north,part=foot]
+  N = chest[facing=east,type=single,waterlogged=false] @log:bennet4r
+  O = ladder[facing=north]
+  P = cracked_deepslate_bricks
+  Q = white_carpet
+  R = spruce_wall_sign[facing=south] @sign:office
+  S = waxed_weathered_copper_bulb[lit=true,powered=false]
+  T = pearlescent_froglight
 signs:
   office white glow = MAINTENANCE | WORKBENCH | SPARE STORAGE | 
 
@@ -32,92 +34,92 @@ AAAAAAAAAAA
 AAAAAAAAAAA
 AAAAAAAAAAA
 AAAAAAAAAAA
-AAAAAAAAAAA
+AABAAAAAAAA
 AAAAAAAAAAA
 AAAAAAAAAAA
 AAAAAAAAAAA
 AAAAAAAAAAA
 
 layer 1:
-BBBBBBBBBBB
-B.CDC..EFGB
-B..H.....IB
-B.........B
-BE........B
-B.........B
-BJ........B
-BK..L.....B
-B.....M...B
-BBBNBBBBBBB
+CCCCCCCCCCC
+C.DED..FGHC
+C..I.....JC
+C.........C
+CF........C
+C.K.......C
+CL........C
+CM..N.....C
+C.....O...C
+CCCPCCCCCCC
 
 layer 2:
-BBBBBBBBBBB
-B.O.O.....B
-B........IB
-N.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.....M...B
-BBBBNBNBBBB
+CCCCCCCCCCC
+C.Q.Q.....C
+C........JC
+P.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.....O...C
+CCCCPCPCCCC
 
 layer 3:
-BBBBBBBBBBB
-B....P....B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.....M...B
-BBBBBBBBBBB
+CCCCCCCCCCC
+C....R....C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.....O...C
+CCCCCCCCCCC
 
 layer 4:
-BBBBBBBBBBB
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-N.........B
-B.....M...B
-BBBBBBBBBBB
+CCCCCCCCCCC
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+P.........C
+C.....O...C
+CCCCCCCCCCC
 
 layer 5:
-BNBBBBBBBBB
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........N
-B.....M...B
-BBNBBBBBBBB
+CPCCCCCCCCC
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........P
+C.....O...C
+CCPCCCCCCCC
 
 layer 6:
-BBBBBBBBBBB
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.........B
-B.....M...B
-BBBBBBBBBBB
+CCCCCCCCCCC
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.........C
+C.....O...C
+CCCCCCCCCCC
 
 layer 7:
-BBNBBBBBBBB
-BBBBBBBBBBB
-BBBBBQBBBBB
-BBBBBBBBBBB
-BBBNBBBBBBB
-BNNRBBBBRBB
-BBBBBBBBBBB
-NBBBBBBNBBB
-BBBBBBMBBBB
-BBBBBNNBBBB
+CCPCCCCCCCC
+CCCCCCCCCCC
+CCCCCSCCCCC
+CCCCCCCCCCC
+CCCPCCCCCCC
+CPPTCCCCTCC
+CCCCCCCCCCC
+PCCCCCCPCCC
+CCCCCCOCCCC
+CCCCCPPCCCC

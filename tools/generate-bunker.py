@@ -641,6 +641,9 @@ def maintenance():
     W.set(-1, -7, 8, "red_bed[facing=north,part=foot]")
     W.set(-1, -7, 5, "barrel[facing=up]")
     W.set(2, -7, 8, strongbox("east", "log:bennet4r"))
+    # His floor safe, under a hatch beside the cot: the Nullifier he never signed back in (BunkerNullifier fills it).
+    W.set(0, -8, 6, "chest[facing=north,type=single,waterlogged=false] @gun:nullifier")
+    W.set(0, -7, 6, "spruce_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]")
     W.set(3, -5, 2, wall_sign("south", sign("office", "MAINTENANCE | WORKBENCH | SPARE STORAGE | ")))
     for x in (1, 6):
         W.set(x, -1, 6, LAMP)

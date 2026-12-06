@@ -1,0 +1,102 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "The Girl at the River",
+              "author": "Teo",
+              "generation": 3
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                "I was seven. A wolf came out of the trees at the river and a girl with yellow hair got between us. It bit her arm to the bone. I watched it close.",
+                "She left that night. My mother never said her name again. I never forgot her face, so I can tell you this: last spring she walked through our market.",
+                "Same face. Same yellow hair. I am forty-six years old and she is still sixteen. She saw me and she smiled, and held up her arm, where the wolf had her.",
+                "If you meet her, be kind to her. I think she has been walking a long time, and I think she remembers everyone."
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "Starfall Night",
+              "author": "J. Pell",
+              "generation": 3
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                "Every tenth night the stars fall, the night before the sun goes dark. Most burn out up high. Last night one came down in the west field.",
+                "It left a hole you could lose a cow in, still hot, and a lump of glassy green rock in the bottom that hummed when I put my hand near it.",
+                "The suits came at dawn with a cart and a paper that said the field was theirs now. My grandfather's field. They dug out the rock and left the hole.",
+                "My boy says next time he's getting there first. He's twelve. I told him no. I am going to be there first myself."
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "What the Company Pays",
+              "author": "Unsigned",
+              "generation": 3
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                "They pay in emeralds. A pouch of them, more than a year's wool. All you have to do is tell them who in the village got a gift at the last dark sun.",
+                "I told them about the Haskell boy. He could make a lantern of his hands. He used to light the way home for the little ones after dark.",
+                "They took him in the night. His mother still leaves the door open. I bought a cow with the emeralds and the cow died in the spring.",
+                "I am leaving this here because I can't say it out loud in the village. I'm sorry, Davey. I'm so sorry."
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_book_cover",
+              "title": "Road Notes",
+              "author": "Wen, peddler",
+              "generation": 3
+            },
+            {
+              "function": "minecraft:set_written_book_pages",
+              "pages": [
+                "North road: the walled village trades wool for salt and does not want to hear about the Company. East road: the river village, kind people, wolves.",
+                "Old Odessa: trees through the streets and stone underfoot. Good scavenging, bad sleeping. Things fall down in there at night.",
+                "Don't follow the stairs down into the hill under the big ruined building. The steps are full of bones and there's a round iron door at the bottom.",
+                "If you find a cabin with a sign that says TAKE WHAT YOU NEED: do. Then leave something. That's the rule. I don't know who made it but I keep it."
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

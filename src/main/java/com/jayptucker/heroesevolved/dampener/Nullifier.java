@@ -74,6 +74,13 @@ public final class Nullifier {
         return gun;
     }
 
+    /** A loaded Nullifier with {@code rounds} rounds in its battery (one kept a long time in a drawer). Empty without TaCZ. */
+    public static ItemStack charged(int rounds) {
+        ItemStack gun = PowerWeapons.gun(PowerWeapons.DAMPENER_GUN);
+        if (!gun.isEmpty()) set(gun, Math.clamp(rounds, 0, DampenerGeometry.BATTERY_ROUNDS) * DampenerGeometry.FE_PER_ROUND);
+        return gun;
+    }
+
     /** Whole rounds in the battery. */
     public static int rounds(ItemStack stack) { return Math.max(0, PowerWeapons.reserve(stack)); }
 

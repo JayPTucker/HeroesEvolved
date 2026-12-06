@@ -19,7 +19,7 @@ public final class BunkerLogs {
                 "PRIMATECH RESEARCH\nOdessa Site, Sublevel 4\n\nWhen your pod opens, wait for the main lights. Leave the stasis hall by its north door, into the commons.",
                 "Records is through the commons' east door. Use the signal receiver on the north desk: it reports the coordinates of the surface relay.",
                 "The supply chest in Records holds copies of my father's book, Activating Evolution. Take one. Whatever is waking in you, he saw it coming, and he wrote down how to live with it.",
-                "The way up is north of the commons: through the airlock, the vault door and up the stairs. For recovery, the infirmary is through the west door.");
+                "The way up is north of the commons, through the airlock. For recovery, the infirmary is through the west door.");
     }
 
     public static ItemStack lockdown() {
@@ -28,7 +28,7 @@ public final class BunkerLogs {
                 "Bring in everyone on the Odessa list we can reach. They carry the marker, whether they know it or not. Whoever won't come, dart them and carry them down.",
                 "Seal them in the stasis wing. The generator will keep the pods for as long as it has to. They won't understand. They'll hate me for it.",
                 "Claire goes in Pod 14. Whatever she says.",
-                "Leave the receiver on the emergency frequency. Anyone who answers from the surface will need a clear route to the hatch.");
+                "Leave the receiver on the emergency frequency, so whoever answers from the surface can find their way down to us.");
     }
 
     /** Left in Pod 14 by the one sleeper who woke early (Claire healed through the cold). */
@@ -95,6 +95,22 @@ public final class BunkerLogs {
                 "Orders from above: pick one from the list by lot, give them the compound, seal them in the ward. A spare, they call it. Someone with a gift when they wake, whatever is up there.",
                 "I have done worse things for this company. I don't have to like this one. Odessa is out of time, and so am I.",
                 "If that blast door ever jams, the ward's vent comes out on the east catwalk of the stasis hall. Somebody should know.");
+    }
+
+    /**
+     * Left with the Nullifier Noah kept off the books, in the floor safe by his cot in maintenance (or, in a bunker built
+     * before the safe, in the nearest locker: {@link BunkerNullifier}). Claire knew it was there and left it (Day 2902).
+     */
+    public static ItemStack nullifierNote() {
+        return book("If One Wakes Wrong", "N. Bennet",
+                "Company issue. They call it a Nullifier. One round switches a gift off for as long as it lasts. I signed this "
+                        + "one out years ago and never signed it back in.",
+                "Everyone in those pods carries the marker. Most of them will wake with something. One of them could wake up "
+                        + "the way Ted did tonight, burning, and not know how to stop.",
+                "If that happens, don't let anyone kill them. Use this, then talk to them until they can hear you. That's the "
+                        + "whole job. It always was.",
+                "The battery won't hold forever. Any Company dampener will charge it, and so will most things that hold a "
+                        + "current.\n\nN. Bennet");
     }
 
     public static ItemStack book(String title, String author, String... pages) {

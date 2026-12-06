@@ -18,10 +18,10 @@
             {
               "function": "minecraft:set_written_book_pages",
               "pages": [
-                "Dad,\n\nIf you come home and I'm not here, don't panic. You know I'll be okay.\n\nI'm always okay.",
-                "The siren started at 6:14. Mom and Lyle got out with the Hendersons. I stayed to look for you, and then the sky went white.\n\nI got up. I always get up.",
-                "Your friend from the Company called the house. He said there's a place in Odessa, Sublevel 4, where they keep people like me safe.\n\nI'm going there.",
-                "I'm not scared of what I am anymore. I just wish you were here.\n\nLove,\nClaire\n\nP.S. Mr. Muggles is with Mom."
+                "Dad,\n\nI woke up. Sixty-one years, the counter said. I came home because I didn't know where else to go. The garage burned. There's an oak tree in it now.",
+                "Your other glasses were on the kitchen table, folded, the way you leave them when you're home. Same dust on them as on everything. I put them in here with this.",
+                "So you didn't come back. Or you came back and were careful, which would be like you. You always said if you lose the date, count the days. So I'm counting.",
+                "If you ever come home: I'm okay. I'm always okay. I'm out there.\n\nLove,\nClaire\n\nP.S. Mr. Muggles' lead was still on its hook. It's in here too. I couldn't leave it hanging there."
               ],
               "mode": "replace_all"
             }
@@ -34,12 +34,50 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:spyglass",
+          "name": "heroesevolved:horn_rimmed_glasses",
           "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_name",
-              "name": "Dad's spare glasses"
+              "name": "Dad's Other Glasses"
+            },
+            {
+              "function": "minecraft:set_lore",
+              "lore": [
+                {
+                  "text": "Found folded on the kitchen table",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lead",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_name",
+              "name": "Mr. Muggles' Lead"
+            },
+            {
+              "function": "minecraft:set_lore",
+              "lore": [
+                {
+                  "text": "Worn soft where a small hand held it",
+                  "italic": true,
+                  "color": "gray"
+                }
+              ],
+              "mode": "replace_all"
             }
           ]
         }
