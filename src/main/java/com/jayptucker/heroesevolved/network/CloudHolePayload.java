@@ -11,11 +11,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * A hole torn in the clouds ({@code sky/CloudHoles}): a capsule from {@code a} to {@code b} whose radius opens from
  * {@code r0} to {@code r1} over {@code grow} ticks and closes again by {@code life}. Each client cuts only the part that
- * crosses its own clouds (vanilla's layer or Simple Clouds' volume), so the server never needs to know where they are.
+ * crosses its own clouds (vanilla's layer or Create: Sky's volume), so the server never needs to know where they are.
  * {@code style} is a {@link Style} ordinal.
  */
 public record CloudHolePayload(int style, Vec3 a, Vec3 b, float r0, float r1, int grow, int life) implements CustomPacketPayload {
-    /** CLEAR opens a hole; RING also heaps the cloud it pushed aside round its rim (Simple Clouds only); WIPE closes every hole. */
+    /** CLEAR opens a hole; RING also heaps the cloud it pushed aside into a ring round it (Create: Sky only); WIPE closes every hole. */
     public enum Style { CLEAR, RING, WIPE }
 
     public static final Type<CloudHolePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "cloud_hole"));

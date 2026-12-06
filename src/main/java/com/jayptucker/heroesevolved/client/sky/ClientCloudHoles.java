@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.client.sky;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.ClientMeteors;
-import com.jayptucker.heroesevolved.compat.simpleclouds.SimpleCloudsHoles;
+import com.jayptucker.heroesevolved.compat.createsky.CreateSkyHoles;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
 import com.jayptucker.heroesevolved.network.CloudHolePayload;
 import net.minecraft.client.Minecraft;
@@ -28,8 +28,8 @@ import java.util.Map;
  * Each hole is a capsule (a line with a radius) that opens, keeps widening, drifts with the wind and fills back in.
  * <p>
  * Two renderers cut them: {@link VanillaCloudHoles} (vanilla's flat layer, by whole cloud cells) and
- * {@code compat/simpleclouds/SimpleCloudsHoles} (Simple Clouds' volume, which Project Atmosphere drives, by thinning
- * its density). Each asks {@link #packVanilla} or {@link #packMesh} for the nearest holes in its own coordinates.
+ * {@code compat/createsky/CreateSkyHoles} (Create: Sky's 3D clouds of blocks, block by block as it marches them, with lit
+ * walls and heaped rings). Each asks {@link #packVanilla} or {@link #packSky} for the nearest holes in its own coordinates.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ClientCloudHoles {
@@ -57,16 +57,16 @@ public final class ClientCloudHoles {
         final long born;
         /** Vanilla's drift (in blocks along X) when it was torn, so the hole rides with the clouds that were there. */
         final float vanillaShift;
-        /** Simple Clouds' wind scroll when it was torn (NaN until known). */
-        public float scrollX = Float.NaN, scrollZ = Float.NaN;
+        /** Create: Sky's wind offset when it was torn (NaN until known), so the hole rides with its cloud. */
+        public double skyX = Double.NaN, skyZ = Double.NaN;
 
         Hole(Vec3 a, Vec3 b, float r0, float r1, int grow, int life, boolean ring) {
             this.a = a; this.b = b; this.r0 = r0; this.r1 = r1;
             this.grow = Math.max(1, grow); this.life = Math.max(this.grow + 1, life); this.ring = ring;
             this.born = clock;
             this.vanillaShift = VanillaCloudHoles.drift();
-            float[] scroll = SimpleCloudsHoles.scroll();
-            if (scroll != null) { scrollX = scroll[0]; scrollZ = scroll[1]; }
+            double[] offset = CreateSkyHoles.offset();
+            if (offset != null) { skyX = offset[0]; skyZ = offset[1]; }
         }
 
         /**
@@ -171,9 +171,9 @@ public final class ClientCloudHoles {
         t.seen = clock;
     }
 
-    /** Whether height {@code y} is in this client's clouds: vanilla's layer, or Simple Clouds' volume when it draws them. */
+    /** Whether height {@code y} is in this client's clouds: vanilla's layer, or Create: Sky's volume when it draws them. */
     static boolean inClouds(ClientLevel level, double y) {
-        float[] band = SimpleCloudsHoles.band();
+        float[] band = CreateSkyHoles.band();
         if (band != null) return y >= band[0] && y <= band[1];
         float h = level.effects().getCloudHeight();
         return !Float.isNaN(h) && y >= h - 10 && y <= h + 14;
@@ -223,22 +223,32 @@ public final class ClientCloudHoles {
     }
 
     /**
-     * Simple Clouds' holes into {@code out} (2 vec4 each: a.xyz, radius; b.xyz, ring) in its mesh space: blocks / 8
-     * with height from its cloud base, moved against the wind's scroll since the hole was torn, as its noise moves.
+     * Create: Sky's holes for one frame, camera-relative in blocks in its clouds' own frame (moved with the wind since
+     * each hole was torn, as its clouds are): {@code a} gets a.xyz and the radius, {@code b} gets b.xyz and the ring's
+     * tube (0 for none), {@code ring} the ring's centre and radius. The camera is at {@code camera}, its clouds' wind
+     * offset is {@code offsetX, offsetZ}, their base {@code base} and they reach {@code thickness} above it. A ring sits
+     * a quarter of the way up the clouds where the hole's line crosses that height (a short hole's ring at its middle),
+     * a fifth again wider than the hole, with a tube a fifth of its radius. Returns how many.
      */
-    public static int packMesh(float[] out, Vec3 camera, float cloudHeight, float scrollX, float scrollZ, float partial) {
+    public static int packSky(float[] a, float[] b, float[] ring, Vec3 camera, double offsetX, double offsetZ,
+                              float base, float thickness, float partial) {
         if (!shown()) return 0;
-        List<Hole> holes = nearest(camera, 4096, partial, cloudHeight - 32, cloudHeight + 4096);
+        List<Hole> holes = nearest(camera, 2048, partial, base - 32, base + thickness + 32);
+        double ringY = base + Math.min(48, thickness * .25);
         int n = 0;
         for (Hole h : holes) {
-            if (Float.isNaN(h.scrollX)) { h.scrollX = scrollX; h.scrollZ = scrollZ; }
+            if (Double.isNaN(h.skyX)) { h.skyX = offsetX; h.skyZ = offsetZ; }
             float r = h.radius(h.age(partial));
-            double dx = scrollX - h.scrollX, dz = scrollZ - h.scrollZ;
-            int o = n * 8;
-            out[o] = (float) (h.a.x / 8 - dx); out[o + 1] = (float) ((h.a.y - cloudHeight) / 8); out[o + 2] = (float) (h.a.z / 8 - dz);
-            out[o + 3] = r / 8;
-            out[o + 4] = (float) (h.b.x / 8 - dx); out[o + 5] = (float) ((h.b.y - cloudHeight) / 8); out[o + 6] = (float) (h.b.z / 8 - dz);
-            out[o + 7] = h.ring ? 1.2F : 0;
+            double dx = h.skyX - offsetX - camera.x, dy = -camera.y, dz = h.skyZ - offsetZ - camera.z;
+            int o = n * 4;
+            a[o] = (float) (h.a.x + dx); a[o + 1] = (float) (h.a.y + dy); a[o + 2] = (float) (h.a.z + dz); a[o + 3] = r;
+            b[o] = (float) (h.b.x + dx); b[o + 1] = (float) (h.b.y + dy); b[o + 2] = (float) (h.b.z + dz);
+            b[o + 3] = h.ring ? r * .2F + 4 * Math.min(1, r / 20) : 0;
+            Vec3 mid = h.a.add(h.b).scale(.5);
+            if (h.ring && h.a.distanceTo(h.b) > 16 && Math.abs(h.b.y - h.a.y) > 1)
+                mid = h.a.add(h.b.subtract(h.a).scale(Mth.clamp((ringY - h.a.y) / (h.b.y - h.a.y), 0, 1)));
+            ring[o] = (float) (mid.x + dx); ring[o + 1] = (float) (mid.y + dy); ring[o + 2] = (float) (mid.z + dz);
+            ring[o + 3] = r * 1.2F + 6 * Math.min(1, r / 20);
             n++;
         }
         return n;

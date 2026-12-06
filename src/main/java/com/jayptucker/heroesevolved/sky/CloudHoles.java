@@ -29,7 +29,7 @@ import java.util.Set;
  * The one question "does this tear the clouds" is asked here: {@link #cue} sorts the visual cues every power already
  * sends ({@code AbilityEffects.send}, {@code SetPiecePayload.sendSeeded}) by the tables below, and the tornado, meteor
  * and admin paths call {@link #blast}, {@link #shot} and {@link #storm}. The server only says where the hole runs; each
- * client cuts the part that crosses its own clouds, vanilla's or Simple Clouds' (which Project Atmosphere drives).
+ * client cuts the part that crosses its own clouds, vanilla's or Create: Sky's.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class CloudHoles {
@@ -56,6 +56,10 @@ public final class CloudHoles {
     /** Cues that are a nuclear-scale blast: a wide hole straight up with its cloud shoved into a ring. */
     private static final Set<Kind> NUKE_KINDS = EnumSet.of(Kind.NUCLEAR_SHOCKWAVE);
     private static final Set<Piece> NUKE_PIECES = EnumSet.of(Piece.WITHER_DETONATE);
+    /** Cues that are a burst where they happen (a sonic boom): a round hole along their path, ringed by the cloud it threw out. */
+    private static final Set<Piece> BURST_PIECES = EnumSet.of(Piece.FLIGHT_BARRIER);
+    /** A burst's hole: from 8 blocks it widens to 30 in 3 seconds, and fills in after 45. */
+    public static final int BURST_LIFE = 900;
 
     static {
         for (Kind k : new Kind[]{Kind.QUAKE_BEAM, Kind.ELECTRIC_ARC, Kind.ELECTRIC_STREAM, Kind.CRYO_BOLT, Kind.FIRE_BOLT,
@@ -90,6 +94,7 @@ public final class CloudHoles {
     /** A set piece went out: does it tear the clouds? */
     public static void cue(ServerLevel level, Piece piece, Vec3 origin, Vec3 target, float scale) {
         if (NUKE_PIECES.contains(piece)) { blast(level, target, scale, true); return; }
+        if (BURST_PIECES.contains(piece)) { burst(level, origin, target.subtract(origin)); return; }
         Size size = SHOT_PIECES.get(piece);
         if (size != null) aimed(level, 4096 + piece.ordinal(), origin, target, size);
     }
@@ -123,6 +128,16 @@ public final class CloudHoles {
         float r1 = (float) Mth.clamp(radius * 2.5, 40, 180);
         send(level, new CloudHolePayload((ring ? Style.RING : Style.CLEAR).ordinal(), column(at, -1), column(at, 1),
                 r1 * .3F, r1, 140, ring ? NUKE_LIFE : BLAST_LIFE), (ring ? "shockwave" : "blast") + " at " + at(at));
+    }
+
+    /**
+     * A burst at {@code at} heading along {@code heading} (a sonic boom): a short round hole along that line, thrown out
+     * into a ring round it. Out of the clouds it cuts nothing, as every hole only cuts the clouds it crosses.
+     */
+    public static void burst(ServerLevel level, Vec3 at, Vec3 heading) {
+        Vec3 dir = heading.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : heading.normalize();
+        send(level, new CloudHolePayload(Style.RING.ordinal(), at.subtract(dir.scale(6)), at.add(dir.scale(6)), 8, 30, 60, BURST_LIFE),
+                "burst at " + at(at));
     }
 
     /**

@@ -1,28 +1,38 @@
 // The client photographs holes in the clouds with uitest/CloudHolesPreview: a flyer's tunnel through the layer, a shot
-// at the sky, a blast seen from straight under it, a nuke's shockwave ring and a tornado's eye, each just torn and once
-// widened, then the admin console's clear, into build/cloud-holes-preview/screenshots/. Add -Patmosphere (or
-// -PsimpleClouds) to photograph them in Project Atmosphere's volumetric clouds instead of vanilla's. Never bundled into
-// the mod JAR.
+// at the sky, a blast seen from straight under it, a nuke's shockwave ring, a tornado's eye and a sonic boom, each just
+// torn and once widened, then the admin console's clear, into build/cloud-holes-preview/screenshots/. Add -PcreateSky
+// to photograph them in Create: Sky's 3D clouds instead of vanilla's (into build/cloud-holes-preview-createsky/, with
+// its cover raised to an overcast deck so every hole has cloud to cut). Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
+            def createSky = project.hasProperty('createSky')
             def preview = sourceSets.create('cloudHolesPreview') {
                 java.srcDir('src/uitest/java')
                 compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
                 runtimeClasspath += sourceSets.main.runtimeClasspath
             }
+            def gameDir = project.file(createSky ? 'build/cloud-holes-preview-createsky' : 'build/cloud-holes-preview')
             neoForge {
                 mods { heroesevolved { sourceSet(preview) } }
                 runs {
                     client {
-                        gameDirectory = project.file(project.hasProperty('atmosphere') || project.hasProperty('simpleClouds')
-                                ? 'build/cloud-holes-preview-atmosphere' : 'build/cloud-holes-preview')
+                        gameDirectory = gameDir
                         programArguments.addAll('--width', '1280', '--height', '800')
                         systemProperty('heroes.preview.cloudholes', 'true')
                     }
                 }
             }
-            tasks.named('runClient') { dependsOn(tasks.named('cloudHolesPreviewClasses')) }
+            tasks.named('runClient') {
+                dependsOn(tasks.named('cloudHolesPreviewClasses'))
+                if (createSky) {
+                    def config = new File(gameDir, 'config/createsky-client.toml')
+                    doFirst {
+                        config.parentFile.mkdirs()
+                        config.text = '[clouds]\n\tcoverage = 0.85\n'
+                    }
+                }
+            }
             // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
             apply from: rootProject.file('tools/preview-result.gradle')
         }

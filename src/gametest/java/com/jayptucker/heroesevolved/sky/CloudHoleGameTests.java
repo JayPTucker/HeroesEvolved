@@ -94,6 +94,26 @@ public final class CloudHoleGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "sky.boom")
+    public static void aSonicBoomBlowsARingedHoleWhereItBreaks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 o = at(helper).add(0, 40, 0);
+        var before = CloudHoles.recent();
+        // Flight's sound barrier goes out as its set piece, from where it broke toward where the flyer is heading.
+        SetPiecePayload.send(level, Piece.FLIGHT_BARRIER, o, o.add(1, 0, 0), 3, null);
+        var torn = since(before);
+        helper.assertTrue(torn.size() == 1, "A sonic boom should tear one hole, tore " + torn.size());
+        CloudHolePayload hole = torn.get(0);
+        helper.assertTrue(hole.style() == CloudHolePayload.Style.RING.ordinal(), "A boom should throw its cloud out into a ring");
+        helper.assertTrue(hole.a().distanceTo(hole.b()) < 16 && hole.a().add(hole.b()).scale(.5).distanceTo(o) < 1e-6,
+                "A boom's hole should be a short one round where it broke, not a column");
+        helper.assertTrue(hole.b().subtract(hole.a()).normalize().dot(new Vec3(1, 0, 0)) > .99,
+                "A boom's hole should lie along the flyer's heading");
+        helper.assertTrue(hole.r1() > hole.r0() && hole.life() == CloudHoles.BURST_LIFE,
+                "A boom's hole should widen and last 45 s, was " + hole.r0() + " to " + hole.r1() + " for " + hole.life());
+        helper.succeed();
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "sky.storm")
     public static void aTornadoClearsAnEyeThatFollowsIt(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

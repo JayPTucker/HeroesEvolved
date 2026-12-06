@@ -56,7 +56,7 @@ public final class ClientVisualSettings {
                         "you keep walking.")
                 .define("ultimateCamera", true);
         CLOUD_HOLES = b.comment("The sky: flying fast through clouds, shots aimed at the sky, big blasts and tornadoes tear holes",
-                        "in the clouds (vanilla's, or Simple Clouds' and Project Atmosphere's) that widen, drift and fill back in.",
+                        "in the clouds (vanilla's, or Create: Sky's) that widen, drift and fill back in.",
                         "Off: the clouds stay whole.")
                 .define("cloudHoles", true);
         KEY_CLASH_PROMPT = b.comment("Controls: when a Heroes Evolved key you press is also bound to another action (Minecraft's or",

@@ -21,7 +21,7 @@ import java.io.IOException;
  * cloud cell inside a hole. It finds the cell from the texture coordinate, so the hole is cut in the cloud texture's own
  * grid: it rides the wind with the clouds, and the walls of the cells round it stay, so the hole has sides.
  * {@code StormCloudsMixin} calls {@link #begin} and {@link #end} round the clouds; {@code CloudShaderMixin} asks
- * {@link #swap}. Sodium and Embeddium draw clouds their own way, so there the holes show only in Simple Clouds.
+ * {@link #swap}. Sodium and Embeddium draw clouds their own way, so there the holes show only in Create: Sky's clouds.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class VanillaCloudHoles {
