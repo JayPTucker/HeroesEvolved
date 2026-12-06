@@ -218,23 +218,32 @@ public final class MeteorGameTests {
 
     /**
      * How long to wait for a body, in ticks. A great meteor staged high is over ground far from the plot, and in the full
-     * suite a freshly held chunk took more than 30 ticks before its creatures ticked (it passed alone); the tests that
-     * wait for one have 60 ticks more than they need to spare.
+     * suite a freshly held chunk took more than 30 ticks before its creatures ticked (it passed alone), and once more
+     * than 80 (December 6, 2026). The tests that wait for one have 160 ticks more than they need to spare.
      */
-    private static final int AWAIT_BODY = 80;
+    private static final int AWAIT_BODY = 180;
 
+    /**
+     * Waits in a sequence, never by calling {@code runAfterDelay} from inside a delayed task: the runner is walking its
+     * task map then, and enough additions rehash it under the walk and crash the test server.
+     */
     private static void awaitBody(GameTestHelper helper, Meteor m, Entity[] cleanup, java.util.function.Consumer<MeteorEntity> then, int waited) {
-        helper.runAfterDelay(waited == 0 ? 2 : 1, () -> {
+        int[] left = {AWAIT_BODY - waited};
+        boolean[] gaveUp = {false};
+        helper.startSequence().thenWaitUntil(() -> {
             MeteorEntity body = m.body();
-            if ((body == null || !body.isAlive()) && waited < AWAIT_BODY) { awaitBody(helper, m, cleanup, then, waited + 1); return; }
+            if (body == null || !body.isAlive()) {
+                if (--left[0] < 0 && !gaveUp[0]) { gaveUp[0] = true; cleanup(m, cleanup); }
+                throw new net.minecraft.gametest.framework.GameTestAssertException("It has a body in the sky over loaded ground");
+            }
+        }).thenExecute(() -> {
             try {
-                helper.assertTrue(body != null && body.isAlive(), "It has a body in the sky over loaded ground");
-                then.accept(body);
+                then.accept(m.body());
             } catch (RuntimeException | AssertionError e) { cleanup(m, cleanup); throw e; }
         });
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "meteor.body")
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.body")
     public static void aMeteorIsABodyInTheSkyThatFollowsItsPath(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.9F);
         withBody(helper, m, new Entity[0], body -> {
@@ -265,7 +274,7 @@ public final class MeteorGameTests {
      * power with a key out of reach two and a half times, an explosion fully, a sword or an ungifted fist a quarter, an
      * arrow a fiftieth, a mob's nothing.
      */
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "meteor.blows")
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.blows")
     public static void powersAndExplosionsBreakItArrowsBarelyScratch(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.9F);
         ServerPlayer pyro = player(helper, floor(helper, 3, 0).add(0, 1, 0), ModAbilities.PYROKINESIS_ID);
@@ -318,7 +327,7 @@ public final class MeteorGameTests {
     }
 
     /** An aimed power use takes a piece at once; a telepath's finds no mind in a rock (they get everyone out instead). */
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "meteor.aimed")
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.aimed")
     public static void anAimedPowerBreaksAPieceOff(GameTestHelper helper) {
         // High enough that its body is over the arena's barrier roof.
         Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.8F);
@@ -354,7 +363,7 @@ public final class MeteorGameTests {
      * Stopped time round its body holds it where it is. Checked within one tick: Still World ends a field whose owner is
      * not in the player list on the next server tick, and a game test's player is not.
      */
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "meteor.hold")
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.hold")
     public static void stoppedTimeHoldsItInTheSky(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.9F);
         ServerPlayer keeper = player(helper, floor(helper, 3, 3).add(0, 1, 0), ModAbilities.TIME_MANIPULATION_ID);
@@ -763,7 +772,7 @@ public final class MeteorGameTests {
      * move it to go a different direction"): the hold slows a great one, pays its drain, steers toward the aim no further
      * than its reach, flings, and lets go when the bar runs dry.
      */
-    @GameTest(template = "rewind_empty", timeoutTicks = 140, batch = "meteor.grip")
+    @GameTest(template = "rewind_empty", timeoutTicks = 240, batch = "meteor.grip")
     public static void aTelekineticHoldsItBackAndSteersWhereItLands(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), true, 1600, 0.8F);
         ServerPlayer mover = hero(helper, floor(helper, -6, 0).add(0, 1, 0), ModAbilities.TELEKINESIS_ID);
@@ -817,7 +826,7 @@ public final class MeteorGameTests {
     }
 
     /** A falling star hangs still under one hand, and Shift + Grip lets it go. */
-    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "meteor.grip_star")
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.grip_star")
     public static void oneHandHoldsAFallingStarStill(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.8F);
         ServerPlayer mover = hero(helper, floor(helper, -6, 0).add(0, 1, 0), ModAbilities.TELEKINESIS_ID);
@@ -964,7 +973,7 @@ public final class MeteorGameTests {
      * to use their ultimate on it"): Rising Sun jets up over it and axe-kicks it. It hangs still while the Super plays, the
      * kick takes its share past every cap and leaves it white-hot, and the caster comes home.
      */
-    @GameTest(template = "rewind_empty", timeoutTicks = 220, batch = "meteor.sunfall")
+    @GameTest(template = "rewind_empty", timeoutTicks = 320, batch = "meteor.sunfall")
     public static void risingSunJetsUpAndAxeKicksAGreatMeteor(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), true, 1600, 0.8F);
         ServerPlayer pyro = hero(helper, floor(helper, -6, 0).add(0, 1, 0), ModAbilities.PYROKINESIS_ID);
@@ -1013,7 +1022,7 @@ public final class MeteorGameTests {
     }
 
     /** A thrown Super breaks a falling star outright: Glacier Fall's lance of ice. */
-    @GameTest(template = "rewind_empty", timeoutTicks = 160, batch = "meteor.glacier")
+    @GameTest(template = "rewind_empty", timeoutTicks = 260, batch = "meteor.glacier")
     public static void glacierFallBreaksAFallingStar(GameTestHelper helper) {
         Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.8F);
         ServerPlayer cryo = hero(helper, floor(helper, -6, 0).add(0, 1, 0), ModAbilities.CRYOKINESIS_ID);

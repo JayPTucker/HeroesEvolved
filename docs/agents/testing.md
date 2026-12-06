@@ -115,7 +115,14 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   walking its task map then; once the map grows past its threshold it rehashes under the walk and the whole test server
   crashes (`NullPointerException ... "this.wrapped" is null` in `GameTestInfo.tickInternal`). Wait in a sequence
   instead (`helper.startSequence().thenWaitUntil(...)`, as `VillagerMeltdownGameTests.whenTicking` does): sequences
-  tick after the map, so scheduling from them is safe.
+  tick after the map, so scheduling from them is safe. `MeteorGameTests.awaitBody` waits the same way (it once gave up after 80 ticks
+  on a far chunk in the full suite; it now waits 180 and its tests have 100 more ticks).
+- **Reading a CI failure without signing in.** The Build workflow's "Report failed gameplay tests" step turns each failed
+  test and any server crash in `latest.log` into an annotation, and annotations are public:
+  `https://api.github.com/repos/JayPTucker/HeroesEvolved/check-runs/<job id>/annotations` (the job id is in
+  `.../actions/runs/<run id>/jobs`). `gh` is not installed here. CI's random rarities and test placement differ from
+  yours, so a test that passes every local run can fail every CI run: put the values that decide it in the message.
+  `SiegeGameTests.aFalteringRenegadeIsBroughtBack` keeps a per-tick trace for that reason.
   `thelastdayrunsfromapartmenttopod` failed four full runs in a row once another batch was added ("The guards, Noah and
   Claire are all placed: 8", "Rubble comes down...: 2") and passed alone every time; it is fixed. The guards' chunks and
   the stasis hall's, forced when the day starts, were still waking under the suite's load: the test now waits for all ten

@@ -226,6 +226,10 @@ public final class GiftedMob {
     }
 
     private void passives(int now, boolean dampened) {
+        // Nothing heals while it reels or while someone is reaching the person inside: a renegade set at a quarter of its
+        // health by nobody's blow counted as out of combat and healed past Mercy's line (30%) a minute into the reach,
+        // which then slipped away under the crouching player (it failed CI, December 2026).
+        if (staggered() || Mercy.reach(mob) > 0) return;
         // Regeneration heals as it fights (not while dampened); everyone else heals once the fight has been over a while
         // (or, for a renegade, once it has walked home), so leaving and coming back doesn't win a fight.
         if (!dampened && gift.power().equals(ModAbilities.REGENERATION_ID) && now % 30 == 0 && mob.getHealth() < mob.getMaxHealth()) {

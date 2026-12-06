@@ -94,3 +94,8 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
   row on `standingbesidethemsavesthem`, which passed alone 40 times and failed about one full run in four. The fix is
   a `LivingChangeTargetEvent` check (`Renegades.retarget`, from `GiftedMobs.target`): once a renegade is on a player,
   only its marked villager may take their place. Hold any target your code chooses the same way.
+- **A window a player earned must not heal shut.** Gifted mobs heal 1 every 10 ticks once out of combat, and a renegade
+  set low by nobody's blow (a test, a hazard) counts as out of combat: it healed past Mercy's 30% line a minute into the
+  reach and the reach slipped away under the crouching player (CI failed `afalteringrenegadeisbroughtback` on it).
+  `GiftedMob.passives` now heals nothing while it is staggered or anyone is reaching it (`Mercy.reach > 0`). Any new
+  window keyed to health needs the same guard.

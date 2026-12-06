@@ -79,7 +79,7 @@ produce a guardian leave the village at peace.
   village is saved, and whoever reached them is thanked as for killing it. While they change back nothing can hurt them.
 - **Only players can really hurt it.** A golem, a wolf pack, a lava pit or a fall chips at most 3 health a blow, so the
   village's own golem can't end it before help comes. A player's blows, shots and pets land in full.
-- **It stays near home.** With no one to fight it walks back to the bell, and out of a fight it heals.
+- **It stays near home.** With no one to fight it walks back to the bell, and out of a fight it heals. It never heals while it reels, or while someone is reaching the person inside.
 - **The end, three ways.** Kill it, or bring them back, and whoever is left is saved: the village thanks whoever did it
   and everyone near (Mastery and Hero of the Village; see [How a call ends](emergency-band.md#how-a-call-ends)), and its
   flare bursts all clear. If nobody is left, the village has fallen and the renegade stays there, waiting. After fifteen
