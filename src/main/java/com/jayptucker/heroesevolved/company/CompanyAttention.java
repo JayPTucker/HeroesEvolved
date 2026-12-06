@@ -82,6 +82,38 @@ public final class CompanyAttention extends SavedData {
     }
 
     private final Map<UUID, File> files = new HashMap<>();
+    /**
+     * Helixite the Company dug out of craters and carried off ({@link Salvage}): each makes its next raid one agent
+     * stronger ({@link #spendHelixite}). Never more than {@link #MOST_HELIXITE} in hand.
+     */
+    private int helixite;
+    public static final int MOST_HELIXITE = 2;
+
+    /** The Company carried off another meteorite. */
+    public static void salvaged(MinecraftServer server) {
+        CompanyAttention data = get(server);
+        data.helixite = Math.min(MOST_HELIXITE, data.helixite + 1);
+        data.setDirty();
+    }
+
+    /** How much salvaged Helixite the Company holds. */
+    public static int helixite(MinecraftServer server) { return get(server).helixite; }
+
+    /** One salvaged meteorite put to use (a raid one agent stronger): true if it had one. */
+    public static boolean spendHelixite(MinecraftServer server) {
+        CompanyAttention data = get(server);
+        if (data.helixite <= 0) return false;
+        data.helixite--;
+        data.setDirty();
+        return true;
+    }
+
+    /** Forgets salvaged Helixite (admin, tests). */
+    public static void clearHelixite(MinecraftServer server) {
+        CompanyAttention data = get(server);
+        data.helixite = 0;
+        data.setDirty();
+    }
 
     public static CompanyAttention get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(CompanyAttention::new, CompanyAttention::load), NAME);
@@ -313,6 +345,7 @@ public final class CompanyAttention extends SavedData {
             list.add(t);
         });
         tag.put("files", list);
+        tag.putInt("helixite", helixite);
         return tag;
     }
 
@@ -329,6 +362,7 @@ public final class CompanyAttention extends SavedData {
             f.told = band(f.attention).ordinal();
             data.files.put(t.getUUID("id"), f);
         }
+        data.helixite = tag.getInt("helixite");
         return data;
     }
 }

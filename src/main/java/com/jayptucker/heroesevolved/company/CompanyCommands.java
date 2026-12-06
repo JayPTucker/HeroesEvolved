@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /heroesevolved company attention [player] [value]}, {@code company investigate|convoy|raid [player]},
- * {@code company calm}.
+ * {@code company salvage [hurry]}, {@code company camp [hurry]}, {@code company calm}.
  */
 public final class CompanyCommands {
     private CompanyCommands() {}
@@ -35,6 +35,24 @@ public final class CompanyCommands {
                 .then(operation("investigate"))
                 .then(operation("convoy"))
                 .then(operation("raid"))
+                .then(Commands.literal("salvage")
+                        .executes(c -> say(c, salvageFor(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("hurry").executes(c -> {
+                            int n = 0;
+                            for (Salvage s : Salvage.all()) { s.hurry(); n++; }
+                            int k = n;
+                            c.getSource().sendSuccess(() -> Component.literal(k + " recovery team(s) hurried to their next step."), true);
+                            return n;
+                        })))
+                .then(Commands.literal("camp")
+                        .executes(c -> say(c, campFor(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("hurry").executes(c -> {
+                            int n = 0;
+                            for (Camp camp : Camp.all()) { camp.age(Math.max(0, camp.left() - 200)); n++; }
+                            int k = n;
+                            c.getSource().sendSuccess(() -> Component.literal(k + " camp(s) will strike in ten seconds."), true);
+                            return n;
+                        })))
                 .then(Commands.literal("taken")
                         .executes(c -> taken(c))
                         .then(Commands.literal("bring").executes(c -> bringTaken(c, c.getSource().getPlayerOrException())))
@@ -75,6 +93,51 @@ public final class CompanyCommands {
         String line = bringTakenFor(p);
         c.getSource().sendSuccess(() -> Component.literal(line), true);
         return 1;
+    }
+
+    private static int say(CommandContext<CommandSourceStack> c, String line) {
+        c.getSource().sendSuccess(() -> Component.literal(line), true);
+        return 1;
+    }
+
+    /** Where {@code p} is looking, {@code distance} blocks off, on the ground. */
+    private static Vec3 ahead(ServerPlayer p, double distance) {
+        Vec3 look = p.getLookAngle().multiply(1, 0, 1);
+        look = look.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : look.normalize();
+        return CompanyOps.ground(p.serverLevel(), p.getX() + look.x * distance, p.getZ() + look.z * distance, p.getY());
+    }
+
+    /**
+     * A recovery team comes now: for the crater of a team on its way within 256 blocks (the wait skipped), else for the
+     * ground ten blocks in front of {@code p}. Shared by the command and the operator menu.
+     */
+    public static String salvageFor(ServerPlayer p) {
+        var level = p.serverLevel();
+        Vec3 site = Salvage.skipWait(level, p.position(), 256);
+        boolean crater = site != null;
+        if (site == null) site = ahead(p, 10);
+        Salvage s = Salvage.start(level, site);
+        return s == null ? "No room for a recovery team there."
+                : "A Company recovery team is coming for " + (crater ? "the crater at " : "the ground at ")
+                + BlockPos.containing(site).toShortString() + ".";
+    }
+
+    /**
+     * A holding camp for the first person the Company took and isn't holding yet, pitched twenty blocks in front of
+     * {@code p}. Shared by the command and the operator menu.
+     */
+    public static String campFor(ServerPlayer p) {
+        var level = p.serverLevel();
+        Taken.Person person = null;
+        for (Taken.Person t : Taken.all(level))
+            if (Camp.all().stream().noneMatch(c -> c.person().id().equals(t.id()))) { person = t; break; }
+        if (person == null) return Taken.all(level).isEmpty()
+                ? "The Company has taken nobody to hold (a convoy or a home raid takes someone)."
+                : "Everyone the Company took is already held in a camp.";
+        BlockPos ground = BlockPos.containing(ahead(p, 20));
+        Camp camp = Camp.pitch(level, person, ground, p.position());
+        return camp == null ? "Couldn't pitch a camp there (not loaded, or no room)."
+                : "The Company pitched a holding camp for " + person.name() + " at " + ground.toShortString() + ".";
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> operation(String name) {

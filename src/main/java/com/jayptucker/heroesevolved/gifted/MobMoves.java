@@ -887,6 +887,10 @@ public final class MobMoves {
             return t instanceof Player || t instanceof AbstractGolem || t instanceof TamableAnimal pet && pet.isTame();
         }
         if (other != null) return other.evil();
+        // A good gift fights the Company's agents hunting it (a fugitive who stood and fought: travel/Fugitive).
+        if (t instanceof com.jayptucker.heroesevolved.company.CompanyAgentEntity a
+                && com.jayptucker.heroesevolved.company.CompanyOps.of(a) instanceof com.jayptucker.heroesevolved.company.Pursuit hunt
+                && hunt.after(g.mob)) return true;
         return t instanceof Enemy;
     }
 

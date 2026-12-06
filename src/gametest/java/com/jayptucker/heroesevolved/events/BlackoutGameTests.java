@@ -8,7 +8,9 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -87,11 +89,52 @@ public final class BlackoutGameTests {
         });
     }
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "events.blackout.wave")
+    /**
+     * Holds the chunks out to {@code r} of {@code middle} (those not held already). The dark rises only on entity-ticking
+     * ground: round a real player that is their simulation distance, round a test only its own chunks, so whether this
+     * passed once hung on where its neighbours stood.
+     */
+    private static java.util.List<net.minecraft.world.level.ChunkPos> hold(ServerLevel level, Vec3 middle, int r) {
+        var out = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        for (int cx = (Mth.floor(middle.x) - r) >> 4; cx <= (Mth.floor(middle.x) + r) >> 4; cx++)
+            for (int cz = (Mth.floor(middle.z) - r) >> 4; cz <= (Mth.floor(middle.z) + r) >> 4; cz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(cx, cz);
+                if (level.getForcedChunks().contains(chunk.toLong())) continue;
+                level.setChunkForced(cx, cz, true);
+                out.add(chunk);
+            }
+        return out;
+    }
+
+    private static boolean ticking(ServerLevel level, Vec3 middle, int r) {
+        for (int cx = (Mth.floor(middle.x) - r) >> 4; cx <= (Mth.floor(middle.x) + r) >> 4; cx++)
+            for (int cz = (Mth.floor(middle.z) - r) >> 4; cz <= (Mth.floor(middle.z) + r) >> 4; cz++)
+                if (!level.isPositionEntityTicking(new net.minecraft.world.level.ChunkPos(cx, cz).getMiddleBlockPosition(Mth.floor(middle.y))))
+                    return false;
+        return true;
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "events.blackout.wave")
     public static void aWaveComesOnlyForThoseOutUnderTheSky(GameTestHelper h) {
         var level = h.getLevel();
         ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 5, 5)));
         Vec3 middle = p.position();
+        int reach = BlackoutGeometry.FAR + 1;
+        var held = hold(level, middle, reach);
+        int[] waited = {0};
+        boolean[] done = {false};
+        h.onEachTick(() -> {
+            if (done[0] || !ticking(level, middle, reach) && ++waited[0] < 60) return;
+            done[0] = true;
+            try {
+                wave(h, level, p, middle);
+            } finally {
+                for (var chunk : held) level.setChunkForced(chunk.x, chunk.z, false);
+            }
+        });
+    }
+
+    private static void wave(GameTestHelper h, ServerLevel level, ServerPlayer p, Vec3 middle) {
         try {
             h.assertTrue(Blackout.perWave(Difficulty.PEACEFUL, 5) == 0 && Blackout.perWave(Difficulty.EASY, 0) == 1
                     && Blackout.perWave(Difficulty.NORMAL, 0) == 2 && Blackout.perWave(Difficulty.HARD, 0) == 3

@@ -1,0 +1,9 @@
+{
+  "type": "heroesevolved:isaac_paintings",
+  "conditions": [],
+  "chances": {
+    "heroesevolved:chests/isaac_studio": 1.0,
+    "heroesevolved:chests/bennet_house": 0.5,
+    "heroesevolved:chests/ruins_house": 0.35
+  }
+}

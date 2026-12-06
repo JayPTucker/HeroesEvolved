@@ -261,6 +261,18 @@ public final class BandChatter {
                     if (v != null && raid.stage() != Raid.Stage.WARNING)
                         add(all, v, "Lights and gunfire out at " + raid.subject().getName().getString() + "'s place. Stay indoors.", 5);
                 }
+                case com.jayptucker.heroesevolved.company.Camp camp -> {
+                    VillageMemory.Village v = nearest(standing, camp.center());
+                    if (v != null && camp.prisoner() != null)
+                        add(all, v, "Floodlights out " + com.jayptucker.heroesevolved.company.Camp.direction(
+                                net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), net.minecraft.world.phys.Vec3.atCenterOf(camp.center()))
+                                + " of here, past the fields. They say the Company's holding " + camp.person().first() + " out there.", 5);
+                }
+                case com.jayptucker.heroesevolved.company.Salvage dig -> {
+                    VillageMemory.Village v = nearest(standing, BlockPos.containing(dig.site()));
+                    if (v != null) add(all, v, "Men in suits digging where that rock came down, " + com.jayptucker.heroesevolved.company.Camp.direction(
+                            net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), dig.site()) + " of here. Anyone near?", 5);
+                }
                 default -> { }
             }
         }

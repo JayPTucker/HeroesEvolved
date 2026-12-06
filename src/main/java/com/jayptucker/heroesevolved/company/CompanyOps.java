@@ -49,7 +49,8 @@ import java.util.UUID;
 public final class CompanyOps {
     public static final String AGENT_TAG = HeroesEvolved.MOD_ID + "_company_errand";
     public static final String PRISONER_TAG = HeroesEvolved.MOD_ID + "_company_prisoner";
-    public enum Kind { NONE, INVESTIGATION, CONVOY, RAID, PURSUIT }
+    /** {@link #SALVAGE} and {@link #CAMP} belong to a place, not to a player: their {@code subject} is null. */
+    public enum Kind { NONE, INVESTIGATION, CONVOY, RAID, PURSUIT, SALVAGE, CAMP }
     /** An investigator arrives this long after the move that brought him. */
     public static final int INVESTIGATOR_DELAY = 1200;
     /** The rest after an operation before the next one. */
@@ -94,7 +95,17 @@ public final class CompanyOps {
         }
 
         public abstract Kind kind();
+        /** Whom it is about, or null for an operation that belongs to a place (a crater, a camp). */
         public ServerPlayer subject() { return subject; }
+
+        /** Whether {@code e} is someone it holds or carries off (a camp's prisoner): it counts as one of its people. */
+        boolean holds(Entity e) { return false; }
+
+        /** The people it holds besides its agents, released from {@link #LIVE} when it is forgotten. */
+        List<Entity> held() { return List.of(); }
+
+        /** {@code p} hurt {@code agent}, one of its own. */
+        void hurtBy(ServerPlayer p, CompanyAgentEntity agent) {}
         public List<CompanyAgentEntity> agents() { return List.copyOf(agents); }
         public boolean over() { return over; }
         public int age() { return age; }
@@ -149,6 +160,7 @@ public final class CompanyOps {
             // Its drones fly home.
             for (CompanyDrone d : drones()) d.recall();
             VillageTickets.releaseAll(key());
+            if (subject == null) return;
             CompanyAttention.File f = CompanyAttention.file(subject);
             f.nextOp = Math.max(f.nextOp, level.getServer().overworld().getGameTime() + rest);
             CompanyAttention.get(level.getServer()).setDirty();
@@ -181,14 +193,14 @@ public final class CompanyOps {
         }
 
         /** Whether the subject is gone (logged out, or a test's player removed). */
-        boolean subjectGone() { return subject.isRemoved() && (subject.hasDisconnected() || subject.level() != level || !subject.isAlive()); }
+        boolean subjectGone() { return subject != null && subject.isRemoved() && (subject.hasDisconnected() || subject.level() != level || !subject.isAlive()); }
 
         /** A line in chat to everyone within {@code reach} of {@code at}, and always to the subject. */
         void tell(Vec3 at, double reach, String line) {
             Component c = Component.literal(line).withStyle(ChatFormatting.DARK_AQUA);
             for (ServerPlayer p : level.players())
                 if (p != subject && p.distanceToSqr(at) <= reach * reach) p.sendSystemMessage(c);
-            subject.sendSystemMessage(c);
+            if (subject != null) subject.sendSystemMessage(c);
         }
 
         /** An agent's words, over his head and in chat to everyone within {@code reach}. */
@@ -214,15 +226,15 @@ public final class CompanyOps {
 
     static void add(Op op) {
         OPS.add(op);
-        CompanyAttention.sync(op.subject);
-        HeroesEvolved.LOGGER.info("Company {} for {}", op.kind(), op.subject.getName().getString());
+        if (op.subject != null) CompanyAttention.sync(op.subject);
+        HeroesEvolved.LOGGER.info("Company {} for {}", op.kind(), who(op));
     }
 
     public static List<Op> all() { return List.copyOf(OPS); }
 
     /** {@code p}'s operation under way, or null. */
     public static Op current(ServerPlayer p) {
-        for (Op op : OPS) if (!op.over && op.subject.getUUID().equals(p.getUUID())) return op;
+        for (Op op : OPS) if (!op.over && op.subject != null && op.subject.getUUID().equals(p.getUUID())) return op;
         return null;
     }
 
@@ -237,6 +249,7 @@ public final class CompanyOps {
             if (op.over) continue;
             if (entity instanceof CompanyAgentEntity a && op.agents.contains(a)) return op;
             if (op instanceof Convoy c && c.prisoner == entity) return op;
+            if (op.holds(entity)) return op;
         }
         return null;
     }
@@ -383,7 +396,7 @@ public final class CompanyOps {
             if (op.subjectGone()) { op.callOff(); forget(op); continue; }
             if (op.lostTrack()) {
                 // Its tickets hold its place loaded, so this is rare: an agent pushed out of it, or a restart's edge.
-                HeroesEvolved.LOGGER.info("Company {} for {} lost track of its people; called off", op.kind(), op.subject.getName().getString());
+                HeroesEvolved.LOGGER.info("Company {} for {} lost track of its people; called off", op.kind(), who(op));
                 op.callOff();
                 forget(op);
                 continue;
@@ -415,12 +428,17 @@ public final class CompanyOps {
         OPS.remove(op);
         for (CompanyAgentEntity a : op.agents) LIVE.remove(a.getUUID());
         if (op instanceof Convoy c && c.prisoner != null) LIVE.remove(c.prisoner.getUUID());
-        CompanyAttention.sync(op.subject);
+        for (Entity e : op.held()) LIVE.remove(e.getUUID());
+        if (op.subject != null) CompanyAttention.sync(op.subject);
     }
+
+    /** Whom {@code op} is about, for the log: its subject's name, or "the place" for a crater or a camp. */
+    private static String who(Op op) { return op.subject != null ? op.subject.getName().getString() : "the place"; }
 
     /** Calls every operation off (admin). Returns how many. */
     public static int callOffAll() {
-        int n = 0;
+        // Camps waiting to be pitched and recovery teams on their way; the standing ones are called off with the rest.
+        int n = Salvage.clear() + Camp.clear();
         for (Op op : List.copyOf(OPS)) {
             if (op.over) continue;
             op.callOff();
@@ -442,6 +460,8 @@ public final class CompanyOps {
         Entity e = event.getEntity();
         if (e.level().isClientSide() || LIVE.contains(e.getUUID())) return;
         if (e instanceof CompanyAgentEntity && e.getTags().contains(AGENT_TAG)) event.setCanceled(true);
+        // A camp's prisoner loaded from a save (a restart): the camp is gone, and they are still the Company's (Taken).
+        else if (e instanceof Villager && e.getTags().contains(Camp.PRISONER)) event.setCanceled(true);
         else if (e instanceof Villager && e.getTags().contains(PRISONER_TAG)) e.removeTag(PRISONER_TAG);
     }
 
@@ -499,8 +519,10 @@ public final class CompanyOps {
     @SubscribeEvent
     public static void hurt(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof CompanyAgentEntity a) || !(event.getSource().getEntity() instanceof ServerPlayer p)) return;
-        if (of(a) instanceof Convoy c) c.hurt(p, a);
-        else if (of(a) instanceof Pursuit u) u.hurt(p);
+        Op op = of(a);
+        if (op instanceof Convoy c) c.hurt(p, a);
+        else if (op instanceof Pursuit u) u.hurt(p);
+        else if (op != null) op.hurtBy(p, a);
     }
 
     @SubscribeEvent

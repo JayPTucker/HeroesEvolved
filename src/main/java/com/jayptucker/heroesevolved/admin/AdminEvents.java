@@ -96,8 +96,23 @@ public final class AdminEvents {
                 + com.jayptucker.heroesevolved.company.Taken.assets().size() + " back as its assets (Bring the taken sends the first now). "
                 + "Cancel recalls agents and drones, releases prisoners and clears queued operations; the taken stay taken"
                 + " (/heroesevolved company taken release frees them).",
-                !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target), player,
-                "Investigate", "Convoy", "Home raid", "Bring the taken"));
+                !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target)
+                        || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
+                        || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
+                "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp"));
+        out.add(entry("travellers", "Travellers on the road", false, near + " / cancel: every party on the server",
+                com.jayptucker.heroesevolved.travel.Travellers.describe()
+                        + " Each start sets a party on a road near the player, headed for the nearest village (refugees and a"
+                        + " fugitive prefer a haven). Cancel sends every party on its way.",
+                !com.jayptucker.heroesevolved.travel.Travellers.all().isEmpty(), player,
+                "Pedlar", "Healer", "Caravan", "Refugees", "Fugitive"));
+        out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
+                com.jayptucker.heroesevolved.foretold.ForetoldCommands.status(server)
+                        + " Paint gives the player a canvas of something tomorrow in view of where they stand; Due now makes"
+                        + " every waiting one due this hour (someone must still be within 128 blocks). Cancel forgets them all:"
+                        + " their canvases never come true.",
+                com.jayptucker.heroesevolved.foretold.ForetoldCommands.waiting(server) > 0, player,
+                "Paint a meteor", "Paint a fugitive", "Paint trouble", "Due now"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();
         out.add(entry("ultimate", "Class Supers", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: this player (no selection: every Super playing)",
@@ -239,7 +254,19 @@ public final class AdminEvents {
             }
             case "clouds" -> com.jayptucker.heroesevolved.sky.CloudHoleCommands.tear(target.serverLevel(), target.position(), variant);
             case "raid" -> startRaid(target);
+            case "travellers" -> {
+                var kind = com.jayptucker.heroesevolved.travel.Party.Kind.values()[variant];
+                var party = com.jayptucker.heroesevolved.travel.Travellers.start(target, kind);
+                yield party == null ? "No village within 256 blocks to head for, or no open road near this player."
+                        : "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " party is on the road to the village at "
+                        + party.bell().toShortString() + ".";
+            }
+            case "foretold" -> variant == 3 ? com.jayptucker.heroesevolved.foretold.ForetoldCommands.dueNow(server)
+                    : com.jayptucker.heroesevolved.foretold.ForetoldCommands.paintFor(target,
+                    com.jayptucker.heroesevolved.foretold.Foretold.Kind.values()[variant], 1);
             case "company" -> variant == 3 ? CompanyCommands.bringTakenFor(target)
+                    : variant == 4 ? CompanyCommands.salvageFor(target)
+                    : variant == 5 ? CompanyCommands.campFor(target)
                     : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid"}[variant], target) != null
                     ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
                     : "Company start refused: already busy, or no loaded village/prisoner available.";
@@ -308,7 +335,10 @@ public final class AdminEvents {
             case "starfall" -> { Starfall.force(server, false); Meteors.cancelAll(); VillageIncidents.cancel(Kind.METEOR); yield "Cancelled Starfall and all falling / queued meteors."; }
             case "meteors" -> "Cancelled " + (VillageIncidents.cancel(Kind.METEOR) + Meteors.cancelAll()) + " meteor(s) / queued starts. The shower schedule is unchanged.";
             case "clouds" -> "Filled every hole in the clouds for " + com.jayptucker.heroesevolved.sky.CloudHoles.clear(server) + " player(s).";
-            case "company" -> "Called off " + CompanyOps.callOffAll() + " Company operation(s) and cleared queued operations.";
+            case "company" -> "Called off " + CompanyOps.callOffAll() + " Company operation(s), camps and recovery teams, and cleared queued operations.";
+            case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
+            case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())
+                    + " painting(s) still waiting; their canvases will never come true.";
             case "ultimate" -> target != null ? com.jayptucker.heroesevolved.combat.UltimateCommands.stop(target)
                     : "Stopped " + com.jayptucker.heroesevolved.combat.UltimateCommands.stopAll() + " Ultimate(s); held foes were let go.";
             case "raid" -> {
@@ -389,7 +419,8 @@ public final class AdminEvents {
                 "Queued village incidents: " + VillageIncidents.pending(),
                 "Meltdowns: " + VillagerMeltdown.all().size() + " | overloads: " + Overloads.all().size(),
                 "Sieges: " + Renegades.all().size() + " | turning: " + Renegades.turningCount() + " | meteors: " + Meteors.all().size(),
-                "Company operations: " + CompanyOps.all().size(),
+                "Company operations: " + CompanyOps.all().size() + " | travellers: " + com.jayptucker.heroesevolved.travel.Travellers.all().size()
+                        + " | paintings waiting: " + com.jayptucker.heroesevolved.foretold.ForetoldCommands.waiting(server),
                 "Radio: " + (EmergencyBand.onAir() ? "connected" : "subtitle fallback") + " | distress calls: " + EmergencyBand.calls(),
                 "Last Day: " + PrologueService.phase() + " | Collection: " + (CollectionArena.open() ? "open" : "closed"),
                 "Coats: " + com.jayptucker.heroesevolved.conjure.Imbue.count() + " | conjured armour: " + com.jayptucker.heroesevolved.conjure.ConjuredArmor.count()

@@ -887,3 +887,54 @@ What the player sees: [gifted-mobs.md](../gifted-mobs.md) (the Mark, bringing th
   totality's waves until the light is back); gifts (Mark now = `Renegades.hurry`, Bring back = `Mercy.bringBack`; cancel
   also `CallAnswers.clear`); company (taken count, Bring the taken). Commands: `/heroesevolved eclipse blackout [stop]`,
   `/heroesevolved company taken [bring|release]`.
+
+## Reusable patterns from events in the wild (December 2026)
+
+The salvage race (`company/Salvage`), holding camps (`company/Camp`), the fugitive (`travel/Fugitive`) and Isaac's
+paintings (`foretold/`). What the player sees: [company-notices.md](../company-notices.md) ("Where the taken are held",
+"The salvage race"), [travellers.md](../travellers.md) ("A fugitive"), [isaacs-paintings.md](../isaacs-paintings.md).
+
+- **An operation of a place has no subject.** `CompanyOps.Op.subject` may be null (a crater, a camp): it then takes no
+  player's one-operation slot, `finish` sets nobody's next operation, `subjectGone` is false, and the log says `who(op)`.
+  `stops(agent, p)` decides who it fights (a salvage team: anyone within `GUARDING` of the crater while they dig; a
+  camp: whoever fought it, or was seen inside). `hurtBy(p, agent)` and `holds(entity)` are the hooks for "someone hit one
+  of mine" and "this villager is my prisoner" (`CompanyOps.joined` turns away a `Camp.PRISONER` loaded without its camp).
+- **Scenery that must go away is `TemporaryBlocks`.** The camp's fence, lights, canopy and cell are placed with
+  `TemporaryBlocks.place(level, pos, state, duration, null)`; each remembers what was there, comes back at expiry, at
+  `restore`, across a restart (chunk attachment) and at server stop. Never `setBlock` scenery an event must take down.
+- **A world event that happens far from its cause skips game tests.** A camp 96 to 160 blocks off, or a recovery team
+  for a test's meteor, lands in another test's arena. `Camp.taken` and `Salvage.landed` return on a `GameTestServer`
+  (as `Growth` does); tests call `Camp.pitch` and `Salvage.start` directly, where they choose the spot.
+- **Who helped them is spared.** A pursuit that a player cooperated with (`Pursuit.cooperated`) never targets them; one
+  that is `hold`ing (questioning) targets only who fought; a hidden fugitive (`Pursuit.HIDING`) is skipped by every
+  agent; one who fights back (`Pursuit.RESISTS`) is fought down to `WORN` health before being taken. `MobMoves.foe`
+  makes a good gift a foe of exactly the agents whose pursuit is `after` it, so a guardian fugitive fights back.
+- **A party sets its own pace** (`Party.pace()`; the fugitive runs at `Fugitive.RUN`, stops for the dialogue and while
+  hiding). A choice made in a dialogue is one method (`Fugitive.choose`) that tests call through `decide`, so a test
+  never needs the dialogue screen; `Dialogue.start`'s `onEnd` makes walking away a choice too.
+- **Start a conversation within its reach.** `Dialogue` leaves anyone more than `Dialogue.REACH` (10) from the
+  speaker, so a talk begun at a party's `TOLD` (24) shut the box at once and its `onEnd` sent the fugitive running.
+  Met far off, they call out and run up first (`Fugitive.approach`, asking within `ASK`); copy it for anyone who
+  starts a talk on sight. Test from across the room (`metFromFurtherThanTalkReachesTheyRunUpToYouToAsk`).
+- **Light is drawn in the glow pass only.** A set piece's art runs in every `Canvas` pass; the camp's floodlight
+  cones, drawn in the solid pass too, were opaque cream posts. Return unless `c.glow()` (as the drone's
+  searchlight does), and fade a beam to nothing at its far end with its end circle square to it (`CompanyArt.beam`).
+- **Search for footing from the floor under a roof.** `CompanyOps.ground` looks from two blocks up, so under the
+  camp's canopy it found the roof and a guard stood on it; `Camp` asks from `y - 2` for the guards and their corners.
+- **A painting is a locked map.** `Painting.make` creates map data with `MapItem.create`, locks it (`data.locked()`, so
+  `MapItem.inventoryTick` never redraws it), writes 128 by 128 colours raycast from the real terrain (`Land` reads
+  loaded heightmaps and `MapColor`s, and a coarse generator height where nothing is loaded), and tags the stack with
+  `CUSTOM_DATA` (`Painting.TAG`: id, kind, day, hours) that the server (`Foretold.carries`) and the tooltip
+  (`client/PaintingTooltips`) both read. A map colour byte is `MapColor.id * 4 + brightness`.
+- **Loot for our own chests is a global loot modifier keyed by table.** `IsaacLoot` (registered on
+  `GLOBAL_LOOT_MODIFIER_SERIALIZERS`, listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`) reads a map
+  of table id to chance and makes the item from the chest's `ORIGIN` when it is first filled, so the painting shows the
+  land round that chest. The ruins' loot tables themselves stay as the generator wrote them.
+- **A foretold event waits for a witness.** `Foretold.tick` fires only on its day (or up to `LAPSE_DAYS` after), in its
+  hours, with a player within `WITNESS` and the spot entity-ticking; then it calls the event's own start
+  (`Meteors.greatAt`, `Travellers.start`, `VillageIncidents.requestAt`), never a copy of it. Tests `hurry` their own
+  prophecy and `forget` it after (the list is saved data shared by every test running).
+- **Admin rows:** company (Salvage team = `CompanyCommands.salvageFor`, Holding camp = `campFor`; cancel also clears
+  camps and teams waiting, through `CompanyOps.callOffAll`), travellers (one button per kind, cancel =
+  `Travellers.clearAll`), foretold (Paint a meteor/fugitive/trouble, Due now; cancel = `Foretold.clear`). Commands:
+  `/heroesevolved company salvage|camp [hurry]`, `/heroesevolved travel fugitive`, `/heroesevolved foretell ...`.

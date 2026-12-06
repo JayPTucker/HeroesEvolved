@@ -29,8 +29,21 @@ public final class Pursuit extends CompanyOps.Op {
     /** An agent who has taken one needs this long before he can take another. */
     public static final int TAKE_EVERY = 60;
 
+    /** On someone hiding from the agents (a fugitive in the long grass): they walk past. */
+    public static final String HIDING = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID + "_hiding";
+    /** On someone who fights back (a fugitive whose gift woke): the agents bring them down first, and take them worn out. */
+    public static final String RESISTS = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID + "_resists";
+    /** Someone who fights back is taken once worn down to this share of their health. */
+    public static final float WORN = 0.4F;
+
     final List<Villager> family;
-    final Set<UUID> fought = new HashSet<>(), caughtWith = new HashSet<>();
+    /** What the band of them is called in what players are told ("The family"). */
+    String called = "The family";
+    /** Held where they stand (questioning someone); and when to give up the hunt, or -1. */
+    boolean held;
+    int giveUpAt = -1;
+    String giveUpLine;
+    final Set<UUID> fought = new HashSet<>(), caughtWith = new HashSet<>(), cooperating = new HashSet<>();
     final java.util.Map<CompanyAgentEntity, Integer> nextTake = new java.util.HashMap<>();
     int taken;
 
@@ -51,6 +64,36 @@ public final class Pursuit extends CompanyOps.Op {
         this.home = bell;
         this.village = village;
         return this;
+    }
+
+    /** What they are called in what players are told: "The family", or a fugitive's name. */
+    public Pursuit called(String who) {
+        this.called = who;
+        return this;
+    }
+
+    /** Whether it is after {@code e}. */
+    public boolean after(net.minecraft.world.entity.Entity e) { return family.contains(e); }
+
+    /** Holds the agents where they stand (while one questions someone), or lets them go on. */
+    public void hold(boolean on) { this.held = on; }
+
+    /** The lead agent, or null. */
+    public CompanyAgentEntity lead() {
+        List<CompanyAgentEntity> standing = standing();
+        return standing.isEmpty() ? null : standing.getFirst();
+    }
+
+    /** {@code p} handed them over: the agents leave them be, and they aren't "caught with" the one they gave up. */
+    public void cooperated(ServerPlayer p) {
+        cooperating.add(p.getUUID());
+        caughtWith.add(p.getUUID());
+    }
+
+    /** They give up the hunt {@code ticks} from now, the lead saying {@code line}, and walk away. */
+    public void giveUp(int ticks, String line) {
+        giveUpAt = age + ticks;
+        giveUpLine = line;
     }
 
     /** Two agents after {@code family}, coming from {@code from}; null if {@code subject} already has an operation. */
@@ -86,14 +129,29 @@ public final class Pursuit extends CompanyOps.Op {
         List<CompanyAgentEntity> standing = standing();
         if (standing.isEmpty()) { beaten(); return; }
         if (age % 20 == 0) keep(left.getFirst().blockPosition(), "road");
+        if (giveUpAt >= 0 && age >= giveUpAt) {
+            CompanyAgentEntity lead = lead();
+            if (lead != null && giveUpLine != null) speak(lead, giveUpLine, 32);
+            for (CompanyAgentEntity a : agents) CompanyOps.leave(a);
+            finish(CompanyOps.AFTER_INVESTIGATION);
+            return;
+        }
+        if (held) return;
         for (CompanyAgentEntity a : standing) {
             Villager nearest = null;
             for (Villager v : left) {
                 // An earlier agent in this same tick may already have taken someone from the snapshot.
-                if (!v.isAlive() || v.isRemoved()) continue;
+                if (!v.isAlive() || v.isRemoved() || v.getTags().contains(HIDING)) continue;
                 if (nearest == null || v.distanceToSqr(a) < nearest.distanceToSqr(a)) nearest = v;
             }
             if (nearest == null) continue;
+            // Someone fighting back is brought down first, and taken worn out.
+            boolean resists = nearest.getTags().contains(RESISTS) && nearest.getHealth() > nearest.getMaxHealth() * WORN;
+            if (resists) {
+                if (a.getTarget() == null) a.setTarget(nearest);
+                continue;
+            }
+            if (a.getTarget() == nearest) a.setTarget(null);
             if (a.distanceTo(nearest) <= TAKE && age >= nextTake.getOrDefault(a, 0)) { take(a, nearest); continue; }
             if (a.getTarget() == null && age % 10 == 0) a.walkTo(nearest.position(), 1.05);
         }
@@ -113,7 +171,7 @@ public final class Pursuit extends CompanyOps.Op {
             }
         // Taken with a gift, they'll be seen again, as one of the Company's own (Taken).
         ResourceLocation gift = com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v);
-        if (gift != null && home != null) Taken.add(level, v, gift, home, village);
+        if (gift != null && home != null) Camp.taken(level, Taken.add(level, v, gift, home, village), v.position());
         com.jayptucker.heroesevolved.travel.Travellers.release(v, true);
     }
 
@@ -122,7 +180,7 @@ public final class Pursuit extends CompanyOps.Op {
         for (ServerPlayer p : level.players())
             if (fought.contains(p.getUUID())) CompanyAttention.raise(p, FOUGHT, null, "fought the Company for refugees");
         Villager any = left().isEmpty() ? null : left().getFirst();
-        tell(any != null ? any.position() : Vec3.atCenterOf(subject.blockPosition()), 48, "The agents are down. The family can go on.");
+        tell(any != null ? any.position() : Vec3.atCenterOf(subject.blockPosition()), 48, "The agents are down. " + called + " can go on.");
         finish(CompanyOps.AFTER_INVESTIGATION);
     }
 
@@ -138,8 +196,10 @@ public final class Pursuit extends CompanyOps.Op {
     public void cancel() { callOff(); }
 
     @Override boolean stops(CompanyAgentEntity agent, ServerPlayer p) {
-        if (p.isCreative() || p.isSpectator()) return false;
-        for (Villager v : left()) if (p.distanceToSqr(v) <= GUARDING * GUARDING) return true;
+        if (p.isCreative() || p.isSpectator() || cooperating.contains(p.getUUID())) return false;
+        // Standing still to question someone, they turn only on whoever fought them; nobody guards someone hidden.
+        if (held) return fought.contains(p.getUUID());
+        for (Villager v : left()) if (!v.getTags().contains(HIDING) && p.distanceToSqr(v) <= GUARDING * GUARDING) return true;
         return fought.contains(p.getUUID());
     }
 

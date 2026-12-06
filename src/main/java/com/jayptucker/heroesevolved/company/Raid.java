@@ -131,7 +131,10 @@ public final class Raid extends CompanyOps.Op {
         int extra = 0;
         for (ServerPlayer p : level.players())
             if (p != subject && !p.isCreative() && !p.isSpectator() && p.distanceToSqr(h) <= REACH * REACH) extra++;
-        int count = Math.min(MOST_GUARDS, GUARDS + extra);
+        // Helixite the Company dug out of a crater (Salvage) makes it one agent stronger.
+        boolean armed = CompanyAttention.spendHelixite(level.getServer());
+        int count = Math.min(MOST_GUARDS, GUARDS + extra + (armed ? 1 : 0));
+        if (armed) tell(Vec3.atCenterOf(home), 64, "One more of them than you'd expect, his gun glowing faintly blue: the Company has put a crater's Helixite to use.");
         Vec3 toward = h.subtract(from).multiply(1, 0, 1).normalize(), side = new Vec3(-toward.z, 0, toward.x);
         // The Suppressor a step ahead, the rest in a line abreast.
         Vec3 point = CompanyOps.ground(level, from.x + toward.x * 2, from.z + toward.z * 2, from.y);

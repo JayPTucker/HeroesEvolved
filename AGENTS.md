@@ -45,7 +45,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Scattered Overworld ruins (burnt/collapsed houses, Bennet house, Isaac's studio), their rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins". Edit `tools/generate-scattered-ruins.py`, regenerate and re-export all four NBT templates; keep loot and painting markers. Rarity lives in `worldgen/structure_set/ruins.json` and `story_ruins.json`; structures use `OCEAN_FLOOR_WG` and `RuinsWaterProcessor` for flooded rooms and floating salvage |
 | Anything worn (armor, suits, helmets, costumes) | **the armor skill**: [.claude/skills/minecraft-armor/SKILL.md](.claude/skills/minecraft-armor/SKILL.md) |
 | The Last Day, Odessa, the bunker, story actors, scripted scenes | [story-and-scenes.md](docs/agents/story-and-scenes.md) |
-| Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids), the living radio, gifted villagers' work and favours, power traces, travellers on the road, villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone) | [village-events.md](docs/agents/village-events.md) |
+| Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids, camps, salvage), Isaac's paintings, the living radio, gifted villagers' work and favours, power traces, travellers on the road, villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone) | [village-events.md](docs/agents/village-events.md) |
 | Holes in the clouds (flyers, shots, blasts, storms), Simple Clouds or Project Atmosphere | [sky.md](docs/agents/sky.md) |
 | Coats on held tools (Frost/Flame/Charged/Stone Edge), conjured armour (Rime/Bedrock Mail), loadout gifts | [conjuring.md](docs/agents/conjuring.md) |
 | TaCZ guns, Forge Energy machines, the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md) |
@@ -96,7 +96,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [emergency-band.md](docs/emergency-band.md), [overloads.md](docs/overloads.md), [meteor-shower.md](docs/meteor-shower.md),
 [lasting-consequences.md](docs/lasting-consequences.md), [company-notices.md](docs/company-notices.md),
 [living-radio.md](docs/living-radio.md), [gifted-villagers.md](docs/gifted-villagers.md), [power-traces.md](docs/power-traces.md),
-[travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md),
+[travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/isaacs-paintings.md),
 [the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
 [the-past.md](docs/the-past.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md).

@@ -48,6 +48,20 @@ public final class Travellers {
 
     public static List<Party> all() { return List.copyOf(PARTIES); }
 
+    /** For the admin status: how many parties are out, of what kinds, and how a fugitive's day is going. */
+    public static String describe() {
+        List<Party> live = PARTIES.stream().filter(p -> p.stage != Party.Stage.OVER).toList();
+        if (live.isEmpty()) return "Nobody on the road.";
+        StringBuilder b = new StringBuilder(live.size() + " party(ies) out:");
+        for (Party p : live) {
+            b.append(' ').append(p.kind().name().toLowerCase(java.util.Locale.ROOT)).append(" (").append(p.stage.name().toLowerCase(java.util.Locale.ROOT));
+            if (p instanceof Fugitive f) b.append(", ").append(f.name()).append(", ").append(f.choice().name().toLowerCase(java.util.Locale.ROOT))
+                    .append(f.pursuit() != null && !f.pursuit().over() ? ", pursued" : "");
+            b.append(')');
+        }
+        return b.append('.').toString();
+    }
+
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
@@ -69,7 +83,8 @@ public final class Travellers {
             if (busy(group) || level.random.nextDouble() >= HeroesEvolvedConfig.COMMON.travellerChance.get()) continue;
             ServerPlayer p = group.get(level.random.nextInt(group.size()));
             double roll = level.random.nextDouble();
-            Party.Kind kind = roll < 0.35 ? Party.Kind.PEDLAR : roll < 0.60 ? Party.Kind.HEALER : roll < 0.85 ? Party.Kind.CARAVAN : Party.Kind.REFUGEES;
+            Party.Kind kind = roll < 0.32 ? Party.Kind.PEDLAR : roll < 0.55 ? Party.Kind.HEALER : roll < 0.77 ? Party.Kind.CARAVAN
+                    : roll < 0.90 ? Party.Kind.REFUGEES : Party.Kind.FUGITIVE;
             start(p, kind);
         }
     }
@@ -86,7 +101,7 @@ public final class Travellers {
         ServerLevel level = p.serverLevel();
         if (level != level.getServer().overworld()) return null;
         // Refugees make for a haven if there is one; anyone else for the nearest village.
-        BlockPos bell = kind == Party.Kind.REFUGEES ? Growth.haven(level, p.blockPosition(), DESTINATION) : null;
+        BlockPos bell = kind == Party.Kind.REFUGEES || kind == Party.Kind.FUGITIVE ? Growth.haven(level, p.blockPosition(), DESTINATION) : null;
         if (bell == null) bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), p.blockPosition(), DESTINATION,
                 PoiManager.Occupancy.ANY).orElse(null);
         if (bell == null) return null;
@@ -102,6 +117,7 @@ public final class Travellers {
             case HEALER -> Healer.start(level, at, bell);
             case CARAVAN -> Caravan.start(level, at, bell);
             case REFUGEES -> Refugees.start(level, at, bell);
+            case FUGITIVE -> Fugitive.start(level, at, bell);
         };
         if (party == null) return null;
         PARTIES.add(party);

@@ -39,11 +39,13 @@ public final class HeroesEvolvedCommands {
                         .then(com.jayptucker.heroesevolved.meteor.MeteorCommands.meteor())
                         .then(com.jayptucker.heroesevolved.sky.CloudHoleCommands.clouds())
                         .then(com.jayptucker.heroesevolved.company.CompanyCommands.company())
+                        .then(com.jayptucker.heroesevolved.foretold.ForetoldCommands.foretell())
                         .then(net.minecraft.commands.Commands.literal("travel")
                                 .then(travel("pedlar", com.jayptucker.heroesevolved.travel.Party.Kind.PEDLAR))
                                 .then(travel("healer", com.jayptucker.heroesevolved.travel.Party.Kind.HEALER))
                                 .then(travel("caravan", com.jayptucker.heroesevolved.travel.Party.Kind.CARAVAN))
                                 .then(travel("refugees", com.jayptucker.heroesevolved.travel.Party.Kind.REFUGEES))
+                                .then(travel("fugitive", com.jayptucker.heroesevolved.travel.Party.Kind.FUGITIVE))
                                 .then(net.minecraft.commands.Commands.literal("clear").executes(c -> {
                                     int n = com.jayptucker.heroesevolved.travel.Travellers.clearAll();
                                     c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(n + " party(ies) sent on their way."), true);

@@ -396,7 +396,8 @@ public final class Convoy extends CompanyOps.Op {
         for (CompanyAgentEntity a : agents) CompanyOps.leave(a);
         release();
         // They aren't gone: the Company will bring them back as one of its own (Taken).
-        Taken.add(level, prisoner, power, bell, village);
+        // Held a day in a camp out in the wild first (Camp), then turned.
+        Camp.taken(level, Taken.add(level, prisoner, power, bell, village), prisoner.position());
         prisoner.discard();
         tell(center, 160, "The convoy is gone, and " + who + " with it. " + village + " won't forget.");
         int members = Villages.members(level, bell).size();

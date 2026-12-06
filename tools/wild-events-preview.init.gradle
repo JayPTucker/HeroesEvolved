@@ -1,0 +1,27 @@
+// The client photographs the events in the wild with uitest/WildEventsPreview: a Company holding camp by day, its cell, its
+// floodlights at night; a salvage team coming to a crater, digging and carrying the meteorite off; a fugitive asking
+// what to do and the agents behind them; two of Isaac.s canvases on a wall, into build/wild-events-preview/screenshots/.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('wildEventsPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/wild-events-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.wild', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('wildEventsPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

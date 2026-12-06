@@ -79,6 +79,7 @@ final class PieceArt {
             case BLACKOUT_RISE, BLACKOUT_SINK, BLACKOUT_SURGE -> BlackoutArt.draw(c, a, t);
             case OVERLOAD_EMBER, OVERLOAD_FIRESTORM, OVERLOAD_DEEP_FREEZE -> OverloadArt.draw(c, a, t);
             case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT -> MeteorArt.draw(c, a, t);
+            case COMPANY_CAMP_LIGHTS -> CompanyArt.campLights(c, a, t);
             case METEOR_QUENCH, METEOR_BRACE -> MeteorAnswerArt.draw(c, a, t);
             case METEOR_STRIKE -> MeteorStrikeArt.draw(c, a, t);
             case CRYO_BLAST, CRYO_QUENCH, CRYO_CAST, CRYO_TERRAIN_FROST -> CryoArt.draw(c, a, t);

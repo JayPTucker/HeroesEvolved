@@ -282,6 +282,9 @@ public enum Piece {
     // one's dust hangs, MeteorGeometry.GREAT_DUST_TICKS) and one broken apart in the sky (origin where it broke; scale its
     // rock's radius; METEOR_HIT is a blow landing on it, below).
     METEOR_IMPACT(300), METEOR_SHATTER(30),
+    // A Company camp's floodlights sweeping the night sky (company/Camp), drawn by CompanyArt: origin the camp's middle on
+    // the ground; scale 32, so it is sent 256 blocks out. Sent again as each one ends, for as long as it is dark.
+    COMPANY_CAMP_LIGHTS(220),
     OVEREXERTION(6000),
     // End portal offerings: origin the center's surface, target the eye, bound to a channeling player.
     // Seed: power colour in bits 0..4, paid channel ticks above it. OPEN packs the pair's colours in five bits each.

@@ -106,6 +106,37 @@ public final class TemporaryBlocks {
         return true;
     }
 
+    /**
+     * Records what is at {@code pos} now as what was placed there, if it is still the same block. Fences, bars and panes
+     * change shape as their neighbours go up, so a block placed early would otherwise read as someone's change and be
+     * left behind; scenery calls this once it is built ({@code company/Camp}).
+     */
+    public static void settle(ServerLevel level, BlockPos pos) {
+        Key key = new Key(level, pos.immutable());
+        Placed placed = PLACED.get(key);
+        if (placed == null || !level.hasChunkAt(pos)) return;
+        BlockState now = level.getBlockState(pos);
+        if (now.equals(placed.placed) || !now.is(placed.placed.getBlock())) return;
+        PLACED.put(key, new Placed(level, key.pos, placed.original, now, placed.meltAt, placed.effects));
+        remember(level, new FrostRecovery(key.pos, placed.original, now, placed.meltAt));
+    }
+
+    /**
+     * As {@link #restore}, but puts back what was there whenever the same block is still in place, whatever its state
+     * now (a gate opened, bars that lost a neighbour): for scenery an event takes down. Anything else there is left alone.
+     */
+    public static boolean restoreBlock(ServerLevel level, BlockPos pos) {
+        Key key = new Key(level, pos.immutable());
+        Placed placed = PLACED.get(key);
+        if (placed == null || !level.hasChunkAt(pos)) return false;
+        BlockState now = level.getBlockState(pos);
+        if (!now.equals(placed.placed) && now.is(placed.placed.getBlock()))
+            placed = new Placed(level, key.pos, placed.original, now, placed.meltAt, placed.effects);
+        PLACED.remove(key);
+        melt(placed, false);
+        return true;
+    }
+
     /** Reshaping only restores still-owned temporary material; a player's subsequent edits are preserved. */
     public static boolean restore(ServerLevel level, BlockPos pos, ServerPlayer owner) {
         Key key = new Key(level, pos.immutable());

@@ -126,6 +126,59 @@ power, the same name). The agents say so: "They brought someone. Wren of Elmwood
 - **Leave them** and they walk off with the agents, to come again with another raid.
 - **Kill them** and they are gone for good: "Wren of Elmwood is gone. The Company won't be bringing them again."
 
+## Where the taken are held
+
+Someone the Company takes (a convoy's prisoner, a refugee or a fugitive caught, a fugitive handed over) is held for a day
+in a **holding camp** out in the wild, 96 to 160 blocks from where they were taken, on fairly level dry ground, about ten
+seconds after. Up to two camps stand at once.
+
+- **The camp:** a dark oak fence 15 blocks square with a 3-wide opening on the south, a floodlight on each corner, a grey
+  canopy, and a cell of iron bars in the middle with a gate on its south side. Every block is put back as it was when
+  it packs up, even across a restart.
+- **Its people:** two guards walking the corners, a Suppressor beside the cell (no power answers within 9 blocks of him,
+  the prisoner's included), and two drones: circling by day, sweeping with their searchlights at night.
+- **Finding it:** whoever saw them taken, and anyone with a radio, hears where it is (a whisper on the band: "They didn't
+  take Wren far. A camp, 130 blocks north-east of Elmwood (120 blocks east of you). Floodlights."), villages talk about it on the band, and at night four beams
+  sweep the sky above it.
+- **Unseen:** a guard sees only what is in front of him (70 degrees either side of where he looks), 20 blocks by day or
+  under the floodlights, 10 out in the dark, and half as far if you crouch; walls hide you. A drone sees what its light
+  finds. Seen inside (within 10 blocks of the cell), the camp is **alarmed**: every agent comes for you, and the Company
+  remembers who broke in (+10 attention).
+- **Getting them out:** open the cell's gate (or break a bar) and they follow you. Get them 6 blocks past the fence and
+  they are free: they walk home to their village as its guardian, and the village thanks you as for any trouble it was
+  saved from. Out unseen, nobody files a thing ("Nobody saw a thing.").
+- **Too late:** a day after it was pitched the camp packs up and the prisoner goes with it: still the Company's, they come
+  again with a raid ([The taken come back](#the-taken-come-back)).
+- A prisoner who dies in the camp is gone for good, and the camp packs up. A camp an operator calls off leaves its
+  prisoner one of the taken.
+
+## The salvage race
+
+A great meteor that comes down in the wild on dry ground (not in a village and not in the sea) draws a **Company recovery
+team** a minute after it lands: three agents and two drones come over the rise from about 40 blocks off, and a bar shows
+everyone near how the dig is going.
+
+1. **Coming** (up to 25 seconds) and **digging** (45 seconds): one agent digs the Helixite out of the crater (meteorite
+   within 6 blocks and 10 deep, and pieces on the ground near it) while the others stand round it. Anyone within 10
+   blocks of the crater is in their way, and they fight.
+2. **Searching:** if the meteorite was already gone when they got there, they search for thirty seconds and go for anyone
+   within 24 blocks they see carrying Helixite.
+3. **Leaving:** the digger carries the haul away in his arms while the others cover him; he doesn't fight. Put him down
+   and he drops everything he carried. 45 seconds later he is gone.
+
+Ten seconds after they arrive, the band gives it away: "Something came down out past the hills, and now there are men
+in suits heading for it."
+
+| Outcome | |
+| --- | --- |
+| You took it first | They find nothing; whoever they see carrying it is chased |
+| Every agent down | The crater, and anything they dug, is yours (+8 attention for each fighter) |
+| The carrier ambushed | He drops the haul |
+| They got away | The Company has the meteorite: its next home raid brings one more agent, his gun glowing with Helixite (it can stock two) |
+
+With nobody within 160 blocks when they arrive, they take it unseen. Walking off with the rock under their eyes is +6
+attention.
+
 ## The raid (Hunted)
 
 The first night you spend within 64 blocks of where you sleep (your bed or respawn point; where you stand, if you have
@@ -195,7 +248,12 @@ it: a high hum out to 40 blocks.
 - `/heroesevolved company attention [player]` says a player's attention, band and what the Company is doing about it.
 - `/heroesevolved company attention <player> <value>` sets it.
 - `/heroesevolved company investigate|convoy|raid [player]` starts that operation now, near that player.
-- `/heroesevolved company calm` calls every operation off; their drones fly home.
-- The admin console's Company row shows how many operations are running and how many drones are up.
+- `/heroesevolved company salvage` brings a recovery team now: to the crater of a team on its way within 256 blocks (no
+  wait), or else to the ground ten blocks in front of you. `company salvage hurry` moves every team to its next step.
+- `/heroesevolved company camp` pitches a holding camp twenty blocks in front of you for the first person the Company
+  took who isn't held yet. `company camp hurry` makes every camp strike in ten seconds.
+- `/heroesevolved company calm` calls every operation off, camps and recovery teams included; their drones fly home.
+- The admin console's Company row shows how many operations are running and how many drones are up, and has
+  **Salvage team** and **Holding camp** buttons doing the same as the commands.
 
 Config (`company` in the common config): `notices` turns it all off; `attentionScale` multiplies every gain.

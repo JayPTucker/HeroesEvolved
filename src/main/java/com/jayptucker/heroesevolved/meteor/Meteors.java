@@ -403,6 +403,8 @@ public final class Meteors {
             }
         // Its heart falls where it was coming down: stopping it pays better than letting it land.
         heart(m);
+        // Out in the wild, the Company comes for it (company/Salvage).
+        if (m.bell == null) com.jayptucker.heroesevolved.company.Salvage.landed(m.level, m.land);
         reward(m, 1);
         for (ServerPlayer p : EmergencyBand.sawOrHeard(watching, m.land))
             p.sendSystemMessage(Component.literal((high ? "It broke apart high in the sky and burned up. "
@@ -639,6 +641,8 @@ public final class Meteors {
                     ? " came down in the water and boiled off in steam." + (dug ? " Its meteorite lies on the bottom." : "")
                     : " came down in the open." + (dug ? " Its meteorite is in the crater." : " Its Helixite lies where it struck."));
             for (ServerPlayer p : told) if (!p.isRemoved()) p.sendSystemMessage(Component.literal(where).withStyle(ChatFormatting.GOLD));
+            // On dry ground, the Company comes to dig it out (company/Salvage).
+            com.jayptucker.heroesevolved.company.Salvage.landed(m.level, m.land);
             return;
         }
         String head = clear ? "It came down clear of the village. " : m.mass() < 0.5F ? "What was left of it came down on the village. " : "It came down on the village. ";

@@ -115,6 +115,46 @@ final class CompanyArt {
         }
     }
 
+    /**
+     * A Company camp's floodlights at night ({@code company/Camp}): a beam from each of its four corner lamps, sweeping
+     * the sky slowly, neighbours the opposite ways round, seen from a long way off. Each piece fades in and out over its
+     * first and last second; the camp sends the next a second before this one ends, so the two cross-fade.
+     */
+    static void campLights(Canvas c, SetPieceClient.Active a, float t) {
+        // Light only: drawn in the solid pass too, the beams came out as opaque cream posts.
+        if (!c.glow()) return;
+        float night = Mth.clamp(1.25F - c.daylight, 0, 1);
+        if (night <= .05F) return;
+        float ticks = a.piece().ticks, fade = Mth.clamp(t / 20F, 0, 1) * Mth.clamp((ticks - t) / 20F, 0, 1);
+        if (fade <= 0) return;
+        float time = c.level.getGameTime() + c.partial();
+        Vec3 o = a.origin();
+        double r = com.jayptucker.heroesevolved.company.Camp.R;
+        for (int i = 0; i < 4; i++) {
+            Vec3 lamp = o.add(i == 0 || i == 3 ? -r : r, 3.5, i < 2 ? -r : r);
+            float sweep = time * .012F * (i % 2 == 0 ? 1 : -1) + i * Mth.HALF_PI;
+            float tilt = .32F + .12F * Mth.sin(time * .007F + i);
+            Vec3 end = lamp.add(Mth.cos(sweep) * Mth.sin(tilt) * 90, Mth.cos(tilt) * 90, Mth.sin(sweep) * Mth.sin(tilt) * 90);
+            // Fading to nothing up the sky, so a beam has no end to see.
+            beam(c, lamp, end, 5.5F, LIGHT, .06F * night * fade);
+            beam(c, lamp, end, 2.2F, LIGHT, .12F * night * fade);
+            c.glow(lamp, .9F, LIGHT, .9F * fade);
+        }
+    }
+
+    /** A beam from {@code from} widening to {@code radius} at {@code to}, its far circle square to it and unlit. */
+    private static void beam(Canvas c, Vec3 from, Vec3 to, float radius, float[] col, float alpha) {
+        Vec3 dir = to.subtract(from).normalize();
+        Vec3 u = dir.cross(Math.abs(dir.y) > .95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), w = dir.cross(u);
+        int n = 24;
+        for (int i = 0; i < n; i++) {
+            float a0 = i * Mth.TWO_PI / n, a1 = (i + 1) * Mth.TWO_PI / n;
+            Vec3 p0 = to.add(u.scale(Mth.cos(a0) * radius)).add(w.scale(Mth.sin(a0) * radius));
+            Vec3 p1 = to.add(u.scale(Mth.cos(a1) * radius)).add(w.scale(Mth.sin(a1) * radius));
+            c.tri(from, p0, p1, col, alpha, 0, 0);
+        }
+    }
+
     /** A cone of light from {@code apex} to a flat circle round {@code base}. */
     private static void cone(Canvas c, Vec3 apex, Vec3 base, float radius, float[] col, float top, float bottom) {
         int n = 24;

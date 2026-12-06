@@ -23,11 +23,11 @@ import java.util.UUID;
  * A party on the road: who is in it, where it is going, and how far along. It moves as one point along a straight line
  * from where it set out to its village, at a walking pace, waiting for its leader; each member walks to its place round
  * the point. Arrived, it stays a while, then goes on its way. Nobody near for {@link #UNSEEN} ticks and it is gone (it
- * reached its village unseen). The kinds ({@link Pedlar}, {@link Healer}, {@link Caravan}, {@link Refugees}) say who it
+ * reached its village unseen). The kinds ({@link Pedlar}, {@link Healer}, {@link Caravan}, {@link Refugees}, {@link Fugitive}) say who it
  * is and what it does. What the player sees: {@code docs/travellers.md}.
  */
 public abstract class Party {
-    public enum Kind { PEDLAR, HEALER, CARAVAN, REFUGEES }
+    public enum Kind { PEDLAR, HEALER, CARAVAN, REFUGEES, FUGITIVE }
     public enum Stage { ROAD, STAYING, LEAVING, OVER }
     /** Its pace (blocks a tick), how near its bell it has arrived, how long it stays, how far it is told of. */
     public static final double PACE = 0.05, ARRIVED = 12, TOLD = 24, SEEN = 160;
@@ -104,7 +104,7 @@ public abstract class Party {
         switch (stage) {
             case ROAD -> {
                 Mob lead = lead();
-                if (lead != null && lead.position().distanceToSqr(slot(lead, 0)) <= 16) along = Math.min(length, along + PACE);
+                if (lead != null && lead.position().distanceToSqr(slot(lead, 0)) <= 16) along = Math.min(length, along + pace());
                 Vec3 flat = start.add(heading.scale(along));
                 if (age % 5 == 0) center = CompanyOps.ground(level, flat.x, flat.z, center.y);
                 if (age % 5 == 0) walk();
@@ -120,6 +120,9 @@ public abstract class Party {
             case OVER -> { }
         }
     }
+
+    /** How far its point moves each tick on the road (a fugitive runs; one stopped to talk or hide doesn't move). */
+    double pace() { return PACE; }
 
     /** How long it stays at its village. */
     int stay() { return STAY; }
