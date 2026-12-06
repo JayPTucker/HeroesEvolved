@@ -24,6 +24,9 @@ for the Company's guards (`weapons/`, art in `client/effects/setpiece/WeaponArt`
 - **One guarded class.** Only `weapons/TaczLink` imports TaCZ, like `radio/RadioLink`: every call is in try/catch and
   sets a `broken` flag, after which the guns fire as plain TaCZ guns and agents fall back to the dart rifle. (The older
   `time/TaczAmmoRecovery` predates it and reaches TaCZ by reflection; move it into `TaczLink` when it next changes.)
+- **TaCZ's events may carry nulls.** `EntityHurtByGunEvent.getHurtEntity()` is `@Nullable` in TaCZ's own API, so
+  a handler checks the bullet and the hurt entity before anything else and runs its
+  body inside the link's try/catch (`TaczLink.vibeIntercept`).
 - **Effects ride TaCZ's events.** `EntityHurtByGunEvent.Post` (server side) carries the gun id: `PowerWeapons.hit`
   routes it to heat, cold or taser. `GunShootEvent` draws the muzzle effect; `AmmoHitBlockEvent` feeds cold bolts
   into `TerrainFrost.freezeGun`, shared with Ice Blast. The Freeze Gun includes water and lava in its

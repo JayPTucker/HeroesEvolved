@@ -44,6 +44,10 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
     48 kHz mono `short[]` audio through `push`.
   - Every call is wrapped in try/catch and sets a `broken` flag. If the mod changes, calls fall back to subtitles
     for players within 96 blocks, and nothing crashes.
+  - **A transmitter needs a frequencing type.** `Frequency.addTransmitter` leaves it null, and Simple Radio's own send
+    then throws on `getTransmissionPower`. Until December 2026 that switched the whole link off at the first call, so
+    no distress call ever reached a real radio. `RadioLink.typed` gives it `SimpleRadioFrequencing.TRANSMITTER` when it
+    is opened and checks again before each `push`.
 - **A call is one line.** `EmergencyBand.call(level, at, trouble, words, ticks)` puts a call on 101.10 FM and returns
   a `Call`. Use `call.say(words)` to update it (a countdown) and `EmergencyBand.end(call)` to stop it. A new kind of
   trouble is a new `Trouble` (append it) and a colour in `VillageArt.FLARE`.

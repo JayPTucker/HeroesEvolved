@@ -45,7 +45,9 @@ final class RadioLink {
     static Object open(ServerLevel level, BlockPos at, UUID id, String frequency) {
         if (broken) return null;
         try {
-            return band(frequency).addTransmitter(id, WorldlyPosition.of(at, level));
+            Transmitter made = band(frequency).addTransmitter(id, WorldlyPosition.of(at, level));
+            typed(made);
+            return made;
         } catch (Throwable t) {
             fail("open", t);
             return null;
@@ -56,10 +58,28 @@ final class RadioLink {
     static void push(Object transmitter, short[] samples) {
         if (broken || !(transmitter instanceof Transmitter t)) return;
         try {
+            // A transmitter with no frequencing type has no power: Simple Radio throws on it as soon as anyone is tuned in.
+            if (!typed(t)) return;
             t.push(samples);
         } catch (Throwable e) {
             fail("push", e);
         }
+    }
+
+    /**
+     * Gives a transmitter Simple Radio's own transmitter-block type, which sets how far it carries. One added by position
+     * has none, and the first push toward a tuned radio then failed inside Simple Radio and switched this link off for
+     * the session (December 2026), so the emergency band never reached a real radio.
+     */
+    private static boolean typed(Transmitter t) {
+        if (t == null) return false;
+        if (t.getFrequencingType() != null) return true;
+        var type = com.codinglitch.simpleradio.core.registry.SimpleRadioFrequencing.TRANSMITTER;
+        if (type == null) type = com.codinglitch.simpleradio.core.registry.FrequencingRegistry.get(
+                ResourceLocation.fromNamespaceAndPath("simpleradio", "transmitter"));
+        if (type == null) return false;
+        t.frequencingType(type);
+        return true;
     }
 
     static void close(String frequency, UUID id) {

@@ -74,9 +74,19 @@ final class TaczLink {
     }
 
     private static void vibeIntercept(EntityHurtByGunEvent.Pre event) {
-        if (broken || event.getLogicalSide() != LogicalSide.SERVER
-                || !(event.getBullet().level() instanceof ServerLevel level)) return;
+        if (broken || event.getLogicalSide() != LogicalSide.SERVER) return;
+        try {
+            intercept(event);
+        } catch (Throwable t) {
+            fail("intercept", t);
+        }
+    }
+
+    /** The round is about to land: a guard, a deflection or a catch may answer it first. */
+    private static void intercept(EntityHurtByGunEvent.Pre event) {
+        // TaCZ marks the struck entity nullable; a round with nothing struck has nothing to answer.
         Entity bullet = event.getBullet();
+        if (bullet == null || event.getHurtEntity() == null || !(bullet.level() instanceof ServerLevel level)) return;
         // An Ultimate's guard (Aegis, Pressure Barrier) answers the round before it lands: no damage, no TaCZ hit effects.
         if (event.getHurtEntity() instanceof net.minecraft.world.entity.LivingEntity living
                 && com.jayptucker.heroesevolved.combat.Ultimates.deflect(living, bullet)) {

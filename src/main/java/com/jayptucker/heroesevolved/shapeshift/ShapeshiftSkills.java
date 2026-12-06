@@ -312,18 +312,19 @@ public final class ShapeshiftSkills {
     // ---- Events ----
 
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) {
-        for (var it = HYBRIDS.entrySet().iterator(); it.hasNext(); ) {
-            var e = it.next();
+        // Walked over copies: ending a form (endApex, a trait's end, a death it causes) takes entries off these maps, and
+        // with a second shapeshifter still in the map the live walk threw (ConcurrentModificationException).
+        for (var e : List.copyOf(HYBRIDS.entrySet())) {
+            if (HYBRIDS.get(e.getKey()) != e.getValue()) continue;
             ServerPlayer p = event.getServer().getPlayerList().getPlayer(e.getKey());
-            if (p == null) { it.remove(); continue; }
+            if (p == null) { HYBRIDS.remove(e.getKey()); continue; }
             long now = now(p);
-            if (now >= e.getValue().until()) { it.remove(); ShapeshiftTraitService.end(p, e.getValue().value()); continue; }
+            if (now >= e.getValue().until()) { HYBRIDS.remove(e.getKey()); ShapeshiftTraitService.end(p, e.getValue().value()); continue; }
             ShapeshiftTraitService.tick(p, e.getValue().value(), now);
         }
-        for (var it = APEXES.entrySet().iterator(); it.hasNext(); ) {
-            var e = it.next();
+        for (var e : List.copyOf(APEXES.entrySet())) {
             ServerPlayer p = event.getServer().getPlayerList().getPlayer(e.getKey());
-            if (p == null) { it.remove(); continue; }
+            if (p == null) { APEXES.remove(e.getKey()); continue; }
             if (now(p) >= e.getValue()) endApex(p);
         }
     }

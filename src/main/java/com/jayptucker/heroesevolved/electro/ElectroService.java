@@ -964,11 +964,11 @@ public final class ElectroService {
         for (Hold hold : List.copyOf(HOLDS.values())) tickHold(hold, hold.player.serverLevel().getGameTime());
         for (Surge surge : List.copyOf(SURGES.values())) tickSurge(surge, surge.player.serverLevel().getGameTime());
 
-        for (Iterator<Orb> iterator = ORBS.iterator(); iterator.hasNext(); ) {
-            Orb orb = iterator.next();
+        // Walked over a copy: an orb's hit can end its owner, and forgetting them removes their orbs from the live list.
+        for (Orb orb : List.copyOf(ORBS)) {
             ServerPlayer owner = orb.owner;
             if (owner.isRemoved() || !owner.isAlive() || owner.level() != orb.level || !PowerRules.canAct(owner)
-                    || tickOrb(owner, orb)) iterator.remove();
+                    || tickOrb(owner, orb)) ORBS.remove(orb);
         }
         for (Strike strike : List.copyOf(STRIKES)) {
             if (strike.level.getGameTime() < strike.due) continue;
@@ -982,16 +982,23 @@ public final class ElectroService {
             if (owner == null || !owner.isAlive() || owner.level() != scar.level || time >= scar.until) { SCARS.remove(scar); continue; }
             tickScar(scar, owner, time);
         }
+        // Spent flashes are taken off the books first and put out after: putting one out updates its neighbours, and a
+        // flash lit from inside that walk changed these maps under it (ConcurrentModificationException, November 2026).
+        List<Map.Entry<ServerLevel, BlockPos>> spent = new ArrayList<>();
         for (var entry : LIGHTS.entrySet()) {
             ServerLevel level = entry.getKey();
             entry.getValue().entrySet().removeIf(light -> {
                 if (level.getGameTime() < light.getValue()) return false;
-                if (level.isLoaded(light.getKey()) && level.getBlockState(light.getKey()).is(Blocks.LIGHT))
-                    level.setBlock(light.getKey(), Blocks.AIR.defaultBlockState(), 3);
+                spent.add(Map.entry(level, light.getKey()));
                 return true;
             });
         }
         LIGHTS.values().removeIf(Map::isEmpty);
+        for (var light : spent) {
+            ServerLevel level = light.getKey();
+            if (level.isLoaded(light.getValue()) && level.getBlockState(light.getValue()).is(Blocks.LIGHT))
+                level.setBlock(light.getValue(), Blocks.AIR.defaultBlockState(), 3);
+        }
     }
 
     /** Ends everything this player has running (logout, death, a new dimension, losing the power). */
@@ -1009,10 +1016,11 @@ public final class ElectroService {
 
     /** Server stopping: put out every lightning flash and drop all state. */
     public static void clear() {
-        LIGHTS.forEach((level, lights) -> lights.keySet().forEach(pos -> {
+        Map<ServerLevel, Map<BlockPos, Long>> lit = new HashMap<>(LIGHTS);
+        LIGHTS.clear();
+        lit.forEach((level, lights) -> List.copyOf(lights.keySet()).forEach(pos -> {
             if (level.isLoaded(pos) && level.getBlockState(pos).is(Blocks.LIGHT)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         }));
-        LIGHTS.clear();
         CHARGE.clear(); HOLDS.clear(); ORBS.clear(); STRIKES.clear(); SURGES.clear(); SCARS.clear();
     }
 

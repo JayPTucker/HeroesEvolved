@@ -57,7 +57,7 @@ public final class TaczAmmoRecovery {
         try {
             if (getShooter.invoke(event) instanceof LivingEntity shooter && shooter.level() instanceof ServerLevel level)
                 FIRED.put(shooter, new Round(level.getGameTime()));
-        } catch (ReflectiveOperationException incompatible) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError incompatible) {
             HeroesEvolved.LOGGER.warn("Could not identify the shooter for TACZ ammo recovery", incompatible);
         }
     }
@@ -77,10 +77,10 @@ public final class TaczAmmoRecovery {
             if (!(api.ammoId.invoke(bullet) instanceof ResourceLocation ammoId)) return ItemStack.EMPTY;
             Object builder = api.create.invoke(null);
             api.setId.invoke(builder, ammoId);
-            ItemStack ammo = (ItemStack) api.build.invoke(builder);
+            if (!(api.build.invoke(builder) instanceof ItemStack ammo)) return ItemStack.EMPTY;
             if (round != null && !ammo.isEmpty()) round.recovered = true;
             return ammo;
-        } catch (ReflectiveOperationException incompatible) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError incompatible) {
             HeroesEvolved.LOGGER.warn("Could not recover TACZ ammo from a caught projectile", incompatible);
             return ItemStack.EMPTY;
         }

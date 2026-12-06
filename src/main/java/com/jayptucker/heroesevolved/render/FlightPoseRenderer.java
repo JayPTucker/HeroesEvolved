@@ -10,25 +10,23 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-import java.util.HashSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FlightPoseRenderer {
     private static final float HEAD_LOOK_UP_DEGREES = -40.0F;
-    private static final Set<Integer> POSED_ENTITIES = new HashSet<>();
-    private static final Map<Integer, Float> WALK_SPEEDS = new HashMap<>();
-    private static final Map<Integer, BodyYaw> BODY_YAWS = new HashMap<>();
-    private static final Map<Integer, HeadOrientation> HEAD_ORIENTATIONS =
-            new HashMap<>();
+    /** What each flyer's render has borrowed from them and not yet given back. */
+    private static final Map<Integer, Borrowed> BORROWED = new HashMap<>();
     private static final Map<Integer, FlightAnimation> ANIMATIONS = new HashMap<>();
 
     private FlightPoseRenderer() {
@@ -107,94 +105,71 @@ public final class FlightPoseRenderer {
         return animation.frame;
     }
 
-    @SubscribeEvent
+    // Last, so a handler that hides or replaces this body has already spoken (see PoseBracket): what this borrows from
+    // the player is given back at Post, and a cancelled render never reaches Post.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         BodyPose frame = frame(player, event.getPartialTick());
         if (frame == null) return;
         float bodyYaw = frame.bodyYaw();
-        float viewPitch = player.getXRot();
+        Borrowed held = BORROWED.get(player.getId());
+        // A body copy draws this player again inside their own render: the outer render already turned them, and what
+        // it borrowed must not be overwritten with the turned values.
+        if (held == null || held.player != player) {
+            held = new Borrowed(player);
+            BORROWED.put(player.getId(), held);
+            float viewPitch = player.getXRot();
 
-        // Minecraft's upright player model faces the opposite direction once
-        // it is pitched horizontal, so Flight uses the inverted yaw to keep
-        // the head leading and the feet trailing behind.
-        BODY_YAWS.put(
-                player.getId(),
-                new BodyYaw(player.yBodyRot, player.yBodyRotO)
-        );
-        player.yBodyRot = bodyYaw;
-        player.yBodyRotO = bodyYaw;
+            // Minecraft's upright player model faces the opposite direction once
+            // it is pitched horizontal, so Flight uses the inverted yaw to keep
+            // the head leading and the feet trailing behind.
+            player.yBodyRot = bodyYaw;
+            player.yBodyRotO = bodyYaw;
 
-        // Keep the head aligned with the Flight body. Without this, vanilla
-        // applies the look pitch a second time and the head bends unnaturally
-        // when the player dives or climbs.
-        HEAD_ORIENTATIONS.put(
-                player.getId(),
-                new HeadOrientation(
-                        player.yHeadRot,
-                        player.yHeadRotO,
-                        viewPitch,
-                        player.xRotO
-                )
-        );
-        // Keep the head centered with the body, then lift it slightly so the
-        // player looks ahead rather than directly along the body's flat axis.
-        float headYaw = bodyYaw + 0.0F;
-        player.setYHeadRot(headYaw);
-        player.yHeadRotO = headYaw;
-        float headPitch = Mth.lerp(frame.amount(), viewPitch, HEAD_LOOK_UP_DEGREES);
-        player.setXRot(headPitch);
-        player.xRotO = headPitch;
+            // Keep the head aligned with the Flight body (centered with it, lifted a little so the player looks ahead
+            // rather than along the body's flat axis). Without this, vanilla applies the look pitch a second time and
+            // the head bends unnaturally when the player dives or climbs.
+            player.setYHeadRot(bodyYaw);
+            player.yHeadRotO = bodyYaw;
+            float headPitch = Mth.lerp(frame.amount(), viewPitch, HEAD_LOOK_UP_DEGREES);
+            player.setXRot(headPitch);
+            player.xRotO = headPitch;
+
+            // Stop vanilla's walk cycle for this render pass so the legs remain
+            // straight instead of appearing to run while the player is flying.
+            player.walkAnimation.setSpeed(0.0F);
+            // speed(partialTick) interpolates from the previous speed. Updating
+            // after setting zero clears that previous value too.
+            player.walkAnimation.update(0.0F, 1.0F);
+        }
+        held.depth++;
 
         // PlayerRenderer applies body yaw after this event. The two yaw
         // rotations make the pitch relative to the direction the player faces,
         // rather than relative to the world's north/south axis.
-        event.getPoseStack().pushPose();
+        PoseBracket.open(event.getPoseStack(), player, PoseBracket.Kind.PLAYER);
         frame.apply(event.getPoseStack(), bodyYaw);
-
-        // Stop vanilla's walk cycle for this render pass so the legs remain
-        // straight instead of appearing to run while the player is flying.
-        WALK_SPEEDS.put(player.getId(), player.walkAnimation.speed());
-        player.walkAnimation.setSpeed(0.0F);
-        // speed(partialTick) interpolates from the previous speed. Updating
-        // after setting zero clears that previous value too.
-        player.walkAnimation.update(0.0F, 1.0F);
-        POSED_ENTITIES.add(player.getId());
     }
 
     @SubscribeEvent
     public static void onRenderPlayerPost(RenderPlayerEvent.Post event) {
-        if (POSED_ENTITIES.remove(event.getEntity().getId())) {
-            Float originalWalkSpeed = WALK_SPEEDS.remove(
-                    event.getEntity().getId()
-            );
+        PoseBracket.close(event.getPoseStack(), event.getEntity(), PoseBracket.Kind.PLAYER);
+        Borrowed held = BORROWED.get(event.getEntity().getId());
+        if (held == null || held.player != event.getEntity() || --held.depth > 0) return;
+        BORROWED.remove(event.getEntity().getId());
+        held.giveBack();
+    }
 
-            if (originalWalkSpeed != null) {
-                event.getEntity().walkAnimation.setSpeed(originalWalkSpeed);
-            }
-
-            BodyYaw originalBodyYaw = BODY_YAWS.remove(
-                    event.getEntity().getId()
-            );
-
-            if (originalBodyYaw != null) {
-                event.getEntity().yBodyRot = originalBodyYaw.current();
-                event.getEntity().yBodyRotO = originalBodyYaw.previous();
-            }
-
-            HeadOrientation originalHead = HEAD_ORIENTATIONS.remove(
-                    event.getEntity().getId()
-            );
-
-            if (originalHead != null) {
-                event.getEntity().setYHeadRot(originalHead.currentYaw());
-                event.getEntity().yHeadRotO = originalHead.previousYaw();
-                event.getEntity().setXRot(originalHead.currentPitch());
-                event.getEntity().xRotO = originalHead.previousPitch();
-            }
-
-            event.getPoseStack().popPose();
-        }
+    /**
+     * A render cancelled after its Pre (by another mod's last-priority handler) never reaches Post: give the player back
+     * their own yaw, look and stride before the next tick reads them, or a flyer's own camera would keep the head's pitch.
+     */
+    @SubscribeEvent
+    public static void frameDrawn(RenderFrameEvent.Post event) {
+        if (BORROWED.isEmpty()) return;
+        for (Borrowed held : List.copyOf(BORROWED.values())) held.giveBack();
+        BORROWED.clear();
     }
 
     private static boolean shouldUseFlightPose(Player player) {
@@ -209,10 +184,7 @@ public final class FlightPoseRenderer {
     public static void unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
         ANIMATIONS.clear();
-        POSED_ENTITIES.clear();
-        WALK_SPEEDS.clear();
-        BODY_YAWS.clear();
-        HEAD_ORIENTATIONS.clear();
+        BORROWED.clear();
     }
 
     private static final class FlightAnimation {
@@ -253,14 +225,31 @@ public final class FlightPoseRenderer {
         }
     }
 
-    private record BodyYaw(float current, float previous) {
-    }
+    /** A flyer's own body yaw, head and stride, kept while their render turns them; {@code depth} counts renders open. */
+    private static final class Borrowed {
+        private final Player player;
+        private final float walkSpeed, bodyYaw, bodyYawO, headYaw, headYawO, pitch, pitchO;
+        private int depth;
 
-    private record HeadOrientation(
-            float currentYaw,
-            float previousYaw,
-            float currentPitch,
-            float previousPitch
-    ) {
+        private Borrowed(Player player) {
+            this.player = player;
+            walkSpeed = player.walkAnimation.speed();
+            bodyYaw = player.yBodyRot;
+            bodyYawO = player.yBodyRotO;
+            headYaw = player.yHeadRot;
+            headYawO = player.yHeadRotO;
+            pitch = player.getXRot();
+            pitchO = player.xRotO;
+        }
+
+        private void giveBack() {
+            player.walkAnimation.setSpeed(walkSpeed);
+            player.yBodyRot = bodyYaw;
+            player.yBodyRotO = bodyYawO;
+            player.setYHeadRot(headYaw);
+            player.yHeadRotO = headYawO;
+            player.setXRot(pitch);
+            player.xRotO = pitchO;
+        }
     }
 }

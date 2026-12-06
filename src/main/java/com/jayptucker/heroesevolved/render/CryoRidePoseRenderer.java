@@ -7,14 +7,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Glacier Ride's body: a speed skater. Pulling away it pushes off each foot in turn, out to the side and back, with the
@@ -31,7 +30,6 @@ public final class CryoRidePoseRenderer {
     private static final float HIP = .7F;
     private static final Map<Integer, Float> BANK = new HashMap<>(), GLIDE = new HashMap<>(), SPIN = new HashMap<>();
     private static final Map<Integer, Stance> LAST = new HashMap<>();
-    private static final Set<Integer> POSED = new HashSet<>();
     private CryoRidePoseRenderer() {}
 
     /**
@@ -117,14 +115,16 @@ public final class CryoRidePoseRenderer {
         return k * k * (3 - 2 * k);
     }
 
-    @SubscribeEvent public static void pre(RenderPlayerEvent.Pre event) {
+    // Last, so a handler that hides or replaces this body has already spoken (see PoseBracket).
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void pre(RenderPlayerEvent.Pre event) {
         var player = event.getEntity();
         if (!CryoRideClient.isRiding(player.getId()) || !player.isAlive()) return;
         float partial = event.getPartialTick();
         Stance s = stance(player, partial);
         float yaw = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
         var pose = event.getPoseStack();
-        pose.pushPose();
+        PoseBracket.open(pose, player, PoseBracket.Kind.PLAYER);
         // Turned in the body's own frame: forward is the way it faces, and the turns are undone before vanilla's yaw.
         pose.translate(0, HIP - s.drop(), 0);
         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
@@ -133,12 +133,11 @@ public final class CryoRidePoseRenderer {
         pose.mulPose(Axis.XP.rotationDegrees(s.lean()));
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         pose.translate(0, -HIP, 0);
-        POSED.add(player.getId());
     }
     @SubscribeEvent public static void post(RenderPlayerEvent.Post event) {
-        if (POSED.remove(event.getEntity().getId())) event.getPoseStack().popPose();
+        PoseBracket.close(event.getPoseStack(), event.getEntity(), PoseBracket.Kind.PLAYER);
     }
     @SubscribeEvent public static void unload(LevelEvent.Unload event) {
-        if (event.getLevel().isClientSide()) { POSED.clear(); BANK.clear(); GLIDE.clear(); SPIN.clear(); LAST.clear(); }
+        if (event.getLevel().isClientSide()) { BANK.clear(); GLIDE.clear(); SPIN.clear(); LAST.clear(); }
     }
 }

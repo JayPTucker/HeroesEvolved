@@ -551,17 +551,20 @@ public final class ShapeshiftInstinct {
             t.setDeltaMovement(0, Math.min(0, t.getDeltaMovement().y), 0);
             if (t instanceof Mob mob) mob.getNavigation().stop();
         }
-        for (Iterator<Dash> it = DASHES.values().iterator(); it.hasNext(); ) {
-            Dash dash = it.next();
+        // Walks a copy: a blow can kill, and a death that takes a power away forgets that player's dash mid-walk.
+        for (Map.Entry<UUID, Dash> entry : List.copyOf(DASHES.entrySet())) {
+            UUID id = entry.getKey();
+            Dash dash = entry.getValue();
+            if (DASHES.get(id) != dash) continue;
             ServerPlayer p = dash.player;
             long t = p.serverLevel().getGameTime();
-            if (p.isRemoved() || !p.isAlive() || t >= dash.until) { it.remove(); continue; }
+            if (p.isRemoved() || !p.isAlive() || t >= dash.until) { DASHES.remove(id, dash); continue; }
             if (dash.move == InstinctMove.CHARGE) {
-                if (p.horizontalCollision && t > dash.start + 1) { it.remove(); continue; }
+                if (p.horizontalCollision && t > dash.start + 1) { DASHES.remove(id, dash); continue; }
                 // Re-sent each tick, or ground friction eats the charge in two.
                 p.setDeltaMovement(dash.velocity.x, p.getDeltaMovement().y, dash.velocity.z);
                 p.connection.send(new ClientboundSetEntityMotionPacket(p));
-            } else if (t > dash.start + 3 && p.onGround()) { it.remove(); continue; }
+            } else if (t > dash.start + 3 && p.onGround()) { DASHES.remove(id, dash); continue; }
             boolean landed = false;
             for (LivingEntity victim : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(.7),
                     e -> hostile(p, e) && !dash.struck.contains(e.getUUID()))) {
@@ -571,7 +574,7 @@ public final class ShapeshiftInstinct {
                         dash.move == InstinctMove.CHARGE ? SoundEvents.RAVAGER_ATTACK : SoundEvents.WOLF_GROWL, SoundSource.PLAYERS, 1, 1.2F);
                 landed = true;
             }
-            if (landed && dash.move == InstinctMove.POUNCE) it.remove();
+            if (landed && dash.move == InstinctMove.POUNCE) DASHES.remove(id, dash);
         }
         FAMILIARS.values().removeIf(f -> f.until < now - 400);
     }

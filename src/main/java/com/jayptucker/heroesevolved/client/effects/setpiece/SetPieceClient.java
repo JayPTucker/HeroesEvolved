@@ -238,14 +238,18 @@ public final class SetPieceClient {
                 int light = LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
                         Math.max(LightTexture.sky(here), LightTexture.sky(above)));
                 pose.pushPose();
-                pose.translate(b.x() - c.cx, b.y() - c.cy, b.z() - c.cz);
-                pose.mulPose(Axis.YP.rotation(-b.yaw()));
-                pose.mulPose(Axis.XP.rotation(b.pitch()));
-                pose.mulPose(Axis.ZP.rotation(b.roll()));
-                pose.scale(b.sx() * 2, b.sy() * 2, b.sz() * 2);
-                pose.translate(-.5, -.5, -.5);
-                renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
-                pose.popPose();
+                try {
+                    pose.translate(b.x() - c.cx, b.y() - c.cy, b.z() - c.cz);
+                    pose.mulPose(Axis.YP.rotation(-b.yaw()));
+                    pose.mulPose(Axis.XP.rotation(b.pitch()));
+                    pose.mulPose(Axis.ZP.rotation(b.roll()));
+                    pose.scale(b.sx() * 2, b.sy() * 2, b.sz() * 2);
+                    pose.translate(-.5, -.5, -.5);
+                    renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                } finally {
+                    // Popped even when a block fails to draw: the frame's stack must end as deep as it began.
+                    pose.popPose();
+                }
             }
             buffers.endBatch();
         } catch (RuntimeException broken) {

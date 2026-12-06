@@ -91,10 +91,14 @@ public final class BodyCopies {
                 if (Math.abs(camera.x - middle.x) < entity.getBbWidth() * .5 + .3 && Math.abs(camera.z - middle.z) < entity.getBbWidth() * .5 + .3
                         && Math.abs(camera.y - middle.y) < entity.getBbHeight() * .5 + .2) continue;
                 stack.pushPose();
-                stack.translate(copy.offset.x, copy.offset.y, copy.offset.z);
-                if (!Float.isNaN(copy.yaw)) stack.mulPose(Axis.YP.rotationDegrees(body - copy.yaw));
-                renderer.render(entity, yaw, partial, stack, new Tinted(event.getMultiBufferSource(), copy), event.getPackedLight());
-                stack.popPose();
+                try {
+                    stack.translate(copy.offset.x, copy.offset.y, copy.offset.z);
+                    if (!Float.isNaN(copy.yaw)) stack.mulPose(Axis.YP.rotationDegrees(body - copy.yaw));
+                    renderer.render(entity, yaw, partial, stack, new Tinted(event.getMultiBufferSource(), copy), event.getPackedLight());
+                } finally {
+                    // Popped even when a copy fails to draw, or the frame ends a pose deep ("Pose stack not empty").
+                    stack.popPose();
+                }
             }
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.warn("A finisher's body copy failed to draw", broken);

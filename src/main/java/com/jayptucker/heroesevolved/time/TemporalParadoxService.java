@@ -235,9 +235,10 @@ public final class TemporalParadoxService {
     }
 
     public static void tick(MinecraftServer server) {
-        var iterator = ACTIVE_PARADOXES.values().iterator();
-        while (iterator.hasNext()) {
-            ParadoxState state = iterator.next();
+        // Both walked over copies: a paradox's damage can kill, and the death can send a traveller home from the Past,
+        // which resolves (removes) their paradox while this walk is still going.
+        for (ParadoxState state : List.copyOf(ACTIVE_PARADOXES.values())) {
+            if (ACTIVE_PARADOXES.get(state.victimId()) != state) continue;
             ServerPlayer victim = server.getPlayerList().getPlayer(state.victimId());
             if (victim == null) {
                 continue;
@@ -249,16 +250,15 @@ public final class TemporalParadoxService {
                 victim.hurt(paradoxDamage(victim), 2.0F);
             }
             if (state.remainingTicks <= 0) {
+                ACTIVE_PARADOXES.remove(state.victimId(), state);
                 victim.setInvisible(state.wasInvisible());
                 victim.hurt(paradoxDamage(victim), Float.MAX_VALUE);
                 victim.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TEMPORAL_RECOVERY, TemporalRecoveryData.empty());
-                iterator.remove();
             }
         }
 
-        var selfIterator = SELF_PARADOXES.entrySet().iterator();
-        while (selfIterator.hasNext()) {
-            Map.Entry<UUID, SelfParadoxState> entry = selfIterator.next();
+        for (Map.Entry<UUID, SelfParadoxState> entry : List.copyOf(SELF_PARADOXES.entrySet())) {
+            if (SELF_PARADOXES.get(entry.getKey()) != entry.getValue()) continue;
             ServerPlayer traveller = server.getPlayerList().getPlayer(
                     entry.getKey()
             );
@@ -279,7 +279,7 @@ public final class TemporalParadoxService {
                 ).withStyle(ChatFormatting.DARK_RED));
             }
             if (state.remainingTicks <= 0) {
-                selfIterator.remove();
+                SELF_PARADOXES.remove(entry.getKey(), state);
                 traveller.setInvisible(state.wasInvisible());
                 traveller.hurt(paradoxDamage(traveller), Float.MAX_VALUE);
             }

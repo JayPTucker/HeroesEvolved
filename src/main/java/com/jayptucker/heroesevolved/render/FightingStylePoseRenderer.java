@@ -18,15 +18,14 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The fighting styles turn the whole body, not just the limbs. Firebending: the roundhouse twists the hips round with
@@ -38,7 +37,6 @@ import java.util.Set;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FightingStylePoseRenderer {
-    private static final Set<Integer> POSED = new HashSet<>();
     /** Each player's whole-body turn as last drawn, so an afterimage left this tick leans as the body did. */
     private static final Map<Integer, Turn> LAST = new HashMap<>();
 
@@ -69,7 +67,8 @@ public final class FightingStylePoseRenderer {
 
     private FightingStylePoseRenderer() {}
 
-    @SubscribeEvent
+    // Last, so a handler that hides or replaces this body (a shapeshifter's stand-in, a cyclone) has already spoken.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void pre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         ArmPose pose = ClientArmPoseState.get(player.getId());
@@ -243,19 +242,18 @@ public final class FightingStylePoseRenderer {
         Turn drawn = new Turn(axis, turn[0], turn[1], turn[2], turn[3], turn[4], player.level().getGameTime());
         LAST.put(player.getId(), drawn);
         PoseStack stack = event.getPoseStack();
-        stack.pushPose();
+        PoseBracket.open(stack, player, PoseBracket.Kind.PLAYER);
         drawn.apply(stack);
-        POSED.add(player.getId());
     }
 
     @SubscribeEvent
     public static void post(RenderPlayerEvent.Post event) {
-        if (POSED.remove(event.getEntity().getId())) event.getPoseStack().popPose();
+        PoseBracket.close(event.getPoseStack(), event.getEntity(), PoseBracket.Kind.PLAYER);
     }
 
     @SubscribeEvent
     public static void unload(LevelEvent.Unload event) {
-        if (event.getLevel().isClientSide()) { POSED.clear(); LAST.clear(); }
+        if (event.getLevel().isClientSide()) LAST.clear();
     }
 
     /** How far the hips sit from a wall the body runs up (blocks): far enough that a foot driven up to the face barely

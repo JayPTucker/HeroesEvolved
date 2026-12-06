@@ -12,15 +12,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
-import java.util.HashSet;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Draws cargo where the carrier's arms actually are. The model is placed from the carrier's own
@@ -36,20 +36,25 @@ import java.util.Set;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class EntityCarryPoseRenderer {
-    private static final Set<Integer> TRANSFORMED_ENTITIES = new HashSet<>();
     private static final Map<Integer, BodyYaw> CARRIER_YAWS = new HashMap<>();
 
     private EntityCarryPoseRenderer() {}
 
-    @SubscribeEvent
+    // Last, so a handler that hides or replaces this body has already spoken (see PoseBracket).
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity entity = event.getEntity();
-        // A carrier faces what it is holding: its body turns with its head.
+        // A carrier faces what it is holding: its body turns with its head. Kept once, when a body copy draws it again
+        // inside its own render.
         if (CarryVisuals.isCarrying(entity)
                 && !(entity instanceof Player player && FlightPoseRenderer.frame(player, event.getPartialTick()) != null)) {
-            CARRIER_YAWS.put(entity.getId(), new BodyYaw(entity.yBodyRot, entity.yBodyRotO));
-            entity.yBodyRot = entity.getYRot();
-            entity.yBodyRotO = entity.yRotO;
+            BodyYaw held = CARRIER_YAWS.get(entity.getId());
+            if (held == null || held.entity != entity) {
+                CARRIER_YAWS.put(entity.getId(), held = new BodyYaw(entity, entity.yBodyRot, entity.yBodyRotO));
+                entity.yBodyRot = entity.getYRot();
+                entity.yBodyRotO = entity.yRotO;
+            }
+            held.depth++;
         }
         applyCarryPose(entity, event.getPoseStack(), event.getPartialTick());
     }
@@ -57,12 +62,20 @@ public final class EntityCarryPoseRenderer {
     @SubscribeEvent
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
         LivingEntity entity = event.getEntity();
-        if (TRANSFORMED_ENTITIES.remove(entity.getId())) event.getPoseStack().popPose();
-        BodyYaw yaw = CARRIER_YAWS.remove(entity.getId());
-        if (yaw != null) {
-            entity.yBodyRot = yaw.current;
-            entity.yBodyRotO = yaw.previous;
-        }
+        PoseBracket.close(event.getPoseStack(), entity, PoseBracket.Kind.LIVING);
+        BodyYaw yaw = CARRIER_YAWS.get(entity.getId());
+        if (yaw == null || yaw.entity != entity || --yaw.depth > 0) return;
+        CARRIER_YAWS.remove(entity.getId());
+        entity.yBodyRot = yaw.current;
+        entity.yBodyRotO = yaw.previous;
+    }
+
+    /** A render cancelled after its Pre never reaches Post: give carriers their own body yaw back once the frame is drawn. */
+    @SubscribeEvent
+    public static void frameDrawn(RenderFrameEvent.Post event) {
+        if (CARRIER_YAWS.isEmpty()) return;
+        for (BodyYaw yaw : CARRIER_YAWS.values()) { yaw.entity.yBodyRot = yaw.current; yaw.entity.yBodyRotO = yaw.previous; }
+        CARRIER_YAWS.clear();
     }
 
     private static Vec3 renderPosition(Entity entity, float partialTick) {
@@ -84,7 +97,7 @@ public final class EntityCarryPoseRenderer {
             local = local.add(0, -.24, .31);
         Vec3 offset = renderPosition(carrier, partialTick).subtract(renderPosition(entity, partialTick));
 
-        poseStack.pushPose();
+        PoseBracket.open(poseStack, entity, PoseBracket.Kind.LIVING);
         poseStack.translate(offset.x, offset.y, offset.z);
         if (carrier instanceof Player player && !CarryVisuals.isLocalFirstPersonCarrier(carrier)) {
             var flight = FlightPoseRenderer.frame(player, partialTick);
@@ -110,15 +123,23 @@ public final class EntityCarryPoseRenderer {
         }
         // The renderer turns the model by its own body yaw next; cancel that so it faces our frame's +z.
         poseStack.mulPose(Axis.YP.rotationDegrees(bodyYaw));
-        TRANSFORMED_ENTITIES.add(entity.getId());
     }
 
     @SubscribeEvent
     public static void unload(LevelEvent.Unload event) {
         if (!event.getLevel().isClientSide()) return;
-        TRANSFORMED_ENTITIES.clear();
         CARRIER_YAWS.clear();
     }
 
-    private record BodyYaw(float current, float previous) {}
+    private static final class BodyYaw {
+        private final LivingEntity entity;
+        private final float current, previous;
+        private int depth;
+
+        private BodyYaw(LivingEntity entity, float current, float previous) {
+            this.entity = entity;
+            this.current = current;
+            this.previous = previous;
+        }
+    }
 }

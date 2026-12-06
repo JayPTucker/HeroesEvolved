@@ -67,7 +67,17 @@ anything else vanilla leaves alone (a part's scale) must be added there.
 ### Order of events in a frame
 
 1. `RenderPlayerEvent.Pre`: the whole model can be turned here (`FightingStylePoseRenderer`, `FlightPoseRenderer`,
-   `CryoRidePoseRenderer`). Anything pushed must be popped in `Post`.
+   `CryoRidePoseRenderer`). **Never push in `Pre` and pop in `Post`.** `Post` never comes when a later handler cancels
+   the render (a shapeshifter's stand-in, a cyclone, a dialogue, another mod), and a body drawn inside its own render (a
+   finisher's copies) confuses any count kept by entity id. Either way the frame ends one entry deep and the game stops
+   with "Pose stack not empty" (December 2026, the Wither fight in the MCA test pack). Instead:
+   - call `PoseBracket.open(stack, entity, kind)` before the first transform and `PoseBracket.close` in `Post`: the bend
+     goes onto the entry already on top and is written back, so nothing is left over if `Post` never comes;
+   - subscribe `Pre` at `EventPriority.LOWEST`, so a handler that cancels runs first and the bend is never laid at all;
+   - entity fields borrowed for the draw (body and head yaw, walk speed) are saved once per body and given back at
+     `Post`, and at `RenderFrameEvent.Post` for any whose `Post` never came (`FlightPoseRenderer.Borrowed`,
+     `EntityCarryPoseRenderer`);
+   - a body or block an effect draws itself pushes and pops inside `try`/`finally` (`BodyCopies`, `SetPieceClient.blocks`).
 2. `setupRotations` (body yaw, swimming, gliding, sleeping, dying), then a flip to y-down, then the 0.9375 scale.
 3. `setupAnim`: `PlayerModelMixin` calls `BodyMotion.before` at its start and `BodyMotion.after` at its end, which
    runs `PowerArmPoses.apply`, blends, then bends the body. Poses set any earlier are overwritten.
