@@ -14,7 +14,6 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -25,9 +24,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -202,7 +198,7 @@ public final class FlightService {
         if (!data.flightEnabled() || isCycloneActive(player)) return;
         if (movingForward && !com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(player)) return;
         player.setData(ModDataAttachments.PLAYER_FLIGHT.get(), data.withForwardInput(movingForward));
-        // Keep key state current without letting maneuver input trigger a cruise shockwave.
+        // Keep key state current without letting maneuver input change the cruise.
         if (FlightDynamicsService.isCharging(player) || FlightDynamicsService.isBursting(player)
                 || DiveBombService.isDiving(player)
                 || FlightSkillService.isRolling(player) || FlightSkillService.isChanneling(player)) return;
@@ -241,7 +237,8 @@ public final class FlightService {
         PlayerFlightData updated = data.withSpeedStep(step).withVisualPoseActive(active);
         if (updated == data) return;
         player.setData(ModDataAttachments.PLAYER_FLIGHT.get(), updated);
-        if (active && !data.visualPoseActive()) triggerFlightBoostSonicBoom(player);
+        // Starting to cruise used to set off an explosion with a boom (every scroll up from a hover, every press of
+        // Forward). The only boom now is the sound barrier's, which SoundBarrier decides from real speed.
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
 
@@ -253,6 +250,7 @@ public final class FlightService {
     }
 
     private static void startFlightSession(ServerPlayer player, int launchDelayTicks, boolean preserveCruise) {
+        CRUISING.remove(player.getUUID());
         PlayerFlightData current = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
         boolean grantedMayfly = current.grantedMayfly() || grantFlightPermission(player);
 
@@ -438,18 +436,65 @@ public final class FlightService {
             PlayerFlightData flightData
     ) {
         if (!flightData.visualPoseActive() || FlightDynamicsService.isBursting(player)) {
+            CRUISING.remove(player.getUUID());
             return;
         }
 
         Vec3 lookDirection = player.getLookAngle().normalize();
         Vec3 currentVelocity = player.getDeltaMovement();
-        double desiredCruiseSpeed = FlightSpeedControl.speed(flightData.speedStep(),
-                HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get());
+        currentVelocity = withoutFriction(player, currentVelocity, CRUISING.get(player.getUUID()));
+        double desiredCruiseSpeed = cruiseSpeed(player, flightData.speedStep(), lookDirection);
         // Approach the selected velocity in either direction, so scrolling down brakes
         // rather than retaining the old minimum-speed boost indefinitely.
         double alignment = currentVelocity.lengthSqr() < .01 ? 1 : currentVelocity.normalize().dot(lookDirection);
         double steering = .20 + .16 * (1 - Math.max(0, alignment));
-        setPlayerVelocity(player, currentVelocity.lerp(lookDirection.scale(desiredCruiseSpeed), steering));
+        Vec3 next = currentVelocity.lerp(lookDirection.scale(desiredCruiseSpeed), steering);
+        setPlayerVelocity(player, next);
+        CRUISING.put(player.getUUID(), next);
+    }
+
+    /**
+     * The velocity to ease on from: the one we set last tick, if all that has happened to it since is vanilla's own air
+     * friction, which the player's server tick applies once for each movement packet (none, one or a bunch of them a
+     * tick): 0.91 across, and 0.6 up and down in creative-style flight (gravity and 0.98 otherwise). Eased from what
+     * the friction left, the cruise settled at three quarters of the speed asked for: the old top flew at 2.2 blocks a
+     * tick, not 3 (December 2026, measured in the speed preview; game-test players are never ticked, so tests never
+     * saw it). Anything else (a knock, a wall, another power's slow) is taken as it is.
+     */
+    private static Vec3 withoutFriction(ServerPlayer player, Vec3 current, Vec3 last) {
+        if (last == null) return current;
+        double tolerance = .02 * last.length() + .01;
+        boolean flying = player.getAbilities().flying;
+        Vec3 expected = last;
+        for (int packets = 0; packets <= 3; packets++) {
+            if (current.distanceTo(expected) <= tolerance) return last;
+            double y = flying ? expected.y * .6 : player.isNoGravity() ? expected.y * .98 : (expected.y - .08) * .98;
+            expected = new Vec3(expected.x * .91, y, expected.z * .91);
+        }
+        return current;
+    }
+
+    /** The cruise velocity last set for each flyer, to tell vanilla's friction from a real push. */
+    private static final Map<UUID, Vec3> CRUISING = new HashMap<>();
+
+    /** Forgets a flyer's cruise (logout, death, a new dimension, the server stopping). */
+    public static void forgetCruise(ServerPlayer player) { CRUISING.remove(player.getUUID()); }
+
+    public static void clearCruises() { CRUISING.clear(); }
+
+    /**
+     * The speed the wheel step asks for, flying along {@code look}: {@link FlightSpeedControl#cruise}, held to
+     * {@link FlightSpeedControl#OUTRUN} while the world ahead has not loaded yet, so a flyer never outruns the chunks
+     * being made for them (the old top speed's cost, no more).
+     */
+    public static double cruiseSpeed(ServerPlayer player, int step, Vec3 look) {
+        double wanted = FlightSpeedControl.cruise(step, HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get());
+        if (wanted <= FlightSpeedControl.OUTRUN) return wanted;
+        int view = player.server == null ? 10 : player.server.getPlayerList().getViewDistance();
+        double reach = FlightSpeedControl.lookahead(wanted, view);
+        Vec3 ahead = player.position().add(look.x * reach, 0, look.z * reach);
+        return player.serverLevel().hasChunkAt(net.minecraft.util.Mth.floor(ahead.x), net.minecraft.util.Mth.floor(ahead.z))
+                ? wanted : FlightSpeedControl.OUTRUN;
     }
 
     /** True once a Tempest's funnel has formed from the flyer's laps (and is pulling). */
@@ -701,9 +746,16 @@ public final class FlightService {
         boolean changed = player.getDeltaMovement().distanceToSqr(velocity) > 0.0001D;
         player.setDeltaMovement(velocity);
         // Moving impulses need continual synchronization; idle wind-ups only need a heartbeat.
-        if (changed || velocity.lengthSqr() > 0.0001D || player.tickCount % 4 == 0)
-            player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        if (!changed && velocity.lengthSqr() <= 0.0001D && player.tickCount % 4 != 0) return;
+        // Vanilla's motion packet clamps each axis to 3.9 blocks a tick; the top cruise speed is faster than that.
+        if (Math.max(Math.abs(velocity.x), Math.max(Math.abs(velocity.y), Math.abs(velocity.z))) > MOTION_PACKET_LIMIT)
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                    new com.jayptucker.heroesevolved.network.SkyburstMotionPayload(velocity));
+        else player.connection.send(new ClientboundSetEntityMotionPacket(player));
     }
+
+    /** The most a vanilla motion packet carries on one axis, in blocks a tick. */
+    private static final double MOTION_PACKET_LIMIT = 3.85D;
 
     private static boolean grantFlightPermission(ServerPlayer player) {
         if (player.mayFly()) {
@@ -735,6 +787,7 @@ public final class FlightService {
             ServerPlayer player,
             boolean applySafeLanding
     ) {
+        CRUISING.remove(player.getUUID());
         PlayerFlightData flightData = player.getData(
                 ModDataAttachments.PLAYER_FLIGHT.get()
         );
@@ -790,48 +843,6 @@ public final class FlightService {
 
     public static void showRelease(ServerLevel level, Vec3 center, Vec3 direction, float strength) {
         SetPiecePayload.send(level, Piece.FLIGHT_RELEASE, center, center.add(direction), strength, null);
-    }
-
-    private static void triggerFlightBoostSonicBoom(ServerPlayer player) {
-        var cooldown = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "flight_sonic_boom");
-        if (!com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(player)
-                || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, cooldown)
-                || !PlayerEnergyService.tryConsume(player, 5)) return;
-        com.jayptucker.heroesevolved.cooldown.CooldownService.startCooldown(player, cooldown, 40);
-        MasteryService.awardEnergySpent(player, 5);
-        
-        Vec3 explosionPosition = player.position().add(0.0D, 0.9D, 0.0D);
-
-        // Damage and knockback are separate explosion paths. Protect the owner,
-        // allies and carried passengers from both, including rescue takeoffs.
-        java.util.function.Predicate<Entity> protectedEntity = entity -> entity == player
-                || com.jayptucker.heroesevolved.team.Allies.shielded(player, entity)
-                || com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(entity);
-        ExplosionDamageCalculator calculator = new ExplosionDamageCalculator() {
-            @Override public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
-                return !protectedEntity.test(entity);
-            }
-            @Override public float getKnockbackMultiplier(Entity entity) {
-                return protectedEntity.test(entity) ? 0.0F : super.getKnockbackMultiplier(entity);
-            }
-        };
-        // NONE keeps terrain intact and prevents fire.
-        player.serverLevel().explode(
-                player,
-                null,
-                calculator,
-                explosionPosition.x,
-                explosionPosition.y,
-                explosionPosition.z,
-                2.0F,
-                false,
-                Level.ExplosionInteraction.NONE,
-                ParticleTypes.CLOUD,
-                ParticleTypes.CLOUD,
-                ModSounds.FLIGHT_BOOST
-        );
-
-        spawnForwardShockwave(player, player.getLookAngle());
     }
 
     private static final class CycloneState {

@@ -72,6 +72,7 @@ public final class FlightEvents {
         DiveBombService.forget(player);
         SkyhookLift.forget(player);
         SoundBarrier.forget(player);
+        FlightService.forgetCruise(player);
         FlightDynamicsService.forget(player);
         FlightService.stopForPowerRemoval(player);
         com.jayptucker.heroesevolved.entity.EntityCarryService.release(player);
@@ -84,5 +85,7 @@ public final class FlightEvents {
         FlightSkillPassives.clear();
         FlightDynamicsService.clear();
         SkyhookLift.clear();
+        SoundBarrier.clear();
+        FlightService.clearCruises();
     }
 }

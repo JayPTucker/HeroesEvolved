@@ -167,6 +167,9 @@ public final class FlightDynamicsService {
         player.serverLevel().playSound(null, center.x, center.y, center.z, ModSounds.FLIGHT_BOOST.get(),
                 SoundSource.PLAYERS, 1.15F, 1.12F);
         CameraShakePayload.sendAround(player.serverLevel(), center, 64, (float) (.42 + charge * .16 + reserve * .07), 9);
+        // The release is the dash's sonic boom: it breaks the barrier (and its glass) itself, so the barrier does not
+        // boom again a tick later.
+        if (peak > SoundBarrier.BARRIER) SoundBarrier.claim(player, center);
         MasteryService.markPowerUse(player, ModAbilities.FLIGHT_ID);
         FlightSkillService.onSkyburst(player, burstStart, direction, spent);
     }
@@ -238,7 +241,7 @@ public final class FlightDynamicsService {
             double distance = player.position().distanceTo(dynamics.lastPosition);
             boolean gaining = flight.flightEnabled() && flight.movingForward() && flight.speedStep() > 0
                     && !player.onGround() && flight.launchTicksRemaining() == 0
-                    && player.getDeltaMovement().length() > 0.35D && distance > 0.12D && distance < 5;
+                    && player.getDeltaMovement().length() > 0.35D && distance > 0.12D && distance < 12;
             double gain = (0.40D + flight.speedStep() * 0.18D)
                     * (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, "flight_1_0") ? 1.3D : 1.0D);
             dynamics.momentum = Math.clamp(dynamics.momentum + (gaining ? gain : -0.20D), 0, MAX_MOMENTUM);

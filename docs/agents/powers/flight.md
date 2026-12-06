@@ -39,6 +39,8 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   `ClientboundSetEntityMotionPacket` clamps each component to about 3.9 blocks a tick.
   - Skyburst peaks at 10 blocks a tick, so it sends `network/SkyburstMotionPayload` (full-precision doubles)
     to the dashing player every tick.
+  - Cruise uses the same payload whenever any axis passes `FlightService.MOTION_PACKET_LIMIT` (3.85), so a server
+    that raises `flightCruiseSpeed` is never clamped by the vanilla packet (`setPlayerVelocity`).
   - The dash itself is a `Skyburst(direction, peak, ticks)` record in `FlightDynamicsService`, applied each
     tick by `applySkyburst`. Speed eases from the peak to an exit speed (`peak + (exit − peak) · age²`), so it
     hands back into cruise without a jolt.
@@ -116,12 +118,28 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   from `power_balance.json` (4/s); hovering a share set by the two config values. It was 9/4 straight from config,
   which recovery couldn't keep up with. A Level 1 flyer now has the first cruise speed (`FlightSpeedControl`), and
   the low steps were raised.
-- **The sound barrier is a crossing, not a state.** `SoundBarrier.check` runs on each tick's real displacement (the
-  `Rushed` record that also blows out fire). Past `BARRIER` it booms once and shatters glass through
-  `Elements.shatterGlass` (the shared "a shock shatters glass" helper: tags, nearest first, `canEdit` only at the
-  real break). It re-arms below `REARM`, so cruising fast doesn't boom every tick. A barrel roll (and the second
-  after it) and any running Ultimate count as already past it, so they never boom: a roll flies at up to 2.7 blocks
-  a tick and set off a boom every time (December 2026), and Stratosphere plays its own booms where it means them.
+- **The sound barrier is a crossing, not a state, and the server alone decides it.** `SoundBarrier.check` runs on
+  each tick's real displacement (the `Rushed` record that also blows out fire). Past `BARRIER` (2.3) it booms once,
+  sends the `FLIGHT_BARRIER` set piece and shatters glass through `Elements.shatterGlass` (the shared "a shock
+  shatters glass" helper: tags, nearest first, `canEdit` only at the real break). The client draws only that piece;
+  it never decides a boom of its own.
+  - **Scrolling at the top boomed over and over** (December 2026, the user's report), for two reasons. A one-tick
+    dip under the old 1.5 re-arm line (the wheel stepping 3 → 2 → 3, or the flyer's packets bunching into 0/6/0
+    ticks) re-armed it, and `triggerFlightBoostSonicBoom` blew a second, separate explosion each time cruise
+    restarted. The fix is hysteresis: the speed is a `WINDOW` (3-tick) average, it re-arms only after `REARM_TICKS`
+    (20) ticks in a row under `REARM` (1.0, below the slowest cruise), and booms are at least `COOLDOWN` (100) ticks
+    apart. A crossing inside the cooldown is spent quietly, so it doesn't boom the moment the cooldown ends. The cruise
+    explosion is gone (it hurt foes; the documented boom hurts no one).
+  - Skyburst's release `claim`s the crossing (its own boom), so the cruise it hands into is already past it.
+  - A barrel roll (and the second after it) and any running Ultimate count as already past it, so they never boom: a
+    roll flies at up to 2.7 blocks a tick and set off a boom every time (December 2026), and Stratosphere plays its own
+    booms where it means them.
+  - `FlightSkillGameTests.scrollingTheSpeedAtTheTopBreaksTheBarrierOnce` replays the abuse (spins past the top, ±1
+    every tick, down to a hover and back, bunched packets) and asserts exactly one boom. In a game test, call
+    `FlightService.tick` from `h.runAfterDelay` once per tick: the barrier is checked only when the last rushed tick
+    was the previous game tick. In a preview, a player teleported up from the ground still reports `onGround()` until its next
+    move, and `FlightService.changeSpeed` refuses the wheel on the ground: call `setOnGround(false)` after the teleport
+    (`FlightSpeedPreview.fly`); the flight the toggle starts there also counts as landed.
 - **Stratosphere takes the fight above the clouds and back down** (December 2026, from the user's reference video
   of a fighting game's super move: punch, launch, chase into the sky, blows up there, a drive back into the ground).
   It replaced November's launch-and-wait, where the flyer stayed below; this is the user's later call.
@@ -243,7 +261,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 - **Scale with the particle setting.** `FlightArt.minimal()` / `detail()` read the player's particle option:
   Minimal keeps one front and drops the spirals; All adds mist crests and finer ribbons.
 - **Stop fast movers vanishing at the frame edge.** `mixin/FlightRenderBoundsMixin` widens culling for a
-  dashing player (and their cargo) along the last tick's travel. Without it, a 10-blocks-a-tick dash leaves
+  dashing or cruising player (and their cargo) along the last tick's travel. Without it, a 10-blocks-a-tick dash leaves
   the model culled before its drawn position catches up.
 - **Face where you're going, not where you're looking.** `FlightVisualGeometry.travel(player)` gives a real
   travel vector for anyone: the velocity on the server and on the flyer's own client, and for anyone else the
@@ -304,10 +322,39 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   it stops the local player moving and reporting their position. Vanilla centres the drawn sections on the player, so
   while one of our shots holds the view, `mixin/CameraSectionsMixin` centres them on the camera
   (`TempestCamera.placed()`); a shot far from the player otherwise shows no world at all.
-- **Speed tuning lives in one place.** `FlightSpeedControl.speed(step, max)` maps wheel steps to cruise speed;
-  Skyburst's numbers are constants at the top of `FlightDynamicsService`.
+- **Speed tuning lives in one place.** `FlightSpeedControl.cruise(step, max)` maps Flight's wheel steps to cruise
+  speed (1.1, 1.6, 2.5, 3.2 at the default 2). `speed(step, max)` is the old curve, kept for Flame Flight's jets
+  (`PyroFlightService`), which are not meant to change with Flight. Skyburst's numbers are constants at the top of
+  `FlightDynamicsService`.
+- **A velocity eased toward a target from `getDeltaMovement()` loses vanilla's air friction every tick.** A real
+  player's server tick (`doTick`, once per movement packet) takes 9% off across and 40% off up and down in
+  creative-style flight. Cruise eased a fifth of the way back each tick, so it settled at `.2·target / (1 − .8·.91)`,
+  three quarters of the number: the old top "3" really flew at 2.2, so cruise never broke the 2.3 barrier at all,
+  except on packet-bunching spikes. Game tests never showed it, because test players are not ticked by the level.
+  `FlightService.withoutFriction` eases on from the velocity it set last tick when the difference is exactly that
+  friction (0 to 3 packets' worth); any other change (a knock, a wall, another power's slow) is kept.
+  `theTopCruiseIsFasterButNeverOutrunsTheWorld` applies the friction by hand each tick. Measure real speeds in a
+  preview (`FlightSpeedPreview` logs them), never only in a game test.
+- **Faster flight must not ask more chunks of the server.** `FlightService.cruiseSpeed` holds cruise to
+  `FlightSpeedControl.OUTRUN` (2.2, the old top as really flown) unless the chunk `lookahead` blocks ahead (a second of travel, inside
+  the view distance less two chunks) is loaded (`hasChunkAt`, which only asks, never loads). So the new top speed
+  costs nothing where the world is ready, and a flyer at the edge of it loads chunks no faster than before.
 
 - **Ease both ends of Tempest's entry.** Zeroing velocity in `startCyclone` defeated gradual windup deceleration.
   Keep incoming velocity, damp it during gathering, then ease angular speed (from a quarter, over 40 ticks of the
-  forming laps) and blend swept orbit motion. `FlightVaporClient` samples boot anchors from `FlightPoseRenderer.frame`, including pitch and bank;
-  look-only offsets detached the trails from a turning body.
+  forming laps) and blend swept orbit motion.
+- **Contrails are one ribbon per boot, sampled where the boots are drawn.** The old trail was particles spawned on
+  the client tick at the look-relative boot spot, so it broke into puffs at speed and pulled off the body in turns
+  (the user's report, December 2026). `client/effects/setpiece/FlightContrails` samples each boot from
+  `FlightPoseRenderer.frame(player, partial)` once per rendered frame (in `FlightArt.drawLive`'s SOFT pass), keeps a
+  point every half tick or 1.25 blocks, and draws a Catmull-Rom-smoothed camera-facing ribbon: a SHADOW halo, VAPOR
+  that widens and fades over `LIFE` (34) ticks, a CORE in GLOW near the boot, and cloud billows off the older half
+  (fewer on Decreased, none on Minimal). A jump of over `CUT` (48) blocks in one sample (a teleport) cuts the
+  strand instead of drawing a line across the world. `FlightVaporClient` now only clears this state on level unload.
+- **Past the barrier, the art follows the server's piece.** `Piece.FLIGHT_BARRIER` is bound to the flyer: origin
+  where it broke, target origin plus direction, scale the speed. `FlightArt.barrier` draws a vapor cone flash and three
+  fronts opening on the plane across the path (an ease-out cubic): Flight's `arc` crest over a soft ring with a thin
+  bright edge, and a condensation sheet in the first. Flat rings alone photographed as thin wires, crests alone
+  vanished against a bright sky, and `cloud` puffs on the rim looked like grey gems. While the flyer stays past `BARRIER`,
+  `drawLive` adds a vapor cone on the shoulders and heat-shimmer streaks along the body, and, for the local player in
+  first person, wind lines round the camera. Photograph all of it with `tools/flight-speed-preview.init.gradle`.

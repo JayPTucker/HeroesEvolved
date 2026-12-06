@@ -650,7 +650,7 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("safeLandingSeconds", 10, 0, 60);
 
                 flightTrailIntervalTicks = builder
-                        .comment("Ticks between white contrail particle emissions.")
+                        .comment("Unused since December 2026: contrails are drawn as one continuous ribbon every frame. Kept so old configs still load.")
                         .defineInRange("trailIntervalTicks", 1, 1, 20);
 
                 flightCycloneEnergyCost = builder

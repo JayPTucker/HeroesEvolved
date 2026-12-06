@@ -3,7 +3,7 @@
 Flight is an aerial momentum kit. Build airspeed in cruise, brake and redirect it with
 Skyburst, catch someone with Skyhook, or spend your speed on a Meteor Drop or Tempest.
 Double-tap Jump toggles Flight and the mouse wheel sets cruise speed. The highest setting
-cruises at 3 blocks a tick by default. The pilot banks into turns, and releasing Forward
+cruises at 3.2 blocks a tick by default (64 blocks a second): half as fast again as the 2.2 it really flew before December 2026, when air friction quietly held every setting to three quarters of its number. The pilot banks into turns, and releasing Forward
 brakes toward a hover. Double-tap Strafe Left or Right in the air to **Barrel Roll** that way, or triple-tap Back to
 **backflip**. Tempest slows your incoming motion gradually, then your laps form its funnel before it ever pulls. Its twin condensation trails follow your boots through the turn.
 
@@ -32,9 +32,20 @@ its normal ability, or stays empty if you had moved that ability to another key.
 ## The sound barrier
 
 Faster than **2.3 blocks a tick** (the two top cruise speeds, and every Skyburst) you break the sound barrier: a deep
-boom, a ring of vapour and a shake, and **every pane and block of glass within 8 blocks shatters** (where you may
-build; nothing drops). It hurts no one. It booms once each time you cross it; slow below 1.5 blocks a tick and the next
-crossing booms again.
+boom, a cone of vapour round you, rings of pressed air and a sheet of condensation thrown open across your path, a shake, and **every pane
+and block of glass within 8 blocks shatters** (where you may build; nothing drops). It hurts no one, and starting to
+cruise no longer blasts anything near you either.
+
+It booms **once** for each time you really break it:
+
+- Scrolling the speed up and down at the top never booms again. Only slowing **below 1 block a tick for a whole
+  second** (a hover, a stop, a long brake; even the first speed is faster than that) gets the barrier ready to break once more.
+- Two booms are always at least **5 seconds** apart.
+- A Skyburst release is its own boom: the cruise it hands back into doesn't boom a second time. A barrel roll and an
+  Ultimate never boom.
+
+While you stay past it, a cone of vapour clings round your shoulders and streaks of shimmering air race past you (round
+the camera in first person).
 
 ## Momentum
 
@@ -55,7 +66,7 @@ Keys below are the default slots; learned optional skills can replace them as be
 
 | Key | Level | Move | How it plays |
 | --- | --- | --- | --- |
-| G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Level 1 can already cruise at the first speed (1.35 blocks a tick); each Power Level up to 4 opens the next (1.9, 2.45 and 3). Flying forward costs **4 stamina a second** and hovering **1.5**, which calm recovery outpaces. |
+| G | 1 | **Free Flight** | Toggle a controlled hover. Double-tap Jump also toggles it. Scroll up/down while airborne to choose speed; hold Forward to travel. Level 1 can already cruise at the first speed (1.1 blocks a tick); each Power Level up to 4 opens the next (1.6, 2.5 and 3.2). You now really fly at the speed you pick. Above 2.2 blocks a tick you are held to 2.2 until the world a second ahead of you has loaded, so you never fly off its edge. Flying forward costs **4 stamina a second** and hovering **1.5**, which calm recovery outpaces. |
 | H | 1 | **Skyburst** | **Tap:** burst forward immediately, angling upward from the ground. **Hold:** brake as wind coils around you, then release along your new aim for a faster, longer dash. Fully coils in 1.5 seconds and automatically releases at 2 seconds. Momentum increases thrust and duration. Your selected speed carries into the next cruise. **Driven into the ground** (aimed down), the boom goes off against it: a blast that hurts every foe within 2 to 4.5 blocks (wider the faster you were going) and throws them back. **Shift + H** cancels the charge without spending Momentum. Its cooldown starts when the dash ends (however long you held it), so you can't fire one dash straight into the next. |
 | Z | 3 | **Meteor Drop** | Requires being airborne. Hang inside a collapsing wind disc for 0.5 seconds, then accelerate downward. Aim to curve your descent. Hitting solid ground or a wall releases a pressure wave that hurts every foe within 5 to 9.5 blocks and throws them back and up, always wider and harder than a Skyburst into the ground. More Power Levels and Momentum mean a wider, harder impact. **Shift + Z** aborts. |
 | X | 4 | **Skyhook** | Seize someone in sight within 7 blocks. **A foe** is carried straight up, fast (about a second), 48 blocks above where you caught them, or as high as the sky over you allows. There you spin round twice with them and let go in a random direction: a fall most mobs don't survive (water, slow fallers and the biggest mobs do). The throw is faster with Momentum, and the kill is yours. **A friend** is caught and carried instead (grabbing from the ground starts a quick takeoff). Press again to hurl whoever you hold along your aim (a foe early, before the top), faster with Momentum. Allied throws receive Slow Falling. Any other maneuver during the climb stops it and leaves the foe in your arms. **Shift + X** releases them gently with Slow Falling, for free. |
@@ -73,7 +84,11 @@ shoulder through as you cast.
 
 - Flight uses translucent gray and ivory condensation with broken, tapered crests. In a hover, the pilot holds their
   arms apart and staggers their feet. At speed, a leading fist and a trailing arm tilt along the
-  actual flight path. A bow of compressed air rides ahead and short trails peel off the boots.
+  actual flight path. A bow of compressed air rides ahead, and **one unbroken contrail streams from each boot**, through
+  every turn, roll and dive: bright and thin where it leaves the boot, it spreads, thins and fades over about a second
+  and a half, shedding puffs of cloud as it goes. Faster flight draws wider, brighter trails. Past the sound barrier a
+  vapour cone rides on your shoulders and streaks of shimmering air race past; in first person the wind lines stream
+  round the view.
 - In Skyburst's wind-up, the hands draw inward as wind bands tighten. On release, an expanding
   ivory pressure front snaps open with a deep sonic boom and sheds a long condensation wake. The boom
   carries up to 192 blocks. Everyone within 64 blocks feels a brief tremor that weakens with distance.

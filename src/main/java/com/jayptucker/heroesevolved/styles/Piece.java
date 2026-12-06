@@ -524,7 +524,11 @@ public enum Piece {
     // cracking open for RISE_TICKS before something climbs out, then closing behind it (origin the spot; the seed its
     // cracks). BLACKOUT_SINK: one of the dark's things sinking back as the light returns (origin its feet; scale its
     // width). BLACKOUT_SURGE: a power coming back with the sun (bound to the player; origin their feet).
-    BLACKOUT_RISE(52), BLACKOUT_SINK(24), BLACKOUT_SURGE(40);
+    BLACKOUT_RISE(52), BLACKOUT_SINK(24), BLACKOUT_SURGE(40),
+    // Breaking the sound barrier (flight/SoundBarrier; FlightArt.barrier). Bound to the flyer, whose vapour cone flashes
+    // for its first ticks; origin where it broke (the body's middle), target one block along the travel; scale the speed
+    // in blocks a tick. The ring opens on the plane across the travel, where it broke.
+    FLIGHT_BARRIER(32);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

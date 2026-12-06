@@ -482,8 +482,13 @@ public final class FlightReworkGameTests {
         });
     }
 
+    /**
+     * Starting to cruise used to set off an explosion with a boom (every scroll up from a hover, every press of Forward),
+     * which the user heard "over and over" (December 2026). It is gone: the only boom is the sound barrier's, which hurts
+     * no one. Nobody near a flyer who starts to cruise is hurt or pushed, the flyer's carried passenger included.
+     */
     @GameTest(template = "rewind_empty", batch = "flight.boost_protection")
-    public static void boostBoomProtectsOwnerAlliesAndPassengersFromDamageAndImpulse(GameTestHelper h) {
+    public static void startingToCruiseBlastsNobody(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.getLevel().addNewPlayer(p);
         LivingEntity ally = target(h, p.position().add(1.5, 0, 0));
@@ -512,8 +517,9 @@ public final class FlightReworkGameTests {
                     "A nearby teammate is protected from both the boost damage and its separate knockback path");
             h.assertTrue(passenger.getHealth() == passengerHealth && passenger.getDeltaMovement().equals(Vec3.ZERO),
                     "The takeoff blast must not jolt or damage a carried rescue passenger");
-            h.assertTrue(hostile.getHealth() < hostile.getMaxHealth() && hostile.getDeltaMovement().length() > .05,
-                    "Protection must preserve the sonic boom's damage and impulse against nearby foes");
+            h.assertTrue(hostile.getHealth() == hostile.getMaxHealth() && hostile.getDeltaMovement().equals(Vec3.ZERO)
+                            && SoundBarrier.booms(p) == 0,
+                    "Starting to cruise is no longer a blast: a foe beside the flyer is neither hurt nor pushed");
             h.succeed();
         } finally {
             EntityCarryService.release(p);
@@ -542,9 +548,8 @@ public final class FlightReworkGameTests {
                     "Forward heartbeats must leave the maneuver in its charging pose");
             h.assertTrue(flight.speedStep() == selected && p.getDeltaMovement().length() < .01,
                     "Wheel requests are ignored and do not override the controlled charging hover");
-            h.assertTrue(PlayerEnergyService.getEnergy(p) == stamina && !CooldownService.isOnCooldown(p,
-                            ResourceLocation.fromNamespaceAndPath("heroesevolved", "flight_sonic_boom")),
-                    "Input heartbeats must not emit or charge for a cruise sonic boom during preparation");
+            h.assertTrue(PlayerEnergyService.getEnergy(p) == stamina && SoundBarrier.booms(p) == 0,
+                    "Input heartbeats must not emit or charge for a sonic boom during preparation");
             h.succeed();
         } finally { forget(p); }
     }

@@ -88,6 +88,7 @@ public final class FlightSkillGameTests {
         FlightSkillPassives.forget(p);
         DiveBombService.forget(p);
         FlightService.stopForPowerRemoval(p);
+        FlightService.forgetCruise(p);
         FlightDynamicsService.forget(p);
         for (Entity target : targets) target.discard();
     }
@@ -335,14 +336,23 @@ public final class FlightSkillGameTests {
         } finally { cleanup(p); }
     }
 
-    /** Trello, November 2026: past the sound barrier a flyer's boom shatters the glass round them, once a crossing. */
-    @GameTest(template = "rewind_empty", batch = "flight.sound_barrier")
+    /**
+     * Trello, November 2026: past the sound barrier a flyer's boom shatters the glass round them, once a crossing. December
+     * 2026: a crossing only from real slow flight, never twice within the cooldown.
+     */
+    @GameTest(template = "rewind_empty", batch = "flight.sound_barrier", timeoutTicks = SoundBarrier.COOLDOWN + 60)
     public static void breakingTheSoundBarrierShattersTheGlassRoundYouOnce(GameTestHelper h) {
         ServerPlayer p = player(h);
         BlockPos near = BlockPos.containing(p.position()).east(3), far = BlockPos.containing(p.position()).east(12);
+        Vec3 at = p.position();
+        Runnable tidy = () -> {
+            SoundBarrier.forget(p);
+            for (BlockPos pos : new BlockPos[]{near, near.above(), far}) h.getLevel().removeBlock(pos, false);
+            cleanup(p);
+        };
         try {
             FlightService.toggleFlight(p);
-            h.assertTrue(FlightSpeedControl.maximumStep(1) == 1 && FlightSpeedControl.speed(1, 2) > 1.3,
+            h.assertTrue(FlightSpeedControl.maximumStep(1) == 1 && FlightSpeedControl.cruise(1, 2) > 1,
                     "A new flyer can already cruise, and quickly");
             h.assertTrue(Math.abs(FlightService.drainPerSecond(true) - 4 * com.jayptucker.heroesevolved.ability.PowerBalance.costScale()) < .01
                             && FlightService.drainPerSecond(false) < FlightService.drainPerSecond(true) * .5,
@@ -351,23 +361,134 @@ public final class FlightSkillGameTests {
             h.getLevel().setBlockAndUpdate(near, Blocks.GLASS.defaultBlockState());
             h.getLevel().setBlockAndUpdate(near.above(), Blocks.GLASS_PANE.defaultBlockState());
             h.getLevel().setBlockAndUpdate(far, Blocks.GLASS.defaultBlockState());
-            Vec3 at = p.position();
-            SoundBarrier.check(p, at, at.add(0, 0, 2));
-            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS), "Below the barrier nothing breaks");
-            SoundBarrier.check(p, at, at.add(0, 0, 3));
-            h.assertTrue(h.getLevel().getBlockState(near).isAir() && h.getLevel().getBlockState(near.above()).isAir(),
-                    "Past it, glass blocks and panes nearby shatter");
+            for (int i = 0; i < 5; i++) SoundBarrier.check(p, at, at.add(0, 0, 2));
+            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS) && SoundBarrier.booms(p) == 0,
+                    "Below the barrier nothing breaks");
+            for (int i = 0; i < SoundBarrier.WINDOW; i++) SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(h.getLevel().getBlockState(near).isAir() && h.getLevel().getBlockState(near.above()).isAir()
+                            && SoundBarrier.booms(p) == 1, "Past it, glass blocks and panes nearby shatter");
             h.assertTrue(h.getLevel().getBlockState(far).is(Blocks.GLASS), "Glass farther than eight blocks is left");
             h.getLevel().setBlockAndUpdate(near, Blocks.GLASS.defaultBlockState());
-            SoundBarrier.check(p, at, at.add(0, 0, 3));
-            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS), "Staying past it booms only once");
-            SoundBarrier.check(p, at, at.add(0, 0, 1));
-            SoundBarrier.check(p, at, at.add(0, 0, 3));
-            h.assertTrue(h.getLevel().getBlockState(near).isAir(), "Slowing down and crossing it again booms again");
+            for (int i = 0; i < 10; i++) SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS) && SoundBarrier.booms(p) == 1,
+                    "Staying past it booms only once");
+            // A tick without travel and then a tick of twice as much is the client's packets bunching up, not a crossing.
+            for (int i = 0; i < 10; i++) SoundBarrier.check(p, at, at.add(0, 0, i % 2 == 0 ? 0 : 6));
+            // Slowing to the lowest cruise speed (1.1) is not slow enough to break it again.
+            for (int i = 0; i < 40; i++) SoundBarrier.check(p, at, at.add(0, 0, FlightSpeedControl.cruise(1, 2)));
+            for (int i = 0; i < 10; i++) SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(SoundBarrier.booms(p) == 1, "Packet gaps and a slower cruise never re-arm it: " + SoundBarrier.booms(p));
+            // A real slow-down re-arms it, but within the cooldown the next crossing is still quiet.
+            for (int i = 0; i < SoundBarrier.REARM_TICKS + SoundBarrier.WINDOW; i++) SoundBarrier.check(p, at, at.add(0, 0, .4));
+            for (int i = 0; i < 10; i++) SoundBarrier.check(p, at, at.add(0, 0, 3));
+            h.assertTrue(h.getLevel().getBlockState(near).is(Blocks.GLASS) && SoundBarrier.booms(p) == 1,
+                    "A crossing within five seconds of the last boom is quiet");
+        } catch (RuntimeException | AssertionError e) { tidy.run(); throw e; }
+        h.runAfterDelay(SoundBarrier.COOLDOWN + 2, () -> {
+            try {
+                for (int i = 0; i < SoundBarrier.REARM_TICKS + SoundBarrier.WINDOW; i++) SoundBarrier.check(p, at, at.add(0, 0, .4));
+                for (int i = 0; i < SoundBarrier.WINDOW; i++) SoundBarrier.check(p, at, at.add(0, 0, 3));
+                h.assertTrue(h.getLevel().getBlockState(near).isAir() && SoundBarrier.booms(p) == 2,
+                        "Slowing down and crossing it again after the cooldown booms again: " + SoundBarrier.booms(p));
+                h.succeed();
+            } finally { tidy.run(); }
+        });
+    }
+
+    /**
+     * December 2026, the user: "when I am flying and I scroll up to increase speed, I can keep scrolling and it makes a
+     * sonic boom over and over." The wheel is spun past the top, rolled down a step or two and back, dropped to a hover
+     * and brought straight back, while the client's movement packets arrive unevenly (a tick with none, then two): the
+     * flyer breaks the barrier once, as they first speed up, and never again.
+     */
+    @GameTest(template = "rewind_empty", batch = "flight.sound_barrier_scroll", timeoutTicks = 320)
+    public static void scrollingTheSpeedAtTheTopBreaksTheBarrierOnce(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        int ticks = 220;
+        // Looking straight up, the world ahead is the test's own loaded chunk, so the outrun cap never holds it back.
+        p.setXRot(-90);
+        FlightService.toggleFlight(p);
+        FlightService.setForwardInput(p, true);
+        for (int i = 0; i < 4; i++) FlightService.changeSpeed(p, 1);
+        double[] fastest = {0};
+        for (int i = 0; i < ticks; i++) {
+            int tick = i;
+            h.runAfterDelay(i + 1, () -> {
+                try {
+                    int scroll = tick < 20 ? 0
+                            : tick < 70 ? 1                                              // spun past the top
+                            : tick < 130 ? switch (tick % 8) { case 0, 2 -> -1; case 4, 6 -> 1; default -> 0; } // down two, back up
+                            : tick == 130 ? -4 : tick == 134 ? 4                          // to a hover and straight back
+                            : tick % 2 == 0 ? 1 : -1;                                     // rolled up and down every tick
+                    for (int n = 0; n < Math.abs(scroll); n++) FlightService.changeSpeed(p, Integer.signum(scroll));
+                    // Stand in for the client: it moves by the velocity it is sent, but its packets bunch up.
+                    int packets = tick % 5 == 2 ? 0 : tick % 5 == 3 ? 2 : 1;
+                    double speed = p.getDeltaMovement().length();
+                    fastest[0] = Math.max(fastest[0], speed);
+                    p.setPos(p.position().add((tick % 2 == 0 ? 1 : -1) * speed * packets, 0, 0));
+                    if (tick % 40 == 0) PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+                    FlightService.tick(p);
+                } catch (RuntimeException e) { cleanup(p); SoundBarrier.forget(p); throw e; }
+            });
+        }
+        h.runAfterDelay(ticks + 2, () -> {
+            try {
+                h.assertTrue(fastest[0] > FlightSpeedControl.cruise(4, 2) - .2, "The flyer got up to speed: " + fastest[0]);
+                h.assertTrue(SoundBarrier.booms(p) == 1, "Exactly one boom, as they first sped up: " + SoundBarrier.booms(p));
+                h.succeed();
+            } finally { SoundBarrier.forget(p); cleanup(p); }
+        });
+    }
+
+    /**
+     * December 2026: the top cruise is 40% faster (Flight has few moves for a fight), sent in full past vanilla's motion
+     * packet limit, and held to the old top speed while the world ahead is still loading.
+     */
+    @GameTest(template = "rewind_empty", batch = "flight.top_speed")
+    public static void theTopCruiseIsFasterButNeverOutrunsTheWorld(GameTestHelper h) {
+        double configured = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get();
+        // The old top as players flew it: eased a fifth of the way to speed(4) a tick, with vanilla's air friction
+        // (x0.91 a tick) taking its share in between, it settled at 2.2 blocks a tick, not 3.
+        double oldTop = .2 * FlightSpeedControl.speed(4, configured) / (1 - .8 * .91);
+        double top = FlightSpeedControl.cruise(4, configured);
+        h.assertTrue(top >= 1.3 * oldTop && top <= 1.6 * oldTop,
+                "The top step is 30 to 60% faster than the old top really flew: " + top + " against " + oldTop);
+        h.assertTrue(FlightSpeedControl.cruise(1, configured) > SoundBarrier.REARM,
+                "The slowest cruise never re-arms the barrier");
+        h.assertTrue(FlightSpeedControl.cruise(2, configured) < SoundBarrier.BARRIER
+                        && FlightSpeedControl.cruise(3, configured) > SoundBarrier.BARRIER,
+                "Only the two top steps break the sound barrier");
+        ServerPlayer p = player(h);
+        Vec3 home = p.position();
+        try {
+            // Straight up, the world ahead is the test's own chunk, which is loaded; nor does a climb need new chunks.
+            p.setXRot(-90);
+            h.assertTrue(Math.abs(FlightService.cruiseSpeed(p, 4, p.getLookAngle()) - top) < 1e-6,
+                    "With the world ahead loaded it flies at the top speed");
+            FlightService.toggleFlight(p);
+            FlightService.setForwardInput(p, true);
+            for (int i = 0; i < 4; i++) FlightService.changeSpeed(p, 1);
+            for (int i = 0; i < 40; i++) {
+                PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+                FlightService.tick(p);
+                // What the player's own tick does in play (a test player is never ticked by the level): vanilla's
+                // air friction, 0.91 across and 0.6 up and down in creative-style flight. It held the old top to 2.2.
+                p.setDeltaMovement(p.getDeltaMovement().multiply(.91, .6, .91));
+            }
+            double flown = p.getDeltaMovement().length() / .6;
+            h.assertTrue(flown > .97 * top, "Friction no longer holds the cruise back: " + flown + " of " + top);
+            // Anything else that slows the flyer (another power's drag, a hit) still holds: only friction is undone.
+            p.setDeltaMovement(p.getDeltaMovement().scale(1 / .6 * .4));
+            PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+            FlightService.tick(p);
+            h.assertTrue(p.getDeltaMovement().length() < .6 * top, "A slow is kept: " + p.getDeltaMovement().length());
+            p.setXRot(0);
+            p.setPos(home.add(4_000_000, 0, 0));
+            h.assertTrue(Math.abs(FlightService.cruiseSpeed(p, 4, p.getLookAngle()) - FlightSpeedControl.OUTRUN) < 1e-6,
+                    "Where the world ahead has not loaded it is held to the old top speed");
             h.succeed();
         } finally {
-            SoundBarrier.forget(p);
-            for (BlockPos pos : new BlockPos[]{near, near.above(), far}) h.getLevel().removeBlock(pos, false);
+            p.setPos(home);
             cleanup(p);
         }
     }

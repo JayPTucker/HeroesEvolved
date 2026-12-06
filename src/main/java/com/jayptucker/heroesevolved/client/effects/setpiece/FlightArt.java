@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Activ
 import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
+import com.jayptucker.heroesevolved.flight.SoundBarrier;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.speed.TornadoShape;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
@@ -27,6 +28,10 @@ public final class FlightArt {
 
     static void draw(Canvas c, Active a, float t) {
         if (c.solid()) return;
+        if (a.piece() == com.jayptucker.heroesevolved.styles.Piece.FLIGHT_BARRIER) {
+            barrier(c, a, t);
+            return;
+        }
         float alpha = fade(t, a.piece().ticks, 1.3F, 6);
         if (alpha < .003F) return;
         Vec3 at = a.origin();
@@ -281,7 +286,7 @@ public final class FlightArt {
 
     static boolean live() {
         var level = Minecraft.getInstance().level;
-        return level != null && level.players().stream().anyMatch(FlightArt::hasAir);
+        return level != null && (FlightContrails.visible() || level.players().stream().anyMatch(FlightArt::hasAir));
     }
 
     private static boolean hasAir(Player player) {
@@ -293,6 +298,9 @@ public final class FlightArt {
 
     static void drawLive(Canvas c) {
         if (c.solid()) return;
+        // The soft pass comes first each frame: the boots are sampled where they are drawn, then both passes draw.
+        if (c.soft()) FlightContrails.sample(c);
+        FlightContrails.draw(c);
         float time = (float) (c.level.getGameTime() % 2400) + c.partial;
         for (Player player : c.level.players()) {
             if (!hasAir(player) || player.position().distanceToSqr(c.camera()) > 96 * 96) continue;
@@ -322,6 +330,121 @@ public final class FlightArt {
             float r = burst ? 1.12F : dive ? .52F : .77F;
             wake(c, center, dir, r, phase, dive ? 5.6F : 3.9F, burst ? Math.min(20, (float) movement.length() * 2.2F) : 1.2F + 2.6F * speed,
                     roll ? 7.5F : 2.5F, strength, clear);
+            // Past the sound barrier a cone of vapour stands round the body; from cruise speed, air streams past it.
+            float blocks = (float) movement.length();
+            float cone = smooth((float) SoundBarrier.BARRIER - .2F, 3.6F, blocks);
+            if (cone > .01F && !roll) vaporCone(c, center, dir, .9F + .35F * cone, cone * clear, time, id);
+            if (clear > .01F) streaks(c, center, dir, blocks, .55F, 1.25F, 1.6F, -2.6F, time, id, clear, 1);
+            // In first person the same air streams past the view's edges instead, bolder and more of it, since the
+            // lines sit a few blocks off the eye (photographed thin and faint at the first weight).
+            if (player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson())
+                streaks(c, c.camera(), dir, blocks, 1.3F, 3.4F, 9, -3, time, id + 7, 1, 2.4F);
+        }
+    }
+
+    /**
+     * The cone of vapour that stands round a body past the sound barrier: a bright lip just behind the head, flaring back
+     * over the shoulders and thinning away behind the hips, rippling as it shimmers.
+     */
+    private static void vaporCone(Canvas c, Vec3 center, Vec3 dir, float size, float alpha, float time, int seed) {
+        if (alpha < .003F) return;
+        Vec3 side = transverse(dir), lift = dir.cross(side);
+        int around = minimal() ? 16 : detail() ? 36 : 26, rows = 6;
+        Vec3[] previous = null;
+        float[] previousAlpha = null;
+        for (int j = 0; j <= rows; j++) {
+            float u = j / (float) rows;
+            Vec3 ring = center.add(dir.scale(.5 - 1.7 * u));
+            float r = (.4F + .95F * (float) Math.sqrt(u)) * size;
+            Vec3[] points = new Vec3[around + 1];
+            float[] opacity = new float[around + 1];
+            for (int i = 0; i <= around; i++) {
+                float angle = i * TWO_PI / around;
+                float ripple = 1 + .07F * sin(angle * 5 + time * .7F + u * 5 + seed);
+                points[i] = ring.add(side.scale(cos(angle) * r * ripple)).add(lift.scale(sin(angle) * r * ripple));
+                opacity[i] = alpha * (float) Math.pow(1 - u, 1.4) * (.72F + .28F * sin(angle * 3 - time * .45F + seed * 1.7F));
+            }
+            if (previous != null) {
+                float[] col = c.soft() ? VAPOR : CORE;
+                float k = c.soft() ? .3F : .1F * lerp(c.daylight, .6F, .35F);
+                for (int i = 0; i < around; i++) {
+                    c.tri(previous[i], previous[i + 1], points[i + 1], col, previousAlpha[i] * k, previousAlpha[i + 1] * k, opacity[i + 1] * k);
+                    c.tri(previous[i], points[i + 1], points[i], col, previousAlpha[i] * k, opacity[i + 1] * k, opacity[i] * k);
+                }
+            }
+            previous = points;
+            previousAlpha = opacity;
+        }
+        // The shock itself: a thin bright lip where the cone begins.
+        Vec3 lip = center.add(dir.scale(.5));
+        if (c.glow()) c.ring(lip, dir, .4F * size, .035F, 0, TWO_PI, CORE, alpha * .55F * lerp(c.daylight, .6F, .35F));
+        else if (c.soft()) c.ring(lip, dir, .4F * size, .07F, 0, TWO_PI, VAPOR, alpha * .5F);
+    }
+
+    /**
+     * Thin streaks of air running back past a fast flyer, from {@code ahead} to {@code behind} along {@code dir} round
+     * {@code center}, between {@code r0} and {@code r1} out: faint from cruise speed, more and longer as it climbs.
+     */
+    private static void streaks(Canvas c, Vec3 center, Vec3 dir, float speed, float r0, float r1, float ahead, float behind,
+            float time, int seed, float clear, float weight) {
+        float k = smooth(1.1F, 3.4F, speed) * clear * Math.min(1.6F, weight);
+        int count = Math.round((minimal() ? 3 : detail() ? 12 : 7) * (weight > 1 ? 1.5F : 1));
+        if (k < .01F) return;
+        Vec3 side = transverse(dir), lift = dir.cross(side);
+        float length = .7F + speed * .55F, rate = .06F + .012F * speed;
+        for (int i = 0; i < count; i++) {
+            float angle = hash(seed, i) * TWO_PI + time * .01F, r = lerp(hash(seed, i + 40), r0, r1);
+            float p = (time * rate * (.8F + .4F * hash(seed, i + 80)) + hash(seed, i + 120)) % 1;
+            float along = lerp(p, ahead, behind), a = sin(p * PI) * k * .34F;
+            Vec3 off = side.scale(cos(angle) * r).add(lift.scale(sin(angle) * r));
+            Vec3 front = center.add(dir.scale(along)).add(off);
+            Vec3[] line = {front, front.subtract(dir.scale(length * .4)), front.subtract(dir.scale(length))};
+            float w = weight;
+            if (c.soft()) c.ribbon(line, new float[] {.012F * w, .026F * w, .012F * w}, VAPOR, new float[] {0, a * .55F, 0});
+            else if (c.glow()) c.ribbon(line, new float[] {.005F * w, .011F * w, .005F * w}, CORE, new float[] {0, a * .7F * lerp(c.daylight, .6F, .35F), 0});
+        }
+    }
+
+    /**
+     * Breaking the sound barrier ({@code flight/SoundBarrier}): the vapour cone flashes round the flyer and peels off, and
+     * a clean ring of pressed air snaps open on the plane across the travel, where it broke, with a sheet of condensation
+     * filling it for a moment; a second, smaller ring follows it and billows are thrown off the rim.
+     */
+    private static void barrier(Canvas c, Active a, float t) {
+        Vec3 at = a.origin();
+        Vec3 dir = a.target().subtract(at);
+        dir = dir.lengthSqr() < 1e-4 ? UP : dir.normalize();
+        float alpha = fade(t, a.piece().ticks, .8F, 12);
+        if (alpha < .003F) return;
+        float speed = a.scale(), reach = 5.2F + 1.3F * Mth.clamp((speed - 2.3F) / 3, 0, 1);
+        float time = (float) (c.level.getGameTime() % 2400) + c.partial;
+        var flyer = a.bound(c);
+        if (flyer != null && t < 12) {
+            Vec3 body = FlightVisualGeometry.bodyCenter(flyer.getPosition(c.partial));
+            float flash = 1 - smooth(1, 12, t), clear = smooth(.85F, 2.6F, (float) c.camera().distanceTo(body));
+            vaporCone(c, body.subtract(dir.scale(smooth(0, 12, t) * .9)), dir, 1.2F + .5F * smooth(0, 12, t), flash * clear, time, a.seed());
+        }
+        // Fronts of pressed air: Flight's own crest (the Skyburst release's look) over a soft ring with a thin bright
+        // edge, a full one where it broke and two partial ones shed behind it, and a sheet of condensation filling the
+        // first. Photographed (December 2026): flat rings alone read as thin wires, crests alone vanished against the
+        // sky, and puffs on the rim looked like grey gems, so there are none.
+        int rings = minimal() ? 1 : 3;
+        for (int i = 0; i < rings; i++) {
+            float ti = t - i * 2.2F, life = fade(ti, 26, .8F, 12);
+            if (life <= 0) continue;
+            float p = clamp(ti / 13, 0, 1), open = 1 - (1 - p) * (1 - p) * (1 - p);
+            float r = .7F + open * reach * (1 - i * .22F);
+            Vec3 center = at.subtract(dir.scale(i * 1.3 + open * (1.1 + i * .6)));
+            float w = (.42F - .2F * open) * (1 - i * .2F), k = alpha * life * (1 - i * .24F);
+            float sweep = i == 0 ? TWO_PI : 4.6F, start = a.seed() * .37F + i * 1.9F + open * .8F;
+            arc(c, center, dir, r, w, start, sweep, k);
+            if (c.soft()) {
+                c.ring(center, dir, r, w * 1.6F, start, start + sweep, SHADOW, k * .1F);
+                c.ring(center, dir, r, w * 1.1F, start, start + sweep, VAPOR, k * .8F);
+                if (i == 0) c.disc(center, dir, r * .96F, CONDENSATION, 0, .16F * k * (1 - smooth(2, 14, ti)));
+            } else if (c.glow()) {
+                c.ring(center, dir, r + w * .1F, w * .34F, start, start + sweep, CORE, k * .9F * lerp(c.daylight, .6F, .35F));
+            }
         }
     }
 

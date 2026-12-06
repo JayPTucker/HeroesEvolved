@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Skyburst can move the carrier and cargo past the camera before their rendered poses catch up. */
+/** Skyburst and a fast cruise can move the carrier and cargo past the camera before their rendered poses catch up. */
 @Mixin(EntityRenderDispatcher.class)
 abstract class FlightRenderBoundsMixin {
     @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true)
@@ -21,7 +21,9 @@ abstract class FlightRenderBoundsMixin {
         Entity mover = entity.getVehicle() instanceof CarryAnchorEntity anchor ? anchor.carrier() : entity;
         if (!(mover instanceof Player player) || !entity.shouldRender(cameraX, cameraY, cameraZ)) return;
         int id = player.getId();
-        if (!ClientFlightVisualState.isBursting(id) && !ClientFlightVisualState.isPyroBoosting(id)
+        // A dash, and since December 2026 a cruise too (4.2 blocks a tick at the top step).
+        if (!ClientFlightVisualState.isBursting(id) && !ClientFlightVisualState.isFlightActive(id)
+                && !ClientFlightVisualState.isPyroBoosting(id)
                 && !(ClientFlightVisualState.isPyroFlight(id) && ClientFlightVisualState.isPlunging(id))) return;
         double dx = mover.xOld - mover.getX();
         double dy = mover.yOld - mover.getY();
