@@ -141,7 +141,9 @@ public final class DialogueScreen extends Screen {
         if (look.lengthSqr() < 0.01) return;
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
-        float k = age < 3 ? 1 : 0.35F;
+        // Turned smoothly, in about half a second: a speaker who calls them from behind (Peter over the stone) was once a
+        // snap of the whole view, which read as a glitch.
+        float k = 0.3F;
         minecraft.player.setYRot(minecraft.player.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - minecraft.player.getYRot()) * k);
         minecraft.player.setXRot(minecraft.player.getXRot() + (pitch - minecraft.player.getXRot()) * k);
         minecraft.player.setYHeadRot(minecraft.player.getYRot());

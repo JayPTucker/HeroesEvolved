@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.uitest;
 
 import com.jayptucker.heroesevolved.story.prologue.LastDayFight;
+import com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueTimeline;
 import net.minecraft.client.CameraType;
@@ -80,6 +81,14 @@ public final class ProloguePreview {
     }
 
     /** Where the rescue's slab, Peter's guard and the street mouth are (zero before Peter comes). */
+    /** Peter's rescue's clock, and how long each of his lines takes to type. */
+    private interface R {
+        int FLY = Rescue.FLY, TALK = Rescue.TALK, FIRST = Rescue.FIRST, TALKED = Rescue.TALKED, LIFT = Rescue.LIFT, STRAIN = Rescue.STRAIN,
+                RISEN = Rescue.RISEN, THROW = Rescue.THROW, LAND = Rescue.LAND, OPEN_FROM = Rescue.OPEN_FROM, OPEN = Rescue.OPEN;
+    }
+    private static final int TYPED_0 = com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(Rescue.LINES[0]),
+            TYPED_1 = com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(Rescue.LINES[1]);
+
     private static Vec3 slab() { return PrologueService.rescueNow().slab(); }
     private static Vec3 guard() { return PrologueService.rescueNow().guard(); }
     private static Vec3 mouth() { return com.jayptucker.heroesevolved.story.prologue.LastDayFinale.mouth(PrologueService.rescueNow().entry()); }
@@ -501,42 +510,49 @@ public final class ProloguePreview {
             }, null, CameraType.FIRST_PERSON),
             // Peter flying down the avenue to him, from beside the slab, looking up the avenue.
             onRescue(2, (s, p) -> camera(slab().add(-5.5, 2.4, 7.5), slab().add(-1, 7, -18)), null, CameraType.THIRD_PERSON_BACK),
-            onRescue(26, null, "8a-peter-coming", null),
-            onRescue(40, null, "8b-peter-arrives", null),
-            // From the road beside it: his grip on the stone, the stone coming up, thrown aside.
-            onRescue(46, (s, p) -> camera(slab().add(-7.0, 2.6, 5.0), slab().add(-1.4, 2.4, 0)), null, null),
-            onRescue(50, null, "8c-peter-over-stone", null),
-            onRescue(58, null, "8d-tk-lift", null),
-            onRescue(66, null, "8e-stone-thrown", null),
-            onRescue(74, null, "8f-stone-flying", null),
+            onRescue(R.FLY / 2, null, "8a-peter-coming", null),
+            onRescue(R.FLY - 4, null, "8b-peter-arrives", null),
+            // Settled, he talks to them: their own eyes, turned to him by the box; each line typed, then left up to read.
+            onRescue(R.TALK - 2, (s, p) -> camera(null, null), null, CameraType.FIRST_PERSON),
+            onRescue(R.TALK + TYPED_0 + 10, (s, p) -> box("peter, first line"), "8c-peter-talks", null),
+            onRescue(R.TALK + R.FIRST + TYPED_1 + 10, (s, p) -> box("peter, the way out"), "8c2-the-way-out", null),
+            // Read on: the box shuts and he goes straight on to the stone (the server moves his clock on to TALKED).
+            onRescue(R.TALK + R.FIRST + TYPED_1 + 14, (s, p) -> press(), null, null),
+            // From the road beside it: his grip on the stone, the stone straining, coming up slowly, thrown aside.
+            onRescue(R.TALKED + 2, (s, p) -> camera(slab().add(-7.0, 2.6, 5.0), slab().add(-1.4, 2.4, 0)), null, CameraType.THIRD_PERSON_BACK),
+            onRescue(R.LIFT - 6, null, "8c3-turns-to-the-stone", null),
+            onRescue(R.LIFT + R.STRAIN - 3, null, "8d-tk-grip", null),
+            onRescue(R.RISEN - 8, null, "8d2-tk-lift", null),
+            onRescue(R.THROW + 3, null, "8e-stone-thrown", null),
+            onRescue(R.THROW + 11, null, "8f-stone-flying", null),
             // Down beside the breach-to-be: soot and blood on him, close.
-            onRescue(92, (s, p) -> camera(guard().add(-2.2, 1.7, 2.4), guard().add(0, 1.5, 0)), null, null),
-            onRescue(95, null, "8g-peter-worn", null),
+            onRescue(R.LAND - 4, (s, p) -> camera(guard().add(-2.2, 1.7, 2.4), guard().add(0, 1.5, 0)), null, null),
+            onRescue(R.LAND + 2, null, "8g-peter-worn", null),
             // He tears the breach open; it's open; "Through there! GO!"
-            onRescue(100, (s, p) -> camera(mouth().add(-4.8, 0.6, 4.2), mouth().add(0, -0.4, -0.6)), null, null),
-            onRescue(108, null, "8h-breach-tearing", null),
-            onRescue(118, null, "8i-breach-opening", null),
-            onRescue(130, null, "8j-breach-open", null),
+            onRescue(R.OPEN_FROM - 4, (s, p) -> camera(mouth().add(-4.8, 0.6, 4.2), mouth().add(0, -0.4, -0.6)), null, null),
+            onRescue(R.OPEN_FROM + 8, null, "8h-breach-tearing", null),
+            onRescue(R.OPEN_FROM + 20, null, "8i-breach-opening", null),
+            onRescue(R.OPEN + 2, null, "8j-breach-open", null),
             // From up the avenue, through the street's mouth: the hall, and whoever is in it.
-            onRescue(131, (s, p) -> camera(mouth().add(1.4, 0.2, -5.4), mouth().add(0, -0.1, 0)), null, null),
-            onRescue(134, null, "8jj-into-the-hall", null),
+            onRescue(R.OPEN + 3, (s, p) -> camera(mouth().add(1.4, 0.2, -5.4), mouth().add(0, -0.1, 0)), null, null),
+            onRescue(R.OPEN + 6, null, "8jj-into-the-hall", null),
             // The other side: the mouth in the stasis hall, Claire and Noah beyond it.
-            onRescue(136, (s, p) -> {
+            onRescue(R.OPEN + 8, (s, p) -> {
                 Vec3 m = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.mouth(PrologueService.rescueNow().exit());
                 camera(m.add(3.2, 0.4, 5.6), m);
             }, null, null),
-            onRescue(140, null, "8k-hall-mouth", null),
+            onRescue(R.OPEN + 12, null, "8k-hall-mouth", null),
             // Lift him and carry him through.
-            onRescue(144, (s, p) -> { camera(null, null); liftGuy(s, p); }, null, CameraType.FIRST_PERSON),
-            onRescue(148, (s, p) -> camera(p.position().add(-1.4, 1.5, 2.6), p.position().add(0, 1.0, 0)), null, CameraType.THIRD_PERSON_BACK),
-            onRescue(152, null, "8l-carrying-guynorman", null),
-            onRescue(156, (s, p) -> {
+            onRescue(R.OPEN + 16, (s, p) -> { camera(null, null); liftGuy(s, p); }, null, CameraType.FIRST_PERSON),
+            onRescue(R.OPEN + 20, (s, p) -> camera(p.position().add(-1.4, 1.5, 2.6), p.position().add(0, 1.0, 0)), null, CameraType.THIRD_PERSON_BACK),
+            onRescue(R.OPEN + 24, null, "8l-carrying-guynorman", null),
+            onRescue(R.OPEN + 28, (s, p) -> {
                 camera(null, null);
                 Vec3 e = PrologueService.rescueNow().entry();
                 stand(p, e.x, e.y, e.z - 1.4, 0, 4);
             }, null, CameraType.FIRST_PERSON),
-            onRescue(160, null, "8m-into-the-breach", null),
-            onRescue(164, (s, p) -> {
+            onRescue(R.OPEN + 32, null, "8m-into-the-breach", null),
+            onRescue(R.OPEN + 36, (s, p) -> {
                 Vec3 e = PrologueService.rescueNow().entry();
                 stand(p, e.x, e.y, e.z + 1.4, 0, 4);
             }, null, null),

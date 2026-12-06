@@ -234,9 +234,18 @@ public final class PrologueService {
     /** Who arrives late, after the doors open, still has an evening to live if this much of it is left. */
     static final int LATE_JOIN_TICKS = 20 * 40;
 
-    /** Whether a newcomer can still join this run: while its apartments wait, or early enough in the evening. */
-    private static boolean open(Run current) {
-        return current.phase == Phase.APARTMENT || current.phase == Phase.EVENING && current.evening - current.clock >= LATE_JOIN_TICKS;
+    /**
+     * Whether a newcomer can still join this run: while its apartments wait, or early enough in the evening. The evening
+     * ends when the light comes, and that is usually Guynorman's story being cut off ({@code lightAt}), long before the
+     * evening's own timer: counting from the timer alone let someone wake in their flat seconds before the light. Once he
+     * has begun the story, nobody new comes in.
+     */
+    static boolean open(Run current) {
+        if (current.phase == Phase.APARTMENT) return true;
+        if (current.phase != Phase.EVENING) return false;
+        if (current.family != null && current.family.telling) return false;
+        int ends = current.lightAt >= 0 ? Math.min(current.evening, current.lightAt) : current.evening;
+        return ends - current.clock >= LATE_JOIN_TICKS;
     }
 
     /**
@@ -890,6 +899,12 @@ public final class PrologueService {
     }
 
     /**
+     * At the latest, Peter comes this long before time is up, so the breach stands open for about eleven seconds before the
+     * last of them are pulled through (and longer if anyone was reading, which holds time up).
+     */
+    static final int RESCUE_LEAD = LastDayFinale.Rescue.OPEN + 224;
+
+    /**
      * Peter and his breach, every tick of the light: he comes once the fight is over and Theresa has been found (and
      * someone is back with Guynorman), or once everyone has gone below without him, or when time is nearly up; the stone
      * comes off Guynorman; the breach opens; whoever crosses it is in the hall. Once the last of them is through (or time
@@ -902,12 +917,13 @@ public final class PrologueService {
         int deadline = current.run + current.grace;
         boolean allInside = current.members.values().stream().allMatch(m -> m.inside || m.stowed);
         if (!breach.rescue.on() && fight(current) >= LastDayFight.LAND + 20 && !snatching(current)) {
+            // Someone is back with Guynorman and he has heard about Theresa (the talk is over, so Peter never cuts it off).
             boolean waiting = false;
-            if (family != null && family.told) for (Member m : current.members.values()) {
+            if (family != null && family.mourned) for (Member m : current.members.values()) {
                 ServerPlayer p = server.getPlayerList().getPlayer(m.id);
                 if (p != null && !m.inside && p.position().distanceToSqr(family.pinned) < 9 * 9) waiting = true;
             }
-            if (waiting || allInside || t >= deadline - 400) {
+            if (waiting || allInside || t >= deadline - RESCUE_LEAD) {
                 breach.begin(t, family != null ? family.pinned : Market.front(), LastDayData.origin(), family != null ? family.slabs() : List.of());
                 forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_RESCUE, breach.rescue.encode()));
             }
@@ -915,6 +931,11 @@ public final class PrologueService {
         List<ServerPlayer> outside = new ArrayList<>();
         forEach(server, current, (player, member) -> { if (!member.inside && !member.stowed) outside.add(player); });
         breach.tick(city, t, family, outside, player -> through(current, player));
+        if (breach.moved) {
+            // Everyone read on early: the rescue's clock was moved on, and every client draws Peter on the new one.
+            breach.moved = false;
+            forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_RESCUE, breach.rescue.encode()));
+        }
         breach.views(city, t, listeners(server, current));
         if (!breach.open(t)) return;
         // Time's up: the breach takes whoever is still out there.
@@ -1128,6 +1149,9 @@ public final class PrologueService {
             List<com.jayptucker.heroesevolved.story.actor.CivilianEntity> saved = current.rescue != null ? current.rescue.takeSaved() : List.of();
             if (current.rescue != null) current.rescue.discard();
             current.guide.clear(listeners(server, current));
+            // The one drawn for the Helix Ward has left: it goes to one of those still here, if there's still a group.
+            if (current.ward != null && !current.members.containsKey(current.ward))
+                current.ward = HelixWard.draw(BunkerData.get(server), List.copyOf(current.members.keySet()), city.random);
             // Knocked out, they're sealed in their pods without ever seeing or hearing it: the dark holds through the
             // title, and they first open their eyes in the pod 103 years later.
             forEach(server, current, (player, member) -> {
@@ -1138,8 +1162,9 @@ public final class PrologueService {
             // stands open: he woke first.
             int guyPod = -1;
             if (current.family != null) {
+                // Beside whoever carried him in (carrier is cleared once he's laid down: broughtBy keeps it), else anyone's.
                 int near = -1;
-                for (Member m : current.members.values()) if (m.pod >= 0 && (near < 0 || m.id.equals(current.family.carrier))) near = m.pod;
+                for (Member m : current.members.values()) if (m.pod >= 0 && (near < 0 || m.id.equals(current.family.broughtBy))) near = m.pod;
                 guyPod = current.family.seal(city, BunkerData.get(server), near);
                 BunkerData.get(server).guynorman(guyPod);
             }
@@ -1505,6 +1530,11 @@ public final class PrologueService {
         if (run == null) return;
         Member member = run.members.remove(player.getUUID());
         if (member == null) return;
+        // Their name comes off their door (it went up when they joined, and was never taken down).
+        if (run.phase == Phase.APARTMENT || run.phase == Phase.EVENING) {
+            ServerLevel city = city(player.getServer());
+            if (city != null) plate(city, member.unit, residents(player.getServer(), run, member.unit));
+        }
         // Leaving mid-day: back to the start next time, unless they were already asleep.
         if (CryoChamberService.isInside(player)) CryoChamberService.release(player);
         player.setTicksFrozen(0);
@@ -1547,7 +1577,7 @@ public final class PrologueService {
                 int at = Math.max(run.sinceLight, (int) run.snatch.snatch.light(LastDayFight.LAND + 30));
                 skipTo(server, "light", at);
                 LastDayFamily family = run.family;
-                if (family != null) { family.pleaded = family.begged = family.theresaSeen = family.told = true; }
+                if (family != null) { family.pleaded = family.begged = family.theresaSeen = family.told = family.mourned = true; }
                 run.breach.begin(run.sinceLight, family != null ? family.pinned : Market.front(), LastDayData.origin(),
                         family != null ? family.slabs() : List.of());
                 Run current = run;

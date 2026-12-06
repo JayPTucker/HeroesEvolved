@@ -45,6 +45,11 @@ final class LastDayBreach {
     /** Where each member stands in the hall while the cinematic plays (held there until they're thrown). */
     private final Map<UUID, Vec3> holdAt = new HashMap<>();
     boolean freed, thrown;
+    /** Whether Peter has spoken to them, and each of their talks with him (to know when they have all read on). */
+    private boolean talked;
+    private final List<Dialogue.Talk> heard = new ArrayList<>();
+    /** Set when the rescue's clock was moved on: everyone's client must be sent the new one ({@code PrologueService}). */
+    boolean moved;
 
     /** The street mouth for a slab at {@code pinned}: on the road beside it, its face along the avenue. */
     static Vec3 entry(Vec3 pinned) { return new Vec3(4.5, CityGrid.STREET_Y + 1, Math.floor(pinned.z) + 3.5); }
@@ -77,8 +82,15 @@ final class LastDayBreach {
     void tick(ServerLevel city, int t, LastDayFamily family, List<ServerPlayer> members, Consumer<ServerPlayer> through) {
         if (!rescue.on()) return;
         int u = t - rescue.start();
-        // Over the stone he turns to them and tells them what happens next, face to face in the box, everyone turned to him.
-        if (u == Rescue.TALK) talk(city, members);
+        // Settled over the stone, he turns to them and tells them what happens next, face to face in the box.
+        if (!talked && u >= Rescue.TALK && u < Rescue.TALK + 20) { talked = true; talk(city, members); }
+        // Everyone has read on before the box would have shut by itself: he goes straight on to the stone rather than
+        // hanging there in silence. He's hovering still until TALKED, so moving the clock on can't be seen.
+        if (talked && u > Rescue.TALK && u < Rescue.TALKED && heard.stream().allMatch(Dialogue.Talk::over)) {
+            rescue = rescue.startingAt(t - Rescue.TALKED);
+            moved = true;
+            u = Rescue.TALKED;
+        }
         if (!freed && u >= Rescue.LIFT && family != null) {
             freed = true;
             family.free(city);
@@ -100,30 +112,22 @@ final class LastDayBreach {
 
     /**
      * Peter talks to them, each in their own box (he's only in the drawing, so each of them anchors their own talk, and his
-     * face is the client's stand-in): they're turned to him where he hangs over the stone, as Guynorman's talks turn them,
-     * and the pages go on by themselves, because the stone comes off on its own tick whether or not they click.
+     * face is the client's stand-in). The box turns their view to him (smoothly: he may be behind them). Each line goes on
+     * by itself once it has been typed and left up long enough to read ({@link Rescue#FIRST}, {@link Rescue#SECOND}), so
+     * nobody who looks away holds the day up; the stone comes off only after the box has shut.
      */
     private void talk(ServerLevel city, List<ServerPlayer> members) {
-        Vec3 face = rescue.peter(rescue.start() + Rescue.TALK + 4).add(0, 1.5, 0);
+        Vec3 face = rescue.peter(rescue.start() + Rescue.TALK).add(0, 1.5, 0);
         Component name = Component.literal(com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.PETER.display)
                 .withStyle(com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.PETER.color);
         for (ServerPlayer p : members) {
             if (p.isPassenger() || p.isSleeping() || p.level() != city || p.distanceToSqr(face) > 64 * 64) continue;
-            float[] look = facing(p.getEyePosition(), face);
-            p.teleportTo(city, p.getX(), p.getY(), p.getZ(), look[0], look[1]);
-            p.setYHeadRot(look[0]);
-            p.setDeltaMovement(Vec3.ZERO);
             Dialogue.Script s = new Dialogue.Script()
-                    .timed(PETER_LINES[0], null, Rescue.FIRST)
-                    .timed(PETER_LINES[1], null, Rescue.SECOND);
-            Dialogue.start(p, p, Rescue.PORTRAIT, name, PETER_VOICE, s, null);
+                    .timed(Rescue.LINES[0], null, Rescue.FIRST)
+                    .timed(Rescue.LINES[1], null, Rescue.SECOND);
+            heard.add(Dialogue.start(p, p, Rescue.PORTRAIT, name, PETER_VOICE, s, null));
         }
     }
-
-    /** What he tells them from over the stone. */
-    static final String[] PETER_LINES = {
-            "I'm going to get this debris off him!",
-            "Once I do, jump through the portal I open, and bring him with you, if you want to live!"};
 
     /** His typing blips, a little higher than Guynorman's. */
     private static final int PETER_VOICE = 95;

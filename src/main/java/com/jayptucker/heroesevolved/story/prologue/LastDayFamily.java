@@ -72,6 +72,13 @@ final class LastDayFamily {
     static final int GUY_VOICE = 82;
     /** How close someone comes for a word face to face; how far he calls out across the store. */
     static final double TALK_REACH = 3.5, CALL_REACH = 14;
+    /**
+     * How far his conversations reach for whoever lagged behind (they're brought before him for it): the market and its
+     * street. Never further: with friends playing, it once pulled someone out of their flat in the Arms (85 blocks off) the
+     * moment a friend reached him, and after the wave pulled people away from someone they were digging out. Asking after
+     * Theresa reaches only whoever is with him ({@link #CALL_REACH}); the others carry on.
+     */
+    static final double GATHER = 40;
     /** How far in front of him everyone stands to talk with him. */
     static final double STAGE = 3.2;
     /** Up the avenue, where Theresa is and the light is. */
@@ -106,9 +113,18 @@ final class LastDayFamily {
     boolean called, asked, talked;
     /** After the light. */
     boolean flinched, alarmHeard, inChat, headedOut, buried, theresaDown, pleaded, begged, theresaSeen, told, freed, saved, triedSlab;
+    /**
+     * The talk at the slab where he learns Theresa is gone is over ({@code told} is set as it begins). Peter is sent for
+     * only after this: he once came as it began, and his box cut Guynorman off two lines in.
+     */
+    boolean mourned;
+    /** He has begun the story the light cuts off: the evening is nearly over, and nobody new joins it. */
+    boolean telling;
     int calls, nextCall = -1, nextPlea = -1, nextMourn = -1, guyPod = -1, now;
     /** Whoever has him in their arms. */
     UUID carrier;
+    /** Whoever carried him into the hall (null if Peter sent him through): his pod is beside theirs. */
+    UUID broughtBy;
     private final LastDayDamage damage;
 
     private LastDayFamily(LastDayDamage damage, Vec3 browse, float browseYaw, Vec3 door, Vec3 pinned, Vec3 mother) {
@@ -256,10 +272,11 @@ final class LastDayFamily {
      * Everyone who can be brought into a conversation with him now: not knocked down, not already talking, not hanging in
      * Sylar's grip, not underground.
      */
-    private static List<ServerPlayer> group(List<ServerPlayer> members, Predicate<ServerPlayer> down) {
+    private static List<ServerPlayer> group(List<ServerPlayer> members, Predicate<ServerPlayer> down, Vec3 near, double reach) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : members)
-            if (!down.test(p) && Dialogue.of(p) == null && !PrologueService.held(p) && p.getY() > CityGrid.STREET_Y - 3) out.add(p);
+            if (!down.test(p) && Dialogue.of(p) == null && !PrologueService.held(p) && p.getY() > CityGrid.STREET_Y - 3
+                    && p.position().distanceToSqr(near) < reach * reach) out.add(p);
         return out;
     }
 
@@ -279,10 +296,13 @@ final class LastDayFamily {
         }
     }
 
-    /** A conversation with him, face to face, for {@code lead} and everyone else in {@code members}, all on {@code spot}. */
-    private Dialogue.Talk talkWith(ServerPlayer lead, List<ServerPlayer> members, Predicate<ServerPlayer> down, Vec3 spot,
+    /**
+     * A conversation with him, face to face, for {@code lead} and everyone else in {@code members} within {@code reach} of
+     * him, all on {@code spot}.
+     */
+    private Dialogue.Talk talkWith(ServerPlayer lead, List<ServerPlayer> members, Predicate<ServerPlayer> down, Vec3 spot, double reach,
                                    Dialogue.Script script, Runnable onEnd) {
-        List<ServerPlayer> everyone = group(members, down);
+        List<ServerPlayer> everyone = group(members, down, guy.position(), reach);
         if (!everyone.contains(lead)) everyone.addFirst(lead);
         gather(everyone, spot, guy.getEyePosition());
         guy.face(spot.add(0, 1.6, 0));
@@ -332,6 +352,7 @@ final class LastDayFamily {
         if (coming == null) {
             // Everyone's gone out: he calls it after them, and the light cuts it off there.
             if (clock - shoppedAt >= 300) {
+                telling = true;
                 firesAt = clock;
                 cutOff = CUT_OFF;
                 say(members, g, FIREWORKS, false);
@@ -372,7 +393,7 @@ final class LastDayFamily {
                         Dialogue.option("Sounds like a perfect day.", b -> b
                                 .say("It has been. It really has. Haven't had one like it in a long time.")))
                 .say("Anyway, I'm on milk duty. Go on, grab your things. I'll catch you at the counter.", () -> g.pose(Pose.IDLE));
-        talkWith(p, members, UP, stage(), s, () -> {
+        talkWith(p, members, UP, stage(), GATHER, s, () -> {
             talked = true;
             if (flinched) alarmHeard = true;
             if (choice < 0) choice = 3;
@@ -398,6 +419,7 @@ final class LastDayFamily {
      */
     private void fireworks(ServerPlayer p, List<ServerPlayer> members) {
         StoryActorEntity g = guy;
+        telling = true;
         g.getNavigation().stop();
         Dialogue.Script s = new Dialogue.Script()
                 .say("Oranges! Good call. Theresa won't eat anything else this week.", () -> g.pose(Pose.TALK))
@@ -407,7 +429,7 @@ final class LastDayFamily {
                     // So the floor shakes as the dash appears.
                     cutOff = Math.max(0, DialogueTiming.ticks(FIREWORKS) - FLINCH);
                 }, 0, false);
-        talkWith(p, members, UP, stage(), s, () -> {
+        talkWith(p, members, UP, stage(), GATHER, s, () -> {
             // Left before he got to it: the light comes all the same.
             if (firesAt < 0) { firesAt = clock; cutOff = 10; }
             // Left while he was telling them what that was: he goes all the same.
@@ -511,7 +533,7 @@ final class LastDayFamily {
         else {
             List<ServerPlayer> inStore = new ArrayList<>();
             for (ServerPlayer m : members) if (Market.inside(m.position())) inStore.add(m);
-            talkWith(p, inStore, UP, stage(), s, () -> alarmHeard = true);
+            talkWith(p, inStore, UP, stage(), GATHER, s, () -> alarmHeard = true);
         }
     }
 
@@ -662,7 +684,7 @@ final class LastDayFamily {
                                 .shout("You have to! Nobody's moving this. Not by hand.", null)
                                 .say("If you want to help me, find Theresa. Tell her I'm okay. Tell her I'm coming.")))
                 .shout("Now GO!", null);
-        talkWith(p, members, down, pleaStage(), s, () -> {
+        talkWith(p, members, down, pleaStage(), GATHER, s, () -> {
             begged = true;
             nextPlea = now + 300;
         });
@@ -681,7 +703,7 @@ final class LastDayFamily {
                         Dialogue.option("Let's get you out of here first.", b -> b
                                 .say("...She's gone. Isn't she.")
                                 .say("I can see it on your face. Oh, God. Theresa...")));
-        talkWith(p, members, down, pleaStage(), s, () -> nextMourn = now + 300);
+        talkWith(p, members, down, pleaStage(), CALL_REACH, s, () -> { mourned = true; nextMourn = now + 300; });
     }
 
     /**
@@ -760,6 +782,8 @@ final class LastDayFamily {
         StoryActorEntity g = guy;
         if (g == null || saved) return;
         ServerPlayer holder = EntityCarryService.carrierOf(g);
+        // Who brought him, for his pod beside theirs ({@code carrier} is cleared below).
+        broughtBy = holder != null ? holder.getUUID() : carrier;
         if (holder != null) EntityCarryService.release(holder);
         g.stopRiding();
         g.place(at, 90);

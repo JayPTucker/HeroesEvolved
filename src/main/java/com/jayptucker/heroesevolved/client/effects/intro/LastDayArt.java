@@ -392,13 +392,17 @@ public final class LastDayArt {
     // Peter frees Guynorman and opens the breach
     // ------------------------------------------------------------------
 
-    /** Every tick: the rescue's moments as they come (his grip on the stone, the stone thrown, landing). */
+    /**
+     * Every tick: the rescue's moments as they come (his rush overhead as he arrives, his grip on the stone, the stone
+     * giving, thrown, landing).
+     */
     private static void rescue(Minecraft mc, float t, Vec3 ear) {
         LastDayFinale.Rescue r = IntroScene.rescue;
         if (!r.on() || t < r.start()) return;
         if (rescueFor != r.start()) { rescueFor = r.start(); rescuePlayed = 0; }
         float u = t - r.start();
-        int[] at = {0, LastDayFinale.Rescue.LIFT, LastDayFinale.Rescue.THROW, LastDayFinale.Rescue.THROW + 18, LastDayFinale.Rescue.LAND};
+        int[] at = {0, LastDayFinale.Rescue.FLY - 14, LastDayFinale.Rescue.LIFT, LastDayFinale.Rescue.LIFT + LastDayFinale.Rescue.STRAIN,
+                LastDayFinale.Rescue.THROW, LastDayFinale.Rescue.THROW + 18, LastDayFinale.Rescue.LAND};
         for (int i = 0; i < at.length; i++) {
             if ((rescuePlayed & 1 << i) != 0 || u < at[i]) continue;
             rescuePlayed |= 1 << i;
@@ -411,13 +415,23 @@ public final class LastDayArt {
                     hear(p, SoundEvents.ELYTRA_FLYING, 1, 0.8F, ear, t);
                     hear(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.4F, 0.7F, ear, t);
                 }
-                case 1 -> SetPieceClient.play(Piece.STORY_GRIP, hand, r.slab(), 0.45F, -1, 301);
-                case 2 -> {
+                case 1 -> {
+                    // Coming in over the street: a rush of air going over, so whoever is with Guynorman looks up.
+                    hear(p, SoundEvents.WIND_CHARGE_BURST.value(), 1.2F, 0.55F, ear, t);
+                    hear(p, SoundEvents.ELYTRA_FLYING, 0.6F, 1.3F, ear, t);
+                }
+                case 2 -> SetPieceClient.play(Piece.STORY_GRIP, hand, r.slab(), 0.45F, -1, 301);
+                case 3 -> {
+                    // The stone gives, grinding out of its bed.
+                    hear(r.slab(), SoundEvents.GRINDSTONE_USE, 1.4F, 0.5F, ear, t);
+                    hear(r.slab(), SoundEvents.STONE_BREAK, 1.2F, 0.6F, ear, t);
+                }
+                case 4 -> {
                     Vec3 out = new Vec3(-1, 0.3, 0);
                     SetPieceClient.play(Piece.FLIGHT_SKYBURST, r.slab().add(0, 2.4, 0), r.slab().add(0, 2.4, 0).add(out), 3.5F, -1, 302);
                     hear(r.slab(), SoundEvents.WIND_CHARGE_BURST.value(), 1.6F, 0.6F, ear, t);
                 }
-                case 3 -> {
+                case 5 -> {
                     Vec3 down = r.slab().add(-7, 0, 0);
                     hear(down, SoundEvents.STONE_BREAK, 1.8F, 0.5F, ear, t);
                     hear(down, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 1.2F, ear, t);
@@ -449,8 +463,8 @@ public final class LastDayArt {
     /** What Peter shouts, over his head: on his way in, as he lands, and with the breach open. */
     private static String shout(LastDayFinale.Rescue r, float t) {
         float u = t - r.start();
-        if (u >= 20 && u < LastDayFinale.Rescue.TALK) return "prologue.heroesevolved.peter_hold_on";
-        if (u >= LastDayFinale.Rescue.LAND - 4 && u < LastDayFinale.Rescue.OPEN_FROM + 20) return "prologue.heroesevolved.peter_carry";
+        if (u >= 20 && u < LastDayFinale.Rescue.TALK - 4) return "prologue.heroesevolved.peter_hold_on";
+        if (u >= LastDayFinale.Rescue.LAND - 4 && u < LastDayFinale.Rescue.OPEN) return "prologue.heroesevolved.peter_carry";
         if (u >= LastDayFinale.Rescue.OPEN && u < LastDayFinale.Rescue.OPEN + 120
                 || u >= LastDayFinale.Rescue.OPEN + 240 && u % 300 < 80) return "prologue.heroesevolved.peter_go";
         return null;
@@ -529,7 +543,7 @@ public final class LastDayArt {
                 for (int i = 0; i < STONES.size(); i++) {
                     Vec3 cell = Vec3.atCenterOf(STONES.get(i)), at = r.stone(lt, cell, i);
                     if (at == null) continue;
-                    float spin = Math.max(0, u - LastDayFinale.Rescue.LIFT) * (0.05F + 0.03F * i);
+                    float spin = r.stoneTurn(lt, i);
                     pose.pushPose();
                     pose.translate(at.x - cam.x, at.y - cam.y, at.z - cam.z);
                     pose.mulPose(Axis.of(new org.joml.Vector3f(Canvas.hash(61, i) - .5F, 1, Canvas.hash(67, i) - .5F).normalize()).rotation(spin));

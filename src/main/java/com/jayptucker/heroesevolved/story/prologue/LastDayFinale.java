@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.story.prologue;
 
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
+import com.jayptucker.heroesevolved.story.dialogue.DialogueTiming;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
 import com.jayptucker.heroesevolved.time.intro.SkyFight;
 import com.jayptucker.heroesevolved.time.intro.city.CityGrid;
@@ -78,16 +79,37 @@ public final class LastDayFinale {
      * @param exit  the hall mouth's feet
      */
     public record Rescue(int start, Vec3 from, Vec3 slab, Vec3 entry, Vec3 exit) {
-        /** He arrives over the stone; his grip takes it; it's thrown aside; Guynorman is free; he lands. */
-        public static final int FLY = 44, LIFT = 100, THROW = 112, FREE = 114, LAND = 138;
-        /** The breach tears open from his palm, and is open. */
-        public static final int OPEN_FROM = 144, OPEN = 176;
-        /**
-         * Hanging over the stone he turns to them and talks, face to face in the dialogue box (everyone turned to him):
-         * from {@code TALK}, the stone off him for {@code FIRST} ticks, then the way out until the box closes itself.
-         * His grip takes the stone ({@link #LIFT}) as he says the second line.
+        /** What he tells them from over the stone, a line at a time in the box. */
+        public static final String[] LINES = {
+                "I'm going to get this debris off him!",
+                "Once I do, jump through the portal I open, and bring him with you, if you want to live!"};
+        /*
+         * One thing at a time, each given its own time. The user (December 2026) found this beat "too fast paced" and
+         * "broken": he crossed 130 blocks from Ted in 2.2 seconds, the box opened before he got there, the second line shut
+         * as its last letter was typed, and the stone came up, he landed and the breach opened all while the box still
+         * held the player's view. Now he comes in over four seconds and settles over the stone; he talks, each line left up
+         * long enough to read once it's typed; he turns to the stone only once the box has shut, grips it, it strains and
+         * comes up slowly; then he throws it, lands and opens the way.
          */
-        public static final int TALK = FLY - 4, FIRST = 56, SECOND = 70;
+        /** He comes down the avenue from Ted and eases to a stop over the stone; a moment later he turns to them and talks. */
+        public static final int FLY = 80, TALK = FLY + 12;
+        /** How long each line stays up: as long as it takes to type, then time to read it (clicking on moves on sooner). */
+        public static final int FIRST = DialogueTiming.ticks(LINES[0]) + 30, SECOND = DialogueTiming.ticks(LINES[1]) + 50;
+        /**
+         * The box shuts by itself. If everyone he spoke to has read on sooner, the server moves the clock on to here
+         * ({@code LastDayBreach.tick}): he's hanging still over the stone, so the jump can't be seen, and nobody waits on
+         * him in silence.
+         */
+        public static final int TALKED = TALK + FIRST + SECOND;
+        /**
+         * He looks down from them to the stone (BEAT) and winds up (WIND); his grip takes it (LIFT, when it leaves the
+         * world and Guynorman is free); it strains in its bed (STRAIN) and comes up slowly (RISEN), hangs a moment, and is
+         * thrown aside (THROW); he glides down to stand guard (LAND).
+         */
+        public static final int BEAT = 8, WIND = 12, LIFT = TALKED + BEAT + WIND, STRAIN = 12, RISEN = LIFT + 36,
+                THROW = RISEN + 8, LAND = THROW + 36;
+        /** A breath on the ground ("Pick him up!"), then the breach tears open from his palm, and is open. */
+        public static final int OPEN_FROM = LAND + 24, OPEN = OPEN_FROM + 36;
         /** His face in the box: the client's stand-in for the Peter it draws ({@code DialogueScreen.STAND_INS}). */
         public static final int PORTRAIT = -101;
         /** Whose eyes he meets while he talks: set by each client to its own camera (null on the server). */
@@ -95,6 +117,9 @@ public final class LastDayFinale {
         public static final Rescue NONE = new Rescue(-1, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO, Vec3.ZERO);
 
         public boolean on() { return start >= 0; }
+
+        /** The same rescue on a clock that began at {@code start} (moved on when everyone has read on early). */
+        public Rescue startingAt(int start) { return new Rescue(start, from, slab, entry, exit); }
 
         /** Where he hangs over the stone to lift it: a little out over the road from it. */
         Vec3 over() { return slab.add(-2.2, 3.6, 0); }
@@ -110,7 +135,7 @@ public final class LastDayFinale {
                 Vec3 high = new Vec3(4.5, Math.max(from.y, over.y) + 14, (from.z + over.z) / 2);
                 return along(ease(u / FLY), from, from.add(0, 10, 0), high, over.add(0, 4, 0), over);
             }
-            if (u < THROW + 8) return over.add(0, Math.sin(u * 0.2) * 0.1, 0);
+            if (u < THROW + 8) return over.add(0, Math.sin((u - FLY) * 0.2) * 0.1, 0);
             if (u < LAND) return lerp(over, guard(), ease(span(u, THROW + 8, LAND)));
             return guard();
         }
@@ -118,7 +143,7 @@ public final class LastDayFinale {
         public Pose peterPose(float t) {
             float u = t - start;
             if (u < FLY - 4) return Pose.FLY;
-            if (u < LIFT - 6) return Pose.HOVER;
+            if (u < LIFT - WIND) return Pose.HOVER;
             if (u < LIFT) return Pose.WIND;
             if (u < THROW) return Pose.GRIP;
             if (u < THROW + 8) return Pose.THROW;
@@ -128,10 +153,13 @@ public final class LastDayFinale {
             return Pose.IDLE;
         }
 
-        /** What he looks at: the stone, then the breach he opens, then up the avenue at the light. */
+        /**
+         * What he looks at: down at Guynorman as he arrives, at them while he talks, back down at the stone as the box
+         * shuts, then the breach he opens, then up the avenue at the light.
+         */
         public Vec3 peterLook(float t) {
             float u = t - start;
-            if (u >= TALK && u < LIFT - 6 && listener != null) return listener;
+            if (u >= TALK - 4 && u < TALKED && listener != null) return listener;
             if (u < THROW + 8) return slab;
             if (u < OPEN + 10) return mouth(entry);
             return new Vec3(4.5, CityGrid.STREET_Y + 3, -60);
@@ -150,13 +178,22 @@ public final class LastDayFinale {
         public Vec3 stone(float t, Vec3 cell, int i) {
             float u = t - start;
             if (u < LIFT || u > THROW + 18) return null;
+            if (u < LIFT + STRAIN) {
+                // Gripped, it strains in its bed before it gives: a shudder that grows.
+                double s = 0.07 * span(u, LIFT, LIFT + STRAIN);
+                return cell.add(Math.sin(u * 2.3 + i * 1.9) * s, Math.abs(Math.sin(u * 1.7 + i)) * s, Math.cos(u * 2.9 + i * 2.6) * s);
+            }
             Vec3 up = cell.add(0, 2.2 + i * 0.35, 0);
-            if (u < THROW) return lerp(cell, up, easeOut(span(u, LIFT, THROW - 2)));
+            // It comes up slowly, and hangs a moment in his grip before he throws it.
+            if (u < THROW) return lerp(cell, up, ease(span(u, LIFT + STRAIN, RISEN))).add(0, Math.sin(span(u, RISEN, THROW) * Math.PI) * 0.06, 0);
             float k = span(u, THROW, THROW + 18);
             Vec3 land = cell.add(-6 - i * 1.3, -0.3, (i - 1.5) * 1.6);
             Vec3 at = lerp(up, land, k);
             return at.add(0, Math.sin(k * Math.PI) * 2.5, 0);
         }
+
+        /** How far stone {@code i} has turned at {@code t}, in radians: still while it strains, turning as it rises and flies. */
+        public float stoneTurn(float t, int i) { return Math.max(0, t - start - LIFT - STRAIN) * (0.05F + 0.03F * i); }
 
         public List<Integer> encode() {
             List<Integer> out = new ArrayList<>(List.of(start));

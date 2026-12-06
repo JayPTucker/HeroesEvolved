@@ -629,12 +629,45 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   after the blow until `wake` (from `IntroDirector.clear`, on waking).
 - **Scripted flyers wear Flight's wake** through `FlightArt.scriptedWake(c, center, velocity, time)`, the same collar
   and folds a flying player gets; Peter's rescue flight uses it, with a `FLIGHT_SKYBURST` on takeoff.
-- **Peter talks face to face, in the dialogue box, not chat** (the user's correction): at `Rescue.TALK` each player is
-  turned to him and gets their own box (`LastDayBreach.talk`; he exists only in the drawing, so each player anchors
-  their own talk and his face is the client stand-in `Rescue.PORTRAIT`, as Sylar's is), and he looks at each client's
-  camera (`Rescue.listener`). The pages are `Script.timed`: clickable, but they move on by themselves, because the
-  stone comes off on its own tick (`LIFT` was moved back 48 ticks to fit the first line). Lines live in code
-  (`PETER_LINES`), like every other box, not in the language file.
+- **Peter talks face to face, in the dialogue box, not chat** (the user's correction): at `Rescue.TALK` each player
+  gets their own box (`LastDayBreach.talk`; he exists only in the drawing, so each player anchors their own talk and his
+  face is the client stand-in `Rescue.PORTRAIT`, as Sylar's is), and he looks at each client's camera
+  (`Rescue.listener`). The pages are `Script.timed`: clickable, but they move on by themselves. Lines live in code
+  (`Rescue.LINES`), like every other box, not in the language file.
+- **A scripted beat with a talk in it gives each part its own time, and nothing happens behind the box** (December
+  2026; the user: "too fast paced", "feels broken"). The rescue once crossed 130 blocks in 2.2 s, opened the box four
+  ticks before Peter arrived, shut line two as it finished typing, and lifted the stone, landed and opened the breach
+  while the box still held the view; and `told` is set as Guynorman's mourning talk *begins*, so Peter was sent for at
+  once and his box cut that talk off. Now: Peter is sent for on `LastDayFamily.mourned` (the talk's `onEnd`); he flies
+  `FLY` = 80 and settles before `TALK`; each line's hold is `DialogueTiming.ticks(line)` plus a reading margin
+  (`FIRST`, `SECOND`, derived, so editing a line can't make it unreadable); the stone moves only after `TALKED` (the box
+  shut), strains (`STRAIN`) and rises slowly to `RISEN`. Copy the rule for any talk on a fixed clock: derive the holds
+  from the typing, and start the action after the box closes.
+- **Moving a shared clock on when everyone has read on.** If every Peter talk is `over()` before `TALKED`,
+  `LastDayBreach.tick` rebases the rescue (`Rescue.startingAt(t - TALKED)`) and sets `moved`; `PrologueService.breach`
+  re-sends `PROLOGUE_RESCUE` to every client. It's invisible because he hangs still over the stone until then (same
+  place, same pose). Do this only across a stretch where nothing drawn changes, and check that client one-shot cues
+  keyed to `start` don't replay (`LastDayArt.rescue` skips cues more than 20 ticks late).
+- **Playing the Last Day together: what a group audit found** (December 2026, the user: "check for bugs with multiple
+  players ... and someone joining in the middle"). Copy these checks for any multiplayer story beat:
+  - *A late-join window must count to when the phase really ends.* `open` counted 40 s to the evening's timer, but the
+    light usually comes earlier, at `lightAt` (Guynorman's story cut off), so someone could wake in their flat seconds
+    before it. It counts to `min(evening, lightAt)` and shuts once `LastDayFamily.telling`. Test: `lateJoinersGetAnEvening`.
+  - *A group talk that brings stragglers to the speaker needs a reach.* `talkWith` teleported every member above the
+    street, anywhere in the city: a friend still in the Arms (85 blocks off) was pulled into the market, and after the
+    wave the "did you find her?" talk pulled people off someone they were digging out. Evening talks and the plea reach
+    `GATHER` (40, the market and its street); asking after Theresa reaches `CALL_REACH` (14).
+  - *Don't read state you clear on the same path.* Guynorman's pod was meant to go beside his carrier's, but
+    `family.carrier` is nulled in `lay`, so it always went beside the first member's; `broughtBy` keeps it.
+  - *A one-of-a-group draw must survive its winner leaving.* If the Helix Ward's drawn player logs out, the pods phase
+    draws again from those left.
+  - *Anything put up for a member comes down when they leave:* the apartment name plate is redrawn on logout.
+  - Checked and fine: carries end cleanly when the carrier leaves (`EntityCarryService.valid`); a snatch target leaving
+    lets Peter come; Peter's talk and Guynorman's end for a viewer who logs out (`Dialogue.loggedOut`); rejoining in the
+    city sends you home and into the queue (`TimeIntroService.login`, then `BunkerService` → `PrologueService.join`);
+    a member sealed before logging out wakes in the bunker next login (`SLEPT`).
+- **The dialogue box turns the view smoothly** (`DialogueScreen.face`, 0.3 a tick, about half a second): its old snap on
+  the first three ticks, plus a server `teleportTo` with a rotation, swung the whole view when Peter spoke from behind.
 
 ## Reusable patterns from the Odessa rebuild
 

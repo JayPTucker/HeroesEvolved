@@ -45,8 +45,9 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      flower stall (he points). Then a second question, *"Twelve years next month. Twelve! Where does it go?"*: **Tell
      Theresa I said hi.** or **Sounds like a perfect day.** He's on milk duty, and sends you to get your things at the
      counter.
-   - **Talking together.** When the first of you reaches him, **everyone in the group is brought to the same spot in
-     front of him, facing him**, however far behind they were, and you hear him out together. Anyone can click to go on,
+   - **Talking together.** When the first of you reaches him, **everyone in the group within about 40 blocks of him
+     (the market and its street) is brought to the same spot in front of him, facing him**, and you hear him out
+     together. Anyone further off (still in the Arms, say) isn't pulled in and carries on. Anyone can click to go on,
      but only the one who reached him first picks the replies. While the box is up you don't see the others (you all
      stand on that one spot); they're back the moment it closes.
    - **Doors.** Wooden doors (and gates) all over the city open and shut by hand, as anywhere else: right-click them. The
@@ -117,14 +118,16 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
    - **Guynorman under the stone.** The wave brought the market's front down on him by the door: he lies on his back with
      his legs under a block of stone that won't move by hand (try, and a note over your hotbar says so). The thread of light
      leads you to him first; he calls out until you come (*"Hey... hey! Over here! I'm stuck!"*). Come up to him and
-     everyone is brought in front of him again: he can't feel his legs, and Theresa was up the avenue, toward the plaza,
+     everyone within about 40 blocks is brought in front of him again: he can't feel his legs, and Theresa was up the avenue, toward the plaza,
      right where that light was. *"Find her. Please. Find my wife."* Answer **I'll find her.** (he tells you what she
      looks like: dark curly hair, a mustard cardigan) or **I'm not leaving you here.** (he won't hear of it); either way,
      *"Tell her I'm okay. Tell her I'm coming."* The line in chat: ***» Find Guynorman's wife.***
    - **Theresa.** The thread leads up the avenue toward the light, to the west sidewalk a block and a half north of the
      market. Theresa lies dead under the facade's stone. Come up to her and the box tells you so, with no portrait:
      *Theresa isn't breathing. The stone came down on her before anyone could reach her.*, then *Guynorman is still under
-     the stone by the market. Somebody has to tell him.* The thread turns back down the avenue.
+     the stone by the market. Somebody has to tell him.* The thread turns back down the avenue. When you get back to
+     him, he asks whether you found her. Only those of you right there with him (within about 14 blocks) hear it; anyone
+     busy elsewhere (digging someone out, carrying them) is left to it.
    - **Sylar comes for you.** Once a day, as someone heads back down the avenue to Guynorman with their hands free, after
      a random moment more, Sylar breaks off from the fight. He comes down the avenue at you, and his power closes on your
      throat and lifts you off your feet. You can't move; the world blurs and darkens at the edges with your pulse loud in
@@ -160,13 +163,23 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      hole, so you dig a few times. When it's all off their legs they're free, but they can't stand. Then **sneak and
      right-click them, or the ground beside them**, to lift them into your arms (trying while they're still buried tells
      you to dig first). Set them down and they lie where they are until someone lifts them again.
-4. **Peter's breach.** Once the fight is over and someone has told Guynorman and is still with him (or everyone else is
-   already below, or time is nearly up), Peter bursts up from where the fight left him and **flies** down the avenue,
-   **black with soot and bleeding**, wrapped in Flight's folds of air (*"Hold on! I've got him!"*, over his head). He hangs in the air over the stone, turns you to face
-   him and talks to you in the dialogue box, his face in the portrait: *"I'm going to get this debris off him!"*, then
-   *"Once I do, jump through the portal I open, and bring him with you, if you want to live!"* (each page moves on by
-   itself, or click past it; the stone comes off as he says the second). His power takes the stone and **throws
-   it off Guynorman** in a burst of dust. He lands in the road (*"Pick him up! Carry him!"*) and **tears a breach open**
+4. **Peter's breach.** Once the fight is over and someone has finished telling Guynorman about Theresa and is still with
+   him (or everyone else is already below, or time is nearly up), Peter bursts up from where the fight left him and
+   **flies** down the avenue, **black with soot and bleeding**, wrapped in Flight's folds of air (*"Hold on! I've got
+   him!"*, over his head). He takes about four seconds to come in, and you hear the rush of air as he comes over the
+   street. He eases to a stop in the air over the stone and looks down at Guynorman. Then the dialogue box opens, your
+   view turns smoothly to him, and he talks to you, his face in the portrait:
+
+   | Line | Stays up |
+   | --- | --- |
+   | *"I'm going to get this debris off him!"* | about 2.7 seconds (typed, then time to read) |
+   | *"Once I do, jump through the portal I open, and bring him with you, if you want to live!"* | about 5.8 seconds |
+
+   Each line moves on by itself, or click past it. Once the box has shut he looks back down at the stone and goes to work
+   (if everyone has clicked through early, he starts straight away). He winds up, and his power grips the stone: it
+   strains and shudders in place, grinds loose, rises slowly, hangs a moment, and then he **throws it off Guynorman**
+   in a burst of dust. He lands in the road (*"Pick him up! Carry him!"*, over his head until the breach is open) and,
+   after a breath, **tears a breach open**
    with his palm beside the stone: a viber's breach, the same size and the same shimmering rim, and **you can see
    through it**. From the street you look into the lit stasis hall under Primatech, with whoever is in there; from the
    hall, back out at the avenue and Peter standing guard. *"Through there! GO!"*, and he says it again every fifteen seconds to whoever is still out.
@@ -379,13 +392,17 @@ the nugget below).
   elevator) and open prairie along highways to the horizon. The outskirts go up after the city, so nobody waits on them.
 - **One day at a time.** The prologue and the Space-Time vision share the city and take turns.
 - **Joining friends.** Anyone who joins while a group is still in its apartments, or out in the evening with at least 40
-  seconds of it left, joins that group's day: a late arrival wakes in an apartment with the door already open. Anyone
-  who joins later than that waits on a dark screen until the day ends, then lives the next one.
+  seconds left before the light, joins that group's day: a late arrival wakes in an apartment with the door already
+  open. The light usually comes when Guynorman's fireworks story is cut off, before the evening's own time is up, so
+  the 40 seconds count to that; once he has begun the story, nobody new joins. Anyone who joins later than that waits
+  on a dark screen ("Someone else's Last Day is still playing") until the day ends, then lives the next one.
 - **Groups of any size.** Apartments are shared past twelve; everyone talks to Guynorman together from one spot; the
   breach waits for everyone (until time is up); the cinematic plays for all of you at once, and everyone stays dark until
   the pods, however many there are.
 - **Leaving.** Logging out mid-day starts you over next time, unless you were already sealed in your pod. Then you
-  simply wake in the bunker.
+  simply wake in the bunker. Your name comes off your apartment's door. If you were the one drawn for the Helix Ward,
+  it's drawn again from whoever is still there (if two or more are left). Anyone you were carrying is set down where
+  you stood, for someone else to carry.
 
 ## Settings and commands
 

@@ -408,12 +408,15 @@ public final class PrologueGameTests {
                                     && com.jayptucker.heroesevolved.entity.CarryGeometry.hold(victim) == com.jayptucker.heroesevolved.entity.CarryGeometry.Hold.ARMS,
                             "...in the two-arm carry, as a person is held: " + com.jayptucker.heroesevolved.entity.CarryGeometry.hold(victim));
                     players[0].setShiftKeyDown(false);
-                    // The one who found Theresa goes back to Guynorman.
+                    // The one who found Theresa goes back to Guynorman; the straggler is busy down a side street.
                     Vec3 by = PrologueService.family().pleaStage();
                     players[1].teleportTo(city, by.x, by.y, by.z, 0, 0);
+                    players[2].teleportTo(city, -28.5, CityGrid.STREET_Y, 56.5, 0, 0);
                 }))
                 .thenIdle(3)
                 .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(Dialogue.of(players[2]) == null && players[2].position().distanceTo(new Vec3(-28.5, CityGrid.STREET_Y, 56.5)) < 1,
+                            "Asking after Theresa doesn't pull in a friend busy elsewhere: " + players[2].position());
                     helper.assertTrue(PrologueService.victimStates().equals(List.of("carried")), "Carried: " + PrologueService.victimStates());
                     walkable(helper, city);
                     LastDayFamily family = PrologueService.family();
@@ -429,7 +432,26 @@ public final class PrologueGameTests {
                     helper.assertTrue(r.on(), "Once the fight is over and someone is with Guynorman, Peter comes");
                     helper.assertTrue(r.entry().distanceTo(PrologueService.family().pinned) < 6, "...and the breach will open by the slab: " + r.entry());
                 }))
-                .thenIdle(LastDayFinale.Rescue.LIFT + 2)
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.sinceLight() - PrologueService.rescueNow().start() >= LastDayFinale.Rescue.TALK + 2,
+                        "Waiting for Peter to settle over the stone and talk"))
+                .thenExecute(() -> guard(cleanup, () -> {
+                    // Settled over the stone, he talks to whoever is with Guynorman; the stone is still on him.
+                    Dialogue.Talk talk = Dialogue.of(players[1]);
+                    helper.assertTrue(talk != null && talk.line().equals(LastDayFinale.Rescue.LINES[0]),
+                            "Peter tells them he's getting the stone off him: " + (talk == null ? null : talk.line()));
+                    helper.assertTrue(!PrologueService.family().freed, "...and only does it once he's done talking");
+                    // They read on: the box shuts, and he goes straight on to the stone.
+                    for (ServerPlayer p : players) if (Dialogue.of(p) != null) Dialogue.finish(p);
+                }))
+                .thenIdle(2)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    int u = PrologueService.sinceLight() - PrologueService.rescueNow().start();
+                    helper.assertTrue(u >= LastDayFinale.Rescue.TALKED && u < LastDayFinale.Rescue.LIFT,
+                            "Everyone read on, so he doesn't hang there in silence: " + u);
+                    helper.assertTrue(!PrologueService.family().freed, "...the stone still on Guynorman until his grip takes it");
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(PrologueService.sinceLight() - PrologueService.rescueNow().start() >= LastDayFinale.Rescue.LIFT + 2,
+                        "Waiting for Peter's grip on the stone"))
                 .thenExecute(() -> guard(cleanup, () -> {
                     LastDayFamily family = PrologueService.family();
                     helper.assertTrue(family.freed && family.slabs().isEmpty(), "Peter's power takes the stone off him");
@@ -543,6 +565,7 @@ public final class PrologueGameTests {
                     helper.assertTrue(family.guy != null && family.guy.pose() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose.SEALED,
                             "...standing in it");
                     helper.assertTrue(BunkerData.get(server).guynorman == guyPod, "...and his pod is kept for the present day: " + BunkerData.get(server).guynorman);
+                    helper.assertTrue(players[1].getUUID().equals(family.broughtBy), "...beside whoever carried him in, who is remembered: " + family.broughtBy);
                     // Every other hall pod nobody has a claim on holds one of Odessa's people, sealed; the stranger is one of them.
                     BunkerData claims = BunkerData.get(server);
                     int free = 0;
@@ -871,6 +894,66 @@ public final class PrologueGameTests {
         helper.assertTrue(cam != null && cam[0].distanceTo(f.hallSlowCenter()) < LastDayFinale.Finale.HALL_SLOW_REACH,
                 "...and its camera stands in the hall's slowed time: " + (cam == null ? null : cam[0]));
         helper.assertTrue(cam[0].z > f.exit().z + 9.5, "...behind every row of watchers");
+        helper.succeed();
+    }
+
+    /**
+     * Who joins a day already under way: anyone while it waits in the apartments; in the evening only with time to live it,
+     * counted to the light, which usually comes when Guynorman's story is cut off rather than when the evening's timer
+     * runs out; nobody once he has begun that story, or after the light.
+     */
+    @GameTest(template = "rewind_empty", batch = "PrologueGameTests.geometry")
+    public static void lateJoinersGetAnEvening(GameTestHelper helper) {
+        PrologueService.Run run = new PrologueService.Run();
+        helper.assertTrue(PrologueService.open(run), "Anyone may join while the day waits in the apartments");
+        run.phase = PrologueService.Phase.EVENING;
+        run.clock = 0;
+        helper.assertTrue(PrologueService.open(run), "Early in the evening, with all of it left, a newcomer joins");
+        run.lightAt = PrologueService.LATE_JOIN_TICKS - 20;
+        helper.assertTrue(!PrologueService.open(run), "With the light under forty seconds off, they wait for the next day, whatever the timer says");
+        run.lightAt = PrologueService.LATE_JOIN_TICKS + 200;
+        helper.assertTrue(PrologueService.open(run), "...but with the light well off, they still join");
+        run.clock = run.evening - PrologueService.LATE_JOIN_TICKS + 20;
+        run.lightAt = -1;
+        helper.assertTrue(!PrologueService.open(run), "Late in the evening's own timer, they wait");
+        run.phase = PrologueService.Phase.LIGHT;
+        run.clock = 0;
+        helper.assertTrue(!PrologueService.open(run), "Nobody joins once the light is up");
+        helper.succeed();
+    }
+
+    /**
+     * Peter's rescue gives each thing its own time (the user: it was "too fast paced" and "felt broken"): he comes in over
+     * seconds, not a blink; he has arrived before the box opens; each line stays up past its typing long enough to read;
+     * the stone comes off only after the box has shut, and comes up slowly; and the breach is open in time.
+     */
+    @GameTest(template = "rewind_empty", batch = "PrologueGameTests.geometry")
+    public static void peterTakesHisTime(GameTestHelper helper) {
+        int typed0 = com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(LastDayFinale.Rescue.LINES[0]);
+        int typed1 = com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(LastDayFinale.Rescue.LINES[1]);
+        helper.assertTrue(LastDayFinale.Rescue.FLY >= 60, "He takes at least three seconds to come in: " + LastDayFinale.Rescue.FLY);
+        helper.assertTrue(LastDayFinale.Rescue.TALK >= LastDayFinale.Rescue.FLY + 8, "He has arrived and settled before the box opens");
+        helper.assertTrue(LastDayFinale.Rescue.FIRST >= typed0 + 25 && LastDayFinale.Rescue.SECOND >= typed1 + 40,
+                "Each line stays up long enough to read once it's typed: " + LastDayFinale.Rescue.FIRST + "/" + typed0 + ", "
+                        + LastDayFinale.Rescue.SECOND + "/" + typed1);
+        helper.assertTrue(LastDayFinale.Rescue.LIFT - LastDayFinale.Rescue.WIND > LastDayFinale.Rescue.TALKED,
+                "He turns to the stone only once the box has shut");
+        helper.assertTrue(LastDayFinale.Rescue.RISEN - LastDayFinale.Rescue.LIFT >= 30, "The stone strains and comes up slowly (it was up in ten ticks)");
+        helper.assertTrue(LastDayFinale.Rescue.LIFT < LastDayFinale.Rescue.RISEN && LastDayFinale.Rescue.RISEN < LastDayFinale.Rescue.THROW
+                && LastDayFinale.Rescue.THROW < LastDayFinale.Rescue.LAND && LastDayFinale.Rescue.LAND < LastDayFinale.Rescue.OPEN_FROM
+                && LastDayFinale.Rescue.OPEN_FROM < LastDayFinale.Rescue.OPEN, "Grip, lift, throw, land, open: in that order");
+        helper.assertTrue(PrologueService.RESCUE_LEAD - LastDayFinale.Rescue.OPEN >= 200, "Sent for in time, the breach is open well before time's up");
+        // His flight from Ted to the stone: fast, but every step of it can be followed (and swept).
+        Vec3 slab = new Vec3(9.5, CityGrid.STREET_Y + 1.5, 51.5);
+        LastDayFinale.Rescue r = new LastDayFinale.Rescue(0, LastDayFinale.peterAfterFight(), slab, new Vec3(4.5, CityGrid.STREET_Y + 1, 53.5), Vec3.ZERO);
+        double fastest = 0;
+        for (int t = 0; t < LastDayFinale.Rescue.FLY + 10; t++) fastest = Math.max(fastest, r.peter(t + 1).distanceTo(r.peter(t)));
+        helper.assertTrue(fastest < 3.0, "He never covers more than three blocks a tick: " + fastest);
+        helper.assertTrue(r.peter(LastDayFinale.Rescue.FLY).distanceTo(r.peter(LastDayFinale.Rescue.TALK)) < 0.25, "...and is still over the stone when he talks");
+        // Moving his clock on when everyone has read on early can't be seen: he's hanging still over the stone.
+        helper.assertTrue(r.peter(LastDayFinale.Rescue.TALK + 30).distanceTo(r.peter(LastDayFinale.Rescue.TALKED)) < 0.25
+                        && r.peterPose(LastDayFinale.Rescue.TALK + 30) == r.peterPose(LastDayFinale.Rescue.TALKED),
+                "Skipping to the box's end doesn't move him");
         helper.succeed();
     }
 
