@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
+import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.flight.FlightSpeedControl;
 import com.jayptucker.heroesevolved.network.FlightVisualSyncService;
 import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
@@ -59,6 +60,8 @@ public final class PyroFlightService {
         boolean diving, boosted, airborne;
         double momentum, diveMomentum;
         Vec3 lastPosition;
+        /** The velocity the jets set last tick, to tell vanilla's air friction from a real push; null when they set none. */
+        Vec3 cruising;
         Jets(ServerPlayer player, int tier) {
             this.player = player; this.level = player.serverLevel(); this.priorFlying = player.getAbilities().flying;
             this.tier = tier; this.lastInput = level.getGameTime();
@@ -207,12 +210,14 @@ public final class PyroFlightService {
             jets.takeoffTicks--;
             push(player, new Vec3(0, Math.min(.7, COMMON.flightAscentSpeed.get()), 0));
             jets.lastPosition = player.position();
+            jets.cruising = null;
             if (jets.age % 5 == 0) sync(player);
             return;
         }
         if (PyroCombat.isDodging(player)) {
             // A jet step or backflip owns the body for a moment; cruise picks up again where it leaves off.
             jets.lastPosition = player.position();
+            jets.cruising = null;
             return;
         }
         boolean moving = Math.abs(jets.forward) + Math.abs(jets.strafe) > .01 || jets.rise || jets.descend;
@@ -251,7 +256,10 @@ public final class PyroFlightService {
         Vec3 right = Vec3.directionFromRotation(0, player.getYRot() - 90);
         Vec3 direction = look.scale(jets.forward).add(right.scale(jets.strafe));
         if (direction.lengthSqr() > 1) direction = direction.normalize();
-        double cruise = jets.speedStep == 0 ? .22 : FlightSpeedControl.speed(jets.speedStep, COMMON.flightCruiseSpeed.get());
+        // The wheel's speed, held to Flight's old top while the world ahead is still loading (as Flight's own cruise is).
+        double cruise = jets.speedStep == 0 ? .22 : FlightService.heldToLoadedWorld(player,
+                FlightSpeedControl.speed(jets.speedStep, COMMON.flightCruiseSpeed.get()),
+                direction.lengthSqr() > .01 ? direction.normalize() : look);
         double spool = Math.min(1, jets.boostTicks / (double) AFTERBURNER_SPOOL);
         double speed = cruise + spool * (cruise * .60 + .28 + jets.momentum * .007);
         double vertical = (jets.rise ? 1 : 0) - (jets.descend ? 1 : 0);
@@ -265,11 +273,16 @@ public final class PyroFlightService {
                     Math.cos(phase * 0.85) * 0.075 * instability);
         }
         if (desired.length() > MAX_JET_SPEED) desired = desired.normalize().scale(MAX_JET_SPEED);
-        Vec3 velocity = player.getDeltaMovement();
+        // Ease on from what the jets set last tick, not from what vanilla's air friction left of it (0.91 across and 0.6
+        // up and down a packet): eased from that, the top cruise "3" really flew 2.27 blocks a tick, a straight climb
+        // 1.24 and the afterburner 4.38 of 5.08 (December 2026). A knock, a wall or another power's slow is kept.
+        Vec3 velocity = FlightService.withoutFriction(player, player.getDeltaMovement(), jets.cruising);
         double alignment = desired.lengthSqr() < .01 || velocity.lengthSqr() < .01 ? 1
                 : desired.normalize().dot(velocity.normalize());
         Vec3 next = velocity.lerp(desired, moving ? .22 + spool * .14 + .16 * (1 - Math.max(0, alignment)) : .48);
-        push(player, next.lengthSqr() >= 1 ? sweep(player, next) : next);
+        Vec3 pushed = next.lengthSqr() >= 1 ? sweep(player, next) : next;
+        push(player, pushed);
+        jets.cruising = pushed;
         if (jets.age % 20 == 0) player.serverLevel().playSound(null, player.blockPosition(),
                 SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, boosted ? .65F : .35F, boosted ? .7F : 1.15F);
         if (jets.age % 5 == 0) sync(player);

@@ -332,7 +332,8 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   three quarters of the number: the old top "3" really flew at 2.2, so cruise never broke the 2.3 barrier at all,
   except on packet-bunching spikes. Game tests never showed it, because test players are not ticked by the level.
   `FlightService.withoutFriction` eases on from the velocity it set last tick when the difference is exactly that
-  friction (0 to 3 packets' worth); any other change (a knock, a wall, another power's slow) is kept.
+  friction (0 to 3 packets' worth); any other change (a knock, a wall, another power's slow) is kept. Flame Flight's
+  jets had the same loss and use the same helper (and `heldToLoadedWorld`): [pyrokinesis.md](pyrokinesis.md).
   `theTopCruiseIsFasterButNeverOutrunsTheWorld` applies the friction by hand each tick. Measure real speeds in a
   preview (`FlightSpeedPreview` logs them), never only in a game test.
 - **Faster flight must not ask more chunks of the server.** `FlightService.cruiseSpeed` holds cruise to

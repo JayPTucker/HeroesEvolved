@@ -57,3 +57,13 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
   the contact damage and no spreading, so the hotter variant is stronger but safer for builds.
 - **Live drawing for flight jets.** `PyroArt.live()` / `drawLive(c)` draw the flame streams on palms and
   boots for every pyro flyer each frame, following the bank, the same way `FlightArt` draws wind.
+- **The jets ease from the velocity they set, not from what friction left of it.** `PyroFlightService.tick` lerps
+  toward the wanted velocity, and it used to start from `getDeltaMovement()`, which vanilla's air friction trims
+  between ticks (0.91 across, 0.6 up and down in creative-style flight). It settled at `k / (1 − (1 − k)·f)` of the
+  target: the top cruise "3" flew 2.27 blocks a tick, a straight climb 1.24 and the afterburner 4.38 of 5.08
+  (measured December 2026 by `flameFlightReallyFliesTheSpeedItAsksFor`, which applies the friction by hand, since
+  test players are never ticked). `Jets.cruising` remembers what was pushed (after the sweep) and
+  `FlightService.withoutFriction` (Flight's own fix, shared) eases on from it when only friction happened; a knock,
+  a wall or a slow is kept. It is cleared whenever something else sets the velocity (takeoff, a jet step), and goes
+  with the `Jets` on stop, logout and server stop. Cruise also asks `FlightService.heldToLoadedWorld`, so the faster
+  real cruise never outruns chunk loading. `PyroPreview` checks the real client's afterburner against the asked speed.

@@ -567,6 +567,65 @@ public final class PyroGameTests {
         } finally { PyroService.forget(p); }
     }
 
+    @GameTest(template = "rewind_empty", batch = "pyro.flight_friction")
+    public static void flameFlightReallyFliesTheSpeedItAsksFor(GameTestHelper h) {
+        double configured = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get();
+        double top = com.jayptucker.heroesevolved.flight.FlightSpeedControl.speed(4, configured);
+        // Afterburner at the top step with no Momentum banked: the test players never move, so none is built.
+        double afterburner = top * 1.6 + .28;
+        ServerPlayer level = player(h, 5);
+        ServerPlayer climber = player(h, 5);
+        ServerPlayer burner = player(h, 5);
+        ServerPlayer slowed = player(h, 5);
+        java.util.List<ServerPlayer> flyers = java.util.List.of(level, climber, burner, slowed);
+        // The level flyers head south; the world a second of travel ahead must be loaded, or they are held back.
+        net.minecraft.world.level.ChunkPos home = new net.minecraft.world.level.ChunkPos(level.blockPosition());
+        java.util.List<net.minecraft.world.level.ChunkPos> forced = new java.util.ArrayList<>();
+        for (int z = 0; z <= 9; z++) {
+            net.minecraft.world.level.ChunkPos ahead = new net.minecraft.world.level.ChunkPos(home.x, home.z + z);
+            if (h.getLevel().setChunkForced(ahead.x, ahead.z, true)) forced.add(ahead);
+            h.getLevel().getChunk(ahead.x, ahead.z);
+        }
+        try {
+            climber.setXRot(-90);
+            for (ServerPlayer p : flyers) {
+                p.setOnGround(false);
+                PyroFlightService.toggle(p, 5);
+                for (int notch = 0; notch < 4; notch++) PyroFlightService.changeSpeed(p, 1);
+            }
+            PyroService.addHeat(burner, 60);
+            double[] flown = new double[3];
+            for (int tick = 0; tick < 40; tick++) {
+                PyroFlightService.input(level, 1, 0, false, false, false);
+                PyroFlightService.input(climber, 1, 0, false, false, false);
+                PyroFlightService.input(burner, 1, 0, false, false, true);
+                PyroFlightService.input(slowed, 1, 0, false, false, false);
+                for (int i = 0; i < flyers.size(); i++) {
+                    ServerPlayer p = flyers.get(i);
+                    PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+                    PyroFlightService.tick(p);
+                    // What the client flies this tick: the velocity the jets just set.
+                    if (i < 3) flown[i] = p.getDeltaMovement().length();
+                    // What the player's own tick does in play (a test player is never ticked by the level): vanilla's
+                    // air friction, 0.91 across and 0.6 up and down in creative-style flight.
+                    p.setDeltaMovement(p.getDeltaMovement().multiply(.91, .6, .91));
+                }
+            }
+            h.assertTrue(flown[0] > .97 * top && flown[1] > .97 * top && flown[2] > .97 * afterburner,
+                    "Friction no longer holds the jets back: level " + flown[0] + ", climbing " + flown[1] + " of " + top
+                            + "; afterburner " + flown[2] + " of " + afterburner);
+            // Anything else that slows a flyer (another power's drag, a hit) still holds: only friction is undone.
+            slowed.setDeltaMovement(slowed.getDeltaMovement().scale(.4));
+            PlayerEnergyService.restore(slowed, PlayerEnergyService.getMaximumEnergy(slowed));
+            PyroFlightService.tick(slowed);
+            h.assertTrue(slowed.getDeltaMovement().length() < .6 * top, "A slow is kept: " + slowed.getDeltaMovement().length());
+            h.succeed();
+        } finally {
+            for (ServerPlayer p : flyers) PyroService.forget(p);
+            for (net.minecraft.world.level.ChunkPos ahead : forced) h.getLevel().setChunkForced(ahead.x, ahead.z, false);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "pyro.flight_momentum")
     public static void momentumRequiresTravelAndCruiseFollowsPitchedAim(GameTestHelper h) {
         ServerPlayer p = player(h, 5);

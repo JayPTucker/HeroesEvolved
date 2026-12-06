@@ -459,9 +459,10 @@ public final class FlightService {
      * tick): 0.91 across, and 0.6 up and down in creative-style flight (gravity and 0.98 otherwise). Eased from what
      * the friction left, the cruise settled at three quarters of the speed asked for: the old top flew at 2.2 blocks a
      * tick, not 3 (December 2026, measured in the speed preview; game-test players are never ticked, so tests never
-     * saw it). Anything else (a knock, a wall, another power's slow) is taken as it is.
+     * saw it). Anything else (a knock, a wall, another power's slow) is taken as it is. Flame Flight's jets
+     * ({@code PyroFlightService}) ease the same way and use it too.
      */
-    private static Vec3 withoutFriction(ServerPlayer player, Vec3 current, Vec3 last) {
+    public static Vec3 withoutFriction(ServerPlayer player, Vec3 current, Vec3 last) {
         if (last == null) return current;
         double tolerance = .02 * last.length() + .01;
         boolean flying = player.getAbilities().flying;
@@ -488,7 +489,14 @@ public final class FlightService {
      * being made for them (the old top speed's cost, no more).
      */
     public static double cruiseSpeed(ServerPlayer player, int step, Vec3 look) {
-        double wanted = FlightSpeedControl.cruise(step, HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get());
+        return heldToLoadedWorld(player, FlightSpeedControl.cruise(step, HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get()), look);
+    }
+
+    /**
+     * A cruise speed {@code wanted} along {@code look}, held to {@link FlightSpeedControl#OUTRUN} while the chunk a
+     * second of travel ahead has not loaded. Flight's cruise and Flame Flight's jets both ask it.
+     */
+    public static double heldToLoadedWorld(ServerPlayer player, double wanted, Vec3 look) {
         if (wanted <= FlightSpeedControl.OUTRUN) return wanted;
         int view = player.server == null ? 10 : player.server.getPlayerList().getViewDistance();
         double reach = FlightSpeedControl.lookahead(wanted, view);

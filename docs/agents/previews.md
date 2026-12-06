@@ -335,6 +335,11 @@ Lessons:
   now takes the biggest move on any frame, and the unblended numbers are checked against the old code's.
 - **Say what was measured.** "Anchors 0.0000 from the shoulder" really meant that they *followed* it; they were up to
   0.19 blocks from it all along. The report now gives both.
+- **A flyer's real speed is how far the client moves each tick, logged tick by tick.** A three-tick average in
+  `PyroPreview` said the afterburner flew 90% of its speed when it flew 99.7%: the thrust was still easing up, and the
+  screenshot just before stalled the client, which then caught up on ticks with no new motion from the server (each
+  one 0.91 of the last, vanilla's own friction). Log every tick's distance (`PYRO_CLIENT_REAL_SPEED ... each tick:`)
+  and judge the settled peak; the server's `getDeltaMovement()` only says what was asked.
 - **Start the clock only once photographs can be taken,** or every age is missed and the run never ends.
 - **Dress the player on the client alone,** then wait 30 ticks: crouching and a new item in the hand need real ticks. A
   signed-out player has no cape, so `PlayerInfo.skinLookup` is swapped by reflection for a skin that has one.
@@ -383,7 +388,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `hydro-preview.init.gradle` | Hydrokinesis: kit, waterbending, tree, classes, a carried water bucket poured into the reservoir when a move runs short (`71` to `75`, side and first person), a water bottle poured (`76`), and the waist water at 100, 40 and 8 (`77` to `79`, fading as it empties) | The pour logs `HYDRO_PREVIEW pour PASS` when the move drew at full strength and the bucket in hand is left empty, and `bottle PASS` when a bottle gave 15 and was left a glass bottle |
 | `invisibility-preview.init.gradle` | Fade and the force fields, the diagonal Force Bridge as stairs and level, each from both sides (`force-19-*`), a Lens Shield worn by blows and shattered (`force-20-*`), a shelter taking TNT, worn by more and shattered (`force-21-*`) | `FORCE_GUARD ... PASS` lines: the lens worn and shattered, the shelter taking TNT whole, worn and shattered |
 | `mimicry-preview.init.gradle` | attunement, touch, switching, the memory wheel, then each of the empath's own skills from the side (Borrowed Strike also in first person) | prints `MIMIC_SKILL PASS/FAIL` |
-| `pyro-preview.init.gradle`, `firebending-preview.init.gradle` | Pyrokinesis and Flame Flight; every firebending move | |
+| `pyro-preview.init.gradle`, `firebending-preview.init.gradle` | Pyrokinesis and Flame Flight; every firebending move | `PYRO_CLIENT_REAL_SPEED`: the afterburner's real top, from the client's distance each tick, at least 95% of what the jets ask |
 | `quake-preview.init.gradle`, `quake-kit-preview.init.gradle` | Quake effects; every move, follow-up, skill and style | |
 | `radiation-preview.init.gradle`, `radiation-tree-preview.init.gradle`, `radiation-intro-preview.init.gradle` | radiation effects, the tree, the first awakening | |
 | `regeneration-preview.init.gradle`, `regen-kit-preview.init.gradle` | Regeneration effects; every move, skill and style | |

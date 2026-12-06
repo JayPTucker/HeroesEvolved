@@ -46,7 +46,9 @@ public final class PyroPreview {
     private static boolean started;
     private static int ticks, world;
     private static String pending;
-    private static Vec3 cruiseStart, hoverStart, noviceHoverStart;
+    private static Vec3 cruiseStart, hoverStart, noviceHoverStart, lastTickAt;
+    /** How far the client really flew on each tick of the afterburner run, from tick 239 on. */
+    private static final java.util.List<Double> flownEachTick = new java.util.ArrayList<>();
     private static Mob spearTarget, meteorTarget, skillTarget;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
@@ -114,6 +116,11 @@ public final class PyroPreview {
         if (world == 211 && Boolean.getBoolean("heroes.preview.pyro.skillsOnly")) world = 544;
         // A gradual real view turn exercises Flight's bank while the camera remains level.
         if (world >= 252 && world <= 262) mc.player.setYRot(mc.player.getYRot() + 5);
+        if (world >= 238 && world <= 252) {
+            Vec3 now = mc.player.position();
+            if (lastTickAt != null) flownEachTick.add(now.distanceTo(lastTickAt));
+            lastTickAt = now;
+        }
         switch (world) {
             case 180 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -164,6 +171,23 @@ public final class PyroPreview {
                 if (!ClientFlightVisualState.isFlightActive(mc.player.getId()))
                     throw new AssertionError("Pyro cruise is not using Flight's shared horizontal pose");
                 pending = "pyro-2a-afterburner.png";
+            }
+            case 252 -> {
+                // The top speed the client really flies on the afterburner, against what the jets ask for: vanilla's
+                // air friction once held it to 86% of that, and cruise to 76% (December 2026). The thrust is still
+                // easing up until about tick 251, and a screenshot's stall makes the client catch up on ticks with no
+                // new motion from the server (each one 0.91 of the last), so the peak is the speed it reaches.
+                double real = flownEachTick.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+                String each = flownEachTick.stream().map(d -> String.format(java.util.Locale.ROOT, "%.2f", d))
+                        .collect(java.util.stream.Collectors.joining(" "));
+                onServer(mc, p -> {
+                    double asked = Math.min(5.8, com.jayptucker.heroesevolved.flight.FlightSpeedControl.speed(4,
+                            com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.flightCruiseSpeed.get()) * 1.6
+                            + .28 + PyroFlightService.momentum(p) * .007);
+                    System.out.println("PYRO_CLIENT_REAL_SPEED real=" + real + " asked=" + asked + " each tick: " + each);
+                    if (real < .95 * asked)
+                        throw new AssertionError("Friction still holds the afterburner back: " + real + " of " + asked);
+                });
             }
             case 253 -> onServer(mc, p -> {
                 double speed = p.getDeltaMovement().length();

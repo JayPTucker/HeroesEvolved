@@ -10,7 +10,8 @@ public final class FlightSpeedControl {
     /**
      * Forward speed at a wheel step for Flame Flight's jets: the top step is one and a half times the configured cruise
      * speed (3 blocks a tick at the default 2); the lower steps were raised so the first one is already quick (1.35,
-     * 1.9, 2.45, 3). Flight itself flies faster: {@link #cruise}.
+     * 1.9, 2.45, 3), which the jets really fly since December 2026 ({@code PyroFlightService} eases past vanilla's air
+     * friction, which had held the top to 2.27). Flight itself flies faster: {@link #cruise}.
      */
     public static double speed(int step, double configuredMaximum) {
         return step <= 0 ? 0 : configuredMaximum * (.4D + .275D * Math.clamp(step, 1, 4));

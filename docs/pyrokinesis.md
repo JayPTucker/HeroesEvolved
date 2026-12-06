@@ -103,16 +103,21 @@ landing work the same for all three.
   action even if a learned technique occupies X.
 - **Scroll the mouse wheel** to choose throttle, like Flight. Level 1 unlocks settings 0–1, and each
   Power Level up to 4 opens the next, so level 4 has all of 0–4. Setting 0 allows slow positioning; release movement to hover. Flight starts at setting 1.
+- **Settings 1–4 cruise at 1.35, 1.9, 2.45 and 3 blocks a tick** (27 to 60 blocks a second) with the default
+  cruise speed, and the jets hold that speed in climbs and dives as well as level flight. Before December 2026,
+  vanilla's air friction quietly held the top setting to 2.27 blocks a tick and a straight climb to 1.24. While
+  the world ahead is still loading, cruise waits at 2.2 blocks a tick, as Flight's does.
 - **WASD** steers relative to your view. Hold Forward to cruise along your aim, including climbs
   and dives. Release movement to brake into a hover. Cruise eases into a streamlined flying pose
   and banks smoothly through turns while the camera stays level.
-- **Space** rises; **Shift** descends. Flames stream from both hands and feet in hover and cruise.
+- **Space** rises; **Shift** descends, at half a block a tick (0.65 with Pillar of Flame). Flames stream from
+  both hands and feet in hover and cruise.
 - The on-screen throttle, Momentum and Heat readouts show your selected speed and reserves.
 - **Hover control improves with level:** level 3 gently sways and bobs, level 4 has less drift,
   and level 5 holds steady. The drift is smooth and fades while steering.
 - **Sprint while holding Forward** ignites the afterburner, paying **8 Heat up front** for each
-  second of boost. It reaches full thrust in 5 ticks and can approach 5.8 blocks per tick at maximum
-  throttle with banked Momentum. Attacks build
+  second of boost. It reaches full thrust in 5 ticks: about 5.1 blocks a tick at the top throttle, rising to
+  5.8 with banked Momentum. Attacks build
   Heat, so fighting replenishes fuel for another burst of speed. Moving or boosting costs 10
   stamina per second; hovering costs 6.
 - **Momentum (0–100)** builds from real forward travel at a cruise throttle. Faster settings and
@@ -276,10 +281,12 @@ and dodge from behind, in front and in first person into `build/firebending-prev
 
 Game tests cover aimed casts, charge cancellation, the Firestorm warning and Breath interaction,
 Sunfall's locked impact, and the collision sweep for Meteor Dive. They also check flight permissions,
-fuel, input expiry, braking, support effects and the mine warning.
+fuel, input expiry, braking, support effects and the mine warning, and that cruise, a straight climb and the
+afterburner really fly their speeds with vanilla's air friction applied between ticks.
 
 The isolated live-client preview checks the real flight key, wheel-selected cruise, pitched
-climbing, banking, real-travel Momentum, wheel braking, steady level-five hover and gentle
+climbing, banking, real-travel Momentum, the real afterburner speed against what the jets ask (it logs
+`PYRO_CLIENT_REAL_SPEED`), wheel braking, steady level-five hover and gentle
 level-three drift. It also checks double-tap Jump, Cinder Spear hits and Shift + flight-key
 Meteor Dive impact, and captures the poses, flame trails, Cinder Spear, Sunfall and Meteor Dive. Run it with
 `./gradlew runClient --offline --init-script tools/pyro-preview.init.gradle` under Java 21.
