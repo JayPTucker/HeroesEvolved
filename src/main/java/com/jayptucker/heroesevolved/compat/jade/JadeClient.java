@@ -98,6 +98,14 @@ final class JadeClient {
             if (!(accessor instanceof EntityAccessor entity)) return accessor;
             Entity target = entity.getEntity();
             if (UnseenClient.concealed(target)) return behind(accessor, viewer, eye, look);
+            // A shapeshifter in a block's form is named as the block, standing in its cell.
+            net.minecraft.world.level.block.state.BlockState block = com.jayptucker.heroesevolved.client.BlockFormClient.seenAsBlock(target);
+            if (block != null) {
+                net.minecraft.core.BlockPos cell = com.jayptucker.heroesevolved.client.BlockFormClient.cell(target);
+                return client.blockAccessor().level(mc.level).player(viewer)
+                        .hit(new BlockHitResult(entity.getHitResult().getLocation(), net.minecraft.core.Direction.UP, cell, false))
+                        .blockState(block).serverConnected(false).showDetails(client.isShowDetailsPressed()).build();
+            }
             LivingEntity disguise = MorphClient.seenAs(target);
             if (disguise != null)
                 return client.entityAccessor().from(entity).entity(disguise).serverConnected(false).build();

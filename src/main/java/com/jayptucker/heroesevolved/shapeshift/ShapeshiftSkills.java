@@ -179,7 +179,7 @@ public final class ShapeshiftSkills {
     static boolean chimera(ServerPlayer player) {
         ShapeshiftForm current = ShapeshiftService.worn(player), source = null;
         for (ShapeshiftForm f : ShapeshiftService.history(player))
-            if (!f.person() && (current == null || !f.key().equals(current.key()))) { source = f; break; }
+            if (f.creature() && (current == null || !f.key().equals(current.key()))) { source = f; break; }
         LivingEntity example = source == null ? null : ShapeshiftForms.example(player.serverLevel(), source.type());
         if (example == null) { ShapeshiftService.say(player, "chimera_none"); return false; }
         CHIMERAS.put(player.getUUID(), new Timed<>(InstinctMove.of(source, example), now(player) + CHIMERA_TICKS));
@@ -198,7 +198,7 @@ public final class ShapeshiftSkills {
     /** Signature: two and a half times the size for twelve seconds, a boss's health, twice the strength. */
     static boolean apexForm(ServerPlayer player) {
         ShapeshiftForm worn = ShapeshiftService.worn(player);
-        if (worn == null || worn.person()) { ShapeshiftService.say(player, "apex_needs_shape"); return false; }
+        if (worn == null || !worn.creature()) { ShapeshiftService.say(player, "apex_needs_shape"); return false; }
         var big = MorphBodies.dimensions(worn.type(), net.minecraft.world.entity.Pose.STANDING).scale((float) APEX_SCALE);
         if (!player.level().noCollision(player, big.makeBoundingBox(player.position()).deflate(1.0E-4))) {
             ShapeshiftService.say(player, "apex_room");
@@ -345,7 +345,7 @@ public final class ShapeshiftSkills {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !has(player, PACK_LEADER)) return;
         ShapeshiftForm worn = ShapeshiftService.worn(player);
         LivingEntity victim = event.getEntity();
-        if (worn == null || worn.person() || victim == player) return;
+        if (worn == null || !worn.creature() || victim == player) return;
         boolean raider = "raider".equals(ShapeshiftService.kin(player));
         for (Mob mob : player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(PACK_RANGE),
                 m -> m != victim && m.isAlive() && (m instanceof Wolf w && !w.isOwnedBy(victim) || raider && m instanceof Raider)))

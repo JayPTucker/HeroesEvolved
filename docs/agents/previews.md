@@ -394,6 +394,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `radiation-preview.init.gradle`, `radiation-tree-preview.init.gradle`, `radiation-intro-preview.init.gradle` | radiation effects, the tree, the first awakening | |
 | `regeneration-preview.init.gradle`, `regen-kit-preview.init.gradle` | Regeneration effects; every move, skill and style | |
 | `shapeshift-preview.init.gradle` | every Shapeshifting phase | |
+| `block-morph-preview.init.gradle` | Shapeshifting's block forms: studying a block, walking as one, settling into a wall's gap, a field and a log pile, waking, first person, the wheel (checks it settles and snaps) | |
 | `sonic-preview.init.gradle`, `sonic-kit-preview.init.gradle` | Sonic effects; every move, skill and style | |
 | `speed-preview.init.gradle`, `speedrun-preview.init.gradle`, `windarms-preview.init.gradle`, `afterimage-preview.init.gradle` | Superspeed effects; Cyclone, tornado, stop, Overrun; Wind Arms; afterimages | `-Pstop` (speedrun) |
 | `speed-stairs-preview.init.gradle` | A speedster sprinting up stairs and full-block steps at four paces, every tick logged on both sides (`STAIRS_C`, `STAIRS_S`), checked to reach the top without sinking or dropping a step, photographed from the side | |

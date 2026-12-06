@@ -121,6 +121,7 @@ public final class FormWheelScreen extends Screen {
             int radius = (inner + outer) / 2 + 4 + (i == hover ? 3 : 0);
             int x = cx + (int) Math.round(Math.cos(mid) * radius), y = cy + (int) Math.round(Math.sin(mid) * radius);
             if (place.form == null) { centred(graphics, "·", x, y - 4, MUTED); continue; }
+            if (place.form.isBlock()) { block(graphics, place.form, x, y, i == hover ? 1.9F : 1.5F); continue; }
             LivingEntity model = model(place.form);
             if (model != null) creature(graphics, model, x, y, i == hover ? 30 : 24, i == hover ? clock * 4 : 25);
         }
@@ -133,7 +134,7 @@ public final class FormWheelScreen extends Screen {
             centred(graphics, place.id().equals(library.current()) ? "Wearing" : "Click to take this shape", cx, cy - outer - 15,
                     place.id().equals(library.current()) ? BRASS : MUTED);
         } else if (hover >= 0) {
-            centred(graphics, "Study a creature to remember its shape", cx, cy - outer - 20, MUTED);
+            centred(graphics, "Study a creature or a block to remember its shape", cx, cy - outer - 20, MUTED);
         } else if (hover == -2) {
             centred(graphics, ownBody ? "Your own body" : "Click to go back to your own body", cx, cy - outer - 20, ownBody ? BRASS : TEXT);
         }
@@ -149,6 +150,17 @@ public final class FormWheelScreen extends Screen {
             if (form.person()) return MorphClient.person(minecraft.level, form.personOrNull());
             return MorphClient.creature(minecraft.level, form);
         });
+    }
+
+    /** A block's shape on the wheel: the block as its item draws it, enlarged. */
+    private static void block(GuiGraphics graphics, ShapeshiftForm form, int x, int y, float scale) {
+        var stack = new net.minecraft.world.item.ItemStack(form.blockOrNull().getBlock());
+        if (stack.isEmpty()) return;
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 100);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.renderItem(stack, -8, -8);
+        graphics.pose().popPose();
     }
 
     /** A small model of the creature, sized to fit {@code size} pixels and turned to {@code yaw}. */

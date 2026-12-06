@@ -12,6 +12,8 @@
 > **What works now:**
 > - **Morph:** press while looking at a creature within 6 blocks to study it for a second and take its shape.
 >   Press while looking at nothing to change back (free).
+> - **Blocks (Level 3):** with no creature in sight, Morph studies the block you look at and you become it. Hold
+>   still for three seconds and you set into place, looking exactly like that block; see [Block forms](#block-forms).
 > - **The form wheel:** Shift + Morph opens a wheel of every remembered shape, each drawn as a small turning model.
 >   Click one to take it at once (no study), click the centre to go back to your own body, or press Escape.
 > - **Touch:** right-click a creature or a person with an empty hand to learn their shape without taking it. The
@@ -77,7 +79,7 @@ Your level decides which forms you can learn:
 | Power Level | Forms | Examples |
 | --- | --- | --- |
 | 1 | Passive animals | chicken, rabbit, cat, fox, pig, sheep, cow, wolf, fish |
-| 3 | Common hostiles and neutrals, villagers, mounts | zombie family, skeleton family, spider, creeper, small slime, bee, horse, llama |
+| 3 | Common hostiles and neutrals, villagers, mounts; **blocks** | zombie family, skeleton family, spider, creeper, small slime, bee, horse, llama; stone, dirt, planks, logs, wool |
 | 6 | **Players**, illagers, and odd bodies | any player, pillager, vindicator, enderman, piglin, blaze, guardian, phantom |
 | 10 | Large forms | iron golem, ravager, evoker, witch, hoglin, piglin brute, ghast |
 | 15 | Minibosses and story people you have met | warden, elder guardian, Company agents |
@@ -132,6 +134,32 @@ form's own blow and break blocks at the bare-hand rate.
 **Cost.** Morphing costs stamina by size: 8 for small and human-sized forms, 16 for large ones, 30 for boss
 forms. Small and human-sized forms cost nothing to hold. Large forms drain 1 stamina a second and boss forms
 3, so a giant form never lasts long. When your stamina runs out, you revert.
+
+### Block forms
+
+From Power Level 3 you can become a block (Trello #219). Look at a block within 6 blocks, with no creature in your
+sight, and press Morph: the plates scan the block's cube for a second, then close over you, and you are that block.
+
+- **Which blocks:** whole, solid, opaque cubes with nothing inside them: stone, dirt, grass, planks, logs, wool, ores,
+  bricks and the like. Glass, leaves, slabs, stairs, torches, chests, furnaces and bedrock can't be worn ("%s can't be
+  worn"). A block is remembered like any other shape and sits on the form wheel as its item's picture.
+- **The body:** a block-sized body (just under one block each way) with a person's health, a little armour and a slow,
+  heavy step. A block has no hands (no items, no placing, no doors) and no kin. Its Instinct is a plain strike. It costs
+  8 stamina to take and nothing to hold.
+- **Moving:** the block shuffles along the ground under you, rocking onto its leading edge and hopping a little with
+  each step. It doesn't turn with you, and it carries no name tag.
+- **Holding still:** stand still on top of a full block for **three seconds** and you slide into the grid cell you
+  stand in and set into place. From then on everyone sees a block placed there: the same model and the same variant a
+  real block would have at that spot, lit and shaded by its neighbours, with faces hidden where it touches other
+  blocks, and the thin black outline when someone aims at it from arm's reach. Only you hear a soft click, and the
+  action bar tells you you've set. You can still look around.
+- **Unnoticed:** mobs hunting you that can't see you settle lose you at once, and no mob picks a fight with a settled
+  block. Mobs that watched you go still keep coming, as with any change of shape.
+- **Waking:** any move out of the cell (a step, a jump, a knock, a fall) brings the block back to life. Standing on a
+  slab, a path or snow, or with no room to line up, you can't set, and the block waits until you move somewhere that
+  fits.
+- **Clues:** hitting the "block" hurts a player instead of cracking it, nothing can be placed in its cell, and from
+  beyond arm's reach the crosshair passes straight through it to whatever is behind.
 
 ### Blending in
 
@@ -425,7 +453,8 @@ phases.
     config switch works. The test server never allows PvP, so call the rule directly.
 - **Previews:** `tools/shapeshift-preview.init.gradle` (`uitest/ShapeshiftPreview`, flag
   `heroes.preview.shapeshift`) shoots the morph at five points of its ripple, every form tier, each piece and
-  pose, front, back and first person.
+  pose, front, back and first person. `tools/block-morph-preview.init.gradle` (`uitest/BlockMorphPreview`) shoots
+  block forms: the study, walking, settling into a wall's gap and a field, a log by a log pile, waking and the wheel.
 
 ## Open questions
 

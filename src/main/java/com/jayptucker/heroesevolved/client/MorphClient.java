@@ -131,6 +131,7 @@ public final class MorphClient {
             HEARD.put(entity, 0F);
         }
         if (form == null) FORMS.remove(entity); else FORMS.put(entity, form);
+        BlockFormClient.update(entity, form, (flags & com.jayptucker.heroesevolved.network.MorphStatePayload.SETTLED) != 0);
         MorphBodies.set(true, entity, form == null ? null : form.type());
         if (found != null) found.refreshDimensions();
     }
@@ -172,6 +173,8 @@ public final class MorphClient {
 
     /** A stand-in of {@code form} for this player, made on first use and kept while it is drawn; null if it can't be. */
     private static @Nullable LivingEntity standIn(Player player, ShapeshiftForm form) {
+        // A block's form has no body to stand in: BlockFormClient draws the block itself.
+        if (form.isBlock()) return null;
         Map<String, LivingEntity> mine = STAND_INS.computeIfAbsent(player.getId(), id -> new HashMap<>());
         LivingEntity existing = mine.get(form.key());
         if (existing != null) return existing;
@@ -282,6 +285,11 @@ public final class MorphClient {
         if (sealed(t, player, partial)) { event.setCanceled(true); return; }
         ShapeshiftForm form = shown(player, t, partial);
         if (form == null) return;
+        if (form.isBlock()) {
+            event.setCanceled(true);
+            BlockFormClient.render(event, player, form.blockOrNull(), partial);
+            return;
+        }
         LivingEntity standIn = standIn(player, form);
         if (standIn == null) return;
         event.setCanceled(true);
@@ -476,6 +484,7 @@ public final class MorphClient {
             }
         }
         FORMS.keySet().removeIf(id -> level.getEntity(id) == null);
+        BlockFormClient.prune(id -> level.getEntity(id) != null && FORMS.containsKey(id));
     }
 
     private static boolean matches(@Nullable ShapeshiftForm form, String key) { return form != null && form.key().equals(key); }

@@ -180,6 +180,35 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   - A front camera behind a standing mob ends up inside it: move the player clear first.
   - Fixed cameras (`side()`) only see what is staged in front of them.
 
+- **Block forms (Trello #219, December 2026).** A block is a third kind of `ShapeshiftForm`: type
+  `EntityType.FALLING_BLOCK` (its 0.98 cube is the hitbox `MorphBodies` gives) plus an `Optional<BlockState>`, keyed
+  `block:<id>`, saved with `NbtUtils.writeBlockState` and sent as a block-state id. Ask `isBlock()`/`creature()`, never
+  `!person()`, wherever "a creature's shape" is meant (Hybrid's `lastCreature`, Chimera, Apex Form, Pack Leader, the
+  Evolved trial all were `!person()` and had to change). The rules live in `shapeshift/ShapeshiftBlocks` (which blocks,
+  the body, stillness); the drawing in `client/BlockFormClient`.
+  - **Studying:** Morph with no creature in sight clips for a block (`ShapeshiftBlocks.inSight`); `Study` carries a
+    `BlockPos` and the state, and `SHIFT_STUDY` with nothing bound draws the scan over a 1×1 cube at the piece's target.
+  - **Settling is the server's call.** `ShapeshiftBlocks.tick` counts ticks with the position unchanged (under 0.01) and
+    on the ground; at 60 it snaps the body to the cell's centre (`teleportTo`, with `setPos` for fake players whose
+    connection drops teleports) and sends `MorphStatePayload.SETTLED`. **Wake on position alone:** the first version
+    also woke on `!onGround()`, and a real player is briefly off the ground on the server right after the snap's
+    teleport (until the client answers), so every block woke the tick it settled. The game tests' fake players never
+    showed it; only the preview did.
+  - **Drawing a placed block.** `BlockFormClient.draw` is `FallingBlockRenderer`'s call with three changes:
+    `checkSides` true (faces against solid neighbours culled), the seed and light from the cell itself
+    (`state.getSeed(cell)`, so the random texture rotation matches a real block there), and the model data from
+    `getModelData`. Ambient occlusion and biome tint then come out exactly as chunk rendering's. Undo
+    `PlayerRenderer.getRenderOffset` (crouching drops the body 1/8). It slides into the cell over `SLIDE` ticks.
+  - **Only whole opaque cubes** (`isSolidRender`, full collision, no block entity): a translucent block would show the
+    player's shadow, and a block entity's renderer isn't drawn by `tesselateBlock`.
+  - **The tells we hid:** the name tag (never drawn: cancelling `RenderPlayerEvent.Pre` skips it), the missing outline
+    (`RenderHighlightEvent.Entity` draws `renderLineBox` round the cell), Jade (`JadeClient` names the block through a
+    block accessor). Left as clues: a hit lands on the player, and past entity reach the block pick goes through it.
+  - **Mobs:** `ShapeshiftService.target` also clears a target when `ShapeshiftBlocks.unnoticed` (settled, not a hunter);
+    on settling, hunters out of sight lose you and those watching become hunters.
+  - **Tests and photographs:** `ShapeshiftBlockGameTests`; `tools/block-morph-preview.init.gradle`
+    (`uitest/BlockMorphPreview`, flag `heroes.preview.blockmorph`, about a minute) checks settling in the real client.
+
 - **The HUD must read the lock that actually refuses the action.** Morph exposure and per-form Instinct recoveries
   were invisible because only the generic action cooldown was synced. `AbilityAction.Recovery` (optional on
   `SimpleAction.Builder`) supplies the actual end and duration; `ShapeshiftService.recovery` includes exposure and

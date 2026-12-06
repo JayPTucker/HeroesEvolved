@@ -76,6 +76,16 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
 
     @Override
     public void render(ShapeDecoy decoy, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        ShapeshiftForm form = decoy.form();
+        if (form != null && form.isBlock()) {
+            // A block's empty shell: the block itself, standing where you stood.
+            pose.pushPose();
+            pose.translate(-.5, 0, -.5);
+            com.jayptucker.heroesevolved.client.BlockFormClient.draw(pose, buffers, decoy.level(), form.blockOrNull(),
+                    net.minecraft.core.BlockPos.containing(decoy.getX(), decoy.getY() + .5, decoy.getZ()), false);
+            pose.popPose();
+            return;
+        }
         LivingEntity body = standIn(decoy);
         if (body == null) return;
         sync(decoy, body);

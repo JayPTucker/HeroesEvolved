@@ -93,7 +93,11 @@ public final class ShapeshiftService {
         }
     }
 
-    private record Study(ServerPlayer player, UUID target, long until) {}
+    /** A study under way: of a creature ({@code target}) or of a block ({@code block} and the state it had). */
+    private record Study(ServerPlayer player, @Nullable UUID target, @Nullable net.minecraft.core.BlockPos block,
+                         @Nullable net.minecraft.world.level.block.state.BlockState state, long until) {
+        Study(ServerPlayer player, UUID target, long until) { this(player, target, null, null, until); }
+    }
 
     /** The last time each player picked from the form wheel, so a client can't flicker between forms. */
     private static final Map<UUID, Long> LAST_CHOICE = new HashMap<>();
@@ -178,10 +182,10 @@ public final class ShapeshiftService {
     /** The creature's shape worn most recently, now or before; else the newest creature in the library. */
     static @Nullable ShapeshiftForm lastCreature(ServerPlayer player) {
         ShapeshiftForm worn = worn(player);
-        if (worn != null && !worn.person()) return worn;
-        for (ShapeshiftForm f : history(player)) if (!f.person()) return f;
+        if (worn != null && worn.creature()) return worn;
+        for (ShapeshiftForm f : history(player)) if (f.creature()) return f;
         List<ShapeshiftForm> forms = forms(player);
-        for (int i = forms.size() - 1; i >= 0; i--) if (!forms.get(i).person()) return forms.get(i);
+        for (int i = forms.size() - 1; i >= 0; i--) if (forms.get(i).creature()) return forms.get(i);
         return null;
     }
 
@@ -295,13 +299,18 @@ public final class ShapeshiftService {
 
     // ---- The Morph key ----
 
-    /** A press with a creature in sight: study it for a second, then take its shape. */
+    /** A press with a creature in sight (or else a block): study it for a second, then take its shape. */
     public static boolean study(ServerPlayer player) {
         if (ShapeshiftSuspicion.locked(player)) { ShapeshiftSuspicion.tellLocked(player); return false; }
         double people = ShapeshiftSkills.personReach(player);
         LivingEntity target = Targeting.livingEntityInSight(player, Math.max(STUDY_REACH, people), e -> e != player && e.isAlive()
                 && e.distanceTo(player) <= (e instanceof Player ? people : STUDY_REACH) + e.getBbWidth());
-        if (target == null) { tell(player, "look"); return false; }
+        if (target == null) {
+            var block = ShapeshiftBlocks.inSight(player, STUDY_REACH);
+            if (block != null) return studyBlock(player, block.getBlockPos());
+            tell(player, "look");
+            return false;
+        }
         String refused = refusal(player, target);
         if (refused != null) {
             if (refused.equals("too_big")) tell(player, refused, ShapeshiftForms.requiredLevel(target));
@@ -316,6 +325,25 @@ public final class ShapeshiftService {
         ShapeshiftGeometry.showTo(player, Piece.SHIFT_STUDY, player.getEyePosition(), target.position(), 1, target);
         if (target instanceof ServerPlayer studied)
             ShapeshiftGeometry.showTo(studied, Piece.SHIFT_STUDY, player.getEyePosition(), target.position(), 1, target);
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_PREPARE_MIRROR,
+                SoundSource.PLAYERS, 0.5F, 1.4F);
+        return true;
+    }
+
+    /** Studies a block (Trello #219): plates scan the block's cube for a second, then you take its shape. */
+    private static boolean studyBlock(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        var state = player.level().getBlockState(pos);
+        String refused = ShapeshiftBlocks.refusal(player, pos, state);
+        if (refused != null) {
+            if (refused.equals("too_big")) tell(player, refused, ShapeshiftForms.COMMON);
+            else tell(player, refused, state.getBlock().getName());
+            return false;
+        }
+        if (ShapeshiftSkills.instantStudy(player)) return morph(player, ShapeshiftForm.of(state));
+        STUDIES.put(player.getUUID(), new Study(player, null, pos.immutable(), state, player.serverLevel().getGameTime() + STUDY_TICKS));
+        ArmPosePayload.show(player, ArmPose.SHIFT_STUDY, STUDY_TICKS);
+        // With nothing bound, the study plates trace a block's cube standing on {@code to}.
+        ShapeshiftGeometry.showTo(player, Piece.SHIFT_STUDY, player.getEyePosition(), Vec3.atBottomCenterOf(pos), 1, null);
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_PREPARE_MIRROR,
                 SoundSource.PLAYERS, 0.5F, 1.4F);
         return true;
@@ -400,6 +428,12 @@ public final class ShapeshiftService {
             body = ShapeshiftForms.PERSON;
             size = ShapeshiftForms.Size.SMALL;
             kin = "player:" + form.personId();
+        } else if (form.isBlock()) {
+            // A block's shape: a block-sized body with no hands, no gifts and no kin; holding still is its trick.
+            body = ShapeshiftBlocks.BODY;
+            size = ShapeshiftForms.Size.SMALL;
+            kin = form.key();
+            hands = false;
         } else {
             LivingEntity example = ShapeshiftForms.example(player.serverLevel(), type);
             if (example == null) return false;
@@ -422,6 +456,7 @@ public final class ShapeshiftService {
         Morph previous = MORPHS.get(player.getUUID());
         if (previous != null) { ShapeshiftTraitService.end(player, previous.traits); ShapeshiftSkills.endApex(player); }
         remember(player, previous == null ? null : previous.form);
+        ShapeshiftBlocks.forget(player);
         Morph morph = new Morph(player, form, kin, size, traits, hands);
         MORPHS.put(player.getUUID(), morph);
         ShapeshiftTraitService.begin(player, traits);
@@ -501,6 +536,7 @@ public final class ShapeshiftService {
         if (ended == null) return;
         ShapeshiftSkills.endApex(player);
         MORPHS.remove(player.getUUID());
+        ShapeshiftBlocks.forget(player);
         remember(player, ended.form);
         ShapeshiftTraitService.end(player, ended.traits);
         float fraction = health(player);
@@ -599,6 +635,7 @@ public final class ShapeshiftService {
     private static void tickStudy(Study study) {
         ServerPlayer player = study.player;
         if (player.isRemoved() || !player.isAlive()) { STUDIES.remove(player.getUUID()); return; }
+        if (study.block != null) { tickBlockStudy(study); return; }
         Entity found = player.serverLevel().getEntity(study.target);
         if (!(found instanceof LivingEntity target) || !target.isAlive() || player.distanceToSqr(target) > STUDY_KEEP * STUDY_KEEP
                 || !player.hasLineOfSight(target)) {
@@ -609,6 +646,20 @@ public final class ShapeshiftService {
         if (player.serverLevel().getGameTime() < study.until) return;
         STUDIES.remove(player.getUUID());
         morph(player, formOf(target));
+    }
+
+    private static void tickBlockStudy(Study study) {
+        ServerPlayer player = study.player;
+        var state = player.level().getBlockState(study.block);
+        if (!state.is(study.state.getBlock()) || player.distanceToSqr(Vec3.atCenterOf(study.block)) > STUDY_KEEP * STUDY_KEEP
+                || !ShapeshiftBlocks.sees(player, study.block)) {
+            STUDIES.remove(player.getUUID());
+            tell(player, "lost");
+            return;
+        }
+        if (player.serverLevel().getGameTime() < study.until) return;
+        STUDIES.remove(player.getUUID());
+        morph(player, ShapeshiftForm.of(state));
     }
 
     private static void tickMorph(Morph morph) {
@@ -622,13 +673,14 @@ public final class ShapeshiftService {
         long now = player.serverLevel().getGameTime();
         ShapeshiftTraitService.tick(player, morph.traits, now);
         if (!MORPHS.containsKey(player.getUUID())) return;
+        if (morph.form.isBlock()) ShapeshiftBlocks.tick(morph);
         ShapeshiftSuspicion.tick(player, morph, now);
         if (!MORPHS.containsKey(player.getUUID())) return;
         if (now % ShapeshiftSkills.drainPeriod(player) == 0 && morph.size.drainPerSecond > 0 && !PlayerEnergyService.drain(player, morph.size.drainPerSecond)) {
             end(player, "tired");
             return;
         }
-        if (now % 20 == 0 && !morph.form.person() && owns(player) && !player.serverLevel().getEntitiesOfClass(Mob.class,
+        if (now % 20 == 0 && morph.form.creature() && owns(player) && !player.serverLevel().getEntitiesOfClass(Mob.class,
                 player.getBoundingBox().inflate(8), mob -> mob.isAlive() && morph.kin.equals(ShapeshiftForms.kin(mob))).isEmpty())
             com.jayptucker.heroesevolved.progression.EvolutionTrials.advance(player, ModAbilities.SHAPESHIFTING_ID);
         if (now % 5 != 0) return;
@@ -658,9 +710,15 @@ public final class ShapeshiftService {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, payload(player, player.isAlive()));
     }
 
+    /** Re-sends the worn form without a ripple, when only its flags changed (a block settling or waking). */
+    static void resync(ServerPlayer player) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, payload(player, false));
+    }
+
     private static MorphStatePayload payload(ServerPlayer player, boolean animate) {
-        return new MorphStatePayload(player.getId(), java.util.Optional.ofNullable(worn(player)), animate,
-                ShapeshiftSkills.perfectCopy(player) ? MorphStatePayload.PERFECT_COPY : 0);
+        int flags = (ShapeshiftSkills.perfectCopy(player) ? MorphStatePayload.PERFECT_COPY : 0)
+                | (ShapeshiftBlocks.settled(player) ? MorphStatePayload.SETTLED : 0);
+        return new MorphStatePayload(player.getId(), java.util.Optional.ofNullable(worn(player)), animate, flags);
     }
 
     private static void tell(ServerPlayer player, String key, Object... args) {
@@ -671,9 +729,10 @@ public final class ShapeshiftService {
 
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
 
-    /** Kin don't pick a fight with one of their own. */
+    /** Kin don't pick a fight with one of their own, and nobody picks one with a block that has settled. */
     @SubscribeEvent public static void target(LivingChangeTargetEvent event) {
-        if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player && passesAsKin(player, event.getEntity()))
+        if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer player && (passesAsKin(player, event.getEntity())
+                || event.getEntity() instanceof Mob mob && ShapeshiftBlocks.unnoticed(player, mob)))
             event.setNewAboutToBeSetTarget(null);
     }
 
@@ -734,6 +793,7 @@ public final class ShapeshiftService {
         ShapeshiftSuspicion.clear();
         ShapeshiftTricks.clear();
         ShapeshiftSkills.clear();
+        ShapeshiftBlocks.clear();
         HISTORY.clear();
         CHANGED.clear();
     }

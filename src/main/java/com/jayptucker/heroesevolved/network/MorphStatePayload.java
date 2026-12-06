@@ -18,6 +18,8 @@ import java.util.Optional;
 public record MorphStatePayload(int entity, Optional<ShapeshiftForm> form, boolean animate, int flags) implements CustomPacketPayload {
     /** The wearer has Perfect Copy: in a person's shape their own gear isn't drawn. */
     public static final int PERFECT_COPY = 1;
+    /** The wearer is in a block's form and has held still: draw them as the block placed in their cell. */
+    public static final int SETTLED = 2;
     public static final Type<MorphStatePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("heroesevolved", "morph_state"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MorphStatePayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, MorphStatePayload::entity,

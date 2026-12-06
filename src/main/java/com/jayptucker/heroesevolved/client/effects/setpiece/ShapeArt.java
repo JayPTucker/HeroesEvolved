@@ -316,7 +316,12 @@ final class ShapeArt {
     static void draw(Canvas c, Active a, float t) {
         Entity bound = a.bound(c);
         switch (a.piece()) {
-            case SHIFT_STUDY -> { if (!c.solid() && bound != null) study(c, a, t, bound); }
+            case SHIFT_STUDY -> {
+                if (c.solid()) break;
+                if (bound != null) study(c, a, t, bound);
+                // Nothing bound: a block's study, its cube standing on the piece's target.
+                else study(c, a, t, a.target(), 1, 1, 0, false);
+            }
             case SHIFT_TOUCH -> { if (!c.solid() && bound != null) touch(c, a, t, bound); }
             case SHIFT_LUNGE -> ShapeInstinctArt.lunge(c, a, t, bound);
             case SHIFT_INSTINCT -> ShapeInstinctArt.instinct(c, a, t, bound);
@@ -343,11 +348,14 @@ final class ShapeArt {
      * thread runs from the studier's eye to it. As the study completes, the whole shell flashes brass and settles.
      */
     private static void study(Canvas c, Active a, float t, Entity target) {
+        study(c, a, t, target.getPosition(c.partial), target.getBbWidth(), target.getBbHeight(), yawOf(target, c.partial), insideOf(target));
+    }
+
+    /** The study's scan over any body's outline: a creature's, or a block's cube (yaw 0). */
+    private static void study(Canvas c, Active a, float t, Vec3 feet, float w, float h, float bodyYaw, boolean inside) {
         float life = a.piece().ticks, alpha = fade(t, life, 3, 3);
-        Vec3 feet = target.getPosition(c.partial);
-        float w = target.getBbWidth(), h = target.getBbHeight(), bodyYaw = yawOf(target, c.partial);
         float scan = (t / life * 2) % 1, memory = Math.min(1, t / life * 1.4F), done = smooth(life - 6, life - 2, t);
-        if (!insideOf(target)) {
+        if (!inside) {
             hull(feet, bodyYaw, w, h, a.seed(), s -> {
                 float near = (float) Math.exp(-square((s.fy - scan) / .09F));
                 float seen = s.fy < scan || t > life / 2 ? memory * .18F : 0;

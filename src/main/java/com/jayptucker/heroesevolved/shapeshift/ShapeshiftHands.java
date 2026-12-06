@@ -84,9 +84,10 @@ public final class ShapeshiftHands {
         if (!source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer attacker)
                 || source.getDirectEntity() != attacker || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !handless(attacker)) return;
         LivingEntity example = ShapeshiftService.example(attacker);
-        if (example == null) return;
-        // The swing's damage already counts the weapon; scale it back to the form's own share of it.
-        double own = Math.max(1, ShapeshiftForms.body(example).attack());
+        ShapeshiftForm worn = ShapeshiftService.worn(attacker);
+        if (example == null && (worn == null || !worn.isBlock())) return;
+        // The swing's damage already counts the weapon; scale it back to the form's own share of it (a block's is a fist).
+        double own = Math.max(1, example == null ? ShapeshiftBlocks.BODY.attack() : ShapeshiftForms.body(example).attack());
         double total = attacker.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         if (total > own) event.setAmount((float) (event.getAmount() * own / total));
     }
