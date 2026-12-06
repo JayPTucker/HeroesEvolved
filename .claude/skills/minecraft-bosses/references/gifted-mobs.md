@@ -88,3 +88,9 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
   person back (`gifted/Mercy`; telepaths, the same power and Mimics reach faster). Company assets (`Gift.Origin.ASSET`,
   `company/Taken`) use the same reach. Patterns: [village-events.md](../../../../docs/agents/village-events.md)
   ("chained consequences and the blackout").
+- **A target you set is not kept: the illager's own goals take it back.** A pillager's
+  `NearestAttackableTargetGoal<AbstractVillager>` can start on any tick and pick the nearest villager, so the guard a
+  siege save turned the renegade on was replaced by the villager beside them a tick later. CI failed six commits in a
+  row on `standingbesidethemsavesthem`, which passed alone 40 times and failed about one full run in four. The fix is
+  a `LivingChangeTargetEvent` check (`Renegades.retarget`, from `GiftedMobs.target`): once a renegade is on a player,
+  only its marked villager may take their place. Hold any target your code chooses the same way.

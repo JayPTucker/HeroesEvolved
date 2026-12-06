@@ -159,7 +159,7 @@ public final class SiegeGameTests {
             h.runAfterDelay(2, () -> {
                 try {
                     h.assertTrue(s.terror().prey() == null && s.terror().saves() == 1, "Someone beside them as it closes saves them");
-                    h.assertTrue(s.renegade().getTarget() == guard, "and it turns on them instead");
+                    h.assertTrue(s.renegade().getTarget() == guard, "and it turns on them instead: " + s.renegade().getTarget());
                     h.succeed();
                 } finally { cleanup(h, s.bell(), s.made()); }
             });

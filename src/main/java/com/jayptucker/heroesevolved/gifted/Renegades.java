@@ -147,6 +147,19 @@ public final class Renegades {
     public static List<Terror> all() { return List.copyOf(TERRORS.values()); }
 
     /**
+     * Once a renegade has turned on a player (someone stood in its way, or hit it), the illager's own villager hunt must
+     * not pull it off them: a pillager's NearestAttackableTargetGoal picks the nearest villager at random moments and
+     * once replaced the guard the very next tick. Only the villager it has marked may take a player's place.
+     */
+    static void retarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+        if (!(event.getNewAboutToBeSetTarget() instanceof net.minecraft.world.entity.npc.AbstractVillager next)) return;
+        Terror t = of(event.getEntity());
+        if (t == null || next == t.prey) return;
+        if (t.renegade.getTarget() instanceof net.minecraft.world.entity.player.Player p && p.isAlive() && !p.isSpectator())
+            event.setCanceled(true);
+    }
+
+    /**
      * Whether a gifted mob's blow may land on this villager now. Anyone not laying siege may; of its own village a
      * renegade may hurt only the one it marked, once the ring has closed on them (strangers passing through are fair game).
      */

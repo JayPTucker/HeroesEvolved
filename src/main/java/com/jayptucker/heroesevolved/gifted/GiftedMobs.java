@@ -245,6 +245,11 @@ public final class GiftedMobs {
     }
 
     @SubscribeEvent
+    public static void target(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+        if (!event.getEntity().level().isClientSide()) Renegades.retarget(event);
+    }
+
+    @SubscribeEvent
     public static void tracking(PlayerEvent.StartTracking event) {
         GiftedMob g = of(event.getTarget());
         if (g != null && event.getEntity() instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, g.payload());
