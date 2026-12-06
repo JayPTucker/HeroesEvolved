@@ -46,6 +46,12 @@ import java.util.UUID;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class VibeEchoes {
     private static final Map<EntityType<?>, LivingEntity> STANDS = new HashMap<>();
+    /**
+     * Stand-ins for one creature still about, keyed by its entity id, with its look copied in each frame (its synced
+     * data: an MCA person's face, skin, clothes and hair, a sheep's coat, a villager's job). Null for one that can't be
+     * copied: it is drawn from the stand-in for its type instead.
+     */
+    private static final Map<Integer, LivingEntity> COPIES = new HashMap<>();
     private static final Map<UUID, RemotePlayer> PLAYERS = new HashMap<>();
     private static final Set<EntityType<?>> BROKEN = new HashSet<>();
     private static final UUID NOBODY = new UUID(0, 0);
@@ -58,6 +64,7 @@ public final class VibeEchoes {
         if (world != level) {
             STANDS.clear();
             PLAYERS.clear();
+            COPIES.clear();
             world = level;
         }
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.byId(a.seed());
@@ -67,21 +74,40 @@ public final class VibeEchoes {
             GameProfile profile = live instanceof AbstractClientPlayer player ? player.getGameProfile() : new GameProfile(NOBODY, "");
             return PLAYERS.computeIfAbsent(profile.getId(), id -> new RemotePlayer(level, profile));
         }
-        LivingEntity stand = STANDS.get(type);
-        if (stand == null && !STANDS.containsKey(type)) {
-            Entity made = null;
-            try {
-                made = type.create(level);
-            } catch (RuntimeException ignored) {
-            }
-            stand = made instanceof LivingEntity living ? living : null;
-            STANDS.put(type, stand);
-        }
-        // Copy what changes the look: a baby, a sheared sheep's coat isn't worth it, but size is.
         Entity live = a.entity() >= 0 ? level.getEntity(a.entity()) : null;
+        // A creature still about is drawn as itself: no two of MCA's people look alike, and a copy is the creature.
+        if (live instanceof LivingEntity source && source.getType() == type) {
+            LivingEntity copy = COPIES.get(source.getId());
+            if (copy == null && !COPIES.containsKey(source.getId())) COPIES.put(source.getId(), copy = make(level, type));
+            if (copy != null && lookOf(source, copy)) return copy;
+        }
+        LivingEntity stand = STANDS.get(type);
+        if (stand == null && !STANDS.containsKey(type)) STANDS.put(type, stand = make(level, type));
+        // Copy what changes the look: a baby, a sheared sheep's coat isn't worth it, but size is.
         if (stand instanceof net.minecraft.world.entity.AgeableMob ageable && live instanceof net.minecraft.world.entity.AgeableMob source)
             ageable.setAge(source.getAge());
         return stand;
+    }
+
+    private static LivingEntity make(ClientLevel level, EntityType<?> type) {
+        try {
+            return type.create(level) instanceof LivingEntity living ? living : null;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    /** Gives {@code copy} the look {@code source} has now; false (and never again for it) if its data won't take. */
+    private static boolean lookOf(LivingEntity source, LivingEntity copy) {
+        try {
+            var values = source.getEntityData().getNonDefaultValues();
+            if (values != null) copy.getEntityData().assignValues(values);
+            return true;
+        } catch (RuntimeException broken) {
+            COPIES.put(source.getId(), null);
+            HeroesEvolved.LOGGER.debug("Could not copy the look of {} for a Vibe echo", source.getType(), broken);
+            return false;
+        }
     }
 
     @SubscribeEvent public static void draw(RenderLevelStageEvent event) {
@@ -89,7 +115,10 @@ public final class VibeEchoes {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         var echoes = SetPieceClient.running(Piece.VIBE_ECHO);
-        if (echoes.isEmpty()) return;
+        if (echoes.isEmpty()) {
+            COPIES.clear();
+            return;
+        }
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 camera = event.getCamera().getPosition();
@@ -195,6 +224,7 @@ public final class VibeEchoes {
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         STANDS.clear();
         PLAYERS.clear();
+        COPIES.clear();
         BROKEN.clear();
         world = null;
     }

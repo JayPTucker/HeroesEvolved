@@ -49,6 +49,31 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **A mod that changes the world is opt-in for dev runs.** Unlike JEI and Jade, MCA is only in `localRuntime` with `-Pmca`,
   because it replaces villagers in every test fixture that spawns one directly.
 
+## Effects on MCA's people (checked December 2026)
+
+Every effect was photographed on an MCA person beside a vanilla villager (`uitest/McaEffectsPreview`). Frost, the
+Supercharge field, radiation, stuns and meltdowns (with their outlines), stopped time, the telekinetic grip, the carry
+pose, a gift turning someone renegade and a shapeshifter becoming a vanilla villager all worked unchanged. Three did not:
+
+- **How MCA draws a person.** `VillagerLikeEntityMCARenderer` is a `HumanoidMobRenderer` whose own model is never drawn
+  (`getRenderType` is null): skin, face, clothes and hair are `VillagerLayer`s with models of their own that copy the
+  pose. The model is a `HumanoidModel`, not a `PlayerModel`, so the player rig (`PlayerModelMixin`, `BodyMotion`) never
+  reaches it; bend a person with `RenderLivingEvent.Pre` transforms (`EntityCarryPoseRenderer`), which every layer
+  follows. Layers drawn by our renderers on top (frost shells, fields, outlines) work as on any mob.
+- **A copy of a person must copy their look.** MCA keeps a person's look in synced entity data (clothes, skin, hair and
+  its five parts, colours, genetics, traits; `CTrackedEntity.getTypeDataManager()`). A fresh entity of the same type is
+  a blank brown body with a nose. The client-side copy (`VibeEchoes`) copies the source's synced values
+  (`getEntityData().assignValues(source.getEntityData().getNonDefaultValues())`, in try/catch) while the source is in
+  view. A copy that outlives its source, or crosses the network, carries the look as a tag: `Villagers.look(body)` and
+  `Villagers.dress(body, look)` (`McaLink` saves and loads through MCA's `CDataManager`, dropping `AgeState` and `GrowthAmount` and then `setAge(0)`, so a
+  child's look makes a grown body). `ShapeshiftForm` keeps it as `Look(source, name, data)`, so each person is a form of
+  their own (`key()` is `type@uuid`), and `MorphClient.creature` dresses every stand-in, the decoy and the form wheel.
+  This works on a dedicated-server client too: the tag is the data itself, not a clothing list the client may lack.
+- **A name tag drawn inside a bent render bends with it.** MCA shows every person's name, and a carried person's tag
+  lay on its side. `RenderNameTagEvent` comes inside the same render, on the same pose stack; `EntityCarryPoseRenderer`
+  replaces the bent entry (`PoseBracket.bent`) with a plain move to just above the carried head, and the render's Post
+  writes it back. Any new bend of a whole body that can have a name needs the same.
+
 ## Testing
 
 - `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle "-PtestPackages=compat,travel/TravellerBodiesGameTests.java" -Pmca`
@@ -58,3 +83,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `addFreshEntity`, which MCA swallows. Test a system on an MCA body by bringing them in with `Villagers.enter`.
 - Photographs: `./gradlew runClient --init-script tools/mca-preview.init.gradle -Pmca` (`uitest/McaPreview`) stands a
   story villager beside MCA humans and checks on the client what each one really is.
+- `./gradlew runClient --init-script tools/mca-effects-preview.init.gradle -Pmca` (`uitest/McaEffectsPreview`) puts
+  each effect on an MCA person beside a vanilla villager (14 shots in `build/mca-effects-preview/screenshots/`) and
+  reports `MCA_EFFECTS PASS/FAIL`. Its meltdown runs last, because its fire burns the others, and it plays on Normal,
+  because Peaceful removes the renegade it makes.

@@ -227,9 +227,16 @@ public final class ShapeshiftService {
         return server != null && server.getProfilePermissions(profile) >= 2;
     }
 
-    /** The form a creature or a person gives. */
+    /**
+     * The form a creature or a person gives. One of a kind where no two look alike (Minecraft Comes Alive's people) gives
+     * a form of its own that keeps how it looks, so the disguise is that person and not a blank body.
+     */
     public static ShapeshiftForm formOf(LivingEntity target) {
-        return target instanceof Player person ? ShapeshiftForm.of(person.getGameProfile()) : ShapeshiftForm.of(target.getType());
+        if (target instanceof Player person) return ShapeshiftForm.of(person.getGameProfile());
+        net.minecraft.nbt.CompoundTag look = com.jayptucker.heroesevolved.village.Villagers.look(target);
+        if (look == null) return ShapeshiftForm.of(target.getType());
+        String name = target.getName().getString();
+        return ShapeshiftForm.of(target.getType(), new ShapeshiftForm.Look(target.getUUID(), name.length() > 64 ? name.substring(0, 64) : name, look));
     }
 
     // ---- The library ----

@@ -9,8 +9,14 @@ import com.jayptucker.heroesevolved.village.Favours;
 import com.jayptucker.heroesevolved.village.GiftedWork;
 import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import com.jayptucker.heroesevolved.village.Villagers;
+import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
+import com.jayptucker.heroesevolved.shapeshift.ShapeshiftService;
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -104,6 +110,57 @@ public final class McaCompatGameTests {
             h.assertTrue("kept".equals(in.getPersistentData().getString("heroesevolved_test_marker")), "Their saved data is kept");
             h.assertTrue(ModAbilities.REGENERATION_ID.equals(GiftedVillagers.gift(in)), "Their gift is kept");
             in.discard();
+            h.succeed();
+        });
+    }
+
+    /**
+     * A shapeshifter who studies one of MCA's people takes that person's look, not a blank body: the form carries it,
+     * keeps it through saving and the network, and dresses a fresh body in it. Without MCA there is no look to take.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "mca.look")
+    public static void aShapeshiftFormKeepsThePersonsLook(GameTestHelper h) {
+        Villager v = plain(h, 5, 5);
+        v.setCustomName(Component.literal("Testa"));
+        Villager in = Villagers.enter(h.getLevel(), v);
+        Villager other = Villagers.enter(h.getLevel(), plain(h, 8, 8));
+        h.assertTrue(in != null && other != null, "Both arrive");
+        h.runAfterDelay(5, () -> {
+            ShapeshiftForm form = ShapeshiftService.formOf(in);
+            CompoundTag look = Villagers.look(in);
+            h.assertTrue((look != null) == mca(), mca() ? "MCA's person has a look" : "A vanilla villager has none");
+            h.assertTrue(form.look().isPresent() == mca(), "The form carries the look only where there is one");
+            if (mca()) {
+                h.assertTrue(form.look().get().source().equals(in.getUUID()), "The look is theirs");
+                h.assertTrue("Testa".equals(form.name()), "The form is named for them");
+                h.assertFalse(form.key().equals(ShapeshiftService.formOf(other).key()), "Two people are two forms");
+                h.assertTrue(Villagers.dress(other, look), "Another body can be dressed in it");
+                CompoundTag dressed = Villagers.look(other);
+                java.util.List<String> differ = new java.util.ArrayList<>();
+                for (String key : look.getAllKeys())
+                    if (dressed == null || !java.util.Objects.equals(look.get(key), dressed.get(key))) differ.add(key + "=" + look.get(key) + "/" + (dressed == null ? null : dressed.get(key)));
+                h.assertTrue(differ.isEmpty(), "...and then looks the same, but differs in " + differ);
+                h.assertTrue(Math.abs(other.getBbHeight() - in.getBbHeight()) < .01F, "...and is as tall, never a child's size");
+            } else {
+                h.assertFalse(Villagers.dress(other, new CompoundTag()), "Without MCA nothing is dressed");
+            }
+
+            // Saving and the network keep a look, whether or not this one has one.
+            ShapeshiftForm withLook = form.look().isPresent() ? form : ShapeshiftForm.of(in.getType(),
+                    new ShapeshiftForm.Look(in.getUUID(), "Testa", Util.make(new CompoundTag(), t -> t.putString("skin", "test"))));
+            h.assertTrue(withLook.equals(ShapeshiftForm.load(withLook.save())), "Saved and loaded, the form is the same");
+            RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+            try {
+                ShapeshiftForm.STREAM_CODEC.encode(buf, withLook);
+                h.assertTrue(withLook.equals(ShapeshiftForm.STREAM_CODEC.decode(buf)), "Sent and received, the form is the same");
+                ShapeshiftForm plainForm = ShapeshiftForm.of(EntityType.VILLAGER);
+                ShapeshiftForm.STREAM_CODEC.encode(buf, plainForm);
+                h.assertTrue(plainForm.equals(ShapeshiftForm.STREAM_CODEC.decode(buf)), "A form without a look still travels");
+            } finally {
+                buf.release();
+            }
+            in.discard();
+            other.discard();
             h.succeed();
         });
     }

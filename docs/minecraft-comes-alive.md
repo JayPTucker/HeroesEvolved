@@ -13,6 +13,10 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
   sleepers, the Last Signal) aren't villagers at all: they are the mod's own civilians in everyday clothes, and MCA
   never touches them. The facility's captives stay ordinary villagers, so every scene plays as written; they look like
   vanilla villagers even when the rest of your world is human.
+- **Powers show on MCA's people as on anyone.** Frost, fields, stuns and every other effect draw over their own faces and
+  clothes. A Vibe echo of a person looks like that person, a carried person's name stays upright over them, and a
+  shapeshifter who studies one takes **that person's** face, hair and clothes: each person is a form of their own in
+  your library, kept through saves.
 - **Your MCA settings are respected.** If MCA is set not to replace villagers, in a dimension or a share of villages, the
   people Heroes Evolved brings in there stay vanilla too.
 

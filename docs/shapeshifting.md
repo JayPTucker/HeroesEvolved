@@ -85,6 +85,9 @@ Your level decides which forms you can learn:
 
 The Ender Dragon is left out because it is built from several separate parts.
 
+With Minecraft Comes Alive, a person is learned with their own look (face, hair, clothes), so two villagers are
+two forms, each named for its person.
+
 Mobs from other mods are sorted by the same tests: max health, whether they are hostile, their size, and
 whether they have a boss bar. Anything with a boss bar or more than 100 max health needs Evolved.
 

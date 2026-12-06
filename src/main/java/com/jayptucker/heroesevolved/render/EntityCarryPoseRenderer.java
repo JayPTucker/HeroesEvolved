@@ -8,15 +8,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
 import java.util.HashMap;
@@ -123,6 +126,25 @@ public final class EntityCarryPoseRenderer {
         }
         // The renderer turns the model by its own body yaw next; cancel that so it faces our frame's +z.
         poseStack.mulPose(Axis.YP.rotationDegrees(bodyYaw));
+    }
+
+    /**
+     * A carried body's name tag stands upright over it. The tag is drawn inside the bent render, so without this it lies on
+     * its side with the body (Minecraft Comes Alive shows every villager's name). The bent entry becomes a plain move to a
+     * spot just above the carried head; the render's Post writes the entry back as it was.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void nameTag(RenderNameTagEvent event) {
+        Entity entity = event.getEntity();
+        PoseStack stack = event.getPoseStack();
+        if (!(entity.getVehicle() instanceof CarryAnchorEntity) || !PoseBracket.bent(stack, entity, PoseBracket.Kind.LIVING)) return;
+        PoseStack.Pose top = stack.last();
+        Vector3f head = top.pose().transformPosition(0, entity.getBbHeight(), 0, new Vector3f());
+        Vec3 tag = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(event.getPartialTick()));
+        if (tag == null) return;
+        // Vanilla moves up by the attachment and half a block before facing the camera: land that just above the head, wherever the hold puts it.
+        top.pose().translation(head.x - (float) tag.x, head.y + .6f - (float) tag.y - .5f, head.z - (float) tag.z);
+        top.normal().identity();
     }
 
     @SubscribeEvent

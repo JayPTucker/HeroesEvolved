@@ -10,10 +10,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -37,11 +35,8 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
         LivingEntity made;
         if (form.person()) made = MorphClient.person(level, form.personOrNull());
         else {
-            Entity entity;
-            try { entity = form.type().create(level); } catch (RuntimeException e) { entity = null; }
-            if (!(entity instanceof LivingEntity living)) return null;
-            if (living instanceof Mob mob) mob.setNoAi(true);
-            made = living;
+            made = MorphClient.creature(level, form);
+            if (made == null) return null;
         }
         made.setSilent(true);
         decoy.standIn = made;
