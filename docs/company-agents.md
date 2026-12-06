@@ -72,7 +72,10 @@ Agents fire on any Sylar tagged `heroesevolved_loose`.
 In the open world, agents come out on the Company's own errands when it notices a player: an investigator who asks
 villagers questions, a convoy that takes a gifted villager, a raid with a Suppressor
 ([The Company notices](company-notices.md)). An agent on an errand stops only whom his operation says, and walks where it
-sends him. A Suppressor's quiet also switches off gifted mobs' powers (`Dampening.dampened` asks `SuppressorField`). `Tranquilizer.onGoingUnder` lets a place decide
+sends him. Each errand also sends up drones (`company/CompanyDrone`, `heroesevolved:company_drone`): quadcopters that
+watch by day and sweep searchlights at night, and that anyone can shoot down ([Drones](company-notices.md#drones)). A
+drone is only ever launched by its operation (`CompanyOps.Op.launch`), so it isn't saved and has no summon of its own.
+A Suppressor's quiet also switches off gifted mobs' powers (`Dampening.dampened` asks `SuppressorField`). `Tranquilizer.onGoingUnder` lets a place decide
 what going under means there, and `Tranquilizer.onDeflect` lets a target turn darts aside.
 
 

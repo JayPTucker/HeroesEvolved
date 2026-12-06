@@ -78,9 +78,10 @@ public final class AdminEvents {
         String company = player ? "Attention " + Math.round(CompanyAttention.of(target)) + " ("
                 + CompanyAttention.band(target).name().toLowerCase(java.util.Locale.ROOT) + "). " : "";
         out.add(entry("company", "Company operations", false, near + " / cancel: server", company
-                + CompanyOps.all().stream().filter(op -> !op.over()).count() + " operation(s). "
+                + CompanyOps.all().stream().filter(op -> !op.over()).count() + " operation(s), "
+                + CompanyOps.all().stream().mapToInt(op -> op.drones().size()).sum() + " drone(s) up. "
                 + (player && CompanyOps.pending(target) ? "Investigation queued for this player. " : "")
-                + "Cancel recalls agents, releases prisoners and clears queued operations.",
+                + "Cancel recalls agents and drones, releases prisoners and clears queued operations.",
                 !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target), player,
                 "Investigate", "Convoy", "Home raid"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();

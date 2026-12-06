@@ -27,9 +27,11 @@ import java.util.List;
 
 /**
  * The first thing the Company does about someone it has noticed: a man in a dark suit walks into the village where a
- * big move was seen, questions three of the villagers who were there (question and answer over their heads), makes
- * notes at the spot and walks away. What he leaves with depends on the player: his notes, nothing (a village that owes
- * them covers for them; a telepath takes the afternoon out of his head), or nothing ever again (killed).
+ * big move was seen, lets a drone up to circle the spot ({@link CompanyDrone}), questions three of the villagers who were
+ * there (question and answer over their heads), makes notes at the spot and walks away. What he leaves with depends on
+ * the player: his notes (only what he was told, if his drone was shot down), nothing (a village that owes them covers for
+ * them; a telepath takes the afternoon out of his head; someone lifted his notebook where he couldn't see), or nothing
+ * ever again (killed). His notebook is the Company's file on them ({@link #file}): whoever takes it can read it.
  */
 public final class Investigation extends CompanyOps.Op {
     public enum Stage { ARRIVING, QUESTIONING, NOTES, FIGHTING, LEAVING }
@@ -40,6 +42,10 @@ public final class Investigation extends CompanyOps.Op {
     private static final String[] QUESTION = {"Did you see who did this?", "Anyone round here with... unusual talents?",
             "Take your time. What did you see?"};
     private static final String[] COVER = {"Never saw a thing, mister.", "Nothing happened here.", "Must've been the weather."};
+    /** An investigator's name, for the file he signs. */
+    private static final String[] SURNAME = {"Halloran", "Mercer", "Dunleavy", "Okafor", "Price", "Lindqvist", "Varga", "Teague"};
+    /** Within this, a hand can reach his notebook. */
+    public static final double REACH = 3.5;
 
     final BlockPos site, bell;
     final String village;
@@ -48,7 +54,12 @@ public final class Investigation extends CompanyOps.Op {
     int stageAge, askAge, calmFor;
     final List<Villager> asked = new ArrayList<>();
     Villager asking;
-    boolean covered, wiped, sawPower, spoke, fought, killed;
+    boolean covered, wiped, sawPower, spoke, fought, killed, lifted, noticedLift, droneTried;
+    /** Whether his drone is still up to photograph the spot (shot down, he has only what he is told). */
+    boolean photos = true;
+    CompanyDrone drone;
+    /** What the villagers told him, in order: his file's statements. */
+    final List<String> said = new ArrayList<>();
     Vec3 exit;
 
     private Investigation(ServerLevel level, ServerPlayer subject, BlockPos site, BlockPos bell) {
@@ -67,6 +78,9 @@ public final class Investigation extends CompanyOps.Op {
     /** The villager he is questioning now, or null. */
     public Villager asking() { return asking; }
     public BlockPos site() { return site; }
+    public boolean lifted() { return lifted; }
+    public boolean photos() { return photos; }
+    public CompanyDrone drone() { return drone; }
 
     /**
      * Sends an investigator to {@code site} in the village round {@code bell}, about {@code subject}, walking in from
@@ -110,6 +124,16 @@ public final class Investigation extends CompanyOps.Op {
             return;
         }
         stageAge++;
+        // His drone goes up as he comes into the village, and circles the spot while he works.
+        if (!droneTried && stage != Stage.LEAVING && (agent.distanceToSqr(spot()) <= 24 * 24 || stageAge > 100)) {
+            droneTried = true;
+            drone = launch(agent.position());
+            if (drone != null) {
+                drone.orbit(spot(), CompanyGeometry.INVESTIGATION_ORBIT, CompanyGeometry.INVESTIGATION_HEIGHT);
+                if (subject.distanceToSqr(spot()) <= 96 * 96)
+                    tell(spot(), 64, "He opens a case and lets something go: a drone climbs over the roofs and circles where you were seen.");
+            }
+        }
         if (stage != Stage.FIGHTING && stage != Stage.LEAVING && agent.getTarget() != null) {
             letGo();
             fought = true;
@@ -164,7 +188,11 @@ public final class Investigation extends CompanyOps.Op {
         hold(asking);
         askAge++;
         if (askAge == 1) Shouts.talk(level, agent, QUESTION[asked.size() % QUESTION.length], ASK);
-        if (askAge == ASK) Shouts.talk(level, asking, answer(asked.size()), ANSWER);
+        if (askAge == ASK) {
+            String a = answer(asked.size());
+            said.add(a);
+            Shouts.talk(level, asking, a, ANSWER);
+        }
         if (askAge >= ASK + ANSWER) {
             asked.add(asking);
             asking = null;
@@ -223,6 +251,14 @@ public final class Investigation extends CompanyOps.Op {
     }
 
     private void notes() {
+        // He reaches for his notebook to write, and it isn't there.
+        if (lifted) {
+            noticedLift = true;
+            agent.stopWalking();
+            speak(agent, "...Where's my notebook?", 16);
+            to(Stage.LEAVING);
+            return;
+        }
         if (agent.distanceToSqr(spot()) > 9 && stageAge < 200) { agent.walkTo(spot(), 0.9); return; }
         agent.stopWalking();
         if (stageAge % 20 == 1) level.playSound(null, agent.getX(), agent.getY(), agent.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 1, 1);
@@ -254,14 +290,105 @@ public final class Investigation extends CompanyOps.Op {
     }
 
     @Override boolean powerUsed(ServerPlayer p, int cost) {
-        if (sawPower || wiped || stage == Stage.LEAVING || p.distanceToSqr(agent) > 32 * 32 || CompanyAttention.hidden(p)
-                || !agent.hasLineOfSight(p)) return false;
+        if (sawPower || wiped || stage == Stage.LEAVING || CompanyAttention.hidden(p)) return false;
+        boolean eyes = p.distanceToSqr(agent) <= 32 * 32 && agent.hasLineOfSight(p), camera = drone != null && drone.sees(p);
+        if (!eyes && !camera) return false;
         if (p != subject) return true;
         sawPower = true;
         letGo();
-        speak(agent, "There you are.", 24);
+        if (camera) drone.track(p);
+        speak(agent, eyes ? "There you are." : "Got you on camera. That'll do.", 24);
         to(Stage.LEAVING);
         return true;
+    }
+
+    @Override void droneDown(CompanyDrone d, DamageSource source) {
+        if (d != drone) return;
+        photos = false;
+        drone = null;
+        if (over || stage == Stage.LEAVING) return;
+        if (subject.distanceToSqr(spot()) <= 96 * 96) tell(spot(), 64, "The drone over " + village + " drops out of the sky in a shower of sparks.");
+        speak(agent, "...That was Company property.", 24);
+    }
+
+    // ------------------------------------------------------------------
+    // His notebook
+    // ------------------------------------------------------------------
+
+    /**
+     * Whether he can't see {@code p}'s hand at his pocket: they are hidden (Invisibility's cloak, invisible), he is held
+     * in stopped time or stunned, or they are behind him.
+     */
+    public boolean unseen(ServerPlayer p) {
+        if (CompanyAttention.hidden(p) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(agent)
+                || com.jayptucker.heroesevolved.weapons.Stun.held(agent)) return true;
+        Vec3 look = agent.getViewVector(1).multiply(1, 0, 1), to = p.position().subtract(agent.position()).multiply(1, 0, 1);
+        if (look.lengthSqr() < 1e-6 || to.lengthSqr() < 1e-6) return false;
+        return look.normalize().dot(to.normalize()) < CompanyGeometry.BEHIND;
+    }
+
+    /**
+     * {@code p} reaches for his notebook. Where he can't see them ({@link #unseen}), they have it: the Company's file on
+     * the subject, and he goes on without noticing until he next reaches for it to write. To his face, he keeps it, and
+     * if they are the subject, he knows them now. True if they got it.
+     */
+    public boolean lift(ServerPlayer p) {
+        if (over || lifted || wiped || killed || stage == Stage.FIGHTING || stage == Stage.LEAVING || p.isSpectator()
+                || p.distanceToSqr(agent) > REACH * REACH) return false;
+        if (!unseen(p)) {
+            agent.face(p);
+            speak(agent, "I'll keep that, thank you.", 12);
+            if (p == subject && !sawPower) {
+                sawPower = true;
+                letGo();
+                CompanyAttention.raise(p, CompanyAttention.AGENT_SAW, site, "an investigator caught you reaching for his notes");
+                speak(agent, "And I know your face now.", 12);
+                to(Stage.LEAVING);
+            }
+            return false;
+        }
+        lifted = true;
+        agent.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        ItemStack file = file();
+        if (!p.getInventory().add(file)) p.drop(file, false);
+        level.playSound(null, agent.getX(), agent.getY() + 1, agent.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, .4F, 1.4F);
+        p.sendSystemMessage(Component.literal("You lift the notebook out of his hand. He hasn't noticed. Yet.")
+                .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+        return true;
+    }
+
+    /**
+     * The file he is keeping on the subject (a written book): what was seen and where, who said what, and what the Company
+     * means to do next. What a player who takes it learns of how the Company works.
+     */
+    public ItemStack file() {
+        String name = subject.getName().getString(), power = seen();
+        String surname = SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)];
+        long day = level.getDayTime() / 24_000 + 1;
+        List<String> pages = new ArrayList<>();
+        pages.add("PRIMATECH PAPER\nInternal. Not for distribution.\n\nSUBJECT: " + name + "\nSTATUS: "
+                + CompanyAttention.band(subject).name() + "\nOPENED: day " + day + "\n\nSeen at " + village + ", near "
+                + site.getX() + ", " + site.getZ() + ".");
+        pages.add("WHAT WAS SEEN\n" + power + ".\n\nWitnesses questioned: " + asked.size() + "."
+                + (photos ? "\nPhotographs: taken from the air." : "\nPhotographs: none (drone lost)."));
+        StringBuilder statements = new StringBuilder("STATEMENTS");
+        if (said.isEmpty()) statements.append("\n(none yet)");
+        for (String s : said) statements.append("\n- \"").append(s).append("\"");
+        pages.add(statements.toString());
+        String next = switch (CompanyAttention.band(subject)) {
+            case HUNTED -> "Bring the subject in. At night, at home. Suppressor goes in first.";
+            case WATCHED -> "Escalate. Remove the gifted from villages near the subject before the subject finds them first.";
+            default -> "Keep watching. If it goes on, we start with the gifted around them, and then we come for them.";
+        };
+        pages.add("ASSESSMENT\nGift confirmed. Used in front of witnesses.\n\nRECOMMEND\n" + next + "\n\n- Agent " + surname);
+        List<net.minecraft.server.network.Filterable<Component>> content = new ArrayList<>();
+        for (String page : pages) content.add(net.minecraft.server.network.Filterable.passThrough(Component.literal(page)));
+        ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        String title = "Company File: " + name;
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
+                net.minecraft.server.network.Filterable.passThrough(title.length() > 32 ? title.substring(0, 32) : title),
+                "Agent " + surname, 0, content, true));
+        return book;
     }
 
     @Override void down(CompanyAgentEntity a, DamageSource source) {
@@ -269,13 +396,18 @@ public final class Investigation extends CompanyOps.Op {
         killed = true;
         ServerPlayer killer = source.getEntity() instanceof ServerPlayer p ? p : null;
         if (killer != null) CompanyAttention.raise(killer, CompanyAttention.KILLED, null, "killed an investigator");
+        // His notebook falls with him: whoever picks it up can read it.
+        if (!lifted) CompanyOps.drop(level, a.position(), List.of(file()));
         tell(a.position(), 64, "The man who came asking about you won't be going back. The Company will notice that.");
         finish(CompanyOps.AFTER_INVESTIGATION);
     }
 
     private void resolve() {
         String line;
-        if (wiped) {
+        if (lifted) {
+            CompanyAttention.lower(subject, CompanyAttention.LIFTED);
+            line = "The man in the dark suit leaves " + village + " patting his empty pockets. Somebody has the Company's file on you.";
+        } else if (wiped) {
             CompanyAttention.lower(subject, CompanyAttention.WIPED);
             line = "The man in the dark suit leaves " + village + " with an empty notebook, and no idea why he came.";
         } else if (covered && !sawPower && !fought && !com.jayptucker.heroesevolved.trace.Traces.fresh(level, subject.getUUID(), site, 32, 0.3F)) {
@@ -285,6 +417,10 @@ public final class Investigation extends CompanyOps.Op {
             // The village said nothing, but what they left behind them did (trace/Traces).
             CompanyAttention.raise(subject, CompanyAttention.FILED, null, "an investigator read the traces");
             line = "The villagers said nothing. The ground said plenty. The man in the dark suit leaves " + village + " with his notes.";
+        } else if (!photos && !sawPower) {
+            // His drone was shot down: he files only what he was told.
+            CompanyAttention.raise(subject, CompanyAttention.FILED / 2, null, "an investigator filed what he was told");
+            line = "The man in the dark suit leaves " + village + " with what the villagers told him, and no photographs.";
         } else {
             CompanyAttention.raise(subject, CompanyAttention.FILED, null, "an investigator filed his notes");
             line = "The man in the dark suit closes his notebook and leaves " + village + ". He has what he came for.";

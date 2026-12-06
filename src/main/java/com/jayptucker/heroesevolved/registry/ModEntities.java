@@ -127,6 +127,15 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.company.CompanyAgentEntity::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).clientTrackingRange(64).updateInterval(2).build(id.toString()));
 
+    /**
+     * The Company's eyes (company/CompanyDrone): a drone an operation flies over a village, a convoy's road or a house it
+     * raids. Never saved; drawn by CompanyArt. Summonable for building scenes (it hovers where it appears).
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.company.CompanyDrone>> COMPANY_DRONE =
+            ENTITY_TYPES.register("company_drone", id -> EntityType.Builder.<com.jayptucker.heroesevolved.company.CompanyDrone>of(
+                    com.jayptucker.heroesevolved.company.CompanyDrone::new, MobCategory.MISC)
+                    .sized(.9F, .4F).noSave().clientTrackingRange(10).updateInterval(1).build(id.toString()));
+
     /** Noah, Claire, Peter and Ted, as scenes move them (story/actor). Never saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.story.actor.StoryActorEntity>> STORY_ACTOR =
             ENTITY_TYPES.register("story_actor", id -> EntityType.Builder.<com.jayptucker.heroesevolved.story.actor.StoryActorEntity>of(
@@ -164,6 +173,7 @@ public final class ModEntities {
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());
         event.put(SYLAR.get(), com.jayptucker.heroesevolved.story.sylar.SylarEntity.createAttributes().build());
         event.put(COMPANY_AGENT.get(), com.jayptucker.heroesevolved.company.CompanyAgentEntity.createAttributes().build());
+        event.put(COMPANY_DRONE.get(), com.jayptucker.heroesevolved.company.CompanyDrone.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());
         event.put(CIVILIAN.get(), com.jayptucker.heroesevolved.story.actor.CivilianEntity.createAttributes().build());
         event.put(SHAPE_DECOY.get(), com.jayptucker.heroesevolved.shapeshift.ShapeDecoy.createAttributes().build());

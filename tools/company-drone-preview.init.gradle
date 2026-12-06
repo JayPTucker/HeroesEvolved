@@ -1,0 +1,27 @@
+// The client photographs the Company's drones with uitest/CompanyDronePreview: one up close by day and from under it, an
+// investigator's drone over a village, the Company File lifted from his hand, a raid's searchlights at night, a player
+// caught in the light, a drone shot down, and a convoy's drone, into build/company-drone-preview/screenshots/. Never bundled.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('companyDronePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/company-drone-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.companydrone', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('companyDronePreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

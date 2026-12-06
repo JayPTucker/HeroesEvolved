@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.weapons.PowerWeapons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
@@ -13,10 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Company comes for someone it hunts: at night, at home. Thirty seconds of warning (a radio in the dark), then a
- * Suppressor and three armed agents (one more for each other player there) come out of the dark {@link #DISTANCE} blocks
- * away and close in. The Suppressor makes for the subject, and his quiet goes with him. It ends when every agent is
- * down, the subject goes down, the sun comes up, or the subject leaves.
+ * The Company comes for someone it hunts: at night, at home. Thirty seconds of warning (a radio in the dark); for the last
+ * fifteen, two drones sweep the ground round the house with searchlights ({@link CompanyDrone}). Then a Suppressor and
+ * three armed agents (one more for each other player there) come out of the dark {@link #DISTANCE} blocks away and close
+ * in. The Suppressor makes for the subject, and his quiet goes with him. Anyone a searchlight holds is marked: they glow,
+ * every agent turns on them, and if it was before the agents came, they come at once. It ends when every agent is down,
+ * the subject goes down, the sun comes up, or the subject leaves.
  */
 public final class Raid extends CompanyOps.Op {
     public enum Stage { WARNING, COMING, WITHDRAWING, BEATEN }
@@ -32,6 +35,11 @@ public final class Raid extends CompanyOps.Op {
     final List<CompanyAgentEntity> guards = new ArrayList<>();
     /** A raid that started at night ends at dawn; one started by day (admin, tests) doesn't. */
     final boolean byNight;
+    boolean dronesUp;
+    /** How long each player has stood in a searchlight. */
+    final java.util.Map<ServerPlayer, Integer> lit = new java.util.HashMap<>();
+    /** Who a searchlight has marked. */
+    final java.util.Set<ServerPlayer> marked = new java.util.HashSet<>();
 
     private Raid(ServerLevel level, ServerPlayer subject, BlockPos home, Vec3 from) {
         super(level, subject);
@@ -45,6 +53,7 @@ public final class Raid extends CompanyOps.Op {
     public CompanyAgentEntity suppressor() { return suppressor; }
     public List<CompanyAgentEntity> guards() { return List.copyOf(guards); }
     public BlockPos home() { return home; }
+    public boolean marked(ServerPlayer p) { return marked.contains(p); }
 
     /** A raid on {@code subject} at {@code home}, coming from {@code from} (null: {@link #DISTANCE} out, wherever there's ground). */
     public static Raid start(ServerLevel level, ServerPlayer subject, BlockPos home, Vec3 from) {
@@ -86,6 +95,9 @@ public final class Raid extends CompanyOps.Op {
 
     @Override void tick() {
         stageAge++;
+        if (!dronesUp && (stage == Stage.WARNING && stageAge >= WARN_TICKS - CompanyGeometry.RAID_EARLY || stage == Stage.COMING)) launchDrones();
+        if ((stage == Stage.WARNING || stage == Stage.COMING) && age % 2 == 0) searchlights();
+        if (over) return;
         switch (stage) {
             case WARNING -> { if (stageAge >= WARN_TICKS) arrive(); }
             case COMING -> coming();
@@ -150,12 +162,92 @@ public final class Raid extends CompanyOps.Op {
         }
         if (stageAge % 10 != 0) return;
         Vec3 h = Vec3.atBottomCenterOf(home);
+        // Whoever a searchlight marked is who they are after.
+        ServerPlayer markedOne = null;
+        for (ServerPlayer m : marked) if (watched(m) && m.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)) { markedOne = m; break; }
         for (CompanyAgentEntity a : standing) {
+            if (a.getTarget() == null && markedOne != null) a.setTarget(markedOne);
             if (a.getTarget() != null) continue;
             // The Suppressor makes for the subject; the rest for the house, then for whoever is in it.
             Vec3 to = a == suppressor || a.distanceToSqr(h) < 64 ? subject.position() : h;
             a.walkTo(to, 1.0);
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Searchlights
+    // ------------------------------------------------------------------
+
+    /** Two drones lift over the trees on the side they will come from and sweep the ground round the house. */
+    private void launchDrones() {
+        dronesUp = true;
+        Vec3 h = Vec3.atBottomCenterOf(home);
+        double a0 = from != null ? Math.atan2(from.z - h.z, from.x - h.x) : level.random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < 2; i++) {
+            Vec3 at = CompanyOps.out(level, h, a0 + (i == 0 ? -.5 : .5), DISTANCE * .8);
+            CompanyDrone d = launch(at);
+            if (d != null) d.sweep(h, CompanyGeometry.RAID_SWEEP, CompanyGeometry.RAID_HEIGHT);
+        }
+        if (!drones().isEmpty())
+            tell(h, 96, "Two lights lift over the trees and start to sweep the ground round the house.");
+    }
+
+    /**
+     * Who the searchlights find: held in one for {@link CompanyGeometry#MARK_TICKS}, a player is marked. A light that
+     * loses whoever it had for {@link CompanyGeometry#LOSE_TICKS} goes back to its sweep.
+     */
+    private void searchlights() {
+        List<CompanyDrone> flying = drones();
+        if (flying.isEmpty()) { lit.clear(); return; }
+        java.util.Set<ServerPlayer> seen = new java.util.HashSet<>();
+        for (CompanyDrone d : flying) {
+            if (d.mode() == CompanyDrone.Mode.TRACK) {
+                if (d.lost() > CompanyGeometry.LOSE_TICKS) d.resume();
+                continue;
+            }
+            for (ServerPlayer p : level.players()) {
+                if (!watched(p) || !d.sees(p)) continue;
+                seen.add(p);
+                if (lit.merge(p, 2, Integer::sum) >= CompanyGeometry.MARK_TICKS) mark(p, d);
+            }
+        }
+        lit.keySet().retainAll(seen);
+    }
+
+    /** Someone the raid is about: near home, in survival. */
+    private boolean watched(ServerPlayer p) {
+        return !p.isCreative() && !p.isSpectator() && p.isAlive() && p.distanceToSqr(Vec3.atCenterOf(home)) <= REACH * REACH;
+    }
+
+    /** A searchlight has {@code p}: they glow, it stays on them, every agent turns on them, and if they hadn't come yet, they come now. */
+    public void mark(ServerPlayer p, CompanyDrone by) {
+        lit.remove(p);
+        if (by != null) by.track(p);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING,
+                CompanyGeometry.MARK_GLOW, 0, false, false, true));
+        boolean first = marked.add(p);
+        if (first) p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "A searchlight finds you. Out in the dark, a radio: \"Eyes on one. Moving.\"")
+                .withStyle(net.minecraft.ChatFormatting.DARK_AQUA, net.minecraft.ChatFormatting.ITALIC));
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.HOSTILE, .8F, .5F);
+        if (stage == Stage.WARNING) stageAge = WARN_TICKS;
+        // The light gives every agent the same target.
+        for (CompanyAgentEntity a : standing()) a.setTarget(p);
+    }
+
+    /** A power used where a searchlight can see it gives them away at once. */
+    @Override boolean powerUsed(ServerPlayer p, int cost) {
+        if (!watched(p) || CompanyAttention.hidden(p)) return false;
+        CompanyDrone d = eyesOn(p);
+        if (d == null || marked.contains(p) && d.mode() == CompanyDrone.Mode.TRACK) return false;
+        mark(p, d);
+        return false;
+    }
+
+    @Override void droneDown(CompanyDrone d, DamageSource source) {
+        if (over) return;
+        tell(Vec3.atCenterOf(home), 96, drones().isEmpty() ? "The last searchlight goes out, spinning down into the dark."
+                : "One of the searchlights goes out, spinning down into the dark.");
     }
 
     @Override boolean stops(CompanyAgentEntity agent, ServerPlayer p) {

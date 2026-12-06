@@ -65,6 +65,8 @@ public final class CompanyOps {
         final ServerLevel level;
         final ServerPlayer subject;
         final List<CompanyAgentEntity> agents = new ArrayList<>();
+        /** Its drones (CompanyDrone): the Company's eyes over the place it works. */
+        final List<CompanyDrone> drones = new ArrayList<>();
         final long started;
         final int id = ++sequence;
         int age;
@@ -108,6 +110,32 @@ public final class CompanyOps {
         /** One of its agents died. */
         void down(CompanyAgentEntity agent, DamageSource source) {}
 
+        /** One of its drones was shot down. */
+        void droneDown(CompanyDrone drone, DamageSource source) {}
+
+        /** A drone for this operation, lifting off from {@code at}: in the world, or null. */
+        CompanyDrone launch(Vec3 at) {
+            CompanyDrone d = CompanyDrone.create(ModEntities.COMPANY_DRONE.get(), level, at.add(0, 1.6, 0));
+            if (d == null || !level.addFreshEntity(d)) return null;
+            drones.add(d);
+            level.playSound(null, at.x, at.y + 1.6, at.z, net.minecraft.sounds.SoundEvents.SPYGLASS_USE,
+                    net.minecraft.sounds.SoundSource.HOSTILE, 1, .6F);
+            return d;
+        }
+
+        /** Its drones still in the air. */
+        public List<CompanyDrone> drones() {
+            List<CompanyDrone> out = new ArrayList<>();
+            for (CompanyDrone d : drones) if (d.isAlive() && !d.isRemoved()) out.add(d);
+            return out;
+        }
+
+        /** Whether one of its drones sees {@code e}. */
+        CompanyDrone eyesOn(net.minecraft.world.entity.LivingEntity e) {
+            for (CompanyDrone d : drones()) if (d.sees(e)) return d;
+            return null;
+        }
+
         /** Called off now (admin, a restart, the subject gone): everyone it brought leaves. */
         void callOff() {
             for (CompanyAgentEntity a : agents) leave(a);
@@ -118,6 +146,8 @@ public final class CompanyOps {
         void finish(long rest) {
             if (over) return;
             over = true;
+            // Its drones fly home.
+            for (CompanyDrone d : drones()) d.recall();
             VillageTickets.releaseAll(key());
             CompanyAttention.File f = CompanyAttention.file(subject);
             f.nextOp = Math.max(f.nextOp, level.getServer().overworld().getGameTime() + rest);
@@ -409,6 +439,25 @@ public final class CompanyOps {
         else if (e instanceof Villager && e.getTags().contains(PRISONER_TAG)) e.removeTag(PRISONER_TAG);
     }
 
+    /** A drone was shot down: its operation hears of it. */
+    static void droneDown(CompanyDrone drone, DamageSource source) {
+        for (Op op : List.copyOf(OPS)) if (!op.over && op.drones.contains(drone)) { op.droneDown(drone, source); return; }
+    }
+
+    /**
+     * A player reaching for an investigator (right-clicking him): his notebook, if he can't see them take it
+     * ({@link Investigation#lift}).
+     */
+    @SubscribeEvent
+    public static void reach(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || !(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof CompanyAgentEntity a)
+                || !(of(a) instanceof Investigation inv) || inv.agent != a) return;
+        inv.lift(p);
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+    }
+
     @SubscribeEvent
     public static void died(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof CompanyAgentEntity a) || !a.getTags().contains(AGENT_TAG)) return;
@@ -444,7 +493,7 @@ public final class CompanyOps {
     @SubscribeEvent
     public static void hurt(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof CompanyAgentEntity a) || !(event.getSource().getEntity() instanceof ServerPlayer p)) return;
-        if (of(a) instanceof Convoy c) c.hurt(p);
+        if (of(a) instanceof Convoy c) c.hurt(p, a);
         else if (of(a) instanceof Pursuit u) u.hurt(p);
     }
 

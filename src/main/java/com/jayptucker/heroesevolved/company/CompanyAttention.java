@@ -47,7 +47,7 @@ public final class CompanyAttention extends SavedData {
     /** Gains. */
     public static final float HERO = 12, HIT_HERO = 6, PRESENT = 5, AGENT_SAW = 10, FILED = 10, KILLED = 20, FREED = 10;
     /** Losses. */
-    public static final float COVERED = 8, WIPED = 10, GOT_AWAY = 15;
+    public static final float COVERED = 8, WIPED = 10, GOT_AWAY = 15, LIFTED = 10;
     /** What a raid leaves it at. */
     public static final float RAID_BEATEN = 35, RAID_WON = 50, RAID_DAWN = 60;
     /** After a day with nothing seen, it falls this much a day. */

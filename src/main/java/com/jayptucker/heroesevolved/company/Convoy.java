@@ -60,6 +60,9 @@ public final class Convoy extends CompanyOps.Op {
     double along;
     Stage stage = Stage.MARCHING;
     boolean alerted, warned, giftBack;
+    /** Its drone, over the road round it ({@link CompanyDrone}); and whether it has seen anyone coming. */
+    CompanyDrone drone;
+    boolean spotted;
     int calmFor;
     Vec3 road;
     EmergencyBand.Call call;
@@ -78,6 +81,9 @@ public final class Convoy extends CompanyOps.Op {
     public List<CompanyAgentEntity> guards() { return List.copyOf(guards); }
     public Vec3 center() { return center; }
     public boolean alerted() { return alerted; }
+    public boolean warned() { return warned; }
+    public boolean spotted() { return spotted; }
+    public CompanyDrone drone() { return drone; }
     public double along() { return along; }
     public BlockPos bell() { return bell; }
     public EmergencyBand.Call call() { return call; }
@@ -134,6 +140,9 @@ public final class Convoy extends CompanyOps.Op {
         op.call = EmergencyBand.call(level, bell, EmergencyBand.Trouble.COMPANY, Component.literal("They've taken " + op.who
                 + "! Men in dark suits are walking them out of " + op.village + " to the " + compass(op.heading) + "!"), ticks);
         Shouts.say(level, prisoner, "Let go of me!", 60);
+        // Its drone circles the road round it, wider than its warning, watching for anyone coming.
+        op.drone = op.launch(op.slot(Slot.LEAD));
+        if (op.drone != null) op.drone.orbit(op.center, CompanyGeometry.CONVOY_ORBIT, CompanyGeometry.CONVOY_HEIGHT);
         CompanyOps.add(op);
         return op;
     }
@@ -199,6 +208,7 @@ public final class Convoy extends CompanyOps.Op {
             giftBack = true;
             Shouts.say(level, prisoner, "My gift... I can feel it again!", 80);
         }
+        if (drone != null && drone.isAlive() && drone.mode() == CompanyDrone.Mode.ORBIT) drone.follow(center);
         if (age % 5 == 0) watch(standing);
         if (over) return;
         if (alerted) {
@@ -248,8 +258,19 @@ public final class Convoy extends CompanyOps.Op {
         }
     }
 
-    /** Someone too close, warned, or worth fighting. */
+    /** Someone too close, warned, or worth fighting; or seen coming by its drone. */
     private void watch(List<CompanyAgentEntity> standing) {
+        if (drone != null && drone.isAlive()) {
+            if (drone.mode() == CompanyDrone.Mode.TRACK && drone.lost() > CompanyGeometry.LOSE_TICKS) drone.resume();
+            if (!alerted && !spotted) for (ServerPlayer p : level.players()) {
+                if (p.isCreative() || p.isSpectator() || !drone.sees(p)) continue;
+                // Seen coming: no surprising it now (its warning still comes, closer in).
+                spotted = true;
+                drone.track(p);
+                speak(lead(standing), "Drone's got eyes on someone. Stay sharp.", 32);
+                break;
+            }
+        }
         for (ServerPlayer p : level.players()) {
             if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
             double nearest = p.distanceToSqr(prisoner);
@@ -257,10 +278,14 @@ public final class Convoy extends CompanyOps.Op {
             if (!alerted && nearest <= CLOSE * CLOSE) { alert(p); return; }
             if (!alerted && !warned && nearest <= WARN * WARN) {
                 warned = true;
-                speak(guards.isEmpty() || CompanyOps.downed(guards.getFirst()) ? standing.getFirst() : guards.getFirst(),
-                        "Company business. Keep walking.", 24);
+                speak(lead(standing), "Company business. Keep walking.", 24);
             }
         }
+    }
+
+    /** Who speaks for it: its lead agent, or whoever is left. */
+    private CompanyAgentEntity lead(List<CompanyAgentEntity> standing) {
+        return guards.isEmpty() || CompanyOps.downed(guards.getFirst()) ? standing.getFirst() : guards.getFirst();
     }
 
     private boolean fightable(ServerPlayer p) {
@@ -311,10 +336,25 @@ public final class Convoy extends CompanyOps.Op {
         return true;
     }
 
-    /** One of them was hurt by {@code p}. */
-    void hurt(ServerPlayer p) {
+    /**
+     * {@code agent} was hurt by {@code p}. A convoy that never saw them coming (its drone down or fooled, nobody warned)
+     * is caught flat-footed: the agent struck first reels ({@code Stun}) before they all turn.
+     */
+    void hurt(ServerPlayer p, CompanyAgentEntity agent) {
         hero = p;
+        if (!spotted && !warned && !alerted && agent != null && agent.isAlive()) {
+            com.jayptucker.heroesevolved.weapons.Stun.apply(agent, p);
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal("They never saw you coming.")
+                    .withStyle(net.minecraft.ChatFormatting.DARK_AQUA, net.minecraft.ChatFormatting.ITALIC));
+        }
         alert(p);
+    }
+
+    @Override void droneDown(CompanyDrone d, DamageSource source) {
+        if (d != drone) return;
+        drone = null;
+        List<CompanyAgentEntity> standing = standing();
+        if (!alerted && !standing.isEmpty()) speak(lead(standing), "Lost the drone. Keep moving, eyes open.", 32);
     }
 
     @Override void down(CompanyAgentEntity agent, DamageSource source) {

@@ -418,6 +418,46 @@ An attention meter per player (`company/CompanyAttention`, overworld `SavedData`
   `PowerWeapons.gun(DAMPENER_GUN)`) is empty without TaCZ, so `CompanyOps.drop` skips empty stacks; no new items, nothing
   for JEI or Jade.
 
+### The Company's drones (December 2026)
+
+Trello card 208 called the Company visits dull: a man walks in, talks, walks out. Every operation now sends up drones
+(`company/CompanyDrone`), and each visit has a way to play it other than a fight: shoot the investigator's drone down (he
+files half as much), lift his notebook from behind (the Company File, -10), catch a convoy unawares (a stun), and stay
+out of a raid's searchlights or be marked. Tests: `CompanyDroneGameTests` (in `-PtestPackages=company`). Photographs:
+`tools/company-drone-preview.init.gradle` (`uitest/CompanyDronePreview`, flag `heroes.preview.companydrone`, 13 shots
+into `build/company-drone-preview/screenshots/`: close and from under by day, over the village, the file's three pages,
+the raid's searchlights and a pool, caught, shot down, falling, the wreck, the convoy).
+
+- **A drone is a flying mob drawn as shapes, and its operation owns it.** `CompanyDrone` is a `FlyingMob` (not saved,
+  `NoopRenderer`) steered by a mode (`orbit`, `sweep`, `track`, `recall`); `CompanyArt` draws every drone a client has
+  (`CompanyDrone.client()`, a weak set each drone joins on its client tick) in the live set-piece passes, one frame per
+  drone like `Canvas.box` turns its corners. Only `Op.launch` spawns one; `Op.finish` recalls them all and
+  `Op.droneDown` tells the operation one fell. Every distance lives in `CompanyGeometry`, which the art reads too (the
+  pool's drawn radius is `inPool`'s).
+- **What a drone sees is one question,** `CompanyDrone.sees`: within `SIGHT` and in a clear line; with its light on, only
+  in its pool or within `UNDER`; never anyone `CompanyAttention.hidden`, invisible or creative. Operations ask
+  `Op.eyesOn`, and an investigator's camera counts as his eyes in `powerUsed`.
+- **A synced world position far from the origin needs an anchor.** The searchlight's pool was a `VECTOR3`, and at the
+  game-test arena's x of 9.9 million a float rounds to whole blocks, so the pool's edge failed its test. It is now a
+  `BLOCK_POS` anchor plus a small float offset (`CompanyDrone.beamTo`/`beam`), moved when the point strays 64 blocks.
+  Copy it for any synced point that isn't an entity's own position.
+- **A flying mob has no gravity, and vanilla removes the dead after a second,** still in the air, with its loot popping
+  out there. A wreck that falls: override `travel` while `isDeadOrDying` (your own fall), override `tickDeath` to break
+  up on `onGround`, in water or after a cap (`WRECK_TICKS`), and keep the source from `dropAllDeathLoot` to drop it
+  then.
+- **A thing in the air is a boss lock.** The drone is `BossLocks.Lockable` (`OUT_OF_REACH`), so aimed powers answer it
+  through `answered`, and `factor` keeps every plain blow, shot and arrow at full: `max(1, hitFactor)`, because the
+  table's `PLAIN` is 0.5 (meant for a rock in the sky, not a fragile machine).
+- **Sleight of hand asks "unseen".** `Investigation.unseen`: hidden, held in stopped time, stunned (`Stun.held`) or
+  behind him (his look against the line to you, under `BEHIND`). A right-click on an operation's agent goes through
+  `CompanyOps.reach` (`EntityInteract`, cancelled with `SUCCESS` so nothing else answers it).
+- **A convoy's "seen coming" is not its warning.** The drone spotting someone sets `spotted`, not `warned`: the warning
+  ("Company business. Keep walking.") still has to come at 14 blocks, and the ambush stun needs both false.
+- **Drone tests need `skyAccess = true`,** or the heightmap reads the arena's lid and the drones fly above it.
+- **An operation waits for its chunks** (`CompanyOps.prepare` refuses the first call and holds a ticket while they
+  load). A preview that force-loads a village and starts a convoy in the same tick gets null: start it a second later
+  and retry (`CompanyDronePreview`).
+
 ## Reusable patterns from the living radio
 
 Villages chatting on 101.10 between calls (`radio/BandChatter`) and the bunker's tuned radios
