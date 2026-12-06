@@ -298,15 +298,17 @@ public final class BodyMotion {
 
     private static final class Whole {
         final Blend blend = new Blend();
-        float[] last = new float[4];
-        final float[] left = new float[4];
+        /** Twist, pitch and roll (degrees), then the drop and the shift back (blocks). */
+        float[] last = new float[5];
+        final float[] left = new float[5];
     }
 
     private static final Map<Integer, Whole> WHOLE = new HashMap<>();
 
     /**
      * The whole model's turn for this frame, carried across changes of gesture: {@code target} is twist, pitch and roll
-     * in degrees and the drop in blocks. Null when there is nothing to turn. A spin ends where it began, so whole turns
+     * in degrees, then the drop and the shift back in blocks (a body leaning out from a wall it runs up keeps its feet on
+     * the face). Null when there is nothing to turn. A spin ends where it began, so whole turns
      * left over are dropped and the rest goes the short way round.
      */
     public static float[] whole(LivingEntity body, boolean posed, float[] target) {
@@ -319,13 +321,13 @@ public final class BodyMotion {
         ArmPose gesture = ClientArmPoseState.get(id);
         long now = ClientArmPoseState.now(id), key = ClientArmPoseState.key(id);
         if (whole.blend.changes(key, now, key == 0 ? now : ClientArmPoseState.began(id), key == 0 ? REST : length(gesture, key), gesture == null))
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < target.length; i++) {
                 float gap = whole.last[i] - target[i];
                 whole.left[i] = whole.blend.stale() ? 0 : i < 3 ? Mth.wrapDegrees(gap) : gap;
             }
         float left = whole.blend.left(now);
-        float[] out = new float[4];
-        for (int i = 0; i < 4; i++) out[i] = target[i] + whole.left[i] * left;
+        float[] out = new float[target.length];
+        for (int i = 0; i < target.length; i++) out[i] = target[i] + whole.left[i] * left;
         whole.last = out;
         if (!posed && left <= 0) { WHOLE.remove(id); return null; }
         return out;

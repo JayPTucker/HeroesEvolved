@@ -61,7 +61,15 @@ public final class SpeedService {
         final Level level;
         Vec3 previous, trailPrevious;
         long lastMoving = Long.MIN_VALUE, redlineUntil;
-        int activeTicks, wallTicks, momentum, sentMomentum = -1, runMomentum, smother;
+        int activeTicks, momentum, sentMomentum = -1, runMomentum, smother;
+        /** A wall run the runner's client reported ({@link WallRun}): the side the wall is on (null off it), when the
+         *  server stops believing in it without hearing its end, when the last one ended and how, the fastest recent step
+         *  (fading), and the footfalls so far. */
+        net.minecraft.core.Direction wall;
+        long wallUntil, wallEnded = -1000;
+        WallRun.End wallEnd = WallRun.End.DROP;
+        double wallPace;
+        int wallSteps;
         int speedStep, sentSpeedStep, sentMaximumSpeedStep;
         long vibrateReady, gustReady;
         /** A skid stop the runner's client reported: until when it lasts, and when the next may start. */
@@ -314,6 +322,9 @@ public final class SpeedService {
         Runner r = RUNNERS.get(p.getUUID()); if (r == null) return;
         // Determine motion before asking time fields whether the runner can act.
         double distance = p.position().subtract(r.previous).horizontalDistanceSqr();
+        if (r.wall != null && now(p) > r.wallUntil) endWall(p, r, WallRun.End.DROP);
+        boolean onWall = r.wall != null;
+        if (distance < 25) r.wallPace = Math.max(Math.sqrt(distance), r.wallPace * .8);
         if (distance > .01 && distance < 25 && p.isSprinting()) {
             r.lastMoving = now(p); r.speed = Math.sqrt(distance);
             r.heading = horizontal(p.position().subtract(r.previous));
@@ -322,9 +333,12 @@ public final class SpeedService {
         int level = PlayerProgressionService.getLevel(p);
         int maximum = maximumSpeedStep(level);
         r.speedStep = Math.min(r.speedStep, maximum);
-        boolean running = p.isSprinting() && !p.isShiftKeyDown();
+        // Running up a wall is running: the client drops the sprint against it, but the run, its stride, its cost and its
+        // Momentum all carry on up the wall (Momentum is held: it neither builds nor fades on the way up).
+        boolean running = (p.isSprinting() || onWall) && !p.isShiftKeyDown();
         boolean redline = now(p) < r.redlineUntil;
-        if (running && distance > .01 && distance < 64) r.momentum = Math.min(100, r.momentum + 3);
+        if (onWall) r.lastMoving = now(p);
+        else if (running && distance > .01 && distance < 64) r.momentum = Math.min(100, r.momentum + 3);
         // A tick with no step while still running is usually only the client's moves arriving unevenly
         // (two in one server tick, none in the next): Momentum fades only once you have really stopped.
         else if (!running || now(p) - r.lastMoving > 2) r.momentum = Math.max(0, r.momentum - 6);
@@ -353,7 +367,8 @@ public final class SpeedService {
             if (!PlayerEnergyService.drain(p, cost)) { stop(p); p.displayClientMessage(Component.translatable("speed.heroesevolved.exhausted"), true); return; }
             MasteryService.awardEnergySpent(p, Math.max(0, before - PlayerEnergyService.getEnergy(p)));
         }
-        if (running && distance > .015 && distance < 25 && now(p) % 2 == 0) {
+        if (onWall) wallSteps(p, r, redline);
+        else if (running && distance > .015 && distance < 25 && now(p) % 2 == 0) {
             if (r.trailPrevious.distanceToSqr(p.position()) < 100)
                 AbilityEffects.send(p.serverLevel(), Kind.SPEED_TRAIL, r.trailPrevious, p.position(), redline ? 1.6 : 1);
             r.trailPrevious = p.position();
@@ -365,10 +380,6 @@ public final class SpeedService {
         if (vibrate(p, r)) { r.previous = p.position(); return; }
         skidDust(p, r);
         stopping(p, r, distance);
-        if (running && level >= 4 && p.horizontalCollision && r.wallTicks++ < 30 && p.fallDistance < 3) {
-            p.setDeltaMovement(p.getDeltaMovement().x, .32, p.getDeltaMovement().z);
-            p.connection.send(new ClientboundSetEntityMotionPacket(p));
-        } else if (p.onGround() && !p.horizontalCollision) r.wallTicks = 0;
         r.previous = p.position();
     }
 
@@ -440,6 +451,8 @@ public final class SpeedService {
         long now = now(p);
         // Hitting a wall stops you dead, and the client stops sprinting, so look at the run you just had.
         if (r.runMomentum < VIBRATE_MOMENTUM || now - r.lastMoving > 3 || now < r.vibrateReady || p.isShiftKeyDown()) return false;
+        // Looking up at the wall (or already on it) runs up it instead of through it.
+        if (r.wall != null || p.getXRot() <= WallRun.LOOK_UP) return false;
         Vec3 heading = r.heading.lengthSqr() > 0 ? r.heading : horizontal(p.getLookAngle());
         if (!Double.isFinite(heading.x) || !wallAhead(p, heading)) return false;
         Vec3 from = p.position(), to = com.jayptucker.heroesevolved.phasing.Passage.through(p, heading, VIBRATE_WALL + 1.5);
@@ -489,6 +502,11 @@ public final class SpeedService {
         // A jump of five blocks or more in a tick is a burst or a teleport, not running.
         if (distanceSqr >= 25) { r.peak = 0; return; }
         double step = Math.sqrt(distanceSqr);
+        // Meeting a wall fast enough to run up it is not a stop: the run turns up the wall, and throws no gust.
+        if (r.wall != null || r.peak >= WallRun.MIN_PACE && r.heading.lengthSqr() > 0 && WallRun.wall(p.level(), p, r.heading) != null) {
+            r.peak = 0; r.lastStep = step;
+            return;
+        }
         // Moves can arrive unevenly (two in one server tick, none in the next), so the pace is the mean of
         // two ticks, and a stop must show in both the pace and the latest step.
         double pace = (step + r.lastStep) / 2;
@@ -598,6 +616,122 @@ public final class SpeedService {
     /** A real wall ahead: something solid even after stepping up a block, not just a ledge to climb. */
     public static boolean wallAhead(Entity e, Vec3 heading) {
         return !e.level().noCollision(e, e.getBoundingBox().move(heading.scale(.35)).move(0, .6, 0).deflate(.02, 0, .02));
+    }
+
+    /** How long a wall run's vault over the top and its backflip off the wall show (ticks). */
+    public static final int VAULT_POSE = 10, FLIP_POSE = 14;
+
+    /**
+     * The runner's own client started ({@code end} NONE) or ended a run up the wall on side {@code face}: it owns the
+     * climb (the movement is its own), and the server counts the climb as running and shows everyone the body on the
+     * wall. A start needs the run's pace, here as on the client ({@link WallRun#MIN_PACE}, with some slack for moves that
+     * arrive unevenly), unless it carries on a climb that has just vaulted onto a ledge.
+     */
+    public static void wallRun(ServerPlayer p, WallRun.End end, double pace, net.minecraft.core.Direction face) {
+        Runner r = RUNNERS.get(p.getUUID());
+        if (r == null) return;
+        long now = now(p);
+        if (end == WallRun.End.NONE) {
+            boolean resume = r.wallEnd == WallRun.End.VAULT && now - r.wallEnded <= WallRun.RESUME + 4;
+            // The client says when; the server still checks there is a wall beside the body and that it saw the run.
+            if (!awakened(p) || !PowerRules.canAct(p) || p.isPassenger() || p.isFallFlying() || p.isInWater()
+                    || pace < WallRun.MIN_PACE || !resume && r.wallPace < WallRun.MIN_PACE * .7
+                    || !WallRun.beside(p.level(), p, face)) return;
+            // Never longer than the pace the server saw allows (moves arrive unevenly, so allow it some slack).
+            int longest = WallRun.longest(Math.min(pace, Math.max(r.wallPace, WallRun.MIN_PACE) * 1.5));
+            r.wall = face;
+            r.wallUntil = now + longest + 10;
+            r.wallSteps = 0;
+            r.peak = 0;
+            r.trailPrevious = p.position();
+            p.resetFallDistance();
+            com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_WALL_RUN, longest + 10);
+            if (resume) return;
+            // The first foot hits the wall: a flash and sparks off the face, the stone's own sound, and the run's whip.
+            Vec3 into = new Vec3(face.getStepX(), 0, face.getStepZ());
+            Vec3 foot = p.position().add(into.scale(p.getBbWidth() / 2)).add(0, .25, 0);
+            AbilityEffects.send(p.serverLevel(), Kind.SPEED_IMPACT, foot.add(into.scale(.5)), foot, 1.1);
+            wallSound(p, face, .9F, .8F);
+            cue(p);
+            return;
+        }
+        if (r.wall != null) endWall(p, r, end);
+    }
+
+    /** True while the server believes this runner is running up a wall. */
+    public static boolean onWall(ServerPlayer p) {
+        Runner r = RUNNERS.get(p.getUUID());
+        return r != null && r.wall != null;
+    }
+
+    private static void endWall(ServerPlayer p, Runner r, WallRun.End end) {
+        net.minecraft.core.Direction face = r.wall;
+        r.wall = null;
+        r.wallEnded = now(p);
+        r.wallEnd = end;
+        r.trailPrevious = p.position();
+        r.peak = 0;
+        r.gustReady = now(p) + 10;
+        p.resetFallDistance();
+        ServerLevel level = p.serverLevel();
+        Vec3 into = new Vec3(face.getStepX(), 0, face.getStepZ());
+        Vec3 foot = p.position().add(into.scale(p.getBbWidth() / 2)).add(0, .3, 0);
+        switch (end) {
+            case VAULT -> {
+                // Over the top: a hand slapped on the lip, a ring where the run lands back on its feet.
+                com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_WALL_VAULT, VAULT_POSE);
+                AbilityEffects.send(level, Kind.SPEED_BURST, p.position(), p.position().add(0, 1, 0), .7);
+                wallSound(p, face, .8F, 1.1F);
+                cue(p);
+            }
+            case KICK, JUMP -> {
+                // Off the wall: rings blown out of the face where the feet pushed, and a backflip down.
+                com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_WALL_FLIP, FLIP_POSE);
+                AbilityEffects.send(level, Kind.SPEED_BOOM, foot, foot.add(into), end == WallRun.End.JUMP ? .55 : .45);
+                level.playSound(null, p.blockPosition(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, .45F, 1.5F);
+                wallSound(p, face, 1, .7F);
+            }
+            default -> com.jayptucker.heroesevolved.network.ArmPosePayload.clearIf(p, com.jayptucker.heroesevolved.ability.ArmPose.SPEED_WALL_RUN);
+        }
+    }
+
+    /** The run up the wall as it goes: a gold streak up the face, a footfall every other tick (dust off the face and the
+     *  stone's own patter), and the lightning on the body at 50 Momentum. */
+    private static void wallSteps(ServerPlayer p, Runner r, boolean redline) {
+        ServerLevel level = p.serverLevel();
+        long now = now(p);
+        if (now % 2 == 0) {
+            if (r.trailPrevious.distanceToSqr(p.position()) < 100)
+                AbilityEffects.send(level, Kind.SPEED_TRAIL, r.trailPrevious, p.position(), redline ? 1.6 : 1);
+            r.trailPrevious = p.position();
+        }
+        if (r.momentum >= AURA_MOMENTUM && now % 3 == 0)
+            AbilityEffects.send(level, Kind.SPEED_AURA, p.position(), p.position().add(0, 1, 0), r.momentum / 100F);
+        if (r.wallSteps++ % 2 != 0) return;
+        Vec3 into = new Vec3(r.wall.getStepX(), 0, r.wall.getStepZ());
+        Vec3 foot = p.position().add(into.scale(p.getBbWidth() / 2 + .05)).add(0, .3, 0);
+        BlockPos face = BlockPos.containing(foot.add(into.scale(.1)));
+        var state = level.getBlockState(face);
+        if (state.isAir()) return;
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state),
+                foot.x, foot.y, foot.z, 4, .12, .1, .12, .12);
+        if (r.wallSteps % 4 == 1) wallSound(p, r.wall, .35F, 1.5F);
+    }
+
+    /** The wall's own footstep at the runner's feet. */
+    private static void wallSound(ServerPlayer p, net.minecraft.core.Direction face, float volume, float pitch) {
+        Vec3 into = new Vec3(face.getStepX(), 0, face.getStepZ());
+        BlockPos pos = BlockPos.containing(p.position().add(into.scale(p.getBbWidth() / 2 + .15)).add(0, .3, 0));
+        var state = p.level().getBlockState(pos);
+        if (state.isAir()) return;
+        p.level().playSound(null, pos, state.getSoundType(p.level(), pos, p).getStepSound(), SoundSource.PLAYERS, volume, pitch);
+    }
+
+    /** Test hook: what the server saw of the run, as if the runner had just covered {@code step} blocks in a tick. */
+    public static void paceForTest(ServerPlayer p, double step) {
+        Runner r = RUNNERS.computeIfAbsent(p.getUUID(), id -> new Runner(p));
+        r.wallPace = step;
+        r.peak = step;
     }
 
     private static void syncState(ServerPlayer p, Runner r, int maximumSpeedStep) {

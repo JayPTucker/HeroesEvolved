@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.render.FightingStylePoseRenderer;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -39,8 +40,10 @@ public final class SpeedAfterimages {
     public static final int LIFETIME = 18, MAX_GHOSTS = 96;
     /** The speedster's warm gold, multiplied over the skin. */
     public static final int GOLD = 0xFFE9C0;
+    /** {@code turn}: the whole body's lean when it was left (a runner up a wall), or null when it stood upright. */
     private record Ghost(UUID player, Vec3 position, float yaw, ResourceLocation skin, boolean slim,
-                         PartPose[] poses, int clothes, Likeness.Gear gear, long born, int tint, int life, float strength) {}
+                         PartPose[] poses, int clothes, Likeness.Gear gear, long born, int tint, int life, float strength,
+                         FightingStylePoseRenderer.Turn turn) {}
     private static final Deque<Ghost> GHOSTS = new ArrayDeque<>();
     private static final Map<UUID, Vec3> PREVIOUS = new HashMap<>();
     private static ClientLevel world;
@@ -77,7 +80,8 @@ public final class SpeedAfterimages {
                     || p.isInvisible() || p.isSpectator() || !p.isAlive() || p.isPassenger() || TimeVeilClient.hidden(p)
                     || SlowTimeEffects.blurring(p)
                     || p.position().distanceToSqr(previous) < .025 || p.position().distanceToSqr(previous) > 64) continue;
-            capture(p, now, p.position(), p.yBodyRot);
+            // Where the body was, as it was: leaning out from a wall it runs up, too.
+            capture(p, now, p.position(), p.yBodyRot, GOLD, LIFETIME, 1, FightingStylePoseRenderer.turn(p));
         }
         PREVIOUS.keySet().retainAll(seen);
     }
@@ -148,6 +152,11 @@ public final class SpeedAfterimages {
     private static void capture(AbstractClientPlayer p, long now, Vec3 position, float yaw) { capture(p, now, position, yaw, GOLD, LIFETIME, 1); }
 
     private static void capture(AbstractClientPlayer p, long now, Vec3 position, float yaw, int tint, int life, float strength) {
+        capture(p, now, position, yaw, tint, life, strength, null);
+    }
+
+    private static void capture(AbstractClientPlayer p, long now, Vec3 position, float yaw, int tint, int life, float strength,
+                                FightingStylePoseRenderer.Turn turn) {
         boolean narrow = p.getSkin().model() == PlayerSkin.Model.SLIM;
         var m = model(narrow);
         m.young = false; m.riding = false; m.crouching = p.isCrouching(); m.attackTime = 0; m.swimAmount = 0;
@@ -160,7 +169,7 @@ public final class SpeedAfterimages {
         for (PlayerModelPart part : PlayerModelPart.values()) if (p.isModelPartShown(part)) clothes |= part.getMask();
         while (GHOSTS.size() >= MAX_GHOSTS) GHOSTS.removeFirst();
         GHOSTS.addLast(new Ghost(p.getUUID(), position, yaw, p.getSkin().texture(), narrow, poses, clothes, Likeness.gear(p), now, tint,
-                life, strength));
+                life, strength, turn));
     }
     public static void draw(PlayerModel<?> model, PoseStack pose, MultiBufferSource source, ResourceLocation skin, float alpha) {
         draw(model, pose, source, skin, alpha, GOLD);
@@ -200,6 +209,7 @@ public final class SpeedAfterimages {
             PoseStack pose = new PoseStack();
             // The stage already supplies the camera rotation in the shader view matrix.
             pose.translate(g.position.x - camera.x, g.position.y - camera.y, g.position.z - camera.z);
+            if (g.turn != null) g.turn.apply(pose);
             pose.mulPose(Axis.YP.rotationDegrees(180 - g.yaw));
             pose.scale(-.9375F, -.9375F, .9375F); pose.translate(0, -1.501, 0);
             // Gear first: its depth hides the skin it covers, as opaque armour does (Likeness).

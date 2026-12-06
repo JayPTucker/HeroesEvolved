@@ -5,7 +5,12 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.BodyMotion;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
+import com.jayptucker.heroesevolved.motion.Beats;
+import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.pyro.PyroGeometry;
+import com.jayptucker.heroesevolved.speed.SpeedMotion;
+import com.jayptucker.heroesevolved.speed.WallRun;
+import net.minecraft.core.Direction;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.util.Mth;
@@ -18,7 +23,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -32,6 +39,33 @@ import java.util.Set;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FightingStylePoseRenderer {
     private static final Set<Integer> POSED = new HashSet<>();
+    /** Each player's whole-body turn as last drawn, so an afterimage left this tick leans as the body did. */
+    private static final Map<Integer, Turn> LAST = new HashMap<>();
+
+    /**
+     * A whole-body turn as drawn: the yaw it turns about (the body's, or a wall's), then twist, pitch and roll in degrees,
+     * the drop and the shift back along the axis in blocks, and the game tick it was drawn on.
+     */
+    public record Turn(float axis, float twist, float pitch, float roll, float drop, float back, long at) {
+        /** Turns a stack standing at the feet (before the body's own yaw) as the body is turned. */
+        public void apply(PoseStack stack) {
+            double yaw = Math.toRadians(axis);
+            stack.translate(Math.sin(yaw) * back, .9 - drop, -Math.cos(yaw) * back);
+            stack.mulPose(Axis.YP.rotationDegrees(-axis));
+            stack.mulPose(Axis.YP.rotationDegrees(twist));
+            stack.mulPose(Axis.ZP.rotationDegrees(roll));
+            stack.mulPose(Axis.XP.rotationDegrees(pitch));
+            stack.mulPose(Axis.YP.rotationDegrees(axis));
+            stack.translate(0, -.9, 0);
+        }
+    }
+
+    /** The turn {@code player}'s body was last drawn with, if that was this tick or the last; null if it stands upright
+     *  or wasn't drawn (your own body in first person). */
+    public static Turn turn(Player player) {
+        Turn t = LAST.get(player.getId());
+        return t == null || player.level().getGameTime() - t.at > 1 ? null : t;
+    }
 
     private FightingStylePoseRenderer() {}
 
@@ -44,7 +78,7 @@ public final class FightingStylePoseRenderer {
         float age = ClientArmPoseState.ageTicks(player.getId());
         float body = Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot);
         float handed = player.getMainArm() == HumanoidArm.LEFT ? -1 : 1;
-        float twist = 0, pitch = 0, roll = 0, drop = 0;
+        float twist = 0, pitch = 0, roll = 0, drop = 0, back = 0, axis = body;
         if (posed) switch (pose) {
             // Fire: the punches' turn, the kick's lean and Dragon Coil's turn are on the rig (pyro/PyroMotion); only the
             // whole body's turn, spin, roll, flip and drop are here.
@@ -175,25 +209,42 @@ public final class FightingStylePoseRenderer {
                 roll = (pose == ArmPose.EARTH_SLIDE_RIGHT ? -9 : 9) * on;
                 drop = .16F * on;
             }
+            // Superspeed up a wall: the whole body leans out from the face it runs up with the feet kept on it (the legs
+            // and fists pump on the rig, speed/SpeedMotion), swings forward over the hand slapped on the lip, or
+            // backflips off it. Leaning about the waist would push the feet into the wall, so the body is moved back.
+            case SPEED_WALL_RUN -> {
+                axis = wallYaw(player, body);
+                pitch = -SpeedMotion.WALL_LEAN;
+                back = wallBack(SpeedMotion.WALL_LEAN);
+                drop = WALL_DROP;
+            }
+            case SPEED_WALL_VAULT -> {
+                float over = Beats.move(age, 0, SpeedMotion.PLANTED, Ease.SNAP);
+                float land = Beats.move(age, SpeedMotion.THROUGH, SpeedMotion.LANDED, Ease.SMOOTH);
+                pitch = Mth.lerp(over, -SpeedMotion.WALL_LEAN, 30) * (1 - land);
+                back = wallBack(SpeedMotion.WALL_LEAN) * (1 - over);
+                drop = Mth.lerp(over, WALL_DROP, .2F) * (1 - land);
+            }
+            case SPEED_WALL_FLIP -> {
+                float turn = Beats.move(age, 0, SpeedMotion.FLIPPED, Ease.SMOOTH);
+                pitch = -SpeedMotion.WALL_LEAN - (360 - SpeedMotion.WALL_LEAN) * turn;
+                back = wallBack(SpeedMotion.WALL_LEAN) * (1 - Beats.move(age, 0, 3, Ease.SMOOTH));
+                drop = .22F * Beats.move(age, .5F, SpeedMotion.TUCKED, Ease.SMOOTH)
+                        * (1 - Beats.move(age, SpeedMotion.FLIPPED - 2, SpeedMotion.FLIPPED + 2, Ease.SMOOTH));
+            }
             default -> posed = false;
         }
         // Carried across every change of gesture, so a dodge cut short or a blow thrown out of a stance never snaps.
-        float[] turn = BodyMotion.whole(player, posed, new float[]{twist, pitch, roll, drop});
-        if (turn == null) return;
-        twist = turn[0];
-        pitch = turn[1];
-        roll = turn[2];
-        drop = turn[3];
-        if (twist == 0 && pitch == 0 && roll == 0 && drop == 0) return;
+        float[] turn = BodyMotion.whole(player, posed, new float[]{twist, pitch, roll, drop, back});
+        if (turn == null || (turn[0] == 0 && turn[1] == 0 && turn[2] == 0 && turn[3] == 0 && turn[4] == 0)) {
+            LAST.remove(player.getId());
+            return;
+        }
+        Turn drawn = new Turn(axis, turn[0], turn[1], turn[2], turn[3], turn[4], player.level().getGameTime());
+        LAST.put(player.getId(), drawn);
         PoseStack stack = event.getPoseStack();
         stack.pushPose();
-        stack.translate(0, .9 - drop, 0);
-        stack.mulPose(Axis.YP.rotationDegrees(-body));
-        stack.mulPose(Axis.YP.rotationDegrees(twist));
-        stack.mulPose(Axis.ZP.rotationDegrees(roll));
-        stack.mulPose(Axis.XP.rotationDegrees(pitch));
-        stack.mulPose(Axis.YP.rotationDegrees(body));
-        stack.translate(0, -.9, 0);
+        drawn.apply(stack);
         POSED.add(player.getId());
     }
 
@@ -204,7 +255,37 @@ public final class FightingStylePoseRenderer {
 
     @SubscribeEvent
     public static void unload(LevelEvent.Unload event) {
-        if (event.getLevel().isClientSide()) POSED.clear();
+        if (event.getLevel().isClientSide()) { POSED.clear(); LAST.clear(); }
+    }
+
+    /** How far the hips sit from a wall the body runs up (blocks): far enough that a foot driven up to the face barely
+     *  touches it, near enough that the stride's high foot strikes it. */
+    private static final float WALL_GAP = .62F;
+    /** How far a wall run's body drops (blocks), so the trailing foot still ends at the box's floor. */
+    private static final float WALL_DROP = .08F;
+
+    /** How far back to move a body leaning {@code lean} degrees out from a wall so its hips sit {@link #WALL_GAP} from
+     *  the face: leaning about the waist (0.9 up) brings the hips (0.2 lower) toward the wall. */
+    private static float wallBack(float lean) {
+        return WALL_GAP - .3F + .197F * Mth.sin(lean * Mth.DEG_TO_RAD);
+    }
+
+    /** The yaw of the wall a player runs up: the local runner's own climb knows it; for anyone else, the side of their
+     *  box pressed to a wall nearest where the body faces, or the body's own yaw. */
+    private static float wallYaw(Player player, float body) {
+        if (player == net.minecraft.client.Minecraft.getInstance().player) {
+            Direction mine = com.jayptucker.heroesevolved.client.SpeedWallRun.climbing();
+            if (mine != null) return mine.toYRot();
+        }
+        Vec3 facing = Vec3.directionFromRotation(0, body);
+        Direction best = null;
+        double bestDot = -2;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (!WallRun.touching(player.level(), player, d)) continue;
+            double dot = facing.x * d.getStepX() + facing.z * d.getStepZ();
+            if (dot > bestDot) { best = d; bestDot = dot; }
+        }
+        return best == null ? body : best.toYRot();
     }
 
     private static float smooth(float value) {

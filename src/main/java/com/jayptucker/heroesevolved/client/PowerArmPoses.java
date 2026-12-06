@@ -508,6 +508,10 @@ public final class PowerArmPoses {
                     speedSkid(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, ClientArmPoseState.ageTicks(id));
+            case SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP ->
+                    speedWall(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, ClientArmPoseState.ageTicks(id));
             case SPEED_THROW -> {
                 // Cocked back over the shoulder, then whipped through like a javelin; the other hand sights the target.
                 float age = ClientArmPoseState.ageTicks(id);
@@ -2395,6 +2399,47 @@ public final class PowerArmPoses {
             set(freeArm, -.35F * on, 0, freeOut * (.1F + 1.25F * on));
             set(outLeg, -.1F * on, 0, freeOut * (.05F + .6F * on));
             set(bentLeg, -.9F * on, 0, brakeOut * (.05F + .12F * on));
+        }
+        model.rightPants.copyFrom(model.rightLeg);
+        model.leftPants.copyFrom(model.leftLeg);
+    }
+
+    /**
+     * A wall run's limbs (speed/WallRun; the lean out from the wall is FightingStylePoseRenderer's). Up the wall: legs and
+     * fists pumping a blur against each other, each foot driven high to strike the face and pushed long down it. Over the
+     * top: the main hand slapped down on the lip, the other flung back, the legs tucked and swung through. Off the wall:
+     * the arms thrown up by the kick, then hugging the shins round the flip, then out to land.
+     * Outward is +z for the right limbs and -z for the left; {@code inward} is -1 for a right-handed player.
+     */
+    private static void speedWall(PlayerModel<?> model, ArmPose pose, ModelPart main, ModelPart off, ModelPart mainLeg,
+                                  ModelPart offLeg, float inward, float age) {
+        switch (pose) {
+            case SPEED_WALL_RUN -> {
+                float s = SpeedMotion.wallStride(age);
+                set(mainLeg, -.4F - .85F * s, 0, -inward * .05F);
+                set(offLeg, -.4F + .85F * s, 0, inward * .05F);
+                set(main, -.35F + .95F * s, 0, -inward * .14F);
+                set(off, -.35F - .95F * s, 0, inward * .14F);
+            }
+            case SPEED_WALL_VAULT -> {
+                float plant = move(age, -.8F, SpeedMotion.PLANTED, Ease.SNAP);
+                float lift = move(age, SpeedMotion.PLANTED + .5F, SpeedMotion.LANDED, Ease.SMOOTH);
+                float tuck = move(age, -.8F, SpeedMotion.PLANTED + 1, Ease.SNAP) * (1 - move(age, SpeedMotion.THROUGH, SpeedMotion.LANDED, Ease.SMOOTH));
+                set(main, Mth.lerp(lift, Mth.lerp(plant, -.35F, -1.25F), -.3F), 0, -inward * (.12F - .08F * plant));
+                set(off, Mth.lerp(lift, Mth.lerp(plant, -.35F, .75F), 0), 0, inward * (.14F + .3F * plant * (1 - lift)));
+                set(mainLeg, -1.5F * tuck, 0, -inward * .06F * tuck);
+                set(offLeg, -1.2F * tuck + .15F * (1 - tuck) * plant, 0, inward * .06F * tuck);
+            }
+            case SPEED_WALL_FLIP -> {
+                float kick = 1 - move(age, 0, SpeedMotion.TUCKED, Ease.SNAP);
+                float tuck = move(age, .5F, SpeedMotion.TUCKED, Ease.SNAP) * (1 - move(age, SpeedMotion.FLIPPED - 1, SpeedMotion.FLIPPED + 3, Ease.SMOOTH));
+                float arm = Mth.lerp(kick, -1.05F * tuck, -2.7F);
+                set(main, arm, 0, -inward * (.2F + .15F * kick));
+                set(off, arm, 0, inward * (.2F + .15F * kick));
+                set(mainLeg, .35F * kick - 1.75F * tuck, 0, -inward * .08F);
+                set(offLeg, .25F * kick - 1.6F * tuck, 0, inward * .08F);
+            }
+            default -> { }
         }
         model.rightPants.copyFrom(model.rightLeg);
         model.leftPants.copyFrom(model.leftLeg);

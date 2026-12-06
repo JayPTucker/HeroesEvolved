@@ -203,7 +203,8 @@ public final class FirstPersonArmGeometry {
         if (switch (pose) {
             case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
                     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
-                    SPEED_SKID_BACK, SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP -> true;
+                    SPEED_SKID_BACK, SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT,
+                    SPEED_WALL_FLIP -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -2048,6 +2049,30 @@ public final class FirstPersonArmGeometry {
                     spread = .43F + .25F * on; height = -.4F + .1F * on; pitch = -82 + 10 * on;
                     yaw = side * (5 + 15 * on); roll = side * (4 - 35 * on);
                 }
+            }
+            case SPEED_WALL_RUN -> {
+                // The fists pump up into the bottom corners and down out of the view in turn (each comes forward as its
+                // leg drives back).
+                float s = SpeedMotion.wallStride(age), k = .5F + .5F * (main ? -s : s);
+                spread = .56F; height = Mth.lerp(k, -1.05F, -.6F); depth = -.34F; pitch = Mth.lerp(k, -65, -52);
+                yaw = side * 10; roll = side * 8;
+            }
+            case SPEED_WALL_VAULT -> {
+                // The main hand slaps down on the lip ahead, low in the view, and drops away as the body passes over it;
+                // the other is flung back out of the view.
+                float plant = Beats.move(age, -.8F, SpeedMotion.PLANTED, Ease.SNAP);
+                float gone = Beats.move(age, SpeedMotion.PLANTED + .5F, SpeedMotion.THROUGH + 1, Ease.SMOOTH);
+                if (main) {
+                    // Gone the way the other hand went (out under the edge, back at the shoulder): dropped straight down
+                    // from the plant, pushed forward, its top stayed in the bottom of the view.
+                    spread = Mth.lerp(gone, Mth.lerp(plant, .56F, .34F), .6F); height = Mth.lerp(gone, Mth.lerp(plant, -1.05F, -.66F), -1.05F);
+                    depth = Mth.lerp(gone, -.46F, -.25F); pitch = Mth.lerp(gone, Mth.lerp(plant, -65, -34), -65);
+                    roll = side * Mth.lerp(gone, 10, 4);
+                } else { spread = .6F; height = -1.05F; pitch = -65; }
+            }
+            case SPEED_WALL_FLIP -> {
+                // Turning over backward the hands are gone below the view; the camera never turns with the body.
+                spread = .56F; height = -1.05F; pitch = -65;
             }
             case VIBE_GROUND -> {
                 // Both hands go below the view: a palm on the ground, the other tucked across the chest.

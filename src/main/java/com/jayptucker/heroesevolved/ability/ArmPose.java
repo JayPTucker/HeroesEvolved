@@ -331,5 +331,9 @@ public enum ArmPose {
     CRYO_COAT, FIRE_COAT, ELECTRO_COAT, EARTH_COAT,
     /** Conjured armour (conjure/ConjuredArmor): the arms crossed tight over the chest, then flung down and out as the
      *  pieces climb from the feet; ice with the body rising onto the toes, stone sinking into a wide stance. */
-    CRYO_MAIL, EARTH_MAIL
+    CRYO_MAIL, EARTH_MAIL,
+    /** Superspeed's wall run (speed/WallRun, speed/SpeedMotion): leaning out from the wall with the feet on it, legs
+     *  and fists pumping a blur up it; vaulting over the top, a hand planted on the lip and the legs swung through; and
+     *  kicking off it in a backflip when the height is spent or the runner jumps. */
+    SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP
 }

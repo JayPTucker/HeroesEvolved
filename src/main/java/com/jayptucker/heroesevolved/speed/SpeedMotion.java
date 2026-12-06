@@ -28,6 +28,15 @@ public final class SpeedMotion {
     public static final int AWAKENED = 16;
     /** Wind Arms' hands go round once every this many ticks. */
     public static final float CIRCLE = 3.3F;
+    /** Up a wall (speed/WallRun): the legs and fists go round once every this many ticks, a footfall each half. */
+    public static final float WALL_STRIDE = 4;
+    /** How far the whole body leans out from the wall it runs up, feet on the face (degrees; drawn by
+     *  {@code FightingStylePoseRenderer}, which keeps the feet on the wall). */
+    public static final float WALL_LEAN = 50;
+    /** Over the top: the hand is on the lip by here, the legs swung through by here, running again by here. */
+    public static final float PLANTED = 2, THROUGH = 4.5F, LANDED = 8;
+    /** Off the wall: thrown back, tucked by here, round and opening by here. */
+    public static final float TUCKED = 2.5F, FLIPPED = 9;
 
     /** Low on the toes, weight forward, chin down behind the fists: the one coil before anything happens. */
     private static final BodyPose GUARD = BodyPose.torso(10, -12, 0).hips(0, .4).stand(1.8, -4, 1.8, 3).head(8, 0);
@@ -80,7 +89,27 @@ public final class SpeedMotion {
             .to(AWAKENED + 5, BodyPose.torso(-12, 0, 0).hips(0, -1.4).stand(1, -6, 1, 6).head(-2, .1), Ease.SNAP)
             .to(AWAKENED + 12, BodyPose.torso(4, 0, 0).stand(1, -5, 1, 4.5).head(0, .1), Ease.SMOOTH);
 
+    /** Up the wall: folded at the waist into the climb over legs that lean out from the wall, the chin up. */
+    private static final BodyPose WALL = BodyPose.torso(24, 0, 0).head(-6, 0);
+
+    /** Over the top: bent hard over the hand slapped on the lip, turned toward it, then up and running. */
+    private static final Beats VAULT = Beats
+            .from(BodyPose.torso(24, 0, 0).head(-6, 0))
+            .to(PLANTED, BodyPose.torso(40, 16, 6).head(-26, .2), Ease.SNAP)
+            .to(THROUGH, BodyPose.torso(22, 8, 2).head(-12, .1), Ease.SMOOTH)
+            .to(LANDED, BodyPose.torso(8, 0, 0).head(-2, 0), Ease.SMOOTH);
+
+    /** Off the wall: thrown open by the kick, tucked tight round the flip, opened out to land. */
+    private static final Beats FLIP = Beats
+            .from(BodyPose.torso(-14, 0, 0).head(-18, 0))
+            .to(TUCKED, BodyPose.torso(36, 0, 0).head(24, .3), Ease.SNAP)
+            .to(FLIPPED - 1, BodyPose.torso(30, 0, 0).head(18, .3), Ease.SMOOTH)
+            .to(FLIPPED + 4, BodyPose.torso(6, 0, 0).head(2, 0), Ease.SMOOTH);
+
     private SpeedMotion() {}
+
+    /** How far through its stride a wall run is: -1 to 1, the main leg up (and the main fist back) at 1. */
+    public static float wallStride(float age) { return (float) Beats.wave(age, WALL_STRIDE, 1); }
 
     /** Her body for one of her gestures at an age in ticks. */
     public static BodyPose body(ArmPose pose, float age) {
@@ -99,6 +128,10 @@ public final class SpeedMotion {
             case SPEED_SLIDE -> SLIDE;
             case SPEED_CROSS -> CROSS.at(age).mirrored();
             case SPEED_AWAKEN -> AWAKEN.at(age);
+            // The shoulders turn with the pumping fists, against the legs.
+            case SPEED_WALL_RUN -> WALL.sway(0, -7 * wallStride(age), 0, 0, 0);
+            case SPEED_WALL_VAULT -> VAULT.at(age);
+            case SPEED_WALL_FLIP -> FLIP.at(age);
             default -> BodyPose.NONE;
         };
     }

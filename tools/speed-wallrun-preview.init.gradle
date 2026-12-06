@@ -1,0 +1,27 @@
+// A speedster running up walls for real: over a six-block wall (side, behind, first person), backflipping off one too
+// tall to top, and a run too slow to climb, logged every tick on both sides and photographed on the climb's own
+// moments (uitest/SpeedWallRunPreview). Shots in build/speed-wallrun-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('speedWallRunPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/speed-wallrun-preview')
+                        programArguments.addAll('--width', '1100', '--height', '800')
+                        systemProperty('heroes.preview.speed.wallrun', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('speedWallRunPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

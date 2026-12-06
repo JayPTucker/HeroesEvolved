@@ -180,12 +180,12 @@ back). **Every power is now on the rig.**
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
   than 2 px in a frame, now 1 does) and from 8.4 px to **3.6** as they start (249, now 213). A start stays quick on
   purpose, so a strike still lands on its tick.
-- **310 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
+- **319 gestures bend the body on the rig: Geokinesis's 26, Quake's 23, Regeneration's 22, Electrokinesis's 22,
   Telekinesis's 21, Sonic's 19, Hydrokinesis's 18, Cryokinesis's 18, Invisibility's 16, Vibe's 15, Space-Time's 13,
-  Telepathy's 12, Superspeed's 11, Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Shapeshifting's 10, Matter Assembly's 9, Induced Radioactivity's 9 and Power Amplification's 9;**
+  Telepathy's 12, Superspeed's 14 (her wall run, December 2026), Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Shapeshifting's 10, Matter Assembly's 9, Induced Radioactivity's 9 and Power Amplification's 9;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
-- **1 of the 320 gestures still moves only the arms:** the plain shared `TWO_HANDS` (the flight rescue's carry).
+- **1 of the 329 gestures still moves only the arms:** the plain shared `TWO_HANDS` (the flight rescue's carry).
   `ARMS_WIDE` went in December 2026, when Quake's awakening release became its own held `QUAKE_AWAKEN`. Every power's
   awakening is its own held gesture, release included; every fighting style's counter shows a gesture.
   The fighting styles turn the whole model about its middle as one rigid block, which is why they read better than the

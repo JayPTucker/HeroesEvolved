@@ -23,7 +23,8 @@ have something to say, sit rings for Overrun, friction heat and burnt skin.
 
 **Vibrate** (at 80 Momentum) shakes your molecules through whatever you run into. Hit a wall up to
 3 blocks thick and you pass straight through it: gold ripples on both faces, a blur of you through
-the stone, and your Momentum and heading carry on. Crouch to stop it. Bedrock, barriers and
+the stone, and your Momentum and heading carry on. Crouch to stop it. Look up at the wall (20 degrees
+or more above level) and you [run up it](#wall-running) instead. Bedrock, barriers and
 protected ground still stop you, and you never end up inside a block. **Blitz** vibrates too: at 80
 Momentum it reaches an enemy you can see through a window or gap by passing through the wall around it.
 
@@ -39,7 +40,8 @@ something, and the air you were dragging keeps going. It rushes on past you in p
 spreads, a bow wave of pressed air rolls ahead, skid dust billows forward off your feet, grit is
 flung on, and two scorched skid marks lie behind you, glowing for a moment. Anything within 4.5
 blocks is shoved back a couple of blocks, hardest straight ahead; it does no damage. Players are
-only shoved where PvP allows it. Bursts (Blitz, Lightspeed, dashes) do not count as stops.
+only shoved where PvP allows it. Bursts (Blitz, Lightspeed, dashes) do not count as stops, and nor
+does meeting a wall you run up.
 
 At 50 or more, your next real punch is still the charged strike. Ability hits never spend it.
 Lightspeed spends all your Momentum.
@@ -280,7 +282,48 @@ more on its own.
 
 Sprint movement uses native synced attributes. Running builds Momentum, adding up to another 2x to the selected speed. At least 50 Momentum empowers the next direct attack, consuming the charge for up to 12 bonus damage against mobs or 4 against players. The flurry deals 60% base damage against players. Other ordinary movement modifiers still apply. Camera expansion is capped at 1.12x to avoid extreme speed-induced distortion. While Accelerate is on you step straight up a full block (or a block and a slab) without jumping, sprinting or not. Running, you go up stairs (and staircases of full blocks) at your running pace, as many steps a tick as your speed carries you (up to eight), instead of stumbling up one step a tick; a wall more than a step and a half high still stops you. Run off a ledge of up to about two and a half blocks and you drop straight onto the lower ground, keeping your run, instead of hanging in the air; deeper drops fall normally. You take **no fall damage** while Accelerate is on. If you are on fire, half a second of running flat out (0.6 blocks a tick or more) fans the flames out, with a puff of smoke; it does nothing in lava.
 
-At **level 3**, sprinting with Accelerate supports your feet on the water surface using matching client/server collision. This includes flowing water and water plants. Release sprint, crouch, or disable Accelerate to sink normally. It does not lift submerged swimmers, support lava running, or catch long falls. At **level 4**, sprinting into a wall provides up to thirty ticks of upward assistance; it resets after returning to clear ground. Steep falls are not caught. Movement still benefits from in-game feel testing across terrain and server latency.
+At **level 3**, sprinting with Accelerate supports your feet on the water surface using matching client/server collision. This includes flowing water and water plants. Release sprint, crouch, or disable Accelerate to sink normally. It does not lift submerged swimmers, support lava running, or catch long falls. Movement still benefits from in-game feel testing across terrain and server latency.
+
+### Wall running
+
+Run into a wall at **25 blocks a second or more** and you don't stop: you run straight up it. Below that
+pace a wall stops you as it always has. Run-speed setting 1 never gets there, setting 2 does once you
+have about 25 Momentum, and setting 3 (Power Level 3) and up get there as soon as you are up to speed.
+What counts is how fast you were really going over the last few strides, so a run-up matters: a step
+off a standstill climbs nothing. Measured off a sixteen-block run-up: setting 1 stops at the wall, setting 3
+climbs about 13 blocks, setting 6 about 22.
+
+The faster you hit it, the higher you go:
+
+| Pace at the wall | How high the run carries you |
+| --- | --- |
+| 25 blocks a second | 8 blocks |
+| 30 | about 12 |
+| 40 | about 19 |
+| 50 | about 27 |
+| 57 or more | 32, the most |
+
+- **Up the face.** You lean out from the wall with your feet on it, fists pumping, each step kicking a
+  puff of the wall's own dust and leaving a gold streak and afterimages of you, leaning as you were;
+  the last couple of blocks of your height slow you down.
+- **Over the top.** Reach the top and you slap a hand on the lip and vault over it, landing running.
+  If the cliff steps back to another face just beyond the lip, the same climb carries on up it.
+- **Out of height.** Run out of height before the top and you backflip off it with a boom against the
+  stone, away from the wall and up.
+- **Jump** at any point to kick off the wall the same way; **let go of Forward, crouch or look away**
+  (more than about 70 degrees) to drop off it. A ceiling ends the climb too.
+- **What counts as a wall:** something more than a step and a half high (anything less you just run up
+  as a step), with room above your head to climb, that you meet roughly head on (within about 50
+  degrees). A wall beside you or met at a glance stops you as before.
+- **One climb per run-up.** Touch the ground again to climb again.
+- It costs nothing extra: the climb is part of the run, so Accelerate keeps paying its usual stamina,
+  your Momentum holds all the way up, and you take no fall damage dropping off.
+- At 80 Momentum you [vibrate](#momentum) through a wall of 3 blocks or less. To run up a thin wall
+  instead, look up at it as you hit it. A thicker wall is always run up.
+- Not in water, while flying or gliding, or while riding something.
+
+In first person your view never tips: you see your fists pumping at the bottom of the screen and the
+wall sliding down past you. Everyone else sees your whole body lean out from the face.
 
 Running with Accelerate costs only **part of vanilla's sprinting hunger**, less as you grow into the power:
 60% at Power Level 1, falling evenly to 15% at Power Level 20 (vanilla charges by the block, and at fifty
@@ -386,6 +429,6 @@ Each press of C plays one of three at random, never the one you used last. Late 
 
 ## Verification
 
-Run `gradlew.bat runGameTestServer --init-script tools/rewind-gametest.init.gradle` for gameplay tests. `SpeedRunGameTests` covers the tornado (it rises only when held, carries what it caught up its funnel, costs stamina, and throws everything out when let go), a quick press staying a ring, the sudden-stop gust (it shoves only what is close, does no harm, and fires once per stop), Overrun charging only at tier 5 and closing when you ease off, and crossing (position, a broken block, inventory and a newcomer all rolled back, then the cooldown), a block placed where you stood after you left, a death along your way and your own death undone, running hunger falling with Power Level, the ledge rules (a full-block step, a snap down a two-block drop but not a real fall, and no fall damage), running putting out flames (not a jog, not before half a second), and Wind Arms (blowing away what is ahead and nothing behind, harmlessly, putting out flames; lifting when pointed down; turning arrows, fireballs and TaCZ bullets, ordinary and explosive, back as yours, even a bullet that crosses the whole funnel in one tick, but not your own shot, one from behind or one wide of the funnels; blowing primed TNT away; and carrying a lingering cloud off). `PerceptionHeldGameTests` holds Perception past its old six seconds through the real key, paying 3 a second with recovery waiting, and ends it with a second press, with Shift and the key, and with an empty bar; Long Perception costs 2 a second. The slowed-time preview photographs its action-bar line (`15-perception-held`, `16-perception-paid`). `gradlew.bat runClient --init-script tools/windarms-preview.init.gradle` photographs Wind Arms into `build/windarms-preview/screenshots/`. `RewindTravelGameTests` checks the trip back across worlds and its speed limit; `tools/rewind-travel-preview.init.gradle` photographs a Rewrite the Moment that goes back through the Nether. `gradlew.bat runClient --init-script tools/speedrun-preview.init.gradle` photographs the runner, the tornado, a real stop and a real twenty-second run into Overrun, into `build/speedrun-preview/screenshots/`. Superspeed coverage also includes native stride changes and cleanup, wall-safe bursts, preserved falling momentum, energy exhaustion and rapid-toggle protection, stopped-time/cold interactions, paid projectile dodges, contact rescue, momentum strikes, interrupted flurries and unique ownership.
+Run `gradlew.bat runGameTestServer --init-script tools/rewind-gametest.init.gradle` for gameplay tests. `SpeedRunGameTests` covers the tornado (it rises only when held, carries what it caught up its funnel, costs stamina, and throws everything out when let go), a quick press staying a ring, the sudden-stop gust (it shoves only what is close, does no harm, and fires once per stop), Overrun charging only at tier 5 and closing when you ease off, and crossing (position, a broken block, inventory and a newcomer all rolled back, then the cooldown), a block placed where you stood after you left, a death along your way and your own death undone, running hunger falling with Power Level, the ledge rules (a full-block step, a snap down a two-block drop but not a real fall, and no fall damage), running putting out flames (not a jog, not before half a second), and Wind Arms (blowing away what is ahead and nothing behind, harmlessly, putting out flames; lifting when pointed down; turning arrows, fireballs and TaCZ bullets, ordinary and explosive, back as yours, even a bullet that crosses the whole funnel in one tick, but not your own shot, one from behind or one wide of the funnels; blowing primed TNT away; and carrying a lingering cloud off). `PerceptionHeldGameTests` holds Perception past its old six seconds through the real key, paying 3 a second with recovery waiting, and ends it with a second press, with Shift and the key, and with an empty bar; Long Perception costs 2 a second. The slowed-time preview photographs its action-bar line (`15-perception-held`, `16-perception-paid`). `gradlew.bat runClient --init-script tools/windarms-preview.init.gradle` photographs Wind Arms into `build/windarms-preview/screenshots/`. `RewindTravelGameTests` checks the trip back across worlds and its speed limit; `tools/rewind-travel-preview.init.gradle` photographs a Rewrite the Moment that goes back through the Nether. `WallRunGameTests` covers wall running: the pace gate and height by pace, vaulting onto a six-block wall and landing on top, kicking off when the height runs out, a jump kicking off and letting go dropping off, what counts as a wall (not a block and a slab, not one beside you or met at a glance, not in a low tunnel), the server counting the climb as running (Momentum held, stamina paid, no gust), a vault carrying on up the next face, a climb never ended being forgotten, and looking up to climb a thin wall at 80 Momentum instead of vibrating through it (`-PtestPackages=speed,radiation/MeltdownFieldGameTests.java`). `gradlew.bat runClient --init-script tools/speed-wallrun-preview.init.gradle` runs a real client up walls and photographs it into `build/speed-wallrun-preview/screenshots/`. `gradlew.bat runClient --init-script tools/speedrun-preview.init.gradle` photographs the runner, the tornado, a real stop and a real twenty-second run into Overrun, into `build/speedrun-preview/screenshots/`. Superspeed coverage also includes native stride changes and cleanup, wall-safe bursts, preserved falling momentum, energy exhaustion and rapid-toggle protection, stopped-time/cold interactions, paid projectile dodges, contact rescue, momentum strikes, interrupted flurries and unique ownership.
 
 `tools/verify-effect-geometry.ps1` checks the shared geometry and effect payloads; `python tools/verify-skill-content.py` checks all eleven trees, 99 nodes and 33 optional actions. `gradlew.bat build` produces the installable JAR. These checks do not replace a multiplayer visual/movement playtest.

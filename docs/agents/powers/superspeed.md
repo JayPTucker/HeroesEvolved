@@ -20,6 +20,16 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   Thunder is `SPEED_CROSS`, the other fist after the lunge. Too Slow, the counter, drops into the guard. Her awakening is
   `SPEED_AWAKEN`: a sprinter's set, still, then already gone on `SpeedMotion.AWAKENED`, the awakening's charge.
 - The first-person lunge's other hand braces low instead of pointing up and out.
+- **Wall running (December 2026) is three gestures:** `SPEED_WALL_RUN` (held while she climbs: torso, legs and fists
+  pump on `SpeedMotion.wallStride`, four ticks a stride), `SPEED_WALL_VAULT` (a palm slapped on the lip at
+  `PLANTED`, the body swung over it by `THROUGH`, running again at `LANDED`) and `SPEED_WALL_FLIP` (a kick off the face,
+  tucked at `TUCKED`, round by `FLIPPED`). The lean out from the wall is the whole model's, in
+  `FightingStylePoseRenderer` (`WALL_LEAN`, 50 degrees about the waist): leaning about the waist swings the feet into
+  the wall, so the model is also moved back from it (`wallBack`: the hips `WALL_GAP` from the face), along the wall's
+  yaw (`wallYaw`), not the body's. First person never tips: the fists pump low (`FirstPersonArmGeometry`).
+  Afterimages lean too: `FightingStylePoseRenderer.turn(player)` is the whole-body turn the body was last drawn with
+  (this tick or the last), and `SpeedAfterimages` stores it on each running ghost and draws it with `Turn.apply`. Before
+  that, ghosts on the wall stood upright beside a body leaning out from it.
 
 ## Reusable patterns from the Superspeed rework
 
@@ -36,6 +46,33 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   climbs nothing (a wall, or the top) ends it. The server needs nothing more: its check of the move goes up first and
   then across, so it already accepts the climb. Measure it with `tools/speed-stairs-preview.init.gradle`, which logs
   every tick on both sides at four paces; `SpeedKitGameTests.aRunnerClimbsStairsAtTheirRunningPace` checks it.
+
+- **Wall running is the client's move, checked by the server (December 2026).** It replaced the old "level 4 wall assist"
+  (thirty ticks of upward push from the server, with no speed gate and no pose); the client owns the player's
+  movement, so a climb steered from the server would fight it. `speed/WallRun` holds every rule and number (the pace gate `MIN_PACE`, height by pace `reach`, what is a
+  wall `wall`, the climb's steering `steer`) and is read by both sides. `client/SpeedWallRun` measures the real pace
+  over the last `PACE_TICKS` client ticks (vanilla drops sprint on a horizontal collision and the stop has already
+  zeroed the speed, so look back), starts on `horizontalCollision`, and sets the next tick's velocity after every move;
+  `SpeedWallRunPayload` tells the server, which checks the start against its own record of the run
+  (`Runner.wallPace`, which also caps the claimed pace) and a wall beside its own copy of the body (`WallRun.beside`,
+  looser than the client's `touching` because the server's copy can be a move behind; without it a modified client could
+  claim climbs in open air and chain vault resumes to hold Momentum standing still), and broadcasts the gestures and effects. The server's move check already accepts a body
+  pressed into a wall going up, so nothing else is needed. While `Runner.wall` is set the runner counts as running
+  (sprint is gone on the wall), Momentum holds, the stop gust and Vibrate stay quiet, and a climb never ended is
+  forgotten after `WallRun.longest(pace)` (a lost packet). In the air input acceleration is tiny, so `steer` sets the
+  velocity outright each tick, with a small press into the wall so `touching` stays true; a vault resets the fall
+  distance and the client turns sprint back on, or the run ends at the lip.
+- **A climb and Vibrate meet the same wall; the player's look decides (December 2026).** At 80 Momentum a wall up to
+  3 blocks thick used to be vibrated through. Now both sides skip Vibrate when the runner looks up `WallRun.LOOK_UP`
+  (20 degrees) or is on the wall, and the client skips the climb when Momentum is at Vibrate's and `WallRun.thin` says
+  Vibrate would get through. Any rule that two client-side moves share like this goes in the shared class, never in
+  two copies. Tests: `WallRunGameTests` (`-PtestPackages=speed,radiation/MeltdownFieldGameTests.java`: two older speed
+  tests use that helper); photographs: `tools/speed-wallrun-preview.init.gradle`, a real client up real walls. The game
+  tests stand the runner against a wall in doubles: the test world lies over a million blocks out, where
+  `wall.getX() - getBbWidth() / 2` (int minus float) rounds to an eighth of a block and puts the body inside the wall.
+- **The whole model can move as well as turn.** `BodyMotion.whole` blends five channels across gesture changes
+  (twist, pitch, roll, drop and `back`, a shift in blocks along the axis yaw), so a pose that must keep a foot or hand
+  on a surface while the body pivots (the wall run) can slide the model away from it and still blend in and out.
 
 - **Afterimages are the speedster's signature.** `SpeedAfterimages` snapshots the real skin, limb pose and gear
   (`Likeness.gear`: armour, held items, conjured armour) and leaves it fading for 18 ticks; `Likeness.draw` puts the
