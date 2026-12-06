@@ -35,6 +35,19 @@ jobs:
       - name: Run gameplay tests
         run: ./gradlew -I tools/rewind-gametest.init.gradle runGameTestServer
 
+      # Name each failed test (and any crash) as an annotation on the run, so
+      # the failure can be read without downloading the logs.
+      - name: Report failed gameplay tests
+        if: failure()
+        run: |
+          log=build/rewind-gametest-world/logs/latest.log
+          [ -f "$log" ] || exit 0
+          grep -E 'LogTestReporter.*failed|Exception in server tick loop|required tests failed' "$log" \
+            | cut -c1-900 | sed -E 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //' \
+            | while IFS= read -r line; do echo "::error title=Gameplay test::${line}"; done
+          grep -A12 'Exception in server tick loop' "$log" | head -14 | tr '\n' ' ' | cut -c1-900 \
+            | while IFS= read -r line; do [ -n "$line" ] && echo "::error title=Crash::${line}"; done; true
+
       - name: Upload game test logs
         if: failure()
         uses: actions/upload-artifact@v4
