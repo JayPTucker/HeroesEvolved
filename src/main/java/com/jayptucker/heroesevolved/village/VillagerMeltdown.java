@@ -201,8 +201,8 @@ public final class VillagerMeltdown {
         level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
         List<ServerPlayer> watching = watchers(m);
         List<ServerPlayer> told = EmergencyBand.sawOrHeard(watching, v.position(), Vec3.atCenterOf(m.bell));
+        // Hero of the Village and Mastery come with the village's thanks (VillageMemory.record, VillageThanks).
         for (ServerPlayer p : watching) {
-            p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 40, 0, false, false, true));
             if (p == by || told.contains(p)) p.sendSystemMessage(Component.literal((by != null ? by.getName().getString() : "Someone")
                     + " stopped the meltdown. Everyone lived.").withStyle(ChatFormatting.GREEN));
         }
@@ -582,7 +582,6 @@ public final class VillagerMeltdown {
         List<ServerPlayer> told = EmergencyBand.sawOrHeard(watching, m.villager.position(), Vec3.atCenterOf(m.bell));
         for (ServerPlayer p : watching) {
             if (p.isRemoved()) continue;
-            if (everyone && p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 20, 0, false, false, true));
             if (told.contains(p)) p.sendSystemMessage(Component.literal(everyone ? "He's gone, but his village got out. All " + m.village.size() + " of them."
                     : alive + " of " + m.village.size() + " got out.").withStyle(everyone ? ChatFormatting.GREEN : ChatFormatting.GOLD));
         }

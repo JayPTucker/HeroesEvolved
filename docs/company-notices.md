@@ -98,7 +98,8 @@ get there: 160 blocks takes it nearly three minutes.
 - **The Suppressor is the key.** Within 9 blocks of him no power answers, yours or the prisoner's. Pick him off from
   outside his quiet (a gun, a bow, a long-range power from 10 blocks or more), and the rest of the fight is yours.
 - **Freed** when every agent is down: the prisoner thanks you, walks home as their village's guardian (a gift of Induced
-  Radioactivity stays asleep: nobody good can hold it), and the village remembers it. The agents' gear is left at the prisoner's feet: taser cartridges, Dampener rounds and emeralds.
+  Radioactivity stays asleep: nobody good can hold it), and the village remembers it and thanks you as for any trouble
+  it was saved from (Mastery and Hero of the Village; [How a call ends](emergency-band.md#how-a-call-ends)). The agents' gear is left at the prisoner's feet: taser cartridges, Dampener rounds and emeralds.
 - **Gone** if the convoy walks its 160 blocks out: the prisoner is taken, and the village remembers that too. It walks
   the whole way whether or not anyone is near, so a player coming from far off has the full three minutes.
 - If nobody is left to fight (everyone who alarmed it is dead, gone or 32 blocks off for ten seconds), the agents gather

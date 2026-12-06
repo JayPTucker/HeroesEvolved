@@ -449,11 +449,8 @@ public final class Renegades {
                     source.getEntity() instanceof ServerPlayer killer ? killer : null, watching, alive, t.village.size());
         }
         List<ServerPlayer> told = EmergencyBand.sawOrHeard(watching, mob.position(), Vec3.atCenterOf(t.bell));
+        // Hero of the Village and Mastery come with the village's thanks (VillageMemory.record, VillageThanks).
         for (ServerPlayer p : watching) {
-            if (alive > 0) {
-                p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 20, alive * 2 >= t.village.size() ? 1 : 0, false, false, true));
-                com.jayptucker.heroesevolved.progression.MasteryService.awardRescue(p, 5L * alive);
-            }
             if (p == source.getEntity() || told.contains(p)) p.sendSystemMessage(Component.literal(alive == t.village.size() ? "The village is saved. Nobody was lost."
                     : alive > 0 ? "The village is saved. " + alive + " of " + t.village.size() + " made it." : "It's over, but nobody was left to save.")
                     .withStyle(alive > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY));

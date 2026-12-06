@@ -24,7 +24,8 @@ import java.util.List;
  * on and off ({@code StarfallPayload}); a falling star comes down 30 blocks off (its body's synced size and rock, its
  * {@code MeteorPayload}, its landing's {@code MeteorBoomPayload}); a second is broken in the sky (a burst's boom); a great
  * one is dropped far off and called back (its payload carries its bar, marks and grips); and the player's body is glided
- * one step as a finisher's path moves it ({@code GlidePayload}). A codec that fails disconnects the client. This writes
+ * one step as a finisher's path moves it ({@code GlidePayload}); and a distress call goes up and ends all clear (its
+ * {@code DistressPayload}s, the last carrying how it ended). A codec that fails disconnects the client. This writes
  * its own report ({@link #REPORT}), which {@code tools/multiplayer-check.init.gradle} reads with the server's: a FAIL
  * line, or no report at all, fails the run.
  */
@@ -39,6 +40,7 @@ public final class MultiplayerMeteorCheck {
     private static int clock, failures;
     private static boolean done, bodied;
     private static Meteor falling, breaking, great;
+    private static com.jayptucker.heroesevolved.radio.EmergencyBand.Call distress;
 
     private MultiplayerMeteorCheck() {}
 
@@ -70,6 +72,8 @@ public final class MultiplayerMeteorCheck {
             else if (t == 4) glide();
             else if (t == 8) burst();
             else if (t == 12) callBack();
+            else if (t == 14) distress();
+            else if (t == 18) allClear();
             else if (t == FALL + 6) { landed(); finish(); }
         } catch (RuntimeException e) {
             check(false, "the meteor step at tick " + t + " ran (" + e + ")");
@@ -110,6 +114,24 @@ public final class MultiplayerMeteorCheck {
         Meteors.cancel(great);
         Starfall.force(player.getServer(), false);
         check(Meteors.get(great.id()) == null && !Starfall.active(player.getServer()), "the great one called back and the starfall stopped");
+    }
+
+    /** A village's call for help, 40 blocks off: the client carries a radio, so it is sent the live flare. */
+    private static void distress() {
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("simpleradio", "walkie_talkie"));
+        player.getInventory().add(new net.minecraft.world.item.ItemStack(item));
+        distress = com.jayptucker.heroesevolved.radio.EmergencyBand.call(player.serverLevel(), player.blockPosition().offset(40, 0, 0),
+                com.jayptucker.heroesevolved.radio.EmergencyBand.Trouble.OTHER, net.minecraft.network.chat.Component.literal("Check call"), 600);
+        check(!player.hasDisconnected(), "a distress call's live flare reached the client (DistressPayload)");
+    }
+
+    /** It ends all clear: the last flare carries the outcome. */
+    private static void allClear() {
+        com.jayptucker.heroesevolved.radio.EmergencyBand.settle(player.serverLevel(), distress.at(),
+                com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED);
+        com.jayptucker.heroesevolved.radio.EmergencyBand.end(distress);
+        check(distress.outcome() == 1 && !player.hasDisconnected(), "the call ended all clear (its last DistressPayload sent)");
     }
 
     private static void landed() {

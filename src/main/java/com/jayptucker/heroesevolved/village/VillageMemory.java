@@ -222,7 +222,19 @@ public final class VillageMemory extends SavedData {
      */
     public static Village record(ServerLevel level, BlockPos bell, String what, Outcome outcome, ServerPlayer hero,
                                  Collection<ServerPlayer> present, int alive, int total) {
+        return record(level, bell, what, outcome, hero, present, alive, total, false);
+    }
+
+    /**
+     * How every trouble ends (December 2026): the village remembers it, thanks those who ended it by one rule
+     * ({@link VillageThanks}: Mastery and Hero of the Village; {@code masteryPaid} if the trouble paid Mastery its own way),
+     * and its distress flare bursts in the outcome's colour ({@code EmergencyBand.settle}).
+     */
+    public static Village record(ServerLevel level, BlockPos bell, String what, Outcome outcome, ServerPlayer hero,
+                                 Collection<ServerPlayer> present, int alive, int total, boolean masteryPaid) {
         Village v = of(level, Villages.bell(level, bell));
+        VillageThanks.pay(outcome, hero, present, masteryPaid);
+        com.jayptucker.heroesevolved.radio.EmergencyBand.settle(level, v.bell, outcome);
         VillageMemory data = get(level);
         long day = level.getDayTime() / 24000 + 1;
         v.history.add(new Entry(what, day, outcome, alive, total, hero == null ? null : hero.getName().getString(),

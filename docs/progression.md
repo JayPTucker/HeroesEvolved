@@ -45,6 +45,7 @@ Mastery combines active playtime, exploration and real encounters. Existing Mast
 | Boss defeats | At least 120 Mastery before the recent-power bonus, or four times the toughness reward if higher. Gifted bosses also include their rarity reward. The local encounter limit still applies. |
 | Power practice | Hits and stamina spent share a budget of 6 Mastery per active minute. Hits earn one per two fresh damage; healing a captive cannot create fresh damage. Stamina earns half a point per point actually spent. |
 | Rescues and story | Genuine rescues reward Mastery; each first-read story note gives 40. |
+| Village troubles | Ending a village's trouble (a meltdown, a renegade, an overload, a great meteor, a raid, the Company's convoy) pays 120 Mastery to whoever ended it and 60 to everyone else there when the village is saved, half when it was hit, nothing when it fell ([How a call ends](emergency-band.md#how-a-call-ends)). A village remembers one raid a day, so raid farms earn it once. |
 
 Spawner and trial-spawner mobs, spawn eggs, command summons, bred mobs, reinforcements and friendly summons give no combat Mastery. Ordinary mob farms cannot level you indefinitely: their encounter allowance runs out and waiting or relogging does not reset it. Explore and take on new encounters to keep progressing.
 

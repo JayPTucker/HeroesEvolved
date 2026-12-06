@@ -410,7 +410,7 @@ public final class Meteors {
                     + "Its heart fell where it was coming down: Helixite to gather.").withStyle(ChatFormatting.AQUA));
         if (m.bell != null)
             com.jayptucker.heroesevolved.village.VillageMemory.record(m.level, m.bell, "a great meteor",
-                    com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED, credit, watching, m.alive(), m.village.size());
+                    com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED, credit, watching, m.alive(), m.village.size(), true);
     }
 
     /**
@@ -624,7 +624,8 @@ public final class Meteors {
             var outcome = all > 0 && alive == 0 ? com.jayptucker.heroesevolved.village.VillageMemory.Outcome.FALLEN
                     : everyone || clear ? com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED
                     : com.jayptucker.heroesevolved.village.VillageMemory.Outcome.HIT;
-            com.jayptucker.heroesevolved.village.VillageMemory.record(m.level, m.bell, "a great meteor", outcome, m.credit(), watching, alive, all);
+            // Mastery was paid by each striker's share of the rock ({@link #reward}); the village thanks the rest.
+            com.jayptucker.heroesevolved.village.VillageMemory.record(m.level, m.bell, "a great meteor", outcome, m.credit(), watching, alive, all, true);
             if (m.site != null) {
                 if (outcome == com.jayptucker.heroesevolved.village.VillageMemory.Outcome.FALLEN) com.jayptucker.heroesevolved.village.Rebuild.drop(m.level, m.site);
                 else com.jayptucker.heroesevolved.village.Rebuild.begin(m.level, m.site);
@@ -643,7 +644,6 @@ public final class Meteors {
         String head = clear ? "It came down clear of the village. " : m.mass() < 0.5F ? "What was left of it came down on the village. " : "It came down on the village. ";
         for (ServerPlayer p : watching) {
             if (p.isRemoved()) continue;
-            if (everyone && p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 20, 0, false, false, true));
             if (told.contains(p)) p.sendSystemMessage(Component.literal(head + (all == 0 ? "" : everyone ? "All " + all + " of the village lived." : alive + " of " + all + " of the village lived."))
                     .withStyle(everyone ? ChatFormatting.GREEN : ChatFormatting.GOLD));
         }

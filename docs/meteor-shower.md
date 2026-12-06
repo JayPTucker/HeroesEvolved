@@ -172,7 +172,9 @@ anyone can carry the villagers out. The Guide's *Following leads* page says the 
 - **What stopping it pays.** Everyone who struck a great meteor earns Mastery by their share of the rock: 120 (a boss's
   reward) for a quarter of it or more, less for less, at least 1. If it lands anyway they earn half. A falling star
   struck down rains its 3 shards where it was going and teaches whoever broke it 6 Mastery. Only players with an
-  awakened power earn it.
+  awakened power earn it. Its village then thanks everyone there with Hero of the Village, by how it came through, as
+  for any trouble ([How a call ends](emergency-band.md#how-a-call-ends)); a great meteor broken in the sky counts as the
+  village saved by whoever broke it.
 - **Striking it fills your Super**, as striking a boss does, so an Offense fighter can bring their Super to it.
 - **Anyone** can carry the village out of the ring (sneak + use). Telepathy, Regeneration, Superspeed, Vibe and the
   rest get people out; that is their answer.

@@ -1,0 +1,27 @@
+// The client photographs how a village's distress flare ends with uitest/AllClearPreview: three villages calling at dusk,
+// then saved (green, three bursts), hit (amber, one) and fallen (sinking to ash), from far off and up close, into
+// build/all-clear-preview/screenshots/. Never bundled.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('allClearPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/all-clear-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.allclear', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('allClearPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

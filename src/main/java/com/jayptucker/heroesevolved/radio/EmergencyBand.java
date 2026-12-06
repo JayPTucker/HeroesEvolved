@@ -72,6 +72,13 @@ public final class EmergencyBand {
         final Set<UUID> told = new HashSet<>();
         /** The village calling, by name (village/VillageMemory), or null where there is no village. */
         final String place;
+        /**
+         * How it ended, for its last flare: 0 not known (it just goes out), else {@code VillageMemory.Outcome} ordinal + 1
+         * (saved: an all-clear burst; hit: an amber one; fallen: the column goes dark). See {@link #settle}.
+         */
+        int outcome;
+        /** When it went off the air, while its last flare waits for an outcome ({@link #SETTLE_TICKS}). */
+        long ended;
         Call(UUID id, ServerLevel level, BlockPos at, Trouble trouble, Component words, long until, Object transmitter) {
             this.id = id; this.level = level; this.at = at; this.trouble = trouble; this.words = words; this.until = until;
             this.transmitter = transmitter;
@@ -82,11 +89,20 @@ public final class EmergencyBand {
         public UUID id() { return id; }
         public BlockPos at() { return at; }
         public Trouble trouble() { return trouble; }
+        /** How it ended (0 not known; else {@code VillageMemory.Outcome} ordinal + 1). */
+        public int outcome() { return outcome; }
         /** Changes what the caller is saying (the countdown, say). */
         public void say(Component words) { this.words = words; }
     }
 
     private static final List<Call> CALLS = new ArrayList<>();
+    /** Calls off the air whose last flare waits a moment for how it ended. */
+    private static final List<Call> SETTLING = new ArrayList<>();
+    /**
+     * How long a call's last flare waits, after it goes off the air, for its village to say how it ended: the trouble
+     * ends its call and records its outcome in the same tick, but in either order.
+     */
+    public static final int SETTLE_TICKS = 40;
 
     private EmergencyBand() {}
 
@@ -108,11 +124,30 @@ public final class EmergencyBand {
         return call;
     }
 
-    /** Ends a call now. */
+    /** Ends a call now. Its flare goes out with how it ended, if its village has said ({@link #settle}). */
     public static void end(Call call) {
         if (!CALLS.remove(call)) return;
         RadioLink.close(FREQUENCY, call.id);
-        flare(call, false);
+        if (call.outcome != 0) { flare(call, false); return; }
+        call.ended = call.level.getGameTime();
+        SETTLING.add(call);
+    }
+
+    /**
+     * The trouble at the village round {@code at} is over, and it ended so ({@code VillageMemory.record} calls this): its
+     * call's last flare bursts green for all clear, amber if some were lost, or goes dark if the village fell, for
+     * everyone who could see it. A call still on the air keeps the outcome until it ends.
+     */
+    public static void settle(ServerLevel level, BlockPos at, com.jayptucker.heroesevolved.village.VillageMemory.Outcome outcome) {
+        long r = com.jayptucker.heroesevolved.village.Villages.RADIUS;
+        for (Call c : CALLS) if (c.level == level && c.at.distSqr(at) <= r * r) { c.outcome = outcome.ordinal() + 1; return; }
+        for (Call c : List.copyOf(SETTLING)) {
+            if (c.level != level || c.at.distSqr(at) > r * r) continue;
+            c.outcome = outcome.ordinal() + 1;
+            SETTLING.remove(c);
+            flare(c, false);
+            return;
+        }
     }
 
     public static boolean live(Call call) { return CALLS.contains(call); }
@@ -141,6 +176,9 @@ public final class EmergencyBand {
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) { tick(event.getServer()); }
 
     static void tick(MinecraftServer server) {
+        // Nobody said how it ended: the flare just goes out.
+        for (Call c : List.copyOf(SETTLING))
+            if (c.level.getServer() != server || c.level.getGameTime() - c.ended >= SETTLE_TICKS) { SETTLING.remove(c); flare(c, false); }
         for (Call c : List.copyOf(CALLS)) {
             long now = c.level.getGameTime();
             if (now >= c.until || c.level.getServer() != server) { end(c); continue; }
@@ -316,8 +354,16 @@ public final class EmergencyBand {
 
     /** The flare over the call, for everyone in reach with a radio (and its end for everyone in the world). */
     private static void flare(Call c, boolean live) {
-        DistressPayload payload = new DistressPayload(c.id, Vec3.atBottomCenterOf(c.at), c.trouble.ordinal(), live);
-        for (ServerPlayer p : live ? inRange(c) : c.level.players()) PacketDistributor.sendToPlayer(p, payload);
+        Vec3 at = Vec3.atBottomCenterOf(c.at);
+        if (live) {
+            DistressPayload payload = new DistressPayload(c.id, at, c.trouble.ordinal(), true, 0);
+            for (ServerPlayer p : inRange(c)) PacketDistributor.sendToPlayer(p, payload);
+            return;
+        }
+        // Its last flare: how it ended, for those who could see it; everyone else just forgets it.
+        List<ServerPlayer> saw = c.outcome == 0 ? List.of() : inRange(c);
+        for (ServerPlayer p : c.level.players())
+            PacketDistributor.sendToPlayer(p, new DistressPayload(c.id, at, c.trouble.ordinal(), false, saw.contains(p) ? c.outcome : 0));
     }
 
     /** A compass point for a direction on the ground. */
@@ -342,5 +388,6 @@ public final class EmergencyBand {
 
     @SubscribeEvent public static void stop(ServerStoppingEvent event) {
         for (Call c : List.copyOf(CALLS)) end(c);
+        SETTLING.clear();
     }
 }

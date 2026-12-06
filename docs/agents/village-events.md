@@ -37,8 +37,8 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
     with no radio still read about the trouble in chat. A start line goes to `EmergencyBand.withRadio(watchers)`;
     everything after it (progress over the hotbar, how it ended, the meteor's `teach`) to
     `EmergencyBand.sawOrHeard(watchers, where...)`: a radio, or within `SIGHT` (48) of any place it is happening, so
-    whoever is there fighting it still hears how it went. Rewards (Hero of the Village, rescue mastery, memory) still go
-    to every watcher. A new event's lines go through the same two. Test: `aVillagesTroubleIsOnlyNewsInChatOnARadio`.
+    whoever is there fighting it still hears how it went. Rewards (Hero of the Village, Mastery, memory) still go to
+    every watcher, through `VillageMemory.record` (below). A new event's lines go through the same two. Test: `aVillagesTroubleIsOnlyNewsInChatOnARadio`.
 - **One class touches the other mod.** Simple Radio has no published API, so only `radio/RadioLink` imports it.
   - A call is a `Transmitter` on a frequency, added with `frequencies().getOrCreate("101.10", FREQUENCY)`; it takes
     48 kHz mono `short[]` audio through `push`.
@@ -354,8 +354,31 @@ What villages remember (`village/VillageMemory`), ground that heals (`village/Sc
 [lasting-consequences.md](../lasting-consequences.md).
 
 - **Every event ends in one call.** `VillageMemory.record(level, bell, what, outcome, hero, present, alive, total)` is how a
-  meltdown, a siege, an overload and a great meteor tell their village how it went; gratitude, memorials, busts and ruins
-  all follow from it. A new village event adds one call at its ending, never its own memory.
+  meltdown, a siege, an overload, a great meteor, a raid and the Company's convoy tell their village how it went;
+  gratitude, memorials, busts and ruins all follow from it. A new village event adds one call at its ending, never its
+  own memory.
+- **One rule for the thanks** (December 2026, Trello card 208: "make sure they're balanced"). Each event used to pay
+  something of its own: Hero of the Village for 40 minutes, 20 or nothing; Mastery for a renegade (`awardRescue` per life)
+  and a meteor only; nothing for a freed convoy. `village/VillageThanks.pay`, called from `record`, now pays every
+  trouble the same way by `share(outcome, ended)` (saved and ended 1, saved alone or hit and ended 0.5, hit alone 0.25,
+  fallen 0): `HERO_MASTERY` 120 and `PRESENT_MASTERY` 60 times the share, Hero of the Village 40 minutes for a full share
+  (II for whoever ended it) and 20 for a half. **Never grant Hero of the Village or Mastery in an event's own ending**; an
+  event that pays Mastery its own way (a great meteor, by each striker's share) passes `masteryPaid` to the nine-argument
+  `record`. Tests: `village/AftermathGameTests`.
+- **The flare says how it ended** (December 2026). `record` calls `EmergencyBand.settle(level, bell, outcome)`, which sets
+  the outcome on that village's call (within `Villages.RADIUS`), live or just ended: events end their call before or
+  after recording it, so `EmergencyBand.end` holds an outcome-less call in `SETTLING` for `SETTLE_TICKS` (40) before
+  letting it go quietly. The last `DistressPayload` carries the outcome (Outcome ordinal + 1) only to players in range
+  with a radio; `client/ClientDistress` keeps an ending flare `ENDING` (140) ticks and `VillageArt.ending` draws it:
+  green with three bursting shells, amber with one, or the column sinking to ash (dark puffs in the SOFT pass, which is
+  ordinary blending, so they read as smoke). Photographed by `uitest/AllClearPreview`
+  (`tools/all-clear-preview.init.gradle`).
+- **Vanilla raids are remembered too, once a day.** A raid ended silently before: no memory, no outcome. `GiftedRaids`
+  keeps the raid's bell, its starting villager count and a kills map (`LivingDeathEvent` on a `Raider` with a current
+  raid, credited to the killing `ServerPlayer`); when `isVictory()` or `isLoss()` it calls `GiftedRaids.remember` before
+  ending its call, so the flare bursts. The top killer is the hero; a stopped raid (peaceful, no village, the server
+  closing) is not remembered. `GiftedRaids.fresh` lets a village remember one raid per `REMEMBER_EVERY` (a day): raid
+  farms bring one every minute or two, and each would otherwise pay Mastery, a memorial and Company attention.
 - **Use vanilla's gossip for reputation.** `GossipType.MAJOR_POSITIVE` (lasting, not shared) for whoever ended it and
   `MINOR_POSITIVE` (spreads between villagers) for the others give real trade discounts and golem friendliness, the same
   way curing a zombie villager does, with no trade code of our own.

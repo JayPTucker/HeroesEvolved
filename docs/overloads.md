@@ -65,7 +65,8 @@ While someone calms them, a thread of warm light runs from each helper to them, 
 storm visibly weakens. It can still be done in the break's three seconds of warning.
 
 **Calmed:** the storm dies away over a few seconds. They keep their gift, under control now, and guard their village
-with it (a guardian, as in [Gifted mobs](gifted-mobs.md)). Everyone near gets Hero of the Village for 40 minutes.
+with it (a guardian, as in [Gifted mobs](gifted-mobs.md)). The village thanks whoever calmed them most, and everyone near
+too ([How a call ends](emergency-band.md#how-a-call-ends)), and its flare bursts all clear.
 
 ## If nobody gets there: the storm breaks
 

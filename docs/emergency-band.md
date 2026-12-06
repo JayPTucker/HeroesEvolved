@@ -74,6 +74,42 @@ the bell, `village/VillageTickets`), so it is still in trouble when help arrives
   several minutes;
 - a raid lasts as long as raids do.
 
+## How a call ends
+
+Every trouble ends one of three ways, and the village remembers which ([Lasting consequences](lasting-consequences.md)):
+**saved** (it came through), **hit** (it came through, but not whole) or **fallen** (nobody was left).
+
+**The sky says how.** The moment it is over, its flare ends in the outcome's colour for everyone who could see it:
+
+- **All clear** (saved): the column turns green and three green-white shells go up one after another, each bursting
+  into a wide ring.
+- **Some lost** (hit): the column turns amber, and one shell goes up.
+- **Fallen:** no shells. The column sinks into the village from the top and goes to ash, with smoke rising where it
+  stood.
+
+Then it fades, over about seven seconds. A call that runs out without an ending (the renegade's fifteen minutes of
+calls, say) simply goes out. Whoever is there or has a radio also gets a line in chat saying how it went.
+
+**The village's thanks** are the same for every kind of trouble. Whoever ended it (stopped the meltdown, killed the
+renegade, calmed the storm, broke or pushed the meteor, freed the Company's prisoner, killed the most raiders) gets a
+full share; everyone else who was there gets a share too:
+
+| How it ended | Whoever ended it | Everyone else there |
+| --- | --- | --- |
+| Saved, and someone ended it | 120 Mastery, Hero of the Village II for 40 minutes | 60 Mastery, Hero of the Village I for 40 minutes |
+| Saved on its own (everyone got out) | | 30 Mastery, Hero of the Village I for 20 minutes |
+| Hit, but someone ended it | 60 Mastery, Hero of the Village I for 20 minutes | 30 Mastery, Hero of the Village I for 20 minutes |
+| Hit, and nobody ended it | | 15 Mastery |
+| Fallen | nothing | nothing |
+
+Mastery goes only to players with an awakened power. A great meteor pays its Mastery by each striker's share of the rock
+instead ([Starfall](meteor-shower.md)); its village still gives Hero of the Village.
+
+**Raids are remembered too.** When a raid ends, its village remembers it like any other trouble: won, it was saved
+(the chat line says how many were lost); lost, it was hit; with nobody left, it has fallen (and lies in ruins). Whoever
+killed the most raiders ended it. A village remembers one raid a day: a raid farm's next raids only say how they
+ended, and earn nothing more than vanilla's own Hero of the Village.
+
 ## Where they happen
 
 Not only beside a player. Village incidents ([`VillageIncidents`](../src/main/java/com/jayptucker/heroesevolved/village/VillageIncidents.java))
@@ -147,14 +183,15 @@ If he dies anyway (by `/kill`, for instance), he goes off at once.
 
 **The end.**
 
-- **Stopped:** everyone nearby gets Hero of the Village for 40 minutes, and he is an ordinary villager again.
+- **Stopped:** he is an ordinary villager again, and the village thanks whoever stopped him and everyone near
+  ([How a call ends](#how-a-call-ends)).
 - **He goes off:** a nuclear blast where he stands, exactly the size of a radioactive player's Critical Mass (radius 24,
   not the awakening's 48): the flash and white-out, the boom heard far off, the ground shaking for 300 blocks, the
   mushroom cloud, and far-off players see the sky flash. **The crater is carved in one go**, the moment the shock wave
   reaches its edge, not layer by layer, and it is **twice the blast's reach: radius 48**, about 235,000 blocks of solid
   ground (measured at 136 ms, one tick). The safe point, 76 blocks off, stays outside it. He burns away in it. It breaks blocks only if `mobGriefing` is on. Players are
   told how many of his village got out (anyone of his village not seen dying, including those carried off into chunks
-  that have since unloaded); if all of them did, they get Hero of the Village for 20 minutes.
+  that have since unloaded). If all of them did, the village was saved on its own; if not, it was hit.
 
 A meltdown is stored in the villager's own data, so it carries on through a server restart or an unloaded chunk. After
 a restart its village isn't held loaded again until a player goes there, and its call resumes then.

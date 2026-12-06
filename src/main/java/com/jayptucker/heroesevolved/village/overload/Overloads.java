@@ -425,8 +425,7 @@ public final class Overloads {
             remember(o, watching, null);
             return;
         }
-        for (ServerPlayer p : watching)
-            if (p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * 40, 0, false, false, true));
+        // Hero of the Village and Mastery come with the village's thanks (remember, VillageThanks).
         tally(o, watching, false);
         remember(o, watching, o.calmer);
         Renegades.guard(v, o.storm.power);

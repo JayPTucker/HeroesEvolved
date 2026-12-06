@@ -24,9 +24,15 @@ These count:
 | A renegade's siege | the renegade dies with anyone left | the renegade takes everyone |
 | An overload | they are calmed, or the storm breaks and everyone lives | nobody of the village is left |
 | A great meteor | it is pushed clear or broken up, or lands with everyone out | nobody of the village is left |
+| A raid | the raid is won (one raid a day is remembered) | the raid is lost with nobody left |
+| The Company taking someone | the prisoner is freed | (never: the convoy getting away leaves it hit) |
+
+Anything else is **hit**: it came through, but not whole.
 
 **Who it thanks:** the one who ended it (stopped the meltdown, killed the renegade, calmed the overload, pushed or broke
-the meteor) most, and everyone else who was there (within 160 blocks) too.
+the meteor, killed the most raiders, freed the prisoner) most, and everyone else who was there (within 160 blocks) too.
+Besides what follows, every trouble pays the same Mastery and Hero of the Village by how it ended, and its distress flare
+ends all clear, amber or in ash ([How a call ends](emergency-band.md#how-a-call-ends)).
 
 ## Gratitude
 

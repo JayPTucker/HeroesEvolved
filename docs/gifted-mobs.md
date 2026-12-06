@@ -55,8 +55,8 @@ produce a guardian leave the village at peace.
 - **Only players can really hurt it.** A golem, a wolf pack, a lava pit or a fall chips at most 3 health a blow, so the
   village's own golem can't end it before help comes. A player's blows, shots and pets land in full.
 - **It stays near home.** With no one to fight it walks back to the bell, and out of a fight it heals.
-- **The end.** Kill it and whoever is left is saved: everyone near gets Hero of the Village (stronger if half or more
-  lived) and Mastery for each life saved. If nobody is left, the village has fallen and the renegade stays there,
+- **The end.** Kill it and whoever is left is saved: the village thanks whoever killed it and everyone near (Mastery and
+  Hero of the Village; see [How a call ends](emergency-band.md#how-a-call-ends)), and its flare bursts all clear. If nobody is left, the village has fallen and the renegade stays there,
   waiting. After fifteen minutes the calls stop either way.
 
 The siege is saved on the renegade, so it carries on through a restart or an unloaded chunk.
