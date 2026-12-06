@@ -72,7 +72,7 @@ Quake Blast beam and the Vibration Shell all do this:
 
 ## Fighting style: Pressure Palm
 
-With an empty hand you fight in the Pressure Palm style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#pressure-palm-quake)): open palms that drive pressure rings (harder with Strain), a Double Palm shove, a Ground Punch that cracks a small fault, an air kick-off and a recoil leap, and Rebound, which sends an evaded blow straight back. A palm on someone frozen solid shatters them for double.
+With no weapon or tool in hand you fight in the Pressure Palm style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#pressure-palm-quake)): open palms that drive pressure rings (harder with Strain), a Double Palm shove, a Ground Punch that cracks a small fault, an air kick-off and a recoil leap, and Rebound, which sends an evaded blow straight back. A palm on someone frozen solid shatters them for double.
 
 ## Skill tree
 

@@ -11,8 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * An ability key (1 to 8) or the ability wheel pressed or let go. A key sends its index; the wheel
- * sends key 0 and the action key it chose. The server decides what that key or action actually is.
+ * An ability key (1 to 8) or the Super key (9, {@code Loadout.SUPER}) pressed or let go, or an action cast by its action
+ * key from an input of its own (key 0, as Flame Flight's double jump does). The server decides what that key or action
+ * actually is.
  */
 public record ActionInputPayload(int key, String actionKey, boolean down, boolean overexert) implements CustomPacketPayload {
     public static final Type<ActionInputPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "action_input"));
@@ -24,7 +25,7 @@ public record ActionInputPayload(int key, String actionKey, boolean down, boolea
 
     public static void handle(ActionInputPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || payload.key < 0 || payload.key > 8) return;
+            if (!(context.player() instanceof ServerPlayer player) || payload.key < 0 || payload.key > com.jayptucker.heroesevolved.skills.Loadout.SUPER) return;
             com.jayptucker.heroesevolved.telepathy.PossessionService.action(player, payload);
         });
     }

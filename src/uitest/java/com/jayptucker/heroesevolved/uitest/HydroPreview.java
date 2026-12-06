@@ -194,7 +194,8 @@ public final class HydroPreview {
         if (age == 110) {
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
-            ResourceLocation power = hydro() ? ModAbilities.HYDROKINESIS_ID : styles() ? STYLE_POWERS[0] : ModAbilities.ELECTROKINESIS_ID;
+            ResourceLocation power = hydro() ? ModAbilities.HYDROKINESIS_ID
+                    : styles() ? (STYLE_POWERS.length > 0 ? STYLE_POWERS[0] : INPUT_POWERS[0]) : ModAbilities.ELECTROKINESIS_ID;
             server(mc, p -> {
                 CryoChamberService.release(p);
                 p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power).unlock(power));
@@ -211,6 +212,7 @@ public final class HydroPreview {
         if (age % 20 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
 
         if (hydro()) hydroScript(mc, age - 40);
+        else if (styles() && !held().isBlank()) heldScript(mc, age - 40);
         else if (styles() && input()) inputScript(mc, age - 40);
         else if (styles()) stylesScript(mc, age - 40);
         else lightningScript(mc, age - 40);
@@ -578,6 +580,71 @@ public final class HydroPreview {
                 if (!ok) inputFailures++;
                 log("INPUT " + name + " dodge back " + (ok ? "PASS" : "FAIL") + " (moved z " + String.format("%.2f", moved) + ")");
             });
+            default -> { }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Fists up with something in hand (flag heroes.preview.fighting.held: an item id, e.g. torch)
+    // ------------------------------------------------------------------
+
+    private static String held() { return System.getProperty("heroes.preview.fighting.held", ""); }
+
+    private static void check(String what, boolean ok) {
+        if (!ok) inputFailures++;
+        log("INPUT held " + what + " " + (ok ? "PASS" : "FAIL"));
+    }
+
+    /**
+     * Real clicks with an item in hand: it is seen before the first strike, gone from the hand through the combo (in
+     * third person and first), and back once the fists come down. The first power of -Ponly fights (Pyrokinesis by default).
+     */
+    private static void heldScript(Minecraft mc, int age) {
+        if (age < 130) return;
+        int t = age - 130;
+        ResourceLocation power = INPUT_POWERS[0];
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse(held()));
+        var attack = mc.options.keyAttack;
+        switch (t) {
+            case 0 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> {
+                    p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power).unlock(power));
+                    p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+                    PlayerProgressionService.setLevel(p, 5);
+                    com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
+                    reset(p, 200, 0);
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(item));
+                    actor(p, 0, 3);
+                    look(p);
+                });
+                side(3.2, 1.6, 1.4, 0, 1.2, 1.4);
+            }
+            case 10 -> server(mc, p -> inputHealth = ACTORS.getFirst().getHealth());
+            case 12 -> capture = "held-01-before.png";
+            case 16, 24, 32, 52, 60 -> net.minecraft.client.KeyMapping.click(attack.getKey());
+            case 18 -> capture = "held-02-strike.png";
+            case 20 -> check("fists up on the client", com.jayptucker.heroesevolved.network.ClientFists.up(mc.player.getId()));
+            case 29 -> capture = "held-03-between.png";
+            case 34 -> capture = "held-04-third.png";
+            case 44 -> server(mc, p -> {
+                float health = ACTORS.getFirst().getHealth();
+                check("strikes with " + held() + " (" + inputHealth + " -> " + health + ")", health < inputHealth);
+                check("still holding " + held(), p.getMainHandItem().is(item));
+            });
+            case 48 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); TempestCamera.fix(null, null); server(mc, HydroPreview::look); }
+            case 54 -> capture = "held-05-first-person-strike.png";
+            case 66 -> capture = "held-06-first-person-between.png";
+            case 110 -> {
+                check("fists down after the hold", !com.jayptucker.heroesevolved.network.ClientFists.up(mc.player.getId()));
+                capture = "held-07-first-person-after.png";
+            }
+            case 112 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); side(3.2, 1.6, 1.4, 0, 1.2, 1.4); }
+            case 118 -> capture = "held-08-third-after.png";
+            case 124 -> {
+                log("INPUT_RESULT " + (inputFailures == 0 ? "ALL PASS" : inputFailures + " FAILED"));
+                PreviewQuiet.quit();
+            }
             default -> { }
         }
     }

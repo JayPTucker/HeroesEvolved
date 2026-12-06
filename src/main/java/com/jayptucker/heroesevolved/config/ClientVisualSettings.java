@@ -37,8 +37,8 @@ public final class ClientVisualSettings {
                 .define("reduceFlashing", false);
         SEVERED_LIMBS = b.comment("Show Regeneration's severed limbs growing back from the bone. Off: the limb fades out and back in.")
                 .define("showSeveredLimbs", true);
-        STYLE_STRIKES = b.comment("Fighting styles (Pyrokinesis, Electrokinesis, Hydrokinesis): left-click with an empty hand to",
-                        "strike with your power (fire, lightning or water) instead of punching.")
+        STYLE_STRIKES = b.comment("Fighting styles (Pyrokinesis, Electrokinesis, Hydrokinesis): left-click with no weapon or tool in",
+                        "hand to strike with your power (fire, lightning or water) instead of punching.")
                 .define("fightingStyleStrikes", true);
         STYLE_DODGES = b.comment("Fighting styles: triple-tap left, right or back to dodge (a jet of flame, a flash of lightning,",
                         "a slide on water).")

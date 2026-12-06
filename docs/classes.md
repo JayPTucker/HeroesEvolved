@@ -1,32 +1,51 @@
 # Classes: Offense, Defense and Support
 
-Every power can be played three ways. On the **Class** page of the hero menu (press **P**, or click **Skills** in your inventory, then **CLASS**) you choose one class for your power:
+Every power can be played three ways. On the **Build** page of the hero menu (press **P**, or click **Skills** in your inventory, then **BUILD**) the square eclipse on the left has a lit corner for each class: **Offense** top right, **Defense** bottom right, **Support** bottom left. Click one to read it, then **CHOOSE**:
 
-| Class | Perk (always on) |
-| --- | --- |
-| **Offense** | Your attacks deal 10% more damage. |
-| **Defense** | You take 12% less damage. |
-| **Support** | Friends within 12 blocks regenerate, and so do you while one is near. |
+| Class | Perk (always on) | Its Super meter fills when you... |
+| --- | --- | --- |
+| **Offense** | Your attacks deal 10% more damage. | deal damage to foes |
+| **Defense** | You take 12% less damage. | take or block blows from foes |
+| **Support** | Friends within 12 blocks regenerate, and so do you while one is near. | heal friends who are hurt, or stand near friends while foes strike them |
 
-Each class also gives you its **Ultimate**, the biggest thing your power can do. A class costs **3 skill points** and opens at **Level 6**. You keep one class at a time. Choosing another class gives the old one's points back, needs ten seconds out of combat, and puts the new Ultimate on whatever key the old one was on. **RESPEC** clears your class along with everything else.
+A class is **free** and opens as soon as your power wakes, and you **must choose one before you can learn any skill**: until then every skill reads **CLASS FIRST**. Its perk works at once; its **Super** opens at **Level 6**. You keep one class at a time; switching to another needs ten seconds out of combat. **RESPEC** gives back your skill points and keeps your class.
 
-Ultimates appear on the **Loadout** page. Assign them to any of your eight keys or a favorite position on the ability wheel. A new class fills an unused wheel position if one is available. "Friends" means you, your own pets, and players on your team (or, with PvP off, any player). Ultimates never break or place blocks.
+"Friends" means you, your own pets, and players on your team (or, with PvP off, any player). Supers never break or place blocks.
 
-## Ultimates
+## Your Super
 
-An Ultimate is rare: it costs a lot of stamina and waits a long time before you can use it again.
+Each class gives you its **Super** (also called its Ultimate), the biggest thing your power can do: bigger than any skill, and bigger than your power's Signature. A Super costs **no stamina** and has **no cooldown**. Instead it has a **meter**:
 
-| Kind | Stamina | Waits | What it does |
+- The meter is the small square eclipse after your ability keys, with the **Super key** (**Y** by default) over it. Its rim lights up around the square as the meter fills, starting from your class's corner. The number in the middle is how full it is.
+- Your class decides how it fills (the table above). Every class also fills slowly on its own, about once every four minutes. Only real foes count: hitting an ally, a training dummy or a creature that is no threat gives nothing, and a foe can only give you as much as its own health.
+- When the rim is lit all the way round, the eclipse flares in your class's colour and the Super's picture shows in its face. Press the **Super key** to cast it. Casting empties the meter; nothing fills it while the Super plays.
+- The meter is kept when you die, log out, or switch class.
+- Your Super never goes on keys 1 to 8; Loadout lists it with its key and its meter.
+- Before Level 6 the meter stays empty and the HUD shows no eclipse; the Build page reads "Super opens at Level 6", and pressing the Super key says so.
+
+Your Super grows with your power:
+
+| Rank | From | Offense and Support | Defense |
 | --- | --- | --- | --- |
-| **Offense** | 58 | 2½ minutes | Takes the foe in front of you (within 8 to 14 blocks, depending on the power) and plays out a short scene on it: the foe is held the whole time and can't hurt you, the screen narrows to a letterbox and the camera follows the action. The camera never goes into walls: where a shot has no room it pulls in toward the action, and where there is no clear spot at all you see the ordinary view behind you for that moment. It lands 20 to 25 damage on that foe, and a splash on anyone near the finish. |
-| **Defense** | 50 | 2 minutes | Opens with a short hero shot, then lasts 10 to 15 seconds while you fight on: a shell, a stance or a trick that turns aside shots and blows, or keeps you alive. |
-| **Support** | 52 | 2¼ minutes | Opens with a short hero shot, then lasts up to 15 seconds for everyone near you: healing, shelter, speed or strength. |
+| **I** | Level 6 | as listed below | as listed below |
+| **II** | Level 12 | 20% stronger (damage, healing, shields) | you take 10% less while it plays |
+| **III** | Level 20 (Evolved) | 40% stronger | you take 20% less while it plays |
 
-An Offense Ultimate needs a foe in front of you, in sight; with nobody there, it is refused and costs nothing. Nothing else can be cast while an Ultimate plays. Dying, logging out, changing dimension or having your power dampened ends it at once: a held foe is let go and gets its mind back, and you are never left inside a wall.
+What each kind does:
+
+| Kind | What it does |
+| --- | --- |
+| **Offense** | Takes the foe in front of you (within 8 to 14 blocks, depending on the power) and plays out a short scene on it: the foe is held the whole time and can't hurt you, the screen narrows to a letterbox and the camera follows the action. The camera never goes into walls: where a shot has no room it pulls in toward the action, and where there is no clear spot at all you see the ordinary view behind you for that moment. It lands 20 to 25 damage on that foe at Rank I, and a splash on anyone near the finish. |
+| **Defense** | Opens with a short hero shot, then lasts 10 to 15 seconds while you fight on: a shell, a stance or a trick that turns aside shots and blows, or keeps you alive. |
+| **Support** | Opens with a short hero shot, then lasts up to 15 seconds for everyone near you: healing, shelter, speed or strength. |
+
+An Offense Super needs a foe in front of you, in sight; with nobody there, it is refused and your meter stays full. Nothing else can be cast while a Super plays. Dying, logging out, changing dimension or having your power dampened ends it at once: a held foe is let go and gets its mind back, and you are never left inside a wall.
 
 You can turn the cinematic camera off under **Settings** in the hero menu (**Ultimate camera: Your own eyes**); the scene still plays, seen from your own eyes. The same setting covers Superspeed's awakening, which is filmed the way its Rescue Run is ([power-intros.md](power-intros.md#rescues)).
 
-## Every Ultimate
+## Every Super
+
+The damage below is Rank I.
 
 | Power | Offense | Defense | Support |
 | --- | --- | --- | --- |

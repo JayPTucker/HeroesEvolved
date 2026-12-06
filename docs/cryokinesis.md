@@ -143,7 +143,7 @@ collapse spends what has been built.
 
 ## Fighting style: Ice Skater
 
-With an empty hand you fight in the Ice Skater style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#ice-skater-cryokinesis)): chilling frost jabs (a Soaked foe freezes at once), an ice-spike uppercut, a frost ring, skates that leave lingering strips of ice, a spinning back glide, and Cold Snap, which freezes whoever you evaded as both your hands close on them. You move like a skater: a slow turn away, one long line through, then perfectly still on the last shape. Your awakening hunches you round the cold, shivering, until it throws you open.
+With no weapon or tool in hand you fight in the Ice Skater style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#ice-skater-cryokinesis)): chilling frost jabs (a Soaked foe freezes at once), an ice-spike uppercut, a frost ring, skates that leave lingering strips of ice, a spinning back glide, and Cold Snap, which freezes whoever you evaded as both your hands close on them. You move like a skater: a slow turn away, one long line through, then perfectly still on the last shape. Your awakening hunches you round the cold, shivering, until it throws you open.
 
 ## Three skill branches
 
@@ -158,7 +158,7 @@ old blanket cost, damage or cooldown bonuses.
 
 ### Six active sub-abilities
 
-These are separate learned actions on the wheel and can be bound to any ability key. Their
+These are separate learned actions and can be bound to any ability key. Their
 existing purchase IDs remain compatible with saved characters.
 
 - **Crystal Lance:** Forge a faceted spear for 0.6 seconds, adjusting aim during the wind-up.

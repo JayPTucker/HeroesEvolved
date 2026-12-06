@@ -18,16 +18,15 @@ import org.lwjgl.glfw.GLFW;
 )
 public final class ModKeyMappings {
     /**
-     * Where our keys count: in the world, and in our own hold-to-open wheels, whose screens watch the key that opened
-     * them. Never in any other screen, so NeoForge never hands R (the wheel) or O (admin) to us while JEI's R (show
-     * recipe) or Ctrl+O (hide the list), or another mod's menu key, is in use. The Controls screen still marks two
+     * Where our keys count: in the world, and in Mimicry's hold-to-open memory wheel, whose screen watches the key that
+     * opened it. Never in any other screen, so NeoForge never hands O (admin) to us while JEI's Ctrl+O (hide the list),
+     * or another mod's menu key, is in use. The Controls screen still marks two
      * bindings on one key red whatever their contexts; that is only a warning.
      */
     public static final IKeyConflictContext PLAY = new IKeyConflictContext() {
         @Override public boolean isActive() {
             var screen = net.minecraft.client.Minecraft.getInstance().screen;
-            return screen == null || screen instanceof com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen
-                    || screen instanceof com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen;
+            return screen == null || screen instanceof com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen;
         }
 
         @Override public boolean conflicts(IKeyConflictContext other) {
@@ -90,14 +89,6 @@ public final class ModKeyMappings {
     public static final KeyMapping ABILITY_7 = unbound("key.heroesevolved.ability_7");
     public static final KeyMapping ABILITY_8 = unbound("key.heroesevolved.ability_8");
 
-    /** Hold to open the ability wheel; tap to recast the last ability. R is unbound in vanilla. */
-    public static final KeyMapping ABILITY_WHEEL = new KeyMapping(
-            "key.heroesevolved.ability_wheel",
-            PLAY,
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_R,
-            "key.categories.heroesevolved"
-    );
 
     /**
      * Empathic Mimicry's memory wheel: hold to choose which remembered power answers; tap to step to the next.
@@ -147,10 +138,22 @@ public final class ModKeyMappings {
             "key.categories.heroesevolved"
     );
 
+    /**
+     * The Super: the chosen class's Ultimate, cast when its meter is full. Y is free in vanilla and sits beside the
+     * ability keys G, H and V.
+     */
+    public static final KeyMapping SUPER = new KeyMapping(
+            "key.heroesevolved.super",
+            PLAY,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_Y,
+            "key.categories.heroesevolved"
+    );
+
     /** Every key we register, for the clash check ({@link KeyConflicts}). */
     public static KeyMapping[] all() {
         return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
-                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, ABILITY_WHEEL, MEMORY_WHEEL, FINISHER};
+                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, FINISHER, SUPER};
     }
 
     private ModKeyMappings() {
@@ -174,8 +177,8 @@ public final class ModKeyMappings {
         event.register(ABILITY_6);
         event.register(ABILITY_7);
         event.register(ABILITY_8);
-        event.register(ABILITY_WHEEL);
         event.register(MEMORY_WHEEL);
         event.register(FINISHER);
+        event.register(SUPER);
     }
 }

@@ -17,7 +17,7 @@ public final class ModPayloads {
     public static void registerPayloadHandlers(
         RegisterPayloadHandlersEvent event
     ) {
-        event.registrar("163")
+        event.registrar("166")
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
             .playToClient(FutureLookPayload.TYPE, FutureLookPayload.STREAM_CODEC, FutureLookPayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
@@ -55,6 +55,7 @@ public final class ModPayloads {
             .playToClient(PyroStatePayload.TYPE, PyroStatePayload.STREAM_CODEC, PyroStatePayload::handle)
             .playToServer(PyroFlightInputPayload.TYPE, PyroFlightInputPayload.STREAM_CODEC, PyroFlightInputPayload::handle)
             .playToServer(FightingStylePayload.TYPE, FightingStylePayload.STREAM_CODEC, FightingStylePayload::handle)
+            .playToClient(FistsPayload.TYPE, FistsPayload.STREAM_CODEC, FistsPayload::handle)
             .playToServer(FinisherPayload.TYPE, FinisherPayload.STREAM_CODEC, FinisherPayload::handle)
             .playToServer(VisionReachPayload.TYPE, VisionReachPayload.STREAM_CODEC, VisionReachPayload::handle)
             .playToClient(FinisherStatePayload.TYPE, FinisherStatePayload.STREAM_CODEC, FinisherStatePayload::handle)
@@ -99,7 +100,6 @@ public final class ModPayloads {
             .playToClient(LoadoutPayload.TYPE, LoadoutPayload.STREAM_CODEC, LoadoutPayload::handle)
             .playToServer(ActionInputPayload.TYPE, ActionInputPayload.STREAM_CODEC, ActionInputPayload::handle)
             .playToServer(BindKeyPayload.TYPE, BindKeyPayload.STREAM_CODEC, BindKeyPayload::handle)
-            .playToServer(BindWheelPayload.TYPE, BindWheelPayload.STREAM_CODEC, BindWheelPayload::handle)
             .playToServer(GiveUpPayload.TYPE, GiveUpPayload.STREAM_CODEC, GiveUpPayload::handle)
             .playBidirectional(DeathRewindPayload.TYPE, DeathRewindPayload.STREAM_CODEC, new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(DeathRewindPayload::handleClient, DeathRewindPayload::handleServer))
             .playToServer(SkillTreeActionPayload.TYPE, SkillTreeActionPayload.STREAM_CODEC, SkillTreeActionPayload::handle)
@@ -165,6 +165,7 @@ public final class ModPayloads {
                 EclipseStatePayload::handle
             )
             .playToClient(StaminaPayload.TYPE, StaminaPayload.STREAM_CODEC, StaminaPayload::handle)
+            .playToClient(SuperMeterPayload.TYPE, SuperMeterPayload.STREAM_CODEC, SuperMeterPayload::handle)
             .playToClient(
                 OverexertionEffectPayload.TYPE,
                 OverexertionEffectPayload.STREAM_CODEC,

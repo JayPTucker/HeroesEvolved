@@ -114,7 +114,10 @@ public final class Surge {
             Danger.push(owner, new Vec3(lunge.x, owner.onGround() ? 0.12 : owner.getDeltaMovement().y, lunge.z));
             return true;
         }
-        if (style.strike(owner) > 0 && ++run.thrown % SWITCH_EVERY == 0) run.target = next(run);
+        if (style.strike(owner) > 0) {
+            com.jayptucker.heroesevolved.combat.Fists.raise(owner);
+            if (++run.thrown % SWITCH_EVERY == 0) run.target = next(run);
+        }
         return true;
     }
 

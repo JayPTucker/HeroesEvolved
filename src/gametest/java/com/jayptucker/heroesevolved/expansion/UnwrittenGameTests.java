@@ -64,13 +64,15 @@ public final class UnwrittenGameTests {
     public static void namedPrerequisitesCapstonesAndRespecializationAreEnforced(GameTestHelper h) {
         var p = player(h, "quake"); var power = ResourceLocation.fromNamespaceAndPath("heroesevolved", "quake");
         try {
+            com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
             h.assertTrue(!SkillTreeService.purchase(p, "quake_fault_script"), "Named action needs its explicit parent");
             for (String id : List.of("quake_0_0", "quake_fault_script", "quake_short_fuse", "quake_undertow")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
             SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p);
             for (String id : List.of("quake_1_0", "quake_counterforce", "quake_counter_balance")) h.assertTrue(SkillTreeService.purchase(p, id), "Second branch purchase");
             h.assertTrue(!SkillTreeService.purchase(p, "quake_stolen_thunder"), "Only one capstone can be learned");
             int earned = SkillTreeService.build(p, power).earned();
-            h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().isEmpty(), "Respecialization refunds purchases without minting points");
+            h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().stream().allMatch(id -> SkillCatalog.find("quake", id).map(SkillCatalog.Node::style).orElse(false)),
+                    "Respecialization refunds purchases without minting points, and keeps only the class");
             p.setData(ModDataAttachments.PLAYER_COMBAT, new com.jayptucker.heroesevolved.combat.PlayerCombatData(p.level().getGameTime()));
             h.assertTrue(!SkillTreeService.respecialize(p), "Cannot respecialize immediately after damage"); h.succeed();
         } finally { clear(p); }

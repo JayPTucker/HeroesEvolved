@@ -46,7 +46,7 @@ public final class AbilityUseService {
         release(player, power -> Loadout.onKey(player, power, key));
     }
 
-    /** A release of an action cast from the wheel. */
+    /** A release of an action cast by its action key (key 0). */
     public static void releaseAction(ServerPlayer player, String actionKey) {
         if (com.jayptucker.heroesevolved.endgame.EndChannel.release(player, "action:" + actionKey)) return;
         if (com.jayptucker.heroesevolved.endportal.EndPortalRitual.release(player, "action:" + actionKey)) return;
@@ -82,9 +82,9 @@ public final class AbilityUseService {
         return activate(player, power -> Loadout.onKey(player, power, key), allowOverexertion);
     }
 
-    /** Casts an action by its action key, as the ability wheel does. */
+    /** Casts an action by its action key, from an input of its own rather than a key (Flame Flight's double jump). */
     public static AbilityUseResult activateAction(ServerPlayer player, String actionKey, boolean allowOverexertion) {
-        // Wheel selections are momentary casts, with no held key to release. They keep their usual behavior.
+        // Momentary casts with no held key to release: the End channel and the portal ritual ignore them.
         if (com.jayptucker.heroesevolved.endgame.EndChannel.active(player) || com.jayptucker.heroesevolved.endportal.EndPortalRitual.channeling(player)) return AbilityUseResult.CANNOT_USE;
         return activate(player, power -> Loadout.resolve(player, power, actionKey), allowOverexertion);
     }

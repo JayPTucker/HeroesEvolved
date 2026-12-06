@@ -88,8 +88,9 @@ public final class StyleOps {
         push(target, away.scale(speed).add(0, lift, 0));
     }
 
+    /** Heals {@code target}; inside a ranked-up Super, by more ({@code Ultimates.boost}). */
     public static void heal(LivingEntity target, float amount) {
-        if (!target.isInvertedHealAndHarm()) target.heal(amount);
+        if (!target.isInvertedHealAndHarm()) target.heal(amount * com.jayptucker.heroesevolved.combat.Ultimates.boost());
     }
 
     /** Takes away harmful effects and fire. */

@@ -151,6 +151,7 @@ public final class TelekinesisFarHandGameTests {
         for (int branch = 0; branch < 3; branch++) {
             var p = player(h);
             try {
+                com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
                 int slot = 0;
                 for (var node : tree) if (node.branch() == branch) {
                     h.assertTrue(SkillTreeService.purchase(p, node.id()), "A complete branch fits the point budget: " + node.id());

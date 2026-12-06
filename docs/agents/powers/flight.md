@@ -90,11 +90,10 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   the power has for free, fired by its own input. `flight_1_1` keeps its id, row, cost, cooldown and balance entry, so
   the tree stays eighteen nodes with six actions, and Vector Control's parent still exists.
   - `SkillTreeService.has` answers true for it. `purchase`, `Loadout.available` and `Loadout.resolve` refuse it, so it
-    can't be bought, bound or cast from a forged wheel packet. A child's parent check goes through
+    can't be bought, bound or cast from a forged cast-by-name packet. A child's parent check goes through
     `SkillCatalog.satisfied`, which looks past an innate parent to the node above it (Vector Control still needs Ram Air).
   - **Old saves heal in `SkillTreeService.build`** through `SkillCatalog.withoutInnate`: the purchase comes off (refunding
-    its points), keys go back to their default or empty if that default moved (`Loadout.without`), and wheel positions
-    are freed (`WheelLoadout.without`).
+    its points), and keys go back to their default or empty if that default moved (`Loadout.without`).
   - `balance.py` sets an innate node's unlock level to 1. It is still `active` there, so its cost stays in the table.
 - **The input** is `client/FlightRollClient`, on the shared `client/KeyTaps` (two presses here; fighting-style dodges take three). It
   reads `keyLeft` and `keyRight`, so rebinding works, and sends only `FlightRollPayload(side)`.

@@ -441,10 +441,14 @@ Actives keep their designed order and are pulled 30% toward the middle of their 
 (row 2) 12-26, later actives 14-32, signatures 45-60. A skill's cooldown is held between 0.2 and 0.8 seconds per
 stamina (25-45 s for a signature).
 
-Every class ability is an Ultimate with one price per role: Offense 58 stamina and 150 s, Defense 50
-and 120 s, Support 52 and 135 s. The long wait is part of the price: in the damage review each second
-of an Ultimate's cooldown is worth 0.2 stamina of effect, and an Offense Ultimate's hold on its foe
-is its control.
+Every class ability is a Super: an Ultimate on the Super key that costs no stamina, has no cooldown and costs no
+skill points to choose. A class is chosen when the power wakes, before any skill can be learned; its Super opens at
+Power Level 6 and then waits on its class's Super meter ([classes.md](classes.md)). In the damage review
+a full meter is worth Offense 88, Defense 74 and Support
+79 stamina of effect, and an Offense Super's hold on its foe is its control.
+
+The power ladder runs core abilities, then skills, then the Signature, then the Super: `balance.py` fails if any
+power's Offense Super deals less than its Signature or any of its skills.
 
 | Power | Skill | Kind | Stamina | Cooldown |
 | --- | --- | --- | --- | --- |
@@ -455,9 +459,9 @@ is its control.
 | quake | Counterforce | skill | 17 (was 14) | 3.5s (was 1s) |
 | quake | Pressure Step | skill | 21 (was 22) | 5s |
 | quake | Surgical Fracture | skill | 21 (was 20) | 6s |
-| quake | Heartquake | ultimate:offense | 58 | 150s |
-| quake | Pressure Barrier | ultimate:defense | 50 | 120s |
-| quake | Groundswell | ultimate:support | 52 | 135s |
+| quake | Heartquake | super:offense | free | a full Super meter |
+| quake | Pressure Barrier | super:defense | free | a full Super meter |
+| quake | Groundswell | super:support | free | a full Super meter |
 | flight | Rescue Rush | skill | 20 | 6s |
 | flight | Wind Sanctuary | skill | 27 (was 28) | 12s |
 | flight | Barrel Roll | skill | 4 (was 18) | 0s (was 5s) |
@@ -465,9 +469,9 @@ is its control.
 | flight | Thermal Lance | skill | 23 (was 24) | 8s |
 | flight | Vacuum Clap | skill | 28 (was 30) | 9s |
 | flight | Microburst | skill | 52 | 35s |
-| flight | Stratosphere | ultimate:offense | 58 | 150s |
-| flight | Eye of the Storm | ultimate:defense | 50 | 120s |
-| flight | Airlift | ultimate:support | 52 | 135s |
+| flight | Stratosphere | super:offense | free | a full Super meter |
+| flight | Eye of the Storm | super:defense | free | a full Super meter |
+| flight | Airlift | super:support | free | a full Super meter |
 | cryokinesis | Crystal Lance | skill | 24 (was 26) | 5s |
 | cryokinesis | Rime Loom | skill | 24 | 7s |
 | cryokinesis | Frost Armor | skill | 26 (was 30) | 13s |
@@ -475,9 +479,9 @@ is its control.
 | cryokinesis | Cold Snap | skill | 26 (was 32) | 9s |
 | cryokinesis | Brittle Constellation | skill | 27 (was 28) | 9s |
 | cryokinesis | Absolute Zero | skill | 52 | 35s |
-| cryokinesis | Glacier Fall | ultimate:offense | 58 | 150s |
-| cryokinesis | Winter Citadel | ultimate:defense | 50 | 120s |
-| cryokinesis | Hibernation | ultimate:support | 52 | 135s |
+| cryokinesis | Glacier Fall | super:offense | free | a full Super meter |
+| cryokinesis | Winter Citadel | super:defense | free | a full Super meter |
+| cryokinesis | Hibernation | super:support | free | a full Super meter |
 | electrokinesis | Arc Lance | skill | 26 (was 28) | 5.25s (was 5s) |
 | electrokinesis | Circuit Thread | skill | 23 (was 22) | 5s |
 | electrokinesis | Static Screen | skill | 26 (was 28) | 11s |
@@ -485,9 +489,9 @@ is its control.
 | electrokinesis | Blackout | skill | 47 (was 45) | 30s |
 | electrokinesis | Overcharge | skill | 24 (was 25) | 11s |
 | electrokinesis | Arc Lattice | skill | 14 (was 10) | 2.75s (was 1s) |
-| electrokinesis | Thunderhead | ultimate:offense | 58 | 150s |
-| electrokinesis | Storm Shell | ultimate:defense | 50 | 120s |
-| electrokinesis | Restart | ultimate:support | 52 | 135s |
+| electrokinesis | Thunderhead | super:offense | free | a full Super meter |
+| electrokinesis | Storm Shell | super:defense | free | a full Super meter |
+| electrokinesis | Restart | super:support | free | a full Super meter |
 | telekinesis | Pin | skill | 23 (was 24) | 5s |
 | telekinesis | Beckon | skill | 14 (was 8) | 2.75s (was 2s) |
 | telekinesis | Round Up | skill | 26 (was 35) | 12s |
@@ -495,9 +499,9 @@ is its control.
 | telekinesis | Skyfall | skill | 52 | 35s |
 | telekinesis | Vector Step | skill | 21 (was 22) | 8s |
 | telekinesis | Levitate | skill | 18 (was 16) | 5s |
-| telekinesis | Wrecking Hand | ultimate:offense | 58 | 150s |
-| telekinesis | Stop Everything | ultimate:defense | 50 | 120s |
-| telekinesis | Cradle | ultimate:support | 52 | 135s |
+| telekinesis | Wrecking Hand | super:offense | free | a full Super meter |
+| telekinesis | Stop Everything | super:defense | free | a full Super meter |
+| telekinesis | Cradle | super:support | free | a full Super meter |
 | telepathy | Drop It | skill | 21 (was 22) | 8s |
 | telepathy | Persuasion | skill | 32 (was 40) | 20s |
 | telepathy | Puppeteer | skill | 52 | 35s |
@@ -505,9 +509,9 @@ is its control.
 | telepathy | Memory Walk | skill | 20 (was 18) | 10s |
 | telepathy | Dream Double | skill | 26 (was 32) | 9s |
 | telepathy | Hive Link | skill | 25 (was 26) | 20s (was 30s) |
-| telepathy | Mindbreak | ultimate:offense | 58 | 150s |
-| telepathy | Not Here | ultimate:defense | 50 | 120s |
-| telepathy | One Mind | ultimate:support | 52 | 135s |
+| telepathy | Mindbreak | super:offense | free | a full Super meter |
+| telepathy | Not Here | super:defense | free | a full Super meter |
+| telepathy | One Mind | super:support | free | a full Super meter |
 | regeneration | Bloodletting | skill | 23 (was 24) | 8s |
 | regeneration | Take the Wound | skill | 18 (was 16) | 8s |
 | regeneration | Adrenal Rush | skill | 26 (was 30) | 12s |
@@ -515,9 +519,9 @@ is its control.
 | regeneration | Last One Standing | skill | 52 | 35s |
 | regeneration | Play Dead | skill | 23 (was 24) | 15s |
 | regeneration | Revive | skill | 28 (was 30) | 20s |
-| regeneration | Can't Stop Me | ultimate:offense | 58 | 150s |
-| regeneration | Unkillable | ultimate:defense | 50 | 120s |
-| regeneration | Lifeblood | ultimate:support | 52 | 135s |
+| regeneration | Can't Stop Me | super:offense | free | a full Super meter |
+| regeneration | Unkillable | super:defense | free | a full Super meter |
+| regeneration | Lifeblood | super:support | free | a full Super meter |
 | time_manipulation | Selective Stasis | skill | 21 (was 22) | 8s |
 | time_manipulation | Stasis Seal | skill | 24 | 10s |
 | time_manipulation | Spatial Anchor | skill | 16 (was 15) | 3.25s (was 3s) |
@@ -525,9 +529,9 @@ is its control.
 | time_manipulation | Singularity | skill | 51 (was 50) | 35s |
 | time_manipulation | Second Chance | skill | 26 (was 30) | 20s |
 | time_manipulation | Fast Forward | skill | 21 (was 20) | 12s |
-| time_manipulation | Ten Past Ten | ultimate:offense | 58 | 150s |
-| time_manipulation | Second Chance | ultimate:defense | 50 | 120s |
-| time_manipulation | Borrowed Hours | ultimate:support | 52 | 135s |
+| time_manipulation | Ten Past Ten | super:offense | free | a full Super meter |
+| time_manipulation | Second Chance | super:defense | free | a full Super meter |
+| time_manipulation | Borrowed Hours | super:support | free | a full Super meter |
 | radiation | Gamma Lance | skill | 19 (was 18) | 5s |
 | radiation | Heat Vent | skill | 14 (was 10) | 10s |
 | radiation | Fission Star | skill | 52 | 35s |
@@ -535,9 +539,9 @@ is its control.
 | radiation | Reactor Core | skill | 14 (was 6) | 11.25s (was 15s) |
 | radiation | Decontaminate | skill | 20 | 12s |
 | radiation | Glowing Path | skill | 27 (was 28) | 20s |
-| radiation | Point of No Return | ultimate:offense | 58 | 150s |
-| radiation | Lead Heart | ultimate:defense | 50 | 120s |
-| radiation | Cherenkov Hearth | ultimate:support | 52 | 135s |
+| radiation | Point of No Return | super:offense | free | a full Super meter |
+| radiation | Lead Heart | super:defense | free | a full Super meter |
+| radiation | Cherenkov Hearth | super:support | free | a full Super meter |
 | sonic_resonance | Focused Shriek | skill | 24 (was 26) | 5s |
 | sonic_resonance | Shatter Note | skill | 21 (was 20) | 6s |
 | sonic_resonance | Standing Wave | skill | 52 | 35s |
@@ -545,9 +549,9 @@ is its control.
 | sonic_resonance | Echo Map | skill | 18 (was 16) | 14.5s (was 20s) |
 | sonic_resonance | Resonant Guard | skill | 26 (was 30) | 11s |
 | sonic_resonance | Quiet Zone | skill | 25 (was 26) | 20s |
-| sonic_resonance | Final Movement | ultimate:offense | 58 | 150s |
-| sonic_resonance | Dead Air | ultimate:defense | 50 | 120s |
-| sonic_resonance | Anthem | ultimate:support | 52 | 135s |
+| sonic_resonance | Final Movement | super:offense | free | a full Super meter |
+| sonic_resonance | Dead Air | super:defense | free | a full Super meter |
+| sonic_resonance | Anthem | super:support | free | a full Super meter |
 | superspeed | Reflex Focus | skill | 20 | 8s |
 | superspeed | Speed Mirage | skill | 21 (was 20) | 12s |
 | superspeed | Momentum Strike | skill | 26 (was 28) | 9s |
@@ -555,9 +559,9 @@ is its control.
 | superspeed | Lightning Round | skill | 52 | 35s |
 | superspeed | Slipstream Rescue | skill | 23 (was 24) | 6s |
 | superspeed | Perception | skill | 14 (was 22) | 3s (was 15s) |
-| superspeed | Around the World | ultimate:offense | 58 | 150s |
-| superspeed | Between Heartbeats | ultimate:defense | 50 | 120s |
-| superspeed | Rescue Run | ultimate:support | 52 | 135s |
+| superspeed | Around the World | super:offense | free | a full Super meter |
+| superspeed | Between Heartbeats | super:defense | free | a full Super meter |
+| superspeed | Rescue Run | super:support | free | a full Super meter |
 | pyrokinesis | Ember Lash | skill | 21 (was 22) | 4.25s (was 4s) |
 | pyrokinesis | Ember Mine | skill | 21 (was 20) | 5s |
 | pyrokinesis | Heat Mantle | skill | 26 (was 28) | 12s |
@@ -565,9 +569,9 @@ is its control.
 | pyrokinesis | Cauterizing Flame | skill | 23 (was 24) | 15s |
 | pyrokinesis | Fire Shepherd | skill | 14 (was 10) | 6s |
 | pyrokinesis | Phoenix | skill | 54 (was 55) | 30s |
-| pyrokinesis | Rising Sun | ultimate:offense | 58 | 150s |
-| pyrokinesis | Living Flame | ultimate:defense | 50 | 120s |
-| pyrokinesis | Bonfire Vigil | ultimate:support | 52 | 135s |
+| pyrokinesis | Rising Sun | super:offense | free | a full Super meter |
+| pyrokinesis | Living Flame | super:defense | free | a full Super meter |
+| pyrokinesis | Bonfire Vigil | super:support | free | a full Super meter |
 | invisibility | Vanishing Touch | skill | 19 (was 18) | 10s |
 | invisibility | Vanishing Squad | skill | 28 (was 30) | 22.5s (was 30s) |
 | invisibility | Force Barrier | skill | 23 (was 24) | 15s |
@@ -575,9 +579,9 @@ is its control.
 | invisibility | Bastion | skill | 52 | 35s |
 | invisibility | Pinpoint | skill | 16 (was 14) | 6s |
 | invisibility | Kinetic Shell | skill | 28 (was 30) | 20s |
-| invisibility | Crush Box | ultimate:offense | 58 | 150s |
-| invisibility | Aegis | ultimate:defense | 50 | 120s |
-| invisibility | Vanishing Act | ultimate:support | 52 | 135s |
+| invisibility | Crush Box | super:offense | free | a full Super meter |
+| invisibility | Aegis | super:defense | free | a full Super meter |
+| invisibility | Vanishing Act | super:support | free | a full Super meter |
 | phasing | Earth Gauntlet | skill | 21 (was 22) | 8s |
 | phasing | Avalanche | skill | 25 (was 26) | 10s |
 | phasing | Stone Skin | skill | 20 | 15s |
@@ -585,9 +589,9 @@ is its control.
 | phasing | Mountain Armor | skill | 52 | 35s |
 | phasing | Tunnel | skill | 19 (was 18) | 12s |
 | phasing | Earth Surf | skill | 23 (was 22) | 10s |
-| phasing | Earth's Embrace | ultimate:offense | 58 | 150s |
-| phasing | Stone Fortress | ultimate:defense | 50 | 120s |
-| phasing | Mountain Hall | ultimate:support | 52 | 135s |
+| phasing | Earth's Embrace | super:offense | free | a full Super meter |
+| phasing | Stone Fortress | super:defense | free | a full Super meter |
+| phasing | Mountain Hall | super:support | free | a full Super meter |
 | empathic_mimicry | Borrowed Strike | skill | 21 (was 22) | 5s |
 | empathic_mimicry | Sense Powers | skill | 18 (was 16) | 14.5s (was 20s) |
 | empathic_mimicry | Empathic Surge | skill | 24 (was 26) | 15s |
@@ -595,9 +599,9 @@ is its control.
 | empathic_mimicry | Chorus | skill | 52 | 35s |
 | empathic_mimicry | Calm | skill | 19 (was 18) | 12s |
 | empathic_mimicry | Absorb Pain | skill | 21 (was 20) | 12s |
-| empathic_mimicry | Everything at Once | ultimate:offense | 58 | 150s |
-| empathic_mimicry | Mirror Soul | ultimate:defense | 50 | 120s |
-| empathic_mimicry | Shared Gift | ultimate:support | 52 | 135s |
+| empathic_mimicry | Everything at Once | super:offense | free | a full Super meter |
+| empathic_mimicry | Mirror Soul | super:defense | free | a full Super meter |
+| empathic_mimicry | Shared Gift | super:support | free | a full Super meter |
 | matter_assembly | Switchback | skill | 20 | 6s |
 | matter_assembly | Drawbridge | skill | 20 (was 18) | 4s (was 3s) |
 | matter_assembly | Scattershot | skill | 21 (was 22) | 5s |
@@ -605,9 +609,9 @@ is its control.
 | matter_assembly | Ballista | skill | 52 | 35s |
 | matter_assembly | Folded Shelter | skill | 21 (was 22) | 8s |
 | matter_assembly | Rescue Cradle | skill | 20 (was 18) | 6s |
-| matter_assembly | Grand Design | ultimate:offense | 58 | 150s |
-| matter_assembly | Shell of Twelve | ultimate:defense | 50 | 120s |
-| matter_assembly | Field Hospital | ultimate:support | 52 | 135s |
+| matter_assembly | Grand Design | super:offense | free | a full Super meter |
+| matter_assembly | Shell of Twelve | super:defense | free | a full Super meter |
+| matter_assembly | Field Hospital | super:support | free | a full Super meter |
 | vibe | Vibe Lance | skill | 19 (was 18) | 4.25s |
 | vibe | Reverb | skill | 27 (was 29) | 7.25s |
 | vibe | Glimpse | skill | 12 (was 8) | 2.5s |
@@ -615,9 +619,9 @@ is its control.
 | vibe | Rift Beast | skill | 52 | 45s |
 | vibe | Co-Vibe | skill | 16 (was 14) | 5.25s |
 | vibe | Prism Lock | skill | 31 (was 34) | 13s |
-| vibe | Dimension Drop | ultimate:offense | 58 | 150s |
-| vibe | Between Worlds | ultimate:defense | 50 | 120s |
-| vibe | Safe Harbor | ultimate:support | 52 | 135s |
+| vibe | Dimension Drop | super:offense | free | a full Super meter |
+| vibe | Between Worlds | super:defense | free | a full Super meter |
+| vibe | Safe Harbor | super:support | free | a full Super meter |
 | shapeshifting | Quick Change | skill | 13 (was 10) | 3s |
 | shapeshifting | Shed | skill | 17 (was 14) | 8s |
 | shapeshifting | Hybrid | skill | 17 (was 16) | 13.5s (was 20s) |
@@ -625,9 +629,9 @@ is its control.
 | shapeshifting | Apex Form | skill | 51 (was 50) | 45s |
 | shapeshifting | Borrowed Face | skill | 19 (was 18) | 15s |
 | shapeshifting | Doppelganger | skill | 21 (was 20) | 15s |
-| shapeshifting | Apex Predator | ultimate:offense | 58 | 150s |
-| shapeshifting | Living Fortress | ultimate:defense | 50 | 120s |
-| shapeshifting | Many Faces | ultimate:support | 52 | 135s |
+| shapeshifting | Apex Predator | super:offense | free | a full Super meter |
+| shapeshifting | Living Fortress | super:defense | free | a full Super meter |
+| shapeshifting | Many Faces | super:support | free | a full Super meter |
 | hydrokinesis | Geyser | skill | 20 | 4.5s |
 | hydrokinesis | Pressure Jet | skill | 25 (was 26) | 7s |
 | hydrokinesis | Leviathan | skill | 52 | 35s |
@@ -635,9 +639,9 @@ is its control.
 | hydrokinesis | Water Spout | skill | 24 | 8s |
 | hydrokinesis | Healing Water | skill | 17 (was 16) | 5s |
 | hydrokinesis | Rain Call | skill | 28 (was 30) | 20s |
-| hydrokinesis | Riptide Barrel | ultimate:offense | 58 | 150s |
-| hydrokinesis | Undertow Dome | ultimate:defense | 50 | 120s |
-| hydrokinesis | Monsoon | ultimate:support | 52 | 135s |
+| hydrokinesis | Riptide Barrel | super:offense | free | a full Super meter |
+| hydrokinesis | Undertow Dome | super:defense | free | a full Super meter |
+| hydrokinesis | Monsoon | super:support | free | a full Super meter |
 | power_amplification | Partner | skill | 13 (was 10) | 5s |
 | power_amplification | Hold Hands | skill | 23 (was 22) | 10s |
 | power_amplification | Van Full | skill | 20 | 8s |
@@ -645,9 +649,9 @@ is its control.
 | power_amplification | Overdrive | skill | 52 | 35s |
 | power_amplification | Burnout | skill | 19 (was 18) | 10s |
 | power_amplification | Doorbuster | skill | 18 (was 16) | 8s |
-| power_amplification | Feedback Loop | ultimate:offense | 58 | 150s |
-| power_amplification | Red Armour | ultimate:defense | 50 | 120s |
-| power_amplification | Everyone, Now | ultimate:support | 52 | 135s |
+| power_amplification | Feedback Loop | super:offense | free | a full Super meter |
+| power_amplification | Red Armour | super:defense | free | a full Super meter |
+| power_amplification | Everyone, Now | super:support | free | a full Super meter |
 
 ## Every damage review
 
@@ -802,66 +806,66 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `amp_hold_hands` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: shares a separately paid Surge (`amplify/AmpSkills`) |
 | `amp_overcharge_enemy` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: makes the next enemy power misfire; damage depends on that power (`amplify/AmpSkills`) |
 | `amp_2_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Burnout disables a power or projector (`amplify/AmpSkills`) |
-| `amp_lightning_cannon` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
-| `matter_assembly_forge_cannon` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
-| `cryokinesis_hailstorm` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
-| `electrokinesis_tesla_spire` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ElectroUltimates.Thunderhead`) |
-| `flight_tempest_drill` | 3 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
-| `hydro_tsunami` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 34.7 / 35.8 | changed | six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; HydroUltimates.RiptideBarrel`) |
-| `invisibility_shadow_strike` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | four slams of 2.5, 12 as the box bursts; shards 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ForceUltimates.CrushBox`) |
-| `empathic_mimicry_prismatic_overflow` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |
-| `phasing_phase_eruption` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
-| `pyrokinesis_sunfall` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
-| `quake_fissure_maw` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; QuakeUltimates.Heartquake`) |
-| `radiation_ground_zero` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
-| `regeneration_vital_burst` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
-| `shapeshifting_many_hands` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 30.4 / 36.5 | changed | 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ShapeUltimates.ApexPredator`) |
-| `sonic_resonance_resonance_cascade` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 32.3 / 35.8 | changed | five notes of 3, 10 from the scream; 6 in the cone. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SonicUltimates.FinalMovement`) |
-| `superspeed_lightning_flurry` | 3 | 88 | 1 | 6.5 | 0 / 0 blocks | 32.3 / 34.2 | changed | 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SpeedUltimates.AroundTheWorld`) |
-| `telekinesis_implosion` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; KineticUltimates.WreckingHand`) |
-| `telepathy_psychic_storm` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TelepathyUltimates.Mindbreak`) |
-| `time_manipulation_hour_hand` | 3 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
-| `vibe_crosswave` | 3 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
-| `amp_lights_back_on` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `amp_got_your_back` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everyone, Now: 12 s Surge for every friend within 14 (`combat/Ultimates (Defense and Support)`) |
-| `matter_assembly_bulwark_lattice` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shell of Twelve: each panel stops shots from its side; halves blows once whole (`combat/Ultimates (Defense and Support)`) |
-| `matter_assembly_mending_lattice` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots (`combat/Ultimates (Defense and Support)`) |
-| `cryokinesis_crystal_bastion` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends (`combat/Ultimates (Defense and Support)`) |
-| `cryokinesis_aurora_veil` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
-| `electrokinesis_faraday_cage` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked and jammed, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `electrokinesis_jumpstart` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina and a 12 s boost for friends within 16 (`combat/Ultimates (Defense and Support)`) |
-| `flight_gale_wall` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `flight_formation_flight` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Airlift: friends lifted out of reach, mending, shots halved (`combat/Ultimates (Defense and Support)`) |
-| `hydro_tidal_dome` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `hydro_healing_spring` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes (`combat/Ultimates (Defense and Support)`) |
-| `invisibility_refraction_cloak` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Aegis: shots turned back at the shooter, blows under half, strikers rippled back (`combat/Ultimates (Defense and Support)`) |
-| `invisibility_prism_haze` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vanishing Act: friends hidden in 10-point bubbles, foes dazzled (`combat/Ultimates (Defense and Support)`) |
-| `empathic_mimicry_empathic_ward` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mirror Soul: blows halved, the other half (up to 8) sent back at the striker (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `empathic_mimicry_kindred_light` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s (`combat/Ultimates (Defense and Support)`) |
-| `phasing_dense_bulwark` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `phasing_phase_field` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm (`combat/Ultimates (Defense and Support)`) |
-| `pyrokinesis_ember_shroud` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers ignited and thrown; a ring of fire as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `pyrokinesis_hearthfire` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning (`combat/Ultimates (Defense and Support)`) |
-| `quake_stone_rampart` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pressure Barrier: shots turned back, strikers blown away for 2, a third less harm; 3 as it pops (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `quake_bedrock_stance` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Groundswell: friends can't be knocked down, take less harm, and their blows carry a shockwave (`combat/Ultimates (Defense and Support)`) |
-| `radiation_containment_dome` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lead Heart: shots swallowed, blows 40% lighter and banked as heat; the blast is 2 + banked/3, at most 10 (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `radiation_reactor_hearth` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cherenkov Hearth: 15 s of mending, a layer of hearts, faster stamina and cured sickness; foes close are dosed (`combat/Ultimates (Defense and Support)`) |
-| `regeneration_undying` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Unkillable: the last heart can't be taken, blows halved and banked, a heart a second; the banked burst is conditional (`combat/Ultimates (Defense and Support)`) |
-| `regeneration_lifebloom` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lifeblood: half health back to friends within 16 and one caught killing blow each (`combat/Ultimates (Defense and Support)`) |
-| `shapeshifting_plate_mail` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Fortress: blows under half, no knockback, 2 back to each striker, 4 as the plates burst (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `shapeshifting_masquerade` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Many Faces: four copies draw every hunter; friends mend and move quicker (`combat/Ultimates (Defense and Support)`) |
-| `sonic_resonance_silence_dome` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Dead Air: shots drop, foes inside hushed, weakened and slowed; 4 to those inside as it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `sonic_resonance_battle_hymn` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Anthem: chords every 2 s that mend, strengthen and harden friends (`combat/Ultimates (Defense and Support)`) |
-| `superspeed_phase_blur` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Heartbeats: three illusions fight enemies within 32 for 12 s, 2 a blow (about one a second each, three blows to break one); blows on you at half (conditional) (`combat/Ultimates (Defense and Support)`) |
-| `superspeed_relay_run` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Rescue Run: every friend within 32 brought to your side, healed 6 + tier, cleansed and quickened (`combat/Ultimates (Defense and Support)`) |
-| `telekinesis_debris_halo` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stop Everything: shots stopped ten blocks out and thrown back, foes held at arm's length (`combat/Ultimates (Defense and Support)`) |
-| `telekinesis_gathering_hand` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cradle: friends gathered under two hands that stop shots, swat foes back for 2 and halve harm (`combat/Ultimates (Defense and Support)`) |
-| `telepathy_blind_spot` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Not Here: hunters within 24 lose you and follow three copies (`combat/Ultimates (Defense and Support)`) |
-| `telepathy_hive_mind` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: One Mind: up to eight friends share wounds, voices, sight of foes, haste, strength and mending (`combat/Ultimates (Defense and Support)`) |
-| `time_manipulation_time_loop` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Second Chance: a killing blow sends you back to the marked moment and freezes your attackers (`combat/Ultimates (Defense and Support)`) |
-| `time_manipulation_borrowed_time` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back and cooldowns halved; foes slowed (`combat/Ultimates (Defense and Support)`) |
-| `vibe_mirror` | 3 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Worlds: blows pass through you, shots go back out beside the shooter (`combat/Ultimates (Defense and Support)`) |
-| `vibe_sanctuary` | 3 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Safe Harbor: friends brought through breaches to your side and hidden from hunters while they mend (`combat/Ultimates (Defense and Support)`) |
+| `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
+| `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
+| `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
+| `electrokinesis_tesla_spire` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | five bolts of 2 in the cloud, 12 on the slam; 4 arcs into up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ElectroUltimates.Thunderhead`) |
+| `flight_tempest_drill` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 27.9 / 34.2 | changed | 2 from the dash punch, 4 from the launching uppercut, two blows of 2 in the sky, 11 driven into the ground; 6 within 6 of the crater. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; FlightUltimates.Stratosphere`) |
+| `hydro_tsunami` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 34.7 / 35.8 | changed | six tumbles of 1.5, 6 from the geyser, 10 from the slam; the closing barrel 6 and the whirlpool 3 to those near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; HydroUltimates.RiptideBarrel`) |
+| `invisibility_shadow_strike` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | four slams of 2.5, 12 as the box bursts; shards 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ForceUltimates.CrushBox`) |
+| `empathic_mimicry_prismatic_overflow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.9 / 35.8 | changed | one 2.5 strike per remembered power (three at least, five at most; three counted), 14 from the braided lance; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; MimicUltimates.EverythingAtOnce`) |
+| `phasing_phase_eruption` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | 8 as the walls clap, 2 from the pillar, 12 from the boulder; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; DensityUltimates.EarthsEmbrace`) |
+| `pyrokinesis_sunfall` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | 2 from the knee, six blows of 1.5, 4 from the wheel, 8 from the axe kick, with burning; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; PyroUltimates.RisingSun`) |
+| `quake_fissure_maw` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 30.1 / 35.8 | changed | seven shakes of 1, 12 from the blast, 4 as the fault erupts; 6 along the fault. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; QuakeUltimates.Heartquake`) |
+| `radiation_ground_zero` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.5 / 35.8 | changed | five burns of 1, 16 from the blast and a stage-II dose; 8 and a stage-I dose within 8. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RadiationUltimates.PointOfNoReturn`) |
+| `regeneration_vital_burst` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 28.5 / 36.5 | changed | six blows of 1.5, 14 over the knee; 4 within 4; costs her 4 health, healed back as she lands blows. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; RegenUltimates.CantStopMe`) |
+| `shapeshifting_many_hands` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 30.4 / 36.5 | changed | 2 on the pounce, four mauls of 2.5, 12 on the slam; 5 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; ShapeUltimates.ApexPredator`) |
+| `sonic_resonance_resonance_cascade` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 32.3 / 35.8 | changed | five notes of 3, 10 from the scream; 6 in the cone. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SonicUltimates.FinalMovement`) |
+| `superspeed_lightning_flurry` | 1 | 88 | 1 | 6.5 | 0 / 0 blocks | 32.3 / 34.2 | changed | 3 from the jab, 10 from the uppercut, 2 on the way down, 10 on landing; 6 within 5. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; SpeedUltimates.AroundTheWorld`) |
+| `telekinesis_implosion` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29 / 35.8 | changed | four swings into rock of 2.5, 12 from the spike; 6 within 5 as the ball bursts. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; KineticUltimates.WreckingHand`) |
+| `telepathy_psychic_storm` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TelepathyUltimates.Mindbreak`) |
+| `time_manipulation_hour_hand` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
+| `vibe_crosswave` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
+| `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `amp_got_your_back` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everyone, Now: 12 s Surge for every friend within 14 (`combat/Ultimates (Defense and Support)`) |
+| `matter_assembly_bulwark_lattice` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shell of Twelve: each panel stops shots from its side; halves blows once whole (`combat/Ultimates (Defense and Support)`) |
+| `matter_assembly_mending_lattice` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Field Hospital: 14 s of mending, cleansing and a layer of hearts under a roof that stops shots (`combat/Ultimates (Defense and Support)`) |
+| `cryokinesis_crystal_bastion` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Winter Citadel: walls stop shots, freeze and repel; blows a third lighter; shards as it ends (`combat/Ultimates (Defense and Support)`) |
+| `cryokinesis_aurora_veil` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hibernation: frost armour, a mending cocoon once, chill on foes (`combat/Ultimates (Defense and Support)`) |
+| `electrokinesis_faraday_cage` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Storm Shell: shots struck down, strikers shocked and jammed, banked charge poured into the nearest (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `electrokinesis_jumpstart` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Restart: three beats, then health, cleansing, stamina and a 12 s boost for friends within 16 (`combat/Ultimates (Defense and Support)`) |
+| `flight_gale_wall` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Eye of the Storm: shots flung away, foes thrown out, blows lighter; 4 to those near when it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `flight_formation_flight` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Airlift: friends lifted out of reach, mending, shots halved (`combat/Ultimates (Defense and Support)`) |
+| `hydro_tidal_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Undertow Dome: shots sink, foes swept out and soaked, a third less harm inside; 4 to those near as it falls (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `hydro_healing_spring` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Monsoon: 15 s of rain that mends and cleanses, two springs, soaks and slows foes (`combat/Ultimates (Defense and Support)`) |
+| `invisibility_refraction_cloak` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Aegis: shots turned back at the shooter, blows under half, strikers rippled back (`combat/Ultimates (Defense and Support)`) |
+| `invisibility_prism_haze` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vanishing Act: friends hidden in 10-point bubbles, foes dazzled (`combat/Ultimates (Defense and Support)`) |
+| `empathic_mimicry_empathic_ward` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mirror Soul: blows halved, the other half (up to 8) sent back at the striker (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `empathic_mimicry_kindred_light` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shared Gift: heals and cleanses friends and lends each a remembered power for 15 s (`combat/Ultimates (Defense and Support)`) |
+| `phasing_dense_bulwark` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stone Fortress: half harm, slabs stop shots, close foes shackled; 5 from each flung slab (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `phasing_phase_field` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mountain Hall: a dome that stops shots, pushes foes out, mends and halves harm (`combat/Ultimates (Defense and Support)`) |
+| `pyrokinesis_ember_shroud` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Flame: fireproof, blows 40% lighter, shots burnt up, strikers ignited and thrown; a ring of fire as it ends (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `pyrokinesis_hearthfire` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Bonfire Vigil: 15 s of healing, warmth and a flame cocoon once; foes driven back burning (`combat/Ultimates (Defense and Support)`) |
+| `quake_stone_rampart` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pressure Barrier: shots turned back, strikers blown away for 2, a third less harm; 3 as it pops (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `quake_bedrock_stance` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Groundswell: friends can't be knocked down, take less harm, and their blows carry a shockwave (`combat/Ultimates (Defense and Support)`) |
+| `radiation_containment_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lead Heart: shots swallowed, blows 40% lighter and banked as heat; the blast is 2 + banked/3, at most 10 (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `radiation_reactor_hearth` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cherenkov Hearth: 15 s of mending, a layer of hearts, faster stamina and cured sickness; foes close are dosed (`combat/Ultimates (Defense and Support)`) |
+| `regeneration_undying` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Unkillable: the last heart can't be taken, blows halved and banked, a heart a second; the banked burst is conditional (`combat/Ultimates (Defense and Support)`) |
+| `regeneration_lifebloom` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lifeblood: half health back to friends within 16 and one caught killing blow each (`combat/Ultimates (Defense and Support)`) |
+| `shapeshifting_plate_mail` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Living Fortress: blows under half, no knockback, 2 back to each striker, 4 as the plates burst (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `shapeshifting_masquerade` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Many Faces: four copies draw every hunter; friends mend and move quicker (`combat/Ultimates (Defense and Support)`) |
+| `sonic_resonance_silence_dome` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Dead Air: shots drop, foes inside hushed, weakened and slowed; 4 to those inside as it breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `sonic_resonance_battle_hymn` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Anthem: chords every 2 s that mend, strengthen and harden friends (`combat/Ultimates (Defense and Support)`) |
+| `superspeed_phase_blur` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Heartbeats: three illusions fight enemies within 32 for 12 s, 2 a blow (about one a second each, three blows to break one); blows on you at half (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `superspeed_relay_run` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Rescue Run: every friend within 32 brought to your side, healed 6 + tier, cleansed and quickened (`combat/Ultimates (Defense and Support)`) |
+| `telekinesis_debris_halo` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stop Everything: shots stopped ten blocks out and thrown back, foes held at arm's length (`combat/Ultimates (Defense and Support)`) |
+| `telekinesis_gathering_hand` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cradle: friends gathered under two hands that stop shots, swat foes back for 2 and halve harm (`combat/Ultimates (Defense and Support)`) |
+| `telepathy_blind_spot` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Not Here: hunters within 24 lose you and follow three copies (`combat/Ultimates (Defense and Support)`) |
+| `telepathy_hive_mind` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: One Mind: up to eight friends share wounds, voices, sight of foes, haste, strength and mending (`combat/Ultimates (Defense and Support)`) |
+| `time_manipulation_time_loop` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Second Chance: a killing blow sends you back to the marked moment and freezes your attackers (`combat/Ultimates (Defense and Support)`) |
+| `time_manipulation_borrowed_time` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Hours: friends quickened, 20 stamina back and cooldowns halved; foes slowed (`combat/Ultimates (Defense and Support)`) |
+| `vibe_mirror` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Between Worlds: blows pass through you, shots go back out beside the shooter (`combat/Ultimates (Defense and Support)`) |
+| `vibe_sanctuary` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Safe Harbor: friends brought through breaches to your side and hidden from hunters while they mend (`combat/Ultimates (Defense and Support)`) |
 | `style_pyrokinesis_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
 | `style_pyrokinesis_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 1 / 1 | changed | 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains (`pyro/PyroCombat`) |
 | `style_pyrokinesis_flourish` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.4 / 1.39 | changed | 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition (`pyro/PyroCombat`) |

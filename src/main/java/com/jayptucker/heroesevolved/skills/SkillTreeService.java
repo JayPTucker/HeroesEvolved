@@ -17,10 +17,10 @@ public final class SkillTreeService {
     public static SkillTreeData.Build build(ServerPlayer player, ResourceLocation power) {
         SkillTreeData data = player.getData(ModDataAttachments.SKILL_TREES);
         var saved = data.build(power.toString());
-        var build = SkillCatalog.withoutInnate(power.getPath(), saved);
+        var build = SkillCatalog.withoutSupersOnKeys(power.getPath(), SkillCatalog.withoutInnate(power.getPath(), saved));
         int highest = Math.max(build.highestLevel(), PlayerProgressionService.getPowerLevel(player));
         if (highest != build.highestLevel())
-            build = new SkillTreeData.Build(highest, build.learned(), build.slots(), build.training(), build.wheel());
+            build = new SkillTreeData.Build(highest, build.learned(), build.slots(), build.training());
         if (build != saved) player.setData(ModDataAttachments.SKILL_TREES, data.with(power.toString(), build));
         return build;
     }
@@ -32,20 +32,30 @@ public final class SkillTreeService {
         if (node == null || node.innate()) return false;
         var build = build(player, power);
         if (node.style()) return chooseStyle(player, power, node, build);
+        if (!SkillCatalog.classChosen(power.getPath(), build.learned())) {
+            player.sendSystemMessage(Component.literal("Choose a class first: open Build and click a corner of the square eclipse. It's free."));
+            return false;
+        }
         if (build.learned().contains(node.id()) || PlayerProgressionService.getLevel(player) < node.level()
                 || !SkillCatalog.satisfied(power.getPath(), build.learned(), node.prerequisite())
                 || SkillCatalog.available(power.getPath(), build, storyPoints(player)) < node.cost()) return false;
         if (node.capstone() && SkillCatalog.nodes(power.getPath()).stream().anyMatch(n -> n.capstone() && build.learned().contains(n.id()))) return false;
         Set<String> learned = new HashSet<>(build.learned()); learned.add(node.id());
-        var wheel = node.active() ? WheelLoadout.addLearned(build.wheel(), node.id()) : build.wheel();
-        save(player, power, new SkillTreeData.Build(build.highestLevel(), learned, build.slots(), build.training(), wheel));
-        player.sendSystemMessage(Component.literal("Learned " + node.name() + (node.active() ? ". Find it in Powers → Loadout." : ".")));
+        // A new active skill goes on the first empty key, so it can be cast at once; the Loadout page moves it.
+        int key = 0;
+        if (node.active()) for (int k = 1; k <= Loadout.KEYS && key == 0; k++) if (Loadout.binding(build, k).isEmpty()) key = k;
+        var slots = key > 0 ? Loadout.rebind(build, key, node.id()) : build.slots();
+        save(player, power, new SkillTreeData.Build(build.highestLevel(), learned, slots, build.training()));
+        player.sendSystemMessage(Component.literal("Learned " + node.name() + (!node.active() ? "."
+                : key > 5 ? ". It is on ability key " + key + " (give that key a binding in Controls if it has none); move it in Powers → Loadout."
+                : key > 0 ? ". It is on ability key " + key + "; move it in Powers → Loadout."
+                : ". Put it on a key in Powers → Loadout.")));
         return true;
     }
     /**
-     * Chooses a class for this power: its Offense, Defense or Support ability. A build keeps one class at a
-     * time; choosing another gives back the old one's points (it needs ten seconds out of combat) and puts the
-     * new ability on whatever key the old one was on.
+     * Chooses a class for this power: its Offense, Defense or Support Super. A build keeps one class at a time and
+     * choosing is free (any points an old save paid come back); switching needs ten seconds out of combat. The Super
+     * is cast with the Super key, never keys 1 to 8; its meter carries over.
      */
     private static boolean chooseStyle(ServerPlayer player, ResourceLocation power, SkillCatalog.Node node, SkillTreeData.Build build) {
         if (build.learned().contains(node.id()) || PlayerProgressionService.getLevel(player) < node.level()) return false;
@@ -57,24 +67,19 @@ public final class SkillTreeService {
             return false;
         }
         Set<String> learned = new HashSet<>(build.learned());
-        Map<String, String> slots = new HashMap<>(build.slots());
-        Map<String, String> wheel = new HashMap<>(build.wheel());
         if (current != null) {
             learned.remove(current.id());
             var context = new AbilityUseContext(player, power, PlayerProgressionService.getLevel(player), true);
             var old = current.action();
             old.release(context);
             old.deactivate(context);
-            slots.replaceAll((key, bound) -> bound.equals(current.id()) ? node.id() : bound);
-            wheel.replaceAll((key, bound) -> bound.equals(current.id()) ? node.id() : bound);
-        } else {
-            wheel = WheelLoadout.addLearned(wheel, node.id());
         }
         learned.add(node.id());
-        save(player, power, new SkillTreeData.Build(build.highestLevel(), learned, slots, build.training(), wheel));
+        save(player, power, new SkillTreeData.Build(build.highestLevel(), learned, build.slots(), build.training()));
         String role = node.role().substring(0, 1).toUpperCase() + node.role().substring(1);
-        player.sendSystemMessage(Component.literal("Your class is now " + role + ": " + node.name()
-                + (current == null ? ". Find it in Powers → Loadout." : ".")));
+        player.sendSystemMessage(Component.literal("Your class is now " + role + ". Your Super is " + node.name()
+                + ": fill its meter, then press the Super key."));
+        com.jayptucker.heroesevolved.combat.SuperMeter.sync(player, true);
         return true;
     }
 
@@ -108,7 +113,7 @@ public final class SkillTreeService {
             if (action != null) { action.release(context); action.deactivate(context); }
         }
         save(player, power, new SkillTreeData.Build(build.highestLevel(), build.learned(),
-                Loadout.rebind(build, key, actionKey), build.training(), build.wheel()));
+                Loadout.rebind(build, key, actionKey), build.training()));
         return true;
     }
 
@@ -116,40 +121,7 @@ public final class SkillTreeService {
         player.setData(ModDataAttachments.SKILL_TREES, player.getData(ModDataAttachments.SKILL_TREES).with(power.toString(), build));
     }
 
-    /** Seeds a class and unbound learned actions into unused positions and saves their locations. */
-    public static SkillTreeData.Build seedWheel(ServerPlayer player, ResourceLocation power, List<LoadoutPayload.Entry> entries) {
-        var build = build(player, power);
-        if (WheelLoadout.initialized(build.wheel())) return build;
-        String chosenClass = SkillCatalog.chosenStyle(power.getPath(), build).map(SkillCatalog.Node::id).orElse("");
-        List<String> candidates = entries.stream().filter(LoadoutPayload.Entry::unlocked)
-                .map(LoadoutPayload.Entry::actionKey)
-                .filter(key -> key.equals(chosenClass) || Loadout.keyOf(build, key) == 0)
-                .sorted(Comparator.comparing(key -> !key.equals(chosenClass)))
-                .toList();
-        var wheel = WheelLoadout.seed(build.wheel(), candidates);
-        var updated = new SkillTreeData.Build(build.highestLevel(), build.learned(), build.slots(), build.training(), wheel);
-        save(player, power, updated);
-        return updated;
-    }
-
-    public static boolean bindWheel(ServerPlayer player, String powerPath, int slot, String actionKey) {
-        var assignment = PlayerAbilityService.getData(player).assignedPower();
-        if (slot < WheelLoadout.TAP || slot > WheelLoadout.SLOTS || assignment.isEmpty()
-                || !assignment.get().getValue().isUnlocked() || !PowerRules.canAct(player)) return false;
-        var power = assignment.get().getKey();
-        if (!power.getPath().equals(powerPath)) return false;
-        var build = build(player, power);
-        if (!actionKey.isEmpty()) {
-            var action = Loadout.resolve(player, power, actionKey);
-            if (action == null || !action.definition().isUnlockedAt(PlayerProgressionService.getLevel(player))) return false;
-            if (slot == WheelLoadout.TAP && !WheelLoadout.positions(build.wheel()).contains(actionKey)) return false;
-        }
-        var wheel = WheelLoadout.place(build.wheel(), slot, actionKey);
-        if (!wheel.equals(build.wheel()))
-            save(player, power, new SkillTreeData.Build(build.highestLevel(), build.learned(), build.slots(), build.training(), wheel));
-        return true;
-    }
-    /** What ability keys 1 to 5 hold, by their slot. Keys 6 to 8 and the wheel go through {@link Loadout}. */
+    /** What ability keys 1 to 5 hold, by their slot. Keys 6 to 8 go through {@link Loadout}. */
     public static Map<AbilitySlot, AbilityAction> actions(ServerPlayer player, ResourceLocation power) {
         if (AbilityRegistry.ABILITIES.get(power) == null) return Map.of();
         var result = new EnumMap<AbilitySlot, AbilityAction>(AbilitySlot.class);
@@ -160,9 +132,12 @@ public final class SkillTreeService {
         return result;
     }
 
-    /** Everything a player's actions could be holding: what's on all eight keys, for releases and cleanup. */
+    /** Everything a player's actions could be holding: what's on all eight keys and the Super, for releases and cleanup. */
     public static java.util.List<AbilityAction> allActions(ServerPlayer player, ResourceLocation power) {
-        return Loadout.available(player, power).stream().map(Loadout.Entry::action).toList();
+        var all = new java.util.ArrayList<>(Loadout.available(player, power).stream().map(Loadout.Entry::action).toList());
+        AbilityAction ultimate = Loadout.superAction(player, power);
+        if (ultimate != null) all.add(ultimate);
+        return all;
     }
     public static int storyPoints(ServerPlayer player) {
         return player.getData(ModDataAttachments.POWER_JOURNEY).storyPoints();
@@ -196,7 +171,7 @@ public final class SkillTreeService {
     public static void awardTraining(ServerPlayer player) {
         PlayerAbilityService.getData(player).assignedPower().ifPresent(e -> {
             var b = build(player, e.getKey());
-            save(player, e.getKey(), new SkillTreeData.Build(b.highestLevel(), b.learned(), b.slots(), Math.min(6, b.training() + 2), b.wheel()));
+            save(player, e.getKey(), new SkillTreeData.Build(b.highestLevel(), b.learned(), b.slots(), Math.min(6, b.training() + 2)));
             sync(player);
         });
     }
@@ -225,7 +200,9 @@ public final class SkillTreeService {
             com.jayptucker.heroesevolved.flight.FlightSkillService.forget(player);
             com.jayptucker.heroesevolved.flight.FlightSkillPassives.forget(player);
         }
-        save(player, power, new SkillTreeData.Build(b.highestLevel(), Set.of(), Map.of(), b.training()));
+        // The class is free, so a respec keeps it; every point comes back.
+        Set<String> kept = SkillCatalog.chosenStyle(power.getPath(), b).map(n -> Set.of(n.id())).orElse(Set.of());
+        save(player, power, new SkillTreeData.Build(b.highestLevel(), kept, Map.of(), b.training()));
         return true;
     }
     public static void sync(ServerPlayer player) { SkillTreeStatePayload.send(player); PlayerPowerSyncService.sync(player); }

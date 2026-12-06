@@ -115,7 +115,10 @@ public final class BetweenHeartbeatsGameTests {
             float before = p.getHealth();
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().generic(), 6);
-            h.assertTrue(Math.abs(before - p.getHealth() - 3) < .01F, "Still vibrating, a 6-point blow lands as 3, took " + (before - p.getHealth()));
+            // Half, and a Defense Super's rank takes a tenth more off at Rank II (the test speedster is Power Level 15).
+            float expected = 3 * com.jayptucker.heroesevolved.combat.SuperMeter.guard(run.rank);
+            h.assertTrue(Math.abs(before - p.getHealth() - expected) < .01F, "Still vibrating, a 6-point blow lands as "
+                    + expected + " at Rank " + run.rank + ", took " + (before - p.getHealth()));
         });
         step(h, p, 110, () -> {
             h.assertTrue(pillager.getHealth() < 200, "The illusions fight an enemy 10 blocks away, it has " + pillager.getHealth());

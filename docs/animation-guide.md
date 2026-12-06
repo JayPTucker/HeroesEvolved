@@ -183,7 +183,10 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
    travelling, not where it looks: `FlightVisualGeometry.travel(player)` works for other players too. A body
    moving several blocks a tick needs its culling widened along its travel (`FlightRenderBoundsMixin`), or it
    vanishes at the frame's edge. Fade a trail where it passes
-   the camera, so a player's own view isn't striped by it (`RewindArt`'s `clear`).
+   the camera, so a player's own view isn't striped by it (`RewindArt`'s `clear`). A glow (`c.glow`) is a
+   camera-facing sprite: centred on the floor, the ground cuts it into a hard-edged square, so lift it by its radius.
+   Lightning never makes a clean circle: a smooth glowing band on the ground reads as a cheap decal (Trello #218), so
+   `ElectroArt` breaks its rings into crackling arcs and spreads ground hits as branching crawlers.
 9. **Be deterministic.** A set piece is a pure function of its age and seed. Use `Canvas.hash(seed, i)`, never
    `Random`, so every viewer (and a player arriving late) sees the same thing.
 10. **Show restraint.** Prefer fewer, larger, better-shaped forms. Thin out decoration when the player's

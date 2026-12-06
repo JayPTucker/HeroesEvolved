@@ -39,11 +39,11 @@ Overexerting leaves you slowed and lashes exposed foes nearby. Solid cover block
 
 ## Fighting style: lightning
 
-With an empty hand, Elle fights up close with the current in her fists, the way a firebender fights with fire
+With no weapon or tool in hand, Elle fights up close with the current in her fists, the way a firebender fights with fire
 (see [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges)). Clicking a block still digs it; holding an
 item fights the ordinary way.
 
-### Strikes (left-click with an empty hand)
+### Strikes (left-click with no weapon or tool in hand)
 
 | Strike | Level | What happens | Stamina |
 | --- | --- | --- | --- |
@@ -72,20 +72,24 @@ item fights the ordinary way.
 
 ### How it looks
 
-Every move is built from the kit's own lightning (indigo halo, blue channel, white core):
+Every move is built from the kit's own lightning (indigo halo, blue channel, white core). There are no clean circles
+anywhere in the kit: wherever current spreads in a ring (a blast front, a warning's edge, the orbits round a corona) it
+is broken into a few crackling arcs that wander off the circle and strike again every tenth of a second, and wherever it
+hits the ground it crawls out across the floor in branching channels and leaves them burnt dark behind it.
 
-- **Sparks** flash a corona at the knuckles, race out in two ticks and keep flickering with return strokes. A ring blows
-  back off a body they hit; a miss splits and dies in the air.
-- **Thunderclap** brings two small coronas together at the palms, a white flash and a ring blown off the hands, then a
-  fan of forks opening across the cone with a jagged leading edge.
-- **Grounding Strike** drives a bolt down through the palm, burns a dark scorch star into the floor and sends the
-  ground pulse out.
+- **Sparks** flash a corona at the knuckles, race out in two ticks and keep flickering with return strokes. A crackling
+  ring blows back off a body they hit; a miss splits and dies in the air.
+- **Thunderclap** brings two small coronas together at the palms, a white flash and a crackling ring blown off the
+  hands, then a fan of forks opening across the cone with a jagged leading edge.
+- **Grounding Strike** drives a bolt down through the palm, burns a dark, branching scorch star into the floor and sends
+  the ground discharge out: channels of current racing over the floor to 4.5 blocks, arcs leaping off their tips.
 - **Arc Step and Flashback** leave a full-size, three-dimensional electrical facade behind: a solid-shaped head,
   torso, arms and legs wrapped in scrolling blue-white charge, like the field around a charged creeper. Your armour's
   shapes (a suit's fins and plates, a helmet's crest) and whatever you held stand in the same field. The body
   stays frozen at the departure point while the field crawls over its surface, then fades away. Flashback holds it
   until the static bursts. Short Circuit uses the same charged facade; none of these effects draw line skeletons.
-  Ground rings pop at both ends of the dodge. Minimal particles keeps the main field and omits the outer sheen.
+  Current crawls out over the ground at both ends of the dodge. Minimal particles keeps the main field and omits the
+  outer sheen.
 
 The body moves too, and every move shows off: an easy lean back onto one hip, a fast snap from the front shoulder,
 then a little shake-out as if the current is still in you. Sparks are boxer's punches from a high guard, with the
@@ -158,7 +162,7 @@ Groundkeeper's signature ability hangs under **Return to Sender** (Level 10, 3 p
 1. **The siphon (1 s).** She lifts her arms and every powered thing within 12 blocks throws an arc into her
    chest: Forge Energy machines, Create machinery, redstone blocks, lit lamps and live wire. The arcs come
    faster as the pull builds, with motes of light running along them into her.
-2. **The pulse.** Forks race along a blue ring out to 20 blocks with a band of shadow close behind it.
+2. **The pulse.** Branching channels of current race over the ground out to 20 blocks and leave dark burns behind.
    For 12 seconds redstone gives no signal, FE machines are drained and stop, Create's
    shafts seize, and energy items enemies carry are drained (see [Powers and machines](machines.md)).
    Enemies within 12 blocks are shocked (5 + level), slowed and plunged into **Darkness**.

@@ -1,9 +1,54 @@
-# Ultimates (the class abilities)
+# Ultimates (the class abilities, called Supers in game)
 
-Every class ability is an **Ultimate**: 60 of them, three per power (Offense, Defense, Support). The player doc is
-[docs/classes.md](../classes.md). They replaced the old class casts (`StyleCasts`, the `StyleRuntime` wards and zones,
-`ElementArt`/`MotionArt`/`MindArt`) in November 2026; the node and action IDs were kept, only names and descriptions
-changed.
+Every class ability is an **Ultimate**: 60 of them, three per power (Offense, Defense, Support). Players know them
+as **Supers** (December 2026). The player doc is [docs/classes.md](../classes.md). They replaced the old class casts
+(`StyleCasts`, the `StyleRuntime` wards and zones, `ElementArt`/`MotionArt`/`MindArt`) in November 2026; the node and
+action IDs were kept, only names and descriptions changed.
+
+## The Super meter, key and ranks (December 2026)
+
+The user asked for the class to decide the power's strongest move and for that move to be earned by playing the class,
+not waited out. Classes are now free, the Super has its own key and a meter instead of stamina and a cooldown, and it
+grows with the power.
+
+- **The ladder: Core < skills < Signature < Super.** `tools/balance.py`'s `ladder()` fails the build if any skill or
+  Signature out-damages the Offense Super's worth. Class nodes are written with energy, cooldown and cost 0; their
+  damage is reviewed against `SUPER_WORTH` (Offense 88, Defense 74, Support 79: what the old stamina plus its wait were
+  worth), so every Ultimate's numbers stayed as they were.
+- **One meter, one place: `combat/SuperMeter`.** A float 0 to 100 in the `SUPER_METER` attachment (copied on death).
+  `add` is refused with no class or while an Ultimate runs; `set` clamps and syncs. It fills from:
+  - **Offense:** damage the player deals (`LivingDamageEvent.Post`, `DEALT_OFFENSE` a point; other roles `DEALT`).
+  - **Defense:** blows taken or blocked (`LivingIncomingDamageEvent` at `LOWEST` with `receiveCanceled`, so a shield
+    or a dodge still counts; `TAKEN_DEFENSE`, others `TAKEN`).
+  - **Support:** healing a hurt friend (`healed`) and standing within `NEAR` of a friend a foe strikes (`guarded`).
+  - **Everyone:** `TRICKLE` a second, from the server tick.
+  - **Only foes pay.** `SuperMeter.foe` is the one question (not self, not an armour stand, not an ally unless
+    sparring; a monster, a player, a boss, a gifted renegade or a mob hunting the player), and a foe pays at most its
+    own max health in total (`PAID` in its persistent data), so a regenerating dummy can't be farmed.
+- **Cast with the Super key, never keys 1 to 8.** `ModKeyMappings.SUPER` (Y) sends `ActionInputPayload`
+  with key `Loadout.SUPER` (9); `Loadout.onKey` returns `Loadout.superAction`. `Loadout.available`/`resolve` exclude
+  class nodes, and `SkillCatalog.withoutSupersOnKeys` strips them from old saves' keys in
+  `SkillTreeService.build`. `StyleSkills` gates the action with `SuperMeter.ready` (which explains the charge and how
+  to fill it) and calls `SuperMeter.spend` only after `Ultimates.cast` succeeds, so a refused Offense keeps its meter.
+- **Ranks grow the Super without new numbers.** `SuperMeter.rank` is 0 below `SuperMeter.UNLOCK` (Level 6: the
+  meter doesn't fill, the HUD shows no gauge and `ready` explains when it opens), I from 6, II from 12, III at Evolved
+  (20). `Ultimates.cast` stores it on the `Run`; `Ultimates.acting(run, ...)` wraps `open` and every `beat`, so
+  `Ultimates.boost()` (1, 1.2, 1.4) is known while the run deals damage or heals. `Ultimates.incoming` scales the
+  acting run's blows by `boost` and a Defense caster's incoming blows by `SuperMeter.guard` (1, 0.9, 0.8);
+  `StyleOps.heal` multiplies by `boost`. A new Ultimate gets its rank for free if its damage goes through the run's
+  helpers and its healing through `StyleOps.heal`.
+- **Free classes.** `SkillTreeService.chooseStyle` charges nothing (an old save's points come back), keeps the
+  ten-seconds-out-of-combat switch rule, never touches keys, and `respecialize` keeps the class.
+- **A class comes first (December 2026).** Classes open when the power wakes (`balance.py` sets every class node's
+  level to 1) and `SkillTreeService.purchase` refuses any skill until one is chosen. `SkillCatalog.classChosen` is the
+  one question; the Build page asks it too (a skill's button reads CLASS FIRST). The perk works at once; only the
+  Super waits for Level 6. Game tests that buy skills call `ClassTestSupport.chooseClass` first, which picks Support:
+  its perk acts only on and near allies, so a lone test player's damage numbers don't move.
+- **The client:** `SuperMeterPayload` (charge, role, action, rank, running) is sent by `SuperMeter.sync` only when what
+  the player would see changes; `network/ClientSuper` eases it. `gui/SuperGauge` draws the HUD gauge after the ability
+  tiles (`AbilitySlotHudOverlay`) and the big eclipse on the Build page (`PowersScreen.renderEclipse`): the title's
+  corona texture around a black square, the rim lit clockwise from the class's corner (Offense top right, Defense
+  bottom right, Support bottom left; the power's emblem keeps the top left), flaring in the role colour when full.
 
 ## How one is built
 
@@ -52,18 +97,21 @@ changed.
 
 ## Numbers
 
-- **Price by role, in `tools/balance.py`'s `ULTIMATES`:** Offense 58 stamina and 150 s, Defense 50 and 120 s, Support
-  52 and 135 s. `normalize_skills` writes them to every class node (design and balanced values the same).
-- **The damage review counts the wait.** Each second of an Ultimate's cooldown is worth `ULTIMATE_PREMIUM` (0.2)
-  stamina of effect, and an Offense Ultimate's hold is its control (its length in seconds). That puts the held foe's
-  damage at about 20 to 25, with a 4 to 9 splash on anyone near the finish (counted as two bystanders at 40%). Six were
-  raised to reach it (Grand Design, Glacier Fall, Stratosphere, Everything at Once, Mindbreak, Ten Past Ten). Defense
-  and Support are utility reviews; their retaliation and end bursts are conditional riders.
+- **No stamina, no cooldown, no points.** `normalize_skills` writes 0 to every class node's energy, cooldown, cost and
+  design values; the meter is the price.
+- **The damage review prices a full meter by role** (`SUPER_WORTH`: Offense 88, Defense 74, Support 79, the old
+  stamina plus 0.2 a second of the old wait), and an Offense Ultimate's hold is its control (its length in seconds).
+  That puts the held foe's damage at about 20 to 25 at Rank I, with a 4 to 9 splash on anyone near the finish (counted
+  as two bystanders at 40%). Six were raised to reach it (Grand Design, Glacier Fall, Stratosphere, Everything at Once,
+  Mindbreak, Ten Past Ten). Defense and Support are utility reviews; their retaliation and end bursts are conditional
+  riders. Ranks II and III multiply on top (above), outside the table.
 
 ## Checking one
 
-- **Game tests:** `skills/ClassAbilityGameTests` (every power has Offense, Defense and Support Ultimates, each waits
-  at least two minutes, one class at a time, the perks) and `combat/UltimateGameTests`, a `@GameTestGenerator` with one
+- **Game tests:** `skills/ClassAbilityGameTests` (every power has Offense, Defense and Support Ultimates, free, with no
+  stamina or cooldown, one class at a time, only on the Super key, old saves cleaned, the perks),
+  `combat/SuperMeterGameTests` (the key waits on a full meter and empties it, each role's filling, the per-foe cap,
+  ranks, clamping) and `combat/UltimateGameTests`, a `@GameTestGenerator` with one
   batch per Ultimate (their blasts reach the arena next door). Offense: takes the foe in front, holds it, lands 10 or
   more, gives the mind back, leaves the caster out of walls and near where they began. Defense: softens a 6-point blow,
   or survives a killing blow (`LETHAL`), or stops a shot (`SHOTS`), or loses a hunter (`LOST`). Support: leaves a hurt
@@ -71,8 +119,12 @@ changed.
 - **Photographs:** `./gradlew runClient --init-script tools/ultimate-preview.init.gradle` (`-Ponly=sunfall,phase_blur`
   or a power's id) stages each one with a pillager, a vindicator and a tamed wolf, photographs it through its own
   camera and from the side, and prints `ULTIMATE PASS/FAIL` lines into `build/ultimate-preview/`.
-- **Admin:** `/heroesevolved ultimate cast <player> <mechanic>`, `stop <player>` and `list` (`AdminCommands`), and the
-  Ultimates rows of the admin console's events page.
+- **Admin:** `/heroesevolved ultimate cast <player> <mechanic>` (leaves the meter alone), `stop <player>`, `reset
+  <player>` (fills the meter) and `list`; `/heroesevolved super fill|empty [player]` and `super set <percent>
+  [player]` (`UltimateCommands`); and the console's "Class Supers" row (cast, fill, empty; cancel stops).
+- **Photographs:** the HUD gauge filling, flaring, full, at GUI scale 3 and cast with the real key:
+  `tools/stamina-preview.init.gradle` (`super-gauge-*.png`). The Build page: `tools/skill-ui-preview.init.gradle`
+  (`theme-<power>-build*.png`, `-full*`, `-noclass`, `-class`).
 
 ## Reusable patterns
 
@@ -98,3 +150,7 @@ changed.
   times them from `beat` (see [powers/superspeed.md](powers/superspeed.md)); its `tidy` removes them on any ending, and
   anything angry at one forgets it as it goes. A Defense whose promise is "they hunt something else" is listed in
   `UltimateGameTests.LOST`.
+- **A test that checks an exact blow or heal must use the run's rank (December 2026).** Test players are usually tier 5
+  (Power Level 15), which is Rank II: Between Heartbeats' "a 6-point blow lands as 3" took 2.7 once ranks came in.
+  Multiply by `SuperMeter.guard(run.rank)` for blows on a Defense caster and `SuperMeter.boost(run.rank)` for the run's
+  own damage and healing, or set the Power Level below `SuperMeter.RANK_TWO`.

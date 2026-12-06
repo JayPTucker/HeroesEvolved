@@ -47,14 +47,17 @@ public final class GuidancePreview {
         for (var hint : GuidanceData.Hint.values()) shots.add(new Shot("note-" + hint.name().toLowerCase(), () -> mc.setScreen(new NoteScreen(hint))));
         shots.add(new Shot("guide-rebound-controls", () -> {
             ModKeyMappings.OPEN_POWERS.setKey(InputConstants.getKey(GLFW.GLFW_KEY_K, 0));
-            ModKeyMappings.ABILITY_WHEEL.setKey(InputConstants.UNKNOWN);
+            ModKeyMappings.ABILITY_1.setKey(InputConstants.UNKNOWN);
             KeyMapping.resetMapping();
             var text = GuideScreen.text("guide.heroesevolved.hint.welcome").getString();
-            PreviewQuiet.report("GUIDANCE bindings " + (text.contains("K") && GuideScreen.key(ModKeyMappings.ABILITY_WHEEL).getString().equals("unbound") ? "PASS" : "FAIL"));
+            PreviewQuiet.report("GUIDANCE bindings " + (text.contains("K") && GuideScreen.key(ModKeyMappings.ABILITY_1).getString().equals("unbound") ? "PASS" : "FAIL"));
             mc.setScreen(new GuideScreen(null).topic("controls"));
         }));
         shots.add(new Shot("note-rebound-unbound", () -> mc.setScreen(new NoteScreen(GuidanceData.Hint.AWAKENED))));
         shots.add(new Shot("guide-tips-off", () -> {
+            ModKeyMappings.OPEN_POWERS.setToDefault();
+            ModKeyMappings.ABILITY_1.setToDefault();
+            KeyMapping.resetMapping();
             PlayerGuidance.accept(GuidanceData.empty().enabled(false));
             mc.setScreen(new GuideScreen(null));
         }));

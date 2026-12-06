@@ -11,7 +11,7 @@ Unlocking Flight grants fall-damage immunity, even with flying toggled off or du
 
 ## Barrel Roll
 
-Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no key or wheel position.
+Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no key.
 
 - **How to do it:** while flying, double-tap **Strafe Left** (A) to roll left or **Strafe Right** (D) to roll right.
   **Triple-tap Back** (S) to backflip. It follows your Controls settings, so rebound keys work too.
@@ -27,7 +27,7 @@ Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no 
 - **When it won't fire:** on the ground, out of flight, with a menu or chat open, or in the middle of another maneuver.
 
 If you bought Barrel Roll before it became free, its 2 skill points are back in your pool. A key that held it returns to
-its normal ability, or stays empty if you had moved that ability to another key, and its wheel position is free again.
+its normal ability, or stays empty if you had moved that ability to another key.
 
 ## The sound barrier
 

@@ -28,13 +28,13 @@ Level 15 mimic has all of it.
 
 - Echoes run one level below yours (the Overcharge skill makes the next one full strength), with the copied
   ability's stamina cost and **1.5×** its cooldown.
-- The ability wheel, the key list and the HUD show the copied abilities' real names and icons.
+- The key list and the HUD show the copied abilities' real names and icons.
 - A held or sustained copy (a borrowed flight, a Fade, a fire channel) ends cleanly when you switch sets, change
   dimension, log out or lose the power.
 
 ## Fighting styles
 
-With an empty hand, Peter fights in the style of the power he is channelling (near or kept): firebending, the lightning style, waterbending or any of the seven in [fighting-styles.md](fighting-styles.md).
+With no weapon or tool in hand, Peter fights in the style of the power he is channelling (near or kept): firebending, the lightning style, waterbending or any of the seven in [fighting-styles.md](fighting-styles.md).
 
 ## The memory wheel
 

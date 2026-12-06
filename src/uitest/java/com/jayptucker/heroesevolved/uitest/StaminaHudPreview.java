@@ -8,11 +8,9 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.energy.StaminaDrain;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
-import com.jayptucker.heroesevolved.network.BindWheelPayload;
 import com.jayptucker.heroesevolved.network.ClientLoadout;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.Loadout;
-import com.jayptucker.heroesevolved.skills.WheelLoadout;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
 import net.minecraft.client.CameraType;
@@ -106,20 +104,18 @@ public final class StaminaHudPreview {
         if (age % 20 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
         String stillWorld = Loadout.base(AbilitySlot.TERTIARY);
         switch (age) {
-            case 180 -> PacketDistributor.sendToServer(new BindWheelPayload(ModAbilities.TIME_MANIPULATION_ID.getPath(), 1, stillWorld));
-            case 185 -> PacketDistributor.sendToServer(new BindWheelPayload(ModAbilities.TIME_MANIPULATION_ID.getPath(), WheelLoadout.TAP, stillWorld));
             case 195 -> {
-                if (!ClientLoadout.get().quickCast().equals(stillWorld)) throw new IllegalStateException("The server did not sync the wheel pin");
+                if (!ClientLoadout.onKey(3).equals(stillWorld)) throw new IllegalStateException("Still World is not on key 3");
             }
             case 200 -> capture = "stamina-1-full.png";
             case 210 -> server(mc, p -> PlayerEnergyService.tryConsume(p, 45));
             case 214 -> capture = "stamina-2-just-spent.png";
             case 270 -> capture = "stamina-3-recovering.png";
-            case 290 -> ModKeyMappings.ABILITY_WHEEL.setDown(true);
-            case 292 -> ModKeyMappings.ABILITY_WHEEL.setDown(false);
+            case 290 -> ModKeyMappings.ABILITY_3.setDown(true);
+            case 292 -> ModKeyMappings.ABILITY_3.setDown(false);
             case 300 -> server(mc, p -> {
-                if (!StaminaDrain.active(p, TimeStopService.DRAIN)) throw new IllegalStateException("Tapping the wheel key did not cast Still World");
-                System.out.println("STAMINA_PREVIEW tap cast Still World");
+                if (!StaminaDrain.active(p, TimeStopService.DRAIN)) throw new IllegalStateException("Pressing key 3 did not cast Still World");
+                System.out.println("STAMINA_PREVIEW key 3 cast Still World");
             });
             case 330 -> capture = "stamina-4-still-world.png";
             case 332 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }
@@ -154,7 +150,36 @@ public final class StaminaHudPreview {
             });
             case 434 -> capture = "stamina-7-held-cyclone.png";
             case 440 -> ModKeyMappings.ABILITY_4.setDown(false);
-            case 450 -> PreviewQuiet.quit();
+            // The Super gauge at the end of the tiles: an Offense class at Rank III, filling, full and cast.
+            case 450 -> server(mc, p -> {
+                StaminaDrain.stop(p, "speed_cyclone");
+                boolean chosen = com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, "superspeed_lightning_flurry");
+                com.jayptucker.heroesevolved.combat.SuperMeter.set(p, 63);
+                PlayerEnergyService.restore(p, 999);
+                PlayerEnergyService.sendNow(p);
+                PreviewQuiet.report("STAMINA_PREVIEW chose a class " + (chosen ? "PASS" : "FAIL"));
+            });
+            case 470 -> capture = "super-gauge-1-filling.png";
+            case 474 -> server(mc, p -> com.jayptucker.heroesevolved.combat.SuperMeter.set(p, com.jayptucker.heroesevolved.combat.SuperMeter.FULL));
+            case 479 -> capture = "super-gauge-2-flare.png";
+            case 500 -> capture = "super-gauge-3-full.png";
+            case 502 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }
+            case 504 -> capture = "super-gauge-4-scale3.png";
+            case 506 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); }
+            // The Super key casts it: a Defense class, which needs no foe in front of it.
+            case 510 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, "superspeed_phase_blur");
+                com.jayptucker.heroesevolved.combat.SuperMeter.set(p, com.jayptucker.heroesevolved.combat.SuperMeter.FULL);
+            });
+            case 520 -> ModKeyMappings.SUPER.setDown(true);
+            case 522 -> ModKeyMappings.SUPER.setDown(false);
+            case 530 -> server(mc, p -> {
+                boolean cast = com.jayptucker.heroesevolved.combat.Ultimates.running(p)
+                        && com.jayptucker.heroesevolved.combat.SuperMeter.charge(p) < 1;
+                PreviewQuiet.report("STAMINA_PREVIEW Super key cast " + (cast ? "PASS" : "FAIL"));
+            });
+            case 534 -> capture = "super-gauge-5-cast.png";
+            case 545 -> PreviewQuiet.quit();
             default -> { }
         }
     }

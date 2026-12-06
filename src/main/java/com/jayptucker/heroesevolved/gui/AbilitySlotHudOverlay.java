@@ -124,19 +124,16 @@ public final class AbilitySlotHudOverlay {
                             Component.translatable("hud.heroesevolved.group_teleport")));
                 }
             }
-            drawTile(graphics, loadout.power(), colors, entry, key, x, y, end - now, cooldown, false, snapshot || groupFold);
+            drawTile(graphics, loadout.power(), colors, entry, key, x, y, end - now, cooldown, snapshot || groupFold);
             x += TILE + GAP;
         }
 
-        KeyMapping wheel = ModKeyMappings.ABILITY_WHEEL;
-        if (!wheel.isUnbound()) {
-            if (x != START_X) x += 3;
-            if (x + TILE > graphics.guiWidth() - START_X) { x = START_X; y += TILE_HEIGHT + GAP; }
-            var quick = ClientLoadout.quickCast();
-            drawTile(graphics, loadout.power(), colors, quick, wheel.getTranslatedKeyMessage().getString(), x, y,
-                    quick == null ? 0 : quick.cooldownEnd() - now, quick == null ? 0 : quick.cooldownTicks(),
-                    true, false);
-            x += TILE;
+        // The Super: the class's Ultimate on its own key, drawn as the eclipse its meter fills.
+        if (SuperGauge.visible(loadout.power())) {
+            int gaugeX = x == START_X ? x : x + 6;
+            if (gaugeX + SuperGauge.WIDTH > graphics.guiWidth() - START_X) { gaugeX = START_X; y += TILE_HEIGHT + GAP; }
+            SuperGauge.hud(graphics, loadout.power(), gaugeX, y, TILE_HEIGHT);
+            x = gaugeX + SuperGauge.WIDTH;
         }
         if (x == START_X) return y;
         y += TILE_HEIGHT + GAP;
@@ -148,12 +145,12 @@ public final class AbilitySlotHudOverlay {
     }
 
     private static void drawTile(GuiGraphics g, String power, PowerUiColors.Palette colors, LoadoutPayload.Entry entry, String key,
-                                 int x, int y, long left, int duration, boolean wheel, boolean alternate) {
+                                 int x, int y, long left, int duration, boolean alternate) {
         var mc = Minecraft.getInstance();
         boolean unlocked = entry == null || entry.unlocked();
         boolean active = entry != null && unlocked && active(entry.path(), mc.player.getId());
         int edge = active ? colors.highlight() : !unlocked || left > 0 ? PowerUiColors.MUTED_EDGE
-                : wheel ? colors.accent() : colors.edge();
+                : colors.edge();
         g.fill(x, y, x + TILE, y + TILE_HEIGHT, active ? colors.selected() : colors.surface());
         g.renderOutline(x, y, TILE, TILE_HEIGHT, edge);
         g.fill(x + 1, y + 10, x + TILE - 1, y + 11, PowerUiColors.FRAME);

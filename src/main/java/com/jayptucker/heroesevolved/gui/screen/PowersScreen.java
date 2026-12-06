@@ -6,12 +6,12 @@ import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.gui.AbilityIcons;
 import com.jayptucker.heroesevolved.gui.PowerUiColors;
+import com.jayptucker.heroesevolved.gui.SuperGauge;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.network.*;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
 import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
-import com.jayptucker.heroesevolved.skills.WheelLoadout;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,22 +29,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The hero menu's power pages. <b>Loadout</b> lists everything you can cast (your five core abilities, your
- * class ability and the skills you've learned), each tagged Offense, Defense, Support or Utility, beside your
- * eight ability keys: pick an ability, then a key. <b>Skill Tree</b> draws the three branches as trees with a
- * card for the selected skill. <b>Class</b> is where you choose how you play: an Offense, Defense or Support
- * ability, each with a perk that is always on.
+ * The hero menu's power pages. <b>Loadout</b> lists everything you can cast (your five core abilities, the skills
+ * you've learned and your class's Super), each tagged Offense, Defense, Support or Utility, beside your eight ability
+ * keys: pick an ability, then a key (the Super has a key of its own). <b>Build</b> is the class and the skill tree on
+ * one page: the class eclipse (the Super meter, a class in three of its corners) with the three branches running out of
+ * it as rows, and a strip along the bottom for the selected skill or class.
  */
 public final class PowersScreen extends HeroScreen {
     private static final ResourceLocation HEX_OPEN = hex("open"), HEX_LOCKED = hex("locked"), HEX_LEARNED = hex("learned"),
             HEX_SELECTED = hex("selected");
     private static final int HEX_W = 26, HEX_H = 30, ROW = 24;
-    private static final String[] DIRECTIONS = {"Top", "Top right", "Right", "Bottom right",
-            "Bottom", "Bottom left", "Left", "Top left"};
 
     private Tab page = Tab.LOADOUT;
     private String selectedAction = Loadout.base(AbilitySlot.PRIMARY), selectedNode = "";
-    private boolean editingWheel;
     private int scroll;
     private boolean pending;
     private SkillTreeStatePayload seenState;
@@ -59,21 +56,18 @@ public final class PowersScreen extends HeroScreen {
 
     @Override protected Tab tab() { return page; }
 
-    /** Shows one of this screen's pages: Loadout, Skill Tree or Class. */
+    /** Shows one of this screen's pages: Loadout or Build. */
     public PowersScreen page(Tab tab) {
-        if (tab == Tab.LOADOUT || tab == Tab.TREE || tab == Tab.CLASS) { page = tab; scroll = 0; }
+        if (tab == Tab.LOADOUT || tab == Tab.BUILD) { page = tab; scroll = 0; }
         return this;
     }
 
     /** Selects an ability, skill, or Loadout view as a click would. Used by the UI preview. */
     public void select(String key) {
-        if (key.equals("wheel")) { page = Tab.LOADOUT; editingWheel = true; return; }
         if (key.startsWith("core:")) { page = Tab.LOADOUT; selectedAction = Loadout.BASE + key.substring(5); return; }
         if (key.equals("power")) { page = Tab.LOADOUT; return; }
-        AbilitySnapshot power = power();
-        var node = power == null ? null : SkillCatalog.find(power.abilityId().getPath(), key).orElse(null);
-        if (node != null && node.style()) page = Tab.CLASS;
-        else { page = Tab.TREE; selectedNode = key; }
+        page = Tab.BUILD;
+        selectedNode = key;
     }
 
     @Override protected void init() {
@@ -98,18 +92,13 @@ public final class PowersScreen extends HeroScreen {
         if (minecraft.getConnection() != null) PacketDistributor.sendToServer(new BindKeyPayload(key, actionKey));
     }
 
-    private void bindWheel(String power, int slot, String actionKey) {
-        if (minecraft.getConnection() != null)
-            PacketDistributor.sendToServer(new BindWheelPayload(power, slot, actionKey));
-    }
-
     // ------------------------------------------------------------------
     // What the player has
     // ------------------------------------------------------------------
 
     /** One castable ability, as the Loadout page shows it. */
     private record Ability(String actionKey, Component name, Component description, String role, String kind,
-                           boolean unlocked, int unlockLevel, int energy, int cooldown, String rank, String id) {
+                           boolean unlocked, int unlockLevel, int energy, int cooldown, String rank, String id, boolean superKey) {
         /** "18 stamina", "20 + 12/s stamina", "free". */
         String stamina() { return com.jayptucker.heroesevolved.ability.PowerBalance.describe(id, energy); }
     }
@@ -141,7 +130,7 @@ public final class PowersScreen extends HeroScreen {
                     roleOf("", description.getString()), "Core ability", entry != null ? entry.unlocked() : awake && power.level() >= action.definition().unlockLevel(),
                     entry != null ? entry.unlockLevel() : PowerLevels.levelForTier(action.definition().unlockLevel()),
                     entry != null ? entry.energy() : action.energyCost(Math.max(1, power.level())),
-                    entry != null ? entry.cooldownTicks() : action.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), id));
+                    entry != null ? entry.cooldownTicks() : action.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), id, false));
         }
         // Gifts: every holder has them without learning them (an elemental coat, conjured armour).
         for (AbilityAction gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(power.abilityId())) {
@@ -153,18 +142,24 @@ public final class PowersScreen extends HeroScreen {
                     entry != null ? entry.unlocked() : awake && power.level() >= gift.definition().unlockLevel(),
                     entry != null ? entry.unlockLevel() : PowerLevels.levelForTier(gift.definition().unlockLevel()),
                     entry != null ? entry.energy() : gift.energyCost(Math.max(1, power.level())),
-                    entry != null ? entry.cooldownTicks() : gift.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), key));
+                    entry != null ? entry.cooldownTicks() : gift.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), key, false));
         }
         Set<String> learned = learned();
-        List<SkillCatalog.Node> nodes = new ArrayList<>(SkillCatalog.styles(path));
-        nodes.addAll(SkillCatalog.nodes(path));
-        for (SkillCatalog.Node node : nodes) {
+        // The class's Super: on the Super key, never keys 1 to 8.
+        for (SkillCatalog.Node node : SkillCatalog.styles(path)) {
+            if (!learned.contains(node.id())) continue;
+            list.add(new Ability(node.id(), Component.literal(node.name()), Component.literal(node.description()), node.role(),
+                    ClientSuper.rank() == 0 ? "Super" : "Super · Rank " + roman(ClientSuper.rank()),
+                    awake && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.combat.SuperMeter.UNLOCK,
+                    com.jayptucker.heroesevolved.combat.SuperMeter.UNLOCK, 0, 0, "", node.id(), true));
+        }
+        for (SkillCatalog.Node node : SkillCatalog.nodes(path)) {
             if (!node.active() || node.innate() || !learned.contains(node.id())) continue;
             LoadoutPayload.Entry entry = ClientLoadout.entry(node.id());
             list.add(new Ability(node.id(), Component.literal(node.name()), Component.literal(node.description()),
-                    roleOf(node.role(), node.description()), node.style() ? "Class ability" : node.signature() ? "Signature skill" : "Learned skill",
+                    roleOf(node.role(), node.description()), node.signature() ? "Signature skill" : "Learned skill",
                     awake, PowerLevels.levelForTier(node.level()), entry != null ? entry.energy() : node.energy(),
-                    entry != null ? entry.cooldownTicks() : node.cooldown(), entry == null ? "" : rank(entry), node.id()));
+                    entry != null ? entry.cooldownTicks() : node.cooldown(), entry == null ? "" : rank(entry), node.id(), false));
         }
         return list;
     }
@@ -203,8 +198,7 @@ public final class PowersScreen extends HeroScreen {
             return;
         }
         switch (page) {
-            case TREE -> renderTree(g, mouseX, mouseY);
-            case CLASS -> renderClass(g, mouseX, mouseY);
+            case BUILD -> renderBuild(g, mouseX, mouseY);
             default -> renderLoadout(g, mouseX, mouseY);
         }
     }
@@ -236,12 +230,13 @@ public final class PowersScreen extends HeroScreen {
             g.fill(x, y, x + 2, y + ROW - 2, roleColor(a.role));
             AbilityIcons.draw(g, powerPath, a.id, x + 5, y + 3, 16);
             if (!a.unlocked) g.fill(x + 5, y + 3, x + 21, y + 19, 0x99201A16);
-            int textX = x + 25, keyIndex = ClientLoadout.keyOf(a.actionKey);
-            String keyText = keyIndex > 0 ? key(keyIndex) : "—";
+            int textX = x + 25, keyIndex = a.superKey ? Loadout.SUPER : ClientLoadout.keyOf(a.actionKey);
+            String keyText = a.superKey ? superKey() : keyIndex > 0 ? key(keyIndex) : "—";
             int keyW = Math.max(16, font.width(keyText) + 6);
             int nameRoom = listW - 25 - keyW - 8;
             if (fitted(g, a.name.getString(), textX, y + 3, nameRoom, a.unlocked ? theme.text() : theme.dim(), false) && over) hover = a.name;
             String facts = !a.unlocked ? "Unlocks at Level " + a.unlockLevel
+                    : a.superKey ? (ClientSuper.full() ? "Super ready" : "Super meter " + (int) ClientSuper.shown() + "%")
                     : a.stamina() + " · " + seconds(a.cooldown);
             int pillW = font.width(roleLabel(a.role)) + 6;
             g.drawString(font, ellipsis(facts, nameRoom - pillW - 4), textX, y + 12, theme.muted(), false);
@@ -269,42 +264,31 @@ public final class PowersScreen extends HeroScreen {
             int px = rx + 26 + pill(g, rx + 26, top + 16, roleLabel(selected.role), roleColor(selected.role)) + 4;
             g.drawString(font, ellipsis(selected.kind, rx + rw - px - 4), px, top + 17, theme.muted(), false);
             String stamina = selected.stamina();
-            String facts = (stamina.equals("free") ? "Free" : stamina) + "  ·  " + seconds(selected.cooldown) + " cooldown"
+            String facts = selected.superKey ? "No stamina or cooldown  ·  meter " + (int) ClientSuper.shown() + "%"
+                    : (stamina.equals("free") ? "Free" : stamina) + "  ·  " + seconds(selected.cooldown) + " cooldown"
                     + (selected.rank.isEmpty() ? "" : "  ·  " + selected.rank);
             g.drawString(font, ellipsis(facts, rw - 12), rx + 6, top + 30, theme.accent(), false);
             int lines = Math.max(1, (detailBottom - (top + 44) - 12) / 10);
             int after = paragraph(g, selected.description, rx + 6, top + 43, rw - 12, lines, theme.text());
             int keyIndex = ClientLoadout.keyOf(selected.actionKey);
-            int wheelPosition = ClientLoadout.wheelPosition(selected.actionKey);
             String binding = keyIndex > 0 ? key(keyIndex) : "";
-            if (wheelPosition > 0) binding += (binding.isEmpty() ? "" : " · ") + "Wheel " + DIRECTIONS[wheelPosition - 1].toLowerCase(java.util.Locale.ROOT);
             String status = !selected.unlocked ? "Unlocks at Level " + selected.unlockLevel
-                    : binding.isEmpty() ? "No key or wheel slot" : binding;
+                    : selected.superKey ? "On " + superKey() + ", the Super key: fill its meter, then press it"
+                    : binding.isEmpty() ? "Not on a key: click a key below" : binding;
             g.drawString(font, ellipsis(status, rw - 12), rx + 6, Math.min(after + 2, detailBottom - 11),
                     selected.unlocked ? colors.highlight() : theme.dim(), false);
         }
         int ky = detailBottom + 6;
         Map<String, Ability> byKey = new HashMap<>();
         list.forEach(a -> byKey.put(a.actionKey, a));
-        bindingButton(g, rx, ky, 35, 12, "Keys", true, !editingWheel, mouseX, mouseY, colors, () -> editingWheel = false);
-        bindingButton(g, rx + 38, ky, 39, 12, "Wheel", true, editingWheel, mouseX, mouseY, colors, () -> editingWheel = true);
-        if (editingWheel) renderWheelBindings(g, mouseX, mouseY, rx, ky + 14, rw, powerPath, colors, selected, byKey);
-        else renderKeyBindings(g, mouseX, mouseY, rx, ky + 14, rw, powerPath, colors, selected, byKey);
+        g.drawString(font, ellipsis("KEYS  ·  click one to put the selected move on it", rw), rx, ky + 2, theme.muted(), false);
+        renderKeyBindings(g, mouseX, mouseY, rx, ky + 14, rw, powerPath, colors, selected, byKey);
     }
 
     private static void bindingBox(GuiGraphics g, int x, int y, int w, int h,
                                    boolean selected, boolean over, PowerUiColors.Palette colors) {
         g.fill(x, y, x + w, y + h, over ? colors.hover() : selected ? colors.selected() : colors.surface());
         g.renderOutline(x, y, w, h, over ? colors.highlight() : selected ? colors.accent() : colors.edge());
-    }
-
-    private void bindingButton(GuiGraphics g, int x, int y, int w, int h, String label, boolean enabled,
-                               boolean selected, int mouseX, int mouseY, PowerUiColors.Palette colors, Runnable click) {
-        Hit hit = new Hit(x, y, w, h, click, null);
-        bindingBox(g, x, y, w, h, selected, enabled && hit.over(mouseX, mouseY), colors);
-        g.drawCenteredString(font, ellipsis(label, w - 4), x + w / 2, y + (h - 8) / 2,
-                enabled || selected ? PowerUiColors.TEXT : PowerUiColors.MUTED_TEXT);
-        if (enabled) hits.add(hit);
     }
 
     private void renderKeyBindings(GuiGraphics g, int mouseX, int mouseY, int rx, int y, int rw, String powerPath,
@@ -325,7 +309,7 @@ public final class PowersScreen extends HeroScreen {
             int index = k;
             Ability chosen = selected;
             hits.add(new Hit(sx, sy, slotW, 24, () -> {
-                if (chosen == null || !chosen.unlocked) return;
+                if (chosen == null || !chosen.unlocked || chosen.superKey) return;
                 bind(index, holdsSelected ? "" : chosen.actionKey);
             }, () -> bind(index, "")));
             if (over) hover = (on == null ? Component.literal("Empty") : on.name.copy())
@@ -333,168 +317,354 @@ public final class PowersScreen extends HeroScreen {
         }
     }
 
-    private void renderWheelBindings(GuiGraphics g, int mouseX, int mouseY, int x, int y, int w, String powerPath,
-                                     PowerUiColors.Palette colors, Ability selected, Map<String, Ability> byKey) {
-        String pinned = ClientLoadout.get().quickCast();
-        for (int i = 0; i < WheelLoadout.SLOTS; i++) {
-            int slot = i + 1;
-            double angle = Math.PI * i / 4;
-            int sx = x + 18 + 16 * (int) Math.round(Math.sin(angle));
-            int sy = y + 16 + 16 * (int) Math.round(-Math.cos(angle));
-            String bound = ClientLoadout.onWheel(slot);
-            Ability on = byKey.get(bound);
-            boolean selectedHere = selected != null && selected.actionKey.equals(bound);
-            boolean over = mouseX >= sx && mouseX < sx + 15 && mouseY >= sy && mouseY < sy + 15;
-            bindingBox(g, sx, sy, 15, 15, selectedHere, over, colors);
-            if (on != null) {
-                AbilityIcons.draw(g, powerPath, on.id, sx + 1, sy + 1, 13);
-                if (bound.equals(pinned)) g.fill(sx + 11, sy + 11, sx + 14, sy + 14, colors.highlight());
-            }
-            if (over) hover = Component.literal(DIRECTIONS[i] + " · ")
-                    .append(on == null ? Component.literal("Empty") : on.name)
-                    .append(Component.literal("\nClick to assign. Right-click to clear."));
-            hits.add(new Hit(sx, sy, 15, 15, () -> {
-                if (selected != null && selected.unlocked) bindWheel(powerPath, slot, selectedHere ? "" : selected.actionKey);
-            }, () -> bindWheel(powerPath, slot, "")));
-        }
+    // ---- Build: the class eclipse and the three branches
 
-        int px = x + 55, pw = w - 55;
-        var wheelKey = ModKeyMappings.ABILITY_WHEEL;
-        String label = wheelKey.isUnbound() ? "Quick cast" : "Tap " + wheelKey.getTranslatedKeyMessage().getString();
-        int textW = Math.max(1, pw - 18);
-        boolean canPin = selected != null && ClientLoadout.wheelPosition(selected.actionKey) > 0;
-        Ability target = byKey.get(pinned);
-        bindingButton(g, px, y, pw, 15, label, canPin, target != null, mouseX, mouseY, colors,
-                () -> bindWheel(powerPath, WheelLoadout.TAP, selected.actionKey.equals(pinned) ? "" : selected.actionKey));
-        if (mouseX >= px && mouseX < px + pw && mouseY >= y && mouseY < y + 15) {
-            hover = Component.literal(canPin ? "Pin the selected wheel ability to a tap. Right-click to clear."
-                    : "Select an ability assigned to the wheel to pin it here.");
-        }
-        if (target != null) hits.add(new Hit(px, y, pw, 15, null, () -> bindWheel(powerPath, WheelLoadout.TAP, "")));
-        if (target != null) {
-            AbilityIcons.draw(g, powerPath, target.id, px, y + 17, 15);
-            fitted(g, target.name.getString(), px + 17, y + 20, textW, theme.text(), false);
-            hits.add(new Hit(px, y + 16, pw, 17, () -> selectedAction = target.actionKey,
-                    () -> bindWheel(powerPath, WheelLoadout.TAP, "")));
-        } else {
-            g.drawString(font, ellipsis("Recasts last pick", pw), px, y + 19, theme.muted(), false);
-        }
-        String hint = canPin ? (selected.actionKey.equals(pinned) ? "Unpin selected" : "Pin selected") : "Pick a favorite";
-        g.drawString(font, ellipsis(hint, pw), px, y + 36, theme.muted(), false);
-    }
+    /** The detail strip along the bottom of the Build page. */
+    private static final int STRIP_H = 46;
 
-    // ---- Skill tree
-
-    private void renderTree(GuiGraphics g, int mouseX, int mouseY) {
+    /**
+     * The Build page: the class eclipse on the left (the Super meter's square, a class in three corners and the power's
+     * emblem in the fourth, the chosen class under it), the three branches running out of it to the right as rows
+     * (each name beside its hex, "learned of total" at the row's end), and the selected skill or class in a strip
+     * along the bottom with its buttons.
+     */
+    private void renderBuild(GuiGraphics g, int mouseX, int mouseY) {
         AbilitySnapshot power = power();
         String path = power.abilityId().getPath();
         boolean awake = power.unlocked();
         Set<String> learned = learned();
         int points = points(), level = ClientLoadout.get().level();
-        List<SkillCatalog.Node> nodes = SkillCatalog.nodes(path);
-        if (nodes.stream().noneMatch(n -> n.id().equals(selectedNode)) && !nodes.isEmpty()) selectedNode = nodes.getFirst().id();
+        List<SkillCatalog.Node> nodes = SkillCatalog.nodes(path), styles = SkillCatalog.styles(path);
+        SkillCatalog.Node chosen = styles.stream().filter(n -> learned.contains(n.id())).findFirst().orElse(null);
+        if (SkillCatalog.find(path, selectedNode).isEmpty())
+            selectedNode = chosen != null ? chosen.id() : !nodes.isEmpty() ? nodes.getFirst().id() : "";
         boolean capstoneTaken = nodes.stream().anyMatch(n -> n.capstone() && learned.contains(n.id()));
-        int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4;
-        int cardW = Mth.clamp((int) (contentWidth() * 0.34F), 140, 210), areaW = contentWidth() - cardW - 8, colW = areaW / 3;
+        int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4, w = contentWidth();
+        int stripTop = bottom - STRIP_H, mainBottom = stripTop - 5;
+        int eclipseW = Mth.clamp((int) (w * .3F), 104, 170);
+        int[] ray = renderEclipse(g, mouseX, mouseY, path, styles, chosen, awake, level, x, top, eclipseW, mainBottom);
+        renderBranches(g, mouseX, mouseY, path, nodes, learned, awake, level, points, capstoneTaken, x + eclipseW + 10, top, x + w, mainBottom, ray);
+        SkillCatalog.find(path, selectedNode).ifPresent(n ->
+                detailStrip(g, n, x, stripTop, w, STRIP_H, mouseX, mouseY, awake, learned, level, points, capstoneTaken, chosen));
+    }
+
+    /** The Super key as the player has it set, for the menu's words. */
+    private static String superKey() {
+        KeyMapping mapping = ModKeyMappings.SUPER;
+        return mapping.isUnbound() ? "the Super key" : mapping.getTranslatedKeyMessage().getString().toUpperCase();
+    }
+
+    private static String roman(int rank) { return rank >= 3 ? "III" : rank == 2 ? "II" : "I"; }
+
+    /**
+     * The class eclipse in a column {@code w} wide. Its rim is the Super meter, lit from the chosen class's corner; each
+     * class sits in its corner (Offense top right, Defense bottom right, Support bottom left), the power's emblem in the
+     * empty top left. Returns where the branches' rays leave it.
+     */
+    private int[] renderEclipse(GuiGraphics g, int mouseX, int mouseY, String path, List<SkillCatalog.Node> styles,
+                                SkillCatalog.Node chosen, boolean awake, int level, int x, int top, int w, int bottom) {
+        // The class boxes sit just off the square's corners, so the eclipse keeps its own corners and reads as one.
+        int cs = Mth.clamp((w - 40) / 6, 16, 22), gap = 3, out = gap + cs;
+        // A third of the panel, as on the title, so the corona has room to show round it.
+        int pad = 7, side = Mth.clamp(Math.min(Math.min(w - 2 * out - 6, bottom - top - 2 * out - 2 * pad - 32), w * 2 / 5), 20, 64), half = side / 2;
+        int cx = x + w / 2, cy = top + pad + out + half;
+        String role = chosen == null ? "" : chosen.role();
+        int classColor = chosen == null ? theme.stamina() : roleColor(role);
+        boolean full = chosen != null && ClientSuper.full();
+        float fill = chosen == null ? 0 : ClientSuper.shown() / 100F, pulse = .5F + .5F * Mth.sin(frame * .25F);
+
+        // The night it hangs in: a dark panel, the title's streamers and corona clipped to it, the moon's face black.
+        int skyTop = top, skyBottom = cy + half + out + pad;
+        g.fill(x + 1, skyTop, x + w - 1, skyBottom, SuperGauge.SKY);
+        g.renderOutline(x + 1, skyTop, w - 2, skyBottom - skyTop, theme.line());
+        g.enableScissor(x + 2, skyTop + 1, x + w - 2, skyBottom - 1);
+        float time = SuperGauge.time();
+        SuperGauge.eclipse(g, cx, cy, side, full ? classColor : theme.stamina(),
+                chosen == null ? .5F : full ? .85F + .15F * pulse : .5F + .4F * fill, time);
+        g.disableScissor();
+        // The chromosphere: the square's edge, lit from the class's corner as the meter fills.
+        SuperGauge.rim(g, cx, cy, side, SuperGauge.corner(role), 1, 0x40FFFFFF, 1);
+        if (chosen != null) SuperGauge.rim(g, cx, cy, side, SuperGauge.corner(role), full ? 1 : fill,
+                SuperGauge.lighten(full ? classColor : theme.stamina(), .45F), 2);
+        // The glare: light breaking past the moon's edge at the rim's head, on the class's corner at totality.
+        if (chosen != null && (full || fill > 0)) {
+            float[] at = SuperGauge.head(cx, cy, side, SuperGauge.corner(role), full ? 0 : fill);
+            g.enableScissor(x + 2, skyTop + 1, x + w - 2, skyBottom - 1);
+            SuperGauge.glare(g, at[0], at[1], side * .55F, full ? .75F + .25F * pulse : .3F + .5F * fill);
+            g.disableScissor();
+        }
+
+        // The corners: the power's emblem off the top left, a class off each of the others.
+        int[][] corners = {{cx - half, cy - half}, {cx + half, cy - half}, {cx + half, cy + half}, {cx - half, cy + half}};
+        int[][] boxes = new int[4][];
+        for (int i = 0; i < 4; i++) {
+            boolean east = i == 1 || i == 2, south = i == 2 || i == 3;
+            boxes[i] = new int[] {east ? corners[i][0] + gap : corners[i][0] - gap - cs, south ? corners[i][1] + gap : corners[i][1] - gap - cs};
+        }
+        int ex = boxes[0][0], ey = boxes[0][1];
+        g.fill(ex, ey, ex + cs, ey + cs, 0xEE0A0B0F);
+        g.renderOutline(ex, ey, cs, cs, theme.line());
+        g.pose().pushPose();
+        g.pose().translate(ex + 2, ey + 2, 0);
+        g.pose().scale((cs - 4) / 16F, (cs - 4) / 16F, 1);
+        g.renderFakeItem(PowerIcons.emblem(path), 0, 0);
+        g.pose().popPose();
+        boolean open = awake && styles.stream().allMatch(n -> level >= PowerLevels.levelForTier(n.level()));
+        for (SkillCatalog.Node n : styles) {
+            int[] c = boxes[SuperGauge.corner(n.role())];
+            int bx = c[0], by = c[1], color = roleColor(n.role());
+            boolean mine = n == chosen, over = mouseX >= bx && mouseX < bx + cs && mouseY >= by && mouseY < by + cs;
+            boolean picked = n.id().equals(selectedNode);
+            g.fill(bx, by, bx + cs, by + cs, mine ? (color & 0x00FFFFFF) | 0xCC000000 : over ? 0xEE1C1E24 : 0xEE0A0B0F);
+            g.renderOutline(bx, by, cs, cs, mine || over || picked ? color : (color & 0x00FFFFFF) | 0x88000000);
+            if (picked) g.renderOutline(bx - 1, by - 1, cs + 2, cs + 2, theme.accent());
+            int icon = Math.min(16, cs - 4);
+            AbilityIcons.draw(g, path, n.id(), bx + (cs - icon) / 2, by + (cs - icon) / 2, icon);
+            if (!open && !mine) g.fill(bx + 1, by + 1, bx + cs - 1, by + cs - 1, 0x99000000);
+            String id = n.id();
+            hits.add(new Hit(bx, by, cs, cs, () -> selectedNode = id, null));
+            if (over) hover = Component.literal(roleLabel(n.role()) + ": " + n.name()).withColor(color)
+                    .append(Component.literal("\n" + PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(n.role()))]).withColor(0xFFDDDDDD))
+                    .append(Component.literal(mine ? "\nYour class." : "\nClick to see it below.").withColor(0xFFAAAAAA));
+        }
+
+        // Totality: the diamond ring flashes on the class's corner.
+        if (full) SuperGauge.bead(g, cx, cy, side, SuperGauge.corner(role), pulse, 2);
+
+        // Under it: the class, its Super and how full the meter is.
+        int iy = skyBottom + 4, room = w - 4;
+        if (chosen != null) {
+            g.drawCenteredString(font, Component.literal(roleLabel(role)).withStyle(ChatFormatting.BOLD), cx, iy, classColor);
+            iy += 10;
+            String name = ellipsis(chosen.name(), room);
+            g.drawCenteredString(font, name, cx, iy, theme.text());
+            iy += 10;
+            String meter = ClientSuper.rank() == 0 ? "Super opens at Level " + com.jayptucker.heroesevolved.combat.SuperMeter.UNLOCK
+                    : full ? "Super ready · " + superKey() : "Super " + (int) ClientSuper.shown() + "% · Rank " + roman(ClientSuper.rank());
+            g.drawCenteredString(font, ellipsis(meter, room), cx, iy, full ? classColor : theme.muted());
+        } else {
+            g.drawCenteredString(font, Component.literal("CHOOSE A CLASS").withStyle(ChatFormatting.BOLD), cx, iy, theme.accent());
+            String why = open ? "Free. Skills open after." : !awake ? "Once your power wakes." : "Free, from Level " + PowerLevels.levelForTier(styles.getFirst().level()) + ".";
+            g.drawCenteredString(font, ellipsis(why, room), cx, iy + 10, theme.muted());
+        }
+        // The rays leave from the eclipse's right edge, between the two right-hand classes.
+        return new int[] {x + w - 1, cy};
+    }
+
+    /**
+     * The three branches as rows between {@code top} and {@code bottom}, from {@code x} to {@code right}: each row's
+     * tree runs left to right (depth along the row, a fork's two lanes one over the other), joined to the eclipse by a
+     * ray that lights once the branch has a learned skill.
+     */
+    private void renderBranches(GuiGraphics g, int mouseX, int mouseY, String path, List<SkillCatalog.Node> nodes, Set<String> learned,
+                                boolean awake, int level, int points, boolean capstoneTaken, int x, int top, int right, int bottom, int[] ray) {
         Map<String, double[]> place = treePlaces(path);
-        int depth = (int) place.values().stream().mapToDouble(p -> p[1]).max().orElse(4);
-        int lanes = 1;
-        for (int b = 0; b < 3; b++) {
-            int fb = b;
-            lanes = Math.max(lanes, 1 + (int) nodes.stream().filter(n -> n.branch() == fb).mapToDouble(n -> place.get(n.id())[0]).max().orElse(0));
-        }
-        // The last row's names need room above the Mastery and stamina bars too, so the rows are spaced
-        // with a label's height kept free under the deepest hex: two lines where they fit, else one, else none.
-        int treeTop = top + 14, treeSpan = bottom - treeTop - HEX_H, rows = Math.max(1, depth);
-        int laneGap = Math.min(40, (colW - HEX_W - 4) / Math.max(1, lanes - 1));
-        boolean names = laneGap >= 40, twoLines = names && (treeSpan - LABEL_TWO) / rows >= HEX_H + 19;
-        names = names && (twoLines || (treeSpan - LABEL_ONE) / rows >= HEX_H + 12);
-        int rowGap = Math.max(HEX_H + 2, (treeSpan - (twoLines ? LABEL_TWO : names ? LABEL_ONE : 0)) / rows);
+        int depths = 1 + (int) place.values().stream().mapToDouble(p -> p[1]).max().orElse(3);
+        int bandH = (bottom - top) / 3, header = 10;
+        // One hex size for all three rows, so they line up: full size where two lanes fit, smaller where they don't.
+        float scale = Mth.clamp((bandH - header - 3) / (2F * HEX_H + 3), .5F, 1F);
+        int hw = Math.round(HEX_W * scale), hh = Math.round(HEX_H * scale), laneGap = 3;
+        int step = (right - x) / Math.max(1, depths);
+        int nameRoom = step - hw - 5;
+        boolean names = nameRoom >= 22;
+        int maxLines = Mth.clamp((hh + 1) / 7, 1, 3);
+        int spine = x - 5;
         Map<String, int[]> at = new HashMap<>();
-        for (SkillCatalog.Node n : nodes) {
-            double[] p = place.get(n.id());
-            int colX = x + n.branch() * colW, laneCount = 1 + (int) nodes.stream().filter(o -> o.branch() == n.branch()).mapToDouble(o -> place.get(o.id())[0]).max().orElse(0);
-            int span = (laneCount - 1) * laneGap, left = colX + (colW - span - HEX_W) / 2;
-            at.put(n.id(), new int[] {left + (int) Math.round(p[0] * laneGap), treeTop + (int) Math.round(p[1] * rowGap)});
-        }
+        int[] rootY = new int[3];
+        boolean[] lit = new boolean[3];
         for (int b = 0; b < 3; b++) {
-            String name = SkillCatalog.branchName(path, b).toUpperCase();
-            String shown = ellipsis(name, colW - 4);
-            g.drawString(font, shown, x + b * colW + (colW - font.width(shown)) / 2, top, theme.text());
-            if (b > 0) g.fill(x + b * colW, treeTop, x + b * colW + 1, bottom, 0x22FFFFFF);
+            int fb = b, bandTop = top + b * bandH;
+            int lanes = 1 + (int) nodes.stream().filter(n -> n.branch() == fb).mapToDouble(n -> place.get(n.id())[0]).max().orElse(0);
+            int span = lanes * hh + (lanes - 1) * laneGap;
+            int laneTop = bandTop + header + Math.max(0, (bandH - header - span) / 2);
+            for (SkillCatalog.Node n : nodes) {
+                if (n.branch() != b) continue;
+                double[] p = place.get(n.id());
+                at.put(n.id(), new int[] {x + (int) Math.round(p[1] * step), laneTop + (int) Math.round(p[0] * (hh + laneGap))});
+                if (n.prerequisite().isEmpty()) rootY[b] = at.get(n.id())[1] + hh / 2;
+                if (!n.innate() && learned.contains(n.id())) lit[b] = true;
+            }
+            // The row's name and how much of it is learned.
+            if (b > 0) g.fill(x, bandTop - 1, right, bandTop, 0x22FFFFFF);
+            long total = nodes.stream().filter(n -> n.branch() == fb).count();
+            long owned = nodes.stream().filter(n -> n.branch() == fb && (n.innate() || learned.contains(n.id()))).count();
+            String count = owned + " of " + total;
+            int countW = font.width(count);
+            g.drawString(font, ellipsis(SkillCatalog.branchName(path, b).toUpperCase(), right - x - countW - 8), x, bandTop + 1, theme.text(), false);
+            g.drawString(font, count, right - countW, bandTop + 1, owned == total ? theme.accent() : theme.muted(), false);
         }
+        // Rays: out of the eclipse, down a spine, into each row's first skill.
+        int spineTop = Math.min(ray[1], Math.min(rootY[0], Math.min(rootY[1], rootY[2])));
+        int spineBottom = Math.max(ray[1], Math.max(rootY[0], Math.max(rootY[1], rootY[2])));
+        boolean any = lit[0] || lit[1] || lit[2];
+        g.fill(ray[0], ray[1] - 1, spine + 1, ray[1] + 1, any ? theme.wire() : theme.line());
+        g.fill(spine - 1, spineTop - 1, spine + 1, spineBottom + 1, any ? theme.wire() : theme.line());
+        for (int b = 0; b < 3; b++) g.fill(spine, rootY[b] - 1, x, rootY[b] + 1, lit[b] ? theme.wire() : theme.line());
+        // Lines between parents and children: out of the parent's side, across at the child's lane, into the child.
         for (SkillCatalog.Node n : nodes) {
             if (n.prerequisite().isEmpty() || !at.containsKey(n.prerequisite())) continue;
             int[] c = at.get(n.id()), p = at.get(n.prerequisite());
-            boolean lit = n.innate() ? SkillCatalog.satisfied(n.power(), learned, n.prerequisite()) : learned.contains(n.id());
-            int color = lit ? theme.wire() : theme.line();
-            int px = p[0] + HEX_W / 2, cx = c[0] + HEX_W / 2, mid = (p[1] + HEX_H + c[1]) / 2;
-            g.fill(px - 1, p[1] + HEX_H - 2, px + 1, mid + 1, color);
-            g.fill(Math.min(px, cx) - 1, mid - 1, Math.max(px, cx) + 1, mid + 1, color);
-            g.fill(cx - 1, mid - 1, cx + 1, c[1] + 2, color);
+            boolean on = n.innate() ? SkillCatalog.satisfied(n.power(), learned, n.prerequisite()) : learned.contains(n.id());
+            int color = on ? theme.wire() : theme.line();
+            int py = p[1] + hh / 2, cyy = c[1] + hh / 2, mid = c[0] - Math.max(3, (c[0] - p[0] - hw) / 3);
+            g.fill(p[0] + hw - 1, py - 1, mid + 1, py + 1, color);
+            g.fill(mid - 1, Math.min(py, cyy) - 1, mid + 1, Math.max(py, cyy) + 1, color);
+            g.fill(mid - 1, cyy - 1, c[0] + 1, cyy + 1, color);
         }
-        SkillCatalog.Node selected = null;
         for (SkillCatalog.Node n : nodes) {
             int[] c = at.get(n.id());
             boolean has = n.innate() || learned.contains(n.id());
             boolean canLearn = canLearn(n, awake, has, level, learned, points, capstoneTaken);
-            ResourceLocation sprite = has ? HEX_LEARNED : canLearn ? HEX_OPEN : HEX_LOCKED;
-            if (has) inked(g, HEX_LEARNED, c[0], c[1]);
-            else g.blitSprite(sprite, c[0], c[1], HEX_W, HEX_H);
-            AbilityIcons.draw(g, path, n.id(), c[0] + 5, c[1] + 7, 16);
-            if (!has && !canLearn) g.fill(c[0] + 4, c[1] + 7, c[0] + 22, c[1] + 23, 0x88201A16);
-            if (n.capstone()) g.drawString(font, "✦", c[0] + HEX_W - 7, c[1] - 1, theme.accent(), true);
-            if (n.signature()) g.drawString(font, "★", c[0] + HEX_W - 7, c[1] - 1, 0xFFC77DFF, true);
-            if (!has && canLearn && (frame / 10) % 2 == 0) inked(g, HEX_SELECTED, c[0], c[1]);
-            boolean over = mouseX >= c[0] && mouseX < c[0] + HEX_W && mouseY >= c[1] && mouseY < c[1] + HEX_H;
-            if (n.id().equals(selectedNode)) { selected = n; inked(g, HEX_SELECTED, c[0], c[1]); }
-            if (over) { inked(g, HEX_SELECTED, c[0], c[1]); hover = Component.literal(n.name()); }
+            boolean over = mouseX >= c[0] && mouseX < c[0] + hw + (names ? nameRoom : 0) && mouseY >= c[1] && mouseY < c[1] + hh;
+            g.pose().pushPose();
+            g.pose().translate(c[0], c[1], 0);
+            g.pose().scale(scale, scale, 1);
+            if (has) inked(g, HEX_LEARNED, 0, 0);
+            else g.blitSprite(canLearn ? HEX_OPEN : HEX_LOCKED, 0, 0, HEX_W, HEX_H);
+            AbilityIcons.draw(g, path, n.id(), 5, 7, 16);
+            if (!has && !canLearn) g.fill(4, 7, 22, 23, 0x88201A16);
+            // Badges keep their own colours whatever the theme: a gold capstone on the right, a violet signature on the left.
+            if (n.capstone()) g.drawString(font, "✦", HEX_W - 7, -1, CAPSTONE, true);
+            if (n.signature()) g.drawString(font, "★", -1, -1, SIGNATURE, true);
+            if (!has && canLearn && (frame / 10) % 2 == 0) inked(g, HEX_SELECTED, 0, 0);
+            if (n.id().equals(selectedNode) || over) inked(g, HEX_SELECTED, 0, 0);
+            g.pose().popPose();
+            if (over) hover = badged(n);
             if (names) {
-                // Each name stays between the midpoints to its neighbours on the same row and inside its branch, so
-                // names never run into each other. It sits centred under its hex and slides toward the open side
-                // when it needs the room. Names break only between words; a word too wide for the room makes the
-                // name a little smaller rather than being cut ("Jetstrea / m").
-                int centre = c[0] + HEX_W / 2, colX = x + n.branch() * colW;
-                int left = colX + 2, right = colX + colW - 2;
-                for (SkillCatalog.Node o : nodes) {
-                    int[] oc = at.get(o.id());
-                    if (o == n || oc[1] != c[1] || o.branch() != n.branch()) continue;
-                    int middle = (oc[0] + c[0]) / 2 + HEX_W / 2;
-                    if (oc[0] < c[0]) left = Math.max(left, middle + 2);
-                    else right = Math.min(right, middle - 2);
-                }
-                // Centred in its own half first (wrapping onto a second line if it must); sliding only when not.
-                int lines = twoLines ? 2 : 1, centred = 2 * Math.min(centre - left, right - centre);
-                Label label = fit(n.name(), centred, lines);
-                if (label == null) label = fit(n.name(), right - left, lines);
-                if (label == null) label = label(n.name(), Math.max(10, right - left), lines);
+                // Beside its hex, in whole words, as large as fits the room before the next column.
+                Label label = fit(n.name(), nameRoom, maxLines);
+                if (label == null) label = label(n.name(), nameRoom, maxLines);
                 int lineH = Math.round(9 * label.scale());
+                int ly = c[1] + (hh - label.lines().size() * lineH) / 2;
                 for (int line = 0; line < label.lines().size(); line++) {
                     String text = label.lines().get(line);
-                    int lw = font.width(text);
-                    float shown = lw * label.scale();
-                    float lx = Mth.clamp(centre - shown / 2F, left, Math.max(left, right - shown));
                     g.pose().pushPose();
-                    g.pose().translate(lx, c[1] + HEX_H + 1 + line * lineH, 0);
+                    g.pose().translate(c[0] + hw + 3, ly + line * lineH, 0);
                     g.pose().scale(label.scale(), label.scale(), 1);
-                    // A dark backing, so a tree line running down behind the name never strikes through it.
-                    g.fill(-1, -1, lw + 1, 8, 0x99000000);
+                    // A dark backing, so the line to the next skill never strikes through the name.
+                    g.fill(-1, -1, font.width(text) + 1, 8, 0xB0000000);
                     g.drawString(font, text, 0, 0, has ? theme.accent() : canLearn ? theme.text() : theme.dim(), false);
                     g.pose().popPose();
                 }
             }
             String id = n.id();
             boolean buyable = canLearn && !has;
-            hits.add(new Hit(c[0], c[1], HEX_W, HEX_H, () -> {
+            hits.add(new Hit(c[0], c[1], hw + (names ? nameRoom : 0), hh, () -> {
                 if (id.equals(selectedNode) && buyable) buy(id);
                 selectedNode = id;
             }, null));
         }
-        if (selected != null) treeCard(g, selected, x + areaW + 8, top, cardW, bottom - top, mouseX, mouseY, awake, learned, level, points, capstoneTaken);
+    }
+
+    /** One short reason a skill can't be learned yet, for its button; the hover says it in full. */
+    private String blocker(SkillCatalog.Node n, boolean awake, int level, Set<String> learned, boolean capstoneTaken) {
+        if (!awake) return "NOT AWAKE";
+        if (!SkillCatalog.classChosen(n.power(), learned)) return "CLASS FIRST";
+        if (level < PowerLevels.levelForTier(n.level())) return "LEVEL " + PowerLevels.levelForTier(n.level());
+        if (!SkillCatalog.satisfied(n.power(), learned, n.prerequisite())) return "LEARN ITS PARENT";
+        if (n.capstone() && capstoneTaken) return "ONE CAPSTONE";
+        return "NEEDS " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS");
+    }
+
+    /**
+     * The selected skill or class along the bottom: its icon, name and kind, its facts, its description (all of it on
+     * hover), and its buttons (Learn or Choose/Switch, and Respec).
+     */
+    private void detailStrip(GuiGraphics g, SkillCatalog.Node n, int x, int y, int w, int h, int mouseX, int mouseY, boolean awake,
+                             Set<String> learned, int level, int points, boolean capstoneTaken, SkillCatalog.Node chosen) {
+        panel(g, x, y, w, h);
+        String path = n.power();
+        int buttonW = Mth.clamp(w / 4, 86, 124), bx = x + w - buttonW - 5, textX = x + 26, textW = bx - textX - 6;
+        AbilityIcons.draw(g, path, n.id(), x + 5, y + 5, 16);
+        boolean has = n.innate() || learned.contains(n.id());
+        String role = n.style() ? n.role() : n.active() ? roleOf(n.role(), n.description()) : "";
+        String kind = n.style() ? "Class · its Super" : n.innate() ? "Passive" : n.signature() && n.capstone() ? "Signature capstone"
+                : n.capstone() ? "Capstone" : n.signature() ? "Signature ability" : n.active() ? "Active skill" : "Passive skill";
+        // Name, then what it is.
+        String name = n.name();
+        int nameW = Math.min(font.width(name), textW * 3 / 5);
+        if (fitted(g, name, textX, y + 5, nameW, theme.text(), true) && mouseX >= textX && mouseX < textX + nameW && mouseY >= y + 4 && mouseY < y + 14)
+            hover = Component.literal(name);
+        int px = textX + nameW + 5;
+        if (!role.isEmpty() && px + 40 < bx) px += pill(g, px, y + 4, roleLabel(role), roleColor(role)) + 4;
+        g.drawString(font, ellipsis(kind, bx - px - 6), px, y + 5, theme.muted(), false);
+        // Its facts.
+        String facts;
+        if (n.style()) {
+            facts = "Free · from Level " + PowerLevels.levelForTier(n.level()) + " · no stamina, no cooldown: fills a meter, then " + superKey();
+        } else {
+            facts = SkillCatalog.branchName(path, n.branch()) + " · " + (n.innate() ? "free" : n.cost() + (n.cost() == 1 ? " point" : " points"))
+                    + " · Level " + PowerLevels.levelForTier(n.level());
+            if (n.active() && !n.innate()) facts += " · " + n.energy() + " stamina · " + seconds(n.cooldown()) + " cooldown";
+            if (!n.prerequisite().isEmpty() && !n.innate())
+                facts += " · after " + SkillCatalog.find(path, n.prerequisite()).map(SkillCatalog.Node::name).orElse("its parent");
+        }
+        // Beside the icon, not under it: a 16 px icon reaches the second line.
+        g.drawString(font, ellipsis(facts, textW), textX, y + 17, theme.accent(), false);
+        if (font.width(facts) > textW && mouseX >= textX && mouseX < textX + textW && mouseY >= y + 16 && mouseY < y + 26)
+            hover = Component.literal(facts);
+        // What it does, and what its badges mean.
+        StringBuilder about = new StringBuilder();
+        if (n.style()) about.append(PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(n.role()))]).append(' ');
+        about.append(n.description());
+        if (n.signature()) about.append(" ★ ").append(SIGNATURE_MEANS);
+        if (n.capstone()) about.append(" ✦ ").append(CAPSTONE_MEANS);
+        List<FormattedCharSequence> lines = font.split(Component.literal(about.toString()), bx - x - 12);
+        paragraph(g, Component.literal(about.toString()), x + 5, y + 27, bx - x - 12, 2, theme.text());
+        if (lines.size() > 2 && mouseX >= x && mouseX < bx && mouseY >= y + 26 && mouseY < y + h) hover = Component.literal(about.toString());
+
+        // Buttons: Learn (or Choose/Switch for a class) over Respec.
+        int by = y + 5;
+        if (n.style()) {
+            boolean mine = n == chosen;
+            boolean open = awake && level >= PowerLevels.levelForTier(n.level());
+            Component label = mine ? Component.literal("YOUR CLASS ✔") : !awake ? Component.literal("NOT AWAKE")
+                    : !open ? Component.literal("LEVEL " + PowerLevels.levelForTier(n.level()))
+                    : Component.literal(chosen == null ? "CHOOSE" : "SWITCH");
+            boolean enabled = !mine && open && !pending;
+            button(g, bx, by, buttonW, 14, label.copy().withStyle(ChatFormatting.BOLD), enabled, mine || enabled, mouseX, mouseY, () -> buy(n.id()));
+            if (!mine && chosen != null && mouseX >= bx && mouseX < bx + buttonW && mouseY >= by && mouseY < by + 14)
+                hover = Component.literal("Switch needs ten seconds out of combat. Your Super meter carries over.");
+        } else if (has) {
+            button(g, bx, by, buttonW, 14, Component.literal(n.innate() ? "INNATE" : "LEARNED ✔").withStyle(ChatFormatting.BOLD), false, true, mouseX, mouseY, () -> { });
+        } else {
+            boolean canLearn = canLearn(n, awake, false, level, learned, points, capstoneTaken);
+            // The full label where it fits; at GUI scale 3 the button is too narrow for "POINTS".
+            Component full = Component.literal("LEARN · " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS")).withStyle(ChatFormatting.BOLD);
+            Component label = !canLearn ? Component.literal(blocker(n, awake, level, learned, capstoneTaken)).withStyle(ChatFormatting.BOLD)
+                    : font.width(full) + 8 <= buttonW ? full : Component.literal("LEARN · " + n.cost()).withStyle(ChatFormatting.BOLD);
+            button(g, bx, by, buttonW, 14, label, canLearn && !pending, canLearn, mouseX, mouseY, () -> buy(n.id()));
+            if (!canLearn && mouseX >= bx && mouseX < bx + buttonW && mouseY >= by && mouseY < by + 14) hover = Component.literal(
+                    !awake ? "Your power hasn't woken yet."
+                            : !SkillCatalog.classChosen(path, learned) ? "Choose a class first: click a corner of the square eclipse. It's free, and you can switch later."
+                            : level < PowerLevels.levelForTier(n.level()) ? "Reach Level " + PowerLevels.levelForTier(n.level()) + "."
+                            : !SkillCatalog.satisfied(path, learned, n.prerequisite()) ? "Learn the skill before it first."
+                            : n.capstone() && capstoneTaken ? "You already chose a capstone: a build has one." : "Needs " + n.cost() + " points; you have " + points + ".");
+        }
+        boolean anySkill = learned.stream().anyMatch(id -> SkillCatalog.find(path, id).filter(s -> !s.style()).isPresent());
+        if (anySkill) {
+            int ry = by + 17;
+            button(g, bx, ry, buttonW, 14, Component.literal("RESPEC"), !pending, false, mouseX, mouseY,
+                    () -> { pending = true; PacketDistributor.sendToServer(new SkillTreeActionPayload(SkillTreeActionPayload.Operation.RESPEC, "", AbilitySlot.PRIMARY)); });
+            if (mouseX >= bx && mouseX < bx + buttonW && mouseY >= ry && mouseY < ry + 14)
+                hover = Component.literal("Refund every skill point. Your class stays. Needs ten seconds out of combat.");
+        }
+    }
+
+    /** The badges on a hex, which keep these colours in every power's theme. */
+    private static final int CAPSTONE = 0xFFF2D27A, SIGNATURE = 0xFFC77DFF;
+    private static final String CAPSTONE_MEANS = "Capstone: the end of a branch. You can learn only one.",
+            SIGNATURE_MEANS = "Signature: this power's showpiece move.";
+
+    /** A hex's hover text: its name, then what each badge on it means. */
+    private static Component badged(SkillCatalog.Node n) {
+        var text = Component.literal(n.name());
+        if (n.signature()) text.append(Component.literal("\n★ " + SIGNATURE_MEANS).withColor(SIGNATURE));
+        if (n.capstone()) text.append(Component.literal("\n✦ " + CAPSTONE_MEANS).withColor(CAPSTONE));
+        return text;
     }
 
     /** Space kept under the deepest row for one or two lines of names. */
-    private static final int LABEL_ONE = 9, LABEL_TWO = 16;
     private static final float[] LABEL_SCALES = {0.75F, 0.7F, 0.65F, 0.6F};
 
     /** A skill's name under its hex: its lines and the size they are drawn at. */
@@ -562,56 +732,9 @@ public final class PowersScreen extends HeroScreen {
     }
 
     private static boolean canLearn(SkillCatalog.Node n, boolean awake, boolean has, int level, Set<String> learned, int points, boolean capstoneTaken) {
-        return awake && !has && level >= PowerLevels.levelForTier(n.level()) && SkillCatalog.satisfied(n.power(), learned, n.prerequisite())
+        return awake && !has && SkillCatalog.classChosen(n.power(), learned)
+                && level >= PowerLevels.levelForTier(n.level()) && SkillCatalog.satisfied(n.power(), learned, n.prerequisite())
                 && points >= n.cost() && !(n.capstone() && capstoneTaken);
-    }
-
-    private void treeCard(GuiGraphics g, SkillCatalog.Node n, int x, int y, int w, int h, int mouseX, int mouseY, boolean awake,
-                          Set<String> learned, int level, int points, boolean capstoneTaken) {
-        panel(g, x, y, w, h);
-        String path = n.power();
-        boolean has = n.innate() || learned.contains(n.id()), canLearn = canLearn(n, awake, has, level, learned, points, capstoneTaken);
-        AbilityIcons.draw(g, n.power(), n.id(), x + 6, y + 6, 16);
-        int after = paragraph(g, Component.literal(n.name()).withStyle(ChatFormatting.BOLD), x + 26, y + 6, w - 32, 2, theme.text());
-        String kind = n.innate() ? "Passive" : n.capstone() ? "Capstone (one per build)" : n.signature() ? "Signature ability" : n.active() ? "Active skill" : "Passive skill";
-        int py = Math.max(after, y + 16);
-        if (n.active()) {
-            String role = roleOf(n.role(), n.description());
-            int pw = pill(g, x + 26, py, roleLabel(role), roleColor(role));
-            g.drawString(font, ellipsis(kind, w - 36 - pw), x + 30 + pw, py + 1, theme.muted(), false);
-        } else g.drawString(font, kind, x + 26, py + 1, theme.muted(), false);
-        int cy = py + 14;
-        String facts = n.innate() ? SkillCatalog.branchName(path, n.branch()) + "  ·  Free"
-                : SkillCatalog.branchName(path, n.branch()) + "  ·  " + n.cost() + (n.cost() == 1 ? " point" : " points")
-                + "  ·  Level " + PowerLevels.levelForTier(n.level());
-        cy = paragraph(g, Component.literal(facts), x + 6, cy, w - 12, 2, theme.accent());
-        if (n.active()) { g.drawString(font, n.energy() + " stamina  ·  " + seconds(n.cooldown()) + " cooldown", x + 6, cy, theme.accent(), false); cy += 10; }
-        if (!n.prerequisite().isEmpty() && !n.innate()) {
-            String parent = SkillCatalog.find(path, n.prerequisite()).map(SkillCatalog.Node::name).orElse("its parent");
-            cy = paragraph(g, Component.literal("After " + parent), x + 6, cy, w - 12, 1, SkillCatalog.satisfied(path, learned, n.prerequisite()) ? theme.muted() : RED);
-        }
-        int buttonsY = y + h - 18, respecY = buttonsY;
-        boolean anyLearned = !learned.isEmpty();
-        if (anyLearned) buttonsY -= 16;
-        var keys = net.minecraft.client.Minecraft.getInstance().options;
-        Component status = n.innate() ? Component.literal("Always yours. Double-tap " + keys.keyLeft.getTranslatedKeyMessage().getString()
-                        + " or " + keys.keyRight.getTranslatedKeyMessage().getString() + " while flying.").withStyle(ChatFormatting.GREEN)
-                : has ? Component.literal(n.active() ? "Learned. Put it on a key on the Loadout page." : "Learned.").withStyle(ChatFormatting.GREEN)
-                : canLearn ? Component.literal("Ready to learn.").withStyle(ChatFormatting.AQUA)
-                : n.capstone() && capstoneTaken ? Component.literal("You already chose a capstone.").withStyle(ChatFormatting.RED)
-                : !awake ? Component.literal("Your power hasn't woken yet.").withStyle(ChatFormatting.RED)
-                : level < PowerLevels.levelForTier(n.level()) ? Component.literal("Reach Level " + PowerLevels.levelForTier(n.level()) + ".").withStyle(ChatFormatting.RED)
-                : !SkillCatalog.satisfied(path, learned, n.prerequisite()) ? Component.literal("Learn the skill above it first.").withStyle(ChatFormatting.RED)
-                : Component.literal("Needs " + n.cost() + " points.").withStyle(ChatFormatting.RED);
-        List<FormattedCharSequence> statusLines = font.split(status, w - 12);
-        int statusY = buttonsY - 4 - statusLines.size() * 10;
-        paragraph(g, Component.literal(n.description()), x + 6, cy + 3, w - 12, Math.max(1, (statusY - cy - 6) / 10), theme.text());
-        for (FormattedCharSequence line : statusLines) { g.drawString(font, line, x + 6, statusY, theme.text(), false); statusY += 10; }
-        if (!has) button(g, x + 6, buttonsY, w - 12, 14, Component.literal(canLearn ? "LEARN  ·  " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS") : "LOCKED")
-                .withStyle(ChatFormatting.BOLD), canLearn && !pending, canLearn, mouseX, mouseY, () -> buy(n.id()));
-        else button(g, x + 6, buttonsY, w - 12, 14, Component.literal(n.innate() ? "INNATE" : "LEARNED"), false, true, mouseX, mouseY, () -> { });
-        if (anyLearned) button(g, x + 6, respecY, w - 12, 14, Component.literal(font.width("RESPEC (refund all)") < w - 20 ? "RESPEC (refund all)" : "RESPEC"), !pending, false, mouseX, mouseY,
-                () -> { pending = true; PacketDistributor.sendToServer(new SkillTreeActionPayload(SkillTreeActionPayload.Operation.RESPEC, "", AbilitySlot.PRIMARY)); });
     }
 
     /**
@@ -649,59 +772,6 @@ public final class PowersScreen extends HeroScreen {
             "Always on: you take 12% less damage.",
             "Always on: friends within 12 blocks regenerate, and so do you while one is near."};
 
-    private void renderClass(GuiGraphics g, int mouseX, int mouseY) {
-        AbilitySnapshot power = power();
-        String path = power.abilityId().getPath();
-        boolean awake = power.unlocked();
-        Set<String> learned = learned();
-        int level = ClientLoadout.get().level(), points = points();
-        List<SkillCatalog.Node> styles = SkillCatalog.styles(path);
-        var chosen = styles.stream().filter(n -> learned.contains(n.id())).findFirst().orElse(null);
-        int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4, w = contentWidth();
-        g.drawString(font, Component.literal("CHOOSE HOW YOU PLAY").withStyle(ChatFormatting.BOLD), x, top, theme.accent(), false);
-        String intro = "Pick one class for your power. Its ability is yours to cast and its perk is always on. "
-                + "You can switch later, out of combat, and the points come back.";
-        int cardsTop = paragraph(g, Component.literal(intro), x, top + 11, w, 2, theme.muted()) + 4;
-        if (styles.isEmpty()) { g.drawString(font, "This power has no classes yet.", x, cardsTop, theme.dim(), false); return; }
-        int gap = 6, cardW = (w - gap * 2) / 3, cardH = bottom - cardsTop;
-        for (int i = 0; i < styles.size(); i++) {
-            SkillCatalog.Node n = styles.get(i);
-            int cx = x + i * (cardW + gap), color = roleColor(n.role());
-            boolean mine = n == chosen;
-            int refund = chosen == null ? 0 : chosen.cost();
-            boolean reachable = level >= PowerLevels.levelForTier(n.level());
-            boolean affordable = points + refund >= n.cost();
-            boolean over = mouseX >= cx && mouseX < cx + cardW && mouseY >= cardsTop && mouseY < cardsTop + cardH;
-            g.fill(cx, cardsTop, cx + cardW, cardsTop + cardH, mine ? theme.cardMine() : over ? theme.cardOver() : 0x66000000);
-            g.fill(cx, cardsTop, cx + cardW, cardsTop + 14, (color & 0x00FFFFFF) | (mine ? 0xCC000000 : 0x77000000));
-            if (mine) g.renderOutline(cx, cardsTop, cardW, cardH, color);
-            g.drawCenteredString(font, Component.literal(roleLabel(n.role())).withStyle(ChatFormatting.BOLD), cx + cardW / 2, cardsTop + 3, 0xFFFFFFFF);
-            int cy = cardsTop + 18;
-            AbilityIcons.draw(g, n.power(), n.id(), cx + 5, cy, 16);
-            cy = Math.max(paragraph(g, Component.literal(n.name()).withStyle(ChatFormatting.BOLD), cx + 25, cy + 4, cardW - 30, 2, theme.text()), cy + 18) + 2;
-            cy = paragraph(g, Component.literal(PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(n.role()))]), cx + 5, cy, cardW - 10, 3, color) + 3;
-            g.drawString(font, ellipsis(n.energy() + " stamina · " + seconds(n.cooldown()), cardW - 10), cx + 5, cy, theme.accent(), false);
-            cy += 12;
-            int buttonY = cardsTop + cardH - 18;
-            int keyIndex = mine ? ClientLoadout.keyOf(n.id()) : 0;
-            int statusLines = mine ? 1 : 0;
-            int room = (buttonY - 4 - statusLines * 10 - cy) / 10;
-            List<FormattedCharSequence> desc = font.split(Component.literal(n.description()), cardW - 10);
-            paragraph(g, Component.literal(n.description()), cx + 5, cy, cardW - 10, Math.max(1, room), theme.text());
-            if (desc.size() > room && over) hover = Component.literal(n.description());
-            if (mine) g.drawString(font, ellipsis(keyIndex > 0 ? "On " + key(keyIndex) :
-                            ClientLoadout.wheelPosition(n.id()) > 0 ? "On the ability wheel" : "Assign in Loadout", cardW - 10),
-                    cx + 5, buttonY - 12, keyIndex > 0 ? GREEN : theme.accent(), false);
-            Component label = mine ? Component.literal("YOUR CLASS ✔")
-                    : !awake ? Component.literal("NOT AWAKE")
-                    : !reachable ? Component.literal("LEVEL " + PowerLevels.levelForTier(n.level()))
-                    : !affordable ? Component.literal("NEEDS " + n.cost() + " POINTS")
-                    : Component.literal((chosen == null ? "CHOOSE" : "SWITCH") + "  ·  " + n.cost() + " PTS");
-            boolean enabled = !mine && awake && reachable && affordable && !pending;
-            button(g, cx + 5, buttonY, cardW - 10, 14, label.copy().withStyle(ChatFormatting.BOLD), enabled, mine || enabled, mouseX, mouseY, () -> buy(n.id()));
-        }
-    }
-
     // ------------------------------------------------------------------
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -712,7 +782,7 @@ public final class PowersScreen extends HeroScreen {
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // Tab and Shift+Tab move between the pages.
         if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) {
-            Tab[] order = {Tab.LOADOUT, Tab.TREE, Tab.CLASS};
+            Tab[] order = {Tab.LOADOUT, Tab.BUILD};
             int i = java.util.Arrays.asList(order).indexOf(page);
             page(order[Math.floorMod(i + (hasShiftDown() ? -1 : 1), order.length)]);
             return true;

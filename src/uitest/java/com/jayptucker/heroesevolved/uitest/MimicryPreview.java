@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen;
 import com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
@@ -182,16 +181,10 @@ public final class MimicryPreview {
             case 386 -> onServer(mc, p -> System.out.println("MIMIC choose " + MimicryService.choose(p, 1)));
             case 389 -> pending = "m3-shift-draw.png";
             case 394 -> pending = "m3-shift-open.png";
-            // The memory wheel, and the ability wheel showing the copied abilities.
+            // The memory wheel.
             case 420 -> mc.setScreen(new MemoryWheelScreen().pin(2));
             case 426 -> pending = "m4-memory-wheel.png";
             case 432 -> mc.setScreen(null);
-            case 436 -> {
-                String first = ClientLoadout.get().entries().isEmpty() ? "" : ClientLoadout.get().entries().getFirst().actionKey();
-                mc.setScreen(new AbilityWheelScreen(false).pin(first));
-            }
-            case 442 -> pending = "m5-ability-wheel-echoes.png";
-            case 448 -> mc.setScreen(null);
             // ------------------------------------------------------------------ the empath's own skills
             // Borrowed Strike, channelling fire: the thread whipped out of the open hand, the foe blooming orange.
             case 470 -> onServer(mc, p -> {

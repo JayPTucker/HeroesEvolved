@@ -262,7 +262,7 @@ Every cost, cooldown, per-second drain and unlock tier is set in one place. The 
   Rank III's 10%. Activation and every HUD path go through it; held drains don't. Tests that check a charged cost
   must compute it with `AbilityRanks.energy`, not read the table.
 - **Menus describe costs with `PowerBalance.describe(path, energy)`** ("20 + 12/s stamina"), so held and distance
-  costs read the same on the wheel and the Powers page.
+  costs read the same on the Loadout and Build pages.
 - **Photographs:** `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`)
   shoots the bar full, just spent, recovering, during Still World, low and refused into `build/stamina-preview/`.
   A preview must call `PlayerPowerSyncService.sync` after granting a power, or the HUD doesn't know it has one.

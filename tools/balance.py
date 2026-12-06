@@ -32,7 +32,11 @@ Unlock tiers: one new key at each stage, Power Level 1, 3, 6, 10, 15 (tiers 1-5)
 (Flight, Superspeed, Fade, Shift...) opens its second key at Level 1 too, so the first level has something to use.
 
 Skill-tree actives keep their designed order and are pulled into the same bands (normalize_skills below). Every class
-ability is an Ultimate, with one stamina price and one long cooldown per role (ULTIMATES).
+ability is a Super (an Ultimate on its own key): no stamina, no cooldown and no skill points. It waits on its class's
+meter instead (combat/SuperMeter), and the damage review prices it by what a full meter is worth (SUPER_WORTH).
+
+The power ladder: core abilities < skills < the Signature < the Super. ladder() fails the run if any power's Offense
+Super deals less than its Signature or any of its skills.
 """
 
 import json
@@ -634,7 +638,8 @@ def damage_reviews(trees):
         node = nodes.get(action, {})
         cost = a["cost"] if a["cost"] is not None else node["energy"]
         if a["cost"] is None and node.get("role"):
-            cost += ULTIMATE_PREMIUM * node["cooldown"] / 20
+            # A Super: priced by what a full meter is worth, not by stamina it doesn't cost.
+            cost = SUPER_WORTH[node["role"]]
         spread = 1 + .4 * min(max(a["n"], 1) - 1, 4)
         reserve = value(n=a["n"], ctrl=a["ctrl"], util=a["util"], blocks=a["blocks"])
         budget = max(0, (cost - reserve) / (2 * spread))
@@ -719,10 +724,11 @@ def core_table(dump):
 
 # Skill-tree actives: keep each node's place relative to its neighbours, pull it into its band.
 SKILL_BANDS = {"early": (12, 26, 20), "late": (14, 32, 24), "signature": (45, 60, 52)}
-# Every class ability is an Ultimate: one stamina price and one long cooldown per role (seconds). The long wait is part
-# of the price: each second of it is worth ULTIMATE_PREMIUM stamina of effect in the damage review.
-ULTIMATES = {"offense": (58, 150), "defense": (50, 120), "support": (52, 135)}
-ULTIMATE_PREMIUM = 0.2
+# Every class ability is a Super: free to cast and with no cooldown, because it waits on a full Super meter. In the
+# damage review a full meter is worth this much stamina of effect, by role. These are exactly what the old price and wait
+# came to (58 stamina + 0.2 a second of 150 s for Offense; 50 + 0.2 x 120 Defense; 52 + 0.2 x 135 Support), so every
+# Ultimate's reviewed damage stands as it was.
+SUPER_WORTH = {"offense": 88, "defense": 74, "support": 79}
 LANE_LEVELS = [1, 2, 3, 3, 4, 5]
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
 # no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
@@ -822,14 +828,33 @@ def normalize_skills(trees):
                 n["energy"], n["cooldown"] = energy, cooldown
                 changes.append((power, nid, n["name"], "skill", old_e, energy, old_cd, cooldown, level))
         for s in tree.get("styles", []):
-            # An Ultimate is priced by its role alone: designed and balanced numbers are the same.
-            energy, seconds = ULTIMATES[s["role"]]
-            cooldown = seconds * 20
-            old_e, old_cd = energy, cooldown
-            s["design_energy"], s["design_cooldown"] = energy, cooldown
-            s["energy"], s["cooldown"] = energy, cooldown
-            changes.append((power, s["id"], s["name"], "ultimate:" + s["role"], old_e, energy, old_cd, cooldown, s.get("level", 3)))
+            # A Super costs nothing to cast, has no cooldown and no point price: its meter is the whole price.
+            s["design_energy"], s["design_cooldown"] = 0, 0
+            s["energy"], s["cooldown"], s["cost"] = 0, 0, 0
+            # Classes open when the power wakes (no skill can be learned before one is chosen); the Super itself waits
+            # for Power Level 6 (SuperMeter.UNLOCK).
+            s["level"] = 1
+            changes.append((power, s["id"], s["name"], "super:" + s["role"], 0, 0, 0, 0, s["level"]))
     return changes
+
+
+def ladder(trees, reviews):
+    """The power ladder: each power's Offense Super deals at least as much as its Signature and every skill."""
+    dealt = {r["action"]: r["new"] for r in reviews}
+    failures = []
+    for tree in trees:
+        power = tree["power"]
+        offense = next((s["id"] for s in tree.get("styles", []) if s["role"] == "offense"), None)
+        if offense is None:
+            continue
+        for b, lane in enumerate(tree["branches"]):
+            for row, node in enumerate(lane):
+                nid = node.get("id", f"{power}_{b}_{row}")
+                if nid in dealt and dealt[nid] > dealt[offense] + 1e-6:
+                    kind = "Signature" if node.get("signature") else "skill"
+                    failures.append(f"{power}: {kind} {nid} deals {dealt[nid]:g}, more than the Super {offense} ({dealt[offense]:g})")
+    if failures:
+        raise ValueError("Power ladder broken: " + "; ".join(failures))
 
 
 def doc(rows, dump, skill_changes, reviews):
@@ -989,15 +1014,21 @@ def doc(rows, dump, skill_changes, reviews):
     w("(row 2) 12-26, later actives 14-32, signatures 45-60. A skill's cooldown is held between 0.2 and 0.8 seconds per")
     w("stamina (25-45 s for a signature).")
     w("")
-    off, dfn, sup = ULTIMATES["offense"], ULTIMATES["defense"], ULTIMATES["support"]
-    w(f"Every class ability is an Ultimate with one price per role: Offense {off[0]} stamina and {off[1]} s, Defense {dfn[0]}")
-    w(f"and {dfn[1]} s, Support {sup[0]} and {sup[1]} s. The long wait is part of the price: in the damage review each second")
-    w(f"of an Ultimate's cooldown is worth {ULTIMATE_PREMIUM:g} stamina of effect, and an Offense Ultimate's hold on its foe")
-    w("is its control.")
+    w("Every class ability is a Super: an Ultimate on the Super key that costs no stamina, has no cooldown and costs no")
+    w("skill points to choose. A class is chosen when the power wakes, before any skill can be learned; its Super opens at")
+    w("Power Level 6 and then waits on its class's Super meter ([classes.md](classes.md)). In the damage review")
+    w(f"a full meter is worth Offense {SUPER_WORTH['offense']}, Defense {SUPER_WORTH['defense']} and Support")
+    w(f"{SUPER_WORTH['support']} stamina of effect, and an Offense Super's hold on its foe is its control.")
+    w("")
+    w("The power ladder runs core abilities, then skills, then the Signature, then the Super: `balance.py` fails if any")
+    w("power's Offense Super deals less than its Signature or any of its skills.")
     w("")
     w("| Power | Skill | Kind | Stamina | Cooldown |")
     w("| --- | --- | --- | --- | --- |")
     for power, nid, name, kind, oe, ne, ocd, ncd, level in skill_changes:
+        if kind.startswith("super:"):
+            w(f"| {power} | {name} | {kind} | free | a full Super meter |")
+            continue
         e = f"{ne}" if oe == ne else f"{ne} (was {oe})"
         c = f"{ncd / 20:g}s" if ocd == ncd else f"{ncd / 20:g}s (was {ocd / 20:g}s)"
         w(f"| {power} | {name} | {kind} | {e} | {c} |")
@@ -1056,6 +1087,7 @@ def main():
     skill_changes = normalize_skills(trees)
     normalize_descriptions(trees, language)
     reviews = damage_reviews(trees)
+    ladder(trees, reviews)
     trees_text = json.dumps(trees, indent=2, ensure_ascii=False) + "\n"
     language_text = json.dumps(language, indent=2, ensure_ascii=False) + "\n"
     doc_text = doc(rows, dump, skill_changes, reviews) + "\n"

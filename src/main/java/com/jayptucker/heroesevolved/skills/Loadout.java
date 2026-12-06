@@ -24,6 +24,8 @@ import java.util.Map;
  */
 public final class Loadout {
     public static final int KEYS = 8;
+    /** The Super key: the chosen class's Ultimate, which is never on keys 1 to 8. */
+    public static final int SUPER = 9;
     public static final String BASE = "base:";
 
     private Loadout() {}
@@ -46,13 +48,16 @@ public final class Loadout {
         return binding(build.slots(), key);
     }
 
-    /** The key (1 to 8) an action is on, or 0 if it is only on the wheel. */
+    /** The key (1 to 8) an action is on, or 0 if it is on none. */
     public static int keyOf(SkillTreeData.Build build, String actionKey) {
         for (int key = 1; key <= KEYS; key++) if (binding(build, key).equals(actionKey)) return key;
         return 0;
     }
 
-    /** Everything the player's power can cast right now (unlocked or not): the base kit, then learned active skills. */
+    /**
+     * Everything the player's power can put on a key (unlocked or not): the base kit, then learned active
+     * skills. Not the class's Super, which has a key of its own ({@link #superAction}).
+     */
     public static List<Entry> available(ServerPlayer player, ResourceLocation power) {
         Ability ability = AbilityRegistry.ABILITIES.get(power);
         if (ability == null) return List.of();
@@ -63,14 +68,14 @@ public final class Loadout {
         }
         var build = SkillTreeService.build(player, power);
         for (SkillCatalog.Node node : SkillCatalog.all(power.getPath()))
-            if (node.active() && !node.innate() && build.learned().contains(node.id())) entries.add(new Entry(node.id(), node.action(), null, node));
+            if (node.active() && !node.innate() && !node.style() && build.learned().contains(node.id())) entries.add(new Entry(node.id(), node.action(), null, node));
         // Gifts every holder has without learning them: an elemental coat for a tool, conjured armour (conjure/).
         for (AbilityAction gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(power))
             entries.add(new Entry(gift.definition().id().getPath(), gift, null, null));
         return entries;
     }
 
-    /** The skills every holder of the power has with no key or wheel position. */
+    /** The skills every holder of the power has with no key. */
     public static List<Entry> innate(ResourceLocation power) {
         List<Entry> entries = new ArrayList<>();
         for (SkillCatalog.Node node : SkillCatalog.all(power.getPath()))
@@ -94,12 +99,18 @@ public final class Loadout {
         if (gift != null) return gift;
         var build = SkillTreeService.build(player, power);
         return SkillCatalog.find(power.getPath(), actionKey)
-                .filter(node -> node.active() && !node.innate() && build.learned().contains(node.id()))
+                .filter(node -> node.active() && !node.innate() && !node.style() && build.learned().contains(node.id()))
                 .map(SkillCatalog.Node::action).orElse(null);
     }
 
-    /** The action on {@code key}, or null if the key is empty (or holds something no longer learned). */
+    /** The chosen class's Super (its Ultimate), cast only by the Super key; null with no class. */
+    public static AbilityAction superAction(ServerPlayer player, ResourceLocation power) {
+        return SkillCatalog.chosenStyle(power.getPath(), SkillTreeService.build(player, power)).map(SkillCatalog.Node::action).orElse(null);
+    }
+
+    /** The action on {@code key} (1 to 8, or {@link #SUPER}), or null if the key is empty (or holds something no longer learned). */
     public static AbilityAction onKey(ServerPlayer player, ResourceLocation power, int key) {
+        if (key == SUPER) return superAction(player, power);
         var build = SkillTreeService.build(player, power);
         AbilityAction action = resolve(player, power, binding(build, key));
         // A skill that was unlearned leaves its key holding the default again.

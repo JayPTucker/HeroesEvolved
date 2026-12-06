@@ -75,12 +75,22 @@ Palm (`quake/QuakeStyle`), Ice Skater (`cryo/CryoStyle`), Ghost Fist (`phasing/D
 (`regeneration/RegenStyle`), Force Palm (`invisibility/ForceStyle`) and Puppeteer (`telekinesis/KineticStyle`). What the
 player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
 
-- **Empty hands are for the player's own clicks, not for the power.** `FightingStyles.handsFree` answers whether a style
-  may strike: empty hands, or anything held while the power fights through its owner on its own (`Surge.active`).
-  Every `strike` asks it (`ComboStyle` and the three first styles, `PyroCombat`, `ElectroCombat`, `HydroCombat`, which
-  each had their own copy); `strikeInput` keeps its own empty-hand check so a held item still does its job. Every new player wakes holding
-  Guynorman's photo, and the awakening surge (`intro/Surge`, which calls `style.strike` directly) once threw nothing for
-  any fighting power woken with it in hand. A new way for a power to fight by itself asks `handsFree`, not the hand.
+- **A held item stops a strike only if it is a weapon or tool (`combat/Fists`).** Styles used to need an empty hand,
+  so a block, food or a torch in hand silently turned every click back into a punch. `Fists.blocksStrikes(stack)` is
+  the one rule, asked by the client click (`FightingStyleClient`), `strikeInput`, `FightingStyles.handsFree` (which
+  every `strike` asks) and the Guide's hint: tiered tools and swords, tridents, maces, bows and crossbows, the
+  `c:tools/melee_weapon`, `ranged_weapon` and `mining_tool` tags, anything with an attack-damage modifier, a TaCZ gun,
+  and our tag `#heroesevolved:blocks_style_strikes`. Never test `getMainHandItem().isEmpty()` for a style again.
+  `handsFree` also passes anything while the power fights through its owner on its own (`Surge.active`): every new
+  player wakes holding Guynorman's photo, and the awakening surge once threw nothing for powers woken with it in hand.
+- **Fists up: the hands draw empty while fighting.** The poses were drawn for bare hands, so a strike or dodge
+  (`strikeInput`, `dodge`, the surge) calls `Fists.raise`, which sends `FistsPayload` to the player and everyone
+  tracking them for `Fists.HOLD` ticks (the combo window plus 12, resent only near its end). While
+  `network/ClientFists` says so, a `Fists.stowed` item (not a weapon, not a shield) is not drawn: in third person
+  (`FistsHandItemMixin` on `ItemInHandLayer`, `FistsArmPoseMixin` drops vanilla's lifted `ITEM` arm), and in first
+  person (`FistsFirstPersonMixin` draws vanilla's bare arm between strikes). `client/FistsClient` calls `itemUsed` as
+  the fists come down, so the item rises back into view. The item never leaves its slot. Photograph it with
+  `fighting-preview.init.gradle -Pinput -Pheld=minecraft:torch -Ponly=pyrokinesis`.
 
 - **A style is only its moves.** `combat/ComboStyle` holds the combo (lead, rear, a finisher from level 2, crouch for the
   low move), the dodges (back is the special one from level 2), the counter that loads the next strike and marks the

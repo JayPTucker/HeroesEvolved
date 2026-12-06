@@ -65,7 +65,7 @@ raised or shoved, every block tunnelled or surfed.
 
 ## Fighting style: Tiger and Crane
 
-With an empty hand you fight in Hung Gar's style on the shared controls (see
+With no weapon or tool in hand you fight in Hung Gar's style on the shared controls (see
 [fighting-styles.md](fighting-styles.md#tiger-and-crane-geokinesis)). Every blow pulls rock up out of the ground into the
 hand, and an earthbender doesn't hop out of the way: the ground carries them.
 

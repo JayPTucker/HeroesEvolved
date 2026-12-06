@@ -1,4 +1,4 @@
-# Power Levels, keys and the ability wheel
+# Power Levels and keys
 
 The hero menu's **Guide** tab explains controls, skill assignments and progression in game, including your current
 Evolved trial. Optional field notes introduce these rules as you play; see [Player guidance](player-guidance.md).
@@ -96,31 +96,18 @@ ability you can cast, core or learned, can go on any key, or on none.
 On the **Loadout** page of the hero menu, everything you can cast is listed with a tag for what it is
 for (Offense, Defense, Support or Utility) and the key it is on. Select an ability, then click one of
 the eight key slots beside the list to put it there; click its slot again, or right-click a slot, to
-empty it. Your class's Ultimate (see [Classes](classes.md)) is bound the same way. An ability is on one
-key at most; moving it puts the key it left back to its default, or leaves it empty if that default
+empty it. Your class's Super (see [Classes](classes.md)) is the exception: it has its own **Super
+key** (Y by default) and never goes on keys 1 to 8. An ability is on one key at most; moving it puts the key it left back to its default, or leaves it empty if that default
 is already somewhere else. Flight's double-jump always toggles flight, whatever is on key 1.
+
+A skill you learn goes on the **first empty key** at once (usually key 6), and chat says which; Loadout moves it.
+With every key full it goes on none until you put it on one. There is no ability wheel: every move is cast from a
+key, so the keys you bind are your whole kit. Shift still works as usual for overexerting. Overexertion fades in as
+a soft, pulsing red edge to your view. Other people can see a small nosebleed that follows your face and fades away
+as you recover.
 
 The top-left HUD shows the icon and current control for each bound ability. Locked abilities are
 dimmed, cooldowns count down over the icon, and an active marker appears on abilities such as
 Free Flight, Octopus Form and Still World. The controls use the current power's stamina color,
-and power meters sit below the icons.
-
-## The ability wheel
-
-Open **Powers → Loadout → Wheel** to put abilities into eight fixed positions. Select an ability
-from the list and click a position to assign it. Right-click a position to clear it. Select a
-wheel ability and click **Tap R** to pin it. Your layout is saved for each power.
-
-The wheel starts with your class's Ultimate and unlocked moves that have no assigned key.
-Newly learned abilities can fill unused positions. You can also put a keyed ability on the wheel.
-
-- **Hold R** to open it around the cursor. Flick toward an ability and **let go** to cast it.
-  Letting go in the middle casts nothing.
-- **Hold left click** on an ability to cast it and keep holding it (for channelled abilities such
-  as beams and screams) until you let go of the mouse.
-- **Tap R** to use the pinned ability. With no pin, it recasts your last wheel pick. The R tile
-  on the HUD shows which move a tap will cast.
-- Shift works as usual for overexerting. Overexertion fades in as a soft, pulsing red edge to your view. Other people can see a small nosebleed that follows your face and fades away as you recover.
-
-The wheel shows each favorite's icon and cooldown. Highlight an ability to see its name, stamina
-cost and rank. Like any open menu, it stops your movement while it is open.
+and power meters sit below the icons. From Level 6, when your Super opens, a small square eclipse follows
+the keys: your Super meter, with the Super key over it (see [Classes](classes.md#your-super)).

@@ -21,8 +21,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.Set;
 
 /**
- * The hands and feet of a power that fights (Pyrokinesis, Electrokinesis, Hydrokinesis). An empty-handed left click
- * that isn't digging a block throws the next strike of the power's style instead of a punch; triple-tapping left,
+ * The hands and feet of a power that fights (Pyrokinesis, Electrokinesis, Hydrokinesis). A left click with no weapon or
+ * tool in hand (combat/Fists) that isn't digging a block throws the next strike of the power's style instead of a punch; triple-tapping left,
  * right or back dodges. Both can be switched off in the client config. The server decides what each one does.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -61,7 +61,8 @@ public final class FightingStyleClient {
     public static void click(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
         if (!event.isAttack() || event.getHand() != InteractionHand.MAIN_HAND || !free(mc)
-                || !ClientVisualSettings.STYLE_STRIKES.get() || !mc.player.getMainHandItem().isEmpty() || !styled()) return;
+                || !ClientVisualSettings.STYLE_STRIKES.get() || com.jayptucker.heroesevolved.combat.Fists.blocksStrikes(mc.player.getMainHandItem())
+                || !styled()) return;
         // A block under the crosshair is still dug by hand.
         if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) return;
         event.setCanceled(true);

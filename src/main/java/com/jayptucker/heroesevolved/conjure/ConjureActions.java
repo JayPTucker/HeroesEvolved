@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * The coat and the armour as actions: every holder of the power has them, beside the five built-in abilities, and puts
- * them on a key (1 to 8) or the wheel like any learned skill ({@code skills/Loadout} lists them as "gifts"). Their
+ * them on a key (1 to 8) like any learned skill ({@code skills/Loadout} lists them as "gifts"). Their
  * stamina, drain and unlock tier are the balance table's ({@code tools/balance.py}, {@code KIT}).
  */
 public final class ConjureActions {

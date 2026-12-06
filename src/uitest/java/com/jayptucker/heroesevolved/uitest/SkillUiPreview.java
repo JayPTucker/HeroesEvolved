@@ -70,18 +70,16 @@ public final class SkillUiPreview {
             if (node.active() && learned.contains(node.id()))
                 entries.add(new com.jayptucker.heroesevolved.network.LoadoutPayload.Entry(node.id(), node.id(), node.action().definition().displayNameKey(),
                         true, com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(node.level()), node.energy(), node.cooldown(), 0, 1, 3));
-        String quick = learned.contains("pyrokinesis_sunfall") ? "pyrokinesis_sunfall" : "pyrokinesis_blue_lance";
         com.jayptucker.heroesevolved.network.ClientLoadout.update(new com.jayptucker.heroesevolved.network.LoadoutPayload(10, 640, 800, false,
                 "Defeat 60 enemies with your power", 0, 60, 2, entries,
-                java.util.List.of("base:PRIMARY", "base:SECONDARY", "base:TERTIARY", "base:QUATERNARY", "base:QUINARY", "pyrokinesis_blue_lance", "pyrokinesis_sunfall", ""),
-                "pyrokinesis", java.util.List.of(quick, "", "pyrokinesis_ember_mine", "", "base:PRIMARY", "", "", ""), quick, java.util.List.of()));
+                java.util.List.of("base:PRIMARY", "base:SECONDARY", "base:TERTIARY", "base:QUATERNARY", "base:QUINARY", "pyrokinesis_blue_lance", "", ""),
+                "pyrokinesis", java.util.List.of()));
     }
 
     @SubscribeEvent public static void rendered(RenderFrameEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (!shown || !(mc.screen instanceof PaintingScreen) && !(mc.screen instanceof PowersScreen)
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.JournalScreen)
-                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen)
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.GuideScreen)
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen)) return;
         frames++;
@@ -98,17 +96,13 @@ public final class SkillUiPreview {
         if (frames == 20) capture(mc, "abilities-scale2.png");
         if (frames == 21) { mc.options.guiScale().set(3); mc.resizeDisplay(); }
         if (frames == 25) capture(mc, "abilities-scale3.png");
-        // The ability wheel and the eight key chips, for a Level 10 Pyrokinetic with two learned skills.
+        // The eight key chips, for a Level 10 Pyrokinetic with two learned skills.
         if (frames == 26) { mc.options.guiScale().set(2); mc.resizeDisplay(); }
         if (frames == 27) {
             loadout(Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_ember_mine"));
             abilities(mc, Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_ember_mine"), Map.of("KEY6", "pyrokinesis_blue_lance"), "pyrokinesis_blue_lance");
         }
         if (frames == 31) capture(mc, "abilities-keys.png");
-        if (frames == 32) mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen(false).pin("pyrokinesis_blue_lance"));
-        if (frames == 36) capture(mc, "ability-wheel.png");
-        if (frames == 37) mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen(false).pin(""));
-        if (frames == 41) capture(mc, "ability-wheel-centre.png");
         // The Loadout and Class pages for a Level 10 Pyrokinetic who chose Offense (Sunfall) and put it on key 7.
         Set<String> chose = Set.of("pyrokinesis_1_0", "pyrokinesis_blue_lance", "pyrokinesis_ember_mine", "pyrokinesis_sunfall");
         if (frames == 42) {
@@ -147,11 +141,12 @@ public final class SkillUiPreview {
         if (frames == 82) { mc.options.guiScale().set(3); mc.resizeDisplay(); com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(0); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
         if (frames == 86) capture(mc, "journal-signal-scale3.png");
         if (frames == 87) {
-            abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance", "KEY7", "pyrokinesis_sunfall"), "wheel");
+            // Loadout's keys (no ability wheel): Blue Lance learned onto key 6.
+            abilities(mc, chose, Map.of("KEY6", "pyrokinesis_blue_lance"), "core:PRIMARY");
         }
-        if (frames == 91) capture(mc, "hero-wheel-editor-scale3.png");
+        if (frames == 91) capture(mc, "hero-keys-scale3.png");
         if (frames == 92) { mc.options.guiScale().set(2); mc.resizeDisplay(); }
-        if (frames == 96) capture(mc, "hero-wheel-editor-scale2.png");
+        if (frames == 96) capture(mc, "hero-keys-scale2.png");
         // The menu in each power's colours (MenuTheme): every page, then the gold book a player without a power sees.
         int themed = frames - 97;
         if (themed >= 0 && themed % 5 == 0 && themed / 5 < THEMED.length) {
@@ -167,17 +162,25 @@ public final class SkillUiPreview {
 
     /** {power, page} for the theme shots; an empty power is a player without one. */
     private static final String[][] THEMED = {
-            {"cryokinesis", "loadout"}, {"cryokinesis", "tree"}, {"cryokinesis", "settings"},
-            {"power_amplification", "loadout"}, {"power_amplification", "tree"},
+            {"cryokinesis", "loadout"}, {"cryokinesis", "build"}, {"cryokinesis", "settings"},
+            {"power_amplification", "loadout"}, {"power_amplification", "build"},
             {"time_manipulation", "loadout"}, {"time_manipulation", "class"},
-            {"electrokinesis", "loadout"}, {"electrokinesis", "guide"}, {"electrokinesis", "journal"},
-            {"flight", "loadout"}, {"flight", "tree"},
-            {"hydrokinesis", "loadout"}, {"telepathy", "class"}, {"radiation", "tree"}, {"regeneration", "loadout"},
-            {"pyrokinesis", "loadout"}, {"pyrokinesis", "tree"},
+            {"electrokinesis", "loadout"}, {"electrokinesis", "signature"}, {"cryokinesis", "capstone"}, {"electrokinesis", "guide"}, {"electrokinesis", "journal"},
+            {"flight", "loadout"}, {"flight", "build"}, {"flight", "build3"},
+            {"hydrokinesis", "loadout"}, {"telepathy", "full"}, {"radiation", "build"}, {"regeneration", "noclass"},
+            {"vibe", "build"}, {"vibe", "build3"}, {"superspeed", "full3"},
+            {"pyrokinesis", "loadout"}, {"pyrokinesis", "build"},
             {"", "guide"}};
 
-    /** A Level 10 holder of {@code power} with the first skill of each branch learned, on {@code page}. */
+    /**
+     * A Level 10 holder of {@code power} with the first skill of each branch learned and the Offense class chosen (its
+     * Super meter at 63%, Rank II), on {@code page}. Pages ending in 3 are at GUI scale 3; "full" fills the meter,
+     * "noclass" chooses no class, "class" selects Support. The HUD's Super gauge is photographed by StaminaHudPreview.
+     */
     private static void themed(Minecraft mc, String power, String page) {
+        int scale = page.endsWith("3") ? 3 : 2;
+        if (mc.options.guiScale().get() != scale) { mc.options.guiScale().set(scale); mc.resizeDisplay(); }
+        boolean noClass = page.equals("noclass");
         if (power.isEmpty()) {
             com.jayptucker.heroesevolved.network.ClientPowerState.update(new com.jayptucker.heroesevolved.network.PlayerPowerSyncPayload(72, 140, 6,
                     java.util.List.of(), java.util.List.of()));
@@ -203,8 +206,11 @@ public final class SkillUiPreview {
             for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power))
                 if (node.prerequisite().isEmpty() && !node.innate()) learned.add(node.id());
             var styles = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power);
-            if (!styles.isEmpty()) learned.add(styles.getFirst().id());
-            for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.all(power))
+            if (!styles.isEmpty() && !noClass) learned.add(styles.getFirst().id());
+            boolean full = page.startsWith("full");
+            if (noClass || styles.isEmpty()) com.jayptucker.heroesevolved.network.ClientSuper.preview(0, "", "", 1, false);
+            else com.jayptucker.heroesevolved.network.ClientSuper.preview(full ? 100 : 63, styles.getFirst().role(), styles.getFirst().id(), 2, false);
+            for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power))
                 if (node.active() && learned.contains(node.id()) && node.action() != null) {
                     entries.add(new com.jayptucker.heroesevolved.network.LoadoutPayload.Entry(node.id(), node.id(), node.action().definition().displayNameKey(),
                             true, com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(node.level()), node.energy(), node.cooldown(), 0, 1, 3));
@@ -215,19 +221,27 @@ public final class SkillUiPreview {
                     java.util.List.of(new com.jayptucker.heroesevolved.network.AbilitySnapshot(id, true, 4, 5200, 4000, 7000, 5)), actions));
             ClientSkillTreeState.update(new SkillTreeStatePayload(power, true, 4, new SkillTreeData.Build(4, learned, Map.of())));
             com.jayptucker.heroesevolved.network.ClientLoadout.update(new com.jayptucker.heroesevolved.network.LoadoutPayload(10, 640, 800, false,
-                    "Defeat 60 enemies with your power", 0, 60, 2, entries, keys, power,
-                    java.util.List.of(keys.getFirst(), "", "", "", "", "", "", ""), keys.getFirst(), java.util.List.of()));
+                    "Defeat 60 enemies with your power", 0, 60, 2, entries, keys, power, java.util.List.of()));
         }
         switch (page) {
-            case "tree" -> {
+            case "build", "build3", "full", "full3", "noclass" -> {
                 var first = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power).stream().filter(n -> !n.prerequisite().isEmpty()).findFirst();
                 mc.setScreen(new PowersScreen());
                 if (mc.screen instanceof PowersScreen screen) first.ifPresent(n -> screen.select(n.id()));
             }
+            case "signature", "capstone" -> {
+                // A badged skill selected, so its card explains the mark.
+                boolean signature = page.equals("signature");
+                var badged = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power).stream()
+                        .filter(n -> signature ? n.signature() : n.capstone() && !n.signature()).findFirst();
+                mc.setScreen(new PowersScreen());
+                if (mc.screen instanceof PowersScreen screen) badged.ifPresent(n -> screen.select(n.id()));
+            }
             case "class" -> {
+                // The Support corner selected while Offense is the class: its strip offers to switch.
                 mc.setScreen(new PowersScreen());
                 var styles = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power);
-                if (mc.screen instanceof PowersScreen screen && !styles.isEmpty()) screen.select(styles.getFirst().id());
+                if (mc.screen instanceof PowersScreen screen && !styles.isEmpty()) screen.select(styles.getLast().id());
             }
             case "guide" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.GuideScreen(null));
             case "journal" -> { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(3); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }

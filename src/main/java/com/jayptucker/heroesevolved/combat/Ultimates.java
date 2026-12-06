@@ -40,7 +40,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The class Ultimates: every power's Offense, Defense and Support ability, each a showpiece with a long cooldown.
+ * The class Ultimates: every power's Offense, Defense and Support ability, each a showpiece: the class's Super, cast
+ * with the Super key once its meter ({@link SuperMeter}) is full, and stronger at each rank ({@link #boost}).
  *
  * <p>Every Ultimate is a {@link Run} on the shared {@link Signatures} runner (so it ticks on the server tick with its
  * {@code ServerPlayer} kept, and is cancelled quietly on death, logout, a change of dimension or a dampened power),
@@ -86,6 +87,22 @@ public final class Ultimates {
     /** Runs going now (also on the {@link Signatures} runner, which ticks them); the damage hooks walk this. */
     private static final List<Run> LIVE = new ArrayList<>();
 
+    /** The run whose opening or beat is happening right now, so its blows and heals take its rank. */
+    private static Run acting;
+
+    private static void acting(Run run, Runnable step) {
+        Run before = acting;
+        acting = run;
+        try { step.run(); }
+        finally { acting = before; }
+    }
+
+    /**
+     * What a heal or blow happening now is multiplied by: the acting Super's rank boost ({@link SuperMeter#boost}),
+     * or 1 outside one. {@code StyleOps.heal} asks; blows are scaled in {@link #incoming}.
+     */
+    public static float boost() { return acting == null ? 1 : SuperMeter.boost(acting.rank); }
+
     private Ultimates() {}
 
     public static boolean handles(String mechanic) { return ULTIMATES.containsKey(mechanic); }
@@ -112,7 +129,9 @@ public final class Ultimates {
         LivingEntity foe = u.kind() == Kind.OFFENSE ? pick(p, u.reach()) : null;
         if (u.kind() == Kind.OFFENSE && foe == null) return false;
         Run run = u.factory().make(p, Math.max(1, c.abilityLevel()), foe);
-        return run != null && start(run);
+        if (run == null) return false;
+        run.rank = SuperMeter.rank(p);
+        return start(run);
     }
 
     /** Starts a run now (tests and previews call this with a run they built). */
@@ -121,7 +140,7 @@ public final class Ultimates {
         LIVE.add(run);
         try {
             if (run.foe != null) run.hold(run.foe);
-            run.open();
+            acting(run, run::open);
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.error("Ultimate {} failed to open", run.mechanic, broken);
             Signatures.end(KEY, run.player);
@@ -167,6 +186,8 @@ public final class Ultimates {
         /** Where the held foe is kept this tick. */
         protected Vec3 anchor;
         private boolean aiOff, held, glided, floating, hidden, foeHidden, closed, cinematic;
+        /** The Super's rank (1 to 3, from the caster's Power Level): its blows and heals grow a fifth a rank. */
+        public int rank = 1;
 
         protected Run(ServerPlayer player, int tier, String power, String mechanic, LivingEntity foe) {
             super(player, tier);
@@ -214,7 +235,7 @@ public final class Ultimates {
             if (cinematic) player.resetFallDistance();
             if (hidden && age % 8 == 0) sendHide();
             if (foeHidden && foe != null && age % 8 == 0) SetPiecePayload.sendSeeded(level, Piece.ULT_HIDE, foe.position(), foe.position(), 1, foe, 0, 0);
-            beat(age);
+            acting(this, () -> beat(age));
             if (age >= length()) {
                 close(false);
                 return false;
@@ -569,8 +590,14 @@ public final class Ultimates {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) return;
         DamageSource source = event.getSource();
+        // A ranked-up Super hits harder while it acts (whatever path its blow takes), and a Defense one is harder to hurt.
+        if (acting != null && acting.rank > 1 && victim != acting.player && source.getEntity() == acting.player)
+            event.setAmount(event.getAmount() * SuperMeter.boost(acting.rank));
         for (Run run : List.copyOf(LIVE)) {
             if (run.closed) continue;
+            if (victim == run.player && run.rank > 1 && of(run.mechanic) != null && of(run.mechanic).kind() == Kind.DEFENSE
+                    && source.getEntity() != run.player)
+                event.setAmount(event.getAmount() * SuperMeter.guard(run.rank));
             if (victim == run.player && run.cinematic && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 if (run.foe != null && (source.getEntity() == run.foe || source.getDirectEntity() == run.foe)) {
                     event.setCanceled(true);

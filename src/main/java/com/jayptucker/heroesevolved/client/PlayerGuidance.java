@@ -99,14 +99,16 @@ public final class PlayerGuidance {
                 || mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.END_PORTAL_FRAME);
         boolean awake = ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked());
         return data.next(new GuidanceData.Context(portal, awake, needsRest, ClientDistress.any(),
-                ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && mc.player.getMainHandItem().isEmpty(),
+                ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && !com.jayptucker.heroesevolved.combat.Fists.blocksStrikes(mc.player.getMainHandItem()),
                 ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved(),
                 ClientTeam.known() && !ClientTeam.get().onTeam() && mc.level.players().stream()
                         .anyMatch(other -> other != mc.player && !other.isSpectator() && other.distanceToSqr(mc.player) < 24 * 24),
-                // A coat (or armour) that has opened but isn't on a key or the wheel yet: gifts appear nowhere else.
+                // A coat (or armour) that has opened but isn't on a key yet: gifts appear nowhere else.
                 ClientLoadout.known() && ClientLoadout.get().entries().stream().anyMatch(e -> e.unlocked()
                         && (e.actionKey().endsWith("_imbue") || e.actionKey().endsWith("_armor"))
-                        && ClientLoadout.keyOf(e.actionKey()) == 0 && ClientLoadout.wheelPosition(e.actionKey()) == 0)));
+                        && ClientLoadout.keyOf(e.actionKey()) == 0),
+                // A class can be chosen (from awakening, before any skill): the Build page's corners and the Super.
+                ClientLoadout.known()));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

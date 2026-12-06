@@ -56,11 +56,11 @@ bursts out round you and throws your arms out wide.
 
 ## Waterbending: the fighting style
 
-With an empty hand, a hydrokinetic fights with the water they carry, built on Pyrokinesis's firebending (see
+With no weapon or tool in hand, a hydrokinetic fights with the water they carry, built on Pyrokinesis's firebending (see
 [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges)). Clicking a block still digs it; holding an item
 fights the ordinary way. Each strike takes a little water; with none, the water is pulled thin and hits softer.
 
-### Strikes (left-click with an empty hand)
+### Strikes (left-click with no weapon or tool in hand)
 
 | Strike | Level | What happens | Stamina |
 | --- | --- | --- | --- |

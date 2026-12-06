@@ -86,7 +86,7 @@ Every action has its own arm pose in third and first person, and three of them h
 
 ## Fighting style: Reckless Brawler
 
-With an empty hand you fight in the Reckless Brawler style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#reckless-brawler-regeneration)): hooks and haymakers that cost Claire a little health and hit harder the more hurt she is, a dizzying headbutt and a tackle. She doesn't dodge: a triple-tap is a Brace that halves every blow for a moment and loads Payback, most of what she took returned on her next swing.
+With no weapon or tool in hand you fight in the Reckless Brawler style on the shared fighting-style controls (see [fighting-styles.md](fighting-styles.md#reckless-brawler-regeneration)): hooks and haymakers that cost Claire a little health and hit harder the more hurt she is, a dizzying headbutt and a tackle. She doesn't dodge: a triple-tap is a Brace that halves every blow for a moment and loads Payback, most of what she took returned on her next swing.
 
 ## Skill tree
 

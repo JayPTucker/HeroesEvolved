@@ -116,13 +116,13 @@ change. Players see JEI and Jade before they read any doc, so a gap here shows o
 ## Keys
 
 - **Our keys are in-game only** (`ModKeyMappings.PLAY`, an `IKeyConflictContext` active with no screen open or in
-  our own hold-to-open wheels). R (the wheel) shares its key with JEI's R (show recipe) and O (admin) with JEI's
-  Ctrl+O; NeoForge's `KeyMappingLookup` only hands a press to mappings whose context is active, so ours never fire in
-  a menu and JEI's never in the world. (`ClientKeyEvents` also skips our keys while a screen is open; the context
-  makes it hold for every path.) **NeoForge's Controls screen marks any two bindings on one key red whatever their
-  contexts** (`KeyMapping.same` falls back to comparing keys), so a red R there is a warning, not a clash: TaCZ's
-  reload is on R too. NeoForge's `isDown()` answers false outside the context, which is why the wheels count as inside
-  it (`AbilityWheelScreen.keyDown` reads a scan-code key through `isDown`). A new key uses `PLAY`.
+  Mimicry's hold-to-open memory wheel). O (admin) shares its key with JEI's Ctrl+O; NeoForge's `KeyMappingLookup` only
+  hands a press to mappings whose context is active, so ours never fire in a menu and JEI's never in the world.
+  (`ClientKeyEvents` also skips our keys while a screen is open; the context makes it hold for every path.)
+  **NeoForge's Controls screen marks any two bindings on one key red whatever their contexts** (`KeyMapping.same`
+  falls back to comparing keys), so a red key there is a warning, not a clash. NeoForge's `isDown()` answers false
+  outside the context, which is why a hold-to-open screen that watches its own key must count as inside it. A new key
+  uses `PLAY`. R is ours no longer: the ability wheel that held it was removed in December 2026.
 
 ## Checking it
 

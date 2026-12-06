@@ -34,18 +34,18 @@ public final class GuideScreen extends HeroScreen {
         return mapping.isUnbound() ? Component.translatable("guide.heroesevolved.unbound") : mapping.getTranslatedKeyMessage();
     }
 
-    /** Resolve bindings when drawing, so rebinding never leaves stale instructions. */
+    /**
+     * Resolve bindings when drawing, so rebinding never leaves stale instructions. %2$s was the ability wheel's key
+     * before the wheel was removed; it is now ability key 1, so the other numbers keep their places.
+     */
     public static Component text(String translationKey) {
         Minecraft mc = Minecraft.getInstance();
-        if (ModKeyMappings.ABILITY_WHEEL.isUnbound()
-                && (translationKey.equals("guide.heroesevolved.controls.2") || translationKey.equals("guide.heroesevolved.hint.awakened")))
-            translationKey += ".unbound";
         Component powers = ModKeyMappings.OPEN_POWERS.isUnbound() ? Component.translatable("guide.heroesevolved.inventory_shortcut") : key(ModKeyMappings.OPEN_POWERS);
         Component journal = ModKeyMappings.OPEN_JOURNAL.isUnbound() ? Component.translatable("guide.heroesevolved.journal_shortcut") : key(ModKeyMappings.OPEN_JOURNAL);
-        return Component.translatable(translationKey, powers, key(ModKeyMappings.ABILITY_WHEEL),
+        return Component.translatable(translationKey, powers, key(ModKeyMappings.ABILITY_1),
                 journal, key(mc.options.keyShift), key(ModKeyMappings.FINISHER),
                 key(mc.options.keyAttack), key(mc.options.keyLeft), key(mc.options.keyRight), key(mc.options.keyDown),
-                key(mc.options.keyJump), key(mc.options.keySprint), key(ModKeyMappings.MEMORY_WHEEL));
+                key(mc.options.keyJump), key(mc.options.keySprint), key(ModKeyMappings.MEMORY_WHEEL), key(ModKeyMappings.SUPER));
     }
 
     @Override protected void renderPage(GuiGraphics g, int mx, int my, float partial) {
@@ -124,6 +124,7 @@ public final class GuideScreen extends HeroScreen {
         if (id.equals("controls")) {
             for (int i = 0; i < ModKeyMappings.ABILITY_KEYS.length; i++)
                 lines.addAll(font.split(Component.translatable("guide.heroesevolved.ability_key", i + 1, key(ModKeyMappings.ABILITY_KEYS[i])), room));
+            lines.addAll(font.split(Component.translatable("guide.heroesevolved.super_key", key(ModKeyMappings.SUPER)), room));
         }
         var loadout = com.jayptucker.heroesevolved.network.ClientLoadout.get();
         if (id.equals("growth") && power() != null && power().unlocked() && !loadout.trial().isEmpty()) {

@@ -22,8 +22,8 @@ of the screen that names what you are looking at). Neither is needed: install ei
 - **Information pages** (JEI's "i" page; press U on the item) say where to find what can't be crafted: Helixite and
   lead ore, blood samples, the Formula, Sylar's Watch, Hiro Nakamura's sword (one of a kind), and where the EMP grenade
   is made.
-- **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: R opens the
-  ability wheel in the world and shows a recipe in a menu, and O opens the admin menu while JEI keeps Ctrl+O. The
+- **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: O opens the
+  admin menu in the world while JEI keeps Ctrl+O in menus. The
   Controls screen still shows keys that two mods share in red; that is only a warning.
 
 ## Jade

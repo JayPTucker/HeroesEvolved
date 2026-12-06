@@ -179,7 +179,8 @@ final class ElectroArt {
                 Vec3 forward = flat(end.subtract(at)), palm = at.add(forward.scale(.62)).add(0, .06, 0);
                 float jolt = alpha * (1 - smooth(2, 6, t));
                 fork(c, palm.add(0, 1.05, 0), palm, .085F, jolt, seed, 2);
-                if (c.glow()) c.glow(palm, .9F * (1 - smooth(0, 6, t)) + .15F, CORE, jolt);
+                float flare = .6F * (1 - smooth(0, 6, t)) + .12F;
+                if (c.glow()) c.glow(palm.add(0, flare, 0), flare, CORE, jolt);
                 scorch(c, palm, .55F + .35F * smooth(0, 4, t), alpha * .8F, seed);
                 pulse(c, at, size, t - 1, alpha, seed, false);
             }
@@ -343,20 +344,33 @@ final class ElectroArt {
         }
         float after = t - fuse;
         fork(c, at.add(0, .1, 0), at.add(0, 2.6 * smooth(0, 1.5F, after), 0), .1F, alpha * (1 - smooth(2, 8, after)), seed, 3);
-        if (c.glow()) c.glow(at.add(0, .9, 0), 1.6F * (1 - smooth(0, 6, after)), CORE, alpha);
+        float burst = 1.1F * (1 - smooth(0, 6, after));
+        if (c.glow()) c.glow(at.add(0, Math.max(.9F, burst), 0), burst, CORE, alpha);
         pulse(c, at, radius, after, alpha, seed, false);
     }
 
-    /** A dark star burnt into the floor round a palm, drawn with normal blending. */
+    /**
+     * A dark star burnt into the floor round a palm, drawn with normal blending: kinked, branching rays, densest at the
+     * middle. No disc or ring at its heart (Trello #218).
+     */
     private static void scorch(Canvas c, Vec3 at, float radius, float alpha, int seed) {
         if (!c.soft() || alpha < .01F) return;
-        int rays = minimal() ? 5 : 9;
+        Vec3 floor = at.add(0, .02, 0);
+        int rays = minimal() ? 5 : 11;
         for (int i = 0; i < rays; i++) {
             float angle = (i + hash(seed, i + 170) * .6F) * TWO_PI / rays;
-            float reach = radius * (.6F + .4F * hash(seed, i + 190));
-            c.line(at.add(0, .02, 0), at.add(cos(angle) * reach, .02, sin(angle) * reach), .05F, SHADOW, alpha * .7F, 0);
+            float reach = radius * (.45F + .55F * hash(seed, i + 190));
+            Vec3 dir = new Vec3(cos(angle), 0, sin(angle)), across = new Vec3(-dir.z, 0, dir.x);
+            Vec3 kink = floor.add(dir.scale(reach * .5)).add(across.scale((hash(seed, i + 210) - .5) * reach * .3));
+            Vec3 end = floor.add(dir.scale(reach)).add(across.scale((hash(seed, i + 230) - .5) * reach * .25));
+            c.line(floor, kink, .06F, SHADOW, alpha * .75F, alpha * .5F);
+            c.line(kink, end, .04F, SHADOW, alpha * .5F, 0);
+            if (!minimal() && hash(seed, i + 250) > .45F) {
+                float turn = (hash(seed, i + 270) > .5F ? 1 : -1) * .7F;
+                Vec3 twig = kink.add(dir.scale(cos(turn) * reach * .4)).add(across.scale(sin(turn) * reach * .4));
+                c.line(kink, twig, .03F, SHADOW, alpha * .4F, 0);
+            }
         }
-        c.ring(at.add(0, .02, 0), UP, radius * .3F, radius * .3F, 0, TWO_PI, SHADOW, alpha * .45F);
     }
 
     private static Vec3 flat(Vec3 v) {
@@ -619,28 +633,93 @@ final class ElectroArt {
         }
     }
 
+    /**
+     * Where current meets the ground. Never a ring (a clean glowing circle on the floor read as a cheap decal, Trello
+     * #218): branching crawlers race out over the floor to the wave's front like a Lichtenberg figure, flickering as
+     * they go, short arcs leap off their tips as they arrive, and the same branches are left burnt dark into the ground
+     * as the light dies. A Blackout's are more, longer and slower.
+     */
     private static void pulse(Canvas c, Vec3 at, float radius, float t, float alpha, int seed, boolean blackout) {
         if (alpha < .005F || t < 0) return;
         float front = smooth(0, blackout ? 11 : 9, t);
         float r = radius * (.11F + .89F * front);
-        Vec3 floor = at.add(0, .065, 0);
-        if (c.soft()) c.ring(floor, UP, r, blackout ? r * .23F : r * .09F, 0, TWO_PI, SHADOW, alpha * .61F);
-        ring(c, floor, UP, r, .065F + radius * .014F, 0, TWO_PI, alpha);
-        float echo = smooth(2.5F, 16, t);
-        if (echo > 0) ring(c, floor, UP, radius * echo, .10F, t * .17F, TWO_PI - .62F, alpha * .52F);
-        int fingers = minimal() ? 5 : blackout ? 13 : 10;
-        for (int i = 0; i < fingers; i++) {
-            float angle = (i + hash(seed, i) * .58F) * TWO_PI / fingers;
-            Vec3 rim = floor.add(cos(angle) * r, 0, sin(angle) * r);
-            Vec3 root = floor.lerp(rim, blackout ? .64 : .46)
-                    .add(0, (.6F + radius * .19F) * sin(PI * front) + .14F, 0);
-            fork(c, root, rim, .042F + radius * .004F, alpha * .86F, seed + i * 37, 1);
+        Vec3 floor = at.add(0, .05, 0);
+        float live = alpha * (1 - smooth(blackout ? 9 : 6, blackout ? 16 : 12, t));
+        float burnt = alpha * smooth(1, 5, t) * .8F;
+        float width = .042F + Math.min(radius, 8) * .004F;
+        int crawlers = minimal() ? 4 : blackout ? 12 : 8;
+        for (int i = 0; i < crawlers; i++) {
+            float angle = (i + hash(seed, i) * .7F) * TWO_PI / crawlers;
+            Vec3 dir = new Vec3(cos(angle), 0, sin(angle));
+            float reach = r * (.7F + .3F * hash(seed, i + 20));
+            Vec3 root = floor.add(dir.scale(Math.min(.2F, reach * .15F))), tip = floor.add(dir.scale(reach));
+            // Each crawler flickers on its own beat, the way a channel re-strikes.
+            float flicker = .55F + .45F * abs(sin(t * 2.3F + i * 1.7F));
+            crawl(c, root, tip, width, live * flicker, burnt, seed + i * 37, blackout ? 3 : 2);
+            // Glows are camera-facing sprites: one sitting on the floor is cut square by it, so lift each by its radius.
+            float spot = .1F + radius * .012F;
+            if (c.glow() && live > .01F) c.glow(tip.add(0, spot, 0), spot, ION, live * flicker * .5F);
+            // An arc leaps off the tip as the front reaches it, and lands a little further on.
+            float leap = smooth(5, 7, t) * (1 - smooth(8, 11, t));
+            if (!minimal() && leap > .01F && hash(seed, i + 60) > .35F) {
+                Vec3 across = new Vec3(-dir.z, 0, dir.x);
+                Vec3 apex = tip.add(dir.scale(.2)).add(0, .25 + .35 * hash(seed, i + 70), 0);
+                Vec3 land = tip.add(dir.scale(.45 + .3 * hash(seed, i + 80))).add(across.scale((hash(seed, i + 90) - .5) * .5));
+                fork(c, tip, apex, width * .7F, live * leap, seed + i * 41 + (int) (t / 2), 0);
+                fork(c, apex, land, width * .7F, live * leap, seed + i * 43 + (int) (t / 2), 0);
+            }
         }
-        if (c.glow() && t < 7) c.glow(at.add(0, .58, 0), Math.min(3.2F, radius * .55F), BLUE, alpha * .45F);
+        if (c.glow() && t < 6) {
+            float flash = 1 - smooth(0, 6, t), g = Math.min(1.4F, .25F + radius * .25F);
+            Vec3 glow = at.add(0, g, 0);
+            // Gone near the camera, or a dodge's own flash washes the bottom of a first-person view.
+            float near = (float) Math.clamp((c.camera().distanceTo(glow) - g - .6) / 1.5, 0, 1);
+            c.glow(glow, g, BLUE, alpha * .35F * flash * near);
+        }
+    }
+
+    /**
+     * A channel of current along the ground from {@code start} to {@code end}: it zig-zags across its line (a damped
+     * walk, so it wanders like a real discharge) and hugs the floor, with a few side branches split off it. Drawn as
+     * light ({@code light}, the bolt's three layers) and as a dark burn on the same path ({@code dark}, the soft pass).
+     */
+    private static void crawl(Canvas c, Vec3 start, Vec3 end, float width, float light, float dark, int seed, int branches) {
+        double distance = start.distanceTo(end);
+        if (distance < .05 || Math.max(light, dark) < .008F) return;
+        Vec3 axis = end.subtract(start).normalize(), across = new Vec3(-axis.z, 0, axis.x);
+        int n = clamp(4 + (int) (distance * 2.4), 4, 28);
+        float jitter = (float) Math.min(.7, .14 + distance * .06);
+        Vec3[] channel = new Vec3[n];
+        float drift = 0;
+        for (int i = 0; i < n; i++) {
+            float u = i / (n - 1F);
+            if (i > 0) drift = drift * .5F + (hash(seed, i * 2) - .5F) * jitter;
+            channel[i] = start.lerp(end, u).add(across.scale(drift)).add(0, hash(seed, i * 2 + 1) * .025, 0);
+        }
+        crawlStroke(c, channel, width, light, dark);
+        if (minimal()) return;
+        for (int b = 0; b < branches; b++) {
+            int node = 1 + (int) (hash(seed, 301 + b) * (n - 2));
+            float turn = (hash(seed, 311 + b) > .5F ? 1 : -1) * (.45F + .6F * hash(seed, 321 + b));
+            Vec3 dir = axis.scale(cos(turn)).add(across.scale(sin(turn)));
+            Vec3 side = new Vec3(-dir.z, 0, dir.x);
+            double length = distance * (.22 + .22 * hash(seed, 331 + b));
+            Vec3[] twig = new Vec3[4];
+            twig[0] = channel[node];
+            for (int i = 1; i < 4; i++)
+                twig[i] = twig[0].add(dir.scale(length * i / 3)).add(side.scale((hash(seed, 341 + b * 7 + i) - .5) * length * .35));
+            crawlStroke(c, twig, width * .55F, light * .7F, dark * .7F);
+        }
+    }
+
+    private static void crawlStroke(Canvas c, Vec3[] points, float width, float light, float dark) {
+        if (dark > .008F && c.soft()) c.ribbon(points, width * 2.2F, SHADOW, dark * .6F, dark * .25F);
+        if (light > .008F) stroke(c, points, width, light);
     }
 
     private static void corona(Canvas c, Vec3 center, float r, float phase, float alpha, int seed) {
-        if (c.soft()) c.shell(center, r * .8F, r * .8F, r * .8F, PI, INDIGO, alpha * .47F, .38F,
+        // A faint body inside the arcs, not a bubble round them: a large lit shell read as a flat disc (Trello #218).
+        if (c.soft()) c.shell(center, r * .5F, r * .5F, r * .5F, PI, INDIGO, alpha * .28F, .3F,
                 (angle, pitch) -> .74F + .26F * sin(phase + 4 * angle + 3 * pitch), phase);
         if (c.glow()) {
             c.glow(center, r * 2, BLUE, alpha * .51F);
@@ -655,12 +734,40 @@ final class ElectroArt {
         }
     }
 
+    /**
+     * A ring of current. Never a clean band (smooth glowing circles read as a cheap decal, Trello #218): the circle is
+     * broken into a few crackling arcs that wander off it and back, with gaps between, re-struck along fresh jitter
+     * every two ticks, each drawn with the bolt's three layers. A ring still reads as a ring (a warning's edge, a
+     * blast's front), but as lightning.
+     */
     private static void ring(Canvas c, Vec3 center, Vec3 normal, float r, float width, float from, float span, float alpha) {
         if (alpha < .005F || r < .02F) return;
-        if (c.soft()) c.ring(center, normal, r, width * 2.2F, from, from + span, INDIGO, alpha * .67F);
-        if (c.glow()) {
-            c.ring(center, normal, r, width, from, from + span, BLUE, alpha * .72F);
-            c.ring(center, normal, r, width * .34F, from, from + span, CORE, alpha * .75F);
+        Vec3 n = normal.normalize(), u = side(n), v = n.cross(u);
+        int seed = (int) (c.level.getGameTime() / 2) * 977 + (int) (r * 24) * 131;
+        float length = abs(span) * r;
+        int arcs = length < .6F ? 1 : clamp(Math.round(length / .85F), 2, minimal() ? 4 : 10);
+        float slot = span / arcs, rough = Math.min(.3F, Math.min(r * .22F, .035F + r * .05F)), w = Math.max(.012F, width * .7F);
+        boolean whole = abs(span) >= TWO_PI - .01F;
+        for (int k = 0; k < arcs; k++) {
+            // Each arc covers most of its slot; a closed ring leaves a gap in every slot, an open one only between arcs.
+            float cover = arcs == 1 && !whole ? 1 : .6F + .28F * hash(seed, k);
+            float a0 = from + slot * (k + (1 - cover) * hash(seed, k + 40)), a1 = a0 + slot * cover;
+            int m = clamp(3 + (int) (abs(a1 - a0) * r * 7), 4, 18);
+            Vec3[] points = new Vec3[m];
+            for (int i = 0; i < m; i++) {
+                float s = i / (m - 1F), angle = a0 + (a1 - a0) * s, edge = sin(PI * s);
+                float radial = r + (hash(seed + k * 53, i) - .5F) * 2 * rough * edge;
+                float lift = (hash(seed + k * 59, i) - .35F) * rough * .6F * edge;
+                points[i] = center.add(u.scale(cos(angle) * radial)).add(v.scale(sin(angle) * radial)).add(n.scale(lift));
+            }
+            float strength = alpha * (.7F + .3F * hash(seed, k + 80));
+            stroke(c, points, w, strength);
+            // Now and then a spur jumps outward off the arc.
+            if (!minimal() && r > .35F && hash(seed, k + 90) > .6F) {
+                Vec3 joint = points[m / 2], out = joint.subtract(center).normalize();
+                Vec3 tip = joint.add(out.scale(rough * 2.2)).add(n.scale((hash(seed, k + 95) - .5) * rough * 2));
+                stroke(c, new Vec3[]{joint, joint.lerp(tip, .5).add(u.scale(rough * .3)), tip}, w * .5F, strength * .7F);
+            }
         }
     }
 
@@ -919,7 +1026,7 @@ final class ElectroArt {
         if (down > 0) {
             fork(c, cloud, spot, .42F, down, seed + 77, 5);
             fork(c, cloud.add(1, 0, -1), spot, .16F, down * .7F, seed + 78, 2);
-            if (c.glow()) c.glow(spot.add(0, 2, 0), 5, BLUE, down * .4F);
+            if (c.glow()) c.glow(spot.add(0, 4, 0), 4, BLUE, down * .4F);
         }
         if (t >= slam) {
             float age = t - slam, f = fade(age, a.piece().ticks - slam, 0, 14);

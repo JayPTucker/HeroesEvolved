@@ -12,7 +12,6 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.ProgressionCalculator;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.ability.types.TimeManipulationAbility;
-import com.jayptucker.heroesevolved.skills.WheelLoadout;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -72,7 +71,7 @@ public final class PlayerPowerSyncService {
 
     private static final java.util.Map<java.util.UUID, LoadoutPayload> SENT_LOADOUTS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** The wheel, the key bindings and Power Level, sent only when something in them changed. */
+    /** The key bindings and Power Level, sent only when something in them changed. */
     private static void sendLoadout(ServerPlayer player) {
         var assignment = PlayerAbilityService.getData(player).assignedPower();
         LoadoutPayload payload = assignment.filter(e -> e.getValue().isUnlocked()).map(e -> loadout(player, e.getKey()))
@@ -96,17 +95,14 @@ public final class PlayerPowerSyncService {
         List<LoadoutPayload.Entry> entries = new java.util.ArrayList<>();
         for (var entry : com.jayptucker.heroesevolved.skills.Loadout.available(player, power))
             entries.add(entry(player, power, tier, preview, entry));
-        var build = com.jayptucker.heroesevolved.skills.SkillTreeService.seedWheel(player, power, entries);
+        var build = com.jayptucker.heroesevolved.skills.SkillTreeService.build(player, power);
         List<String> keys = new java.util.ArrayList<>();
         for (int key = 1; key <= com.jayptucker.heroesevolved.skills.Loadout.KEYS; key++)
             keys.add(com.jayptucker.heroesevolved.skills.Loadout.binding(build, key));
-        var available = entries.stream().filter(LoadoutPayload.Entry::unlocked).map(LoadoutPayload.Entry::actionKey).collect(java.util.stream.Collectors.toSet());
-        List<String> wheel = WheelLoadout.positions(build.wheel()).stream().map(key -> available.contains(key) ? key : "").toList();
-        String quickCast = WheelLoadout.quickCast(build.wheel());
         return new LoadoutPayload(level, Math.max(0, Math.min(mastery, next) - here), Math.max(0, next - here), evolved, trial.description(),
                 Math.min(trial.goal(), com.jayptucker.heroesevolved.progression.EvolutionTrials.progress(player, power.getPath())), trial.goal(),
                 com.jayptucker.heroesevolved.skills.SkillTreeService.storyPoints(player), List.copyOf(entries), List.copyOf(keys),
-                power.getPath(), wheel, wheel.contains(quickCast) ? quickCast : "", innate(player, power));
+                power.getPath(), innate(player, power));
     }
 
     /** Skills this power has with no key (Flight's Barrel Roll), with their live cost and cooldown for the HUD. */

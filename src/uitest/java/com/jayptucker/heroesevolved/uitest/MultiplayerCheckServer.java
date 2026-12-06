@@ -117,6 +117,26 @@ public final class MultiplayerCheckServer {
         });
         at(t + 460, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
         puppet(p, t + 480);
+        fists(p, t + 680);
+    }
+
+    /** A fighting style's strike with a torch in hand: the torch is put away on the client (FistsPayload over the wire). */
+    private static void fists(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        at(t, "fists grant", () -> {
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 20");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
+            EveryPowerDrill.foes(p, FOES);
+        });
+        at(t + 20, "fists strike", () -> {
+            Mob foe = FOES.isEmpty() ? null : FOES.get(0);
+            if (foe != null) p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
+            com.jayptucker.heroesevolved.combat.FightingStyles.strikeInput(p, foe == null ? -1 : foe.getId());
+            com.jayptucker.heroesevolved.combat.FightingStyles.dodge(p, com.jayptucker.heroesevolved.combat.FightingStyles.Dodge.LEFT);
+            if (!com.jayptucker.heroesevolved.combat.Fists.up(p)) fail("a strike with a torch in hand didn't put the torch away");
+            else line("MULTIPLAYER_CHECK fists: a strike and a dodge with a torch in hand put it away");
+        });
     }
 
     /**
@@ -163,6 +183,9 @@ public final class MultiplayerCheckServer {
         });
     }
 
+    /** Where the check stands: 150 blocks from spawn, as every preview does. */
+    private static final int STAGE = 150;
+
     private static void stage(ServerPlayer p) {
         PrologueService.skip(p);
         CryoChamberService.release(p);
@@ -171,8 +194,11 @@ public final class MultiplayerCheckServer {
         p.onUpdateAbilities();
         var level = p.serverLevel();
         level.setDayTime(6000);
-        int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
-        p.teleportTo(level, 0.5, ground, 0.5, 0, 0);
+        // Out on open ground, well clear of the spawn bunker: staged over spawn, the player stood in the bunker and
+        // Puppet's zombies were walled off from Read Mind.
+        level.getChunk(STAGE >> 4, STAGE >> 4);
+        int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, STAGE, STAGE);
+        p.teleportTo(level, STAGE + .5, ground, STAGE + .5, 0, 0);
         EveryPowerDrill.foes(p, FOES);
     }
 

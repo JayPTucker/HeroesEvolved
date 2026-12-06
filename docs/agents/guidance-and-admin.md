@@ -10,7 +10,8 @@ The existing event cancellation rules remain in [village-events.md](village-even
   toward Loadout descriptions, key bindings, journals, JEI/Jade, signs and conversations. Extend its topic/content
   list when needed; do not hide an essential input or prerequisite only in an external Markdown doc.
 - `GuideScreen.text` resolves current key bindings when drawing. Include an unbound-key explanation when a feature
-  needs one; the wheel preview caught “Hold unbound”, which now explains how to assign Ability Wheel instead.
+  needs one (a tip once read “Hold unbound”). `%2$s` is ability key 1: it was the removed ability wheel's key, and
+  the arguments after it keep their numbers.
   Avoid hard-coded default keys in tips and keep the inventory eclipse button as a way in if Powers is unbound.
 - Add timely mechanical advice to `guidance/GuidanceData.Hint` and `PlayerGuidance` using existing synced gameplay
   state. Hint IDs are saved bits: append IDs, never reorder/reuse them. `GuidanceData.next` owns priority and repeat
@@ -30,7 +31,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   Quills remain editable and grant no story skill points. Never hand-edit generated journal loot.
 
 - **Key clashes are asked about at the first press (December 2026).** NeoForge clicks every active mapping on a key,
-  so a power key that shares Minecraft's or another mod's key fires both (the wheel's R reloads TaCZ guns). The user asked
+  so a power key that shares Minecraft's or another mod's key fires both (Ability 4's X and the Finisher's C are Minecraft's creative hotbar keys). The user asked
   for a pop-up instead of only a red line in Controls. `input/KeyConflicts` listens to `InputEvent.Key` and
   `MouseButton.Post`; when one of `ModKeyMappings.all()` is pressed in play and `KeyConflicts.rivals` finds another
   mapping that fires with it (same key, overlapping contexts, compatible modifiers; not NeoForge's `same`, which also
@@ -54,14 +55,37 @@ The existing event cancellation rules remain in [village-events.md](village-even
 - **Hex sprites are neutral and inked.** `hex/learned` and `hex/selected` are grey and white
   (`tools/generate-hex-icons.py`); `PowersScreen.inked` multiplies them by `theme.ink()` with `GuiGraphics.setColor`
   and resets it to white. A coloured sprite would muddy under the tint.
-- **Skill names under hexes break only between words (December 2026).** The old helper cut a word that was wider
-  than its lane ("Jetstrea / m") and the last row's names ran into the Mastery and stamina bars. Now
-  `PowersScreen.label`/`fit` try sizes 0.75 down to 0.6 with whole words; a name stays centred between the midpoints
-  to its row neighbours (2 px gap), wraps to two lines first, slides toward the open side of its branch only if it
-  still cannot fit, and ends in "…" only as a last resort. Rows are spaced with `LABEL_ONE`/`LABEL_TWO` kept free under
-  the deepest hex, and each line has a dark backing so a tree line never strikes through it.
+- **Skill names break only between words (December 2026).** The old helper cut a word that was wider than its lane
+  ("Jetstrea / m") and the last row's names ran into the Mastery and stamina bars. `PowersScreen.label`/`fit` try
+  sizes 0.75 down to 0.6 with whole words, wrap to two lines first and end in "…" only as a last resort; each line has
+  a dark backing so a tree line never strikes through it.
+- **Skill Tree and Class are one Build page (December 2026).** The user picked the title screen's square eclipse as
+  the page's centre. `PowersScreen.renderBuild` lays out three parts:
+  - `renderEclipse` on the left: `SuperGauge.eclipse`/`rim` at up to 90 px, the class corners (Offense top right,
+    Defense bottom right, Support bottom left, matching `SuperGauge.corner`), `PowerIcons.emblem` in the top left, and
+    the class, Super, meter and rank under it.
+  - `renderBranches`: each branch is a horizontal row (a ray out of the eclipse) with its name and "N of M" above. A
+    hex's name sits beside it (`nameRoom` is the column step less the hex), never under it. Hex scale comes from the
+    band height (0.5 to 1), so a depth-6 tree (Vibe) still fits at GUI scale 3.
+  - `detailStrip` along the bottom: icon, name, role pill, facts, a two-line description with the full text on hover,
+    and LEARN/CHOOSE/SWITCH/RESPEC.
+  The Tab key cycles Loadout and Build only. `PowersScreen.select(id)` opens Build on that node, so every old "open
+  the Class page" link lands there.
+- **Tree badges keep fixed colours.** The capstone ✦ is always gold (top right of the hex) and the signature ★
+  violet (top left), never `theme.accent()`: in a blue theme a blue ✦ read as a second kind of star. Hovering a hex
+  (`PowersScreen.badged`) and its card both spell out what each badge means; the Guide's growth page names both.
 - **Photographs:** `tools/skill-ui-preview.init.gradle` ends with `theme-<power>-<page>.png` for ten powers and the
-  power-less gold book (`SkillUiPreview.THEMED`); check a white power (Flight) and a dark one (Amplification).
+  power-less gold book (`SkillUiPreview.THEMED`); check a white power (Flight) and a dark one (Amplification). Pages
+  ending in `3` are shot at GUI scale 3, `noclass` before a class is chosen, `full` with a full Super meter.
+- **The Super note** (`Hint.SUPER`, id 10) is the class note: it appears as soon as the loadout is known after
+  awakening and comes **before** the skills note in `GuidanceData.next`, because no skill can be learned until a
+  class is chosen (the id stays 10; only the order changed). The Guide's controls page lists the Super key after keys
+  1 to 8 (`super_key`). `GuideScreen.text` passes the Super key as `%13$s`.
+- **No ability wheel (December 2026).** The user removed it once the Key clash pop-up made binding keys painless:
+  every move is cast from keys 1 to 8 or the Super key, and a newly learned active skill goes on the first empty key
+  (`SkillTreeService.purchase`). Old saves' "wheel" field is ignored by the codec. Don't add a cast-by-pick screen
+  back without asking; `ActionInputPayload` key 0 still casts by action key for inputs of their own (Flame Flight's
+  double jump).
 
 ## Keep operator tools current
 

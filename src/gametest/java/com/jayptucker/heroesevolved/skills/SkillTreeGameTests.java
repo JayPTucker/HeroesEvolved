@@ -79,6 +79,10 @@ public final class SkillTreeGameTests {
             h.assertTrue(SkillCatalog.available("sonic_resonance", SkillTreeService.build(p, id("sonic_resonance"))) == 3, "Awakening grants three points");
             h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_0_1"), "Cannot skip parent or level gate");
             h.assertTrue(!SkillTreeService.purchase(p, "quake_0_0"), "Cannot buy another player's power tree");
+            h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_0_0"), "No skill can be learned before a class is chosen");
+            h.assertTrue(SkillCatalog.styles("sonic_resonance").stream().allMatch(n -> n.level() == 1), "Classes open when the power wakes");
+            ClassTestSupport.chooseClass(h, p);
+            h.assertTrue(SkillCatalog.available("sonic_resonance", SkillTreeService.build(p, id("sonic_resonance"))) == 3, "Choosing a class is free");
             h.assertTrue(SkillTreeService.purchase(p, "sonic_resonance_0_0"), "First Control node should be purchasable");
             h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_0_0"), "Repeated packet cannot spend or mint points");
             h.assertTrue(!SkillTreeService.purchase(p, "sonic_resonance_0_1"), "Level one cannot buy an active tier");
@@ -94,6 +98,7 @@ public final class SkillTreeGameTests {
     @GameTest(template="rewind_empty", batch="skills.budget")
     public static void spendingCannotExceedEarnedPointsAndDormantPlayersCannotBuy(GameTestHelper h) {
         var p = player(h, "quake", 1);
+        ClassTestSupport.chooseClass(h, p);
         for (int branch = 0; branch < 3; branch++) h.assertTrue(SkillTreeService.purchase(p, "quake_" + branch + "_0"), "Each opening branch should cost one point");
         h.assertTrue(SkillCatalog.available("quake", SkillTreeService.build(p, id("quake"))) == 0, "No points should remain");
         p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(id("quake")));
@@ -104,29 +109,19 @@ public final class SkillTreeGameTests {
     public static void purchasesLoadoutsAndPointHistorySurviveSerialization(GameTestHelper h) {
         var p = player(h, "sonic_resonance", 5);
         String power = "sonic_resonance", shriek = "sonic_resonance_0_1";
+        ClassTestSupport.chooseClass(h, p);
         SkillTreeService.purchase(p, "sonic_resonance_0_0"); SkillTreeService.purchase(p, "sonic_resonance_0_1");
+        h.assertTrue(Loadout.keyOf(SkillTreeService.build(p, id(power)), shriek) == 6
+                && Loadout.keyOf(SkillTreeService.build(p, id(power)), "sonic_resonance_0_0") == 0,
+                "A newly learned active goes on the first empty key (6); a passive goes on none");
         h.assertTrue(SkillTreeService.equip(p, AbilitySlot.QUATERNARY, "sonic_resonance_0_1"), "Learned active should equip");
-        h.assertTrue(!SkillTreeService.bindWheel(p, power, WheelLoadout.TAP, Loadout.base(AbilitySlot.PRIMARY)),
-                "Only a wheel favorite can be pinned");
-        h.assertTrue(!SkillTreeService.bindWheel(p, "quake", 1, shriek), "A request from the old power's screen is stale");
-        h.assertTrue(!SkillTreeService.bindWheel(p, power, 1, "sonic_resonance_0_0"), "A passive cannot occupy a wheel slot");
-        h.assertTrue(SkillTreeService.bindWheel(p, power, 7, shriek)
-                && SkillTreeService.bindWheel(p, power, WheelLoadout.TAP, shriek), "A learned active can go on a fixed slot and be pinned");
-        h.assertTrue(SkillTreeService.bindWheel(p, power, 3, ""), "A wheel position can be deliberately left empty");
+        h.assertTrue(Loadout.binding(SkillTreeService.build(p, id(power)), 6).isEmpty(), "and leaves key 6 empty again");
         var before = p.getData(ModDataAttachments.SKILL_TREES);
         var encoded = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, before).getOrThrow();
         var after = SkillTreeData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
         h.assertTrue(before.equals(after), "Save/load must preserve purchases, remaining points and key assignments");
         var copy = player(h, "sonic_resonance", 5); copy.setData(ModDataAttachments.SKILL_TREES, after);
         h.assertTrue(SkillTreeService.actions(copy, id("sonic_resonance")).get(AbilitySlot.QUATERNARY).definition().id().equals(id("sonic_resonance_0_1")), "Reconnected player must resolve saved action");
-        var restored = SkillTreeService.build(copy, id(power)).wheel();
-        h.assertTrue(WheelLoadout.positions(restored).get(6).equals(shriek) && WheelLoadout.quickCast(restored).equals(shriek),
-                "A relog must preserve the direction and the quick cast");
-        var withNewSkill = WheelLoadout.addLearned(restored, Loadout.base(AbilitySlot.PRIMARY));
-        h.assertTrue(WheelLoadout.positions(withNewSkill).get(2).isEmpty() && WheelLoadout.positions(withNewSkill).get(6).equals(shriek),
-                "Learning a move cannot fill a cleared position or move an existing favorite");
-        h.assertTrue(SkillTreeService.bindWheel(copy, power, 7, "")
-                && WheelLoadout.quickCast(SkillTreeService.build(copy, id(power)).wheel()).isEmpty(), "Clearing a favorite unpins it");
         h.assertTrue(!SkillTreeService.purchase(copy, "sonic_resonance_0_1"), "Relog cannot repurchase a node");
         h.succeed(); cleanup(p); cleanup(copy);
     }
@@ -134,6 +129,7 @@ public final class SkillTreeGameTests {
     public static void loadoutRejectsForgedNodesMovesOnceAndRestoresDefaults(GameTestHelper h) {
         var p = player(h, "quake", 5);
         h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "quake_0_1"), "Unlearned skill cannot equip");
+        ClassTestSupport.chooseClass(h, p);
         SkillTreeService.purchase(p, "quake_0_0"); SkillTreeService.purchase(p, "quake_0_1");
         h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "quake_0_0"), "Passive nodes cannot occupy active slots");
         h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, "time_rewind"), "Cannot equip arbitrary action IDs");
@@ -151,6 +147,7 @@ public final class SkillTreeGameTests {
         // Borrowed Strike is a plain aimed hit.
         var p = player(h, "empathic_mimicry", 5); var victim = target(h, p);
         try {
+            ClassTestSupport.chooseClass(h, p);
             SkillTreeService.purchase(p, "empathic_mimicry_0_0"); SkillTreeService.purchase(p, "empathic_mimicry_0_1");
             SkillTreeService.equip(p, AbilitySlot.PRIMARY, "empathic_mimicry_0_1");
             int energy = PlayerEnergyService.getEnergy(p); float health = victim.getHealth();
@@ -174,6 +171,7 @@ public final class SkillTreeGameTests {
         // Superspeed keeps the generic stat nodes; Electrokinesis, Quake, Sonic and others traded theirs for interactions.
         var p = player(h, "superspeed", 5); var victim = target(h, p);
         try {
+            ClassTestSupport.chooseClass(h, p);
             for (int branch : new int[]{0,1}) for (int tier = 0; tier < 3; tier++) h.assertTrue(SkillTreeService.purchase(p, "superspeed_" + branch + "_" + tier), "Build must fit in the points a Level 15 power has");
             h.assertTrue(SkillTreeService.activationCost(p, id("superspeed"), 40) == 30, "Control mastery should reduce activation stamina by 25%");
             float before = victim.getHealth(); victim.hurt(p.damageSources().playerAttack(p), 4);

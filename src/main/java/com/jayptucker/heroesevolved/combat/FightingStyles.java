@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.List;
 
 /**
- * Fighting with a power instead of a fist. A power with a style answers an empty-handed left click with the next
+ * Fighting with a power instead of a fist. A power with a style answers a left click made without a weapon or tool in hand with the next
  * strike of its combo and a triple-tapped direction with a dodge; {@link StyleMotion} moves the body and keeps the
  * evasion window, and the first blow a dodge evades is the style's counter.
  *
@@ -99,25 +99,25 @@ public final class FightingStyles {
     }
 
     /**
-     * Whether a style may strike for this player: with empty hands, or whatever they hold while the power fights through
-     * them on its own (an awakening's surge). A new player wakes holding Guynorman's photo, and the surge once threw
-     * nothing at all for every fighting power woken with it in hand. A click of the player's own still needs empty hands
-     * ({@link #strikeInput}), so a held item keeps doing what it does.
+     * Whether a style may strike for this player: unless they hold a weapon or tool ({@link Fists#blocksStrikes}), or
+     * whatever they hold while the power fights through them on its own (an awakening's surge). A new player wakes holding
+     * Guynorman's photo, and the surge once threw nothing at all for every fighting power woken with it in hand; a style
+     * once refused every click made with a block or a torch in hand too.
      */
     public static boolean handsFree(ServerPlayer player) {
-        return player.getMainHandItem().isEmpty() || com.jayptucker.heroesevolved.intro.Surge.active(player);
+        return !Fists.blocksStrikes(player.getMainHandItem()) || com.jayptucker.heroesevolved.intro.Surge.active(player);
     }
 
     /** Does this player fight with {@code style} (their own power, or borrowed)? Each style's own checks use this. */
     public static boolean fights(ServerPlayer player, Style style) { return of(player) == style; }
 
     /**
-     * An empty-handed click. If the power can't strike at all (no stamina, the power switched off), the click is still
+     * A click with no weapon or tool in hand. If the power can't strike at all (no stamina, the power switched off), the click is still
      * a plain punch at whatever the crosshair was on, so a tired or dampened fighter isn't left swinging at air.
      * Targets the combo excludes or cannot hurt also receive that punch, within ordinary melee reach.
      */
     public static void strikeInput(ServerPlayer player, int targetId) {
-        if (!player.getMainHandItem().isEmpty()) return;
+        if (Fists.blocksStrikes(player.getMainHandItem())) return;
         Style style = of(player);
         Entity target = targetId < 0 ? null : player.level().getEntity(targetId);
         // Styles filter their area hits to spare villagers, allies and pets. That must not swallow a deliberate
@@ -129,6 +129,7 @@ public final class FightingStyles {
         if (snuffed) Elements.fizzle(player, style.power(), false);
         int thrown = style == null || snuffed || punch ? -1 : style.strike(player);
         if (thrown == 1) com.jayptucker.heroesevolved.sounds.PowerSounds.strike(player, style.power());
+        if (thrown == 1) Fists.raise(player);
         if (thrown >= 0) return;
         if (target != null && target != player && target.isAlive() && target.isAttackable()
                 && player.canInteractWithEntity(target, 1)) {
@@ -145,6 +146,7 @@ public final class FightingStyles {
         }
         if (style == null || !style.dodge(player, dodge)) return false;
         com.jayptucker.heroesevolved.sounds.PowerSounds.dodge(player, style.power());
+        Fists.raise(player);
         return true;
     }
 
@@ -177,6 +179,7 @@ public final class FightingStyles {
 
     public static void forget(ServerPlayer player) {
         StyleMotion.forget(player);
+        Fists.forget(player);
         for (Style style : STYLES) style.forget(player);
     }
 

@@ -40,8 +40,20 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
 [docs/electrokinesis.md](../../../docs/electrokinesis.md).
 
 - **One art class, a handful of primitives.** Every piece is drawn by `ElectroArt` from `fork` (a jagged channel with
-  side branches), `ring`, `corona` (a shell with orbiting rings), `braid` and `pulse` (a ground ring with fingers),
-  all through `stroke`'s three layers. Palette: `10172D` shadow, `3D52B8` indigo, `5588FF` blue, `84D5FF` ion,
+  side branches), `ring` (crackling arcs, below), `corona` (a small faint shell inside orbiting arcs), `braid`, `crawl`
+  (a ground-hugging channel, light and burn) and `pulse` (crawlers racing out over the floor), all through `stroke`'s
+  three layers.
+- **No clean circles (Trello #218, December 2026).** The old `ring` was `Canvas.ring`'s smooth band and `pulse` a
+  bright hoop over a dark band with fingers arched under it like a lampshade; players called them low quality and
+  lame. `ring` now breaks the circle into a few arcs (about one per 0.85 blocks of length) that wander off it by up to
+  `min(0.22 r, 0.035 + 0.05 r)`, with gaps, re-struck every two ticks, with a spur now and then; every caller (warnings,
+  coronas, hit rings, Static Screen, Overcharge) changed with it, and a telegraph still reads as its radius. `pulse` has
+  no ring at all: `crawl` channels (a damped zig-zag walk, hugging the floor, two or three twigs) run out to the front,
+  flickering, with arcs leaping off their tips and the same paths burnt dark in the soft pass. `scorch` lost its dark
+  disc for kinked, branching rays. Never draw `c.ring`/`c.disc` in this kit again.
+- **A glow on the floor is cut square.** `c.glow` is a camera-facing sprite, so one centred at ground height is clipped
+  by the ground into a hard-edged half square (it showed under Grounding Strike and filled a first-person Arc Step).
+  Lift each floor glow by its own radius, as `pulse`'s tip glows and Grounding Strike's flare are. Palette: `10172D` shadow, `3D52B8` indigo, `5588FF` blue, `84D5FF` ion,
   `EAF5FF` core. New moves are new arrangements of these, not new primitives (Arc Lance's straight beam, Circuit
   Thread's lit block edges and Arc Lattice's sagging wire are the exceptions, and they still use the palette).
 - **Effects leave the palm the player sees.** `ElectroArt.hand(c, owner, reach)` uses `ElectroGeometry.hand` in third

@@ -28,10 +28,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -381,5 +384,49 @@ public final class FightingStylesGameTests {
         });
         forget(p);
         h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "styles.fists")
+    public static void anythingButAWeaponStrikesAndIsTuckedAway(GameTestHelper h) {
+        ServerPlayer p = fighter(h, ModAbilities.QUAKE_ID, 2);
+        LivingEntity foe = foe(h, p, 2.5, 0);
+        aim(p, foe);
+        guarded(p, () -> {
+            for (var free : new ItemStack[]{ItemStack.EMPTY, new ItemStack(Items.DIRT), new ItemStack(Items.TORCH),
+                    new ItemStack(Items.BREAD), new ItemStack(Items.PAPER), new ItemStack(Items.SHIELD)})
+                h.assertTrue(!Fists.blocksStrikes(free), free + " leaves the click to the power");
+            for (var weapon : new ItemStack[]{new ItemStack(Items.IRON_SWORD), new ItemStack(Items.STONE_PICKAXE),
+                    new ItemStack(Items.WOODEN_HOE), new ItemStack(Items.BOW), new ItemStack(Items.CROSSBOW),
+                    new ItemStack(Items.TRIDENT), new ItemStack(Items.MACE),
+                    com.jayptucker.heroesevolved.weapons.PowerWeapons.gun(com.jayptucker.heroesevolved.weapons.PowerWeapons.HEAT_GUN)})
+                h.assertTrue(Fists.blocksStrikes(weapon), weapon + " keeps its own click");
+            h.assertTrue(!Fists.stowed(new ItemStack(Items.SHIELD)), "A shield is never put away");
+
+            // Bare hands strike, but have nothing to put away.
+            float full = foe.getHealth();
+            FightingStyles.strikeInput(p, foe.getId());
+            h.assertTrue(foe.getHealth() < full, "An empty hand strikes");
+            h.assertTrue(!Fists.up(p), "With nothing to put away, nothing is sent");
+        });
+        later(h, p, ComboStyle.COMBO_WINDOW + 2, () -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+            foe.invulnerableTime = 0;
+            float before = foe.getHealth();
+            FightingStyles.strikeInput(p, foe.getId());
+            h.assertTrue(foe.getHealth() < before, "A torch in hand still strikes with the power");
+            h.assertTrue(Fists.up(p), "The torch is tucked away while the fists are up");
+            h.assertTrue(p.getMainHandItem().is(Items.TORCH), "It is still in the hand's slot");
+        });
+        later(h, p, ComboStyle.COMBO_WINDOW + 2 + Fists.HOLD + 2, () -> {
+            h.assertTrue(!Fists.up(p), "The fists come down a moment after the last blow");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            h.assertTrue(!FightingStyles.handsFree(p), "A sword keeps its own click");
+            h.assertTrue(QuakeStyle.STYLE.strike(p) == -1, "The style throws nothing through a sword");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE));
+            h.assertTrue(FightingStyles.dodge(p, Dodge.LEFT), "A dodge with a block in hand");
+            h.assertTrue(Fists.up(p), "A dodge puts the block away too");
+            forget(p);
+            h.succeed();
+        });
     }
 }

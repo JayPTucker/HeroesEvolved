@@ -106,7 +106,7 @@ public final class SkillCatalog {
                         var n = item.getAsJsonObject();
                         styles.add(new Node(n.get("id").getAsString(), power, Node.STYLE_BRANCH, index++, n.get("name").getAsString(),
                                 n.get("description").getAsString(), n.get("energy").getAsInt(), n.get("cooldown").getAsInt(),
-                                n.has("cost") ? n.get("cost").getAsInt() : 3, n.has("level") ? n.get("level").getAsInt() : 3, true, "",
+                                n.has("cost") ? n.get("cost").getAsInt() : 3, n.has("level") ? n.get("level").getAsInt() : 1, true, "",
                                 n.get("mechanic").getAsString(), false, n.has("icon") ? n.get("icon").getAsString() : "", false,
                                 n.get("role").getAsString(), true, false));
                     }
@@ -140,6 +140,14 @@ public final class SkillCatalog {
     public static Optional<Node> chosenStyle(String power, SkillTreeData.Build build) {
         return styles(power).stream().filter(n -> build.learned().contains(n.id)).findFirst();
     }
+    /**
+     * Whether skills can be learned: a class must be chosen first (a power with no classes needs none). Classes open
+     * when the power wakes. One question, for the server's purchase and the Build page.
+     */
+    public static boolean classChosen(String power, Set<String> learned) {
+        var styles = styles(power);
+        return styles.isEmpty() || styles.stream().anyMatch(n -> learned.contains(n.id));
+    }
     public static Optional<Node> find(String power, String id) {
         return all(power).stream().filter(n -> n.id.equals(id)).findFirst();
     }
@@ -155,17 +163,25 @@ public final class SkillCatalog {
     }
     /**
      * A save from before a skill became innate: its purchase comes off, which refunds the points, and it leaves the
-     * keys and the wheel. Returns the same build when there is nothing to change.
+     * keys. Returns the same build when there is nothing to change.
      */
     public static SkillTreeData.Build withoutInnate(String power, SkillTreeData.Build build) {
         Set<String> innate = INNATE.getOrDefault(power, Set.of());
         if (innate.isEmpty() || build.learned().stream().noneMatch(innate::contains)
-                && build.slots().values().stream().noneMatch(innate::contains)
-                && build.wheel().values().stream().noneMatch(innate::contains)) return build;
+                && build.slots().values().stream().noneMatch(innate::contains)) return build;
         Set<String> learned = new HashSet<>(build.learned());
         learned.removeAll(innate);
-        return new SkillTreeData.Build(build.highestLevel(), learned, Loadout.without(build.slots(), innate),
-                build.training(), WheelLoadout.without(build.wheel(), innate));
+        return new SkillTreeData.Build(build.highestLevel(), learned, Loadout.without(build.slots(), innate), build.training());
+    }
+    /**
+     * A save from before Supers had a key of their own: the class ability leaves keys 1 to 8 (it stays learned; the
+     * Super key casts it). Returns the same build when there is nothing to change.
+     */
+    public static SkillTreeData.Build withoutSupersOnKeys(String power, SkillTreeData.Build build) {
+        Set<String> supers = new HashSet<>();
+        for (Node style : styles(power)) supers.add(style.id());
+        if (supers.isEmpty() || build.slots().values().stream().noneMatch(supers::contains)) return build;
+        return new SkillTreeData.Build(build.highestLevel(), build.learned(), Loadout.without(build.slots(), supers), build.training());
     }
     public static int available(String power, SkillTreeData.Build build) { return available(power, build, 0); }
     /** With {@code storyPoints} from notes the player has found (see PowerJourney). */

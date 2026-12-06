@@ -7,7 +7,7 @@ other move.
 ## Putting them on a key
 
 Open your powers page, go to **Loadout**, and put the coat (and the armour, if your power has it) on one of the keys
-1 to 8 or on the wheel. The Loadout lists them as **Gift (always yours)**. The Guide's *Gear & machines* topic says
+1 to 8. The Loadout lists them as **Gift (always yours)**. The Guide's *Gear & machines* topic says
 the same in game.
 
 | Power | Coat (Power Level 3) | Armour (Power Level 6) |

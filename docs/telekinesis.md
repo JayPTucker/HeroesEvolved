@@ -25,7 +25,7 @@ Holding someone never hurts them: throws, slams, swings and pins do the damage.
 
 ## Fighting style: Puppeteer
 
-With an empty hand you fight in the Puppeteer style (see [fighting-styles.md](fighting-styles.md#puppeteer-telekinesis)):
+With no weapon or tool in hand you fight in the Puppeteer style (see [fighting-styles.md](fighting-styles.md#puppeteer-telekinesis)):
 a flick of the hand and the far hand swats the foe in sight sideways, a claw lifts and slams, a repulse pushes everyone
 round you, and dodges are your own far hand shoving you. A blow you evade is answered with a grip.
 

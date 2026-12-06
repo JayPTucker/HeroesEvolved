@@ -73,12 +73,12 @@ public final class AdminEvents {
                 !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target), player,
                 "Investigate", "Convoy", "Home raid"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();
-        out.add(entry("ultimate", "Class Ultimates", false, (player ? target.getName().getString() : "Select an online player")
-                        + " / cancel: this player (no selection: every Ultimate playing)",
+        out.add(entry("ultimate", "Class Supers", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: this player (no selection: every Super playing)",
                 com.jayptucker.heroesevolved.combat.UltimateCommands.status(server, target)
-                        + " Cast ignores stamina and the wait; Offense still needs a foe in front of the player.",
+                        + " Cast leaves the meter alone; Offense still needs a foe in front of the player.",
                 player ? com.jayptucker.heroesevolved.combat.Ultimates.running(target) : playing, player,
-                "Cast their class's Ultimate", "Ready it again"));
+                "Cast their class's Super", "Fill their Super", "Empty their Super"));
         out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward"));
@@ -136,7 +136,8 @@ public final class AdminEvents {
                     : "No eligible grown villager within 64 blocks.";
             case "starfall" -> { Starfall.force(server, true); yield "Started Starfall in the Overworld."; }
             case "ultimate" -> variant == 0 ? com.jayptucker.heroesevolved.combat.UltimateCommands.cast(target, null)
-                    : com.jayptucker.heroesevolved.combat.UltimateCommands.reset(target);
+                    : variant == 1 ? com.jayptucker.heroesevolved.combat.UltimateCommands.reset(target)
+                    : com.jayptucker.heroesevolved.combat.UltimateCommands.meter(target, 0);
             case "meteors" -> {
                 if (variant == 2) yield incident(target, Kind.METEOR);
                 if (variant == 0) {

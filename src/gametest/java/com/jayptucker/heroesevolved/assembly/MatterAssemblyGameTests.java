@@ -196,6 +196,7 @@ public final class MatterAssemblyGameTests {
     @GameTest(template="cryo_rework_arena", batch="matter.optional")
     public static void purchasedEquippedSwitchbackSpendsEnergyAndBuildsABentPhysicalRoute(GameTestHelper h) {
         ServerPlayer p = player(h, 128); Vec3 start = p.position();
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_load_bearing") && SkillTreeService.purchase(p, "matter_assembly_switchback"), "Prerequisite and optional active purchase normally");
         h.assertTrue(SkillTreeService.equip(p, AbilitySlot.PRIMARY, "matter_assembly_switchback"), "Learned route equips from inventory");
         int energy = PlayerEnergyService.getEnergy(p);
@@ -262,6 +263,7 @@ public final class MatterAssemblyGameTests {
     public static void serverPvpDisabledPreventsCagingAndShardDamage(GameTestHelper h) {
         ServerPlayer p = player(h, 32), other = player(h, 0); other.setPos(p.position().add(0, 0, 10));
         boolean previous = p.server.isPvpAllowed(); p.server.setPvpAllowed(false);
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
         h.runAfterDelay(2, () -> {
             h.assertTrue(!MatterAssemblyService.activate(context(p), "kaleidoscope"), "Disabled server PvP excludes a player from Kaleidoscope");
@@ -275,6 +277,7 @@ public final class MatterAssemblyGameTests {
     @GameTest(template="cryo_rework_arena", batch="matter.bank_shot")
     public static void learnedBankShotUsesOwnedWallAsARealReflectionSurface(GameTestHelper h) {
         ServerPlayer p = player(h, 32); Mob enemy = target(h, p, -5);
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot"), "Bank Shot is learned from the tree");
         BlockPos mirror = BlockPos.containing(p.getEyePosition().add(0, 0, 6));
         h.assertTrue(AssemblyTerrain.get(h.getLevel()).place(p, mirror, 200), "A paid wall facet is available as the bank surface");
@@ -328,6 +331,7 @@ public final class MatterAssemblyGameTests {
     @GameTest(template="cryo_rework_arena", batch="matter.kaleidoscope")
     public static void kaleidoscopeRingsAFoeInMirrorsOpenToTheSky(GameTestHelper h) {
         ServerPlayer p = player(h, 0); Matter.fill(p); Mob enemy = target(h, p, 6);
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
         try {
             p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, enemy.getBoundingBox().getCenter());
@@ -348,6 +352,7 @@ public final class MatterAssemblyGameTests {
         BlockPos middle = enemy.blockPosition(); Vec3 floor = Vec3.atBottomCenterOf(middle);
         // Standing off-centre, its body reaches into two of the ring's cells: a cell is never placed on a body.
         enemy.setPos(floor.add(.35, 0, -.3));
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_bank_shot") && SkillTreeService.purchase(p, "matter_assembly_faultline"), "Kaleidoscope is learned");
         int closed = (int) Math.ceil(AssemblyGeometry.kaleidoArrival(16)) + 2;
         try {
@@ -375,6 +380,7 @@ public final class MatterAssemblyGameTests {
     @GameTest(template="cryo_rework_arena", batch="matter.drawbridge")
     public static void learnedDrawbridgeCanRetractOnlyItsPaidCrossing(GameTestHelper h) {
         ServerPlayer p = player(h, 64);
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_load_bearing") && SkillTreeService.purchase(p, "matter_assembly_drawbridge"), "Drawbridge alternative branch purchase follows its explicit prerequisite");
         h.assertTrue(MatterAssemblyService.activate(context(p), "drawbridge"), "A twenty-block crossing begins");
         h.runAfterDelay(3, () -> {
@@ -386,6 +392,7 @@ public final class MatterAssemblyGameTests {
         });
     }
     private static void learnFoundation(GameTestHelper h, ServerPlayer p) {
+        com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
         for (String skill : List.of("threshold", "shelter", "clean_exit", "cradle", "pressure_valve", "second_foundation"))
             h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_" + skill), "Refuge capstone prerequisite is purchased: " + skill);
     }

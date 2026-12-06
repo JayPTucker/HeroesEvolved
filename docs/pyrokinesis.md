@@ -31,7 +31,7 @@ awakening, mastery and skill points.
 
 The base kit combines sustained flight, aimed fire constructs and Heat-powered attacks. Action IDs,
 skill purchases and equipped loadouts carry over.
-These are the default keys, and each action can also be selected from the ability wheel.
+These are the default keys; Loadout moves any action to any key.
 
 | Key | Level | Action | Behavior | Base stamina / cooldown |
 | --- | --- | --- | --- | --- |
@@ -55,7 +55,7 @@ has you breathing deeper and deeper over your fists until the fire breaks out an
 A pyrokinetic fights with fire thrown from the fists and feet, and dodges on jets of flame. None of it needs a key:
 it's how your bare hands and movement keys work once you have the power.
 
-### Strikes (left-click with an empty hand)
+### Strikes (left-click with no weapon or tool in hand)
 
 Each click throws the next strike of a combo. A click within about a second of the last keeps the combo going; a
 slower one starts it again. Clicking at a block you're close enough to dig still digs it.

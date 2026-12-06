@@ -37,6 +37,9 @@ public final class GuidanceGameTests {
         var gifted = new GuidanceData.Context(false, true, false, false, false, false, false, false, true);
         h.assertTrue(data.next(gifted) == GuidanceData.Hint.GIFTS, "An unbound coat or armour is pointed out once it opens");
         h.assertTrue(data.mark(GuidanceData.Hint.GIFTS).next(gifted) == null, "Once");
+        var classes = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, true);
+        h.assertTrue(data.next(classes) == GuidanceData.Hint.SUPER, "Once a class can be chosen, the note explains it and the Super key");
+        h.assertTrue(data.mark(GuidanceData.Hint.SUPER).next(classes) == null, "Once");
         h.assertTrue(data.enabled(false).next(portal) == null, "The off switch suppresses contextual notes too");
         h.succeed();
     }

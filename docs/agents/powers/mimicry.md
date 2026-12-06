@@ -49,7 +49,8 @@ became a three-phase kit in November 2026: the power of whoever you are near (Le
   whenever the channel changes (`MimicryService.sync` does).
 - **A second wheel is a small screen and one payload each way.** `MimicMemoryPayload` (server to client, on every
   change and at login) feeds `ClientMimicMemory`; `MimicChoicePayload` (client to server) channels or forgets a slot.
-  The key handling copies the ability wheel's hold-to-open, tap-to-act pattern (`ClientKeyEvents.handleMemoryKey`).
+  The key is hold-to-open, tap-to-act (`ClientKeyEvents.handleMemoryKey`); it is the only such wheel key left since
+  the ability wheel was removed (December 2026).
 - **Two numbers in a piece's scale.** An attunement sends `colourIndex + progress` (whole part and fraction); a touch
   adds 32. Each power's colour lives in `mimicry/MimicColors`, shared by the server and the art.
 - **Fade a thread per point near the camera.** `MimicArt.thread` dims each point by its distance to the camera

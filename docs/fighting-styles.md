@@ -9,7 +9,12 @@ Telekinesis. [Vibe](vibe.md) also uses these controls. Every strike and counter 
 
 ## The controls
 
-- **Strike:** left-click with an empty hand (clicking a block still digs it; holding an item fights the ordinary way).
+- **Strike:** left-click with nothing in hand, or anything that isn't a weapon or tool: a block, food, a torch, a
+  photo (clicking a block still digs it). A sword, axe, pickaxe, trident, mace, bow or gun keeps its own click and fights
+  the ordinary way; data packs add any other item to `#heroesevolved:blocks_style_strikes`.
+- **Fists up:** from your first strike or dodge until about a second and a half after your last, whatever you hold
+  (in either hand, except a shield) is tucked away, for you and everyone watching, so the punches are thrown with bare
+  hands. It is still in its slot, and rises back into view when you stop.
   Clicks within about a second make a combo: the **lead** hand, the **rear** hand, and from Level 2 a **finisher** on the
   third click.
 - **Low move:** crouch and click (Level 2).

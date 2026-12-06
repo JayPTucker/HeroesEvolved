@@ -39,6 +39,8 @@ public final class KeyClashPreview {
     private static boolean started;
     private static int startup, age;
     private static String capture;
+    /** Step 4: one of our keys whose default another mod also uses, or null if none here does. */
+    private static KeyMapping shared;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.keyclash"); }
 
@@ -158,19 +160,22 @@ public final class KeyClashPreview {
                 case 218 -> key(GLFW.GLFW_KEY_Q, GLFW.GLFW_PRESS);
                 case 219 -> check(open() == null && !ClientVisualSettings.KEPT_KEY_CLASHES.get().isEmpty(), "a kept pair never asks again");
                 case 221 -> key(GLFW.GLFW_KEY_Q, GLFW.GLFW_RELEASE);
-                // 4. The wheel's R and whatever else uses R here (TaCZ's reload), as players meet it.
+                // 4. Any of our default keys that another mod here (Simple Voice Chat, TaCZ) also uses, as players meet it.
                 case 230 -> {
-                    var rivals = KeyConflicts.rivals(ModKeyMappings.ABILITY_WHEEL);
-                    PreviewQuiet.report("KEYCLASH wheel R shares with " + rivals.stream().map(KeyMapping::getName).toList());
-                    key(GLFW.GLFW_KEY_R, GLFW.GLFW_PRESS);
+                    shared = java.util.Arrays.stream(ModKeyMappings.all())
+                            .filter(m -> m != ModKeyMappings.ABILITY_7 && !m.isUnbound() && !KeyConflicts.rivals(m).isEmpty())
+                            .findFirst().orElse(null);
+                    PreviewQuiet.report("KEYCLASH shared default " + (shared == null ? "none" : shared.getName() + " with "
+                            + KeyConflicts.rivals(shared).stream().map(KeyMapping::getName).toList()));
+                    if (shared != null) key(shared.getKey().getValue(), GLFW.GLFW_PRESS);
                 }
                 case 231 -> {
-                    if (!KeyConflicts.rivals(ModKeyMappings.ABILITY_WHEEL).isEmpty()) {
-                        check(open() != null, "the wheel's R asks about what shares it");
-                        capture = "keyclash-6-wheel.png";
+                    if (shared != null) {
+                        check(open() != null, "a shared default key asks about what shares it");
+                        capture = "keyclash-6-shared-default.png";
                     }
                 }
-                case 233 -> key(GLFW.GLFW_KEY_R, GLFW.GLFW_RELEASE);
+                case 233 -> { if (shared != null) key(shared.getKey().getValue(), GLFW.GLFW_RELEASE); }
                 case 240 -> mc.setScreen(null);
                 // 5. Settings has the switch; turned off, nothing asks.
                 case 244 -> mc.setScreen(new EffectsSettingsScreen(null));

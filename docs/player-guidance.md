@@ -5,7 +5,7 @@ Open the hero menu with **P** (or your rebound Powers key), or the eclipse butto
 story leads and discovered records.
 
 The Guide explains things a player cannot easily infer from the world: assigning learned abilities, unbound
-keys, the wheel, stamina, Mastery, fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
+keys, stamina, Mastery, fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
 breaking out of ice (and why your voice chat sounds muffled while frozen),
 being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
 equipment, coats on your tools and conjured armour (Gear & machines), machine recipes and the powered
@@ -35,7 +35,7 @@ instead of doing both at once (nothing fires on that press). It names the other 
 | All key bindings… | Opens Minecraft's controls list |
 | Decide later | Closes the box; the next press asks again |
 
-Out of the box this comes up for the Ability Wheel's R (gun reload and unload with Timeless & Classics Guns), Ability 4's X
+Out of the box this comes up for Ability 4's X
 and the Finisher's C (Minecraft's creative hotbar keys). **Settings → Key clash pop-up** turns it off; turning it back on
 asks again about the pairs you kept. The Guide's "When you're stuck" topic explains it.
 

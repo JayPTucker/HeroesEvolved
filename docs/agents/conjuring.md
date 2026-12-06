@@ -33,7 +33,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 - **Gifts, not skills or a sixth slot.** Adding an `AbilitySlot` or tree nodes would have moved every power's keys
   and trees. A third kind of loadout entry (base, skill, gift) keeps every existing binding and lets players put
-  either on any key or the wheel. `PowersScreen` shows them as "Gift (always yours)".
+  either on any key. `PowersScreen` shows them as "Gift (always yours)".
 - **Unlocks:** coat at tier 2 (Power Level 3), armour at tier 3 (Level 6), from the balance table's `unlock`.
 - **A coat is only ever on the stack in hand** (identity, `coat.stack == player.getMainHandItem()`), not a data
   component: nothing can be left on an item by a crash, a logout, a dupe or a chest. Swapping to an identical item ends

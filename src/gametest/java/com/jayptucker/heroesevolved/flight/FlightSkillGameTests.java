@@ -13,7 +13,6 @@ import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
-import com.jayptucker.heroesevolved.skills.WheelLoadout;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.JsonOps;
@@ -155,6 +154,7 @@ public final class FlightSkillGameTests {
         for (int branch = 0; branch < 3; branch++) {
             ServerPlayer p = player(h);
             try {
+                com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
                 int slot = 0;
                 for (var node : nodes) {
                     if (node.branch() != branch) continue;
@@ -281,11 +281,10 @@ public final class FlightSkillGameTests {
             h.assertTrue(SkillCatalog.available("flight", SkillTreeService.build(p, ModAbilities.FLIGHT_ID)) == points,
                     "Trying to buy it spends nothing");
             h.assertTrue(!SkillTreeService.equip(p, AbilitySlot.PRIMARY, ROLL), "The roll cannot take an ability key");
-            h.assertTrue(!SkillTreeService.bindWheel(p, "flight", 1, ROLL), "The roll cannot take a wheel position");
             h.assertTrue(Loadout.available(p, ModAbilities.FLIGHT_ID).stream().noneMatch(e -> e.key().equals(ROLL)),
                     "The roll is not listed among bindable abilities");
             h.assertTrue(AbilityUseService.activateAction(p, ROLL, false) == AbilityUseResult.ACTION_NOT_ASSIGNED,
-                    "A forged wheel cast cannot reach the roll");
+                    "A forged cast by name cannot reach the roll");
             FlightService.toggleFlight(p);
             double before = PlayerEnergyService.getStamina(p);
             h.assertTrue(FlightSkillService.requestRoll(p, 1) == AbilityUseResult.SUCCESS && FlightSkillService.isRolling(p),
@@ -305,6 +304,7 @@ public final class FlightSkillGameTests {
             h.assertTrue(FlightSkillService.requestRoll(p, -1) == AbilityUseResult.SUCCESS && FlightSkillService.isRolling(p),
                     "With no cooldown, the next roll goes as soon as the last one ends");
             PlayerProgressionService.setLevel(p, 5);
+            com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
             h.assertTrue(!SkillTreeService.purchase(p, "flight_1_2"), "Vector Control still needs Ram Air, above the innate roll");
             h.assertTrue(SkillTreeService.purchase(p, "flight_1_0") && SkillTreeService.purchase(p, "flight_1_2"),
                     "With Ram Air bought, the innate roll counts as Vector Control's parent");
@@ -409,12 +409,14 @@ public final class FlightSkillGameTests {
         try {
             // Key 1 holds the roll, and key 1's own ability was moved to key 6.
             var old = new SkillTreeData.Build(5, Set.of("flight_1_0", ROLL, "flight_1_2"),
-                    Map.of("PRIMARY", ROLL, "KEY6", "base:PRIMARY"), 6,
-                    Map.of("position_1", ROLL, "position_2", JETSTREAM, "tap", ROLL, "initialized", ""));
+                    Map.of("PRIMARY", ROLL, "KEY6", "base:PRIMARY"), 6);
             int spentBefore = SkillCatalog.nodes("flight").stream().filter(n -> old.learned().contains(n.id()))
                     .mapToInt(SkillCatalog.Node::cost).sum();
-            // Through the save format, as a real old world would arrive.
+            // Through the save format, as a real old world would arrive: with the removed ability wheel's layout in it.
             var encoded = SkillTreeData.CODEC.encodeStart(JsonOps.INSTANCE, SkillTreeData.empty().with(power, old)).getOrThrow();
+            var wheel = new com.google.gson.JsonObject();
+            wheel.addProperty("position_1", ROLL); wheel.addProperty("position_2", JETSTREAM); wheel.addProperty("tap", ROLL);
+            encoded.getAsJsonObject().getAsJsonObject(power).add("wheel", wheel);
             p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow());
             var build = SkillTreeService.build(p, ModAbilities.FLIGHT_ID);
             h.assertTrue(build.learned().equals(Set.of("flight_1_0", "flight_1_2")), "The purchase comes off, the others stay");
@@ -422,10 +424,6 @@ public final class FlightSkillGameTests {
             h.assertTrue(p.getData(ModDataAttachments.SKILL_TREES).build(power).equals(build), "The cleaned build is saved");
             h.assertTrue(Loadout.binding(build, 1).isEmpty() && Loadout.keyOf(build, "base:PRIMARY") == 6,
                     "Key 1 empties rather than putting one ability on two keys");
-            var wheel = WheelLoadout.positions(build.wheel());
-            h.assertTrue(wheel.get(0).isEmpty() && wheel.get(1).equals(JETSTREAM) && WheelLoadout.quickCast(build.wheel()).isEmpty(),
-                    "The roll leaves the wheel and its quick cast; other positions stay");
-            h.assertTrue(WheelLoadout.initialized(build.wheel()), "The wheel keeps its saved layout");
             var simple = Loadout.without(Map.of("SECONDARY", ROLL), Set.of(ROLL));
             h.assertTrue(Loadout.binding(new SkillTreeData.Build(5, Set.of(), simple), 2).equals("base:SECONDARY"),
                     "A key whose own ability is free gets it back");

@@ -64,6 +64,9 @@ public final class ModDataAttachments {
             ATTACHMENTS.register("power_journey", () -> AttachmentType
                     .builder(com.jayptucker.heroesevolved.progression.PowerJourney::empty)
                     .serialize(com.jayptucker.heroesevolved.progression.PowerJourney.CODEC).copyOnDeath().build());
+    /** The Super meter, 0 to 100 (combat/SuperMeter): kept through death and logout. */
+    public static final Supplier<AttachmentType<Float>> SUPER_METER =
+            ATTACHMENTS.register("super_meter", () -> AttachmentType.<Float>builder(() -> 0F).serialize(Codec.FLOAT).copyOnDeath().build());
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.skills.SkillTreeData>> SKILL_TREES =
             ATTACHMENTS.register("skill_trees", () -> AttachmentType
                     .builder(com.jayptucker.heroesevolved.skills.SkillTreeData::empty)

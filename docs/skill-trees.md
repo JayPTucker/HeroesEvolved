@@ -2,21 +2,38 @@
 
 Open your survival inventory and click **Skills** (the eclipse beside the recipe book), or press
 **P**. Both open the **hero menu**. Your power, level and unspent points sit along the top, your
-Mastery and stamina along the bottom, and five tabs run under the title (Tab and Shift+Tab switch
-between the first three):
+Mastery and stamina along the bottom, and tabs run under the title (Tab switches between Loadout
+and Build):
 
-- **Loadout**: everything you can cast (your five core abilities, your class's Ultimate and the skills
+- **Loadout**: everything you can cast (your five core abilities, your class's Super and the skills
   you've learned), each tagged Offense, Defense, Support or Utility, beside your eight ability keys.
-  Select an ability, then click a key slot to put it there; right-click a slot to empty it.
-  Switch to **Wheel** to assign favorites and pin the ability used by a tap of R. See
-  [Power Levels, keys and the ability wheel](progression.md).
-- **Skill Tree**: the three branches, each drawn as its real tree: the root on top forks into an
-  upgrade path and a technique path that ends in the capstone. Connectors light up as you learn.
-  Click a hex to see it in the card on the right; skills you can learn now pulse. Click **LEARN**
-  (or click the selected hex again) to spend the points. **RESPEC** refunds everything; it needs
-  ten seconds out of combat.
-- **Class**: choose how you play your power, Offense, Defense or Support. See [Classes](classes.md).
-- **Journal** and **Settings** open the story journal and the effects settings.
+  Select an ability, then click a key slot to put it there; right-click a slot to empty it. A
+  skill you learn goes on the first empty key by itself. Your Super is listed with its own key and
+  its meter instead: it never goes on keys 1 to 8. See [Power Levels and keys](progression.md).
+- **Build**: your class and your skills on one page.
+  - On the left is the **square eclipse** from the title screen. Its three lit corners are the
+    classes: **Offense** top right, **Defense** bottom right, **Support** bottom left; your power's
+    own emblem sits in the empty top-left corner. Click a corner to read that class, then
+    **CHOOSE** (or **SWITCH**). A class is free and opens when your power wakes, and **you must
+    choose one before any skill can be learned** (until then each skill's button reads CLASS FIRST).
+    Under the eclipse are your class, your Super and its meter and rank (the Super opens at Level 6).
+    See [Classes](classes.md).
+  - The three branches run out of the eclipse as rows, one under the other, each with its name
+    and how many of its skills you have ("2 of 6") above it. Read a row left to right: the root, then
+    each skill that builds on it, with its name beside its hex. Lines light up as you learn.
+  - Click a hex to see it in the strip along the bottom; skills you can learn now pulse. Click
+    **LEARN** (or click the selected hex again) to spend the points. **RESPEC** refunds your skills
+    and keeps your class; it needs ten seconds out of combat.
+  - Two marks sit on the hexes, in the same colours for every power: a **gold ✦** on a **capstone**
+    (the last skill of a branch; you can learn only one) and a **violet ★** on the power's
+    **Signature** skill (its showpiece move). Hover a hex, or select it, and the strip says what
+    each mark means.
+- **Team**, **Journal**, **Guide** and **Settings** open your team, the story journal, the Guide and
+  the effects settings.
+
+Moves grow in strength in a fixed order: **core abilities**, then **skills**, then the power's
+**Signature**, then your class's **Super**. No skill hits as hard as the Signature, and nothing hits
+as hard as the Super.
 
 The whole menu wears your power's colours, the same colour as your stamina bar: a Cryokinetic's
 book is ice blue, an Amplifier's red, a Space-Time Manipulator's violet, a flyer's silver. The
@@ -25,7 +42,7 @@ and the Settings panel all take it on, dormant or awake. Colours that mean the s
 keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
 you have a power the menu is the plain gold book.
 
-Flight has a fully redesigned eighteen-node tree: see [Flight](flight.md#purchasable-skills) for Sky Guard, Jetstream and Stormbreaker. Its passives change specific mechanics instead of granting the generic stat bonuses below. Its **Barrel Roll** is innate: every flyer has it for free on a double-tapped Strafe Left or Right, so it costs no points and takes no key or wheel position.
+Flight has a fully redesigned eighteen-node tree: see [Flight](flight.md#purchasable-skills) for Sky Guard, Jetstream and Stormbreaker. Its passives change specific mechanics instead of granting the generic stat bonuses below. Its **Barrel Roll** is innate: every flyer has it for free on a double-tapped Strafe Left or Right, so it costs no points and takes no key.
 
 Telekinesis also replaces all eighteen nodes with interaction-based progression. See [Telekinesis](telekinesis.md) for physical fragments, aimed fields, projectile counterattacks and the Fine Manipulation, Kinetic Arsenal and Bastion branches. Its old blanket stat bonuses no longer apply.
 
@@ -148,6 +165,6 @@ checks with `python tools/verify-skill-content.py`.
 For actual Minecraft-rendered layout previews, run
 `gradlew.bat runClient --init-script tools/skill-ui-preview.init.gradle`.
 The isolated client saves the Abilities page with nothing learned, with one branch partly learned,
-and with a wider build, at GUI scales two and three, then the eight key chips, wheel editor and ability wheel,
+and with a wider build, at GUI scales two and three, then the eight key chips,
 in `build/skill-ui-preview-world/screenshots/`, then exits. This
 fixture is excluded from the released JAR.

@@ -280,12 +280,15 @@ public final class AdminGameTests {
             helper.assertTrue(stop.startsWith("Stopped") && !com.jayptucker.heroesevolved.combat.Ultimates.running(player),
                     "Cancel stops it: " + stop);
             helper.assertTrue(foe.isNoAi(), "The foe keeps the mind it had (this one never had AI)");
-            com.jayptucker.heroesevolved.cooldown.CooldownService.startCooldown(player,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "superspeed_lightning_flurry"), 3000);
-            helper.assertTrue(AdminEvents.start(server, player, "ultimate", 1).contains("ready again")
-                    && !com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player,
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "superspeed_lightning_flurry")),
-                    "Ready it again clears the wait");
+            helper.assertTrue(com.jayptucker.heroesevolved.combat.SuperMeter.charge(player) < 1, "Casting from the console leaves the meter alone");
+            helper.assertTrue(AdminEvents.start(server, player, "ultimate", 1).contains("meter is full")
+                    && com.jayptucker.heroesevolved.combat.SuperMeter.full(player), "Fill their Super fills the meter");
+            helper.assertTrue(AdminEvents.start(server, player, "ultimate", 2).contains("0%")
+                    && com.jayptucker.heroesevolved.combat.SuperMeter.charge(player) == 0, "Empty their Super empties it");
+            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild("heroesevolved").getChild("super") != null,
+                    "/heroesevolved super is registered for the Commands tab");
+            helper.assertTrue(com.jayptucker.heroesevolved.combat.UltimateCommands.meter(player, 140).contains("100%"),
+                    "A set past full stops at full");
             helper.succeed();
         } finally {
             com.jayptucker.heroesevolved.combat.Ultimates.stop(player);

@@ -7,10 +7,8 @@ import com.jayptucker.heroesevolved.client.TelepathyClient;
 import com.jayptucker.heroesevolved.client.sound.FlightBoostWindSound;
 import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
-import com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen;
 import com.jayptucker.heroesevolved.network.ActionInputPayload;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
-import com.jayptucker.heroesevolved.network.ClientLoadout;
 import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.network.ClientPowerState;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
@@ -33,10 +31,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 )
 public final class ClientKeyEvents {
     private static final boolean[] ABILITY_WAS_DOWN = new boolean[ModKeyMappings.ABILITY_KEYS.length];
-    /** Game tick the wheel key went down, or -1 while it is up. */
-    private static long wheelDownSince = -1;
-    private static boolean wheelOpenedForPress;
-    // Held longer than this, the wheel key opens the wheel; a shorter tap quick-casts.
+    private static boolean superWasDown;
+    // Held longer than this, the memory key opens Mimicry's memory wheel; a shorter tap steps to the next memory.
     private static final long WHEEL_HOLD_TICKS = 4L;
     private static boolean flightForwardWasDown;
     private static boolean jumpWasDown;
@@ -56,6 +52,7 @@ public final class ClientKeyEvents {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        com.jayptucker.heroesevolved.network.ClientSuper.tick();
         Minecraft minecraft = Minecraft.getInstance();
 
         while (ModKeyMappings.OPEN_POWERS.consumeClick()) {
@@ -116,7 +113,10 @@ public final class ClientKeyEvents {
             );
         }
 
-        handleWheelKey(minecraft, allowOverexertion);
+        // The Super key casts the class's Ultimate; the server checks the meter.
+        superWasDown = sendAbilityRequestIfPressed(ModKeyMappings.SUPER, com.jayptucker.heroesevolved.skills.Loadout.SUPER,
+                false, superWasDown);
+
         handleMemoryKey(minecraft);
     }
 
@@ -138,32 +138,6 @@ public final class ClientKeyEvents {
         } else if (!down && memoryDownSince >= 0) {
             memoryDownSince = -1;
             com.jayptucker.heroesevolved.gui.screen.MemoryWheelScreen.stepNext();
-        }
-    }
-
-    /**
-     * The wheel key: held, it opens the ability wheel (which takes over
-     * from there); tapped, it casts the pinned favorite or recasts the last pick.
-     */
-    private static void handleWheelKey(Minecraft minecraft, boolean allowOverexertion) {
-        if (wheelOpenedForPress) {
-            // Closing through mouse release or Escape must consume the original wheel press.
-            if (!AbilityWheelScreen.wheelKeyDown(minecraft)) wheelOpenedForPress = false;
-            return;
-        }
-        boolean down = ModKeyMappings.ABILITY_WHEEL.isDown();
-        long now = minecraft.level.getGameTime();
-        if (down && wheelDownSince < 0) {
-            wheelDownSince = now;
-        } else if (down && now - wheelDownSince >= WHEEL_HOLD_TICKS) {
-            wheelDownSince = -1;
-            if (ClientLoadout.known() && !ClientLoadout.get().entries().isEmpty()) {
-                wheelOpenedForPress = true;
-                minecraft.setScreen(new AbilityWheelScreen(allowOverexertion));
-            }
-        } else if (!down && wheelDownSince >= 0) {
-            wheelDownSince = -1;
-            AbilityWheelScreen.recast(allowOverexertion);
         }
     }
 
@@ -217,8 +191,8 @@ public final class ClientKeyEvents {
             }
             ABILITY_WAS_DOWN[index] = false;
         }
-        // A screen swallows the wheel key's release: that is not a tap.
-        wheelDownSince = -1;
+        if (superWasDown) PacketDistributor.sendToServer(new ActionInputPayload(com.jayptucker.heroesevolved.skills.Loadout.SUPER, "", false, false));
+        superWasDown = false;
     }
 
     private static void handleFlightDoubleTap(Minecraft minecraft) {
