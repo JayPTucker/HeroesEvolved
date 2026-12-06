@@ -146,7 +146,7 @@ public final class MeltdownFieldGameTests {
         helper.runAfterDelay(60, () -> {
             try {
                 helper.assertTrue(near.getHealth() < before || !near.isAlive(), "A wave reached them and burned them (" + near.getHealth() + ")");
-                helper.assertTrue(MeltdownField.active(core), "The field is live while it's ticked");
+                helper.assertTrue(MeltdownField.active(core), "The field is live while it's ticked; core alive " + core.isAlive() + " health " + core.getHealth() + " removed " + core.getRemovalReason() + " last hurt by " + (core.getLastDamageSource() == null ? "nothing" : core.getLastDamageSource().getMsgId()) + " fire " + core.getRemainingFireTicks() + " day " + helper.getLevel().getDayTime() % 24000);
                 helper.succeed();
             } finally { cleanup(core, near); }
         });

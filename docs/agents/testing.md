@@ -96,11 +96,26 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   10.0" after a change that touched only body motion, and passed on the re-run.
   `hisneighboursscreamandrun` (the meltdown crowd) was flaky too, and is fixed: it read a runner's walk target at one
   tick, but the meltdown re-sets it every five and the brain drops a target it can't path to in a walled arena, so it
-  now looks across a window. Check a re-sent brain memory over a window, never at one tick. **It still fails about one
-  full run in a few** ("They break into a run ... distance 3.1", December 3, 2026, during a body-motion change that
-  touches no villager code) and passes on the next run: re-run the suite once before looking at it. Its package can't be
+  now looks across a window. Check a re-sent brain memory over a window, never at one tick. It still failed about one clean full run in five
+  ("They break into a run ... distance 3.1") until December 6, 2026: the runner's target is FLEE_RANGE + 8 blocks out,
+  past the test's forced chunks, and with the way there unloaded the brain found no path and dropped the target in its
+  own tick, before the test looked (each tick runs entities, then the test's tasks, then `ServerTickEvent.Post`). The test
+  now forces and waits for every chunk on the escape route. **Anything a test needs to walk, path or tick more than a
+  chunk outside its structure must have its chunks forced and entity-ticking first.** Its package can't be
   run alone: `village` borrows `radiation`'s helpers, which borrow the root `PowerOwnershipTestSupport`, which focused
   runs don't compile.
+  `standingbesidethemsavesthem` (a siege) failed CI on six commits in a row and about one clean full run in four, and
+  passed alone 40 times: the pillager's own villager-hunting goal took back the target the siege had set. Fixed in the
+  mod (`Renegades.retarget`), see the gifted-mob notes. A cluster of four neighbours failed together once on December 6,
+  2026 (`aconvoysdroneseeswhoevercomes`, `shockwavesrolloutandgrowastimerunsout`,
+  `longwinterandshatteredskykeepandstrengthenthefrozenlink`, `momentsedgecutseachenemyandtheyfeeleverycutatonce`, all
+  within 800 blocks and 15 seconds) and not in the next eight runs. Their messages now print entity age, entity-ticking,
+  `TimeFlow.status` and what killed the meltdown core: read them before re-running.
+- **Never call `runAfterDelay` (or `onEachTick`) from inside a delayed task more than a few times.** The runner is
+  walking its task map then; once the map grows past its threshold it rehashes under the walk and the whole test server
+  crashes (`NullPointerException ... "this.wrapped" is null` in `GameTestInfo.tickInternal`). Wait in a sequence
+  instead (`helper.startSequence().thenWaitUntil(...)`, as `VillagerMeltdownGameTests.whenTicking` does): sequences
+  tick after the map, so scheduling from them is safe.
   `thelastdayrunsfromapartmenttopod` failed four full runs in a row once another batch was added ("The guards, Noah and
   Claire are all placed: 8", "Rubble comes down...: 2") and passed alone every time; it is fixed. The guards' chunks and
   the stasis hall's, forced when the day starts, were still waking under the suite's load: the test now waits for all ten

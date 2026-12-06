@@ -262,7 +262,7 @@ public final class CompanyDroneGameTests {
         h.assertTrue(op != null && op.drone() != null, "Its drone goes up with it");
         ServerPlayer passer = player(h, op.center().add(0, 0, 22), "Ash", null);
         h.succeedWhen(() -> {
-            h.assertTrue(op.spotted(), "It sees them long before they're close");
+            h.assertTrue(op.spotted(), "It sees them long before they're close;" + " op.drone(): age " + op.drone().tickCount + " ticking " + h.getLevel().isPositionEntityTicking(op.drone().blockPosition()) + " passer: age " + passer.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(passer.blockPosition()) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
             h.assertTrue(!op.alerted() && op.suppressor().getTarget() == null, "Seen, not stopped");
             h.assertTrue(op.drone().mode() == CompanyDrone.Mode.TRACK && op.drone().tracked() == passer, "It keeps its eye on them");
             boolean said = false;

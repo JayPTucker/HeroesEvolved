@@ -273,7 +273,7 @@ public final class PowerCompatibilityGameTests {
                 h.runAfterDelay(12, () -> {
                     try {
                         h.assertTrue(before - second.getHealth() >= 7 && CryoService.isFrozen(second),
-                                "Long Winter retains the network; Shattered Sky's staged hit refreezes a prepared surviving mob");
+                                "Long Winter retains the network; Shattered Sky's staged hit refreezes a prepared surviving mob; lost " + (before - second.getHealth()) + " frozen " + CryoService.isFrozen(second) + " second: age " + second.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(second.blockPosition()) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
                         h.succeed();
                     } finally { cleanup(p, first, second); }
                 });

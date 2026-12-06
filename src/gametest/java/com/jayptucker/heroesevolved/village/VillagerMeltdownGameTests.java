@@ -139,10 +139,21 @@ public final class VillagerMeltdownGameTests {
         // Someone to hear them: shouts are only for runners near a player.
         ServerPlayer witness = holder(helper, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(9, 4, 6))), ModAbilities.SUPERSPEED_ID, 1);
         // A meltdown pauses while its villager isn't ticking, and while the rest of the suite runs a freshly loaded chunk
-        // can take a few seconds to start: begin once they're both live.
+        // can take a few seconds to start: begin once they're both live. The neighbour runs FLEE_RANGE + 8 blocks out,
+        // past the test's own forced chunks: with the way there unloaded the brain finds no path and drops the run
+        // before this test can see it (one clean full run in about five, wherever the grid put the test). So the whole
+        // escape route is forced and must be ticking too.
+        Vec3 out = him.position().add(neighbour.position().subtract(him.position()).normalize().scale(VillagerMeltdown.FLEE_RANGE + 16));
+        java.util.List<BlockPos> route = new java.util.ArrayList<>();
+        for (int cx = (Math.min((int) Math.floor(him.getX()), (int) Math.floor(out.x)) >> 4) - 1; cx <= (Math.max((int) Math.floor(him.getX()), (int) Math.floor(out.x)) >> 4) + 1; cx++)
+            for (int cz = (Math.min((int) Math.floor(him.getZ()), (int) Math.floor(out.z)) >> 4) - 1; cz <= (Math.max((int) Math.floor(him.getZ()), (int) Math.floor(out.z)) >> 4) + 1; cz++) {
+                helper.getLevel().setChunkForced(cx, cz, true);
+                route.add(new BlockPos(cx << 4, him.blockPosition().getY(), cz << 4));
+            }
         whenTicking(helper, 150, () -> {
             if (!helper.getLevel().isPositionEntityTicking(him.blockPosition()) || !helper.getLevel().isPositionEntityTicking(neighbour.blockPosition()))
                 return false;
+            for (BlockPos chunk : route) if (!helper.getLevel().isPositionEntityTicking(chunk)) return false;
             try {
                 VillagerMeltdown.start(him, 2000);
             } catch (RuntimeException e) { cleanup(witness, him, neighbour); throw e; }
@@ -151,15 +162,19 @@ public final class VillagerMeltdownGameTests {
         }, () -> cleanup(witness, him, neighbour));
     }
 
-    /** Tries {@code step} each tick until it returns true, for up to {@code ticks}; then gives up and fails. */
+    /**
+     * Tries {@code step} each tick until it returns true, for up to {@code ticks}; then gives up and fails. It waits in a
+     * sequence, never by calling {@code runAfterDelay} from inside a delayed task: the runner is walking its task map
+     * then, and adding to it there crashed the whole test server once the wait lasted more than a tick.
+     */
     private static void whenTicking(GameTestHelper helper, int ticks, java.util.function.BooleanSupplier step, Runnable giveUp) {
-        if (step.getAsBoolean()) return;
-        if (ticks <= 0) {
-            giveUp.run();
-            helper.fail("The villagers' chunk never started ticking");
-            return;
-        }
-        helper.runAfterDelay(1, () -> whenTicking(helper, ticks - 1, step, giveUp));
+        int[] left = {ticks};
+        helper.startSequence().thenWaitUntil(() -> {
+            if (left[0] < 0) throw new net.minecraft.gametest.framework.GameTestAssertException("The villagers' chunk never started ticking");
+            if (step.getAsBoolean()) return;
+            if (--left[0] < 0) giveUp.run();
+            throw new net.minecraft.gametest.framework.GameTestAssertException("The villagers' chunk never started ticking");
+        });
     }
 
     private static void flee(GameTestHelper helper, Villager him, Villager neighbour, ServerPlayer witness, double before) {
