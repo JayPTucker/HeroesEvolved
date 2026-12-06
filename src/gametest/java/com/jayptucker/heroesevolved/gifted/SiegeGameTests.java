@@ -176,6 +176,22 @@ public final class SiegeGameTests {
             crouch(friend);
             r.setHealth(r.getMaxHealth() * .25F);
             Vec3 start = r.position();
+            // A trace of every tick the reach did not grow, for the message below (CI only failed it: December 2026).
+            StringBuilder trace = new StringBuilder();
+            float[] last = {0};
+            long born = h.getLevel().getGameTime();
+            h.startSequence().thenWaitUntil(() -> {
+                float now = Mercy.reach(r);
+                if (now <= last[0] && trace.length() < 1500)
+                    trace.append(" t").append(h.getLevel().getGameTime() - born).append(" reach ").append(String.format("%.3f", now))
+                            .append(" hp ").append(String.format("%.2f", r.getHealth() / r.getMaxHealth())).append(" held ").append(Mercy.held(r))
+                            .append(" mobTick ").append(r.tickCount).append(" ticking ").append(h.getLevel().isPositionEntityTicking(r.blockPosition()))
+                            .append(" d ").append(String.format("%.2f", friend.distanceTo(r))).append(" crouch ").append(friend.isCrouching())
+                            .append(" alive ").append(friend.isAlive()).append(";");
+                last[0] = now;
+                if (h.getLevel().getGameTime() - born < SiegeGeometry.MERCY_TICKS + 3)
+                    throw new net.minecraft.gametest.framework.GameTestAssertException("tracing");
+            });
             h.runAfterDelay(2, () -> {
                 try {
                     h.assertTrue(Mercy.faltered(r) && GiftedMobs.of(r).staggered(), "Low on strength it falters");
@@ -184,7 +200,7 @@ public final class SiegeGameTests {
             });
             h.runAfterDelay(SiegeGeometry.MERCY_TICKS + 4, () -> {
                 try {
-                    h.assertTrue(Mercy.returning(r), "Reached all the way, it is being brought back: reach " + Mercy.reach(r) + ", distance " + String.format("%.2f", friend.distanceTo(r)) + ", moved " + String.format("%.2f", r.position().distanceTo(start)) + ", staggered " + GiftedMobs.of(r).staggered() + ", held " + Mercy.held(r) + ", crouching " + friend.isCrouching() + ", target " + r.getTarget() + ", goals " + r.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(w -> w.getGoal().getClass().getSimpleName()).toList());
+                    h.assertTrue(Mercy.returning(r), "Reached all the way, it is being brought back: reach " + Mercy.reach(r) + ", distance " + String.format("%.2f", friend.distanceTo(r)) + ", moved " + String.format("%.2f", r.position().distanceTo(start)) + ", staggered " + GiftedMobs.of(r).staggered() + ", held " + Mercy.held(r) + ", crouching " + friend.isCrouching() + ", target " + r.getTarget() + ", goals " + r.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(w -> w.getGoal().getClass().getSimpleName()).toList() + "; trace:" + trace);
                     float before = r.getHealth();
                     r.hurt(r.damageSources().playerAttack(friend), 40);
                     h.assertTrue(r.isAlive() && r.getHealth() == before, "and nothing hurts it while the body changes");
