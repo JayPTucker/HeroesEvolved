@@ -37,6 +37,7 @@ public final class HeroesEvolvedCommands {
                         .then(com.jayptucker.heroesevolved.gifted.GiftedCommands.gifted())
                         .then(com.jayptucker.heroesevolved.gifted.GiftedCommands.village())
                         .then(com.jayptucker.heroesevolved.meteor.MeteorCommands.meteor())
+                        .then(com.jayptucker.heroesevolved.sky.CloudHoleCommands.clouds())
                         .then(com.jayptucker.heroesevolved.company.CompanyCommands.company())
                         .then(net.minecraft.commands.Commands.literal("travel")
                                 .then(travel("pedlar", com.jayptucker.heroesevolved.travel.Party.Kind.PEDLAR))

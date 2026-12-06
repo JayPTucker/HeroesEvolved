@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.speed;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -36,9 +35,6 @@ public final class WallRun {
     public static final double APPROACH = .6, HOLD = .35;
     /** Ticks of running the pace is remembered for: the step that meets the wall is cut short by it. */
     public static final int PACE_TICKS = 4;
-    /** Look up at least this far (degrees, so negative) as you hit a thin wall at Vibrate's Momentum and you run up it
-     *  instead of shaking through it. */
-    public static final float LOOK_UP = -20;
     /** Ticks after a vault in which meeting the same wall again carries the same climb on (a cliff that steps back). */
     public static final int RESUME = 6;
 
@@ -106,26 +102,6 @@ public final class WallRun {
         }
         // A runner in a low tunnel only bumps the wall: there must be a block of air above the head to climb into.
         return best == null || !level.noCollision(body, box.deflate(.01, 0, .01).move(0, 1, 0)) ? null : best;
-    }
-
-    /**
-     * True if the wall ahead is thin enough for Vibrate to shake through: open space for the body within
-     * {@link SpeedService#VIBRATE_WALL} and a half blocks past something solid, and nothing unbreakable on the way. The
-     * server's own check ({@code Passage.through}) also asks for protected ground, which a client can't know; a runner
-     * who wants to climb instead looks up.
-     */
-    public static boolean thin(Level level, Entity body, Vec3 heading) {
-        Vec3 along = new Vec3(heading.x, 0, heading.z).normalize();
-        boolean solid = false;
-        for (double d = .5; d <= SpeedService.VIBRATE_WALL + 1.5; d += .5) {
-            AABB box = body.getBoundingBox().move(along.scale(d));
-            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
-                    BlockPos.containing(box.maxX, box.maxY - .01, box.maxZ)))
-                if (level.getBlockState(pos).getDestroySpeed(level, pos) < 0) return false;
-            if (!level.noCollision(body, box)) solid = true;
-            else if (solid) return true;
-        }
-        return false;
     }
 
     /** One climb under way: the side the wall is on, the pace that met it, and where the feet started. */

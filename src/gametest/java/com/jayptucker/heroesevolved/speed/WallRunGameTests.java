@@ -285,30 +285,20 @@ public final class WallRunGameTests {
     }
 
     @GameTest(template = "cryo_rework_arena", batch = "wallrun.server")
-    public static void lookingUpRunsUpAThinWallInsteadOfVibratingThroughIt(GameTestHelper h) {
+    public static void evenPastTheSoundBarrierAThinWallIsRunUpNotPassedThrough(GameTestHelper h) {
         var p = runner(h, 4);
         Site site = new Site(h.getLevel());
         try {
-            BlockPos wall = wall(site, p, 2, 3, 2);
-            h.assertTrue(WallRun.thin(h.getLevel(), p, EAST), "Two blocks of stone is thin enough to vibrate through");
+            BlockPos wall = wall(site, p, 2, 3, 1);
             SpeedService.redline(p); p.setSprinting(true);
-            p.setXRot(-30);
-            // One stride (from where Redline found the runner) into the wall at full Momentum, looking up at it.
+            h.assertTrue(SpeedService.momentum(p) >= SpeedService.BARRIER_MOMENTUM, "Past the sound barrier");
+            // One stride into a wall one block thick at full Momentum, looking level at it.
             against(p, wall);
             SpeedService.tickRunner(p);
             double before = p.getX();
             SpeedService.tickRunner(p);
-            h.assertTrue(p.getX() == before, "Looking up at it at full Momentum, the runner stays on this side to run up it ("
-                    + before + " -> " + p.getX() + ")");
-            p.setXRot(0);
-            SpeedService.tickRunner(p);
-            h.assertTrue(p.getX() > wall.getX() + 2, "Looking level, Vibrate still shakes through it (" + (p.getX() - wall.getX()) + ")");
-            site.clear();
-            site.set.clear();
-            p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))));
-            BlockPos thick = wall(site, p, 2, 3, 6);
-            against(p, thick);
-            h.assertFalse(WallRun.thin(h.getLevel(), p, EAST), "Six blocks is too thick to vibrate through: it's run up whichever way you look");
+            h.assertTrue(p.getX() < wall.getX(), "The runner stays on this side of the wall (" + before + " -> " + p.getX() + ")");
+            h.assertTrue(WallRun.wall(h.getLevel(), p, EAST) == Direction.EAST, "and the wall is there to run up");
             h.succeed();
         } finally { site.clear(); SpeedService.forget(p); }
     }

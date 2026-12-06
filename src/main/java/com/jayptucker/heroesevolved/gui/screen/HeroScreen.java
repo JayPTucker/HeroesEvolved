@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * The frame every page of the hero menu shares: your power and level along the top, the tabs (Loadout,
- * Skill Tree, Class, Team, Journal, Guide, Settings) under it, your Mastery and stamina along the bottom, and a few small
+ * Build, Team, Journal, Settings; before your gift wakes only Team, Journal and Settings) under it, your Mastery and stamina along the bottom, and a few small
  * drawing helpers so every page looks like the same book.
  */
 public abstract class HeroScreen extends Screen {
@@ -33,7 +33,7 @@ public abstract class HeroScreen extends Screen {
     public static final int OFFENSE = 0xFFE3685A, DEFENSE = 0xFF5FA8E0, SUPPORT = 0xFF7ACB6A, UTILITY = 0xFFB8A99A;
 
     public enum Tab {
-        LOADOUT("LOADOUT"), BUILD("BUILD"), TEAM("TEAM"), JOURNAL("JOURNAL"), GUIDE("GUIDE"), SETTINGS("SETTINGS");
+        LOADOUT("LOADOUT"), BUILD("BUILD"), TEAM("TEAM"), JOURNAL("JOURNAL"), SETTINGS("SETTINGS");
         final String label;
         Tab(String label) { this.label = label; }
     }
@@ -64,7 +64,6 @@ public abstract class HeroScreen extends Screen {
         switch (tab) {
             case TEAM -> minecraft.setScreen(new TeamScreen(root));
             case JOURNAL -> JournalScreen.open(root);
-            case GUIDE -> minecraft.setScreen(new GuideScreen(root));
             case SETTINGS -> minecraft.setScreen(new EffectsSettingsScreen(this));
             default -> {
                 if (this instanceof PowersScreen powers) powers.page(tab);
@@ -88,11 +87,19 @@ public abstract class HeroScreen extends Screen {
     protected int contentTop() { return 48; }
     protected int contentBottom() { return height - 24; }
 
-    private int tabX(int index) {
+    /**
+     * The tabs shown: all of them once the player's gift is awake; before that only Team, Journal and Settings (the
+     * Journal key still opens the frame). The Guide is a book now, Activating Evolution (guidance/EvolutionBookItem).
+     */
+    public static Tab[] tabs() {
+        return awakened() ? Tab.values() : new Tab[] {Tab.TEAM, Tab.JOURNAL, Tab.SETTINGS};
+    }
+
+    private int tabX(Tab[] tabs, int index) {
         int total = 0;
-        for (Tab t : Tab.values()) total += font.width(t.label) + 16;
+        for (Tab t : tabs) total += font.width(t.label) + 16;
         int x = (width - total) / 2;
-        for (int i = 0; i < index; i++) x += font.width(Tab.values()[i].label) + 16;
+        for (int i = 0; i < index; i++) x += font.width(tabs[i].label) + 16;
         return x + 8;
     }
 
@@ -151,9 +158,9 @@ public abstract class HeroScreen extends Screen {
         hits.add(new Hit(cx, 6, 12, 14, this::onClose, null));
         // Tabs.
         g.fill(contentLeft(), 27, contentRight(), 28, 0x33FFFFFF);
-        Tab[] tabs = Tab.values();
+        Tab[] tabs = tabs();
         for (int i = 0; i < tabs.length; i++) {
-            int tx = tabX(i), tw = font.width(tabs[i].label);
+            int tx = tabX(tabs, i), tw = font.width(tabs[i].label);
             boolean active = tabs[i] == tab(), over = mouseY >= 30 && mouseY < 44 && mouseX >= tx - 6 && mouseX < tx + tw + 6;
             if (active) g.fill(tx - 6, 29, tx + tw + 6, 44, theme.tabFill());
             g.drawString(font, tabs[i].label, tx, 33, active ? theme.accent() : over ? theme.text() : theme.muted(), false);
@@ -197,7 +204,16 @@ public abstract class HeroScreen extends Screen {
     // Helpers
     // ------------------------------------------------------------------
 
-    protected static AbilitySnapshot power() {
+    /**
+     * Whether the local player's gift has woken. The hero menu (the inventory's eclipse button and the Powers key) opens
+     * only then; before it, Activating Evolution is the guide and the Journal key the way into the frame.
+     */
+    public static boolean awakened() {
+        AbilitySnapshot power = power();
+        return power != null && power.unlocked();
+    }
+
+    public static AbilitySnapshot power() {
         var sync = ClientPowerState.getSnapshot();
         return sync.abilities().stream().findFirst().orElse(null);
     }

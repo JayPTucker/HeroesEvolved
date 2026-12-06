@@ -97,7 +97,7 @@ public final class FreezeGunPreview {
                 for (int x = 95; x <= 98; x++) for (int z = -1; z <= 1; z++) p.server.overworld().setChunkForced(x, z, true);
                 p.server.overworld().setDayTime(6000); reset(p);
             });
-            case 220 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); photo("01-held"); }
+            case 220 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false; photo("01-held"); }
             case 230 -> trigger(mc, true);
             case 237 -> photo("02-blast-start");
             case 259 -> { photo("03-frozen"); server(mc, p -> {

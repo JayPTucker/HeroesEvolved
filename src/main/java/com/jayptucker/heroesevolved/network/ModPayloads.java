@@ -17,7 +17,7 @@ public final class ModPayloads {
     public static void registerPayloadHandlers(
         RegisterPayloadHandlersEvent event
     ) {
-        event.registrar("171")
+        event.registrar("173")
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
             .playToClient(FutureLookPayload.TYPE, FutureLookPayload.STREAM_CODEC, FutureLookPayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
@@ -70,6 +70,7 @@ public final class ModPayloads {
             .playToClient(DistressPayload.TYPE, DistressPayload.STREAM_CODEC, DistressPayload::handle)
             .playToClient(OverloadPayload.TYPE, OverloadPayload.STREAM_CODEC, OverloadPayload::handle)
             .playToClient(MeteorPayload.TYPE, MeteorPayload.STREAM_CODEC, MeteorPayload::handle)
+            .playToClient(CloudHolePayload.TYPE, CloudHolePayload.STREAM_CODEC, CloudHolePayload::handle)
             .playToClient(MeteorBoomPayload.TYPE, MeteorBoomPayload.STREAM_CODEC, MeteorBoomPayload::handle)
             .playToClient(StarfallPayload.TYPE, StarfallPayload.STREAM_CODEC, StarfallPayload::handle)
             .playToClient(CompanyAttentionPayload.TYPE, CompanyAttentionPayload.STREAM_CODEC, CompanyAttentionPayload::handle)

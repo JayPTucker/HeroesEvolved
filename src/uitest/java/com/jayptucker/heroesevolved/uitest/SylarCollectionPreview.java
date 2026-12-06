@@ -148,6 +148,7 @@ public final class SylarCollectionPreview {
             // ---- The ticket ----
             case 0 -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false; // the ticket in hand: F1 would hide the hand
                 server(mc, p -> { p.getInventory().selected = 0; p.getInventory().setItem(0, new ItemStack(ModItems.REPAIR_TICKET.get())); });
             }
             case 10 -> shot("01-ticket");

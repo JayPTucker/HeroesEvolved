@@ -56,7 +56,8 @@ public final class ClientKeyEvents {
         Minecraft minecraft = Minecraft.getInstance();
 
         while (ModKeyMappings.OPEN_POWERS.consumeClick()) {
-            if (minecraft.player != null && minecraft.screen == null) {
+            // The hero menu is there once the gift has woken; before that, Activating Evolution is the guide.
+            if (minecraft.player != null && minecraft.screen == null && com.jayptucker.heroesevolved.gui.screen.HeroScreen.awakened()) {
                 minecraft.setScreen(new PowersScreen());
             }
         }

@@ -38,6 +38,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | `tools/structure-gametest.init.gradle -PtestPackages=company` | The Company: agents, attention, investigators, convoys, raids (`CompanyAgentGameTests`, `CompanyNoticeGameTests`) |
 | `tools/structure-gametest.init.gradle -PtestPackages=village/ConsequenceGameTests.java` | What villages remember, scars, rebuilding (a single file works as a package) |
 | `tools/structure-gametest.init.gradle -PtestPackages=meteor` | Starfall's meteors (`meteor/MeteorGameTests`), in a world of their own |
+| `tools/structure-gametest.init.gradle "-PtestPackages=sky,admin,PowerOwnershipTestSupport.java"` | Holes in the clouds (`sky/CloudHoleGameTests`) with the admin console's tests, which need the root helper |
 | `tools/gifted-gametest.init.gradle` | gifted mobs, village events (overloads too: `-PtestPackages=village/overload` with the structure script runs only those), nuclear blasts, mimicry |
 | `tools/perception-projectile-gametest.init.gradle` | Perception and projectiles, with real TaCZ entity ticks |
 | `tools/projectile-gametest.init.gradle` | long range, obstruction and projectile lifetimes |

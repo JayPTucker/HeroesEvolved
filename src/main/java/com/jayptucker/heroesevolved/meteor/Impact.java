@@ -138,6 +138,8 @@ public final class Impact {
         }
         RUNNING.add(impact);
         last = impact;
+        // The landing's blast tears the clouds over it; a great one shoves them into a ring.
+        com.jayptucker.heroesevolved.sky.CloudHoles.blast(level, at, (great ? 40 : 14) * Math.max(.4F, left), great);
         impact.step();
         return impact;
     }

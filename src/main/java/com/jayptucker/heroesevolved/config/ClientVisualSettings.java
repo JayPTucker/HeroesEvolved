@@ -23,6 +23,8 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue FINISHER_GLISTEN, FINISHER_CAMERA;
     /** Ultimates: the cinematic camera (and letterbox) that frames your own Ultimate. */
     public static final ModConfigSpec.BooleanValue ULTIMATE_CAMERA;
+    /** The sky: holes torn in the clouds by flyers, shots at the sky, blasts and storms (client/sky). */
+    public static final ModConfigSpec.BooleanValue CLOUD_HOLES;
     /** Key clashes: whether pressing one of our keys that another action shares asks what to do, and the clashes kept. */
     public static final ModConfigSpec.BooleanValue KEY_CLASH_PROMPT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> KEPT_KEY_CLASHES;
@@ -53,6 +55,10 @@ public final class ClientVisualSettings {
                         "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
                         "you keep walking.")
                 .define("ultimateCamera", true);
+        CLOUD_HOLES = b.comment("The sky: flying fast through clouds, shots aimed at the sky, big blasts and tornadoes tear holes",
+                        "in the clouds (vanilla's, or Simple Clouds' and Project Atmosphere's) that widen, drift and fill back in.",
+                        "Off: the clouds stay whole.")
+                .define("cloudHoles", true);
         KEY_CLASH_PROMPT = b.comment("Controls: when a Heroes Evolved key you press is also bound to another action (Minecraft's or",
                         "another mod's), ask whether to free the key, pick a new one, or keep both.")
                 .define("askAboutKeyClashes", true);

@@ -46,9 +46,9 @@ grows with the power.
   its perk acts only on and near allies, so a lone test player's damage numbers don't move.
 - **The client:** `SuperMeterPayload` (charge, role, action, rank, running) is sent by `SuperMeter.sync` only when what
   the player would see changes; `network/ClientSuper` eases it. `gui/SuperGauge` draws the HUD gauge after the ability
-  tiles (`AbilitySlotHudOverlay`) and the big eclipse on the Build page (`PowersScreen.renderEclipse`): the title's
-  corona texture around a black square, the rim lit clockwise from the class's corner (Offense top right, Defense
-  bottom right, Support bottom left; the power's emblem keeps the top left), flaring in the role colour when full.
+  tiles (`AbilitySlotHudOverlay`) and the small eclipse in the Build page's class header
+  (`PowersScreen.renderClassHeader`): the title's corona texture around a black square, the rim lit clockwise from the
+  class's corner (Offense top right, Defense bottom right, Support bottom left), flaring in the role colour when full.
 
 ## How one is built
 

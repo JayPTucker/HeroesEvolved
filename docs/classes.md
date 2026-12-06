@@ -1,6 +1,6 @@
 # Classes: Offense, Defense and Support
 
-Every power can be played three ways. On the **Build** page of the hero menu (press **P**, or click **Skills** in your inventory, then **BUILD**) the square eclipse on the left has a lit corner for each class: **Offense** top right, **Defense** bottom right, **Support** bottom left. Click one to read it, then **CHOOSE**:
+Every power can be played three ways. On the **Build** page of the hero menu (press **P**, or click **Skills** in your inventory, then **BUILD**) the top of the page shows your class: the small square eclipse whose rim is your Super meter, and a button for each class, **Offense**, **Defense** and **Support**, with the name of the Super each gives. Click one to read it in the card on the right, then **CHOOSE**:
 
 | Class | Perk (always on) | Its Super meter fills when you... |
 | --- | --- | --- |

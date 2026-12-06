@@ -84,7 +84,7 @@ back; it can't be hurt for two seconds.
 | 3 | **The Unmaking** (unblockable) | It climbs over the island and the Seal opens on everything it can see | Slip out (a jet step, a blur, a hop, a flier's dive, stopped time) as the last white ring closes; hold it on a shield power; a regenerator outlasts it | A golden safe orbit seven blocks from where you stood, the lit sector, or solid cover | It crashes after, spent |
 | 3 | **The open star** (weak point) | A star beats in its chest under the cracked rings | Blows that land on the star: lightning, water, radiation, fire, a flier or shapeshifter at its chest, ice, force | Blades on the chest | Half again as much damage; three in five seconds crack it and it reels |
 
-What your own power does to it is listed in the Guide's **The Living Seal** page, and in game a turning diamond of
+What your own power does to it is listed in *Activating Evolution*'s **The Living Seal** chapter, and in game a turning diamond of
 light marks the locks your power answers (only you see it).
 
 ### Moves

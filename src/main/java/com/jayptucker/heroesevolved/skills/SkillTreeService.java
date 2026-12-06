@@ -33,7 +33,7 @@ public final class SkillTreeService {
         var build = build(player, power);
         if (node.style()) return chooseStyle(player, power, node, build);
         if (!SkillCatalog.classChosen(power.getPath(), build.learned())) {
-            player.sendSystemMessage(Component.literal("Choose a class first: open Build and click a corner of the square eclipse. It's free."));
+            player.sendSystemMessage(Component.literal("Choose a class first: open Build and pick one of the three at the top. It's free."));
             return false;
         }
         if (build.learned().contains(node.id()) || PlayerProgressionService.getLevel(player) < node.level()
