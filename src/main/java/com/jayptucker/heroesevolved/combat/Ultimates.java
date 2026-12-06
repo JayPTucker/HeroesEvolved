@@ -119,13 +119,22 @@ public final class Ultimates {
         ServerPlayer p = c.player();
         Ultimate u = ULTIMATES.get(mechanic);
         if (u == null || p.isPassenger() || !PowerRules.canAct(p) || running(p) || Takedowns.running(p)) return false;
-        return u.kind() != Kind.OFFENSE || pick(p, u.reach()) != null;
+        return u.kind() != Kind.OFFENSE || com.jayptucker.heroesevolved.meteor.MeteorStrikes.target(p, mechanic) != null
+                || pick(p, u.reach()) != null;
     }
 
     public static boolean cast(AbilityUseContext c, String mechanic) {
         Ultimate u = ULTIMATES.get(mechanic);
         if (u == null) return false;
         ServerPlayer p = c.player();
+        // A meteor in your sights takes the Super's meteor version (meteor/MeteorStrikes) before any foe on the ground.
+        if (u.kind() == Kind.OFFENSE) {
+            Run meteor = com.jayptucker.heroesevolved.meteor.MeteorStrikes.make(p, Math.max(1, c.abilityLevel()), mechanic);
+            if (meteor != null) {
+                meteor.rank = SuperMeter.rank(p);
+                return start(meteor);
+            }
+        }
         LivingEntity foe = u.kind() == Kind.OFFENSE ? pick(p, u.reach()) : null;
         if (u.kind() == Kind.OFFENSE && foe == null) return false;
         Run run = u.factory().make(p, Math.max(1, c.abilityLevel()), foe);

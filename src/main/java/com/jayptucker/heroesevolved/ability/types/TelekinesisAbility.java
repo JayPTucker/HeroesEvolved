@@ -48,29 +48,39 @@ public final class TelekinesisAbility implements Ability {
                 "action.heroesevolved." + id, level, 0, 0);
     }
 
-    /** H seizes, H again throws, Shift + H places or gently drops without another cost. */
+    /**
+     * H seizes, H again throws, Shift + H places or gently drops without another cost. A meteor in the crosshair is taken
+     * first ({@code meteor/MeteorGrips}): held, it falls slower and its landing follows the aim; H again flings it on, and
+     * Shift + H lets it go.
+     */
     private static final class GripAction implements AbilityAction {
         private static final AbilityActionDefinition DEFINITION = TelekinesisAbility.definition("telekinesis_grip", 2);
         @Override public AbilityActionDefinition definition() { return DEFINITION; }
         @Override public int energyCost(int level) { return COMMON.telekinesisGripEnergyCost.get(); }
         @Override public int cooldownTicks(int level) { return COMMON.telekinesisGripCooldownTicks.get(); }
+        private static boolean holding(AbilityUseContext c) {
+            return TelekinesisService.isGripping(c.player()) || com.jayptucker.heroesevolved.meteor.MeteorGrips.holding(c.player());
+        }
         @Override public int energyCost(AbilityUseContext c) {
-            return TelekinesisService.isGripping(c.player()) ? COMMON.telekinesisGripEnergyCost.get() / 3
-                    : COMMON.telekinesisGripEnergyCost.get();
+            return holding(c) ? COMMON.telekinesisGripEnergyCost.get() / 3 : COMMON.telekinesisGripEnergyCost.get();
         }
         @Override public int cooldownTicks(AbilityUseContext c) {
-            return TelekinesisService.isGripping(c.player()) ? 10 : COMMON.telekinesisGripCooldownTicks.get();
+            return holding(c) ? 10 : COMMON.telekinesisGripCooldownTicks.get();
         }
         @Override public boolean canUse(AbilityUseContext c) {
-            return TelekinesisService.isGripping(c.player()) || !c.player().isPassenger()
-                    && !TelekinesisService.hasActiveLift(c.player()) && TelekinesisService.findGripTarget(c.player()) != null;
+            return holding(c) || !c.player().isPassenger() && !TelekinesisService.hasActiveLift(c.player())
+                    && (com.jayptucker.heroesevolved.meteor.MeteorGrips.target(c.player()) != null || TelekinesisService.findGripTarget(c.player()) != null);
         }
         @Override public AbilityActivationResult activate(AbilityUseContext c) {
-            boolean used = TelekinesisService.isGripping(c.player()) ? TelekinesisService.throwGripped(c.player())
-                    : TelekinesisService.grip(c.player(), c.abilityLevel());
+            boolean used;
+            if (com.jayptucker.heroesevolved.meteor.MeteorGrips.holding(c.player())) used = com.jayptucker.heroesevolved.meteor.MeteorGrips.fling(c.player());
+            else if (TelekinesisService.isGripping(c.player())) used = TelekinesisService.throwGripped(c.player());
+            else used = com.jayptucker.heroesevolved.meteor.MeteorGrips.take(c.player()) || TelekinesisService.grip(c.player(), c.abilityLevel());
             return used ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
         }
-        @Override public boolean deactivate(AbilityUseContext c) { return TelekinesisService.placeGripped(c.player()); }
+        @Override public boolean deactivate(AbilityUseContext c) {
+            return com.jayptucker.heroesevolved.meteor.MeteorGrips.release(c.player()) || TelekinesisService.placeGripped(c.player());
+        }
     }
 
     /** The recovery begins when the guard ends, so a second press always releases the formation. */

@@ -465,8 +465,9 @@
     "cooldown": 145,
     "base_energy": 30,
     "base_cooldown": 200,
+    "drain": 6,
     "role": "skill",
-    "note": "hold (swing it through foes), then a throw"
+    "note": "hold (swing it through foes), then a throw; a meteor held pays this table drain times MeteorGeometry.gripCost: a falling star 3 a second, a great meteor 2.4 to 6 by the rock left (December 2026)"
   },
   {
     "power": "telekinesis",

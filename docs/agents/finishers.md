@@ -116,9 +116,11 @@ doc.
   - Tests and previews that check one finisher force it: `Takedowns.request(player, id, finisher)`.
 - **Keep the player near their spot, and move them smoothly.** Players found finishers that carried them five blocks
   away jarring. Don't move the player more than about two blocks, and end where they began where you can.
-  - Move the player along a path with `Takedowns.glide(player, now, next)` every tick: it hands the step to the
-    player's own client as a full-precision velocity (`SkyburstMotionPayload`, as Skyburst does), with a gentle pull
-    toward the path, swept against walls. `Takedowns.move` teleports, which jumps once a tick; keep it for blinks.
+  - Move the player along a path with `Takedowns.glide(player, now, next)` every tick: it hands the player's own
+    client the path's next point (`GlidePayload`), and the client moves there from wherever it really is, against its
+    own collision. It used to send the step as a velocity (`SkyburstMotionPayload`), but a client tick that got no
+    packet (client and server ticks are not in step) lost that step for good: Rising Sun's meteor kick climbed 27
+    blocks and landed beside the rock, 3 blocks off its path, and came home 3 off. Send positions for paths. `Takedowns.move` teleports, which jumps once a tick; keep it for blinks.
     Call `Takedowns.still(player)` when the path ends, or the client coasts on; the engine calls it for you when a
     gliding run is broken. Hold a flying player up with `Takedowns.hover(player, true/false)`, never a bare
     `setNoGravity`: NoGravity is saved with the player, and hover's mark lets login clear it after a crash.

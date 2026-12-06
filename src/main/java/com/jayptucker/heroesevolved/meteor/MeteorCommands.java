@@ -12,14 +12,18 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /heroesevolved meteor drop|great|shower on|off|clear|status}. */
+/** {@code /heroesevolved meteor drop|great [village|wild|sea]|break|shower on|off|clear|status}. */
 public final class MeteorCommands {
     private MeteorCommands() {}
 
     public static LiteralArgumentBuilder<CommandSourceStack> meteor() {
         return Commands.literal("meteor")
                 .then(Commands.literal("drop").executes(MeteorCommands::drop))
-                .then(Commands.literal("great").executes(MeteorCommands::great))
+                .then(Commands.literal("great").executes(MeteorCommands::great)
+                        .then(Commands.literal("village").executes(c -> great(c, Starfall.Target.VILLAGE)))
+                        .then(Commands.literal("wild").executes(c -> great(c, Starfall.Target.WILD)))
+                        .then(Commands.literal("sea").executes(c -> great(c, Starfall.Target.SEA))))
+                .then(Commands.literal("break").executes(MeteorCommands::breakNearest))
                 .then(Commands.literal("shower")
                         .then(Commands.literal("on").executes(c -> shower(c, true)))
                         .then(Commands.literal("off").executes(c -> shower(c, false))))
@@ -48,7 +52,7 @@ public final class MeteorCommands {
     private static int drop(CommandContext<CommandSourceStack> c) {
         Vec3 at = target(c.getSource());
         Meteors.drop(c.getSource().getLevel(), at);
-        c.getSource().sendSuccess(() -> Component.literal("A falling star is coming down at " + BlockPos.containing(at).toShortString() + " in thirty seconds."), true);
+        c.getSource().sendSuccess(() -> Component.literal("A falling star is coming down at " + BlockPos.containing(at).toShortString() + " in " + MeteorGeometry.FALL / 20 + " seconds."), true);
         return 1;
     }
 
@@ -58,6 +62,28 @@ public final class MeteorCommands {
         Meteor m = Meteors.great(c.getSource().getLevel(), near, HeroesEvolvedConfig.COMMON.meteorGreatTicks.get());
         c.getSource().sendSuccess(() -> Component.literal("A great meteor is coming down on " + (village ? "the village" : "this spot")
                 + " at " + BlockPos.containing(m.land()).toShortString() + "."), true);
+        return 1;
+    }
+
+    /** A great meteor as a starfall night sends one, at {@code target} near a random player (falling back to the open). */
+    private static int great(CommandContext<CommandSourceStack> c, Starfall.Target target) {
+        String where = Starfall.great(c.getSource().getServer(), target);
+        if (where == null) {
+            c.getSource().sendFailure(Component.literal("Nowhere loaded for a great meteor near any player."));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal("A great meteor is coming down on " + where + "."), true);
+        return 1;
+    }
+
+    /** Breaks the meteor nearest the source in the sky, as if struck down by no one (to see a break and its pieces). */
+    private static int breakNearest(CommandContext<CommandSourceStack> c) {
+        String done = Meteors.breakNearest(c.getSource().getLevel(), c.getSource().getPosition());
+        if (done == null) {
+            c.getSource().sendFailure(Component.literal("No meteor in the sky here."));
+            return 0;
+        }
+        c.getSource().sendSuccess(() -> Component.literal(done), true);
         return 1;
     }
 

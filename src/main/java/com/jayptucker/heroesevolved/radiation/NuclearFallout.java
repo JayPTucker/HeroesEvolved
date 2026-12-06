@@ -187,15 +187,22 @@ public final class NuclearFallout {
                     BlockState state = level.getBlockState(pos);
                     if (state.isAir() || !state.getFluidState().isEmpty() || state.getDestroySpeed(level, pos) < 0) continue;
                     if (player != null && NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos.immutable(), state, player)).isCanceled()) continue;
-                    // Inside, nothing is left to hear about it: skip neighbour and shape updates. The rim, and anything
-                    // touching a fluid, update fully. No break sound or particles per block either way; ordinary removal
-                    // still drops container contents, relights and records the change for Time Rewind.
-                    int flags = d2 <= inner && !nearFluid(level, pos) ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL;
-                    if (level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags)) broken++;
+                    if (clear(level, pos, d2 <= inner)) broken++;
                 }
         lastCarveMillis = (System.nanoTime() - began) / 1.0e6;
         lastCarveBlocks = broken;
         return broken;
+    }
+
+    /**
+     * Breaks one block of a crater (this carve, and a meteor's paced one, {@code meteor/Impact}). Inside ({@code inner}),
+     * nothing is left to hear about it: neighbour and shape updates are skipped. The rim, and anything touching a fluid,
+     * update fully. No break sound or particles per block either way; ordinary removal still drops container contents,
+     * relights and records the change for Time Rewind.
+     */
+    public static boolean clear(ServerLevel level, BlockPos pos, boolean inner) {
+        int flags = inner && !nearFluid(level, pos) ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL;
+        return level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
     }
 
     private static boolean nearFluid(ServerLevel level, BlockPos pos) {

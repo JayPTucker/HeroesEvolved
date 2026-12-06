@@ -1,0 +1,27 @@
+// The client photographs a great meteor's landing with uitest/MeteorImpactPreview: on deep flat ground in a forest with
+// a hamlet of glass-windowed cottages, the ring running out, the dust column, then the crater, the felled trees and the
+// broken (and whole) windows, into build/meteor-impact-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('meteorImpactPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/meteor-impact-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.meteorimpact', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('meteorImpactPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

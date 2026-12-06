@@ -6,6 +6,8 @@ import com.jayptucker.heroesevolved.company.CompanyOps;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.gifted.Renegades;
+import com.jayptucker.heroesevolved.meteor.Meteor;
+import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.EventEntry;
@@ -67,7 +69,7 @@ public final class AdminEvents {
                 + " Cancel also clears falling meteors and queued great meteors.", Starfall.active(server), true, "Start shower"));
         out.add(entry("meteors", "Falling meteors", false, near + " / cancel: server", Meteors.describe()
                 + " Queued great meteors: " + VillageIncidents.pending(Kind.METEOR) + ".", !Meteors.all().isEmpty()
-                || VillageIncidents.pending(Kind.METEOR) > 0, player, "Falling star", "Great meteor", "Find village"));
+                || VillageIncidents.pending(Kind.METEOR) > 0, player, "Falling star", "Great meteor", "Find village", "Break nearest", "Great in the wild", "Great at sea"));
         var raid = player ? raidAt(target) : null;
         out.add(entry("raid", "Village raid", false, near + " / cancel: same village", raid == null
                 ? "No raid within 64 blocks. Start needs a loaded village bell. Surviving raiders remain after cancellation."
@@ -162,8 +164,19 @@ public final class AdminEvents {
                     : com.jayptucker.heroesevolved.combat.UltimateCommands.meter(target, 0);
             case "meteors" -> {
                 if (variant == 2) yield incident(target, Kind.METEOR);
+                if (variant == 3) {
+                    String done = Meteors.breakNearest(target.serverLevel(), target.position());
+                    yield done == null ? "No meteor in the sky in " + target.getName().getString() + "'s world." : done;
+                }
+                if (variant >= 4) {
+                    int ticks = HeroesEvolvedConfig.COMMON.meteorGreatTicks.get();
+                    Meteor m = variant == 4 ? Starfall.wild(target, ticks) : Starfall.sea(target, MeteorGeometry.SEA_WIDE, ticks);
+                    yield m == null ? (variant == 4 ? "No loaded dry ground 64 to 160 blocks from " : "No open water 64 to 160 blocks from ")
+                            + target.getName().getString() + "." : "A great meteor is coming down " + (variant == 4 ? "in the open" : "into the sea")
+                            + " at " + net.minecraft.core.BlockPos.containing(m.land()).toShortString() + ".";
+                }
                 if (variant == 0) {
-                    if (Starfall.near(target) == null) yield "No loaded dry ground nearby for a falling star.";
+                    if (Starfall.near(target) == null) yield "No loaded ground nearby for a falling star.";
                 } else Meteors.great(target.serverLevel(), target.blockPosition(), HeroesEvolvedConfig.COMMON.meteorGreatTicks.get());
                 yield "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " is falling near " + target.getName().getString() + ".";
             }

@@ -144,7 +144,9 @@ act("invisibility_shroud", "invisibility", 3, "heavy", "Bubble: 5 s hold, then a
 act("invisibility_ghost_protocol", "invisibility", 5, "ultimate", "Force Nova: heavy damage and a throw in 12 blocks", dmg=14, n=4, ult=True)
 # --- Telekinesis
 act("telekinesis_push", "telekinesis", 1, "basic", "Shove: a palm along the cone (2 + tier/4)", dmg=2.25, ctrl=1)
-act("telekinesis_grip", "telekinesis", 2, "skill", "hold (swing it through foes), then a throw", ctrl=4, dmg=6)
+act("telekinesis_grip", "telekinesis", 2, "skill",
+    "hold (swing it through foes), then a throw; a meteor held pays this table drain times MeteorGeometry.gripCost: a falling star 3 a second, "
+    "a great meteor 2.4 to 6 by the rock left (December 2026)", ctrl=4, dmg=6, drain=6)
 act("telekinesis_bullet_stop", "telekinesis", 3, "heavy", "catches every shot, then turns them", util=22)
 act("telekinesis_disarm", "telekinesis", 4, "skill", "plucks a weapon away; a free second press flings it back", util=16)
 act("telekinesis_storm", "telekinesis", 5, "ultimate", "lifts and slams everyone round you", dmg=10, n=4, ctrl=3, ult=True)

@@ -1,0 +1,28 @@
+// The client photographs what powers do about a meteor with uitest/MeteorAnswersPreview: Telekinesis holding a great
+// meteor back and steering it, Sonic ringing it, Pyro heating it and Cryo shattering it hot, Rising Sun, Glacier Fall,
+// Wrecking Hand and Ten Past Ten played on it, a Quake user bracing a landing and a force field covering villagers,
+// into build/meteor-answers-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('meteorAnswersPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/meteor-answers-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.meteor_answers', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('meteorAnswersPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -6,8 +6,12 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Activ
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.UP;
@@ -27,17 +31,23 @@ import static net.minecraft.util.Mth.sin;
  *   <li>the night's streaks, crossing the sky far off;</li>
  *   <li>each meteor: a burning rock on the shared path ({@link MeteorGeometry#position}), a long tapering trail of light
  *   (and smoke, for a great one), and on the ground its blast's ring, filling exactly as it falls;</li>
- *   <li>whoever works on it: a thread of their power's light to the rock (or, bracing, rings in the ground).</li>
+ *   <li>as it is struck it cracks, white-hot seams spreading through it, and it shrinks by what has broken off;</li>
+ *   <li>held in stopped time, a violet clock round it.</li>
  * </ul>
  * Past {@link #FAR} blocks the whole meteor is drawn nearer the camera and smaller in proportion (as distress flares
- * are), so the far plane never clips it. Its landing and its cracking apart are set pieces.
+ * are), so the far plane never clips it. A blow landing on it, its breaking apart and its landing are set pieces.
  */
 final class MeteorArt {
     private static final float[] TEAL = rgb(0x3CE0C8), CRYSTAL = rgb(0x60DED0), PALE = rgb(0xB8FFF0), WHITE = rgb(0xF4FFFC),
             VIOLET = rgb(0x7854C8), DEEP = rgb(0x1E4E58), ROCK = rgb(0x2A2526), CRUST = rgb(0x3E3836), DUST = rgb(0x8A7E70),
             SMOKE = rgb(0x45403E);
-    /** The helpers' threads, by {@code Meteor.Help}: a telekinetic's violet, a flyer's wind, stopped time, a sonic's white, a quaker's wave. */
-    private static final float[][] HELP = {rgb(0xB9A6FF), rgb(0xF6F4EC), rgb(0x9A7CFF), rgb(0xFFFFFF), rgb(0xCFE6FF)};
+    /** Stopped time's violet, for the clock round a held meteor. */
+    private static final float[] CLOCK = rgb(0x9A7CFF);
+    /** The heart of a white-hot rock, under its orange lumps. */
+    private static final float[] MOLTEN = rgb(0x6E1C0C);
+    /** Water, for a landing in the sea: Hydrokinesis's sea, thin water and foam, and steam boiled off it. */
+    private static final float[] SEA = rgb(0x1F78B4), THIN = rgb(0x3CC2D6), FOAM = rgb(0xF2FBFF), STEAM = rgb(0xF6FAFB),
+            STEAM_LOW = rgb(0xD4DDE1);
     private static final double FAR = 300;
 
     private MeteorArt() {}
@@ -117,27 +127,36 @@ final class MeteorArt {
             width[i] = rock * (v.great ? 2.2F : 1.8F) * (1 - q) + 0.02F;
             alpha[i] = in * (1 - q) * (1 - q);
         }
+        // White-hot from a firebender's blow, its light turns from teal to fire (MeteorAnswerArt's palette).
+        float[] halo = v.hot ? MeteorAnswerArt.FIRE : TEAL, body = v.hot ? MeteorAnswerArt.GOLD : CRYSTAL,
+                core = v.hot ? MeteorAnswerArt.WHITE_HOT : WHITE;
         if (c.glow()) {
-            c.ribbon(trail, scale(width, 2.2F), TEAL, scale(alpha, 0.35F));
-            c.ribbon(trail, width, CRYSTAL, scale(alpha, 0.7F));
-            c.ribbon(trail, scale(width, 0.35F), WHITE, alpha);
-            c.glow(at, rock * 4.5F, TEAL, in * 0.45F);
-            c.glow(at, rock * 1.8F, WHITE, in * 0.9F);
+            c.ribbon(trail, scale(width, 2.2F), halo, scale(alpha, 0.35F));
+            c.ribbon(trail, width, body, scale(alpha, 0.7F));
+            c.ribbon(trail, scale(width, 0.35F), core, alpha);
+            // Held back by far hands it slows and burns less brightly, and the hands read against it.
+            float lit = v.grips.isEmpty() ? 1 : 0.45F;
+            c.glow(at, rock * 4.5F, halo, in * 0.45F * lit);
+            c.glow(at, rock * (v.hot ? 1.3F : 1.8F), core, in * (v.hot ? 0.6F : 0.9F) * lit);
             if (v.held) {
                 // Held in stopped time: a violet clock round it.
                 float spin = time * 0.02F;
-                c.ring(at, UP, rock * 2.6F, rock * 0.12F, spin, spin + TWO_PI * 0.85F, HELP[2], in * 0.8F);
+                c.ring(at, UP, rock * 2.6F, rock * 0.12F, spin, spin + TWO_PI * 0.85F, CLOCK, in * 0.8F);
             }
-            if (v.cracked > 0) {
-                int cracks = 2 + Math.round(8 * v.cracked);
+            float cracked = v.cracked();
+            if (cracked > 0.02F) {
+                // Struck, it cracks: white-hot seams through the crust, more and longer the less is left of it.
+                int cracks = 2 + Math.round(8 * cracked);
                 for (int i = 0; i < cracks; i++) {
                     float a = hash(seed, i + 40) * TWO_PI, b = hash(seed, i + 60) * PI - PI / 2;
                     Vec3 dir = new Vec3(cos(a) * cos(b), sin(b), sin(a) * cos(b));
-                    c.bolt(at, at.add(dir.scale(rock * (1.1 + v.cracked))), seed + i + (int) (time / 2), 0.3F * rock, 0.03F + 0.02F * rock,
-                            WHITE, in * (0.4F + 0.6F * v.cracked));
+                    c.bolt(at, at.add(dir.scale(rock * (1.1 + cracked))), seed + i + (int) (time / 2), 0.3F * rock, 0.03F + 0.02F * rock,
+                            WHITE, in * (0.4F + 0.6F * cracked));
                 }
             }
         }
+        // What powers have done to it: white-hot, ringing, held in far hands (MeteorAnswerArt).
+        MeteorAnswerArt.live(c, v, at, rock, in, seed);
         if (c.soft() && v.great && !minimal()) {
             // A great one smokes: dark billows left along its trail, thinning behind it.
             CloudMesh.Shade smoke = Shades.smoke(c, SMOKE, 0.35F);
@@ -147,16 +166,17 @@ final class MeteorArt {
             }
         }
         if (c.solid()) {
-            // The rock: a lump of black crust tumbling as it falls.
+            // The rock: a lump of black crust tumbling as it falls; white-hot, molten red and orange, breathing.
             int lumps = v.great ? 5 : 3;
+            float breathe = 0.5F + 0.5F * sin(time * 0.3F);
             for (int i = 0; i < lumps; i++) {
                 Vec3 o = i == 0 ? at : at.add((hash(seed, i) - 0.5) * rock, (hash(seed, i + 10) - 0.5) * rock, (hash(seed, i + 20) - 0.5) * rock);
                 float s = rock * (i == 0 ? 0.9F : 0.55F);
-                c.box(o, s, s * 0.85F, s * 0.95F, time * 0.05F + i, time * 0.04F + i * 2, i, i == 0 ? ROCK : CRUST, 1);
+                float[] shade = !v.hot ? (i == 0 ? ROCK : CRUST) : i == 0 ? mix(MOLTEN, MeteorAnswerArt.EMBER, breathe) : mix(MeteorAnswerArt.FIRE, MeteorAnswerArt.GOLD, breathe * 0.6F);
+                c.box(o, s, s * 0.85F, s * 0.95F, time * 0.05F + i, time * 0.04F + i * 2, i, shade, 1);
             }
         }
         ring(c, v, fallen);
-        threads(c, v, at, rock);
     }
 
     private static float[] scale(float[] a, float k) {
@@ -185,32 +205,6 @@ final class MeteorArt {
             float pulse = (c.time() * 0.15F) % 1;
             c.ring(o, UP, r * (1 - pulse), 0.1F, 0, TWO_PI, PALE, late * 0.6F * pulse);
         }
-        if (v.braced > 0) {
-            // The ground holding: blue-white rings settling into it.
-            for (int i = 0; i < 2; i++) {
-                float p = (c.time() * 0.05F + i * 0.5F) % 1;
-                c.ring(o, UP, r * 0.3F + r * 0.6F * p, 0.18F, 0, TWO_PI, HELP[4], v.braced * 0.6F * (1 - p));
-            }
-        }
-    }
-
-    /** A thread of light from each helper's hand to the rock (a quaker's runs into the ground instead). */
-    private static void threads(Canvas c, ClientMeteors.View v, Vec3 at, float rock) {
-        if (!c.glow() || v.helpers.length == 0) return;
-        for (int i = 0; i < v.helpers.length; i++) {
-            Entity e = c.level.getEntity(v.helpers[i]);
-            if (e == null) continue;
-            int kind = Math.clamp(v.kinds[i], 0, HELP.length - 1);
-            float[] col = HELP[kind];
-            Vec3 hand = e.getPosition(c.partial).add(0, e.getBbHeight() * 0.75, 0);
-            Vec3 to = kind == 4 ? v.land.add(0, 0.1, 0) : at;
-            c.line(hand, to, 0.22F, col, 0.3F, 0.15F);
-            c.line(hand, to, 0.07F, col, 0.8F, 0.5F);
-            c.line(hand, to, 0.02F, WHITE, 0.9F, 0.7F);
-            float u = (c.time() * 0.06F + i * 0.3F) % 1;
-            c.glow(hand.lerp(to, kind == 4 ? u : 1 - u), 0.3F, col, 0.7F);
-            if (kind == 3) c.ring(at, UP, rock * (1.6F + 0.6F * sin(c.time() * 0.8F)), rock * 0.08F, 0, TWO_PI, col, 0.5F);
-        }
     }
 
     // ------------------------------------------------------------------
@@ -221,43 +215,88 @@ final class MeteorArt {
         switch (a.piece()) {
             case METEOR_IMPACT -> impact(c, a, t);
             case METEOR_SHATTER -> shatter(c, a, t);
+            case METEOR_HIT -> hit(c, a, t);
             default -> {}
         }
     }
 
     /**
-     * A landing: a white-teal flash, a shock ring running out past the blast, dust billowing up and out, and lumps of rock
-     * and crystal thrown up and falling back.
+     * A landing, on the landing's own clock ({@link MeteorGeometry#front}, the ring the server's {@code meteor/Impact} runs
+     * on, so windows break and trees fall as the drawn ring reaches them): a white-teal flash; a dome of shocked air and a
+     * ring of light running out over the ground to the edge of the shock, with a skirt of dust rolling under it that
+     * settles where it stops; a thick ring of dust round the rim while the crater is dug, and a column of dust rising out
+     * of it, lit teal from below while its meteorite still glows, spreading and thinning as it hangs; and a few shards of
+     * crystal and rock thrown up (the real rubble is the server's falling blocks). In water there is no crater: spray rolls
+     * out under the ring instead of dust, a crown of water and then a jet are thrown up ({@link #splash}), and the column
+     * is steam.
      */
     private static void impact(Canvas c, Active a, float t) {
         Vec3 o = a.origin();
-        float blast = Math.max(2, a.scale()), life = a.piece().ticks;
-        boolean great = blast > 10;
+        float blast = Math.max(2, a.scale());
+        boolean great = MeteorGeometry.greatBlast(blast), few = minimal();
+        float left = Mth.clamp(blast / MeteorGeometry.blast(great), 0, 1), dust = MeteorGeometry.dustTicks(great);
+        if (t > dust) return;
+        float crater = Math.max(1, MeteorGeometry.crater(great) * left), shock = MeteorGeometry.shock(great) * left;
+        int ticks = MeteorGeometry.shockTicks(great), dig = MeteorGeometry.digTicks(great);
+        // The piece arrives as the server's ring has run its first tick.
+        float front = MeteorGeometry.front(great, left, t + 1), spread = Mth.clamp((t + 1) / ticks, 0, 1);
+        float settle = smooth(ticks, dust * 0.5F, t), gone = 1 - smooth(dust * 0.55F, dust, t);
         int seed = a.seed();
-        float f = Mth.clamp((life - t) / 12, 0, 1);
+        boolean wet = wet(o);
         if (c.glow()) {
             float flash = Mth.clamp(1 - t / 8, 0, 1);
-            c.glow(o.add(0, 1, 0), blast * 1.6F * (0.5F + flash), WHITE, flash * 0.9F);
-            c.glow(o.add(0, 1, 0), blast * 2.6F, TEAL, flash * 0.5F + f * 0.1F);
-            float k = 1 - (float) Math.pow(1 - Mth.clamp(t / 14, 0, 1), 3);
-            c.ring(o.add(0, 0.3, 0), UP, 1 + blast * 1.8F * k, 0.3F + blast * 0.04F, 0, TWO_PI, PALE, f * 0.8F * (1 - k * 0.6F));
-            c.ring(o.add(0, 0.3, 0), UP, 1 + blast * 1.8F * k, 0.9F + blast * 0.1F, 0, TWO_PI, TEAL, f * 0.3F);
-            // The meteorite glowing in its crater.
-            c.glow(o.add(0, 0.2, 0), great ? 3.5F : 1.4F, CRYSTAL, f * 0.6F);
+            c.glow(o.add(0, 1, 0), blast * (0.5F + flash), WHITE, flash * 0.9F);
+            c.glow(o.add(0, 1, 0), blast * 2, TEAL, flash * 0.5F);
+            // The air shocked into a dome, seen at its rim, gone before the ring stops.
+            float dome = 1 - smooth(0, 0.55F, spread);
+            if (dome > 0) c.shell(o, front * 0.95F, front * 0.42F, front * 0.95F, PI / 2, PALE, dome * 0.32F, 0, Canvas.PLAIN, 0);
+            shockRing(c, o, front, 1 - smooth(0.72F, 1, spread), great, few);
+            // Its light from inside the dust while the crater is fresh, then the meteorite glowing at the bottom.
+            float inside = 1 - smooth(4, dust * 0.3F, t);
+            c.glow(o.add(0, crater * 0.4, 0), crater * 1.4F, TEAL, inside * 0.3F);
+            float seated = smooth(dig * 0.5F, dig + 4, t) * (1 - smooth(0.45F, 1, t / dust));
+            // In water the meteorite sinks out of sight, lighting the sea teal from under the foam while it is hot.
+            // (A flat disc on the surface: a camera-facing glow under it was cut in two by the water seen from above.)
+            if (wet) c.disc(o.add(0, 0.1, 0), UP, crater * 1.1F, TEAL, seated * 0.4F, 0);
+            else c.glow(o.add(0, 0.6 - crater * 0.55, 0), great ? 5 : 1.6F, CRYSTAL, seated * 0.65F);
         }
         if (c.soft()) {
-            CloudMesh.Shade dust = Shades.smoke(c, DUST, 0.25F * Mth.clamp(1 - t / 12, 0, 1));
-            int puffs = minimal() ? 8 : great ? 34 : 14;
-            for (int i = 0; i < puffs; i++) {
-                float ang = (i + hash(seed, i)) * TWO_PI / puffs, up = hash(seed, i + 30);
-                float k = 1 - (float) Math.pow(1 - Mth.clamp(t / (life * 0.6F), 0, 1), 2);
-                float r = blast * (0.3F + 0.9F * k) * (0.7F + 0.5F * hash(seed, i + 60));
-                float s = (great ? 3.5F : 1.2F) * (0.6F + 0.8F * k);
-                c.cloud(o.add(cos(ang) * r, up * blast * 0.5 * k + s * 0.4, sin(ang) * r), s, s * 0.8F, s, i, ang, f * 0.65F, dust);
+            CloudMesh.Shade plain = Shades.smoke(c, wet ? FOAM : DUST, 0);
+            // The skirt: dust thrown up where the ring passes, a low bank of it rolling out with it and settling where it
+            // stops: wide, flat and thin enough to see through (round and thick, a row of it read as boulders), a thinner
+            // row trailing behind the front.
+            // Over water there is none: even thin flat puffs read as lumps floating on the sea, and the foam rings running
+            // out are the surge.
+            int puffs = wet ? 0 : few ? (great ? 14 : 6) : great ? 52 : 16, rows = few ? 1 : 2;
+            for (int row = 0; row < rows; row++)
+                for (int i = 0; i < puffs; i++) {
+                    int k = row * 97 + i;
+                    float ang = (i + hash(seed, k) + row * 0.5F) * TWO_PI / puffs, reach = shock * (0.86F + 0.14F * hash(seed, k + 20));
+                    float r = Math.min(front, reach) * (row == 0 ? 0.95F + 0.05F * hash(seed, k + 40) : 0.8F + 0.06F * hash(seed, k + 40));
+                    float size = (great ? 2.3F : 0.85F) * (0.7F + 0.6F * hash(seed, k + 60)) * (0.6F + 0.4F * spread + 0.8F * settle)
+                            * (row == 0 ? 0.85F : 1.15F);
+                    double x = o.x + cos(ang) * r, z = o.z + sin(ang) * r;
+                    double y = ground(x, z, o.y) + size * (0.15F + 0.2F * settle);
+                    float alpha = (row == 0 ? 0.42F : 0.28F) * gone * (1 - 0.5F * settle);
+                    c.cloud(new Vec3(x, y, z), size * 1.35F, size * 0.5F, size * 1.35F, k, ang + t * 0.01F, alpha, plain);
+                }
+            // The rim: a thick ring of dust while the crater is dug under it (in water, the crown instead).
+            int rim = wet ? 0 : few ? (great ? 6 : 4) : great ? 16 : 8;
+            for (int i = 0; i < rim; i++) {
+                float ang = (i + hash(seed, i + 80)) * TWO_PI / rim, r = crater * (1 + 0.3F * hash(seed, i + 90)) * (0.6F + 0.4F * spread);
+                float size = crater * (great ? 0.42F : 0.7F) * (0.8F + 0.4F * hash(seed, i + 100)) * (1 + 0.5F * settle);
+                double x = o.x + cos(ang) * r, z = o.z + sin(ang) * r;
+                c.cloud(new Vec3(x, ground(x, z, o.y) + size * 0.5F, z), size, size * 0.75F, size, i + 7, ang, 0.8F * gone, plain);
             }
+            column(c, o, great, crater, t, dust, gone, seed, few, wet);
+        }
+        if (wet) {
+            splash(c, o, great, crater, t, dust, gone, seed, few);
+            return;
         }
         if (c.solid()) {
-            int pieces = minimal() ? 6 : great ? 26 : 10;
+            // Shards thrown up and falling back: crystal, and a little rock (the rest of the rubble is real).
+            int pieces = few ? (great ? 6 : 3) : great ? 16 : 6;
             float g = 0.04F;
             for (int i = 0; i < pieces; i++) {
                 float ang = hash(seed, i + 100) * TWO_PI, speed = (great ? 0.9F : 0.5F) * (0.5F + hash(seed, i + 120));
@@ -266,7 +305,286 @@ final class MeteorArt {
                 if (y < -0.5 && t > 2) continue;
                 Vec3 p = o.add(cos(ang) * speed * t, Math.max(0, y) + 0.3, sin(ang) * speed * t);
                 float s = (great ? 0.45F : 0.2F) * (0.5F + hash(seed, i + 160));
-                c.box(p, s, s * 0.8F, s, t * 0.3F + i, t * 0.2F, i, i % 4 == 0 ? CRYSTAL : i % 2 == 0 ? ROCK : DUST, 1);
+                c.box(p, s, s * 0.8F, s, t * 0.3F + i, t * 0.2F, i, i % 2 == 0 ? CRYSTAL : ROCK, 1);
+            }
+        }
+    }
+
+    /**
+     * The shock ring at {@code radius}: a line of light in three layers (halo, body, white core) laid over the ground
+     * under it, so it climbs hills and dips into hollows instead of cutting through them.
+     */
+    private static void shockRing(Canvas c, Vec3 o, float radius, float alpha, boolean great, boolean few) {
+        if (alpha <= 0.01F || radius < 0.5F) return;
+        int n = Mth.clamp(Math.round(radius * 2.2F), 16, few ? 48 : great ? 120 : 56);
+        Vec3[] ring = new Vec3[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float ang = i * TWO_PI / n;
+            double x = o.x + cos(ang) * radius, z = o.z + sin(ang) * radius;
+            ring[i] = new Vec3(x, ground(x, z, o.y) + 0.3, z);
+        }
+        c.ribbon(ring, 1.2F + radius * 0.025F, TEAL, alpha * 0.3F, alpha * 0.3F);
+        c.ribbon(ring, 0.45F, PALE, alpha * 0.75F, alpha * 0.75F);
+        c.ribbon(ring, 0.14F, WHITE, alpha, alpha);
+    }
+
+    /**
+     * The dust column: billows stacked out of the crater, rising to {@link MeteorGeometry#column} over its first seconds,
+     * darker low and paler high, its top spreading into a cap, the whole of it widening and thinning as it hangs.
+     */
+    private static void column(Canvas c, Vec3 o, boolean great, float crater, float t, float dust, float gone, int seed, boolean few,
+                               boolean wet) {
+        // Steam is a smaller, thinner plume than dust (at dust's size and shading it read as a mushroom cloud).
+        float height = MeteorGeometry.column(great) * Math.max(0.5F, crater / MeteorGeometry.crater(great)) * (wet ? 0.6F : 1);
+        float rise = 1 - (float) Math.pow(1 - Mth.clamp(t / (great ? 70 : 30), 0, 1), 2);
+        float wide = 1 + 0.7F * t / dust;
+        int levels = few ? (great ? 5 : 3) : great ? 9 : 5, round = few ? 2 : 3;
+        for (int i = 0; i < levels; i++) {
+            float q = (i + 0.5F) / levels;
+            float w = crater * (0.45F + 0.3F * q + 0.85F * smooth(0.65F, 1, q)) * wide * (wet ? 0.6F : 1);
+            double y = o.y - crater * 0.35F + height * q * rise;
+            float[] tint = wet ? mix(STEAM_LOW, STEAM, q) : mix(SMOKE, DUST, q);
+            // Molten rock glows through the bottom of it at first (steam has nothing burning in it).
+            float heat = i == 0 && !wet ? 0.3F * (1 - smooth(0, great ? 60 : 25, t)) : 0;
+            CloudMesh.Shade shade = wet ? mist(c, tint) : Shades.smoke(c, tint, heat);
+            float alpha = 0.72F * gone * (1 - 0.4F * q) * smooth(0, 0.15F, rise - q * 0.6F + 0.15F) * (wet ? 0.4F : 1);
+            for (int j = 0; j <= round; j++) {
+                float ang = j * TWO_PI / round + i * 0.9F + t * 0.004F, r = j == 0 ? 0 : w * 0.55F;
+                float s = w * (j == 0 ? 0.8F : 0.62F) * (0.85F + 0.3F * hash(seed, i * 7 + j + 200));
+                c.cloud(o.add(cos(ang) * r, y - o.y + hash(seed, i * 7 + j + 220) * w * 0.2F, sin(ang) * r), s, s * 0.8F, s,
+                        i * 5 + j, ang, alpha, shade);
+            }
+        }
+    }
+
+    /**
+     * Steam and spray: white all over, a little brighter on top and in its bulges, never darker than three quarters (smoke's
+     * shading, dark on its sides and underneath, made white steam read as grey smoke).
+     */
+    private static CloudMesh.Shade mist(Canvas c, float[] base) {
+        float day = 0.55F + 0.45F * c.daylight;
+        return (nx, ny, nz, bump, wx, wy, wz, rgb) -> {
+            float light = day * Mth.clamp(0.9F + 0.12F * ny + 0.25F * bump, 0.75F, 1.08F);
+            rgb[0] = Mth.clamp(base[0] * light, 0, 1);
+            rgb[1] = Mth.clamp(base[1] * light, 0, 1);
+            rgb[2] = Mth.clamp(base[2] * light, 0, 1);
+        };
+    }
+
+    /** Whether a landing at {@code o} came down in water, as this client has it (the server asks {@code Meteors.wet}). */
+    private static boolean wet(Vec3 o) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return false;
+        BlockPos p = BlockPos.containing(o);
+        return level.getFluidState(p.below()).is(FluidTags.WATER) || level.getFluidState(p).is(FluidTags.WATER);
+    }
+
+    /**
+     * A landing in water: a crown of water thrown up round the hole, a flared curtain with a ragged white lip and fingers
+     * of water off its highest points, rising and falling back under gravity; then, as the hole closes, a jet climbing
+     * out of the middle with a cap of foam; drops thrown from both in arcs; rings of foam running out over the surface, a
+     * slick of foam left where it struck, boiling in the middle while the meteorite under it is still hot. Its size is the
+     * crater it would have dug.
+     */
+    private static void splash(Canvas c, Vec3 o, boolean great, float crater, float t, float dust, float gone, int seed, boolean few) {
+        Vec3 sea = o.add(0, -0.4, 0);
+        // The crown: up and back down in about the time a throw that high takes.
+        float crownTicks = great ? 80 : 30, u = t / crownTicks;
+        if (u < 1) {
+            float h = crater * 1.5F * sin(PI * u), base = crater * (0.4F + 0.6F * smooth(0, 0.5F, u)), k = 1 - smooth(0.75F, 1, u);
+            Canvas.Pattern lip = (theta, phi) -> 0.72F + 0.16F * sin(theta * 7 + seed) + 0.12F * sin(theta * 17 + seed * 0.37F);
+            if (h > 0.3F) {
+                water(c, sea, h, v -> base * (1 + 0.5F * v * v), lip, 0.8F * k, 0.3F, few);
+                if (c.soft()) {
+                    // Fingers of water off the lip, arcing out and over, breaking into drops at their ends.
+                    int fingers = few ? 6 : great ? 18 : 10;
+                    for (int i = 0; i < fingers; i++) {
+                        float theta = (i + hash(seed, i + 300) * 0.6F) * TWO_PI / fingers, edge = lip.at(theta, 0);
+                        float r0 = base * (1 + 0.5F * edge * edge), up = h * (0.25F + 0.35F * hash(seed, i + 320)) * (1 - u * 0.5F);
+                        Vec3 out = new Vec3(cos(theta), 0, sin(theta));
+                        Vec3 from = sea.add(out.scale(r0)).add(0, h * edge, 0);
+                        Vec3[] spine = new Vec3[5];
+                        float[] width = new float[5], alpha = new float[5];
+                        float w = crater * (great ? 0.06F : 0.08F) + 0.06F;
+                        for (int j = 0; j < 5; j++) {
+                            float q = j / 4F;
+                            // Up and out, the end curling over as it starts to fall.
+                            spine[j] = from.add(out.scale(up * 0.6 * q)).add(0, up * (1.6 * q - 0.75 * q * q), 0);
+                            width[j] = w * (1 - 0.8F * q);
+                            alpha[j] = k * (0.85F - 0.35F * q);
+                        }
+                        c.ribbon(spine, width, FOAM, alpha);
+                        for (int d = 0; d < 3; d++) {
+                            Vec3 drop = spine[4].add(out.scale(up * (0.08 + 0.07 * d))).add(0, -up * (0.05 + 0.09 * d), 0);
+                            c.line(drop.add(0, up * 0.06, 0), drop, w * 0.35F, FOAM, 0, 0.75F * k);
+                        }
+                    }
+                }
+            }
+        }
+        // The jet, out of the middle as the hole closes, falling back into its own foam.
+        float jetFrom = crownTicks * 0.55F, jetTicks = great ? 100 : 40, w = (t - jetFrom) / jetTicks;
+        if (w > 0 && w < 1) {
+            float h = crater * (great ? 2.3F : 2) * sin(PI * w), k = 1 - smooth(0.7F, 1, w), thick = crater * (great ? 0.24F : 0.3F);
+            if (h > 0.3F) {
+                // Closed in a dome: a column that opens at the top shows its unlit inside from below, a dark hole.
+                water(c, sea, h, v -> thick * (v < 0.8F ? 1.15F - 0.45F * v : 0.79F * (float) Math.sqrt(Math.max(0, 1 - Mth.square((v - 0.8F) / 0.2F)))),
+                        Canvas.PLAIN, 0.6F * k, 0.8F, few);
+                if (c.soft()) {
+                    // Its sheath: white water churning up it, puffs of spray narrowing toward the top (the smooth core alone
+                    // read as a grey rod).
+                    int sheath = few ? 3 : 7;
+                    CloudMesh.Shade froth = mist(c, FOAM);
+                    for (int i = 0; i < sheath; i++) {
+                        float q = (i + 0.5F) / sheath, r = thick * (1.25F - 0.55F * q) * (0.9F + 0.25F * hash(seed, i + 640));
+                        c.cloud(sea.add(0, h * q * 0.92F, 0), r, r * 1.3F, r, seed + i * 11, t * 0.03F + i, 0.42F * k, froth);
+                    }
+                    // Its head breaks into spray: a white puff on the dome and broad sheets falling outward all round.
+                    Vec3 top = sea.add(0, h * 0.97, 0);
+                    c.cloud(top, thick * 1.5F, thick * 1.1F, thick * 1.5F, seed + 3, t * 0.02F, 0.5F * k, froth);
+                    int plume = few ? 5 : 9;
+                    float fall = thick * 2.2F + h * 0.16F;
+                    for (int i = 0; i < plume; i++) {
+                        float theta = (i + hash(seed, i + 600) * 0.5F) * TWO_PI / plume;
+                        Vec3 out = new Vec3(cos(theta), 0, sin(theta));
+                        Vec3[] spine = new Vec3[4];
+                        for (int j = 0; j < 4; j++) {
+                            float q = j / 3F;
+                            spine[j] = top.add(out.scale(thick * 0.5 + fall * 0.7 * q)).add(0, fall * (0.3 * q - 0.9 * q * q), 0);
+                        }
+                        float pw = thick * 1.1F;
+                        c.ribbon(spine, new float[] {pw, pw * 0.9F, pw * 0.6F, pw * 0.2F}, FOAM, new float[] {0.65F * k, 0.55F * k, 0.4F * k, 0.15F * k});
+                    }
+                }
+            }
+        }
+        if (!c.soft()) return;
+        // Drops thrown off the crown and the jet in arcs, streaks along their flight.
+        int drops = few ? 10 : great ? 48 : 18;
+        float g = great ? 0.03F : 0.04F;
+        for (int i = 0; i < drops; i++) {
+            float theta = hash(seed, i + 400) * TWO_PI, start = hash(seed, i + 420) * crownTicks * 0.5F, tt = t - start;
+            if (tt <= 0) continue;
+            float out = (great ? 0.35F : 0.16F) * (0.4F + hash(seed, i + 440)), up = (great ? 0.9F : 0.4F) * (0.5F + 0.7F * hash(seed, i + 460));
+            double y = up * tt - g * tt * tt / 2;
+            if (y < 0) continue;
+            float r = crater * 0.5F + out * tt;
+            Vec3 p = o.add(cos(theta) * r, y, sin(theta) * r), vel = new Vec3(cos(theta) * out, up - g * tt, sin(theta) * out);
+            float size = (great ? 0.16F : 0.07F) * (0.6F + hash(seed, i + 480));
+            c.line(p.subtract(vel.scale(1.6)), p, size, FOAM, 0, 0.8F);
+        }
+        // Rings of foam running out over the water, one after another.
+        float speed = great ? 0.35F : 0.2F, life = great ? 160 : 60;
+        for (int i = 0; i < 3; i++) {
+            float tt = t - i * (great ? 14 : 6);
+            if (tt <= 0 || tt > life) continue;
+            float k = (1 - smooth(life * 0.4F, life, tt)) * gone;
+            c.ring(o.add(0, 0.06, 0), UP, crater * 0.8F + speed * tt, crater * 0.05F + 0.15F, 0, TWO_PI, FOAM, 0.55F * k);
+            c.ring(o.add(0, 0.05, 0), UP, crater * 0.8F + speed * tt, crater * 0.14F + 0.4F, 0, TWO_PI, THIN, 0.2F * k);
+        }
+        // The slick left where it struck, and the water boiling over the meteorite while it is hot.
+        float slick = smooth(crownTicks * 0.4F, crownTicks, t) * gone;
+        c.disc(o.add(0, 0.04, 0), UP, crater * (1.2F + 0.6F * smooth(0, dust * 0.4F, t)), FOAM, 0.45F * slick, 0);
+        float hot = 1 - smooth(dust * 0.2F, dust * 0.6F, t);
+        int bubbles = few ? 4 : great ? 14 : 6;
+        for (int i = 0; i < bubbles && hot > 0.01F; i++) {
+            float period = 14 + 10 * hash(seed, i + 500), phase = (t + hash(seed, i + 510) * period) / period;
+            int round = (int) phase;
+            float k = phase - round, theta = hash(seed, i * 31 + round) * TWO_PI;
+            float r = crater * 0.7F * (float) Math.sqrt(hash(seed, i * 37 + round + 7));
+            c.ring(o.add(cos(theta) * r, 0.07, sin(theta) * r), UP, (great ? 0.6F : 0.25F) + (great ? 1.6F : 0.7F) * k,
+                    great ? 0.12F : 0.06F, 0, TWO_PI, FOAM, 0.7F * (1 - k) * hot);
+        }
+    }
+
+    /**
+     * Water turned round an upright axis from {@code base}: {@code height} tall, its radius from {@code radius} (by height
+     * fraction), its top edge at {@code top} (a fraction of the height, by the angle round), sea-blue low, paler up to a white
+     * lip ({@code pale} more white throughout: thrown water is mostly spray), and lit by the sun on whichever side faces the
+     * camera. Drawn with normal blending, so it reads as water and not
+     * as light (Hydrokinesis's rule).
+     */
+    private static void water(Canvas c, Vec3 base, float height, Canvas.Profile radius, Canvas.Pattern top, float alpha, float pale,
+                              boolean few) {
+        if (!c.soft() || alpha < 0.01F) return;
+        int rows = few ? 5 : 14, cols = few ? 20 : 40;
+        Vec3 cam = c.camera();
+        Vec3[][] p = new Vec3[cols + 1][rows + 1];
+        for (int j = 0; j <= cols; j++) {
+            float theta = j * TWO_PI / cols, edge = Mth.clamp(top.at(theta, 0), 0.05F, 1);
+            for (int i = 0; i <= rows; i++) {
+                float v = i / (float) rows * edge, r = radius.at(v);
+                p[j][i] = base.add(cos(theta) * r, v * height, sin(theta) * r);
+            }
+        }
+        float[] lit = new float[3];
+        for (int j = 0; j < cols; j++)
+            for (int i = 0; i < rows; i++) {
+                Vec3 a = p[j][i], b = p[j + 1][i], d = p[j + 1][i + 1], e = p[j][i + 1];
+                Vec3 n = b.subtract(a).cross(e.subtract(a));
+                if (n.lengthSqr() < 1e-8) continue;
+                n = n.normalize();
+                if (n.dot(cam.subtract(a.add(d).scale(0.5))) < 0) n = n.scale(-1);
+                float v = (i + 0.5F) / rows;
+                float[] tint = v < 0.6F ? mix(SEA, THIN, v / 0.6F) : mix(THIN, FOAM, (v - 0.6F) / 0.4F);
+                float[] col = c.lit((float) n.x, (float) n.y, (float) n.z, mix(tint, FOAM, pale), lit);
+                float a0 = alpha * (0.55F + 0.35F * i / rows), a1 = alpha * (0.55F + 0.35F * (i + 1) / rows);
+                c.tri(a, b, d, col, a0, a0, a1);
+                c.tri(a, d, e, col, a0, a1, a1);
+            }
+    }
+
+    /**
+     * The ground's height under {@code x, z} as this client has it, under any tree standing there (a ring laid over the
+     * heightmap climbed every crown it passed), or {@code near} where it can't tell (not loaded, or far off it). The server
+     * sends the client only the heightmaps that count leaves, so it looks down past leaves and logs itself.
+     */
+    private static double ground(double x, double z, double near) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return near;
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+        if (y <= level.getMinBuildHeight() + 1 || Math.abs(y - near) > 24) return near;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(Mth.floor(x), y - 1, Mth.floor(z));
+        for (int i = 0; i < 32; i++) {
+            BlockState s = level.getBlockState(p);
+            if (!s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS) && !(s.isAir() && i > 0)) break;
+            p.move(0, -1, 0);
+        }
+        return p.getY() + 1;
+    }
+
+    /**
+     * A blow landing on a meteor (Matter Assembly's rule: every hit answers): a white flash on the struck face, a ring on
+     * its plane, and chips of crust and crystal thrown off it, more and faster the harder the blow (the seed's low byte).
+     */
+    private static void hit(Canvas c, Active a, float t) {
+        Vec3 cam = c.camera();
+        Vec3 face = a.origin(), middle = a.target();
+        double dist = face.distanceTo(cam), k = dist > FAR ? FAR / dist : 1;
+        Vec3 at = cam.add(face.subtract(cam).scale(k));
+        float rock = Math.max(0.4F, a.scale()) * (float) k, life = a.piece().ticks;
+        float hard = (a.seed() & 0xFF) / 255F, f = Mth.clamp((life - t) / 8, 0, 1);
+        Vec3 out = face.subtract(middle);
+        out = out.lengthSqr() < 1.0E-4 ? UP : out.normalize();
+        int seed = a.seed() * 7 + (int) (a.start() & 0xFFFF);
+        if (c.glow()) {
+            float flash = Mth.clamp(1 - t / 4, 0, 1);
+            c.glow(at, rock * (0.8F + 1.2F * hard) * (0.6F + flash), WHITE, flash * (0.6F + 0.4F * hard));
+            c.glow(at, rock * (1.4F + 1.6F * hard), TEAL, f * 0.35F);
+            float spread = 1 - (float) Math.pow(1 - Mth.clamp(t / 10, 0, 1), 3);
+            c.ring(at.add(out.scale(0.05F)), out, rock * (0.3F + (0.9F + 1.3F * hard) * spread), rock * 0.06F + 0.03F, 0, TWO_PI,
+                    PALE, f * (0.5F + 0.4F * hard) * (1 - spread * 0.5F));
+        }
+        if (c.solid()) {
+            int chips = (minimal() ? 3 : 5) + Math.round((minimal() ? 3 : 9) * hard);
+            Vec3 side = Math.abs(out.y) > 0.9 ? new Vec3(1, 0, 0) : out.cross(UP).normalize(), lift = side.cross(out).normalize();
+            for (int i = 0; i < chips; i++) {
+                float az = hash(seed, i) * TWO_PI, spread = 0.35F + 0.55F * hash(seed, i + 20);
+                Vec3 dir = out.add(side.scale(cos(az) * spread)).add(lift.scale(sin(az) * spread)).normalize();
+                float speed = rock * (0.12F + 0.22F * hard) * (0.6F + 0.8F * hash(seed, i + 40));
+                Vec3 p = at.add(dir.scale(speed * t)).add(0, -0.012 * rock * t * t, 0);
+                float s = rock * (0.06F + 0.07F * hash(seed, i + 60)) * (0.7F + 0.6F * hard);
+                c.box(p, s, s * 0.8F, s, t * 0.4F + i, t * 0.3F, i, i % 3 == 0 ? CRYSTAL : i % 2 == 0 ? ROCK : CRUST, f);
             }
         }
     }

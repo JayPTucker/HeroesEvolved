@@ -10,21 +10,19 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** One meteor in the sky: a falling star, or a great meteor coming down on a village. Run by {@link Meteors}. */
+/**
+ * One meteor in the sky: a falling star, or a great meteor coming down on a village. Run by {@link Meteors}; what blows
+ * strike is its body in the sky ({@link MeteorEntity}), while its health, its path and everything it set going live here,
+ * so the body can come and go with the chunks it passes over.
+ */
 public final class Meteor {
-    /** What someone is doing to it: pushing it aside (Telekinesis, or Flight's wind), holding it, cracking it, bracing. */
-    public enum Help { PUSH, WIND, HOLD, CRACK, BRACE }
-
-    /** A player working on it this tick, and how. */
-    public record Helper(ServerPlayer player, Help help) {}
-
     final int id;
     final ServerLevel level;
     final boolean great;
@@ -32,13 +30,37 @@ public final class Meteor {
     Vec3 land;
     final int fall;
     int elapsed;
-    /** How far it has been pushed, how long it has been cracked and braced; whether something holds it this tick. */
-    double pushed;
-    int crack, brace;
+    /** Whether something holds it still this tick (stopped time, a Super played on it). */
     boolean held;
-    final List<Helper> helpers = new ArrayList<>();
-    /** The last player to work on it (pushing, holding or cracking it): who a village thanks. */
-    ServerPlayer lastHelper;
+    /**
+     * How fast it falls this tick (1 its own pace, 0 held still): a telekinetic's grip slows it ({@link MeteorGrips}). Its
+     * fall runs on {@link #progress}, so a slowed meteor still lands on the tick its drawing shows.
+     */
+    float pace = 1;
+    float progress;
+    /** Where it was first going to land: a grip can steer it only so far from here ({@link MeteorGeometry#steerMost}). */
+    final Vec3 aimed;
+    /** Telekinetics holding it now, in the order they took hold. */
+    final java.util.List<ServerPlayer> grips = new java.util.ArrayList<>();
+    /** Supers playing on it now: it hangs still for them ({@link MeteorStrike}). */
+    int strikes;
+    /** Until when it is white-hot from a firebender's blow, and whose; until when it rings from a sonic one. */
+    long hotUntil = -1000, ringingUntil = -1000;
+    ServerPlayer heatedBy;
+    /** What it can take, and what it has left; how many pieces it has shed; the strength of the party it was raised for. */
+    float maxHealth, health;
+    int shed;
+    float weight;
+    /** When the second it is being struck in began, and what has come off it in that second ({@link MeteorGeometry#secondCap}). */
+    long secondStart = -1000;
+    float secondTaken;
+    /** Who has struck it, and how much each took off: a village thanks whoever did most. */
+    final Map<ServerPlayer, Float> struckBy = new LinkedHashMap<>();
+    /** The quake user who braced the ground for its landing, in its last {@link MeteorGeometry#BRACE_LEAD} ticks. */
+    ServerPlayer bracedBy;
+    /** Its body in the sky, while it is over loaded ground. */
+    MeteorEntity body;
+    long lastHitShown = -1000;
     /** What a great meteor's village had standing where it lands, to rebuild if it survives. */
     com.jayptucker.heroesevolved.village.Rebuild.Site site;
     /** A great meteor's village: its bell, who belongs, who died. */
@@ -54,7 +76,9 @@ public final class Meteor {
 
     Meteor(int id, ServerLevel level, boolean great, Vec3 start, Vec3 land, int fall, BlockPos bell) {
         this.id = id; this.level = level; this.great = great; this.start = start; this.land = land; this.fall = Math.max(1, fall);
+        this.aimed = land;
         this.bell = bell;
+        maxHealth = health = MeteorGeometry.health(great);
         bar = new ServerBossEvent(Component.literal("Great meteor"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.NOTCHED_10);
         bar.setDarkenScreen(false);
     }
@@ -67,11 +91,24 @@ public final class Meteor {
     public int fall() { return fall; }
     public int elapsed() { return elapsed; }
     public int left() { return Math.max(0, fall - elapsed); }
-    public double pushed() { return pushed; }
+    public boolean held() { return held; }
+    public float pace() { return pace; }
+    public Vec3 aimed() { return aimed; }
+    public java.util.List<ServerPlayer> grips() { return java.util.List.copyOf(grips); }
+    /** White-hot from a firebender's blow, so a cryokinetic's can shatter it; ringing from a sonic one, so it cracks. */
+    public boolean hot() { return level.getGameTime() < hotUntil; }
+    public boolean ringing() { return level.getGameTime() < ringingUntil; }
     public EmergencyBand.Call call() { return call; }
-    public List<Helper> helpers() { return List.copyOf(helpers); }
     public boolean inVillage(Entity e) { return village.contains(e.getUUID()); }
     public int villageSize() { return village.size(); }
+    public float health() { return health; }
+    public float maxHealth() { return maxHealth; }
+    public int shed() { return shed; }
+    /** Its body in the sky, or null while it is over ground that isn't loaded. */
+    public MeteorEntity body() { return body; }
+
+    /** How much of the rock is left (0 to 1). */
+    public float mass() { return maxHealth <= 0 ? 0 : Math.max(0, Math.min(1, health / maxHealth)); }
 
     /** How much of its fall it has come. */
     public float fallen() { return elapsed / (float) fall; }
@@ -79,10 +116,17 @@ public final class Meteor {
     /** Where it is in the sky now ({@link MeteorGeometry#position}, as drawn). */
     public Vec3 sky() { return MeteorGeometry.position(start, land, fallen()); }
 
-    /** How far through cracking it is (a falling star cracks four times as fast). */
-    public float cracked() { return Math.min(1, crack / (float) (great ? MeteorGeometry.SHATTER_TICKS : MeteorGeometry.SHATTER_TICKS / 4)); }
+    /** How high it is over where it lands. */
+    public double height() { return sky().y - land.y; }
 
-    public float braced() { return Math.min(1, brace / (float) MeteorGeometry.BRACE_TICKS); }
+    /** Whoever took the most off it (still here), or null: who a village thanks. */
+    public ServerPlayer credit() {
+        ServerPlayer best = null;
+        float most = 0;
+        for (Map.Entry<ServerPlayer, Float> e : struckBy.entrySet())
+            if (!e.getKey().isRemoved() && e.getValue() > most) { best = e.getKey(); most = e.getValue(); }
+        return best;
+    }
 
     /** Members of its village not seen dying. */
     public int alive() {

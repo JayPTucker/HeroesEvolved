@@ -63,6 +63,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns
 
+- **Grip holds a meteor too** (December 2026). `GripAction` asks `meteor/MeteorGrips` first (`canUse`, `activate` flings
+  a held one, `deactivate` lets go): the held meteor is a `ServerPlayer` to meteor map, paid with `StaminaDrain` at the
+  Grip's table drain times `MeteorGeometry.gripCost`, drawn by `MeteorAnswerArt` with `KineticArt.hand` and
+  `KineticArt.stroke`. Anything else in the sky Grip should take belongs there, not in `TelekinesisService`
+  ([village-events.md](../village-events.md), Starfall).
 - **A blow that lands when the drawing reaches it.** A cone used to hit everything at once while its palm was still
   flying. Each target now gets a countdown from `KineticGeometry.shoveArrival(distance, reach)`, the same function whose
   inverse (`shoveTravel`) places the drawn palm, ticked by the service (so tests drive it with `TelekinesisService.tick`).

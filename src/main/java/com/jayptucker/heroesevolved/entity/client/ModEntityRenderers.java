@@ -27,6 +27,8 @@ public final class ModEntityRenderers {
         // Drawn as set-piece geometry by the Wither's aura (WitherArt), which knows its state.
         event.registerEntityRenderer(ModEntities.HUNGER_HEART.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAL_KNOT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // A meteor's body: drawn as set-piece geometry by MeteorArt, which knows its path and its cracks.
+        event.registerEntityRenderer(ModEntities.METEOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SYLAR.get(), SylarRenderer::new);
         event.registerEntityRenderer(ModEntities.COMPANY_AGENT.get(), CompanyAgentRenderer::new);
         event.registerEntityRenderer(ModEntities.SHAPE_DECOY.get(), ShapeDecoyRenderer::new);

@@ -138,28 +138,77 @@ share; art in `client/effects/setpiece/OverloadArt`). Built November 2026. What 
 ## Reusable patterns from Starfall (the Helixite meteor shower)
 
 The night before every Eclipse, meteors fall (`meteor/`: `Starfall` schedules the night and the falling stars near
-players, `Meteors` runs every meteor and its answers, `MeteorGeometry` holds every number the drawing shares; art in
-`client/effects/setpiece/MeteorArt`). Built November 2026. What the player sees: [meteor-shower.md](../meteor-shower.md).
+players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity` is its body in the sky,
+`MeteorGeometry` holds every number the drawing shares; art in `client/effects/setpiece/MeteorArt`). Built November
+2026; rebuilt December 2026 as rocks powers strike. What the player sees: [meteor-shower.md](../meteor-shower.md).
 
 - **One path, read by both sides.** A meteor's place in the sky is `MeteorGeometry.position(start, land, fallen)`: the
-  server's "looking at it" test and the client's drawn rock use it, and its warning ring fills by the same `fallen`. The
-  client runs `fallen` forward itself between packets (`ClientMeteors`), so a five-tick sync is smooth.
-- **Answers by gesture, not by key.** Crouching while looking at it (within `LOOK_DEGREES`) is the one input; what it
-  does depends on the power (`FightingStyles.hasPower`, the one question): push, hold, crack, brace. A new power's answer
-  is one branch in `Meteors.answers`. Fake players can't tick a pose, so read `isShiftKeyDown`, not `isCrouching`.
-- **Tell players the gesture; they won't guess it** (Trello, November 2026: nobody knew how to stop a meteor, and the
-  fall felt slow).
-  - `Meteors.help(player)` is the one question of which answer a player's power gives. `answers` and the lesson
-    (`Meteors.teach`) both ask it.
-  - `teach` runs the first time a great meteor's bar reaches a player (`Meteor.taught`). It sends one chat line on how
-    their own power answers, with the numbers from `MeteorGeometry`, then one on what anyone can do (carry villagers).
-  - The fall was cut to 80 s (`GREAT_FALL`, the `meteors.greatTicks` default) and a falling star's to 20 s. Every
-    answer was sped up to match (push ×1.5, crack and brace ×0.7), so a meteor stays as beatable as before.
-  - An existing server's config keeps its old `greatTicks` until it is edited.
-  - Test: `aGreatMeteorTellsEachPlayerWhatTheyCanDo`.
+  server's body and the client's drawn rock use it, and its warning ring fills by the same `fallen`. The client runs
+  `fallen` forward itself between packets (`ClientMeteors`), so a five-tick sync is smooth.
+- **A path with time in reach.** The first path (`start.lerp(land, u²)`) left a great meteor within 48 blocks of the
+  ground for six seconds of its eighty: nothing could fight it. The path has two legs now: a long approach that slows
+  into an entry point `ENTRY` of the way back from the ring, then a final descent that takes `1 - SPLIT` of the fall and
+  speeds into the ground (about twenty seconds in a power's reach). A piece breaking off low (`DIRECT`) falls straight
+  down instead, or it would hover.
+- **Crouch-and-stare was no fun** (Trello, December 2026: "flight can stop them by staring at them and holding a key").
+  It was replaced by a body that takes blows, so every power's own moves answer it and nothing new needs teaching:
+  - **The runner keeps the health; the body only takes blows.** `Meteor` holds health, path and who struck it;
+    `MeteorEntity` (a no-AI `Mob`, `noSave`, `noPhysics`, never pushed) is placed on the path every tick and spawned
+    only over entity-ticking ground (`isPositionEntityTicking`), discarded when it leaves it, so a meteor can cross
+    unloaded sky. An orphan body discards itself. Its hitbox is `BODY` times the rock drawn, so a hit that looks like it
+    struck, strikes, and it shrinks with the rock (`MASS`, synced).
+  - **What a blow counts for is one function**, `MeteorEntity.factor`, built on the boss lock table (`BossLocks.hitFactor`
+    for `OUT_OF_REACH`, `BossLocks.plain`): explosions 1, arrows `ARROW`, bullets `BULLET` (`PowerWeapons.isBullet`),
+    plain weapons and ungifted players `PLAIN`, anything no player's 0. `hurt` never calls `super.hurt`, so vanilla's
+    damage events, invulnerability frames and death never run; the Super meter is charged by hand
+    (`SuperMeter.dealt`).
+  - **Aimed powers come free from `BossLocks.Lockable`:** the body is a lock target, so any power whose
+    `OUT_OF_REACH` key is aimed takes `MeteorGeometry.aimed` when used in line with it. Telepathy is turned away in
+    `answered` (the user: support powers get everyone out instead).
+  - **Boss rules apply:** a per-blow cap (`hitCap`) and a per-second cap (`secondCap`, never below the blow's), and a
+    great one's health raised for the party near it as it starts (`BossScaling`). It is in `c:bosses`, so it is never
+    frozen solid, lifted, embedded or finished; it never dies the vanilla way, so it pays no Mastery.
+  - **Every hit answers** (`Piece.METEOR_HIT`: flash on the struck face, a ring on its plane, chips), cracks spread with
+    `1 - mass`, and a great one sheds a falling star at each of `SHED`. Broken over `BURN_UP` a great one burns up;
+    lower, it falls as `SHARDS` stars. Its blast, harm and crater on landing scale with `left(mass)`.
+  - **Held is a question, not a gesture:** `TimeStopService.isStopped(body)`.
+- **Tell players what their power does** (Trello, November 2026: nobody knew how to stop a meteor). `Meteors.how(player)`
+  reads it from the lock table, so the lesson can't disagree with what the body takes; `teach` sends it the first time a
+  great meteor's bar reaches a player (`Meteor.taught`), then what breaks it, then what anyone can do (carry
+  villagers). Test: `aGreatMeteorTellsEachPlayerWhatTheyCanDo`.
+- **The fall** is 80 s for a great one (`GREAT_FALL`, the `meteors.greatTicks` default) and 20 s for a falling star. An
+  existing server's config keeps its old `greatTicks` until it is edited.
 - **A great event reuses the village machinery.** `VillageIncidents.Kind.METEOR` finds and loads a far village, and the
   great meteor holds it (`VillageTickets`), calls on the band (`Trouble.METEOR`), panics it (`village/Shouts`) and tallies
   its dead, as meltdowns and overloads do.
+- **A great meteor lands anywhere** (December 2026, step 5; the user: "random landings", "no home protection").
+  `Starfall.great(server, Target)` rolls a village (`VillageIncidents`), the sea (`Starfall.sea`: water `SEA_DEPTH` deep
+  with water `SEA_WIDE` out on four sides, `Starfall.open`) or the open (`Starfall.wild`), falling back to the open.
+  With no village its `bell` is null: every village-only branch (`teach`, `bar`, `words`, `tally`, `VillageMemory`) asks
+  `m.bell != null`, and the call and the ticket use the landing spot. `Meteors.greatAt` drops one with no village;
+  `Meteors.great(level, near)` still treats `near` as a bell when there is none (the admin's "here" and older tests rely
+  on it). `wild` keeps a village it happens to hit (it passes the bell, landing where it rolled).
+- **Water takes the blow.** `Meteors.wet` (water at or under the landing) is asked once by `Impact` (a field) and on its
+  own by `MeteorArt` (the client's fluid at the set piece's origin), so no payload changed. Wet: no crater, no rubble, no
+  lip, no scar, the meteorite seated on the bed (`floorUnder` down to `SEABED`) and the bed scorched to stone, never
+  magma (its bubbles drag swimmers down). `MOTION_BLOCKING_NO_LEAVES` counts fluids, so a landing in water sits on the
+  surface. The drawing: a lit surface of revolution for the crown and the jet (`MeteorArt.water`: Hydrokinesis's colours,
+  normal blending), streaks for drops, rings and a disc of foam, steam through the dust column's code with a steam tint.
+  What read wrong in the first photographs: grey steam looked like smoke (it is near-white and fainter than dust);
+  dust-thick skirt puffs on the sea looked like floating rocks (wet, they are thin flat sheets that fade in seconds);
+  spheres on the crown's fingers looked like lollipops (they are tapered ribbons curling over into drop streaks); a teal
+  cone with a ball on top looked like a lighthouse beam, and a mouth open at its top showed a dark hole from below (the
+  jet is paled toward foam with `water`'s `pale`, closed in a dome, sheathed in white puffs with `MeteorArt.mist`, and
+  breaks into broad sheets of spray); a camera-facing glow under the surface was cut in two by the water seen from
+  above (the sunken meteorite's light is a flat disc on the surface). Steam and spray use `mist`, never
+  `Shades.smoke`, whose dark sides turn anything white grey. `MeteorSeaPreview` photographs all of it.
+- **Stopping one must pay more than letting it land.** Before step 5 a great meteor broken high paid nothing, while one
+  that landed left seven blocks of meteorite: the game rewarded standing back. Now its heart (`HEART_METEORITE` blocks,
+  `HEART_SHARDS`) falls where it was coming down, and `Meteors.reward` pays everyone in `struckBy` by share
+  (`MeteorGeometry.mastery`, a boss's 120 from a quarter of the rock up) through `MasteryService.awardWorldEvent`; half
+  if it lands. Test: `stoppingOnePaysItsHeartAndMasteryToThoseWhoStruckIt`.
+- **A night's shape is a rate.** `MeteorGeometry.intensity(progress)` (0.4 at dusk, 1.3 at midnight, averaging about 1)
+  divides the mean interval, so the configured `meteorSeconds` stays the night's average; a forced shower uses 1.
 - **Draw far things nearer.** Past 300 blocks a meteor is drawn toward the camera, smaller in proportion (as distress
   flares are), and never smaller than a share of its distance, so it reads as a bright point however far.
 - **A set piece reaches players near its origin or its target** (`SetPiecePayload`, 128 blocks plus its scale). A
@@ -172,8 +221,129 @@ players, `Meteors` runs every meteor and its answers, `MeteorGeometry` holds eve
   alone only lights its neighbours.
 - **Shared scorching.** `hazard/Scorch.column` burns grass to dirt and plants away for anything that isn't a player's
   fire move (an overload's wildfire, a crater's rim).
+- **Heard and felt, timed by each client** (December 2026, the user: heard from far away, the ground shaking like the
+  grocery store's wave, harder nearer). The server sends one `MeteorBoomPayload` the moment a meteor lands, bursts or
+  sheds a piece (`Meteors.boom`, to everyone within `MeteorGeometry.heard`), and `client/MeteorBooms` waits its own
+  distance: the jolt at `feltAfter` (120 blocks a tick), the sound at `heardAfter` (17.15). Sending per player from the
+  server with a delay would mean a scheduler per player and the wrong delay for anyone moving. The approach rumble needs
+  no packet at all: `ClientMeteors` already knows every meteor within 512 blocks and works out `MeteorGeometry.rumble`
+  and `rumbleLoud` each tick, shaking every 8 ticks for 12 (as `WaveApproach` does) and driving one `MeteorRumble`
+  stream. Every number (ranges, delays, falloffs, durations) lives in `MeteorGeometry`, which the tests check.
+  - **A far sound at the loudness you choose, from the right side:** a mono file played with `Attenuation.NONE`,
+    placed 8 blocks from the camera toward the boom. Vanilla's linear attenuation over `16 × volume` blocks gives no
+    control of the curve, and a stereo file is never panned.
+  - **The near and far booms are separate recordings** (`tools/generate-meteor-booms.py`, real bass drums and timpani),
+    not one pitched down; the far one is low-passed near 500 Hz with echoes of the blow.
+  - **Keep the old vanilla explosion quiet.** `playSound` with volume 8 reaches 128 blocks at once, ahead of the
+    delayed boom; the landing's explosion now reaches 48 blocks, where the delay is a tick or two.
+  - **A fixed preview camera (`TempestCamera`) hides the shake in photographs:** check it with numbers
+    (`ClientMeteors.rumble()`, `MeteorBooms.last()`, `lastJolt()`), as `MeteorPreview` does.
+  - **The multiplayer check drops two meteors** (`uitest/MultiplayerMeteorCheck`, between its staging and its power
+    drill): one lands 30 blocks off, one is broken overhead, so the body's synced data, `MeteorPayload` and both kinds
+    of `MeteorBoomPayload` cross a real connection, which single-player never encodes.
+- **A landing is a paced job on the ring's clock** (December 2026, the user: bigger explosions, especially the great
+  one). `meteor/Impact` runs every landing: the crater dug top-down over `digTicks`, rubble thrown, then a ring that
+  runs out to `MeteorGeometry.shock` breaking windows, felling trees and shoving people. The ring's radius is one
+  function, `MeteorGeometry.front(great, left, ticks)` (`shock × left × √(t / shockTicks)`, so it sweeps about the same
+  area each tick), read by the server's band and by `MeteorArt`'s drawn ring, so glass breaks as the light reaches it.
+  Every distance and count is in `MeteorGeometry`'s landing section, which `aLandingRunsOnOneClockBiggerForAGreatOne`
+  checks.
+  - **Hold its ground yourself.** `Meteors.finish` releases the meteor's ticket at the landing, so `Impact` takes its
+    own `VillageTickets` hold sized to the ring and lets it go when the work is done.
+  - **A budget, not a loop.** Columns join a queue as the ring passes them, and each tick works at most 1500 block
+    changes (`BUDGET`); `Impact.slowest()` records the worst tick (6.6 ms for a great landing in a forest hamlet). The
+    sphere's carve shares `NuclearFallout.clear`'s flags: no neighbour updates inside, full updates at the edge and
+    near fluid. Only 14 windows a tick break with a sound (`destroyBlock`); the rest go silently.
+  - **Rubble is real falling blocks** (`FallingBlockEntity.fall`, `dropItem = false` so a landing never litters items),
+    thrown on arcs worked out from vanilla's 0.04 gravity and 0.98 drag to land at a chosen reach. Count only the throws
+    that happened (a block can't start inside the ground).
+  - **What failed felling trees.** Find a tree by looking down its column past everything (a test arena's barrier lid,
+    a roof, an overhang is the heightmap's top) to the first run of 3+ logs standing on `BlockTags.DIRT`, not
+    `PlayerBuilt`, with grown (non-persistent) leaves round its top. A cottage's log corner post on cobble is no tree.
+    A neighbour's fall can take the leaves round a top, so a top inside a felled tree's box (inflated by 2) counts as
+    wild too. The crown search must not skip what the log search already looked at (it once found no crown at all).
+    Last, **sweep loose leaves** (`Impact.loose`): grown leaves next to what fell that touch no log within the box
+    inflated by 4 go too, or crowns cut off by a neighbour's fall, and boughs beyond the crown search's five steps,
+    hang in the air until they decay. A group that touches a log, runs out of reach or is bigger than a crown stays.
+  - **A drawn ring follows the ground under the trees.** The server sends the client only the heightmaps that count
+    leaves (`MOTION_BLOCKING`, `WORLD_SURFACE`), so `MeteorArt.ground` starts from `MOTION_BLOCKING` and looks down past
+    leaves, logs and the air under a crown itself. Laid on the heightmap, the ring and the dust climbed every crown they
+    passed.
+  - **Dust that reads as dust:** wide, flat and see-through. Round, thick puffs in a row along the ring read as a ring
+    of boulders.
+  - **Photographed in a deep world.** `uitest/MeteorImpactPreview` (`tools/meteor-impact-preview.init.gradle`) builds
+    its own flat world 64 deep (`FlatLevelGeneratorSettings.getDefault(...).withBiomeAndLayers(...)` with
+    `WorldDimensions.replaceOverworldGenerator`): a great crater goes 9 deep, through the default superflat's floor.
+    It plants a forest from `TreeFeatures` (`OAK`, `BIRCH`, `FANCY_OAK`, placed through the configured feature
+    registry), builds glass-windowed cottages, a greenhouse astride the ring's edge and one cottage past it, then
+    checks windows, standing trunks, hanging leaves (grown leaves at distance 7), the crater's size and the slowest
+    tick, and shoots 15 photographs.
+- **Powers answer it their own way** (December 2026, the user: a fire user using their ultimate on it, a telekinetic
+  holding it back or steering it). Every answer is a branch on something that already existed, and every number is in
+  `MeteorGeometry`'s answers section (`theAnswersRunOnNumbersBothSidesRead` checks them):
+  - **The fall runs on a pace, not a clock.** `Meteor.pace` (1 its own speed, 0 held) is set every tick from the hold
+    questions (`TimeStopService.isStopped(body)`, a Super playing on it (`strikes`), `MeteorGrips.pace`), and
+    `progress` carries the fraction into `elapsed`. `MeteorPayload` carries the pace and `ClientMeteors` runs
+    `elapsed += pace`, so a slowed one is drawn where it is.
+  - **The far hand is a held thing** (`MeteorGrips`): a map of `ServerPlayer` to meteor, ticked from the meteor's own
+    tick, paid with `StaminaDrain` (the Grip's table drain times `gripCost`, never `tryConsume`), dropped by `holds()`
+    (out of reach, can't act, power lost). `TelekinesisAbility.GripAction` asks `MeteorGrips` first in `canUse`,
+    `activate` (fling if holding) and `deactivate` (Shift lets go). Steering moves `land` toward the aim a step a tick,
+    clamped to `steerMost` from `aimed` (where it was first going), and looks the ground up again only when the spot
+    crosses a block. A great one steered 16+ blocks takes a ticket on its new spot (`landKey`), as a falling star
+    always does.
+  - **Marks on the rock are times, not flags:** `ringingUntil` and `hotUntil` (start them at -1000), set by
+    `Meteors.answer` after a power's blow (`struck(..., power)`, which `MeteorEntity.hurt` passes as
+    `BossLocks.gifted(by) && !BossLocks.plain(source)`); ringing multiplies the blow and both caps by `CRACKED`; cold on
+    a hot rock calls `quench` (a `whole` blow of `thermal(max)`, half credited to the heater). They go to the client as
+    bits in `MeteorPayload.marks`, drawn by `MeteorAnswerArt.live`.
+  - **Bracing asks the lock table's clock:** `Meteors.bracer` is the nearest Quake user inside the ring who can act and
+    `BossLocks.usedWithin(p, BRACE_TICKS)`; `Impact` takes `braced` and scales harm, shove, fire and crater. It is
+    decided in the meteor's last `BRACE_LEAD` (14) ticks and kept in `Meteor.bracedBy`, because the brace's plates take
+    that long to lock: sent at the landing, they were laid under the impact's flash and dust and never seen.
+  - **Shields cover the village through the nuclear shield's question.** `NuclearShields.cover(target, center, damage,
+    reach)` braces a shield-maker who can brace and covers villagers and allies near one (`coverer`); `Impact.strike`
+    calls it for every body in the blast and skips the push and fire for anyone `shielded`. Copy it for any blast a
+    shield should answer.
+  - **A Super's meteor version is a `Ultimates.Run`** (`MeteorStrike`), made by `MeteorStrikes.make` before
+    `Ultimates.cast` picks a foe, from a table of the fourteen Offense mechanics (`MeteorStrikes.Style`: look, wind and
+    strike poses, name). The rock hangs still from cast to blow (`strikes++`, let go three ticks after), and the blow
+    lands at `MeteorGeometry.strike(approach, distance)`'s tick, the same timeline `MeteorStrikeArt` draws, so the kick
+    meets the rock on screen. `Look`'s ordinal rides in the set piece's seed: append only.
+  - **Photographed from the side with the caster in frame:** `uitest/MeteorAnswersPreview`
+    (`tools/meteor-answers-preview.init.gradle`) holds, steers, rings, heats and quenches one great meteor, plays Rising
+    Sun, Wrecking Hand and Ten Past Ten on it and Glacier Fall on a falling star (shots timed from
+    `MeteorGeometry.strike`), braces a landing and covers two villagers, checking each scene's numbers. Its first run
+    failed half its checks because `replaceWithAbility` started each power's awakening (no `canAct`, and Space-Time's
+    carried the player to Odessa): grant as `TrailerPreview.grant` does, intro already seen. Stage each Super on a
+    fresh rock, or the marks still on it (five-tone rings) cover the shot.
+  - **A mark on the rock changes the rock, not just its light.** White-hot first drew an ember glow over the meteor's
+    teal and white halo, and in daylight it read as a black rock in white light. Now `MeteorArt` swaps the trail and
+    halo to fire tones and the crust to molten orange while `hot`; a look that is only an added glow washes out.
+  - **A flat shape must face whoever has to read it.** The grip's far hand first pointed its fingers along the tether,
+    so its palm lay in the holder's line of sight: edge-on and half inside the rock, it never showed, even with the halo
+    dimmed. `MeteorAnswerArt.grips` now catches the rock like a ball, palm to the rock and fingers up and over it, the
+    wrist outside the rock's box, so the holder sees the back of a whole hand. Check a `KineticArt.hand` (or any
+    ribbon or plate) from the viewer who needs it before blaming its colour.
 - **Testing.** The `rewind_empty` arena's stone floor is at `absolutePos` y 1 with air under it: stand things at y 2. A
-  test can stage a meteor anywhere in its fall (`Meteors.hurry`, `fallen`) and set its `crack` to the edge of breaking.
+  test can stage a meteor anywhere in its fall (`Meteors.hurry`, `fallen`), set its `health`, and strike it through
+  `Meteors.struck` or its body's `hurt`.
+  - **The arena has a barrier roof about five blocks up.** An aimed answer's sight line (`BossLocks.seen`) stops at it:
+    stage the meteor higher (`fallen` 0.8) and stand the player level with it over the roof.
+  - **Still World ends a field whose owner is not in the player list on the next server tick**, and a game test's player
+    isn't: start it, call `Meteors.tick(m)` in the same tick, and stop it.
+  - **Pigs wander out of a 4-block blast:** give test animals `setNoAi(true)`.
+  - **A body over far ground is slow to appear in the full suite.** A great meteor staged at `fallen` 0.8 is over
+    chunks far from the plot; `withBody` holds them, but in the busy full suite they took more than 30 ticks to tick
+    creatures (the Telekinesis grip test passed alone and failed there). `MeteorGameTests.AWAIT_BODY` waits 80, and
+    every test that waits for a body has 60 ticks more timeout than it needs.
+  - **A listener far away:** add the player near the test, then `setPos` it out to 1,000 blocks. A fake player isn't
+    ticked, so the level never loads chunks round it (`aStrikeIsHeardFarAwayAndFeltHarderNearer`).
+  - **`anAimedPowerBreaksAPieceOff` can fail once** with "It has a body in the sky over loaded ground" when its ground
+    isn't entity-ticking yet (a chunk-readiness race, December 2026): re-run before blaming a change.
+  - **A landing test needs ground and room:** `itsRingBreaksWindowsFellsTreesAndThrowsRubble` fills `cryo_rework_arena`
+    three deep with stone (its floor is one layer) and lands in its middle, so the ring's trees, glass and watcher fit
+    inside its 32 by 80 blocks; its barrier lid is why tree finding looks down past everything.
   Measure a star's landing across the ground only: it lands on the tallest thing in its column, which in the suite can be
   a neighbouring test's arena, so a 3D distance can miss stars on the ring and leave them falling after cleanup.
 
@@ -362,8 +532,8 @@ Every world event was checked for collisions, multiplayer scaling and sleep in N
 - **Fights scale with who is in them.** Hostile gifted mobs gain `GiftedMob.PARTY_EACH` of their health per extra
   fighter within 32 blocks, up to `PARTY_MOST`, as a transient modifier that keeps the health share and only rises
   mid-fight (`GiftedMob.party`). A convoy calls backup per extra fighter (`Convoy.backup`); a raid adds a guard per extra
-  player at home. Co-operative events (calming an overload, pushing a meteor) are meant to be easier with friends and
-  already add helpers up.
+  player at home. Co-operative events (calming an overload, breaking a meteor) are meant to be easier with friends: a
+  great meteor's health rises with the party, but more hands still break it faster.
 - **Sleep must not skip an event.** A night event either blocks sleep (`Starfall.sleep`, `CompanyOps.sleep` while a raid
   is on) or happens when the player lies down (`CompanyOps.sleep` starts a due raid), through `CanPlayerSleepEvent`
   with `OTHER_PROBLEM` and an action-bar reason, as vanilla's bed refusals read. Only act when `getProblem()` is null

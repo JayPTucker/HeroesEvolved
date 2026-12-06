@@ -2,6 +2,8 @@ package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
+import com.jayptucker.heroesevolved.client.sound.MeteorRumble;
+import com.jayptucker.heroesevolved.network.ClientCameraShakeState;
 import com.jayptucker.heroesevolved.network.MeteorPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -20,6 +22,8 @@ import java.util.Map;
 /**
  * Meteors as this client knows them ({@link MeteorPayload}, every five ticks), run forward between packets on the
  * shared path ({@link MeteorGeometry#position}), and whether stars are falling tonight. Drawn by {@code MeteorArt}.
+ * As one nears the ground here, the ground rumbles and shakes ({@link MeteorGeometry#rumble}, {@link MeteorRumble}),
+ * harder the nearer this player is to where it will land and the closer it comes.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ClientMeteors {
@@ -29,25 +33,40 @@ public final class ClientMeteors {
     public static final class View {
         public final int id;
         public boolean great, held;
+        /** How fast it falls now (1 its own pace, 0 held); white-hot from a firebender, ringing from a sonic blow. */
+        public float pace = 1;
+        public boolean hot, ringing;
+        /** The telekinetics gripping it (entity ids). */
+        public java.util.List<Integer> grips = java.util.List.of();
         public Vec3 start = Vec3.ZERO, land = Vec3.ZERO;
         Vec3 goal = Vec3.ZERO;
-        public float elapsed, cracked, braced;
+        public float elapsed;
+        /** How much of its rock is left (0 to 1), eased toward the server's so a blow's loss shows as a shrink, not a jump. */
+        public float mass = 1, massGoal = 1;
+        /** Its body's entity id, or -1. */
+        public int entity = -1;
         public int fall = 1;
-        public int[] helpers = new int[0], kinds = new int[0];
         long heard;
         View(int id) { this.id = id; }
 
         /** How far down it is between ticks. */
-        public float fallen(float partial) { return Mth.clamp((elapsed + (held ? 0 : partial)) / fall, 0, 1); }
+        public float fallen(float partial) { return Mth.clamp((elapsed + pace * partial) / fall, 0, 1); }
         /** Where it is in the sky between ticks. */
         public Vec3 sky(float partial) { return MeteorGeometry.position(start, land, fallen(partial)); }
         /** Where it was {@code back} of its fall ago (for its trail). */
         public Vec3 behind(float partial, float back) { return MeteorGeometry.position(start, land, Math.max(0, fallen(partial) - back)); }
-        public float rock() { return MeteorGeometry.rock(great); }
-        public float blast() { return MeteorGeometry.blast(great); }
+        /** The rock's radius now, smaller for what has broken off it. */
+        public float rock() { return MeteorGeometry.rock(great, mass); }
+        /** How much of it is cracked through (0 whole, 1 about to break). */
+        public float cracked() { return 1 - mass; }
+        /** The ring it lands in: its blast, smaller for the rock it has lost. */
+        public float blast() { return MeteorGeometry.blast(great) * MeteorGeometry.left(mass); }
     }
 
     private static final Map<Integer, View> VIEWS = new HashMap<>();
+    /** The ground shakes again this often while a meteor rumbles, each shake lasting a little past the next. */
+    static final int SHAKE_EVERY = 8, SHAKE_TICKS = 12;
+    private static float rumble, rumbleLoud;
     private static ClientLevel world;
     private static boolean starfall;
     private static long starfallSince;
@@ -55,6 +74,10 @@ public final class ClientMeteors {
     private ClientMeteors() {}
 
     public static Collection<View> views() { return VIEWS.values(); }
+
+    /** How hard the ground rumbles here now, and how loud (previews). */
+    public static float rumble() { return rumble; }
+    public static float rumbleLoud() { return rumbleLoud; }
 
     public static boolean any() { return !VIEWS.isEmpty() || starfall; }
 
@@ -88,25 +111,47 @@ public final class ClientMeteors {
         v.fall = Math.max(1, p.fall());
         if (Math.abs(v.elapsed - p.elapsed()) > 3) v.elapsed = p.elapsed();
         v.held = p.held();
-        v.cracked = Mth.clamp(p.cracked(), 0, 1);
-        v.braced = Mth.clamp(p.braced(), 0, 1);
-        v.helpers = p.helpers();
-        v.kinds = p.kinds();
+        v.pace = Mth.clamp(p.pace(), 0, 1);
+        v.hot = p.hot();
+        v.ringing = p.ringing();
+        v.grips = p.grips();
+        v.massGoal = Mth.clamp(p.mass(), 0, 1);
+        if (v.heard == 0) v.mass = v.massGoal;
+        v.entity = p.entity();
         v.heard = level.getGameTime();
     }
 
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { VIEWS.clear(); world = null; starfall = false; }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        VIEWS.clear(); world = null; starfall = false;
+        rumble = rumbleLoud = 0;
+        MeteorRumble.stop(0);
+    }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (world != mc.level) { VIEWS.clear(); world = mc.level; }
-        if (world == null || mc.isPaused()) return;
+        if (world == null) { rumble = rumbleLoud = 0; MeteorRumble.stop(0); return; }
+        if (mc.isPaused()) return;
         long now = world.getGameTime();
         VIEWS.values().removeIf(v -> now - v.heard > STALE || v.elapsed > v.fall + 20);
+        float shake = 0, loud = 0, nearness = 0;
         for (View v : VIEWS.values()) {
-            if (!v.held) v.elapsed++;
+            v.elapsed += v.pace;
             v.land = v.land.lerp(v.goal, 0.3);
+            v.mass += (v.massGoal - v.mass) * 0.35F;
+            if (mc.player == null) continue;
+            int left = Math.max(0, Math.round(v.fall - v.elapsed));
+            double d = mc.player.position().distanceTo(v.land);
+            float rock = MeteorGeometry.left(v.mass);
+            shake = Math.max(shake, MeteorGeometry.rumble(v.great, rock, left, d));
+            float l = MeteorGeometry.rumbleLoud(v.great, rock, left, d);
+            if (l > loud) { loud = l; nearness = MeteorGeometry.closeness(v.great, left); }
         }
+        rumble = shake;
+        rumbleLoud = loud;
+        // Like the Last Day's wave coming (WaveApproach): a shake every few ticks, each building on the last.
+        if (shake > 0.005F && now % SHAKE_EVERY == 0) ClientCameraShakeState.start(shake, SHAKE_TICKS);
+        MeteorRumble.update(loud, nearness, now);
     }
 }
