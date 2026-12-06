@@ -51,7 +51,7 @@ answer anyone has: they do half to a heart and 60% to its body, while a power's 
 included) do it all, and a power whose answer is its blows does two and a half times as much (or nearly twice) to the
 lock. Some powers answer a lock outright instead: **look straight at it and use your power** (any move of 8 stamina or
 more) and a strong answer takes two fifths of it at once (a weaker one a quarter). A turning diamond of light shows,
-only to you, every lock your power answers: brighter for your best answers. The Guide's **The Hungry Cage** topic lists
+only to you, every lock your power answers: brighter for your best answers. *Activating Evolution*'s **The Hungry Cage** chapter lists
 what your power does in each phase.
 
 | Phase | Its locks |
@@ -246,7 +246,7 @@ their recordings or melodies is in the mod.
 
 ## Guide and admin
 
-The in-game Guide's **The Hungry Cage** topic covers the breach, reading its body, its locks (the ward and its hearts,
+The in-game guide, *Activating Evolution*, covers in its **The Hungry Cage** chapter the breach, reading its body, its locks (the ward and its hearts,
 returned skulls, the mending brood, the Hunger Mark, the feeding hearts, the open star and the discharge's answers), its
 windows, the death blast and the way out, and ends with what the reader's own power does to it in each phase. Entering
 the Ossuary, the ward shattering and each phase change say one line in chat. Operators can select **Wither: Containment

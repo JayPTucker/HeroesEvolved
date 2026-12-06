@@ -176,9 +176,18 @@ public final class SuperMeter {
     public static void dealt(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide || !(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        dealt(player, target, event.getNewDamage());
+    }
+
+    /**
+     * {@code player} took {@code amount} off {@code target}: charge for it, at most once over the target's whole health.
+     * Targets that keep their own health and never pass a blow to vanilla (a meteor, {@code meteor/Meteors.struck}) call
+     * this themselves.
+     */
+    public static void dealt(ServerPlayer player, LivingEntity target, float amount) {
         if (!foe(player, target) || role(player).isEmpty()) return;
         float paid = target.getPersistentData().getFloat(PAID);
-        float fresh = Math.max(0, Math.min(Math.min(event.getNewDamage(), BLOW_CAP), target.getMaxHealth() - paid));
+        float fresh = Math.max(0, Math.min(Math.min(amount, BLOW_CAP), target.getMaxHealth() - paid));
         if (fresh <= 0) return;
         target.getPersistentData().putFloat(PAID, paid + fresh);
         add(player, fresh * ("offense".equals(role(player)) ? DEALT_OFFENSE : DEALT));

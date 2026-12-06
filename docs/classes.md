@@ -1,6 +1,6 @@
 # Classes: Offense, Defense and Support
 
-Every power can be played three ways. On the **Build** page of the hero menu (press **P**, or click **Skills** in your inventory, then **BUILD**) the square eclipse on the left has a lit corner for each class: **Offense** top right, **Defense** bottom right, **Support** bottom left. Click one to read it, then **CHOOSE**:
+Every power can be played three ways. On the **Build** page of the hero menu (press **P**, or click **Skills** in your inventory, then **BUILD**) the top of the page shows your class: the small square eclipse whose rim is your Super meter, and a button for each class, **Offense**, **Defense** and **Support**, with the name of the Super each gives. Click one to read it in the card on the right, then **CHOOSE**:
 
 | Class | Perk (always on) | Its Super meter fills when you... |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ What each kind does:
 | **Defense** | Opens with a short hero shot, then lasts 10 to 15 seconds while you fight on: a shell, a stance or a trick that turns aside shots and blows, or keeps you alive. |
 | **Support** | Opens with a short hero shot, then lasts up to 15 seconds for everyone near you: healing, shelter, speed or strength. |
 
-An Offense Super needs a foe in front of you, in sight; with nobody there, it is refused and your meter stays full. Nothing else can be cast while a Super plays. Dying, logging out, changing dimension or having your power dampened ends it at once: a held foe is let go and gets its mind back, and you are never left inside a wall.
+An Offense Super needs a foe in front of you, in sight; with nobody there, it is refused and your meter stays full. **A meteor in your sights** within 64 blocks counts too, and comes first: fourteen powers' Offense Supers have a version made for one (Rising Sun jets up over it and axe-kicks it, Glacier Fall drives a lance of ice into it), which holds the rock still while it plays and takes 35% of a great meteor at Rank I, or breaks a falling star ([Starfall](meteor-shower.md#supers-on-a-meteor)). Nothing else can be cast while a Super plays. Dying, logging out, changing dimension or having your power dampened ends it at once: a held foe is let go and gets its mind back, and you are never left inside a wall.
 
 You can turn the cinematic camera off under **Settings** in the hero menu (**Ultimate camera: Your own eyes**); the scene still plays, seen from your own eyes. The same setting covers Superspeed's awakening, which is filmed the way its Rescue Run is ([power-intros.md](power-intros.md#rescues)).
 

@@ -166,6 +166,16 @@ public final class MasteryService {
         awardMastery(player, amount);
     }
 
+    /**
+     * Taking on a world event with your power: striking a meteor in the sky ({@code meteor/Meteors}), paid by your share
+     * of it. Meteors come once a starfall night, so there is nothing to farm.
+     */
+    public static void awardWorldEvent(ServerPlayer player, long amount) {
+        if (amount <= 0 || !hasAwakenedPower(player)) return;
+        markActivity(player, player.serverLevel().getGameTime());
+        awardMastery(player, amount);
+    }
+
     /** Bounded practice: energy genuinely spent on a power, sharing the hit allowance. */
     public static void awardEnergySpent(ServerPlayer player, int energySpent) {
         // Test-mode unlimited energy spends nothing, so it earns nothing.

@@ -1366,5 +1366,22 @@
         "stream": true
       }
     ]
+  },
+  "meteor_boom_near": {
+    "subtitle": "subtitles.heroesevolved.meteor_boom_near",
+    "sounds": [
+      {
+        "name": "heroesevolved:meteor/boom_near"
+      }
+    ]
+  },
+  "meteor_boom_far": {
+    "subtitle": "subtitles.heroesevolved.meteor_boom_far",
+    "sounds": [
+      {
+        "name": "heroesevolved:meteor/boom_far",
+        "stream": true
+      }
+    ]
   }
 }

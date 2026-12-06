@@ -20,7 +20,14 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
     /** Mixin class (simple name) -> mod ids that replace its target. */
     private static final Map<String, List<String>> REPLACED_BY = Map.of(
             // Sodium's section graph (and Embeddium's, its port) already searches outward from the camera.
-            "CameraSectionsMixin", List.of("sodium", "embeddium"));
+            "CameraSectionsMixin", List.of("sodium", "embeddium"),
+            // Sodium and Embeddium build clouds their own way, without vanilla's texture coordinates, so our clouds
+            // shader (holes in the clouds, client/sky/VanillaCloudHoles) would draw them wrong: leave vanilla's.
+            "CloudShaderMixin", List.of("sodium", "embeddium"));
+    /** Mixin class (simple name) -> the mod whose classes it targets: applied only when that mod is installed. */
+    private static final Map<String, String> NEEDS = Map.of(
+            "SimpleCloudsShaderMixin", "simpleclouds",
+            "SimpleCloudsMeshMixin", "simpleclouds");
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -34,6 +41,8 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        String needs = NEEDS.get(simple);
+        if (needs != null && !loaded(needs)) return false;
         List<String> replacers = REPLACED_BY.get(simple);
         if (replacers == null) return true;
         for (String mod : replacers) {

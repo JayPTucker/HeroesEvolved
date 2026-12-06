@@ -328,6 +328,14 @@ and 08). What the player hears is in [sylar.md](../sylar.md#music).
 - **Don't pitch a one-shot down to make it far away.** The pods played the city's blast at pitch 0.62, which smeared
   the synthesized noise into mud. A distant version gets its own file at pitch 1 (`intro/pod_blast`, from real
   gran cassa and timpani in `tools/generate-pod-blast.py`, encoded by ffmpeg when soundfile is missing).
+- **A sound heard far off, late and from its side** (the meteors' booms, December 2026, `client/MeteorBooms`): send the
+  event at once and let each client wait its own distance at the speed of sound (17.15 blocks a tick), then play a
+  **mono** file with `Attenuation.NONE` placed 8 blocks from the camera toward the source, at a volume from a falloff
+  you write (`MeteorGeometry.loud`). Near and far are separate recordings (`meteor/boom_near`, `meteor/boom_far`, made
+  by `tools/generate-meteor-booms.py` from VSCO bass drums and timpani; soundfile writes the Vorbis, no ffmpeg needed).
+- **A held rumble whose strength follows the game:** one `SynthSound` stream rendering a steady texture
+  (`client/sound/MeteorRumble`), its loudness set as the channel's volume every tick, and anything slow (how near the
+  landing is) read from a volatile and eased per sample, since the stream renders seconds ahead.
 
 ## Reusable patterns from the power sounds
 

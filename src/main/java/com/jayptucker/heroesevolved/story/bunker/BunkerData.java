@@ -37,6 +37,10 @@ public final class BunkerData extends SavedData {
     public final java.util.Set<UUID> counted = new java.util.HashSet<>();
     /** Radios put in the Records supply chest so far ({@link BunkerRadios}). */
     public int radios;
+    /** Copies of Activating Evolution put in the Records supply chest so far ({@link EvolutionBooks}). */
+    public int books;
+    /** Claire's own copy has been left beside Pod 14 ({@link EvolutionBooks#claire}), once per bunker. */
+    public boolean claireBook;
     /**
      * The hall pod Guynorman was sealed in on the first Last Day that brought him down (-1 if none has): a hundred and
      * three years on it stands open and empty ({@link PodSleepers#present}): he woke first. No new sleeper is ever given it.
@@ -103,6 +107,8 @@ public final class BunkerData extends SavedData {
         for (UUID id : counted) told.add(net.minecraft.nbt.NbtUtils.createUUID(id));
         tag.put("counted", told);
         tag.putInt("radios", radios);
+        tag.putInt("books", books);
+        tag.putBoolean("claireBook", claireBook);
         tag.putInt("guynorman", guynorman);
         return tag;
     }
@@ -123,6 +129,8 @@ public final class BunkerData extends SavedData {
         for (String key : assigned.getAllKeys()) data.pods.put(UUID.fromString(key), assigned.getInt(key));
         for (net.minecraft.nbt.Tag t : tag.getList("counted", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) data.counted.add(net.minecraft.nbt.NbtUtils.loadUUID(t));
         data.radios = tag.getInt("radios");
+        data.books = tag.getInt("books");
+        data.claireBook = tag.getBoolean("claireBook");
         // An older world kept the pod of the Last Day's little girl, cut since: his pod now.
         data.guynorman = tag.contains("guynorman") ? tag.getInt("guynorman") : tag.contains("lily") ? tag.getInt("lily") : -1;
         return data;

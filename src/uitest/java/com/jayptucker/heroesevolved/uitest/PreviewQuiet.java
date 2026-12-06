@@ -17,6 +17,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *
  * <p>And it stages every preview's player in the overworld: a new player is never sent into the Last Day's prologue
  * ({@link #joined}), unless the preview is of the Last Day.</p>
+ *
+ * <p>Every preview window opens maximized (not fullscreen) and starts with F1 on ({@link #frame}), unless the preview
+ * needs its exact size or the HUD.</p>
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class PreviewQuiet {
@@ -195,7 +198,37 @@ public final class PreviewQuiet {
         Runtime.getRuntime().halt(0);
     }
 
+    /**
+     * Previews that keep the window size their init script gives (every other preview opens maximized, never
+     * fullscreen): the trailer films at exactly 1920 by 1080, and the body-motion sheet crops its first-person cells from
+     * an 1100 by 800 window, the shape {@link MotionLint} and {@code tools/first-person-aim.py} assume.
+     */
+    private static final java.util.Set<String> KEEP_SIZE = java.util.Set.of("heroes.preview.trailer", "heroes.preview.motion");
+    /**
+     * Previews that start with the HUD showing. Every other preview starts as if F1 were pressed, so its photographs show
+     * the world rather than the hotbar, and a driver turns {@code hideGui} off for a shot that needs it. These keep it
+     * from the start: the HUD, chat, a title or Jade's tooltip is what they photograph or check, or they hide the HUD
+     * themselves ({@code RenderGuiEvent.Pre}) and shoot first person, where F1 would hide the hand as well.
+     */
+    private static final java.util.Set<String> KEEP_HUD = java.util.Set.of(
+            "heroes.preview.guidance", "heroes.preview.gauges", "heroes.preview.stamina", "heroes.preview.flightroll",
+            "heroes.preview.remoteevents", "heroes.preview.awakening", "heroes.preview.compat", "heroes.preview.clientmods",
+            "heroes.preview.futurewarning", "heroes.preview.telepathy", "heroes.preview.assembly", "heroes.preview.conjure",
+            "heroes.preview.earth", "heroes.preview.firebending", "heroes.preview.hydro", "heroes.preview.motion",
+            "heroes.preview.telekinesis", "heroes.preview.timeskills");
+    private static boolean framed;
+
+    /** Once, as the client first ticks: the window maximized and F1 on, unless the preview is listed above. */
+    private static void frame() {
+        framed = true;
+        var mc = Minecraft.getInstance();
+        if (KEEP_SIZE.stream().noneMatch(Boolean::getBoolean))
+            org.lwjgl.glfw.GLFW.glfwMaximizeWindow(mc.getWindow().getWindow());
+        if (KEEP_HUD.stream().noneMatch(Boolean::getBoolean)) mc.options.hideGui = true;
+    }
+
     @SubscribeEvent public static void tick(ClientTickEvent.Pre e) {
+        if (!framed && previewRun()) frame();
         if (previewing == null)
             previewing = System.getProperties().stringPropertyNames().stream()
                     .anyMatch(key -> key.startsWith("heroes.preview.") && Boolean.getBoolean(key))

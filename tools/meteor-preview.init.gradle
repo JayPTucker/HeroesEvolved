@@ -1,6 +1,7 @@
 // The client photographs Starfall with uitest/MeteorPreview: the night's streaks, a falling star coming down onto its
-// ring, its landing and crater, the ring by day, a great meteor on a village (pushed aside, landing, its crater) and a
-// falling star cracked apart, into build/meteor-preview/screenshots/. Never bundled into the mod JAR.
+// ring, its landing and crater, the ring by day, a great meteor on a village (struck in the sky, shedding a piece, its
+// bar, landing smaller, its crater) and a falling star struck apart, into build/meteor-preview/screenshots/. Never
+// bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {

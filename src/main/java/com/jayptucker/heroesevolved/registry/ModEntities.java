@@ -95,6 +95,15 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.wither.RiftSkull::new, MobCategory.MISC)
                     .sized(.3125F, .3125F).noSave().noSummon().clientTrackingRange(128).updateInterval(1).build(id.toString()));
 
+    /**
+     * A meteor's body in the sky ({@code meteor/Meteors} places it on its path every tick and keeps its health): what blows
+     * strike. Never saved; drawn by the meteor's art. Its size follows the rock that is left.
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.meteor.MeteorEntity>> METEOR =
+            ENTITY_TYPES.register("meteor", id -> EntityType.Builder.<com.jayptucker.heroesevolved.meteor.MeteorEntity>of(
+                    com.jayptucker.heroesevolved.meteor.MeteorEntity::new, MobCategory.MISC)
+                    .sized(2.3F, 2.3F).noSave().noSummon().fireImmune().clientTrackingRange(16).updateInterval(1).build(id.toString()));
+
     /** A Seal Knot at a grounding altar: the Living Seal's ward and its feeding anchors. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.SealKnot>> SEAL_KNOT =
             ENTITY_TYPES.register("seal_knot", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.SealKnot>of(
@@ -152,6 +161,7 @@ public final class ModEntities {
         event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
         event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
+        event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());
         event.put(SYLAR.get(), com.jayptucker.heroesevolved.story.sylar.SylarEntity.createAttributes().build());
         event.put(COMPANY_AGENT.get(), com.jayptucker.heroesevolved.company.CompanyAgentEntity.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());

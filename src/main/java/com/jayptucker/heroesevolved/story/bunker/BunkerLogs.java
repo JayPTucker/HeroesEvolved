@@ -18,6 +18,7 @@ public final class BunkerLogs {
         return book("Stasis Wing: Orientation", "Dr. M. Suresh",
                 "PRIMATECH RESEARCH\nOdessa Site, Sublevel 4\n\nWhen your pod opens, wait for the main lights. Leave the stasis hall by its north door, into the commons.",
                 "Records is through the commons' east door. Use the signal receiver on the north desk: it reports the coordinates of the surface relay.",
+                "The supply chest in Records holds copies of my father's book, Activating Evolution. Take one. Whatever is waking in you, he saw it coming, and he wrote down how to live with it.",
                 "The way up is north of the commons: through the airlock, the vault door and up the stairs. For recovery, the infirmary is through the west door.");
     }
 
@@ -41,6 +42,8 @@ public final class BunkerLogs {
                         + "people like us, and one of us could be the one.",
                 "I don't know if he's right. I don't know if I want him to be. Everyone else is still asleep, and the panel says opening "
                         + "a pod early could kill you, so I didn't. I'm sorry.",
+                "I'm leaving you my copy of Dr. Suresh's book, Activating Evolution. It's the only thing down here "
+                        + "that explained what I am. It's in the chest with this.",
                 "I'm going up to find out what's left. If you're reading this, you're awake. Find me.\n\nClaire");
     }
 

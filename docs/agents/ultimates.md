@@ -46,9 +46,9 @@ grows with the power.
   its perk acts only on and near allies, so a lone test player's damage numbers don't move.
 - **The client:** `SuperMeterPayload` (charge, role, action, rank, running) is sent by `SuperMeter.sync` only when what
   the player would see changes; `network/ClientSuper` eases it. `gui/SuperGauge` draws the HUD gauge after the ability
-  tiles (`AbilitySlotHudOverlay`) and the big eclipse on the Build page (`PowersScreen.renderEclipse`): the title's
-  corona texture around a black square, the rim lit clockwise from the class's corner (Offense top right, Defense
-  bottom right, Support bottom left; the power's emblem keeps the top left), flaring in the role colour when full.
+  tiles (`AbilitySlotHudOverlay`) and the small eclipse in the Build page's class header
+  (`PowersScreen.renderClassHeader`): the title's corona texture around a black square, the rim lit clockwise from the
+  class's corner (Offense top right, Defense bottom right, Support bottom left), flaring in the role colour when full.
 
 ## How one is built
 
@@ -128,6 +128,11 @@ grows with the power.
 
 ## Reusable patterns
 
+- **An Offense Super with another target is another `Run`, chosen before the foe.** A meteor in sight takes the
+  Super's meteor version (`meteor/MeteorStrikes.make`, a `MeteorStrike` run) in `Ultimates.cast`, and `canUse` accepts
+  one with no foe near. Its blow lands on the tick a shared timeline gives (`MeteorGeometry.strike`), which the
+  drawing (`MeteorStrikeArt`) reads too. A new Offense Super needs a row in `MeteorStrikes` or a reason in
+  `theAnswersRunOnNumbersBothSidesRead` why it has none ([village-events.md](village-events.md), Starfall).
 - **The first lap ring read as a thin white line.** Around the World's lap is drawn 58 blocks out; at that distance a
   ribbon needs to be wide and lit along its whole length, and the night tint must be strong enough to make it read.
   Draw far shapes at the size they will be seen at, and photograph them from the Ultimate's own camera.

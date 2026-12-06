@@ -105,6 +105,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HornRimmedGlassesItem> HORN_RIMMED_GLASSES = ITEMS.register("horn_rimmed_glasses",
             () -> new com.jayptucker.heroesevolved.item.HornRimmedGlassesItem(new Item.Properties().stacksTo(1)));
 
+    /** Activating Evolution, Dr. Chandra Suresh's book: the player's Guide (guidance/EvolutionBookItem). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.guidance.EvolutionBookItem> ACTIVATING_EVOLUTION = ITEMS.register("activating_evolution",
+            () -> new com.jayptucker.heroesevolved.guidance.EvolutionBookItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+
     /**
      * The Company's stun gun as Noah Bennet and his guards carry it in a scene (the Last Day's tasing): a prop with its own
      * boxy yellow model, not a working weapon. The usable taser is the TaCZ Company Taser (weapons/PowerWeapons).
@@ -166,6 +170,7 @@ public final class ModItems {
                         output.accept(ModItems.BREACH_SEED.get());
                         output.accept(ModItems.MUSIC_DISC_CONTAINMENT.get());
                         output.accept(MUSIC_DISC_THE_COLLECTION.get());
+                        output.accept(ACTIVATING_EVOLUTION.get());
                         output.accept(HORN_RIMMED_GLASSES.get());
                         output.accept(HIRO_SWORD.get());
                         output.accept(EMP_GRENADE.get());

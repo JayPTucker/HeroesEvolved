@@ -50,6 +50,8 @@ public record SetPiecePayload(int piece, Vec3 origin, Vec3 target, float scale, 
             if ((viewer.position().distanceToSqr(origin) <= range * range || viewer.position().distanceToSqr(target) <= range * range)
                     && !com.jayptucker.heroesevolved.time.TimeVeil.masks(viewer, origin))
                 PacketDistributor.sendToPlayer(viewer, payload);
+        // A shot aimed at the sky, or the Wither's star going off, tears the clouds too.
+        com.jayptucker.heroesevolved.sky.CloudHoles.cue(level, piece, origin, target, scale);
     }
 
     public static void send(ServerLevel level, Piece piece, Vec3 origin, Vec3 target, float scale, Entity bound) {

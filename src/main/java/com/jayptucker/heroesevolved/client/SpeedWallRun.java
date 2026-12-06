@@ -1,10 +1,8 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.network.ClientMomentum;
 import com.jayptucker.heroesevolved.network.SpeedWallRunPayload;
 import com.jayptucker.heroesevolved.speed.SpeedMovement;
-import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.speed.WallRun;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -84,9 +82,6 @@ public final class SpeedWallRun {
         Vec3 into = new Vec3(face.getStepX(), 0, face.getStepZ()), look = p.getLookAngle();
         double flat = Math.sqrt(look.x * look.x + look.z * look.z);
         if (flat > 1.0E-4 && (look.x * into.x + look.z * into.z) / flat < WallRun.HOLD) return;
-        // At Vibrate's Momentum a thin wall is shaken through as before, unless the runner looks up at it.
-        if (ClientMomentum.get() >= SpeedService.VIBRATE_MOMENTUM && p.getXRot() > WallRun.LOOK_UP && WallRun.thin(p.level(), p, into))
-            return;
         begin(p, new WallRun.Climb(face, pace, p.getY()), able);
     }
 

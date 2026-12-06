@@ -561,19 +561,19 @@ public final class HeroesEvolvedConfig {
                 builder.push("meteors");
 
                 meteorShowers = builder
-                        .comment("Starfall: on the night before every Eclipse, meteors fall. Falling stars come down near players, each marked on the ground for thirty seconds, and leave craters with Helixite Meteorite; now and then a great one comes down on a village.")
+                        .comment("Starfall: on the night before every Eclipse, meteors fall. Falling stars come down near players, each marked on the ground for twenty seconds, and leave craters with Helixite Meteorite (or splash down in water); now and then a great one comes down somewhere near a player.")
                         .define("showers", true);
 
                 meteorSeconds = builder
-                        .comment("On a starfall night, about how many seconds apart falling stars come down near each player.")
+                        .comment("On a starfall night, about how many seconds apart falling stars come down near each player, on average: fewer at dusk and dawn, more around midnight.")
                         .defineInRange("meteorSeconds", 60, 10, 3_600);
 
                 meteorGreatChance = builder
-                        .comment("Chance, each starfall night, that a great meteor comes down on a village near a player.")
+                        .comment("Chance, each starfall night, that a great meteor comes down near a player: on a village half the time, in the open three times in ten, into the sea one time in five.")
                         .defineInRange("greatChance", 0.35D, 0.0D, 1.0D);
 
                 meteorGreatTicks = builder
-                        .comment("How long (in ticks) a great meteor takes to fall: the time players have to push it aside, hold it, break it up or clear the village.")
+                        .comment("How long (in ticks) a great meteor takes to fall: the time players have to push it aside, hold it, break it up or clear the area.")
                         .defineInRange("greatTicks", 1600, 200, 12_000);
 
                 builder.pop();

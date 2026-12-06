@@ -2,33 +2,78 @@ package com.jayptucker.heroesevolved.gui.screen;
 
 import com.jayptucker.heroesevolved.client.PlayerGuidance;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
+import com.jayptucker.heroesevolved.network.AbilitySnapshot;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/** Always available, including before awakening. Teaches inputs and signposts discoveries without solving the story. */
-public final class GuideScreen extends HeroScreen {
+/**
+ * <i>Activating Evolution</i>, open in your hands: Dr. Chandra Suresh's book is the player's Guide
+ * ({@code guidance/EvolutionBookItem}). The left page holds the title, the contents and the Key bindings and Tips buttons;
+ * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
+ * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
+ */
+public final class GuideScreen extends Screen {
     private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "trouble"};
-    private int topic, scroll, maximumScroll;
+    private static final String[] NUMERALS = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"};
+    /** The book's colours: an indigo cloth cover with a gilt rule, cream paper, brown-black ink and a red rubric. */
+    private static final int COVER = 0xFF1C2742, COVER_EDGE = 0xFF0C1222, GILT = 0xFFC7A35E, PAPER = 0xFFF2EAD6,
+            PAPER_EDGE = 0xFFD8CAA9, INK = 0xFF2B241E, FADED = 0xFF7A6751, RUBRIC = 0xFF8E2E24, CLAIRE_INK = 0xFF2B4E8E;
+    /** One line of text on a page. */
+    private static final int LINE = 10;
 
-    public GuideScreen(Screen parent) { super(Component.translatable("guide.heroesevolved.title"), parent); }
+    private record Hit(int x, int y, int w, int h, Runnable click) {
+        boolean over(double mx, double my) { return mx >= x && mx < x + w && my >= y && my < y + h; }
+    }
 
+    private final Screen parent;
+    private final boolean claire;
+    private final List<Hit> hits = new ArrayList<>();
+    private int topic, page, pages = 1;
+    /** Where the Tips button was last drawn (x, y, width, height), for previews that click it. */
+    private final int[] tips = new int[4];
+
+    public GuideScreen(Screen parent) { this(parent, false); }
+
+    /** {@code claire}: Claire's own copy, with her lines inside the cover. */
+    public GuideScreen(Screen parent, boolean claire) {
+        super(Component.translatable("guide.heroesevolved.title"));
+        this.parent = parent;
+        this.claire = claire;
+    }
+
+    /** Opens at chapter {@code id}, on its first page. */
     public GuideScreen topic(String id) {
         for (int i = 0; i < TOPICS.length; i++) if (TOPICS[i].equals(id)) topic = i;
-        scroll = 0;
+        page = 0;
         return this;
     }
 
-    @Override protected Tab tab() { return Tab.GUIDE; }
+    /** The middle of the Tips button as last drawn, for a preview to click. */
+    public int[] tipsButton() { return new int[] {tips[0] + tips[2] / 2, tips[1] + tips[3] / 2}; }
+
+    /** Whether this is Claire's copy. */
+    public boolean claires() { return claire; }
+
+    /** The chapter open now and the page it is on (0-based), and how many pages it has. */
+    public int[] at() { return new int[] {topic, page, pages}; }
+
+    /** Turns to the chapter's last page. */
+    public GuideScreen last() { page = Integer.MAX_VALUE; return this; }
 
     public static Component key(KeyMapping mapping) {
         return mapping.isUnbound() ? Component.translatable("guide.heroesevolved.unbound") : mapping.getTranslatedKeyMessage();
@@ -48,72 +93,216 @@ public final class GuideScreen extends HeroScreen {
                 key(mc.options.keyJump), key(mc.options.keySprint), key(ModKeyMappings.MEMORY_WHEEL), key(ModKeyMappings.SUPER));
     }
 
-    @Override protected void renderPage(GuiGraphics g, int mx, int my, float partial) {
-        int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 3;
-        int side = Math.min(125, contentWidth() / 3);
-        int row = Math.min(20, Math.max(14, (bottom - top - 44) / TOPICS.length));
-        for (int i = 0; i < TOPICS.length; i++) {
-            int chosen = i;
-            button(g, x, top + i * row, side, row - 1, Component.translatable("guide.heroesevolved." + TOPICS[i] + ".title"),
-                    true, topic == i, mx, my, () -> { topic = chosen; scroll = 0; });
-        }
-        button(g, x, bottom - 41, side, 19, Component.translatable("guide.heroesevolved.controls_button"), true, false, mx, my,
-                () -> minecraft.setScreen(new KeyBindsScreen(this, minecraft.options)));
-        button(g, x, bottom - 20, side, 19, Component.translatable(PlayerGuidance.enabled()
-                        ? "guide.heroesevolved.tips_on" : "guide.heroesevolved.tips_off"),
-                PlayerGuidance.known(), false, mx, my, PlayerGuidance::toggle);
+    @Override public void onClose() { minecraft.setScreen(parent); }
+    @Override public boolean isPauseScreen() { return false; }
 
-        int px = x + side + 8, pw = contentRight() - px;
-        panel(g, px, top, pw, bottom - top);
-        Component heading = Component.translatable("guide.heroesevolved." + TOPICS[topic] + ".title");
-        fitted(g, heading.getString(), px + 8, top + 7, pw - 16, theme.accent(), true);
-        int areaTop = top + 23, areaBottom = bottom - 15;
-        List<FormattedCharSequence> lines = lines(pw - 20);
-        int visible = Math.max(1, (areaBottom - areaTop) / 11);
-        maximumScroll = Math.max(0, lines.size() - visible);
-        scroll = Mth.clamp(scroll, 0, maximumScroll);
-        g.enableScissor(px, areaTop, px + pw, areaBottom);
-        for (int i = scroll; i < Math.min(lines.size(), scroll + visible); i++)
-            g.drawString(font, lines.get(i), px + 8, areaTop + (i - scroll) * 11, theme.text(), false);
-        g.disableScissor();
-        if (maximumScroll > 0) {
-            int track = areaBottom - areaTop, thumb = Math.max(8, track * visible / lines.size());
-            int y = areaTop + (track - thumb) * scroll / maximumScroll;
-            g.fill(px + pw - 4, areaTop, px + pw - 2, areaBottom, 0x33FFFFFF);
-            g.fill(px + pw - 4, y, px + pw - 2, y + thumb, theme.accent());
-            button(g, px + pw - 39, bottom - 14, 17, 12, Component.literal("↑"), scroll > 0, false, mx, my,
-                    () -> scroll = Math.max(0, scroll - visible));
-            button(g, px + pw - 20, bottom - 14, 17, 12, Component.literal("↓"), scroll < maximumScroll, false, mx, my,
-                    () -> scroll = Math.min(maximumScroll, scroll + visible));
-        }
-        g.drawString(font, Component.translatable("guide.heroesevolved.read_more", scroll + 1, Math.min(lines.size(), scroll + visible), lines.size()),
-                px + 8, bottom - 11, theme.muted(), false);
+    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        g.fillGradient(0, 0, width, height, 0xB0080A10, 0xD0080A10);
     }
+
+    // ------------------------------------------------------------------
+    // The open book
+    // ------------------------------------------------------------------
+
+    @Override public void render(GuiGraphics g, int mx, int my, float partial) {
+        super.render(g, mx, my, partial);
+        hits.clear();
+        int bw = Math.min(width - 16, 520), bh = Math.min(height - 12, 300);
+        int bx = (width - bw) / 2, by = (height - bh) / 2, half = bw / 2;
+        int lx = bx + 7, ly = by + 6, lw = half - 7, ph = bh - 12, rx = bx + half, rw = half - 7;
+
+        // The cover, its gilt rule, and the page block's edge below each page.
+        g.fill(bx, by, bx + bw, by + bh, COVER);
+        g.renderOutline(bx, by, bw, bh, COVER_EDGE);
+        g.renderOutline(bx + 2, by + 2, bw - 4, bh - 4, (GILT & 0x00FFFFFF) | 0x90000000);
+        g.fill(lx + 2, ly + ph, rx - 1, ly + ph + 2, PAPER_EDGE);
+        g.fill(rx + 1, ly + ph, rx + rw - 2, ly + ph + 2, PAPER_EDGE);
+        // The paper, darkening into the spine.
+        g.fill(lx, ly, rx, ly + ph, PAPER);
+        g.fill(rx, ly, rx + rw, ly + ph, PAPER);
+        g.fill(lx, ly, lx + 1, ly + ph, PAPER_EDGE);
+        g.fill(rx + rw - 1, ly, rx + rw, ly + ph, PAPER_EDGE);
+        for (int i = 0; i < 10; i++) {
+            int shade = ((10 - i) * 5) << 24 | 0x3A2810;
+            g.fill(rx - 1 - i, ly, rx - i, ly + ph, shade);
+            g.fill(rx + i, ly, rx + i + 1, ly + ph, shade);
+        }
+        // A ribbon marker hanging out under the spine.
+        g.fill(rx + 9, ly + ph - 2, rx + 13, Math.min(height - 1, by + bh + 5), RUBRIC);
+        g.fill(rx + 10, ly + ph - 2, rx + 11, Math.min(height - 1, by + bh + 5), 0x40FFFFFF);
+
+        renderContents(g, lx, ly, lw, ph, mx, my);
+        renderChapter(g, rx, ly, rw, ph, mx, my);
+    }
+
+    /** The left page: the title, Chandra's name, a helix, Claire's lines in her copy, the contents and two buttons. */
+    private void renderContents(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+        int cx = x + w / 2, top = y + 11;
+        Component title = Component.translatable("guide.heroesevolved.title").withStyle(ChatFormatting.BOLD);
+        centered(g, title, cx, top, w - 20, INK);
+        top += 12;
+        centered(g, Component.translatable("guide.heroesevolved.author").withStyle(ChatFormatting.ITALIC), cx, top, w - 20, FADED);
+        top += 13;
+        helix(g, cx, top + 3, Math.min(96, w - 40));
+        top += 12;
+        if (claire) {
+            for (FormattedCharSequence line : font.split(Component.translatable("guide.heroesevolved.claire_inscription").withStyle(ChatFormatting.ITALIC), w - 30)) {
+                g.drawString(font, line, cx - font.width(line) / 2, top, CLAIRE_INK, false);
+                top += 9;
+            }
+            top += 4;
+        }
+        g.drawString(font, Component.translatable("guide.heroesevolved.contents"), x + 12, top, FADED, false);
+        top += 11;
+        int foot = y + h - 20;
+        int row = Mth.clamp((foot - 4 - top) / TOPICS.length, 9, 13);
+        for (int i = 0; i < TOPICS.length; i++) {
+            int ry = top + i * row, chosen = i;
+            boolean picked = i == topic, over = mx >= x + 8 && mx < x + w - 8 && my >= ry - 1 && my < ry + row - 1;
+            if (picked || over) g.fill(x + 8, ry - 1, x + w - 8, ry + row - 1, picked ? 0x248E2E24 : 0x14000000);
+            int colour = picked ? RUBRIC : INK;
+            String numeral = NUMERALS[i] + ".";
+            g.drawString(font, numeral, x + 30 - font.width(numeral), ry + (row - 8) / 2, picked ? RUBRIC : FADED, false);
+            Component name = Component.translatable("guide.heroesevolved." + TOPICS[i] + ".title");
+            g.drawString(font, font.plainSubstrByWidth(name.getString(), w - 50), x + 34, ry + (row - 8) / 2, colour, false);
+            hits.add(new Hit(x + 8, ry - 1, w - 16, row, () -> { if (topic != chosen) { topic = chosen; page = 0; turned(); } }));
+        }
+        int bw = (w - 28) / 2;
+        button(g, x + 12, foot, bw, 14, Component.translatable("guide.heroesevolved.controls_button"), true, mx, my,
+                () -> minecraft.setScreen(new KeyBindsScreen(this, minecraft.options)));
+        tips[0] = x + 16 + bw; tips[1] = foot; tips[2] = bw; tips[3] = 14;
+        button(g, x + 16 + bw, foot, bw, 14, Component.translatable(PlayerGuidance.enabled()
+                ? "guide.heroesevolved.tips_on" : "guide.heroesevolved.tips_off"), PlayerGuidance.known(), mx, my, PlayerGuidance::toggle);
+    }
+
+    /** The right page: the chapter's heading and Chandra's line on its first page, then the Guide's text, page by page. */
+    private void renderChapter(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+        int tx = x + 13, tw = w - 25, top = y + 10, foot = y + h - 15;
+        String id = TOPICS[topic];
+        Component heading = Component.translatable("guide.heroesevolved." + id + ".title");
+        List<FormattedCharSequence> epigraph = I18n.exists("guide.heroesevolved." + id + ".epigraph")
+                ? font.split(Component.translatable("guide.heroesevolved." + id + ".epigraph").withStyle(ChatFormatting.ITALIC), tw - 8) : List.of();
+        int firstBody = top + 10 + 13 + epigraph.size() * 9 + (epigraph.isEmpty() ? 0 : 3) + 6, laterBody = top + 15;
+        List<FormattedCharSequence> lines = lines(tw);
+        int first = Math.max(1, (foot - 4 - firstBody) / LINE), later = Math.max(1, (foot - 4 - laterBody) / LINE);
+        pages = 1 + Math.max(0, (lines.size() - first + later - 1) / later);
+        page = Mth.clamp(page, 0, pages - 1);
+
+        int ty;
+        if (page == 0) {
+            g.drawString(font, Component.translatable("guide.heroesevolved.chapter", NUMERALS[topic]), tx, top, FADED, false);
+            fittedLeft(g, heading.copy().withStyle(ChatFormatting.BOLD), tx, top + 10, tw, RUBRIC);
+            ty = top + 23;
+            for (FormattedCharSequence line : epigraph) { g.drawString(font, line, tx + 4, ty, FADED, false); ty += 9; }
+            if (!epigraph.isEmpty()) ty += 3;
+            g.fill(tx, ty + 1, tx + tw, ty + 2, PAPER_EDGE);
+            ty = firstBody;
+        } else {
+            String head = heading.getString().toUpperCase(Locale.ROOT);
+            g.drawString(font, font.plainSubstrByWidth(head, tw), tx + (tw - Math.min(tw, font.width(head))) / 2, top, FADED, false);
+            g.fill(tx, top + 11, tx + tw, top + 12, PAPER_EDGE);
+            ty = laterBody;
+        }
+        int from = page == 0 ? 0 : first + (page - 1) * later, count = page == 0 ? first : later;
+        boolean leading = true;
+        for (int i = from; i < Math.min(lines.size(), from + count); i++) {
+            if (leading && lines.get(i) == FormattedCharSequence.EMPTY) continue;
+            leading = false;
+            g.drawString(font, lines.get(i), tx, ty, INK, false);
+            ty += LINE;
+        }
+
+        // Turning: the arrows and the page number at the foot.
+        boolean back = topic > 0 || page > 0, on = topic < TOPICS.length - 1 || page < pages - 1;
+        arrow(g, tx, foot, "‹", back, mx, my, () -> turn(-1));
+        arrow(g, tx + tw - 12, foot, "›", on, mx, my, () -> turn(1));
+        String number = (page + 1) + " / " + pages;
+        g.drawString(font, number, tx + (tw - font.width(number)) / 2, foot + 2, FADED, false);
+    }
+
+    private void button(GuiGraphics g, int x, int y, int w, int h, Component label, boolean enabled, int mx, int my, Runnable click) {
+        boolean over = enabled && mx >= x && mx < x + w && my >= y && my < y + h;
+        g.fill(x, y, x + w, y + h, over ? 0x26000000 : 0x10000000);
+        g.renderOutline(x, y, w, h, enabled ? FADED : PAPER_EDGE);
+        String text = font.plainSubstrByWidth(label.getString(), w - 4);
+        g.drawString(font, text, x + (w - font.width(text)) / 2, y + (h - 8) / 2, enabled ? INK : PAPER_EDGE, false);
+        if (enabled) hits.add(new Hit(x, y, w, h, () -> {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
+            click.run();
+        }));
+    }
+
+    private void arrow(GuiGraphics g, int x, int y, String glyph, boolean enabled, int mx, int my, Runnable click) {
+        boolean over = enabled && mx >= x - 2 && mx < x + 12 && my >= y - 1 && my < y + 11;
+        if (over) g.fill(x - 2, y - 1, x + 12, y + 11, 0x18000000);
+        g.drawString(font, glyph, x + 3, y + 1, !enabled ? PAPER_EDGE : over ? RUBRIC : INK, false);
+        if (enabled) hits.add(new Hit(x - 2, y - 1, 14, 12, click));
+    }
+
+    /** {@code text} centred on {@code cx}, scaled down to fit {@code room} if it must be. */
+    private void centered(GuiGraphics g, Component text, int cx, int y, int room, int colour) {
+        int full = font.width(text);
+        float scale = full <= room ? 1 : Math.max(0.6F, room / (float) full);
+        g.pose().pushPose();
+        g.pose().translate(cx - full * scale / 2, y + (1 - scale) * 4, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, text, 0, 0, colour, false);
+        g.pose().popPose();
+    }
+
+    private void fittedLeft(GuiGraphics g, Component text, int x, int y, int room, int colour) {
+        int full = font.width(text);
+        float scale = full <= room ? 1 : Math.max(0.6F, room / (float) full);
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1 - scale) * 4, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, text, 0, 0, colour, false);
+        g.pose().popPose();
+    }
+
+    /** The book's mark: a double helix lying on its side, the near strand in rubric and the far one in the cover's indigo. */
+    private static void helix(GuiGraphics g, int cx, int cy, int width) {
+        int from = cx - width / 2;
+        for (int i = 0; i <= width; i++) {
+            double phase = i * Math.PI * 2 / 26;
+            int a = (int) Math.round(Math.sin(phase) * 3.5), b = -a;
+            boolean aFront = Math.cos(phase) > 0;
+            if (i % 6 == 3 && Math.abs(a) > 1) g.fill(from + i, cy + Math.min(a, b), from + i + 1, cy + Math.max(a, b) + 1, 0x60A08A6A);
+            int near = aFront ? a : b, far = aFront ? b : a;
+            g.fill(from + i, cy + far, from + i + 1, cy + far + 1, COVER);
+            g.fill(from + i, cy + near, from + i + 1, cy + near + 1, RUBRIC);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The text
+    // ------------------------------------------------------------------
 
     private List<FormattedCharSequence> lines(int room) {
         List<FormattedCharSequence> lines = new ArrayList<>();
         String id = TOPICS[topic];
         for (int i = 1; i <= 6; i++) {
             String key = "guide.heroesevolved." + id + "." + i;
-            if (i > 4 && !net.minecraft.client.resources.language.I18n.exists(key)) break;
+            if (i > 4 && !I18n.exists(key)) break;
             lines.addAll(font.split(text(key), room));
             lines.add(FormattedCharSequence.EMPTY);
         }
+        AbilitySnapshot power = HeroScreen.power();
         boolean wither = id.equals("wither"), seal = id.equals("dragon");
-        if ((wither || seal) && power() != null && power().unlocked()) {
+        if ((wither || seal) && power != null && power.unlocked()) {
             // What this player's own power answers in each phase (combat/BossLocks, the table the fight reads).
             String boss = wither ? "wither" : "seal";
             lines.addAll(font.split(Component.translatable("guide.heroesevolved." + id + ".yours", Component.translatable(
-                    "ability." + power().abilityId().getNamespace() + "." + power().abilityId().getPath())), room));
+                    "ability." + power.abilityId().getNamespace() + "." + power.abilityId().getPath())), room));
             for (int phase = 1; phase <= 3; phase++) {
                 lines.addAll(font.split(Component.translatable(wither ? "wither.heroesevolved.phase_name." + phase : "endgame.heroesevolved.dragon.phase_name." + phase), room));
                 for (var lock : wither ? com.jayptucker.heroesevolved.wither.WitherGeometry.locks(phase) : com.jayptucker.heroesevolved.endgame.SealGeometry.locks(phase)) {
-                    var key = com.jayptucker.heroesevolved.combat.BossLocks.key(power().abilityId(), lock);
+                    var key = com.jayptucker.heroesevolved.combat.BossLocks.key(power.abilityId(), lock);
                     if (key == null) continue;
-                    String name = lock.name().toLowerCase(java.util.Locale.ROOT), role = key.role().name().toLowerCase(java.util.Locale.ROOT);
+                    String name = lock.name().toLowerCase(Locale.ROOT), role = key.role().name().toLowerCase(Locale.ROOT);
                     String how = lock == com.jayptucker.heroesevolved.combat.BossLocks.Lock.CURSE ? "cleanse"
-                            : key.role() == com.jayptucker.heroesevolved.combat.BossLocks.Role.BRING_DOWN ? "bring_down." + key.strength().name().toLowerCase(java.util.Locale.ROOT)
-                            : key.channel().name().toLowerCase(java.util.Locale.ROOT) + "." + key.strength().name().toLowerCase(java.util.Locale.ROOT);
+                            : key.role() == com.jayptucker.heroesevolved.combat.BossLocks.Role.BRING_DOWN ? "bring_down." + key.strength().name().toLowerCase(Locale.ROOT)
+                            : key.channel().name().toLowerCase(Locale.ROOT) + "." + key.strength().name().toLowerCase(Locale.ROOT);
                     lines.addAll(font.split(Component.translatable("guide.heroesevolved." + id + ".key",
                             Component.translatable("lock.heroesevolved." + boss + "." + name), Component.translatable("lock.heroesevolved.role." + role),
                             Component.translatable("lock.heroesevolved.channel." + how)), room));
@@ -127,28 +316,55 @@ public final class GuideScreen extends HeroScreen {
             lines.addAll(font.split(Component.translatable("guide.heroesevolved.super_key", key(ModKeyMappings.SUPER)), room));
         }
         var loadout = com.jayptucker.heroesevolved.network.ClientLoadout.get();
-        if (id.equals("growth") && power() != null && power().unlocked() && !loadout.trial().isEmpty()) {
+        if (id.equals("growth") && power != null && power.unlocked() && !loadout.trial().isEmpty()) {
             lines.addAll(font.split(Component.translatable("guide.heroesevolved.your_trial", loadout.trial(),
                     loadout.trialProgress(), loadout.trialGoal()), room));
         }
+        while (!lines.isEmpty() && lines.getLast() == FormattedCharSequence.EMPTY) lines.removeLast();
         return lines;
     }
 
+    // ------------------------------------------------------------------
+    // Turning pages
+    // ------------------------------------------------------------------
+
+    /** One page on ({@code +1}) or back ({@code -1}), running on into the next chapter or back into the last one. */
+    private void turn(int by) {
+        int wasTopic = topic, wasPage = page;
+        page += by;
+        if (page < 0) {
+            if (topic > 0) { topic--; page = Integer.MAX_VALUE; } else page = 0;
+        } else if (page >= pages) {
+            if (topic < TOPICS.length - 1) { topic++; page = 0; } else page = pages - 1;
+        }
+        if (topic != wasTopic || page != wasPage) turned();
+    }
+
+    private void chapter(int by) {
+        int next = Mth.clamp(topic + by, 0, TOPICS.length - 1);
+        if (next != topic) { topic = next; page = 0; turned(); }
+    }
+
+    private void turned() { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1F)); }
+
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) for (Hit hit : List.copyOf(hits)) if (hit.over(mouseX, mouseY)) { hit.click.run(); return true; }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        scroll = Mth.clamp(scroll - (int) Math.signum(vertical) * 3, 0, maximumScroll);
+        if (vertical != 0) turn(vertical > 0 ? -1 : 1);
         return true;
     }
 
     @Override public boolean keyPressed(int key, int scan, int modifiers) {
         switch (key) {
-            case GLFW.GLFW_KEY_UP -> scroll = Math.max(0, scroll - 1);
-            case GLFW.GLFW_KEY_DOWN -> scroll = Math.min(maximumScroll, scroll + 1);
-            case GLFW.GLFW_KEY_PAGE_UP -> scroll = Math.max(0, scroll - 10);
-            case GLFW.GLFW_KEY_PAGE_DOWN -> scroll = Math.min(maximumScroll, scroll + 10);
-            case GLFW.GLFW_KEY_HOME -> scroll = 0;
-            case GLFW.GLFW_KEY_END -> scroll = maximumScroll;
-            case GLFW.GLFW_KEY_LEFT -> { topic = Math.floorMod(topic - 1, TOPICS.length); scroll = 0; }
-            case GLFW.GLFW_KEY_RIGHT -> { topic = (topic + 1) % TOPICS.length; scroll = 0; }
+            case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_PAGE_UP -> turn(-1);
+            case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_PAGE_DOWN -> turn(1);
+            case GLFW.GLFW_KEY_UP -> chapter(-1);
+            case GLFW.GLFW_KEY_DOWN -> chapter(1);
+            case GLFW.GLFW_KEY_HOME -> page = 0;
+            case GLFW.GLFW_KEY_END -> page = pages - 1;
             default -> { return super.keyPressed(key, scan, modifiers); }
         }
         return true;

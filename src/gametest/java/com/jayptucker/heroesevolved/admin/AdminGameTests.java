@@ -122,6 +122,36 @@ public final class AdminGameTests {
         } finally { com.jayptucker.heroesevolved.village.overload.Overloads.cancel(v); v.discard(); remove(p); }
     }
 
+    /** The meteors row's two great-meteor starts away from villages: each falls where it says, or says why it can't. */
+    @GameTest(template = "rewind_empty", batch = "admin.events.meteorspots", timeoutTicks = 40)
+    public static void aGreatMeteorCanBeSentIntoTheOpenOrTheSea(GameTestHelper helper) {
+        var p = player(helper);
+        var server = helper.getLevel().getServer();
+        java.util.List<com.jayptucker.heroesevolved.meteor.Meteor> mine = new java.util.ArrayList<>();
+        try {
+            var row = AdminEvents.describe(server, p).stream().filter(e -> e.id().equals("meteors")).findFirst().orElseThrow();
+            int wild = row.starts().indexOf("Great in the wild"), sea = row.starts().indexOf("Great at sea");
+            helper.assertTrue(wild >= 0 && sea >= 0, "The menu offers both: " + row.starts());
+            for (int variant : new int[] {wild, sea}) {
+                var before = java.util.Set.copyOf(com.jayptucker.heroesevolved.meteor.Meteors.all());
+                String said = AdminEvents.start(server, p, "meteors", variant);
+                String where = variant == wild ? "in the open" : "into the sea", none = variant == wild ? "No loaded dry ground" : "No open water";
+                for (var m : com.jayptucker.heroesevolved.meteor.Meteors.all()) if (!before.contains(m)) mine.add(m);
+                boolean fell = said.startsWith("A great meteor is coming down " + where + " at ");
+                helper.assertTrue(fell ? mine.stream().anyMatch(com.jayptucker.heroesevolved.meteor.Meteor::great)
+                        : said.equals(none + " 64 to 160 blocks from admin-test."), "It falls " + where + " or says why not: " + said);
+                for (var m : mine) {
+                    double d = Math.hypot(m.land().x - p.getX(), m.land().z - p.getZ());
+                    helper.assertTrue(d >= 63 && d <= 161, "64 to 160 blocks off: " + d);
+                }
+            }
+            helper.succeed();
+        } finally {
+            mine.forEach(com.jayptucker.heroesevolved.meteor.Meteors::cancel);
+            remove(p);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "admin.events.naturalshower", timeoutTicks = 40)
     public static void cancellingNaturalStarfallKeepsItOffUntilAnotherNight(GameTestHelper helper) {
         var server = helper.getLevel().getServer(); var level = server.overworld(); long clock = level.getDayTime();

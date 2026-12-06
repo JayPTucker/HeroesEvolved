@@ -94,5 +94,7 @@ public record SpeedCyclonePayload(int entity, Vec3 center, float radius, int age
         for (ServerPlayer viewer : level.players())
             if (viewer == runner || viewer.position().distanceToSqr(center) <= 160 * 160)
                 PacketDistributor.sendToPlayer(viewer, payload);
+        // A standing tornado clears an eye in the clouds over itself.
+        if (!ended && tornadoAge > 0) com.jayptucker.heroesevolved.sky.CloudHoles.storm(level, runner.getId(), center, radius);
     }
 }

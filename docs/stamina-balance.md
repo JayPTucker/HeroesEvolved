@@ -294,7 +294,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `telekinesis_push` | 1 | 8 | 0.75s | 12 / 1.5s, Level 1 | Shove: a palm along the cone (2 + tier/4) |
-| 2 | `telekinesis_grip` | 3 | 24 | 7.25s | 30 / 10s, Level 3 | hold (swing it through foes), then a throw |
+| 2 | `telekinesis_grip` | 3 | 24 + 6/s | 7.25s | 30 / 10s, Level 3 | hold (swing it through foes), then a throw; a meteor held pays this table drain times MeteorGeometry.gripCost: a falling star 3 a second, a great meteor 2.4 to 6 by the rock left (December 2026) |
 | 3 | `telekinesis_bullet_stop` | 6 | 22 | 10s | 32 / 21s, Level 6 | catches every shot, then turns them |
 | 4 | `telekinesis_disarm` | 10 | 16 | 4.75s | 20 / 8s, Level 10 | plucks a weapon away; a free second press flings it back |
 | 5 | `telekinesis_storm` | 15 | 79 | 59s | 94 / 72s, Level 15 | lifts and slams everyone round you |

@@ -75,16 +75,46 @@ public final class NuclearShields {
         return through;
     }
 
-    /** Is this player still behind the shield that held the blast (so the fallout can't reach them)? */
+    /**
+     * A blast reaches {@code target} (a meteor landing, December 2026: shields cover the village). A shield-maker who can
+     * brace throws their shield up ({@link #brace}); anyone else the blast reaches within {@code reach} of a shield-maker
+     * who can brace (a villager, or a friend of theirs) is covered by it, and takes what gets through that shield-maker's
+     * (never enough to kill). Returns the damage that lands; {@link #shielded} is true for whoever a shield held.
+     */
+    public static float cover(LivingEntity target, Vec3 center, float damage, double reach) {
+        if (target instanceof ServerPlayer player && canBrace(player)) return brace(player, center, damage);
+        ServerPlayer by = coverer(target, reach);
+        if (by == null) return damage;
+        int tier = PlayerProgressionService.getLevel(by);
+        float through = Math.min(damage * (tier >= 5 ? 0.25F : 0.5F), Math.max(0, target.getHealth() - 2));
+        SHIELDED.put(target.getUUID(), target.level().getGameTime() + FALLOUT_TICKS);
+        if (target.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            SetPiecePayload.send(level, Piece.SHIELD_BRACE, target.position(), center, kind(by).ordinal() + 1, target);
+            level.playSound(null, target.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2F, 0.6F);
+        }
+        return through;
+    }
+
+    /** The shield-maker nearest {@code target}, within {@code reach}, who can brace and would cover them: a villager, or a friend. */
+    public static ServerPlayer coverer(LivingEntity target, double reach) {
+        ServerPlayer best = null;
+        for (ServerPlayer p : target.level().getEntitiesOfClass(ServerPlayer.class, target.getBoundingBox().inflate(reach), q -> q != target)) {
+            if (!canBrace(p) || p.distanceTo(target) > reach) continue;
+            if (!(target instanceof net.minecraft.world.entity.npc.AbstractVillager) && !com.jayptucker.heroesevolved.team.Allies.allied(p, target)) continue;
+            if (best == null || p.distanceToSqr(target) < best.distanceToSqr(target)) best = p;
+        }
+        return best;
+    }
+
+    /** Is this body still behind the shield that held the blast (so the fallout can't reach it)? */
     public static boolean shielded(LivingEntity target) {
-        if (!(target instanceof ServerPlayer player)) return false;
-        Long until = SHIELDED.get(player.getUUID());
+        Long until = SHIELDED.get(target.getUUID());
         if (until == null) return false;
-        if (player.serverLevel().getGameTime() > until) { SHIELDED.remove(player.getUUID()); return false; }
+        if (target.level().getGameTime() > until) { SHIELDED.remove(target.getUUID()); return false; }
         return true;
     }
 
-    public static void forget(ServerPlayer player) { SHIELDED.remove(player.getUUID()); }
+    public static void forget(LivingEntity body) { SHIELDED.remove(body.getUUID()); }
 
     public static void clear() { SHIELDED.clear(); }
 

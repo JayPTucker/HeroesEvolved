@@ -8,43 +8,58 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * A meteor in the sky ({@code meteor/Meteors}), for everyone who can see it: whether it is a great one, where it started
- * and where it will land (which moves as it is pushed), how far into its fall it is and how long the fall is, whether it
- * is held this moment, how far it is cracked and the ground under it braced, who is working on it and how (by
- * {@code Meteor.Help} ordinal), and whether it has gone. Sent every five ticks; drawn by {@code MeteorArt} from
+ * A meteor in the sky ({@code meteor/Meteors}), for everyone who can see it: its body's entity id (-1 while it has none),
+ * whether it is a great one, where it started and where it will land (which can move), how far into its fall it is and
+ * how long the fall is, how fast it falls now (1 its own pace, 0 held still), how much of its rock is left, its marks
+ * ({@link #HOT} from a firebender's blow, {@link #RINGING} from a sonic one), the telekinetics gripping it (their entity
+ * ids), and whether it has gone. Sent every five ticks and when a hand or a mark changes; drawn by {@code MeteorArt} from
  * {@code ClientMeteors}, which runs it forward between packets.
  */
-public record MeteorPayload(int id, boolean great, Vec3 start, Vec3 land, int elapsed, int fall, boolean held, float cracked,
-                            float braced, int[] helpers, int[] kinds, boolean ended) implements CustomPacketPayload {
+public record MeteorPayload(int id, int entity, boolean great, Vec3 start, Vec3 land, float elapsed, int fall, float pace, float mass,
+                            int marks, List<Integer> grips, boolean ended) implements CustomPacketPayload {
+    public static final int HOT = 1, RINGING = 2;
+    /** No more hands than this are sent (no more than this many can be drawn at once anyway). */
+    public static final int MOST_GRIPS = 4;
+
     public static final Type<MeteorPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "meteor"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MeteorPayload> STREAM_CODEC = StreamCodec.of((buf, p) -> {
         buf.writeVarInt(p.id);
+        buf.writeVarInt(p.entity);
         buf.writeBoolean(p.great);
         buf.writeDouble(p.start.x); buf.writeDouble(p.start.y); buf.writeDouble(p.start.z);
         buf.writeDouble(p.land.x); buf.writeDouble(p.land.y); buf.writeDouble(p.land.z);
-        buf.writeVarInt(p.elapsed);
+        buf.writeFloat(p.elapsed);
         buf.writeVarInt(p.fall);
-        buf.writeBoolean(p.held);
-        buf.writeFloat(p.cracked);
-        buf.writeFloat(p.braced);
-        int n = Math.min(Math.min(p.helpers.length, p.kinds.length), 8);
+        buf.writeFloat(p.pace);
+        buf.writeFloat(p.mass);
+        buf.writeVarInt(p.marks);
+        int n = Math.min(MOST_GRIPS, p.grips.size());
         buf.writeVarInt(n);
-        for (int i = 0; i < n; i++) { buf.writeVarInt(p.helpers[i]); buf.writeVarInt(p.kinds[i]); }
+        for (int i = 0; i < n; i++) buf.writeVarInt(p.grips.get(i));
         buf.writeBoolean(p.ended);
     }, buf -> {
-        int id = buf.readVarInt();
+        int id = buf.readVarInt(), entity = buf.readVarInt();
         boolean great = buf.readBoolean();
         Vec3 start = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
         Vec3 land = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
-        int elapsed = buf.readVarInt(), fall = buf.readVarInt();
-        boolean held = buf.readBoolean();
-        float cracked = buf.readFloat(), braced = buf.readFloat();
-        int n = Math.min(buf.readVarInt(), 8);
-        int[] helpers = new int[n], kinds = new int[n];
-        for (int i = 0; i < n; i++) { helpers[i] = buf.readVarInt(); kinds[i] = buf.readVarInt(); }
-        return new MeteorPayload(id, great, start, land, elapsed, fall, held, cracked, braced, helpers, kinds, buf.readBoolean());
+        float elapsed = buf.readFloat();
+        int fall = buf.readVarInt();
+        float pace = buf.readFloat(), mass = buf.readFloat();
+        int marks = buf.readVarInt();
+        int n = Math.min(MOST_GRIPS, buf.readVarInt());
+        List<Integer> grips = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) grips.add(buf.readVarInt());
+        return new MeteorPayload(id, entity, great, start, land, elapsed, fall, pace, mass, marks, List.copyOf(grips), buf.readBoolean());
     });
+
+    /** Held still this moment. */
+    public boolean held() { return pace <= 0; }
+    public boolean hot() { return (marks & HOT) != 0; }
+    public boolean ringing() { return (marks & RINGING) != 0; }
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 

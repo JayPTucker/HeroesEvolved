@@ -213,7 +213,7 @@ public final class VibePreview {
                 reset(p, 208, 0, 0, 6000);
             });
             case 159 -> {
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false;
                 PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, false));
             }
             // A tap: the wheel opens when the key comes back up (a hold would channel a breach instead).
@@ -249,7 +249,7 @@ public final class VibePreview {
                 capture = "45-carry-through-breach.png";
             }
             case 212 -> {
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false;
                 server(mc, p -> {
                     var cargo = EntityCarryService.hurl(p, Vec3.ZERO);
                     if (cargo != null) cargo.discard();
@@ -270,7 +270,7 @@ public final class VibePreview {
             // only once a second). A second arrow lives on this client only, so nothing the server says can move it:
             // only this client's own routing (BreachShotsClient) can take it through, as it must on a laggy server.
             case 308 -> {
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false;
                 server(mc, p -> {
                     reset(p, 214, -90, 0, 6000);
                     p.setOnGround(true);

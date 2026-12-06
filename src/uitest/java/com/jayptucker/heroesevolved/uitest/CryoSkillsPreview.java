@@ -115,7 +115,7 @@ public final class CryoSkillsPreview {
                 if(victim.getHealth()>=100||CryoService.frostAmount(victim)<=0)throw new AssertionError("Real Crystal Lance input must forge, travel, strike and build Frost");
                 System.out.println("CRYO_SKILLS_LANCE PASS");
             });
-            case 245 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);server(mc,p->{scene(p,400.5,0,0);victim=target(p,400.5,8.5);bind(p,"cryokinesis_1_1","");});}
+            case 245 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);mc.options.hideGui=true;server(mc,p->{scene(p,400.5,0,0);victim=target(p,400.5,8.5);bind(p,"cryokinesis_1_1","");});}
             case 255 -> ModKeyMappings.ABILITY_1.setDown(true);
             case 256 -> ModKeyMappings.ABILITY_1.setDown(false);
             case 266 -> pending="cryo-skill-3-orbiting-armor.png";
@@ -126,7 +126,7 @@ public final class CryoSkillsPreview {
             case 276 -> server(mc,p->{
                 if(com.jayptucker.heroesevolved.cryo.CryoCombatSkills.armorPlates(p)!=5)throw new AssertionError("A caught arrow must consume one visible plate");
             });
-            case 277 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 277 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);mc.options.hideGui=true;}
             case 280 -> ModKeyMappings.ABILITY_1.setDown(true);
             case 281 -> ModKeyMappings.ABILITY_1.setDown(false);
             case 283 -> pending="cryo-skill-4-armor-countershot.png";
@@ -134,7 +134,7 @@ public final class CryoSkillsPreview {
                 if(com.jayptucker.heroesevolved.cryo.CryoCombatSkills.armorPlates(p)!=0||victim.getHealth()>=100)throw new AssertionError("Armor follow-up must launch actual aimed shards");
                 System.out.println("CRYO_SKILLS_ARMOR PASS");
             });
-            case 310 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);server(mc,p->{
+            case 310 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);mc.options.hideGui=true;server(mc,p->{
                 scene(p,600.5,0,25);victim=target(p,600.5,3.5);CryoService.chill(victim,60,p);
                 var frozen=target(p,602.5,5);CryoService.freezeSolid(frozen,80,p);target(p,598.5,6.5);bind(p,"cryokinesis_2_1","");
             });}
@@ -147,7 +147,7 @@ public final class CryoSkillsPreview {
                     throw new AssertionError("Cold Snap must freeze prepared targets, shatter frozen ones, and chill fresh targets");
                 System.out.println("CRYO_SKILLS_SNAP PASS");
             });
-            case 360 -> {mc.options.setCameraType(CameraType.FIRST_PERSON);server(mc,p->{scene(p,800.5,0,-25);bind(p,"cryokinesis_rime_loom","cryokinesis_suspension_stitch");});}
+            case 360 -> {mc.options.setCameraType(CameraType.FIRST_PERSON);mc.options.hideGui=false;server(mc,p->{scene(p,800.5,0,-25);bind(p,"cryokinesis_rime_loom","cryokinesis_suspension_stitch");});}
             case 375 -> ModKeyMappings.ABILITY_1.setDown(true);
             case 376 -> ModKeyMappings.ABILITY_1.setDown(false);
             case 388 -> pending="cryo-skill-7-growing-loom.png";
@@ -164,7 +164,7 @@ public final class CryoSkillsPreview {
                     throw new AssertionError("Real Rime Loom keys must guide a growing physical stair path");
                 System.out.println("CRYO_SKILLS_LOOM PASS cells="+cells.size());
             });
-            case 470 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);server(mc,p->{scene(p,1000.5,0,0);p.setHealth(10);bind(p,"cryokinesis_stillheart","cryokinesis_second_spring");});}
+            case 470 -> {mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);mc.options.hideGui=true;server(mc,p->{scene(p,1000.5,0,0);p.setHealth(10);bind(p,"cryokinesis_stillheart","cryokinesis_second_spring");});}
             case 480 -> ModKeyMappings.ABILITY_1.setDown(true);
             case 481 -> ModKeyMappings.ABILITY_1.setDown(false);
             case 486 -> server(mc,p->{
@@ -179,7 +179,7 @@ public final class CryoSkillsPreview {
                 if(com.jayptucker.heroesevolved.cryo.CryoTechniqueService.preserved(p)||p.getHealth()<=10)throw new AssertionError("Second Stillheart input must open a self-cocoon early and recover stored pressure");
                 System.out.println("CRYO_SKILLS_COCOON PASS");
             });
-            case 530 -> {mc.options.setCameraType(CameraType.FIRST_PERSON);server(mc,p->{
+            case 530 -> {mc.options.setCameraType(CameraType.FIRST_PERSON);mc.options.hideGui=false;server(mc,p->{
                 scene(p,1200.5,0,0);victim=target(p,1200.5,5.5);target(p,1203,6.5);target(p,1198,7.5);target(p,1201.5,9);
                 bind(p,"cryokinesis_brittle_constellation","cryokinesis_shattered_sky");view(p,victim.getBoundingBox().getCenter());
             });}

@@ -77,7 +77,9 @@ final class PieceArt {
             case VILLAGE_MELTDOWN, VILLAGE_SAFE -> VillageArt.draw(c, a, t);
             case GIFT_AWAKEN, GIFT_TURN, GIFT_UNBOUND -> GiftArt.draw(c, a, t);
             case OVERLOAD_EMBER, OVERLOAD_FIRESTORM, OVERLOAD_DEEP_FREEZE -> OverloadArt.draw(c, a, t);
-            case METEOR_IMPACT, METEOR_SHATTER -> MeteorArt.draw(c, a, t);
+            case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT -> MeteorArt.draw(c, a, t);
+            case METEOR_QUENCH, METEOR_BRACE -> MeteorAnswerArt.draw(c, a, t);
+            case METEOR_STRIKE -> MeteorStrikeArt.draw(c, a, t);
             case CRYO_BLAST, CRYO_QUENCH, CRYO_CAST, CRYO_TERRAIN_FROST -> CryoArt.draw(c, a, t);
             case STYLE_ICE_STRIP -> CryoArt.strip(c, a.origin(), a.target(), t, a.piece().ticks, a.seed());
             case CRYO_FX -> CryoArt.fx(c, a, t);

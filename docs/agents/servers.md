@@ -202,7 +202,10 @@ it hid the eclipse and left our icon buttons poking through its layout, so **our
     each packet through `connection.send`;
   - **leave our mixin out** when that mod is installed and does the job itself: `HeroesMixinPlugin.REPLACED_BY`
     (`IMixinConfigPlugin.shouldApplyMixin`, reading `FMLLoader.getLoadingModList()`), as `CameraSectionsMixin` is
-    under Sodium or Embeddium, whose section graph already searches from the camera.
+    under Sodium or Embeddium, whose section graph already searches from the camera (and `CloudShaderMixin`, since
+    they draw clouds themselves). `HeroesMixinPlugin.NEEDS` is the reverse: a mixin into an optional mod's own
+    classes (`SimpleCloudsShaderMixin`, `SimpleCloudsMeshMixin`, `remap = false`) applies only when that mod is
+    loaded ([sky.md](sky.md)).
 
   `py -3 tools/find-mixin-clashes.py "<instance>/mods"` reads our mixins and every `@Overwrite` in a pack's jars
   (nested ones too) and prints each clash, handled or not, before you spend ten minutes launching the pack.

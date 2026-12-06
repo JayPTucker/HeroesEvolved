@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.events;
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.gui.screen.HeroScreen;
 import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
 import net.minecraft.client.Minecraft;
 import com.jayptucker.heroesevolved.network.ClientSkillTreeState;
@@ -21,7 +22,8 @@ import java.util.WeakHashMap;
 
 /**
  * An eclipse-emblem Skills button beside the recipe book button, matching its frame and size.
- * It follows the recipe button each frame, so it stays level when the recipe book opens or closes.
+ * It follows the recipe button each frame, so it stays level when the recipe book opens or closes. It is there only once
+ * the player's gift has woken ({@link HeroScreen#awakened}); before that the guide is the book, Activating Evolution.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class InventorySkillTreeEvents {
@@ -41,6 +43,7 @@ public final class InventorySkillTreeEvents {
                 Component.translatable("screen.heroesevolved.skills_button"));
         button.setTooltip(Tooltip.create(Component.translatable("screen.heroesevolved.skills_button.desc")));
         place(inventory, button, recipe);
+        button.visible = button.active = HeroScreen.awakened();
         event.addListener(button);
         BUTTONS.put(inventory, new Pair(new WeakReference<>(button), new WeakReference<>(recipe)));
     }
@@ -49,7 +52,10 @@ public final class InventorySkillTreeEvents {
         if (!(event.getScreen() instanceof InventoryScreen inventory)) return;
         Pair pair = BUTTONS.get(inventory);
         Button button = pair == null ? null : pair.skills.get();
-        if (button != null) place(inventory, button, pair.recipe.get());
+        if (button == null) return;
+        place(inventory, button, pair.recipe.get());
+        // A gift that wakes with the inventory open brings the button with it.
+        button.visible = button.active = HeroScreen.awakened();
     }
 
     private static void place(InventoryScreen inventory, Button button, Button recipe) {

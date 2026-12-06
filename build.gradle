@@ -156,6 +156,21 @@ dependencies {
     compileOnly "maven.modrinth:minecraft-comes-alive-reborn:${mca_version}"
     if (project.hasProperty('mca')) localRuntime "maven.modrinth:minecraft-comes-alive-reborn:${mca_version}"
 
+    // Optional mods: Simple Clouds (volumetric clouds) and Project Atmosphere (weather that drives them). Holes in the
+    // clouds (sky/CloudHoles) are cut in Simple Clouds' mesh shader by compat/simpleclouds and two mixins the mixin
+    // plugin applies only when it is installed. Dev runs leave both out unless -PsimpleClouds or -Patmosphere asks
+    // (Project Atmosphere needs Gabou's Libs, which needs Architectury, and a season mod: Serene Seasons, which needs
+    // GlitchCore).
+    compileOnly "maven.modrinth:simple-clouds:${simple_clouds_version}"
+    if (project.hasProperty('simpleClouds') || project.hasProperty('atmosphere')) localRuntime "maven.modrinth:simple-clouds:${simple_clouds_version}"
+    if (project.hasProperty('atmosphere')) {
+        localRuntime "maven.modrinth:project-atmosphere:${project_atmosphere_version}"
+        localRuntime "maven.modrinth:gabous-libs:${gabous_libs_version}"
+        localRuntime "maven.modrinth:serene-seasons:${serene_seasons_version}"
+        localRuntime "maven.modrinth:glitchcore:${glitchcore_version}"
+        localRuntime "maven.modrinth:architectury-api:${architectury_version}"
+    }
+
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
     // The group id is ignored when searching -- in this case, it is "blank"

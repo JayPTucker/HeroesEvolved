@@ -1,0 +1,27 @@
+// The client photographs meteors coming down into the sea with uitest/MeteorSeaPreview: a great meteor with no village
+// under it on a flat ocean (its crown of water, its jet, its steam, the foam after), then a falling star by an island,
+// into build/meteor-sea-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('meteorSeaPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/meteor-sea-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.meteorsea', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('meteorSeaPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

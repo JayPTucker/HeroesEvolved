@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.client.PlayerGuidance;
 import com.jayptucker.heroesevolved.guidance.GuidanceData;
 import com.jayptucker.heroesevolved.gui.screen.GuideScreen;
 import com.jayptucker.heroesevolved.gui.screen.HeroScreen;
-import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -30,7 +29,7 @@ public final class GuidancePreview {
     private static final List<Shot> shots = new ArrayList<>();
     private static boolean begun;
     private static int ticks, frame, index;
-    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "world", "gear", "portal", "wither", "dragon", "trouble"};
+    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "trouble"};
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         if (!Boolean.getBoolean("heroes.preview.guidance") || begun) return;
@@ -44,12 +43,29 @@ public final class GuidancePreview {
             }));
             shots.add(new Shot("guide-" + topic + "-scale" + scale + "-end", () -> mc.screen.keyPressed(GLFW.GLFW_KEY_END, 0, 0)));
         }
+        // Claire's copy, with her lines inside the cover, at both scales; and the page turn running into the next chapter.
+        for (int scale : new int[]{2, 3, 4}) shots.add(new Shot("guide-claire-scale" + scale, () -> {
+            mc.options.guiScale().set(scale); mc.resizeDisplay(); mc.setScreen(new GuideScreen(null, true).topic("start"));
+        }));
+        shots.add(new Shot("guide-turned-into-next-chapter", () -> {
+            mc.options.guiScale().set(2); mc.resizeDisplay();
+            var guide = new GuideScreen(null).topic("growth").last();
+            mc.setScreen(guide);
+        }));
+        shots.add(new Shot("guide-turned-into-next-chapter-after", () -> {
+            if (!(mc.screen instanceof GuideScreen guide)) return;
+            int[] before = guide.at();
+            guide.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+            int[] after = guide.at();
+            PreviewQuiet.report("GUIDANCE turning past a chapter's last page opens the next chapter " + (after[0] == before[0] + 1 && after[1] == 0 ? "PASS" : "FAIL")
+                    + " (" + before[0] + ":" + before[1] + "/" + before[2] + " -> " + after[0] + ":" + after[1] + ")");
+        }));
         for (var hint : GuidanceData.Hint.values()) shots.add(new Shot("note-" + hint.name().toLowerCase(), () -> mc.setScreen(new NoteScreen(hint))));
         shots.add(new Shot("guide-rebound-controls", () -> {
             ModKeyMappings.OPEN_POWERS.setKey(InputConstants.getKey(GLFW.GLFW_KEY_K, 0));
             ModKeyMappings.ABILITY_1.setKey(InputConstants.UNKNOWN);
             KeyMapping.resetMapping();
-            var text = GuideScreen.text("guide.heroesevolved.hint.welcome").getString();
+            var text = GuideScreen.text("guide.heroesevolved.hint.awakened").getString();
             PreviewQuiet.report("GUIDANCE bindings " + (text.contains("K") && GuideScreen.key(ModKeyMappings.ABILITY_1).getString().equals("unbound") ? "PASS" : "FAIL"));
             mc.setScreen(new GuideScreen(null).topic("controls"));
         }));
@@ -83,7 +99,7 @@ public final class GuidancePreview {
             }
         } catch (Exception error) { PreviewQuiet.report("JOURNAL load FAIL " + error); }
         mc.options.guiScale().set(3); mc.resizeDisplay();
-        mc.setScreen(new PowersScreen());
+        mc.setScreen(new GuideScreen(null));
     }
 
     @SubscribeEvent public static void rendered(RenderFrameEvent.Post e) {
@@ -91,14 +107,10 @@ public final class GuidancePreview {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getOverlay() != null) return;
         if (++frame == 5) {
-            // Navigate through the actual shared header, including on a character with no power.
-            int total = 0;
-            String[] labels = {"LOADOUT", "SKILL TREE", "CLASS", "JOURNAL", "GUIDE", "SETTINGS"};
-            for (String label : labels) total += mc.font.width(label) + 16;
-            int x = (mc.screen.width - total) / 2 + 8;
-            for (int i = 0; i < 4; i++) x += mc.font.width(labels[i]) + 16;
-            mc.screen.mouseClicked(x + 2, 34, 0);
-            PreviewQuiet.report("GUIDANCE no-power guide tab " + (mc.screen instanceof GuideScreen ? "PASS" : "FAIL"));
+            // A character with no power sees only Team, Journal and Settings in the hero menu's frame: the Guide is a book.
+            var tabs = java.util.Arrays.stream(HeroScreen.tabs()).map(Enum::name).toList();
+            PreviewQuiet.report("GUIDANCE no-power menu shows no Loadout, Build or Guide tab "
+                    + (tabs.equals(java.util.List.of("TEAM", "JOURNAL", "SETTINGS")) ? "PASS" : "FAIL " + tabs));
         }
         if (frame < 10) return;
         if (frame % 8 == 2 && index < shots.size()) shots.get(index).prepare.run();

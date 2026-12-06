@@ -97,11 +97,15 @@ public final class MultiplayerCheckServer {
         at(t, "eclipse start", () -> EveryPowerDrill.command(p, "heroesevolved eclipse start"));
         t += 100;
         at(t, "eclipse stop", () -> EveryPowerDrill.command(p, "heroesevolved eclipse stop"));
+        // Back on the stage before the checks that need the zombies close: a power in the drill can carry the player
+        // far off (Space-Time's left it about 127 blocks away), and the dialogue's speaker and Puppet's zombies stayed put.
+        at(t + 20, "back on the stage", () -> stage(p));
         // A conversation in the dialogue box: its pages go out and the client's button presses come back.
         int[] chose = {-1};
         at(t + 60, "dialogue", () -> {
             Mob speaker = FOES.isEmpty() ? null : FOES.get(0);
             if (speaker == null) { fail("nobody to talk with"); return; }
+            speaker.setInvulnerable(true); // a zombie at noon burns, and a talk ends when its speaker dies
             Dialogue.Script script = new Dialogue.Script()
                     .say("A line typed out across the network, with a portrait and a name.")
                     .ask("Which reply comes back?", null,
@@ -192,13 +196,19 @@ public final class MultiplayerCheckServer {
         p.setGameMode(GameType.SURVIVAL);
         p.getAbilities().invulnerable = true;
         p.onUpdateAbilities();
-        var level = p.serverLevel();
+        var level = p.server.overworld();
         level.setDayTime(6000);
         // Out on open ground, well clear of the spawn bunker: staged over spawn, the player stood in the bunker and
         // Puppet's zombies were walled off from Read Mind.
         level.getChunk(STAGE >> 4, STAGE >> 4);
         int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, STAGE, STAGE);
         p.teleportTo(level, STAGE + .5, ground, STAGE + .5, 0, 0);
+        // Zombies a drill left behind elsewhere go: one 243 blocks off was picked to speak, unloaded, and ended the talk.
+        FOES.removeIf(foe -> {
+            boolean far = foe.level() != level || foe.distanceToSqr(p) > 16 * 16;
+            if (far) foe.discard();
+            return far;
+        });
         EveryPowerDrill.foes(p, FOES);
     }
 

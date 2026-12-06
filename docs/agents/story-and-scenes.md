@@ -667,6 +667,9 @@ no longer ends in fog over grey concrete. What the player sees is in [docs/the-l
   `BunkerBuilder.clearAisle` (on the bunker's upkeep tick, beside `releaseClaire`) moves the old chest and its book to
   the new marker (`BunkerLayout.hallMarker`). Do the same for any scenery change players will meet in a built bunker.
 
+- **The Records supply chest also holds *Activating Evolution*** (`EvolutionBooks.stock`, several copies and one per
+  sleeper), and Claire's copy waits in the chest with her note (`EvolutionBooks.claire`); both on the upkeep tick, like
+  the radios, so old bunkers get them ([guidance-and-admin.md](guidance-and-admin.md), "The Guide is the book").
 - **The Records supply chest also gets radios** (`BunkerRadios`, one tuned walkie-talkie for every two sleepers), added
   on waking rather than in `BunkerBuilder.finish`, which fills the past's twins too ([village-events.md](village-events.md),
   "the living radio").

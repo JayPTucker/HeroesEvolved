@@ -3,7 +3,9 @@ package com.jayptucker.heroesevolved.uitest;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.client.ClientMeteors;
+import com.jayptucker.heroesevolved.client.MeteorBooms;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.meteor.Starfall;
@@ -48,17 +50,20 @@ import java.util.function.Consumer;
 /**
  * Starfall, photographed: the night's streaks, a falling star coming down onto its ring (half way, nearly down), its
  * landing and its crater with the meteorite glowing, the ring by day, then a great meteor on a little village (early,
- * late, a telekinetic pushing it aside, its landing and its crater) and a falling star cracked apart by a sonic. Run with
+ * late, struck by a firebender's blows through its body in the sky, a quarter of it breaking off and falling as a star of
+ * its own, its bar showing the rock left, its smaller landing and its crater) and a falling star struck apart by a sonic.
+ * Blows go through the body's own {@code hurt}, as a power's would. Run with
  * {@code ./gradlew runClient --init-script tools/meteor-preview.init.gradle}; shots land in
  * {@code build/meteor-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class MeteorPreview {
-    private static final int PHOTOS = 17;
-    private static boolean started, pushing, cracking;
+    private static final int PHOTOS = 19;
+    private static boolean started, aiming, cracking;
     private static int ticks, age, photos;
     private static String pending;
     private static Meteor meteor;
+    private static float rumbleEarly;
 
     private static boolean on() { return Boolean.getBoolean("heroes.preview.meteor"); }
 
@@ -141,7 +146,7 @@ public final class MeteorPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
-        if (pushing) aim(mc);
+        if (aiming) aim(mc);
         if (age == 104) { server(mc, PrologueService::skip); return; }
         if (age == 110) {
             server(mc, p -> {
@@ -163,7 +168,7 @@ public final class MeteorPreview {
         script(mc, age - 160);
     }
 
-    /** The player looks at the great meteor (so pushing it counts). */
+    /** The player looks at the great meteor while they strike it. */
     private static void aim(Minecraft mc) {
         for (ClientMeteors.View v : ClientMeteors.views()) {
             if (!v.great) continue;
@@ -230,12 +235,12 @@ public final class MeteorPreview {
                 camera(mc, land.subtract(from.scale(34)).add(0, 4, 0), land.add(meteor.sky().subtract(land).normalize().scale(45)));
             });
             case 290 -> { mc.options.hideGui = false; shot("09-great-late"); }
-            // A telekinetic pushing it aside: crouching, looking at it.
+            // A firebender striking it: their blows land on its body in the sky.
             case 292 -> {
                 mc.options.hideGui = true;
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 server(mc, p -> {
-                    PlayerAbilityService.grantAbility(p, ModAbilities.TELEKINESIS_ID);
+                    PlayerAbilityService.grantAbility(p, ModAbilities.PYROKINESIS_ID);
                     PlayerPowerSyncService.sync(p);
                     p.getAbilities().flying = false; p.onUpdateAbilities();
                     // On the near side of the village, the meteor ahead and up; the camera behind and beside them.
@@ -247,16 +252,35 @@ public final class MeteorPreview {
                             stand.add(meteor.sky().subtract(stand).normalize().scale(30)));
                 });
             }
-            case 296 -> { pushing = true; mc.options.keyShift.setDown(true); }
-            case 340 -> shot("10-pushing");
-            case 342 -> server(mc, p -> System.out.println("METEOR_PREVIEW pushed " + meteor.pushed() + " blocks"));
+            case 296 -> aiming = true;
+            case 300, 306, 312, 318 -> server(mc, p -> strike(p, 6));
+            // The ground rumbles under it as it comes, building (MeteorGeometry.rumble), here and later.
+            case 301 -> rumbleEarly = ClientMeteors.rumble();
+            case 315 -> shot("10-struck");
+            // A quarter of it gone: a piece breaks off and falls as a star of its own.
+            case 322 -> server(mc, p -> {
+                float to = meteor.maxHealth() * 0.74F;
+                if (meteor.health() > to) Meteors.struck(meteor, meteor.health() - to, p, meteor.sky(), true);
+                System.out.println("METEOR_PREVIEW struck: rock " + Math.round(meteor.mass() * 100) + "%, shed " + meteor.shed()
+                        + ", meteors " + Meteors.all().size());
+            });
+            case 334 -> shot("10b-piece-falling");
+            // First person: the third-person camera's bars would cover the boss bar.
+            case 336 -> {
+                mc.options.hideGui = false; mc.options.setCameraType(CameraType.FIRST_PERSON);
+                float now = ClientMeteors.rumble();
+                System.out.println("METEOR_PREVIEW rumble " + rumbleEarly + " -> " + now + ", loud " + ClientMeteors.rumbleLoud());
+                if (!(rumbleEarly > 0 && now > rumbleEarly && ClientMeteors.rumbleLoud() > 0))
+                    PreviewQuiet.report("METEOR_PREVIEW FAIL the ground doesn't rumble and build under a great meteor: " + rumbleEarly + " -> " + now);
+            }
+            case 340 -> shot("10c-rock-bar");
             case 344 -> {
-                pushing = false;
-                mc.options.keyShift.setDown(false);
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                aiming = false;
+                mc.options.hideGui = true;
                 server(mc, p -> {
                     p.getAbilities().flying = true; p.onUpdateAbilities();
                     move(p, new Vec3(900.5, -30, -80.5), 0, 20);
+                    for (Meteor m : Meteors.all()) if (!m.great()) Meteors.cancel(m);
                     Meteors.hurry(meteor, 3);
                     Vec3 at = meteor.land();
                     camera(mc, at.add(-14, 16, -44), at.add(0, 2, 0));
@@ -264,13 +288,24 @@ public final class MeteorPreview {
             }
             case 349 -> shot("11-great-impact-a");
             case 358 -> shot("11-great-impact-b");
+            case 370 -> {
+                // Felt at once and heard a few ticks later, close by (about 80 blocks off).
+                var heard = MeteorBooms.last();
+                System.out.println("METEOR_PREVIEW great landing heard " + heard + ", jolt " + MeteorBooms.lastJolt());
+                if (heard == null || heard.boom() != com.jayptucker.heroesevolved.meteor.MeteorGeometry.Boom.LANDED || !heard.great()
+                        || heard.loud() < 0.4F || MeteorBooms.lastJolt() < 0.8F)
+                    PreviewQuiet.report("METEOR_PREVIEW FAIL a great landing isn't heard and felt hard close by: " + heard + ", jolt " + MeteorBooms.lastJolt());
+            }
             case 380 -> server(mc, p -> System.out.println("METEOR_PREVIEW great crater meteorite " + meteorite(p.serverLevel(), meteor.land())));
             case 400 -> server(mc, p -> {
                 Vec3 at = meteor.land();
-                camera(mc, at.add(-12, 10, -12), at.add(0, -3, 0));
+                // Its dust hangs fifteen seconds over a crater 29 blocks across: the crater is shot as it is once that
+                // has settled (the column and ring are photographed by the landing preview, meteor-impact-preview).
+                mc.execute(SetPieceClient::clear);
+                camera(mc, at.add(-20, 14, -20), at.add(0, -4, 0));
             });
             case 410 -> shot("12-great-crater");
-            // ---- A falling star cracked apart ----
+            // ---- A falling star struck apart ----
             case 420 -> {
                 server(mc, p -> {
                     PlayerAbilityService.replaceWithAbility(p, ModAbilities.SONIC_RESONANCE_ID);
@@ -279,46 +314,71 @@ public final class MeteorPreview {
                     move(p, new Vec3(940.5, -60, 0.5), 0, -40);
                     hold(p.serverLevel(), 950, 20);
                     meteor = Meteors.drop(p.serverLevel(), new Vec3(948.5, -60, 22.5), false, 600, 1.0, null);
-                    Meteors.fallen(meteor, 0.55F);
+                    Meteors.fallen(meteor, 0.8F);
                 });
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             }
             case 424 -> server(mc, p -> {
                 Vec3 sky = meteor.sky();
-                camera(mc, new Vec3(934.5, -57, -8.5), sky.add(0, -6, 0));
+                camera(mc, new Vec3(943.5, -56, 12.5), sky);
             });
-            case 428 -> { pushing = false; cracking = true; mc.options.keyShift.setDown(true); }
+            case 428 -> cracking = true;
+            case 430, 446 -> server(mc, p -> strike(p, 4));
             default -> { }
         }
-        // The sonic looks at the falling star while they crack it (its view isn't great, so aim here).
+        // The sonic looks at the falling star while they strike it (its view isn't great, so aim here).
         if (t > 428 && t < 540) {
             for (ClientMeteors.View v : ClientMeteors.views()) {
                 Vec3 to = v.sky(0).subtract(mc.player.getEyePosition());
                 float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
                 mc.player.setYRot(yaw); mc.player.setXRot(pitch);
                 // Follow it down, so the burst is in frame when it breaks.
-                TempestCamera.fix(new Vec3(934.5, -57, -8.5), mc.player.getEyePosition().lerp(v.sky(0), 0.75));
+                TempestCamera.fix(new Vec3(943.5, -56, 12.5), v.sky(0));
             }
-            if (t == 480) shot("13-cracking");
+            if (t == 434) shot("13-cracking");
             // The moment it breaks, while the burst is still bright.
             if (cracking && t > 440 && ClientMeteors.views().isEmpty()) { cracking = false; shot("14-cracked"); }
         }
         switch (t) {
-            case 540 -> { if (ClientMeteors.views().isEmpty()) System.out.println("METEOR_PREVIEW cracked apart"); }
-            case 548 -> { mc.options.keyShift.setDown(false); mc.options.setCameraType(CameraType.FIRST_PERSON); }
+            case 540 -> {
+                if (ClientMeteors.views().isEmpty()) System.out.println("METEOR_PREVIEW cracked apart");
+                var heard = MeteorBooms.last();
+                System.out.println("METEOR_PREVIEW burst heard " + heard);
+                if (heard == null || heard.boom() != com.jayptucker.heroesevolved.meteor.MeteorGeometry.Boom.BURST)
+                    PreviewQuiet.report("METEOR_PREVIEW FAIL a falling star bursting overhead isn't heard: " + heard);
+            }
+            case 548 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 560 -> server(mc, p -> {
                 p.serverLevel().setDayTime(18_000);
                 camera(mc, new Vec3(940.5, -59, -10.5), new Vec3(940.5, -20, 40));
             });
             case 580 -> shot("15-starfall-sky-c");
             case 600 -> server(mc, p -> { Starfall.force(p.getServer(), false); Meteors.cancelAll(); });
-            case 620 -> {
+            // ---- Heard from far away: a falling star landing 300 blocks off is heard about 17 ticks late ----
+            case 605 -> server(mc, p -> Meteors.drop(p.serverLevel(), new Vec3(p.getX() + 300, -60, p.getZ()), false, 30, 0, null));
+            case 670 -> {
+                var heard = MeteorBooms.last();
+                System.out.println("METEOR_PREVIEW far landing heard " + heard);
+                if (heard == null || heard.boom() != com.jayptucker.heroesevolved.meteor.MeteorGeometry.Boom.LANDED || heard.great()
+                        || heard.distance() < 280 || heard.after() < 14 || heard.after() > 22 || heard.nearSound() || heard.loud() <= 0)
+                    PreviewQuiet.report("METEOR_PREVIEW FAIL a far landing isn't heard late by its distance: " + heard);
+            }
+            case 680 -> {
                 System.out.println("METEOR_PREVIEW_RESULT " + (photos >= PHOTOS ? "PASS" : "FAIL") + ": " + photos + " photos");
                 if (photos < PHOTOS) PreviewQuiet.report("METEOR_PREVIEW FAIL only " + photos + " photos");
                 PreviewQuiet.quit();
             }
             default -> { }
         }
+    }
+
+    /** A blow of {@code amount} from {@code p}'s power on the meteor's body in the sky, as a fist or a bolt would land. */
+    private static void strike(ServerPlayer p, float amount) {
+        var body = meteor == null ? null : meteor.body();
+        if (body == null || body.isRemoved()) { System.out.println("METEOR_PREVIEW no body to strike"); return; }
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, body.aimPoint());
+        boolean took = body.hurt(p.damageSources().playerAttack(p), amount);
+        System.out.println("METEOR_PREVIEW strike " + took + ": rock " + Math.round(meteor.mass() * 100) + "%");
     }
 
     /** Which way along the ground the meteor comes from, from where it lands. */

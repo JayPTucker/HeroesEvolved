@@ -58,15 +58,18 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   looser than the client's `touching` because the server's copy can be a move behind; without it a modified client could
   claim climbs in open air and chain vault resumes to hold Momentum standing still), and broadcasts the gestures and effects. The server's move check already accepts a body
   pressed into a wall going up, so nothing else is needed. While `Runner.wall` is set the runner counts as running
-  (sprint is gone on the wall), Momentum holds, the stop gust and Vibrate stay quiet, and a climb never ended is
+  (sprint is gone on the wall), Momentum holds, the stop gust stays quiet, and a climb never ended is
   forgotten after `WallRun.longest(pace)` (a lost packet). In the air input acceleration is tiny, so `steer` sets the
   velocity outright each tick, with a small press into the wall so `touching` stays true; a vault resets the fall
   distance and the client turns sprint back on, or the run ends at the lip.
-- **A climb and Vibrate meet the same wall; the player's look decides (December 2026).** At 80 Momentum a wall up to
-  3 blocks thick used to be vibrated through. Now both sides skip Vibrate when the runner looks up `WallRun.LOOK_UP`
-  (20 degrees) or is on the wall, and the client skips the climb when Momentum is at Vibrate's and `WallRun.thin` says
-  Vibrate would get through. Any rule that two client-side moves share like this goes in the shared class, never in
-  two copies. Tests: `WallRunGameTests` (`-PtestPackages=speed,radiation/MeltdownFieldGameTests.java`: two older speed
+- **Speedsters no longer phase through blocks at all (removed 5 December 2026, "for now").** Vibrate (running into a
+  wall at 80 Momentum shook you through up to 3 blocks; briefly, one block past the sound barrier) and Blitz's pass
+  through a wall to a target seen through a window were both removed at the user's request: every wall is run up, and
+  Blitz needs a clear path (`SpeedService.swept`). The art (`Kind.SPEED_VIBRATE`, `SpeedEffects.vibrate`) is kept,
+  unsent, so it can come back. If it does, the client and the server must ask one shared question in `WallRun` before
+  a climb or a pass (they once disagreed on which happened), and the server should cross square to the face
+  (`Passage.through`) so a slanted run can't reach a second layer. Any rule that two client-side moves share like this
+  goes in the shared class, never in two copies. Tests: `WallRunGameTests` (`-PtestPackages=speed,radiation/MeltdownFieldGameTests.java`: two older speed
   tests use that helper); photographs: `tools/speed-wallrun-preview.init.gradle`, a real client up real walls. The game
   tests stand the runner against a wall in doubles: the test world lies over a million blocks out, where
   `wall.getX() - getBbWidth() / 2` (int minus float) rounds to an eighth of a block and puts the body inside the wall.

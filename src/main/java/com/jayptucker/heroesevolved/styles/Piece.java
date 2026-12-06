@@ -278,9 +278,10 @@ public enum Piece {
     // its ring glows OverloadGeometry.EMBER_WARNING ticks, then it burns EMBER_BURN; scale its radius), the Firestorm's wall
     // rushing out (scale its reach), and the Deep Freeze's white wave (scale its reach).
     OVERLOAD_EMBER(130), OVERLOAD_FIRESTORM(40), OVERLOAD_DEEP_FREEZE(40),
-    // Starfall (meteor/), drawn by MeteorArt: a meteor landing (origin where it landed; scale its blast) and one cracked
-    // apart in the sky by a sonic (origin where it broke; scale its rock's radius).
-    METEOR_IMPACT(44), METEOR_SHATTER(30),
+    // Starfall (meteor/), drawn by MeteorArt: a meteor landing (origin where it landed; scale its blast; as long as a great
+    // one's dust hangs, MeteorGeometry.GREAT_DUST_TICKS) and one broken apart in the sky (origin where it broke; scale its
+    // rock's radius; METEOR_HIT is a blow landing on it, below).
+    METEOR_IMPACT(300), METEOR_SHATTER(30),
     OVEREXERTION(6000),
     // End portal offerings: origin the center's surface, target the eye, bound to a channeling player.
     // Seed: power colour in bits 0..4, paid channel ticks above it. OPEN packs the pair's colours in five bits each.
@@ -498,7 +499,17 @@ public enum Piece {
     // its size). CONJURE_FORM: armour fragments leaving the hand for each piece's place, landing on ConjureGeometry's
     // schedule (bound to the wearer; the pieces' mask in the seed's second byte; bit 16 a single piece growing back,
     // landing at tick 4). CONJURE_BREAK: a piece falling away (the piece's index in the second byte; scale 1.4 broken).
-    CONJURE_COAT(16), CONJURE_STRIKE(12), CONJURE_FORM(26), CONJURE_BREAK(28);
+    CONJURE_COAT(16), CONJURE_STRIKE(12), CONJURE_FORM(26), CONJURE_BREAK(28),
+    // A blow landing on a meteor in the sky (meteor/Meteors.struck; MeteorArt): a flash on the struck face, a ring on its
+    // plane and chips of crust thrown off it (origin the point struck, target the rock's middle; scale the rock's radius;
+    // the seed's low byte how hard, 0..255 of a tenth of its health).
+    METEOR_HIT(16),
+    // What powers do to a meteor beyond their blows (meteor/; MeteorAnswerArt). METEOR_QUENCH: thermal shock, cold on
+    // white-hot rock (origin the rock's middle, target the point struck; scale the rock's radius). METEOR_BRACE: the ground
+    // locking under a quake user and out to the landing (bound to them; origin their feet, target the landing; scale the
+    // blast). METEOR_STRIKE: an Offense Super played on a meteor (bound to the caster; origin where they stood, target the
+    // rock's middle; scale its radius; the seed its look, MeteorStrikes.Look), on MeteorGeometry.strike's timeline.
+    METEOR_QUENCH(36), METEOR_BRACE(40), METEOR_STRIKE(130);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

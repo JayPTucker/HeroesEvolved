@@ -82,6 +82,8 @@ public final class BunkerService {
 
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        // Anyone who woke before Activating Evolution replaced the Guide tab gets a copy, once (EvolutionBooks).
+        if (event.getEntity() instanceof ServerPlayer player) EvolutionBooks.veteran(player);
         if (event.getEntity() instanceof ServerPlayer player && !player.getData(ModDataAttachments.BUNKER_AWOKEN)
                 && com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.bunkerEnabled.get())
             SESSIONS.put(player.getUUID(), -START_DELAY);
@@ -183,6 +185,9 @@ public final class BunkerService {
             BunkerBuilder.clearAisle(server.overworld(), bunker);
             // Radios owed to sleepers counted while the chest wasn't loaded (or before there were radios at all).
             BunkerRadios.stock(server.overworld(), bunker);
+            // And copies of Activating Evolution, the guide: several in the same chest, and Claire's by her pod.
+            EvolutionBooks.stock(server.overworld(), bunker);
+            EvolutionBooks.claire(server.overworld(), bunker);
             // About half the pods nobody woke in still hold Odessa's people, frosted over; the rest failed.
             PodSleepers.present(server.overworld(), bunker);
             // And what is left of the others lies about the rooms, each room strewn once.

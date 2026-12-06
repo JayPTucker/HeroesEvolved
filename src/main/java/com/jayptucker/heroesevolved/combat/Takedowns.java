@@ -560,10 +560,12 @@ public final class Takedowns {
 
     /**
      * One tick of the player's own body along a path, smoothly: {@code now} is where the path is this tick and
-     * {@code next} where it is next tick. The player's client is given the step as its velocity (full precision, as
-     * Skyburst does), so it moves itself and draws every frame in between, instead of jumping once a tick as a teleport
-     * would. A gentle pull toward the path (×0.25, at most half a block) keeps lag from drifting it off. Swept, so a wall
-     * stops it. A test's FakePlayer has no client to move it, so it is moved here.
+     * {@code next} where it is next tick. The player's client is given {@code next} ({@link
+     * com.jayptucker.heroesevolved.network.GlidePayload}) and moves itself there from wherever it really is, drawing every
+     * frame in between instead of jumping once a tick as a teleport would; its own collision stops it at a wall. (Given
+     * the step as a velocity, a client whose tick got no packet lost that step for good: two to four blocks over a long
+     * climb.) The server's copy of the velocity is swept, with a gentle pull toward the path. A test's FakePlayer has no
+     * client to move it, so it is moved here.
      */
     public static void glide(ServerPlayer player, Vec3 now, Vec3 next) {
         Run run = RUNS.get(player.getUUID());
@@ -578,7 +580,7 @@ public final class Takedowns {
         if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || player.connection == null) {
             player.setPos(player.position().add(velocity));
         } else {
-            PacketDistributor.sendToPlayer(player, new com.jayptucker.heroesevolved.network.SkyburstMotionPayload(velocity));
+            PacketDistributor.sendToPlayer(player, new com.jayptucker.heroesevolved.network.GlidePayload(next));
         }
     }
 

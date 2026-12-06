@@ -11,25 +11,30 @@ and Build):
   skill you learn goes on the first empty key by itself. Your Super is listed with its own key and
   its meter instead: it never goes on keys 1 to 8. See [Power Levels and keys](progression.md).
 - **Build**: your class and your skills on one page.
-  - On the left is the **square eclipse** from the title screen. Its three lit corners are the
-    classes: **Offense** top right, **Defense** bottom right, **Support** bottom left; your power's
-    own emblem sits in the empty top-left corner. Click a corner to read that class, then
-    **CHOOSE** (or **SWITCH**). A class is free and opens when your power wakes, and **you must
-    choose one before any skill can be learned** (until then each skill's button reads CLASS FIRST).
-    Under the eclipse are your class, your Super and its meter and rank (the Super opens at Level 6).
-    See [Classes](classes.md).
-  - The three branches run out of the eclipse as rows, one under the other, each with its name
-    and how many of its skills you have ("2 of 6") above it. Read a row left to right: the root, then
-    each skill that builds on it, with its name beside its hex. Lines light up as you learn.
-  - Click a hex to see it in the strip along the bottom; skills you can learn now pulse. Click
-    **LEARN** (or click the selected hex again) to spend the points. **RESPEC** refunds your skills
-    and keeps your class; it needs ten seconds out of combat.
+  - Along the top is your **class**: the small **square eclipse** from the title screen, whose rim
+    is your Super meter, your Super's name with its fill and rank (the Super opens at Level 6), and
+    the three classes as buttons, **Offense**, **Defense** and **Support**, each with its Super's
+    name. Click one to read it in the card, then **CHOOSE** (or **SWITCH**), or click it again. A
+    class is free and opens when your power wakes, and **you must choose one before any skill can be
+    learned** (until then the classes blink and each skill's button reads CLASS FIRST). See
+    [Classes](classes.md).
+  - Under it the three branches stand side by side as **columns**, each with its name and a bar of
+    how much of it you have learned. Read a column top to bottom: the root, then each skill that
+    builds on it, a fork's two paths side by side, with each name under its hex. Each **row** is
+    labelled on the left with the Level its skills open at (**Lv 1**, **Lv 3**, **Lv 6**...). Lines
+    light up as you learn.
+  - Click a hex to see it in the **card** down the right: what it is, its cost, the Level it opens
+    at, the skill it needs first, its stamina and cooldown, and its whole description. Skills you can
+    learn now pulse. Click **LEARN** (or click the selected hex again) to spend the points.
+    **RESPEC** refunds your skills and keeps your class; it needs ten seconds out of combat.
   - Two marks sit on the hexes, in the same colours for every power: a **gold ✦** on a **capstone**
     (the last skill of a branch; you can learn only one) and a **violet ★** on the power's
-    **Signature** skill (its showpiece move). Hover a hex, or select it, and the strip says what
+    **Signature** skill (its showpiece move). Hover a hex, or select it, and the card says what
     each mark means.
-- **Team**, **Journal**, **Guide** and **Settings** open your team, the story journal, the Guide and
-  the effects settings.
+- **Team**, **Journal** and **Settings** open your team, the story journal and the effects settings.
+  The hero menu (the Powers key or the inventory's eclipse button) opens once your gift has woken;
+  before that the Journal key opens the frame with only Team, Journal and Settings. The Guide is a book now,
+  *Activating Evolution* ([player-guidance.md](player-guidance.md)).
 
 Moves grow in strength in a fixed order: **core abilities**, then **skills**, then the power's
 **Signature**, then your class's **Super**. No skill hits as hard as the Signature, and nothing hits

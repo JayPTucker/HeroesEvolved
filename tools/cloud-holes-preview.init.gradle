@@ -1,0 +1,30 @@
+// The client photographs holes in the clouds with uitest/CloudHolesPreview: a flyer's tunnel through the layer, a shot
+// at the sky, a blast seen from straight under it, a nuke's shockwave ring and a tornado's eye, each just torn and once
+// widened, then the admin console's clear, into build/cloud-holes-preview/screenshots/. Add -Patmosphere (or
+// -PsimpleClouds) to photograph them in Project Atmosphere's volumetric clouds instead of vanilla's. Never bundled into
+// the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('cloudHolesPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file(project.hasProperty('atmosphere') || project.hasProperty('simpleClouds')
+                                ? 'build/cloud-holes-preview-atmosphere' : 'build/cloud-holes-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.cloudholes', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('cloudHolesPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

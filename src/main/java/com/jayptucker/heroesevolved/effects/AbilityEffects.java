@@ -34,6 +34,8 @@ public final class AbilityEffects {
                 PacketDistributor.sendToPlayer(viewer, payload);
             }
         }
+        // A shot aimed at the sky, or a nuclear blast, tears the clouds too.
+        com.jayptucker.heroesevolved.sky.CloudHoles.cue(level, kind, origin, target, scale);
     }
 
     public static void at(ServerPlayer player, Kind kind, double scale) {

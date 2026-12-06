@@ -6,13 +6,39 @@ The existing event cancellation rules remain in [village-events.md](village-even
 ## Keep every feature discoverable
 
 - Update the relevant `guide.heroesevolved.<topic>.*` text in `en_us.json` when adding or changing player-facing
-  behaviour. `gui/screen/GuideScreen` is available through Powers and Journal before awakening. Its topics point
-  toward Loadout descriptions, key bindings, journals, JEI/Jade, signs and conversations. Extend its topic/content
-  list when needed; do not hide an essential input or prerequisite only in an external Markdown doc.
+  behaviour. The Guide is a book now (see below): `gui/screen/GuideScreen` is *Activating Evolution* open in your
+  hands. Its chapters point toward Loadout descriptions, key bindings, journals, JEI/Jade, signs and conversations.
+  Extend its topic/content list when needed (a new chapter also wants a `.epigraph` line of Chandra's own); do not hide
+  an essential input or prerequisite only in an external Markdown doc. Point players at a chapter as
+  "Activating Evolution → <chapter>", never "Guide →".
+- **The Guide is the book *Activating Evolution* (December 2026, Trello "Mohinder Suresh's Dad's book for the
+  guide").** The user asked for Dr. Chandra Suresh's book to replace the menu's Guide tab, found in the bunker
+  (several copies, and one Claire left), and for the hero menu not to be in the inventory until a gift has woken.
+  - `guidance/EvolutionBookItem` (`activating_evolution`, craftable from a book and an ink sac) opens the screen
+    through `client/EvolutionBookClient.open(boolean)`: a static call with a plain argument, so the common item class
+    never names a client type. Claire's copy is the same item with custom data `claire` (`EvolutionBookItem.claires()`):
+    her inscription draws inside the cover and it never stacks with the others.
+  - `story/bunker/EvolutionBooks` keeps the copies on the radios' rule: `stock` tops the Records supply chest
+    (`BunkerRadios.chest`) up to `owed(players)` = max(`SEVERAL` 3, sleepers), counted in `BunkerData.books`; `claire`
+    leaves hers once (`BunkerData.claireBook`) in the chest beside Pod 14, or on the floor by an older bunker's lectern;
+    both run on the bunker's upkeep tick, so worlds built before the book get them too. `veteran` runs at login, once a
+    player (`SETTLED` in persistent data): anyone with `BUNKER_AWOKEN` or an awake gift is handed a copy, and everyone
+    when the bunker is switched off. `BUNKER_AWOKEN` is set during the waking, never at login, so a new player is never
+    mistaken for a veteran. Claire's note comes back whenever slot 13 is empty and no written book is in the chest
+    (it used to wait for the whole chest to be empty, which her copy would have stopped for good).
+  - `HeroScreen.awakened()` is the one question for "may the hero menu open": the inventory's eclipse button
+    (`InventorySkillTreeEvents`, hidden and inactive, re-checked every frame) and the Powers key (`ClientKeyEvents`)
+    ask it. `HeroScreen.tabs()` drops Loadout and Build before awakening, so the Journal key's frame shows only Team,
+    Journal and Settings. There is no `Tab.GUIDE`.
+  - The screen: the left page holds the title, a drawn helix, the contents and the Key bindings/Tips buttons; the right
+    page pages the same `lines(...)` the old scrolling page used (first page shorter for the heading and epigraph).
+    Previews click the real Tips button through `GuideScreen.tipsButton()` and read `at()` for the chapter and page.
+    The item icon is drawn by `tools/generate-evolution-book.py`.
 - `GuideScreen.text` resolves current key bindings when drawing. Include an unbound-key explanation when a feature
   needs one (a tip once read “Hold unbound”). `%2$s` is ability key 1: it was the removed ability wheel's key, and
   the arguments after it keep their numbers.
-  Avoid hard-coded default keys in tips and keep the inventory eclipse button as a way in if Powers is unbound.
+  Avoid hard-coded default keys in tips and keep the inventory eclipse button as a way in if Powers is unbound (it
+  shows once the gift has woken; before that the book and the Journal key are the ways in).
 - Add timely mechanical advice to `guidance/GuidanceData.Hint` and `PlayerGuidance` using existing synced gameplay
   state. Hint IDs are saved bits: append IDs, never reorder/reuse them. `GuidanceData.next` owns priority and repeat
   suppression; `GuidanceService` persists personal preferences and receipts in a copy-on-death attachment.
@@ -59,16 +85,21 @@ The existing event cancellation rules remain in [village-events.md](village-even
   ("Jetstrea / m") and the last row's names ran into the Mastery and stamina bars. `PowersScreen.label`/`fit` try
   sizes 0.75 down to 0.6 with whole words, wrap to two lines first and end in "…" only as a last resort; each line has
   a dark backing so a tree line never strikes through it.
-- **Skill Tree and Class are one Build page (December 2026).** The user picked the title screen's square eclipse as
-  the page's centre. `PowersScreen.renderBuild` lays out three parts:
-  - `renderEclipse` on the left: `SuperGauge.eclipse`/`rim` at up to 90 px, the class corners (Offense top right,
-    Defense bottom right, Support bottom left, matching `SuperGauge.corner`), `PowerIcons.emblem` in the top left, and
-    the class, Super, meter and rank under it.
-  - `renderBranches`: each branch is a horizontal row (a ray out of the eclipse) with its name and "N of M" above. A
-    hex's name sits beside it (`nameRoom` is the column step less the hex), never under it. Hex scale comes from the
-    band height (0.5 to 1), so a depth-6 tree (Vibe) still fits at GUI scale 3.
-  - `detailStrip` along the bottom: icon, name, role pill, facts, a two-line description with the full text on hover,
-    and LEARN/CHOOSE/SWITCH/RESPEC.
+- **Skill Tree and Class are one Build page (December 2026).** The user then picked "branches as columns, levels as
+  rows" from three mockups (lanes with a side card; columns; rays round the eclipse). `PowersScreen.renderBuild` lays
+  out three parts:
+  - `renderClassHeader` over the tree: a small `SuperGauge.eclipse`/`rim` square the header's height, the chosen
+    Super's name, a bar and `meter()` ("63% · Rank II"), and the classes as buttons in `SkillCatalog.ROLES` order, each
+    with its Super's name. A click shows a class in the card, a second click chooses it (as a hex learns); with no
+    class yet they blink. The old corner boxes were too small to read once the eclipse shrank.
+  - `renderColumns`: a column per branch (name and a learned bar on top, a stem into the root), depth as rows with the
+    lowest Level of each row on the left ("Lv 3"), a fork's lanes side by side (`treePlaces`, unchanged), every name
+    under its hex (`underHex`). One hex scale everywhere, from the narrowest lane and the row height, leaving
+    `labelRoom` plus a 4 px gap: a fork's crossing line runs 3 px over the child, and once struck through a name when
+    the label filled the row (Vibe's six rows at GUI scale 3).
+  - `detailCard` down the right, the page's full height: icon, name, role pill, kind, facts as label/value rows, the
+    whole description through `block` (sizes 1, 0.85, 0.75; cut only at the smallest, with the rest on hover), then
+    LEARN or CHOOSE/SWITCH over RESPEC at the foot.
   The Tab key cycles Loadout and Build only. `PowersScreen.select(id)` opens Build on that node, so every old "open
   the Class page" link lands there.
 - **Tree badges keep fixed colours.** The capstone ✦ is always gold (top right of the hex) and the signature ★
@@ -106,8 +137,12 @@ The existing event cancellation rules remain in [village-events.md](village-even
 
 - `tools/structure-gametest.init.gradle -PtestPackages=guidance` checks hints, persistence and actual journal loot.
 - `tools/admin-gametest.init.gradle` checks operator protections, the command catalogue and admin actions.
-- `tools/guidance-preview.init.gradle` photographs every topic, note, binding edge case and book page; `-Plive`
-  checks login sync, rendered receipts and the real Tips button over an integrated server connection.
+- `tools/guidance-preview.init.gradle` photographs every chapter of *Activating Evolution*, Claire's copy, a page
+  turn into the next chapter, every note, binding edge case and journal page; `-Plive` checks login sync, rendered
+  receipts and the real Tips button over an integrated server connection, then the copies in the supply chest, using
+  Claire's copy, and the eclipse button and Powers key before and after awakening.
+- `-PtestPackages=guidance` also runs `EvolutionBookGameTests` (copies owed and stocked, Claire's copy once beside her
+  note, veterans handed one, the recipe).
 - `tools/admin-preview.init.gradle` clicks the real console, checks filtering and opens a command template without
   submitting it, at normal and compact GUI scales. Look at every changed screenshot. Run the whole gameplay suite
   after focused tests pass, and keep [player-guidance.md](../player-guidance.md) current.

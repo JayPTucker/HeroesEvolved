@@ -38,6 +38,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | `tools/structure-gametest.init.gradle -PtestPackages=company` | The Company: agents, attention, investigators, convoys, raids (`CompanyAgentGameTests`, `CompanyNoticeGameTests`) |
 | `tools/structure-gametest.init.gradle -PtestPackages=village/ConsequenceGameTests.java` | What villages remember, scars, rebuilding (a single file works as a package) |
 | `tools/structure-gametest.init.gradle -PtestPackages=meteor` | Starfall's meteors (`meteor/MeteorGameTests`), in a world of their own |
+| `tools/structure-gametest.init.gradle "-PtestPackages=sky,admin,PowerOwnershipTestSupport.java"` | Holes in the clouds (`sky/CloudHoleGameTests`) with the admin console's tests, which need the root helper |
 | `tools/gifted-gametest.init.gradle` | gifted mobs, village events (overloads too: `-PtestPackages=village/overload` with the structure script runs only those), nuclear blasts, mimicry |
 | `tools/perception-projectile-gametest.init.gradle` | Perception and projectiles, with real TaCZ entity ticks |
 | `tools/projectile-gametest.init.gradle` | long range, obstruction and projectile lifetimes |
@@ -78,7 +79,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 <!-- from the Living Seal rework, November 2026 -->
 - **The endgame package's server can hang after passing.** On this Windows machine,
-  `-PtestPackages=endgame` (and, in December 2026, `vibe/VibeFrequencyGameTests.java`) logs "All N required tests
+  `-PtestPackages=endgame` (and, in December 2026, `vibe/VibeFrequencyGameTests.java` and once `-PtestPackages=meteor`) logs "All N required tests
   passed", then "Saving worlds", and never exits (the commit before
   the Dragon rework, `18b8775`, hangs the same way). Run it with a `timeout`, read the log for "required tests passed"
   rather than trusting the exit code, and stop the leftover `java.exe` (match `*<your build folder>*` in its command
@@ -227,8 +228,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 <!-- from rescue awakenings -->
 - **Test arenas have a lid.** A game test's arena is boxed in barrier blocks, ceiling included, unless the test sets
-  `skyAccess = true`; anything that checks for open sky (Flight's awakening) needs it. The `rewind_empty` floor is at
-  relative y=1, so stand players at y=2.
+  `skyAccess = true`; anything that checks for open sky (Flight's awakening) needs it. Heightmaps count the lid too, so
+  anything that finds the surface from one (a meteor landing on water, `Starfall.open`) reads the barrier as the top
+  without it (`MeteorGameTests.pool`). The `rewind_empty` floor is at relative y=1, so stand players at y=2.
 <!-- from Geokinesis -->
 - **Test gotchas.** `rewind_empty` is 12 × 6 × 12 with a barrier lid, so anything above y = 5 needs
   `skyAccess = true`. No-AI mobs never land: set `setOnGround(true)` for anything that checks `onGround()` (Pile Driver,

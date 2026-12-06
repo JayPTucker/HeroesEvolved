@@ -102,6 +102,9 @@ public final class LastDayCinematic {
     /** Whether the film is in its shot from high over the city (the haze is thinned so the whole of it shows). */
     static boolean aerial() { float c = c(0); return c >= 0 && Finale.overhead(c); }
 
+    /** Whether this film's blast has torn the clouds yet. */
+    private static boolean cloudsTorn;
+
     /** Ticks the white of Ted going off takes to clear from the screen. */
     private static final float FLASH = 22;
 
@@ -173,6 +176,13 @@ public final class LastDayCinematic {
         }
         lying(mc);
         if (c < 0) unconscious(mc);
+        // Ted going off tears the sky over the city open and shoves the cloud out into a ring (seen from the shot above).
+        if (c >= Finale.DETONATE && !cloudsTorn) {
+            cloudsTorn = true;
+            Vec3 ted = com.jayptucker.heroesevolved.time.intro.IntroBlast.CENTER;
+            com.jayptucker.heroesevolved.client.sky.ClientCloudHoles.local(ted.add(0, -64, 0), new Vec3(ted.x, 2048, ted.z),
+                    60, 200, 160, 3600, true);
+        } else if (c < Finale.DETONATE) cloudsTorn = false;
         if (c >= 0) {
             sounds(mc, c);
             // Nothing pops up over the film (advancements, recipes, tutorials).

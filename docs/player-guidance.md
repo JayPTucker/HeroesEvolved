@@ -1,17 +1,29 @@
 # Finding your own way
 
-Open the hero menu with **P** (or your rebound Powers key), or the eclipse button in your inventory, and choose
-**Guide**. It is available before awakening and throughout the story. **J** opens the Journal for your current
-story leads and discovered records.
+The guide is a book: **Activating Evolution**, by Dr. Chandra Suresh. Right-click a copy to read it. You find it in the
+bunker you wake in: several copies wait in the **Records supply chest** (never fewer than three, and one for every
+sleeper as more players wake; the orientation log points you there), and **Claire Bennet** left her own copy in the
+chest with her note beside Pod 14, with a few lines of hers inside the cover. Lost yours? Craft another from a **book
+and an ink sac**. A player who had already woken before the book existed is handed a copy the next time they log in,
+and so is everyone on a server with the bunker switched off.
 
-The Guide explains things a player cannot easily infer from the world: assigning learned abilities, unbound
+The **hero menu** (**P**, or your rebound Powers key, or the eclipse button in your inventory) is there only once your
+gift has woken: before that the eclipse button isn't in your inventory and the Powers key does nothing. **J** opens the
+Journal for your current story leads and discovered records at any time; before awakening its frame has only the
+**Team**, **Journal** and **Settings** pages.
+
+The book opens on two pages. The left page has the title, the **contents** (eleven chapters; click one), and the
+**Key bindings…** and **Tips** buttons. The right page is the chapter: its heading, a line of Chandra's own, then the
+text, page by page. Turn pages with the arrows at the foot, the scroll wheel, Left/Right or Page Up/Page Down (turning
+past a chapter's last page opens the next chapter); Up/Down change chapter, Home and End go to its first and last page.
+
+The book explains things a player cannot easily infer from the world: assigning learned abilities, unbound
 keys, stamina, Mastery, fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
 breaking out of ice (and why your voice chat sounds muffled while frozen),
 being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
 equipment, coats on your tools and conjured armour (Gear & machines), machine recipes and the powered
 End portal. **Teams & allies** explains inviting a player, what allies get and Team PvP ([teams.md](teams.md)); the first time
 you are near another player with no team, a field note points to it. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
-Scroll, use the arrow buttons, or use Up/Down and Page Up/Page Down to read; Left/Right changes topic.
 Growing stronger also shows your own Evolved trial and progress after awakening.
 
 **The Hungry Cage** explains the breach the Wither is dragged through, that anyone may enter (it scales to who does), solo play,
@@ -50,8 +62,8 @@ its time waits until it is back. Notes do not pause the game.
 There are thirty quiet seconds between notes.
 Low-stamina advice waits until you can safely read it.
 
-Use **Tips: On/Off** in Guide to switch them off. The preference and the notes already shown survive death,
-reconnecting and server restarts. The Guide remains available with tips off; enabling tips again does not repeat
+Use **Tips: On/Off** on the book's left page to switch them off. The preference and the notes already shown survive death,
+reconnecting and server restarts. The book reads the same with tips off; enabling tips again does not repeat
 ones you already saw.
 
 ## Words left behind
@@ -92,12 +104,14 @@ does not silently change a command's target. New commands appear automatically o
 ## Checking this feature
 
 Run `gradlew.bat runGameTestServer --init-script tools/structure-gametest.init.gradle -PtestPackages=guidance` for
-hint selection, personal preferences, persistence, invalid receipts and real loot generation. Run
-`gradlew.bat runClient --init-script tools/guidance-preview.init.gradle` for the Guide at two GUI scales, every
-field note, rebound/unbound keys and every journal page. Photos land in `build/guidance-preview/screenshots/`.
+hint selection, personal preferences, persistence, invalid receipts, real loot generation, and the book: the supply
+chest's copies, Claire's copy, the one handed to veterans and the recipe (`EvolutionBookGameTests`). Run
+`gradlew.bat runClient --init-script tools/guidance-preview.init.gradle` for the book at two GUI scales (Claire's copy
+at three), turning into the next chapter, every field note, rebound/unbound keys and every journal page. Photos land in `build/guidance-preview/screenshots/`.
 `gradlew.bat runClient --init-script tools/keyclash-preview.init.gradle` presses clashing keys, clicks each Key clash choice,
 checks what it changed and photographs it into `build/keyclash-preview/screenshots/`.
-Add `-Plive` for an actual login, HUD delivery and Tips-button check against an integrated server; its photographs
+Add `-Plive` for an actual login, HUD delivery and Tips-button check against an integrated server, the copies in the
+supply chest, Claire's copy opened by using it, and the eclipse button and Powers key before and after awakening; its photographs
 land in `build/guidance-live-preview/screenshots/`.
 
 Journal text lives in `tools/survivor-journals.json`; run `python tools/generate-survivor-journals.py` after editing
