@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.flight.CruiseStrikes;
 import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
@@ -12,6 +13,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
@@ -334,6 +338,12 @@ public final class FlightArt {
             float blocks = (float) movement.length();
             float cone = smooth((float) SoundBarrier.BARRIER - .2F, 3.6F, blocks);
             if (cone > .01F && !roll) vaporCone(c, center, dir, .9F + .35F * cone, cone * clear, time, id);
+            // Cruise's own strikes (flight/CruiseStrikes) show what they will do before they do it.
+            if (!roll && !dive && !ClientFlightVisualState.isBursting(id)) {
+                if (ClientFlightVisualState.isBarrierReady(id)) barrierCollar(c, center, dir, blocks, time, clear);
+                Vec3 path = flown(player);
+                if (CruiseStrikes.diving(path)) diveMark(c, player, center, path, momentum, time);
+            }
             if (clear > .01F) streaks(c, center, dir, blocks, .55F, 1.25F, 1.6F, -2.6F, time, id, clear, 1);
             // In first person the same air streams past the view's edges instead, bolder and more of it, since the
             // lines sit a few blocks off the eye (photographed thin and faint at the first weight).
@@ -379,6 +389,109 @@ public final class FlightArt {
         Vec3 lip = center.add(dir.scale(.5));
         if (c.glow()) c.ring(lip, dir, .4F * size, .035F, 0, TWO_PI, CORE, alpha * .55F * lerp(c.daylight, .6F, .35F));
         else if (c.soft()) c.ring(lip, dir, .4F * size, .07F, 0, TWO_PI, VAPOR, alpha * .5F);
+    }
+
+    /**
+     * The boom to come ({@code CruiseStrikes.shockwave}): from {@code SHOCK_WARN} up to the barrier, a collar of
+     * condensation tightens on the air just ahead of the body, and as it nears the speed a faint ring stands across the
+     * travel at the shockwave's reach, where foes will be thrown from.
+     */
+    private static void barrierCollar(Canvas c, Vec3 center, Vec3 dir, float blocks, float time, float clear) {
+        float near = smooth((float) CruiseStrikes.SHOCK_WARN, (float) SoundBarrier.BARRIER, blocks);
+        float alpha = near * (1 - smooth((float) SoundBarrier.BARRIER, (float) SoundBarrier.BARRIER + .25F, blocks));
+        if (alpha < .01F) return;
+        Vec3 ahead = center.add(dir.scale(1.05 - .35 * near));
+        arc(c, ahead, dir, 1.55F - .95F * near, .05F + .06F * near, time * .22F, TWO_PI, alpha * (.35F + .3F * clear));
+        arc(c, ahead.subtract(dir.scale(.25)), dir, 1.9F - 1.0F * near, .035F, -time * .17F + 2, 4.4F, alpha * .3F * clear);
+        float reach = smooth(.45F, 1, near);
+        if (reach > .01F) {
+            float r = (float) CruiseStrikes.SHOCK_RADIUS;
+            if (c.glow()) c.ring(center, dir, r, .04F, 0, TWO_PI, CORE, reach * .22F * lerp(c.daylight, .6F, .35F));
+            else if (c.soft()) c.ring(center, dir, r, .09F, 0, TWO_PI, VAPOR, reach * .16F);
+        }
+    }
+
+    /** Each flyer's last few steps, and the tick they were last taken. */
+    private static final java.util.Map<Integer, Vec3[]> FLOWN = new java.util.HashMap<>();
+    private static final java.util.Map<Integer, Long> FLOWN_AT = new java.util.HashMap<>();
+
+    /**
+     * The way a flyer is going, a block a tick: the longest of their last three steps. Not the local player's velocity:
+     * between the server's motion packets the client takes vanilla's flying friction off it (0.6 up and down, 0.91
+     * across), so it points shallower than the path, and on a tick no packet came the client coasts on that shallower
+     * velocity, sometimes two ticks running. Logged December 2026: a dive steered at 55 degrees stepped 54, 54, 42, 30,
+     * 54; the velocity read 42 and put the mark four or five blocks past the landing, and a mean of three steps swung
+     * the ring two blocks either way. The longest step is the server's own velocity, which the dive's last stretch
+     * follows exactly ({@code CruiseStrikes.diveInto} sets the flyer down along it), so the ring holds still and, if
+     * anything, starts a little short and settles onto the spot as the dive closes.
+     */
+    private static Vec3 flown(Player player) {
+        int id = player.getId();
+        long now = player.level().getGameTime();
+        Long at = FLOWN_AT.get(id);
+        Vec3[] steps = FLOWN.get(id);
+        if (steps == null || at == null || now - at > 3) {
+            if (FLOWN.size() > 64) { FLOWN.clear(); FLOWN_AT.clear(); }
+            steps = new Vec3[] {Vec3.ZERO, Vec3.ZERO, Vec3.ZERO};
+            FLOWN.put(id, steps);
+            at = null;
+        }
+        if (at == null || at != now) {
+            Vec3 step = player.position().subtract(player.xOld, player.yOld, player.zOld);
+            if (step.lengthSqr() > 30 * 30) step = Vec3.ZERO; // a teleport
+            steps[(int) Math.floorMod(now, 3L)] = step;
+            FLOWN_AT.put(id, now);
+        }
+        Vec3 longest = steps[0];
+        for (Vec3 step : steps) if (step.lengthSqr() > longest.lengthSqr()) longest = step;
+        return longest;
+    }
+
+    /**
+     * Where a steep cruise dive will strike ({@code CruiseStrikes.diveInto}): the ground it is heading for, ringed at the
+     * strike's reach for this speed and Momentum, fading in over the last two seconds and closing round as it nears, with
+     * a column of pressed air leaning down to it.
+     */
+    private static void diveMark(Canvas c, Player player, Vec3 center, Vec3 movement, int momentum, float time) {
+        double speed = movement.length();
+        Vec3 dir = movement.normalize();
+        HitResult hit = c.level.clip(new ClipContext(center, center.add(dir.scale(48)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.ANY, player));
+        if (hit.getType() != HitResult.Type.BLOCK) return;
+        Vec3 normal = Vec3.atLowerCornerOf(((BlockHitResult) hit).getDirection().getNormal());
+        if (normal.y < .5) return; // a wall: the dive will slide, not strike
+        float ticks = (float) (hit.getLocation().distanceTo(center) / speed);
+        float alpha = 1 - smooth(18, 40, ticks);
+        if (alpha < .01F) return;
+        float radius = (float) CruiseStrikes.diveRadius(speed, momentum), close = 1 - Mth.clamp(ticks / 40, 0, 1);
+        Vec3 at = hit.getLocation().add(normal.scale(.06));
+        // The reach, drawn round as the dive closes in, and a second ring falling in to it.
+        arc(c, at, normal, radius, .08F + radius * .02F, time * .05F, TWO_PI * (.35F + .65F * close), alpha * .7F);
+        arc(c, at.add(normal.scale(.04)), normal, radius * (1.6F - .6F * close), .05F, -time * .09F, 3.2F, alpha * .35F * close);
+        if (c.glow()) c.ring(at, normal, radius, .05F, 0, TWO_PI, CORE, alpha * close * .5F * lerp(c.daylight, .6F, .35F));
+        else if (c.soft()) c.disc(at, normal, radius, CONDENSATION, .0F, .07F * alpha * close);
+    }
+
+    /**
+     * A wingtip vortex ({@code CruiseStrikes}, drawn by {@code SpeedArt.tornado}): while it forms, a thin ring on the
+     * ground at the reach it will draw foes from closes round; once it pulls, arcs of air curl in along the ground to its
+     * foot.
+     */
+    static void vortex(Canvas c, Vec3 foot, float built, float alpha) {
+        if (c.solid() || alpha < .01F) return;
+        float form = CruiseStrikes.WAKE_FORM, pull = (float) CruiseStrikes.WAKE_PULL;
+        Vec3 ground = foot.add(0, .07, 0);
+        float plan = smooth(0, form, built), pulling = smooth(form - 2, form + 4, built);
+        arc(c, ground, UP, pull, .06F, built * .04F, TWO_PI * (.25F + .75F * plan), alpha * (.55F - .3F * pulling));
+        if (c.glow() && plan >= 1 && pulling < 1)
+            c.ring(ground, UP, pull, .035F, 0, TWO_PI, CORE, alpha * (1 - pulling) * .5F * lerp(c.daylight, .6F, .35F));
+        if (pulling < .01F) return;
+        for (int i = 0; i < 3; i++) {
+            float p = (built * .045F + i / 3F) % 1;
+            float r = Mth.lerp(p, pull, .8F);
+            arc(c, ground.add(0, .05 * i, 0), UP, r, .05F + .03F * (1 - p), -built * .32F + i * 2.1F, 2.3F,
+                    alpha * pulling * .5F * sin(p * PI));
+        }
     }
 
     /**

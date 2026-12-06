@@ -15,7 +15,9 @@ import java.util.UUID;
 
 /**
  * Breaking the sound barrier (Trello, November 2026). A flyer who goes faster than {@link #BARRIER} blocks a tick (the
- * two top cruise speeds and every Skyburst) sets off a sonic boom that shatters the glass round them. It hurts no one.
+ * two top cruise speeds and every Skyburst) sets off a sonic boom that shatters the glass round them. Since December 2026
+ * the boom of a crossing also throws foes round it out from the path and staggers them ({@link CruiseStrikes#shockwave});
+ * it hurts no one.
  *
  * <p>It is a crossing from slow flight, not a state, and the server alone decides it (December 2026: scrolling the speed
  * up and down at the top set off a boom over and over). The speed it reads is the average of the last {@link #WINDOW}
@@ -125,6 +127,18 @@ public final class SoundBarrier {
                 (float) Math.clamp(to.distanceTo(from), BARRIER, 10), player);
         CameraShakePayload.sendAround(level, center, 48, .45F, 10);
         Elements.shatterGlass(player, level, center, RADIUS, LIMIT);
+        CruiseStrikes.shockwave(player, center, direction);
+    }
+
+    /**
+     * Would the barrier break if this flyer crossed it now (armed, and the last boom long enough ago)? The art draws the
+     * collar of a boom to come only then.
+     */
+    public static boolean ready(ServerPlayer player) {
+        State state = STATES.get(player.getUUID());
+        if (state == null) return true;
+        long now = player.serverLevel().getGameTime();
+        return state.armed && now - state.lastBoom >= COOLDOWN && now - state.rolled > ROLL_GRACE;
     }
 
     /** How many times this flyer has broken the barrier since they were last forgotten (for tests and the console). */

@@ -295,6 +295,12 @@ public final class FlightService {
         if (was != null && was.tick() == rushTick - 1) {
             com.jayptucker.heroesevolved.ability.service.Elements.rush(player, was.at(), player.position());
             SoundBarrier.check(player, was.at(), player.position());
+            // Cruise flown through a foe rams it, and a tight turn low down leaves vortices (December 2026).
+            CruiseStrikes.travel(player, was.at(), player.position(), flightData.visualPoseActive()
+                    && flightData.flightEnabled() && flightData.launchTicksRemaining() == 0 && !isCycloneActive(player)
+                    && !FlightDynamicsService.isCharging(player) && !FlightDynamicsService.isBursting(player)
+                    && !DiveBombService.isDiving(player) && !FlightSkillService.isRolling(player)
+                    && !FlightSkillService.isChanneling(player));
         }
         if (com.jayptucker.heroesevolved.ability.service.PowerRules.immobilized(player)) {
             FlightDynamicsService.forget(player);
@@ -323,6 +329,8 @@ public final class FlightService {
             }
         } else if (flightData.hasBeenAirborne() && !FlightDynamicsService.isCharging(player)
                 && !isCycloneActive(player) && flightData.launchTicksRemaining() == 0) {
+            // Touched down in the middle of a steep cruise dive: the dive strikes where the flyer landed.
+            CruiseStrikes.landed(player);
             endSession(player, false);
             return;
         }
@@ -343,7 +351,7 @@ public final class FlightService {
                 && !FlightSkillService.isRolling(player) && !FlightSkillService.isChanneling(player)) {
             refreshSpeedState(player);
             flightData = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
-            applyForwardFlightMovement(player, flightData);
+            if (applyForwardFlightMovement(player, flightData)) return;
         }
 
         if (flightData.visualPoseActive()) {
@@ -431,13 +439,14 @@ public final class FlightService {
         return updatedData;
     }
 
-    private static void applyForwardFlightMovement(
+    /** One tick of cruise. True if it ended the flight (a dive that struck the ground). */
+    private static boolean applyForwardFlightMovement(
             ServerPlayer player,
             PlayerFlightData flightData
     ) {
         if (!flightData.visualPoseActive() || FlightDynamicsService.isBursting(player)) {
             CRUISING.remove(player.getUUID());
-            return;
+            return false;
         }
 
         Vec3 lookDirection = player.getLookAngle().normalize();
@@ -449,8 +458,14 @@ public final class FlightService {
         double alignment = currentVelocity.lengthSqr() < .01 ? 1 : currentVelocity.normalize().dot(lookDirection);
         double steering = .20 + .16 * (1 - Math.max(0, alignment));
         Vec3 next = currentVelocity.lerp(lookDirection.scale(desiredCruiseSpeed), steering);
+        // A steep dive that reaches the ground this tick lands in a dive strike, and the flight is over.
+        if (CruiseStrikes.diveInto(player, next)) {
+            endSession(player, false);
+            return true;
+        }
         setPlayerVelocity(player, next);
         CRUISING.put(player.getUUID(), next);
+        return false;
     }
 
     /**
@@ -747,7 +762,7 @@ public final class FlightService {
         spawnForwardShockwave(player, lookDirection);
     }
 
-    private static void setPlayerVelocity(
+    static void setPlayerVelocity(
             ServerPlayer player,
             Vec3 velocity
     ) {

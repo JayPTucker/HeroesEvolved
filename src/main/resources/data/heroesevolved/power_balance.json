@@ -177,7 +177,7 @@
     "base_cooldown": 0,
     "drain": 4,
     "role": "basic",
-    "note": "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4)"
+    "note": "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4); cruise's own strikes (the boom's shockwave, ram, dive strike, wingtip vortices; December 2026) are paid in speed and Momentum, not stamina"
   },
   {
     "power": "flight",

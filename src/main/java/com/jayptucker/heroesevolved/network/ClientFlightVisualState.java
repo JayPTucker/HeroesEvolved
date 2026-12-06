@@ -25,6 +25,8 @@ public final class ClientFlightVisualState {
     public static boolean isGatheringVacuum(int id) { return hasFlag(id, FlightVisualStatePayload.VACUUM); }
     public static boolean hasWideVacuum(int id) { return hasFlag(id, FlightVisualStatePayload.WIDE_VACUUM); }
     public static boolean isFlipping(int id) { return hasFlag(id, FlightVisualStatePayload.FLIP); }
+    /** Would this flyer's next crossing of the sound barrier boom (and throw foes)? */
+    public static boolean isBarrierReady(int id) { return hasFlag(id, FlightVisualStatePayload.BARRIER_READY); }
     public static boolean isSkyhookSpinning(int id) { return hasFlag(id, FlightVisualStatePayload.SKYHOOK_SPIN); }
     public static int skyhookDirection(int id) {
         return (TELEMETRY.getOrDefault(id, 0) >> FlightVisualStatePayload.SKYHOOK_DIRECTION_SHIFT) & 63;

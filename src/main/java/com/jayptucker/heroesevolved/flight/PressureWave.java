@@ -35,9 +35,17 @@ public final class PressureWave {
     public static List<LivingEntity> blast(ServerPlayer player, DamageSource source, Vec3 center, Vec3 surface,
                                            Vec3 normal, double radius, float damage, double thrown, double lift,
                                            float shake) {
+        return blast(player, source, center, surface, normal, radius, damage, thrown, lift, shake,
+                target -> FlightSkillService.hostile(player, target));
+    }
+
+    /** As above, striking only those {@code who} picks (a cruise dive's strike takes only foes). */
+    public static List<LivingEntity> blast(ServerPlayer player, DamageSource source, Vec3 center, Vec3 surface,
+                                           Vec3 normal, double radius, float damage, double thrown, double lift,
+                                           float shake, java.util.function.Predicate<LivingEntity> who) {
         ServerLevel level = player.serverLevel();
         List<LivingEntity> hit = level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                target -> FlightSkillService.hostile(player, target)
+                target -> who.test(target)
                         && target.distanceToSqr(center) <= radius * radius && player.hasLineOfSight(target));
         for (LivingEntity target : hit) {
             target.hurt(source, damage);

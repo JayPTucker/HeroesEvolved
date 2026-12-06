@@ -112,7 +112,7 @@ act("regeneration_healing_aura", "regeneration", 4, "heavy", "10 s: friends heal
 act("regeneration_second_life", "regeneration", 5, "ultimate", "a friend heals fully and cheats death once (also 50 Regrowth)",
     fixed=55, cd=90)
 # --- Flight
-act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4)", fixed=0, cd=0, drain=4)
+act("flight_toggle", "flight", 1, "basic", "toggle; 4 a second flying forward, 1.5 hovering (Trello, November 2026: was 9 and 4); cruise's own strikes (the boom's shockwave, ram, dive strike, wingtip vortices; December 2026) are paid in speed and Momentum, not stamina", fixed=0, cd=0, drain=4)
 act("flight_launch", "flight", 1, "quick", "Skyburst: a dash of up to 20 blocks; driven into the ground, a 1-5 blast (unpriced: it ends the dash); "
     "its wait counts from the dash's end", blocks=20, util=3, cd=2)
 act("flight_dive_bomb", "flight", 2, "skill", "6 + tier + Momentum on landing, a pressure wave of 4.9 to 9.5 blocks", dmg=8, n=3)

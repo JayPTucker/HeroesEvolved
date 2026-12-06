@@ -33,8 +33,11 @@ its normal ability, or stays empty if you had moved that ability to another key.
 
 Faster than **2.3 blocks a tick** (the two top cruise speeds, and every Skyburst) you break the sound barrier: a deep
 boom, a cone of vapour round you, rings of pressed air and a sheet of condensation thrown open across your path, a shake, and **every pane
-and block of glass within 8 blocks shatters** (where you may build; nothing drops). It hurts no one, and starting to
-cruise no longer blasts anything near you either.
+and block of glass within 8 blocks shatters** (where you may build; nothing drops). The boom also **throws every foe
+within 6 blocks out from your path and staggers them** (Slowness for a second and a half); it hurts no one, and
+starting to cruise no longer blasts anything near you either. While a boom is ready, a ring of mist tightens on the air
+just ahead of you as you speed up towards the barrier, and a faint ring at the boom's reach stands round you just before
+it breaks.
 
 It booms **once** for each time you really break it:
 
@@ -46,6 +49,22 @@ It booms **once** for each time you really break it:
 
 While you stay past it, a cone of vapour clings round your shoulders and streaks of shimmering air race past you (round
 the camera in first person).
+
+## Fighting at speed
+
+Flying fast is a weapon in itself. None of these has a key or costs stamina: they come from how you fly, and you pay in
+speed and Momentum. They touch only **foes** (monsters, villains, anything that has turned on you, players you may
+fight), never villagers, pets or animals, so a fast pass over a village or a pasture is safe.
+
+| What you do | What happens | Numbers |
+| --- | --- | --- |
+| **Break the sound barrier** | Foes round you are thrown out from your path and staggered (see above). | 6 blocks; no damage; Slowness III for 1.5 s |
+| **Fly through a foe** at the second speed or faster | You ram it: it takes a blow and is thrown on along your path, and you lose almost half your speed. The same foe can't be rammed again for a second. A steep dive never rams: it saves its blow for the ground, so the ring shows where you really land. | 2.15 at the second speed, 3.5 at the third, 4.55 at the top |
+| **Dive steeply into the ground** at 2 blocks a tick or more (about 37 degrees down or steeper) | You land in a strike: a pressure wave round your landing hurts and throws every foe in reach, and spends your Momentum. A ring of mist on the ground shows where you will land and how wide the strike will be, closing round as you come down. It ends your flight, like any landing. | 2 + 0.6 a block a tick + 0.012 a point of Momentum blocks (at most 4.5); 1.4 a block a tick + 0.025 a point of Momentum damage (at most 6). Meteor Drop is always bigger |
+| **Turn hard low over the ground** at the second speed or faster (a half turn in a second and a half or tighter), within 10 blocks of it | Little whirlwinds of vapour spin up on the ground on the outside of your turn. Each shows its reach with a ring for half a second, then draws in foes within 4.5 blocks, whirls each one up for a moment and throws them out to fall. It throws each foe once, and lasts 3 seconds. | One every 0.4 s at most, three standing at once; about 7 blocks tall |
+
+A ram, a dive strike and the whirlwinds come only from cruising: a Skyburst, a barrel roll and Meteor Drop have hits of
+their own. A boss takes a ram's blow but keeps its footing, and no whirlwind lifts one.
 
 ## Momentum
 

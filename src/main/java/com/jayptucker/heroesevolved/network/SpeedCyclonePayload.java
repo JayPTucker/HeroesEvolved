@@ -38,6 +38,12 @@ public record SpeedCyclonePayload(int entity, Vec3 center, float radius, int age
      * its size.
      */
     public static final int STORM = 5;
+    /**
+     * A wingtip vortex Flight leaves behind a tight turn ({@code flight/CruiseStrikes}): a small twister of vapour, no
+     * one's ring. Its radius is the ring times {@code CruiseStrikes.WAKE_SCALE}, its {@code entity} a key below every
+     * entity id, and it never opens the clouds.
+     */
+    public static final int WAKE = 6;
     public static final Type<SpeedCyclonePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "speed_cyclone"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SpeedCyclonePayload> STREAM_CODEC = StreamCodec.of((buf, p) -> {
         buf.writeVarInt(p.entity);
@@ -86,6 +92,13 @@ public record SpeedCyclonePayload(int entity, Vec3 center, float radius, int age
     public static void send(ServerLevel level, net.minecraft.world.entity.Entity runner, Vec3 center, float radius, int age, int tornadoAge,
                             boolean ended, boolean free, int style) {
         send(level, runner, center, radius, age, tornadoAge, ended, free, style, null, -1);
+    }
+
+    /** A wingtip vortex, under its own {@code key}: it has no owner on its ring and rises from the start. */
+    public static void sendWake(ServerLevel level, int key, Vec3 center, float radius, int age, boolean ended) {
+        SpeedCyclonePayload payload = new SpeedCyclonePayload(key, center, radius, age, age, ended, true, WAKE, null, -1);
+        for (ServerPlayer viewer : level.players())
+            if (viewer.position().distanceToSqr(center) <= 128 * 128) PacketDistributor.sendToPlayer(viewer, payload);
     }
 
     private static void send(ServerLevel level, net.minecraft.world.entity.Entity runner, Vec3 center, float radius, int age, int tornadoAge,

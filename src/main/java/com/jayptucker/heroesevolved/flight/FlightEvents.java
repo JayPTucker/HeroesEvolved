@@ -72,6 +72,7 @@ public final class FlightEvents {
         DiveBombService.forget(player);
         SkyhookLift.forget(player);
         SoundBarrier.forget(player);
+        CruiseStrikes.forget(player);
         FlightService.forgetCruise(player);
         FlightDynamicsService.forget(player);
         FlightService.stopForPowerRemoval(player);
@@ -86,6 +87,13 @@ public final class FlightEvents {
         FlightDynamicsService.clear();
         SkyhookLift.clear();
         SoundBarrier.clear();
+        CruiseStrikes.clear();
         FlightService.clearCruises();
+    }
+
+    /** Wingtip vortices stand on their own after the flyer has gone on: the server ticks them, not the flyer. */
+    @SubscribeEvent
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        CruiseStrikes.serverTick(event.getServer());
     }
 }

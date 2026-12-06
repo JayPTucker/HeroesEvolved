@@ -58,6 +58,7 @@ public final class FlightVisualSyncService {
                 | (FlightSkillService.isChanneling(player) ? FlightVisualStatePayload.VACUUM : 0)
                 | (FlightSkillService.hasWideVacuum(player) ? FlightVisualStatePayload.WIDE_VACUUM : 0)
                 | (FlightSkillService.isFlipping(player) ? FlightVisualStatePayload.FLIP : 0)
+                | (com.jayptucker.heroesevolved.flight.SoundBarrier.ready(player) ? FlightVisualStatePayload.BARRIER_READY : 0)
                 | (com.jayptucker.heroesevolved.flight.SkyhookLift.isSpinning(player) ? FlightVisualStatePayload.SKYHOOK_SPIN
                     | com.jayptucker.heroesevolved.flight.SkyhookLift.throwIndex(player) << FlightVisualStatePayload.SKYHOOK_DIRECTION_SHIFT : 0);
     }

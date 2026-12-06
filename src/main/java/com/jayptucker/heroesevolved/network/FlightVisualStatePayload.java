@@ -26,6 +26,8 @@ public record FlightVisualStatePayload(
     public static final int SKYHOOK_DIRECTION_SHIFT = 24;
     /** The roll under way is a backflip. */
     public static final int FLIP = 1 << 30;
+    /** The sound barrier would break if the flyer crossed it now: the art draws the collar of the boom to come. */
+    public static final int BARRIER_READY = 1 << 31;
 
     public static final Type<FlightVisualStatePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(

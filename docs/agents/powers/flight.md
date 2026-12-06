@@ -234,7 +234,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   - `FlightService.ground(level, at, up, down)` finds the first open cell above a solid block or water. On
     cast it searches all the way down to the world's floor; each tick after that it re-finds the ground within
     a few blocks while you steer it with your look.
-  - It is private for now; move it to a shared helper when another power needs it.
+  - It is public: wingtip vortices (`CruiseStrikes`) stand on it too.
 
 ### Drawing it
 
@@ -359,3 +359,57 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   vanished against a bright sky, and `cloud` puffs on the rim looked like grey gems. While the flyer stays past `BARRIER`,
   `drawLive` adds a vapor cone on the shoulders and heat-shimmer streaks along the body, and, for the local player in
   first person, wind lines round the camera. Photograph all of it with `tools/flight-speed-preview.init.gradle`.
+
+### Fighting at speed (cruise strikes)
+
+December 2026: the user found Flight had little to fight with and picked four ideas (not the fifth, a slipstream for
+allies). `flight/CruiseStrikes` holds all four and their numbers, which `FlightArt` reads for the warnings.
+
+- **Strikes that come from flying itself hook into the flight tick, not a key.** The boom's shockwave runs from
+  `SoundBarrier.boom` (`CruiseStrikes.shockwave`). The ram and the vortices run from `FlightService.tick`'s `Rushed`
+  branch (`travel(player, from, to, cruising)`, the real travel the server saw), with `cruising` false during a
+  Skyburst, a roll, Meteor Drop, a charge, a channel, Tempest or the takeoff, which have hits of their own. The dive
+  strike runs from `applyForwardFlightMovement` (`diveInto`, before the velocity is set; it now returns whether the
+  flight ended).
+- **A client moves itself a tick ahead, so the server may only see the touchdown.** `diveInto` records every steep
+  dive cruise sets; the landing branch of `tick` calls `landed(player)`, which strikes if one was set in the last 3
+  ticks. Without it a real player's dive just ended the flight, while game tests (whose players never move on their
+  own) struck every time.
+- **Passive strikes ask two questions.** `FlightSkillService.hostile` alone takes any living thing that is not an
+  ally, so a fast pass over a village would have bowled over its villagers and cows. `CruiseStrikes.foe` adds
+  `combat/SuperMeter.foe` (a monster, a villain, a mob that turned on you, a player you may fight).
+  `PressureWave.blast` takes a filter for this.
+- **A turn is a swing one way, never a jolt.** The first vortex test averaged the angle from the first heading to the
+  last; in the preview a single step a real client sent backwards right after a ram read as 60 degrees a tick and stood
+  a vortex on a dead-straight flight. `CruiseStrikes.turning` sums the signed swing between each pair of headings,
+  refuses any over `WAKE_JOLT` (45 degrees) and any weave (swings both ways). The preview logs a `VORTEX` line with the
+  flyer's yaw and velocity for each one, which is how it was found.
+- **A steep dive never rams.** A ram costs 45% of the speed, so one a tick before landing set the flyer down two
+  blocks past its mark, at a shallower angle, and the strike reached a husk it should have missed. `travel` skips the
+  ram while `diving(player.getDeltaMovement())`; the landing strikes that foe anyway.
+- **Read speed averaged over three ticks.** Packets bunch (a tick of no travel, then twice as much), as for the barrier,
+  so the ram's threshold and damage and the vortex's threshold read `Flyer.window`; a tick of no travel never rams.
+- **Wingtip vortices are a style of the shared tornado.** `SpeedCyclonePayload.WAKE` (`sendWake`: `free`, its tornado
+  age its age, a key below every entity id because the client's views are keyed by the payload's int, and no
+  `CloudHoles.storm`); `SpeedArt.tornado` draws it `v.radius / WAKE_RING` times the shape's size in Tempest's colours,
+  with fewer, smaller clouds, thinner streaks and no lid, glow or debris, plus `FlightArt.vortex` (the reach ring while
+  it forms, then arcs curling in). The server blows it with `TornadoWind.storm` at `WAKE_SCALE`, damage 0, sparing
+  non-living things, bosses, non-foes, those it has thrown and those out of sight. `storm` holds a caught body until
+  it is high in the wall, which a seven-block funnel took seconds to reach, so `blow` throws anyone held
+  `WAKE_HOLD` ticks itself: a vortex trips, it does not hold. Vortices tick on `ServerTickEvent.Post` and keep their
+  `ServerPlayer`; `forget` (logout, death, dimension) and `clear` (server stopping) end them.
+- **Warnings read the same numbers.** A `BARRIER_READY` telemetry bit (31; the payload's `VAR_INT` carries the sign
+  bit) from `SoundBarrier.ready` lets `FlightArt.barrierCollar` draw only when a boom would really happen. The dive's
+  mark ray-casts the travel up to 48 blocks and draws `diveRadius(speed, Momentum)` on the face it will hit, fading
+  in from 2 s out; it skips walls (a dive into a wall slides).
+- **Aim a drawing along the server's velocity, not the local player's.** Between the server's motion packets the
+  client takes vanilla's flying friction off its own velocity (0.6 up and down, 0.91 across), and on a tick no packet
+  came it coasts on that, sometimes two ticks running. Logged: a dive steered at 55 degrees stepped 54, 54, 42, 30,
+  54 and flew about 50 overall; the velocity read 42 and put the first dive mark four or five blocks past the
+  landing, and a mean of three steps swung the ring two blocks either way. `FlightArt.flown` takes the longest of
+  the last three steps, which is the server's velocity, and `diveInto` sets the flyer down along it, so the ring holds
+  still and settles onto the spot as the dive closes. (`FlightVisualGeometry.travel` still returns the velocity for
+  the local player; it is fine for a direction to stream air along, not to aim with.) The same coasting makes a real
+  dive land a few blocks past the line of the look: stage previews round where it really lands.
+- **Tests:** `flight/CruiseStrikeGameTests` (one per strike, each with a cow that must be left alone; the dive test
+  also checks the ceiling against `DiveBombService.impactRadius(1, 0)`).
