@@ -175,6 +175,7 @@ public final class SiegeGameTests {
             s.made().add(friend);
             crouch(friend);
             r.setHealth(r.getMaxHealth() * .25F);
+            Vec3 start = r.position();
             h.runAfterDelay(2, () -> {
                 try {
                     h.assertTrue(Mercy.faltered(r) && GiftedMobs.of(r).staggered(), "Low on strength it falters");
@@ -183,7 +184,7 @@ public final class SiegeGameTests {
             });
             h.runAfterDelay(SiegeGeometry.MERCY_TICKS + 4, () -> {
                 try {
-                    h.assertTrue(Mercy.returning(r), "Reached all the way, it is being brought back");
+                    h.assertTrue(Mercy.returning(r), "Reached all the way, it is being brought back: reach " + Mercy.reach(r) + ", distance " + String.format("%.2f", friend.distanceTo(r)) + ", moved " + String.format("%.2f", r.position().distanceTo(start)) + ", staggered " + GiftedMobs.of(r).staggered() + ", held " + Mercy.held(r) + ", crouching " + friend.isCrouching() + ", target " + r.getTarget() + ", goals " + r.goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(w -> w.getGoal().getClass().getSimpleName()).toList());
                     float before = r.getHealth();
                     r.hurt(r.damageSources().playerAttack(friend), 40);
                     h.assertTrue(r.isAlive() && r.getHealth() == before, "and nothing hurts it while the body changes");
