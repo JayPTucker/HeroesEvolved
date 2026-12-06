@@ -26,10 +26,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** A touch brings a player, or a speedster's passive companion, into the caster's fast time until the field ends. */
+/**
+ * A touch brings a player, or a speedster's passive companion, into the caster's fast time until the field ends. So does
+ * the server's {@code fieldsCatchPlayers}, for each player it spares, the moment the field reaches them ({@link #spare}).
+ */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TemporalSharing {
-    private record Guest(ServerPlayer owner, LivingEntity entity, String reason, boolean speed) {}
+    /** {@code spared}: brought in by the server's rule, not a touch (no shared-time ring is drawn round them). */
+    private record Guest(ServerPlayer owner, LivingEntity entity, String reason, boolean speed, boolean spared) {}
     private static final Map<UUID, Map<UUID, Guest>> GUESTS = new HashMap<>();
 
     private TemporalSharing() {}
@@ -58,18 +62,44 @@ public final class TemporalSharing {
                 || owner == player || !player.isAlive() || player.isSpectator() || owner.level() != player.level()
                 || owner.distanceToSqr(player) > owner.entityInteractionRange() * owner.entityInteractionRange()
                 || !owner.hasLineOfSight(player)) return false;
+        welcome(owner, player, speed, false);
+        return true;
+    }
+
+    /** Makes {@code entity} {@code owner}'s guest (once): it moves, sees and is heard in their time until the field ends. */
+    private static void welcome(ServerPlayer owner, LivingEntity entity, boolean speed, boolean spared) {
         var guests = GUESTS.computeIfAbsent(owner.getUUID(), id -> new HashMap<>());
-        if (guests.containsKey(player.getUUID())) return true;
+        if (guests.containsKey(entity.getUUID())) return;
         String reason = TimeVeil.SHARED + owner.getUUID();
-        guests.put(player.getUUID(), new Guest(owner, player, reason, speed));
-        if (player instanceof ServerPlayer guest) {
+        guests.put(entity.getUUID(), new Guest(owner, entity, reason, speed, spared));
+        if (entity instanceof ServerPlayer guest) {
             TimeVeil.begin(guest, speed ? TimeVeil.Style.SPEED : TimeVeil.Style.TIME, reason);
             TimeVeil.refresh(guest);
             PlayerTimeSlow.update(guest);
-            guest.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.shared"), true);
-        } else if (player instanceof Mob mob) MobTimeSync.refresh(mob);
+            guest.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    spared ? "time.heroesevolved.spared" : "time.heroesevolved.shared"), true);
+        } else if (entity instanceof Mob mob) MobTimeSync.refresh(mob);
         TemporalVoiceState.publish(owner.getServer());
-        return true;
+    }
+
+    /**
+     * Players the server's {@code fieldsCatchPlayers} spares ({@link TimeFlow#spares}: none with ALWAYS, the default;
+     * those the owner may not harm with PVP; everyone with NEVER) become the owner's guests the moment a field reaches
+     * them, walking in included: they aren't slowed or stopped, and they see and hear the owner as they are.
+     */
+    static void spare(MinecraftServer server) {
+        if (com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.timeFieldsCatchPlayers.get() == TimeFlow.Catches.ALWAYS)
+            return;
+        for (TimeFlow.Field field : TimeFlow.fields(server)) {
+            ServerPlayer owner = server.getPlayerList().getPlayer(field.owner());
+            if (owner == null || !active(owner) || !PowerRules.canAct(owner)) continue;
+            for (ServerPlayer player : server.getPlayerList().getPlayers())
+                if (player != owner && player.isAlive() && !player.isSpectator() && !movesWith(owner.getUUID(), player)
+                        && TimeFlow.reaches(field.dimension(), field.center(), field.radius(), player.level(), player.position())
+                        && TimeFlow.spares(owner, player))
+                    welcome(owner, player, AdvancedTechniques.perceiving(owner) && !TimeStopService.hasActiveField(owner)
+                            && !TimeSlowService.hasActiveField(owner), true);
+        }
     }
 
     /** Called as the last field ends, before its frozen stand-in is revealed. */
@@ -88,6 +118,7 @@ public final class TemporalSharing {
     }
 
     public static void tick(MinecraftServer server) {
+        spare(server);
         for (var entry : List.copyOf(GUESTS.entrySet())) {
             var guests = entry.getValue();
             for (Guest guest : List.copyOf(guests.values())) {
@@ -99,7 +130,7 @@ public final class TemporalSharing {
                             || PlayerProgressionService.getLevel(guest.owner) < 4 || !AdvancedTechniques.perceiving(guest.owner))) {
                     guests.remove(guest.entity.getUUID());
                     release(guest);
-                } else if (guest.speed && server.overworld().getGameTime() % 8 == 0) {
+                } else if (guest.speed && !guest.spared && server.overworld().getGameTime() % 8 == 0) {
                     for (ServerPlayer viewer : ((net.minecraft.server.level.ServerLevel) guest.entity.level()).players())
                         if (TimeVeil.movesInTime(viewer) && viewer.distanceToSqr(guest.entity) < 128 * 128)
                             PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(Piece.SPEED_SHARED_TIME.ordinal(),

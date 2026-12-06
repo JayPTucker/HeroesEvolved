@@ -63,8 +63,16 @@ public final class AdvancedTechniques {
     private static final Map<UUID, List<String>> ADAPTED_TO = new HashMap<>();
     private record Mirage(ServerPlayer owner, long until, List<com.jayptucker.heroesevolved.shapeshift.ShapeDecoy> copies) {}
     private static final Map<UUID, Mirage> MIRAGES = new HashMap<>();
-    /** Perception: the world around a runner moves at a fraction of its speed. */
-    private record Perception(ServerPlayer owner, long until, double radius, int interval) {}
+    /**
+     * Perception: the world round the spot where a runner started it moves at a fraction of its speed. The field stays
+     * there (the runner may leave it, and anyone may walk in) until it ends.
+     */
+    private record Perception(ServerPlayer owner, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+                              Vec3 center, long until, double radius, int interval) {
+        boolean reaches(net.minecraft.world.level.Level level, Vec3 at) {
+            return com.jayptucker.heroesevolved.time.TimeFlow.reaches(dimension, center, radius, level, at);
+        }
+    }
     private static final Map<UUID, Perception> PERCEPTION = new HashMap<>();
     /** Perception's node, and the id of its stamina drain. */
     public static final String PERCEPTION_ID = "superspeed_perception";
@@ -247,8 +255,7 @@ public final class AdvancedTechniques {
         int interval = 1;
         for (Perception field : PERCEPTION.values()) {
             ServerPlayer p = field.owner;
-            if (!com.jayptucker.heroesevolved.time.TimeVeil.serverWide()
-                    && (p.level() != entity.level() || entity.distanceToSqr(p) > field.radius * field.radius)
+            if (!field.reaches(entity.level(), entity.position())
                     || entity == p || entity.getRootVehicle() == p
                     || com.jayptucker.heroesevolved.time.TemporalSharing.movesWith(p.getUUID(), entity)
                     || entity instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == p || !active(field)) continue;
@@ -265,14 +272,16 @@ public final class AdvancedTechniques {
     }
 
     /**
-     * Perception: twelve blocks (sixteen with Long Perception) of the world slowed to a third, a sixth with Flash Time,
-     * for as long as the runner pays for it ({@link #perceptionDrain}, recovery held meanwhile, as Between Seconds does).
-     * Pressing the key again, or Shift and the key, ends it ({@link #stopPerception}); so does an empty bar.
+     * Perception: the world round where the runner stands ({@link com.jayptucker.heroesevolved.time.TimeFlow#perceptionRadius},
+     * 128 blocks by default, or the whole server) slowed to a third, a sixth with Flash Time, for as long as the runner
+     * pays for it ({@link #perceptionDrain}, recovery held meanwhile, as Between Seconds does). Pressing the key again, or
+     * Shift and the key, ends it ({@link #stopPerception}); so does an empty bar or leaving that world.
      */
     public static void startPerception(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
-        boolean longer = has(p, "superspeed_long_perception"), flashTime = has(p, "superspeed_flash_time");
-        Perception field = new Perception(p, now(p) + PERCEPTION_HELD_TICKS, longer ? 16 : 12, flashTime ? 6 : 3);
+        boolean flashTime = has(p, "superspeed_flash_time");
+        Perception field = new Perception(p, level.dimension(), p.position(), now(p) + PERCEPTION_HELD_TICKS,
+                com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius(), flashTime ? 6 : 3);
         PERCEPTION.put(p.getUUID(), field);
         com.jayptucker.heroesevolved.energy.StaminaDrain.start(p, PERCEPTION_ID, perceptionDrain(p), true, () -> {
             if (!perceiving(p)) return;
@@ -283,7 +292,7 @@ public final class AdvancedTechniques {
         com.jayptucker.heroesevolved.time.TimeVeil.begin(p, com.jayptucker.heroesevolved.time.TimeVeil.Style.SPEED,
                 com.jayptucker.heroesevolved.time.TimeVeil.PERCEPTION);
         com.jayptucker.heroesevolved.time.TemporalVoiceState.publish(p.getServer());
-        AbilityEffects.send(level, Kind.SPEED_PERCEPTION, p.position(), p.getEyePosition(), (float) field.radius);
+        AbilityEffects.send(level, Kind.SPEED_PERCEPTION, field.center, field.center.add(0, 1, 0), (float) field.radius);
         // A pulse of lightning bursts off the body as time drops away. No pose: the hands stay free to punch, catch
         // and use items, and Accelerate keeps running at full pace (Trello, November 2026).
         AbilityEffects.send(level, Kind.SPEED_PULSE, p.position(), p.getEyePosition(), (float) field.radius);
@@ -319,11 +328,11 @@ public final class AdvancedTechniques {
     /** True while {@code p} has Perception up. */
     public static boolean perceiving(ServerPlayer p) { return PERCEPTION.containsKey(p.getUUID()); }
 
-    /** Every live Perception, for {@link com.jayptucker.heroesevolved.time.TimeFlow}: each follows its runner. */
+    /** Every live Perception, for {@link com.jayptucker.heroesevolved.time.TimeFlow}: each stays where it began. */
     public static void describe(List<com.jayptucker.heroesevolved.time.TimeFlow.Field> into) {
         for (Perception field : PERCEPTION.values())
             if (active(field)) into.add(new com.jayptucker.heroesevolved.time.TimeFlow.Field(field.owner.getUUID(), field.owner.getId(),
-                    field.owner.level().dimension(), field.owner.position(), field.radius, field.interval, true));
+                    field.dimension, field.center, field.radius, field.interval));
     }
 
     public static boolean perceptionReaches(ServerPlayer player) {
@@ -336,8 +345,7 @@ public final class AdvancedTechniques {
     }
 
     private static boolean reaches(Perception field, ServerPlayer player) {
-        return active(field) && (com.jayptucker.heroesevolved.time.TimeVeil.serverWide()
-                || field.owner.level() == player.level() && field.owner.distanceToSqr(player) <= field.radius * field.radius);
+        return active(field) && field.reaches(player.level(), player.position());
     }
 
     public static int playerSlowInterval(ServerPlayer target) {
@@ -345,8 +353,7 @@ public final class AdvancedTechniques {
         for (Perception field : PERCEPTION.values())
             if (!field.owner.getUUID().equals(target.getUUID()) && active(field)
                     && !com.jayptucker.heroesevolved.time.TemporalSharing.movesWith(field.owner.getUUID(), target)
-                    && (com.jayptucker.heroesevolved.time.TimeVeil.serverWide() || field.owner.level() == target.level()
-                    && field.owner.distanceToSqr(target) <= field.radius * field.radius))
+                    && field.reaches(target.level(), target.position()))
                 interval = Math.max(interval, field.interval);
         return interval;
     }
@@ -366,15 +373,16 @@ public final class AdvancedTechniques {
     }
 
     private static boolean affectsShot(Perception field, Projectile shot, Vec3 end) {
-        ServerPlayer owner = field.owner;
         // Once fired, even the runner's own rounds travel through the slowed world.
         if (!active(field)) return false;
-        return com.jayptucker.heroesevolved.time.TimeVeil.serverWide() || owner.level() == shot.level()
-                && com.jayptucker.heroesevolved.time.ProjectileTimeService.reachesField(shot.position(), end, owner.position(), field.radius);
+        return com.jayptucker.heroesevolved.time.TimeFlow.crosses(field.dimension, field.center, field.radius, shot.level(),
+                shot.position(), end);
     }
 
+    /** Live: paid for, the runner still a speedster able to act, and still in the world where it began. */
     private static boolean active(Perception field) {
         return !field.owner.isRemoved() && now(field.owner) < field.until
+                && field.owner.level().dimension().equals(field.dimension)
                 && SpeedService.awakened(field.owner) && PowerRules.canAct(field.owner);
     }
 
@@ -444,7 +452,8 @@ public final class AdvancedTechniques {
             }
             ServerLevel level = p.serverLevel();
             if (now % 10 == 0) {
-                AbilityEffects.send(level, Kind.SPEED_PERCEPTION, p.position(), p.getEyePosition(), (float) field.radius);
+                // The field's gold edge, where it began, for everyone near enough to see it; the runner's own warm cast.
+                com.jayptucker.heroesevolved.time.TimeVeil.showField(p, level, Kind.SPEED_PERCEPTION, field.center, field.radius);
                 ScreenTintPayload.send(p, 0x24FFB040, 14, ScreenTintPayload.Style.HOLD);
                 // What it costs, how long the bar lasts at that, and how to end it (with unlimited stamina, only how to
                 // end it: "-0 stamina/s, 0s left" read as if it were about to stop).

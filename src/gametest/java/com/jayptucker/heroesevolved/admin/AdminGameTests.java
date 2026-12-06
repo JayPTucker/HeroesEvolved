@@ -296,4 +296,32 @@ public final class AdminGameTests {
             remove(player);
         }
     }
+
+    /** The console's Time fields row and {@code /heroesevolved timefields}: see the settings and fields, start one, end them. */
+    @GameTest(template = "rewind_empty", batch = "admin.timefields", timeoutTicks = 40)
+    public static void timeFieldsRowShowsStartsAndEndsFields(GameTestHelper helper) {
+        var player = player(helper);
+        var server = helper.getLevel().getServer();
+        try {
+            helper.assertTrue(server.getCommands().getDispatcher().getRoot().getChild("heroesevolved").getChild("timefields") != null,
+                    "/heroesevolved timefields is registered for the Commands tab");
+            var row = AdminEvents.describe(server, player).stream().filter(e -> e.id().equals("timefields")).findFirst().orElseThrow();
+            helper.assertTrue(row.canStart() && !row.active() && row.status().contains("No field is running"),
+                    "Nothing runs yet, and the row says how far fields reach: " + row.status());
+            String started = AdminEvents.start(server, player, "timefields", 1);
+            helper.assertTrue(com.jayptucker.heroesevolved.time.TimeStopService.hasActiveField(player) && started.contains("stopped"),
+                    "Still World starts round the player, and the reply lists it: " + started);
+            row = AdminEvents.describe(server, player).stream().filter(e -> e.id().equals("timefields")).findFirst().orElseThrow();
+            helper.assertTrue(row.active() && !row.canStart(), "The row shows it running and won't start a second");
+            String ended = AdminEvents.cancel(server, null, "timefields");
+            helper.assertTrue(!com.jayptucker.heroesevolved.time.TimeFlow.holds(player) && ended.contains("1 player"),
+                    "With no selection, cancel ends every field: " + ended);
+            helper.assertTrue(AdminEvents.cancel(server, player, "timefields").contains("holds no time field"),
+                    "Ending again says there is nothing to end");
+            helper.succeed();
+        } finally {
+            com.jayptucker.heroesevolved.time.TimeFlow.end(player);
+            remove(player);
+        }
+    }
 }

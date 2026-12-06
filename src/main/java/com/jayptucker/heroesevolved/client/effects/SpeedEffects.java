@@ -186,10 +186,15 @@ final class SpeedEffects {
     }
 
     /**
-     * Perception: the world slows around the runner. Gold clock rings ripple out to the edge of the
-     * slowed zone, and motes hang in the air, barely drifting, with thin threads of lightning between them.
+     * Perception, where it began ({@code feet}): gold clock rings round the spot, and motes hang in the air, barely
+     * drifting, with thin threads of lightning between them. The field's real edge, far beyond them, is drawn every tick
+     * from the field picture ({@link TimeEffects#edges}).
      */
-    private static void perception(Vec3 feet, float radius, RandomSource random, boolean detail) {
+    private static void perception(Vec3 feet, float size, RandomSource random, boolean detail) {
+        // Unknown for a tick as it starts (the field picture follows the piece).
+        float field = com.jayptucker.heroesevolved.client.ClientTimeFlow.radiusAt(feet, -1);
+        // The rings and motes keep to the spot; the field itself reaches far further.
+        float radius = Math.clamp(field > 0 ? field : size, 2, 16);
         Vec3 center = feet.add(0, 0.1, 0);
         for (int i = 0; i < 3; i++)
             LightningRenderer.stroke(LightningRenderer.circle(center.add(0, i * 0.05, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1),

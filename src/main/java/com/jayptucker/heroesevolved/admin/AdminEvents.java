@@ -79,6 +79,13 @@ public final class AdminEvents {
                         + " Cast leaves the meter alone; Offense still needs a foe in front of the player.",
                 player ? com.jayptucker.heroesevolved.combat.Ultimates.running(target) : playing, player,
                 "Cast their class's Super", "Fill their Super", "Empty their Super"));
+        out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
+                        + " / cancel: this player's fields (no selection: every field)",
+                com.jayptucker.heroesevolved.time.TimeFlow.status(server)
+                        + " Start runs a timed field round the player, power or not; settings are in the common config's time section.",
+                player ? com.jayptucker.heroesevolved.time.TimeFlow.holds(target)
+                        : !com.jayptucker.heroesevolved.time.TimeFlow.fields(server).isEmpty(),
+                player && !com.jayptucker.heroesevolved.time.TimeFlow.holds(target), "Between Seconds", "Still World"));
         out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward"));
@@ -173,6 +180,13 @@ public final class AdminEvents {
                         ? "Started " + entry.starts().get(variant) + " for " + target.getName().getString() + "."
                         : "Warning refused: player busy or unsafe, or no clear space behind them. Try standing on dry, open ground in the Overworld.";
             }
+            case "timefields" -> {
+                if (variant == 0) com.jayptucker.heroesevolved.time.TimeSlowService.start(target, 5);
+                else com.jayptucker.heroesevolved.time.TimeStopService.start(target, 5);
+                yield "Started " + entry.starts().get(variant) + " round " + target.getName().getString() + " at "
+                        + target.blockPosition().toShortString() + ". "
+                        + com.jayptucker.heroesevolved.time.TimeFlow.status(server);
+            }
             default -> "Unknown event.";
         };
     }
@@ -224,6 +238,11 @@ public final class AdminEvents {
                 else com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, false);
                 yield "Cancelled the warning and its saved pending encounter; reset to allow another natural visit.";
             }
+            case "timefields" -> target != null
+                    ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
+                            ? "Ended " + target.getName().getString() + "'s time fields; time runs on."
+                            : target.getName().getString() + " holds no time field."
+                    : "Ended the time fields of " + com.jayptucker.heroesevolved.time.TimeFlow.endAll(server) + " player(s).";
             default -> "Unknown event.";
         };
     }

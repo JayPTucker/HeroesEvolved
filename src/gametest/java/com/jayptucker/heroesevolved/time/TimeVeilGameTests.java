@@ -62,7 +62,8 @@ public final class TimeVeilGameTests {
         ServerPlayer traveller = player(h, origin, TIME), bystander = player(h, origin.add(2, 0, 0), null),
                 speedster = player(h, origin.add(-2, 0, 0), SPEED);
         try {
-            TimeVeil.begin(traveller, TimeVeil.Style.TIME, TimeVeil.STOP);
+            // A real Still World: who sees the stand-in depends on who it freezes.
+            TimeStopService.start(traveller, 5);
             h.assertTrue(TimeVeil.veiled(traveller), "Stopping time hides the traveller behind a stand-in");
             h.assertTrue(!TimeVeil.puzzled(traveller).contains(speedster.getUUID()),
                     "A speedster is only told someone is bending time, not puzzled by it");
@@ -74,7 +75,7 @@ public final class TimeVeilGameTests {
             TimeVeil.end(traveller, TimeVeil.SLOW);
             h.assertTrue(!TimeVeil.veiled(traveller), "When every reason ends, they are seen again");
             h.succeed();
-        } finally { TimeVeil.forget(traveller); }
+        } finally { TimeStopService.stop(traveller); TimeVeil.forget(traveller); }
     }
 
     @GameTest(template = "rewind_empty", batch = "time.veil_hints")

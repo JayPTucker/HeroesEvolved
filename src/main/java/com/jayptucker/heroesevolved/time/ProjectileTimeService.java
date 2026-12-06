@@ -112,14 +112,6 @@ public final class ProjectileTimeService {
     }
 
     /** A fast shot must also slow if its next normal step would cross a field. */
-    public static boolean reachesField(Vec3 start, Vec3 end, Vec3 center, double radius) {
-        if (start.distanceToSqr(center) <= radius * radius) return true;
-        if (start.equals(end)) return false;
-        Vec3 path = end.subtract(start);
-        double along = Math.clamp(center.subtract(start).dot(path) / Math.max(1e-8, path.lengthSqr()), 0, 1);
-        return start.add(path.scale(along)).distanceToSqr(center) <= radius * radius;
-    }
-
     public static boolean canCatch(ServerPlayer player, Projectile shot) {
         State state = SHOTS.get(shot);
         if (!canCatchInTime(player) || state == null

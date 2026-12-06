@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.client.effects;
 
+import com.jayptucker.heroesevolved.client.ClientTimeFlow;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
+import com.jayptucker.heroesevolved.time.TimeFlow;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -20,6 +22,8 @@ import java.util.List;
 final class TimeEffects {
     private static final Vec3 UP = new Vec3(0, 1, 0);
     static final int GOLD = 0xFFD27A, AMBER = 0xE8A43C, VIOLET = 0x9A7CFF, DEEP = 0x5B3FD1, PALE = 0xF4EBFF, ICE = 0xC9C2FF;
+    /** The bright core of a slowed field's edge: amber alone vanished against sand and dry grass in daylight. */
+    static final int PALE_GOLD = 0xFFEBC0;
     private static final DustParticleOptions SAND = new DustParticleOptions(new Vector3f(1.0F, 0.78F, 0.38F), 0.7F);
     private static final DustParticleOptions FROZEN = new DustParticleOptions(new Vector3f(0.78F, 0.74F, 1.0F), 0.9F);
 
@@ -84,13 +88,12 @@ final class TimeEffects {
     /** A time field taking hold: a clock face spreads out at its radius and its hands make one turn. */
     private static void field(ClientLevel level, Vec3 feet, float radius, boolean detail) {
         Vec3 floor = feet.add(0, 0.06, 0);
-        // Fields can reach fifty blocks; the clock stays at a readable size around the caster, and a
-        // faint ring marks the real edge.
+        // Fields reach over a hundred blocks; the clock stays at a readable size around the caster. The real edge is
+        // drawn by the field's own pulses (dome), which know its size.
         double r = Math.clamp(radius, 0.8, 5.5);
         clock(level, floor, r, 18, 0, 0.85F, GOLD, VIOLET);
         if (detail) clock(level, floor.add(0, 0.6, 0), r * 0.35, 14, 3, 0.5F, PALE, VIOLET);
         sweep(level, floor.add(0, 0.02, 0), r, 16, 1, 0.9F, GOLD);
-        if (radius > r + 1) loop(floor, Math.min(radius, 64), 0.12F, VIOLET, GOLD, 0.55F, 18, 2);
         LightningRenderer.star(feet.add(0, 1, 0), 0.7F, GOLD, 0.7F, 6, 0);
         for (int i = 0; i < (detail ? 14 : 5); i++) {
             double angle = level.random.nextDouble() * Math.PI * 2, d = Math.sqrt(level.random.nextDouble()) * r;
@@ -175,21 +178,21 @@ final class TimeEffects {
      * motes hang in the air where they are.
      */
     private static void dome(ClientLevel level, Vec3 center, float radius, boolean detail, boolean stopped) {
-        double r = Math.clamp(radius, 1, 64);
+        // The piece's scale stops at 64; the field's real size comes from the field picture (unknown for the tick it
+        // starts, as the picture follows the piece).
+        float known = ClientTimeFlow.radiusAt(center, -1);
+        double r = Math.max(1, known > 0 ? known : radius);
         int color = stopped ? ICE : AMBER, glow = stopped ? DEEP : GOLD;
         Vec3 floor = center.add(0, 0.08, 0);
-        // The edge: thick enough to read from across the field.
-        float edge = (float) (0.06 + r * 0.004);
-        loop(floor, r, edge, glow, color, stopped ? 0.6F : 0.5F, 12, 0);
-        loop(floor.add(0, r * 0.18, 0), r * 0.98, edge * 0.7F, glow, color, 0.3F, 12, 0);
-        // A clock under the caster: slowed hands crawl round, stopped hands hold at ten past ten.
+        // The edge, where time really changes, is drawn every tick from the field picture (edges), not with the pulse.
+        // A clock where it began: slowed hands crawl round, stopped hands hold at ten past ten.
         double face = Math.min(2.6, r * 0.3);
         clock(level, floor, face, 12, 0, 0.75F, color, glow);
         double hour = stopped ? -Math.PI / 3 : level.getGameTime() * 0.004, minute = stopped ? -Math.PI * 2 / 3 : level.getGameTime() * 0.05;
         hands(floor.add(0, 0.02, 0), face, hour, minute, 12, 0, 0.85F, stopped ? PALE : GOLD);
         // Inside it, the air itself: sand that barely falls, or motes hanging perfectly still, around whoever is looking.
         Vec3 eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        if (eye.distanceToSqr(center) <= r * r) {
+        if (ClientTimeFlow.everywhere() || TimeFlow.within(center, r, eye.x, eye.z)) {
             for (int i = 0; i < (detail ? 18 : 6); i++) {
                 Vec3 at = eye.add(jitter(level, 6)).add(0, -0.5, 0);
                 if (at.distanceToSqr(eye) < 2.5) continue;
@@ -242,6 +245,113 @@ final class TimeEffects {
     }
 
     // ------------------------------------------------------------------
+
+    /** How far from the camera a field's edge is drawn, and how close its wall of light rises. */
+    private static final double EDGE_SIGHT = 192, WALL_SIGHT = 48;
+    /** The wall's height, and how high the line along the ground sits (above short grass and snow). */
+    private static final double WALL = 2.6, LIFT = 0.2;
+    /**
+     * The ground line's core half-width up close, how much it widens per block from the camera (about a pixel either side
+     * at any distance, or it thins to nothing 150 blocks off), how much wider its glow is, and how many points each piece
+     * of it takes (each piece tapers from its first point's width to its last, so the widths meet).
+     */
+    private static final float LINE = 0.09F, LINE_PER_BLOCK = 0.0028F, LINE_GLOW = 3.8F;
+    private static final int LINE_PIECE = 12;
+
+    /**
+     * A field's edge, drawn where time really changes. The first try (a thin ring at the ground and a few faint strands
+     * near the camera, its width scaled with the field) could not be seen at all: it was a few hundredths of a block wide
+     * and under the grass. Now: a line of light laid along the ground the whole way round (it rises and falls with the
+     * land, and breaks at a cliff rather than cut through the rock), and within {@link #WALL_SIGHT} of the camera a wall
+     * of light standing on it, uprights every step and a band along the top, swaying slowly, so whoever walks up to it
+     * sees where time changes before they cross. {@code radius} is the field's own (a field reaches beyond any piece's
+     * scale).
+     */
+    static void edge(ClientLevel level, Vec3 center, double radius, int glow, int color, float alpha) {
+        final int life = 1; // held: redrawn every tick (see edges)
+        Vec3 eye = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        int segments = net.minecraft.util.Mth.clamp((int) (radius * 2.4), 48, 640);
+        List<Vec3> run = new ArrayList<>();
+        Vec3 lastTop = null;
+        float lastFade = 0;
+        for (int i = 0; i <= segments; i++) {
+            double angle = i * Math.PI * 2 / segments;
+            double x = center.x + Math.cos(angle) * radius, z = center.z + Math.sin(angle) * radius;
+            int bx = net.minecraft.util.Mth.floor(x), bz = net.minecraft.util.Mth.floor(z);
+            double dx = x - eye.x, dz = z - eye.z;
+            if (dx * dx + dz * dz > EDGE_SIGHT * EDGE_SIGHT || !level.hasChunk(bx >> 4, bz >> 4)) {
+                ground(run, eye, glow, color, alpha, life);
+                lastTop = null;
+                continue;
+            }
+            Vec3 at = new Vec3(x, surface(level, bx, bz) + LIFT, z);
+            if (!run.isEmpty() && Math.abs(run.getLast().y - at.y) > 3) { ground(run, eye, glow, color, alpha, life); lastTop = null; }
+            run.add(at);
+            double near = at.distanceTo(eye);
+            if (near >= WALL_SIGHT) { lastTop = null; continue; }
+            float fade = (float) (1 - near / WALL_SIGHT);
+            fade = fade * fade * (3 - 2 * fade);
+            double sway = Math.sin(angle * 37 + level.getGameTime() * 0.05);
+            Vec3 top = at.add(0, WALL + 0.25 * sway, 0);
+            LightningRenderer.stroke(List.of(at, top), 0.2F, 0.06F, glow, alpha * fade * 0.3F, life + 1, 0);
+            LightningRenderer.stroke(List.of(at, top), 0.05F, 0.015F, color, alpha * fade * 0.75F, life, 0);
+            if (lastTop != null) {
+                float a = Math.min(fade, lastFade);
+                LightningRenderer.stroke(List.of(lastTop, top), 0.22F, 0.22F, glow, alpha * a * 0.3F, life + 1, 0);
+                LightningRenderer.stroke(List.of(lastTop, top), 0.06F, 0.06F, color, alpha * a * 0.85F, life, 0);
+            }
+            lastTop = top;
+            lastFade = fade;
+        }
+        ground(run, eye, glow, color, alpha, life);
+    }
+
+    /**
+     * The top of the ground at a column, as the client sees it: the first block down from the {@code MOTION_BLOCKING}
+     * heightmap that blocks motion and isn't leaves, or holds a fluid. Clients are sent only {@code WORLD_SURFACE} and
+     * {@code MOTION_BLOCKING}; asking for {@code MOTION_BLOCKING_NO_LEAVES} on the client put the edge far below the land.
+     */
+    static int surface(ClientLevel level, int x, int z) {
+        net.minecraft.core.BlockPos.MutableBlockPos at = new net.minecraft.core.BlockPos.MutableBlockPos(x,
+                level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
+        int floor = Math.max(level.getMinBuildHeight(), at.getY() - 40);
+        while (at.getY() > floor) {
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(at);
+            if (!state.getFluidState().isEmpty() || (state.blocksMotion() && !state.is(net.minecraft.tags.BlockTags.LEAVES))) break;
+            at.move(0, -1, 0);
+        }
+        return at.getY() + 1;
+    }
+
+    /**
+     * Every field's edge in this world, redrawn each client tick from the field picture so it holds steady and reaches
+     * everyone who can see it (anyone the picture went to, which is everyone; the pulse only draws the clock where the
+     * field began). Stopped time is violet, slowed time (Between Seconds, Perception) amber.
+     */
+    static void edges(ClientLevel level) {
+        if (ClientTimeFlow.everywhere()) return;
+        for (com.jayptucker.heroesevolved.network.TimeFlowPayload.Field field : ClientTimeFlow.fields()) {
+            if (!field.dimension().equals(level.dimension().location())) continue;
+            boolean stopped = field.interval() <= 0;
+            LightningRenderer.hold(field, () -> edge(level, field.center(), field.radius(),
+                    stopped ? VIOLET : AMBER, stopped ? PALE : PALE_GOLD, stopped ? 0.9F : 0.8F));
+        }
+    }
+
+    /** Lays one unbroken stretch of the edge along the ground, wider the farther it is from {@code eye}, then starts the next. */
+    private static void ground(List<Vec3> run, Vec3 eye, int glow, int color, float alpha, int life) {
+        for (int from = 0; from + 1 < run.size(); from += LINE_PIECE) {
+            List<Vec3> piece = List.copyOf(run.subList(from, Math.min(run.size(), from + LINE_PIECE + 1)));
+            float start = lineWidth(piece.getFirst(), eye), end = lineWidth(piece.getLast(), eye);
+            LightningRenderer.stroke(piece, start * LINE_GLOW, end * LINE_GLOW, glow, alpha * 0.4F, life + 1, 0);
+            LightningRenderer.stroke(piece, start, end, color, alpha, life, 0);
+        }
+        run.clear();
+    }
+
+    private static float lineWidth(Vec3 at, Vec3 eye) {
+        return (float) Math.max(LINE, at.distanceTo(eye) * LINE_PER_BLOCK);
+    }
 
     /** A ring of glow on the ground plane around {@code center}. */
     private static void loop(Vec3 center, double radius, float width, int glow, int color, float alpha, int life, int delay) {

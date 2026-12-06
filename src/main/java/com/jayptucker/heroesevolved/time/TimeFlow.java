@@ -1,10 +1,12 @@
 package com.jayptucker.heroesevolved.time;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.expansion.AdvancedTechniques;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.TimeFlowPayload;
 import com.jayptucker.heroesevolved.speed.SpeedService;
+import com.jayptucker.heroesevolved.team.Allies;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,10 +40,71 @@ public final class TimeFlow {
     /** A refresh, so a player who logs in, changes world or lost a packet catches up. */
     private static final int REFRESH = 20;
 
-    /** One field: whose, where, how far it reaches and how slow (an interval of 0 is stopped). */
-    public record Field(UUID owner, int ownerEntity, ResourceKey<Level> dimension, Vec3 center, double radius, int interval,
-                        boolean follows) {
+    /** How far a field reaches ({@code fieldReach} in the config): an area round where it began, or the whole server. */
+    public enum Reach { AREA, SERVER }
+
+    /** Which other players a field catches ({@code fieldsCatchPlayers}): all, only those the caster could hurt, or none. */
+    public enum Catches { ALWAYS, PVP, NEVER }
+
+    /**
+     * One field: whose, where it began (it stays there until it ends), how far it reaches and how slow (an interval of 0
+     * is stopped).
+     */
+    public record Field(UUID owner, int ownerEntity, ResourceKey<Level> dimension, Vec3 center, double radius, int interval) {
         public boolean stopped() { return interval == 0; }
+    }
+
+    /** Fields reach every entity and player on the server, in every world, instead of an area. */
+    public static boolean serverWide() { return HeroesEvolvedConfig.COMMON.timeFieldReach.get() == Reach.SERVER; }
+
+    /** How far Between Seconds and Still World reach across the ground, kept to an area. */
+    public static double radius() { return HeroesEvolvedConfig.COMMON.timeFieldRadius.get(); }
+
+    /** How far a speedster's Perception reaches across the ground, kept to an area. */
+    public static double perceptionRadius() { return HeroesEvolvedConfig.COMMON.timeFieldPerceptionRadius.get(); }
+
+    /**
+     * The one reach question every field asks: does a field begun at {@code center} in {@code dimension} reach {@code at}
+     * in {@code level}? Server-wide, anywhere. Kept to an area, the same world and within {@code radius} across the
+     * ground, at any height, so flying up or digging down never takes anyone out of it. Each service once kept its own
+     * copy (a sphere of 50 here, 64 blocks for the chat hints there).
+     */
+    public static boolean reaches(ResourceKey<Level> dimension, Vec3 center, double radius, Level level, Vec3 at) {
+        return serverWide() || level.dimension().equals(dimension) && within(center, radius, at.x, at.z);
+    }
+
+    /**
+     * Whether a move from {@code start} to {@code end} touches the field, so a shot fast enough to cross its edge in one
+     * tick is still caught at the edge.
+     */
+    public static boolean crosses(ResourceKey<Level> dimension, Vec3 center, double radius, Level level, Vec3 start, Vec3 end) {
+        if (serverWide()) return true;
+        if (!level.dimension().equals(dimension)) return false;
+        if (within(center, radius, start.x, start.z)) return true;
+        double px = end.x - start.x, pz = end.z - start.z, length = px * px + pz * pz;
+        if (length < 1e-12) return false;
+        double along = Math.clamp(((center.x - start.x) * px + (center.z - start.z) * pz) / length, 0, 1);
+        return within(center, radius, start.x + px * along, start.z + pz * along);
+    }
+
+    /** Within {@code radius} of {@code center} across the ground: the area's shape, which the clients ask too. */
+    public static boolean within(Vec3 center, double radius, double x, double z) {
+        double dx = x - center.x, dz = z - center.z;
+        return dx * dx + dz * dz <= radius * radius;
+    }
+
+    /**
+     * Whether {@code player} moves freely through {@code owner}'s field by the server's {@code fieldsCatchPlayers}: never
+     * with ALWAYS, always with NEVER, and with PVP whoever the owner may not harm ({@link Allies#spares}: an ally, or
+     * anyone while PvP is off). A spared player is made the owner's guest ({@link TemporalSharing#spare}).
+     */
+    public static boolean spares(ServerPlayer owner, ServerPlayer player) {
+        if (owner == player) return false;
+        return switch (HeroesEvolvedConfig.COMMON.timeFieldsCatchPlayers.get()) {
+            case ALWAYS -> false;
+            case NEVER -> true;
+            case PVP -> Allies.spares(owner, player);
+        };
     }
 
     private static TimeFlowPayload last;
@@ -56,6 +119,60 @@ public final class TimeFlow {
         TimeStopService.describe(server, fields);
         AdvancedTechniques.describe(fields);
         return fields;
+    }
+
+    /** The admin console's line: the settings, then each live field (whose, stopped or how slow, where, how far). */
+    public static String status(MinecraftServer server) {
+        StringBuilder out = new StringBuilder(serverWide() ? "Reach: whole server. "
+                : "Reach: " + Math.round(radius()) + " blocks round where each began (Perception "
+                + Math.round(perceptionRadius()) + "). ");
+        out.append("Catches players: ").append(HeroesEvolvedConfig.COMMON.timeFieldsCatchPlayers.get()).append(". ");
+        List<Field> fields = fields(server);
+        if (fields.isEmpty()) return out.append("No field is running.").toString();
+        out.append(fields.size()).append(" running:");
+        for (int i = 0; i < Math.min(fields.size(), 4); i++) {
+            Field field = fields.get(i);
+            ServerPlayer owner = owner(server, field);
+            out.append(i == 0 ? " " : "; ").append(owner == null ? "someone offline" : owner.getName().getString())
+                    .append(field.stopped() ? " stopped" : " slowed to 1/" + field.interval())
+                    .append(" at ").append(net.minecraft.core.BlockPos.containing(field.center()).toShortString())
+                    .append(" in ").append(field.dimension().location().getPath());
+        }
+        if (fields.size() > 4) out.append("; and ").append(fields.size() - 4).append(" more");
+        return out.append('.').toString();
+    }
+
+    /** Whether {@code player} holds any field: Between Seconds, Still World or Perception. */
+    public static boolean holds(ServerPlayer player) {
+        return TimeSlowService.hasActiveField(player) || TimeStopService.hasActiveField(player)
+                || AdvancedTechniques.perceiving(player);
+    }
+
+    /** Ends every field {@code player} holds, with its closing cue (an operator calling time); true if there was one. */
+    public static boolean end(ServerPlayer player) {
+        if (!holds(player)) return false;
+        TimeStopService.stop(player);
+        TimeSlowService.stop(player);
+        AdvancedTechniques.stopPerception(player);
+        return true;
+    }
+
+    /** Ends every field on the server whose owner can be found; how many owners lost theirs. */
+    public static int endAll(MinecraftServer server) {
+        int ended = 0;
+        for (Field field : fields(server)) {
+            ServerPlayer player = owner(server, field);
+            if (player != null && end(player)) ended++;
+        }
+        return ended;
+    }
+
+    /** A field's owner: online, or (a game-test or another mod's fake player) the entity in the field's world. */
+    private static ServerPlayer owner(MinecraftServer server, Field field) {
+        ServerPlayer listed = server.getPlayerList().getPlayer(field.owner());
+        if (listed != null) return listed;
+        var level = server.getLevel(field.dimension());
+        return level != null && level.getEntity(field.owner()) instanceof ServerPlayer player ? player : null;
     }
 
     /** A speedster, or a Mimic channeling one. */
@@ -115,7 +232,7 @@ public final class TimeFlow {
                 int style = style(player);
                 if (style != NONE) movers.add(new TimeFlowPayload.Mover(player.getId(), style));
             }
-        TimeFlowPayload payload = TimeFlowPayload.of(TimeVeil.serverWide(), fields, movers);
+        TimeFlowPayload payload = TimeFlowPayload.of(serverWide(), fields, movers);
         long now = server.overworld().getGameTime();
         if (payload.sameAs(last) && now - lastSent < REFRESH) return;
         // Nothing left: one empty picture clears every client, then nothing more is sent until time bends again.

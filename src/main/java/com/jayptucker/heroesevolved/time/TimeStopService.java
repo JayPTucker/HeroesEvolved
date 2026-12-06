@@ -161,18 +161,16 @@ public final class TimeStopService {
 
     /** Field coverage, including its owner and companions, for the voice-thread snapshot. */
     public static boolean reaches(ServerPlayer player) {
-        double radius = HeroesEvolvedConfig.COMMON.timeStopRadius.get();
-        return ACTIVE_FIELDS.values().stream().anyMatch(field -> !field.hasEnded() && (TimeVeil.serverWide()
-                || field.dimension.equals(player.level().dimension()) && player.position().distanceToSqr(field.center) <= radius * radius));
+        return ACTIVE_FIELDS.values().stream().anyMatch(field -> !field.hasEnded() && field.reaches(player.level(), player.position()));
     }
 
     /** Every live field, for {@link TimeFlow}: stopped, and fixed where it began. */
     static void describe(MinecraftServer server, java.util.List<TimeFlow.Field> into) {
-        double radius = HeroesEvolvedConfig.COMMON.timeStopRadius.get();
         for (TimeStopField field : ACTIVE_FIELDS.values()) {
             if (field.hasEnded()) continue;
             ServerPlayer owner = server.getPlayerList().getPlayer(field.ownerId());
-            into.add(new TimeFlow.Field(field.ownerId(), owner == null ? -1 : owner.getId(), field.dimension(), field.center(), radius, 0, false));
+            into.add(new TimeFlow.Field(field.ownerId(), owner == null ? -1 : owner.getId(), field.dimension(), field.center(),
+                    TimeFlow.radius(), 0));
         }
     }
 
@@ -213,19 +211,12 @@ public final class TimeStopService {
 
     private static void start(ServerPlayer player, int powerLevel, boolean carryCompanion, int ticks, boolean held) {
         ServerLevel level = player.serverLevel();
-        // Everyone else sees the traveller frozen where they stood, like the rest of the world.
-        TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.STOP);
-
-        playTemporalCue(level, player.position(), player);
-
         UUID companion = carryCompanion ? level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
                 player.getBoundingBox().inflate(TimeGeometry.COMPANY_TOUCH), e -> SpaceTimeService.takes(player, e))
                 .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)))
                 .map(Entity::getUUID).orElse(null) : null;
-        if (companion != null) TemporalStoryService.reach(player, TemporalStoryService.RESCUE);
-        com.jayptucker.heroesevolved.effects.AbilityEffects.at(player,
-                com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD,
-                HeroesEvolvedConfig.COMMON.timeStopRadius.get());
+        // The field first, so the veil knows who it freezes: they see the traveller held still where they stood, while
+        // anyone outside it (kept to an area) watches them go on moving.
         ACTIVE_FIELDS.put(
                 player.getUUID(),
                 new TimeStopField(
@@ -235,6 +226,13 @@ public final class TimeStopService {
                         ticks, companion, held
                 )
         );
+        TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.STOP);
+
+        playTemporalCue(level, player.position(), player);
+
+        if (companion != null) TemporalStoryService.reach(player, TemporalStoryService.RESCUE);
+        com.jayptucker.heroesevolved.effects.AbilityEffects.at(player,
+                com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, TimeFlow.radius());
         SpaceTimeSkills.stillWorldStarted(player);
         if (companion != null && level.getEntity(companion) instanceof ServerPlayer other) TemporalSharing.include(player, other);
         TemporalVoiceState.publish(player.getServer());
@@ -246,13 +244,13 @@ public final class TimeStopService {
      * traveller's level. Blows the traveller lands meanwhile are stored and land when it ends, as in Still World.
      */
     public static void awaken(ServerPlayer player, Vec3 center, int ticks) {
+        ACTIVE_FIELDS.put(player.getUUID(), new TimeStopField(player.getUUID(), player.serverLevel().dimension(), center,
+                ticks, null, false));
         TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.STOP);
         playTemporalCue(player.serverLevel(), center, player);
         com.jayptucker.heroesevolved.effects.AbilityEffects.send(player.serverLevel(),
                 com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, center, center.add(0, 1, 0),
-                HeroesEvolvedConfig.COMMON.timeStopRadius.get());
-        ACTIVE_FIELDS.put(player.getUUID(), new TimeStopField(player.getUUID(), player.serverLevel().dimension(), center,
-                ticks, null, false));
+                TimeFlow.radius());
         TemporalVoiceState.publish(player.getServer());
     }
 
@@ -305,19 +303,11 @@ public final class TimeStopService {
                     owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.stopped_held",
                             String.format("%.0f", rate), seconds), true);
                 } else owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.stopped", (field.remainingTicks + 19) / 20), true);
-                // The stopped dome stays visible while it lasts.
-                if (TimeVeil.serverWide()) TimeVeil.showToSeers(owner, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_STOP_PULSE,
-                        field.center(), field.center().add(0, 1, 0), HeroesEvolvedConfig.COMMON.timeStopRadius.get());
-                else com.jayptucker.heroesevolved.effects.AbilityEffects.send(level, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_STOP_PULSE,
-                        field.center(), field.center().add(0, 1, 0), HeroesEvolvedConfig.COMMON.timeStopRadius.get());
+                // The stopped field's edge stays visible while it lasts, to all who aren't frozen in it.
+                TimeVeil.showField(owner, level, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_STOP_PULSE,
+                        field.center(), TimeFlow.radius());
                 // Stopped time looks drained and cold to anyone inside it (server-wide, TimeVeil tints every screen).
-                if (!TimeVeil.serverWide()) com.jayptucker.heroesevolved.network.ScreenTintPayload.sendAround(
-                        level, field.center(),
-                        HeroesEvolvedConfig.COMMON.timeStopRadius.get(),
-                        0x40506A90, 14,
-                        com.jayptucker.heroesevolved.network.ScreenTintPayload
-                                .Style.HOLD
-                );
+                if (!TimeFlow.serverWide()) TimeVeil.tint(level, field.center(), TimeFlow.radius(), 0x40506A90);
             }
         }
 
@@ -385,10 +375,7 @@ public final class TimeStopService {
 
     static boolean controlsShot(ServerPlayer player, Projectile shot, Vec3 end) {
         TimeStopField field = ACTIVE_FIELDS.get(player.getUUID());
-        double radius = HeroesEvolvedConfig.COMMON.timeStopRadius.get();
-        return field != null && !field.hasEnded() && (TimeVeil.serverWide()
-                || field.dimension().equals(shot.level().dimension())
-                && ProjectileTimeService.reachesField(shot.position(), end, field.center(), radius));
+        return field != null && !field.hasEnded() && field.crosses(shot.level(), shot.position(), end);
     }
 
     private static TimeStopField getContainingField(
@@ -399,12 +386,8 @@ public final class TimeStopService {
     }
 
     private static TimeStopField getContainingField(Entity entity, ServerLevel level, Vec3 end) {
-        double radius = HeroesEvolvedConfig.COMMON.timeStopRadius.get();
-
         for (TimeStopField field : ACTIVE_FIELDS.values()) {
-            boolean everywhere = TimeVeil.serverWide();
-            if ((everywhere || field.dimension().equals(level.dimension()))
-                    && !field.ownerId().equals(entity.getUUID())
+            if (!field.ownerId().equals(entity.getUUID())
                     && !entity.getUUID().equals(field.companion)
                     && !TemporalSharing.movesWith(field.ownerId, entity)
                     && !TemporalMobTime.perceives(entity)
@@ -414,7 +397,7 @@ public final class TimeStopService {
                     && !entity.isSpectator()
                     && !com.jayptucker.heroesevolved.speed.SpeedService.outrunsTime(entity)
                     && !field.hasEnded()
-                    && (everywhere || ProjectileTimeService.reachesField(entity.position(), end, field.center(), radius))) {
+                    && field.crosses(level, entity.position(), end)) {
                 return field;
             }
         }
@@ -450,9 +433,18 @@ public final class TimeStopService {
     private static final class TimeStopField {
         private final UUID ownerId;
         private final ResourceKey<Level> dimension;
+        /** Where it began; it stays there until it ends. */
         private final Vec3 center;
         private int remainingTicks;
         private final UUID companion;
+
+        private boolean reaches(Level level, Vec3 at) {
+            return TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);
+        }
+
+        private boolean crosses(Level level, Vec3 start, Vec3 end) {
+            return TimeFlow.crosses(dimension, center, TimeFlow.radius(), level, start, end);
+        }
         /** Started from the key: lasts while stamina is paid. */
         private final boolean held;
 

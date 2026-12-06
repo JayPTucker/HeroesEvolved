@@ -101,7 +101,7 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   in slowed time are drawn as a blur instead (see "slowed time" below). Who sees through it is one rule,
   `TimeVeil.movesInTime`. `AbilityEffects.send` and `SetPiecePayload.send` skip any viewer for whom
   `TimeVeil.masks(viewer, origin)` is true, so a trail drawn beside a hidden body can't give it away; a field's own
-  visual goes only to those who see the caster (`TimeVeil.showToSeers`). Begin and end it with a reason
+  visual goes only to those who see the caster (`TimeVeil.showField`, see "area fields" below). Begin and end it with a reason
   (`SLOW`, `STOP`, `PERCEPTION`), so overlapping fields keep one veil. The chat hints (`hint`, `over`) go out
   with the first reason and the last, and whoever was puzzled (`Veil.puzzled`) is told it is over even if the caster
   logs off.
@@ -145,10 +145,10 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
 
 - **One picture of time for the clients.** `TimeFlow.fields` gathers every field (Between Seconds, Still World,
   Perception, each service's `describe`) and `TimeFlow.style` names who moves faster than the world (field owners,
-  sharing guests, speedsters at speed). `TimeFlowPayload` carries both, sent on change and once a second; a following
-  field's centre is read from its owner on the client, so `sameAs` ignores it and walking doesn't resend. The client
-  asks `ClientTimeFlow.rate(x, y, z)` (1, 1/n, or 0 stopped) and `style(entity)`. A new kind of field is one more
-  `describe`; anything that should slow on the client asks `rate`.
+  sharing guests, speedsters at speed). `TimeFlowPayload` carries both, sent on change and once a second; fields are
+  fixed where they began (see "area fields" below), so `sameAs` compares them whole and a walking caster resends
+  nothing. The client asks `ClientTimeFlow.rate(x, y, z)` (1, 1/n, or 0 stopped) and `style(entity)`. A new kind of
+  field is one more `describe`; anything that should slow on the client asks `rate`.
 - **Every particle has a clock.** `mixin/TemporalParticleMixin` gives `Particle` a `TimedParticle` clock and
   `TemporalParticleEngineMixin` skips its tick until the clock is due and draws it with a slowed partial tick (the mob
   clock's trick, `ClientMobTime`). Smoke, splashes and explosions drift; stopped, they hang. `PowerParticle` is exempt:
@@ -184,6 +184,54 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
   speedster wading through Perception into `build/slowtime-preview/screenshots/`. It drives the real player with
   `keyUp`/`keySprint.setDown` and runs a side camera alongside with `TempestCamera.fix` each tick. Tests:
   `TimeFlowGameTests` (in `tools/temporal-gametest.init.gradle`).
+
+## Reusable patterns from area fields (December 2026)
+
+Server-wide time fields froze everyone on a server for one player's power (Trello 195). Since December 2026 Between
+Seconds, Still World and Perception fill a fixed column round the spot where they began (`fieldReach` AREA, 128
+blocks; `SERVER` brings the old behaviour back). What the player sees: [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md#where-a-field-reaches).
+
+- **One reach question.** `TimeFlow.reaches(dim, center, radius, level, at)` (horizontal distance, any height; always
+  true when `serverWide()`), `TimeFlow.crosses(...)` for a shot's path this tick (closest point of the segment, so a
+  fast bullet can't skip the edge) and `TimeFlow.within` for the client. Every service's `reaches`, `controlsShot`,
+  `playerSlowInterval` and the client's `rate` go through them; never measure a field again anywhere else. Radii come
+  from `TimeFlow.radius()` and `perceptionRadius()`, never a constant.
+- **A field is fixed where it began.** `center` is final in each field record; nothing follows the caster, so walking
+  in and out is just crossing the edge and the payload never resends for movement.
+- **Put the field in before the veil begins.** `TimeVeil.begin` asks who the field holds (`TimeStopService.isStopped`)
+  to know who is fooled: a viewer outside, in normal time, sees the caster as they are (`seesThrough`). Starting the
+  veil first marked everyone as frozen.
+- **Each viewer remembers their own sighting.** A Veil keeps `watching` (who could still see the caster) and
+  `sightings` (where each frozen viewer last saw them); someone who walks in freezes on the caster's pose at that
+  moment (`TimeHeld.update` calls `TimeVeil.refresh` on entering or leaving stopped time). The reveal is per viewer:
+  a clear for those who watched, a blink for those who were fooled. `perceivedTarget` returns the shadow only to a mob
+  the field holds (`TemporalMobTime.interval != 1`); one outside chases the real player.
+- **Draw the edge at its real size, from the field picture.** A set piece's scale is clamped to 64, so the field's
+  own pulse (`TimeVeil.showField`, every 10 ticks) only draws the clock where it began. The edge is drawn every client
+  tick from `ClientTimeFlow.fields()` (`TimeEffects.edges`, called from `SlowTimeEffects.tick`), which every player is
+  sent: a line along the ground, broken at unloaded chunks, beyond 192 blocks of the camera and over cliffs, with a wall
+  only within 48 blocks. Stopped fields are violet, slowed ones (Between Seconds, Perception) amber. The tint goes only
+  to players the field reaches (`TimeVeil.tint`).
+- **Three things kept the edge from showing, each fixed once.** (1) Clients are sent only the `WORLD_SURFACE` and
+  `MOTION_BLOCKING` heightmaps; `MOTION_BLOCKING_NO_LEAVES` read -64 on the client, so the whole edge sat under the
+  world. Find the ground on the client with `TimeEffects.surface` (down from `MOTION_BLOCKING` through leaves). (2) Drawn
+  with the pulse, the edge faded to a tenth between pulses (strokes fade over their life), so it blinked twice a
+  second, and it reached only those the pulse went to (radius + 64) and the piece's own cull (192 + scale). It is now a
+  held set (`LightningRenderer.hold(key, draw)`: full strength, no fade or flicker, replaced each tick, gone a tick
+  after it stops being drawn); use `hold` for any shape redrawn every tick. (3) A fixed-width line is thinner than a pixel 150 blocks off; the ground line is laid
+  in pieces of 12 points, each tapering to the width of its ends (`LINE_PER_BLOCK`, about a pixel either side).
+  `AreaFieldPreview` checks each by counting held strokes on the ring (`edgeStrokes`), not by eye alone.
+- **Who it catches is the server's choice.** `TimeFlow.spares(owner, player)` reads `fieldsCatchPlayers` (ALWAYS, PVP
+  through `Allies.spares`, NEVER); `TemporalSharing.spare` makes a spared player a guest each tick (no ring, its own
+  `time.heroesevolved.spared` line), so voices, sight and mob rules all follow the guest rules already there.
+- **Hints only for whom it reaches.** `TimeVeil.hint` checks `reached(caster, other, reason)` with the field's reach,
+  and guests' veils send no hints at all.
+- **Operators see and end fields.** `TimeFlow.status` (settings plus each field), `holds`, `end` and `endAll` back
+  the console's "Time fields" row (`AdminEvents`, id `timefields`) and `/heroesevolved timefields`
+  (`time/TimeFieldCommands`, which calls the same `AdminEvents` lines). Owners are found by UUID in the field's world
+  as well as the player list, or game-test players' fields could never be ended (`AdminGameTests`, `admin.timefields`).
+- **Not done yet:** rain still runs at the camera's rate (inside or not), block ticks and the blast itself are not
+  slowed. Tests: `AreaFieldGameTests` (fixed spot, any height, walking in, mobs outside, who is spared).
 
 - **An echo wears its player's gear for drawing only.** `TemporalEchoEntity.dress` puts the recorded armour (inventory
   slots 36 to 39), off hand (40) and held slot (`TemporalEchoData.selected`, -1 in older recordings) in synced entity

@@ -153,7 +153,6 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue timeStopLevelThreeDurationSeconds;
         public final ModConfigSpec.IntValue timeStopLevelFourDurationSeconds;
         public final ModConfigSpec.IntValue timeStopLevelFiveDurationSeconds;
-        public final ModConfigSpec.DoubleValue timeStopRadius;
         public final ModConfigSpec.IntValue timeSnapshotEnergyCost;
         public final ModConfigSpec.IntValue timeSnapshotTravelEnergyCost;
         public final ModConfigSpec.IntValue timeSnapshotCooldownTicks;
@@ -164,8 +163,10 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue timeSlowEnergyCost;
         public final ModConfigSpec.IntValue timeSlowCooldownTicks;
         public final ModConfigSpec.IntValue timeSlowDurationSeconds;
-        public final ModConfigSpec.DoubleValue timeSlowRadius;
-        public final ModConfigSpec.BooleanValue timeFieldsServerWide;
+        public final ModConfigSpec.EnumValue<com.jayptucker.heroesevolved.time.TimeFlow.Reach> timeFieldReach;
+        public final ModConfigSpec.DoubleValue timeFieldRadius;
+        public final ModConfigSpec.DoubleValue timeFieldPerceptionRadius;
+        public final ModConfigSpec.EnumValue<com.jayptucker.heroesevolved.time.TimeFlow.Catches> timeFieldsCatchPlayers;
         public final ModConfigSpec.IntValue timeSlowLevelOneTickIntervalTicks;
         public final ModConfigSpec.IntValue timeSlowLevelTwoTickIntervalTicks;
         public final ModConfigSpec.IntValue timeSlowLevelThreeTickIntervalTicks;
@@ -772,10 +773,6 @@ public final class HeroesEvolvedConfig {
                         .comment("Maximum seconds Level 5 Time Stop remains active.")
                         .defineInRange("stopLevel5DurationSeconds", 60, 1, 60);
 
-                timeStopRadius = builder
-                        .comment("Radius, in blocks, of a Time Stop field.")
-                        .defineInRange("stopRadius", 50.0D, 1.0D, 128.0D);
-
                 timeSnapshotEnergyCost = builder
                         .comment("Energy consumed when creating or replacing a Temporal Snapshot.")
                         .defineInRange("snapshotEnergyCost", 100, 0, 1_000);
@@ -821,15 +818,27 @@ public final class HeroesEvolvedConfig {
                         .comment("Seconds a Time Slow field remains active.")
                         .defineInRange("slowDurationSeconds", 10, 1, 60);
 
-                timeSlowRadius = builder
-                        .comment("Radius, in blocks, of a Time Slow field.")
-                        .defineInRange("slowRadius", 50.0D, 1.0D, 128.0D);
+                timeFieldReach = builder
+                        .comment("How far slowing or stopping time reaches (Between Seconds, Still World, a speedster's Perception).",
+                                "AREA: a field of fieldRadius (perceptionRadius for Perception) round the spot where it was started,",
+                                "which stays there until the power ends. Anyone who walks into it is caught too.",
+                                "SERVER: every entity and player on the server, in every dimension.")
+                        .defineEnum("fieldReach", com.jayptucker.heroesevolved.time.TimeFlow.Reach.AREA);
 
-                timeFieldsServerWide = builder
-                        .comment("Slowing or stopping time (Between Seconds, Still World, a speedster's Perception) reaches every",
-                                "entity and player on the server, in every dimension, instead of an area round the caster.",
-                                "Off, the fields use slowRadius and stopRadius.")
-                        .define("fieldsServerWide", true);
+                timeFieldRadius = builder
+                        .comment("Radius, in blocks across the ground, of Between Seconds and Still World when fieldReach is AREA.",
+                                "A field reaches from the bottom of the world to the top.")
+                        .defineInRange("fieldRadius", 128.0D, 8.0D, 256.0D);
+
+                timeFieldPerceptionRadius = builder
+                        .comment("Radius, in blocks across the ground, of a speedster's Perception when fieldReach is AREA.")
+                        .defineInRange("perceptionRadius", 128.0D, 8.0D, 256.0D);
+
+                timeFieldsCatchPlayers = builder
+                        .comment("Which other players a time field slows or stops.",
+                                "ALWAYS: every player in it. PVP: only players the caster could hurt (with PvP off, or allied,",
+                                "they move freely through it, as if invited). NEVER: no other player; only creatures and things.")
+                        .defineEnum("fieldsCatchPlayers", com.jayptucker.heroesevolved.time.TimeFlow.Catches.ALWAYS);
 
                 timeSlowLevelOneTickIntervalTicks = builder
                         .comment("Ticks between updates for Level 1 Time Slow. ")

@@ -15,7 +15,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Draws lightning the way vanilla draws its own bolts: untextured quads in the additive lightning
@@ -33,6 +35,14 @@ public final class LightningRenderer {
     private record Stroke(Vec3[] points, float startWidth, float endWidth, float r, float g, float b, float alpha,
                           int born, int delay, int life, boolean flicker, boolean soft, boolean dark, int actor, double began) {}
     private static final List<Stroke> STROKES = new ArrayList<>();
+    /**
+     * Shapes a caller redraws every tick (a time field's edge), each set under its key: drawn at full strength, without
+     * fading or flicker, until the key is drawn again, and gone a tick after it stops being drawn. An edge drawn with its
+     * field's pulse every ten ticks faded to a tenth between pulses, so it blinked.
+     */
+    private static final Map<Object, List<Stroke>> HELD = new HashMap<>();
+    private static final Map<Object, Integer> HELD_AT = new HashMap<>();
+    private static List<Stroke> holding;
     private static MultiBufferSource.BufferSource buffers;
     private static ClientLevel world;
     private static int clock;
@@ -45,12 +55,28 @@ public final class LightningRenderer {
     }
 
     static void stroke(List<Vec3> points, float startWidth, float endWidth, int color, float alpha, int life, int delay, boolean soft) {
-        if (points.size() < 2 || STROKES.size() >= MAX_STROKES) return;
+        if (points.size() < 2 || holding == null && STROKES.size() >= MAX_STROKES) return;
         float r = ((color >> 16) & 255) / 255F, g = ((color >> 8) & 255) / 255F, b = (color & 255) / 255F;
         boolean dark = 0.3F * r + 0.59F * g + 0.11F * b < 0.3F;
+        if (holding != null) {
+            holding.add(new Stroke(points.toArray(Vec3[]::new), startWidth, endWidth, r, g, b, alpha, clock, 0, 1, false, soft, dark, -1, 0));
+            return;
+        }
         STROKES.add(new Stroke(points.toArray(Vec3[]::new), startWidth, endWidth, r, g, b, alpha, clock, delay, Math.max(1, life),
                 life > 3 && !dark, soft, dark, com.jayptucker.heroesevolved.client.ClientMobTime.actor(),
                 com.jayptucker.heroesevolved.client.ClientMobTime.start(com.jayptucker.heroesevolved.client.ClientMobTime.actor(), Minecraft.getInstance().level.getGameTime())));
+    }
+
+    /**
+     * Draws {@code draw}'s strokes as {@code key}'s held set (see {@link #HELD}), replacing the set it drew last tick.
+     * Their life and delay are ignored.
+     */
+    static void hold(Object key, Runnable draw) {
+        List<Stroke> set = new ArrayList<>();
+        holding = set;
+        try { draw.run(); } finally { holding = null; }
+        HELD.put(key, set);
+        HELD_AT.put(key, clock);
     }
 
     /** A four-pointed glint: crossed thin ribbons, for the bright point where current lands or leaves. */
@@ -75,14 +101,16 @@ public final class LightningRenderer {
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level != world) { STROKES.clear(); world = level; }
+        if (level != world) { STROKES.clear(); HELD.clear(); HELD_AT.clear(); world = level; }
         if (Minecraft.getInstance().isPaused()) return;
         clock++;
         STROKES.removeIf(s -> age(s, 0) >= s.life);
+        HELD_AT.values().removeIf(at -> clock - at > 1);
+        HELD.keySet().retainAll(HELD_AT.keySet());
     }
 
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || STROKES.isEmpty() || world == null) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || STROKES.isEmpty() && HELD.isEmpty() || world == null) return;
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(512 * 1024));
         Vec3 camera = event.getCamera().getPosition();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -101,6 +129,10 @@ public final class LightningRenderer {
                 if (alpha < 0.01F || s.points[0].distanceToSqr(camera) > 200 * 200 && s.points[s.points.length - 1].distanceToSqr(camera) > 200 * 200) continue;
                 ribbon(out, s, camera, alpha);
             }
+            for (List<Stroke> set : HELD.values())
+                for (Stroke s : set)
+                    if (s.dark == darkPass && !(s.points[0].distanceToSqr(camera) > 200 * 200 && s.points[s.points.length - 1].distanceToSqr(camera) > 200 * 200))
+                        ribbon(out, s, camera, s.alpha);
             buffers.endBatch(type);
         }
     }

@@ -21,8 +21,8 @@ These are the default keys; rebinding and the inventory skill tree still work.
 | Level | Key | Ability | Use |
 | --- | --- | --- | --- |
 | 1 | G | Fold Space | Blink to a visible surface or into open air. Cancels falling momentum. It costs **4 stamina plus 0.3 for every block folded** (9 for a 16-block fold, 49 for the full 150, less up to 30% as you level past it), so a short hop is cheap and a long jump is a commitment. From Level 3, **Shift makes it a Group Teleport**: up to three companions fold with you, each landing where they stood beside you (or round you when that spot is blocked). Companions are friends within 3 blocks (any player while PvP is off; with PvP on, teammates or players crouching to be taken; your pets), friends first, and a creature you're touching that is no monster, such as a villager you're pulling out of danger. |
-| 1 | H | Between Seconds | Slows everything on the server: creatures and shots, and other players' movement and attack recharge. Every screen takes a faint amber cast. Everyone sees you move as a blur of amber afterimages (see [Faster than time](#faster-than-time) and [Bent time](#bent-time)). It lasts **as long as you pay for it**: 10 stamina to start, then 5 a second (4 at Level 15), and your stamina doesn't recover meanwhile. Press H again to end it. |
-| 3 | Z | Still World | Stops everything on the server but you (and one companion): creatures, shots and other players. Every screen turns drained and cold, and everyone else sees you frozen where you started (see [Faster than time](#faster-than-time)). Your attacks accumulate and land when time resumes. It lasts **until you press Z again or your stamina runs out**: 20 stamina to start (about 21 at Level 10 and 15 once practice discounts it), then 12 a second at Level 6, 10 at Level 10 and 8 at Level 15, with no recovery while the world is still. A full bar holds time for about 8 seconds at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20. Shift while starting includes one companion touching you (anyone a Group Teleport would take); pressing Z again resumes time for free. |
+| 1 | H | Between Seconds | Slows everything within 128 blocks of where you start it (see [Where a field reaches](#where-a-field-reaches)): creatures and shots, and other players' movement and attack recharge. The field stays on that spot while you move. Every screen inside it takes a faint amber cast. Everyone sees you move as a blur of amber afterimages (see [Faster than time](#faster-than-time) and [Bent time](#bent-time)). It lasts **as long as you pay for it**: 10 stamina to start, then 5 a second (4 at Level 15), and your stamina doesn't recover meanwhile. Press H again to end it. |
+| 3 | Z | Still World | Stops everything within 128 blocks of where you start it but you (and one companion): creatures, shots and other players, and anyone who walks in later. Every screen inside it turns drained and cold, and everyone it holds sees you frozen where they last saw you (see [Faster than time](#faster-than-time)). Your attacks accumulate and land when time resumes. It lasts **until you press Z again or your stamina runs out**: 20 stamina to start (about 21 at Level 10 and 15 once practice discounts it), then 12 a second at Level 6, 10 at Level 10 and 8 at Level 15, with no recovery while the world is still. A full bar holds time for about 8 seconds at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20. Shift while starting includes one companion touching you (anyone a Group Teleport would take); pressing Z again resumes time for free. |
 | 4 | X | Rewrite the Moment | Restore the recorded timeline from fifteen seconds ago, including changed blocks, containers, and recorded entities, everywhere you have been in those seconds. Anyone who died in reach lives again. Everyone it reaches is carried back through their own fifteen seconds (see [Going back](#going-back)), even across a portal, and lands where they were. You recover lost health. It costs **120 stamina** (hold Shift to overexert when you're short) and recovers in **4 minutes at Level 10, 2½ minutes at Level 15**. While it's ready, a faint ghost of you, ringed in violet and visible only to you, stands where it would take you. |
 | 5 | V | Walk the Past | Shift + V records an area; V visits the recorded past with nearby companions. Each recording can be entered once and is consumed on entry. The people you recorded are there as echoes, in the armour they wore and holding what they held (for the look only: an echo's gear can't be taken and doesn't change how it fights). V in the past returns without energy cost or an entry-cooldown delay. |
 
@@ -68,22 +68,46 @@ privacy rules still apply. This covers Simple Voice Chat proximity and groups, t
 Simple Radio input/output. The **Fading voices** slider controls the dying voice fragments. Speech resumes normally
 when time returns. The fragment is a short rolling buffer in memory and is discarded shortly afterward.
 
-Between Seconds and Still World reach the whole server, in every dimension, unless `fieldsServerWide` is off in the
-config (then they keep to `slowRadius` and `stopRadius`). A speedster's Perception works the same way.
+### Where a field reaches
+
+Between Seconds and Still World fill a field **128 blocks round the spot where you started them**, from the bottom
+of the world to the top. The field stays there until it ends: you can walk, fly or fold out of it and it keeps
+running behind you, and anyone or anything that comes into it is caught the moment they cross the edge (a player
+running in slows or stops mid-stride; a shot flying in slows as it crosses). Leaving a slowed field frees you at once.
+A ring of light on the ground marks the edge for everyone within sight of it, following the land over hills and
+valleys, and close to it a faint wall rises so you can see where it stands. A speedster's Perception works the same
+way, round the spot where it began.
+
+The server decides the rest in the mod's common config, in the `time` section:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `fieldReach` | `AREA` | `AREA` keeps every field to its spot; `SERVER` makes them reach the whole server, in every dimension, as they once did. |
+| `fieldRadius` | 128 | How far Between Seconds and Still World reach from where they began (8 to 256 blocks). |
+| `perceptionRadius` | 128 | The same for a speedster's Perception. |
+| `fieldsCatchPlayers` | `ALWAYS` | `ALWAYS`: other players are caught like anyone else. `PVP`: only players you could fight are caught (teammates, and everyone while PvP is off, move freely in your time). `NEVER`: players are never caught, only creatures and shots. A player let off is brought into your time as a guest and told so. |
+
+Operators see every running field, with its owner, where it began and how slow it is, in the admin console's
+**Time fields** row (Events). The row can start a timed Between Seconds or Still World round the selected player, with
+or without the power, to try the settings, and its cancel ends that player's fields (with nobody selected, every
+field). `/heroesevolved timefields list`, `slow [player]`, `stop [player]`, `end [player]` and `endall` do the same.
 
 **In slowed time you are a blur.** Everyone can see you, but you move faster than the world round you, so you leave
 afterimages behind you: one every so far you travel, so standing still leaves none, walking a few, and running a
 smear of them (amber for a time traveller, gold for a speedster). Slowed creatures still swing at the spot where they
 last saw you when time slowed; they can't keep up.
 
-**In stopped time nobody sees you move.** Everyone else sees a still figure of you where you stood when time stopped,
-with your skin, and your real body, name and shadow are hidden from them, along with any effect drawn right beside you.
-Only players with Superspeed or Space-Time, or a Mimic channeling either, see you as you are. You see a faint copy of
-yourself on the spot, so you can find it again. A guest you share Still World with is hidden the same way.
+**In stopped time nobody it holds sees you move.** Everyone frozen in the field sees a still figure of you where they
+last saw you, with your skin, and your real body, name and shadow are hidden from them, along with any effect drawn
+right beside you. Anyone outside the field, in normal time, watches you as you are, and so do players with Superspeed
+or Space-Time, or a Mimic channeling either. Someone who walks into the field freezes still seeing you where you were
+at that moment. You see a faint copy of yourself on the spot, so you can find it again. A guest you share Still World
+with is hidden the same way. Creatures work the same way: those in the field swing at where they last saw you, and
+those outside it chase the real you.
 
 When it ends, if you are back on your spot, nobody notices a thing. Anywhere else, the still figure vanishes in a
-violet blink and you appear where you really are. (A speedster's vanishes in a blur and a gust of wind.) If time was
-also slowed, it stays slowed, and from then on you are a blur again.
+violet blink for those who were frozen and you appear where you really are. (A speedster's vanishes in a blur and a
+gust of wind.) If time was also slowed, it stays slowed, and from then on you are a blur again.
 
 ### Bent time
 
@@ -266,8 +290,8 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 
 - Time reads as clockwork made of light, drawn in the same glowing style as the lightning so it shows in daylight:
   - **Fold Space:** the air where you stood pinches shut behind a fading echo of you (in your armour, holding what you held, like every ghost of you), a seam of light runs to where you land, and it opens there around a small clock.
-  - **Between Seconds:** an amber clock face spreads under you and its hands crawl round. A ring marks the field's edge, and inside it sand hangs in the air around you, barely falling.
-  - **Still World:** the same clock in cold violet with its hands stopped at ten past ten. Motes hang perfectly still around anyone inside.
+  - **Between Seconds:** an amber clock face spreads under you and its hands crawl round, and it stays on that spot. A ring of amber light runs over the land round the field's edge, 128 blocks out, with a faint wall rising from it where you stand near it, and inside the field sand hangs in the air around you, barely falling.
+  - **Still World:** the same clock in cold violet with its hands stopped at ten past ten, and the same ring and wall round its edge in violet. Motes hang perfectly still around anyone inside.
   - **Rewrite the Moment:** violet trails run backwards from now to then, and ghosts of you appear along the path, newest first. You arrive as rings collapse onto you and the hands spin backwards.
   - **Remember This Moment:** a golden frame snaps out around you with a flash, like a photograph.
 - The skill tree speaks the same grammar (drawn by `TimeArt`), and every skill has its own pose in third and first person:

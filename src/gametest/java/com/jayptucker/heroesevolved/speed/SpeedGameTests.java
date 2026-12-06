@@ -256,7 +256,8 @@ public final class SpeedGameTests {
     @GameTest(template="rewind_empty", batch="speed.perception")
     public static void perceptionRunsTheWorldAroundTheRunnerAtAThird(GameTestHelper h) {
         var p = player(h);
-        var near = dummy(h, p.position().add(0, 0, 4)); var far = dummy(h, p.position().add(0, 0, 30));
+        var near = dummy(h, p.position().add(0, 0, 4));
+        var far = dummy(h, p.position().add(0, 0, com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius() + 10));
         var villager = EntityType.VILLAGER.create(h.getLevel()); villager.setPos(p.position().add(2, 0, 0)); h.getLevel().addFreshEntity(villager);
         int[] ran = {0}, villagerRan = {0};
         com.jayptucker.heroesevolved.expansion.AdvancedTechniques.startPerception(p);

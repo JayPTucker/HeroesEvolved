@@ -96,12 +96,7 @@ public final class ClientTimeFlow {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return 1;
         for (TimeFlowPayload.Field field : fields) {
-            if (!everywhere) {
-                if (!field.dimension().equals(level.dimension().location())) continue;
-                Vec3 center = center(level, field);
-                double dx = x - center.x, dy = y - center.y, dz = z - center.z;
-                if (dx * dx + dy * dy + dz * dz > field.radius() * field.radius()) continue;
-            }
+            if (!everywhere && !inside(level, field, x, z)) continue;
             rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
         }
         return rate;
@@ -109,10 +104,22 @@ public final class ClientTimeFlow {
 
     public static float rate(Vec3 at) { return rate(at.x, at.y, at.z); }
 
-    /** A slowed or stopped field's centre: its owner's, for one that follows them, when this client can see the owner. */
-    private static Vec3 center(ClientLevel level, TimeFlowPayload.Field field) {
-        if (field.follows() && level.getEntity(field.owner()) instanceof Entity owner) return owner.position();
-        return field.center();
+    /** Within a field kept to an area: its world, and its radius across the ground at any height (the server's own shape). */
+    private static boolean inside(ClientLevel level, TimeFlowPayload.Field field, double x, double z) {
+        return field.dimension().equals(level.dimension().location()) && TimeFlow.within(field.center(), field.radius(), x, z);
+    }
+
+    /** Whether time reaches the whole server (no field has an edge). */
+    public static boolean everywhere() { return everywhere; }
+
+    /**
+     * The real radius of the field begun at {@code center}, or {@code fallback} when this client doesn't know of one there
+     * yet. A field's visual names its size in a piece's scale, which stops at 64; fields reach further.
+     */
+    public static float radiusAt(Vec3 center, float fallback) {
+        for (TimeFlowPayload.Field field : fields)
+            if (field.center().distanceToSqr(center) < 0.25) return field.radius();
+        return fallback;
     }
 
     /** How {@code entity} moves through bent time: {@link TimeFlow#NONE}, {@link TimeFlow#SPEED} or {@link TimeFlow#TIME}. */

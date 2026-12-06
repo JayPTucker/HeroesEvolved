@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.time;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload;
@@ -53,6 +52,11 @@ public final class TimeVeil {
     /** Effects drawn this close to a hidden caster are hidden with them, so a lightning trail can't give them away. */
     private static final double MASK = 3.2;
 
+    /** Where a stand-in stands, and which way it faces. */
+    private record Pose(Vec3 at, float yaw, float pitch) {
+        static Pose of(ServerPlayer player) { return new Pose(player.position(), player.yBodyRot, player.getXRot()); }
+    }
+
     private static final class Veil {
         final UUID owner;
         final ResourceKey<Level> dimension;
@@ -63,6 +67,27 @@ public final class TimeVeil {
         final Set<String> reasons = new HashSet<>();
         /** Who was given a hint that something odd was happening, and so is told when it is over. */
         final Set<UUID> puzzled = new HashSet<>();
+        /**
+         * Kept to an area, those outside a Still World watch the caster move ({@link #seesThrough}). Whoever was watching
+         * and is then frozen (they walked in) sees the caster held where they were at that moment, not on the first spot.
+         */
+        final Set<UUID> watching = new HashSet<>();
+        final Map<UUID, Pose> sightings = new HashMap<>();
+
+        /** {@code viewer} sees the caster as they are: if time later holds them, they will see them where they are then. */
+        void watched(ServerPlayer viewer) {
+            watching.add(viewer.getUUID());
+            sightings.remove(viewer.getUUID());
+        }
+
+        /** Where {@code viewer}, frozen, sees the caster stand. */
+        Pose sighting(ServerPlayer viewer) {
+            if (watching.remove(viewer.getUUID())) {
+                ServerPlayer owner = viewer.getServer().getPlayerList().getPlayer(this.owner);
+                if (owner != null && owner.level().dimension() == dimension) sightings.put(viewer.getUUID(), Pose.of(owner));
+            }
+            return sightings.getOrDefault(viewer.getUUID(), new Pose(at, yaw, pitch));
+        }
 
         Veil(ServerPlayer player, Style style) {
             owner = player.getUUID();
@@ -86,6 +111,8 @@ public final class TimeVeil {
             at = player.position();
             yaw = player.yBodyRot;
             pitch = player.getXRot();
+            watching.clear();
+            sightings.clear();
             if (shadow != null) shadow.moveTo(at.x, at.y, at.z, yaw, pitch);
         }
     }
@@ -100,22 +127,22 @@ public final class TimeVeil {
 
     private TimeVeil() {}
 
-    /** Server-wide unless the config keeps time fields to an area (game tests do, so parallel tests can't freeze each other). */
-    public static boolean serverWide() { return HeroesEvolvedConfig.COMMON.timeFieldsServerWide.get(); }
-
-    /** Server-only remembered body: never spawned, registered as a player, or sent to a client. */
+    /**
+     * Server-only remembered body: never spawned, registered as a player, or sent to a client. Only a creature the
+     * changed time holds is fooled by it; kept to an area, one outside every field sees the caster as they are.
+     */
     public static net.minecraft.world.entity.LivingEntity perceivedTarget(net.minecraft.world.entity.Mob mob,
             net.minecraft.world.entity.LivingEntity target) {
         if (target == null) return null;
-        // Brain memories may still hold the old shadow after the field ends.
+        // Brain memories may still hold the old shadow after the field ends, or after the creature left the field.
         ServerPlayer original = SHADOWS.get(target);
         if (original != null) {
             Veil current = VEILS.get(original.getUUID());
-            return current != null && current.shadow == target ? target : perceivedTarget(mob, original);
+            return current != null && current.shadow == target && held(mob) ? target : perceivedTarget(mob, original);
         }
         if (!(target instanceof ServerPlayer player)) return target;
         Veil veil = VEILS.get(player.getUUID());
-        if (veil == null || mob.level().dimension() != veil.dimension) return target;
+        if (veil == null || mob.level().dimension() != veil.dimension || !held(mob)) return target;
         if (veil.shadow == null) {
             veil.shadow = new net.neoforged.neoforge.common.util.FakePlayer(mob.level() instanceof ServerLevel level ? level : player.serverLevel(),
                     new com.mojang.authlib.GameProfile(UUID.randomUUID(), "TimeShadow"));
@@ -125,6 +152,11 @@ public final class TimeVeil {
         return veil.shadow;
     }
 
+    /** Whether changed time holds {@code mob} (slowed or stopped): only then does it chase a remembered body. */
+    private static boolean held(net.minecraft.world.entity.Mob mob) {
+        return TemporalMobTime.interval(mob) != 1;
+    }
+
     /** Starts (or extends) hiding {@code player} behind a stand-in, for one {@code reason}. The first reason fixes the spot. */
     public static void begin(ServerPlayer player, Style style, String reason) {
         Veil veil = VEILS.get(player.getUUID());
@@ -132,7 +164,8 @@ public final class TimeVeil {
         if (fresh) {
             veil = new Veil(player, style);
             VEILS.put(player.getUUID(), veil);
-            hint(player, veil, reason.equals(STOP));
+            // A guest's own veil hints nothing: their host's field already told everyone it reaches.
+            if (!reason.startsWith(SHARED)) hint(player, veil, reason);
         }
         boolean wasHiding = veil.hiding();
         veil.reasons.add(reason);
@@ -181,10 +214,11 @@ public final class TimeVeil {
      * Everyone the field reaches gets a quiet line in chat. Those who can't move in time feel their body lag behind
      * their thoughts (or stop altogether); speedsters and time travellers sense that someone is bending time.
      */
-    private static void hint(ServerPlayer caster, Veil veil, boolean stopped) {
+    private static void hint(ServerPlayer caster, Veil veil, String reason) {
+        boolean stopped = reason.equals(STOP);
         var random = caster.getRandom();
         for (ServerPlayer other : caster.getServer().getPlayerList().getPlayers()) {
-            if (other == caster || !reached(caster, other)) continue;
+            if (other == caster || !reached(caster, other, reason)) continue;
             if (movesInTime(other)) {
                 say(other, "time.heroesevolved.veil.sense." + (1 + random.nextInt(SENSE_LINES)));
                 continue;
@@ -205,9 +239,13 @@ public final class TimeVeil {
         veil.puzzled.clear();
     }
 
-    /** Server-wide, everyone; kept to an area, only those near enough to be caught in it. */
-    private static boolean reached(ServerPlayer caster, ServerPlayer other) {
-        return serverWide() || other.level() == caster.level() && other.distanceToSqr(caster) <= 64 * 64;
+    /**
+     * Server-wide, everyone; kept to an area, only those the field reaches as it begins round the caster (it once used
+     * its own 64 blocks, not the field's size).
+     */
+    private static boolean reached(ServerPlayer caster, ServerPlayer other, String reason) {
+        double radius = reason.equals(PERCEPTION) ? TimeFlow.perceptionRadius() : TimeFlow.radius();
+        return TimeFlow.reaches(caster.level().dimension(), caster.position(), radius, other.level(), other.position());
     }
 
     private static void say(ServerPlayer player, String key) {
@@ -223,15 +261,26 @@ public final class TimeVeil {
 
     public static boolean veiled(ServerPlayer player) { return VEILS.containsKey(player.getUUID()); }
 
+    /** Package-visible for tests: where {@code viewer} sees {@code owner}'s stand-in, or null if they see them as they are. */
+    static Vec3 standIn(ServerPlayer viewer, ServerPlayer owner) {
+        Veil veil = VEILS.get(owner.getUUID());
+        if (veil == null || !veil.hiding() || viewer != owner && seesThrough(viewer, owner.getUUID())) return null;
+        return viewer == owner ? veil.at : veil.sighting(viewer).at();
+    }
+
     /** True while {@code player} is hidden behind a stand-in (only in stopped time). */
     public static boolean hiding(ServerPlayer player) {
         Veil veil = VEILS.get(player.getUUID());
         return veil != null && veil.hiding();
     }
 
-    /** Whether {@code viewer} sees {@code owner} as they really are while time is slowed or stopped. */
+    /**
+     * Whether {@code viewer} sees {@code owner} as they really are while time is slowed or stopped: themselves, anyone who
+     * moves in time, and anyone stopped time doesn't hold. Kept to an area, a player outside a Still World watches the
+     * traveller walk among the frozen; only those frozen in it see the still stand-in. Server-wide, that is everyone else.
+     */
     public static boolean seesThrough(ServerPlayer viewer, UUID owner) {
-        return viewer.getUUID().equals(owner) || movesInTime(viewer);
+        return viewer.getUUID().equals(owner) || movesInTime(viewer) || !TimeStopService.isStopped(viewer);
     }
 
     /** Speedsters and time travellers live in the same fast time, and so does a Mimic channeling either of them. */
@@ -280,12 +329,25 @@ public final class TimeVeil {
         try { sound.run(); } finally { aloud--; }
     }
 
-    /** Sends a field's own visual (a bubble, a dome) only to those who can see its caster: everyone, unless time is stopped. */
-    public static void showToSeers(ServerPlayer owner, AbilityEffectPayload.Kind kind, Vec3 origin, Vec3 target, double scale) {
-        var payload = new AbilityEffectPayload(kind, origin, target, (float) Math.clamp(scale, 0.1D, 64.0D));
+    /**
+     * Sends a field's own visual (its edge, and the clock where it began) to everyone near enough to see it who can see
+     * its caster: everyone in slowed time; in stopped time, all but those frozen in it. A piece's scale stops at 64, so the
+     * client takes the field's real size from the field picture ({@code ClientTimeFlow.radiusAt}).
+     */
+    public static void showField(ServerPlayer owner, ServerLevel level, AbilityEffectPayload.Kind kind, Vec3 center, double radius) {
+        var payload = new AbilityEffectPayload(kind, center, center.add(0, 1, 0), (float) Math.clamp(radius, 0.1D, 64.0D));
         boolean hidden = hiding(owner);
-        for (ServerPlayer viewer : owner.serverLevel().players())
-            if ((!hidden || seesThrough(viewer, owner.getUUID())) && viewer.distanceToSqr(origin) < 128 * 128) PacketDistributor.sendToPlayer(viewer, payload);
+        double sight = TimeFlow.serverWide() ? 128 : radius + 64;
+        for (ServerPlayer viewer : level.players())
+            if ((!hidden || seesThrough(viewer, owner.getUUID())) && TimeFlow.within(center, sight, viewer.getX(), viewer.getZ()))
+                PacketDistributor.sendToPlayer(viewer, payload);
+    }
+
+    /** A field's cast over the screen of everyone it reaches, kept to an area (server-wide, {@link #tick} tints every screen). */
+    public static void tint(ServerLevel level, Vec3 center, double radius, int argb) {
+        for (ServerPlayer player : level.players())
+            if (TimeFlow.within(center, radius, player.getX(), player.getZ()))
+                ScreenTintPayload.send(player, argb, 14, ScreenTintPayload.Style.HOLD);
     }
 
     public static void tick(MinecraftServer server) {
@@ -304,7 +366,7 @@ public final class TimeVeil {
             slowed |= !veil.reasons.contains(STOP) || veil.reasons.size() > 1;
             stopped |= veil.reasons.contains(STOP);
         }
-        if (!slowed && !stopped || !serverWide()) return;
+        if (!slowed && !stopped || !TimeFlow.serverWide()) return;
         // Everyone can tell: a faint amber cast while time is slowed, a drained cold one while it is stopped.
         for (ServerPlayer player : server.getPlayerList().getPlayers())
             ScreenTintPayload.send(player, stopped ? 0x40506A90 : 0x1CFF9A30, 14, ScreenTintPayload.Style.HOLD);
@@ -322,17 +384,28 @@ public final class TimeVeil {
     private static void show(ServerPlayer viewer, Veil veil) {
         boolean own = viewer.getUUID().equals(veil.owner);
         // The caster sees a faint copy of their own stand-in, so they can find their spot again. Slowed time has none.
-        if (veil.hiding() && (own || !seesThrough(viewer, veil.owner)))
-            PacketDistributor.sendToPlayer(viewer, TimeVeilPayload.show(veil.owner, veil.dimension.location(), veil.at, veil.yaw, veil.pitch, veil.style));
-        else PacketDistributor.sendToPlayer(viewer, TimeVeilPayload.clear(veil.owner));
+        if (veil.hiding() && (own || !seesThrough(viewer, veil.owner))) {
+            Pose pose = own ? new Pose(veil.at, veil.yaw, veil.pitch) : veil.sighting(viewer);
+            PacketDistributor.sendToPlayer(viewer, TimeVeilPayload.show(veil.owner, veil.dimension.location(), pose.at(), pose.yaw(),
+                    pose.pitch(), veil.style));
+        } else {
+            if (veil.hiding()) veil.watched(viewer);
+            PacketDistributor.sendToPlayer(viewer, TimeVeilPayload.clear(veil.owner));
+        }
     }
 
     private static void reveal(ServerPlayer player, Veil veil) {
         boolean home = player.level().dimension() == veil.dimension && player.position().distanceTo(veil.at) <= HOME;
         Vec3 now = player.position();
-        for (ServerPlayer viewer : player.getServer().getPlayerList().getPlayers())
-            PacketDistributor.sendToPlayer(viewer, home ? TimeVeilPayload.clear(veil.owner)
-                    : TimeVeilPayload.vanish(veil.owner, veil.at, now, veil.style));
+        for (ServerPlayer viewer : player.getServer().getPlayerList().getPlayers()) {
+            // Each frozen viewer's stand-in vanishes from where they saw it; those who watched the caster move see nothing odd.
+            Pose seen = veil.sightings.get(viewer.getUUID());
+            boolean watched = veil.watching.contains(viewer.getUUID()) && !viewer.getUUID().equals(veil.owner);
+            Vec3 from = seen == null ? veil.at : seen.at();
+            boolean stays = seen == null ? home : from.distanceTo(now) <= HOME;
+            PacketDistributor.sendToPlayer(viewer, stays || watched ? TimeVeilPayload.clear(veil.owner)
+                    : TimeVeilPayload.vanish(veil.owner, from, now, veil.style));
+        }
         if (home) return;
         // Back on the spot, nobody notices a thing. Anywhere else, the stand-in is gone in an instant.
         ServerLevel spotLevel = player.getServer().getLevel(veil.dimension);

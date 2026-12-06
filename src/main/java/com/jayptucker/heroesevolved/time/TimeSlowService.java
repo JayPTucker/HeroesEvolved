@@ -40,19 +40,16 @@ public final class TimeSlowService {
     }
 
     public static boolean reaches(ServerPlayer player) {
-        double radius = HeroesEvolvedConfig.COMMON.timeSlowRadius.get();
-        return ACTIVE_FIELDS.values().stream().anyMatch(field -> !field.hasEnded() && (TimeVeil.serverWide()
-                || field.dimension.equals(player.level().dimension()) && player.position().distanceToSqr(field.center) <= radius * radius));
+        return ACTIVE_FIELDS.values().stream().anyMatch(field -> !field.hasEnded() && field.reaches(player.level(), player.position()));
     }
 
-    /** Every live field, for {@link TimeFlow}: each follows its owner. */
+    /** Every live field, for {@link TimeFlow}: each stays where it began. */
     static void describe(MinecraftServer server, java.util.List<TimeFlow.Field> into) {
-        double radius = HeroesEvolvedConfig.COMMON.timeSlowRadius.get();
         for (TimeSlowField field : ACTIVE_FIELDS.values()) {
             if (field.hasEnded()) continue;
             ServerPlayer owner = server.getPlayerList().getPlayer(field.ownerId);
-            into.add(new TimeFlow.Field(field.ownerId, owner == null ? -1 : owner.getId(), field.dimension, field.center, radius,
-                    field.tickInterval, true));
+            into.add(new TimeFlow.Field(field.ownerId, owner == null ? -1 : owner.getId(), field.dimension, field.center,
+                    TimeFlow.radius(), field.tickInterval));
         }
     }
 
@@ -60,8 +57,7 @@ public final class TimeSlowService {
         int interval = 1;
         for (TimeSlowField field : ACTIVE_FIELDS.values())
             if (!field.ownerId().equals(target.getUUID()) && !TemporalSharing.movesWith(field.ownerId, target) && !field.hasEnded()
-                    && (TimeVeil.serverWide() || field.dimension.equals(target.level().dimension())
-                    && target.position().distanceToSqr(field.center) <= Math.pow(HeroesEvolvedConfig.COMMON.timeSlowRadius.get(), 2)))
+                    && field.reaches(target.level(), target.position()))
                 interval = Math.max(interval, field.tickInterval());
         return interval;
     }
@@ -124,7 +120,7 @@ public final class TimeSlowService {
                 1.0F
         ));
 
-        com.jayptucker.heroesevolved.effects.AbilityEffects.at(player, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, HeroesEvolvedConfig.COMMON.timeSlowRadius.get());
+        com.jayptucker.heroesevolved.effects.AbilityEffects.at(player, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, TimeFlow.radius());
         ACTIVE_FIELDS.put(
                 player.getUUID(),
                 new TimeSlowField(
@@ -173,27 +169,19 @@ public final class TimeSlowService {
                     com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner, DRAIN);
                 }
             } else {
-                field.center = owner.position();
+                // The field stays where it began: the traveller may walk out of it, and anyone may walk in.
                 if (level.getGameTime() % 10 != 0) continue;
-                // The bubble stays visible while it lasts.
-                if (TimeVeil.serverWide()) TimeVeil.showToSeers(owner, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_SLOW_PULSE,
-                        field.center(), field.center().add(0, 1, 0), HeroesEvolvedConfig.COMMON.timeSlowRadius.get());
-                else com.jayptucker.heroesevolved.effects.AbilityEffects.send(level, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_SLOW_PULSE,
-                        field.center(), field.center().add(0, 1, 0), HeroesEvolvedConfig.COMMON.timeSlowRadius.get());
+                // Its edge stays visible while it lasts.
+                TimeVeil.showField(owner, level, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TIME_SLOW_PULSE,
+                        field.center(), TimeFlow.radius());
                 if (field.held) {
                     double rate = com.jayptucker.heroesevolved.energy.StaminaDrain.rate(owner);
                     int seconds = rate <= 0 ? 0 : (int) (com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(owner) / rate);
                     owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed_held",
                             String.format("%.0f", rate), seconds), true);
                 } else owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed", (field.remainingTicks + 19) / 20), true);
-                // Slowed time takes on a faded, sepia warmth (server-wide, TimeVeil tints every screen instead).
-                if (!TimeVeil.serverWide()) com.jayptucker.heroesevolved.network.ScreenTintPayload.sendAround(
-                        level, field.center(),
-                        HeroesEvolvedConfig.COMMON.timeSlowRadius.get(),
-                        0x30806030, 14,
-                        com.jayptucker.heroesevolved.network.ScreenTintPayload
-                                .Style.HOLD
-                );
+                // Slowed time takes on a faded, sepia warmth for anyone in it (server-wide, TimeVeil tints every screen instead).
+                if (!TimeFlow.serverWide()) TimeVeil.tint(level, field.center(), TimeFlow.radius(), 0x30806030);
             }
         }
 
@@ -236,20 +224,14 @@ public final class TimeSlowService {
 
     static boolean controlsShot(ServerPlayer player, Projectile shot, Vec3 end) {
         TimeSlowField field = ACTIVE_FIELDS.get(player.getUUID());
-        double radius = HeroesEvolvedConfig.COMMON.timeSlowRadius.get();
-        return field != null && !field.hasEnded() && (TimeVeil.serverWide()
-                || field.dimension().equals(shot.level().dimension())
-                && ProjectileTimeService.reachesField(shot.position(), end, field.center(), radius));
+        return field != null && !field.hasEnded() && field.crosses(shot.level(), shot.position(), end);
     }
 
     private static TimeSlowField getContainingField(Entity entity, Vec3 end) {
-        double radius = HeroesEvolvedConfig.COMMON.timeSlowRadius.get();
         TimeSlowField strongestField = null;
 
         for (TimeSlowField field : ACTIVE_FIELDS.values()) {
-            boolean everywhere = TimeVeil.serverWide();
-            if (!everywhere && !field.dimension().equals(entity.level().dimension())
-                    || field.ownerId().equals(entity.getUUID()) || entity.isSpectator()
+            if (field.ownerId().equals(entity.getUUID()) || entity.isSpectator()
                     || TemporalSharing.movesWith(field.ownerId, entity)
                     || TemporalMobTime.perceives(entity)
                     // Whatever the traveller carries moves with them.
@@ -259,7 +241,7 @@ public final class TimeSlowService {
                 continue;
             }
 
-            if (everywhere || ProjectileTimeService.reachesField(entity.position(), end, field.center(), radius)) {
+            if (field.crosses(entity.level(), entity.position(), end)) {
                 if (strongestField == null
                         || field.tickInterval()
                         > strongestField.tickInterval()) {
@@ -319,10 +301,19 @@ public final class TimeSlowService {
     private static final class TimeSlowField {
         private final UUID ownerId;
         private final ResourceKey<Level> dimension;
-        private Vec3 center;
+        /** Where it began; it stays there until it ends. */
+        private final Vec3 center;
         private int remainingTicks;
         private final int tickInterval;
         private final boolean held;
+
+        private boolean reaches(Level level, Vec3 at) {
+            return TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);
+        }
+
+        private boolean crosses(Level level, Vec3 start, Vec3 end) {
+            return TimeFlow.crosses(dimension, center, TimeFlow.radius(), level, start, end);
+        }
 
         private TimeSlowField(
                 UUID ownerId,

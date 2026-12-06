@@ -145,9 +145,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   that runs near it (15 unrelated failures once). Wrap early checks in `try { ... } catch (RuntimeException e)
   { remove(player); throw e; }`.
 <!-- from Space-Time -->
-- **Server-wide fields and parallel tests.** Time fields reach every entity in every dimension when
-  `fieldsServerWide` is on (the default). `TimeFieldTestSupport` turns it off on the game-test server, or one test's
-  Still World would freeze every other test's mobs; `TimeVeilGameTests` turns it on inside its own one-test batch.
+- **Time fields and parallel tests.** A field reaches 128 blocks round where it began (`fieldReach` AREA), which
+  covers many test structures at once. `TimeFieldTestSupport.reset()` (called by its `start`) shrinks both radii to
+  `RADIUS` (50) and catches every player; `serverWide(true)`, `radius(...)` and `catches(...)` change one setting
+  inside a one-test batch, and `finally` puts it back with `reset()`. A test that checks who the stand-in fools must
+  start a real field (`TimeStopService.start`), since a viewer no field holds sees through it.
   Photographs: `tools/veil-preview.init.gradle` (`uitest/TimeVeilPreview`, flag `heroes.preview.veil`), with a second
   player staged as in `ContainmentPreview`.
 

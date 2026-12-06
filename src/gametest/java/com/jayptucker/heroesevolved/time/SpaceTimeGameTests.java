@@ -197,7 +197,7 @@ public final class SpaceTimeGameTests {
         var bullet = (Projectile) type.get().create(h.getLevel());
         Vec3 fullSpeed = new Vec3(0, 0, -60);
         Vec3 near = p.getEyePosition().add(0, 0, 5);
-        double radius = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.timeSlowRadius.get();
+        double radius = TimeFlow.radius();
         bullet.setPos(p.getEyePosition().add(0, 0, radius + 4));
         bullet.setDeltaMovement(fullSpeed);
         try {

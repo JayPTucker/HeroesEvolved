@@ -23,11 +23,14 @@ public final class TimeHeld {
 
     /** Called every server tick with the numbers {@link PlayerTimeSlow} slows the player by. */
     static void update(ServerPlayer player, int slowInterval, double drag) {
-        int state = held(player, slowInterval, drag);
-        if (state == TOLD.getOrDefault(player.getUUID(), FREE)) return;
+        int state = held(player, slowInterval, drag), was = TOLD.getOrDefault(player.getUUID(), FREE);
+        if (state == was) return;
         if (state == FREE) TOLD.remove(player.getUUID());
         else TOLD.put(player.getUUID(), state);
         if (player.connection != null) PacketDistributor.sendToPlayer(player, new TimeHeldPayload(state));
+        // Walking into stopped time (or out of it) changes whom they see as they are: at once, not at the next refresh,
+        // so a frozen player sees the traveller held where they were the moment time took them.
+        if ((state == STOPPED || was == STOPPED) && player.connection != null) TimeVeil.refresh(player);
     }
 
     /** Stopped, slowed (and not a runner wading through it, who moves in time), or free. */

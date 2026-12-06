@@ -130,20 +130,21 @@ public final class TimeFlowGameTests {
             var bystander = scene.player(null, 1, 3);
             Zombie zombie = EntityType.ZOMBIE.create(h.getLevel());
             zombie.setPos(traveller.position().add(0, 0, 3));
-            TimeVeil.begin(traveller, TimeVeil.Style.TIME, TimeVeil.SLOW);
+            // Real fields: who is fooled by the stand-in depends on who a field holds.
+            TimeSlowService.start(traveller, 5);
             h.assertTrue(TimeVeil.veiled(traveller) && !TimeVeil.hiding(traveller), "Slowed time hides nobody: they are seen as a blur");
             h.assertTrue(!TimeVeil.masks(bystander, traveller.position()), "so nothing drawn beside them is hidden either");
             Vec3 started = traveller.position();
+            traveller.setPos(started.add(4, 0, 0));
             h.assertTrue(TimeVeil.perceivedTarget(zombie, traveller).position().distanceTo(started) < 1e-6,
                     "A slowed zombie still swings at where it last saw them");
-            traveller.setPos(started.add(4, 0, 0));
-            TimeVeil.begin(traveller, TimeVeil.Style.TIME, TimeVeil.STOP);
+            TimeStopService.start(traveller, 5);
             h.assertTrue(TimeVeil.hiding(traveller) && TimeVeil.masks(bystander, traveller.position()), "Stopping time hides them");
             h.assertTrue(TimeVeil.perceivedTarget(zombie, traveller).position().distanceTo(traveller.position()) < 1e-6,
                     "The stand-in stands where time stopped, not where the slow began");
-            TimeVeil.end(traveller, TimeVeil.STOP);
+            TimeStopService.stop(traveller);
             h.assertTrue(TimeVeil.veiled(traveller) && !TimeVeil.hiding(traveller), "Time starts again but stays slowed: seen again");
-            TimeVeil.end(traveller, TimeVeil.SLOW);
+            TimeSlowService.stop(traveller);
             h.assertTrue(!TimeVeil.veiled(traveller), "and with every reason gone, the veil is gone");
             h.succeed();
         }
@@ -169,15 +170,15 @@ public final class TimeFlowGameTests {
     @GameTest(template = "rewind_empty", batch = "time.flow_payload")
     public static void thePictureIsResentOnlyWhenItChanges(GameTestHelper h) {
         UUID owner = UUID.randomUUID();
-        var slow = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 9, true);
-        var moved = new TimeFlow.Field(owner, 7, Level.OVERWORLD, new Vec3(5, 0, 0), 32, 9, true);
-        var stop = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 0, false);
-        var shifted = new TimeFlow.Field(owner, 7, Level.OVERWORLD, new Vec3(5, 0, 0), 32, 0, false);
+        var slow = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 9);
+        var same = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 9);
+        var stop = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 0);
+        var shifted = new TimeFlow.Field(owner, 7, Level.OVERWORLD, new Vec3(5, 0, 0), 32, 0);
         var runner = List.of(new TimeFlowPayload.Mover(7, TimeFlow.TIME));
-        h.assertTrue(TimeFlowPayload.of(true, List.of(slow), runner).sameAs(TimeFlowPayload.of(true, List.of(moved), runner)),
-                "A field following its owner isn't re-sent as they walk");
+        h.assertTrue(TimeFlowPayload.of(true, List.of(slow), runner).sameAs(TimeFlowPayload.of(true, List.of(same), runner)),
+                "An unchanged field isn't re-sent (fields stay where they began, so the owner walking changes nothing)");
         h.assertTrue(!TimeFlowPayload.of(true, List.of(stop), runner).sameAs(TimeFlowPayload.of(true, List.of(shifted), runner)),
-                "A fixed field is");
+                "A field somewhere else is");
         h.assertTrue(!TimeFlowPayload.of(true, List.of(slow), runner).sameAs(TimeFlowPayload.of(true, List.of(slow), List.of())),
                 "So is a change in who moves through it");
         h.succeed();

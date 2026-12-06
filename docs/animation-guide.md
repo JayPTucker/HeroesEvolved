@@ -214,6 +214,9 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
   polyline. Width is the half-width in blocks; `life` and `delay` are in ticks. Pass `soft = false` for a
   hard thin core.
 - `star(center, size, color, alpha, life, delay)`: a four-pointed glint where something lands or leaves.
+- `hold(key, draw)`: for a shape redrawn every client tick from state (a time field's edge, `TimeEffects.edges`):
+  the strokes `draw` makes are held at full strength, without fading or flicker, until the key is drawn again, and
+  vanish a tick after it stops. Strokes redrawn with a pulse fade between pulses and blink.
 - `ElectroEffects.channel(a, b, random, jitter, depth)`: a jagged lightning or crack path.
 - `ElectroEffects.later(ticks, runnable)`: stage a step of the animation later.
 

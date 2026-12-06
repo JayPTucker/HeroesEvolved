@@ -62,12 +62,14 @@ Lightspeed spends all your Momentum.
   become fire charges; wither skulls disappear. Tridents, rockets and wind charges are recovered too.
   Perception also lets you catch shots it slows, including TaCZ bullets and your own shots,
   while Accelerate is off. Slowed bullets glow and return matching ammo when caught.
-- **Perception** slows everything on the server to a third of its speed, or a sixth with Flash Time (with
-  `fieldsServerWide` off in the config, only within 12 blocks, 16 with Long Perception). It lasts **as long as you pay
-  for it**: 14 stamina to start, then 3 a second (2 with Long Perception), and your stamina doesn't recover meanwhile.
-  Press its key again, or Shift and its key, to end it; it also ends when your stamina runs out. The action bar shows
-  what it costs and how long your stamina will last at that. Other players move and
-  recharge attacks more slowly, and every screen takes a faint amber cast, so everyone can tell time is being slowed.
+- **Perception** slows everything within 128 blocks of where you start it to a third of its speed, or a sixth with
+  Flash Time. The field stays on that spot while you run (out of it, if you like), and whoever comes into it slows as
+  they cross the edge; a ring of gold light over the land marks where it ends. The server can change its size or make
+  it reach everywhere (see [Where a field reaches](space-time-manipulation.md#where-a-field-reaches)). It lasts **as
+  long as you pay for it**: 14 stamina to start, then 3 a second (2 with Long Perception), and your stamina doesn't
+  recover meanwhile. Press its key again, or Shift and its key, to end it; it also ends when your stamina runs out.
+  The action bar shows what it costs and how long your stamina will last at that. Other players in the field move and
+  recharge attacks more slowly, and their screens take a faint amber cast, so they can tell time is being slowed.
   Projectiles, including your own arrows and TaCZ rounds, slow down once fired and keep moving even with Flash Time.
   Starting it sends a pulse of lightning off your body: a flash at your chest, bolts racing out along the ground and
   gold rings opening after them. Your hands stay free (punch, catch and use items as usual), and Accelerate stays on
