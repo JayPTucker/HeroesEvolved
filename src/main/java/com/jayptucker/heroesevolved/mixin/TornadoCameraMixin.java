@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TornadoCameraMixin {
     @Shadow protected abstract void setPosition(Vec3 pos);
     @Shadow protected abstract void setRotation(float yRot, float xRot);
+    @Shadow private boolean detached;
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void heroesevolved$watchTheTornado(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
@@ -28,5 +29,7 @@ public abstract class TornadoCameraMixin {
         if (shot == null) return;
         setPosition(shot.at());
         setRotation(shot.yaw(), shot.pitch());
+        // Looking out of another body (Puppet, shared sight), your own entranced body is drawn where it stands.
+        if (com.jayptucker.heroesevolved.client.effects.PuppetCamera.showsYou()) detached = true;
     }
 }

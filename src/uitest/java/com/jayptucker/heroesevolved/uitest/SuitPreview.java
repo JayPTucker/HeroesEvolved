@@ -50,9 +50,12 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Photographs the protective suits (worn, on stands, dyed), a player's skin burning away, a meltdown's field and shock
- * waves on a scattered patch of ground, a body burning away, the Suit Fabricator's screen and the new blocks
- * (flag {@code heroes.preview.suits}). Shots go to {@code build/suit-preview/screenshots/}.
+ * Photographs the protective suits (worn, on stands, dyed; each suit up close from the front, back, side and at the
+ * head; pieces alone and mixed; copies of the player wearing the suit: afterimages, time ghosts, Arc Step's facade, a
+ * temporal echo), a player's skin burning away, a meltdown's field and shock waves on a scattered patch
+ * of ground, a body burning away, the Suit Fabricator's screen and the new blocks (flag {@code heroes.preview.suits};
+ * with {@code heroes.preview.suits.only}, from {@code -PsuitsOnly}, it stops after the suits). Shots go to
+ * {@code build/suit-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class SuitPreview {
@@ -203,7 +206,188 @@ public final class SuitPreview {
         script(mc, age - 170);
     }
 
+    /** How long the close-ups take; everything after them waits this much longer. */
+    private static final int CLOSE = 240;
+
+    /** Close on the player from (ox, height, oz) round them, aimed at the given height on them. */
+    private static void look(double ox, double height, double oz, double at) {
+        Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        side(ANCHOR.add(ox, height, oz), ANCHOR.add(0, at, 0));
+    }
+
+    private static ItemStack dyed(ItemStack stack, int dye) {
+        if (dye >= 0) stack.set(DataComponents.DYED_COLOR, new DyedItemColor(dye, false));
+        return stack;
+    }
+
+    /** A stand wearing the given pieces, head to foot (EMPTY for none). */
+    private static void stand(ServerPlayer p, double dx, ItemStack... pieces) {
+        ArmorStand stand = new ArmorStand(EntityType.ARMOR_STAND, world(p));
+        stand.moveTo(ANCHOR.x + dx, -60, ANCHOR.z, 0, 0);
+        stand.setShowArms(true);
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int i = 0; i < 4; i++) stand.setItemSlot(slots[i], pieces[i]);
+        world(p).addFreshEntity(stand);
+        PROPS.add(stand);
+    }
+
+    /**
+     * Each suit up close on the player, front, back, side and the head (the armor skill's photographs), then the velocity
+     * suit in four dyes, then pieces worn alone and mixed: boots over iron leggings stop at the shin, a hood or cowl
+     * alone, a cowl over the radiation coat.
+     */
+    private static void closeUps(Minecraft mc, int t) {
+        switch (t) {
+            case 0 -> server(mc, p -> {
+                clear();
+                p.teleportTo(world(p), ANCHOR.x, ANCHOR.y, ANCHOR.z, 0, 0);
+                suit(p, false, -1);
+            });
+            case 2, 52 -> look(1.0, 1.55, 2.0, 1.15);
+            case 20 -> capture = "03a-radiation-front.png";
+            case 22, 72 -> look(-.9, 1.75, -2.3, 1.15);
+            case 26 -> capture = "03b-radiation-back.png";
+            case 28, 78 -> look(2.5, 1.35, .35, 1.1);
+            case 32 -> capture = "03c-radiation-side.png";
+            case 34, 84 -> look(.55, 1.75, 1.35, 1.55);
+            case 38 -> capture = "03d-radiation-hood.png";
+            case 40 -> look(-1.6, 1.3, 1.6, 1.0);
+            case 44 -> capture = "03e-radiation-quarter-low.png";
+            case 50 -> server(mc, p -> suit(p, true, -1));
+            case 70 -> capture = "03f-velocity-front.png";
+            case 76 -> capture = "03g-velocity-back.png";
+            case 82 -> capture = "03h-velocity-side.png";
+            case 88 -> capture = "03i-velocity-cowl.png";
+            case 90 -> look(-1.6, 1.3, 1.6, 1.0);
+            case 94 -> capture = "03j-velocity-quarter-low.png";
+            // Dyed: the default red on the player, blue, yellow and black on stands; the white and charcoal stay.
+            case 96 -> {
+                look(0, 1.5, 4.6, 1.0);
+                server(mc, p -> {
+                    stand(p, -2.4, dyed(new ItemStack(SuitItems.VELOCITY_COWL.get()), 0x2050C8), dyed(new ItemStack(SuitItems.VELOCITY_SUIT.get()), 0x2050C8),
+                            dyed(new ItemStack(SuitItems.VELOCITY_LEGGINGS.get()), 0x2050C8), dyed(new ItemStack(SuitItems.VELOCITY_BOOTS.get()), 0x2050C8));
+                    stand(p, -1.2, dyed(new ItemStack(SuitItems.VELOCITY_COWL.get()), 0xE0B020), dyed(new ItemStack(SuitItems.VELOCITY_SUIT.get()), 0xE0B020),
+                            dyed(new ItemStack(SuitItems.VELOCITY_LEGGINGS.get()), 0xE0B020), dyed(new ItemStack(SuitItems.VELOCITY_BOOTS.get()), 0xE0B020));
+                    stand(p, 1.2, dyed(new ItemStack(SuitItems.VELOCITY_COWL.get()), 0x26262C), dyed(new ItemStack(SuitItems.VELOCITY_SUIT.get()), 0x26262C),
+                            dyed(new ItemStack(SuitItems.VELOCITY_LEGGINGS.get()), 0x26262C), dyed(new ItemStack(SuitItems.VELOCITY_BOOTS.get()), 0x26262C));
+                    stand(p, 2.4, new ItemStack(SuitItems.RADIATION_HOOD.get()), new ItemStack(SuitItems.RADIATION_COAT.get()),
+                            new ItemStack(SuitItems.RADIATION_TROUSERS.get()), new ItemStack(SuitItems.RADIATION_BOOTS.get()));
+                });
+            }
+            case 112 -> capture = "03k-dyes.png";
+            // Pieces alone and mixed: the player in a hood over bare skin, iron leggings and radiation boots; stands in a
+            // cowl and velocity boots over iron leggings, in a cowl over the radiation coat and trousers, and in the
+            // trousers and the velocity leggings alone.
+            case 114 -> server(mc, p -> {
+                clear();
+                p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(SuitItems.RADIATION_HOOD.get()));
+                p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+                p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+                p.setItemSlot(EquipmentSlot.FEET, new ItemStack(SuitItems.RADIATION_BOOTS.get()));
+                stand(p, -2.4, new ItemStack(SuitItems.VELOCITY_COWL.get()), ItemStack.EMPTY, new ItemStack(Items.IRON_LEGGINGS),
+                        new ItemStack(SuitItems.VELOCITY_BOOTS.get()));
+                stand(p, -1.2, new ItemStack(SuitItems.VELOCITY_COWL.get()), new ItemStack(SuitItems.RADIATION_COAT.get()),
+                        new ItemStack(SuitItems.RADIATION_TROUSERS.get()), ItemStack.EMPTY);
+                stand(p, 1.2, ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(SuitItems.RADIATION_TROUSERS.get()), ItemStack.EMPTY);
+                stand(p, 2.4, ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(SuitItems.VELOCITY_LEGGINGS.get()), ItemStack.EMPTY);
+            });
+            case 130 -> capture = "03l-pieces.png";
+            case 132 -> look(0, 1.6, -4.6, 1.0);
+            case 138 -> capture = "03m-pieces-back.png";
+            case 140 -> server(mc, p -> {
+                clear();
+                for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
+                    p.setItemSlot(slot, ItemStack.EMPTY);
+            });
+            // Copies of a player are the player: in the velocity suit with a sword, their speedster afterimages, Fold
+            // Space's ghosts, Arc Step's electrical facade and a temporal echo all wear the suit and hold the sword.
+            case 150 -> server(mc, p -> {
+                clear();
+                p.teleportTo(world(p), ANCHOR.x, ANCHOR.y, ANCHOR.z, 0, 0);
+                suit(p, true, -1);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+            });
+            case 152 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                side(ANCHOR.add(4.4, 1.6, -1.6), ANCHOR.add(0, 1.0, -1.8));
+            }
+            case 160 -> {
+                for (int k = 1; k <= 4; k++)
+                    com.jayptucker.heroesevolved.client.effects.SpeedAfterimages.at(mc.player.position(), ANCHOR.add(0, 0, -1.05 * k), 0);
+            }
+            case 162 -> capture = "03n-afterimages.png";
+            case 180 -> {
+                for (int k = 1; k <= 3; k++)
+                    com.jayptucker.heroesevolved.client.effects.TimeGhosts.receive(new com.jayptucker.heroesevolved.network.TimeGhostPayload(
+                            mc.player.getId(), ANCHOR.add(0, 0, -1.3 * k), 0, com.jayptucker.heroesevolved.network.TimeGhostPayload.ECHO, 40, 0));
+            }
+            case 184 -> capture = "03o-time-ghosts.png";
+            case 186 -> server(mc, p -> com.jayptucker.heroesevolved.electro.ElectroGeometry.show(world(p),
+                    com.jayptucker.heroesevolved.styles.Piece.ELECTRO_ARC_STEP, ANCHOR.add(0, 0, -2.8), ANCHOR, 1, p));
+            case 190 -> capture = "03p-arc-step-facade.png";
+            case 192 -> server(mc, p -> {
+                var echo = new com.jayptucker.heroesevolved.entity.TemporalEchoEntity(
+                        com.jayptucker.heroesevolved.registry.ModEntities.TEMPORAL_ECHO.get(), world(p), p.getUUID(), p.getGameProfile().getName());
+                echo.moveTo(ANCHOR.x, ANCHOR.y, ANCHOR.z - 2.6, 0, 0);
+                echo.setYHeadRot(0);
+                echo.yBodyRot = 0;
+                for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+                        EquipmentSlot.MAINHAND}) echo.dress(slot, p.getItemBySlot(slot));
+                world(p).addFreshEntity(echo);
+                PROPS.add(echo);
+                boolean bare = echo.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+                log("echo dressed for drawing only " + (bare ? "PASS" : "FAIL") + " (server slots stay empty)");
+                if (!bare) failed("a temporal echo was given real equipment");
+            });
+            case 202 -> {
+                boolean dressed = false;
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity echo)
+                        dressed |= echo.getItemBySlot(EquipmentSlot.CHEST).is(SuitItems.VELOCITY_SUIT.get())
+                                && echo.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.DIAMOND_SWORD);
+                log("echo drawn in the suit with the sword " + (dressed ? "PASS" : "FAIL"));
+                if (!dressed) failed("the temporal echo is not drawn in its player's gear");
+            }
+            case 204 -> capture = "03q-echo.png";
+            // The Vibe's replayed blow: ghosts of the player and of a zombie in iron with an iron sword (the live zombie
+            // stands behind the camera), each in what it wears now.
+            case 206 -> server(mc, p -> {
+                clear();
+                Mob zombie = actor(p, EntityType.ZOMBIE, 9, 0);
+                zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+                zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+                zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                zombie.setSilent(true);
+            });
+            case 222 -> server(mc, p -> {
+                Mob zombie = PROPS.stream().filter(e -> e instanceof net.minecraft.world.entity.monster.Zombie)
+                        .map(Mob.class::cast).findFirst().orElse(null);
+                if (zombie == null) { failed("the zombie for the Vibe echo was not spawned"); return; }
+                int piece = com.jayptucker.heroesevolved.styles.Piece.VIBE_ECHO.ordinal();
+                Vec3 mine = ANCHOR.add(0, 0, -1.4), theirs = ANCHOR.add(0, 0, -3.4);
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.jayptucker.heroesevolved.network.SetPiecePayload(piece,
+                        mine, theirs, 1, p.getId(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getId(EntityType.PLAYER), 0));
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.jayptucker.heroesevolved.network.SetPiecePayload(piece,
+                        theirs, mine, 1, zombie.getId(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getId(EntityType.ZOMBIE), 0));
+            });
+            case 229 -> capture = "03r-vibe-echoes.png";
+            case 232 -> server(mc, p -> {
+                clear();
+                for (EquipmentSlot slot : EquipmentSlot.values()) p.setItemSlot(slot, ItemStack.EMPTY);
+            });
+            case 236 -> {
+                if (Boolean.getBoolean("heroes.preview.suits.only")) PreviewQuiet.quit();
+            }
+            default -> { }
+        }
+    }
+
     private static void script(Minecraft mc, int t) {
+        if (t >= 48 && t < 48 + CLOSE) {
+            closeUps(mc, t - 48);
+            return;
+        }
+        if (t >= 48 + CLOSE) t -= CLOSE;
         switch (t) {
             // The suits: the player in the velocity suit between a radiation suit and a blue-dyed velocity suit.
             case 10 -> server(mc, p -> {

@@ -37,12 +37,13 @@
     "power": "telepathy",
     "action": "telepathy_puppet",
     "unlock": 4,
-    "energy": 40,
-    "cooldown": 600,
+    "energy": 16,
+    "cooldown": 240,
     "base_energy": 50,
     "base_cooldown": 900,
+    "drain": 6,
     "role": "ultimate",
-    "note": "about 10 s in control of a body"
+    "note": "a short windup, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain)"
   },
   {
     "power": "telepathy",

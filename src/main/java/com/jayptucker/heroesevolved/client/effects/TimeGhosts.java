@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ghosts of a time manipulator, drawn with their own skin in a violet-gold wash. Echoes are where they
+ * Ghosts of a time manipulator, drawn with their own skin, armour and held items ({@link Likeness}) in a violet-gold wash. Echoes are where they
  * were (Fold Space's starting point, the path a Rewind unwinds) and fade on their own. The marker is
  * where Rewind would take you right now: faint, slowly breathing, and only on your own screen.
  */
@@ -39,7 +39,7 @@ public final class TimeGhosts {
     private static final int MAX = 32;
     private static final int ECHO_TINT = 0xE8D4FF, MARKER_TINT = 0xB7A2FF;
     private record Ghost(int entity, Vec3 position, float yaw, ResourceLocation skin, boolean slim, PartPose[] poses,
-                         int mode, long born, int life) {}
+                         Likeness.Gear gear, int mode, long born, int life) {}
     private static final List<Ghost> GHOSTS = new ArrayList<>();
     private static ClientLevel world;
     private static PlayerModel<AbstractClientPlayer> wide, slim;
@@ -70,6 +70,7 @@ public final class TimeGhosts {
         var m = model(narrow);
         m.young = false; m.riding = false; m.attackTime = 0; m.swimAmount = 0;
         m.leftArmPose = HumanoidModel.ArmPose.EMPTY; m.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+        if (payload.mode() != TimeGhostPayload.MARKER) Likeness.hold(m, player);
         if (payload.mode() == TimeGhostPayload.MARKER) {
             // Where you were: standing still, arms at your sides.
             m.crouching = false;
@@ -91,7 +92,7 @@ public final class TimeGhosts {
         }
         while (GHOSTS.size() >= MAX) GHOSTS.removeFirst();
         GHOSTS.add(new Ghost(payload.entityId(), payload.position(), payload.yaw(), player.getSkin().texture(), narrow, poses,
-                payload.mode(), born, life));
+                Likeness.gear(player), payload.mode(), born, life));
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -148,6 +149,7 @@ public final class TimeGhosts {
             pose.scale(-0.9375F, -0.9375F, 0.9375F);
             pose.translate(0, -1.501, 0);
             int tint = g.mode == TimeGhostPayload.MARKER ? MARKER_TINT : ECHO_TINT;
+            Likeness.draw(m, g.slim, g.gear, pose, buffers, 0xF000F0, Math.clamp(alpha, 0, 1), tint); // gear first: it hides the skin it covers
             m.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(g.skin)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                     ((int) (Math.clamp(alpha, 0, 1) * 255) << 24) | tint);
         }

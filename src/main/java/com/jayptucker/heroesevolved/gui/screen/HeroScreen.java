@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.gui.MenuTheme;
 import com.jayptucker.heroesevolved.gui.PowerUiColors;
 import com.jayptucker.heroesevolved.network.AbilitySnapshot;
 import com.jayptucker.heroesevolved.network.ClientLoadout;
@@ -27,8 +28,8 @@ import java.util.List;
  * drawing helpers so every page looks like the same book.
  */
 public abstract class HeroScreen extends Screen {
-    public static final int GOLD = 0xFFF2D27A, TEXT = 0xFFEDE3D6, MUTED = 0xFFB8A99A, DIM = 0xFF77695E, RED = 0xFFE07A6A,
-            GREEN = 0xFF9BD67A, LINE = 0xFF8A7A6C, PANEL = 0x66000000, PANEL_EDGE = 0x33F2D27A;
+    /** Colours that mean the same on every page whatever the theme: a warning, something done. */
+    public static final int RED = 0xFFE07A6A, GREEN = 0xFF9BD67A;
     public static final int OFFENSE = 0xFFE3685A, DEFENSE = 0xFF5FA8E0, SUPPORT = 0xFF7ACB6A, UTILITY = 0xFFB8A99A;
 
     public enum Tab {
@@ -45,6 +46,8 @@ public abstract class HeroScreen extends Screen {
     protected final Screen parent;
     protected final List<Hit> hits = new ArrayList<>();
     protected int frame;
+    /** This frame's colours, from the power the player holds ({@link MenuTheme#of}); set at the start of each render. */
+    protected MenuTheme theme = MenuTheme.CLASSIC;
 
     protected HeroScreen(Component title, Screen parent) {
         super(title);
@@ -99,13 +102,20 @@ public abstract class HeroScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         hits.clear();
-        g.fillGradient(0, 0, width, height, 0xEE140A07, 0xF4281008);
+        theme = theme();
+        g.fillGradient(0, 0, width, height, theme.backgroundTop(), theme.backgroundBottom());
         g.fillGradient(0, height - height / 3, width, height, 0x00000000, 0x70000000);
         renderHeader(g, mouseX, mouseY);
         renderPage(g, mouseX, mouseY, partial);
         renderFooter(g);
         super.render(g, mouseX, mouseY, partial);
         renderTooltips(g, mouseX, mouseY);
+    }
+
+    /** The menu's colours for the power the player holds, awake or dormant; the gold book with none. */
+    public static MenuTheme theme() {
+        AbilitySnapshot power = power();
+        return MenuTheme.of(power == null ? null : power.abilityId().getPath());
     }
 
     /** Hover text drawn last, over everything. */
@@ -117,27 +127,27 @@ public abstract class HeroScreen extends Screen {
         if (power != null) {
             String path = power.abilityId().getPath();
             g.renderFakeItem(PowerIcons.emblem(path), x, 5);
-            g.drawString(font, Component.translatable("ability." + power.abilityId().getNamespace() + "." + path).withStyle(ChatFormatting.BOLD), x + 20, 5, GOLD, true);
+            g.drawString(font, Component.translatable("ability." + power.abilityId().getNamespace() + "." + path).withStyle(ChatFormatting.BOLD), x + 20, 5, theme.accent(), true);
             LoadoutPayload loadout = ClientLoadout.get();
             int level = power.unlocked() ? loadout.level() : 1;
             String stage = power.unlocked() ? "Level " + level + " · " + PowerLevels.stage(level).title : "Dormant: it has not woken yet";
-            g.drawString(font, stage, x + 20, 16, MUTED, false);
+            g.drawString(font, stage, x + 20, 16, theme.muted(), false);
             int points = points();
             if (power.unlocked()) {
                 String label = points + (points == 1 ? " point" : " points");
                 int w = font.width(label) + 14, px = contentRight() - w - 18;
-                g.fill(px, 6, px + w, 20, points > 0 ? 0xAA6A4A14 : 0x66302620);
-                g.renderOutline(px, 6, w, 14, points > 0 ? GOLD : LINE);
-                g.drawString(font, "◆", px + 3, 9, GOLD, false);
-                g.drawString(font, label, px + 11, 9, points > 0 ? GOLD : MUTED, false);
+                g.fill(px, 6, px + w, 20, points > 0 ? theme.chipFill() : (theme.buttonOff() & 0x00FFFFFF) | 0x66000000);
+                g.renderOutline(px, 6, w, 14, points > 0 ? theme.accent() : theme.line());
+                g.drawString(font, "◆", px + 3, 9, theme.accent(), false);
+                g.drawString(font, label, px + 11, 9, points > 0 ? theme.accent() : theme.muted(), false);
             }
         } else {
-            g.drawString(font, Component.literal("Heroes Evolved").withStyle(ChatFormatting.BOLD), x, 8, GOLD, true);
+            g.drawString(font, Component.literal("Heroes Evolved").withStyle(ChatFormatting.BOLD), x, 8, theme.accent(), true);
         }
         // Close button.
         int cx = contentRight() - 12;
         boolean overClose = mouseX >= cx && mouseX < cx + 12 && mouseY >= 6 && mouseY < 20;
-        g.drawString(font, "✕", cx + 2, 9, overClose ? TEXT : MUTED, false);
+        g.drawString(font, "✕", cx + 2, 9, overClose ? theme.text() : theme.muted(), false);
         hits.add(new Hit(cx, 6, 12, 14, this::onClose, null));
         // Tabs.
         g.fill(contentLeft(), 27, contentRight(), 28, 0x33FFFFFF);
@@ -145,9 +155,9 @@ public abstract class HeroScreen extends Screen {
         for (int i = 0; i < tabs.length; i++) {
             int tx = tabX(i), tw = font.width(tabs[i].label);
             boolean active = tabs[i] == tab(), over = mouseY >= 30 && mouseY < 44 && mouseX >= tx - 6 && mouseX < tx + tw + 6;
-            if (active) g.fill(tx - 6, 29, tx + tw + 6, 44, 0x55F2D27A);
-            g.drawString(font, tabs[i].label, tx, 33, active ? GOLD : over ? TEXT : MUTED, false);
-            if (active) g.fill(tx - 6, 43, tx + tw + 6, 44, GOLD);
+            if (active) g.fill(tx - 6, 29, tx + tw + 6, 44, theme.tabFill());
+            g.drawString(font, tabs[i].label, tx, 33, active ? theme.accent() : over ? theme.text() : theme.muted(), false);
+            if (active) g.fill(tx - 6, 43, tx + tw + 6, 44, theme.accent());
             Tab target = tabs[i];
             hits.add(new Hit(tx - 6, 29, tw + 12, 15, () -> { if (target != tab()) open(target); }, null));
         }
@@ -166,14 +176,14 @@ public abstract class HeroScreen extends Screen {
             String mastery = loadout.evolved() ? "Evolved"
                     : loadout.level() >= PowerLevels.EVOLVED - 1 && progress >= 1 ? "Evolve: " + loadout.trial() + " " + loadout.trialProgress() + "/" + loadout.trialGoal()
                     : "Mastery " + loadout.masteryInto() + " / " + loadout.masteryNeeded() + " to Level " + (loadout.level() + 1);
-            g.drawString(font, font.plainSubstrByWidth(mastery, half), x, y + 6, MUTED, false);
+            g.drawString(font, font.plainSubstrByWidth(mastery, half), x, y + 6, theme.muted(), false);
         }
         boolean live = com.jayptucker.heroesevolved.network.ClientStamina.known();
         float now = live ? com.jayptucker.heroesevolved.network.ClientStamina.stamina() : sync.energy();
         int max = live ? (int) com.jayptucker.heroesevolved.network.ClientStamina.maximum() : sync.maximumEnergy();
         float fraction = max <= 0 ? 0 : Mth.clamp(now / max, 0, 1);
         int sx = x + w - half;
-        int energyColor = power != null && power.unlocked() ? PowerUiColors.fill(power.abilityId().getPath()) : 0xFF57B6E0;
+        int energyColor = theme.stamina();
         g.fill(sx, y, sx + half, y + 3, PowerUiColors.TRACK);
         g.fill(sx, y, sx + (int) (half * fraction), y + 3, energyColor);
         // Base recovery from the full sync; the live packet adds the calm bonus.
@@ -202,18 +212,18 @@ public abstract class HeroScreen extends Screen {
     }
 
     protected void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, PANEL);
-        g.fill(x, y, x + w, y + 1, PANEL_EDGE);
+        g.fill(x, y, x + w, y + h, theme.panel());
+        g.fill(x, y, x + w, y + 1, theme.panelEdge());
     }
 
     /** A labelled button; returns its width. Disabled buttons are drawn dim and do nothing. */
     protected int button(GuiGraphics g, int x, int y, int w, int h, Component label, boolean enabled, boolean highlighted, int mouseX, int mouseY, Runnable click) {
         boolean over = enabled && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-        int fill = !enabled ? (highlighted ? 0xAA5A3A14 : 0x88201A16) : over ? 0xCC7A4A1A : highlighted ? 0xAA6A3A14 : 0x88302620;
-        int edge = !enabled ? (highlighted ? GOLD : 0xFF4A3F37) : over ? 0xFFFFFFFF : highlighted ? GOLD : LINE;
+        int fill = !enabled ? (highlighted ? theme.buttonPickedOff() : theme.buttonOff()) : over ? theme.buttonHover() : highlighted ? theme.buttonPicked() : theme.button();
+        int edge = !enabled ? (highlighted ? theme.accent() : theme.buttonOffEdge()) : over ? 0xFFFFFFFF : highlighted ? theme.accent() : theme.line();
         g.fill(x, y, x + w, y + h, fill);
         g.renderOutline(x, y, w, h, edge);
-        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, enabled || highlighted ? TEXT : DIM);
+        g.drawCenteredString(font, label, x + w / 2, y + (h - 8) / 2, enabled || highlighted ? theme.text() : theme.dim());
         if (enabled) hits.add(new Hit(x, y, w, h, () -> {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1F));
             click.run();
@@ -246,21 +256,6 @@ public abstract class HeroScreen extends Screen {
         int space = cut.lastIndexOf(' ');
         if (space > cut.length() / 2) cut = cut.substring(0, space);
         return cut.stripTrailing() + "…";
-    }
-
-    /** Up to {@code lines} lines of {@code text} wrapped at words into {@code room}, the last ending in "…" if it overflows. */
-    protected List<String> wrapped(String text, int room, int lines) {
-        List<String> out = new ArrayList<>();
-        String rest = text;
-        while (!rest.isEmpty() && out.size() < lines) {
-            if (out.size() == lines - 1 || font.width(rest) <= room) { out.add(ellipsis(rest, room)); break; }
-            String cut = font.plainSubstrByWidth(rest, room);
-            int space = cut.lastIndexOf(' ');
-            if (space > 0 && cut.length() < rest.length()) cut = cut.substring(0, space);
-            out.add(cut);
-            rest = rest.substring(cut.length()).stripLeading();
-        }
-        return out;
     }
 
     protected int pill(GuiGraphics g, int x, int y, String text, int color) {

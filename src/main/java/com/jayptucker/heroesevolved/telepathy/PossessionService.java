@@ -35,6 +35,17 @@ public final class PossessionService {
         final boolean sight; final boolean noAi;
         int resistance, cue, nonce; long lastPress = -100, lastInput, lastAttack = -100; boolean active;
         float forward, strafe; boolean jump, sneak; String typed="";
+        /** Held keys for a body's held trick (a creeper's swell). */
+        boolean attackHeld, useHeld;
+        /**
+         * Puppet walks the body on the controller's client ({@link #move}). {@code lastMove} is when its last step came,
+         * {@code snap} the number of the server's last correction (steps sent before it are ignored), {@code expected}
+         * the body's velocity if nothing else touches it this tick (anything more is a push to send back), and
+         * {@code steadied} where a player body was put (its own tick would let it sag between steps).
+         */
+        long lastMove = -100; int snap; Vec3 expected = Vec3.ZERO, steadied;
+        /** Whether Puppet switched the body's gravity off (a bee or a parrot flies for you), to give it back. */
+        boolean lifted;
         final Set<Integer> heldKeys = new HashSet<>(); final Set<String> heldActions = new HashSet<>();
         Session(ServerPlayer p, LivingEntity b, int t, boolean sight) {
             owner=p; body=b; tier=t; this.sight=sight; started=now(p); anchor=p.position();
@@ -83,9 +94,15 @@ public final class PossessionService {
         }
         Session s=SESSIONS.get(p.getUUID()); if(s==null) return;
         if(in.operation()==2) { end(p,"You return to your own mind."); return; }
-        if(in.operation()==6 && s.active && !s.sight && s.body instanceof Mob mob && now(p)-s.lastAttack>=10){
+        if((in.operation()==6 || in.operation()==7) && s.active && !s.sight && s.body instanceof Mob mob){
             if(!Float.isFinite(in.yaw()) || !Float.isFinite(in.pitch()))return;
+            PuppetBodies.Trick trick=in.operation()==6?PuppetBodies.attack(mob):PuppetBodies.use(mob);
+            if(trick==PuppetBodies.Trick.NONE || trick==PuppetBodies.Trick.SWELL || now(p)-s.lastAttack<trick.cooldown)return;
             mob.setYRot(in.yaw()%360);mob.setXRot(Math.clamp(in.pitch(),-90,90));mob.setYHeadRot(mob.getYRot());
+            if(trick!=PuppetBodies.Trick.STRIKE){
+                if(PuppetBodies.perform(p,mob,trick)){s.lastAttack=now(p);if(trick==PuppetBodies.Trick.BLINK)snap(s);}
+                return;
+            }
             s.lastAttack=now(p);
             Vec3 from=mob.getEyePosition(), to=from.add(mob.getLookAngle().scale(3));
             var hit=net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(mob,from,to,mob.getBoundingBox().expandTowards(mob.getLookAngle().scale(3)).inflate(1),
@@ -99,42 +116,164 @@ public final class PossessionService {
         }
         if(in.operation()!=0 || !s.active || s.sight || !Float.isFinite(in.forward()) || !Float.isFinite(in.strafe()) || !Float.isFinite(in.yaw()) || !Float.isFinite(in.pitch())) return;
         s.forward=Math.clamp(in.forward(),-1,1); s.strafe=Math.clamp(in.strafe(),-1,1); s.lastInput=now(p);
-        s.body.setSprinting(in.cue()==1 && !in.sneak());
+        // cue's bits: 1 sprinting, 2 the attack key held, 4 the use key held.
+        s.body.setSprinting((in.cue()&1)!=0 && !in.sneak());
+        s.attackHeld=(in.cue()&2)!=0; s.useHeld=(in.cue()&4)!=0;
         s.jump=in.jump(); s.sneak=in.sneak(); s.body.setYRot(in.yaw()%360); s.body.setXRot(Math.clamp(in.pitch(),-90,90)); s.body.setYHeadRot(s.body.getYRot());
     }
+    /** The longest a step may carry a body: well over a sprint-jump or a blow's knockback, under a free fall's top speed. */
+    static final double MAX_STEP = 1.8, MAX_DROP = 4;
+    /** How far the body may end up from where the client put it before the server corrects the client. */
+    static final double SNAP_TOLERANCE = .3;
+    /** A change in the body's velocity bigger than this that the client didn't make is a push the client must hear of. */
+    static final double PUSH = .12;
+    /** Ticks without a step from the client before the server walks the body itself from the keys. */
+    static final int STEP_TIMEOUT = 4;
+
+    /**
+     * A step the controller's client took with the body. The server takes it through the body's own collisions (so it
+     * can't walk through a wall), no longer than {@link #MAX_STEP}; if the body ends up elsewhere the client is told
+     * ({@link #snap}). The body faces the way the controller looks.
+     */
+    public static void move(ServerPlayer p, PuppetMovePayload m) {
+        Session s=SESSIONS.get(p.getUUID());
+        if(s==null || !s.active || s.sight || m.snap()!=s.snap) return;
+        if(!Double.isFinite(m.x()) || !Double.isFinite(m.y()) || !Double.isFinite(m.z()) || !Float.isFinite(m.vx()) || !Float.isFinite(m.vy())
+            || !Float.isFinite(m.vz()) || !Float.isFinite(m.yaw()) || !Float.isFinite(m.pitch())) return;
+        LivingEntity body=s.body;
+        Vec3 target=new Vec3(m.x(),m.y(),m.z());
+        Vec3 step=limit(target.subtract(body.position()));
+        body.setYRot(m.yaw()%360); body.setXRot(Math.clamp(m.pitch(),-90,90)); body.setYHeadRot(body.getYRot());
+        if(step.lengthSqr()>1e-8) body.move(MoverType.SELF,step);
+        Vec3 velocity=limit(new Vec3(m.vx(),m.vy(),m.vz()));
+        s.lastMove=now(p);
+        if(body.position().distanceToSqr(target)>SNAP_TOLERANCE*SNAP_TOLERANCE){snap(s);return;}
+        if(body instanceof ServerPlayer b){
+            // A player's own tick runs their physics too: hold them still between steps and tell them where they are.
+            b.setDeltaMovement(Vec3.ZERO); s.expected=Vec3.ZERO; s.steadied=b.position();
+            pose(s);
+        }else{
+            body.setDeltaMovement(velocity);
+            // A held mob's tick only slows it (no AI, so no walking of its own).
+            s.expected=velocity.scale(.98);
+        }
+    }
+    private static Vec3 limit(Vec3 v){
+        Vec3 flat=new Vec3(v.x,0,v.z);
+        if(flat.lengthSqr()>MAX_STEP*MAX_STEP) flat=flat.normalize().scale(MAX_STEP);
+        return new Vec3(flat.x,Math.clamp(v.y,-MAX_DROP,MAX_STEP),flat.z);
+    }
+    /** Tells the controller's client where the body really is; its steps from before this are ignored. */
+    static void snap(Session s){
+        s.snap++;
+        Vec3 v=s.body.getDeltaMovement();
+        s.expected=v; s.steadied=s.body instanceof ServerPlayer?s.body.position():null;
+        PacketDistributor.sendToPlayer(s.owner,new PuppetCorrectionPayload(PuppetCorrectionPayload.SNAP,s.snap,s.body.getX(),s.body.getY(),s.body.getZ(),
+            (float)v.x,(float)v.y,(float)v.z,s.body.getYRot(),s.body.getXRot()));
+        if(s.body instanceof ServerPlayer b) pose(s);
+    }
+    /** A possessed player is told where their own body is and which way it faces, every tick, so their view glides. */
+    private static void pose(Session s){
+        if(s.body instanceof ServerPlayer b) PacketDistributor.sendToPlayer(b,new PuppetCorrectionPayload(PuppetCorrectionPayload.POSE,s.snap,b.getX(),b.getY(),b.getZ(),0,0,0,b.getYRot(),b.getXRot()));
+    }
+    /** The stamina drain that pays for a held body (the balance table's {@code drain}, at Puppet's unlock level). */
+    public static final String DRAIN = "telepathy_puppet";
+    /** Shared sight through a linked friend's eyes lasts five seconds; Puppet lasts as long as it is paid for. */
+    private static final int SIGHT_TICKS = 100;
+
+    /**
+     * Stamina a second to hold a body with Puppet: the table's drain (6) at the Level Puppet unlocks, falling evenly to
+     * half of it (3) at Level 20, so a practised telepath holds a body twice as long on the same bar.
+     */
+    public static double drainPerSecond(int powerLevel) {
+        double base = com.jayptucker.heroesevolved.ability.PowerBalance.drain(DRAIN, 6);
+        int unlock = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(4), top = com.jayptucker.heroesevolved.progression.PowerLevels.MAX;
+        double practice = Math.clamp((powerLevel - unlock) / (double) (top - unlock), 0, 1);
+        return base * (1 - .5 * practice);
+    }
+    /** Mental Strain a second while this telepath holds a mind: only shared sight builds it; Puppet is paid in stamina. */
+    public static int strainPerSecond(ServerPlayer p, boolean shared){
+        Session s=SESSIONS.get(p.getUUID());
+        if(s==null || !s.sight) return 0;
+        return shared?2:4;
+    }
+
     public static void tick(MinecraftServer server) {
         RESISTANT.entrySet().removeIf(e->e.getValue()<server.overworld().getGameTime());
+        Map<UUID,PuppetVoice.Thrown> voices=PuppetVoice.collector();
         for(Session s:List.copyOf(SESSIONS.values())) {
             long age=now(s.owner)-s.started;
+            if(s.active && !s.sight && (!s.body.isAlive() || s.body.isRemoved() && s.body.getRemovalReason()!=null && s.body.getRemovalReason().shouldDestroy())) {
+                end(s.owner,"Its mind goes dark. You wake in your own body."); continue;
+            }
             if(!s.owner.isAlive() || !s.body.isAlive() || s.owner.hasDisconnected() || s.body.isRemoved()
                 || s.body instanceof ServerPlayer p && p.hasDisconnected() || s.owner.level()!=s.body.level()
                 || s.owner.distanceToSqr(s.body)>64*64 || !PowerRules.canAct(s.owner)
                 || s.body instanceof ServerPlayer p && !PowerRules.canAct(p)
-                || age> (s.sight?100:MentalContest.windup(s.tier)+MentalContest.duration(s.tier))) { end(s.owner,"The connection fades."); continue; }
+                || s.sight && age>SIGHT_TICKS) { end(s.owner,"The connection fades."); continue; }
             if(!s.active && !s.owner.hasLineOfSight(s.body)) {end(s.owner,"The mind slips out of reach.");continue;}
             s.owner.setDeltaMovement(Vec3.ZERO);
             if(s.owner.position().distanceToSqr(s.anchor)>.01) s.owner.connection.teleport(s.anchor.x,s.anchor.y,s.anchor.z,s.owner.getYRot(),s.owner.getXRot());
             if(!s.active && age>=MentalContest.windup(s.tier)) {
                 s.active=true;
-                if(s.body instanceof Mob m) {m.setNoAi(true);m.getNavigation().stop();}
+                if(s.body instanceof Mob m) {
+                    m.setNoAi(true);m.getNavigation().stop();m.setTarget(null);
+                    // A bee or a parrot holds itself up with its AI; held, it flies for you.
+                    if(m instanceof net.minecraft.world.entity.animal.FlyingAnimal && !m.isNoGravity()){m.setNoGravity(true);s.lifted=true;}
+                }
                 if(s.body instanceof ServerPlayer b) {
                     b.closeContainer(); b.stopUsingItem();
                     mirrorInventory(b); PlayerPowerSyncService.forget(b); PlayerPowerSyncService.sync(b);
                 }
-            }
-            if(s.active && !s.sight) {
-                if(now(s.owner)-s.lastInput>5) {s.forward=0;s.strafe=0;s.jump=false;}
-                s.body.setShiftKeyDown(s.sneak);
-                if(s.jump && s.body.onGround()) s.body.setDeltaMovement(s.body.getDeltaMovement().x,.42,s.body.getDeltaMovement().z);
-                travel(s,new Vec3(s.strafe*(s.sneak?.3:1),0,s.forward*(s.sneak?.3:1)));
-                if(s.body instanceof ServerPlayer b && age%2==0) b.connection.teleport(b.getX(),b.getY(),b.getZ(),b.getYRot(),b.getXRot());
-            }
-            if(age%4==0) {
-                AbilityEffects.send(s.owner.serverLevel(),AbilityEffectPayload.Kind.MIND_LINK,s.owner.getEyePosition(),s.body.getEyePosition(),s.active?1.4:.7);
-                com.jayptucker.heroesevolved.network.ArmPosePayload.show(s.owner,com.jayptucker.heroesevolved.ability.ArmPose.TELE_READ,8);
+                // Held for as long as it is paid for: stamina a second (less with practice), recovery held meanwhile.
+                if(!s.sight) com.jayptucker.heroesevolved.energy.StaminaDrain.start(s.owner,DRAIN,
+                        drainPerSecond(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(s.owner)),true,
+                        ()->{ if(SESSIONS.get(s.owner.getUUID())==s) end(s.owner,"Your stamina gives out. You wake in your own body."); });
+                // At once, so the controller's view flies in and their client starts walking the body now.
                 sync(s);
             }
+            if(s.active && !s.sight) {
+                if(now(s.owner)-s.lastInput>5) {s.forward=0;s.strafe=0;s.jump=false;s.attackHeld=false;s.useHeld=false;}
+                s.body.setShiftKeyDown(s.sneak);
+                if(now(s.owner)-s.lastMove>STEP_TIMEOUT) {
+                    // No steps from the controller's client (a test, or a stall): walk the body here from the keys.
+                    if(s.jump && s.body.onGround()) s.body.setDeltaMovement(s.body.getDeltaMovement().x,.42,s.body.getDeltaMovement().z);
+                    travel(s,PuppetBodies.steering(s.body,s.forward,s.strafe,s.body.getXRot(),false,s.sneak));
+                    s.expected=s.body.getDeltaMovement(); s.steadied=null;
+                } else pushes(s);
+                if(s.body instanceof ServerPlayer) pose(s);
+                // A creeper swells while the attack key is held and calms when it is let go; full, it blows.
+                if(s.body instanceof net.minecraft.world.entity.monster.Creeper creeper) creeper.setSwellDir(s.attackHeld?1:-1);
+                voices.put(s.owner.getUUID(),PuppetVoice.compute(s.owner,s.body,com.jayptucker.heroesevolved.telepathy.MindVoiceRoutes.voiceDistance()));
+            }
+            if(age%4==0) {
+                // Entering, a thread of thought reaches into the mind; held, the body hangs on a marionette's strings.
+                if(!s.active || s.sight) AbilityEffects.send(s.owner.serverLevel(),AbilityEffectPayload.Kind.MIND_LINK,s.owner.getEyePosition(),s.body.getEyePosition(),s.active?1.4:.7);
+                com.jayptucker.heroesevolved.network.ArmPosePayload.show(s.owner,s.sight?com.jayptucker.heroesevolved.ability.ArmPose.TELE_READ:com.jayptucker.heroesevolved.ability.ArmPose.TELE_PUPPET,8);
+                sync(s);
+            }
+            if(s.active && !s.sight && age%10==0)
+                com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(s.owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.TELEPATHY_STRINGS,
+                    s.body.position(),s.owner.position(),s.body.getBbHeight(),s.body,0,s.owner.getId());
         }
+        PuppetVoice.publish(voices);
+    }
+    /**
+     * Whatever moved the held body this tick that its controller didn't (a blow's knockback, a blast, a shove) is sent
+     * to their client to add, since it walks the body and ignores the ordinary motion packets. A player body is put
+     * back where its last step left it: its own tick runs gravity on it between steps.
+     */
+    private static void pushes(Session s){
+        Vec3 v=s.body.getDeltaMovement(), push=v.subtract(s.expected);
+        if(s.body instanceof ServerPlayer b){
+            // The gravity its own tick adds (vanilla keeps it on a player even standing) is not a push.
+            push=push.add(0,.0784,0);
+            if(s.steadied!=null && push.lengthSqr()<=PUSH*PUSH) {b.setPos(s.steadied);b.setDeltaMovement(Vec3.ZERO);}
+        }
+        if(push.lengthSqr()>PUSH*PUSH)
+            PacketDistributor.sendToPlayer(s.owner,new PuppetCorrectionPayload(PuppetCorrectionPayload.IMPULSE,s.snap,0,0,0,(float)push.x,(float)push.y,(float)push.z,0,0));
+        s.expected=s.body instanceof ServerPlayer?Vec3.ZERO:v;
+        if(s.body instanceof ServerPlayer b && push.lengthSqr()>PUSH*PUSH) {b.setDeltaMovement(Vec3.ZERO);s.steadied=null;}
     }
     private static void travel(Session session, Vec3 input) {
         if (!(session.body instanceof Mob mob)) { session.body.travel(input); return; }
@@ -144,7 +283,7 @@ public final class PossessionService {
         float speed = mob.getSpeed();
         try {
             mob.setNoAi(false);
-            mob.setSpeed((float) mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+            mob.setSpeed(PuppetBodies.walkSpeed(mob)*(mob.isSprinting()?1.3F:1));
             mob.travel(input);
         } finally {
             mob.setSpeed(speed);
@@ -152,25 +291,45 @@ public final class PossessionService {
             mob.setNoAi(noAi);
         }
     }
+    /**
+     * Ticks left: of shared sight, of the windup, or (held) how long the stamina bar pays at this rate; -1 when it never
+     * runs out (unlimited stamina).
+     */
+    private static int left(Session s){
+        long age=now(s.owner)-s.started;
+        if(s.sight) return (int)Math.max(0,SIGHT_TICKS-age);
+        if(!s.active) return (int)Math.max(0,MentalContest.windup(s.tier)-age);
+        double rate=com.jayptucker.heroesevolved.energy.StaminaDrain.rate(s.owner);
+        if(rate<=0) return -1;
+        return (int)Math.min(Integer.MAX_VALUE/2,com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(s.owner)/rate*20);
+    }
     private static void sync(Session s) {
-        int left=(int)Math.max(0,(s.sight?100:MentalContest.windup(s.tier)+MentalContest.duration(s.tier))-(now(s.owner)-s.started));
+        int left=left(s);
         PacketDistributor.sendToPlayer(s.owner,new MindStatePayload(s.sight?4:s.active?2:1,s.body.getId(),left,s.resistance,s.cue,s.nonce,TelepathyFocus.focus(s.owner,s.body),TelepathyFocus.strain(s.owner)));
         if(!s.sight && s.body instanceof ServerPlayer p) PacketDistributor.sendToPlayer(p,new MindStatePayload(3,s.owner.getId(),left,s.resistance,s.cue,s.nonce,s.active?1:0,0));
     }
     public static void hurt(ServerPlayer p,float amount) { if(amount>=2 && SESSIONS.containsKey(p.getUUID())) end(p,"Pain tears you back into your own body."); }
     public static void forget(ServerPlayer p) { Session v=victim(p); if(v!=null) end(v.owner,"The connection ends."); end(p,"The connection ends."); }
-    public static void clear() { for(Session s:List.copyOf(SESSIONS.values())) end(s.owner,"The connection ends."); RESISTANT.clear(); }
+    public static void clear() { for(Session s:List.copyOf(SESSIONS.values())) end(s.owner,"The connection ends."); RESISTANT.clear(); PuppetVoice.clear(); }
     public static void end(ServerPlayer owner,String reason) {
         Session s=SESSIONS.remove(owner.getUUID()); if(s==null)return;
+        com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner,DRAIN);
         if(!s.sight && s.active) TelepathySkills.released(owner, s.body);
+        PuppetVoice.drop(owner.getUUID());
         if(!s.sight) {
-            if(s.body instanceof Mob m) m.setNoAi(s.noAi);
+            if(s.body instanceof Mob m) {m.setNoAi(s.noAi); if(s.lifted) m.setNoGravity(false);}
+            if(s.body instanceof net.minecraft.world.entity.monster.Creeper creeper && creeper.isAlive()) creeper.setSwellDir(-1);
             s.body.setShiftKeyDown(false); s.body.setSprinting(false);
+            // The strings are cut where everyone can see.
+            if(s.active && s.body.isAlive()) com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(owner.serverLevel(),com.jayptucker.heroesevolved.styles.Piece.TELEPATHY_SNIP,
+                s.body.position(),owner.position(),s.body.getBbHeight(),s.body,0,owner.getId());
             if(s.body instanceof ServerPlayer p) {
                 // Release the exact held inputs before restoring either UI; toggles keep their native ownership.
                 s.heldKeys.forEach(k->AbilityUseService.releaseKey(p,k)); s.heldActions.forEach(k->AbilityUseService.releaseAction(p,k));
                 com.jayptucker.heroesevolved.flight.FlightService.setForwardInput(p,false);
                 p.stopUsingItem(); p.closeContainer(); RESISTANT.put(p.getUUID(),now(owner)+400);
+                // Their client stopped reporting while it was held: start the server's check of their movement afresh.
+                if(s.active && !p.hasDisconnected()) {p.connection.teleport(p.getX(),p.getY(),p.getZ(),p.getYRot(),p.getXRot());com.jayptucker.heroesevolved.ability.Airborne.moved(p);}
                 if(!s.typed.isEmpty()) PacketDistributor.sendToPlayer(p,new MindTypingPayload(""));
                 PacketDistributor.sendToPlayer(p,new MindStatePayload(0,-1,0,0,0,0,0,0));
                 p.displayClientMessage(Component.literal(reason),true); p.inventoryMenu.sendAllDataToRemote();

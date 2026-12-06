@@ -185,6 +185,11 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
   `keyUp`/`keySprint.setDown` and runs a side camera alongside with `TempestCamera.fix` each tick. Tests:
   `TimeFlowGameTests` (in `tools/temporal-gametest.init.gradle`).
 
+- **An echo wears its player's gear for drawing only.** `TemporalEchoEntity.dress` puts the recorded armour (inventory
+  slots 36 to 39), off hand (40) and held slot (`TemporalEchoData.selected`, -1 in older recordings) in synced entity
+  data; the client copies them into its own equipment for `TemporalEchoRenderer`'s armour and held-item layers. The
+  server's slots stay empty, so a hostile echo can't drop, be disarmed of, or fight harder with copies of real items.
+  Time ghosts (Fold Space, Rewind) and Time Veil's stand-in draw the caster's gear through `client/effects/Likeness`.
 - **A recorded past is consumed on entry, after its echoes are spawned.** Clearing it earlier loses the cast;
   clearing only on return permits repeat visits. `TemporalSnapshotService.enter` keeps the return trip in visit
   data and empties the recording. `TemporalRevenge` saves eligible deaths, actual death drops and pending returns;

@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.gui.screen;
 
 import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.config.ClientVisualSettings;
+import com.jayptucker.heroesevolved.gui.MenuTheme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -130,18 +131,21 @@ public final class EffectsSettingsScreen extends Screen {
         graphics.fill(0, 0, width, height, 0x60000000);
         int left = (width - PANEL_WIDTH) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
-        graphics.fill(left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, 0xFF6B101D);
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xFF16090D);
-        graphics.drawCenteredString(font, title, width / 2, top + 12, 0xFFFFD7DC);
+        // In the hero menu's colours for your power, like the pages beside it.
+        MenuTheme theme = HeroScreen.theme();
+        graphics.fill(left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, theme.settingsEdge());
+        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, theme.settingsPanel());
+        graphics.fill(left, top, left + PANEL_WIDTH, top + 1, theme.accent());
+        graphics.drawCenteredString(font, title, width / 2, top + 12, theme.accent());
         graphics.drawCenteredString(font, Component.literal(
                         "Only changes this computer. Click to cycle."),
-                width / 2, top + 206, 0xFFB89A9F);
+                width / 2, top + 206, theme.muted());
         graphics.drawCenteredString(font, Component.literal(
                         "Minecraft's Hide Lightning Flashes and Distortion"),
-                width / 2, top + 218, 0xFF8A7075);
+                width / 2, top + 218, theme.dim());
         graphics.drawCenteredString(font, Component.literal(
                         "Effects options are respected too."),
-                width / 2, top + 228, 0xFF8A7075);
+                width / 2, top + 228, theme.dim());
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

@@ -250,12 +250,16 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
 | Command | What it proves |
 | --- | --- |
 | `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` | every test, plus no client class loaded on the server (the tracer) |
-| `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse; every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots` |
+| `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse, a dialogue and Puppet (the client walks a held zombie and a shove sent to it must come back as its steps); every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots` |
 | `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
 | `./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle`, then `py -3 tools/modpack-check.py "<instance>"` | a real modpack (ATM10A) launched as its launcher would, with our mod as a jar: it loads, makes a normal world, fires every power and runs an Eclipse ("Modpacks" above). Photographs: `build/modpack-check/screenshots` |
 | `py -3 tools/find-mixin-clashes.py "<instance>/mods"` | no other mod `@Overwrite`s a method we inject into without our priority or `HeroesMixinPlugin` answering it |
 | `./gradlew runClient --init-script tools/hosted-world-check.init.gradle -Prole=host`, then the same with `-Prole=guest` | a survival world hosted as Essential hosts it, for a second real client: each sees the other fly (started by the server and by the keys) and gesture, sampled every tick, and again after a resource reload; `-Plag=N` delays the guest's connection. Photographs: `build/hosted-world-check/<role>/screenshots` |
 
+- **The drill must mark every awakening as seen, including Space-Time's own flag (December 2026).** `TimeIntroService.acquired`
+  reads `TIME_INTRO_SEEN`, not `POWER_INTRO_HISTORY`, so granting Space-Time started the walkable Odessa scene: every
+  Space-Time and Vibe action came back `CANNOT_USE` and the dialogue step failed with its speaker 128 blocks away.
+  `EveryPowerDrill` sets both now.
 - **A fresh game folder opens the accessibility onboarding screen, not the title screen.** A driver that waits for
   `TitleScreen` waits forever; `MultiplayerCheckClient` connects from whatever screen is up, and `ClientModsCheck`
   moves on to the title screen.

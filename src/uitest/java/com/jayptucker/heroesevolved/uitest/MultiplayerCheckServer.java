@@ -116,6 +116,51 @@ public final class MultiplayerCheckServer {
             if (chose[0] < 0) fail("the dialogue box's replies never came back over the network");
         });
         at(t + 460, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
+        puppet(p, t + 480);
+    }
+
+    /**
+     * Puppet over the network: the client walks a held zombie and sends its steps ({@code PuppetMovePayload}), and the
+     * server's corrections go back ({@code PuppetCorrectionPayload}). An upward shove is sent for every correction number
+     * the client may hold (it takes only its own); the client hops the body and its steps carry the hop back here.
+     */
+    private static void puppet(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        Mob[] held = {null};
+        double[] ground = {0}, top = {-1e9};
+        at(t, "puppet grant", () -> {
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " telepathy");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 20");
+            EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            EveryPowerDrill.foes(p, FOES);
+        });
+        at(t + 30, "puppet read", () -> {
+            EveryPowerDrill.foes(p, FOES);
+            if (!com.jayptucker.heroesevolved.telepathy.TelepathyFocus.start(p, 5)) fail("Read Mind found no zombie to read for Puppet");
+        });
+        at(t + 75, "puppet take", () -> {
+            com.jayptucker.heroesevolved.telepathy.TelepathyFocus.stop(p);
+            for (Mob foe : FOES)
+                if (com.jayptucker.heroesevolved.telepathy.PossessionService.start(p, foe, 5, false)) { held[0] = foe; break; }
+            if (held[0] == null) fail("Puppet took none of the zombies");
+            else ground[0] = held[0].getY();
+        });
+        at(t + 130, "puppet shove", () -> {
+            if (held[0] == null) return;
+            for (int snap = 0; snap < 5; snap++)
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.jayptucker.heroesevolved.network.PuppetCorrectionPayload(
+                        com.jayptucker.heroesevolved.network.PuppetCorrectionPayload.IMPULSE, snap, 0, 0, 0, 0, .6F, 0, 0, 0));
+        });
+        for (int i = 131; i < 160; i++)
+            at(t + i, "puppet watch", () -> { if (held[0] != null) top[0] = Math.max(top[0], held[0].getY()); });
+        at(t + 160, "puppet check", () -> {
+            if (held[0] == null) return;
+            double rose = top[0] - ground[0];
+            if (rose < .5) fail("a shove sent to the puppeteer's client never came back as the held zombie's steps (rose " + String.format("%.2f", rose) + ")");
+            else line("MULTIPLAYER_CHECK puppet: the client walked the held zombie, took the shove and sent the hop back (rose " + String.format("%.2f", rose) + ")");
+            com.jayptucker.heroesevolved.telepathy.PossessionService.end(p, "The check lets go.");
+        });
     }
 
     private static void stage(ServerPlayer p) {

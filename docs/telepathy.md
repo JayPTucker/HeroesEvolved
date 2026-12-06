@@ -2,7 +2,7 @@
 
 Telepathy now builds **Mind Threads** by holding Read Mind. Each target's Focus grows to 100;
 60 permits a Puppet attempt. Up to four threads last thirty seconds after reading stops.
-Puppet and illusions build Mental Strain; quiet time lets it fall. At 100, the telepath overloads
+Illusions and shared sight build Mental Strain (Puppet is paid in stamina instead); quiet time lets it fall. At 100, the telepath overloads
 and their possession ends. Existing authored witness memories remain available through Read Mind.
 
 The skill tree was reworked in November 2026 around those threads, Strain, possession and illusions,
@@ -46,12 +46,51 @@ until it breaks through and throws your head back and your arms open.
   on or off, so you can keep it without holding Shift. Cast again while aiming at a linked player to see through
   their eyes for five seconds. Cast at another target or location to share a visible mark with linked
   minds. Esc returns from shared sight. A Mind Link ends if the telepath dies or changes dimension.
-- **Puppet:** aim at a deeply read mob or player. A short windup precedes control. The telepath's
-  body stays in place; the camera moves to the target. Use normal movement, mouse, attacks,
-  inventory, item interaction, and ability keys. Esc releases control.
+- **Puppet:** aim at a deeply read mob or player (60 Focus). A short windup precedes control while
+  your view narrows toward the mind. Then your view flies along the thread into the body's eyes and you
+  walk it as smoothly as your own (see [Puppet](#puppet)). Your own body stays where it stood,
+  defenceless. Esc lets go, and your view flies home, still looking at the body you held.
 - **Nightmare:** connected players see an approaching double of the telepath; affected mobs flee.
   Private whispers and violet edges accompany the illusion. The old unavoidable damage over time
   and blindness have been removed so the false scene remains visible.
+
+## Puppet
+
+**Walking a body.** Your keys move the body on your own screen straight away, with its own weight
+and step, the way your own player moves: no waiting for the server and no stutter. The server checks
+each step and only steps in when it disagrees (a wall, a fall too far, a push), so the body never walks
+through anything. A blow or a blast that knocks the body back reaches you as a shove, not a jump. A
+mob walks at a player's pace (sprint for a third more); a bat, bee, parrot, ghast or phantom flies
+where you look (Jump rises, Shift sinks), and a fish, squid or guardian in water swims where you look.
+
+**Looking out.** In first person you look out of the body's eyes and turn its head with your mouse;
+the body itself isn't drawn round you. Press the third-person key and the view stands behind the
+body instead (or in front of it, mirrored), kept clear of walls. You aim from the body: what you
+look at is what it hits, and what Jade names at the top of the screen. Violet strings run from the
+body's limbs up to a marionette's crossbar hanging over it, and your own body, hunched over the
+strings in your hands, is drawn where you left it.
+
+**What each body is good for.** The attack key and use key do what the body does best:
+
+| Body | Attack key | Use key |
+| --- | --- | --- |
+| Creeper | **Hold** to swell (your view flashes white, faster as it fills); let go to calm it. Held long enough, it bursts (and you wake in your own body) | — |
+| Skeleton, stray, pillager, piglin with a bow or crossbow | Loose an arrow where you look (once a second) | — |
+| Witch | Throw a potion of harming (every 1.5 s) | — |
+| Snow golem | Throw a snowball | — |
+| Blaze | Spit fire | — |
+| Ghast | Fireball (every 2 s) | — |
+| Enderman | Strike | Blink up to 24 blocks to the spot you look at |
+| Any other mob | Its own melee strike (every half second) | — |
+| A player | Their own hands, hotbar, items and powers, paid from their stamina | |
+
+**The screen.** One box above the stamina bar names the body and the keys and what they do for it
+(after four seconds its last line fades, so it covers less of the body); the stamina bar beside it
+shows the drain and how many seconds it can still pay for. A mob's health ring sits at the top left.
+When three seconds of stamina are left the screen warns you.
+
+**A held player** sees their body walk without them: their view follows it smoothly and their mouse
+can't turn it. They answer the arrow prompts to break free (below).
 
 ## Fighting possession
 
@@ -66,8 +105,13 @@ to resist. The victim can still move during windup. Reaching 100 breaks the conn
 before the takeover finishes. After release, twenty seconds of resistance prevents immediate
 re-possession.
 
-Windup takes 2 seconds at tier 4 and 1.5 seconds at tier 5. Control lasts at most 5.4 or 6 seconds,
-respectively. A hit of at least one heart to the telepath interrupts the connection. Death,
+Windup takes 2 seconds at tier 4 and 1.5 seconds at tier 5. **Puppet is paid in stamina:** 16 to take
+hold, then a drain for every second you hold the body, mob or player: 6 a second at Level 10, where
+Puppet unlocks, falling evenly to 3 a second at Level 20, and your stamina doesn't recover meanwhile.
+A full bar holds a body about 20 seconds at Level 10 and nearly a minute at Level 20. There is no other
+time limit and no Mental Strain; when the bar can't pay, you wake in your own body. A held player can
+still fight free (below). A body that dies while you hold it ends control:
+"Its mind goes dark." A hit of at least one heart to the telepath interrupts the connection. Death,
 logout, a dimension change, power suppression, freezing, excessive distance, or power removal also
 ends it. Creative/spectator players and the vanilla dragon/wither cannot be possessed.
 Player possession and hostile illusions respect server PvP and team rules.
@@ -82,8 +126,8 @@ are returned through the normal menu-close behavior when possession ends.
 
 Held ability inputs are released on exit, and forward-flight input is cleared. Persistent toggles
 retain their normal native behavior. Creative permissions and account settings do not transfer.
-Mounted targets are excluded at entry. Mobs can be moved and made to
-perform their native melee attack; they do not gain a player inventory or player power loadout.
+Mounted targets are excluded at entry. Mobs walk, fly or swim and do the tricks their bodies
+are good for (see [Puppet](#puppet)); they do not gain a player inventory or player power loadout.
 
 ## Speaking through a possessed player
 
@@ -98,8 +142,9 @@ the victim's level. Command feedback reaches both players. Signed commands such 
 
 The possessed player watches their own chat box fill: a small lilac line where their chat input
 would be shows exactly what the controller is typing, live, and clears when the line is sent, the
-chat box is closed, or control ends. Mobs have no voice, so chat and commands from a telepath
-possessing a mob stay the telepath's own.
+chat box is closed, or control ends. Mobs can't type, so chat and commands from a telepath
+possessing a mob stay the telepath's own; on voice chat, though, the mob speaks with your voice
+(see [Voices](#voices)).
 
 ## Private illusions
 
@@ -164,7 +209,7 @@ Hearing.
 | | **Memory Walk** | A palm passed before the eyes. The mind's last 30 s show for you alone as footsteps that unspool backward in time, red where it was hurt, with a pale echo where the memory began, and you're told who hurt it. Aim at the ground instead to see the trails of up to four creatures that passed within 6 blocks. |
 | | Deep Read | Memory Walk reaches back a minute and leaves a 40-Focus thread. |
 | | Lost in Thought | An enemy you walk relives it: a mob wanders back along its own trail for 6 s and can't take a target; a player is slowed and their sight clouded for 4 s. |
-| **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, Strain falls twice as fast and possession builds it half as fast. |
+| **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, Strain falls twice as fast and looking through a friend's eyes builds it half as fast. |
 | | Dream Double (active) | Unchanged: a private clone, zombie, creeper, chest or shelter. The hands now weave while you choose, and you see the threads spin into the victim's head. |
 | | Waking Fright | A mind that walks into or touches your illusion (Nightmare's double too) is thrown back, slowed and Shaken: your next hit on it deals 6 more. |
 | | **Hive Link** | A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching to volunteer) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices from anywhere, see each other through walls, and see a small halo over each other's heads that swells while they speak and flares red below a third of their health. Anyone in it who holds Shift while they talk is heard only inside the linked minds. |
@@ -210,6 +255,12 @@ server works out every route each tick and the voice chat thread sends each micr
   own head while they think aloud. Crouching with nobody linked changes nothing; a friend who crouched
   to agree to a link is speaking in thought until they stand. The inner voice needs someone to reach,
   and switches itself off when the last link ends.
+- **A puppet speaks with your voice.** While you hold a body with Puppet, everyone near it hears your
+  voice **from its mouth**, and nobody hears it from your own entranced body: a zombie can taunt in
+  your voice, a creeper can count down, a possessed friend says what you say (and their own voice still
+  comes out too, protesting). Whispers carry half as far. Linked minds still hear you inside their
+  heads, and speaking in thought (Shift) stays in the link and never comes out of the body. A voice in
+  a closed voice chat group stays in its group.
 - Relayed voices use their own channel per speaker and their own volume slider, **Telepathy**, in the
   voice chat settings. Muting a player in voice chat mutes their relayed voice too.
 - **Ice can't muffle a thought.** A player frozen solid by Cryokinesis is heard muffled by everyone,
@@ -238,7 +289,11 @@ Hive Link's and Mind Network's routes, Shared Burden and Waking Fright, a one-to
 the inner voice (it reaches a linked friend standing beside you and nobody listening from afar), holding
 Shift to speak in thought (`holdingShiftWhileTalking...`: a linked friend and the telepath each, nobody
 overhearing, and a crouching stranger unaffected) and the
-distortion itself (changed, about as loud, silent after a pause). The voice routes are tested
+distortion itself (changed, about as loud, silent after a pause), and (`PuppetGameTests`, December 2026)
+Puppet: a mob held longer than a player and each body's trick, the client's steps taken but never through
+a wall, a push on a held body reaching its controller, a creeper swelling only while the key is held, a
+skeleton's arrow, an enderman's blink, the puppeteer's voice coming from the body's mouth to the players
+near it, and a held player told where their body is each tick. The voice routes are tested
 without the voice chat itself (`MindVoiceRoutes` has no voice chat imports); relaying real audio between
 two live clients has not been playtested. `tools/telepathy-kit-preview.init.gradle` photographs every
 pose and TelepathyArt piece into `build/telepathy-kit-preview/screenshots/`. `tools/telepathy-preview.init.gradle`

@@ -216,7 +216,7 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 | 1 | `telepathy_read_mind` | 1 | 8 + 2/s | 0.75s | 7 / 0.7s, Level 1 | held read; builds Focus; 2 a second while held (up to 6 s) |
 | 2 | `telepathy_suggestion` | 3 | 21 | 9.5s | 25 / 12s, Level 3 | a 5 s command on one mind |
 | 3 | `telepathy_mind_link` | 6 | 18 | 5.5s | 27 / 0.6s, Level 6 | links willing minds (no damage) |
-| 4 | `telepathy_puppet` | 10 | 40 | 30s | 50 / 51.75s, Level 10 | about 10 s in control of a body |
+| 4 | `telepathy_puppet` | 10 | 16 + 6/s | 12s | 50 / 51.75s, Level 10 | a short windup, then held for as long as it is paid for: 6 a second at Level 10, falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain) |
 | 5 | `telepathy_nightmare` | 15 | 63 | 47s | 72 / 63s, Level 15 | 5 s of fear on everyone linked |
 
 ### Superspeed

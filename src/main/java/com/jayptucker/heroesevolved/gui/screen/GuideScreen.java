@@ -66,7 +66,7 @@ public final class GuideScreen extends HeroScreen {
         int px = x + side + 8, pw = contentRight() - px;
         panel(g, px, top, pw, bottom - top);
         Component heading = Component.translatable("guide.heroesevolved." + TOPICS[topic] + ".title");
-        fitted(g, heading.getString(), px + 8, top + 7, pw - 16, GOLD, true);
+        fitted(g, heading.getString(), px + 8, top + 7, pw - 16, theme.accent(), true);
         int areaTop = top + 23, areaBottom = bottom - 15;
         List<FormattedCharSequence> lines = lines(pw - 20);
         int visible = Math.max(1, (areaBottom - areaTop) / 11);
@@ -74,20 +74,20 @@ public final class GuideScreen extends HeroScreen {
         scroll = Mth.clamp(scroll, 0, maximumScroll);
         g.enableScissor(px, areaTop, px + pw, areaBottom);
         for (int i = scroll; i < Math.min(lines.size(), scroll + visible); i++)
-            g.drawString(font, lines.get(i), px + 8, areaTop + (i - scroll) * 11, TEXT, false);
+            g.drawString(font, lines.get(i), px + 8, areaTop + (i - scroll) * 11, theme.text(), false);
         g.disableScissor();
         if (maximumScroll > 0) {
             int track = areaBottom - areaTop, thumb = Math.max(8, track * visible / lines.size());
             int y = areaTop + (track - thumb) * scroll / maximumScroll;
             g.fill(px + pw - 4, areaTop, px + pw - 2, areaBottom, 0x33FFFFFF);
-            g.fill(px + pw - 4, y, px + pw - 2, y + thumb, GOLD);
+            g.fill(px + pw - 4, y, px + pw - 2, y + thumb, theme.accent());
             button(g, px + pw - 39, bottom - 14, 17, 12, Component.literal("↑"), scroll > 0, false, mx, my,
                     () -> scroll = Math.max(0, scroll - visible));
             button(g, px + pw - 20, bottom - 14, 17, 12, Component.literal("↓"), scroll < maximumScroll, false, mx, my,
                     () -> scroll = Math.min(maximumScroll, scroll + visible));
         }
         g.drawString(font, Component.translatable("guide.heroesevolved.read_more", scroll + 1, Math.min(lines.size(), scroll + visible), lines.size()),
-                px + 8, bottom - 11, MUTED, false);
+                px + 8, bottom - 11, theme.muted(), false);
     }
 
     private List<FormattedCharSequence> lines(int room) {

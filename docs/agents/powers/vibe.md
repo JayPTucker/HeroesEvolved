@@ -163,7 +163,8 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
 - **Ghosts of real creatures, not stick figures.** Read the Vibe's echoes (`client/effects/VibeEchoes`) draw each body
   with its own model: the `VIBE_ECHO` piece carries the entity type's registry id in its seed (and the living entity's
   id, for a player's skin), the client makes a stand-in per type (`type.create`, or a `RemotePlayer`), poses it and
-  renders the model alone (no layers) with `entityTranslucent` plus an `eyes` glow, through
+  renders the model alone (no layers) with `entityTranslucent` plus an `eyes` glow, then the live creature's gear
+  (`Likeness`, restoring the shared model's arm poses after), through
   `SetPieceClient.running(piece)`. Don't mark things with `PrivateGlow` outlines in Vibe: a white silhouette seen
   through bodies reads as a stick figure; a `VIBE_HIT` ripple bound to the body says the same.
 - **A held beam that pays as it goes.** The held Vibe Blast (`VibeService.stream`) starts a `StaminaDrain` with the

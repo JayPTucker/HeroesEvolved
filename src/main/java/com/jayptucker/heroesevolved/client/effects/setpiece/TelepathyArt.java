@@ -702,10 +702,12 @@ final class TelepathyArt {
             c.box(cross.add(0, sway * .1, 0), .62F, .05F, .05F, yaw, 0, sway * .3F, wood, 1);
             c.box(cross, .05F, .05F, .45F, yaw, sway * .2F, 0, wood, 1);
         }
+        // Seen from inside the puppet's own head (Puppet's view), the cross hangs overhead; nothing is drawn at the lens.
+        boolean inside = com.jayptucker.heroesevolved.client.effects.PuppetCamera.inside(puppet);
         if (c.glow()) {
             for (Vec3 tip : new Vec3[] {aL, aR, bF, bB}) c.glow(tip, .1F, LILAC, f * .9F);
             c.glow(cross, .28F, LILAC, f * .5F);
-            c.glow(puppet.getPosition(c.partial).add(0, h * .88, 0), .35F, LILAC, f * .25F);
+            if (!inside) c.glow(puppet.getPosition(c.partial).add(0, h * .88, 0), .35F, LILAC, f * .25F);
         }
         // The strings, tugging as the puppet moves.
         Vec3 head = feet.add(0, h * .95, 0);
@@ -714,7 +716,7 @@ final class TelepathyArt {
         Vec3 kneeR = feet.add(side.scale(h * .08)).add(fwd.scale(.08)).add(0, h * .25, 0);
         Vec3 kneeL = feet.add(side.scale(-h * .08)).add(fwd.scale(.08)).add(0, h * .25, 0);
         Vec3 slack = new Vec3(0, -.05, 0);
-        thread(c, bF, head, slack, in, .016F, LILAC, f * .9F, clock, 0);
+        if (!inside) thread(c, bF, head, slack, in, .016F, LILAC, f * .9F, clock, 0);
         thread(c, aR, handR, slack, in, .016F, LILAC, f * .9F, clock + 1, 0);
         thread(c, aL, handL, slack, in, .016F, LILAC, f * .9F, clock + 2, 0);
         thread(c, bB, kneeR, slack, in, .014F, LILAC, f * .75F, clock + 3, 0);
@@ -748,7 +750,9 @@ final class TelepathyArt {
 
     private static boolean firstPerson(Entity e) {
         Minecraft mc = Minecraft.getInstance();
-        return e == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON;
+        // Looking out of another body (Puppet), your own hands are out there with your body, not at the lens.
+        return e == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON
+                && !com.jayptucker.heroesevolved.client.effects.PuppetCamera.active();
     }
 
     /** The hand the player sees: the body anchor in third person, a camera-space point in first. */

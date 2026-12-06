@@ -37,8 +37,10 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   then across, so it already accepts the climb. Measure it with `tools/speed-stairs-preview.init.gradle`, which logs
   every tick on both sides at four paces; `SpeedKitGameTests.aRunnerClimbsStairsAtTheirRunningPace` checks it.
 
-- **Afterimages are the speedster's signature.** `SpeedAfterimages` snapshots the real skin and limb pose and leaves it
-  fading for 18 ticks. Use `along(from, to, n)` for a burst, `ring(center, r, n, phase)` for a lap, and
+- **Afterimages are the speedster's signature.** `SpeedAfterimages` snapshots the real skin, limb pose and gear
+  (`Likeness.gear`: armour, held items, conjured armour) and leaves it fading for 18 ticks; `Likeness.draw` puts the
+  gear on the ghost in the same tint, before its skin, so the gear's depth hides the skin it covers. Until 5 December 2026 ghosts were skin only, and a speedster in the velocity suit
+  left afterimages of a bare body: the user's rule is that every copy of a player wears and holds what they did. Use `along(from, to, n)` for a burst, `ring(center, r, n, phase)` for a lap, and
   `at(near, position, yaw)` for one placed anywhere (the Mirage's crowd, a dodge's leftover stance). The runner must
   be within three blocks of `near`/`to`.
 - **Quick strokes, not set pieces.** Speed's effects are `AbilityEffects` kinds drawn with `LightningRenderer`:

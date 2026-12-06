@@ -67,6 +67,7 @@ public final class TemporalEchoService {
                     data.yaw(),
                     data.playerName() + " (Past Echo)"
             );
+            dress(echo, data);
             ECHO_RECIPIENTS.put(echo.getUUID(), data.playerId());
             ECHO_PLAYBACKS.put(echo.getUUID(), new EchoPlayback(
                     echo, data, snapshot, level.getGameTime()
@@ -260,6 +261,26 @@ public final class TemporalEchoService {
         echo.setGlowingTag(true);
         level.addFreshEntity(echo);
         return echo;
+    }
+
+    /**
+     * Shows the echo in what the player wore and held when the snapshot was made (armour slots 36 to 39 of the
+     * recorded inventory, feet first; the off hand at 40; the hotbar slot that was in hand). Drawn only: see
+     * {@code TemporalEchoEntity.dress}.
+     */
+    private static void dress(TemporalEchoEntity echo, TemporalEchoData data) {
+        for (TemporalEchoInventoryEntry entry : data.inventory()) {
+            int slot = entry.slot();
+            net.minecraft.world.entity.EquipmentSlot worn = switch (slot) {
+                case 36 -> net.minecraft.world.entity.EquipmentSlot.FEET;
+                case 37 -> net.minecraft.world.entity.EquipmentSlot.LEGS;
+                case 38 -> net.minecraft.world.entity.EquipmentSlot.CHEST;
+                case 39 -> net.minecraft.world.entity.EquipmentSlot.HEAD;
+                case 40 -> net.minecraft.world.entity.EquipmentSlot.OFFHAND;
+                default -> slot == data.selected() ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : null;
+            };
+            if (worn != null) echo.dress(worn, entry.stack());
+        }
     }
 
     private static void emitFlicker(TemporalEchoEntity echo) {

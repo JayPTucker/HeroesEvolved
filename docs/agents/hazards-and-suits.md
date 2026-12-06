@@ -52,17 +52,44 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   the skin is whole it hides the layer by depth; where it is clear the layer shows.
 - **A dyeable armor with an undyed overlay.** `ArmorMaterial.Layer(id, "", true)` plus `Layer(id, "_overlay", false)`,
   a default `DYED_COLOR` component on the items, the `minecraft:dyeable` item tag, and an item color handler on layer 0.
-  The velocity suit's red is the dye; its white trim is the overlay, so a recoloured suit keeps its white, and the V cut
-  through the chest plate's overlay shows the dye.
+  The velocity suit's red is the dye; its white ceramic plates and charcoal under-suit are the overlay, so a recoloured
+  suit keeps both, and the V cut through the chest plate's overlay shows the dye. The overlay must be clear wherever
+  the dye should show, on every face, or that face never takes the dye.
 - **3D armor: read `.claude/skills/minecraft-armor/SKILL.md`** before making anything worn. Details (fins, plates,
   belts, bands, tanks, soles) are extra boxes added as children of the body parts in the suit's own model, textured from
   the armor texture's freed hat area.
-- **Armor worn skin-tight.** Vanilla armor inflates its boxes by a whole pixel (half for leggings), far too bulky for a
-  suit. `client/SuitModels` registers two layer definitions built from `HumanoidArmorModel.createBodyLayer` at a small
-  `CubeDeformation` (head replaced with its own), bakes them lazily, and returns them from an `IClientItemExtensions`
-  (`RegisterClientExtensionsEvent`); NeoForge copies the poses over. Keep each layer just past the player's own outer
-  skin layer (hat 0.5, jacket, sleeves and pants 0.25), or skin pixels poke through, and the outer pieces just past the
-  leggings.
+- **Armor worn close.** Vanilla armor inflates its boxes by a whole pixel (half for leggings), far too bulky for a
+  suit. `client/SuitModels` registers an outer and an inner layer definition per suit, each built from
+  `HumanoidArmorModel.createBodyLayer` with every part replaced at its own `CubeDeformation` (`mesh(head, body, arms,
+  legs)`), bakes them lazily, and returns them from an `IClientItemExtensions` (`RegisterClientExtensionsEvent`);
+  NeoForge copies the poses over. Keep each layer just past the player's own outer skin layer (hat 0.5, jacket, sleeves
+  and pants 0.25), or skin pixels poke through, and the outer pieces just past the leggings. A skin-tight suit sits at
+  0.36 to 0.55; hazmat cloth hangs looser (0.5 to 0.7). A band that wraps a part takes a three-axis deformation
+  (`new CubeDeformation(x, y, z)`) so it is thick round the limb but not tall.
+- **The suits' redesign (5 December 2026)** followed Rime and Bedrock Mail's lessons (conjuring.md, "Armour reads as
+  armour through plates, contrast and silhouette"): 128x64 textures with vanilla's layout in the corner, painted box by
+  box, separate pieces with a lit top and a shadowed foot over a dark under-layer, details that break the outline (the
+  hood's cartridges and tank, the cowl's fins), one emblem each. What the rounds of photographs taught:
+  - **The generator repeats every box, and checks it.** `RAD_OUTER`, `RAD_INNER`, `VEL_OUTER` and `VEL_INNER` in
+    `generate-suit-textures.py` list each box of `SuitModels` by name, offset and size; `check_layout` reads the Java
+    (a balanced-bracket scan, since arguments like `armX(side)` hold brackets) and stops if a box is missing, sized
+    differently or overlaps another's texture. Change both together.
+  - **A flat emblem a few pixels wide reads as a face.** Every 7-pixel trefoil, drawn or computed, looked like a creeper
+    or a smiling bear: three dark blobs round a dot are eyes and a mouth. The trefoil is built in 3D instead: three
+    black blades, each a narrow inner box and a wide outer box (a wedge), turned to 30, 150 and 270 degrees about the
+    label's centre, with a z deformation of -0.35 so they stand barely off it. The 16x16 coat icon shows hazard
+    stripes (two-pixel diagonal bands), not a trefoil, for the same reason; the velocity suit icon's V first showed as
+    two dots over a bar, a smile, until the plate was widened so the V's arms run unbroken through white. Check icons
+    scaled up beside each other (a contact sheet), not only in the inventory.
+  - **Side faces are darkened by the entity light,** so a white detail on a side (the cowl's fins, a stripe) must be
+    painted brighter than the same white on the front, or it reads grey.
+  - **Fins that rise past the crown read as horns from behind.** The velocity fins sit low at the temples, rise little
+    and flare outward.
+  - **Bulk and clutter:** shoulder caps and forearm guards first drawn at 0.9 read as pauldrons; 0.62 and 0.58 read as
+    suit plates. Two vents read as a wall socket; three slits read as a grille.
+  - **Photograph close.** `SuitPreview`'s close-ups (front, back, side, head, low quarter for each suit; four dyes;
+    pieces alone and mixed) are what showed every problem above. `-PsuitsOnly` on the preview stops after them for quick
+    rounds.
 - **A bench without a block entity.** The Suit Fabricator is a stonecutter-style menu over a `SimpleContainer`
   (`hazard/SuitFabricatorMenu`): patterns are picked with `clickMenuButton`, materials are matched in any order
   (`SuitPatterns`, ingredients by tag so `c:ingots/lead` from other mods works), and the screen is drawn with fills, so
@@ -95,8 +122,8 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
 - **A safe point outside a village.** `VillagerMeltdown.safePoint` reads the village's POIs (`PoiTypeTags.VILLAGE`) for
   its extent, then searches rings outward from just past it for open natural ground clear of every building and of the
   blast. Use it for any "meet here" marker that must not land on a roof.
-- **Textures:** `py -3 tools/generate-suit-textures.py` draws lead, the bench, the materials, both suits (worn and
-  icons) and the ember body.
+- **Textures:** `py -3 tools/generate-suit-textures.py` draws lead, the bench, the materials, both suits (worn at
+  128x64, and their 16x16 icons from character masks shaded by the outline) and the ember body.
 
 - **Overexertion is a bound face effect, not a spray of blood.** `OverexertionArt` follows the living eye and view
   direction in the SOFT pass, with a small nose streak, sparse drops and eased ends; it hides in the owner's first

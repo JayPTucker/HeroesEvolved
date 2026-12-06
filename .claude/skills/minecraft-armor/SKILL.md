@@ -9,12 +9,16 @@ Vanilla armor is a set of boxes one pixel bigger than the body, painted. That is
 armor and wrong for almost everything a hero wears. A suit should hug the body, and its details
 (a chest plate, fins, a belt, cuffs, a tank) should stand off it in real 3D. This skill does both
 with plain NeoForge: a custom `HumanoidArmorModel` per look, extra boxes as children of the body
-parts, and a texture drawn by a script. The reference implementation is `client/SuitModels`
-(the radiation and velocity suits) with `tools/generate-suit-textures.py`; read both first.
+parts, and a texture drawn by a script. The reference implementations, both rebuilt on 5 December 2026 to the rules
+below, are `client/SuitModels` (the radiation and velocity suits) with `tools/generate-suit-textures.py`, and
+`client/conjure/ConjuredArmorLayer` (Rime and Bedrock Mail, armour drawn over the player by a layer) with
+`tools/generate-conjured-armor-textures.py`; read the pair closest to your task first.
 
-Related notes: how the suits protect (`Suits`, one question for every hazard), the Suit Fabricator, dyeable layers and
-the burnt-skin repaint are in [docs/agents/hazards-and-suits.md](../../../docs/agents/hazards-and-suits.md); preview
-rules are in [docs/agents/previews.md](../../../docs/agents/previews.md). What the player sees of the suits:
+Related notes: how the suits protect (`Suits`, one question for every hazard), the Suit Fabricator, dyeable layers,
+the burnt-skin repaint and what each round of the suits' photographs taught are in
+[docs/agents/hazards-and-suits.md](../../../docs/agents/hazards-and-suits.md); the conjured armours' lessons are in
+[docs/agents/conjuring.md](../../../docs/agents/conjuring.md), "Reusable patterns"; preview rules are in
+[docs/agents/previews.md](../../../docs/agents/previews.md). What the player sees of the suits:
 [docs/protective-suits.md](../../../docs/protective-suits.md).
 
 ## Is it armor at all?
@@ -32,14 +36,25 @@ rules are in [docs/agents/previews.md](../../../docs/agents/previews.md). What t
 
 ## 1. Design before code
 
-Write down, for each piece (head, chest, legs, feet):
+**Armour reads through plates, contrast and silhouette, not noise.** One noisy texture on vanilla's boxes reads as a
+coloured skin, however detailed. Every good reference shares four things; plan each one before any code:
 
-- **What is skin-tight** (painted on the thin base boxes) and **what stands off** (extra boxes).
-  Pick three to six 3D details for the whole set; more reads as clutter at Minecraft's scale.
+1. **Separate pieces.** Plates, panels, straps and cuffs, each with a lit top edge and a shadowed foot, so the eye sees
+   where one ends and the next begins.
+2. **A dark layer between them** (mail, an under-suit, rubber), showing at the sides, joints and seams. It is what makes
+   the pieces read as pieces.
+3. **A silhouette that breaks the body's outline** from the front and from behind (the third-person camera sees the
+   back most): fins, cartridges, a tank, pauldrons, a crest. A plain box outline is a skin.
+4. **One emblem**, raised or cut through a plate. Two compete; none leaves the chest empty.
+
+Then write down, for each piece (head, chest, legs, feet):
+
+- **What is close-fitting** (painted on the thin base boxes) and **what stands off** (extra boxes).
+  Pick four to eight 3D details for the whole set; more reads as clutter at Minecraft's scale.
   Good ones: a raised emblem plate, fins or ear pieces, a belt, wrist or forearm bands, boot
-  cuffs or thick soles, a respirator, a back tank, shoulder plates.
-- **Colours**: one base colour and one trim colour reads best. If the base should be dyeable,
-  the trim goes in an undyed overlay (see 4).
+  cuffs, toe caps or thick soles, a respirator, a back tank, shoulder caps.
+- **Colours**: a base, a trim and the dark under-layer. Keep any glow to a few thin seams. If the base should be
+  dyeable, the trim and the under-layer go in an undyed overlay (see 4).
 - **Originality**: take inspiration, never copy a real character's emblem or exact costume.
   Change the emblem's shape, the trim colour and the arrangement of details. Say what you
   changed and why when you show the result.
@@ -49,20 +64,24 @@ Write down, for each piece (head, chest, legs, feet):
 Inflate each box (`CubeDeformation`, in model pixels) only just past the player's own outer skin
 layer, so no skin pixel pokes through, and keep outer pieces over the leggings:
 
-| Layer | Vanilla | Use | Must clear |
-| --- | --- | --- | --- |
-| head (helmet) | 1.0 | 0.55 | the hat layer, 0.5 |
-| body, arms, boots (outer) | 1.0 | 0.42 | the jacket and sleeves, 0.25, and the leggings |
-| leggings (inner) | 0.5 | 0.38 | the pants, 0.25 (legs are shrunk 0.1 by vanilla) |
+| Layer | Vanilla | Skin-tight (velocity) | Hanging cloth (radiation) | Must clear |
+| --- | --- | --- | --- | --- |
+| head (helmet) | 1.0 | 0.55 | 0.7 | the hat layer, 0.5 |
+| body (outer) | 1.0 | 0.42 | 0.62 | the jacket, 0.25, and the leggings |
+| arms (outer) | 1.0 | 0.42 | 0.55 | the sleeves, 0.25 |
+| boots (outer legs) | 1.0 | 0.36 | 0.5 | the pants, 0.25, and the leggings |
+| leggings (inner body, legs) | 0.5 | 0.38, 0.3 | 0.4, 0.35 | the pants, 0.25 (legs are shrunk 0.1 by vanilla) |
 
-Build from vanilla's mesh so the pivots and UVs stay standard:
+Build from vanilla's mesh so the pivots stay standard, replacing each part at its own deformation
+(`SuitModels.mesh(head, body, arms, legs)` does this, legs and the left arm mirrored):
 
 ```java
-MeshDefinition mesh = HumanoidArmorModel.createBodyLayer(new CubeDeformation(0.42F));
+MeshDefinition mesh = HumanoidArmorModel.createBodyLayer(new CubeDeformation(body));
 PartDefinition root = mesh.getRoot();
 root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
-        .addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(0.55F)), PartPose.ZERO);
+        .addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(head)), PartPose.ZERO);
 root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO); // frees the hat's texture area
+// ... body, right_arm, left_arm, right_leg, left_leg the same way, at their own deformations
 ```
 
 ## 3. 3D details
@@ -81,30 +100,56 @@ root.getChild("right_arm").addOrReplaceChild("band", CubeListBuilder.create().te
 Part frames (pixels, y down): head box `(-4,-8,-4)` 8x8x8 from the neck; body `(-4,0,-2)` 8x12x4
 from the neck; right arm `(-3,-2,-2)` 4x12x4 from the shoulder (left arm `(-1,-2,-2)`, mirrored);
 legs `(-2,0,-2)` 4x12x4 from the hip. A detail that wraps a part is the part's box with a little
-more deformation (a band at 0.5 over a body at 0.42); one that stands out is a box placed just
-outside the surface (the chest plate's front is at z -2.95, the body's at -2.42). Mirror left-side
-details with `.mirror()` so they share texture. Keep details thin: one pixel stands out clearly.
+more deformation (a band at 0.5 over a body at 0.42); give it a three-axis deformation
+(`new CubeDeformation(x, y, z)`) so it is thick round the limb but not tall (a belt at `(.85, .3, .85)`). One that
+stands out is a box placed just outside the surface (the chest plate's front is at z -2.95, the body's at -2.42).
+Mirror left-side details with `.mirror()` so they share texture. Keep details thin: one pixel stands out clearly.
+
+Turned details use `PartPose.offsetAndRotation`. In a part's frame a positive `yRot` turns a box that points to -z
+(forward) toward -x, and a positive `xRot` tips a forward box down (or a box behind, +z, up at its far end). Swept
+fins, angled cartridges and a trefoil's blades are all thin boxes turned this way.
+
+**Rules the suits' photographs taught** (each was a failure first; the stories are in hazards-and-suits.md):
+
+- **A flat emblem a few pixels wide reads as a face.** Three dark blobs round a dot are eyes and a mouth: every
+  7-pixel trefoil read as a creeper. Build a small emblem in 3D (the radiation coat's trefoil is three wedge blades,
+  each a narrow inner box and a wide outer one, turned to its true angles, with a z deformation of -0.35 so it stands
+  barely off the label), or pick a mark that has no face in it (stripes, a V).
+- **Fins that rise past the crown read as horns** from behind. Keep head fins low, swept and flared outward.
+- **Bulk reads as plate armour.** Shoulder caps and guards past about 0.6 look like pauldrons on a suit.
+- **Two small openings read as a socket.** Use three or more slits for a vent or grille.
 
 ## 4. Textures
 
-The armor texture is 64x32 in the vanilla layout (head 0,0; body 16,16; arm 40,16; leg 0,16).
-Details take their texture from the **hat area, x 32-64, y 0-16**, freed in step 2, plus x 56-64,
-y 16-32. A box at `texOffs(u, v)` sized w x h x d uses a (2d+2w) x (d+h) block:
-top `(u+d, v)` w x d, bottom `(u+d+w, v)` w x d, right `(u, v+d)` d x h, front `(u+d, v+d)` w x h,
-left `(u+d+w, v+d)` d x h, back `(u+2d+w, v+d)` w x h. Lay the blocks out on paper first and
-check that none overlap.
+Use a **128x64 texture** (`LayerDefinition.create(mesh, 128, 64)`) with vanilla's 64x32 layout in its top-left corner
+(head 0,0; body 16,16; arm 40,16; leg 0,16). Vanilla's size has no room for real details. Details take the hat area
+(x 32-64, y 0-16, freed in step 2) and everything right of x 64. A box at `texOffs(u, v)` sized w x h x d uses a
+(2d+2w) x (d+h) block: top `(u+d, v)` w x d, bottom `(u+d+w, v)` w x d, right `(u, v+d)` d x h, front `(u+d, v+d)`
+w x h, left `(u+d+w, v+d)` d x h, back `(u+2d+w, v+d)` w x h. The "right" face is the -x side; its last column
+touches the front. The "left" face's first column touches the front; the top face's last row touches the front.
 
-Draw every texture with a Python script (standard library only, deterministic, like
-`tools/generate-suit-textures.py`: `faces()`, `paint()`, `box()` and `extra()` do the layout). Run it with
+**Paint box by box.** The generator lists every box of the model by name, offset and size (`RAD_OUTER`, `VEL_OUTER`
+and the rest in `tools/generate-suit-textures.py`; `RIME_BOXES` and `BEDROCK_BOXES` in the conjured one) and paints
+each face with the tone of its direction (`TONE`: tops brightest, undersides darkest), so every piece is lit as one
+solid thing. `check_layout` reads the Java and stops the generator if a box is missing, sized differently or overlaps
+another's texture. Keep that check in any new generator, and change the Java and the list together. Entity lighting
+darkens side faces further: paint a white detail on a side brighter than the same white on the front, or it reads grey.
+
+Draw every texture with a Python script (standard library only, deterministic). Run it with
 `py -3 tools/generate-suit-textures.py` on Windows (`python3` elsewhere); it writes the worn layers to
 `assets/heroesevolved/textures/models/armor/<name>_layer_1.png` (head, chest, boots), `_layer_2.png` (leggings) and
 their `_overlay` versions, and the item icons beside the other item textures. Never edit those PNGs by hand.
 For a dyeable set, register two `ArmorMaterial.Layer`s (`""` dyeable, `"_overlay"` not), give the
 items a default `DataComponents.DYED_COLOR`, tag them `minecraft:dyeable`, register an item color
-handler for layer 0, and paint the base in light grey with the trim in the overlay. A cut-out in
-the overlay (an emblem's shape) shows the dye through it.
+handler for layer 0, and paint the base in light grey with the trim and under-layer in the overlay. The overlay must be
+clear wherever the dye should show; a cut-out in it (an emblem's shape) shows the dye through it.
 
-Item icons: a base and an overlay too, 16x16, from character masks (see `sprite()` and `trim()`).
+Boots worn alone must stop at the shin, and leggings at the belt: boots and leggings use separate layers (or, for a
+layer-drawn armour, their own copies of the leg and body boxes; conjuring.md, "Boots and leggings").
+
+Item icons: 16x16 character masks, one colour per character, shaded by the outline (lit where the pixel above or left
+is clear, dark below or right); a dyeable set splits one mask into a base and an overlay (`icon()` and `suit_icons()`).
+Show the worn piece's own details, and check the icon at its real size: a small emblem there reads as a face too.
 
 ## 5. Wiring
 
@@ -126,12 +171,19 @@ Item icons: a base and an overlay too, 16x16, from character masks (see `sprite(
 
 ## 6. Photograph it
 
-Never judge armor from its texture alone. Stage it on the player and on armor stands (one dyed a
-different colour), front, back and close, with `uitest/SuitPreview`
-(`./gradlew runClient --init-script tools/suit-preview.init.gradle`, shots in
-`build/suit-preview/screenshots/`), and look at every shot. Check: no skin pokes through, details
-sit on the body (not floating, not sunk), mirrored details match, dyed and undyed both read, and
-the trim isn't bulkier than the reference. Hide chat in previews
-(`options.chatVisibility().set(ChatVisiblity.HIDDEN)`). The preview's flag is `heroes.preview.suits`; a finished run
-prints `PREVIEW_DONE` (on Windows Gradle may still call it failed, and the shots are fine). Show the user the shots,
+Never judge armor from its texture alone. Photograph it up close with `uitest/SuitPreview`
+(`./gradlew runClient --init-script tools/suit-preview.init.gradle`, shots in `build/suit-preview/screenshots/`); add
+`-PsuitsOnly` for quick rounds, which stops after the suits. Its close-up set (`closeUps`, shots `03a` to `03m`) is the
+one to copy for a new set:
+
+- each suit from the front, back and side, at the head, and from a low quarter (the camera fixed with
+  `TempestCamera.fix`, the player alone);
+- a dyeable set in four dyes, on the player and on armor stands;
+- each piece worn alone and mixed with vanilla armor, front and back (boots over iron leggings must stop at the shin).
+
+Look at every shot and check: no skin pokes through; details sit on the body (not floating, not sunk); mirrored
+details match; dyed and undyed both read; nothing is bulkier than the reference; the silhouette breaks the outline from
+behind; and no emblem, vent or pair of lenses reads as a face or a socket. Expect several rounds. Hide chat in previews
+(`options.chatVisibility().set(ChatVisiblity.HIDDEN)`). The preview's flag is `heroes.preview.suits`; it passes or
+fails honestly through `tools/preview-result.gradle` ("PREVIEW PASSED"). Show the user the shots beside a before shot,
 and say what was changed from any reference picture they gave and why.

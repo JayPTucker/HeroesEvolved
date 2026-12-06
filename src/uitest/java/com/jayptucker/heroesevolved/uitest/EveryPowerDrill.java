@@ -51,6 +51,10 @@ final class EveryPowerDrill {
             Ability ability = AbilityRegistry.ABILITIES.get(power);
             plan.at(t, "grant " + power, () -> {
                 p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+                // Space-Time's awakening is the walkable Odessa scene, remembered on its own flag: without it, granting the
+                // power sent the player into the scene, every later power was refused and the dialogue's speaker was left
+                // 128 blocks behind.
+                p.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
                 // The command takes the power's path as one word; a namespaced id fails to parse.
                 command(p, "heroesevolved power replace " + name + " " + power.getPath());
                 command(p, "heroesevolved power level " + name + " 20");

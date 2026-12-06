@@ -19,7 +19,7 @@ import java.util.List;
 
 /** The current signal objective, optional discoveries, and the player's story milestones. */
 public final class JournalScreen extends HeroScreen {
-    private static final int LEAD = 0xFF60C8D0, HEADING = 0xFFE0B040, BAD = 0xFFE06060;
+    private static final int LEAD = 0xFF60C8D0, BAD = 0xFFE06060;
 
     private enum Chapter {
         SIGNAL("The Last Signal"), RECORDS("Records"), DREAMS("Dreams"), WAY_BACK("The way back"), WATCHMAKER("The watchmaker");
@@ -65,20 +65,20 @@ public final class JournalScreen extends HeroScreen {
             Chapter c = Chapter.values()[i];
             int y = top + i * 22;
             boolean active = c == chapter, over = mouseX >= x && mouseX < x + sideW && mouseY >= y && mouseY < y + 20;
-            g.fill(x, y, x + sideW, y + 20, active ? 0x996A4A14 : over ? 0x66403020 : 0x44000000);
-            if (active) g.fill(x, y, x + 2, y + 20, GOLD);
-            g.drawString(font, font.plainSubstrByWidth(c.title, sideW - 10), x + 7, y + 3, active ? GOLD : TEXT, false);
+            g.fill(x, y, x + sideW, y + 20, active ? theme.rowActive() : over ? theme.rowHover() : 0x44000000);
+            if (active) g.fill(x, y, x + 2, y + 20, theme.accent());
+            g.drawString(font, font.plainSubstrByWidth(c.title, sideW - 10), x + 7, y + 3, active ? theme.accent() : theme.text(), false);
             String progress = progress(c, journal);
-            if (!progress.isEmpty()) g.drawString(font, font.plainSubstrByWidth(progress, sideW - 10), x + 7, y + 11, MUTED, false);
+            if (!progress.isEmpty()) g.drawString(font, font.plainSubstrByWidth(progress, sideW - 10), x + 7, y + 11, theme.muted(), false);
             hits.add(new Hit(x, y, sideW, 20, () -> { chapter = c; last = c; scroll = 0; }, null));
         }
         int px = x + sideW + 8, pw = contentRight() - px;
         panel(g, px, top, pw, bottom - top);
         if (journal == null) {
-            g.drawString(font, "Gathering your memories...", px + 8, top + 8, MUTED, false);
+            g.drawString(font, "Gathering your memories...", px + 8, top + 8, theme.muted(), false);
             return;
         }
-        g.drawString(font, Component.literal(chapter.title.toUpperCase()).withStyle(ChatFormatting.BOLD), px + 8, top + 6, HEADING, false);
+        g.drawString(font, Component.literal(chapter.title.toUpperCase()).withStyle(ChatFormatting.BOLD), px + 8, top + 6, theme.accent(), false);
         List<Line> lines = lines(journal, pw - 16);
         int areaTop = top + 18, visible = Math.max(0, (bottom - areaTop - 4) / 10);
         scroll = Mth.clamp(scroll, 0, Math.max(0, lines.size() - visible));
@@ -92,7 +92,7 @@ public final class JournalScreen extends HeroScreen {
             int barH = bottom - areaTop - 4, thumb = Math.max(10, barH * visible / lines.size());
             int y = areaTop + (barH - thumb) * scroll / Math.max(1, lines.size() - visible);
             g.fill(px + pw - 3, areaTop, px + pw - 1, areaTop + barH, 0x33FFFFFF);
-            g.fill(px + pw - 3, y, px + pw - 1, y + thumb, GOLD);
+            g.fill(px + pw - 3, y, px + pw - 1, y + thumb, theme.accent());
         }
     }
 
@@ -128,36 +128,36 @@ public final class JournalScreen extends HeroScreen {
                 add(out, Component.literal(j.lead()), LEAD, wrap, 0);
                 if (j.signalLocation() != null && j.signalPhase() != Phase.COMPLETE) {
                     gap(out);
-                    add(out, Component.literal("Relay ruins  ·  X " + j.signalLocation().getX() + "  Z " + j.signalLocation().getZ()), TEXT, wrap, 0);
+                    add(out, Component.literal("Relay ruins  ·  X " + j.signalLocation().getX() + "  Z " + j.signalLocation().getZ()), theme.text(), wrap, 0);
                 }
                 if (j.signalPhase() == Phase.RESCUE || j.signalPhase() == Phase.COMPLETE) {
                     gap(out);
-                    add(out, Component.literal(j.signalRescued() + " of 2 sleepers safe"), TEXT, wrap, 0);
+                    add(out, Component.literal(j.signalRescued() + " of 2 sleepers safe"), theme.text(), wrap, 0);
                 }
             }
             case RECORDS -> {
-                if (j.records().isEmpty()) add(out, Component.literal("Nothing found yet."), MUTED, wrap, 0);
-                for (String record : j.records()) add(out, Component.literal("• " + record), TEXT, wrap, 4);
+                if (j.records().isEmpty()) add(out, Component.literal("Nothing found yet."), theme.muted(), wrap, 0);
+                for (String record : j.records()) add(out, Component.literal("• " + record), theme.text(), wrap, 4);
                 int unfound = j.recordTotal() - j.records().size();
                 if (unfound > 0) {
                     gap(out);
                     add(out, Component.literal(unfound + (unfound == 1 ? " record is" : " records are")
-                            + " still to find in the bunker and ruins."), MUTED, wrap, 0);
+                            + " still to find in the bunker and ruins."), theme.muted(), wrap, 0);
                 }
             }
             case DREAMS -> {
-                if (j.memories().isEmpty()) add(out, Component.literal("Villagers dream of a city none of them has seen. A telepath could hear them."), MUTED, wrap, 0);
+                if (j.memories().isEmpty()) add(out, Component.literal("Villagers dream of a city none of them has seen. A telepath could hear them."), theme.muted(), wrap, 0);
                 for (int i = 0; i < j.memoryTotal(); i++) {
-                    if (i < j.memories().size()) { add(out, Component.literal((i + 1) + ".  “" + j.memories().get(i) + "”"), TEXT, wrap, 0); gap(out); }
-                    else if (i == j.memories().size()) add(out, Component.literal((i + 1) + ".  ???  Another mind holds the next piece."), MUTED, wrap, 0);
+                    if (i < j.memories().size()) { add(out, Component.literal((i + 1) + ".  “" + j.memories().get(i) + "”"), theme.text(), wrap, 0); gap(out); }
+                    else if (i == j.memories().size()) add(out, Component.literal((i + 1) + ".  ???  Another mind holds the next piece."), theme.muted(), wrap, 0);
                 }
                 if (j.seenFutureCity()) { gap(out); add(out, Component.literal("You have stood in the city they dream of.").withStyle(ChatFormatting.ITALIC), LEAD, wrap, 0); }
             }
             case WAY_BACK -> {
                 for (int i = 0; i < MILESTONES.length; i++) {
                     boolean done = (j.temporalMilestones() & (1 << i)) != 0;
-                    add(out, Component.literal((done ? "✔  " : "○  ") + MILESTONES[i][0]).withStyle(ChatFormatting.BOLD), done ? GREEN : TEXT, wrap, 0);
-                    add(out, Component.literal(MILESTONES[i][1]), done ? MUTED : TEXT, wrap, 14);
+                    add(out, Component.literal((done ? "✔  " : "○  ") + MILESTONES[i][0]).withStyle(ChatFormatting.BOLD), done ? GREEN : theme.text(), wrap, 0);
+                    add(out, Component.literal(MILESTONES[i][1]), done ? theme.muted() : theme.text(), wrap, 14);
                     gap(out);
                 }
             }
@@ -172,7 +172,7 @@ public final class JournalScreen extends HeroScreen {
                     case 3 -> "Someone beat him in his Collection. A brass movement from his watch makes a Repair Ticket, if you want to meet him yourself.";
                     default -> "You beat him in his Collection. Break the case he draws from and his own power turns on him; "
                             + "a brass movement from his watch makes a Repair Ticket for another fight.";
-                }), j.sylarChapter() == 0 ? MUTED : TEXT, wrap, 0);
+                }), j.sylarChapter() == 0 ? theme.muted() : theme.text(), wrap, 0);
                 if (!j.sylarList().isEmpty()) {
                     gap(out);
                     heading(out, "THE WATCH LIST");
@@ -186,9 +186,9 @@ public final class JournalScreen extends HeroScreen {
                             default -> Component.literal(text);
                         };
                         int color = switch (mark) {
-                            case 'x', 'g' -> MUTED;
+                            case 'x', 'g' -> theme.muted();
                             case 'X' -> BAD;
-                            default -> TEXT;
+                            default -> theme.text();
                         };
                         add(out, line, color, wrap, 4);
                     }
@@ -203,14 +203,14 @@ public final class JournalScreen extends HeroScreen {
                 }
                 if (j.sylarDefeats() > 0) {
                     gap(out);
-                    add(out, Component.literal("You have beaten him " + j.sylarDefeats() + (j.sylarDefeats() == 1 ? " time." : " times.")), TEXT, wrap, 0);
+                    add(out, Component.literal("You have beaten him " + j.sylarDefeats() + (j.sylarDefeats() == 1 ? " time." : " times.")), theme.text(), wrap, 0);
                 }
             }
         }
         return out;
     }
 
-    private void heading(List<Line> out, String text) { out.add(new Line(Component.literal(text).withStyle(ChatFormatting.BOLD).getVisualOrderText(), HEADING, 0)); }
+    private void heading(List<Line> out, String text) { out.add(new Line(Component.literal(text).withStyle(ChatFormatting.BOLD).getVisualOrderText(), theme.accent(), 0)); }
 
     private void add(List<Line> out, Component text, int color, int wrap, int indent) {
         for (FormattedCharSequence line : font.split(text, wrap - indent)) out.add(new Line(line, color, indent));

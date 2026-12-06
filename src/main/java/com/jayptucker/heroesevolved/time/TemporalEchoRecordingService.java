@@ -331,7 +331,8 @@ public final class TemporalEchoRecordingService {
                 player.getYRot(), player.getXRot(),
                 frames,
                 actions,
-                captureInventory(player)
+                captureInventory(player),
+                player.getInventory().selected
         );
     }
 

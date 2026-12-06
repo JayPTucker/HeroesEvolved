@@ -46,7 +46,9 @@ import snownee.jade.api.ui.IElementHelper;
  *   <li>a veiled player's still stand-in, where they started, is named as them;</li>
  *   <li>a shapeshifter, a creature wearing a Borrowed Face and a Decoy are named as the body drawn for them
  *   ({@link MorphClient#seenAs}), with no server data, so nothing inside leaks out;</li>
- *   <li>carry anchors, ghost blocks and quake debris are never shown (they can't be aimed at anyway).</li>
+ *   <li>carry anchors, ghost blocks and quake debris are never shown (they can't be aimed at anyway);</li>
+ *   <li>looking out of a body you hold with Puppet, Jade names what that body looks at (the game's own pick, made from
+ *   the body), not what your own entranced eyes face; through a friend's shared sight it shows nothing.</li>
  * </ul>
  * And a few lines worth having: a gifted mob's power and rarity, a villager melting down, the dampener's field.
  */
@@ -83,6 +85,7 @@ final class JadeClient {
             Minecraft mc = Minecraft.getInstance();
             Player viewer = mc.player;
             if (viewer == null || mc.level == null) return accessor;
+            if (com.jayptucker.heroesevolved.client.effects.PuppetCamera.active()) return through(mc, viewer, accessor);
             Vec3 eye = viewer.getEyePosition(), look = viewer.getViewVector(1);
             double reach = Math.max(viewer.entityInteractionRange(), viewer.blockInteractionRange());
             double found = accessor == null || hit == null || hit.getType() == HitResult.Type.MISS ? reach * reach
@@ -104,6 +107,28 @@ final class JadeClient {
             HeroesJadePlugin.fail("disguises", t);
             return accessor;
         }
+    }
+
+    /**
+     * Looking out of another body: Jade aims from your own eyes, behind it, so it would name the body itself. Puppet's
+     * pick is made from the body you steer ({@code PuppetPickMixin}), so {@code mc.hitResult} is what it looks at.
+     */
+    private static Accessor<?> through(Minecraft mc, Player viewer, Accessor<?> accessor) {
+        Entity body = com.jayptucker.heroesevolved.client.effects.PuppetCamera.steered();
+        if (body == null) return null;
+        boolean server = accessor != null && accessor.isServerConnected();
+        HitResult hit = mc.hitResult;
+        if (hit instanceof EntityHitResult entity && entity.getEntity() != body)
+            return client.entityAccessor().level(mc.level).player(viewer).hit(entity).entity(entity.getEntity())
+                    .serverConnected(server).showDetails(client.isShowDetailsPressed()).build();
+        if (hit instanceof BlockHitResult block && block.getType() == HitResult.Type.BLOCK) {
+            BlockState state = mc.level.getBlockState(block.getBlockPos());
+            if (state.isAir()) return null;
+            return client.blockAccessor().level(mc.level).player(viewer).hit(block).blockState(state)
+                    .blockEntity(() -> mc.level.getBlockEntity(block.getBlockPos()))
+                    .serverConnected(server).showDetails(client.isShowDetailsPressed()).build();
+        }
+        return null;
     }
 
     /** The block behind a body this client can't see, as if the body weren't there; null if there's only air. */

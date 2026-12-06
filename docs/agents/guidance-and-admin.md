@@ -39,6 +39,30 @@ The existing event cancellation rules remain in [village-events.md](village-even
   config (`keptKeyClashes`, "ours|other|key", so moving either asks again); Settings has the switch. A new key we
   register must join `ModKeyMappings.all()`. Checked by `tools/keyclash-preview.init.gradle`.
 
+## The hero menu's colours
+
+- **Every page of the hero menu draws from `HeroScreen.theme`, a `gui/MenuTheme` (December 2026).** It is made from
+  `PowerUiColors.fill(power)`, the stamina bar's colour, for the power the player holds (dormant too), and
+  `MenuTheme.CLASSIC` (the old gold book) with none. `HeroScreen.render` sets the field once a frame; pages read
+  `theme.accent()`, `text()`, `muted()`, `dim()`, `line()`, the button and row fills, `wire()` for lit tree lines.
+  `EffectsSettingsScreen` (the Settings tab) calls `HeroScreen.theme()` for its panel. Never write a gold or brown
+  literal on a menu page again: add a field to `MenuTheme` (and its `CLASSIC` value) instead. Colours with a meaning
+  of their own stay fixed: role colours (`roleColor`), `RED`/`GREEN`, team colours, the Journal's lead.
+- **Headings are lifted, not raw.** `MenuTheme.readable` lifts the power colour toward white until it reads
+  (`READABLE`, 0.62 by eye) on the dark backdrop: Amplification's red would vanish otherwise.
+  `MenuThemeGameTests` (`-PtestPackages=gui`) checks every power for this and for text contrast.
+- **Hex sprites are neutral and inked.** `hex/learned` and `hex/selected` are grey and white
+  (`tools/generate-hex-icons.py`); `PowersScreen.inked` multiplies them by `theme.ink()` with `GuiGraphics.setColor`
+  and resets it to white. A coloured sprite would muddy under the tint.
+- **Skill names under hexes break only between words (December 2026).** The old helper cut a word that was wider
+  than its lane ("Jetstrea / m") and the last row's names ran into the Mastery and stamina bars. Now
+  `PowersScreen.label`/`fit` try sizes 0.75 down to 0.6 with whole words; a name stays centred between the midpoints
+  to its row neighbours (2 px gap), wraps to two lines first, slides toward the open side of its branch only if it
+  still cannot fit, and ends in "…" only as a last resort. Rows are spaced with `LABEL_ONE`/`LABEL_TWO` kept free under
+  the deepest hex, and each line has a dark backing so a tree line never strikes through it.
+- **Photographs:** `tools/skill-ui-preview.init.gradle` ends with `theme-<power>-<page>.png` for ten powers and the
+  power-less gold book (`SkillUiPreview.THEMED`); check a white power (Flight) and a dark one (Amplification).
+
 ## Keep operator tools current
 
 - `admin/AdminCommands` walks the server's registered Brigadier trees on refresh, including separately registered

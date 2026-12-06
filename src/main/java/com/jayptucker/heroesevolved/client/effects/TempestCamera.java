@@ -110,6 +110,9 @@ public final class TempestCamera {
         // The Last Day's ending plays its own shots.
         Shot film = com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.shot(partial);
         if (film != null) return film;
+        // Looking out of another mind's body: Puppet, or a linked friend's eyes.
+        Shot puppet = PuppetCamera.shot(partial);
+        if (puppet != null) return puppet;
         // A finisher of your own holds a still side view for its length.
         Shot finisher = com.jayptucker.heroesevolved.client.FinisherClient.shot();
         if (finisher != null) return finisher;

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.RemotePlayer;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -133,28 +135,43 @@ public final class VibeEchoes {
         model.attackTime = attacker ? Mth.clamp((t - 4) / 6, 0, 1) : 0;
         model.riding = false;
         model.young = stand.isBaby();
-        model.prepareMobModel(stand, 0, 0, partial);
-        model.setupAnim(stand, 0, 0, t, 0, stand.getXRot());
-        ResourceLocation texture = renderer.getTextureLocation(stand);
-        float fade = fade(t, Piece.VIBE_ECHO.ticks, 3, 10);
-        float flicker = .62F + .2F * Mth.sin(t * 1.3F + a.seed()) + .12F * Mth.sin(t * 3.1F);
-        if (hash((int) t * 31 + a.seed()) < .08F) flicker *= .3F;
-        int alpha = Mth.clamp((int) (fade * flicker * 170), 0, 255);
-        if (alpha <= 2) return;
-        boolean hurt = !attacker && t >= 8 && t < 13;
-        int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(hurt));
-        PoseStack pose = new PoseStack();
-        pose.translate(feet.x - camera.x, feet.y - camera.y, feet.z - camera.z);
-        pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-        pose.scale(-1, -1, 1);
-        if (stand instanceof AbstractClientPlayer) pose.scale(.9375F, .9375F, .9375F);
-        pose.translate(0, -1.501, 0);
-        int light = 0xF000F0;
-        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, overlay,
-                alpha << 24 | (attacker ? 0x8C96FF : 0x8CC8FF));
-        // A cold glow over it, so it reads as a memory and not a creature standing there.
-        model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(texture)), light, OverlayTexture.NO_OVERLAY,
-                (int) (alpha * .55F) << 24 | (attacker ? 0x3A3CA8 : 0x2C66B0));
+        // The renderer's own model is shared with the real creatures, and a mob's arm poses aren't reset each frame: the
+        // held pose is put back once the echo is drawn.
+        Entity source = a.entity() >= 0 ? mc.level.getEntity(a.entity()) : null;
+        HumanoidModel<?> humanoid = model instanceof HumanoidModel<?> h ? h : null;
+        HumanoidModel.ArmPose left = humanoid == null ? null : humanoid.leftArmPose, right = humanoid == null ? null : humanoid.rightArmPose;
+        try {
+            if (humanoid != null && source instanceof LivingEntity live) Likeness.hold(humanoid, live);
+            model.prepareMobModel(stand, 0, 0, partial);
+            model.setupAnim(stand, 0, 0, t, 0, stand.getXRot());
+            ResourceLocation texture = renderer.getTextureLocation(stand);
+            float fade = fade(t, Piece.VIBE_ECHO.ticks, 3, 10);
+            float flicker = .62F + .2F * Mth.sin(t * 1.3F + a.seed()) + .12F * Mth.sin(t * 3.1F);
+            if (hash((int) t * 31 + a.seed()) < .08F) flicker *= .3F;
+            int alpha = Mth.clamp((int) (fade * flicker * 170), 0, 255);
+            if (alpha <= 2) return;
+            boolean hurt = !attacker && t >= 8 && t < 13;
+            int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(hurt));
+            PoseStack pose = new PoseStack();
+            pose.translate(feet.x - camera.x, feet.y - camera.y, feet.z - camera.z);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
+            pose.scale(-1, -1, 1);
+            if (stand instanceof AbstractClientPlayer) pose.scale(.9375F, .9375F, .9375F);
+            pose.translate(0, -1.501, 0);
+            int light = 0xF000F0;
+            int tint = attacker ? 0x8C96FF : 0x8CC8FF;
+            // In its armour and holding its weapon (what the creature wears now, if it is still about): a copy is the creature.
+            // Gear first, so its depth hides the body it covers.
+            if (humanoid != null && source instanceof LivingEntity live)
+                Likeness.draw(humanoid, stand instanceof AbstractClientPlayer player && player.getSkin().model() == PlayerSkin.Model.SLIM,
+                        Likeness.gear(live), pose, buffers, light, alpha / 255F, tint);
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, overlay, alpha << 24 | tint);
+            // A cold glow over it, so it reads as a memory and not a creature standing there.
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(texture)), light, OverlayTexture.NO_OVERLAY,
+                    (int) (alpha * .55F) << 24 | (attacker ? 0x3A3CA8 : 0x2C66B0));
+        } finally {
+            if (humanoid != null) { humanoid.leftArmPose = left; humanoid.rightArmPose = right; }
+        }
     }
 
     private static float smooth(float x) {

@@ -64,6 +64,8 @@ public final class MindVoice implements VoicechatPlugin {
     private static volatile boolean breachBroken;
     private static final Map<UUID, UUID> FAR_CHANNELS = new ConcurrentHashMap<>(), HEAD_CHANNELS = new ConcurrentHashMap<>();
     private static final Map<UUID, UUID> BREACH_CHANNELS = new ConcurrentHashMap<>(), HOLOGRAM_CHANNELS = new ConcurrentHashMap<>();
+    private static final Map<UUID, UUID> PUPPET_CHANNELS = new ConcurrentHashMap<>();
+    private static volatile boolean puppetBroken;
     private static volatile boolean hologramBroken;
     /** Each speaker's codecs and distortion, kept while they speak into minds. */
     private static final Map<UUID, Head> HEADS = new ConcurrentHashMap<>();
@@ -100,6 +102,7 @@ public final class MindVoice implements VoicechatPlugin {
             if (head != null) synchronized (head) { head.close(); }
             BREACH_CHANNELS.remove(event.getPlayerUuid());
             HOLOGRAM_CHANNELS.remove(event.getPlayerUuid());
+            PUPPET_CHANNELS.remove(event.getPlayerUuid());
         });
         // Ahead of Simple Radio (priority 0): a frozen mouth must never enter a transmitter's buffer. Nor anyone in the
         // Last Day's cutscene: nobody talks over the film, the dark or the title.
@@ -111,7 +114,10 @@ public final class MindVoice implements VoicechatPlugin {
         }, 1000);
         // Still ahead of Simple Radio, proximity and groups, so every way a frozen mouth is heard carries the ice.
         registration.registerEvent(MicrophonePacketEvent.class, ICE::microphone, 900);
+        // Voice chat stops calling listeners once one cancels, so a puppeteer's voice is thrown into the body they hold
+        // only after the links have carried it (and not at all when they speak in thought, which cancels first).
         registration.registerEvent(MicrophonePacketEvent.class, this::microphone);
+        registration.registerEvent(MicrophonePacketEvent.class, this::puppet);
         registration.registerEvent(MicrophonePacketEvent.class, this::hologram);
         // These are separate concrete events in SVC, not a polymorphic SoundPacketEvent subscription.
         registration.registerEvent(EntitySoundPacketEvent.class, TEMPORAL::outgoing, -1000);
@@ -126,14 +132,14 @@ public final class MindVoice implements VoicechatPlugin {
     }
 
     private void started(VoicechatServerStartedEvent event) {
-        broken = breachBroken = false;
+        broken = breachBroken = puppetBroken = false;
         ICE.failed = false;
         TEMPORAL.start(event.getVoicechat());
         try {
             VoicechatServerApi api = event.getVoicechat();
             MindVoiceRoutes.voiceDistance(api.getVoiceChatDistance());
             api.registerVolumeCategory(api.volumeCategoryBuilder().setId(CATEGORY).setName("Telepathy")
-                    .setDescription("Voices you hear in your head: Far Hearing, Hive Link and Mind Network")
+                    .setDescription("Voices you hear in your head (Far Hearing, Hive Link, Mind Network) and puppeteers speaking through a body")
                     .setIcon(icon()).build());
         } catch (Throwable t) {
             fail("start", t);
@@ -187,6 +193,44 @@ public final class MindVoice implements VoicechatPlugin {
             }
         } catch (Throwable t) {
             failHologram(t);
+        }
+    }
+
+    /**
+     * A telepath holding a body with Puppet speaks from its mouth ({@link PuppetVoice}): everyone near the body hears
+     * the voice there, and nobody hears it from the telepath's own entranced body, so the ordinary broadcast is
+     * cancelled. Links have already carried it inside linked heads ({@link #microphone} runs first, because voice chat
+     * calls nobody after a cancel); a voice spoken in thought was cancelled there and isn't thrown. A voice in a closed
+     * group stays in its group and isn't thrown. Whispers carry half as far.
+     */
+    private void puppet(MicrophonePacketEvent event) {
+        if (puppetBroken || event.isCancelled()) return;
+        try {
+            VoicechatConnection sender = event.getSenderConnection();
+            if (sender == null || sender.getPlayer() == null) return;
+            UUID speaker = sender.getPlayer().getUuid();
+            PuppetVoice.Thrown thrown = PuppetVoice.of(speaker);
+            if (thrown == null) return;
+            Group group = sender.getGroup();
+            if (group != null && group.getType() != Group.Type.OPEN) return;
+            event.cancel();
+            VoicechatServerApi voice = event.getVoicechat();
+            MicrophonePacket packet = event.getPacket();
+            float range = (float) (packet.isWhispering() ? thrown.range() / 2 : thrown.range());
+            for (UUID listener : thrown.listeners()) {
+                if (TemporalVoiceState.blocks(speaker, listener)) continue;
+                VoicechatConnection to = voice.getConnectionOf(listener);
+                if (to == null || !to.isConnected() || to.isDisabled()) continue;
+                Group theirs = to.getGroup();
+                if (theirs != null && theirs.getType() == Group.Type.ISOLATED) continue;
+                voice.sendLocationalSoundPacketTo(to, packet.locationalSoundPacketBuilder()
+                        .channelId(channel(PUPPET_CHANNELS, speaker, "puppet"))
+                        .position(voice.createPosition(thrown.mouth().x, thrown.mouth().y, thrown.mouth().z))
+                        .distance(range).category(CATEGORY).build());
+            }
+        } catch (Throwable t) {
+            if (!puppetBroken) HeroesEvolved.LOGGER.warn("Simple Voice Chat is unable to carry a puppeteer's voice", t);
+            puppetBroken = true;
         }
     }
 

@@ -37,7 +37,7 @@ import java.util.Set;
  */
 public final class PowersScreen extends HeroScreen {
     private static final ResourceLocation HEX_OPEN = hex("open"), HEX_LOCKED = hex("locked"), HEX_LEARNED = hex("learned"),
-            HEX_POWER = hex("power"), HEX_SELECTED = hex("selected");
+            HEX_SELECTED = hex("selected");
     private static final int HEX_W = 26, HEX_H = 30, ROW = 24;
     private static final String[] DIRECTIONS = {"Top", "Top right", "Right", "Bottom right",
             "Bottom", "Bottom left", "Left", "Top left"};
@@ -196,10 +196,10 @@ public final class PowersScreen extends HeroScreen {
         hover = null;
         AbilitySnapshot power = power();
         if (power == null) {
-            g.drawCenteredString(font, Component.literal("NO POWER YET").withStyle(ChatFormatting.BOLD), width / 2, height / 2 - 30, GOLD);
+            g.drawCenteredString(font, Component.literal("NO POWER YET").withStyle(ChatFormatting.BOLD), width / 2, height / 2 - 30, theme.accent());
             int y = height / 2 - 12;
             for (FormattedCharSequence line : font.split(Component.translatable("screen.heroesevolved.no_power"), Math.min(320, width - 40)))
-                { g.drawCenteredString(font, line, width / 2, y, TEXT); y += 11; }
+                { g.drawCenteredString(font, line, width / 2, y, theme.text()); y += 11; }
             return;
         }
         switch (page) {
@@ -221,8 +221,8 @@ public final class PowersScreen extends HeroScreen {
         var colors = PowerUiColors.forPower(powerPath);
         int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4;
         int listW = Math.min(250, (int) (contentWidth() * 0.55F));
-        g.drawString(font, "YOUR ABILITIES", x, top, GOLD, false);
-        g.drawString(font, list.size() + "", x + font.width("YOUR ABILITIES") + 6, top, MUTED, false);
+        g.drawString(font, "YOUR ABILITIES", x, top, theme.accent(), false);
+        g.drawString(font, list.size() + "", x + font.width("YOUR ABILITIES") + 6, top, theme.muted(), false);
         int listTop = top + 12, visible = Math.max(1, (bottom - listTop) / ROW);
         scroll = Mth.clamp(scroll, 0, Math.max(0, list.size() - visible));
         Ability selected = list.stream().filter(a -> a.actionKey.equals(selectedAction)).findFirst().orElse(list.isEmpty() ? null : list.getFirst());
@@ -240,16 +240,16 @@ public final class PowersScreen extends HeroScreen {
             String keyText = keyIndex > 0 ? key(keyIndex) : "—";
             int keyW = Math.max(16, font.width(keyText) + 6);
             int nameRoom = listW - 25 - keyW - 8;
-            if (fitted(g, a.name.getString(), textX, y + 3, nameRoom, a.unlocked ? TEXT : DIM, false) && over) hover = a.name;
+            if (fitted(g, a.name.getString(), textX, y + 3, nameRoom, a.unlocked ? theme.text() : theme.dim(), false) && over) hover = a.name;
             String facts = !a.unlocked ? "Unlocks at Level " + a.unlockLevel
                     : a.stamina() + " · " + seconds(a.cooldown);
             int pillW = font.width(roleLabel(a.role)) + 6;
-            g.drawString(font, ellipsis(facts, nameRoom - pillW - 4), textX, y + 12, MUTED, false);
+            g.drawString(font, ellipsis(facts, nameRoom - pillW - 4), textX, y + 12, theme.muted(), false);
             pill(g, x + listW - keyW - 6 - pillW, y + 11, roleLabel(a.role), roleColor(a.role));
             int kx = x + listW - keyW - 3;
             g.fill(kx, y + 4, kx + keyW, y + 17, keyIndex > 0 ? colors.surface() : 0x55000000);
-            g.renderOutline(kx, y + 4, keyW, 13, keyIndex > 0 ? colors.edge() : LINE);
-            g.drawCenteredString(font, keyText, kx + keyW / 2, y + 7, keyIndex > 0 ? colors.highlight() : DIM);
+            g.renderOutline(kx, y + 4, keyW, 13, keyIndex > 0 ? colors.edge() : theme.line());
+            g.drawCenteredString(font, keyText, kx + keyW / 2, y + 7, keyIndex > 0 ? colors.highlight() : theme.dim());
             String target = a.actionKey;
             hits.add(new Hit(x, y, listW, ROW - 2, () -> selectedAction = target, null));
         }
@@ -257,7 +257,7 @@ public final class PowersScreen extends HeroScreen {
             int barX = x + listW + 2, barH = bottom - listTop, thumb = Math.max(10, barH * visible / list.size());
             int thumbY = listTop + (barH - thumb) * scroll / Math.max(1, list.size() - visible);
             g.fill(barX, listTop, barX + 2, bottom, 0x33FFFFFF);
-            g.fill(barX, thumbY, barX + 2, thumbY + thumb, GOLD);
+            g.fill(barX, thumbY, barX + 2, thumbY + thumb, theme.accent());
         }
         // The selected ability and its two ways of assigning it.
         int rx = x + listW + 8, rw = contentRight() - rx;
@@ -265,15 +265,15 @@ public final class PowersScreen extends HeroScreen {
         panel(g, rx, top, rw, detailBottom - top);
         if (selected != null) {
             AbilityIcons.draw(g, powerPath, selected.id, rx + 6, top + 6, 16);
-            fitted(g, selected.name.getString(), rx + 26, top + 6, rw - 30, TEXT, true);
+            fitted(g, selected.name.getString(), rx + 26, top + 6, rw - 30, theme.text(), true);
             int px = rx + 26 + pill(g, rx + 26, top + 16, roleLabel(selected.role), roleColor(selected.role)) + 4;
-            g.drawString(font, ellipsis(selected.kind, rx + rw - px - 4), px, top + 17, MUTED, false);
+            g.drawString(font, ellipsis(selected.kind, rx + rw - px - 4), px, top + 17, theme.muted(), false);
             String stamina = selected.stamina();
             String facts = (stamina.equals("free") ? "Free" : stamina) + "  ·  " + seconds(selected.cooldown) + " cooldown"
                     + (selected.rank.isEmpty() ? "" : "  ·  " + selected.rank);
-            g.drawString(font, ellipsis(facts, rw - 12), rx + 6, top + 30, GOLD, false);
+            g.drawString(font, ellipsis(facts, rw - 12), rx + 6, top + 30, theme.accent(), false);
             int lines = Math.max(1, (detailBottom - (top + 44) - 12) / 10);
-            int after = paragraph(g, selected.description, rx + 6, top + 43, rw - 12, lines, TEXT);
+            int after = paragraph(g, selected.description, rx + 6, top + 43, rw - 12, lines, theme.text());
             int keyIndex = ClientLoadout.keyOf(selected.actionKey);
             int wheelPosition = ClientLoadout.wheelPosition(selected.actionKey);
             String binding = keyIndex > 0 ? key(keyIndex) : "";
@@ -281,7 +281,7 @@ public final class PowersScreen extends HeroScreen {
             String status = !selected.unlocked ? "Unlocks at Level " + selected.unlockLevel
                     : binding.isEmpty() ? "No key or wheel slot" : binding;
             g.drawString(font, ellipsis(status, rw - 12), rx + 6, Math.min(after + 2, detailBottom - 11),
-                    selected.unlocked ? colors.highlight() : DIM, false);
+                    selected.unlocked ? colors.highlight() : theme.dim(), false);
         }
         int ky = detailBottom + 6;
         Map<String, Ability> byKey = new HashMap<>();
@@ -320,8 +320,8 @@ public final class PowersScreen extends HeroScreen {
             g.drawString(font, key(k), sx + 3, sy + 2, colors.highlight(), false);
             if (on != null) {
                 AbilityIcons.draw(g, powerPath, on.id, sx + slotW - 14, sy + 2, 12);
-                fitted(g, on.name.getString(), sx + 3, sy + 13, slotW - 6, TEXT, false);
-            } else g.drawString(font, "empty", sx + 3, sy + 13, DIM, false);
+                fitted(g, on.name.getString(), sx + 3, sy + 13, slotW - 6, theme.text(), false);
+            } else g.drawString(font, "empty", sx + 3, sy + 13, theme.dim(), false);
             int index = k;
             Ability chosen = selected;
             hits.add(new Hit(sx, sy, slotW, 24, () -> {
@@ -373,14 +373,14 @@ public final class PowersScreen extends HeroScreen {
         if (target != null) hits.add(new Hit(px, y, pw, 15, null, () -> bindWheel(powerPath, WheelLoadout.TAP, "")));
         if (target != null) {
             AbilityIcons.draw(g, powerPath, target.id, px, y + 17, 15);
-            fitted(g, target.name.getString(), px + 17, y + 20, textW, TEXT, false);
+            fitted(g, target.name.getString(), px + 17, y + 20, textW, theme.text(), false);
             hits.add(new Hit(px, y + 16, pw, 17, () -> selectedAction = target.actionKey,
                     () -> bindWheel(powerPath, WheelLoadout.TAP, "")));
         } else {
-            g.drawString(font, ellipsis("Recasts last pick", pw), px, y + 19, MUTED, false);
+            g.drawString(font, ellipsis("Recasts last pick", pw), px, y + 19, theme.muted(), false);
         }
         String hint = canPin ? (selected.actionKey.equals(pinned) ? "Unpin selected" : "Pin selected") : "Pick a favorite";
-        g.drawString(font, ellipsis(hint, pw), px, y + 36, MUTED, false);
+        g.drawString(font, ellipsis(hint, pw), px, y + 36, theme.muted(), false);
     }
 
     // ---- Skill tree
@@ -403,11 +403,13 @@ public final class PowersScreen extends HeroScreen {
             int fb = b;
             lanes = Math.max(lanes, 1 + (int) nodes.stream().filter(n -> n.branch() == fb).mapToDouble(n -> place.get(n.id())[0]).max().orElse(0));
         }
-        int treeTop = top + 14, rowGap = Math.max(HEX_H + 2, (bottom - treeTop - HEX_H) / Math.max(1, depth));
-        boolean names = rowGap >= HEX_H + 12, twoLines = rowGap >= HEX_H + 19;
+        // The last row's names need room above the Mastery and stamina bars too, so the rows are spaced
+        // with a label's height kept free under the deepest hex: two lines where they fit, else one, else none.
+        int treeTop = top + 14, treeSpan = bottom - treeTop - HEX_H, rows = Math.max(1, depth);
         int laneGap = Math.min(40, (colW - HEX_W - 4) / Math.max(1, lanes - 1));
-        // Names under the hexes only where there is room for them; otherwise hover a hex, or read its card.
-        names = names && laneGap >= 40;
+        boolean names = laneGap >= 40, twoLines = names && (treeSpan - LABEL_TWO) / rows >= HEX_H + 19;
+        names = names && (twoLines || (treeSpan - LABEL_ONE) / rows >= HEX_H + 12);
+        int rowGap = Math.max(HEX_H + 2, (treeSpan - (twoLines ? LABEL_TWO : names ? LABEL_ONE : 0)) / rows);
         Map<String, int[]> at = new HashMap<>();
         for (SkillCatalog.Node n : nodes) {
             double[] p = place.get(n.id());
@@ -418,14 +420,14 @@ public final class PowersScreen extends HeroScreen {
         for (int b = 0; b < 3; b++) {
             String name = SkillCatalog.branchName(path, b).toUpperCase();
             String shown = ellipsis(name, colW - 4);
-            g.drawString(font, shown, x + b * colW + (colW - font.width(shown)) / 2, top, TEXT);
+            g.drawString(font, shown, x + b * colW + (colW - font.width(shown)) / 2, top, theme.text());
             if (b > 0) g.fill(x + b * colW, treeTop, x + b * colW + 1, bottom, 0x22FFFFFF);
         }
         for (SkillCatalog.Node n : nodes) {
             if (n.prerequisite().isEmpty() || !at.containsKey(n.prerequisite())) continue;
             int[] c = at.get(n.id()), p = at.get(n.prerequisite());
             boolean lit = n.innate() ? SkillCatalog.satisfied(n.power(), learned, n.prerequisite()) : learned.contains(n.id());
-            int color = lit ? 0xFFD08A4A : LINE;
+            int color = lit ? theme.wire() : theme.line();
             int px = p[0] + HEX_W / 2, cx = c[0] + HEX_W / 2, mid = (p[1] + HEX_H + c[1]) / 2;
             g.fill(px - 1, p[1] + HEX_H - 2, px + 1, mid + 1, color);
             g.fill(Math.min(px, cx) - 1, mid - 1, Math.max(px, cx) + 1, mid + 1, color);
@@ -437,26 +439,47 @@ public final class PowersScreen extends HeroScreen {
             boolean has = n.innate() || learned.contains(n.id());
             boolean canLearn = canLearn(n, awake, has, level, learned, points, capstoneTaken);
             ResourceLocation sprite = has ? HEX_LEARNED : canLearn ? HEX_OPEN : HEX_LOCKED;
-            g.blitSprite(sprite, c[0], c[1], HEX_W, HEX_H);
+            if (has) inked(g, HEX_LEARNED, c[0], c[1]);
+            else g.blitSprite(sprite, c[0], c[1], HEX_W, HEX_H);
             AbilityIcons.draw(g, path, n.id(), c[0] + 5, c[1] + 7, 16);
             if (!has && !canLearn) g.fill(c[0] + 4, c[1] + 7, c[0] + 22, c[1] + 23, 0x88201A16);
-            if (n.capstone()) g.drawString(font, "✦", c[0] + HEX_W - 7, c[1] - 1, GOLD, true);
+            if (n.capstone()) g.drawString(font, "✦", c[0] + HEX_W - 7, c[1] - 1, theme.accent(), true);
             if (n.signature()) g.drawString(font, "★", c[0] + HEX_W - 7, c[1] - 1, 0xFFC77DFF, true);
-            if (!has && canLearn && (frame / 10) % 2 == 0) g.blitSprite(HEX_SELECTED, c[0], c[1], HEX_W, HEX_H);
+            if (!has && canLearn && (frame / 10) % 2 == 0) inked(g, HEX_SELECTED, c[0], c[1]);
             boolean over = mouseX >= c[0] && mouseX < c[0] + HEX_W && mouseY >= c[1] && mouseY < c[1] + HEX_H;
-            if (n.id().equals(selectedNode)) { selected = n; g.blitSprite(HEX_SELECTED, c[0], c[1], HEX_W, HEX_H); }
-            if (over) { g.blitSprite(HEX_SELECTED, c[0], c[1], HEX_W, HEX_H); hover = Component.literal(n.name()); }
+            if (n.id().equals(selectedNode)) { selected = n; inked(g, HEX_SELECTED, c[0], c[1]); }
+            if (over) { inked(g, HEX_SELECTED, c[0], c[1]); hover = Component.literal(n.name()); }
             if (names) {
-                // Each name fits within its own lane, so neighbours never run into each other.
-                // Long names wrap at a word onto a second line where the rows leave room, and end in "…" where they don't.
-                int room = (int) ((lanes > 1 ? Math.min(laneGap - 3, colW - 4) : colW - 4) / 0.75F);
-                List<String> label = wrapped(n.name(), room, twoLines ? 2 : 1);
-                for (int line = 0; line < label.size(); line++) {
-                    int lw = font.width(label.get(line));
+                // Each name stays between the midpoints to its neighbours on the same row and inside its branch, so
+                // names never run into each other. It sits centred under its hex and slides toward the open side
+                // when it needs the room. Names break only between words; a word too wide for the room makes the
+                // name a little smaller rather than being cut ("Jetstrea / m").
+                int centre = c[0] + HEX_W / 2, colX = x + n.branch() * colW;
+                int left = colX + 2, right = colX + colW - 2;
+                for (SkillCatalog.Node o : nodes) {
+                    int[] oc = at.get(o.id());
+                    if (o == n || oc[1] != c[1] || o.branch() != n.branch()) continue;
+                    int middle = (oc[0] + c[0]) / 2 + HEX_W / 2;
+                    if (oc[0] < c[0]) left = Math.max(left, middle + 2);
+                    else right = Math.min(right, middle - 2);
+                }
+                // Centred in its own half first (wrapping onto a second line if it must); sliding only when not.
+                int lines = twoLines ? 2 : 1, centred = 2 * Math.min(centre - left, right - centre);
+                Label label = fit(n.name(), centred, lines);
+                if (label == null) label = fit(n.name(), right - left, lines);
+                if (label == null) label = label(n.name(), Math.max(10, right - left), lines);
+                int lineH = Math.round(9 * label.scale());
+                for (int line = 0; line < label.lines().size(); line++) {
+                    String text = label.lines().get(line);
+                    int lw = font.width(text);
+                    float shown = lw * label.scale();
+                    float lx = Mth.clamp(centre - shown / 2F, left, Math.max(left, right - shown));
                     g.pose().pushPose();
-                    g.pose().translate(c[0] + HEX_W / 2F - lw * 0.375F, c[1] + HEX_H + 1 + line * 7, 0);
-                    g.pose().scale(0.75F, 0.75F, 1);
-                    g.drawString(font, label.get(line), 0, 0, has ? GOLD : canLearn ? TEXT : DIM, false);
+                    g.pose().translate(lx, c[1] + HEX_H + 1 + line * lineH, 0);
+                    g.pose().scale(label.scale(), label.scale(), 1);
+                    // A dark backing, so a tree line running down behind the name never strikes through it.
+                    g.fill(-1, -1, lw + 1, 8, 0x99000000);
+                    g.drawString(font, text, 0, 0, has ? theme.accent() : canLearn ? theme.text() : theme.dim(), false);
                     g.pose().popPose();
                 }
             }
@@ -470,6 +493,74 @@ public final class PowersScreen extends HeroScreen {
         if (selected != null) treeCard(g, selected, x + areaW + 8, top, cardW, bottom - top, mouseX, mouseY, awake, learned, level, points, capstoneTaken);
     }
 
+    /** Space kept under the deepest row for one or two lines of names. */
+    private static final int LABEL_ONE = 9, LABEL_TWO = 16;
+    private static final float[] LABEL_SCALES = {0.75F, 0.7F, 0.65F, 0.6F};
+
+    /** A skill's name under its hex: its lines and the size they are drawn at. */
+    private record Label(List<String> lines, float scale) {}
+
+    /**
+     * Lays {@code name} out in {@code room} screen pixels on at most {@code maxLines} lines, breaking only between
+     * words: at the usual size if every word fits, otherwise a little smaller. Only a name that cannot fit even at
+     * the smallest size ends in "…", and then at a word.
+     */
+    private Label label(String name, int room, int maxLines) {
+        Label whole = fit(name, room, maxLines);
+        if (whole != null) return whole;
+        String[] words = name.trim().split(" +");
+        float scale = LABEL_SCALES[LABEL_SCALES.length - 1];
+        int fit = (int) (room / scale);
+        List<String> lines = new ArrayList<>(byWords(words, fit, true));
+        if (lines.size() > maxLines) {
+            String rest = String.join(" ", lines.subList(maxLines - 1, lines.size()));
+            lines = new ArrayList<>(lines.subList(0, maxLines - 1));
+            lines.add(ellipsis(rest, fit));
+        }
+        return new Label(lines, scale);
+    }
+
+    /** {@code name} in whole words at the largest size that fits {@code room} on {@code maxLines}, or null. */
+    private Label fit(String name, int room, int maxLines) {
+        String[] words = name.trim().split(" +");
+        for (float scale : LABEL_SCALES) {
+            List<String> lines = byWords(words, (int) (room / scale), false);
+            if (lines != null && lines.size() <= maxLines) return new Label(lines, scale);
+        }
+        return null;
+    }
+
+    /**
+     * {@code words} filled greedily into lines of {@code room} pixels. A word wider than the room gives null, or,
+     * when {@code shorten}, a line of its own ending in "…".
+     */
+    private List<String> byWords(String[] words, int room, boolean shorten) {
+        List<String> lines = new ArrayList<>();
+        String line = "";
+        for (String word : words) {
+            if (font.width(word) > room) {
+                if (!shorten) return null;
+                if (!line.isEmpty()) lines.add(line);
+                lines.add(ellipsis(word, room));
+                line = "";
+                continue;
+            }
+            String joined = line.isEmpty() ? word : line + " " + word;
+            if (font.width(joined) <= room) line = joined;
+            else { lines.add(line); line = word; }
+        }
+        if (!line.isEmpty()) lines.add(line);
+        return lines;
+    }
+
+    /** A neutral hex sprite (learned, selected) drawn in the power's own colour. */
+    private void inked(GuiGraphics g, ResourceLocation sprite, int x, int y) {
+        int ink = theme.ink();
+        g.setColor(((ink >> 16) & 255) / 255F, ((ink >> 8) & 255) / 255F, (ink & 255) / 255F, 1F);
+        g.blitSprite(sprite, x, y, HEX_W, HEX_H);
+        g.setColor(1F, 1F, 1F, 1F);
+    }
+
     private static boolean canLearn(SkillCatalog.Node n, boolean awake, boolean has, int level, Set<String> learned, int points, boolean capstoneTaken) {
         return awake && !has && level >= PowerLevels.levelForTier(n.level()) && SkillCatalog.satisfied(n.power(), learned, n.prerequisite())
                 && points >= n.cost() && !(n.capstone() && capstoneTaken);
@@ -481,23 +572,23 @@ public final class PowersScreen extends HeroScreen {
         String path = n.power();
         boolean has = n.innate() || learned.contains(n.id()), canLearn = canLearn(n, awake, has, level, learned, points, capstoneTaken);
         AbilityIcons.draw(g, n.power(), n.id(), x + 6, y + 6, 16);
-        int after = paragraph(g, Component.literal(n.name()).withStyle(ChatFormatting.BOLD), x + 26, y + 6, w - 32, 2, TEXT);
+        int after = paragraph(g, Component.literal(n.name()).withStyle(ChatFormatting.BOLD), x + 26, y + 6, w - 32, 2, theme.text());
         String kind = n.innate() ? "Passive" : n.capstone() ? "Capstone (one per build)" : n.signature() ? "Signature ability" : n.active() ? "Active skill" : "Passive skill";
         int py = Math.max(after, y + 16);
         if (n.active()) {
             String role = roleOf(n.role(), n.description());
             int pw = pill(g, x + 26, py, roleLabel(role), roleColor(role));
-            g.drawString(font, ellipsis(kind, w - 36 - pw), x + 30 + pw, py + 1, MUTED, false);
-        } else g.drawString(font, kind, x + 26, py + 1, MUTED, false);
+            g.drawString(font, ellipsis(kind, w - 36 - pw), x + 30 + pw, py + 1, theme.muted(), false);
+        } else g.drawString(font, kind, x + 26, py + 1, theme.muted(), false);
         int cy = py + 14;
         String facts = n.innate() ? SkillCatalog.branchName(path, n.branch()) + "  ·  Free"
                 : SkillCatalog.branchName(path, n.branch()) + "  ·  " + n.cost() + (n.cost() == 1 ? " point" : " points")
                 + "  ·  Level " + PowerLevels.levelForTier(n.level());
-        cy = paragraph(g, Component.literal(facts), x + 6, cy, w - 12, 2, GOLD);
-        if (n.active()) { g.drawString(font, n.energy() + " stamina  ·  " + seconds(n.cooldown()) + " cooldown", x + 6, cy, GOLD, false); cy += 10; }
+        cy = paragraph(g, Component.literal(facts), x + 6, cy, w - 12, 2, theme.accent());
+        if (n.active()) { g.drawString(font, n.energy() + " stamina  ·  " + seconds(n.cooldown()) + " cooldown", x + 6, cy, theme.accent(), false); cy += 10; }
         if (!n.prerequisite().isEmpty() && !n.innate()) {
             String parent = SkillCatalog.find(path, n.prerequisite()).map(SkillCatalog.Node::name).orElse("its parent");
-            cy = paragraph(g, Component.literal("After " + parent), x + 6, cy, w - 12, 1, SkillCatalog.satisfied(path, learned, n.prerequisite()) ? MUTED : RED);
+            cy = paragraph(g, Component.literal("After " + parent), x + 6, cy, w - 12, 1, SkillCatalog.satisfied(path, learned, n.prerequisite()) ? theme.muted() : RED);
         }
         int buttonsY = y + h - 18, respecY = buttonsY;
         boolean anyLearned = !learned.isEmpty();
@@ -514,8 +605,8 @@ public final class PowersScreen extends HeroScreen {
                 : Component.literal("Needs " + n.cost() + " points.").withStyle(ChatFormatting.RED);
         List<FormattedCharSequence> statusLines = font.split(status, w - 12);
         int statusY = buttonsY - 4 - statusLines.size() * 10;
-        paragraph(g, Component.literal(n.description()), x + 6, cy + 3, w - 12, Math.max(1, (statusY - cy - 6) / 10), TEXT);
-        for (FormattedCharSequence line : statusLines) { g.drawString(font, line, x + 6, statusY, TEXT, false); statusY += 10; }
+        paragraph(g, Component.literal(n.description()), x + 6, cy + 3, w - 12, Math.max(1, (statusY - cy - 6) / 10), theme.text());
+        for (FormattedCharSequence line : statusLines) { g.drawString(font, line, x + 6, statusY, theme.text(), false); statusY += 10; }
         if (!has) button(g, x + 6, buttonsY, w - 12, 14, Component.literal(canLearn ? "LEARN  ·  " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS") : "LOCKED")
                 .withStyle(ChatFormatting.BOLD), canLearn && !pending, canLearn, mouseX, mouseY, () -> buy(n.id()));
         else button(g, x + 6, buttonsY, w - 12, 14, Component.literal(n.innate() ? "INNATE" : "LEARNED"), false, true, mouseX, mouseY, () -> { });
@@ -567,11 +658,11 @@ public final class PowersScreen extends HeroScreen {
         List<SkillCatalog.Node> styles = SkillCatalog.styles(path);
         var chosen = styles.stream().filter(n -> learned.contains(n.id())).findFirst().orElse(null);
         int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4, w = contentWidth();
-        g.drawString(font, Component.literal("CHOOSE HOW YOU PLAY").withStyle(ChatFormatting.BOLD), x, top, GOLD, false);
+        g.drawString(font, Component.literal("CHOOSE HOW YOU PLAY").withStyle(ChatFormatting.BOLD), x, top, theme.accent(), false);
         String intro = "Pick one class for your power. Its ability is yours to cast and its perk is always on. "
                 + "You can switch later, out of combat, and the points come back.";
-        int cardsTop = paragraph(g, Component.literal(intro), x, top + 11, w, 2, MUTED) + 4;
-        if (styles.isEmpty()) { g.drawString(font, "This power has no classes yet.", x, cardsTop, DIM, false); return; }
+        int cardsTop = paragraph(g, Component.literal(intro), x, top + 11, w, 2, theme.muted()) + 4;
+        if (styles.isEmpty()) { g.drawString(font, "This power has no classes yet.", x, cardsTop, theme.dim(), false); return; }
         int gap = 6, cardW = (w - gap * 2) / 3, cardH = bottom - cardsTop;
         for (int i = 0; i < styles.size(); i++) {
             SkillCatalog.Node n = styles.get(i);
@@ -581,26 +672,26 @@ public final class PowersScreen extends HeroScreen {
             boolean reachable = level >= PowerLevels.levelForTier(n.level());
             boolean affordable = points + refund >= n.cost();
             boolean over = mouseX >= cx && mouseX < cx + cardW && mouseY >= cardsTop && mouseY < cardsTop + cardH;
-            g.fill(cx, cardsTop, cx + cardW, cardsTop + cardH, mine ? 0x88302010 : over ? 0x77201810 : 0x66000000);
+            g.fill(cx, cardsTop, cx + cardW, cardsTop + cardH, mine ? theme.cardMine() : over ? theme.cardOver() : 0x66000000);
             g.fill(cx, cardsTop, cx + cardW, cardsTop + 14, (color & 0x00FFFFFF) | (mine ? 0xCC000000 : 0x77000000));
             if (mine) g.renderOutline(cx, cardsTop, cardW, cardH, color);
             g.drawCenteredString(font, Component.literal(roleLabel(n.role())).withStyle(ChatFormatting.BOLD), cx + cardW / 2, cardsTop + 3, 0xFFFFFFFF);
             int cy = cardsTop + 18;
             AbilityIcons.draw(g, n.power(), n.id(), cx + 5, cy, 16);
-            cy = Math.max(paragraph(g, Component.literal(n.name()).withStyle(ChatFormatting.BOLD), cx + 25, cy + 4, cardW - 30, 2, TEXT), cy + 18) + 2;
+            cy = Math.max(paragraph(g, Component.literal(n.name()).withStyle(ChatFormatting.BOLD), cx + 25, cy + 4, cardW - 30, 2, theme.text()), cy + 18) + 2;
             cy = paragraph(g, Component.literal(PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(n.role()))]), cx + 5, cy, cardW - 10, 3, color) + 3;
-            g.drawString(font, ellipsis(n.energy() + " stamina · " + seconds(n.cooldown()), cardW - 10), cx + 5, cy, GOLD, false);
+            g.drawString(font, ellipsis(n.energy() + " stamina · " + seconds(n.cooldown()), cardW - 10), cx + 5, cy, theme.accent(), false);
             cy += 12;
             int buttonY = cardsTop + cardH - 18;
             int keyIndex = mine ? ClientLoadout.keyOf(n.id()) : 0;
             int statusLines = mine ? 1 : 0;
             int room = (buttonY - 4 - statusLines * 10 - cy) / 10;
             List<FormattedCharSequence> desc = font.split(Component.literal(n.description()), cardW - 10);
-            paragraph(g, Component.literal(n.description()), cx + 5, cy, cardW - 10, Math.max(1, room), TEXT);
+            paragraph(g, Component.literal(n.description()), cx + 5, cy, cardW - 10, Math.max(1, room), theme.text());
             if (desc.size() > room && over) hover = Component.literal(n.description());
             if (mine) g.drawString(font, ellipsis(keyIndex > 0 ? "On " + key(keyIndex) :
                             ClientLoadout.wheelPosition(n.id()) > 0 ? "On the ability wheel" : "Assign in Loadout", cardW - 10),
-                    cx + 5, buttonY - 12, keyIndex > 0 ? GREEN : GOLD, false);
+                    cx + 5, buttonY - 12, keyIndex > 0 ? GREEN : theme.accent(), false);
             Component label = mine ? Component.literal("YOUR CLASS ✔")
                     : !awake ? Component.literal("NOT AWAKE")
                     : !reachable ? Component.literal("LEVEL " + PowerLevels.levelForTier(n.level()))

@@ -17,7 +17,9 @@ public record TemporalEchoData(
         float pitch,
         List<TemporalEchoFrame> frames,
         List<TemporalEchoAction> actions,
-        List<TemporalEchoInventoryEntry> inventory
+        List<TemporalEchoInventoryEntry> inventory,
+        // The hotbar slot in hand, so the echo holds what they held; -1 for snapshots made before it was kept.
+        int selected
 ) {
     private static final Codec<UUID> UUID_CODEC = Codec.STRING.xmap(
             UUID::fromString,
@@ -46,6 +48,8 @@ public record TemporalEchoData(
                             .forGetter(TemporalEchoData::actions),
                     TemporalEchoInventoryEntry.CODEC.listOf()
                             .optionalFieldOf("inventory", List.of())
-                            .forGetter(TemporalEchoData::inventory)
+                            .forGetter(TemporalEchoData::inventory),
+                    Codec.INT.optionalFieldOf("selected", -1)
+                            .forGetter(TemporalEchoData::selected)
             ).apply(instance, TemporalEchoData::new));
 }

@@ -388,8 +388,7 @@ public final class SpeedCyclone {
                 if (at.add(0, 1, 0).distanceToSqr(camera) < 1.5 * 1.5) continue;
                 for (var part : parts) part.visible = true;
                 m.young = false; m.crouching = false; m.riding = false; m.attackTime = 0; m.swimAmount = 0;
-                m.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
-                m.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+                Likeness.hold(m, puppet);
                 m.setupAnim(puppet, limb - k * 1.6F * (scheduled ? stride : 1), 1, puppet.tickCount + partial, 0, 12);
                 m.hat.visible = puppet.isModelPartShown(PlayerModelPart.HAT);
                 m.jacket.visible = puppet.isModelPartShown(PlayerModelPart.JACKET);
@@ -403,7 +402,11 @@ public final class SpeedCyclone {
                 pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
                 pose.scale(-0.9375F, -0.9375F, 0.9375F);
                 pose.translate(0, -1.501, 0);
-                SpeedAfterimages.draw(m, pose, ghostBuffers, puppet.getSkin().texture(), (0.42F + 0.1F * pace) * (1 - (k - 1) / (float) count));
+                float alpha = (0.42F + 0.1F * pace) * (1 - (k - 1) / (float) count);
+                // The runner's suit and whatever they hold, on every lap's afterimage (the puppet is dressed as they are),
+                // drawn before the skin so the gear hides what it covers.
+                Likeness.draw(m, narrow, Likeness.gear(puppet), pose, ghostBuffers, 0xF000F0, alpha, SpeedAfterimages.GOLD);
+                SpeedAfterimages.draw(m, pose, ghostBuffers, puppet.getSkin().texture(), alpha);
             }
         }
         ghostBuffers.endBatch();

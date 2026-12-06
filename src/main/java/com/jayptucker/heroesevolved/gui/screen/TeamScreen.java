@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
 import com.jayptucker.heroesevolved.client.ClientTeam;
+import com.jayptucker.heroesevolved.gui.MenuTheme;
 import com.jayptucker.heroesevolved.network.TeamActionPayload;
 import com.jayptucker.heroesevolved.network.TeamStatePayload;
 import com.jayptucker.heroesevolved.team.HeroTeams;
@@ -84,11 +85,11 @@ public final class TeamScreen extends HeroScreen {
 
     private void renderTeam(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
         TeamStatePayload state = ClientTeam.get();
-        g.drawString(font, Component.translatable("team.heroesevolved.your_team").withStyle(ChatFormatting.BOLD), x + 8, y + 6, GOLD, false);
+        g.drawString(font, Component.translatable("team.heroesevolved.your_team").withStyle(ChatFormatting.BOLD), x + 8, y + 6, theme.accent(), false);
         if (!state.onTeam()) {
             naming.setVisible(false);
             paragraph(g, Component.translatable(ClientTeam.known() ? "team.heroesevolved.page_none" : "team.heroesevolved.page_waiting"),
-                    x + 8, y + 22, w - 16, 8, MUTED);
+                    x + 8, y + 22, w - 16, 8, theme.muted());
             return;
         }
         boolean leading = ClientTeam.leading();
@@ -113,7 +114,7 @@ public final class TeamScreen extends HeroScreen {
                         () -> PacketDistributor.sendToServer(TeamActionPayload.of(TeamActionPayload.Op.COLOR,
                                 Integer.toString((state.color() + 1) % HeroTeams.COLORS.size()))));
             }
-            g.drawString(font, count, x + w - 6 - font.width(count), y + 23, MUTED, false);
+            g.drawString(font, count, x + w - 6 - font.width(count), y + 23, theme.muted(), false);
         }
 
         UUID me = minecraft.player == null ? null : minecraft.player.getUUID();
@@ -128,13 +129,13 @@ public final class TeamScreen extends HeroScreen {
             String name = member.name() + (self ? " " + Component.translatable("team.heroesevolved.you").getString() : "");
             int buttons = leading && !self ? 92 : 0;
             int nameRoom = Math.max(40, (w - 30 - buttons) / 2);
-            fitted(g, name, x + 19, row + 4, nameRoom, member.online() ? TEXT : DIM, false);
+            fitted(g, name, x + 19, row + 4, nameRoom, member.online() ? theme.text() : theme.dim(), false);
             int px = x + 19 + Math.min(nameRoom, font.width(name)) + 4;
-            if (member.leader()) px += pill(g, px, row + 3, "★ " + Component.translatable("team.heroesevolved.leader").getString(), GOLD) + 4;
+            if (member.leader()) px += pill(g, px, row + 3, "★ " + Component.translatable("team.heroesevolved.leader").getString(), theme.accent()) + 4;
             String power = member.power().isEmpty() ? (member.online() ? Component.translatable("team.heroesevolved.no_power").getString()
                     : Component.translatable("team.heroesevolved.offline_short").getString())
                     : Component.translatable("ability.heroesevolved." + member.power()).getString();
-            fitted(g, power, px, row + 4, Math.max(10, x + w - 8 - buttons - px), MUTED, false);
+            fitted(g, power, px, row + 4, Math.max(10, x + w - 8 - buttons - px), theme.muted(), false);
             if (buttons > 0) {
                 button(g, x + w - 92, row, 40, 14, Component.translatable("team.heroesevolved.make_leader"), true, false, mx, my,
                         () -> PacketDistributor.sendToServer(TeamActionPayload.of(TeamActionPayload.Op.LEAD, member.id())));
@@ -147,7 +148,7 @@ public final class TeamScreen extends HeroScreen {
                 () -> PacketDistributor.sendToServer(TeamActionPayload.of(TeamActionPayload.Op.LEAVE)));
         if (members.size() > visible)
             g.drawString(font, (memberScroll + 1) + "–" + Math.min(members.size(), memberScroll + visible) + " / " + members.size(),
-                    x + 96, y + h - 18, DIM, false);
+                    x + 96, y + h - 18, theme.dim(), false);
         renderPvp(g, state, leading, x, y + h - 22, w, members.size() <= visible, mx, my);
     }
 
@@ -157,9 +158,9 @@ public final class TeamScreen extends HeroScreen {
         int bw = Math.max(70, font.width(label) + 12), bx = x + w - 8 - bw;
         if (leading) button(g, bx, y, bw, 16, label, true, state.friendlyFire(), mx, my,
                 () -> PacketDistributor.sendToServer(TeamActionPayload.of(TeamActionPayload.Op.PVP, state.friendlyFire() ? "off" : "on")));
-        else g.drawString(font, label, bx + (bw - font.width(label)) / 2, y + 4, state.friendlyFire() ? 0xFFE06A5A : MUTED, false);
+        else g.drawString(font, label, bx + (bw - font.width(label)) / 2, y + 4, state.friendlyFire() ? 0xFFE06A5A : theme.muted(), false);
         if (room && state.friendlyFire() && !state.serverPvp())
-            fitted(g, Component.translatable("team.heroesevolved.pvp_server_short").getString(), x + 96, y + 4, Math.max(10, bx - x - 100), DIM, false);
+            fitted(g, Component.translatable("team.heroesevolved.pvp_server_short").getString(), x + 96, y + 4, Math.max(10, bx - x - 100), theme.dim(), false);
     }
 
     private void saveName() {
@@ -177,14 +178,14 @@ public final class TeamScreen extends HeroScreen {
         int row = y + 6;
         List<TeamStatePayload.Invite> incoming = state.incoming().stream().filter(i -> ClientTeam.secondsLeft(i) > 0).toList();
         if (!incoming.isEmpty()) {
-            g.drawString(font, Component.translatable("team.heroesevolved.invitations").withStyle(ChatFormatting.BOLD), x + 8, row, GOLD, false);
+            g.drawString(font, Component.translatable("team.heroesevolved.invitations").withStyle(ChatFormatting.BOLD), x + 8, row, theme.accent(), false);
             row += 14;
             for (TeamStatePayload.Invite invite : incoming) {
                 if (row + 26 > y + h / 2) break;
                 Component team = invite.team().isEmpty() ? Component.translatable("team.heroesevolved.new_team")
                         : Component.literal(invite.team());
-                fitted(g, Component.translatable("team.heroesevolved.invite_line", invite.name(), team).getString(), x + 8, row, w - 16, TEXT, false);
-                g.drawString(font, ClientTeam.secondsLeft(invite) + "s", x + 8, row + 12, DIM, false);
+                fitted(g, Component.translatable("team.heroesevolved.invite_line", invite.name(), team).getString(), x + 8, row, w - 16, theme.text(), false);
+                g.drawString(font, ClientTeam.secondsLeft(invite) + "s", x + 8, row + 12, theme.dim(), false);
                 button(g, x + w - 112, row + 10, 52, 14, Component.translatable("team.heroesevolved.accept"), true, true, mx, my,
                         () -> PacketDistributor.sendToServer(TeamActionPayload.of(TeamActionPayload.Op.ACCEPT, invite.player())));
                 button(g, x + w - 56, row + 10, 50, 14, Component.translatable("team.heroesevolved.decline"), true, false, mx, my,
@@ -193,12 +194,12 @@ public final class TeamScreen extends HeroScreen {
             }
             row += 4;
         }
-        g.drawString(font, Component.translatable("team.heroesevolved.players").withStyle(ChatFormatting.BOLD), x + 8, row, GOLD, false);
+        g.drawString(font, Component.translatable("team.heroesevolved.players").withStyle(ChatFormatting.BOLD), x + 8, row, theme.accent(), false);
         row += 14;
         List<PlayerInfo> others = candidates();
         boolean full = state.members().size() >= HeroTeams.MAX_MEMBERS;
         if (others.isEmpty()) {
-            paragraph(g, Component.translatable("team.heroesevolved.nobody"), x + 8, row, w - 16, 4, DIM);
+            paragraph(g, Component.translatable("team.heroesevolved.nobody"), x + 8, row, w - 16, 4, theme.dim());
             return;
         }
         int bottom = y + h - 4, visible = Math.max(1, (bottom - row) / ROW);
@@ -209,16 +210,16 @@ public final class TeamScreen extends HeroScreen {
             String name = info.getProfile().getName();
             Player near = minecraft.level == null ? null : minecraft.level.getPlayerByUUID(id);
             String where = near == null || minecraft.player == null ? "" : Math.round(near.distanceTo(minecraft.player)) + "m";
-            fitted(g, name, x + 8, row + 4, w - 84 - font.width(where), TEXT, false);
-            if (!where.isEmpty()) g.drawString(font, where, x + w - 70 - font.width(where), row + 4, DIM, false);
-            if (ClientTeam.invited(id)) pill(g, x + w - 58, row + 3, Component.translatable("team.heroesevolved.asked").getString(), MUTED);
+            fitted(g, name, x + 8, row + 4, w - 84 - font.width(where), theme.text(), false);
+            if (!where.isEmpty()) g.drawString(font, where, x + w - 70 - font.width(where), row + 4, theme.dim(), false);
+            if (ClientTeam.invited(id)) pill(g, x + w - 58, row + 3, Component.translatable("team.heroesevolved.asked").getString(), theme.muted());
             else button(g, x + w - 58, row, 52, 14, Component.translatable("team.heroesevolved.invite"), !full, false, mx, my,
                     () -> PacketDistributor.sendToServer(TeamActionPayload.of(TeamActionPayload.Op.INVITE, id)));
             row += ROW;
         }
         if (others.size() > visible)
             g.drawString(font, (playerScroll + 1) + "–" + Math.min(others.size(), playerScroll + visible) + " / " + others.size(),
-                    x + 8, y + h - 12, DIM, false);
+                    x + 8, y + h - 12, theme.dim(), false);
     }
 
     /** Everyone online who is not you and not on your team: nearest first, then by name. */
@@ -239,17 +240,17 @@ public final class TeamScreen extends HeroScreen {
     // ------------------------------------------------------------------
 
     private void renderRules(GuiGraphics g, int x, int y, int w) {
-        g.drawString(font, Component.translatable("team.heroesevolved.rules").withStyle(ChatFormatting.BOLD), x + 2, y + 2, GOLD, false);
+        g.drawString(font, Component.translatable("team.heroesevolved.rules").withStyle(ChatFormatting.BOLD), x + 2, y + 2, theme.accent(), false);
         int line = y + 14;
         for (int i = 1; i <= 3; i++) {
-            line = paragraph(g, rule(i), x + 2, line, w - 4, wrapRules() ? 4 : 1, MUTED);
+            line = paragraph(g, rule(i), x + 2, line, w - 4, wrapRules() ? 4 : 1, theme.muted());
         }
     }
 
     private static int colour(int index) {
-        if (index < 0) return GOLD;
+        if (index < 0) return MenuTheme.CLASSIC.accent();
         Integer rgb = HeroTeams.COLORS.get(Math.floorMod(index, HeroTeams.COLORS.size())).getColor();
-        return rgb == null ? GOLD : 0xFF000000 | rgb;
+        return rgb == null ? MenuTheme.CLASSIC.accent() : 0xFF000000 | rgb;
     }
 
     // ------------------------------------------------------------------

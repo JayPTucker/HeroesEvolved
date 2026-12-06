@@ -8,7 +8,6 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -31,14 +30,17 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import java.util.*;
 
-/** Local snapshots of skin and limb poses: no spawned entities, network spam, or live-player mutations. */
+/**
+ * Local snapshots of a runner's body: skin, limb poses, and what they wore and held ({@link Likeness}), so an afterimage
+ * is them, suit and sword and all. No spawned entities, network spam, or live-player mutations.
+ */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class SpeedAfterimages {
     public static final int LIFETIME = 18, MAX_GHOSTS = 96;
     /** The speedster's warm gold, multiplied over the skin. */
     public static final int GOLD = 0xFFE9C0;
     private record Ghost(UUID player, Vec3 position, float yaw, ResourceLocation skin, boolean slim,
-                         PartPose[] poses, int clothes, long born, int tint, int life, float strength) {}
+                         PartPose[] poses, int clothes, Likeness.Gear gear, long born, int tint, int life, float strength) {}
     private static final Deque<Ghost> GHOSTS = new ArrayDeque<>();
     private static final Map<UUID, Vec3> PREVIOUS = new HashMap<>();
     private static ClientLevel world;
@@ -149,7 +151,7 @@ public final class SpeedAfterimages {
         boolean narrow = p.getSkin().model() == PlayerSkin.Model.SLIM;
         var m = model(narrow);
         m.young = false; m.riding = false; m.crouching = p.isCrouching(); m.attackTime = 0; m.swimAmount = 0;
-        m.leftArmPose = HumanoidModel.ArmPose.EMPTY; m.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+        Likeness.hold(m, p);
         m.setupAnim(p, p.walkAnimation.position(), Math.max(.6F, p.walkAnimation.speed()), p.tickCount,
                 Mth.wrapDegrees(p.yHeadRot - p.yBodyRot), p.getXRot());
         var parts = parts(m); PartPose[] poses = new PartPose[parts.length];
@@ -157,7 +159,8 @@ public final class SpeedAfterimages {
         int clothes = 0;
         for (PlayerModelPart part : PlayerModelPart.values()) if (p.isModelPartShown(part)) clothes |= part.getMask();
         while (GHOSTS.size() >= MAX_GHOSTS) GHOSTS.removeFirst();
-        GHOSTS.addLast(new Ghost(p.getUUID(), position, yaw, p.getSkin().texture(), narrow, poses, clothes, now, tint, life, strength));
+        GHOSTS.addLast(new Ghost(p.getUUID(), position, yaw, p.getSkin().texture(), narrow, poses, clothes, Likeness.gear(p), now, tint,
+                life, strength));
     }
     public static void draw(PlayerModel<?> model, PoseStack pose, MultiBufferSource source, ResourceLocation skin, float alpha) {
         draw(model, pose, source, skin, alpha, GOLD);
@@ -199,6 +202,8 @@ public final class SpeedAfterimages {
             pose.translate(g.position.x - camera.x, g.position.y - camera.y, g.position.z - camera.z);
             pose.mulPose(Axis.YP.rotationDegrees(180 - g.yaw));
             pose.scale(-.9375F, -.9375F, .9375F); pose.translate(0, -1.501, 0);
+            // Gear first: its depth hides the skin it covers, as opaque armour does (Likeness).
+            Likeness.draw(m, g.slim, g.gear, pose, buffers, 0xF000F0, alpha, g.tint);
             draw(m, pose, buffers, g.skin, alpha, g.tint);
         }
         buffers.endBatch();

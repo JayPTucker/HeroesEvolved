@@ -1,7 +1,9 @@
 // The client photographs the protective suits, burning up, a meltdown's field and the Suit Fabricator (uitest/SuitPreview).
+// -PsuitsOnly stops after the suits' photographs (and the copies of a player wearing one), for quick rounds on how they look.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
+            def suitsOnly = project.findProperty('suitsOnly') != null
             def preview = sourceSets.create('suitPreview') {
                 java.srcDir('src/uitest/java')
                 compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
@@ -14,6 +16,7 @@ allprojects {
                         gameDirectory = project.file('build/suit-preview')
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.suits', 'true')
+                        if (suitsOnly) systemProperty('heroes.preview.suits.only', 'true')
                     }
                 }
             }

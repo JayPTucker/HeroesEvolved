@@ -55,7 +55,7 @@ public final class TelepathyGameTests {
     public static void weakerTelepathsAreEasierToResist(GameTestHelper h){
         h.assertTrue(MentalContest.gain(3,15)>MentalContest.gain(15,3),"A lower level attacker gives the victim substantially more resistance per correct press");
         h.assertTrue(MentalContest.windup(4)>MentalContest.windup(5),"Stronger telepaths establish control sooner");
-        h.assertTrue(MentalContest.duration(5)<=120,"Possession stays brief");h.succeed();
+        h.assertTrue(PossessionService.drainPerSecond(10)>PossessionService.drainPerSecond(20),"Holding a body costs a practised telepath less stamina a second");h.succeed();
     }
     @GameTest(template="rewind_empty",batch="telepathy.focus")
     public static void possessionRequiresReadingAndRejectsNestedSessions(GameTestHelper h){

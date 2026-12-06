@@ -86,7 +86,9 @@ def act(action, power, tier, role, note, fixed=None, cd=None, drain=None, per_bl
 act("telepathy_read_mind", "telepathy", 1, "basic", "held read; builds Focus; 2 a second while held (up to 6 s)", util=8, drain=2)
 act("telepathy_suggestion", "telepathy", 2, "heavy", "a 5 s command on one mind", ctrl=5, util=6)
 act("telepathy_mind_link", "telepathy", 3, "skill", "links willing minds (no damage)", util=18)
-act("telepathy_puppet", "telepathy", 4, "ultimate", "about 10 s in control of a body", ctrl=10, util=10)
+act("telepathy_puppet", "telepathy", 4, "ultimate", "a short windup, then held for as long as it is paid for: 6 a second at Level 10, "
+    "falling evenly to 3 at Level 20 (recovery stops; no Strain); a mob's tricks are its own small blows, and your own body "
+    "stands defenceless meanwhile (Trello, December 2026: was 40 for a fixed hold under Strain)", ctrl=2, util=10, drain=6)
 act("telepathy_nightmare", "telepathy", 5, "ultimate", "5 s of fear on everyone linked", ctrl=5, n=4, util=15, ult=True)
 # --- Superspeed
 act("speed_accelerate", "superspeed", 1, "basic", "toggle; 3 a second while running (6 in Redline)", fixed=0, cd=0)

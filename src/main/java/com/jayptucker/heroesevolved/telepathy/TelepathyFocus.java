@@ -64,7 +64,7 @@ public final class TelepathyFocus {
             if(now%20==0) {
                 // Shared Burden: linked friends carry half of it.
                 boolean shared=TelepathySkills.sharesBurden(p);
-                if(PossessionService.occupied(p))m.strain=Math.min(100,m.strain+(shared?2:4));else m.strain=Math.max(0,m.strain-(shared?6:3));
+                if(PossessionService.occupied(p))m.strain=Math.min(100,m.strain+PossessionService.strainPerSecond(p,shared));else m.strain=Math.max(0,m.strain-(shared?6:3));
                 if(m.strain>=100){PossessionService.end(p,"Too many voices. Your concentration breaks.");TelepathyService.overload(p);m.strain=60;m.reading=null;}
                 if(!PossessionService.occupied(p))PacketDistributor.sendToPlayer(p,new MindStatePayload(0,-1,0,0,0,0,m.reading==null?0:focus(p,m.reading),m.strain));
             }

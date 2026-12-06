@@ -1,7 +1,7 @@
 """Generate the hexagon frames used by the Abilities screen (standard library only).
 
 Run: python3 tools/generate-hex-icons.py
-Pointy-top hexagons, 26x30: open (white rim), learned (copper fill), locked (dim), power (gold), selected (bright ring).
+Pointy-top hexagons, 26x30: open (white rim), learned (grey, tinted), locked (dim), power (gold), selected (white ring, tinted).
 """
 import math
 import pathlib
@@ -52,7 +52,8 @@ def hexagon(rim, fill, inner_rim=None, glow=None):
 
 png(OUT / "open.png", hexagon((222, 218, 210, 255), (52, 46, 44, 240), (24, 20, 20, 255)))
 png(OUT / "locked.png", hexagon((96, 92, 90, 255), (34, 31, 30, 235), (18, 16, 16, 255)))
-png(OUT / "learned.png", hexagon((236, 226, 214, 255), (150, 82, 46, 245), (70, 34, 18, 255)))
+# learned and selected are neutral: the Skill Tree multiplies them by the power's own colour (MenuTheme.ink).
+png(OUT / "learned.png", hexagon((255, 255, 255, 255), (150, 150, 150, 245), (66, 66, 66, 255)))
 png(OUT / "power.png", hexagon((246, 214, 120, 255), (120, 88, 30, 245), (60, 40, 10, 255)))
-png(OUT / "selected.png", hexagon((255, 236, 150, 255), (0, 0, 0, 0), None, (255, 214, 90, 150)))
+png(OUT / "selected.png", hexagon((255, 255, 255, 255), (0, 0, 0, 0), None, (255, 255, 255, 150)))
 print("PASS: wrote hex frames: open, locked, learned, power, selected")

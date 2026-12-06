@@ -36,11 +36,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Full-sized electrical facades, with the charged creeper's scrolling field on a frozen player mesh. */
+/**
+ * Full-sized electrical facades, with the charged creeper's scrolling field on a frozen player mesh. The facade is of
+ * the whole caster: their armour's shapes and what they held stand in the same field ({@link Likeness#drawIn}).
+ */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ElectricalAfterimages {
     private static final ResourceLocation FIELD = ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
-    private record Snapshot(boolean slim, float yaw, PartPose[] pose) {}
+    private record Snapshot(boolean slim, float yaw, PartPose[] pose, Likeness.Gear gear) {}
     private static final Map<SetPieceClient.Active, Snapshot> SNAPSHOTS = new HashMap<>();
     private static ClientLevel world;
     private static MultiBufferSource.BufferSource buffers;
@@ -77,7 +80,7 @@ public final class ElectricalAfterimages {
         for (int i = 0; i < parts.length; i++) pose[i] = parts[i].storePose();
         float yaw = entity instanceof LivingEntity living ? living.yBodyRot
                 : (float) Math.toDegrees(Math.atan2(-a.facing().x, a.facing().z));
-        return new Snapshot(narrow, yaw, pose);
+        return new Snapshot(narrow, yaw, pose, entity instanceof AbstractClientPlayer p ? Likeness.gear(p) : null);
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { reset(null); }
@@ -146,6 +149,8 @@ public final class ElectricalAfterimages {
                     OverlayTexture.NO_OVERLAY, color(alpha * .17F, 0x3D52B8));
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.energySwirl(FIELD, t * .013F % 1, t * .023F % 1)), 0xF000F0,
                     OverlayTexture.NO_OVERLAY, color(alpha * flicker * .85F, 0x5588FF));
+            Likeness.drawIn(model, snapshot.slim, snapshot.gear, pose,
+                    Likeness.as(buffers, RenderType.energySwirl(FIELD, t * .013F % 1, t * .023F % 1), alpha * flicker * .85F, 0x5588FF), 0xF000F0);
             if (!minimal) {
                 pose.translate(0, -1.501 * .025, 0);
                 pose.scale(1.025F, 1.025F, 1.025F);

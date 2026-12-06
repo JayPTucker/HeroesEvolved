@@ -1373,7 +1373,7 @@
       [
         {
           "name": "Shared Burden",
-          "description": "While you share a Mind Link or Hive Link with a friend, your Strain falls twice as fast and possession builds it half as fast.",
+          "description": "While you share a Mind Link or Hive Link with a friend, your Strain falls twice as fast and looking through a friend’s eyes builds it half as fast.",
           "mechanic": "shared_burden",
           "level": 1
         },

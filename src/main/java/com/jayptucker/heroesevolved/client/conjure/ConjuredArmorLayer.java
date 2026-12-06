@@ -86,6 +86,9 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
 
     @SubscribeEvent
     public static void layers(EntityRenderersEvent.AddLayers event) {
+        // Resources reloaded: copies bake their meshes again too.
+        copyRimeOuter = copyRimeInner = copyBedrockOuter = copyBedrockInner = null;
+        com.jayptucker.heroesevolved.client.effects.Likeness.reset();
         for (PlayerSkin.Model skin : event.getSkins())
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new ConjuredArmorLayer(renderer, event));
     }
@@ -303,6 +306,47 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
                 model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(texture)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                         argb((1 - k) * .85F, palette.core()));
             }
+        }
+    }
+
+    /** The conjured pieces a player wore at one moment, for a copy of them ({@code client/effects/Likeness}). */
+    public record Worn(boolean stone, boolean[] pieces) {}
+
+    /** The pieces {@code player} has on now (landed, not still coming), or null if none. */
+    public static Worn worn(AbstractClientPlayer player) {
+        ClientConjure.State state = ClientConjure.state(player.getId());
+        if (state == null || state.armor() == null || Minecraft.getInstance().level == null) return null;
+        long now = Minecraft.getInstance().level.getGameTime();
+        boolean[] pieces = new boolean[4];
+        boolean any = false;
+        for (int i = 0; i < 4; i++) any |= pieces[i] = state.formed()[i] >= 0 && now >= state.formed()[i];
+        return any ? new Worn(state.armor() == Element.STONE, pieces) : null;
+    }
+
+    private static HumanoidArmorModel<AbstractClientPlayer> copyRimeOuter, copyRimeInner, copyBedrockOuter, copyBedrockInner;
+
+    /**
+     * The plates of {@code worn} on a copy's {@code body} (posed and drawn): no plan, sheen, cracks or glow, since the
+     * copy is already see-through and tinted by {@code buffers}.
+     */
+    public static void drawCopy(HumanoidModel<?> body, Worn worn, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (copyRimeOuter == null) {
+            var models = Minecraft.getInstance().getEntityModels();
+            copyRimeOuter = new HumanoidArmorModel<>(models.bakeLayer(RIME_OUTER));
+            copyRimeInner = new HumanoidArmorModel<>(models.bakeLayer(RIME_INNER));
+            copyBedrockOuter = new HumanoidArmorModel<>(models.bakeLayer(BEDROCK_OUTER));
+            copyBedrockInner = new HumanoidArmorModel<>(models.bakeLayer(BEDROCK_INNER));
+        }
+        ResourceLocation texture = worn.stone() ? BEDROCK : RIME;
+        for (int i = 0; i < 4; i++) {
+            if (!worn.pieces()[i]) continue;
+            EquipmentSlot slot = ConjureGeometry.SLOTS[i];
+            HumanoidArmorModel<AbstractClientPlayer> model = slot == EquipmentSlot.LEGS ? (worn.stone() ? copyBedrockInner : copyRimeInner)
+                    : (worn.stone() ? copyBedrockOuter : copyRimeOuter);
+            @SuppressWarnings("unchecked") HumanoidModel<AbstractClientPlayer> parent = (HumanoidModel<AbstractClientPlayer>) body;
+            parent.copyPropertiesTo(model);
+            show(model, slot);
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         }
     }
 

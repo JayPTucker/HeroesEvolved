@@ -81,7 +81,8 @@ Every move is built from the kit's own lightning (indigo halo, blue channel, whi
 - **Grounding Strike** drives a bolt down through the palm, burns a dark scorch star into the floor and sends the
   ground pulse out.
 - **Arc Step and Flashback** leave a full-size, three-dimensional electrical facade behind: a solid-shaped head,
-  torso, arms and legs wrapped in scrolling blue-white charge, like the field around a charged creeper. The body
+  torso, arms and legs wrapped in scrolling blue-white charge, like the field around a charged creeper. Your armour's
+  shapes (a suit's fins and plates, a helmet's crest) and whatever you held stand in the same field. The body
   stays frozen at the departure point while the field crawls over its surface, then fades away. Flashback holds it
   until the static bursts. Short Circuit uses the same charged facade; none of these effects draw line skeletons.
   Ground rings pop at both ends of the dodge. Minimal particles keeps the main field and omits the outer sheen.

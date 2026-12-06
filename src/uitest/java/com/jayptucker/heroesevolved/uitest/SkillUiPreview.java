@@ -81,7 +81,9 @@ public final class SkillUiPreview {
         Minecraft mc = Minecraft.getInstance();
         if (!shown || !(mc.screen instanceof PaintingScreen) && !(mc.screen instanceof PowersScreen)
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.JournalScreen)
-                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen)) return;
+                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.AbilityWheelScreen)
+                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.GuideScreen)
+                && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen)) return;
         frames++;
         if (frames == 5) capture(mc, "unwritten-paintings.png");
         // Nothing learned: the roots of all three branches are ready and pulse.
@@ -150,7 +152,88 @@ public final class SkillUiPreview {
         if (frames == 91) capture(mc, "hero-wheel-editor-scale3.png");
         if (frames == 92) { mc.options.guiScale().set(2); mc.resizeDisplay(); }
         if (frames == 96) capture(mc, "hero-wheel-editor-scale2.png");
-        if (frames == 99) PreviewQuiet.quit();
+        // The menu in each power's colours (MenuTheme): every page, then the gold book a player without a power sees.
+        int themed = frames - 97;
+        if (themed >= 0 && themed % 5 == 0 && themed / 5 < THEMED.length) {
+            String[] shot = THEMED[themed / 5];
+            themed(mc, shot[0], shot[1]);
+        }
+        if (themed >= 0 && themed % 5 == 4 && themed / 5 < THEMED.length) {
+            String[] shot = THEMED[themed / 5];
+            capture(mc, "theme-" + (shot[0].isEmpty() ? "none" : shot[0]) + "-" + shot[1] + ".png");
+        }
+        if (themed == THEMED.length * 5 + 2) PreviewQuiet.quit();
+    }
+
+    /** {power, page} for the theme shots; an empty power is a player without one. */
+    private static final String[][] THEMED = {
+            {"cryokinesis", "loadout"}, {"cryokinesis", "tree"}, {"cryokinesis", "settings"},
+            {"power_amplification", "loadout"}, {"power_amplification", "tree"},
+            {"time_manipulation", "loadout"}, {"time_manipulation", "class"},
+            {"electrokinesis", "loadout"}, {"electrokinesis", "guide"}, {"electrokinesis", "journal"},
+            {"flight", "loadout"}, {"flight", "tree"},
+            {"hydrokinesis", "loadout"}, {"telepathy", "class"}, {"radiation", "tree"}, {"regeneration", "loadout"},
+            {"pyrokinesis", "loadout"}, {"pyrokinesis", "tree"},
+            {"", "guide"}};
+
+    /** A Level 10 holder of {@code power} with the first skill of each branch learned, on {@code page}. */
+    private static void themed(Minecraft mc, String power, String page) {
+        if (power.isEmpty()) {
+            com.jayptucker.heroesevolved.network.ClientPowerState.update(new com.jayptucker.heroesevolved.network.PlayerPowerSyncPayload(72, 140, 6,
+                    java.util.List.of(), java.util.List.of()));
+            com.jayptucker.heroesevolved.network.ClientLoadout.update(com.jayptucker.heroesevolved.network.LoadoutPayload.EMPTY);
+        } else {
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", power);
+            var ability = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(id);
+            var actions = new java.util.ArrayList<com.jayptucker.heroesevolved.network.AbilityActionSnapshot>();
+            var entries = new java.util.ArrayList<com.jayptucker.heroesevolved.network.LoadoutPayload.Entry>();
+            var keys = new java.util.ArrayList<String>();
+            for (var slot : com.jayptucker.heroesevolved.ability.AbilitySlot.values()) {
+                var action = ability.actions().get(slot);
+                if (action == null) continue;
+                int tier = action.definition().unlockLevel();
+                actions.add(new com.jayptucker.heroesevolved.network.AbilityActionSnapshot(slot, action.definition().displayNameKey(), tier <= 4, 0,
+                        tier, action.energyCost(4), action.cooldownTicks(4)));
+                entries.add(new com.jayptucker.heroesevolved.network.LoadoutPayload.Entry("base:" + slot.name(), action.definition().id().getPath(),
+                        action.definition().displayNameKey(), tier <= 4, com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(tier),
+                        action.energyCost(4), action.cooldownTicks(4), 0, 1, 20));
+                if (tier <= 4 && keys.size() < 5) keys.add("base:" + slot.name());
+            }
+            Set<String> learned = new java.util.HashSet<>();
+            for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power))
+                if (node.prerequisite().isEmpty() && !node.innate()) learned.add(node.id());
+            var styles = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power);
+            if (!styles.isEmpty()) learned.add(styles.getFirst().id());
+            for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.all(power))
+                if (node.active() && learned.contains(node.id()) && node.action() != null) {
+                    entries.add(new com.jayptucker.heroesevolved.network.LoadoutPayload.Entry(node.id(), node.id(), node.action().definition().displayNameKey(),
+                            true, com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(node.level()), node.energy(), node.cooldown(), 0, 1, 3));
+                    if (keys.size() < 7) keys.add(node.id());
+                }
+            while (keys.size() < 8) keys.add("");
+            com.jayptucker.heroesevolved.network.ClientPowerState.update(new com.jayptucker.heroesevolved.network.PlayerPowerSyncPayload(72, 140, 6,
+                    java.util.List.of(new com.jayptucker.heroesevolved.network.AbilitySnapshot(id, true, 4, 5200, 4000, 7000, 5)), actions));
+            ClientSkillTreeState.update(new SkillTreeStatePayload(power, true, 4, new SkillTreeData.Build(4, learned, Map.of())));
+            com.jayptucker.heroesevolved.network.ClientLoadout.update(new com.jayptucker.heroesevolved.network.LoadoutPayload(10, 640, 800, false,
+                    "Defeat 60 enemies with your power", 0, 60, 2, entries, keys, power,
+                    java.util.List.of(keys.getFirst(), "", "", "", "", "", "", ""), keys.getFirst(), java.util.List.of()));
+        }
+        switch (page) {
+            case "tree" -> {
+                var first = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power).stream().filter(n -> !n.prerequisite().isEmpty()).findFirst();
+                mc.setScreen(new PowersScreen());
+                if (mc.screen instanceof PowersScreen screen) first.ifPresent(n -> screen.select(n.id()));
+            }
+            case "class" -> {
+                mc.setScreen(new PowersScreen());
+                var styles = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power);
+                if (mc.screen instanceof PowersScreen screen && !styles.isEmpty()) screen.select(styles.getFirst().id());
+            }
+            case "guide" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.GuideScreen(null));
+            case "journal" -> { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(3); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
+            case "settings" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen(null));
+            default -> { mc.setScreen(new PowersScreen()); if (mc.screen instanceof PowersScreen screen) screen.select("core:PRIMARY"); }
+        }
     }
 
     private static final class PaintingScreen extends net.minecraft.client.gui.screens.Screen {

@@ -110,3 +110,71 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   forgotten on logout); private messages and commands never reach it.
 - **Photographs:** `tools/telepathy-kit-preview.init.gradle` (`uitest/TelepathyKitPreview`) shoots every pose and piece into
   `build/telepathy-kit-preview/screenshots/`; villagers stand in for the second mind.
+
+## Puppet, walked on the controller's client (December 5, 2026)
+
+Trello: "Telepathy Puppet needs to be smoother and Telepathy needs to be more fun overall." Puppet sent keys to the
+server, which moved the body with `travel` and sent it back three ticks late; the view was the body
+(`setCameraEntity`), so every server update jumped it. Mobs crept at their wander speed and could only bite.
+
+- **Drive a body the way vanilla drives a boat: client prediction, server checks.** `client/PuppetClient` sets the
+  body's inputs before the client tick and the body runs its own physics there, because `PuppetDriveMixin` makes
+  `Entity.isControlledByLocalInstance` true for it (that one answer turns on `travel` in `LivingEntity.aiStep` and turns
+  off the position lerp and `handleMoveEntity`/`handleTeleportEntity` updates). `PuppetMotionMixin` drops
+  `handleSetEntityMotion` for it (that one lerps regardless). A `RemotePlayer` never travels, so `PuppetWalkMixin` walks
+  it after `aiStep`. After the tick the client sends `PuppetMovePayload` (snap number, position, velocity, look).
+- **The server takes the step with `move(MoverType.SELF, ...)`** (`PossessionService.move`): limited to 1.8 blocks a
+  tick sideways and 4 down, so it collides and never walks through a wall. If the body ended more than 0.3 from the
+  client's spot, `snap` sends a numbered `PuppetCorrectionPayload.SNAP`; steps carrying an older number are ignored
+  until the client takes it, so a step already in flight can't undo the correction. `PuppetCamera.jolt` eases the view
+  across it (4 ticks, 8 for an enderman's blink).
+- **Pushes reach the controller as impulses, not positions.** Each tick the server compares the body's velocity with
+  what it set after the last step (`expected`, the step's velocity × 0.98 for a mob, whose `aiStep` scales it; zero for
+  a player, plus vanilla's standing gravity, -0.0784). The difference over 0.12 is a knockback or explosion: it goes as
+  `IMPULSE` and the client adds it. A NoAI mob's server-side `travel` does nothing, so nothing else moves it there.
+- **No step for 4 ticks falls back to server travel** (`PuppetBodies.steering` with the last keys), so a lagging or
+  fake client (game tests send op 0 only) still walks the body.
+- **Ask the body what it is good for, in one class both sides read.** `telepathy/PuppetBodies`: `attack`/`use` give a
+  `Trick` (label for the HUD, cooldown), `walkSpeed` (a mob's speed attribute × .45, held between .07 and .14, a
+  player's pace), `steersInThreeD` (flying mobs and animals, swimmers in water: up = -forward·sin(pitch) + jump − sneak),
+  `perform` spawns the projectile from the body's eyes along its look. `Mob.setSpeed` also sets `zza`, so set the speed
+  before the inputs. A held creeper's swell follows the attack key held (`setSwellDir` each tick, cue bit 2): its own
+  `tick` swells and bursts with NoAI on.
+- **Move the camera with `TempestCamera.shot`, never `setCameraEntity`.** `client/effects/PuppetCamera` returns the shot
+  from the body's eyes (or behind it, `CameraClearance.eye`), glides in and out along an arc with smootherstep, and sets
+  `Camera.detached` through `TornadoCameraMixin` while the view is away so your own body draws. `PuppetPickMixin` makes
+  `GameRenderer.pick` pick from the steered body. The body is hidden only while the view is inside its head
+  (`inside`), and the hands are hidden while the view is away. The telepath's own rotation is the steering: on entry it
+  is set to the body's, on exit it is pointed at the body, so the glide never spins.
+- **A possessed player's own client must be told.** The server moves their `ServerPlayer`, but their client predicts
+  its own player, so `POSE` goes to them every tick and `PuppetClient.afterOwnTick` puts them there, `frame` eases the
+  look between ticks, and `turn` zeroes their mouse (`CalculatePlayerTurnEvent` sensitivity -1/3 makes the factor
+  zero). The old two-tick `connection.teleport` is gone (it snapped the view); `end` teleports once to hand the body
+  back.
+- **A voice thrown into a body: priority 0, after the links.** `telepathy/PuppetVoice` publishes each puppeteer's
+  mouth and listeners once a tick; `MindVoice.puppet` sends locational packets from the mouth and cancels. **Simple
+  Voice Chat stops calling listeners after a cancel** (`PluginManager.dispatchEvent` breaks), so it runs after
+  `microphone` (links carry it first; a voice spoken in thought is cancelled there and never thrown) and the ice
+  (900) still reaches it. `TelepathyReworkGameTests.aFrozenMouth...` checks the ice is the last listener above 0.
+- **Puppet is paid in stamina, nothing else** (the user, December 5, 2026: "telepathy puppeting should just consume
+  stamina. Takes more at lower levels"). Taking hold costs the table's 16; from the moment control begins,
+  `StaminaDrain.start(owner, PossessionService.DRAIN, drainPerSecond(level), true, ...)` drains the table's `drain`
+  (6/s) at Puppet's unlock level (10), falling evenly to half at Level 20, with recovery held, and `end` stops it.
+  There is no time limit for mobs or players (`MentalContest.duration` is gone; shared sight keeps its five seconds)
+  and `strainPerSecond` is 0 for Puppet, so Strain neither rises nor falls while you hold a body. `PossessionService.left`
+  (stamina ÷ `StaminaDrain.rate`, -1 with unlimited stamina) feeds the held player's countdown and the controller's
+  "running out" warning; the controller's own clock is the stamina bar's (it already shows "-6/s 20s"), so the Puppet
+  box has none. A held player still
+  fights free with the arrow prompts. First a mob was held 20 s under Strain and a player 5.4 s.
+- **Jade aims from your own eyes,** so it named the body you were inside. `compat/jade/JadeClient.through` answers
+  from `mc.hitResult` (picked from the steered body) while `PuppetCamera.active()`, and shows nothing through shared
+  sight. The Puppet screen is one box above the stamina bar (`h - 106`, clear of the action bar's line at `h - 68`), so
+  the top centre stays Jade's; the first layout put the title under Jade and the ability bar and the box over the
+  stamina bar. Its last line fades after four seconds (`roleSince`), because in third person the box covered the body.
+- **A body's state the controller can't see from inside it is drawn on the screen:** a held creeper's swell flashes
+  the view white (`TelepathyClient.puppet`, from `Creeper.getSwelling`, which the creeper ticks on this client).
+- **Tests:** `PuppetGameTests` (batches `telepathy.puppet_rules` and `telepathy.puppet`) use their own `FakePlayer`
+  actor that records packets, so they check corrections, impulses and poses as they are sent. `uitest/TelepathyPreview`
+  drives it live (`TELEPATHY_PUPPET_*` checks: a flat walk needs no correction, even steps, no frame jump over 1 block,
+  the server agrees, a creeper swells only while held) and photographs it; the multiplayer check takes a zombie and
+  sends it a shove, which must come back as the zombie's steps.

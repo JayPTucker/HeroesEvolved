@@ -86,19 +86,29 @@ player who is merely hot needs no suit.
 | Other | Heavy: each piece slows you 3%, and steadies you against shock waves | Dyeable (red by default); the white trim stays white |
 | Repair | Lead ingots, at an anvil | Aramid fiber, at an anvil |
 
-Both are worn skin-tight: their own armor model (`client/SuitModels`) inflates each box only just past the player's
-own outer skin layer (0.55 of a pixel on the head, 0.42 elsewhere, 0.38 for the legs), where vanilla armor stands a full
-pixel off the body.
+Both have their own armor model (`client/SuitModels`) that inflates each box only just past the player's own outer skin
+layer, where vanilla armor stands a full pixel off the body: the velocity suit skin-tight (0.55 of a pixel on the head,
+0.42 on the body and arms, 0.3 on the legs), the radiation suit a little looser, as hazmat cloth hangs (0.7 on the hood,
+0.62 on the coat, 0.55 on the sleeves, 0.5 on the over-boots, 0.35 on the trousers).
 
 Both wear as they absorb radiation or friction. Mixing pieces works for radiation: a velocity cowl over a radiation coat
 still counts toward the four. A full suit also makes its wearer immune to Radiation Sickness and the blast's fallout,
 but not to the nuclear blast itself: no suit survives ground zero.
 
-The velocity suit is red and white, and built in 3D: swept white fins stand off the cowl's temples, a raised white
-plate on the chest has a bold V (for velocity) cut through it in the suit's own colour, and a raised white belt, white
-forearm bands and white boots stand off the body. The cowl leaves the mouth and chin bare. The radiation suit has a
-respirator canister standing out at the mouth, an air tank on the back and thick black soles. Both are made the way the
-`minecraft-armor` project skill (`.claude/skills/minecraft-armor/SKILL.md`) describes.
+**How they look** (rebuilt 5 December 2026 the way Rime and Bedrock Mail were: separate pieces with a lit top edge and
+a shadowed foot, a dark layer showing between them, a silhouette that breaks the body's outline, one emblem):
+
+| | Radiation suit | Velocity suit |
+| --- | --- | --- |
+| Head | A yellow hood with a big amber visor framed in rubber, a streak of sky across the glass; a gas mask's rubber cup under it with a filter cartridge angled out either side; the mask's harness straps round the hood; a rubber seal at the neck | A cowl in the suit's colour, the mouth and chin bare; slanted pale lenses; white fins swept back from the temples |
+| Body | Creased yellow cloth with a grey seam down each side; a bright label on the chest with a black trefoil standing off it; a rubber belt with a steel buckle; a steel air tank on the back with a brass valve, held by straps over the shoulders | Panels in the suit's colour; a charcoal under-suit down the sides; a white chest plate with a bold V (for velocity) cut through it in the suit's colour; a white spine plate with a grille of heat vents; a white belt with the suit's colour at the buckle |
+| Arms | Sleeves creased at the elbow; black rubber gauntlets taped at the cuff | White shoulder caps and forearm guards; charcoal elbows, inner arms and gloves |
+| Legs | Baggy trousers creased at the knee, a pocket with a steel snap on each thigh | A charcoal stripe down the outside, a white guard on each knee |
+| Feet | Black rubber over-boots taped at the cuff, with thick soles and toe caps | White boots with a raised cuff, a toe cap and charcoal soles |
+
+Dyeing the velocity suit changes only its own colour: the white plates and the charcoal stay. Each piece looks right
+worn alone or with other armor (boots over iron leggings stop at the shin), and the item icons show the same details.
+Both are made the way the `minecraft-armor` project skill (`.claude/skills/minecraft-armor/SKILL.md`) describes.
 
 ## The materials
 
@@ -138,3 +148,5 @@ the selected pattern's materials are shown under the slots, greyed until there a
 telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests` and the new cases in
 `village/VillagerMeltdownGameTests` (a speedster without a suit burns away and the blast goes on; late-comers count;
 the unloaded aren't counted dead). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
+`uitest/SuitPreview` photographs both suits up close from the front, back, side and at the head, the velocity suit in
+four dyes, and pieces worn alone and mixed (`-PsuitsOnly` stops after those).

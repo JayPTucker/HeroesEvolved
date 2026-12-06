@@ -18,6 +18,13 @@ between the first three):
 - **Class**: choose how you play your power, Offense, Defense or Support. See [Classes](classes.md).
 - **Journal** and **Settings** open the story journal and the effects settings.
 
+The whole menu wears your power's colours, the same colour as your stamina bar: a Cryokinetic's
+book is ice blue, an Amplifier's red, a Space-Time Manipulator's violet, a flyer's silver. The
+backdrop, headings, tabs, buttons, learned hexes and the lines between them, the Journal's chapters
+and the Settings panel all take it on, dormant or awake. Colours that mean the same thing everywhere
+keep their own: Offense red, Defense blue, Support green, warnings and your team's colour. Before
+you have a power the menu is the plain gold book.
+
 Flight has a fully redesigned eighteen-node tree: see [Flight](flight.md#purchasable-skills) for Sky Guard, Jetstream and Stormbreaker. Its passives change specific mechanics instead of granting the generic stat bonuses below. Its **Barrel Roll** is innate: every flyer has it for free on a double-tapped Strafe Left or Right, so it costs no points and takes no key or wheel position.
 
 Telekinesis also replaces all eighteen nodes with interaction-based progression. See [Telekinesis](telekinesis.md) for physical fragments, aimed fields, projectile counterattacks and the Fine Manipulation, Kinetic Arsenal and Bastion branches. Its old blanket stat bonuses no longer apply.

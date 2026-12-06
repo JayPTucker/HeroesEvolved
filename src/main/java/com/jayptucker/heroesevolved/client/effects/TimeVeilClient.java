@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -51,6 +50,7 @@ public final class TimeVeilClient {
         boolean slim;
         PartPose[] poses;
         int clothes;
+        Likeness.Gear gear;
 
         Stand(Vec3 at, float yaw, float pitch, ResourceLocation dimension) {
             this.at = at; this.yaw = yaw; this.pitch = pitch; this.dimension = dimension;
@@ -132,13 +132,13 @@ public final class TimeVeilClient {
         }
     }
 
-    /** The stand-in is the caster as they stood: their skin and clothes, upright and still. */
+    /** The stand-in is the caster as they stood: their skin and clothes, their armour and what they held, upright and still. */
     private static void capture(Stand stand, AbstractClientPlayer player) {
         stand.slim = player.getSkin().model() == PlayerSkin.Model.SLIM;
         stand.skin = player.getSkin().texture();
         var model = SpeedAfterimages.model(stand.slim);
         model.young = false; model.riding = false; model.crouching = false; model.attackTime = 0; model.swimAmount = 0;
-        model.leftArmPose = HumanoidModel.ArmPose.EMPTY; model.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+        Likeness.hold(model, player);
         model.setupAnim(player, 0, 0, 0, 0, stand.pitch);
         var parts = SpeedAfterimages.parts(model);
         stand.poses = new PartPose[parts.length];
@@ -146,6 +146,7 @@ public final class TimeVeilClient {
         int clothes = 0;
         for (PlayerModelPart part : PlayerModelPart.values()) if (player.isModelPartShown(part)) clothes |= part.getMask();
         stand.clothes = clothes;
+        stand.gear = Likeness.gear(player);
     }
 
     @SubscribeEvent public static void draw(RenderLevelStageEvent event) {
@@ -178,6 +179,7 @@ public final class TimeVeilClient {
             pose.translate(0, -1.501, 0);
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(stand.at.add(0, 1, 0)));
             int color = own ? 0x66B8C8FF : 0xFFFFFFFF;
+            Likeness.draw(model, stand.slim, stand.gear, pose, buffers, light, (color >>> 24) / 255F, color & 0xFFFFFF); // gear first
             model.renderToBuffer(pose, buffers.getBuffer(own ? RenderType.entityTranslucent(stand.skin) : RenderType.entityCutoutNoCull(stand.skin)),
                     light, OverlayTexture.NO_OVERLAY, color);
         }

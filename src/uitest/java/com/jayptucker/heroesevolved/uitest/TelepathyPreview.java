@@ -13,6 +13,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.network.PacketDistributor;
 import java.nio.file.*;
 @EventBusSubscriber(modid="heroesevolved",value=Dist.CLIENT)
 public final class TelepathyPreview {
@@ -62,22 +63,102 @@ public final class TelepathyPreview {
                 if(!com.jayptucker.heroesevolved.telepathy.TelepathyFocus.start(p,5))throw new AssertionError("Preview cannot read the mob");
             });
         }
-        if(world==468)mc.getSingleplayerServer().execute(()->{
+        if(world==468)possess(mc,puppet);
+        if(world==482)pending="telepathy-puppet-windup.png";
+        // Puppet, from the moment control begins: the glide in, the body's eyes and screen, a walk that must need no
+        // correction from the server, a strike, the view from behind and in front, and the glide home.
+        if(world>468&&controlAt<0&&TelepathyClient.role()==2)controlAt=world;
+        int c=controlAt<0?-1:world-controlAt;
+        if(c==1)recording=true;
+        if(c==4||c==42||c==62)mc.gui.getChat().clearMessages(false);
+        if(c==6)pending="telepathy-puppet-glide.png";
+        if(c==20){pending="telepathy-puppet-hud.png";snapsBefore=snaps();}
+        // The villager steps aside while the husk walks (a shove between them is a real correction), then waits in front.
+        if(c==21)mc.getSingleplayerServer().execute(()->target.setPos(204.5,-60,214));
+        if(c==22){mc.options.keyUp.setDown(true);lastBody=body(mc).position();walkFrom=lastBody;}
+        if(c>22&&c<=40){
+            Vec3 now=body(mc).position();double step=now.z-lastBody.z;
+            if(c>25){maxStep=Math.max(maxStep,step);minStep=Math.min(minStep,step);}
+            lastBody=now;
+        }
+        if(c==40){
+            mc.options.keyUp.setDown(false);recording=false;
+            double moved=body(mc).position().distanceTo(walkFrom);
+            PreviewQuiet.check("TELEPATHY_PUPPET_WALK",moved>2,"the body walks at a player's pace ("+String.format("%.2f",moved)+" blocks in 18 ticks)");
+            PreviewQuiet.check("TELEPATHY_PUPPET_SMOOTH",snaps()==snapsBefore&&minStep>-.01&&maxStep<.6,
+                    "walking on flat ground needs no correction (snaps "+snapsBefore+"->"+snaps()+") and every step goes forward evenly ("
+                    +String.format("%.3f to %.3f",minStep,maxStep)+" a tick)");
+            PreviewQuiet.check("TELEPATHY_PUPPET_VIEW",frameJump<1.5,"the view never cuts while gliding in and walking (fastest "+String.format("%.2f",frameJump)+" blocks a tick, measured between frames)");
+            Vec3 here=body(mc).position();
+            mc.getSingleplayerServer().execute(()->{
+                PreviewQuiet.check("TELEPATHY_PUPPET_AGREE",puppet.position().distanceTo(here)<.5,"the server's body stands where the client walked it ("+String.format("%.2f",puppet.position().distanceTo(here))+")");
+                target.setPos(puppet.position().add(0,0,1.8));
+            });
+        }
+        if(c==30)mc.getSingleplayerServer().execute(()->{
+            var p=mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+            PreviewQuiet.check("TELEPATHY_PUPPET_STAMINA",com.jayptucker.heroesevolved.energy.StaminaDrain.active(p,com.jayptucker.heroesevolved.telepathy.PossessionService.DRAIN)
+                    &&com.jayptucker.heroesevolved.energy.StaminaDrain.rate(p)>0,"holding the body drains stamina ("+com.jayptucker.heroesevolved.energy.StaminaDrain.rate(p)+"/s)");
+        });
+        if(c==44){mc.options.keyAttack.setDown(true);net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());}
+        if(c==45){mc.options.keyAttack.setDown(false);pending="telepathy-mob-control.png";}
+        if(c==55)mc.getSingleplayerServer().execute(()->PreviewQuiet.check("TELEPATHY_MOB_CLIENT_CHECK",target.getHealth()<target.getMaxHealth(),"the held husk's strike lands (villager health "+target.getHealth()+")"));
+        if(c==56)mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        if(c==64)pending="telepathy-puppet-behind.png";
+        if(c==66)mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        if(c==74)pending="telepathy-puppet-strings.png";
+        if(c==76){mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);PacketDistributor.sendToServer(new MindInputPayload(2,0,0,0,0,0,0,false,false));}
+        if(c==82)pending="telepathy-puppet-return.png";
+        // A creeper next: the screen names its trick, and it swells only while the attack key is held.
+        if(c==100)mc.getSingleplayerServer().execute(()->{
+            var p=mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+            puppet.discard();target.discard();
+            p.connection.teleport(200.5,-60,200.5,0,7);
+            creeper=net.minecraft.world.entity.EntityType.CREEPER.create(p.serverLevel());
+            creeper.moveTo(200.5,-60,206.5,0,0);creeper.setYHeadRot(0);creeper.setNoAi(true);p.serverLevel().addFreshEntity(creeper);
+        });
+        if(c==104)mc.getSingleplayerServer().execute(()->{
+            var p=mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+            PreviewQuiet.check("TELEPATHY_PUPPET_READ",com.jayptucker.heroesevolved.telepathy.TelepathyFocus.start(p,5),"the telepath reads the creeper");
+        });
+        if(c==144)possess(mc,creeper);
+        if(c>144&&creeperAt<0&&TelepathyClient.role()==2)creeperAt=world;
+        int k=creeperAt<0?-1:world-creeperAt;
+        if(k==10)mc.gui.getChat().clearMessages(false);
+        if(k==12)mc.options.keyAttack.setDown(true);
+        if(k==26)pending="telepathy-puppet-creeper.png";
+        if(k==27)mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        if(k==34){pending="telepathy-puppet-creeper-outside.png";mc.getSingleplayerServer().execute(()->swelled=creeper.getSwelling(1));}
+        if(k==36){mc.options.keyAttack.setDown(false);mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);}
+        if(k==50)mc.getSingleplayerServer().execute(()->PreviewQuiet.check("TELEPATHY_PUPPET_SWELL",creeper.isAlive()&&swelled>.3&&creeper.getSwelling(1)<swelled,
+                "the creeper swells while Attack is held and calms when it is let go ("+String.format("%.2f then %.2f",swelled,creeper.getSwelling(1))+")"));
+        if(k==52)PacketDistributor.sendToServer(new MindInputPayload(2,0,0,0,0,0,0,false,false));
+        if(!done&&(k==70||world>1300)){done=true;PreviewQuiet.check("TELEPATHY_PUPPET_RAN",controlAt>=0&&creeperAt>=0,"both bodies were taken on this client");PreviewQuiet.quit();}
+    }
+    static net.minecraft.world.entity.monster.Creeper creeper;
+    static int controlAt=-1,creeperAt=-1,snapsBefore;static Vec3 walkFrom,lastBody,lastCamera;static double maxStep=-1,minStep=1,frameJump;static float swelled;static boolean recording,done;
+    static void possess(Minecraft mc,net.minecraft.world.entity.Mob body){
+        mc.getSingleplayerServer().execute(()->{
             var p=mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
             com.jayptucker.heroesevolved.telepathy.TelepathyFocus.stop(p);
-            if(!com.jayptucker.heroesevolved.telepathy.PossessionService.start(p,puppet,5,false))throw new AssertionError("Preview cannot possess mob");
+            PreviewQuiet.check("TELEPATHY_PUPPET_START",com.jayptucker.heroesevolved.telepathy.PossessionService.start(p,body,5,false),"Puppet takes the "+body.getType().getDescription().getString());
         });
-        if(world==505){mc.player.setYRot(0);mc.player.setXRot(0);mc.options.keyUp.setDown(true);}
-        if(world==517)mc.options.keyUp.setDown(false);
-        if(world==518)mc.getSingleplayerServer().execute(()->target.setPos(puppet.position().add(0,0,2)));
-        if(world==520){mc.options.keyAttack.setDown(true);net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());}
-        if(world==521){mc.options.keyAttack.setDown(false);pending="telepathy-mob-control.png";}
-        if(world==530)mc.getSingleplayerServer().execute(()->{
-            double moved=puppet.position().distanceTo(puppetStart);
-            if(moved<.3||target.getHealth()>=target.getMaxHealth())throw new AssertionError("Live client mob controls failed: moved="+moved+", target health="+target.getHealth());
-            System.out.println("TELEPATHY_MOB_CLIENT_CHECK PASS moved="+moved+" target health="+target.getHealth());
-        });
-        if(world==550)PreviewQuiet.quit();
     }
+    /** The body as this client has it (the server's entity is another object). */
+    static net.minecraft.world.entity.Entity body(Minecraft mc){return mc.level.getEntity(puppet.getId());}
+    static int snaps(){try{var f=PuppetClient.class.getDeclaredField("snap");f.setAccessible(true);return f.getInt(null);}catch(ReflectiveOperationException ex){throw new RuntimeException(ex);}}
+    /**
+     * How fast the view moves between frames while it glides in and walks, in blocks a game tick, so a slow frame rate
+     * doesn't read as a jump: the glide peaks near 0.6, a walk is 0.2, and a cut to another place is many blocks at once.
+     */
+    @SubscribeEvent public static void frame(RenderFrameEvent.Post e){
+        var mc=Minecraft.getInstance();
+        if(!recording||mc.level==null){lastCamera=null;return;}
+        Vec3 at=mc.gameRenderer.getMainCamera().getPosition();
+        double t=mc.level.getGameTime()+e.getPartialTick().getGameTimeDeltaPartialTick(true);
+        if(lastCamera!=null&&t-lastFrameAt>1e-3)frameJump=Math.max(frameJump,at.distanceTo(lastCamera)/Math.max(t-lastFrameAt,.05));
+        lastCamera=at;lastFrameAt=t;
+    }
+    static double lastFrameAt;
     @SubscribeEvent public static void render(RenderFrameEvent.Post e){if(pending==null)return;var mc=Minecraft.getInstance();try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){Path out=mc.gameDirectory.toPath().resolve("screenshots").resolve(pending);Files.createDirectories(out.getParent());image.writeToFile(out);}catch(Exception ex){throw new RuntimeException(ex);}pending=null;}
 }

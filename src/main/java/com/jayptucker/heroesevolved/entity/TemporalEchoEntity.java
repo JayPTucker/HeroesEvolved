@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 import java.util.Optional;
@@ -37,6 +39,18 @@ public final class TemporalEchoEntity extends PathfinderMob {
                     TemporalEchoEntity.class,
                     EntityDataSerializers.STRING
             );
+    /**
+     * What the recorded player wore and held, synced for drawing only (a copy of a player is the player: armour and held
+     * items show on it). On the server these are never equipment, so an echo can't drop them, be disarmed of them, or
+     * hit or be protected any harder for them; the client puts them in its own copy's slots for the renderer.
+     */
+    private static final EquipmentSlot[] DRESSED = {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET,
+            EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+    @SuppressWarnings("unchecked")
+    private static final EntityDataAccessor<ItemStack>[] GEAR = new EntityDataAccessor[DRESSED.length];
+    static {
+        for (int i = 0; i < GEAR.length; i++) GEAR[i] = SynchedEntityData.defineId(TemporalEchoEntity.class, EntityDataSerializers.ITEM_STACK);
+    }
     private boolean hostile;
 
     public TemporalEchoEntity(
@@ -67,6 +81,18 @@ public final class TemporalEchoEntity extends PathfinderMob {
 
     public String getProfileName() {
         return entityData.get(PROFILE_NAME);
+    }
+
+    /** Shows {@code stack} in {@code slot} on every client's drawing of this echo (see {@link #GEAR}). */
+    public void dress(EquipmentSlot slot, ItemStack stack) {
+        for (int i = 0; i < DRESSED.length; i++) if (DRESSED[i] == slot) entityData.set(GEAR[i], stack.copy());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!level().isClientSide()) return;
+        for (int i = 0; i < GEAR.length; i++) if (key.equals(GEAR[i])) setItemSlot(DRESSED[i], entityData.get(GEAR[i]));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -111,6 +137,7 @@ public final class TemporalEchoEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(PROFILE_ID, Optional.empty());
         builder.define(PROFILE_NAME, "");
+        for (EntityDataAccessor<ItemStack> gear : GEAR) builder.define(gear, ItemStack.EMPTY);
     }
 
     @Override

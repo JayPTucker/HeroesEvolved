@@ -6,6 +6,7 @@ public final class MentalContest {
         return Math.clamp(22 + (defenderLevel - attackerLevel) * 2, 9, 40);
     }
     public static int windup(int tier) { return 80 - Math.clamp(tier, 1, 5) * 10; }
-    public static int duration(int tier) { return 60 + Math.clamp(tier, 1, 5) * 12; }
+    // A held body has no time limit: Puppet lasts as long as the telepath pays stamina for it
+    // (PossessionService.drainPerSecond), and a held player can still fight free.
     private MentalContest() {}
 }
