@@ -283,6 +283,7 @@ public final class AdvancedTechniques {
         Perception field = new Perception(p, level.dimension(), p.position(), now(p) + PERCEPTION_HELD_TICKS,
                 com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius(), flashTime ? 6 : 3);
         PERCEPTION.put(p.getUUID(), field);
+        com.jayptucker.heroesevolved.time.TimeFlow.regather();
         com.jayptucker.heroesevolved.energy.StaminaDrain.start(p, PERCEPTION_ID, perceptionDrain(p), true, () -> {
             if (!perceiving(p)) return;
             p.displayClientMessage(Component.translatable("speed.heroesevolved.perception_out"), true);
@@ -319,6 +320,7 @@ public final class AdvancedTechniques {
     public static void endPerception(ServerPlayer p) {
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(p, PERCEPTION_ID);
         if (PERCEPTION.remove(p.getUUID()) != null) {
+            com.jayptucker.heroesevolved.time.TimeFlow.regather();
             com.jayptucker.heroesevolved.time.ProjectileTimeService.releaseInactive();
             com.jayptucker.heroesevolved.time.TimeVeil.end(p, com.jayptucker.heroesevolved.time.TimeVeil.PERCEPTION);
             com.jayptucker.heroesevolved.time.TemporalVoiceState.publish(p.getServer());

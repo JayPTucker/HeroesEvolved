@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.expansion.AdvancedTechniques;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.time.TimeBlasts;
 import com.jayptucker.heroesevolved.time.TimeSlowService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
 import com.jayptucker.heroesevolved.time.TimeVeil;
@@ -53,8 +54,9 @@ import java.util.function.Consumer;
 /**
  * Time fields kept to an area (Trello 195): Between Seconds seen from above with its edge laid over the land, its edge
  * from just inside and from outside, a small Still World watched from outside (the traveller seen as they are) and then
- * walked into (frozen on where you last saw them), and a speedster's Perception. You have no power, so you see what
- * everyone else sees. {@code ./gradlew runClient --init-script tools/areafield-preview.init.gradle}.
+ * walked into (frozen on where you last saw them), a speedster's Perception, a blast held in Still World and the same
+ * blast spreading slowly in Between Seconds beside a wall and two zombies, and rain hanging inside a Still World's edge
+ * while it falls outside (two frames compared). You have no power, so you see what everyone else sees. {@code ./gradlew runClient --init-script tools/areafield-preview.init.gradle}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AreaFieldPreview {
@@ -344,10 +346,184 @@ public final class AreaFieldPreview {
                 waited = 10;
             }
             case 37 -> { firstPerson(); onServer(mc, p -> drop()); waited = 20; }
-            case 38 -> PreviewQuiet.quit();
+            // ---- A blast in a small Still World: it hangs as a fireball, a wall behind it and two husks beside it untouched.
+            case 38 -> onServer(mc, p -> {
+                radius(24);
+                ServerLevel level = p.serverLevel();
+                caster = second(p, ModAbilities.TIME_MANIPULATION_ID, ground(level, 0, 0), 0, "Traveller");
+                stage(level, 8, 6);
+                PlayerEnergyService.restore(caster, 999);
+                TimeStopService.hold(caster, 5, false);
+                fieldCenter = caster.position();
+                stand(p, 6, 31, 180, 8);
+            });
+            case 39 -> awaitField();
+            case 40 -> onServer(mc, p -> blast(p.serverLevel()));
+            case 41 -> { blastView(mc, 8, 6); waited = 30; }
+            case 42 -> {
+                PreviewQuiet.check("AREA", TimeBlasts.held() == 1, "a blast set off in stopped time hangs (" + TimeBlasts.held() + " held)");
+                PreviewQuiet.check("AREA", foesUnhurt(), "nothing near it is struck while it hangs");
+                shot("8-stop-blast-held");
+                waited = 10;
+            }
+            case 43 -> { onServer(mc, p -> TimeStopService.stop(caster)); waited = 40; }
+            case 44 -> PreviewQuiet.check("AREA", TimeBlasts.held() == 0, "time runs and the held blast goes off");
+            // ---- Another blast, in Between Seconds (one tick in seven) on fresh ground: its front spreads, the near husk struck,
+            // the wall and the far husk not yet.
+            case 45 -> onServer(mc, p -> {
+                stage(p.serverLevel(), -9, -7);
+                PlayerEnergyService.restore(caster, 999);
+                TimeSlowService.hold(caster, 1);
+                fieldCenter = caster.position();
+            });
+            case 46 -> awaitField();
+            case 47 -> { blastView(mc, -9, -7); waited = 20; }
+            case 48 -> { onServer(mc, p -> blast(p.serverLevel())); waited = 9; }
+            case 49 -> {
+                PreviewQuiet.check("AREA", TimeBlasts.going() == 1, "a blast set off in slowed time goes off slowly (" + TimeBlasts.going() + " going)");
+                PreviewQuiet.check("AREA", nearFoe != null && nearFoe.getHealth() < nearFoe.getMaxHealth(), "its front has struck the near husk");
+                PreviewQuiet.check("AREA", farFoe != null && farFoe.isAlive() && farFoe.getHealth() == farFoe.getMaxHealth(),
+                        "and hasn't reached the far husk yet");
+                shot("9-slow-blast-spreading");
+                waited = 10;
+            }
+            case 50 -> { firstPerson(); onServer(mc, p -> { drop(); clearFoes(); }); waited = 40; }
+            // ---- Rain at the edge of a Still World, somewhere it rains: inside it hangs, outside it falls (two frames compared).
+            case 51 -> onServer(mc, p -> {
+                ServerLevel level = p.serverLevel();
+                BlockPos wet = rainy(level);
+                cx = wet.getX() + 0.5; cz = wet.getZ() + 0.5; cy = surface(level, wet.getX(), wet.getZ());
+                PreviewQuiet.report("AREA rain stage " + wet.getX() + " " + wet.getZ() + " in "
+                        + level.getBiome(wet).unwrapKey().map(k -> k.location().getPath()).orElse("?"));
+                stand(p, 0, 27, 90, 10);
+            });
+            case 52 -> {
+                if (!mc.level.hasChunk((int) Math.floor(cx) >> 4, (int) Math.floor(cz) >> 4)
+                        || !mc.levelRenderer.hasRenderedAllSections() && ++fieldWaits < 80) { step--; waited = 10; return; }
+                fieldWaits = 0;
+                waited = 40;
+            }
+            case 53 -> onServer(mc, p -> {
+                radius(24);
+                ServerLevel level = p.serverLevel();
+                caster = second(p, ModAbilities.TIME_MANIPULATION_ID, ground(level, 0, 0), 0, "Traveller");
+                level.setWeatherParameters(0, 12000, true, false);
+                PlayerEnergyService.restore(caster, 999);
+                TimeStopService.hold(caster, 5, false);
+                fieldCenter = caster.position();
+            });
+            case 54 -> awaitField();
+            case 55 -> {
+                // Just outside the edge's south point (0.6 of a block), looking west along it: rain is drawn ten blocks round
+                // the camera, so the columns to the left are outside the field and those to the right, past the first block,
+                // inside it.
+                Vec3 eye = new Vec3(cx, clientSurface(mc, (int) Math.floor(cx), (int) Math.floor(cz + 24.6)) + 2.0, cz + 24.6);
+                camera(eye, eye.add(-12, -1.0, 0));
+                waited = 160;
+            }
+            case 56 -> { grab = "a"; waited = 6; }
+            case 57 -> { grab = "b"; shot("10-rain-edge"); waited = 4; }
+            case 58 -> {
+                double outside = change(0, 0.25), inside = change(0.8, 1);
+                PreviewQuiet.check("AREA", outside > 0.4 && inside < outside * 0.35,
+                        "rain outside the edge falls and rain inside hangs (change between frames: outside " + String.format("%.2f", outside)
+                                + ", inside " + String.format("%.2f", inside) + ")");
+            }
+            case 59 -> { firstPerson(); onServer(mc, p -> { drop(); p.serverLevel().setWeatherParameters(12000, 0, false, false); }); waited = 20; }
+            case 60 -> PreviewQuiet.quit();
             default -> { }
         }
     }
+
+    /** Where the blast goes off: a block and a half over the ground, between the wall and the two zombies. */
+    private static volatile Vec3 heart = Vec3.ZERO;
+    private static net.minecraft.world.entity.monster.Husk nearFoe, farFoe;
+    /** Two frames grabbed a few ticks apart, to see what moved. */
+    private static String grab;
+    private static final Map<String, com.mojang.blaze3d.platform.NativeImage> FRAMES = new java.util.HashMap<>();
+
+    /**
+     * A blast's stage at {@code ox, oz} from the centre: the heart a block and a half over the ground, a stone-brick wall
+     * four blocks south of it, a husk two blocks east (husks don't burn in daylight) and one six blocks west.
+     */
+    private static void stage(ServerLevel level, double ox, double oz) {
+        clearFoes();
+        heart = ground(level, ox, oz).add(0, 1.5, 0);
+        for (int dx = -2; dx <= 2; dx++) {
+            Vec3 foot = ground(level, ox + dx, oz + 4);
+            for (int dy = 0; dy < 3; dy++)
+                level.setBlockAndUpdate(BlockPos.containing(foot.x, foot.y + dy, foot.z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+        }
+        nearFoe = foe(level, ground(level, ox + 2, oz));
+        farFoe = foe(level, ground(level, ox - 6, oz - 1));
+    }
+
+    /** From the north, a little above, the blast's heart in the middle and its wall behind it. */
+    private static void blastView(Minecraft mc, double ox, double oz) {
+        camera(seen(mc, ox + 2, oz - 11).add(0, 3.5, 0), heart.add(0, -0.3, 0));
+    }
+
+    private static net.minecraft.world.entity.monster.Husk foe(ServerLevel level, Vec3 at) {
+        var husk = EntityType.HUSK.create(level);
+        husk.moveTo(at.x, at.y, at.z, 90, 0);
+        husk.setNoAi(true); husk.setPersistenceRequired();
+        level.addFreshEntity(husk);
+        return husk;
+    }
+
+    /** Dry land where it rains (not too cold, not a desert or savanna), nearest the stage first. */
+    private static BlockPos rainy(ServerLevel level) {
+        for (int ring = 1; ring <= 24; ring++)
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI / 8;
+                int x = (int) Math.floor(cx + Math.cos(a) * ring * 96), z = (int) Math.floor(cz + Math.sin(a) * ring * 96);
+                // Rain is drawn ten blocks round the camera, which stands at the edge's south point: it must rain all round
+                // there, inside and out (the first stage found sat on a savanna border, dry outside the edge).
+                boolean wet = true;
+                for (int[] o : new int[][]{{0, 0}, {0, 24}, {-10, 24}, {10, 24}, {-10, 32}, {10, 32}, {0, 36}, {-10, 16}, {10, 16}}) {
+                    BlockPos at = new BlockPos(x + o[0], 90, z + o[1]);
+                    var biome = level.getBiome(at);
+                    if (biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_RIVER)
+                            || biome.value().getPrecipitationAt(at) != net.minecraft.world.level.biome.Biome.Precipitation.RAIN) { wet = false; break; }
+                }
+                if (!wet) continue;
+                int y = surface(level, x, z);
+                if (level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty() && y > level.getSeaLevel()) return new BlockPos(x, y, z);
+            }
+        PreviewQuiet.report("AREA FAIL no rainy land near the stage");
+        return BlockPos.containing(cx, cy, cz);
+    }
+
+    private static void clearFoes() {
+        if (nearFoe != null) nearFoe.discard();
+        if (farFoe != null) farFoe.discard();
+        nearFoe = farFoe = null;
+    }
+
+    private static boolean foesUnhurt() {
+        return nearFoe != null && farFoe != null && nearFoe.getHealth() == nearFoe.getMaxHealth() && farFoe.getHealth() == farFoe.getMaxHealth();
+    }
+
+    private static void blast(ServerLevel level) {
+        level.explode(null, heart.x, heart.y, heart.z, 4.0F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+    }
+
+    /** The mean change in brightness between the two grabbed frames, across a band of the picture's width (0 to 1). */
+    private static double change(double from, double to) {
+        var a = FRAMES.get("a");
+        var b = FRAMES.get("b");
+        if (a == null || b == null) return -1;
+        long sum = 0, count = 0;
+        int x0 = (int) (a.getWidth() * from), x1 = (int) (a.getWidth() * to);
+        for (int y = 0; y < a.getHeight(); y += 2)
+            for (int x = x0; x < x1; x += 2) {
+                sum += Math.abs(luma(a.getPixelRGBA(x, y)) - luma(b.getPixelRGBA(x, y)));
+                count++;
+            }
+        return count == 0 ? -1 : (double) sum / count;
+    }
+
+    private static int luma(int abgr) { return ((abgr & 255) * 3 + ((abgr >> 8) & 255) * 6 + ((abgr >> 16) & 255)) / 10; }
 
     /** What the client knows of being held: the note that time holds you (2 stopped, 1 slowed, 0 free). */
     private static final class TimeVeilSees {
@@ -355,6 +531,11 @@ public final class AreaFieldPreview {
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        if (grab != null) {
+            var old = FRAMES.put(grab, Screenshot.takeScreenshot(Minecraft.getInstance().getMainRenderTarget()));
+            if (old != null) old.close();
+            grab = null;
+        }
         if (pending == null) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

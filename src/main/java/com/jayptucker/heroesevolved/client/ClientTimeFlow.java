@@ -34,8 +34,15 @@ public final class ClientTimeFlow {
     private static final Map<Integer, Integer> MOVERS = new HashMap<>();
     private static long received;
     private static ClientLevel world;
-    /** The rain's own clock, which runs at the camera's rate, and how far its last tick took it. */
-    private static double weather, weatherStep = 1, rainDue;
+    /** The weather's clock at the camera's rate (snow's drift), and how far its last tick took it. */
+    private static double weather, weatherStep = 1;
+    /**
+     * Rain's clock where time runs (one a tick), and how many ticks each field (by its picture) and each scene (by its key)
+     * has missed since it began. A column's rain runs on this clock less the lag of the slowest field over it, so rain
+     * crawls or hangs inside a field and falls as ever outside its edge.
+     */
+    private static double plain;
+    private static final Map<Object, Double> LAGS = new HashMap<>();
     private static final Map<Integer, Double> FUSES = new HashMap<>();
     /**
      * A scene's own slowed time, which no server field carries (the Last Day's film: Peter holding the blast back in the
@@ -129,29 +136,82 @@ public final class ClientTimeFlow {
     public static List<TimeFlowPayload.Field> fields() { return fields; }
 
     // ------------------------------------------------------------------
-    // Rain: its own clock, so drops slow (and hang, when time stops)
+    // Rain and snow: their own clocks, so drops slow (and hang, when time stops) inside a field and nowhere else
     // ------------------------------------------------------------------
 
-    /** The whole ticks of the rain's clock, in place of the level renderer's. */
+    /** The whole ticks of the weather's clock at the camera's rate (what isn't drawn column by column). */
     public static int weatherTicks() { return (int) Math.floor(weather); }
 
-    /** The rain's partial tick: where its clock is within the current tick. */
+    /** The weather's partial tick at the camera's rate. */
     public static float weatherPartial(float partial) {
         return (float) (weather - Math.floor(weather) + partial * weatherStep);
     }
 
-    /** Whether rain should splash (and patter) this tick: as often as the clock runs, never while it is stopped. */
-    public static boolean rainTick() {
-        if (rainDue < 1) return false;
-        rainDue -= 1;
-        return true;
+    /** The rain's clock over the column at {@code x, z}: the plain clock less the lag of the slowest field over it. */
+    public static double rainClock(double x, double z) {
+        if (LAGS.isEmpty()) return plain;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return plain;
+        double lag = 0;
+        for (TimeFlowPayload.Field field : fields)
+            if (everywhere || inside(level, field, x, z)) lag = Math.max(lag, LAGS.getOrDefault(field, 0D));
+        for (Map.Entry<Integer, Scene> entry : SCENES.entrySet())
+            if (level.getGameTime() <= entry.getValue().until() && over(entry.getValue(), x, z))
+                lag = Math.max(lag, LAGS.getOrDefault(entry.getKey(), 0D));
+        return plain - lag;
+    }
+
+    /** The whole ticks of the rain's clock over a column, in place of the level renderer's. */
+    public static int rainTicks(double x, double z) { return (int) Math.floor(rainClock(x, z)); }
+
+    /** The rain's partial tick over a column: where its clock is within the tick, moving at the column's own rate. */
+    public static float rainPartial(double x, double z, float partial) {
+        double clock = rainClock(x, z);
+        return (float) (clock - Math.floor(clock) + partial * columnRate(x, z));
+    }
+
+    /** The world's rate over a column at any height: 1, 1/n inside a slowed field or scene, 0 inside a stopped one. */
+    public static float columnRate(double x, double z) {
+        if (LAGS.isEmpty()) return 1;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return 1;
+        float rate = 1;
+        for (TimeFlowPayload.Field field : fields)
+            if (everywhere || inside(level, field, x, z)) rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
+        for (Scene scene : SCENES.values())
+            if (level.getGameTime() <= scene.until() && over(scene, x, z)) rate = Math.min(rate, 1F / scene.interval());
+        return rate;
+    }
+
+    /** Whether a splash (or the patter) at {@code x, z} happens this tick: as often as time runs there, never where it stops. */
+    public static boolean splashes(double x, double z) {
+        float rate = columnRate(x, z);
+        return rate >= 1 || rate > 0 && java.util.concurrent.ThreadLocalRandom.current().nextFloat() < rate;
+    }
+
+    private static boolean over(Scene scene, double x, double z) {
+        return TimeFlow.within(scene.center(), scene.radius(), x, z);
+    }
+
+    /** Each live field and scene misses a share of this tick; one that has ended is forgotten and its rain catches up. */
+    private static void lag() {
+        if (fields.isEmpty() && SCENES.isEmpty()) { LAGS.clear(); return; }
+        java.util.Set<Object> live = new java.util.HashSet<>(fields);
+        for (TimeFlowPayload.Field field : fields)
+            LAGS.merge(field, field.interval() <= 0 ? 1D : 1D - 1D / field.interval(), Double::sum);
+        for (Map.Entry<Integer, Scene> entry : SCENES.entrySet()) {
+            if (world.getGameTime() > entry.getValue().until()) continue;
+            live.add(entry.getKey());
+            LAGS.merge(entry.getKey(), 1D - 1D / entry.getValue().interval(), Double::sum);
+        }
+        LAGS.keySet().retainAll(live);
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         if (world != mc.level) {
             world = mc.level;
-            fields = List.of(); MOVERS.clear(); FUSES.clear(); SCENES.clear();
+            fields = List.of(); MOVERS.clear(); FUSES.clear(); SCENES.clear(); LAGS.clear();
         }
         if (world != null && !SCENES.isEmpty()) SCENES.values().removeIf(scene -> world.getGameTime() > scene.until() + 40);
         if (world == null || mc.isPaused()) return;
@@ -159,7 +219,8 @@ public final class ClientTimeFlow {
         var camera = mc.gameRenderer.getMainCamera().getPosition();
         weatherStep = rate(camera.x, camera.y, camera.z);
         weather += weatherStep;
-        rainDue = Math.min(2, rainDue + weatherStep);
+        plain += 1;
+        lag();
         if (fields.isEmpty() && !FUSES.isEmpty()) FUSES.clear();
     }
 
@@ -178,6 +239,6 @@ public final class ClientTimeFlow {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null; SCENES.clear();
+        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null; SCENES.clear(); LAGS.clear();
     }
 }

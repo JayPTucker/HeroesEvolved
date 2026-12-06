@@ -66,7 +66,10 @@ public record AbilityEffectPayload(Kind kind, Vec3 origin, Vec3 target, float sc
         SPEED_PULSE,
         // Glacier Ride: a double-tapped leap (origin the take-off, target the landing, scale the arc's height), a landing
         // or kick-off (scale 1 + momentum), the launch on letting go at speed (scale the speed) and a ram (scale damage)
-        CRYO_RIDE_LEAP, CRYO_RIDE_LAND, CRYO_RIDE_LAUNCH, CRYO_RIDE_RAM
+        CRYO_RIDE_LEAP, CRYO_RIDE_LAND, CRYO_RIDE_LAUNCH, CRYO_RIDE_RAM,
+        // A blast in bent time (TimeBlasts): origin its heart, scale its reach, and the target's height over the heart
+        // what it is doing (below: gone off; under 1: held in stopped time; else 1 + its spreading front)
+        TIME_BLAST
     }
 
     public static final Type<AbilityEffectPayload> TYPE = new Type<>(

@@ -686,6 +686,8 @@ public final class BunkerAndPowersGameTests {
                 } finally {
                     victim.discard();
                     ExpansionSkills.forget(p);
+                    // Perception lasts while it is paid for: left up, it slows the shots of whichever test sits beside this one.
+                    com.jayptucker.heroesevolved.expansion.AdvancedTechniques.endPerception(p);
                     InvisibilityService.forget(p);
                     DensityService.forget(p);
                     com.jayptucker.heroesevolved.pyro.PyroService.forget(p);

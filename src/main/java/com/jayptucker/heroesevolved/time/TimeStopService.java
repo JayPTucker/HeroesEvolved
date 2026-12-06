@@ -95,7 +95,7 @@ public final class TimeStopService {
      * World ends. Compound Interest grows them by a tenth for each one stored.
      */
     public static void release(MinecraftServer server, UUID ownerId, Entity only) {
-        ServerPlayer owner = server.getPlayerList().getPlayer(ownerId);
+        ServerPlayer owner = owner(server, ownerId);
         // Take them out first, then land them: a blow can kill, and a death lets go of what the dead held (another release).
         java.util.List<StoredImpact> landing = new java.util.ArrayList<>();
         var iterator = STORED_IMPACTS.values().iterator();
@@ -150,7 +150,20 @@ public final class TimeStopService {
         }
     }
 
-    public static void clear() { ACTIVE_FIELDS.clear(); ProjectileTimeService.releaseInactive(); STORED_IMPACTS.clear(); }
+    /**
+     * Each field's owner as cast. The player list is asked first; a game-test player or another mod's fake player is never
+     * in it, and a field looking only there ended on its first tick. One removed from its world (logged out) is gone.
+     */
+    private static final Map<UUID, ServerPlayer> OWNERS = new HashMap<>();
+
+    private static ServerPlayer owner(MinecraftServer server, UUID id) {
+        ServerPlayer listed = server.getPlayerList().getPlayer(id);
+        if (listed != null) return listed;
+        ServerPlayer kept = OWNERS.get(id);
+        return kept != null && !kept.isRemoved() ? kept : null;
+    }
+
+    public static void clear() { ACTIVE_FIELDS.clear(); OWNERS.clear(); ProjectileTimeService.releaseInactive(); STORED_IMPACTS.clear(); }
 
     public static boolean hasActiveField(ServerPlayer player) {
         return ACTIVE_FIELDS.containsKey(player.getUUID());
@@ -168,7 +181,7 @@ public final class TimeStopService {
     static void describe(MinecraftServer server, java.util.List<TimeFlow.Field> into) {
         for (TimeStopField field : ACTIVE_FIELDS.values()) {
             if (field.hasEnded()) continue;
-            ServerPlayer owner = server.getPlayerList().getPlayer(field.ownerId());
+            ServerPlayer owner = owner(server, field.ownerId());
             into.add(new TimeFlow.Field(field.ownerId(), owner == null ? -1 : owner.getId(), field.dimension(), field.center(),
                     TimeFlow.radius(), 0));
         }
@@ -217,6 +230,8 @@ public final class TimeStopService {
                 .map(Entity::getUUID).orElse(null) : null;
         // The field first, so the veil knows who it freezes: they see the traveller held still where they stood, while
         // anyone outside it (kept to an area) watches them go on moving.
+        TimeFlow.regather();
+        OWNERS.put(player.getUUID(), player);
         ACTIVE_FIELDS.put(
                 player.getUUID(),
                 new TimeStopField(
@@ -244,6 +259,8 @@ public final class TimeStopService {
      * traveller's level. Blows the traveller lands meanwhile are stored and land when it ends, as in Still World.
      */
     public static void awaken(ServerPlayer player, Vec3 center, int ticks) {
+        TimeFlow.regather();
+        OWNERS.put(player.getUUID(), player);
         ACTIVE_FIELDS.put(player.getUUID(), new TimeStopField(player.getUUID(), player.serverLevel().dimension(), center,
                 ticks, null, false));
         TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.STOP);
@@ -257,6 +274,8 @@ public final class TimeStopService {
     public static void stop(ServerPlayer player) {
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(player, DRAIN);
         TimeStopField field = ACTIVE_FIELDS.remove(player.getUUID());
+        OWNERS.remove(player.getUUID());
+        TimeFlow.regather();
 
         if (field != null) {
             playTemporalCue(player.serverLevel(), field.center(), player);
@@ -273,9 +292,7 @@ public final class TimeStopService {
         while (iterator.hasNext()) {
             TimeStopField field = iterator.next();
             ServerLevel level = server.getLevel(field.dimension());
-            ServerPlayer owner = server.getPlayerList().getPlayer(
-                    field.ownerId()
-            );
+            ServerPlayer owner = owner(server, field.ownerId());
 
             boolean hasEnded = level == null
                     || owner == null
@@ -286,6 +303,7 @@ public final class TimeStopService {
 
             if (hasEnded) {
                 iterator.remove();
+                OWNERS.remove(field.ownerId());
 
                 if (level != null && owner != null) {
                     playTemporalCue(level, field.center(), owner);

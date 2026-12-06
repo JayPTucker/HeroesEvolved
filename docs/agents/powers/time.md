@@ -230,8 +230,34 @@ blocks; `SERVER` brings the old behaviour back). What the player sees: [docs/spa
   the console's "Time fields" row (`AdminEvents`, id `timefields`) and `/heroesevolved timefields`
   (`time/TimeFieldCommands`, which calls the same `AdminEvents` lines). Owners are found by UUID in the field's world
   as well as the player list, or game-test players' fields could never be ended (`AdminGameTests`, `admin.timefields`).
-- **Not done yet:** rain still runs at the camera's rate (inside or not), block ticks and the blast itself are not
-  slowed. Tests: `AreaFieldGameTests` (fixed spot, any height, walking in, mobs outside, who is spared).
+- **The place's clock is one question.** `TimeFlow.interval(level, x, z)` (1 running, n slowed, 0 stopped) answers
+  for everything that isn't a creature, from the fields gathered once a server tick; every field start and stop calls
+  `TimeFlow.regather()`, or a blast set off the same tick the field began was missed. Machines and random ticks
+  (growth, fire, leaves) skip by `TimeFlow.skips` (staggered by position so a field's machines don't all run on one
+  tick): `BlockEntityStallMixin`, `TimeBlockTicksMixin`. Scheduled ticks (water, lava, redstone, observers) can't be
+  skipped, since vanilla forgets one once it runs: `TimeLevelTicksMixin` stretches one set inside a slowed field to n
+  times its delay at `LevelTicks.schedule` (each world's tick lists learn their level in `TimeBlocks.load`, through the
+  duck `TimeBlocks.TimeTicksOwner`, kept out of the mixin package), and `tickBlock`/`tickFluid` set one that comes due in
+  stopped time again for the next tick. Everything held goes on the tick time runs.
+- **Blasts are taken at `ExplosionEvent.Start` (lowest priority) and cancelled** (`TimeBlasts`). `ServerLevel.explode`
+  sends its bang packet even after a cancelled start, so `TimeBlockTicksMixin` withholds it for a taken blast
+  (`TimeBlasts.taken`). A paced blast runs vanilla's rays at once, so every Detonate listener still has its say (force
+  fields, story-protected blocks, village repairs); its own lowest Detonate listener empties the creature list and
+  records whom another listener took out as spared. Blocks break shell by shell through vanilla's `finalizeExplosion` on
+  a `toBlow` it fills and clears (drops, fire and TNT chains as vanilla; a block changed since the rays ran is left
+  alone); creatures get a copy of vanilla's blow (`ExplosionAccess` for its calculator and source, `hurtMarked` so a
+  player's push is sent). A held blast calls `explode`/`finalizeExplosion` and sends `ClientboundExplodePacket` itself
+  when time runs. The front moves `TimeGeometry.blastStep(rate)` on the server and in `TimeEffects.blasts`: the
+  `TIME_BLAST` cue's height over the heart says held (0.5), front (1 + front) or done (-1), re-sent every 10 ticks, and
+  the client carries its copy on between at the place's own rate (held strokes, like the edge).
+- **Rain is clocked per column.** `ClientTimeFlow.rainClock(x, z)` is a plain clock less the ticks the slowest field (or
+  scene) over that column has missed (`LAGS`, one per field picture and scene key). `TemporalWeatherMixin` swaps only
+  the reads that drive each column's fall (`ticks` GETFIELD ordinals 2 and 3, partial-tick LOADs 3 and 4, with
+  `@Local MutableBlockPos` for the column), keeps the camera's clock for the rest, and gates splashes and the patter by
+  `ClientTimeFlow.splashes`. If a Minecraft update moves those reads, rain inside a field stops hanging: look at
+  `AreaFieldPreview`'s rain shot.
+- Tests: `AreaFieldGameTests` (fixed spot, any height, walking in, mobs outside, who is spared), `TimeBlocksGameTests`
+  (water and a hopper held, a stretched tick and a machine running one tick in n, a held blast and a paced one).
 
 - **An echo wears its player's gear for drawing only.** `TemporalEchoEntity.dress` puts the recorded armour (inventory
   slots 36 to 39), off hand (40) and held slot (`TemporalEchoData.selected`, -1 in older recordings) in synced entity

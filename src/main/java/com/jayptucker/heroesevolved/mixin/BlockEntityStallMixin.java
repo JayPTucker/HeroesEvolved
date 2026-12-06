@@ -8,7 +8,10 @@ import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Machines inside an electromagnetic pulse (and ones an electrokinetic shut off with Kill Switch) skip their ticks. */
+/**
+ * Machines inside an electromagnetic pulse (and ones an electrokinetic shut off with Kill Switch) skip their ticks, and so
+ * do machines in bent time: every tick where it is stopped, all but one in n where it is slowed ({@code TimeFlow.skips}).
+ */
 @Mixin(Level.class)
 public abstract class BlockEntityStallMixin {
     @WrapWithCondition(method = "tickBlockEntities",
@@ -25,6 +28,7 @@ public abstract class BlockEntityStallMixin {
                     com.jayptucker.heroesevolved.time.TemporalRevenge.clean(level.getServer(), container);
             }
         }
-        return !((Object) this instanceof ServerLevel level && GridDisruption.stalled(level, ticker.getPos()));
+        return !((Object) this instanceof ServerLevel level && (GridDisruption.stalled(level, ticker.getPos())
+                || com.jayptucker.heroesevolved.time.TimeFlow.skips(level, ticker.getPos())));
     }
 }

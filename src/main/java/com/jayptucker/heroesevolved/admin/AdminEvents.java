@@ -242,9 +242,14 @@ public final class AdminEvents {
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."
                             : target.getName().getString() + " holds no time field."
-                    : "Ended the time fields of " + com.jayptucker.heroesevolved.time.TimeFlow.endAll(server) + " player(s).";
+                    : "Ended the time fields of " + com.jayptucker.heroesevolved.time.TimeFlow.endAll(server) + " player(s)"
+                            + blasts(com.jayptucker.heroesevolved.time.TimeBlasts.release()) + ".";
             default -> "Unknown event.";
         };
+    }
+
+    private static String blasts(int released) {
+        return released == 0 ? "" : " and set off " + released + " blast(s) bent time was holding";
     }
 
     /** Vanilla lookup uses the selected village, even when the player stands just outside the raid boundary. */

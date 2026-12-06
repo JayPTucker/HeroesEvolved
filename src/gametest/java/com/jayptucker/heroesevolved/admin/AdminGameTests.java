@@ -313,9 +313,14 @@ public final class AdminGameTests {
                     "Still World starts round the player, and the reply lists it: " + started);
             row = AdminEvents.describe(server, player).stream().filter(e -> e.id().equals("timefields")).findFirst().orElseThrow();
             helper.assertTrue(row.active() && !row.canStart(), "The row shows it running and won't start a second");
+            var blast = player.position().add(4, 1, 0);
+            helper.getLevel().explode(null, blast.x, blast.y, blast.z, 1.0F, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+            row = AdminEvents.describe(server, player).stream().filter(e -> e.id().equals("timefields")).findFirst().orElseThrow();
+            helper.assertTrue(row.status().contains("Blasts: 1 held"), "The row counts a blast held in stopped time: " + row.status());
             String ended = AdminEvents.cancel(server, null, "timefields");
-            helper.assertTrue(!com.jayptucker.heroesevolved.time.TimeFlow.holds(player) && ended.contains("1 player"),
-                    "With no selection, cancel ends every field: " + ended);
+            helper.assertTrue(!com.jayptucker.heroesevolved.time.TimeFlow.holds(player) && ended.contains("1 player")
+                            && ended.contains("set off 1 blast") && com.jayptucker.heroesevolved.time.TimeBlasts.held() == 0,
+                    "With no selection, cancel ends every field and sets off what they held: " + ended);
             helper.assertTrue(AdminEvents.cancel(server, player, "timefields").contains("holds no time field"),
                     "Ending again says there is nothing to end");
             helper.succeed();

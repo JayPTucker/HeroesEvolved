@@ -33,7 +33,20 @@ public final class TimeSlowService {
     private TimeSlowService() {
     }
 
-    public static void clear() { ACTIVE_FIELDS.clear(); ProjectileTimeService.releaseInactive(); }
+    /**
+     * Each field's owner as cast. The player list is asked first; a game-test player or another mod's fake player is never
+     * in it, and a field looking only there ended on its first tick. One removed from its world (logged out) is gone.
+     */
+    private static final Map<UUID, ServerPlayer> OWNERS = new HashMap<>();
+
+    private static ServerPlayer owner(MinecraftServer server, UUID id) {
+        ServerPlayer listed = server.getPlayerList().getPlayer(id);
+        if (listed != null) return listed;
+        ServerPlayer kept = OWNERS.get(id);
+        return kept != null && !kept.isRemoved() ? kept : null;
+    }
+
+    public static void clear() { ACTIVE_FIELDS.clear(); OWNERS.clear(); ProjectileTimeService.releaseInactive(); }
 
     public static boolean hasActiveField(ServerPlayer player) {
         return ACTIVE_FIELDS.containsKey(player.getUUID());
@@ -47,7 +60,7 @@ public final class TimeSlowService {
     static void describe(MinecraftServer server, java.util.List<TimeFlow.Field> into) {
         for (TimeSlowField field : ACTIVE_FIELDS.values()) {
             if (field.hasEnded()) continue;
-            ServerPlayer owner = server.getPlayerList().getPlayer(field.ownerId);
+            ServerPlayer owner = owner(server, field.ownerId);
             into.add(new TimeFlow.Field(field.ownerId, owner == null ? -1 : owner.getId(), field.dimension, field.center,
                     TimeFlow.radius(), field.tickInterval));
         }
@@ -88,6 +101,8 @@ public final class TimeSlowService {
     public static void stop(ServerPlayer player) {
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(player, DRAIN);
         TimeSlowField field = ACTIVE_FIELDS.remove(player.getUUID());
+        OWNERS.remove(player.getUUID());
+        TimeFlow.regather();
 
         if (field != null) {
             playEndSound(player.serverLevel(), field, player);
@@ -121,6 +136,8 @@ public final class TimeSlowService {
         ));
 
         com.jayptucker.heroesevolved.effects.AbilityEffects.at(player, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, TimeFlow.radius());
+        TimeFlow.regather();
+        OWNERS.put(player.getUUID(), player);
         ACTIVE_FIELDS.put(
                 player.getUUID(),
                 new TimeSlowField(
@@ -146,9 +163,7 @@ public final class TimeSlowService {
         while (iterator.hasNext()) {
             TimeSlowField field = iterator.next();
             ServerLevel level = server.getLevel(field.dimension());
-            ServerPlayer owner = server.getPlayerList().getPlayer(
-                    field.ownerId()
-            );
+            ServerPlayer owner = owner(server, field.ownerId());
 
             // Matches Time Stop: an Eclipse suppresses active fields too.
             boolean hasEnded = level == null
@@ -160,6 +175,7 @@ public final class TimeSlowService {
 
             if (hasEnded) {
                 iterator.remove();
+                OWNERS.remove(field.ownerId());
 
                 if (level != null && owner != null) {
                     playEndSound(level, field, owner);

@@ -116,10 +116,19 @@ everything fast leaves a mark in it:
 
 - **The ground lifts.** As time slows, chips of the ground burst up round whoever slowed it, and fine dust keeps rising
   round you and hangs there, barely moving. When time stops it holds perfectly still; when time runs again it falls.
-- **Rain slows.** Drops crawl down and splash slowly, and the patter quietens; stopped, the rain hangs in the air and
-  falls silent.
-- **Every particle slows with the world**: smoke, splashes, sparks, explosions. A blast in slowed time blooms slowly
-  and its smoke hangs.
+- **Rain slows inside the field, and only there.** Drops crawl down and splash slowly, and the patter quietens;
+  stopped, the rain hangs in the air and falls silent. Beyond the edge it falls as ever, so in a storm a curtain of
+  hanging rain shows where time changes.
+- **Every particle slows with the world**: smoke, splashes, sparks.
+- **Blasts take time.** An explosion in slowed time goes off as a shell of fire spreading from its heart: each block
+  breaks and each creature is struck only when the front reaches it, so whoever moves faster than the world can outrun
+  it. It spreads at one-nth of its usual 40 blocks a second in a field of one tick in n: about 13 blocks a second in a
+  speedster's Perception (one in three), about 6 at one in seven (as fast as a sprint) and 2 at one in twenty. In stopped time a blast hangs where it began, a
+  fireball with its flames frozen round a white heart, and nothing breaks until time runs there again; then it goes off
+  whole, at once. If time runs again while a slow blast is still spreading, the rest of it goes off at once.
+- **The place keeps the field's time.** Flowing water and lava, redstone, crops, saplings, fire spreading, furnaces,
+  hoppers and other machines run one tick in n where time is slowed and wait where it is stopped. When time runs again,
+  everything that was waiting carries on. Outside the field nothing changes.
 - **Fuses burn slowly.** A creeper caught mid-swell, or lit TNT, burns at least six times slower in slowed time (more in
   a slower field), so there is time to get clear, carry it off or answer it. Stopped, it doesn't burn at all.
 - **Shots leave rings.** A slowed arrow, bullet or thrown thing drags a corkscrew of thin pale rings behind it through
@@ -185,7 +194,7 @@ From Level 4, Rewrite the Moment can undo your death. For **fifteen seconds afte
   Nausea and some damage) instead of failing. It is not offered during
   the time-travel story missions, and in hardcore it returns you to Survival.
 
-Costs and cooldowns come from the stamina table ([Stamina and balance](stamina-balance.md)); the HUD shows final values. Still World stores at most 12 damage per player or 40 per mob, however long it is held. Ranges and level unlocks retain their configuration. Slow and Stop supersede one another. Entity freezing does not freeze redstone, scheduled block ticks, weather, or the entire multiplayer world.
+Costs and cooldowns come from the stamina table ([Stamina and balance](stamina-balance.md)); the HUD shows final values. Still World stores at most 12 damage per player or 40 per mob, however long it is held. Ranges and level unlocks retain their configuration. Slow and Stop supersede one another. A field keeps to its own area unless the server lets it reach everywhere; inside it, blocks, machines, rain and blasts keep its time too ([Bent time](#bent-time)).
 
 ## Finishers: Closed Loop, Stopped Clock, Unwound
 
@@ -291,7 +300,7 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 - Time reads as clockwork made of light, drawn in the same glowing style as the lightning so it shows in daylight:
   - **Fold Space:** the air where you stood pinches shut behind a fading echo of you (in your armour, holding what you held, like every ghost of you), a seam of light runs to where you land, and it opens there around a small clock.
   - **Between Seconds:** an amber clock face spreads under you and its hands crawl round, and it stays on that spot. A ring of amber light runs over the land round the field's edge, 128 blocks out, with a faint wall rising from it where you stand near it, and inside the field sand hangs in the air around you, barely falling.
-  - **Still World:** the same clock in cold violet with its hands stopped at ten past ten, and the same ring and wall round its edge in violet. Motes hang perfectly still around anyone inside.
+  - **Still World:** the same clock in cold violet with its hands stopped at ten past ten, and the same ring and wall round its edge in violet; the amber wall sways slowly, the violet one doesn't move at all. Motes hang perfectly still around anyone inside. A blast set off inside hangs as a fireball (a white heart in a ball of fire rings, its flames frozen mid-reach, a thin violet ring round it); in Between Seconds a blast spreads as a cage of fire rings that grows from its heart, breaking blocks and striking creatures as it reaches them.
   - **Rewrite the Moment:** violet trails run backwards from now to then, and ghosts of you appear along the path, newest first. You arrive as rings collapse onto you and the hands spin backwards.
   - **Remember This Moment:** a golden frame snaps out around you with a flash, like a photograph.
 - The skill tree speaks the same grammar (drawn by `TimeArt`), and every skill has its own pose in third and first person:

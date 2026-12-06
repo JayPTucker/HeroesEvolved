@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.team.Allies;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -109,6 +110,10 @@ public final class TimeFlow {
 
     private static TimeFlowPayload last;
     private static long lastSent;
+    /** Every live field, gathered once a server tick for the place question (block ticks ask thousands of times a tick). */
+    private static List<Field> placed = List.of();
+    private static int placedTick = -1;
+    private static MinecraftServer placedServer;
 
     private TimeFlow() {}
 
@@ -120,6 +125,41 @@ public final class TimeFlow {
         AdvancedTechniques.describe(fields);
         return fields;
     }
+
+    /**
+     * Time's interval at a place, for what isn't a creature: block ticks, machines, growth, blasts. 1 where time runs,
+     * {@code n} where a field slows it to one tick in {@code n} (the slowest field there), 0 where it is stopped. The same
+     * reach as every other question ({@link #reaches}), from the fields gathered once a tick.
+     */
+    public static int interval(ServerLevel level, double x, double z) {
+        MinecraftServer server = level.getServer();
+        if (placedServer != server || placedTick != server.getTickCount()) {
+            placed = fields(server);
+            placedTick = server.getTickCount();
+            placedServer = server;
+        }
+        if (placed.isEmpty()) return 1;
+        int interval = 1;
+        for (Field field : placed) {
+            if (!(serverWide() || level.dimension().equals(field.dimension()) && within(field.center(), field.radius(), x, z))) continue;
+            if (field.stopped()) return 0;
+            interval = Math.max(interval, field.interval());
+        }
+        return interval;
+    }
+
+    /**
+     * Whether what sits at {@code pos} (a machine, a random tick) misses this tick: always where time is stopped, and
+     * all but one tick in {@code n} where it is slowed, staggered by place so a field's machines don't all run at once.
+     */
+    public static boolean skips(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        int interval = interval(level, pos.getX() + 0.5, pos.getZ() + 0.5);
+        if (interval == 1) return false;
+        return interval == 0 || Math.floorMod(level.getGameTime() + pos.hashCode(), interval) != 0;
+    }
+
+    /** Forgets the fields gathered for the place question (a field started or ended mid-tick, a test resets). */
+    public static void regather() { placedTick = -1; }
 
     /** The admin console's line: the settings, then each live field (whose, stopped or how slow, where, how far). */
     public static String status(MinecraftServer server) {
@@ -139,7 +179,10 @@ public final class TimeFlow {
                     .append(" in ").append(field.dimension().location().getPath());
         }
         if (fields.size() > 4) out.append("; and ").append(fields.size() - 4).append(" more");
-        return out.append('.').toString();
+        out.append('.');
+        int held = TimeBlasts.held(), going = TimeBlasts.going();
+        if (held + going > 0) out.append(" Blasts: ").append(held).append(" held, ").append(going).append(" going off slowly.");
+        return out.toString();
     }
 
     /** Whether {@code player} holds any field: Between Seconds, Still World or Perception. */
@@ -246,5 +289,5 @@ public final class TimeFlow {
         if (last != null) PacketDistributor.sendToPlayer(player, last);
     }
 
-    public static void clear() { last = null; lastSent = 0; }
+    public static void clear() { last = null; lastSent = 0; placed = List.of(); placedTick = -1; placedServer = null; }
 }

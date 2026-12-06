@@ -150,6 +150,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `RADIUS` (50) and catches every player; `serverWide(true)`, `radius(...)` and `catches(...)` change one setting
   inside a one-test batch, and `finally` puts it back with `reset()`. A test that checks who the stand-in fools must
   start a real field (`TimeStopService.start`), since a viewer no field holds sees through it.
+- **A test that waits while a field runs** needs its owner found each tick: Between Seconds and Still World keep the
+  `ServerPlayer` they were cast by (`OWNERS`), so a FakePlayer that is in neither the player list nor the world keeps
+  its field. Never leave a FakePlayer in the player list across a tick: the server's time sync asks its connection for
+  a channel and the test server crashes. `TimeBlocksGameTests` waits on water, a hopper and blasts this way.
+- **End every field a test starts, in `finally`,** Perception included (`AdvancedTechniques.endPerception`): a field
+  lasts while it is paid for, and tests sit within 50 blocks of each other, so one left up slows a neighbour's shots.
+  Which test is the neighbour changes whenever a batch is added: `everyTechniqueActivatesSafely` once left Perception
+  up and the Wall of Sound test beside it failed only after four time batches moved it there. To find such a field,
+  put `TimeFlow.status(server)` in the failing assertion's message; it names every live field and where it began.
   Photographs: `tools/veil-preview.init.gradle` (`uitest/TimeVeilPreview`, flag `heroes.preview.veil`), with a second
   player staged as in `ContainmentPreview`.
 

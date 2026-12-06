@@ -40,7 +40,19 @@ public final class TimeGeometry {
     /** Anyone else comes only touching you (a villager pulled out of danger): this near your body. */
     public static final double COMPANY_TOUCH = 1;
 
+    /**
+     * A blast in bent time ({@link TimeBlasts}): how fast its front spreads, in blocks a tick, as if time ran (so 2 / n
+     * in a field slowed to one tick in n, and nothing while stopped). The server breaks and hits by it and the client
+     * draws the shell by it ({@link #blastStep}).
+     */
+    public static final double BLAST_SPEED = 2;
+    /** How long a blast's last burst is drawn once time runs and the rest goes off at once. */
+    public static final int BLAST_BURST = 8;
+
     private TimeGeometry() {}
+
+    /** How far a blast's front moves in a tick where time runs at {@code rate} (1/n slowed, 0 stopped). */
+    public static double blastStep(double rate) { return BLAST_SPEED * rate; }
 
     /** The casting hand along {@code direction}, from the shoulder the body (not the head) turns with. */
     public static Vec3 hand(LivingEntity entity, Vec3 direction, float partial) {
