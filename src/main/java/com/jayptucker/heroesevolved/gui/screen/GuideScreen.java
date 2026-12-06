@@ -282,7 +282,7 @@ public final class GuideScreen extends Screen {
         List<FormattedCharSequence> lines = new ArrayList<>();
         String id = TOPICS[topic];
         // Lines 5 and on are optional, and a topic may skip a number (each subject keeps its own line).
-        for (int i = 1; i <= 8; i++) {
+        for (int i = 1; i <= 12; i++) {
             String key = "guide.heroesevolved." + id + "." + i;
             if (i > 4 && !net.minecraft.client.resources.language.I18n.exists(key)) continue;
             lines.addAll(font.split(text(key), room));

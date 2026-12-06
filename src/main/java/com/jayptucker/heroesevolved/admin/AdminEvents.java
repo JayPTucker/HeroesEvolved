@@ -51,6 +51,12 @@ public final class AdminEvents {
         List<EventEntry> out = new ArrayList<>();
         out.add(entry("eclipse", "Eclipse", false, "Start / cancel: entire server", EclipseService.describe(server).getString(),
                 EclipseService.isActive(server), true, "First contact", "Totality"));
+        out.add(entry("blackout", "Blackout (totality)", false, near + " / cancel: server", com.jayptucker.heroesevolved.events.Blackout.describe()
+                + " Waves come by themselves only at totality; Send a wave works any time. Cancel unmakes the dark's things"
+                + " and stops this totality's waves.",
+                com.jayptucker.heroesevolved.events.Blackout.dark() || com.jayptucker.heroesevolved.events.Blackout.live() > 0
+                        || com.jayptucker.heroesevolved.events.Blackout.rising() > 0, player,
+                "Send a wave", "Ring the bells", "Light returns"));
         int meltdowns = VillagerMeltdown.all().size() + VillageIncidents.pending(Kind.MELTDOWN);
         out.add(entry("meltdown", "Villager meltdown", false, near + " / cancel: server", VillagerMeltdown.describe()
                 + " Queued: " + VillageIncidents.pending(Kind.MELTDOWN) + ".", meltdowns > 0, player,
@@ -59,9 +65,11 @@ public final class AdminEvents {
                 + VillageIncidents.pending(Kind.RENEGADE) + VillageIncidents.pending(Kind.GUARDIAN);
         out.add(entry("gifts", "Village awakenings", false, near + " / cancel: server", Renegades.all().size()
                 + " siege(s), " + Renegades.turningCount() + " turning; queued starts: "
-                + (gifts - Renegades.all().size() - Renegades.turningCount())
-                + ". Cancel stops sieges and queued awakenings; existing guardians and hostile mobs remain.",
-                gifts > 0, player, "Random gift", "Renegade", "Guardian"));
+                + (gifts - Renegades.all().size() - Renegades.turningCount()) + "; "
+                + com.jayptucker.heroesevolved.village.CallAnswers.answering() + " guardian(s) answering other villages' calls."
+                + " Mark closes the nearest renegade's ring now; Bring back reaches the nearest renegade or Company asset."
+                + " Cancel stops sieges, queued awakenings and answering guardians; existing guardians and hostile mobs remain.",
+                gifts > 0, player, "Random gift", "Renegade", "Guardian", "Mark now", "Bring back"));
         out.add(entry("overload", "Overload storms", false, near + " / cancel: server", Overloads.describe()
                 + " Queued: " + VillageIncidents.pending(Kind.OVERLOAD) + ".", !Overloads.all().isEmpty()
                 || VillageIncidents.pending(Kind.OVERLOAD) > 0, player, "Wildfire", "Supercell", "Blizzard", "Find village"));
@@ -84,9 +92,12 @@ public final class AdminEvents {
                 + CompanyOps.all().stream().filter(op -> !op.over()).count() + " operation(s), "
                 + CompanyOps.all().stream().mapToInt(op -> op.drones().size()).sum() + " drone(s) up. "
                 + (player && CompanyOps.pending(target) ? "Investigation queued for this player. " : "")
-                + "Cancel recalls agents and drones, releases prisoners and clears queued operations.",
+                + com.jayptucker.heroesevolved.company.Taken.all(server.overworld()).size() + " person(s) taken, "
+                + com.jayptucker.heroesevolved.company.Taken.assets().size() + " back as its assets (Bring the taken sends the first now). "
+                + "Cancel recalls agents and drones, releases prisoners and clears queued operations; the taken stay taken"
+                + " (/heroesevolved company taken release frees them).",
                 !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target), player,
-                "Investigate", "Convoy", "Home raid"));
+                "Investigate", "Convoy", "Home raid", "Bring the taken"));
         boolean playing = !com.jayptucker.heroesevolved.combat.Ultimates.live().isEmpty();
         out.add(entry("ultimate", "Class Supers", false, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: this player (no selection: every Super playing)",
@@ -140,6 +151,37 @@ public final class AdminEvents {
         return List.copyOf(out);
     }
 
+    /** The nearest siege to {@code target} (within 96 blocks) marks its nearest villager, the ring already closed. */
+    private static String markNow(ServerPlayer target) {
+        Renegades.Terror best = null;
+        double bestD = 96 * 96;
+        for (Renegades.Terror t : Renegades.all()) {
+            if (t.renegade().level() != target.level()) continue;
+            double d = t.renegade().distanceToSqr(target);
+            if (d < bestD) { bestD = d; best = t; }
+        }
+        if (best == null) return "No renegade siege within 96 blocks.";
+        Renegades.hurry(best.renegade());
+        return best.prey() != null ? best.renegade().getName().getString() + " has marked " + best.prey().getName().getString()
+                + "; its ring is closed." : "That renegade has nobody left to mark.";
+    }
+
+    /** {@code target} reaches the nearest renegade or Company asset within 64 blocks, as if they had crouched beside it. */
+    private static String bringBack(ServerPlayer target) {
+        net.minecraft.world.entity.Mob best = null;
+        double bestD = 64 * 64;
+        for (var g : com.jayptucker.heroesevolved.gifted.GiftedMobs.all()) {
+            var m = g.mob();
+            if (m.level() != target.level() || !m.isAlive() || !com.jayptucker.heroesevolved.gifted.Mercy.reachable(g.gift())
+                    || com.jayptucker.heroesevolved.gifted.Mercy.returning(m)) continue;
+            double d = m.distanceToSqr(target);
+            if (d < bestD) { bestD = d; best = m; }
+        }
+        if (best == null) return "No renegade or Company asset within 64 blocks.";
+        com.jayptucker.heroesevolved.gifted.Mercy.bringBack(best, target);
+        return target.getName().getString() + " reaches " + best.getName().getString() + "; they are coming back.";
+    }
+
     private static EventEntry entry(String id, String title, boolean story, String scope, String status,
                                     boolean active, boolean canStart, String... starts) {
         return new EventEntry(id, title, story, scope, status, active, canStart, List.of(starts));
@@ -157,7 +199,18 @@ public final class AdminEvents {
             case "meltdown" -> variant == 2 ? incident(target, Kind.MELTDOWN)
                     : VillagerMeltdown.startNear(target.serverLevel(), target.position(), (variant == 0 ? 60 : 20) * 20) != null
                     ? "Started a meltdown near " + target.getName().getString() + "." : "No eligible grown villager within 64 blocks.";
-            case "gifts" -> incident(target, new Kind[]{Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN}[variant]);
+            case "gifts" -> variant == 3 ? markNow(target) : variant == 4 ? bringBack(target)
+                    : incident(target, new Kind[]{Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN}[variant]);
+            case "blackout" -> switch (variant) {
+                case 0 -> {
+                    int n = com.jayptucker.heroesevolved.events.Blackout.send(target.serverLevel(), target,
+                            Math.max(2, com.jayptucker.heroesevolved.events.Blackout.perWave(target.serverLevel().getDifficulty(), 0)));
+                    yield n > 0 ? "The ground is cracking open in " + n + " place(s) near " + target.getName().getString() + "."
+                            : "No open ground 14 to 24 blocks from them, or already " + com.jayptucker.heroesevolved.events.BlackoutGeometry.MOST + " near.";
+                }
+                case 1 -> "Rang " + com.jayptucker.heroesevolved.events.Blackout.ringBells(target.serverLevel(), true) + " village bell(s).";
+                default -> "The light returns: " + com.jayptucker.heroesevolved.events.Blackout.lightReturns(server) + " of the dark's things unmade.";
+            };
             case "overload" -> variant == 3 ? incident(target, Kind.OVERLOAD)
                     : Overloads.startNear(target.serverLevel(), target.position(), Storm.values()[variant],
                     HeroesEvolvedConfig.COMMON.overloadTicks.get()) != null ? "Started " + entry.starts().get(variant) + "."
@@ -186,7 +239,8 @@ public final class AdminEvents {
             }
             case "clouds" -> com.jayptucker.heroesevolved.sky.CloudHoleCommands.tear(target.serverLevel(), target.position(), variant);
             case "raid" -> startRaid(target);
-            case "company" -> CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid"}[variant], target) != null
+            case "company" -> variant == 3 ? CompanyCommands.bringTakenFor(target)
+                    : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid"}[variant], target) != null
                     ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
                     : "Company start refused: already busy, or no loaded village/prisoner available.";
             case "sylar" -> {
@@ -246,7 +300,10 @@ public final class AdminEvents {
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
             case "meltdown" -> "Cancelled " + (VillageIncidents.cancel(Kind.MELTDOWN) + VillagerMeltdown.cancelAll()) + " meltdown(s) / queued starts.";
             case "gifts" -> "Cancelled " + (VillageIncidents.cancel(Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN) + Renegades.cancelAll())
-                    + " siege(s) / queued awakenings. Existing guardians and hostile mobs remain.";
+                    + " siege(s) / queued awakenings; " + com.jayptucker.heroesevolved.village.CallAnswers.clear()
+                    + " answering guardian(s) sent home. Existing guardians and hostile mobs remain.";
+            case "blackout" -> "Called off the blackout: " + com.jayptucker.heroesevolved.events.Blackout.callOff(server)
+                    + " of the dark's things unmade. The eclipse itself runs on.";
             case "overload" -> "Cancelled " + (VillageIncidents.cancel(Kind.OVERLOAD) + Overloads.cancelAll()) + " overload(s) / queued starts.";
             case "starfall" -> { Starfall.force(server, false); Meteors.cancelAll(); VillageIncidents.cancel(Kind.METEOR); yield "Cancelled Starfall and all falling / queued meteors."; }
             case "meteors" -> "Cancelled " + (VillageIncidents.cancel(Kind.METEOR) + Meteors.cancelAll()) + " meteor(s) / queued starts. The shower schedule is unchanged.";

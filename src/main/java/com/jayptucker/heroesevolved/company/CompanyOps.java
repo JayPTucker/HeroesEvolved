@@ -321,6 +321,11 @@ public final class CompanyOps {
 
     /** Night: when raids come. */
     static boolean night(ServerLevel level) { return night(level.getDayTime() % 24_000); }
+
+    /** Dark enough for a raid: night, or the eclipse's totality (events/Blackout), when every power is silent. */
+    static boolean dark(ServerLevel level) {
+        return night(level) || com.jayptucker.heroesevolved.events.EclipseService.isTotality(level.getServer());
+    }
     static boolean night(long timeOfDay) { return timeOfDay >= 13_000 && timeOfDay < 22_500; }
 
     /** Where {@code p} sleeps (their bed or respawn point, in the overworld), or null. */
@@ -341,7 +346,8 @@ public final class CompanyOps {
         if (level.getServer().overworld().getGameTime() < CompanyAttention.file(p).nextOp) return null;
         switch (CompanyAttention.band(p)) {
             case HUNTED -> {
-                if (!night(timeOfDay)) return null;
+                // They come at night, or when the sun goes out at totality and nobody's power works.
+                if (!night(timeOfDay) && !com.jayptucker.heroesevolved.events.EclipseService.isTotality(level.getServer())) return null;
                 BlockPos home = home(p);
                 if (home != null && home.distSqr(p.blockPosition()) > (long) HOME_REACH * HOME_REACH) return null;
                 BlockPos at = home != null ? home : p.blockPosition();

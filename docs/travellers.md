@@ -57,6 +57,10 @@ going for the drovers and their llamas. An ambush only ever comes when someone i
 
 - **Delivered**, with at least one drover alive: everyone within 32 blocks is paid (6 to 10 emeralds, and a share of the
   goods: bread, iron, leather), and the village it reaches thinks well of them.
+- **An ambush beaten** is remembered by the village it was bound for like any trouble it was saved from: "the ambush on
+  the road", saved if both drovers lived, hit if one fell. Whoever did the most to stop it (a gifted renegade counts
+  double) is thanked by the one rule every village uses (Mastery, Hero of the Village, a memorial;
+  [How a call ends](emergency-band.md#how-a-call-ends)), and the village's people think well of everyone who walked with it.
 - **Lost**, every drover dead: its goods lie where it fell, and the radio talks about it.
 
 ## Refugees
@@ -65,12 +69,15 @@ A family (two or three villagers, one with a gift) running from the Company. Whe
 ("Please, they're right behind us!"), and soon after, two Company agents come up the road behind them.
 
 - **Walk them in.** If they reach their village (within 24 blocks of its bell), they settle there: they belong to it now,
-  and the one with a gift becomes its guardian. The village thinks well of whoever brought them.
+  and the one with a gift becomes its guardian. The village remembers "the family off the road" (saved if all of them
+  made it, hit if some were taken) and thanks whoever brought them by the one rule
+  ([How a call ends](emergency-band.md#how-a-call-ends)).
 - **Stand between them and the agents.** The agents go for anyone within 10 blocks of the family, or anyone who hurts
   them. Put both down and the family goes on safely: fighting the Company gets you noticed (+8 attention).
 - **If the agents reach them,** they take them, one at a time (each agent needs a few seconds between them). Anyone
   within 16 blocks when one is taken was caught with them: +10 Company attention, once a pursuit.
-  Once the last refugee is taken, the agents leave with them.
+  Once the last refugee is taken, the agents leave with them. A taken refugee with a gift joins
+  [the taken](company-notices.md#the-taken-come-back), and may come back with a raid.
 
 ## Admin
 

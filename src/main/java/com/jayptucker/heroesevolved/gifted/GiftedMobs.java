@@ -305,6 +305,11 @@ public final class GiftedMobs {
             event.setCanceled(true);
             return;
         }
+        // Someone being brought back: nothing lands while the body changes (Mercy.bringBack).
+        if (Mercy.returning(victim) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setCanceled(true);
+            return;
+        }
         GiftedMob g = of(victim);
         if (g == null) return;
         float amount = event.getAmount();

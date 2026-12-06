@@ -1,0 +1,28 @@
+// The client photographs answering village troubles with uitest/VillageAnswersPreview: a renegade's Mark opening and
+// closing, a player standing with the marked, a renegade brought back, a meltdown cooled by water and eased by a
+// telepath, and the blackout at totality (the ground cracking, things climbing out, the light's return and the surge),
+// into build/village-answers-preview/screenshots/. Never bundled.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('villageAnswersPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/village-answers-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.villageanswers', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('villageAnswersPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

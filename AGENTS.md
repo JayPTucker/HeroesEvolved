@@ -92,6 +92,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [sylar.md](docs/sylar.md), [company-agents.md](docs/company-agents.md),
 [wither.md](docs/wither.md) (Containment Failure: the breach it is dragged through, the Ossuary, its death blast and exit),
 [the-living-seal.md](docs/the-living-seal.md) (the native End Dragon and Sylar's Inheritance finale),
+[eclipse.md](docs/eclipse.md) (the Eclipse, its blackout and villager meltdowns),
 [emergency-band.md](docs/emergency-band.md), [overloads.md](docs/overloads.md), [meteor-shower.md](docs/meteor-shower.md),
 [lasting-consequences.md](docs/lasting-consequences.md), [company-notices.md](docs/company-notices.md),
 [living-radio.md](docs/living-radio.md), [gifted-villagers.md](docs/gifted-villagers.md), [power-traces.md](docs/power-traces.md),
@@ -216,7 +217,8 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   ([village-events.md](docs/agents/village-events.md), "unloaded chunks").
 - **Small Java traps that bit:** start "last time" fields at `-1000`, not `Long.MIN_VALUE` (the subtraction overflows);
   never change a set while walking it (walk `List.copyOf`); check `brain.hasMemoryValue` before `getMemory`; a helper
-  named like a base-class method can silently call the base one (`pay` in `ComboStyle`).
+  named like a base-class method can silently call the base one (`pay` in `ComboStyle`); an `int` plus a `float` is a
+  `float`, which past 8,388,608 blocks out holds only whole numbers (cast to `double`: `CompanyDrone.beam`).
 - **Story text goes to chat, one line per beat.** No action-bar nags or on-screen captions; actors speak in chat. A
   conversation face to face is the exception: the dialogue box (`story/dialogue/Dialogue`), with no chat copy.
 - **Original work only.** Characters adapt the Heroes series, but lines, looks, numbers, emblems, music and sound are our

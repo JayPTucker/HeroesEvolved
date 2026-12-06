@@ -509,7 +509,19 @@ public enum Piece {
     // locking under a quake user and out to the landing (bound to them; origin their feet, target the landing; scale the
     // blast). METEOR_STRIKE: an Offense Super played on a meteor (bound to the caster; origin where they stood, target the
     // rock's middle; scale its radius; the seed its look, MeteorStrikes.Look), on MeteorGeometry.strike's timeline.
-    METEOR_QUENCH(36), METEOR_BRACE(40), METEOR_STRIKE(130);
+    METEOR_QUENCH(36), METEOR_BRACE(40), METEOR_STRIKE(130),
+    // A renegade's siege (gifted/Renegades; GiftArt, on SiegeGeometry's clock). GIFT_MARK: a ring of thorns closing on the
+    // villager it marked, and its line to them (bound to the villager; origin their feet, target the renegade; the seed the
+    // renegade's entity id; scale the power's colour times two plus how far it has closed, 1 closed), re-sent every
+    // MARK_EVERY ticks so the copies overlap. GIFT_MARK_BROKEN: the ring breaking as they are saved (origin their feet,
+    // target whoever saved them; scale the power's colour). GIFT_RETURN: a renegade brought back, the crown shattering,
+    // gold climbing it and the flash the body changes under at RETURN_TICKS (origin its feet; scale the power's colour).
+    GIFT_MARK(12), GIFT_MARK_BROKEN(18), GIFT_RETURN(44),
+    // The blackout at totality (events/Blackout; BlackoutArt, on BlackoutGeometry's clock). BLACKOUT_RISE: the ground
+    // cracking open for RISE_TICKS before something climbs out, then closing behind it (origin the spot; the seed its
+    // cracks). BLACKOUT_SINK: one of the dark's things sinking back as the light returns (origin its feet; scale its
+    // width). BLACKOUT_SURGE: a power coming back with the sun (bound to the player; origin their feet).
+    BLACKOUT_RISE(52), BLACKOUT_SINK(24), BLACKOUT_SURGE(40);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

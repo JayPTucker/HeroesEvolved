@@ -33,7 +33,9 @@ public record Gift(ResourceLocation power, Rarity rarity, boolean evil, String n
         /** A humanoid monster that spawned with a gift. */
         WILD,
         /** Given by an admin command. */
-        ADMIN
+        ADMIN,
+        /** Someone the Company took, whose gift it woke and turned to its own use (company/Taken). Can be brought back. */
+        ASSET
     }
 
     public static Gift read(Entity entity) {

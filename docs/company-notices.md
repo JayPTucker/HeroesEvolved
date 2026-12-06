@@ -111,10 +111,26 @@ get there: 160 blocks takes it nearly three minutes.
   seen you: come in from cover, under it while it looks the other way, after shooting it down, or unseen) and that agent
   is stunned for two and a half seconds: "They never saw you coming." The fight starts all the same.
 
+### The taken come back
+
+Nobody the Company takes is gone for good. A convoy that walks out with its prisoner, or a refugee the agents catch,
+joins **the taken** (up to six at a time, oldest first). From the day after, **the next raid brings one of them**: they
+walk in behind the agents, glowing, a crown of thorns on them and their gift turned on you (Rare or better, the same
+power, the same name). The agents say so: "They brought someone. Wren of Elmwood, wearing the Company's crown."
+
+- **Beat the raid** and they stand lost with nobody giving orders (ten seconds, dazed).
+- **Reach them** as you would a renegade ([Bringing them back](gifted-mobs.md#a-renegades-siege)): crouch beside them
+  while they are lost, held or faltering (a telepath from 16 blocks; a telepath, the same power or a Mimic twice as
+  fast). They come back to themselves, go home to the village they were taken from as its guardian, and you are thanked
+  as for a village saved (+10 attention: the Company notices).
+- **Leave them** and they walk off with the agents, to come again with another raid.
+- **Kill them** and they are gone for good: "Wren of Elmwood is gone. The Company won't be bringing them again."
+
 ## The raid (Hunted)
 
 The first night you spend within 64 blocks of where you sleep (your bed or respawn point; where you stand, if you have
-none), the Company comes. Thirty seconds before, a radio crackles somewhere out in the dark, and a calm voice says: "All teams,
+none), the Company comes. **An Eclipse's totality counts as night**: with every power silent, they can come at noon
+([The blackout](eclipse.md#the-blackout)). Thirty seconds before, a radio crackles somewhere out in the dark, and a calm voice says: "All teams,
 the house is lit. Suppressor goes in first." Then a Suppressor and three armed agents (one more for each other player
 there, up to five)
 come out of the dark 36 blocks away and close in. The Suppressor makes for you; his quiet goes with him.
@@ -123,7 +139,7 @@ come out of the dark 36 blocks away and close in. The Suppressor makes for you; 
 | --- | --- |
 | Every agent down: "Out in the dark, an engine starts and drives away." The Suppressor's Dampener Gun is left behind | set to 35 |
 | You go down: they check you're out, and pull back into the dark | set to 50 |
-| Dawn: they pull back | set to 60 |
+| Dawn (or the sun back, after a raid that came at totality): they pull back | set to 60 |
 | You leave (more than 160 blocks from home): they call it off for tonight | unchanged |
 
 **Searchlights.** Fifteen seconds before they come (or as they come, if it starts at once), two drones lift over the

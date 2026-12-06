@@ -79,16 +79,22 @@ public final class EmergencyBand {
         int outcome;
         /** When it went off the air, while its last flare waits for an outcome ({@link #SETTLE_TICKS}). */
         long ended;
+        /** When it went out. */
+        final long started;
         Call(UUID id, ServerLevel level, BlockPos at, Trouble trouble, Component words, long until, Object transmitter) {
             this.id = id; this.level = level; this.at = at; this.trouble = trouble; this.words = words; this.until = until;
             this.transmitter = transmitter;
             this.noise = new Random(id.getLeastSignificantBits());
             this.place = com.jayptucker.heroesevolved.village.VillageMemory.name(level, at);
+            this.started = level.getGameTime();
         }
         public String place() { return place; }
         public UUID id() { return id; }
         public BlockPos at() { return at; }
         public Trouble trouble() { return trouble; }
+        public ServerLevel level() { return level; }
+        /** How long it has been going out, in ticks. */
+        public long age() { return level.getGameTime() - started; }
         /** How it ended (0 not known; else {@code VillageMemory.Outcome} ordinal + 1). */
         public int outcome() { return outcome; }
         /** Changes what the caller is saying (the countdown, say). */

@@ -237,6 +237,16 @@ public final class HeroesEvolvedCommands {
                                                 context.getSource()
                                         ))
                                 )
+                                .then(Commands.literal("blackout")
+                                        .executes(context -> blackoutWave(context.getSource()))
+                                        .then(Commands.literal("stop")
+                                                .executes(context -> {
+                                                    int n = com.jayptucker.heroesevolved.events.Blackout.callOff(context.getSource().getServer());
+                                                    context.getSource().sendSuccess(() -> Component.literal(
+                                                            "Called off the blackout; " + n + " of the dark's things unmade."), true);
+                                                    return n;
+                                                }))
+                                )
                                 .then(Commands.literal("meltdown")
                                         .executes(context -> meltdown(context.getSource(),
                                                 com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.villagerMeltdownFuseTicks.get()))
@@ -246,6 +256,16 @@ public final class HeroesEvolvedCommands {
                                 )
                         )
         );
+    }
+
+    /** A blackout wave comes for the player running it now: the ground cracks open near them, totality or not. */
+    private static int blackoutWave(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        int n = com.jayptucker.heroesevolved.events.Blackout.send(player.serverLevel(), player,
+                Math.max(2, com.jayptucker.heroesevolved.events.Blackout.perWave(player.serverLevel().getDifficulty(), 0)));
+        source.sendSuccess(() -> Component.literal(n > 0 ? "The ground is cracking open in " + n + " place(s)."
+                : "No open ground 14 to 24 blocks away, or too many of the dark's things near already."), true);
+        return n;
     }
 
     /** Wakes the Eclipse's power in the nearest grown villager (within 64 blocks): his village has {@code fuse} ticks. */

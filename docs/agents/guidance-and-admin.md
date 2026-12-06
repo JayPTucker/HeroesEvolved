@@ -32,6 +32,9 @@ The existing event cancellation rules remain in [village-events.md](village-even
     Journal and Settings. There is no `Tab.GUIDE`.
   - The screen: the left page holds the title, a drawn helix, the contents and the Key bindings/Tips buttons; the right
     page pages the same `lines(...)` the old scrolling page used (first page shorter for the heading and epigraph).
+    A topic's lines are `guide.heroesevolved.<topic>.1` to `.12`: 1 to 4 always, 5 on only if the key exists, so a
+    topic may skip a number. Give a new subject the next free number rather than taking one another change may use
+    (two sessions both wrote `world.6` in December 2026).
     Previews click the real Tips button through `GuideScreen.tipsButton()` and read `at()` for the chapter and page.
     The item icon is drawn by `tools/generate-evolution-book.py`.
 - `GuideScreen.text` resolves current key bindings when drawing. Include an unbound-key explanation when a feature

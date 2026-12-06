@@ -120,6 +120,36 @@ public final class TravellerGameTests {
         });
     }
 
+    /** An ambushed caravan brought in is a trouble beaten: remembered and thanked by the one rule (December 2026). */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "travel.ambush.beaten")
+    public static void anAmbushBeatenIsRememberedAndThankedByTheOneRule(GameTestHelper h) {
+        BlockPos bell = bell(h);
+        ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 9, 9)), "Wren");
+        Caravan c = (Caravan) Travellers.start(h.getLevel(), Party.Kind.CARAVAN, Vec3.atBottomCenterOf(at(h, 1, 1)), bell);
+        c.ambush();
+        // Wren brings the ambush down (twice over for a second life).
+        for (var m : c.ambushers())
+            for (int i = 0; i < 3 && m.isAlive(); i++) { m.invulnerableTime = 0; m.hurt(p.damageSources().playerAttack(p), 1000); }
+        h.assertTrue(c.ambushers().stream().noneMatch(net.minecraft.world.entity.Entity::isAlive), "The ambush is down");
+        h.assertTrue(c.stopped() == p, "Wren brought down the most of it");
+        c.hurry(1000);
+        h.runAfterDelay(3, () -> {
+            try {
+                h.assertTrue(c.delivered(), "It arrived (" + c.stage() + ")");
+                var history = VillageMemory.of(h.getLevel(), bell).history();
+                h.assertTrue(!history.isEmpty() && history.getLast().what().equals("the ambush on the road")
+                        && history.getLast().outcome() == VillageMemory.Outcome.SAVED, "The village remembers the ambush beaten: " + history);
+                var thanks = p.getEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE);
+                h.assertTrue(thanks != null && thanks.getAmplifier() == 1, "and thanks whoever stopped it most");
+                h.assertTrue(p.getInventory().countItem(Items.EMERALD) >= 6, "The caravan master still pays");
+                h.succeed();
+            } finally {
+                for (var m : c.ambushers()) m.discard();
+                cleanup(h, bell, p);
+            }
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "travel.ambush")
     public static void aCaravanThatLosesItsDroversLeavesItsGoodsOnTheRoad(GameTestHelper h) {
         BlockPos bell = bell(h);
@@ -151,6 +181,12 @@ public final class TravellerGameTests {
             h.assertTrue(GiftedMobs.isGood(r.family().getFirst()) && bell.equals(GiftedMobs.of(r.family().getFirst()).gift().home()),
                     "The one with a gift guards it");
             h.assertTrue(VillageMemory.of(h.getLevel(), bell).sheltered() == 1, "It took them in");
+            var history = VillageMemory.of(h.getLevel(), bell).history();
+            h.assertTrue(!history.isEmpty() && history.getLast().what().equals("the family off the road")
+                            && history.getLast().outcome() == VillageMemory.Outcome.SAVED && p.getUUID().equals(history.getLast().heroId()),
+                    "Walking them in past the Company is remembered and thanked like any trouble beaten: " + history);
+            var thanks = p.getEffect(net.minecraft.world.effect.MobEffects.HERO_OF_THE_VILLAGE);
+            h.assertTrue(thanks != null && thanks.getAmplifier() == 1, "by the one rule: Hero of the Village II for who brought them in");
             h.succeed();
             for (Villager v : r.family()) v.discard();
             cleanup(h, bell, p);
@@ -165,10 +201,16 @@ public final class TravellerGameTests {
         Pursuit hunt = Pursuit.start(h.getLevel(), p, r.family, Vec3.atBottomCenterOf(at(h, 8, 2)));
         h.assertTrue(hunt != null && hunt.agents().size() == Pursuit.AGENTS, "Two agents come up behind them");
         Villager first = r.family().getFirst();
-        h.runAfterDelay(2, () -> hunt.agents().getFirst().teleportTo(first.getX() + 0.5, first.getY(), first.getZ()));
+        // Measured from just before the take: the family starts within its village here, so it has already arrived and
+        // thanked whoever walked it in (the one rule raises attention for that too).
+        float[] before = {0};
+        h.runAfterDelay(2, () -> {
+            before[0] = CompanyAttention.of(p);
+            hunt.agents().getFirst().teleportTo(first.getX() + 0.5, first.getY(), first.getZ());
+        });
         h.runAfterDelay(4, () -> {
             h.assertTrue(hunt.taken() >= 1 && first.isRemoved(), "One taken");
-            h.assertTrue(Math.abs(CompanyAttention.of(p) - Pursuit.CAUGHT) < 0.01, "Caught with them: " + CompanyAttention.of(p));
+            h.assertTrue(Math.abs(CompanyAttention.of(p) - before[0] - Pursuit.CAUGHT) < 0.01, "Caught with them: " + CompanyAttention.of(p) + " from " + before[0]);
             h.assertTrue(CompanyOps.stops(hunt.agents().get(1), p), "And they'll go for whoever stands by the rest");
             h.succeed();
             cleanup(h, bell, p);

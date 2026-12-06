@@ -44,7 +44,7 @@ public final class VillageThanks {
     }
 
     /** Pays the hero (who ended it, or null) and everyone else there. */
-    static void pay(VillageMemory.Outcome outcome, ServerPlayer hero, Collection<ServerPlayer> present, boolean masteryPaid) {
+    public static void pay(VillageMemory.Outcome outcome, ServerPlayer hero, Collection<ServerPlayer> present, boolean masteryPaid) {
         float share = share(outcome, hero != null);
         if (share <= 0) return;
         Set<ServerPlayer> everyone = new LinkedHashSet<>();

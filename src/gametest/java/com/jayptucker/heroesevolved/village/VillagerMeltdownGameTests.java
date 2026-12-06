@@ -72,6 +72,39 @@ public final class VillagerMeltdownGameTests {
         }
     }
 
+    /**
+     * Water and a telepath answer a meltdown too (December 2026): soaked or standing in water his heat builds at half
+     * the pace, and a telepath easing his mind from within sixteen blocks, in sight, halves it again.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "village.meltdown.cooled")
+    public static void waterAndAnEasedMindSlowTheHeat(GameTestHelper helper) {
+        Villager him = villager(helper, 440, 0);
+        ServerPlayer telepath = holder(helper, him.position().add(40, 0, 0), ModAbilities.TELEPATHY_ID, 30);
+        VillagerMeltdown.Meltdown m = VillagerMeltdown.start(him, 4000);
+        try {
+            helper.assertTrue(m != null, "He is woken");
+            com.jayptucker.heroesevolved.hydro.HydroService.soak(him, 400);
+            helper.assertTrue(VillagerMeltdown.cooled(him), "Soaked through, he is cooled");
+            helper.assertTrue(VillagerMeltdown.mind(m) == null, "A telepath forty blocks off is too far to reach him");
+        } catch (RuntimeException | AssertionError e) { cleanup(telepath, him); throw e; }
+        int start = m.fuse();
+        helper.runAfterDelay(20, () -> {
+            int soaked = m.fuse();
+            try {
+                helper.assertTrue(start - soaked >= 9 && start - soaked <= 11, "Soaked, his heat builds at half the pace: " + (start - soaked));
+                telepath.setPos(him.position().add(6, 0, 0));
+                helper.assertTrue(VillagerMeltdown.mind(m) == telepath, "Six blocks off, in sight, the telepath eases his mind");
+            } catch (RuntimeException | AssertionError e) { cleanup(telepath, him); throw e; }
+            helper.runAfterDelay(20, () -> {
+                try {
+                    int both = soaked - m.fuse();
+                    helper.assertTrue(both >= 4 && both <= 6, "Soaked and eased, a quarter of the pace: " + both);
+                    helper.succeed();
+                } finally { cleanup(telepath, him); }
+            });
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "village.meltdown.blast")
     public static void theCountdownRunsOutAndHeGoesOff(GameTestHelper helper) {
         Villager him = villager(helper, 440, 0), neighbour = villager(helper, 440, 3);

@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /heroesevolved company attention [player] [value]}, {@code company investigate|convoy|raid [player]},
@@ -34,11 +35,46 @@ public final class CompanyCommands {
                 .then(operation("investigate"))
                 .then(operation("convoy"))
                 .then(operation("raid"))
+                .then(Commands.literal("taken")
+                        .executes(c -> taken(c))
+                        .then(Commands.literal("bring").executes(c -> bringTaken(c, c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("release").executes(c -> {
+                            int n = Taken.clear(c.getSource().getLevel());
+                            c.getSource().sendSuccess(() -> Component.literal("Released " + n + " person(s) the Company took."), true);
+                            return n;
+                        })))
                 .then(Commands.literal("calm").executes(c -> {
                     int n = CompanyOps.callOffAll();
                     c.getSource().sendSuccess(() -> Component.literal(n + " Company operation(s) called off."), true);
                     return n;
                 }));
+    }
+
+    /** Who the Company has taken, and who is with it now as one of its own. */
+    private static int taken(CommandContext<CommandSourceStack> c) {
+        var people = Taken.all(c.getSource().getLevel());
+        String list = people.isEmpty() ? "nobody" : String.join(", ", people.stream()
+                .map(p -> p.name() + " of " + (p.village() != null ? p.village() : "a village")).toList());
+        c.getSource().sendSuccess(() -> Component.literal("The Company has taken " + list + "; " + Taken.assets().size()
+                + " with it now as one of its own."), false);
+        return people.size();
+    }
+
+    /** The first person the Company took comes for {@code p} now, as one of its own (no wait for a raid). */
+    public static String bringTakenFor(ServerPlayer p) {
+        var people = Taken.all(p.serverLevel());
+        if (people.isEmpty()) return "The Company has taken nobody.";
+        Taken.Person person = people.getFirst();
+        Vec3 at = p.position().add(p.getLookAngle().multiply(6, 0, 6));
+        var mob = Taken.bring(p.serverLevel(), null, person, at, p);
+        return mob != null ? person.name() + " comes for " + p.getName().getString() + " as one of the Company's own."
+                : "Couldn't bring " + person.name() + " here.";
+    }
+
+    private static int bringTaken(CommandContext<CommandSourceStack> c, ServerPlayer p) {
+        String line = bringTakenFor(p);
+        c.getSource().sendSuccess(() -> Component.literal(line), true);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> operation(String name) {

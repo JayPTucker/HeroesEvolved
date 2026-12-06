@@ -75,7 +75,8 @@ final class PieceArt {
             case SPEED_DISINTEGRATE -> SpeedArt.disintegrate(c, a, t);
             case SHIELD_BRACE -> ShieldArt.draw(c, a, t);
             case VILLAGE_MELTDOWN, VILLAGE_SAFE -> VillageArt.draw(c, a, t);
-            case GIFT_AWAKEN, GIFT_TURN, GIFT_UNBOUND -> GiftArt.draw(c, a, t);
+            case GIFT_AWAKEN, GIFT_TURN, GIFT_UNBOUND, GIFT_MARK, GIFT_MARK_BROKEN, GIFT_RETURN -> GiftArt.draw(c, a, t);
+            case BLACKOUT_RISE, BLACKOUT_SINK, BLACKOUT_SURGE -> BlackoutArt.draw(c, a, t);
             case OVERLOAD_EMBER, OVERLOAD_FIRESTORM, OVERLOAD_DEEP_FREEZE -> OverloadArt.draw(c, a, t);
             case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT -> MeteorArt.draw(c, a, t);
             case METEOR_QUENCH, METEOR_BRACE -> MeteorAnswerArt.draw(c, a, t);

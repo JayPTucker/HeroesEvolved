@@ -19,19 +19,19 @@ import static net.minecraft.util.Mth.sin;
  */
 final class VillageArt {
     private static final float[] EMBER = rgb(0xFF4A0C), HEAT = rgb(0xFF9330), WHITE_HOT = rgb(0xFFF2D2),
-            COLD = rgb(0x9FE6FF), SAFE = rgb(0x9CF5B0), PALE = rgb(0xEAFFF0);
+            COLD = rgb(0x9FE6FF), SAFE = rgb(0x9CF5B0), PALE = rgb(0xEAFFF0), STEAM = rgb(0xE6EEF2), MIND = rgb(0xB7A2FF);
 
     private VillageArt() {}
 
     static void draw(Canvas c, Active a, float t) {
-        if (!c.glow()) return;
+        if (!c.glow() && !c.soft()) return;
         float life = a.piece().ticks, f = Mth.clamp(t / 2, 0, 1) * Mth.clamp((life - t) / 2, 0, 1);
         if (f <= 0) return;
         // A clock that runs on across the re-sent copies, so pulses and turns don't restart every ten ticks.
         float clock = c.level != null ? (c.level.getGameTime() % 24000) + c.partial : t;
         switch (a.piece()) {
             case VILLAGE_MELTDOWN -> meltdown(c, a, f, clock);
-            case VILLAGE_SAFE -> safe(c, a, f, clock);
+            case VILLAGE_SAFE -> { if (c.glow()) safe(c, a, f, clock); }
             default -> {}
         }
     }
@@ -41,13 +41,25 @@ final class VillageArt {
      * of heat drawing in, and at the end a pillar of light. While something holds it in, a cold ring closes round him.
      */
     private static void meltdown(Canvas c, Active a, float f, float clock) {
-        float scale = a.scale();
-        boolean held = scale >= 2;
-        float k = Mth.clamp(held ? scale - 2 : scale, 0, 1);
+        float scale = Math.max(0, a.scale());
+        int flags = (int) Math.floor(scale);
+        boolean held = (flags & 2) != 0, cooled = (flags & 4) != 0, calmed = (flags & 8) != 0;
+        float k = Mth.clamp(scale - flags, 0, 1);
         Entity e = a.bound(c);
         Vec3 feet = e != null ? e.getPosition(c.partial) : a.origin();
         Vec3 body = feet.add(0, 1.0, 0);
         int seed = a.seed() >>> 4;
+        if (c.soft()) {
+            // Cooled: steam boils off him in soft white puffs, more the hotter he is (drawn solid, so it reads by day).
+            if (cooled)
+                for (int i = 0; i < 7; i++) {
+                    float phase = (clock * (0.025F + 0.02F * k) + i / 7F) % 1, ang = hash(seed, i + 40) * TWO_PI + phase * 1.5F;
+                    Vec3 at = feet.add(cos(ang) * (0.3 + 0.5 * phase), 0.4 + 2.4 * phase, sin(ang) * (0.3 + 0.5 * phase));
+                    Vec3 toEye = c.camera().subtract(at);
+                    c.disc(at, toEye.lengthSqr() < 1e-4 ? UP : toEye.normalize(), 0.22F + 0.55F * phase, STEAM, f * 0.5F * (1 - phase) * (0.5F + 0.5F * k), 0);
+                }
+            return;
+        }
         float rate = 0.25F + 0.9F * k;
         float pulse = 1 + (0.12F + 0.2F * k) * sin(clock * rate);
         c.glow(body, (0.9F + 3.2F * k * k) * pulse, HEAT, f * (0.22F + 0.35F * k));
@@ -71,6 +83,19 @@ final class VillageArt {
         // The last stretch: a pillar of light climbs out of him.
         float pillar = Mth.clamp((k - 0.75F) / 0.25F, 0, 1);
         if (pillar > 0) c.line(body.add(0, -0.8, 0), body.add(0, 4 + 26 * pillar, 0), 0.15F + 0.6F * pillar, WHITE_HOT, f * 0.55F * pillar, 0);
+        if (cooled) {
+            // Cooled: a pale skin of cold over the heat, low at his feet where the water is.
+            c.ring(feet.add(0, 0.12, 0), UP, 0.7F + 0.1F * sin(clock * 0.1F), 0.08F, 0, TWO_PI, COLD, f * 0.45F);
+            c.glow(body, 1.1F, COLD, f * 0.12F);
+        }
+        if (calmed) {
+            // A telepath easing his mind: slow rings breathe in and out round his head, out of time with the heat.
+            Vec3 head = feet.add(0, 1.75, 0);
+            float breath = 0.5F + 0.5F * sin(clock * 0.08F);
+            c.ring(head, UP, 0.45F + 0.35F * breath, 0.04F, 0, TWO_PI, MIND, f * (0.35F + 0.3F * breath));
+            c.ring(head.add(0, 0.12, 0), UP, 0.3F + 0.25F * (1 - breath), 0.03F, 0, TWO_PI, MIND, f * 0.4F);
+            c.glow(head, 0.7F, MIND, f * 0.15F);
+        }
         if (held) {
             // Held: a cold band closes round him and the heat falls back.
             float spin = clock * 0.15F;

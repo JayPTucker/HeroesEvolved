@@ -49,15 +49,46 @@ produce a guardian leave the village at peace.
 - **The bell rings** and the village hides; it rings again every thirty seconds. Raiders near the bell glow.
 - **A distress call** goes out to everyone with a radio within 768 blocks: a line in chat, a crimson flare over the
   village that can be seen from hundreds of blocks away, and the words on 101.10 FM. The village stays loaded until it is over.
-- **The renegade takes one of its village every 45 seconds** (`villages.renegadeKillSeconds`). Between those, its blows
-  and powers don't land on its own village; it walks the streets, fights the golems and anyone who comes. When its turn
-  comes it hunts the nearest of them. Its boss bar counts them: `Hollis the Ashen  Rare Pyrokinesis  Village 7/9`.
+- **Every 45 seconds it marks one of its village** (`villages.renegadeKillSeconds`). A ring of crimson thorns opens round
+  the villager it chose, three thorns hang over their head, and a line of crimson dashes runs from the renegade to them.
+  They glow, shout for help, and anyone near is told: "Hollis the Ashen has marked the smith! Get them away, or stand
+  with them." The ring closes over **eight seconds**, with a clock round its first width filling as it does. Only when
+  it has closed can the renegade's blow land on them; until then, and on everyone else of its village, its blows and
+  powers don't land. Between marks it walks the streets and fights the golems and anyone who comes. Its boss bar says
+  who it is hunting: `Hollis the Ashen  Rare Pyrokinesis  Village 7/9  Hunting the smith`.
+- **Saving the marked.** The ring breaks (gold light, its thorns thrown off) and the villager is safe until the next mark
+  if, when it closes:
+
+  | Answer | Who can |
+  | --- | --- |
+  | You stand within 2.5 blocks of them ("stood in its way"; the renegade turns on you) | anyone |
+  | They are more than 32 blocks from the renegade (lead them off, or carry them) | anyone; Flight's carry, Superspeed |
+  | You are carrying them | Flight, Telekinesis, anyone who can lift |
+  | They are inside a force field | Invisibility |
+  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, or its power switched off | Cryokinesis, Space-Time, Geokinesis, Telekinesis, an Ability Dampener, a heavy hit during its windup |
+
+  Picked up or sheltered, they are saved at once. A ring left closed for thirty seconds without its blow landing opens
+  again and it marks someone else.
+- **Bringing them back.** A renegade was someone. At **30% health** it falters for four seconds ("Hollis the Ashen
+  falters. Crouch beside them to reach the person inside, or end it."), and while it falters, is held (as above) or is
+  spent after its signature, **crouching within 3 blocks of it reaches the person inside**: a gold bar fills over three
+  seconds with one of you, and slips back while nobody reaches. A **telepath** reaches from 16 blocks away while they
+  can see it, and a telepath, someone with **the same power** or an **Empathic Mimic** reaches twice as fast; more people
+  help (the nearest counts in full, the rest half). When it fills, the crown of thorns shatters, gold climbs the body and
+  in a flash they are a villager again, their gift good, guarding the village they besieged. The siege is over, the
+  village is saved, and whoever reached them is thanked as for killing it. While they change back nothing can hurt them.
 - **Only players can really hurt it.** A golem, a wolf pack, a lava pit or a fall chips at most 3 health a blow, so the
   village's own golem can't end it before help comes. A player's blows, shots and pets land in full.
 - **It stays near home.** With no one to fight it walks back to the bell, and out of a fight it heals.
-- **The end.** Kill it and whoever is left is saved: the village thanks whoever killed it and everyone near (Mastery and
-  Hero of the Village; see [How a call ends](emergency-band.md#how-a-call-ends)), and its flare bursts all clear. If nobody is left, the village has fallen and the renegade stays there,
-  waiting. After fifteen minutes the calls stop either way.
+- **The end, three ways.** Kill it, or bring them back, and whoever is left is saved: the village thanks whoever did it
+  and everyone near (Mastery and Hero of the Village; see [How a call ends](emergency-band.md#how-a-call-ends)), and its
+  flare bursts all clear. If nobody is left, the village has fallen and the renegade stays there, waiting. After fifteen
+  minutes the calls stop either way.
+- **Help from other villages.** If the call is still going after half a minute, up to two guardians of other villages
+  within 256 blocks set out for it ("On the band: Wren, Elmwood's guardian, heard the call and is on the way to
+  Ashford."). They walk while anyone watches, cover the road faster while nobody does (fliers and speedsters twice as
+  fast), fight beside you when they arrive, and go home when it is over. See
+  [Guardians answer calls](emergency-band.md#guardians-answer-calls).
 
 The siege is saved on the renegade, so it carries on through a restart or an unloaded chunk.
 

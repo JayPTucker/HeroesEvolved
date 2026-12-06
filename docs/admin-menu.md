@@ -27,14 +27,15 @@ or the whole server. Scroll the event list to find more entries on a small scree
 | Event | Manual start options | Cancel |
 | --- | --- | --- |
 | Eclipse | First contact or immediate totality | Ends the server's Eclipse and restores powers. |
+| Blackout (totality) | Send a wave (cracks open near the selected player, totality or not), Ring the bells, or Light returns (the dark's things burn or sink and every power surges back) | Calls off this totality's waves and unmakes everything the blackout brought; the Eclipse runs on. |
 | Villager meltdown | 60 seconds, 20 seconds, or find a village using the configured incident range | Ends all live meltdowns and queued meltdown starts; clears the delayed Eclipse meltdown. |
-| Village awakenings | Random gift, hostile renegade or friendly awakening | Stops all sieges, in-progress turns and queued awakenings. Existing guardians and surviving hostile mobs remain. |
+| Village awakenings | Random gift, hostile renegade or friendly awakening; **Mark now** closes the nearest renegade's Mark on a villager; **Bring back** reaches the nearest renegade or Company asset for the selected player | Stops all sieges, in-progress turns and queued awakenings, and sends guardians answering other villages' calls home. Existing guardians and surviving hostile mobs remain. |
 | Overload storms | Wildfire, Supercell or Blizzard in a nearby villager; **Find village** queues a random storm farther away | Ends all overloads and queued overload starts without declaring a victory or failure. |
 | Starfall shower | Start the shower in the Overworld, whatever the time | Stops the shower, live meteors and queued great meteors. A naturally scheduled shower stays off for the rest of that night; future nights still work. |
 | Falling meteors | Falling star nearby, great meteor at the selected player's location, or find a village for a great meteor | Cancels all falling and queued meteors. To stop further scheduled stars too, cancel the Starfall shower. |
 | Class Ultimates | Cast the selected player's class Ultimate (no stamina or wait; Offense still needs a foe in front of them), or ready it again | Stops the selected player's Ultimate, or every Ultimate playing when no player is selected; held foes are let go. Also `/heroesevolved ultimate list`, `cast [player] [mechanic]`, `stop [player]` and `reset [player]`. |
 | Village raid | Starts at a loaded village bell within 64 blocks of the selected player | Stops the raid at their position or nearby bell. Surviving raiders remain. |
-| Company operations | Investigator, prisoner convoy or home raid | Recalls all operations, releases prisoners and clears queued investigations. Attention and future automatic scheduling remain. |
+| Company operations | Investigator, prisoner convoy, home raid, or **Bring the taken** (the first person the Company took comes for the selected player as one of its own) | Recalls all operations, releases prisoners and clears queued investigations. Attention, the taken and future automatic scheduling remain (`/heroesevolved company taken release` frees the taken). |
 
 Nearby meltdown and overload starts need an eligible grown villager within 64 blocks. Village incident searches prefer
 a loaded bell nearby, then search within the configured incident range (640 blocks by default). Queued incidents begin

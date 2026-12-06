@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.client.ClientGifted;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.gifted.MobMoves;
+import com.jayptucker.heroesevolved.gifted.SiegeGeometry;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -28,8 +29,11 @@ import static net.minecraft.util.Mth.sin;
  * colour (full when the move lands) and its hands glow where the move will leave them; unbound, flames climb it.
  * <p>
  * Pieces: {@code GIFT_AWAKEN} (light spirals up the body and closes into the sigil), {@code GIFT_TURN} (crimson cracks
- * climb a villager, a ring closes in on them, and the halo breaks into thorns) and {@code GIFT_UNBOUND} (rings burst
- * along the ground, a pillar flares and the crown throws bolts).
+ * climb a villager, a ring closes in on them, and the halo breaks into thorns), {@code GIFT_UNBOUND} (rings burst
+ * along the ground, a pillar flares and the crown throws bolts), and a renegade's siege: {@code GIFT_MARK} (a ring of
+ * thorns closing on the villager it marked, a clock filling round it and a line from the renegade to them),
+ * {@code GIFT_MARK_BROKEN} (the ring thrown apart as they are saved, a ring of gold) and {@code GIFT_RETURN} (a renegade
+ * brought back: the crown breaks off, gold climbs it, a flash, and a halo).
  * <p>
  * Palette: the power's colour ({@code MimicColors}), {@code FFE7A0} halo gold, {@code D6283A} crimson, {@code 8E1020}
  * deep crimson, {@code FFF8EC} core, {@code 1A0A10} shadow (normal blending).
@@ -180,6 +184,9 @@ final class GiftArt {
             case GIFT_AWAKEN -> awaken(c, a, t);
             case GIFT_TURN -> turn(c, a, t);
             case GIFT_UNBOUND -> unbound(c, a, t);
+            case GIFT_MARK -> mark(c, a, t);
+            case GIFT_MARK_BROKEN -> markBroken(c, a, t);
+            case GIFT_RETURN -> bringBack(c, a, t);
             default -> {}
         }
     }
@@ -292,5 +299,188 @@ final class GiftArt {
                     i % 2 == 0 ? CRIMSON : p, .8F * bolts);
         }
         c.glow(feet.add(0, h * .55, 0), 2.4F * (1 - smooth(4, life, t)), p, .35F);
+    }
+
+    // ------------------------------------------------------------------
+    // A renegade's siege (gifted/Renegades, on SiegeGeometry's clock)
+    // ------------------------------------------------------------------
+
+    /**
+     * The Mark: a ring of crimson thorns round the marked villager's feet, closing on them as the renegade's blow becomes
+     * possible (radius {@link SiegeGeometry#ring}), with a clock round the ring's first width filling as it closes, a
+     * thorned sigil over their head, and a line of crimson dashes running from the renegade to them. Closed, the ring hugs
+     * their feet and throbs. Re-sent every {@link SiegeGeometry#MARK_EVERY} ticks; each copy carries how far it had closed.
+     */
+    private static void mark(Canvas c, Active a, float t) {
+        if (!c.soft() && !c.glow()) return;
+        float life = a.piece().ticks, f = Mth.clamp(t / 2, 0, 1) * Mth.clamp((life - t) / 2, 0, 1);
+        if (f <= 0) return;
+        int index = (int) Math.floor(Math.max(0, a.scale()) / 2);
+        float sent = Math.max(0, a.scale()) - index * 2;
+        boolean shut = sent >= .999F;
+        float k = shut ? 1 : Math.min(1, sent + t / SiegeGeometry.MARK_TICKS);
+        float[] p = power(index);
+        float clock = c.level != null ? (c.level.getGameTime() % 24000) + c.partial : t;
+        Entity prey = a.bound(c);
+        Vec3 feet = prey != null ? prey.getPosition(c.partial) : a.origin();
+        float h = prey != null ? prey.getBbHeight() : 1.95F;
+        Vec3 ground = feet.add(0, .07, 0);
+        float r = SiegeGeometry.ring(k), throb = k >= 1 ? .75F + .25F * sin(clock * .6F) : 1;
+        int thorns = 10;
+        float spin = clock * .02F;
+        Entity hunter = c.level != null ? c.level.getEntity(a.seed()) : null;
+        if (hunter != null && hunter.distanceToSqr(feet) > 48 * 48) hunter = null;
+        if (c.soft()) {
+            c.ring(ground, UP, r, .09F, 0, TWO_PI, DEEP, .85F * f * throb);
+            for (int i = 0; i < thorns; i++) {
+                float ang = spin + i * TWO_PI / thorns;
+                Vec3 base = ground.add(cos(ang) * r, 0, sin(ang) * r);
+                float inward = Math.min(.38F, r * .45F);
+                c.shard(base, base.add(-cos(ang) * inward, .16 + .08 * hash(i, 3), -sin(ang) * inward), .055F, 3, 0, DEEP, .92F * f);
+            }
+            c.disc(ground.add(0, -.01, 0), UP, r + .1F, SHADOW, .22F * k * f, 0);
+            // The sigil: three thorns over their head, pointing down at them.
+            Vec3 head = feet.add(0, h + .45 + .05 * sin(clock * .2F), 0);
+            for (int i = 0; i < 3; i++) {
+                float ang = spin * 3 + i * TWO_PI / 3;
+                Vec3 top = head.add(cos(ang) * .2, .18, sin(ang) * .2);
+                c.shard(top, head, .05F, 3, 0, DEEP, .9F * f);
+            }
+            if (hunter != null) dashes(c, hunter, feet, h, clock, k, DEEP, .45F * f, .05F);
+            return;
+        }
+        // The clock: round the ring's first width, filling as it closes.
+        float start = -Mth.HALF_PI;
+        if (k < 1) {
+            c.ring(ground, UP, SiegeGeometry.MARK_RING, .03F, 0, TWO_PI, CRIMSON, .15F * f);
+            c.ring(ground, UP, SiegeGeometry.MARK_RING, .05F, start, start + TWO_PI * k, CRIMSON, .6F * f);
+            c.ring(ground, UP, SiegeGeometry.MARK_RING, .016F, start, start + TWO_PI * k, CORE, .7F * f);
+        }
+        c.ring(ground, UP, r, .2F, 0, TWO_PI, p, .2F * f * throb);
+        c.ring(ground, UP, r, .035F, 0, TWO_PI, CRIMSON, .75F * f * throb);
+        c.ring(ground, UP, r, .012F, 0, TWO_PI, CORE, .75F * f * throb);
+        for (int i = 0; i < thorns; i++) {
+            float ang = spin + i * TWO_PI / thorns;
+            float inward = Math.min(.38F, r * .45F);
+            c.glow(ground.add(cos(ang) * (r - inward), .18, sin(ang) * (r - inward)), .07F, CORE, .6F * f);
+        }
+        Vec3 head = feet.add(0, h + .45 + .05 * sin(clock * .2F), 0);
+        c.glow(head.add(0, .08, 0), .3F, CRIMSON, (.3F + .3F * k) * f * throb);
+        if (hunter != null) dashes(c, hunter, feet, h, clock, k, CRIMSON, (.25F + .5F * k) * f, .025F);
+        if (k >= 1) c.glow(feet.add(0, h * .5, 0), .9F, CRIMSON, .16F * f * throb);
+    }
+
+    /** The renegade's line to its mark: dashes from its chest to theirs, running toward them, brighter as the ring closes. */
+    private static void dashes(Canvas c, Entity hunter, Vec3 feet, float h, float clock, float k, float[] col, float alpha, float width) {
+        Vec3 from = hunter.getPosition(c.partial).add(0, hunter.getBbHeight() * .7, 0), to = feet.add(0, h * .6, 0);
+        Vec3 d = to.subtract(from);
+        double len = d.length();
+        if (len < 1) return;
+        int n = Math.max(3, (int) (len / .8));
+        float run = (clock * (.05F + .1F * k)) % 1;
+        for (int i = 0; i < n; i++) {
+            double s0 = (i + run) / n, s1 = s0 + .45 / n;
+            if (s1 > 1) continue;
+            c.line(from.add(d.scale(s0)), from.add(d.scale(s1)), width, col, alpha, alpha);
+        }
+    }
+
+    /** A mark broken: the thorns are thrown off and tumble away from whoever saved them, and a ring of gold opens. */
+    private static void markBroken(Canvas c, Active a, float t) {
+        if (!c.soft() && !c.glow()) return;
+        Vec3 feet = a.origin(), ground = feet.add(0, .07, 0);
+        int index = (int) Math.floor(Math.max(0, a.scale()));
+        float[] p = power(index);
+        float life = a.piece().ticks, e = smooth(0, life, t), out = 1 - smooth(life - 6, life, t);
+        Vec3 away = feet.subtract(a.target()).multiply(1, 0, 1);
+        away = away.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : away.normalize();
+        int seed = a.seed() >>> 3;
+        if (c.soft()) {
+            for (int i = 0; i < 10; i++) {
+                float ang = i * TWO_PI / 10 + hash(seed, i);
+                Vec3 out2 = new Vec3(cos(ang), 0, sin(ang)).add(away.scale(.6)).normalize();
+                float fly = .6F + 2.4F * e * (.7F + .5F * hash(seed, i + 5));
+                Vec3 base = ground.add(out2.scale(fly)).add(0, .15 + 1.4 * e - 1.9 * e * e, 0);
+                float tumble = t * (.3F + .2F * hash(seed, i + 9));
+                Vec3 tip = base.add(cos(ang + tumble) * .22, .2 * cos(tumble), sin(ang + tumble) * .22);
+                c.shard(base, tip, .05F, 3, 0, DEEP, .9F * (1 - e));
+            }
+            float wave = smooth(0, 14, t);
+            c.ring(ground, UP, .5F + 3F * wave, .07F, 0, TWO_PI, HALO, .6F * (1 - wave));
+            return;
+        }
+        float flash = 1 - smooth(0, 7, t);
+        c.glow(feet.add(0, 1, 0), 1.6F * flash + .1F, GOLD, .7F * flash);
+        c.glow(feet.add(0, 1, 0), .9F * flash, CORE, .9F * flash);
+        float wave = smooth(0, 14, t);
+        c.ring(ground, UP, .5F + 3F * wave, .2F, 0, TWO_PI, GOLD, .35F * (1 - wave));
+        c.ring(ground, UP, .5F + 3F * wave, .03F, 0, TWO_PI, CORE, .8F * (1 - wave));
+        for (int i = 0; i < 6; i++) {
+            float ang = i * TWO_PI / 6 + hash(seed, i + 20);
+            Vec3 at = ground.add(cos(ang) * (.4 + 2.2 * e), .2 + 1.1 * e - 1.4 * e * e, sin(ang) * (.4 + 2.2 * e));
+            c.glow(at, .08F, i % 2 == 0 ? CRIMSON : p, .8F * out * (1 - e));
+        }
+    }
+
+    /**
+     * A renegade brought back: the crown's thorns break off and fall, the crimson cracks run back down into the ground,
+     * a ring of gold climbs it, and under the flash at {@link SiegeGeometry#RETURN_TICKS} it is a villager again; a halo
+     * settles over them and a wave of gold runs out along the ground.
+     */
+    private static void bringBack(Canvas c, Active a, float t) {
+        if (!c.soft() && !c.glow()) return;
+        Vec3 feet = a.origin(), ground = feet.add(0, .07, 0);
+        int index = (int) Math.floor(Math.max(0, a.scale()));
+        float[] p = power(index);
+        float life = a.piece().ticks, out = 1 - smooth(life - 8, life, t), swap = SiegeGeometry.RETURN_TICKS;
+        int seed = a.seed() >>> 3;
+        float h = 1.95F;
+        Vec3 crown = feet.add(0, h + .08, 0);
+        float fall = smooth(2, swap + 6, t);
+        if (c.soft()) {
+            for (int i = 0; i < 9; i++) {
+                float ang = i * TWO_PI / 9 + hash(seed, i);
+                Vec3 base = crown.add(cos(ang) * (.3 + .9 * fall), .5 * fall - 2.3 * fall * fall, sin(ang) * (.3 + .9 * fall));
+                float tumble = t * .25F * (1 + hash(seed, i + 4));
+                Vec3 tip = base.add(cos(ang) * .06 * cos(tumble), .2 * cos(tumble), sin(ang) * .06 * cos(tumble));
+                if (fall < 1) c.shard(base, tip, .045F, 3, 0, DEEP, .9F * (1 - fall));
+            }
+            if (t > swap) c.ring(feet.add(0, h + .32, 0), UP, .3F * smooth(swap, swap + 6, t), .05F, 0, TWO_PI, HALO, .75F * out);
+            return;
+        }
+        // The cracks run back down into the ground.
+        float recede = smooth(0, swap - 2, t);
+        if (recede < 1)
+            for (int i = 0; i < 6; i++) {
+                float ang = i * TWO_PI / 6 + hash(seed, i + 12);
+                Vec3 base = feet.add(cos(ang) * .32, .05, sin(ang) * .32);
+                Vec3 top = base.add(0, .2 + 1.6 * (1 - recede), 0);
+                c.bolt(base, top, seed + i + (int) (t / 3), .1F, .03F, i % 2 == 0 ? CRIMSON : DEEP, .7F * (1 - recede));
+            }
+        // Gold climbs it from the feet to the head.
+        float climb = smooth(0, swap, t);
+        if (t < swap + 4) {
+            float fade = 1 - smooth(swap, swap + 4, t);
+            Vec3 at = feet.add(0, (h + .2) * climb, 0);
+            c.ring(at, UP, .62F, .14F, 0, TWO_PI, GOLD, .35F * fade);
+            c.ring(at, UP, .62F, .03F, 0, TWO_PI, CORE, .85F * fade);
+            c.helix(feet, (h + .3F) * climb, .7F, .4F, 2, t * .3F, .05F, GOLD, .6F * fade, 28);
+            c.helix(feet, (h + .3F) * climb, .7F, .4F, 2, t * .3F + Mth.PI, .03F, p, .5F * fade, 28);
+        }
+        // The flash the body changes under.
+        float flash = smooth(swap - 4, swap, t) * (1 - smooth(swap, swap + 10, t));
+        if (flash > 0) {
+            c.glow(feet.add(0, 1, 0), 2.6F * flash + .2F, GOLD, .85F * flash);
+            c.glow(feet.add(0, 1, 0), 1.5F * flash, CORE, .95F * flash);
+        }
+        if (t > swap) {
+            Vec3 head = feet.add(0, h + .32, 0);
+            float form = smooth(swap, swap + 6, t);
+            c.ring(head, UP, .3F * form, .03F, 0, TWO_PI, GOLD, .8F * out);
+            c.glow(head, .5F, GOLD, .25F * out);
+            float wave = smooth(swap + 2, life, t);
+            c.ring(ground, UP, .5F + 5.5F * wave, .2F, 0, TWO_PI, GOLD, .3F * (1 - wave));
+            c.ring(ground, UP, .5F + 5.5F * wave, .03F, 0, TWO_PI, CORE, .7F * (1 - wave));
+        }
     }
 }

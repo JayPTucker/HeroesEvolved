@@ -837,3 +837,49 @@ villages showed (`uitest/RealVillagePreview`). Built November 2026.
   into the unsafe house. Renegades respond from the turning flash and throughout their siege; overloads keep safe
   hiding places refreshed after people leave the storm's reach. `VillagePanic` reuses the positional panic voices for
   turns, renegade distress and live storms, following nearby moving villagers rather than only the event's centre.
+
+## Reusable patterns from chained consequences and the blackout (December 2026)
+
+What the player sees: [gifted-mobs.md](../gifted-mobs.md) (the Mark, bringing them back), [emergency-band.md](../emergency-band.md)
+(meltdown answers, guardians answering calls), [company-notices.md](../company-notices.md) (the taken),
+[travellers.md](../travellers.md), [eclipse.md](../eclipse.md) (the blackout).
+
+- **A threat to someone is a telegraph with answers, not a timer.** The renegade's blow on its own village lands only
+  after its Mark has closed (`Renegades.mayHurt`: `prey == villager && closed`), and `tickMark` checks each answer when
+  the ring closes (a player within `GUARD_REACH`, `Mercy.held`, `ESCAPE` blocks off) or at once (carried, sheltered).
+  The numbers live in `gifted/SiegeGeometry`, which `GiftArt.mark` also reads. A new "save the victim" mechanic adds a
+  branch to `tickMark`, not a second timer.
+- **"Held" is one question.** `Mercy.held(mob)` (dampened, frozen, stopped, contained, embedded, carried, staggered) is
+  asked by both the Mark and the reach; ask it, don't re-list the powers.
+- **Bringing someone back restores who they were.** `Renegades.convert` saves the villager's `VillagerData` under
+  `Renegades.WAS`; `Mercy.swap` makes a villager there, restores it, `Villagers.enter`s it, gives the gift back good and
+  `Renegades.guard`s their home. Anything that turns a person into a mob keeps `WAS` so this works (Company assets too).
+- **One shared list in saved data is shared by every test running.** `Taken` is one `SavedData`; a test that calls
+  `Taken.clear` deletes the people of every other test mid-run (the asset test failed "A day later the Company brings
+  them"). Tests remove only their own (`Taken.forget(level, id)`) and look their own entry up by id. The same holds for
+  any static registry (`CallAnswers.recruit` takes a predicate so a test recruits only its own guardians).
+- **Tag after registering, or guard the join by `loadedFromDisk`.** `Taken.joined` cancelled any tagged asset not yet in
+  `ASSETS`, and `bring` tags it before `addFreshEntity`, so every new asset was refused (null from `bring`). A join guard
+  that throws out stale entities checks `event.loadedFromDisk()`; `Blackout.joined` does the same.
+- **Bystanders in thanks are other tests' players.** `VillageMemory.record` raises Company attention for the hero and
+  everyone in `present`. With a 48-block "present" and `there.getFirst()` as the fallback hero, the refugees' arrival
+  thanked a neighbouring test's player (a pursuit test read 22 attention, not 10). Pick the fallback hero by distance
+  and keep "present" to who was really there (`Refugees.arrive`: 24 blocks).
+- **Help from elsewhere is one class.** `CallAnswers` recruits good `GUARDIAN` gifts of other villages for calls in
+  `ANSWERED` (troubles a gift can fight) after `HEARD_TICKS`, walks them while seen (`GiftedWork.seen`), and moves them to
+  the edge when their time on the road is up and the edge is entity-ticking. `GiftedWork.tick` skips anyone answering.
+- **"Under a roof" is read from the blocks.** `Level.canSeeSky` reads sky light, which lags a block placed or broken (a
+  roof put over a test player didn't count), and the `MOTION_BLOCKING` heightmap counts glass and the barrier roof every
+  game test structure is encased in (every test player read as indoors). `Blackout.roofed` walks up from the eye to the
+  `WORLD_SURFACE` height and asks `propagatesSkylightDown` of each block.
+- **Totality is "dark" for anyone who asks.** `Blackout.sunGone` (no sun burn, `mixin/SunlessBurnMixin`) and
+  `CompanyOps.dark` (raids) both ask `EclipseService.isTotality`; a raid remembers it came at totality (`Raid.byEclipse`)
+  so it ends, with its own line, when the light comes back.
+- **A world event that spawns monsters** telegraphs each one at a fixed spot (`Blackout.rise`, `BLACKOUT_RISE` for
+  `RISE_TICKS`), counts what is out plus what is coming against a cap (`near`), skips Peaceful and `doMobSpawning`
+  false, tags what it made, keeps the live ones in a set pruned each second, and unmakes them when it ends (undead
+  ignite, the rest sink with a set piece). Test-side, `clearNear` removes only one test's cracks and creatures.
+- **Admin rows:** Blackout (Send a wave, Ring the bells, Light returns, Cancel = `Blackout.callOff`, which stops this
+  totality's waves until the light is back); gifts (Mark now = `Renegades.hurry`, Bring back = `Mercy.bringBack`; cancel
+  also `CallAnswers.clear`); company (taken count, Bring the taken). Commands: `/heroesevolved eclipse blackout [stop]`,
+  `/heroesevolved company taken [bring|release]`.

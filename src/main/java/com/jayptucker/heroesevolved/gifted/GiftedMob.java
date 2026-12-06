@@ -114,6 +114,17 @@ public final class GiftedMob {
     public boolean spentNow() { return spentUntil > now(); }
     public boolean staggered() { return staggerUntil > now(); }
 
+    /**
+     * It falters: any windup breaks and it reels for {@code ticks}, standing still (a renegade near the end of its
+     * strength, {@code Renegades}). A longer stagger already under way is kept.
+     */
+    public void falter(int ticks) {
+        if (casting != null) cancelCast(true);
+        staggerUntil = Math.max(staggerUntil, now() + ticks);
+        mob.getNavigation().stop();
+        sync();
+    }
+
     /** The damage multiplier for its moves: its rarity, the world's difficulty, more when unbound. */
     float strength() {
         float difficulty = switch (mob.level().getDifficulty()) { case PEACEFUL, EASY -> .75F; case HARD -> 1.25F; default -> 1F; };

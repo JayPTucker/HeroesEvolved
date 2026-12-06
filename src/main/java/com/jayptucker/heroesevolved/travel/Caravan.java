@@ -137,20 +137,42 @@ public final class Caravan extends Party {
             p.sendSystemMessage(Component.literal("Renegades on the road ahead! They're going for the caravan!").withStyle(ChatFormatting.RED));
     }
 
-    /** It made it: everyone with it is paid, and the village thinks well of them. */
+    /**
+     * It made it: everyone with it is paid, and the village thinks well of them. A caravan that was ambushed on the way
+     * is a trouble beaten, and is remembered and thanked by the one rule (VillageMemory.record, VillageThanks): saved if
+     * both drovers lived, hit if one was lost; whoever brought down the most of the ambush ended it.
+     */
     @Override void arrive() {
         delivered = true;
-        for (ServerPlayer p : near(ESCORT)) {
+        List<ServerPlayer> escort = near(ESCORT);
+        for (ServerPlayer p : escort) {
             int emeralds = 6 + level.random.nextInt(5);
             give(p, new ItemStack(Items.EMERALD, emeralds));
             give(p, new ItemStack(Items.BREAD, 6));
             give(p, new ItemStack(Items.IRON_INGOT, 2));
             give(p, new ItemStack(Items.LEATHER, 3));
             p.sendSystemMessage(Component.literal("The caravan master pays you " + emeralds + " emeralds, and a share of the goods.").withStyle(ChatFormatting.GREEN));
-            VillageMemory.thanked(level, bell, p, 1);
+            if (ambushers.isEmpty()) VillageMemory.thanked(level, bell, p, 1);
+        }
+        if (!ambushers.isEmpty()) {
+            int alive = 0;
+            for (Villager v : drovers) if (v.isAlive() && !v.isRemoved()) alive++;
+            VillageMemory.record(level, bell, "the ambush on the road", alive == drovers.size() ? VillageMemory.Outcome.SAVED : VillageMemory.Outcome.HIT,
+                    stopped(), escort, alive, drovers.size());
         }
         BandChatter.news(level, bell, "The caravan made it to " + village + ". Fresh bread tonight.", 12_000);
         com.jayptucker.heroesevolved.village.Growth.kindness(level, bell);
+    }
+
+    /** Whoever brought down the most of the ambush (by kill credit), or null if no player did. */
+    ServerPlayer stopped() {
+        java.util.Map<ServerPlayer, Integer> kills = new java.util.HashMap<>();
+        for (Mob m : ambushers)
+            if (!m.isAlive() && m.getKillCredit() instanceof ServerPlayer p) kills.merge(p, Gift.read(m) != null ? 2 : 1, Integer::sum);
+        ServerPlayer best = null;
+        int most = 0;
+        for (var e : kills.entrySet()) if (e.getValue() > most) { most = e.getValue(); best = e.getKey(); }
+        return best;
     }
 
     private static void give(ServerPlayer p, ItemStack s) { if (!p.getInventory().add(s)) p.drop(s, false); }

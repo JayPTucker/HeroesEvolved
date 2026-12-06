@@ -110,6 +110,25 @@ instead ([Starfall](meteor-shower.md)); its village still gives Hero of the Vill
 killed the most raiders ended it. A village remembers one raid a day: a raid farm's next raids only say how they
 ended, and earn nothing more than vanilla's own Hero of the Village.
 
+## Guardians answer calls
+
+A guardian (a villager whose gift woke good, an overload calmed, a renegade brought back, a prisoner freed from the
+Company, refugees walked in) doesn't only guard their own village. When a village calls for help against something a
+guardian can fight (a renegade's siege or a Company raid) and the call is still going after **half a minute**, up to
+**two guardians of other villages within 256 blocks** set out for it, nearest first:
+
+- **The band says who is coming:** "On the band: Wren, Elmwood's guardian, heard the call and is on the way to
+  Ashford." They shout as they go.
+- **The road.** While anyone can see them they walk. While nobody does they cover the road at 5 blocks a second (a flier
+  or a speedster twice that, never under 20 seconds in all) and come in from the edge of the village, 28 blocks out, on
+  the side they came from.
+- **There,** they say so ("Wren came to help.") and stay by the trouble, fighting whatever their gift answers.
+- **When the call ends,** however it ends, they go home.
+
+A village's own guardian is already there and doesn't count, and nobody answers a trouble their gift can't fight (a
+meltdown, an overload, a meteor). So every guardian a player makes keeps paying back: the next village in trouble
+nearby has help on the way.
+
 ## Where they happen
 
 Not only beside a player. Village incidents ([`VillageIncidents`](../src/main/java/com/jayptucker/heroesevolved/village/VillageIncidents.java))
@@ -175,6 +194,9 @@ again, and players are warned.
 | A radioactive player crouching within 3 blocks | Draws his heat into themselves. Eight seconds of it and he is cool, but they take on 48 Core, enough to run them Hot. They are immune to his heat, and his waves don't throw them. |
 | Holding Ice Blast on him (Cryokinesis) | Holds the countdown while the stream stays on him, and never hurts him. Twelve seconds of unbroken contact and he is cool, as for a radioactive player; looking away starts the twelve seconds again. Near the end his near-field reaches as far as Ice Blast, so a cryokinetic needs a suit. |
 | Freezing him solid (Cryokinesis) or stopping his time (Space-Time) | Pauses the countdown for as long as it lasts. |
+| Water on him: standing him in water, or soaking him (Hydrokinesis) | Cools him: his countdown runs at **half speed** while he is wet, and steam boils off him in white puffs ("The water is cooling him."). Anyone can do it with a bucket and a hole. |
+| A telepath within 16 blocks who can see him (Telepathy) | Eases his mind: his countdown runs at **half speed**, with violet rings breathing round his head, and the telepath is told how long is left. With water as well, a quarter speed. |
+| Shelter (Invisibility's force field) or a carrier who can take it (Regeneration) | Gets him or his neighbours out without a suit. |
 | Carrying him well away from the village | He still goes off, but where he is, not among his neighbours. Whoever carries him needs a suit, or Regeneration. |
 | Dampening him (a Nullifier round, an Ability Dampener's field, or a Company Suppressor's quiet) | Switches his gift off, and the heat goes out of him at once. Whoever fired the round gets the credit. The round is no blow: it takes nothing off the countdown. |
 

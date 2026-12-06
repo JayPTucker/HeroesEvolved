@@ -69,16 +69,24 @@ import java.util.UUID;
  * <p>
  * A renegade's siege (a {@link Terror}) is a world event: the bell rings and the village hides, a distress call goes out
  * on the emergency band and lights a flare that can be seen for hundreds of blocks, and the village is kept loaded while
- * it lasts. The renegade takes one of its village every {@link HeroesEvolvedConfig.Common#renegadeKillSeconds} seconds
- * (between those, its blows on them don't land), so players have several minutes to arrive. Only players can really
- * hurt it ({@code GiftedMobs.incoming}). Killing it saves whoever is left; if nobody is left, the village has fallen and
- * the renegade stays there.
+ * it lasts. Every {@link HeroesEvolvedConfig.Common#renegadeKillSeconds} seconds its turn comes and it marks one of its
+ * village ({@link SiegeGeometry#MARK_TICKS}): the marked one glows and screams, and a ring of thorns closes on them.
+ * Only when the ring has closed may its blows land, and only on them. Carry them off, shelter them, stand beside them
+ * as it closes, get them far enough away, or hold the renegade still at that moment, and they are saved; its next
+ * turn waits a full interval again. Only players can really hurt it ({@code GiftedMobs.incoming}).
+ * <p>
+ * It ends three ways. Killed, whoever is left is saved. Brought back: below {@link SiegeGeometry#MERCY_HEALTH} it
+ * falters, and whoever crouches beside it while it is open (staggered, spent, dampened, frozen, stopped, held in a
+ * bubble or the ground) reaches the person inside, a telepath from further off; it becomes a villager again and guards
+ * the village with its gift ({@link Mercy}). If nobody is left, the village has fallen and the renegade stays.
  * <p>
  * Its state is saved on the renegade ({@link #TAG}), so the siege carries on through a restart or an unloaded chunk.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Renegades {
     public static final String TAG = HeroesEvolved.MOD_ID + "_terror";
+    /** The villager a renegade was (their trade and kind), kept on it so bringing them back restores them. */
+    public static final String WAS = HeroesEvolved.MOD_ID + "_was_villager";
     /** Players this near the bell or the renegade see what happens. */
     static final int WATCH = 112;
     /** The calls stop after this long; the renegade stays. */
@@ -96,6 +104,12 @@ public final class Renegades {
         long startedAt, nextKill;
         long nextShout = -1000;
         EmergencyBand.Call call;
+        /** The one it has marked, when it marked them, and whether the ring has closed (its blow may land). */
+        Villager prey;
+        long markedAt = -1000;
+        boolean closed;
+        /** Villagers saved from its mark. */
+        int saves;
         Terror(Mob renegade, ServerLevel level, BlockPos bell, long startedAt, long nextKill) {
             this.renegade = renegade; this.level = level; this.bell = bell; this.startedAt = startedAt; this.nextKill = nextKill;
         }
@@ -104,6 +118,9 @@ public final class Renegades {
         public int villageSize() { return village.size(); }
         public EmergencyBand.Call call() { return call; }
         public long nextKill() { return nextKill; }
+        public Villager prey() { return prey; }
+        public boolean markClosed() { return prey != null && closed; }
+        public int saves() { return saves; }
         /** Alive now: not seen dying (an unloaded villager counts as alive). */
         public int alive() {
             int alive = 0;
@@ -130,20 +147,34 @@ public final class Renegades {
     public static List<Terror> all() { return List.copyOf(TERRORS.values()); }
 
     /**
-     * Whether a gifted mob's blow may land on this villager now. Anyone not laying siege may; a renegade only when its
-     * village's next turn has come, and only on its own village (strangers passing through are fair game).
+     * Whether a gifted mob's blow may land on this villager now. Anyone not laying siege may; of its own village a
+     * renegade may hurt only the one it marked, once the ring has closed on them (strangers passing through are fair game).
      */
     public static boolean mayHurt(Mob attacker, LivingEntity villager) {
         Terror t = of(attacker);
         if (t == null || !(villager instanceof AbstractVillager)) return true;
         if (!t.village.contains(villager.getUUID())) return true;
-        return t.level.getGameTime() >= t.nextKill;
+        return t.prey == villager && t.closed;
     }
 
-    /** The village count for a renegade's boss bar ("Village 7/9"), or null. */
+    /** The village count for a renegade's boss bar ("Village 7/9"), what it hunts, and how far it has been reached. */
     static String barSuffix(Mob mob) {
         Terror t = of(mob);
-        return t == null ? null : "Village " + t.alive() + "/" + t.village.size();
+        if (t == null) return null;
+        String s = "Village " + t.alive() + "/" + t.village.size();
+        float reach = Mercy.reach(mob);
+        if (reach > 0) s += "  Reaching them " + Math.round(reach * 100) + "%";
+        else if (t.prey != null) s += "  Hunting " + who(t.prey);
+        return s;
+    }
+
+    /** What a villager is called in a line: their name, or their trade ("the farmer"), or "a villager". */
+    static String who(Villager v) {
+        if (v.hasCustomName()) return v.getCustomName().getString();
+        var profession = v.getVillagerData().getProfession();
+        if (profession == net.minecraft.world.entity.npc.VillagerProfession.NONE || profession == net.minecraft.world.entity.npc.VillagerProfession.NITWIT)
+            return "a villager";
+        return "the " + profession.name();
     }
 
     // ------------------------------------------------------------------
@@ -188,8 +219,18 @@ public final class Renegades {
 
     /** As {@link #guard(Villager, ResourceLocation)}, guarding the village round {@code bell} (somewhere they aren't now). */
     public static Mob guard(Villager villager, ResourceLocation power, BlockPos bell) {
+        return guard(villager, power, bell, null, null, true);
+    }
+
+    /**
+     * As {@link #guard(Villager, ResourceLocation, BlockPos)}, with a set rarity and name (null rolls them), and the
+     * awakening drawn and announced only if {@code announce} (a renegade brought back has its own piece and line).
+     */
+    public static Mob guard(Villager villager, ResourceLocation power, BlockPos bell, Rarity rarity, String name, boolean announce) {
         if (!(villager.level() instanceof ServerLevel level) || !villager.isAlive() || GiftedMobs.isGifted(villager)) return null;
-        GiftedMob g = GiftedMobs.bestow(villager, power, Rarity.roll(villager.getRandom(), Rarity.UNCOMMON), false, Gift.Origin.GUARDIAN, bell, null);
+        GiftedMob g = GiftedMobs.bestow(villager, power, rarity != null ? rarity : Rarity.roll(villager.getRandom(), Rarity.UNCOMMON), false,
+                Gift.Origin.GUARDIAN, bell, name);
+        if (!announce) return villager;
         Vec3 at = villager.position();
         SetPiecePayload.send(level, Piece.GIFT_AWAKEN, at, at.add(0, 1, 0), MimicColors.index(power.getPath()) + .25F, villager);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.2F, 1);
@@ -202,7 +243,7 @@ public final class Renegades {
     }
 
     /** The illager a renegade becomes: brutes for the powers that fight hand to hand, illusionists for the mind's. */
-    static EntityType<? extends Raider> illager(ResourceLocation power) {
+    public static EntityType<? extends Raider> illager(ResourceLocation power) {
         String p = power.getPath();
         return switch (p) {
             case "superspeed", "phasing", "regeneration", "quake", "shapeshifting" -> EntityType.VINDICATOR;
@@ -290,9 +331,13 @@ public final class Renegades {
         Vec3 at = villager.position();
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.HOSTILE, 1.4F, .6F);
         villager.setCustomName(null);
+        net.minecraft.world.entity.npc.VillagerData was = villager.getVillagerData();
         com.jayptucker.heroesevolved.village.Villagers.leaving(villager);
         Raider renegade = villager.convertTo(illager(t.power), false);
         if (renegade == null) return null;
+        // Who they were, so someone who brings them back gets the same person (trade and all).
+        net.minecraft.world.entity.npc.VillagerData.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, was).result()
+                .ifPresent(tag -> renegade.getPersistentData().put(WAS, tag));
         net.neoforged.neoforge.event.EventHooks.onLivingConvert(villager, renegade);
         renegade.finalizeSpawn(level, level.getCurrentDifficultyAt(renegade.blockPosition()), MobSpawnType.CONVERSION, null);
         renegade.setCanJoinRaid(false);
@@ -369,6 +414,10 @@ public final class Renegades {
             return;
         }
         long now = t.level.getGameTime();
+        // Being brought back (Mercy): it stands still under the light until the body changes.
+        if (Mercy.returning(r)) return;
+        // The mark runs every tick: the ring's close is a moment, not a second.
+        if (t.prey != null) tickMark(t, now);
         if (now % 20 != 0) return;
         gather(t);
         int alive = t.alive();
@@ -377,14 +426,15 @@ public final class Renegades {
         if (now % RING_EVERY == 0) ring(t);
         frighten(t.level, t.bell, r, now >= t.nextShout);
         if (now >= t.nextShout) t.nextShout = now + 80;
-        // Its turn has come: it goes hunting for one of them.
-        if (now >= t.nextKill && (r.getTarget() == null || !(r.getTarget() instanceof AbstractVillager))) hunt(t);
+        // Its turn has come: it marks one of them.
+        if (now >= t.nextKill && t.prey == null) mark(t, nearest(t), now);
+        if (t.prey != null && !(r.getTarget() instanceof net.minecraft.world.entity.player.Player)) r.setTarget(t.prey);
         if (t.call != null) t.call.say(words(t));
         save(t);
     }
 
-    /** It picks out the nearest of its village. */
-    private static void hunt(Terror t) {
+    /** The nearest of its village to it (within 48 blocks), or null. */
+    private static Villager nearest(Terror t) {
         Mob r = t.renegade;
         Villager prey = null;
         double best = Double.MAX_VALUE;
@@ -392,7 +442,155 @@ public final class Renegades {
             double d = v.distanceToSqr(r);
             if (d < best) { best = d; prey = v; }
         }
-        if (prey != null && !(r.getTarget() instanceof net.minecraft.world.entity.player.Player)) r.setTarget(prey);
+        return prey;
+    }
+
+    // ------------------------------------------------------------------
+    // The Mark: who it comes for, and how they are saved
+    // ------------------------------------------------------------------
+
+    /**
+     * It marks {@code prey}: they glow and scream, everyone near hears who, and a ring of thorns closes on them over
+     * {@link SiegeGeometry#MARK_TICKS} ({@code GiftArt.mark} draws the same clock). It goes after them.
+     */
+    static void mark(Terror t, Villager prey, long now) {
+        if (prey == null) return;
+        Mob r = t.renegade;
+        t.prey = prey;
+        t.markedAt = now;
+        t.closed = false;
+        prey.addEffect(new MobEffectInstance(MobEffects.GLOWING, SiegeGeometry.MARK_TICKS + 40, 0, false, false));
+        com.jayptucker.heroesevolved.village.Shouts.say(t.level, prey, "It's coming for me! Help!", 80);
+        t.level.playSound(null, prey.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.4F, .7F);
+        t.level.playSound(null, r.blockPosition(), SoundEvents.EVOKER_PREPARE_ATTACK, SoundSource.HOSTILE, 1.6F, .6F);
+        sendMark(t, now);
+        Gift gift = Gift.read(r);
+        String name = gift != null ? gift.name() : "The renegade";
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(t), prey.position(), r.position()))
+            p.displayClientMessage(Component.literal(name + " has marked " + who(prey) + "! Get them away, or stand with them.")
+                    .withStyle(ChatFormatting.RED), true);
+        if (!(r.getTarget() instanceof net.minecraft.world.entity.player.Player)) r.setTarget(prey);
+    }
+
+    /** The mark's ring, re-sent so the copies overlap: scale is the power's colour times two plus how far it has closed. */
+    private static void sendMark(Terror t, long now) {
+        Villager prey = t.prey;
+        Gift gift = Gift.read(t.renegade);
+        int colour = gift != null ? MimicColors.index(gift.power().getPath()) : 0;
+        float k = t.closed ? 1 : Math.min(.999F, SiegeGeometry.closed(now - t.markedAt));
+        SetPiecePayload.sendSeeded(t.level, Piece.GIFT_MARK, prey.position(), t.renegade.position(), colour * 2 + k, prey, 0, t.renegade.getId());
+    }
+
+    /**
+     * A mark under way. Carried off or sheltered, the villager is saved at once; when the ring closes they are saved if
+     * someone stands beside them, if they are far enough from it, or if it is held still. Otherwise the ring has closed:
+     * its blow may land on them (and only them) until they die, are saved after all, or it loses them.
+     */
+    private static void tickMark(Terror t, long now) {
+        Villager prey = t.prey;
+        Mob r = t.renegade;
+        if (prey.isRemoved() || !prey.isAlive()) { clearMark(t); return; }
+        ServerPlayer carrier = com.jayptucker.heroesevolved.entity.EntityCarryService.carrierOf(prey);
+        if (carrier != null) { saved(t, carrier, carrier.getName().getString() + " carried " + who(prey) + " out of its reach."); return; }
+        if (com.jayptucker.heroesevolved.invisibility.ForceFieldService.sheltered(prey)) {
+            ServerPlayer by = nearestPlayer(t.level, prey.position(), 24);
+            saved(t, by, (by != null ? by.getName().getString() : "Someone") + " shut " + who(prey) + " in a shield it can't break.");
+            return;
+        }
+        long age = now - t.markedAt;
+        if (!t.closed && age >= SiegeGeometry.MARK_TICKS) {
+            ServerPlayer guard = nearestPlayer(t.level, prey.position(), SiegeGeometry.GUARD_REACH);
+            if (guard != null) {
+                saved(t, guard, guard.getName().getString() + " stood in its way.");
+                r.setTarget(guard);
+                return;
+            }
+            if (Mercy.held(r)) {
+                ServerPlayer by = nearestPlayer(t.level, r.position(), 24);
+                saved(t, by, "It was held fast as the ring closed. The moment passed.");
+                return;
+            }
+            if (prey.distanceTo(r) > SiegeGeometry.ESCAPE) {
+                saved(t, nearestPlayer(t.level, prey.position(), 24), who(prey) + " got away.");
+                return;
+            }
+            t.closed = true;
+            t.level.playSound(null, prey.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.HOSTILE, 1.4F, .5F);
+        }
+        if (t.closed && age >= SiegeGeometry.MARK_TICKS + SiegeGeometry.MARK_HUNT) {
+            // It couldn't get to them: it gives up on them and marks again.
+            clearMark(t);
+            t.nextKill = now;
+            return;
+        }
+        if (age % SiegeGeometry.MARK_EVERY == 0) sendMark(t, now);
+    }
+
+
+    /** The marked villager is saved: the ring breaks, its next turn waits a full interval, and everyone hears who did it. */
+    private static void saved(Terror t, ServerPlayer by, String line) {
+        Villager prey = t.prey;
+        Mob r = t.renegade;
+        long now = t.level.getGameTime();
+        Gift gift = Gift.read(r);
+        int colour = gift != null ? MimicColors.index(gift.power().getPath()) : 0;
+        SetPiecePayload.send(t.level, Piece.GIFT_MARK_BROKEN, prey.position(), by != null ? by.position() : prey.position().add(0, 0, 1), colour, null);
+        t.level.playSound(null, prey.blockPosition(), SoundEvents.SHIELD_BREAK, SoundSource.NEUTRAL, 1.2F, .8F);
+        t.level.playSound(null, prey.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.6F, 1.2F);
+        prey.removeEffect(MobEffects.GLOWING);
+        t.saves++;
+        clearMark(t);
+        t.nextKill = now + killInterval();
+        if (r.getTarget() == prey) r.setTarget(null);
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(t), prey.position(), r.position()))
+            p.displayClientMessage(Component.literal(line).withStyle(ChatFormatting.GREEN), true);
+        save(t);
+    }
+
+    private static void clearMark(Terror t) {
+        t.prey = null;
+        t.closed = false;
+        t.markedAt = -1000;
+    }
+
+    private static ServerPlayer nearestPlayer(ServerLevel level, Vec3 at, double reach) {
+        ServerPlayer best = null;
+        double bestD = reach * reach;
+        for (ServerPlayer p : level.players()) {
+            if (!p.isAlive() || p.isSpectator()) continue;
+            double d = p.distanceToSqr(at);
+            if (d <= bestD) { bestD = d; best = p; }
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------
+    // Brought back (Mercy)
+    // ------------------------------------------------------------------
+
+    /** Someone has reached the renegade: it hunts nobody while the body changes. */
+    static void reaching(Mob renegade) {
+        Terror t = of(renegade);
+        if (t == null) return;
+        if (t.prey != null) t.prey.removeEffect(MobEffects.GLOWING);
+        clearMark(t);
+    }
+
+    /**
+     * The renegade was brought back ({@link Mercy}): the siege is over, saved, and whoever reached them ended it. Called
+     * under the flash, before the body goes.
+     */
+    static void broughtBack(Mob renegade, ServerPlayer by, List<ServerPlayer> watching) {
+        Terror t = of(renegade);
+        if (t == null) return;
+        int alive = t.alive();
+        finish(t);
+        for (UUID id : t.village)
+            if (t.level.getEntity(id) instanceof Villager other && other.isAlive())
+                t.level.playSound(null, other.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1, 1);
+        Gift gift = Gift.read(renegade);
+        com.jayptucker.heroesevolved.village.VillageMemory.record(t.level, t.bell, gift != null ? gift.name() : "a renegade",
+                com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED, by, watching, alive, t.village.size());
     }
 
     /** The bell rings: the village hides, and raiders near the bell glow. */
@@ -480,6 +678,7 @@ public final class Renegades {
             if (t.village.contains(v.getUUID()) && t.dead.add(v.getUUID())) {
                 // One taken: the next waits its turn.
                 t.nextKill = t.level.getGameTime() + killInterval();
+                if (t.prey == v) clearMark(t);
                 if (t.renegade.getTarget() == v) t.renegade.setTarget(null);
                 for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(t), v.position(), Vec3.atCenterOf(t.bell)))
                     p.displayClientMessage(Component.literal("The village lost someone. " + t.alive() + " of " + t.village.size() + " left.")
@@ -501,10 +700,26 @@ public final class Renegades {
         if (t != null) finish(t);
     }
 
-    /** Its next turn comes now (tests, admin). */
+    /** Its turn comes now, and the ring has already closed on the nearest of its village (tests, admin). */
     public static void hurry(Entity renegade) {
         Terror t = of(renegade);
-        if (t != null) t.nextKill = t.level.getGameTime();
+        if (t == null) return;
+        long now = t.level.getGameTime();
+        t.nextKill = now;
+        Villager prey = nearest(t);
+        if (prey == null) return;
+        mark(t, prey, now);
+        t.markedAt = now - SiegeGeometry.MARK_TICKS;
+        t.closed = true;
+    }
+
+    /** Marks {@code prey} now, the ring {@code age} ticks along (tests, previews). */
+    public static void mark(Entity renegade, Villager prey, int age) {
+        Terror t = of(renegade);
+        if (t == null || prey == null) return;
+        long now = t.level.getGameTime();
+        mark(t, prey, now);
+        t.markedAt = now - age;
     }
 
     public static int cancelAll() {

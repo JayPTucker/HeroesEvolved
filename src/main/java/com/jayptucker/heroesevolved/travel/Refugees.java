@@ -84,23 +84,34 @@ public final class Refugees extends Party {
         if (pursueAt >= 0 && age >= pursueAt && pursuit == null && met != null && stage == Stage.ROAD) {
             pursueAt = -1;
             pursuit = Pursuit.start(level, met, family, center.subtract(heading.scale(30)));
+            if (pursuit != null) pursuit.headedFor(bell, village);
         }
     }
 
-    /** They made it: they belong to the village now, and the one with a gift guards it. */
+    /**
+     * They made it: they belong to the village now, and the one with a gift guards it. Walking them in past the Company
+     * is a trouble beaten, remembered and thanked by the one rule (VillageMemory.record, VillageThanks): saved if all of
+     * them made it, hit if some were taken; whoever met them on the road brought them in.
+     */
     @Override void arrive() {
         settled = true;
+        int alive = 0;
         for (Villager v : family) {
             if (!v.isAlive() || v.isRemoved()) continue;
+            alive++;
             Travellers.release(v, false);
             if (GiftedVillagers.gift(v) != null) Renegades.guard(v, gift, bell);
         }
         if (pursuit != null) pursuit.reached();
         Growth.sheltered(level, bell);
-        for (ServerPlayer p : near(48)) {
-            VillageMemory.thanked(level, bell, p, 2);
+        List<ServerPlayer> there = near(24);
+        // Whoever met them on the road; else whoever is nearest them now.
+        ServerPlayer hero = met != null && there.contains(met) ? met
+                : there.stream().min(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(center))).orElse(null);
+        VillageMemory.record(level, bell, "the family off the road", alive == family.size() ? VillageMemory.Outcome.SAVED : VillageMemory.Outcome.HIT,
+                hero, there, alive, family.size());
+        for (ServerPlayer p : there)
             p.sendSystemMessage(Component.literal("The family reaches " + village + ". They're safe.").withStyle(ChatFormatting.GREEN));
-        }
         BandChatter.news(level, bell, village + " took in a family off the road. Nobody's saying who from.", 24_000);
         over();
     }

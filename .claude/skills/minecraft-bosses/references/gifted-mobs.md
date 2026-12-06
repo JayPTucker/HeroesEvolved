@@ -81,3 +81,10 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
 - **A Suppressor silences gifted mobs.** `Dampening.dampened` asks `SuppressorField`, so a gifted mob within 9 blocks of
   an awake Suppressor has only its hands, the way a convoy keeps its prisoner quiet
   ([company-notices.md](../../../../docs/company-notices.md)).
+- **A siege is a Mark, and a renegade can be reached (December 2026).** Its blow on its own village lands only once its
+  Mark has closed on the one it chose (`Renegades.tickMark`, `SiegeGeometry`, `GiftArt.mark`), and players answer
+  the Mark in several ways (stand with them, lead them off, carry, shelter, hold the renegade). At 30% health it falters
+  (`GiftedMob.falter`), and crouching beside it while it falters, is held or is spent fills a reach bar that brings the
+  person back (`gifted/Mercy`; telepaths, the same power and Mimics reach faster). Company assets (`Gift.Origin.ASSET`,
+  `company/Taken`) use the same reach. Patterns: [village-events.md](../../../../docs/agents/village-events.md)
+  ("chained consequences and the blackout").

@@ -104,11 +104,11 @@ public final class EclipseService {
 
         if (eclipseData.isActive()) {
             eclipseData.retime(timeline);
+            enterPhase(server, eclipseData, Phase.TOTALITY);
         } else {
+            // begin(...) already enters totality: entering it again said it twice and handed out powers twice.
             begin(server, timeline, EclipseCalendar.day(level.getDayTime()));
         }
-
-        enterPhase(server, eclipseData, Phase.TOTALITY);
         return true;
     }
 

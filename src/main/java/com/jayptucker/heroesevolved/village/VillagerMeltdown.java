@@ -114,6 +114,11 @@ public final class VillagerMeltdown {
     static final int DRAW_MASS = 3;
     /** Re-sent this often. */
     static final int PIECE_EVERY = 10;
+    /**
+     * In water or soaked (a hydrokinetic's soak), his heat builds at this pace; a telepath easing his mind from within
+     * {@code OverloadGeometry.MIND_REACH}, in sight, slows it as much again. The two multiply (a quarter pace).
+     */
+    public static final float COOLED_PACE = .5F, CALMED_PACE = .5F;
     /** When the Eclipse is leaving: how long after the sun returns he starts to glow (20 to 80 seconds). */
     static final int AWAKEN_MIN = 400, AWAKEN_SPREAD = 1200;
     static final ResourceLocation ROOTED = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "meltdown_rooted");
@@ -137,6 +142,9 @@ public final class VillagerMeltdown {
         int shouts;
         int drawn;
         boolean clearAnnounced;
+        /** Part-ticks of countdown owed while something slows it (water, a telepath). */
+        float pace;
+        boolean wasCooled;
         Meltdown(Villager villager, ServerLevel level, BlockPos bell, Vec3 safe, int total, int fuse) {
             this.villager = villager; this.level = level; this.bell = bell; this.safe = safe; this.total = total; this.fuse = fuse;
             bar = new ServerBossEvent(Component.literal("Meltdown"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -381,7 +389,19 @@ public final class VillagerMeltdown {
         boolean frozen = CryoService.isFrozen(v) || TimeStopService.isStopped(v);
         boolean held = m.heldAt == now || m.heldAt == now - 1;
         boolean drawing = draw(m, now);
-        if (!frozen && !held && !drawing) m.fuse--;
+        boolean cooled = cooled(v);
+        ServerPlayer mind = mind(m);
+        if (!frozen && !held && !drawing) {
+            m.pace += (cooled ? COOLED_PACE : 1) * (mind != null ? CALMED_PACE : 1);
+            while (m.pace >= 1) { m.fuse--; m.pace -= 1; }
+        }
+        if (cooled && !m.wasCooled)
+            for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(m), v.position(), Vec3.atCenterOf(m.bell)))
+                p.displayClientMessage(Component.literal("The water is cooling him. His heat builds at half the pace.")
+                        .withStyle(ChatFormatting.AQUA), true);
+        m.wasCooled = cooled;
+        if (mind != null && now % 20 == 0)
+            mind.displayClientMessage(Component.literal("Easing his mind. His heat builds at half the pace.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
         if (m.drawn >= DRAW_TICKS) {
             defuse(v, drawer(m));
             return;
@@ -403,9 +423,10 @@ public final class VillagerMeltdown {
         }
         if (now % PIECE_EVERY == 0) {
             save(m);
-            // Scale carries how far gone he is, and (+2) whether something is holding the heat in right now.
+            // Scale carries how far gone he is, (+2) whether something is holding the heat in right now, (+4) whether water
+            // is cooling him and (+8) whether a telepath is easing his mind.
             SetPiecePayload.send(m.level, Piece.VILLAGE_MELTDOWN, v.position(), v.position().add(0, 1, 0),
-                    progress + (frozen || held || drawing ? 2 : 0), v);
+                    progress + (frozen || held || drawing ? 2 : 0) + (cooled ? 4 : 0) + (mind != null ? 8 : 0), v);
             SetPiecePayload.send(m.level, Piece.VILLAGE_SAFE, m.safe, m.safe.add(0, 1, 0), SAFE_RADIUS, null);
             tally(m);
         }
@@ -424,6 +445,27 @@ public final class VillagerMeltdown {
             for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(m), v.position(), Vec3.atCenterOf(m.bell)))
                 p.displayClientMessage(Component.literal("He's clear of the village.").withStyle(ChatFormatting.GREEN), true);
         }
+    }
+
+    /** In water, or soaked through (a hydrokinetic's soak, {@code HydroService.soaked}). */
+    static boolean cooled(Villager v) {
+        return v.isInWater() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(v);
+    }
+
+    /** The nearest telepath easing his mind: within {@code OverloadGeometry.MIND_REACH} and able to see him. */
+    static ServerPlayer mind(Meltdown m) {
+        double reach = com.jayptucker.heroesevolved.village.overload.OverloadGeometry.MIND_REACH;
+        ServerPlayer best = null;
+        double bestD = reach * reach;
+        for (ServerPlayer p : m.level.players()) {
+            if (!p.isAlive() || p.isSpectator()) continue;
+            double d = p.distanceToSqr(m.villager);
+            if (d > bestD || !com.jayptucker.heroesevolved.village.overload.Overloads.holds(p, ModAbilities.TELEPATHY_ID)
+                    || !p.hasLineOfSight(m.villager)) continue;
+            bestD = d;
+            best = p;
+        }
+        return best;
     }
 
     /** Far enough from the bell that the blast can't reach the village's middle. */

@@ -377,6 +377,10 @@ public final class CompanyNoticeGameTests {
             var last = VillageMemory.of(h.getLevel(), bell).history().getLast();
             h.assertTrue(last.what().equals("the Company") && last.outcome() == VillageMemory.Outcome.HIT, "The village remembers");
             h.assertTrue(near(CompanyAttention.of(p), 60 - CompanyAttention.GOT_AWAY), "The Company has what it wanted, for now: " + CompanyAttention.of(p));
+            // They aren't gone: the Company will bring them back as one of its own (Taken).
+            var taken = Taken.all(h.getLevel());
+            h.assertTrue(!taken.isEmpty() && taken.getLast().home().equals(bell), "The Company keeps them, to be seen again: " + taken);
+            Taken.forget(h.getLevel(), taken.getLast().id());
             h.succeed();
             cleanup(h, bell, v, p);
         });

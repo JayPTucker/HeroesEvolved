@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.company;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -40,6 +41,17 @@ public final class Pursuit extends CompanyOps.Op {
 
     @Override public CompanyOps.Kind kind() { return CompanyOps.Kind.PURSUIT; }
     public int taken() { return taken; }
+
+    /** Where the family was going: whoever is taken with a gift is remembered as from there (Taken). */
+    BlockPos home;
+    String village;
+
+    /** The family was headed for {@code village}, round {@code bell}. */
+    public Pursuit headedFor(BlockPos bell, String village) {
+        this.home = bell;
+        this.village = village;
+        return this;
+    }
 
     /** Two agents after {@code family}, coming from {@code from}; null if {@code subject} already has an operation. */
     public static Pursuit start(ServerLevel level, ServerPlayer subject, List<Villager> family, Vec3 from) {
@@ -99,6 +111,9 @@ public final class Pursuit extends CompanyOps.Op {
                 p.sendSystemMessage(Component.literal("The agent looks straight at you as he takes them. He'll remember your face.")
                         .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
             }
+        // Taken with a gift, they'll be seen again, as one of the Company's own (Taken).
+        ResourceLocation gift = com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v);
+        if (gift != null && home != null) Taken.add(level, v, gift, home, village);
         com.jayptucker.heroesevolved.travel.Travellers.release(v, true);
     }
 

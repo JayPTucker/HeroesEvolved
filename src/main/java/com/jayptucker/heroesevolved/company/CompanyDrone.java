@@ -159,7 +159,8 @@ public class CompanyDrone extends FlyingMob implements BossLocks.Lockable {
     public Vec3 beam() {
         BlockPos base = entityData.get(BEAM_BASE);
         Vector3f b = entityData.get(BEAM);
-        return new Vec3(base.getX() + b.x(), base.getY() + b.y(), base.getZ() + b.z());
+        // In double: an int plus a float is a float, which past 8,388,608 blocks out holds only whole numbers.
+        return new Vec3(base.getX() + (double) b.x(), base.getY() + (double) b.y(), base.getZ() + (double) b.z());
     }
 
     private void beamTo(Vec3 at) {

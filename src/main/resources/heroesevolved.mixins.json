@@ -28,6 +28,7 @@
     "EclipseMoonPhaseMixin",
     "SoulFireBlockMixin",
     "InvertedHealMixin",
+    "SunlessBurnMixin",
     "ServerSoundCountMixin",
     "TemporalSoundMixin",
     "ProjectileAccess",

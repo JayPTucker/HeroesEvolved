@@ -85,6 +85,35 @@ The rest:
 
 The Formula and admin awakenings skip the adrenaline requirement.
 
+## The blackout
+
+Totality is the one fight a hero has without their power. While the sun is gone:
+
+- **The bells ring** in every village within 128 blocks of a player, and its people go inside; someone by each bell
+  shouts "The sun's gone! Everyone inside!", and chat says: "Bells are ringing. Something is moving out in the dark: get
+  under a roof, or stand together." The bells ring again before each wave.
+- **Things climb out of the ground.** Ten seconds after the sun goes, and every thirty seconds after that, the ground
+  cracks open 14 to 24 blocks from everyone **out under the sky**: a pool of ink spreads, slate shards lever up round its
+  rim and violet light runs down the cracks for **two seconds**, then a zombie, husk, skeleton, spider or (now and then) a
+  creeper pulls itself out and comes for them. Anyone with a roof over their head is left alone.
+
+  | Difficulty | Each wave, for each player outside |
+  | --- | --- |
+  | Peaceful | nothing |
+  | Easy | 1, one more every third wave |
+  | Normal | 2, one more every third wave |
+  | Hard | 3, one more every third wave |
+
+  Never more than 8 within 48 blocks of anyone at once (counting cracks still opening), so friends who stand together
+  share those 8 between them instead of each drawing their own. None while `doMobSpawning` is off.
+- **Nothing undead burns.** With no sun, zombies and skeletons walk at noon, the dark's and the world's alike.
+- **The Company comes in the dark.** A Hunted player near home can be raided at totality as at night, when their power
+  is silent too. That raid ends when the light comes back ("The sun comes back round the moon. The agents pull back from
+  the light and are gone.").
+- **When the light comes back** (Departure, or the Eclipse stopped), the dead the dark brought catch fire and the rest sink
+  back into the ground they came from. **Every power returns at once:** a diamond of light flares at the chest of
+  everyone who has one, a ring of light runs out along the ground from them, and their stamina bar is full.
+
 ## A villager's meltdown
 
 Rarely, an Eclipse also wakes a power in a villager. As it leaves, there is a 20% chance
@@ -100,7 +129,11 @@ His village calls for help on 101.10 FM. See [The emergency band](emergency-band
 /heroesevolved eclipse stop
 /heroesevolved eclipse status     # current phase and time left, or the next Eclipse day
 /heroesevolved eclipse meltdown [seconds]   # the nearest grown villager starts to glow
+/heroesevolved eclipse blackout             # a blackout wave comes for you now, totality or not
+/heroesevolved eclipse blackout stop        # call this totality's blackout off; the dark's things go
 ```
 
-The [admin menu](admin-menu.md)'s World & Events tab has Start, Totality and Stop buttons; Start begins a full Eclipse. A manual Eclipse started at
+The [admin menu](admin-menu.md)'s World & Events tab has Start, Totality and Stop buttons; Start begins a full Eclipse.
+Its **Blackout (totality)** row shows the wave, how many of the dark's things are about and how many are climbing out,
+and has Send a wave (to the selected player), Ring the bells, Light returns and Cancel. A manual Eclipse started at
 night still runs, but the sun, and the moon in front of it, are below the horizon.

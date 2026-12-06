@@ -33,8 +33,10 @@ public final class Raid extends CompanyOps.Op {
     Vec3 from, lastSuppressor;
     CompanyAgentEntity suppressor;
     final List<CompanyAgentEntity> guards = new ArrayList<>();
-    /** A raid that started at night ends at dawn; one started by day (admin, tests) doesn't. */
+    /** A raid that started in the dark ends when the light comes (dawn, or the sun back after totality); one started by day (admin, tests) doesn't. */
     final boolean byNight;
+    /** It came at totality, not at night. */
+    final boolean byEclipse;
     boolean dronesUp;
     /** How long each player has stood in a searchlight. */
     final java.util.Map<ServerPlayer, Integer> lit = new java.util.HashMap<>();
@@ -45,7 +47,8 @@ public final class Raid extends CompanyOps.Op {
         super(level, subject);
         this.home = home.immutable();
         this.from = from;
-        this.byNight = CompanyOps.night(level);
+        this.byNight = CompanyOps.dark(level);
+        this.byEclipse = byNight && !CompanyOps.night(level);
     }
 
     @Override public CompanyOps.Kind kind() { return CompanyOps.Kind.RAID; }
@@ -141,6 +144,14 @@ public final class Raid extends CompanyOps.Op {
         }
         if (suppressor == null) { callOff(); return; }
         lastSuppressor = suppressor.position();
+        // Someone the Company took, brought along as one of its own (Taken): a step behind the line.
+        Taken.Person taken = Taken.next(level);
+        if (taken != null) {
+            Vec3 behind = CompanyOps.ground(level, from.x - toward.x * 3, from.z - toward.z * 3, from.y);
+            if (Taken.bring(level, this, taken, behind, subject) != null)
+                tell(h, 96, "Walking behind them is someone the Company took: " + taken.first() + ", from " + taken.village()
+                        + ". Their gift is awake, and their eyes are empty.");
+        }
         to(Stage.COMING);
     }
 
@@ -152,8 +163,10 @@ public final class Raid extends CompanyOps.Op {
             withdraw(CompanyAttention.RAID_WON, false, "They check you're down, then pull back into the dark.");
             return;
         }
-        if (byNight && !CompanyOps.night(level)) {
-            withdraw(CompanyAttention.RAID_DAWN, true, "Dawn comes up grey. The agents pull back into the trees and are gone.");
+        if (byNight && !CompanyOps.dark(level)) {
+            withdraw(CompanyAttention.RAID_DAWN, true, byEclipse
+                    ? "The sun comes back round the moon. The agents pull back from the light and are gone."
+                    : "Dawn comes up grey. The agents pull back into the trees and are gone.");
             return;
         }
         if (subject.level() != level || subject.distanceToSqr(Vec3.atCenterOf(home)) > GONE * GONE) {
@@ -257,6 +270,7 @@ public final class Raid extends CompanyOps.Op {
 
     private void beaten() {
         to(Stage.BEATEN);
+        Taken.beaten(this);
         settle(CompanyAttention.RAID_BEATEN, true);
         List<ItemStack> spoils = new ArrayList<>();
         spoils.add(PowerWeapons.gun(PowerWeapons.DAMPENER_GUN));
