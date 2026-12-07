@@ -33,6 +33,12 @@ import java.util.UUID;
 public final class VibeSight {
     private static final int MEMORY = 20 * 25, MAX_TRACES = 384;
     private static final int MARK_TICKS = 120;
+    /**
+     * How far round the touched spot a scene read reaches: a blow counts if either fighter stood this close to it. It was
+     * 5 blocks round where the victim stood, so a tester had to touch nearly the exact spot to replay a fight (December
+     * 2026).
+     */
+    static final double SCENE_RADIUS = 12;
     static final int RESIDUE_TICKS = 120;
     private record Trace(ServerLevel world, UUID attacker, UUID victim, Vec3 from, Vec3 to,
                          Component attackerName, Component victimName, long tick,
@@ -65,10 +71,10 @@ public final class VibeSight {
         if (witness == null && touch.distanceToSqr(player.getEyePosition()) >= 4.5 * 4.5 - .001)
             touch = StyleOps.ground(player.serverLevel(), touch);
         List<Trace> scene = new ArrayList<>();
-        double radius = 5;
+        double radius = SCENE_RADIUS;
         for (Trace trace : TRACES.reversed()) {
             if (trace.world() != player.serverLevel() || player.serverLevel().getGameTime() - trace.tick() > MEMORY) continue;
-            if (witness == null ? trace.to().distanceToSqr(touch) <= radius * radius
+            if (witness == null ? trace.to().distanceToSqr(touch) <= radius * radius || trace.from().distanceToSqr(touch) <= radius * radius
                     : trace.attacker().equals(witness.getUUID()) || trace.victim().equals(witness.getUUID())) {
                 if (trace.from().distanceToSqr(player.position()) > 48 * 48
                         || trace.to().distanceToSqr(player.position()) > 48 * 48) continue;

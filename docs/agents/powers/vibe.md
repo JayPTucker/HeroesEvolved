@@ -55,7 +55,8 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   using. A saved destination lives in `Player.PERSISTED_NBT_TAG`, so it survives death.
 - **A short combat memory.** `VibeSight.record` keeps every hit (`LivingDamageEvent.Post`) in a bounded deque for 25
   seconds; a read replays the matching ones privately (`VibeGeometry.privatePiece`) and marks the attackers. Any
-  "what happened here" power can read the same trace.
+  "what happened here" power can read the same trace. A scene read reaches `VibeSight.SCENE_RADIUS` (12) round the
+  touched spot from either fighter: 5 round the victim alone made testers touch the exact spot to replay a fight.
 - **Catching fast shots needs three hooks.** The guard screens each projectile's step in `EntityTickEvent.Pre`
   (lowest priority), again in `ProjectileImpactEvent` (a shot whose whole step fell between ticks), and TaCZ rounds in
   `TaczLink`'s `EntityHurtByGunEvent.Pre`.

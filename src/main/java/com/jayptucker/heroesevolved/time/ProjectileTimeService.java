@@ -146,6 +146,18 @@ public final class ProjectileTimeService {
                 || AdvancedTechniques.controlsShot(player, shot, end);
     }
 
+    /**
+     * A shot was turned aside ({@code mixin/ProjectileDeflectMixin}): a player batting a fireball back, say. Its new
+     * heading becomes the one the slow keeps, so the next tick slows it on its way out instead of putting it back on
+     * course at the player.
+     */
+    public static void deflected(Projectile shot) {
+        State state = SHOTS.get(shot);
+        if (state == null) return;
+        state.fullVelocity = shot.getDeltaMovement();
+        state.movementTicks = 0;
+    }
+
     public static boolean isInFlight(Projectile shot) {
         State state = SHOTS.get(shot);
         return (state == null ? shot.getDeltaMovement() : state.fullVelocity).lengthSqr() > .0025;

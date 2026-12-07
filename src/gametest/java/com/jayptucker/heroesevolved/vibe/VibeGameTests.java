@@ -248,6 +248,27 @@ public final class VibeGameTests {
         }
     }
 
+    /** A tester had to touch nearly the exact spot of a fight to replay it (December 2026): a scene read reaches round. */
+    @GameTest(template = "rewind_empty", batch = "vibe.read_wide")
+    public static void readingTheSceneReachesAFightNearbyNotJustTheExactSpot(GameTestHelper h) {
+        ServerPlayer p = viber(h);
+        var attacker = EntityType.PILLAGER.create(h.getLevel());
+        var victim = EntityType.VILLAGER.create(h.getLevel());
+        // Eight blocks off to the side of where the viber will touch.
+        attacker.setPos(p.position().add(8, 0, 2));
+        victim.setPos(p.position().add(9, 0, 3));
+        try {
+            VibeSight.record(victim, attacker);
+            p.setXRot(28);
+            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS,
+                    "Read the Vibe reads the scene");
+            h.assertTrue(VibeSight.replayed(p) == 1, "A fight eight blocks from the touched spot is replayed: " + VibeSight.replayed(p));
+            h.succeed();
+        } finally {
+            VibeService.forget(p);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.read")
     public static void readingTheSceneReplaysBlowsEvenAfterTheFightersAreGone(GameTestHelper h) {
         ServerPlayer p = viber(h);

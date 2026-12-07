@@ -256,11 +256,15 @@ public final class Takedowns {
     // Who can be finished
     // ------------------------------------------------------------------
 
-    /** At or below this much health a foe can be finished: a fifth of its health, at least 4 and at most 12 (players: a fifth). */
+    /**
+     * At or below this much health a foe can be finished: a fifth of its health, at least 4 and at most 12, and never
+     * more than half of it (players: a fifth). Without the half, a creature with 8 health or less glistened unhurt: the
+     * small slimes a big one splits into (1 and 4 health) all shone gold as they landed (December 2026).
+     */
     public static float threshold(LivingEntity target) {
         float max = target.getMaxHealth();
         if (target instanceof Player) return max * .2F;
-        return Mth.clamp(max * .2F, 4, 12);
+        return Math.min(Mth.clamp(max * .2F, 4, 12), max * .5F);
     }
 
     /**

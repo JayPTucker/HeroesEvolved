@@ -95,7 +95,9 @@ renamed "combo ender" in its docs and tooltips so players never confuse the two.
 ### When a foe can be finished
 
 - **The threshold.** A creature can be finished when its health is at or below `max(4, 20% of max health)`,
-  capped at 12 health, so a zombie glistens at 4 and a ravager (100) at 12.
+  capped at 12 health, so a zombie glistens at 4 and a ravager (100) at 12. It is never more than half the
+  creature's health, so small things (a little slime, a silverfish) only glisten once they are hurt, never as they
+  appear.
 - **Who can't be finished.**
   - Bosses (the Wither, the Ender Dragon, the Warden) can't be finished; Sylar only at his thresholds (see "Bosses" below).
   - Players only where PvP is allowed, at 20% of max health.

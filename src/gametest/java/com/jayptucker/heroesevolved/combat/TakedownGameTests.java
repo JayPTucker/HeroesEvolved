@@ -102,6 +102,15 @@ public final class TakedownGameTests {
             h.assertFalse(Takedowns.request(p, foe.getId()), "The key does nothing on a healthy foe");
             foe.setHealth(4.5F);
             h.assertTrue(Takedowns.finishable(p, foe), "At 4.5 health it can be finished");
+            // Small foes never glisten unhurt: the slimes a big one splits into all shone at full health.
+            for (int size : new int[] {1, 2}) {
+                var slime = EntityType.SLIME.create(h.getLevel());
+                slime.setSize(size, true);
+                h.assertFalse(Takedowns.looksFinishable(p, slime, false), "A size-" + size + " slime at full health ("
+                        + slime.getHealth() + ") does not glisten; threshold " + Takedowns.threshold(slime));
+                slime.setHealth(slime.getMaxHealth() * .4F);
+                h.assertTrue(size == 1 || Takedowns.looksFinishable(p, slime, false), "Hurt below half, a size-2 slime does");
+            }
             var warden = EntityType.WARDEN.create(h.getLevel());
             warden.setHealth(2);
             h.assertFalse(Takedowns.looksFinishable(p, warden, false), "A boss never glistens");

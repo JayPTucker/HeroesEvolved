@@ -59,7 +59,9 @@ public final class SpeedHands {
         if (best == null) return;
         // A creature under the crosshair nearer than the shot takes the click: in stopped time the arrows fired at a
         // friend hang beside them, and right-clicking the friend (to bring them into your time) caught an arrow instead.
-        if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult aimed
+        // A shot under the crosshair is no creature: a ghast's fireball is pickable, with a pick box wider than the
+        // catch box, so it read as nearer than itself and right-clicking it caught nothing (December 2026).
+        if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult aimed && !(aimed.getEntity() instanceof Projectile)
                 && aimed.getLocation().distanceToSqr(player.getEyePosition()) < bestDistance) return;
         PacketDistributor.sendToServer(new SpeedCatchPayload(best.getId()));
         event.setSwingHand(true);

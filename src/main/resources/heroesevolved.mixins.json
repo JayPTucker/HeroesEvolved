@@ -36,6 +36,7 @@
     "ServerSoundCountMixin",
     "TemporalSoundMixin",
     "ProjectileAccess",
+    "ProjectileDeflectMixin",
     "ArrowAccess",
     "BreachEntityDataAccess",
     "CryoCarbineBulletMixin",
