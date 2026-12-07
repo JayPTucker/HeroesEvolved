@@ -1,0 +1,26 @@
+// Slowed time at one rate: a guest's clock, a caught shooter's crawling rounds, a caught sprint; never bundled into the mod.
+// ./gradlew runClient --init-script tools/slowbalance-preview.init.gradle  ->  build/slowbalance-preview/screenshots/
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('slowbalancePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/slowbalance-preview')
+                        programArguments.addAll('--width', '1100', '--height', '800')
+                        systemProperty('heroes.preview.slowbalance', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('slowbalancePreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

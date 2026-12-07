@@ -186,6 +186,70 @@ final class TimeArt {
     }
 
     // ------------------------------------------------------------------
+    // Guests: the clock under the feet of whoever moves in a traveller's time
+    // ------------------------------------------------------------------
+
+    static boolean guestsLive() { return com.jayptucker.heroesevolved.client.effects.GuestClocks.live(); }
+
+    /**
+     * Every guest's clock ({@code GuestClocks}): a face flat on the ground under their feet, its hands running while the
+     * world round them crawls (amber and gold in slowed time) or stands still (violet in stopped time), inside a thin ring
+     * drawn like the field's own edge. It builds in as Matter Assembly's pieces do: the rim is drawn round first (the
+     * plan), then the marks and hands snap in with a bright ring thrown out across the ground; it shrinks away when
+     * they leave. Hidden from anyone for whom the guest is hidden (frozen viewers of stopped time).
+     */
+    static void guests(Canvas c) {
+        if (c.solid() || c.level == null) return;
+        long now = c.level.getGameTime();
+        for (var clock : com.jayptucker.heroesevolved.client.effects.GuestClocks.clocks()) {
+            net.minecraft.world.entity.Entity guest = c.level.getEntity(clock.entity);
+            if (guest != null && (guest.isInvisible() || com.jayptucker.heroesevolved.client.effects.TimeVeilClient.hidden(guest))) continue;
+            Vec3 feet = clock.gone >= 0 || guest == null ? clock.last : guest.getPosition(c.partial);
+            if (feet == null || feet.distanceToSqr(c.camera()) > 96 * 96) continue;
+            float age = now - clock.since + c.partial;
+            float going = clock.gone < 0 ? 0 : Math.min(1, (now - clock.gone + c.partial) / com.jayptucker.heroesevolved.client.effects.GuestClocks.GONE);
+            guestClock(c, new Vec3(feet.x, clock.ground + .04, feet.z), age, going, clock.stopped);
+        }
+    }
+
+    private static void guestClock(Canvas c, Vec3 at, float age, float going, boolean stopped) {
+        float build = com.jayptucker.heroesevolved.client.effects.GuestClocks.BUILD;
+        float[] body = stopped ? VIOLET : AMBER, trim = stopped ? ICE : GOLD;
+        float leave = 1 - going * going;
+        float r = .82F * (1 - .35F * going), alpha = leave;
+        if (alpha <= .003F) return;
+        // The plan: the rim drawn round from twelve o'clock.
+        float sweep = Mth.TWO_PI * smooth(0, build * .6F, age);
+        if (sweep < Mth.TWO_PI - 1e-3F) {
+            if (c.soft()) c.ring(at, UP, r, .08F, 0, sweep, shade(body), .3F * alpha);
+            if (c.glow()) {
+                c.ring(at, UP, r, .16F, 0, sweep, DEEP, .3F * alpha);
+                c.ring(at, UP, r, .045F, 0, sweep, body, .85F * alpha);
+                c.ring(at, UP, r, .015F, 0, sweep, PALE, .8F * alpha);
+            }
+        }
+        // Then the face snaps in, its hands running: a turn of the minute hand every two seconds.
+        float in = smooth(build * .55F, build, age);
+        if (in > 0) {
+            float minute = age / 40F, hour = minute / 12F;
+            face(c, at, UP, r, hour, minute, body, alpha * in);
+            // The thin ring round it, drawn like the field's edge along the ground.
+            if (c.soft()) c.ring(at, UP, r * 1.2F, .05F, 0, Mth.TWO_PI, shade(body), .25F * alpha * in);
+            if (c.glow()) {
+                c.ring(at, UP, r * 1.2F, .1F, 0, Mth.TWO_PI, body, .22F * alpha * in);
+                c.ring(at, UP, r * 1.2F, .022F, 0, Mth.TWO_PI, trim, .7F * alpha * in);
+            }
+            if (c.soft()) c.disc(at.add(0, -.01, 0), UP, r * 1.05F, shade(body), .12F * alpha * in, 0);
+        }
+        // The seam as it lands: a bright ring thrown out across the ground, and a flash at the hub.
+        if (c.glow() && age >= build * .55F && age < build * 1.8F) {
+            float k = smooth(build * .55F, build * 1.8F, age);
+            c.ring(at, UP, r * (1 + .7F * k), .05F * (1 - k) + .01F, 0, Mth.TWO_PI, trim, .9F * (1 - k) * alpha);
+            c.glow(at.add(0, .02, 0), .25F + .3F * (1 - k), PALE, .6F * (1 - k) * alpha);
+        }
+    }
+
+    // ------------------------------------------------------------------
     // Primitives
     // ------------------------------------------------------------------
 

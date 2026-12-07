@@ -21,7 +21,7 @@ These are the default keys; rebinding and the inventory skill tree still work.
 | Level | Key | Ability | Use |
 | --- | --- | --- | --- |
 | 1 | G | Fold Space | Blink to a visible surface or into open air. Cancels falling momentum. It costs **4 stamina plus 0.3 for every block folded** (9 for a 16-block fold, 49 for the full 150, less up to 30% as you level past it), so a short hop is cheap and a long jump is a commitment. From Level 3, **Shift makes it a Group Teleport**: up to three companions fold with you, each landing where they stood beside you (or round you when that spot is blocked). Companions are friends within 3 blocks (any player while PvP is off; with PvP on, teammates or players crouching to be taken; your pets), friends first, and a creature you're touching that is no monster, such as a villager you're pulling out of danger. |
-| 1 | H | Between Seconds | Slows everything within 128 blocks of where you start it (see [Where a field reaches](#where-a-field-reaches)): creatures and shots, and other players' movement and attack recharge. The field stays on that spot while you move. Every screen inside it takes a faint amber cast. Everyone sees you move as a blur of amber afterimages (see [Faster than time](#faster-than-time) and [Bent time](#bent-time)). It lasts **as long as you pay for it**: 10 stamina to start, then 5 a second (4 at Level 15), and your stamina doesn't recover meanwhile. Press H again to end it. |
+| 1 | H | Between Seconds | Slows everything within 128 blocks of where you start it (see [Where a field reaches](#where-a-field-reaches)): creatures, shots, and other players (their walking, jumps and falls, swings, item use and guns), all at the field's one rate (see [How slowed time holds what it catches](#how-slowed-time-holds-what-it-catches)). The field stays on that spot while you move. Every screen inside it takes a faint amber cast. Everyone sees you move as a blur of amber afterimages (see [Faster than time](#faster-than-time) and [Bent time](#bent-time)). It lasts **as long as you pay for it**: 10 stamina to start, then 5 a second (4 at Level 15), and your stamina doesn't recover meanwhile. Press H again to end it. |
 | 3 | Z | Still World | Stops everything within 128 blocks of where you start it but you (and one companion): creatures, shots and other players, and anyone who walks in later. Every screen inside it turns drained and cold, and everyone it holds sees you frozen where they last saw you (see [Faster than time](#faster-than-time)). Your attacks accumulate and land when time resumes. It lasts **until you press Z again or your stamina runs out**: 20 stamina to start (about 21 at Level 10 and 15 once practice discounts it), then 12 a second at Level 6, 10 at Level 10 and 8 at Level 15, with no recovery while the world is still. A full bar holds time for about 8 seconds at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20. Shift while starting includes one companion touching you (anyone a Group Teleport would take); pressing Z again resumes time for free. |
 | 4 | X | Rewrite the Moment | **Tap** to restore the recorded timeline from fifteen seconds ago, including changed blocks, containers, and recorded entities, everywhere you have been in those seconds. **Hold** to turn the dial instead (see [The Rewind dial](#the-rewind-dial)) and go back anywhere from 5 to 30 seconds. Anyone who died in reach lives again. Everyone it reaches is carried back through their own seconds (see [Going back](#going-back)), even across a portal, and lands where they were. You recover lost health. Fifteen seconds cost **120 stamina** (hold Shift as you press to overexert when you're short) and recover in **4 minutes at Level 10, 2½ minutes at Level 15**. While it's ready, a faint ghost of you, ringed in violet and visible only to you, stands where it would take you. |
 | 5 | V | The Other You | From Level 15. Tear a second you out of yourself for **a minute**: it steps out beside you, in your skin, armour and held items, and fights, mines and goes where you send it. **Press V again** to swap places with it; **Shift + V** gives it a job by what you look at. **If the body you are in dies, you wake in the other one.** It costs **70 stamina** and recovers in **2 minutes**; swaps and jobs are free. See [The Other You](#the-other-you). |
@@ -91,6 +91,21 @@ Creatures without Superspeed or Space-Time keep aiming and pathfinding toward th
 entered fast time. Moving, casting or hitting them does not reveal your new position. Their ordinary target and brain
 memory recover when time resumes. Gifted creatures with matching temporal powers can see and follow your real body.
 
+### How slowed time holds what it catches
+
+Everything Between Seconds catches runs at one rate, the field's: one tick in 7 at Level 1, 9 at Level 2, 13 at Level 3,
+17 at Level 4 and 20 at Level 5 (the server can change these, `slowLevel1TickIntervalTicks` to
+`slowLevel5TickIntervalTicks`).
+
+| What is caught | How it is slowed |
+| --- | --- |
+| Creatures | They live one tick in n: walking, attacks, AI, falling and every gifted move. |
+| Players | Everything that moves them runs in slow motion: walking and sprinting, jumps (as high, n times as long in the air), sprint-jumps (as far, not further), falls, swimming, flying, gliding and knockback. A bow draws, food is eaten and a crossbow charges one tick in n; their swings recharge, blocks break and guns fire n times slower (a gun's own gap between shots, stretched by the rate). |
+| Shots | A slow shot keeps 1/n of its speed. Anything faster than 2 blocks a tick (bullets, a full-draw arrow) counts as flying at 2 first, so a bullet crawls at 2/n blocks a tick: under 6 blocks a second at Level 1, 2 at Level 5, slow enough to step aside from. An explosive round's fuse burns only as fast as the round flies. |
+
+Overlapping fields use the strongest rate. Someone moving in time (the one who bent it, a guest, a speedster at speed)
+is not held by it.
+
 Slowed creatures fight at their slowed pace: melee recovery, AI, gifted windups, pulses, flurries and delayed moves
 advance with their body ticks. Their client-side walking, swings, casting poses and bound ability effects use that
 same clock; stopped creatures and their bound effects freeze. Overlapping fields use the strongest rate. Your own
@@ -102,6 +117,13 @@ front of them, nearer you, is caught as usual. They can move normally, see every
 bring several players in; each invitation lasts only for the current field. Ending it, exhausting your stamina,
 losing your power, dying, logging out or changing dimension releases them. Someone still invited by another active
 traveller keeps that invitation. The older Shift-at-activation companion control still works.
+
+**A guest wears a clock under their feet.** Anyone moving in your time as your guest (brought in by your touch, or let
+off by the server's `fieldsCatchPlayers`) has a clock face on the ground under them, for everyone to see: amber and gold
+in Between Seconds, violet in Still World, its hands running while the world round them crawls or stands still, inside
+a thin ring like the field's edge. Its rim draws round, then the face snaps in with a ring thrown out across the
+ground; it follows them, stays on the ground when they jump, and shrinks away when they walk out of your field or the
+field ends. Someone time holds can't see a guest of Still World, and so can't see their clock either.
 
 **Voice chat:** when time changes, voices already being heard drag down in pitch and trail into three seconds of
 reverb, followed by silence. New speech from players caught in time is cut off, even if they keep their microphone

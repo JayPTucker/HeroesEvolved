@@ -91,12 +91,12 @@ public final class TemporalSharingGameTests {
             var far = scene.player(null, 1, 100);
             TimeSlowService.start(owner, 5);
             PlayerTimeSlow.update(guest); PlayerTimeSlow.update(far);
-            h.assertTrue(PlayerTimeSlow.movementScale(guest) < 1, "The guest begins slowed");
-            h.assertTrue(PlayerTimeSlow.movementScale(far) == 1 && !TemporalVoiceState.blocks(far.getUUID(), far.getUUID()),
+            h.assertTrue(PlayerTimeSlow.rate(guest) < 1, "The guest begins slowed");
+            h.assertTrue(PlayerTimeSlow.rate(far) == 1 && !TemporalVoiceState.blocks(far.getUUID(), far.getUUID()),
                     "Local time doesn't change distant movement or voice");
-            h.assertTrue(TemporalSharing.include(owner, guest) && PlayerTimeSlow.movementScale(guest) == 1, "Touch restores full movement immediately");
+            h.assertTrue(TemporalSharing.include(owner, guest) && PlayerTimeSlow.rate(guest) == 1, "Touch restores full movement immediately");
             TimeSlowService.stop(owner);
-            h.assertTrue(!TemporalSharing.shared(guest) && PlayerTimeSlow.movementScale(guest) == 1, "No stale attributes or guest after release");
+            h.assertTrue(!TemporalSharing.shared(guest) && PlayerTimeSlow.rate(guest) == 1, "No stale attributes or guest after release");
             h.succeed();
         }
     }
@@ -112,7 +112,7 @@ public final class TemporalSharingGameTests {
             PlayerProgressionService.setLevel(speedster, 4);
             h.assertTrue(TemporalSharing.include(speedster, guest), "Power Level ten can share it");
             PlayerTimeSlow.update(guest);
-            h.assertTrue(PlayerTimeSlow.movementScale(guest) == 1 && !TemporalVoiceState.blocks(guest.getUUID(), speedster.getUUID()),
+            h.assertTrue(PlayerTimeSlow.rate(guest) == 1 && !TemporalVoiceState.blocks(guest.getUUID(), speedster.getUUID()),
                     "A speedster's guest moves and speaks at their pace");
             AdvancedTechniques.endPerception(speedster);
             h.assertTrue(!TemporalSharing.shared(guest) && !TimeVeil.veiled(guest), "Perception ending removes its guests");
@@ -144,7 +144,7 @@ public final class TemporalSharingGameTests {
                     in |= click;
                 }
                 h.assertTrue(in && TemporalSharing.shared(guest), (still ? "Still World" : "Between Seconds") + " shares its time");
-                h.assertTrue(still ? !TimeStopService.isStopped(guest) : PlayerTimeSlow.movementScale(guest) == 1,
+                h.assertTrue(still ? !TimeStopService.isStopped(guest) : PlayerTimeSlow.rate(guest) == 1,
                         "and the guest moves freely in it");
             }
         }
@@ -246,7 +246,7 @@ public final class TemporalSharingGameTests {
             TimeSlowService.start(first, 5); TimeSlowService.start(second, 5);
             h.assertTrue(TemporalSharing.include(first, guest) && TemporalSharing.include(second, guest), "Two travellers may invite the same guest");
             TimeSlowService.stop(first);
-            h.assertTrue(TemporalSharing.shared(guest) && TimeVeil.veiled(guest) && PlayerTimeSlow.movementScale(guest) == 1, "One release preserves the other invitation");
+            h.assertTrue(TemporalSharing.shared(guest) && TimeVeil.veiled(guest) && PlayerTimeSlow.rate(guest) == 1, "One release preserves the other invitation");
             second.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
             TimeSlowService.tick(second.getServer()); TemporalSharing.tick(second.getServer());
             h.assertTrue(!TemporalSharing.shared(guest) && !TimeVeil.veiled(guest), "Power loss releases the last invitation");

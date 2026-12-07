@@ -149,6 +149,7 @@ final class TaczLink {
     private static void shot(GunShootEvent event) {
         if (broken) return;
         if (jammed(event.getShooter())) { event.setCanceled(true); return; }
+        if (slowedTrigger(event)) { event.setCanceled(true); return; }
         if (event.getLogicalSide() != LogicalSide.SERVER) return;
         try {
             ResourceLocation id = gunId(event.getGunItemStack());
@@ -166,6 +167,57 @@ final class TaczLink {
             PowerWeapons.hitBlock(level, event.getHitResult(), ammo.getOwner(), ammo.getGunId());
         } catch (Throwable t) {
             fail("block", t);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Slowed time: a caught shooter's trigger and a caught round's fuse
+    // ------------------------------------------------------------------
+
+    /** The game tick each shooter slowed time holds last fired, apart for each side (an integrated server shares this class). */
+    private static final java.util.Map<java.util.UUID, Long> SLOWED_SERVER = new java.util.HashMap<>(), SLOWED_CLIENT = new java.util.HashMap<>();
+    private static Field fuse;
+
+    /**
+     * Whether a shot comes too soon for a shooter that slowed time holds ({@link com.jayptucker.heroesevolved.time.PlayerTimeSlow#rate}):
+     * the gun's own gap between shots, stretched by the same rate as the rest of them. Asked on both sides, since a player's
+     * shot starts on their client; each counts game ticks, which both sides share.
+     */
+    private static boolean slowedTrigger(GunShootEvent event) {
+        try {
+            LivingEntity shooter = event.getShooter();
+            var shots = event.getLogicalSide() == LogicalSide.SERVER ? SLOWED_SERVER : SLOWED_CLIENT;
+            double rate = shooter instanceof net.minecraft.world.entity.player.Player player
+                    ? com.jayptucker.heroesevolved.time.PlayerTimeSlow.rate(player) : 1;
+            if (rate >= 1 || rate <= 0) { shots.remove(shooter.getUUID()); return false; }
+            long now = shooter.level().getGameTime();
+            Long last = shots.get(shooter.getUUID());
+            if (last != null && now >= last && now - last < slowedGap(shooter, event.getGunItemStack(), rate)) return true;
+            shots.put(shooter.getUUID(), now);
+            return false;
+        } catch (Throwable t) {
+            fail("slowed trigger", t);
+            return false;
+        }
+    }
+
+    /** The ticks between shots of {@code gun} at {@code rate}: its own interval (milliseconds) over the rate, at least one. */
+    static long slowedGap(LivingEntity shooter, ItemStack gun, double rate) {
+        if (!(gun.getItem() instanceof IGun iGun)) return 1;
+        long millis = com.tacz.guns.api.TimelessAPI.getCommonGunIndex(iGun.getGunId(gun))
+                .map(index -> index.getGunData().getShootInterval(shooter, iGun.getFireMode(gun), gun)).orElse(50L);
+        return Math.max(1, Math.round(millis / 50.0 / rate));
+    }
+
+    /** Gives back the tick an explosive round's fuse is about to count, while slowed time holds the round between full ticks. */
+    static void holdFuse(Entity entity) {
+        if (broken || !bullet(entity)) return;
+        try {
+            if (fuse == null) fuse = field(com.tacz.guns.entity.EntityKineticBullet.class, "explosionDelayCount");
+            int left = fuse.getInt(entity);
+            if (left < Integer.MAX_VALUE) fuse.setInt(entity, left + 1);
+        } catch (Throwable t) {
+            fail("fuse", t);
         }
     }
 

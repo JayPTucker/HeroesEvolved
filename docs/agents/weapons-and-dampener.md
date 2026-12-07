@@ -38,6 +38,12 @@ for the Company's guards (`weapons/`, art in `client/effects/setpiece/WeaponArt`
 - **TaCZ times shots in real milliseconds.** Draws, fire rates and cooldowns read a wall clock, not game ticks. In
   play that is the same thing; in game tests the server runs ticks as fast as it can, so every shot comes back
   `COOL_DOWN`. Tests that fire real TaCZ guns hold each tick to 50 ms (`WeaponGameTests.realTime`).
+- **Slowed time reaches a gun through `TaczLink` (December 2026).** A shooter slowed time holds fires at the gun's own
+  gap stretched by their rate: `TaczLink.slowedTrigger` cancels `GunShootEvent` on both sides (each side keeps its own
+  last-shot tick, since an integrated server shares the class) while `game time - last < slowedGap` (TaCZ's
+  `getShootInterval` in milliseconds / 50 / `PlayerTimeSlow.rate`). An explosive round's `explosionDelayCount` counts
+  every tick it runs, so `PowerWeapons.holdFuse` gives one back on each slowed tick that doesn't cover a full tick of
+  the round's own (as `ProjectileTimeService` does `tickCount`). Reload and draw times are still TaCZ's wall clock.
 - **An armor stand is a test shooter.** It is a living entity with no AI, so it fires exactly where you point it.
 - **A held freeze blast needs cold damage, not repeated physical blows.** The former carbine's rounds shattered
   the shell their next pulse hit. `TaczLink.coldBullet` now identifies their damage source for `CryoEvents`' existing

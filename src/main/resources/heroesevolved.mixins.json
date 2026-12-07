@@ -19,6 +19,7 @@
     "TemporalMobBrainMixin",
     "TemporalMobSensesMixin",
     "SlowedFlightMovementMixin",
+    "SlowedPlayerTimeMixin",
     "SpeedWaterCollisionMixin",
     "SpeedWaterAttackMixin",
     "SpeedStairsMixin",

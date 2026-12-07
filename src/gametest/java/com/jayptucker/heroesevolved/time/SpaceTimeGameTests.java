@@ -155,23 +155,23 @@ public final class SpaceTimeGameTests {
             PlayerTimeSlow.update(traveler);
             PlayerTimeSlow.update(target);
             PlayerTimeSlow.update(remote);
-            double slowest = PlayerTimeSlow.movementScale(target);
-            h.assertTrue(Math.abs(PlayerTimeSlow.movementScale(traveler) - 1D / 3) < 1e-6,
+            double slowest = PlayerTimeSlow.rate(target);
+            h.assertTrue(Math.abs(PlayerTimeSlow.rate(traveler) - 1D / 3) < 1e-6,
                     "The traveler ignores their own field and still feels the speedster's field");
             h.assertTrue(slowest > 0 && slowest < 1D / 3 && !TimeSlowService.shouldSkipEntityTick(target),
                     "Distant teammates are slowed without skipping their input ticks");
-            h.assertTrue(PlayerTimeSlow.movementScale(remote) == slowest, "Players in another dimension are slowed too");
-            h.assertTrue(Math.abs(target.getAttributeValue(Attributes.MOVEMENT_SPEED) - walk * slowest) < 1e-6
+            h.assertTrue(PlayerTimeSlow.rate(remote) == slowest, "Players in another dimension are slowed too");
+            h.assertTrue(target.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk
                     && Math.abs(target.getAttributeValue(Attributes.ATTACK_SPEED) - attack * slowest) < 1e-6,
-                    "The stronger field reduces movement and attack speed without stacking");
+                    "The stronger field slows their whole time and their hands without stacking; the stride isn't cut twice");
             target.getAbilities().flying = true;
             target.noPhysics = true;
             double altitude = target.getY();
-            target.move(MoverType.SELF, new Vec3(0, 1, 0));
+            PlayerTimeSlow.travel(target, () -> target.move(MoverType.SELF, new Vec3(0, 1, 0)));
             h.assertTrue(Math.abs(target.getY() - altitude - slowest) < 1e-6, "Flight is slowed as well");
             TimeSlowService.stop(traveler);
             PlayerTimeSlow.update(target);
-            h.assertTrue(Math.abs(PlayerTimeSlow.movementScale(target) - 1D / 3) < 1e-6,
+            h.assertTrue(Math.abs(PlayerTimeSlow.rate(target) - 1D / 3) < 1e-6,
                     "Perception remains active after Between Seconds ends");
             AdvancedTechniques.endPerception(runner);
             PlayerTimeSlow.update(target);
@@ -209,8 +209,8 @@ public final class SpaceTimeGameTests {
             TimeStopService.shouldStopEntityTick(bullet);
             bullet.tick();
             ProjectileTimeService.afterTick(bullet);
-            h.assertTrue(!bullet.isRemoved() && Math.abs(bullet.position().distanceTo(near) - .4) < .01,
-                    "The TACZ projectile itself must travel at the catchable speed");
+            h.assertTrue(!bullet.isRemoved() && Math.abs(bullet.position().distanceTo(near) - ProjectileTimeService.slowedSpeed(60, 7)) < .01,
+                    "The TACZ projectile itself travels its ceiling over the field's rate (Level 1: one tick in 7)");
             TimeStopService.start(p, 5);
             h.assertTrue(TimeStopService.shouldStopEntityTick(bullet) && bullet.getDeltaMovement().equals(Vec3.ZERO),
                     "Still World suspends an already slowed bullet");

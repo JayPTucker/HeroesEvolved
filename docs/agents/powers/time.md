@@ -269,6 +269,54 @@ blocks; `SERVER` brings the old behaviour back). What the player sees: [docs/spa
 - Tests: `AreaFieldGameTests` (fixed spot, any height, walking in, mobs outside, who is spared), `TimeBlocksGameTests`
   (water and a hopper held, a stretched tick and a machine running one tick in n, a held blast and a paced one).
 
+## One rate for everything a slowed field catches (December 2026, 1.2)
+
+The user, running a server: "Bullets move a bit too fast, players can move a bit too fast as well. If Space-Time gives
+them the ability to join, they should have a clock under their feet." What the player sees:
+[docs/space-time-manipulation.md](../../space-time-manipulation.md#how-slowed-time-holds-what-it-catches).
+
+- **What each thing did before.** Creatures: their ticks skipped (`TimeSlowService.shouldSkipEntityTick`, the mob clock),
+  exactly 1/n. Shots: `min(1/n, CATCH_SPEED / speed)` of their velocity, so anything faster than `0.4 n` blocks a tick
+  (every bullet) flew at 0.4 blocks a tick at every level: the cap *replaced* the field's rate instead of stacking with
+  it, and a Level 5 field (1/20) slowed bullets no more than Level 1 (1/7). Players: only `MOVEMENT_SPEED` and
+  `SWIM_SPEED` were cut, which is ground (and water) acceleration; air control (`getFlyingSpeed`), the sprint-jump
+  impulse, jump strength, gravity and knockback ran at full speed, so a caught player bunny-hopped at nearly normal
+  pace, fell at full speed, and drew bows, ate and fired guns at full rate. TaCZ's explosive fuse counted real ticks.
+- **Shots: `ProjectileTimeService.scale(speed, interval)`** is the one rule: speed counted at most `SHOT_CEILING` (2
+  blocks a tick), times 1/n, never above `CATCH_SPEED`. Slow shots are unchanged (`min(speed, 2) / n` is `speed / n`).
+  The client gets the result in `TemporalProjectilePayload` as before, so both sides agree.
+- **Players: one synced attribute, `PlayerTimeSlow.RATE` (`heroesevolved:time_rate`).** `PlayerTimeSlow.update` is
+  still the only place that decides how slowed a player is; it now writes the rate there (and to `ATTACK_SPEED` and
+  `BLOCK_BREAK_SPEED`), and no longer cuts the stride, which only a dragged speedster keeps. The attribute syncs to the
+  player's own client, which moves them, so client and server read the same `PlayerTimeSlow.rate(player)`; game-test
+  players read it on the server. Don't read `ClientTimeFlow.rate` for the local player's own slowing: that picture
+  doesn't know who the server spares.
+- **Slow motion is "vanilla's own path, one tick spread over n".** `mixin/SlowedPlayerTimeMixin` wraps the `travel`
+  call in `LivingEntity.aiStep` (so `Player.travel`'s flight branch is inside it) with `PlayerTimeSlow.travel`: vanilla
+  runs as ever, each `MoverType.SELF` step inside is cut to the rate (`SlowedFlightMovementMixin` asks
+  `PlayerTimeSlow.step`), and the velocity change travel made is kept only once a whole tick has gathered (each move adds
+  the rate, counted per player, not read from game time: a test that runs `aiStep` 84 times in one tick still counts
+  84); on the other moves the velocity is put back. Impulses set before travel (a jump, the
+  sprint boost, knockback) stay whole. So a jump rises exactly as high and carries exactly as far, taking n times as
+  long. **Blending the velocity change by the rate every tick failed:** it integrates vanilla's arc finer than vanilla's
+  one-step tick does, and a slowed jump rose 1.08 blocks instead of 1.25 (`SlowedTimeBalanceGameTests` caught it). On an
+  axis a collision stopped, vanilla's answer is kept (the ground's -0.0784 under your feet, a wall's 0), or a player
+  would keep pushing into a wall and shoot off its end. Cutting the stride as well would slow ground speed by the rate
+  twice: one factor, one place.
+- **Item use on the slowed clock.** The same mixin cancels `updateUsingItem` unless `PlayerTimeSlow.due(player)`: one
+  tick in n, staggered by entity id from game time, like the mob clock. Bows, food, crossbows and tridents all follow.
+- **Guns go through `TaczLink`** (`slowedTrigger`, `holdFuse`; see [weapons-and-dampener.md](../weapons-and-dampener.md)).
+- **The guest's clock rides the field picture.** `TimeFlowPayload.Mover` carries `host` (the traveller's entity id, -1
+  for none), set by `TimeFlow.mover` only while the guest stands in that traveller's own field
+  (`TemporalSharing.host`: a touched or spared guest of Between Seconds or Still World, not a speedster's Perception
+  guest). `client/effects/GuestClocks` keeps one clock per guest (built in over `BUILD` ticks, shrunk away over `GONE`
+  where they last stood) and `TimeArt.guests` draws it as a set piece (the shared `face` primitive flat on the ground,
+  plus a thin ring like the field's edge): shapes through `EffectShaders`, so it holds under a shader pack, and skipped
+  for anyone `TimeVeilClient.hidden` hides the guest from. Network version 184.
+- Tests: `SlowedTimeBalanceGameTests` (bullets and arrows at both levels, the fuse, a caught sprint and sprint-jump
+  driven through `aiStep`, a bow drawn over real ticks, the gun gap and a held second shot, a guest's clock gained, lost
+  on walking out and back, at the field's end and in Still World).
+
 ## The Rewind dial and The Other You (Trello #200, December 2026)
 
 Walk the Past (recording an area, visiting it with echoes, revenge on an echoed killer, paradox damage) is gone, with

@@ -52,6 +52,20 @@ public final class TemporalSharing {
         return GUESTS.values().stream().anyMatch(guests -> guests.containsKey(entity.getUUID()));
     }
 
+    /**
+     * The time traveller whose guest {@code player} is (brought in by a touch or by the server's {@code fieldsCatchPlayers}),
+     * or null: a speedster's Perception guest has no host here. Their clients draw a clock under the guest's feet while
+     * the guest is in a field ({@link TimeFlow#tick}).
+     */
+    public static ServerPlayer host(ServerPlayer player) {
+        for (var guests : GUESTS.values()) {
+            Guest guest = guests.get(player.getUUID());
+            if (guest != null && !guest.speed
+                    && (TimeSlowService.hasActiveField(guest.owner) || TimeStopService.hasActiveField(guest.owner))) return guest.owner;
+        }
+        return null;
+    }
+
     /** Server-authoritative reach, sight, power and active-field checks, also used by the interaction tests. */
     public static boolean include(ServerPlayer owner, LivingEntity player) {
         boolean speed = SpeedService.awakened(owner) && PlayerProgressionService.getLevel(owner) >= 4;

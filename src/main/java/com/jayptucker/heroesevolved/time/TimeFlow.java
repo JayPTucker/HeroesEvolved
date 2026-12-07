@@ -260,6 +260,23 @@ public final class TimeFlow {
         return speedster ? SPEED : TIME;
     }
 
+    /**
+     * How {@code player} shows in the picture: null if they move with the world, else their style and, for a time
+     * traveller's guest standing in that traveller's own field, the traveller, under whose clock they move (their clients
+     * draw it under the guest's feet). A guest who walks out of the field, or whose host's field ends, loses it.
+     */
+    public static TimeFlowPayload.Mover mover(List<Field> fields, ServerPlayer player) {
+        int style = style(player);
+        if (style == NONE) return null;
+        ServerPlayer host = TemporalSharing.host(player);
+        boolean inside = false;
+        if (host != null)
+            for (Field field : fields)
+                if (field.owner().equals(host.getUUID()) && field.interval() != 1
+                        && reaches(field.dimension(), field.center(), field.radius(), player.level(), player.position())) inside = true;
+        return new TimeFlowPayload.Mover(player.getId(), style, inside ? host.getId() : -1);
+    }
+
     /** A fuse's interval in a field of {@code interval}: never quicker than {@link #FUSE_INTERVAL} once time is slowed. */
     public static int fuse(int interval) {
         return interval > 1 ? Math.max(interval, FUSE_INTERVAL) : interval;
@@ -272,8 +289,8 @@ public final class TimeFlow {
         List<TimeFlowPayload.Mover> movers = new ArrayList<>();
         if (!fields.isEmpty())
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                int style = style(player);
-                if (style != NONE) movers.add(new TimeFlowPayload.Mover(player.getId(), style));
+                TimeFlowPayload.Mover mover = mover(fields, player);
+                if (mover != null) movers.add(mover);
             }
         TimeFlowPayload payload = TimeFlowPayload.of(serverWide(), fields, movers);
         long now = server.overworld().getGameTime();

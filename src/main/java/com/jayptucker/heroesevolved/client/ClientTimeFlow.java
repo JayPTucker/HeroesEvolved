@@ -32,6 +32,8 @@ public final class ClientTimeFlow {
     private static List<TimeFlowPayload.Field> fields = List.of();
     private static boolean everywhere;
     private static final Map<Integer, Integer> MOVERS = new HashMap<>();
+    /** Each time traveller's guest standing in that traveller's field, by entity id, and the traveller's entity id. */
+    private static final Map<Integer, Integer> HOSTS = new HashMap<>();
     private static long received;
     private static ClientLevel world;
     /** The weather's clock at the camera's rate (snow's drift), and how far its last tick took it. */
@@ -87,8 +89,11 @@ public final class ClientTimeFlow {
     public static void accept(TimeFlowPayload payload) {
         fields = payload.fields();
         everywhere = payload.everywhere();
-        MOVERS.clear();
-        for (TimeFlowPayload.Mover mover : payload.movers()) MOVERS.put(mover.entity(), mover.style());
+        MOVERS.clear(); HOSTS.clear();
+        for (TimeFlowPayload.Mover mover : payload.movers()) {
+            MOVERS.put(mover.entity(), mover.style());
+            if (mover.guest()) HOSTS.put(mover.entity(), mover.host());
+        }
         var level = Minecraft.getInstance().level;
         received = level == null ? 0 : level.getGameTime();
     }
@@ -131,6 +136,15 @@ public final class ClientTimeFlow {
 
     /** How {@code entity} moves through bent time: {@link TimeFlow#NONE}, {@link TimeFlow#SPEED} or {@link TimeFlow#TIME}. */
     public static int style(Entity entity) { return MOVERS.getOrDefault(entity.getId(), TimeFlow.NONE); }
+
+    /** Every guest a time traveller brought into their time and their field now holds (entity id to the traveller's). */
+    public static Map<Integer, Integer> guests() { return HOSTS; }
+
+    /** Whether the field the traveller with entity id {@code host} holds is stopped (Still World) rather than slowed. */
+    public static boolean stoppedBy(int host) {
+        for (TimeFlowPayload.Field field : fields) if (field.owner() == host && field.interval() <= 0) return true;
+        return false;
+    }
 
     /** Entity ids of every field's owner (for the dust lifted at the start). */
     public static List<TimeFlowPayload.Field> fields() { return fields; }
@@ -211,11 +225,11 @@ public final class ClientTimeFlow {
         Minecraft mc = Minecraft.getInstance();
         if (world != mc.level) {
             world = mc.level;
-            fields = List.of(); MOVERS.clear(); FUSES.clear(); SCENES.clear(); LAGS.clear();
+            fields = List.of(); MOVERS.clear(); HOSTS.clear(); FUSES.clear(); SCENES.clear(); LAGS.clear();
         }
         if (world != null && !SCENES.isEmpty()) SCENES.values().removeIf(scene -> world.getGameTime() > scene.until() + 40);
         if (world == null || mc.isPaused()) return;
-        if (!fields.isEmpty() && Math.abs(world.getGameTime() - received) > STALE) { fields = List.of(); MOVERS.clear(); }
+        if (!fields.isEmpty() && Math.abs(world.getGameTime() - received) > STALE) { fields = List.of(); MOVERS.clear(); HOSTS.clear(); }
         var camera = mc.gameRenderer.getMainCamera().getPosition();
         weatherStep = rate(camera.x, camera.y, camera.z);
         weather += weatherStep;
@@ -239,6 +253,6 @@ public final class ClientTimeFlow {
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        fields = List.of(); MOVERS.clear(); FUSES.clear(); world = null; SCENES.clear(); LAGS.clear();
+        fields = List.of(); MOVERS.clear(); HOSTS.clear(); FUSES.clear(); world = null; SCENES.clear(); LAGS.clear();
     }
 }

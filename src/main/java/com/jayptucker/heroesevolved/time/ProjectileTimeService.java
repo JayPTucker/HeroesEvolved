@@ -24,7 +24,13 @@ import java.util.function.UnaryOperator;
 /** One velocity and gravity snapshot per projectile, even when time fields overlap. */
 public final class ProjectileTimeService {
     public static final int STOPPED = -1, NORMAL = 0;
+    /** No shot in bent time ever travels faster than this many blocks a tick, so it can always be seen and caught. */
     public static final double CATCH_SPEED = .4;
+    /**
+     * A shot faster than this many blocks a tick (a bullet, a full-draw arrow) counts as flying at it before the field
+     * slows it, or a bullet slowed by the field's rate alone would still cross a field in seconds.
+     */
+    public static final double SHOT_CEILING = 2.0;
     private static final ResourceLocation TACZ_BULLET = ResourceLocation.fromNamespaceAndPath("tacz", "bullet");
     private static final Map<Projectile, State> SHOTS = new HashMap<>();
     private static final Set<UUID> CATCHERS = new HashSet<>();
@@ -65,7 +71,7 @@ public final class ProjectileTimeService {
             state = new State(shot);
             SHOTS.put(shot, state);
         }
-        double scale = interval == STOPPED ? 0 : Math.min(1D / interval, CATCH_SPEED / Math.max(1e-8, velocity.length()));
+        double scale = scale(velocity.length(), interval);
         Vec3 motion = interval == STOPPED ? Vec3.ZERO : velocity.scale(scale);
         boolean changed = state.interval != interval || !motion.equals(state.appliedVelocity);
         if (state.interval != interval) state.movementTicks = 0;
@@ -76,8 +82,11 @@ public final class ProjectileTimeService {
         shot.setNoGravity(true);
         shot.setDeltaMovement(motion);
         // TACZ ages rounds through tickCount, even though a stopped entity does not run its tick method.
-        if (state.ballistic && (interval == STOPPED || (state.movementTicks + 1) * scale < 1))
+        boolean partial = interval != STOPPED && (state.movementTicks + 1) * scale < 1;
+        if (state.ballistic && (interval == STOPPED || partial))
             shot.tickCount = Math.max(0, shot.tickCount - 1);
+        // And an explosive round's fuse counts the ticks it runs: a slowed one burns only as the round covers a full tick.
+        if (state.ballistic && partial) com.jayptucker.heroesevolved.weapons.PowerWeapons.holdFuse(shot);
         if (changed) sync(shot, state);
         return interval == STOPPED;
     }
@@ -104,6 +113,21 @@ public final class ProjectileTimeService {
         // TACZ applies its own gravity every tick. Keep the controlled travel velocity between ticks.
         if (state.ballistic) shot.setDeltaMovement(state.appliedVelocity);
     }
+
+    /**
+     * The share of its own velocity a shot keeps in a field of {@code interval} (0 stopped): its speed, counted at most
+     * {@link #SHOT_CEILING}, slowed by the field's rate like everything else in it, and never above {@link #CATCH_SPEED}.
+     * The ceiling once replaced the field's rate instead of stacking with it, so a bullet crossed every field at
+     * {@link #CATCH_SPEED} whatever its level, while creatures and players there went seven to twenty times slower.
+     */
+    public static double scale(double speed, int interval) {
+        if (interval == STOPPED) return 0;
+        if (interval <= 1 || speed < 1e-8) return 1;
+        return Math.min(Math.min(speed, SHOT_CEILING) / interval, CATCH_SPEED) / speed;
+    }
+
+    /** How many blocks a tick a shot flying at {@code speed} travels in a field of {@code interval}. */
+    public static double slowedSpeed(double speed, int interval) { return speed * scale(speed, interval); }
 
     private static int interval(Projectile shot, Vec3 velocity) {
         Vec3 end = shot.position().add(velocity);

@@ -20,8 +20,13 @@ public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover
     /** One field, where it began (it stays there until it ends). */
     public record Field(int owner, ResourceLocation dimension, Vec3 center, float radius, int interval) {}
 
-    /** A player moving faster than the world: {@link TimeFlow#SPEED} or {@link TimeFlow#TIME}. */
-    public record Mover(int entity, int style) {}
+    /**
+     * A player moving faster than the world: {@link TimeFlow#SPEED} or {@link TimeFlow#TIME}, and the entity id of the time
+     * traveller whose guest they are (-1 for none), under whose clock they move.
+     */
+    public record Mover(int entity, int style, int host) {
+        public boolean guest() { return host >= 0; }
+    }
 
     public static final Type<TimeFlowPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "time_flow"));
 
@@ -36,7 +41,7 @@ public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover
             buf.writeVarInt(f.interval);
         }
         buf.writeVarInt(p.movers.size());
-        for (Mover m : p.movers) { buf.writeVarInt(m.entity); buf.writeByte(m.style); }
+        for (Mover m : p.movers) { buf.writeVarInt(m.entity); buf.writeByte(m.style); buf.writeVarInt(m.host + 1); }
     }, buf -> {
         boolean everywhere = buf.readBoolean();
         int count = Math.min(buf.readVarInt(), 256);
@@ -46,7 +51,7 @@ public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover
                     buf.readFloat(), buf.readVarInt()));
         int moving = Math.min(buf.readVarInt(), 1024);
         List<Mover> movers = new ArrayList<>(moving);
-        for (int i = 0; i < moving; i++) movers.add(new Mover(buf.readVarInt(), buf.readByte()));
+        for (int i = 0; i < moving; i++) movers.add(new Mover(buf.readVarInt(), buf.readByte(), buf.readVarInt() - 1));
         return new TimeFlowPayload(everywhere, List.copyOf(fields), List.copyOf(movers));
     });
 

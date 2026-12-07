@@ -80,12 +80,14 @@ public final class TimeFlowGameTests {
             var speedster = scene.player(ModAbilities.SUPERSPEED_ID, 3, 2);
             var walker = scene.player(null, 1, -2);
             TimeSlowService.start(traveller, 5);
-            double slowed = PlayerTimeSlow.movementScale(update(walker));
-            h.assertTrue(slowed < 0.2, "An ordinary player crawls in Between Seconds (" + slowed + ")");
-            h.assertTrue(near(PlayerTimeSlow.movementScale(update(speedster)), slowed), "So does a speedster standing about");
+            double slowed = PlayerTimeSlow.rate(update(walker));
+            h.assertTrue(slowed < 0.2 && near(PlayerTimeSlow.movementScale(walker), 1),
+                    "An ordinary player crawls in Between Seconds, slowed whole by the rate, not in the stride (" + slowed + ")");
+            h.assertTrue(near(PlayerTimeSlow.rate(update(speedster)), slowed), "So does a speedster standing about");
             run(speedster);
             h.assertTrue(near(PlayerTimeSlow.movementScale(update(speedster)), TimeFlow.DRAG_SLOW),
                     "At speed, a speedster is dragged as if running in water: still fast, not as fast");
+            h.assertTrue(near(PlayerTimeSlow.rate(speedster), 1), "and the drag replaces the slowing: their time runs whole");
             h.assertTrue(speedster.getAttribute(Attributes.ATTACK_SPEED).getModifier(ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_slow")) == null,
                     "and their hands stay quick");
             h.assertTrue(TimeFlow.style(traveller) == TimeFlow.TIME && TimeFlow.style(speedster) == TimeFlow.SPEED
@@ -174,7 +176,7 @@ public final class TimeFlowGameTests {
         var same = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 9);
         var stop = new TimeFlow.Field(owner, 7, Level.OVERWORLD, Vec3.ZERO, 32, 0);
         var shifted = new TimeFlow.Field(owner, 7, Level.OVERWORLD, new Vec3(5, 0, 0), 32, 0);
-        var runner = List.of(new TimeFlowPayload.Mover(7, TimeFlow.TIME));
+        var runner = List.of(new TimeFlowPayload.Mover(7, TimeFlow.TIME, -1));
         h.assertTrue(TimeFlowPayload.of(true, List.of(slow), runner).sameAs(TimeFlowPayload.of(true, List.of(same), runner)),
                 "An unchanged field isn't re-sent (fields stay where they began, so the owner walking changes nothing)");
         h.assertTrue(!TimeFlowPayload.of(true, List.of(stop), runner).sameAs(TimeFlowPayload.of(true, List.of(shifted), runner)),

@@ -97,6 +97,14 @@ public final class PowerWeapons {
     /** An explosive bullet's {radius, breaks blocks (1 or 0)}, or null for an ordinary round. */
     public static @Nullable float[] bulletExplosion(Entity entity) { return TaczLink.explosive(entity); }
 
+    /** Slowed time holds an explosive round between full ticks: its fuse doesn't count this one. */
+    public static void holdFuse(Entity round) { TaczLink.holdFuse(round); }
+
+    /** Ticks between shots of {@code gun} for a shooter whose time runs at {@code rate} (1 normal): the gun's own gap over the rate. */
+    public static long slowedShotGap(net.minecraft.world.entity.LivingEntity shooter, ItemStack gun, double rate) {
+        return TaczLink.available() ? TaczLink.slowedGap(shooter, gun, rate) : 1;
+    }
+
     /** A bare bullet entity for tests: ordinary when {@code radius} is 0, explosive otherwise. */
     public static @Nullable Entity testBullet(ServerLevel level, float radius) { return TaczLink.testBullet(level, radius); }
 
