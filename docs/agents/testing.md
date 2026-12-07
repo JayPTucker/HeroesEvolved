@@ -139,6 +139,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   leaks with no code change. Check against the untouched code with stand-in tests of the same names before blaming a
   change. To check this way, write stand-ins that only call `succeed()` under the same class, method and batch names into
   a clean `git worktree add --detach <dir> origin/main`, then run `tools/test.py --all --no-rerun` there.
+- **An operation that looks round for players finds the neighbours' too.** A convoy reaches 32 blocks, so the door
+  knock and raid tests' players next door alarmed it, turned its agents and counted as extra players for backup; it
+  could also take a neighbour's villager. Give the operation its own audience in the test (`Convoy.only(players...)`,
+  per instance, never a static) and act on what it really took (`op.prisoner()`), not on the villager you spawned.
 - **Find what leaks, not only which test fails.** Batches overlap in time (many start within the same millisecond), and
   the test world in `build/test-run-world` is kept between runs. On December 7, 2026, five tests failed every full run
   and passed alone. There were four causes, now fixed:

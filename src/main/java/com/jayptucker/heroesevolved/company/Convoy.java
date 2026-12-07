@@ -216,7 +216,7 @@ public final class Convoy extends CompanyOps.Op {
             if (age % 100 == 0) backup();
             hold(prisoner, prisoner.position());
             boolean anyone = false;
-            for (ServerPlayer p : level.players()) if (fightable(p)) anyone = true;
+            for (ServerPlayer p : players()) if (fightable(p)) anyone = true;
             if (anyone) calmFor = 0;
             else if (++calmFor > CALM_TICKS) {
                 // Nobody left to fight: they gather up and move on.
@@ -262,7 +262,7 @@ public final class Convoy extends CompanyOps.Op {
     private void watch(List<CompanyAgentEntity> standing) {
         if (drone != null && drone.isAlive()) {
             if (drone.mode() == CompanyDrone.Mode.TRACK && drone.lost() > CompanyGeometry.LOSE_TICKS) drone.resume();
-            if (!alerted && !spotted) for (ServerPlayer p : level.players()) {
+            if (!alerted && !spotted) for (ServerPlayer p : players()) {
                 if (p.isCreative() || p.isSpectator() || !drone.sees(p)) continue;
                 // Seen coming: no surprising it now (its warning still comes, closer in).
                 spotted = true;
@@ -271,7 +271,7 @@ public final class Convoy extends CompanyOps.Op {
                 break;
             }
         }
-        for (ServerPlayer p : level.players()) {
+        for (ServerPlayer p : players()) {
             if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
             double nearest = p.distanceToSqr(prisoner);
             for (CompanyAgentEntity a : standing) nearest = Math.min(nearest, p.distanceToSqr(a));
@@ -281,6 +281,18 @@ public final class Convoy extends CompanyOps.Op {
                 speak(lead(standing), "Company business. Keep walking.", 24);
             }
         }
+    }
+
+    /**
+     * Only these players count for this convoy (null: everyone in its level). For game tests, whose neighbours' players
+     * would otherwise walk into its reach, alarm it or call its backup.
+     */
+    private @org.jetbrains.annotations.Nullable java.util.Set<ServerPlayer> only;
+
+    void only(ServerPlayer... players) { only = java.util.Set.of(players); }
+
+    private List<? extends ServerPlayer> players() {
+        return only == null ? level.players() : level.players().stream().filter(only::contains).toList();
     }
 
     /** Who speaks for it: its lead agent, or whoever is left. */
@@ -314,7 +326,7 @@ public final class Convoy extends CompanyOps.Op {
      */
     void backup() {
         List<ServerPlayer> fighting = new ArrayList<>();
-        for (ServerPlayer p : level.players()) if (fightable(p)) fighting.add(p);
+        for (ServerPlayer p : players()) if (fightable(p)) fighting.add(p);
         int want = Math.min(MOST_GUARDS, GUARDS + Math.max(0, fighting.size() - 1));
         int added = 0;
         while (guards.size() < want && !fighting.isEmpty()) {
@@ -379,7 +391,7 @@ public final class Convoy extends CompanyOps.Op {
         spoils.add(new ItemStack(Items.EMERALD, 4 + level.random.nextInt(5)));
         CompanyOps.drop(level, at, spoils);
         List<ServerPlayer> present = new ArrayList<>();
-        for (ServerPlayer p : level.players())
+        for (ServerPlayer p : players())
             if (!p.isSpectator() && p.distanceToSqr(at) <= 64 * 64) present.add(p);
         if (hero == null && !present.isEmpty()) hero = present.getFirst();
         int members = Villages.members(level, bell).size();

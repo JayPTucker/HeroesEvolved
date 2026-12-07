@@ -316,6 +316,7 @@ public final class CompanyNoticeGameTests {
         Convoy op = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
         h.assertTrue(op != null, "They take someone");
         ServerPlayer passer = player(h, op.center().add(0, 0, 12), "Ash", null);
+        op.only(p, passer); // neighbouring tests' players would alarm it too
         h.runAfterDelay(10, () -> {
             h.assertTrue(!op.alerted() && op.suppressor().getTarget() == null, "Twelve blocks off: warned, not stopped");
             boolean warned = false;
@@ -548,7 +549,8 @@ public final class CompanyNoticeGameTests {
         ServerPlayer p = player(h, spot(h, 6, -40), "Wren", null);
         Convoy op = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
         h.assertTrue(op != null, "They take someone");
-        h.runAfterDelay(2, () -> v.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK));
+        // Whoever it took: under load that can be a neighbouring test's villager.
+        h.runAfterDelay(2, () -> op.prisoner().remove(Entity.RemovalReason.UNLOADED_TO_CHUNK));
         h.runAfterDelay(4, () -> {
             h.assertTrue(op.over() && op.stage() != Convoy.Stage.TAKEN, "Called off (" + op.stage() + ")");
             h.assertTrue(VillageMemory.of(h.getLevel(), bell).history().stream().noneMatch(e -> e.what().equals("the Company")),
@@ -667,6 +669,7 @@ public final class CompanyNoticeGameTests {
         h.assertTrue(op != null, "They take someone");
         Vec3 c = op.center();
         ServerPlayer a = player(h, c.add(0, 0, 3), "A", null), b = player(h, c.add(2, 0, 4), "B", null), d = player(h, c.add(-2, 0, 4), "D", null);
+        op.only(p, a, b, d); // neighbouring tests' players would count as extra
         h.runAfterDelay(8, () -> {
             h.assertTrue(op.alerted(), "Too close: alarmed");
             h.assertTrue(op.guards().size() == Convoy.GUARDS + 2, "Three players: two more agents (" + op.guards().size() + ")");
