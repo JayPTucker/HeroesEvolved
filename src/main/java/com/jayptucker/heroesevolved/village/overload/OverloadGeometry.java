@@ -36,6 +36,8 @@ public final class OverloadGeometry {
     // The wildfire
     // ------------------------------------------------------------------
 
+    /** Soaked through (a hydrokinetic's soak) or standing in water, its heart builds the fire at this pace. */
+    public static final float SOAKED_PACE = 0.5F;
     /** The front's radius: 5 blocks at first, 28 at the end. */
     public static float front(float progress) { return 5 + 23 * clamp(progress); }
     /** The flames of the front are this deep, half each side of its radius. */

@@ -49,6 +49,11 @@ public final class Overload {
     int shouts;
     /** The weather's own state (embers, the funnel's track). */
     Object weather;
+    /** Part-ticks of countdown owed while something slows it (a soaked wildfire, slowed time); whether it was soaked. */
+    float pace;
+    boolean wasSoaked;
+    /** Who has been told what their power can do here ({@code village/PowerAnswers.teach}). */
+    final Set<UUID> taught = new HashSet<>();
 
     Overload(Villager villager, ServerLevel level, Storm storm, BlockPos bell, int total, int fuse) {
         this.villager = villager; this.level = level; this.storm = storm; this.bell = bell; this.total = total; this.fuse = fuse;

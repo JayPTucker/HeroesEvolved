@@ -160,6 +160,60 @@ public final class OverloadGameTests {
         });
     }
 
+    /**
+     * Water answers a wildfire (Trello #147): a hydrokinetic calms a wildfire twice as fast, and an eye soaked through
+     * (or standing in water) builds at half the pace. Slowed time slows every storm's countdown.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "overload.water")
+    public static void waterCalmsAWildfireTwiceAsFastAndSoakingSlowsIt(GameTestHelper helper) {
+        Villager eye = villager(helper, sky(helper, 0, 0)), soaked = villager(helper, sky(helper, 40, 0));
+        ServerPlayer hydro = player(helper, sky(helper, 1.5, 0), ModAbilities.HYDROKINESIS_ID);
+        Overload o, wet;
+        try {
+            o = Overloads.start(eye, Storm.WILDFIRE, 4000);
+            wet = Overloads.start(soaked, Storm.WILDFIRE, 4000);
+            helper.assertTrue(o != null && wet != null, "They start");
+            helper.assertTrue(Overloads.twice(hydro, Storm.WILDFIRE) && !Overloads.twice(hydro, Storm.BLIZZARD),
+                    "Water calms a wildfire twice as fast, not a blizzard");
+            com.jayptucker.heroesevolved.hydro.HydroService.soak(soaked, 400);
+            helper.assertTrue(Overloads.pace(wet) <= OverloadGeometry.SOAKED_PACE + 1.0E-4F, "Soaked, the fire builds at half the pace: " + Overloads.pace(wet));
+        } catch (RuntimeException | AssertionError e) { cleanup(helper, List.of(), eye, soaked, hydro); throw e; }
+        int start = wet.fuse();
+        helper.runAfterDelay(40, () -> {
+            try {
+                int lost = start - wet.fuse();
+                helper.assertTrue(lost >= 18 && lost <= 22, "Soaked through, the countdown runs at half the pace: " + lost);
+            } catch (RuntimeException | AssertionError e) { cleanup(helper, List.of(), eye, soaked, hydro); throw e; }
+        });
+        helper.runAfterDelay(60, () -> {
+            try {
+                helper.assertTrue(o.calm() > 0.45F && o.calm() < 0.8F, "A hydrokinetic calms a wildfire twice as fast: " + o.calm());
+                helper.succeed();
+            } finally { GiftedMobs.cleanse(eye); GiftedMobs.cleanse(soaked); cleanup(helper, List.of(), eye, soaked, hydro); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "overload.slowed")
+    public static void slowedTimeSlowsAStormsCountdown(GameTestHelper helper) {
+        Villager eye = villager(helper, sky(helper, 0, 0));
+        ServerPlayer traveller = player(helper, sky(helper, 3, 0), ModAbilities.TIME_MANIPULATION_ID);
+        try {
+            Overload o = Overloads.start(eye, Storm.SUPERCELL, 4000);
+            helper.assertTrue(o != null, "It starts");
+            helper.assertTrue(Overloads.pace(o) == 1F, "Outside slowed time the storm builds at its own pace");
+            com.jayptucker.heroesevolved.time.TimeSlowService.start(traveller, 5);
+            int interval = com.jayptucker.heroesevolved.time.TimeSlowService.mobInterval(eye);
+            helper.assertTrue(interval > 1 && Math.abs(Overloads.pace(o) - 1F / interval) < 1.0E-4F,
+                    "Inside it the storm builds on the field's beat: " + Overloads.pace(o) + " at interval " + interval);
+            helper.succeed();
+        } finally {
+            com.jayptucker.heroesevolved.time.TimeSlowService.stop(traveller);
+            com.jayptucker.heroesevolved.time.TimeVeil.forget(traveller);
+            GiftedMobs.cleanse(eye);
+            cleanup(helper, List.of(), eye, traveller);
+        }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "overload.slip")
     public static void aloneTheCalmSlipsBackAndATelepathReachesFromFarOff(GameTestHelper helper) {
         Villager eye = villager(helper, sky(helper, 0, 0));

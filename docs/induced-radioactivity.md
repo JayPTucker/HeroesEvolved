@@ -83,6 +83,9 @@ the face turned to the blast.
   them, and it can never take them below one heart.
 - The shield then stands, faint and flickering, for ten seconds: the fallout can't touch them while they get clear.
 - Below tier 4, or without a shield power, the blast hits as hard as ever.
+- **The shield covers those near them.** Any villager, and any ally, within 6 blocks of a shield-maker who can brace
+  is covered the same way (the same share gets through, never enough to kill), as for a meteor's landing. This is how a
+  shield-maker saves the neighbours who stayed beside a villager's meltdown.
 
 A blast only hurts other players where PvP is on (the server's `pvp` setting); with PvP off it never did.
 The logic is in `radiation/NuclearShields`; the art in `client/effects/setpiece/ShieldArt`.

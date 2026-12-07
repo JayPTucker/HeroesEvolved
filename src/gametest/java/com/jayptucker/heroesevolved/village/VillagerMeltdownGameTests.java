@@ -208,6 +208,73 @@ public final class VillagerMeltdownGameTests {
         });
     }
 
+    /**
+     * Slowed time reaches a meltdown (Trello #147): inside Between Seconds his heat builds only on the field's slowed
+     * beat, so a time traveller buys the village time.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "village.meltdown.slowed")
+    public static void slowedTimeSlowsHisCountdown(GameTestHelper helper) {
+        Villager him = villager(helper, 440, 0);
+        ServerPlayer traveller = holder(helper, him.position().add(3, 0, 0), ModAbilities.TIME_MANIPULATION_ID, 5);
+        VillagerMeltdown.Meltdown m = VillagerMeltdown.start(him, 4000);
+        int interval;
+        try {
+            helper.assertTrue(m != null, "He is woken");
+            com.jayptucker.heroesevolved.time.TimeSlowService.start(traveller, 5);
+            interval = com.jayptucker.heroesevolved.time.TimeSlowService.mobInterval(him);
+            helper.assertTrue(interval > 1, "He stands inside the slowed field: " + interval);
+        } catch (RuntimeException | AssertionError e) { slowedCleanup(traveller, him); throw e; }
+        int start = m.fuse();
+        helper.runAfterDelay(40, () -> {
+            try {
+                int lost = start - m.fuse();
+                int expected = 40 / interval;
+                helper.assertTrue(lost >= expected - 2 && lost <= expected + 2,
+                        "In slowed time his heat builds on the field's beat: lost " + lost + ", expected about " + expected);
+                helper.succeed();
+            } finally { slowedCleanup(traveller, him); }
+        });
+    }
+
+    private static void slowedCleanup(ServerPlayer traveller, Entity... entities) {
+        com.jayptucker.heroesevolved.time.TimeSlowService.stop(traveller);
+        com.jayptucker.heroesevolved.time.TimeVeil.forget(traveller);
+        cleanup(traveller, entities);
+    }
+
+    /**
+     * A shield covers his village (Trello #147): a shield-maker of Power Level 10 or more throws their shield over any
+     * villager within six blocks of them when his blast comes, as they do for a meteor's landing. The villager it covers
+     * lives; one the same distance off on the bare side does not.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "village.meltdown.shield")
+    public static void aShieldCoversHisNeighboursFromTheBlast(GameTestHelper helper) {
+        Villager him = villager(helper, 440, 0), covered = villager(helper, 440, -8), bare = villager(helper, 440, 8);
+        ServerPlayer shield = holder(helper, covered.position().add(-3, 0, 0), ModAbilities.INVISIBILITY_ID, 5);
+        try {
+            VillagerMeltdown.Meltdown m = VillagerMeltdown.start(him, 20);
+            helper.assertTrue(m != null, "He is woken");
+            helper.assertTrue(com.jayptucker.heroesevolved.radiation.NuclearShields.coverer(covered, com.jayptucker.heroesevolved.radiation.NuclearShields.COVER) == shield,
+                    "The shield-maker three blocks off would cover the near villager");
+            helper.assertTrue(com.jayptucker.heroesevolved.radiation.NuclearShields.coverer(bare, com.jayptucker.heroesevolved.radiation.NuclearShields.COVER) == null,
+                    "Nobody covers the villager on the far side");
+        } catch (RuntimeException | AssertionError e) { cleanup(shield, him, covered, bare); NuclearFallout.clear(); throw e; }
+        helper.runAfterDelay(45, () -> {
+            try {
+                helper.assertTrue(!him.isAlive(), "He goes off");
+                helper.assertTrue(covered.isAlive() && com.jayptucker.heroesevolved.radiation.NuclearShields.shielded(covered),
+                        "The covered villager lives behind the shield: alive " + covered.isAlive());
+                helper.assertTrue(!bare.isAlive(), "The bare one the same distance off does not");
+                helper.assertTrue(shield.isAlive(), "The shield-maker braces and lives");
+                helper.succeed();
+            } finally {
+                cleanup(shield, him, covered, bare);
+                NuclearFallout.clear();
+                com.jayptucker.heroesevolved.radiation.NuclearShields.clear();
+            }
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "village.meltdown.hurt")
     public static void hurtingHimOnlyMakesItWorse(GameTestHelper helper) {
         Villager him = villager(helper, 455, 0);

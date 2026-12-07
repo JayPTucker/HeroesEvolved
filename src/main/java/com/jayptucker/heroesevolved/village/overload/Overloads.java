@@ -65,10 +65,12 @@ import java.util.UUID;
  * breaks over their village, unless someone reaches them through it and stays with them until they are calm. What each
  * storm does is its {@link Weather}; the numbers it shares with the drawing are in {@link OverloadGeometry}.
  * <ul>
- *   <li>Anyone within {@link OverloadGeometry#CALM_REACH} calms them; someone with the same power, an Empathic Mimic, or
- *   a telepath (from {@link OverloadGeometry#MIND_REACH}, in sight) twice as fast. Calmed, they guard their village with
- *   the gift, under control now.</li>
- *   <li>Freezing them solid or stopping their time holds the countdown; an Ability Dampener ends it, and the gift.</li>
+ *   <li>Anyone within {@link OverloadGeometry#CALM_REACH} calms them; someone with the same power, an Empathic Mimic, the
+ *   element against it, or a telepath (from {@link OverloadGeometry#MIND_REACH}, in sight) twice as fast ({@link #twice}).
+ *   Calmed, they guard their village with the gift, under control now.</li>
+ *   <li>Freezing them solid or stopping their time holds the countdown, slowed time slows it, and a soaked wildfire
+ *   builds at half the pace ({@link #pace}); an Ability Dampener ends it, and the gift.</li>
+ *   <li>Each player near is told once what their own power can do ({@code village/PowerAnswers}).</li>
  *   <li>Left alone, it breaks ({@link Weather#breaks}), burns itself out, and their gift with it.</li>
  * </ul>
  * Like a meltdown ({@code village/VillagerMeltdown}), it calls for help on the emergency band, holds its village loaded,
@@ -236,7 +238,16 @@ public final class Overloads {
                 if (o.stage == Overload.Stage.GROWING) {
                     boolean held = CryoService.isFrozen(v) || TimeStopService.isStopped(v)
                             || o.heldAt >= now - 1 || weather.held(o);
-                    if (!held) o.fuse--;
+                    if (!held) {
+                        o.pace += pace(o);
+                        while (o.pace >= 1) { o.fuse--; o.pace -= 1; }
+                    }
+                    boolean soaked = o.storm == Storm.WILDFIRE && (v.isInWater() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(v));
+                    if (soaked && !o.wasSoaked)
+                        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(o), v.position(), Vec3.atCenterOf(o.bell)))
+                            p.displayClientMessage(Component.literal("Soaked through, their fire builds at half the pace.")
+                                    .withStyle(ChatFormatting.AQUA), true);
+                    o.wasSoaked = soaked;
                     if (o.fuse <= 0) {
                         o.fuse = 0;
                         stage(o, Overload.Stage.BREAKING);
@@ -289,9 +300,7 @@ public final class Overloads {
             boolean telepath = holds(p, ModAbilities.TELEPATHY_ID);
             boolean near = d <= OverloadGeometry.CALM_REACH;
             if (!near && !(telepath && d <= OverloadGeometry.MIND_REACH && p.hasLineOfSight(v))) continue;
-            float rate = 1;
-            if (telepath || holds(p, o.storm.power) || holds(p, ModAbilities.MIMICRY_ID)
-                    || o.storm == Storm.BLIZZARD && holds(p, ModAbilities.PYROKINESIS_ID)) rate = 2;
+            float rate = twice(p, o.storm) ? 2 : 1;
             o.helpers.add(p);
             rates.add(rate);
         }
@@ -302,6 +311,28 @@ public final class Overloads {
         if (total > 0 && o.level.getGameTime() % 10 == 0)
             for (ServerPlayer p : o.helpers)
                 p.displayClientMessage(Component.literal("Calming them  " + Math.round(o.calm * 100) + "%").withStyle(ChatFormatting.YELLOW), true);
+    }
+
+    /**
+     * Whether {@code p} calms a {@code storm} twice as fast: a telepath, someone with the storm's own power, an Empathic
+     * Mimic, or the element against it (fire against a blizzard; water against a wildfire, December 2026). The one
+     * question, which the lesson ({@code village/PowerAnswers}) is tested against.
+     */
+    public static boolean twice(ServerPlayer p, Storm storm) {
+        return holds(p, ModAbilities.TELEPATHY_ID) || holds(p, storm.power) || holds(p, ModAbilities.MIMICRY_ID)
+                || storm == Storm.BLIZZARD && holds(p, ModAbilities.PYROKINESIS_ID)
+                || storm == Storm.WILDFIRE && holds(p, ModAbilities.HYDROKINESIS_ID);
+    }
+
+    /**
+     * How much of a tick the countdown runs while nothing holds it: a wildfire whose heart is soaked through (a
+     * hydrokinetic's soak) or standing in water builds at {@link OverloadGeometry#SOAKED_PACE}, as a meltdown does, and
+     * slowed time slows any storm as it slows the villager at its centre.
+     */
+    static float pace(Overload o) {
+        Villager v = o.villager;
+        boolean soaked = o.storm == Storm.WILDFIRE && (v.isInWater() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(v));
+        return (soaked ? OverloadGeometry.SOAKED_PACE : 1) * com.jayptucker.heroesevolved.village.VillagerMeltdown.slowed(v);
     }
 
     /** Its village in its reach glows and runs (or shelters), and someone near a player shouts. */
@@ -357,6 +388,10 @@ public final class Overloads {
         Set<ServerPlayer> near = new HashSet<>(watchers(o));
         for (ServerPlayer p : List.copyOf(o.bar.getPlayers())) if (!near.contains(p)) o.bar.removePlayer(p);
         for (ServerPlayer p : near) o.bar.addPlayer(p);
+        // What their own power can do here, once, to those with a radio or in sight of it (not once it is dying away).
+        if (o.stage != Overload.Stage.DYING)
+            for (ServerPlayer p : EmergencyBand.sawOrHeard(List.copyOf(near), o.villager.position(), Vec3.atCenterOf(o.bell)))
+                com.jayptucker.heroesevolved.village.PowerAnswers.teach(p, o.storm.trouble, o.taught);
     }
 
     private static Component words(Overload o) {

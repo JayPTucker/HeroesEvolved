@@ -938,3 +938,38 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
   camps and teams waiting, through `CompanyOps.callOffAll`), travellers (one button per kind, cancel =
   `Travellers.clearAll`), foretold (Paint a meteor/fugitive/trouble, Due now; cancel = `Foretold.clear`). Commands:
   `/heroesevolved company salvage|camp [hurry]`, `/heroesevolved travel fugitive`, `/heroesevolved foretell ...`.
+
+## Reusable patterns from keeping village troubles up to date with every power (Trello #147, December 2026)
+
+- **What each power does for a trouble lives in one table: `village/PowerAnswers`.** `row(path, trouble)` has a case
+  for every power's path; a power with nothing of its own returns `null` (it is told so, then what anyone can do), and
+  the `default` returns `UNDECIDED`. `PowerAnswersGameTests.everyPowerHasDecidedWhatItDoesForAVillageInTrouble` fails
+  for any registered, non-retired power still undecided, so **a new power must add its case** (a line or `null`) for
+  meltdowns, the three storms and renegades. Before this, nine powers added since the events were written (Matter
+  Assembly, Telekinesis, Vibe, the new Electro nodes...) had no say in any of them.
+- **A lesson must not promise what the server doesn't do.** The table test ties the words to the code: a line says
+  "twice as fast" exactly when `Overloads.twice(player, storm)` is true, and the meltdown shield sentence is appended
+  exactly when `NuclearShields.makesShields(power)`. Change the rule there and the words follow (or the test fails).
+- **Teach once per event, to whoever sees or hears it.** `PowerAnswers.teach(player, trouble, taught)` sends the
+  power's line (aqua) then what anyone can do (gray) and records the UUID in the event's own `taught` set
+  (`Meltdown.taught`, `Overload.taught`, `Terror.taught`). Each event calls it from its bar update for
+  `EmergencyBand.sawOrHeard(...)`, so a radio listener far off learns it too and nobody is told twice.
+- **"Calms twice as fast" is one question: `Overloads.twice`** (telepath, the storm's own power, a Mimic, Pyrokinesis
+  against a blizzard, Hydrokinesis against a wildfire). `calm()` reads it; never write a second list.
+- **A countdown that can run at a fraction of the pace keeps an accumulator,** not a rounded step: `Overload.pace`
+  adds `Overloads.pace(o)` each tick (soaked wildfire 0.5, slowed time `1 / interval`) and takes one off the fuse per
+  whole point, as `Meltdown.pace` already did. Slowed time is asked once, through `VillagerMeltdown.slowed(entity)`
+  (`1 / TimeSlowService.mobInterval`), by both countdowns: a countdown that runs on the server tick is not slowed by
+  the entity-tick skipping Between Seconds does, so it must ask.
+- **A blast covers the village through `NuclearShields.cover(target, center, damage, COVER)`,** the same call meteors
+  use; `brace` alone only saved the shield-maker. `NuclearFallout`'s wave uses `cover` for every nuclear blast, so a
+  meltdown, a Critical Mass and the awakening all let a shield-maker cover villagers and allies within 6 blocks.
+- **New holds join `Mercy.held`,** the renegade's one question for "can it act on its mark or be reached": a
+  telekinetic's Grip (`TelekinesisService.isHeld`), an Earth Gauntlet pin (`Stones.pinned`), a shapeshifter's grab
+  (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), a Winchline reel (`ElectroMachines.reeling`). When a
+  power gains a hold on creatures, add its branch there. In tests a Winchline reel needs the `WINCHLINE` node in the
+  player's `SKILL_TREES` and an `EmbeddedChannel` on the fake player's connection (its pose goes out as a packet).
+- **Tests:** `PowerAnswersGameTests` (the table, the lesson, the holds), `VillagerMeltdownGameTests`
+  (`slowedTimeSlowsHisCountdown`, `aShieldCoversHisNeighboursFromTheBlast`), `OverloadGameTests`
+  (`waterCalmsAWildfireTwiceAsFastAndSoakingSlowsIt`, `slowedTimeSlowsAStormsCountdown`). The meltdown tests borrow
+  `radiation/MeltdownFieldGameTests.suit`, so a focused run with the structure script must include that file.

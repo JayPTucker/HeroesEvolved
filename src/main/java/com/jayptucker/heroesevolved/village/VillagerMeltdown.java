@@ -76,7 +76,10 @@ import java.util.UUID;
  *   <li>a speedster runs a containment run round him (the Cyclone key), and holds the blast in;</li>
  *   <li>a radioactive player crouches beside him and draws the heat into themselves;</li>
  *   <li>a cryokinetic holds Ice Blast on him: it holds the countdown, and twelve seconds of it cool him ({@link com.jayptucker.heroesevolved.cryo.CryoBlastService});</li>
- *   <li>freezing him solid (Cryokinesis) or stopping his time (Space-Time) pauses the countdown while it lasts;</li>
+ *   <li>freezing him solid (Cryokinesis) or stopping his time (Space-Time) pauses the countdown while it lasts, and slowed
+ *       time ({@link #slowed}) slows it;</li>
+ *   <li>water or a hydrokinetic's soaking, and a telepath easing his mind, each halve the pace;</li>
+ *   <li>a shield-maker from Power Level 10 holds his blast off the villagers near them ({@code NuclearShields.cover});</li>
  *   <li>carrying him well clear of the village means the blast hits no one there;</li>
  *   <li>a dampener (a Nullifier round, an Ability Dampener's field, a Suppressor's quiet) switches his gift off, and the
  *       heat goes out of him at once, as a dampener ends an overload.</li>
@@ -142,9 +145,11 @@ public final class VillagerMeltdown {
         int shouts;
         int drawn;
         boolean clearAnnounced;
-        /** Part-ticks of countdown owed while something slows it (water, a telepath). */
+        /** Part-ticks of countdown owed while something slows it (water, a telepath, slowed time). */
         float pace;
         boolean wasCooled;
+        /** Who has been told what their power can do here ({@link PowerAnswers#teach}). */
+        final Set<UUID> taught = new HashSet<>();
         Meltdown(Villager villager, ServerLevel level, BlockPos bell, Vec3 safe, int total, int fuse) {
             this.villager = villager; this.level = level; this.bell = bell; this.safe = safe; this.total = total; this.fuse = fuse;
             bar = new ServerBossEvent(Component.literal("Meltdown"), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -392,7 +397,7 @@ public final class VillagerMeltdown {
         boolean cooled = cooled(v);
         ServerPlayer mind = mind(m);
         if (!frozen && !held && !drawing) {
-            m.pace += (cooled ? COOLED_PACE : 1) * (mind != null ? CALMED_PACE : 1);
+            m.pace += (cooled ? COOLED_PACE : 1) * (mind != null ? CALMED_PACE : 1) * slowed(v);
             while (m.pace >= 1) { m.fuse--; m.pace -= 1; }
         }
         if (cooled && !m.wasCooled)
@@ -452,6 +457,14 @@ public final class VillagerMeltdown {
         return v.isInWater() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(v);
     }
 
+    /**
+     * The share of a tick that passes for {@code e}: 1, or less inside slowed time (Space-Time's Between Seconds), which
+     * runs a countdown as slowly as it runs the creature (December 2026). Stopped time is a hold, asked separately.
+     */
+    public static float slowed(Entity e) {
+        return 1F / Math.max(1, com.jayptucker.heroesevolved.time.TimeSlowService.mobInterval(e));
+    }
+
     /** The nearest telepath easing his mind: within {@code OverloadGeometry.MIND_REACH} and able to see him. */
     static ServerPlayer mind(Meltdown m) {
         double reach = com.jayptucker.heroesevolved.village.overload.OverloadGeometry.MIND_REACH;
@@ -492,9 +505,9 @@ public final class VillagerMeltdown {
         return null;
     }
 
+    /** The one question for "has this power" ({@code FightingStyles.hasPower}, through {@code Overloads.holds}). */
     private static boolean radioactive(ServerPlayer p) {
-        return PlayerAbilityService.getData(p).assignedPower()
-                .filter(e -> e.getKey().equals(ModAbilities.RADIATION_ID) && e.getValue().isUnlocked()).isPresent();
+        return com.jayptucker.heroesevolved.village.overload.Overloads.holds(p, ModAbilities.RADIATION_ID);
     }
 
     /** Who of his village is at the safe point now. Those who get there stay huddled there until it is over. */
@@ -572,6 +585,9 @@ public final class VillagerMeltdown {
         Set<ServerPlayer> near = new HashSet<>(watchers(m));
         for (ServerPlayer p : List.copyOf(m.bar.getPlayers())) if (!near.contains(p)) m.bar.removePlayer(p);
         for (ServerPlayer p : near) m.bar.addPlayer(p);
+        // What their own power can do here, once, to those with a radio or in sight of it.
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(List.copyOf(near), m.villager.position(), Vec3.atCenterOf(m.bell)))
+            PowerAnswers.teach(p, EmergencyBand.Trouble.MELTDOWN, m.taught);
     }
 
     private static Component words(Meltdown m) {

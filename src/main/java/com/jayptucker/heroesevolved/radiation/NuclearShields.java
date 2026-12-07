@@ -41,9 +41,18 @@ public final class NuclearShields {
             ModAbilities.CRYOKINESIS_ID, Kind.ICE,
             ModAbilities.SONIC_RESONANCE_ID, Kind.SOUND);
 
+    /**
+     * How near a shield-maker a villager or a friend of theirs must be for their shield to cover them from a nuclear blast
+     * (a meltdown's, a Critical Mass), as {@code MeteorGeometry.COVER} is for a meteor's landing.
+     */
+    public static final double COVER = 6;
+
     private static final Map<UUID, Long> SHIELDED = new HashMap<>();
 
     private NuclearShields() {}
+
+    /** Whether {@code power} raises a shield that can hold a nuclear blast (at Power Level 10 and up). */
+    public static boolean makesShields(ResourceLocation power) { return power != null && SHIELDS.containsKey(power); }
 
     /** The shield this player's power raises, or null if it raises none. */
     public static Kind kind(ServerPlayer player) {

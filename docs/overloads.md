@@ -59,10 +59,24 @@ Anyone can do it: **get to them and stay with them.**
 | An Empathic Mimic | Calms them twice as fast: they take some of it on. |
 | A telepath | Calms them from up to 16 blocks away, if they can see them, twice as fast. |
 | Freezing them solid (Cryokinesis), or stopping their time (Space-Time) | Holds the storm where it is: the time left stops running while it lasts. |
+| Slowing time round them (Space-Time's Between Seconds) | The time left runs on the field's slowed beat, a third of the pace or less, while the field lasts. |
 | An Ability Dampener (a strike, or its field) | Ends the storm at once, but switches their gift off for good. |
 
 While someone calms them, a thread of warm light runs from each helper to them, rings of it settle round them, and the
 storm visibly weakens. It can still be done in the break's three seconds of warning.
+
+**Who calms twice as fast**, all in one place:
+
+| Storm | Twice as fast |
+| --- | --- |
+| Any | A telepath, an Empathic Mimic, and someone with the storm's own power |
+| Wildfire | Pyrokinesis (its own) and Hydrokinesis (water against fire) |
+| Supercell | Flight (its own) |
+| Blizzard | Cryokinesis (its own) and Pyrokinesis (fire against ice) |
+
+**Each player is told what their own power can do.** The first time someone sees the storm or hears its call, chat
+tells them once what their power can do for it, then what anyone can do (stay within 4 blocks of them). A power with
+nothing of its own for that storm is told so.
 
 **Calmed:** the storm dies away over a few seconds. They keep their gift, under control now, and guard their village
 with it (a guardian, as in [Gifted mobs](gifted-mobs.md)). The village thanks whoever calmed them most, and everyone near
@@ -91,9 +105,10 @@ the village made it.
 | Answer | What it does |
 | --- | --- |
 | Pyrokinesis | The fire doesn't burn you, and you calm them twice as fast. |
+| Hydrokinesis | You calm them twice as fast, and soaking them (or getting them into water) slows their fire: while they are wet the time left runs at **half speed** ("Soaked through, their fire builds at half the pace."). |
 | Fire Resistance (a potion) | Lets anyone walk through the front. |
 | Cryokinesis's Ice Blast held on them | Holds the time left for as long as the stream stays on them, as for a meltdown. |
-| Water | Standing in water puts you out, as with any fire. |
+| Water | Standing in water puts you out, as with any fire. Standing *them* in water slows their fire to half speed, as Hydrokinesis's soak does. |
 
 ## The supercell (Flight)
 

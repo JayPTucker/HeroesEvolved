@@ -110,6 +110,8 @@ public final class Renegades {
         boolean closed;
         /** Villagers saved from its mark. */
         int saves;
+        /** Who has been told what their power can do here ({@code village/PowerAnswers.teach}). */
+        final Set<UUID> taught = new HashSet<>();
         Terror(Mob renegade, ServerLevel level, BlockPos bell, long startedAt, long nextKill) {
             this.renegade = renegade; this.level = level; this.bell = bell; this.startedAt = startedAt; this.nextKill = nextKill;
         }
@@ -443,6 +445,9 @@ public final class Renegades {
         if (now >= t.nextKill && t.prey == null) mark(t, nearest(t), now);
         if (t.prey != null && !(r.getTarget() instanceof net.minecraft.world.entity.player.Player)) r.setTarget(t.prey);
         if (t.call != null) t.call.say(words(t));
+        // What their own power can do here, once, to those with a radio or in sight of it.
+        for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(t), r.position(), Vec3.atCenterOf(t.bell)))
+            com.jayptucker.heroesevolved.village.PowerAnswers.teach(p, EmergencyBand.Trouble.RENEGADE, t.taught);
         save(t);
     }
 

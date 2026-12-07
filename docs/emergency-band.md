@@ -194,11 +194,18 @@ again, and players are warned.
 | A radioactive player crouching within 3 blocks | Draws his heat into themselves. Eight seconds of it and he is cool, but they take on 48 Core, enough to run them Hot. They are immune to his heat, and his waves don't throw them. |
 | Holding Ice Blast on him (Cryokinesis) | Holds the countdown while the stream stays on him, and never hurts him. Twelve seconds of unbroken contact and he is cool, as for a radioactive player; looking away starts the twelve seconds again. Near the end his near-field reaches as far as Ice Blast, so a cryokinetic needs a suit. |
 | Freezing him solid (Cryokinesis) or stopping his time (Space-Time) | Pauses the countdown for as long as it lasts. |
+| Slowing time round him (Space-Time's Between Seconds) | His countdown runs on the field's slowed beat, as everything else in it does (a third of the pace or less), for as long as the field lasts. |
 | Water on him: standing him in water, or soaking him (Hydrokinesis) | Cools him: his countdown runs at **half speed** while he is wet, and steam boils off him in white puffs ("The water is cooling him."). Anyone can do it with a bucket and a hole. |
 | A telepath within 16 blocks who can see him (Telepathy) | Eases his mind: his countdown runs at **half speed**, with violet rings breathing round his head, and the telepath is told how long is left. With water as well, a quarter speed. |
 | Shelter (Invisibility's force field) or a carrier who can take it (Regeneration) | Gets him or his neighbours out without a suit. |
+| A shield (Invisibility, Telekinesis, Matter Assembly, Cryokinesis or Sonic Resonance, from Power Level 10) | Doesn't stop him, but when he goes off your shield holds the blast off you **and off every villager within 6 blocks of you**: half of it gets through (a quarter from Power Level 15), never enough to kill, and the fallout can't reach them for ten seconds. Stand among the ones you couldn't get out. |
 | Carrying him well away from the village | He still goes off, but where he is, not among his neighbours. Whoever carries him needs a suit, or Regeneration. |
 | Dampening him (a Nullifier round, an Ability Dampener's field, or a Company Suppressor's quiet) | Switches his gift off, and the heat goes out of him at once. Whoever fired the round gets the credit. The round is no blow: it takes nothing off the countdown. |
+
+**Each player is told what their own power can do.** The first time someone sees the meltdown or hears its call on
+the radio, chat tells them once what their power can do for him (in aqua: "Hydrokinesis: soak him or stand him in
+water...") and then what anyone can do (in gray: carry his neighbours to the green light, or water). A power with
+nothing of its own for a meltdown is told so, and what anyone can do. Overloads and renegades teach the same way.
 
 **Hurting him makes it worse.** Blows don't hurt him: each takes ten seconds off the countdown, at most once a second. Cold from a cryokinetic is not a blow and takes nothing off.
 If he dies anyway (by `/kill`, for instance), he goes off at once.

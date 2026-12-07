@@ -137,8 +137,9 @@ public final class NuclearFallout {
             if (distance > front || !blast.struck.add(target.getUUID())) continue;
             float damage = (float) ((blast.radius == AWAKENING_RADIUS ? 32 : 20)
                     + (blast.radius == AWAKENING_RADIUS ? 88 : 60) * (1 - distance / blast.radius));
-            // A high enough shield-maker's shield goes up and holds: far less gets through, and never enough to kill.
-            float dealt = NuclearShields.brace(target, blast.center, damage);
+            // A high enough shield-maker's shield goes up and holds: far less gets through, and never enough to kill. It
+            // covers the villagers and friends near them too (December 2026, Trello #147: a meltdown's village, as a meteor's).
+            float dealt = NuclearShields.cover(target, blast.center, damage, NuclearShields.COVER);
             boolean held = dealt < damage;
             RadiationDeaths.mark(target);
             if (dealt > 0) target.hurt(blast.level.damageSources().explosion(blast.owner, blast.owner), dealt);

@@ -102,7 +102,12 @@ public final class Mercy {
         mob.setTarget(null);
     }
 
-    /** Held still: switched off, frozen, stopped in time, shut in a bubble or the ground, carried, or reeling. */
+    /**
+     * Held still: switched off, frozen, stopped in time, shut in a bubble or the ground, carried, reeling, or in any power's
+     * hold (December 2026, Trello #147: a telekinetic's Grip, a Geokinesis Earth Gauntlet pinning it to a wall, a
+     * shapeshifter's grab, a taser's stun, Electrokinesis's Winchline reeling it in). The one question for the Mark and the
+     * reach; a new hold on creatures adds its branch here.
+     */
     public static boolean held(Mob r) {
         GiftedMob g = GiftedMobs.of(r);
         return com.jayptucker.heroesevolved.dampener.Dampening.dampened(r)
@@ -110,7 +115,12 @@ public final class Mercy {
                 || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(r)
                 || com.jayptucker.heroesevolved.invisibility.ForceFieldService.contained(r)
                 || com.jayptucker.heroesevolved.phasing.DensityService.embedded(r)
+                || com.jayptucker.heroesevolved.phasing.Stones.pinned(r)
                 || com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(r)
+                || com.jayptucker.heroesevolved.telekinesis.TelekinesisService.isHeld(r)
+                || com.jayptucker.heroesevolved.shapeshift.ShapeshiftInstinct.held(r)
+                || com.jayptucker.heroesevolved.weapons.Stun.held(r)
+                || com.jayptucker.heroesevolved.electro.ElectroMachines.reeling(r)
                 || g != null && g.staggered();
     }
 

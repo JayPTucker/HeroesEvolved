@@ -65,7 +65,7 @@ produce a guardian leave the village at peace.
   | They are more than 32 blocks from the renegade (lead them off, or carry them) | anyone; Flight's carry, Superspeed |
   | You are carrying them | Flight, Telekinesis, anyone who can lift |
   | They are inside a force field | Invisibility |
-  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, or its power switched off | Cryokinesis, Space-Time, Geokinesis, Telekinesis, an Ability Dampener, a heavy hit during its windup |
+  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, a taser's stun, a Winchline reeling it in) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, a stun gun, an Ability Dampener, a heavy hit during its windup |
 
   Picked up or sheltered, they are saved at once. A ring left closed for thirty seconds without its blow landing opens
   again and it marks someone else.
@@ -77,6 +77,9 @@ produce a guardian leave the village at peace.
   help (the nearest counts in full, the rest half). When it fills, the crown of thorns shatters, gold climbs the body and
   in a flash they are a villager again, their gift good, guarding the village they besieged. The siege is over, the
   village is saved, and whoever reached them is thanked as for killing it. While they change back nothing can hurt them.
+- **Each player is told what their own power can do.** The first time someone sees a renegade's siege or hears its
+  call, chat tells them once what their power can do against it (to hold it, shelter its mark or reach the person
+  inside), then what anyone can do.
 - **Only players can really hurt it.** A golem, a wolf pack, a lava pit or a fall chips at most 3 health a blow, so the
   village's own golem can't end it before help comes. A player's blows, shots and pets land in full.
 - **It stays near home.** With no one to fight it walks back to the bell, and out of a fight it heals. It never heals while it reels, or while someone is reaching the person inside.
