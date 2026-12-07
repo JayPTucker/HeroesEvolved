@@ -132,9 +132,12 @@ Someone the Company takes (a convoy's prisoner, a refugee or a fugitive caught, 
 in a **holding camp** out in the wild, 96 to 160 blocks from where they were taken, on fairly level dry ground, about ten
 seconds after. Up to two camps stand at once.
 
-- **The camp:** a dark oak fence 15 blocks square with a 3-wide opening on the south, a floodlight on each corner, a grey
-  canopy, and a cell of iron bars in the middle with a gate on its south side. Every block is put back as it was when
-  it packs up, even across a restart.
+- **The camp:** a Company field site 27 blocks square behind a fence of iron bars on dark posts, with a 5-wide gate on
+  the south between two warning signs and a floodlight mast on each corner. Inside, on gravel roads: three barred pens
+  under a dark roof (the prisoner is in the middle one, its gate on the south side), two white canvas tents (the guards'
+  and processing), the field office (a grey prefab with a radio mast and a generator), two drone pads, a watchtower by
+  the gate and two black vans. The ground is levelled under it and eased into the land round it. Every block is put
+  back as it was when it packs up, even across a restart, and none of it drops anything if you break it.
 - **Its people:** two guards walking the corners, a Suppressor beside the cell (no power answers within 9 blocks of him,
   the prisoner's included), and two drones: circling by day, sweeping with their searchlights at night.
 - **Finding it:** whoever saw them taken, and anyone with a radio, hears where it is (a whisper on the band: "They didn't
@@ -142,7 +145,7 @@ seconds after. Up to two camps stand at once.
   sweep the sky above it.
 - **Unseen:** a guard sees only what is in front of him (70 degrees either side of where he looks), 20 blocks by day or
   under the floodlights, 10 out in the dark, and half as far if you crouch; walls hide you. A drone sees what its light
-  finds. Seen inside (within 10 blocks of the cell), the camp is **alarmed**: every agent comes for you, and the Company
+  finds. Seen inside (within 16 blocks of the middle), the camp is **alarmed**: every agent comes for you, and the Company
   remembers who broke in (+10 attention).
 - **Getting them out:** open the cell's gate (or break a bar) and they follow you. Get them 6 blocks past the fence and
   they are free: they walk home to their village as its guardian, and the village thanks you as for any trouble it was

@@ -290,6 +290,36 @@ public final class Blueprint {
         level.addFreshEntity(new net.minecraft.world.entity.decoration.Painting(level, pos, rotation.rotate(direction), variant.get()));
     }
 
+    /**
+     * One cell a blueprint draws: where it lands relative to the anchor (unrotated), its layer, its block (air for
+     * {@code .}) and its marker, or null.
+     */
+    public record Cell(BlockPos offset, int layer, BlockState state, String marker) {}
+
+    /**
+     * Every cell that isn't keep ({@code _}), bottom layer first and north to south in each, for code that places a
+     * blueprint its own way (a camp that must go away again puts each through {@code TemporaryBlocks}).
+     */
+    public List<Cell> cells() {
+        List<Cell> out = new ArrayList<>();
+        for (int y = 0; y < layers.size(); y++)
+            for (int z = 0; z < layers.get(y).size(); z++) {
+                String row = layers.get(y).get(z);
+                for (int x = 0; x < row.length(); x++) {
+                    char key = row.charAt(x);
+                    if (key == '_') continue;
+                    BlockState state = key == '.' ? Blocks.AIR.defaultBlockState() : palette.get(key);
+                    if (state != null) out.add(new Cell(offset(x, y, z, Rotation.NONE), y, state, markers.get(key)));
+                }
+            }
+        return out;
+    }
+
+    /** Writes a {@code @sign:<id>} marker's text on a sign placed some other way than {@link #place}. */
+    public void sign(ServerLevel level, BlockPos pos, String marker) {
+        if (marker != null) writeSign(level, pos, marker);
+    }
+
     /** Every grid cell whose block matches {@code test}, relative to the anchor, unrotated, in reading order. */
     public List<BlockPos> cellsMatching(java.util.function.Predicate<BlockState> test) {
         List<BlockPos> found = new ArrayList<>();

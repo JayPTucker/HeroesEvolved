@@ -116,7 +116,8 @@ final class CompanyArt {
     }
 
     /**
-     * A Company camp's floodlights at night ({@code company/Camp}): a beam from each of its four corner lamps, sweeping
+     * A Company camp's floodlights at night ({@code company/Camp}): a beam from each of its four corner masts' lamps
+     * ({@code CampLayout.lamps}, where the blueprint puts them), sweeping
      * the sky slowly, neighbours the opposite ways round, seen from a long way off. Each piece fades in and out over its
      * first and last second; the camp sends the next a second before this one ends, so the two cross-fade.
      */
@@ -129,9 +130,9 @@ final class CompanyArt {
         if (fade <= 0) return;
         float time = c.level.getGameTime() + c.partial();
         Vec3 o = a.origin();
-        double r = com.jayptucker.heroesevolved.company.Camp.R;
-        for (int i = 0; i < 4; i++) {
-            Vec3 lamp = o.add(i == 0 || i == 3 ? -r : r, 3.5, i < 2 ? -r : r);
+        Vec3[] lamps = com.jayptucker.heroesevolved.company.CampLayout.lamps();
+        for (int i = 0; i < lamps.length; i++) {
+            Vec3 lamp = o.add(lamps[i]);
             float sweep = time * .012F * (i % 2 == 0 ? 1 : -1) + i * Mth.HALF_PI;
             float tilt = .32F + .12F * Mth.sin(time * .007F + i);
             Vec3 end = lamp.add(Mth.cos(sweep) * Mth.sin(tilt) * 90, Mth.cos(tilt) * 90, Mth.sin(sweep) * Mth.sin(tilt) * 90);

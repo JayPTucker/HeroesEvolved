@@ -915,9 +915,34 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
   `stops(agent, p)` decides who it fights (a salvage team: anyone within `GUARDING` of the crater while they dig; a
   camp: whoever fought it, or was seen inside). `hurtBy(p, agent)` and `holds(entity)` are the hooks for "someone hit one
   of mine" and "this villager is my prisoner" (`CompanyOps.joined` turns away a `Camp.PRISONER` loaded without its camp).
-- **Scenery that must go away is `TemporaryBlocks`.** The camp's fence, lights, canopy and cell are placed with
-  `TemporaryBlocks.place(level, pos, state, duration, null)`; each remembers what was there, comes back at expiry, at
+- **Scenery that must go away is `TemporaryBlocks`.** Each block remembers what was there and comes back at expiry, at
   `restore`, across a restart (chunk attachment) and at server stop. Never `setBlock` scenery an event must take down.
+  A whole site goes through `TemporaryBlocks.scenery(level, pos, state, duration[, quiet])`, which builds over any
+  ground (not logs, leaves, unbreakable blocks or fluids but water); `MAXIMUM_PLACED` is 12,000 so a camp fits.
+- **A site is a blueprint with markers, placed as scenery (the camp, December 2026).** `company_camp.blueprint` is
+  drafted by `tools/draft-company-camp.py` (change the script, never the file). `Camp.build` reads every spot the
+  operation needs from markers (`@guard`, `@patrol`, `@drone`, `@prisoner`, `@suppressor`, `@cell:gate`, `@cell:bar`,
+  `@lamp`, `@sign:*`) through `Blueprint.cells()`, and `CampLayout` holds the numbers the server and `CompanyArt`'s
+  floodlight beams both read; `theCampsPlanMarksEverySpotItReads` fails when a marker and `CampLayout` disagree. Place
+  solid cells first, then what hangs or stands on them (lanterns, signs, carpets, ladders, buttons), and restore in
+  reverse order (`Camp.unbuild`), or a lantern pops off before its post comes back.
+- **Level the pad, ease its edge, keep each column's soil.** `Camp.level` brings every column inside the fence to the
+  camp's floor and eases the next `CampLayout.FEATHER` blocks out to the land (a rounded lerp), filling with the
+  column's own soil under its own surface, or cutting from the top and putting the surface back; it skips water, logs,
+  leaves and block entities, and `Camp.suitable` refuses ground rougher than `ROUGH`. Blueprint columns past the fence
+  ride the eased ground, so the ruts outside the gate sit on the slope.
+- **Clear plants quietly before building over them.** Flowers are `BushBlock`s, not `canBeReplaced`, so a flower left
+  on a column that was cut popped as an item and was never recorded; and taking one half of tall grass away with
+  neighbour updates turned the other half to air unrecorded. `Camp.clearPlant` clears both halves through
+  `TemporaryBlocks.scenery(..., quiet)`, which sets `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE` (`UPDATE_CLIENTS` alone still
+  reshapes neighbours). For the same reason `TemporaryBlocks.melt` puts half of a pair (a door, tall grass) back
+  without reshaping the other half: the field office's door, restored upper half first, collapsed its lower half and
+  the grass under it was never put back. The camp's blocks drop nothing when broken (`Camp.drops`, a
+  `BlockDropsEvent`), so a camp is never a farm for iron bars and sea lanterns.
+- **Photograph a site on rolling ground with trees.** `tools/camp-preview.init.gradle` (`uitest/CampPreview`, flag
+  `heroes.preview.camp`) raises hills, grass, flowers and trees far from spawn, pitches a camp with its guards,
+  Suppressor, drones and prisoner, shoots it by day and night from the air, the road, the yard and the side, then
+  strikes it and counts every block that differs from before (it must be 0).
 - **A world event that happens far from its cause skips game tests.** A camp 96 to 160 blocks off, or a recovery team
   for a test's meteor, lands in another test's arena. `Camp.taken` and `Salvage.landed` return on a `GameTestServer`
   (as `Growth` does); tests call `Camp.pitch` and `Salvage.start` directly, where they choose the spot.
@@ -936,7 +961,8 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
   cones, drawn in the solid pass too, were opaque cream posts. Return unless `c.glow()` (as the drone's
   searchlight does), and fade a beam to nothing at its far end with its end circle square to it (`CompanyArt.beam`).
 - **Search for footing from the floor under a roof.** `CompanyOps.ground` looks from two blocks up, so under the
-  camp's canopy it found the roof and a guard stood on it; `Camp` asks from `y - 2` for the guards and their corners.
+  first camp's canopy it found the roof and a guard stood on it; `Camp` asks from `y - 2` for its guards, the
+  Suppressor and the patrol corners (the pens and tents have roofs too).
 - **A painting is a locked map.** `Painting.make` creates map data with `MapItem.create`, locks it (`data.locked()`, so
   `MapItem.inventoryTick` never redraws it), writes 128 by 128 colours raycast from the real terrain (`Land` reads
   loaded heightmaps and `MapColor`s, and a coarse generator height where nothing is loaded), and tags the stack with

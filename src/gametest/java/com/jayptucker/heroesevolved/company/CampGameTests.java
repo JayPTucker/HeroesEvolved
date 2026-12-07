@@ -32,7 +32,8 @@ import java.util.UUID;
 /**
  * Where the taken are held: a camp is pitched with someone in its cell and packs up leaving the ground as it was; seen
  * inside, it raises the alarm; got out unseen, they go home free and nobody files a thing. Each camp stands on an open
- * platform high over its test (the arena is too small and has a ceiling).
+ * platform high over its test (the arena is too small and has a ceiling); the first one's is uneven and overgrown, so the
+ * camp levels it and must put every block of it back.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -45,23 +46,51 @@ public final class CampGameTests {
         return new BlockPos(mid.getX(), HIGH + 1, mid.getZ());
     }
 
-    /** Grass {@code Camp.FREE + 3} each way round the middle, one below {@code ground}. */
+    /** Grass on two of dirt {@code Camp.FREE + 3} each way round the middle, its top one below {@code ground}. */
     private static void platform(GameTestHelper h, BlockPos ground, boolean on) {
         int r = (int) Camp.FREE + 3;
-        for (BlockPos b : BlockPos.betweenClosed(ground.offset(-r, -1, -r), ground.offset(r, -1, r)))
-            h.getLevel().setBlockAndUpdate(b, on ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        for (BlockPos b : BlockPos.betweenClosed(ground.offset(-r, -3, -r), ground.offset(r, 4, r)))
+            h.getLevel().setBlockAndUpdate(b, !on || b.getY() >= ground.getY() ? Blocks.AIR.defaultBlockState()
+                    : b.getY() == ground.getY() - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+    }
+
+    /** A mound two high, a dip one deep and plants on both, inside the fence and out where it eases into the land. */
+    private static void rough(GameTestHelper h, BlockPos ground) {
+        var level = h.getLevel();
+        for (BlockPos b : BlockPos.betweenClosed(ground.offset(7, 0, 6), ground.offset(16, 0, 16))) {
+            level.setBlockAndUpdate(b, Blocks.DIRT.defaultBlockState());
+            level.setBlockAndUpdate(b.above(), Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        level.setBlockAndUpdate(ground.offset(9, 2, 9), Blocks.POPPY.defaultBlockState());
+        level.setBlockAndUpdate(ground.offset(15, 2, 12), Blocks.SHORT_GRASS.defaultBlockState());
+        for (BlockPos b : BlockPos.betweenClosed(ground.offset(-17, -1, -9), ground.offset(-9, -1, -4))) {
+            level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(b.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        level.setBlockAndUpdate(ground.offset(-14, -1, -5), Blocks.DANDELION.defaultBlockState());
+        // On the road in: the camp lays gravel there, and the tall grass must go whole.
+        level.setBlock(ground.offset(0, 0, 8), Blocks.TALL_GRASS.defaultBlockState(), 2);
+        level.setBlock(ground.offset(0, 1, 8), Blocks.TALL_GRASS.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+        level.setBlockAndUpdate(ground.offset(1, 0, -7), Blocks.SHORT_GRASS.defaultBlockState());
+        // A step under the field office's door, grass on it: the door's halves must not take it with them.
+        level.setBlockAndUpdate(ground.offset(7, -1, -7), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(ground.offset(7, 0, -7), Blocks.GRASS_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(ground.offset(7, 1, -7), Blocks.SHORT_GRASS.defaultBlockState());
     }
 
     private static Map<BlockPos, BlockState> snapshot(GameTestHelper h, BlockPos ground) {
         Map<BlockPos, BlockState> out = new HashMap<>();
-        for (BlockPos b : BlockPos.betweenClosed(ground.offset(-Camp.R - 1, -1, -Camp.R - 1), ground.offset(Camp.R + 1, 6, Camp.R + 1)))
+        int r = CampLayout.R + 1 + CampLayout.FEATHER;
+        for (BlockPos b : BlockPos.betweenClosed(ground.offset(-r, -3, -r), ground.offset(r, 12, r)))
             out.put(b.immutable(), h.getLevel().getBlockState(b));
         return out;
     }
 
-    private static List<BlockPos> changed(GameTestHelper h, Map<BlockPos, BlockState> before) {
-        List<BlockPos> out = new ArrayList<>();
-        for (var e : before.entrySet()) if (!h.getLevel().getBlockState(e.getKey()).equals(e.getValue())) out.add(e.getKey());
+    private static List<String> changed(GameTestHelper h, Map<BlockPos, BlockState> before) {
+        List<String> out = new ArrayList<>();
+        for (var e : before.entrySet()) if (!h.getLevel().getBlockState(e.getKey()).equals(e.getValue()))
+            out.add(e.getKey().toShortString() + " was " + e.getValue() + ", now " + h.getLevel().getBlockState(e.getKey()));
         return out;
     }
 
@@ -101,34 +130,81 @@ public final class CampGameTests {
     public static void aCampHoldsThemAndPacksUpLeavingTheGroundAsItWas(GameTestHelper h) {
         BlockPos ground = ground(h);
         platform(h, ground, true);
+        rough(h, ground);
         Map<BlockPos, BlockState> before = snapshot(h, ground);
         Taken.Person person = take(h, ground.offset(80, 0, 0));
         Camp camp = Camp.pitch(h.getLevel(), person, ground, null);
         try {
+            var level = h.getLevel();
             h.assertTrue(camp != null, "A camp is pitched");
-            h.assertTrue(h.getLevel().getBlockState(camp.gate()).is(Blocks.SPRUCE_FENCE_GATE), "Its cell has a gate");
-            h.assertTrue(h.getLevel().getBlockState(ground.offset(Camp.R, 0, 0)).is(Blocks.DARK_OAK_FENCE), "A fence round it");
-            h.assertTrue(h.getLevel().getBlockState(ground.offset(0, 0, Camp.R)).isAir(), "with a way in on the south");
-            h.assertTrue(h.getLevel().getBlockState(ground.offset(Camp.R, 3, Camp.R)).is(Blocks.SEA_LANTERN), "and floodlights");
+            h.assertTrue(level.getBlockState(camp.gate()).getBlock() instanceof FenceGateBlock, "Its cell has a gate");
+            h.assertTrue(level.getBlockState(camp.gate().below(-1)).is(Blocks.IRON_BARS), "in a cage of bars");
+            h.assertTrue(level.getBlockState(ground.offset(Camp.R, 0, 0)).is(Blocks.POLISHED_DEEPSLATE_WALL)
+                    && level.getBlockState(ground.offset(Camp.R, 0, 1)).is(Blocks.IRON_BARS), "A fence round it");
+            h.assertTrue(level.getBlockState(ground.offset(0, 0, Camp.R)).isAir(), "with a way in on the south");
+            for (Vec3 lamp : CampLayout.lamps())
+                h.assertTrue(level.getBlockState(BlockPos.containing(Vec3.atBottomCenterOf(ground).add(lamp))).is(Blocks.SEA_LANTERN),
+                        "and floodlights where their beams start: " + lamp);
+            // The ground is levelled: the mound cut down to the pad, the dip filled, each with its own grass on top.
+            h.assertTrue(level.getBlockState(ground.offset(11, 0, 9)).isAir() && level.getBlockState(ground.offset(11, 1, 9)).isAir()
+                    && level.getBlockState(ground.offset(11, -1, 9)).is(Blocks.GRASS_BLOCK), "The mound is cut down");
+            h.assertTrue(level.getBlockState(ground.offset(-14, -1, -5)).is(Blocks.GRASS_BLOCK)
+                    && level.getBlockState(ground.offset(-14, -2, -5)).is(Blocks.DIRT), "and the dip filled");
+            h.assertTrue(!level.getBlockState(ground.offset(0, 0, 8)).is(Blocks.TALL_GRASS)
+                    && !level.getBlockState(ground.offset(0, 1, 8)).is(Blocks.TALL_GRASS), "No plant left on the road");
+            h.assertTrue(level.getBlockState(ground.offset(15, 0, 12)).isAir() && level.getBlockState(ground.offset(15, -1, 12)).is(Blocks.GRASS_BLOCK)
+                    && level.getBlockState(ground.offset(16, 1, 12)).isAir() && level.getBlockState(ground.offset(16, 0, 12)).is(Blocks.GRASS_BLOCK),
+                    "Past the fence it eases back up into the land");
             Villager prisoner = camp.prisoner();
             h.assertTrue(prisoner != null && prisoner.getTags().contains(Camp.PRISONER) && camp.holds(prisoner), "Held in the cell");
+            h.assertTrue(prisoner.blockPosition().equals(camp.cell()), "standing in it: " + prisoner.blockPosition());
             h.assertTrue(camp.agents().size() == 3, "Two guards and a Suppressor: " + camp.agents().size());
             for (var a : camp.agents())
-                h.assertTrue(a.getY() < ground.getY() + 1, "On the ground, not on the canopy: " + a.getY() + " over " + ground.getY());
+                h.assertTrue(a.getY() < ground.getY() + 1, "On the ground, not on a roof: " + a.getY() + " over " + ground.getY());
+            h.assertTrue(camp.drones().size() == 2, "Two drones up from its pads: " + camp.drones().size());
+            h.assertTrue(camp.patrol().size() == 4, "and a round of four points for the guards");
             h.assertTrue(camp.stage() == Camp.Stage.HOLDING && Camp.all().contains(camp), "Holding them");
+            // Its blocks are no quarry.
+            BlockPos lamp = BlockPos.containing(Vec3.atBottomCenterOf(ground).add(CampLayout.lamps()[0]));
+            h.assertTrue(Camp.scenery(level, lamp) && !Camp.scenery(level, ground.offset(40, 0, 40)), "Its blocks are known as its own");
+            List<net.minecraft.world.item.ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(lamp), level, lamp, null);
+            var dropped = new net.neoforged.neoforge.event.level.BlockDropsEvent(level, lamp, level.getBlockState(lamp), null,
+                    new ArrayList<>(drops.stream().map(d -> new net.minecraft.world.entity.item.ItemEntity(level, lamp.getX(), lamp.getY(), lamp.getZ(), d)).toList()),
+                    null, net.minecraft.world.item.ItemStack.EMPTY);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(dropped);
+            h.assertTrue(!drops.isEmpty() && dropped.getDrops().isEmpty(), "and drop nothing broken");
         } catch (RuntimeException | AssertionError e) { cleanup(h, camp, person, ground); throw e; }
         camp.age(Camp.LASTS);
         Villager prisoner = camp.prisoner();
         h.runAfterDelay(3, () -> {
             try {
                 h.assertTrue(camp.over() && camp.stage() == Camp.Stage.STRUCK, "A day on, it packs up: " + camp.stage());
-                List<BlockPos> left = changed(h, before);
+                List<String> left = changed(h, before);
                 h.assertTrue(left.isEmpty(), "Every block as it was: " + left);
                 h.assertTrue(prisoner.isRemoved(), "They go with it");
                 h.assertTrue(Taken.all(h.getLevel()).stream().anyMatch(t -> t.id().equals(person.id())), "and the Company still has them");
                 h.succeed();
             } finally { cleanup(h, camp, person, ground); }
         });
+    }
+
+    /** The blueprint marks every spot the camp reads, and its lamps stand where the night beams start. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "company.camp.plan")
+    public static void theCampsPlanMarksEverySpotItReads(GameTestHelper h) {
+        var plan = com.jayptucker.heroesevolved.structure.Blueprint.load(CampLayout.BLUEPRINT);
+        var lamps = plan.markerOffsets("lamp").stream().map(p -> new Vec3(p.getX(), p.getY() + .5, p.getZ())).toList();
+        for (Vec3 lamp : CampLayout.lamps()) h.assertTrue(lamps.contains(lamp), "A lamp where the beams start: " + lamp + " in " + lamps);
+        h.assertTrue(lamps.size() == 4, "Four floodlights: " + lamps);
+        h.assertTrue(plan.markerOffsets("prisoner").size() == 1 && plan.markerOffsets("cell:gate").size() == 1
+                && plan.markerOffsets("suppressor").size() == 1, "One cell, its gate, the Suppressor's post");
+        h.assertTrue(plan.markerOffsets("cell:bar").size() >= 8, "Bars round the cell: " + plan.markerOffsets("cell:bar").size());
+        h.assertTrue(plan.markerOffsets("patrol").size() == 4 && plan.markerOffsets("guard").size() == 2
+                && plan.markerOffsets("drone").size() == 2, "Four points of the round, two guards, two pads");
+        BlockPos cell = plan.markerOffsets("prisoner").getFirst(), gate = plan.markerOffsets("cell:gate").getFirst();
+        h.assertTrue(cell.distManhattan(gate) == 2 && gate.getZ() > cell.getZ(), "The gate in the cell's south side: " + gate);
+        for (BlockPos p : plan.markerOffsets("patrol"))
+            h.assertTrue(Math.max(Math.abs(p.getX()), Math.abs(p.getZ())) < CampLayout.R, "The round inside the fence: " + p);
+        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "company.camp.alarm")

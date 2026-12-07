@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 
@@ -31,7 +32,8 @@ public final class TemporaryBlocks {
     private record Key(ServerLevel level, BlockPos pos) {}
     private static final java.util.Map<Key, Placed> PLACED = new java.util.LinkedHashMap<>();
     public static final int MAX_MELTS_PER_TICK = 96;
-    private static final int MAXIMUM_PLACED = 4_000;
+    /** Two holding camps (about 2,500 blocks each with their levelled ground) and the cold powers' walls together. */
+    private static final int MAXIMUM_PLACED = 12_000;
 
     private TemporaryBlocks() {
     }
@@ -47,7 +49,29 @@ public final class TemporaryBlocks {
             int durationTicks,
             ServerPlayer player
     ) {
-        return place(level, pos, state, durationTicks, player, false);
+        return place(level, pos, state, durationTicks, player, false, false, Block.UPDATE_ALL);
+    }
+
+    /**
+     * Scenery an event puts up and takes down again (a Company camp): as {@link #place}, but it may also replace the
+     * ground (grass, dirt, stone, sand) and water, to level a pad or lay a road. Never a log or leaves (a tree would
+     * shed its crown), a block entity, another fluid or anything unbreakable. Restored by {@link #restoreBlock}.
+     */
+    public static boolean scenery(ServerLevel level, BlockPos pos, BlockState state, int durationTicks) {
+        return scenery(level, pos, state, durationTicks, false);
+    }
+
+    /**
+     * As {@link #scenery(ServerLevel, BlockPos, BlockState, int)}; {@code quiet} tells no neighbour, for clearing a plant:
+     * taking one half of a tall plant away with updates takes the other with it, unrecorded, and it never comes back.
+     */
+    public static boolean scenery(ServerLevel level, BlockPos pos, BlockState state, int durationTicks, boolean quiet) {
+        if (!level.isLoaded(pos)) return false;
+        BlockState original = level.getBlockState(pos);
+        if (original.equals(state) || original.is(net.minecraft.tags.BlockTags.LOGS) || original.is(net.minecraft.tags.BlockTags.LEAVES)
+                || original.getDestroySpeed(level, pos) < 0
+                || !original.getFluidState().isEmpty() && !original.getFluidState().is(Fluids.WATER)) return false;
+        return place(level, pos, state, durationTicks, null, false, true, quiet ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL);
     }
 
     static boolean freezeSolid(ServerLevel level, BlockPos pos, int durationTicks, ServerPlayer player) {
@@ -57,11 +81,11 @@ public final class TemporaryBlocks {
     /** {@code form} keeps a slab's height: a frozen bottom slab is the low half of frost, not a full block. */
     static boolean freezeSolid(ServerLevel level, BlockPos pos, FrostConstructBlock.Form form, int durationTicks,
                                ServerPlayer player) {
-        return place(level, pos, CryoBridge.state(form), durationTicks, player, true);
+        return place(level, pos, CryoBridge.state(form), durationTicks, player, true, false, Block.UPDATE_ALL);
     }
 
     private static boolean place(ServerLevel level, BlockPos pos, BlockState state, int durationTicks,
-                                 ServerPlayer player, boolean freezeSolid) {
+                                 ServerPlayer player, boolean freezeSolid, boolean anyGround, int flags) {
         Key key = new Key(level, pos.immutable());
         if ((PLACED.size() >= MAXIMUM_PLACED && !PLACED.containsKey(key)) || !level.isLoaded(pos)
                 || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
@@ -73,13 +97,13 @@ public final class TemporaryBlocks {
         boolean water = original.getFluidState().is(Fluids.WATER) && original.is(Blocks.WATER);
         boolean replaceable = original.isAir() || (original.canBeReplaced() && original.getFluidState().isEmpty());
         AABB occupied = FrostConstructBlock.isFrost(state) ? state.getCollisionShape(level, pos).bounds().move(pos) : new AABB(pos);
-        if ((!freezeSolid && !replaceable && !water && !replacingTemporary) || level.getBlockEntity(pos) != null
+        if ((!freezeSolid && !anyGround && !replaceable && !water && !replacingTemporary) || level.getBlockEntity(pos) != null
                 || !level.getEntities(null, occupied).isEmpty()) return false;
         if (player != null && !WorldMutationPolicy.canEdit(player, level, pos)) return false;
         BlockState saved = replacingTemporary ? previous.original : original;
         long expires = Math.max(replacingTemporary ? previous.meltAt : 0, level.getGameTime() + durationTicks);
         remember(level, new FrostRecovery(pos.immutable(), saved, state, expires));
-        boolean placed = player == null ? level.setBlock(pos, state, Block.UPDATE_ALL)
+        boolean placed = player == null ? level.setBlock(pos, state, flags)
                 : WorldMutationPolicy.place(player, level, pos, state);
         if (!placed) {
             if (replacingTemporary) remember(level, new FrostRecovery(pos.immutable(), previous.original, previous.placed, previous.meltAt));
@@ -232,7 +256,11 @@ public final class TemporaryBlocks {
             forgetRecovery(level, placed.pos);
             return;
         }
-        level.setBlock(placed.pos, placed.original, Block.UPDATE_ALL);
+        // Half of a pair (a door, tall grass) comes back without reshaping the other half, which has its own record:
+        // with neighbour updates the first half back breaks the second before its turn, and what was under it is lost.
+        boolean half = placed.placed.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                || placed.original.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
+        level.setBlock(placed.pos, placed.original, half ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL);
         forgetRecovery(level, placed.pos);
         if (effects) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, placed.placed),

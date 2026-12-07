@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
+import com.jayptucker.heroesevolved.structure.Blueprint;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.village.Shouts;
 import com.jayptucker.heroesevolved.village.VillageMemory;
@@ -18,7 +19,6 @@ import com.jayptucker.heroesevolved.village.Villagers;
 import com.jayptucker.heroesevolved.village.Villages;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
@@ -36,8 +36,11 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,8 +57,10 @@ import java.util.UUID;
 /**
  * Where the taken are held (December 2026). When the Company takes someone with a gift ({@link Taken}), it holds them
  * for a day in a camp out in the wild, {@link #NEAREST} to {@link #FURTHEST} blocks from where they were taken, before
- * they are moved and turned into one of its assets. A fence, four floodlights and a cell in the middle; two guards
- * walking the fence, a Suppressor at the cell, and drones overhead (searchlights at night).
+ * they are moved and turned into one of its assets. The camp is the {@code company_camp} blueprint ({@link CampLayout}):
+ * a chain-link fence with floodlight masts on its corners and a gate on the south, three caged pens in the middle (they
+ * are held in the middle one), tents, a command post, drone pads, a watchtower and the vans that will move them; two
+ * guards walking a round of the pens, a Suppressor at the cell, and drones overhead (searchlights at night).
  * <ul>
  *   <li><b>Finding it:</b> the band whispers where it is (to anyone with a radio, and anyone who saw them taken), the
  *   villages talk about the lights, and at night its floodlights sweep the sky ({@link Piece#COMPANY_CAMP_LIGHTS}).</li>
@@ -67,8 +72,8 @@ import java.util.UUID;
  *   <li><b>Too late:</b> a day after it was pitched it packs up, every block back as it was, and they are still the
  *   Company's: they come again with a raid.</li>
  * </ul>
- * An operation of the place: its subject is null. Its blocks are {@link TemporaryBlocks}, which put back what was there
- * even across a restart. What the player sees: {@code docs/company-notices.md}, "Where the taken are held".
+ * An operation of the place: its subject is null. Its blocks, and the ground it levels to stand on, are
+ * {@link TemporaryBlocks}, which put back what was there even across a restart; broken, they drop nothing. What the player sees: {@code docs/company-notices.md}, "Where the taken are held".
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Camp extends CompanyOps.Op {
@@ -79,7 +84,7 @@ public final class Camp extends CompanyOps.Op {
     /** How far from where they were taken. */
     public static final double NEAREST = 96, FURTHEST = 160;
     /** The fence runs this far out from the middle (a square {@code 2R + 1} across); its opening faces south. */
-    public static final int R = 7;
+    public static final int R = CampLayout.R;
     /** Past this from the middle, they are out of the camp and free. */
     public static final double FREE = R + 6;
     /** How far a guard sees, by day or under the lights, and at night out in the dark; half as far for anyone crouching. */
@@ -105,9 +110,14 @@ public final class Camp extends CompanyOps.Op {
 
     final Taken.Person person;
     final BlockPos center;
+    /** Every block it put down, in the order it went down (taken down the other way round, the held before the holders). */
     final List<BlockPos> placed = new ArrayList<>();
+    final Set<BlockPos> scenery = new HashSet<>();
     final List<BlockPos> bars = new ArrayList<>();
-    BlockPos gate;
+    /** The guards' round, clockwise from the north-west, and the camp's other marked spots (blueprint markers). */
+    final List<BlockPos> patrol = new ArrayList<>(), pads = new ArrayList<>();
+    BlockPos gate, cell, post;
+    final List<BlockPos> guards = new ArrayList<>();
     Villager prisoner;
     CompanyAgentEntity suppressor;
     Stage stage = Stage.HOLDING;
@@ -131,6 +141,12 @@ public final class Camp extends CompanyOps.Op {
     public Villager prisoner() { return prisoner; }
     public Taken.Person person() { return person; }
     public BlockPos gate() { return gate; }
+    /** Where the taken stands in the cell. */
+    public BlockPos cell() { return cell; }
+    /** The guards' round, clockwise from the north-west. */
+    public List<BlockPos> patrol() { return List.copyOf(patrol); }
+    /** The drone pads' middles (the ground block). */
+    public List<BlockPos> pads() { return List.copyOf(pads); }
     public boolean opened() { return open; }
     /** Whether anyone was seen breaking in. */
     public boolean seen() { return everSeen; }
@@ -196,19 +212,32 @@ public final class Camp extends CompanyOps.Op {
         return new Vec3(taken.x + Math.cos(a) * d, taken.y, taken.z + Math.sin(a) * d);
     }
 
-    /** Ground fit for a camp: fairly level across the fence, dry, no trees in it, and no village there. */
+    /** How far the ground under the fence may rise and fall: the camp levels it, and more would show raw cuts. */
+    static final int ROUGH = 4;
+
+    /**
+     * Ground fit for a camp: loaded out to where it eases into the land, fairly level across the fence, dry, no tree
+     * standing in it, and no village there.
+     */
     static boolean suitable(ServerLevel level, BlockPos at) {
         if (wet(level, at) || Villages.hasBell(level, at)) return false;
+        int reach = R + 1 + CampLayout.FEATHER;
+        for (int dx = -reach; dx <= reach; dx += 8)
+            for (int dz = -reach; dz <= reach; dz += 8)
+                if (!level.hasChunkAt(at.offset(dx, 0, dz))) return false;
+        if (!level.hasChunkAt(at.offset(reach, 0, reach))) return false;
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
-        for (int dx = -R; dx <= R; dx += 2)
-            for (int dz = -R; dz <= R; dz += 2) {
+        for (int dx = -R - 1; dx <= R + 1; dx++)
+            for (int dz = -R - 1; dz <= R + 1; dz++) {
                 int x = at.getX() + dx, z = at.getZ() + dz;
-                if (!level.hasChunkAt(new BlockPos(x, at.getY(), z))) return false;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                BlockState top = level.getBlockState(new BlockPos(x, y - 1, z));
+                if (top.is(net.minecraft.tags.BlockTags.LOGS) || !top.getFluidState().isEmpty() || level.getBlockEntity(new BlockPos(x, y - 1, z)) != null)
+                    return false;
                 lo = Math.min(lo, y);
                 hi = Math.max(hi, y);
             }
-        return hi - lo <= 3;
+        return hi - lo <= ROUGH && Math.abs(at.getY() - lo) <= ROUGH && Math.abs(at.getY() - hi) <= ROUGH;
     }
 
     private static boolean wet(ServerLevel level, BlockPos at) {
@@ -228,18 +257,17 @@ public final class Camp extends CompanyOps.Op {
         for (BlockPos p : op.placed) TemporaryBlocks.settle(level, p);
         if (!op.jail()) { op.unbuild(); return null; }
         Vec3 c = Vec3.atBottomCenterOf(ground);
-        Vec3[] posts = {c.add(R - 1.5, 0, -R + 1.5), c.add(-R + 1.5, 0, R - 1.5)};
-        for (int i = 0; i < 2; i++) {
-            // Searched from the floor up: from the usual two blocks above, the canopy's roof is the first place to stand.
-            Vec3 at = CompanyOps.ground(level, posts[i].x, posts[i].z, c.y - 2);
-            op.spawn(CompanyAgentEntity.Role.GUARD, at, level.random.nextFloat() * 360);
+        for (int i = 0; i < op.guards.size(); i++) {
+            // Searched from the floor up: from the usual two blocks above, a roof would be the first place to stand.
+            Vec3 at = Vec3.atBottomCenterOf(op.guards.get(i));
+            op.spawn(CompanyAgentEntity.Role.GUARD, CompanyOps.ground(level, at.x, at.z, at.y - 2), level.random.nextFloat() * 360);
             op.corner[i] = i * 2;
         }
-        Vec3 by = CompanyOps.ground(level, c.x, c.z + 2.5, c.y - 2);
-        op.suppressor = op.spawn(CompanyAgentEntity.Role.SUPPRESSOR, by, 0);
+        Vec3 by = Vec3.atBottomCenterOf(op.post);
+        op.suppressor = op.spawn(CompanyAgentEntity.Role.SUPPRESSOR, CompanyOps.ground(level, by.x, by.z, by.y - 2), 180);
         if (op.agents.isEmpty()) { op.release(); op.unbuild(); return null; }
-        for (int i = 0; i < 2; i++) {
-            CompanyDrone d = op.launch(c.add(i * 4 - 2, 1, -R + 2));
+        for (int i = 0; i < op.pads.size(); i++) {
+            CompanyDrone d = op.launch(Vec3.atBottomCenterOf(op.pads.get(i)).add(0, 2, 0));
             if (d != null) op.patrol(d, i);
         }
         CompanyOps.add(op);
@@ -248,75 +276,171 @@ public final class Camp extends CompanyOps.Op {
         return op;
     }
 
-    /** The fence, its four floodlights, the guards' canopy and the cell. */
+    /**
+     * The camp: the ground levelled to stand on, then the {@code company_camp} blueprint over it. Every block goes
+     * through {@link TemporaryBlocks#scenery}, so all of it (the ground too) is put back when it packs up.
+     */
     private void build() {
-        BlockState fence = Blocks.DARK_OAK_FENCE.defaultBlockState(), light = Blocks.SEA_LANTERN.defaultBlockState(),
-                cloth = Blocks.GRAY_WOOL.defaultBlockState(), bars = Blocks.IRON_BARS.defaultBlockState();
-        // Each column's ground is read before anything goes up: the corner posts stand on the fence, not on top of it.
-        java.util.Map<Long, BlockPos> feet = new java.util.HashMap<>();
-        for (int dx = -R; dx <= R; dx++)
-            for (int dz = -R; dz <= R; dz++) {
-                if (Math.abs(dx) != R && Math.abs(dz) != R) continue;
-                // The way in: a gap three wide in the south side.
-                if (dz == R && Math.abs(dx) <= 1) continue;
-                BlockPos foot = top(dx, dz);
-                feet.put(BlockPos.asLong(dx, 0, dz), foot);
-                put(foot, fence);
-            }
-        for (int sx : new int[] {-R, R})
-            for (int sz : new int[] {-R, R}) {
-                BlockPos foot = feet.get(BlockPos.asLong(sx, 0, sz));
-                put(foot.above(), fence);
-                put(foot.above(2), fence);
-                put(foot.above(3), light);
-            }
-        // The guards' canopy: four posts and a grey cloth roof in the north-east corner.
-        int y = top(R - 3, -R + 2).getY();
-        for (int[] post : new int[][] {{R - 4, -R + 1}, {R - 1, -R + 1}, {R - 4, -R + 3}, {R - 1, -R + 3}}) {
-            put(new BlockPos(center.getX() + post[0], y, center.getZ() + post[1]), fence);
-            put(new BlockPos(center.getX() + post[0], y + 1, center.getZ() + post[1]), fence);
+        Blueprint plan = Blueprint.load(CampLayout.BLUEPRINT);
+        int base = center.getY() - 1;
+        java.util.Map<Long, Integer> tops = level(base);
+        // Where code reads the camp: from the markers, wherever a block went in or not.
+        for (BlockPos o : plan.markerOffsets("patrol")) patrol.add(center.offset(o).above());
+        patrol.sort(java.util.Comparator.comparingDouble(p -> clockwise(p)));
+        for (BlockPos o : plan.markerOffsets("guard")) guards.add(center.offset(o));
+        for (BlockPos o : plan.markerOffsets("drone")) pads.add(center.offset(o));
+        for (BlockPos o : plan.markerOffsets("prisoner")) cell = center.offset(o);
+        for (BlockPos o : plan.markerOffsets("suppressor")) post = center.offset(o);
+        for (BlockPos o : plan.markerOffsets("cell:gate")) gate = center.offset(o);
+        if (cell == null) cell = center;
+        if (post == null) post = center.south(3);
+        // Solid things first, then what hangs or stands on them (lamps, signs, carpets, ladders, buttons).
+        List<Blueprint.Cell> cells = plan.cells();
+        List<Blueprint.Cell> later = new ArrayList<>();
+        Set<BlockPos> lowerDown = new HashSet<>();
+        for (Blueprint.Cell c : cells) {
+            if (held(c.state())) { later.add(c); continue; }
+            place(plan, c, tops, base, lowerDown);
         }
-        for (int dx = R - 4; dx <= R - 1; dx++)
-            for (int dz = -R + 1; dz <= -R + 3; dz++) put(new BlockPos(center.getX() + dx, y + 2, center.getZ() + dz), cloth);
-        // The cell: iron bars round the middle, two high, and a gate on its south side.
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) {
-                if (dx == 0 && dz == 0) continue;
-                BlockPos p = center.offset(dx, 0, dz);
-                if (dx == 0 && dz == 1) {
-                    gate = p.immutable();
-                    put(p, Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.SOUTH));
-                    continue;
-                }
-                if (put(p, bars)) this.bars.add(p.immutable());
-                put(p.above(), bars);
-            }
+        for (Blueprint.Cell c : later) place(plan, c, tops, base, lowerDown);
     }
 
-    /** Ground level at {@code (dx, dz)} from the middle: where something stands there. */
-    private BlockPos top(int dx, int dz) {
-        int x = center.getX() + dx, z = center.getZ() + dz;
-        return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+    /** A cell of the plan, on the levelled pad (or, past it, on the ground where it is). */
+    private void place(Blueprint plan, Blueprint.Cell c, java.util.Map<Long, Integer> tops, int base, Set<BlockPos> lowerDown) {
+        BlockPos o = c.offset();
+        int lift = 0;
+        if (Math.max(Math.abs(o.getX()), Math.abs(o.getZ())) > R + 1) {
+            Integer top = tops.get(BlockPos.asLong(o.getX(), 0, o.getZ()));
+            if (top == null) return;
+            lift = top - base;
+        }
+        BlockPos at = center.offset(o.getX(), o.getY() + lift, o.getZ());
+        BlockState state = c.state();
+        if (state.isAir() && level.getBlockState(at).isAir()) return;
+        // A door's top half only over its bottom half.
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            var half = state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF);
+            if (half == DoubleBlockHalf.UPPER && !lowerDown.contains(at.below())) return;
+        }
+        clearPlant(at);
+        if (!put(at, state)) return;
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) lowerDown.add(at);
+        if (c.marker() != null && c.marker().startsWith("sign:")) plan.sign(level, at, c.marker());
+        if (c.marker() != null && c.marker().equals("cell:bar")) bars.add(at);
+    }
+
+    /** Whether a block hangs on, or stands on, another: those go down last and come up first. */
+    private static boolean held(BlockState s) {
+        var b = s.getBlock();
+        return b instanceof net.minecraft.world.level.block.LanternBlock || b instanceof net.minecraft.world.level.block.SignBlock
+                || b instanceof net.minecraft.world.level.block.CarpetBlock || b instanceof net.minecraft.world.level.block.LadderBlock
+                || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.BaseTorchBlock;
+    }
+
+    /**
+     * What grows on the block and in its cell (both halves of a tall plant, a flower, snow) out of the way first, without
+     * telling the neighbours: otherwise it pops when its ground changes, or takes its other half with it, unrecorded.
+     */
+    private void clearPlant(BlockPos at) {
+        for (BlockPos p : new BlockPos[] {at.above(), at}) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir() || !s.getFluidState().isEmpty() || level.getBlockEntity(p) != null
+                    || !(s.getBlock() instanceof net.minecraft.world.level.block.BushBlock || s.canBeReplaced())) continue;
+            if (s.getBlock() instanceof DoublePlantBlock) {
+                boolean lower = s.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER;
+                BlockPos top = lower ? p.above() : p, bottom = lower ? p : p.below();
+                if (level.getBlockState(top).is(s.getBlock())) quiet(top);
+                if (level.getBlockState(bottom).is(s.getBlock())) quiet(bottom);
+            } else quiet(p);
+        }
+    }
+
+    private void quiet(BlockPos at) {
+        if (TemporaryBlocks.scenery(level, at, Blocks.AIR.defaultBlockState(), LASTS + 1200, true) && scenery.add(at.immutable()))
+            placed.add(at.immutable());
+    }
+
+    /**
+     * Levels the ground to {@code base} out to {@code R + 1}, then eases it back into the land over
+     * {@link CampLayout#FEATHER} blocks: filled with the column's own soil, or cut down with its own top put back on.
+     * Returns each column's ground height afterwards (key {@code asLong(dx, 0, dz)}), for what is drawn past the pad.
+     */
+    private java.util.Map<Long, Integer> level(int base) {
+        java.util.Map<Long, Integer> tops = new java.util.HashMap<>();
+        int reach = R + 1 + CampLayout.FEATHER;
+        for (int dx = -reach; dx <= reach; dx++)
+            for (int dz = -reach; dz <= reach; dz++) {
+                int x = center.getX() + dx, z = center.getZ() + dz;
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                BlockPos t = new BlockPos(x, top, z);
+                BlockState surface = level.getBlockState(t);
+                int out = Math.max(Math.abs(dx), Math.abs(dz)) - (R + 1);
+                if (!surface.getFluidState().isEmpty() || surface.is(net.minecraft.tags.BlockTags.LOGS)
+                        || surface.is(net.minecraft.tags.BlockTags.LEAVES) || level.getBlockEntity(t) != null) {
+                    tops.put(BlockPos.asLong(dx, 0, dz), top);
+                    continue;
+                }
+                int target = out <= 0 ? base : (int) Math.round(base + (top - base) * out / (double) (CampLayout.FEATHER + 1));
+                // A hole or a spike far off the pad's height is left as it is, never filled or cut to the bottom.
+                if (Math.abs(target - top) > ROUGH + 2) { tops.put(BlockPos.asLong(dx, 0, dz), top); continue; }
+                tops.put(BlockPos.asLong(dx, 0, dz), target);
+                if (target == top) continue;
+                BlockState under = soil(level.getBlockState(t.below()), surface);
+                if (!surface.isCollisionShapeFullBlock(level, t) || surface.is(Blocks.DIRT_PATH)) surface = Blocks.GRASS_BLOCK.defaultBlockState();
+                clearPlant(t);
+                if (target > top) {
+                    // Raised: the old top buried as soil, then soil up to the new top.
+                    put(t, under);
+                    for (int y = top + 1; y < target; y++) put(new BlockPos(x, y, z), under);
+                    put(new BlockPos(x, target, z), surface);
+                } else {
+                    // Cut down: from the top, so nothing is left standing on air.
+                    for (int y = top; y > target; y--) put(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                    put(new BlockPos(x, target, z), surface);
+                }
+            }
+        return tops;
+    }
+
+    /** What a column is filled with under its top: its own soil, or dirt when the block under it is stone or worse. */
+    private static BlockState soil(BlockState under, BlockState surface) {
+        if (under.is(net.minecraft.tags.BlockTags.DIRT) && !under.is(Blocks.GRASS_BLOCK) && !under.is(Blocks.MOSS_BLOCK)) return under;
+        if (under.is(net.minecraft.tags.BlockTags.SAND) || under.is(Blocks.SANDSTONE) || under.is(Blocks.GRAVEL)) return under;
+        if (surface.is(net.minecraft.tags.BlockTags.SAND)) return surface;
+        return Blocks.DIRT.defaultBlockState();
+    }
+
+    /** How far round from the north-west a spot is, clockwise (for the guards' round). */
+    private double clockwise(BlockPos p) {
+        double a = Math.toDegrees(Math.atan2(p.getZ() - center.getZ(), p.getX() - center.getX()));
+        return ((a + 135) % 360 + 360) % 360;
     }
 
     private boolean put(BlockPos at, BlockState state) {
-        if (!TemporaryBlocks.place(level, at, state, LASTS + 1200, null)) return false;
-        placed.add(at.immutable());
+        if (!TemporaryBlocks.scenery(level, at, state, LASTS + 1200)) return false;
+        if (scenery.add(at.immutable())) placed.add(at.immutable());
         return true;
     }
 
-    /** Every block it put down, back as it was. */
+    /** Every block it put down, back as it was: the last down first, so nothing is left hanging on air. */
     private void unbuild() {
-        for (BlockPos p : placed) TemporaryBlocks.restoreBlock(level, p);
+        for (int i = placed.size() - 1; i >= 0; i--) TemporaryBlocks.restoreBlock(level, placed.get(i));
         placed.clear();
+        scenery.clear();
+    }
+
+    /** Whether {@code at} is one of a standing camp's blocks: they drop nothing when broken. */
+    public static boolean scenery(ServerLevel level, BlockPos at) {
+        for (Camp c : all()) if (c.level == level && c.scenery.contains(at)) return true;
+        return false;
     }
 
     /** The prisoner, in the cell: themselves as they were (a scene's body until they are free). */
     private boolean jail() {
         Villager v = Villagers.actor(level);
         if (v == null) return false;
-        Vec3 c = Vec3.atBottomCenterOf(center);
-        v.moveTo(c.x, c.y, c.z, level.random.nextFloat() * 360, 0);
+        Vec3 c = Vec3.atBottomCenterOf(cell);
+        v.moveTo(c.x, c.y, c.z, 180, 0);
         if (!person.was().isEmpty())
             VillagerData.CODEC.parse(NbtOps.INSTANCE, person.was()).result().ifPresent(v::setVillagerData);
         v.setCustomName(Component.literal(person.first()));
@@ -425,16 +549,15 @@ public final class Camp extends CompanyOps.Op {
             } else a.walkTo(to, 0.7);
         }
         if (suppressor != null && standing.contains(suppressor) && suppressor.getTarget() == null)
-            suppressor.walkTo(Vec3.atBottomCenterOf(center).add(0, 0, 2.5), 0.7);
+            suppressor.walkTo(Vec3.atBottomCenterOf(post), 0.7);
     }
 
-    /** Inside corner {@code i} of the fence, clockwise from the north-west. */
+    /** Point {@code i} of the guards' round of the pens, clockwise from the north-west. */
     private Vec3 cornerAt(int i) {
-        double d = R - 1.5;
-        double[][] k = {{-d, -d}, {d, -d}, {d, d}, {-d, d}};
-        Vec3 c = Vec3.atBottomCenterOf(center);
-        // From the floor up: the north-east corner is under the canopy, whose roof would come first from above.
-        return CompanyOps.ground(level, c.x + k[i][0], c.z + k[i][1], c.y - 2);
+        if (patrol.isEmpty()) return Vec3.atBottomCenterOf(center);
+        Vec3 c = Vec3.atBottomCenterOf(patrol.get(Math.floorMod(i, patrol.size())));
+        // From the floor up: from above, a roof would come first.
+        return CompanyOps.ground(level, c.x, c.z, c.y - 2);
     }
 
     private void patrol(CompanyDrone d, int i) {
@@ -486,14 +609,14 @@ public final class Camp extends CompanyOps.Op {
     /** Whether the cell is open: its gate opened or gone, or a bar broken. */
     private boolean broken() {
         BlockState g = level.getBlockState(gate);
-        if (!g.is(Blocks.SPRUCE_FENCE_GATE) || g.getValue(FenceGateBlock.OPEN)) return true;
+        if (!(g.getBlock() instanceof FenceGateBlock) || g.getValue(FenceGateBlock.OPEN)) return true;
         for (BlockPos b : bars) if (!level.getBlockState(b).is(Blocks.IRON_BARS)) return true;
         return false;
     }
 
     private void cellOpened() {
         open = true;
-        freer = nearest(prisoner != null ? prisoner.position() : Vec3.atCenterOf(center), 8);
+        freer = nearest(prisoner != null ? prisoner.position() : Vec3.atCenterOf(cell), 8);
         if (prisoner != null) Shouts.say(level, prisoner, freer != null ? "You came for me? Get me out of here!" : "The door! Somebody's here!", 80);
         level.playSound(null, gate, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1, 0.8F);
         // Opening it under a guard's eyes is breaking in.
@@ -626,6 +749,15 @@ public final class Camp extends CompanyOps.Op {
         PENDING.clear();
         for (Camp c : all()) { c.strike(null); n++; }
         return n;
+    }
+
+    /** The camp's blocks drop nothing: it is no quarry of iron and sea lanterns, and it goes back as it was. */
+    @SubscribeEvent
+    public static void drops(net.neoforged.neoforge.event.level.BlockDropsEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && scenery(level, event.getPos())) {
+            event.getDrops().clear();
+            event.setDroppedExperience(0);
+        }
     }
 
     @SubscribeEvent

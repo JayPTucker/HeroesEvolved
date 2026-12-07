@@ -247,7 +247,7 @@ public final class WildEventsPreview {
             });
             case 50 -> camera(c.add(-17, 7, 19), c.add(0, 1, 0));
             case 54 -> shot("01-camp-day");
-            case 60 -> { if (camp != null) camera(Vec3.atBottomCenterOf(camp.gate()).add(3.2, 2.0, 4.2), c.add(0, 0.8, 0)); }
+            case 60 -> { if (camp != null) camera(Vec3.atBottomCenterOf(camp.gate()).add(-1.2, 1.2, 6.5), c.add(0, 0.8, 0)); }
             case 64 -> shot("02-camp-cell");
             case 70 -> server(mc, p -> {
                 p.serverLevel().setDayTime(18_000);

@@ -1,0 +1,27 @@
+// The client photographs a Company holding camp with uitest/CampPreview: pitched on rolling ground far from spawn, from
+// the air, down the road, at the pens, past the tents and command post, from the side, and at night under its
+// floodlights, then checks that it packs up leaving every block as it was; into build/camp-preview/screenshots/.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('campPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/camp-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.camp', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('campPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}
