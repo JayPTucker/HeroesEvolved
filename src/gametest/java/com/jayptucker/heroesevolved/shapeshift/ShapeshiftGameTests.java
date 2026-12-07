@@ -92,7 +92,8 @@ public final class ShapeshiftGameTests {
             close(p.getBbWidth(), EntityType.IRON_GOLEM.getDimensions().width(), "The hitbox is the golem's width", h);
             close(p.getMaxHealth(), 60, "Health is capped at 20 + 10 per tier", h);
             close(p.getHealth(), 30, "Half health stays half health", h);
-            close((float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), 15, "A golem hits like a golem", h);
+            close((float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), 12, "A golem's blow (15) is capped at 4 + 2 per tier", h);
+            close((float) p.getAttributeValue(Attributes.ATTACK_SPEED), 1, "A form without hands swings once a second, like a creature", h);
             close((float) p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 1, "A golem can't be knocked back", h);
             close((float) p.getAttributeValue(Attributes.STEP_HEIGHT), 1, "A golem steps up a whole block", h);
             h.assertTrue(ShapeshiftService.library(p).contains(EntityType.IRON_GOLEM), "Taking a shape learns it");
@@ -107,6 +108,7 @@ public final class ShapeshiftGameTests {
             close(p.getMaxHealth(), 20, "Your own health", h);
             close(p.getHealth(), 10, "Half health again", h);
             close((float) p.getAttributeValue(Attributes.ATTACK_DAMAGE), 1, "Your own fists", h);
+            close((float) p.getAttributeValue(Attributes.ATTACK_SPEED), 4, "Your own swing", h);
             close(p.getBbHeight(), Player.STANDING_DIMENSIONS.height(), "Your own height", h);
         } finally { ShapeshiftService.forget(p); }
         h.succeed();

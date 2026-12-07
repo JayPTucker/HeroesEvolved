@@ -1,7 +1,7 @@
 # Power Levels and keys
 
-The hero menu's **Guide** tab explains controls, skill assignments and progression in game, including your current
-Evolved trial. Optional field notes introduce these rules as you play; see [Player guidance](player-guidance.md).
+The Guide, the book *Activating Evolution*, explains controls, skill assignments and progression in game, including
+your current Evolved trial. Optional field notes introduce these rules as you play; see [Player guidance](player-guidance.md).
 
 ## Power Level 1 to 20
 

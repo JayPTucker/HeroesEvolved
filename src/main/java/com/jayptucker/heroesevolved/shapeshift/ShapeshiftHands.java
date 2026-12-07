@@ -87,7 +87,7 @@ public final class ShapeshiftHands {
         ShapeshiftForm worn = ShapeshiftService.worn(attacker);
         if (example == null && (worn == null || !worn.isBlock())) return;
         // The swing's damage already counts the weapon; scale it back to the form's own share of it (a block's is a fist).
-        double own = Math.max(1, example == null ? ShapeshiftBlocks.BODY.attack() : ShapeshiftForms.body(example).attack());
+        double own = Math.max(1, example == null ? ShapeshiftBlocks.BODY.attack() : ShapeshiftService.blow(attacker, ShapeshiftForms.body(example).attack()));
         double total = attacker.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         if (total > own) event.setAmount((float) (event.getAmount() * own / total));
     }

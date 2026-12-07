@@ -159,10 +159,10 @@ public final class ShapeshiftInstinct {
 
     private static int tier(ServerPlayer player) { return PlayerProgressionService.getLevel(player); }
 
-    /** The form's own attack damage (with its modifier), never less than a fist. */
+    /** The form's own attack damage, capped by tier like its fists ({@link ShapeshiftService#blow}), never less than a fist. */
     private static float attack(ServerPlayer player) {
         LivingEntity example = ShapeshiftService.example(player);
-        double own = example == null ? player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) : ShapeshiftForms.body(example).attack();
+        double own = example == null ? player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) : ShapeshiftService.blow(player, ShapeshiftForms.body(example).attack());
         return (float) Math.max(2, own);
     }
 

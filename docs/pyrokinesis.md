@@ -18,7 +18,7 @@ awakening, mastery and skill points.
 - **Heat (0–100):** using fire builds Heat. It starts cooling three seconds after you stop.
   At **80 Heat** your flames turn **blue** and deal 50% more damage. Water and rain reset Heat to zero.
 - **Fuel and weakness:** standing in fire or lava restores 3 stamina per second. Water and rain cost
-  2 stamina per second. Cold damage, including Cryokinesis, hurts you 50% more. A hostile
+  2 stamina per second (recovery keeps running against it, so you tire rather than stall). Cold damage, including Cryokinesis, hurts you 50% more. A hostile
   Ice Blast or a solid freeze also drains your Heat and snuffs active flame attacks and jets.
 - **Rain puts you out.** Standing in the rain (rain falling on your feet or head; a roof, an overhang or a dry biome
   keeps you burning), Pyrokinesis does nothing. Every move, firebending strike, dodge and finisher **fizzles** instead

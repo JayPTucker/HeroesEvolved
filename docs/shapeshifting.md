@@ -105,7 +105,8 @@ or changing dimension removes them all.
 | --- | --- |
 | Size and hitbox | The form's `EntityDimensions` through `EntityEvent.Size`; the eye height follows. You need room to change: a form that wouldn't fit fails with "No room", the same idea as a Breach's exit check. |
 | Max health | The form's max health, capped by tier (20 + 10 per tier, 100 when Evolved). Your health keeps the same fraction, so you can't heal by changing shape. |
-| Attack damage, armor, toughness, knockback resistance | The form's values. |
+| Attack damage | The form's own blow, capped by tier (4 + 2 per tier: 6 at Level 1 to 14 at Level 15, 16 when Evolved). A form without hands swings at a creature's pace, one full-strength blow a second. |
+| Armor, toughness, knockback resistance | The form's values. |
 | Movement and jump speed | The form's speed relative to its own kind, mapped onto a player's range and clamped to 0.06–0.16. |
 | Step height, gravity, safe fall distance, swimming, breath | Copied where the form has them: a spider's step, a chicken's light fall, a fish's water speed and breath. |
 

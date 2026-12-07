@@ -71,8 +71,8 @@ public final class ShapeshiftService {
 
     private static final ResourceLocation HEALTH = id("shapeshift_health"), ATTACK = id("shapeshift_attack"),
             ARMOR = id("shapeshift_armor"), TOUGHNESS = id("shapeshift_toughness"), KNOCKBACK = id("shapeshift_knockback"),
-            SPEED = id("shapeshift_speed"), STEP = id("shapeshift_step"), JUMP = id("shapeshift_jump");
-    private static final List<ResourceLocation> MODIFIERS = List.of(HEALTH, ATTACK, ARMOR, TOUGHNESS, KNOCKBACK, SPEED, STEP, JUMP);
+            SPEED = id("shapeshift_speed"), STEP = id("shapeshift_step"), JUMP = id("shapeshift_jump"), SWING = id("shapeshift_swing");
+    private static final List<ResourceLocation> MODIFIERS = List.of(HEALTH, ATTACK, ARMOR, TOUGHNESS, KNOCKBACK, SPEED, STEP, JUMP, SWING);
 
     /** A worn form. Hunters are the mobs of its kind that saw through it, with how long each has lost sight of you. */
     static final class Morph {
@@ -450,7 +450,9 @@ public final class ShapeshiftService {
 
         float fraction = health(player);
         int tier = PlayerProgressionService.getLevel(player);
-        apply(player, body, ShapeshiftForms.healthCap(tier, PlayerProgressionService.evolved(player)) + ShapeshiftSkills.healthBonus(player));
+        boolean evolved = PlayerProgressionService.evolved(player);
+        apply(player, body, ShapeshiftForms.healthCap(tier, evolved) + ShapeshiftSkills.healthBonus(player),
+                ShapeshiftForms.attackCap(tier, evolved), hands);
         restore(player, fraction);
 
         Morph previous = MORPHS.get(player.getUUID());
@@ -542,7 +544,7 @@ public final class ShapeshiftService {
         float fraction = health(player);
         for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.ARMOR,
                 Attributes.ARMOR_TOUGHNESS, Attributes.KNOCKBACK_RESISTANCE, Attributes.MOVEMENT_SPEED, Attributes.STEP_HEIGHT,
-                Attributes.JUMP_STRENGTH)) {
+                Attributes.JUMP_STRENGTH, Attributes.ATTACK_SPEED)) {
             var instance = player.getAttribute(attribute);
             if (instance != null) for (ResourceLocation id : MODIFIERS) instance.removeModifier(id);
         }
@@ -566,14 +568,25 @@ public final class ShapeshiftService {
     private static float health(ServerPlayer player) { return player.getMaxHealth() <= 0 ? 1 : player.getHealth() / player.getMaxHealth(); }
 
     /** Keeps the same share of health across a change, so nobody heals or dies by changing shape. */
+    /** A form's blow as this shapeshifter strikes it: the creature's attack, capped by tier ({@link ShapeshiftForms#attackCap}). */
+    public static float blow(ServerPlayer player, double attack) {
+        return (float) Math.min(attack, ShapeshiftForms.attackCap(PlayerProgressionService.getLevel(player), PlayerProgressionService.evolved(player)));
+    }
+
     private static void restore(ServerPlayer player, float fraction) {
         if (!player.isAlive()) return;
         player.setHealth(Math.max(0.5F, fraction * player.getMaxHealth()));
     }
 
-    private static void apply(ServerPlayer player, ShapeshiftForms.Body body, float healthCap) {
+    /**
+     * Gives the player a form's body. Health and the blow are capped by tier ({@link ShapeshiftForms#healthCap},
+     * {@link ShapeshiftForms#attackCap}); a form without hands swings at a creature's pace
+     * ({@link ShapeshiftForms#FORM_ATTACK_SPEED}), so a held form's fists match a good weapon, not four mob blows a second.
+     */
+    private static void apply(ServerPlayer player, ShapeshiftForms.Body body, float healthCap, float attackCap, boolean hands) {
         set(player, Attributes.MAX_HEALTH, HEALTH, Math.min(body.health(), healthCap) - base(player, Attributes.MAX_HEALTH), AttributeModifier.Operation.ADD_VALUE);
-        set(player, Attributes.ATTACK_DAMAGE, ATTACK, body.attack() - base(player, Attributes.ATTACK_DAMAGE), AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ATTACK_DAMAGE, ATTACK, Math.min(body.attack(), attackCap) - base(player, Attributes.ATTACK_DAMAGE), AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ATTACK_SPEED, SWING, hands ? 0 : ShapeshiftForms.FORM_ATTACK_SPEED - base(player, Attributes.ATTACK_SPEED), AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.ARMOR, ARMOR, body.armor(), AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS, body.toughness(), AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, body.knockback(), AttributeModifier.Operation.ADD_VALUE);

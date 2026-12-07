@@ -24,6 +24,13 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
 `ShapeInstinctArt` and `ShapeTrickArt`) was built in November 2026, in phases 1 to 6 of
 [docs/shapeshifting.md](../../../docs/shapeshifting.md); phase 7 is polish. It is rollable (not in `IN_DEVELOPMENT`).
 
+- **A form's stats are free damage unless capped and paced.** A held form costs at most 3 stamina a second, under
+  recovery, so its body is free to keep. Health was capped by tier but attack wasn't, and a player swings four times a
+  second where a mob swings once: a Level 15 warden punched for 30 four times a second (Trello #212). The blow now goes
+  through `ShapeshiftService.blow` (`ShapeshiftForms.attackCap`, 4 + 2 per tier) everywhere it is read (the attribute,
+  `ShapeshiftHands.blow`, Instinct's `attack`), and a handless form's `ATTACK_SPEED` is `FORM_ATTACK_SPEED` (1). Any new
+  stat a form gives needs the same question: what does it do for free, held all day?
+
 - **The kit and where it lives.**
   - **Keys:** Morph (study, the form wheel, revert), Instinct (each form's own attack), Decoy, Reflection and Nightmare.
   - **Classes and their jobs:**

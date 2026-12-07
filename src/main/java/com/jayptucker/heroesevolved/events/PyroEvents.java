@@ -76,7 +76,9 @@ public final class PyroEvents {
         }
         if (player.isInWaterRainOrBubble() || com.jayptucker.heroesevolved.hydro.HydroService.soaked(player)) {
             PyroService.quench(player);
-            PlayerEnergyService.consumeUpTo(player, 2);
+            // A drain, not a spend: a spend's 1.5 s pause outlasts this 1 s toll, so recovery never ran in rain at all
+            // (Trello #212). Now rain takes 2 a second off what recovery brings.
+            PlayerEnergyService.drain(player, Math.min(2, PlayerEnergyService.getStamina(player)));
         }
     }
 

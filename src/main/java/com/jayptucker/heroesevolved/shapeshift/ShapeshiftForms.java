@@ -164,6 +164,19 @@ public final class ShapeshiftForms {
     /** The highest max health a shapeshifter of this tier may wear: 20 + 10 per tier, 100 once Evolved. */
     public static float healthCap(int tier, boolean evolved) { return evolved ? 100 : 20 + 10 * tier; }
 
+    /**
+     * The hardest blow a shapeshifter of this tier may strike in a form: 4 + 2 per tier (6 to 14), 16 once Evolved.
+     * A form is free to hold, so its fists stay at a good weapon's strength (Trello #212: a Level 15 warden punched for
+     * 30 four times a second, a Level 10 golem for 15).
+     */
+    public static float attackCap(int tier, boolean evolved) { return evolved ? 16 : 4 + 2 * tier; }
+
+    /**
+     * How often a form without hands swings at full strength: once a second, a creature's own melee pace, instead of a
+     * player's four times (Trello #212).
+     */
+    public static final double FORM_ATTACK_SPEED = 1.0;
+
     /** How many forms the library holds: 3 + 2 per tier, 15 once Evolved. */
     public static int capacity(int tier, boolean evolved) { return evolved ? 15 : 3 + 2 * tier; }
 
