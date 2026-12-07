@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.ComboStyle.Move;
 import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
+import com.jayptucker.heroesevolved.compat.ragdoll.RagdollLink;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.cryo.CryoStyle;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -426,6 +427,40 @@ public final class FightingStylesGameTests {
             h.assertTrue(FightingStyles.dodge(p, Dodge.LEFT), "A dodge with a block in hand");
             h.assertTrue(Fists.up(p), "A dodge puts the block away too");
             forget(p);
+            h.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Other mods
+    // ------------------------------------------------------------------
+
+    /**
+     * A dodge is a move, not a crash (Barry, December 2026): Ragdoll Reactions ragdolls anyone whose speed jumps or drops
+     * within three ticks, which every triple-tap dodge does. Each dash holds ragdoll reactions off from its first tick,
+     * through its landing or slide, and then lets go.
+     */
+    @GameTest(template = "rewind_empty", batch = "styles.ragdoll", timeoutTicks = 80)
+    public static void aDodgeHoldsRagdollReactionsOffUntilItSettles(GameTestHelper h) {
+        ServerPlayer flip = fighter(h, ModAbilities.QUAKE_ID, 2), skid = fighter(h, ModAbilities.SUPERSPEED_ID, 2);
+        Runnable both = () -> { forget(flip); forget(skid); };
+        Runnable start = () -> {
+            h.assertTrue(!RagdollLink.held(flip) && !RagdollLink.held(skid), "Standing still holds nothing off");
+            h.assertTrue(FightingStyles.dodge(flip, Dodge.BACK), "Quake's back dodge: a Recoil flip, twelve ticks");
+            h.assertTrue(FightingStyles.dodge(skid, Dodge.LEFT), "Superspeed's left dodge: a Skid Turn");
+            h.assertTrue(RagdollLink.held(flip) && RagdollLink.held(skid), "From a dodge's first tick no ragdoll may read it as a crash");
+        };
+        try { start.run(); } catch (RuntimeException | AssertionError e) { both.run(); throw e; }
+        h.runAfterDelay(14, () -> {
+            try {
+                h.assertTrue(!StyleMotion.dashing(flip) && !StyleMotion.dashing(skid), "Both dashes are over");
+                h.assertTrue(RagdollLink.held(flip) && RagdollLink.held(skid), "The landing and the slide to a stop are still the move");
+            } catch (RuntimeException | AssertionError e) { both.run(); throw e; }
+        });
+        h.runAfterDelay(12 + StyleMotion.SETTLE_TICKS + 2, () -> {
+            try {
+                h.assertTrue(!RagdollLink.held(flip) && !RagdollLink.held(skid), "Once settled, the player is the ragdoll mod's again");
+            } finally { both.run(); }
             h.succeed();
         });
     }

@@ -180,6 +180,25 @@ it hid the eclipse and left our icon buttons poking through its layout, so **our
   ours; after, our eclipse title is whole with both the layout and the override, and FancyMenu still customizes every
   other screen.
 
+## Ragdoll Reactions (Sable Player Ragdoll)
+
+Ragdoll Reactions (Leonardoinc22, 0.7.0) knocks players and mobs into Sable Player Ragdoll's physics ragdolls when the
+world throws them: crashes, explosions, heavy hits, hard landings, lightning, and an "Impact" trigger that samples each
+player's horizontal speed after every Sable physics tick and ragdolls a jump or drop of a few blocks a second within
+three ticks, once the client's own acceleration report agrees. It skips riptide, elytra and creative-style flight
+(`abilities.flying`), bounce blocks and Create's ropes. Its licence forbids redistribution; it is optional and not on our
+classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
+
+- **One guarded class, `compat/ragdoll/RagdollLink`,** reaches it by name, with a `broken` flag that logs once:
+  `ownMove(player, ticks)` calls its public `dev.leo.ragdollreactions.physics.ReactionSuppressions.suppress(ServerPlayer,
+  long gameTime, int ticks)` (the clock is the player's level's game time, which its trigger reads), which also makes
+  its Impact trigger drop the player's motion samples, so a move is never measured. Its Explosion trigger honours the
+  same hold, so a dodge through a blast doesn't ragdoll either; heavy hits, falls and lightning still do. Without the
+  mod (`ClassNotFoundException`) it stays quiet and does nothing. `held(player)` answers either way (tests).
+- **What triggered it:** every fighting-style dash (`combat/StyleMotion`); see
+  [fighting-styles.md](fighting-styles.md). Read a jar like this with `javap -p -c` in a scratch folder: the trigger's
+  checks, its config defaults and its public hooks are all in the bytecode.
+
 ## Other mods' mixins
 
 - **Never `@Redirect`.** Two mods redirecting the same call is a hard failure, and with `"defaultRequire": 1` our

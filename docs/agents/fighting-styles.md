@@ -147,3 +147,11 @@ player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
   and `braced` halves the blow and calls `counter` for the first one (tracked in the fighter's `banked`, reset on each
   slide). Its `onCounter` raises a pillar under the attacker at once (Neutral Jing) before the loaded claw. Use this for
   any style whose defence is standing firm.
+- **A dash is a move, not a crash: hold ragdoll mods off it.** With Ragdoll Reactions installed, every triple-tap
+  dodge threw the player into a physics ragdoll (Barry, December 2026): its Impact trigger ragdolls anyone whose speed
+  jumps or drops sharply within three ticks, and a dash goes from standing to over a block a tick at once, then stops
+  dead. `StyleMotion.start` (every `dash` and `skid`, dodges and lunges alike) calls `compat/ragdoll/RagdollLink.ownMove`
+  for the dash's length plus `StyleMotion.SETTLE_TICKS` (15, for the hop's fall, the slide and the landing). A new fast
+  move that doesn't go through `StyleMotion` and throws a player on the ground should call `RagdollLink.ownMove` too.
+  Flight's rolls need nothing: it flies with `abilities.flying`, which the mod already skips. Test:
+  `FightingStylesGameTests.aDodgeHoldsRagdollReactionsOffUntilItSettles`.

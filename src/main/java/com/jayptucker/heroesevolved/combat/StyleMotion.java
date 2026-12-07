@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.combat;
 
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
+import com.jayptucker.heroesevolved.compat.ragdoll.RagdollLink;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +40,11 @@ public final class StyleMotion {
     private static final Map<UUID, Evade> EVADES = new HashMap<>();
     private static final Map<UUID, Long> CUSHIONS = new HashMap<>();
     private static final Map<UUID, Long> BRACES = new HashMap<>();
+    /**
+     * Ticks after a dash's length that a ragdoll mod still leaves the body alone: the hop's fall, the slide to a stop
+     * and the landing are part of the move. Ragdoll Reactions keeps 10 to 15 after riptide or flight for the same reason.
+     */
+    public static final int SETTLE_TICKS = 15;
 
     private StyleMotion() {}
 
@@ -70,6 +76,8 @@ public final class StyleMotion {
 
     private static void start(Dash dash) {
         DASHES.put(dash.player.getUUID(), dash);
+        // A dash goes from standing to a block a tick at once and stops dead: a ragdoll mod reads that as a crash.
+        RagdollLink.ownMove(dash.player, dash.length + SETTLE_TICKS);
         dash.player.resetFallDistance();
         push(dash, 0);
     }
@@ -169,6 +177,7 @@ public final class StyleMotion {
         EVADES.remove(id);
         CUSHIONS.remove(id);
         BRACES.remove(id);
+        RagdollLink.forget(player);
     }
 
     public static void clear() {
@@ -176,5 +185,6 @@ public final class StyleMotion {
         EVADES.clear();
         CUSHIONS.clear();
         BRACES.clear();
+        RagdollLink.clear();
     }
 }

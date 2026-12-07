@@ -74,6 +74,12 @@ One thing reads differently: during the Eclipse the sky is the pack's. The new m
 covers it at totality, but its corona is fainter, the sky dims only part of the way, and the pack's own moon can rise at
 dusk beside it.
 
+## Ragdoll mods (Ragdoll Reactions)
+
+With Ragdoll Reactions (and Sable Player Ragdoll) installed, a fighting style's dodge, back flip, skid or lunge never
+knocks you into a ragdoll: the move, its landing and its slide to a stop are yours. Everything else the mod reacts to
+still throws you as usual: explosions you aren't dodging, heavy hits, hard landings and lightning.
+
 ## Modpacks with their own main menu (FancyMenu)
 
 Many modpacks use FancyMenu to replace the main menu with one of their own. Heroes Evolved's main menu (the eclipse, its
