@@ -20,6 +20,20 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
 - **Your MCA settings are respected.** If MCA is set not to replace villagers, in a dimension or a share of villages, the
   people Heroes Evolved brings in there stay vanilla too.
 
+## Your start is the story's
+
+Heroes Evolved decides how a new player begins: the Last Day in Odessa, then waking in a stasis pod in the bunker. So
+with both mods installed, MCA's own start is switched off:
+
+- **No "Who are you?" screen on your first join**, and no "Set your destiny!" or "Customize your player!" toast.
+- **You look like an ordinary Minecraft player.** MCA only gives you a body of its own if you open its editor yourself
+  (`/mca editor`, the limited editor, which only an operator can widen).
+- **Nobody can choose where they start through MCA.** `/mca destiny` is refused, and even an operator who opens the
+  destiny screen is not moved anywhere by it.
+
+This is done in MCA's settings while the game runs; your MCA config file keeps its own values (MCA's chat-AI commands
+save that file, and then write these settings into it too).
+
 ## Using a villager
 
 | You do this | What happens |

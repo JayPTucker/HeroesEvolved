@@ -47,6 +47,8 @@ import java.util.Queue;
  *       swaps them keeping everything, or leaves them if a scene or event is using them.
  *   <li>MCA answers {@code interactAt}, which the game tries before the plain use, so {@code EntityInteract} (favours,
  *       markets, carrying and every other touch of ours) would never fire on its humans. {@link #usedAt} fixes that.
+ *   <li>On a first join MCA opens its destiny screen (pick a body and a starting place, teleported there). Our story
+ *       owns the start, so {@link #keepTheStart} switches that off in MCA's own config.
  * </ul>
  * Every call is guarded: a change in MCA logs once and switches this link off, and villagers stay vanilla.
  */
@@ -62,6 +64,8 @@ public final class McaLink implements Villagers.Bridge {
     private boolean broken;
     /** Looks only: a failure here leaves people on screen as their kind is drawn, and switches nothing else off. */
     private volatile boolean looksBroken;
+    /** The start only: a failure leaves MCA's destiny screen as it is configured, and switches nothing else off. */
+    private boolean startBroken;
     private Queue<Villager> queue;
 
     public McaLink() {
@@ -97,6 +101,28 @@ public final class McaLink implements Villagers.Bridge {
             fail("reading MCA's config", e);
         }
         return MobSpawnType.EVENT;
+    }
+
+    /**
+     * Our story decides how a new player starts (the Last Day, then the stasis bunker), so MCA's own start is switched
+     * off in its loaded config, never in its file: no destiny screen on first join (which also hid the player for three
+     * minutes), no {@code /mca destiny} for anyone, no teleport to a chosen place even for an operator who opens it, and
+     * no "set your destiny" or "customize your player" toast. Nobody gets MCA's body until they open its editor
+     * themselves, so players look like vanilla players. Set again every second, in case anything reloads it.
+     */
+    @Override public void keepTheStart() {
+        if (startBroken) return;
+        try {
+            Config config = Config.getInstance();
+            config.launchIntoDestiny = false;
+            config.allowDestinyCommandOnce = false;
+            config.allowDestinyCommandMoreThanOnce = false;
+            config.allowDestinyTeleportation = false;
+            config.allowFullPlayerEditor = false;
+        } catch (Throwable e) {
+            startBroken = true;
+            LOG.error("Couldn't switch off Minecraft Comes Alive's destiny screen; a new player may see it", e);
+        }
     }
 
     /** A new arrival follows the pack's MCA settings: where MCA wouldn't convert a villager, neither do we. */

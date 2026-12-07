@@ -22,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -72,6 +73,30 @@ public final class McaCompatGameTests {
         v.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
         h.assertTrue(h.getLevel().addFreshEntity(v), "A held-back villager is added");
         return v;
+    }
+
+    /**
+     * The story owns a new player's start. Even with a pack that switches MCA's destiny screen on, it is off again within a
+     * second, and a first join leaves the player as they are: no screen (which would also make them invisible), no
+     * toast, and no MCA body, so they look like a vanilla player.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "mca.start")
+    public static void aNewPlayerGetsTheStoryNotMcasDestiny(GameTestHelper h) {
+        if (!mca()) { h.succeed(); return; }
+        h.assertTrue(McaTestCalls.startLeftOn() == null, "MCA's start is off from the moment the server starts, but "
+                + McaTestCalls.startLeftOn() + " is on");
+        McaTestCalls.switchStartOn();
+        h.runAfterDelay(25, () -> {
+            String left = McaTestCalls.startLeftOn();
+            h.assertTrue(left == null, "MCA's start is switched off again, but " + left + " is on");
+            FakePlayer player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "mca_first_join"));
+            player.moveTo(at(h, 2, 2));
+            McaTestCalls.join(player);
+            h.assertFalse(player.hasEffect(MobEffects.INVISIBILITY), "No destiny screen hides a joining player");
+            h.assertFalse(player.hasEffect(MobEffects.HEALTH_BOOST), "No destiny screen buffs a joining player");
+            h.assertFalse(McaTestCalls.customized(player), "A new player has no MCA body: they look like a vanilla player");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "mca.actor")

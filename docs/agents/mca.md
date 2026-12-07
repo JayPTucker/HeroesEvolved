@@ -38,6 +38,19 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   MCA's menu open only if nothing took it. Crouched, it passes the use on, so carrying gets it and MCA's `mobInteract`
   still trades. It doesn't post when MCA wouldn't answer, or the game's own event would make two.
 
+- **The first join.** `ServerInteractionManager.onPlayerJoin` (server side) checks `PlayerSaveData.isEntityDataSet`; for a
+  player without MCA data it either launches the destiny screen (`Config.launchIntoDestiny`: `OpenDestinyGuiRequest`,
+  plus 3 minutes of Invisibility and Health Boost until the screen closes), or toasts "Set your destiny!"
+  (`allowDestinyCommandOnce`) or "Customize your player!" (`allowFullPlayerEditor`). `/mca destiny` is allowed by
+  `allowDestinyCommandOnce`/`MoreThanOnce` (operators always), and `DestinyMessage` teleports only if
+  `allowDestinyTeleportation`. A player is drawn with MCA's renderer only once that data is set
+  (`MCAClient.useVillagerRenderer`), so with no destiny they stay vanilla players.
+- **Our story owns the start.** `McaLink.keepTheStart` sets those five fields false on `Config.getInstance()` (in memory,
+  never `save()`) at `ServerAboutToStartEvent` and every 20 server ticks (`Villagers.tick`), with its own `startBroken`
+  flag so a change in MCA leaves the swaps working. Every check is on the server, so a dedicated server needs nothing on
+  the client. The limited editor (`allowLimitedPlayerEditor`) stays: dressing up through it is the player's own choice.
+  Caveat: MCA's chat-AI commands call `Config.save()`, which writes our values into the pack's file.
+
 ## Reusable patterns
 
 - **Swap a body through NBT** (`McaLink.swap`): save the old one, load it into the new one, then `finalizeSpawn` for what
@@ -79,6 +92,8 @@ pose, a gift turning someone renegade and a shapeshifter becoming a vanilla vill
 - `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle "-PtestPackages=compat,travel/TravellerBodiesGameTests.java" -Pmca`
   runs the compat tests with the real MCA. Without `-Pmca` the same tests check plain vanilla spawning.
 - MCA's classes are reached in tests only through `McaTestCalls`, so the suite still loads without MCA.
+- `aNewPlayerGetsTheStoryNotMcasDestiny` switches MCA's start back on, waits for `keepTheStart`, then runs MCA's
+  `onPlayerJoin` on a `FakePlayer` (its connection swallows packets): no Invisibility, no MCA body.
 - **The whole suite under `-Pmca` is not a meaningful check.** Most fixtures spawn with `EntityType.VILLAGER.create` and
   `addFreshEntity`, which MCA swallows. Test a system on an MCA body by bringing them in with `Villagers.enter`.
 - Photographs: `./gradlew runClient --init-script tools/mca-preview.init.gradle -Pmca` (`uitest/McaPreview`) stands a

@@ -14,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.Set;
@@ -55,6 +56,12 @@ public final class Villagers {
 
         /** Every server tick, before the levels. */
         void tick(MinecraftServer server);
+
+        /**
+         * The story decides how a new player starts: switch off the other mod's own first-join start (a screen to pick a
+         * body and a starting place). Called as the server starts, then every second.
+         */
+        void keepTheStart();
 
         /** A player used a villager at a point on their body, which the other mod may answer before the plain use. */
         void usedAt(PlayerInteractEvent.EntityInteractSpecific event);
@@ -164,7 +171,16 @@ public final class Villagers {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Pre event) {
         Bridge link = bridge();
-        if (link != null) link.tick(event.getServer());
+        if (link == null) return;
+        if (event.getServer().getTickCount() % 20 == 0) link.keepTheStart();
+        link.tick(event.getServer());
+    }
+
+    /** Before anyone can join: the story, not the villager mod, decides how a new player starts. */
+    @SubscribeEvent
+    public static void starting(ServerAboutToStartEvent event) {
+        Bridge link = bridge();
+        if (link != null) link.keepTheStart();
     }
 
     @SubscribeEvent
