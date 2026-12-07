@@ -113,9 +113,14 @@ public final class Danger {
     /** Whether this power only wakes for its owner's own danger ({@link #SOLO_ONLY}). */
     public static boolean soloOnly(String power) { return SOLO_ONLY.contains(power); }
 
-    /** Whether an awakening cuts this threat down outright: under {@link #LETHAL} health, never a player or a boss. */
+    /**
+     * Whether an awakening cuts this threat down outright: under {@link #LETHAL} health, never a player or a boss. A mob
+     * toughened for the players near it ({@code combat/MobScaling}) is measured on its kind's own scale, so a zombie
+     * that keeps pace with a strong friend still falls to a power waking.
+     */
     public static boolean lethal(LivingEntity threat) {
-        return threat.isAlive() && !(threat instanceof Player) && threat.getHealth() + threat.getAbsorptionAmount() < LETHAL
+        return threat.isAlive() && !(threat instanceof Player)
+                && threat.getHealth() + threat.getAbsorptionAmount() < LETHAL * com.jayptucker.heroesevolved.combat.MobScaling.of(threat).health()
                 && !com.jayptucker.heroesevolved.expansion.Signatures.boss(threat);
     }
 

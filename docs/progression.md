@@ -87,6 +87,49 @@ Spawner and trial-spawner mobs, spawn eggs, command summons, bred mobs, reinforc
 
 Held powers use the practice budget for the stamina they actually spend. Surge discounts reduce that reward too, and unlimited energy earns none. Active playtime replenishes practice and exploration allowances; spending stamina alone does not.
 
+## Monsters keep pace
+
+As players level up, the monsters they meet get tougher. A hostile mob that appears near players with awakened powers
+gets more health and hits harder, by the **average Power Level of the players within 128 blocks** of where it appears.
+A player without an awakened power counts as Level 0, so:
+
+| Who is near | The monsters face | Health | Damage |
+| --- | --- | --- | --- |
+| A Level 10 alone | Level 10 | ×1.5 | ×1.25 |
+| A Level 10 and a Level 5 | Level 7.5 | ×1.375 | ×1.19 |
+| A Level 10 and a friend with no power | Level 5 | ×1.25 | ×1.125 |
+| A Level 20 alone | Level 20 (the most) | ×2 | ×1.5 |
+| Nobody with a power | none | ×1 | ×1 |
+
+Each Power Level adds 5% health and 2.5% damage; Level 20 is the top, so a Level 20 zombie has 40 health, not a wall.
+If nobody is within 128 blocks (a structure's mobs, made as the land generates), the nearest player within 512 blocks
+counts alone. Creative and spectating players don't count.
+
+- **Fixed when it appears.** The level is worked out once, when the mob first appears, and saved on it. Walking away
+  and back, or a weaker friend arriving later, changes nothing for a mob already out.
+- **What scales.** Hostile mobs that appear naturally, with the land, in a structure, in a patrol, from a spawner or
+  trial spawner, as reinforcements or jockeys, and a raid's raiders (gifted ones included).
+- **What never scales.** Bosses (the Wither, the Living Seal, Sylar and the Warden scale by their party their own way),
+  the mod's own creatures (the Company, story actors, civilians), anything inside the mod's own places (the Collection,
+  the Ossuary, the past), the dark's things at an Eclipse, renegades, summoned mobs (an evoker's vexes, a gifted mob's
+  followers), and mobs from spawn eggs, commands, breeding or conversion. Animals, villagers and pets never scale.
+- **Blasts don't grow.** A creeper's blast is already deadly, so it isn't scaled; a tougher creeper just takes longer
+  to bring down. Its blows, arrows, fireballs and fangs are.
+- **Mastery doesn't grow.** A tougher mob gives the Mastery its kind always gives, so the climb to Level 20 stays as
+  long as it is. A power waking in the middle of a fight still cuts down a toughened ordinary mob.
+- **Mob farms.** A farm that drops mobs to one heart before you finish them leaves high-level mobs with more left: lengthen
+  the drop, or ask the server to lower the strength.
+
+With Jade, looking at a toughened mob shows **Keeps pace with Level N** and what that gave it. *Activating Evolution* →
+Growing stronger explains it in game.
+
+**Server settings** (`heroesevolved-common.toml`, section `mobs`): `levelScaling` (true) switches it on or off, and
+`levelScalingStrength` (1.0, from 0 to 2) multiplies the per-level bonus (2: three times the health and twice the damage
+at Level 20). Changes reach mobs that appear afterwards. Operators can change both in the admin console (Events →
+**Mob scaling**, which also says what a monster near the selected player would get) or with
+`/heroesevolved mobscaling [on|off|strength <0-2>|defaults|near <player>|look]` (`look` tells you what the mob you are
+looking at was given). Packs can leave a type alone with the entity tag `#heroesevolved:no_level_scaling`.
+
 ## Stamina
 
 The stamina bar grows with Power Level: 100 at Level 1 and 4 more each level (136 at Level 10, 176 at Level 20). Leveling is a permanent way for every power to gain maximum stamina, and every move

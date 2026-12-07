@@ -71,6 +71,7 @@ final class JadeClient {
         HeroesJadePlugin.guard("disguises", () -> registration.addRayTraceCallback(JadeClient::seen));
         HeroesJadePlugin.guard("gifted", () -> registration.registerEntityComponent(Gifted.INSTANCE, LivingEntity.class));
         HeroesJadePlugin.guard("meltdown", () -> registration.registerEntityComponent(Meltdown.INSTANCE, Villager.class));
+        HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
         HeroesJadePlugin.guard("frost icon", () -> registration.registerBlockIcon(FrostIcon.INSTANCE, FrostConstructBlock.class));
         HeroesJadePlugin.guard("lab progress", () -> registration.registerProgressClient(JadeProviders.LabProgress.INSTANCE));

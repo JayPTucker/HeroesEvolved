@@ -45,6 +45,7 @@ And a few things worth knowing:
 | --- | --- |
 | A gifted mob | Its power and rarity, in the rarity's colour, and "Unbound" once it has broken loose |
 | A villager whose power is running away with him | **Melting down: get clear!** |
+| A monster toughened for the players near it ([Monsters keep pace](progression.md#monsters-keep-pace)) | **Keeps pace with Level N**, with its health and damage multipliers |
 | The Ability Dampener | Whether the field is up, its radius and its upkeep in FE a tick, and its stored energy |
 | A Centrifuge or Synthesis Station | What is inside, and how far the spin or brew has got |
 | Ice from Cryokinesis | An ice icon |

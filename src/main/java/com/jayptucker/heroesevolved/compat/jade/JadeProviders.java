@@ -11,7 +11,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import snownee.jade.api.Accessor;
 import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
@@ -63,6 +65,43 @@ final class JadeProviders {
                 tooltip.add(Component.translatable("jade.heroesevolved.dampener.field", radius, DampenerGeometry.upkeep(radius)));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("dampener tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /**
+     * A monster toughened for the players it appeared near (combat/MobScaling): the level it keeps pace with and what
+     * that gave it. The scale is saved on the mob on the server only, so the server sends it.
+     */
+    enum Toughened implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("toughened");
+
+        @Override public void appendServerData(CompoundTag data, EntityAccessor accessor) {
+            try {
+                var scale = com.jayptucker.heroesevolved.combat.MobScaling.of(accessor.getEntity());
+                if (!scale.scaled()) return;
+                data.putFloat("scale_level", scale.level());
+                data.putFloat("scale_health", scale.health());
+                data.putFloat("scale_damage", scale.damage());
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("toughened data", t);
+            }
+        }
+
+        @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            try {
+                CompoundTag data = accessor.getServerData();
+                if (!data.contains("scale_level")) return;
+                tooltip.add(Component.translatable("jade.heroesevolved.toughened", Math.round(data.getFloat("scale_level")),
+                                com.jayptucker.heroesevolved.combat.MobScaling.times(data.getFloat("scale_health")),
+                                com.jayptucker.heroesevolved.combat.MobScaling.times(data.getFloat("scale_damage")))
+                        .withStyle(ChatFormatting.GOLD));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("toughened tooltip", t);
             }
         }
 

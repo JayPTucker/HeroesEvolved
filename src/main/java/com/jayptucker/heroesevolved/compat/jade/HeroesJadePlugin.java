@@ -16,7 +16,8 @@ import snownee.jade.api.WailaPlugin;
  * Heroes Evolved in Jade, the "what am I looking at" overlay. Jade is optional: it finds this class by its annotation,
  * and only this package imports Jade, so the mod loads the same without it (see docs/agents/compat.md).
  *
- * <p>Both sides: the Ability Dampener's field (radius, upkeep, on or off) and the lab machines' progress. The client
+ * <p>Both sides: the Ability Dampener's field (radius, upkeep, on or off), the lab machines' progress, and the level a
+ * monster was toughened for (MobScaling). The client
  * part ({@link JadeClient}) hides technical entities and keeps disguises: whatever Jade names is what the eye sees.
  * Every step is guarded, so a change in Jade's API turns a feature off with one log line instead of a crash.
  */
@@ -29,6 +30,7 @@ public final class HeroesJadePlugin implements IWailaPlugin {
 
     @Override public void register(IWailaCommonRegistration registration) {
         guard("dampener data", () -> registration.registerBlockDataProvider(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlockEntity.class));
+        guard("toughened data", () -> registration.registerEntityDataProvider(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         guard("lab progress", () -> {
             registration.registerProgress(JadeProviders.LabProgress.INSTANCE, CentrifugeBlockEntity.class);
             registration.registerProgress(JadeProviders.LabProgress.INSTANCE, SynthesisStationBlockEntity.class);

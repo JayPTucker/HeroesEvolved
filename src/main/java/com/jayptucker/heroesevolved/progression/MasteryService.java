@@ -266,8 +266,10 @@ public final class MasteryService {
         player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.encounter(place));
 
         // Tougher foes are worth more: a zombie (20 health) earns the base
-        // rate, an enderman twice that, a Warden twenty-five times.
-        double toughness = Math.max(1.0D, monster.getMaxHealth() / 10.0D);
+        // rate, an enderman twice that, a Warden twenty-five times. A kind's own
+        // health, not what MobScaling added for strong players near it, so
+        // tougher mobs never speed up the climb.
+        double toughness = Math.max(1.0D, com.jayptucker.heroesevolved.combat.MobScaling.unscaledMaxHealth(monster) / 10.0D);
         int fullReward = (int) Math.round(toughness * HeroesEvolvedConfig.COMMON
                 .mobKillMasteryPerTenHealth.get());
         int fullRewardLimit = HeroesEvolvedConfig.COMMON

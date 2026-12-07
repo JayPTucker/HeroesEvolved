@@ -41,9 +41,11 @@ public final class AdminEvents {
      * cancel puts the defaults back, so "Cancel all events" leaves it alone.
      */
     public static final String SETTINGS = "timesettings";
+    /** The row of mob scaling's settings (on or off, strength), a settings row like {@link #SETTINGS}. */
+    public static final String MOB_SCALING = "mobscaling";
 
     /** Whether {@code id} is a row of settings rather than an event. */
-    public static boolean setting(String id) { return SETTINGS.equals(id); }
+    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id); }
 
     public static List<EventEntry> describe(MinecraftServer server, ServerPlayer target) {
         boolean player = target != null;
@@ -141,6 +143,10 @@ public final class AdminEvents {
                         + " that catches everyone.",
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.changed(), true,
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.buttons()));
+        out.add(new EventEntry(MOB_SCALING, "Mob scaling", false, "Entire server; saved to the config file; monsters that appear afterwards",
+                com.jayptucker.heroesevolved.combat.MobScalingSettings.status(target),
+                com.jayptucker.heroesevolved.combat.MobScalingSettings.changed(), true,
+                com.jayptucker.heroesevolved.combat.MobScalingSettings.buttons()));
         out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward"));
@@ -330,6 +336,7 @@ public final class AdminEvents {
                     ? "Split " + target.getName().getString() + " in two; the other self stands beside them in a moment."
                     : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
+            case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
             default -> "Unknown event.";
         };
     }
@@ -401,6 +408,7 @@ public final class AdminEvents {
                             : target.getName().getString() + " is not split in two."
                     : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
+            case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
             default -> "Unknown event.";
         };
     }

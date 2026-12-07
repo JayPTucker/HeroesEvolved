@@ -52,6 +52,8 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue mobKillWindowTicks;
         public final ModConfigSpec.IntValue mobKillFullRewardLimit;
         public final ModConfigSpec.IntValue mobKillMaximumRewardedKills;
+        public final ModConfigSpec.BooleanValue mobLevelScaling;
+        public final ModConfigSpec.DoubleValue mobLevelScalingStrength;
         public final ModConfigSpec.IntValue baseEnergy;
         public final ModConfigSpec.DoubleValue energyPerPowerLevel;
         public final ModConfigSpec.DoubleValue staminaRegenerationPerSecond;
@@ -379,6 +381,21 @@ public final class HeroesEvolvedConfig {
             mobKillMaximumRewardedKills = builder
                     .comment("Lifetime rewarded same-type kills per 256-block region. Spawners, eggs and followers never grant Mastery.")
                     .defineInRange("mobKillMaximumRewardedKills", 12, 1, 1_000);
+
+            builder.pop();
+
+            // Monsters that keep pace with players' Power Levels (combat/MobScaling). Rename a key if its default ever
+            // changes, or existing config files keep the old value (see "Slowing levels" in docs/agents/progression.md).
+            builder.push("mobs");
+
+            mobLevelScaling = builder
+                    .comment("Hostile mobs that appear near players with awakened powers get more health and hit harder, by the average Power Level of the players within 128 blocks (a player without a power counts as Level 0). "
+                            + "Fixed when the mob appears. Bosses, summoned mobs and the mod's own creatures are never scaled. Changing this affects mobs that appear afterwards.")
+                    .define("levelScaling", true);
+
+            mobLevelScalingStrength = builder
+                    .comment("How strongly mobs keep pace. At 1, each Power Level adds 5% health and 2.5% damage: twice the health and half again the damage at Level 20. 0.5 halves that; 2 (the most) doubles it.")
+                    .defineInRange("levelScalingStrength", 1.0D, 0.0D, 2.0D);
 
             builder.pop();
 

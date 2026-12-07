@@ -93,6 +93,11 @@ build notes are in [references/gifted-mobs.md](references/gifted-mobs.md). Exten
   chips at most 3 a blow (`GiftedMobs.incoming`; `/kill` still works). Renegades walk home to their bell with no one to
   fight, and every gifted mob heals out of combat (`GiftedMob.passives`/`idle`). The full boss rules below are for
   bosses; give a mini-boss only the ones its fight needs.
+- **Ordinary mobs keep pace too.** Every hostile mob that appears by itself (gifted ones included, not renegades or
+  followers) is scaled once to the average Power Level near it (`combat/MobScaling`,
+  [progression.md](../../../docs/agents/progression.md), "Monsters keep pace"). A boss stays out of it by being in
+  `c:bosses`; a world event's own vanilla mobs stay out by spawning with `EVENT` outside a raid, or with the tag
+  `#heroesevolved:no_level_scaling`.
 - **Its own side.** One rule decides whom a powered mob hurts (`MobMoves.foe`): evil hurts players, villagers, golems,
   pets and good gifts, never another monster; good (a guardian) hurts monsters and evil gifts, never people. A new
   faction is a branch there.

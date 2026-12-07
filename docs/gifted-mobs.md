@@ -120,6 +120,11 @@ its health again for each player past the first fighting it within 32 blocks, up
 keeping its share of health as it grows, and never shrinking mid-fight. A while after the fight it is itself again.
 Guardians don't grow: they fight for you.
 
+**Stronger players, stronger mobs.** A wild gifted illager, a patrol leader and a raid champion also keep pace with the
+Power Levels of the players near them when they appear, like every hostile mob
+([Monsters keep pace](progression.md#monsters-keep-pace)): up to twice their health and half again their damage at
+Level 20, on top of their rarity. Renegades (villagers whose gift turned) and followers don't.
+
 ## How they fight
 
 Every power has two ordinary moves and a signature, cast from the mob the way the power looks on a player (the same

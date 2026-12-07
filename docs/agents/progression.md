@@ -76,3 +76,32 @@ wrong.
     own curve. `CURVE` is 3 now.
   - **Bump `CURVE` and keep the old tiers** the next time the curve changes, so saves from every older curve still move.
   Test: `MasteryBalanceGameTests.levelsNeedTwoAndAHalfTimesTheMasteryAndOldSavesKeepTheirPlace`.
+- **Monsters keep pace with Power Levels (1.2, December 2026, Trello #229).** What the player sees is in
+  [progression.md](../progression.md#monsters-keep-pace). `combat/MobScaling` is the one rule and holds every number
+  (beside `BossScaling`, which bosses use; ordinary mobs never read it):
+  - **Average, not highest.** The card asked for it: a Level 10 and a Level 5 meet something in between, a Level 10
+    with a powerless friend meets far less. `levelOf` is the Power Level with an awakened power (`BossLocks.gifted`),
+    else 0; `party` is everyone within 128 blocks (the despawn distance), or the nearest within 512 for mobs made with
+    the land. Real players only (`level.players()`), so the suite's `FakePlayer`s never scale anything by accident; tests
+    pass players to `apply(mob, players)` instead.
+  - **Decided once, as it first joins** (`EntityJoinLevelEvent`, the same moment `GiftedMobs.join` rolls), saved on the
+    mob (`heroesevolved_level_scale`: level, health, damage) with a permanent `heroesevolved:level_health` modifier
+    (`ADD_MULTIPLIED_TOTAL`, so a gifted mob's rarity health grows too). NeoForge saves `getSpawnType()`, so the spawn
+    reason is known at join; `GameTestHelper.spawn` never calls `finalizeSpawn`, so its mobs have none and never scale.
+  - **Damage at the hit, not as an attribute.** `ATTACK_DAMAGE` misses arrows, fireballs and fangs, so
+    `LivingIncomingDamageEvent` multiplies anything whose `source.getEntity()` has a saved scale, except explosions
+    (a creeper at Level 20 would one-shot armoured players).
+  - **Health that isn't progress.** Kill Mastery reads `MobScaling.unscaledMaxHealth` (else a Level 20's kills would
+    pay double and undo the slower climb), and `Danger.lethal` measures a toughened mob against `LETHAL` times its health
+    scale, so an awakening still cuts down an ordinary mob that kept pace with a strong friend. Anything else that
+    reads a mob's max health as "how tough is its kind" should ask the same.
+  - **Which mobs** is `MobScaling.eligible`: `Enemy`, not `Signatures.boss` (c:bosses, the Warden), not our namespace
+    or our dimensions, not `#heroesevolved:no_level_scaling`, and only natural, worldgen, structure, patrol, spawner,
+    trial spawner, reinforcement, jockey or a raid's `EVENT`. Our own events' vanilla mobs (Blackout waves, `Taken`)
+    spawn with `EVENT` outside a raid and keep their numbers; summons (`MOB_SUMMONED`), conversions (renegades) and
+    commands never scale.
+  - **Settings** (`mobs.levelScaling`, `mobs.levelScalingStrength`) are a second settings row in the console
+    (`AdminEvents.MOB_SCALING`, `MobScalingSettings`, the Time field settings pattern) and `/heroesevolved mobscaling`.
+    Rename a key if its default changes (see "Slowing levels" above). Jade shows the scale through
+    `JadeProviders.Toughened`, a server-data provider, since the scale lives in persistent data the client never gets.
+  - Tests: `combat/MobScalingGameTests`.
