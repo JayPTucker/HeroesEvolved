@@ -619,6 +619,8 @@ public final class MindVoice implements VoicechatPlugin {
         private final Map<StreamKey, HeardStream> streams = new java.util.HashMap<>();
         private final Map<DeliveryKey, Delivery> deliveries = new java.util.HashMap<>();
         private final List<DyingVoice> tails = new ArrayList<>();
+        /** Voices speaking on inside slowed time, dragged out for those outside it, one per speaker/channel. */
+        private final Map<StreamKey, DragStream> drags = new java.util.HashMap<>();
         private VoicechatServerApi api;
         private ScheduledExecutorService worker;
         private boolean failed;
@@ -643,6 +645,7 @@ public final class MindVoice implements VoicechatPlugin {
             failed = true;
             streams.values().forEach(HeardStream::close); streams.clear();
             tails.forEach(DyingVoice::close); tails.clear(); deliveries.clear();
+            drags.values().forEach(DragStream::close); drags.clear();
         }
 
         synchronized void outgoing(SoundPacketEvent<? extends SoundPacket> event) {
@@ -651,7 +654,11 @@ public final class MindVoice implements VoicechatPlugin {
             var receiver = event.getReceiverConnection();
             if (receiver == null || receiver.getPlayer() == null) return;
             UUID listener = receiver.getPlayer().getUuid(), speaker = packet.getSender();
-            if (TemporalVoiceState.blocks(speaker, listener)) { event.cancel(); return; }
+            boolean blocked = TemporalVoiceState.blocks(speaker, listener);
+            // A voice in slowed time isn't lost on those outside it: it reaches them dragged out (tick, below).
+            boolean drag = blocked && TemporalVoiceState.dragged(speaker, listener);
+            if (blocked) event.cancel();
+            if (blocked && !drag) return;
             if (failed || packet.getOpusEncodedData().length == 0 || api == null) return;
             try {
                 long now = System.nanoTime();
@@ -661,7 +668,17 @@ public final class MindVoice implements VoicechatPlugin {
                     if (streams.size() >= 256) return;
                     stream = new HeardStream(api.createDecoder()); streams.put(key, stream);
                 }
-                stream.hear(packet, now);
+                short[] fresh = stream.hear(packet, now);
+                if (drag) {
+                    DragStream dragged = drags.get(key);
+                    if (dragged == null) {
+                        if (drags.size() >= 256) return;
+                        dragged = new DragStream(api.createEncoder(OpusEncoderMode.VOIP)); drags.put(key, dragged);
+                    }
+                    if (fresh != null) { dragged.voice.feed(fresh); dragged.heard = now; }
+                    dragged.listeners.put(listener, packet);
+                    return;
+                }
                 DeliveryKey delivery = new DeliveryKey(key, listener);
                 if (deliveries.size() < 2048 || deliveries.containsKey(delivery))
                     deliveries.put(delivery, new Delivery(packet, now));
@@ -678,7 +695,8 @@ public final class MindVoice implements VoicechatPlugin {
                 while (heard.hasNext()) {
                     var entry = heard.next(); var key = entry.getKey(); var delivery = entry.getValue();
                     boolean blocked = TemporalVoiceState.blocks(key.stream.speaker, key.listener);
-                    if (blocked && now - delivery.at < 300_000_000L) {
+                    // A slowed speaker doesn't die away: their voice carries on dragged out instead.
+                    if (blocked && now - delivery.at < 300_000_000L && !TemporalVoiceState.dragged(key.stream.speaker, key.listener)) {
                         HeardStream stream = streams.get(key.stream);
                         if (stream != null) {
                             DyingAudio audio = starting.computeIfAbsent(key.stream, id -> new DyingAudio(TemporalVoice.tail(stream.recent()),
@@ -695,6 +713,27 @@ public final class MindVoice implements VoicechatPlugin {
                     if (!TemporalVoiceState.blocks(tail.key.stream.speaker, tail.key.listener) || to == null
                             || !to.isConnected() || to.isDisabled() || !tail.send(api, to, tick)) {
                         tail.close(); playing.remove();
+                    }
+                }
+                var dragging = drags.entrySet().iterator();
+                while (dragging.hasNext()) {
+                    var entry = dragging.next(); UUID speaker = entry.getKey().speaker; DragStream drag = entry.getValue();
+                    drag.listeners.keySet().removeIf(listener -> !TemporalVoiceState.dragged(speaker, listener));
+                    if (drag.listeners.isEmpty() || !drag.voice.playing() && now - drag.heard > 2_000_000_000L) {
+                        drag.close(); dragging.remove(); continue;
+                    }
+                    short[] pcm = drag.voice.frame(TemporalVoiceState.dragSpeed(speaker));
+                    if (pcm == null) continue;
+                    // After a pause the listeners' decoders start afresh, so ours does too.
+                    if (now - drag.sent > 300_000_000L) drag.encoder.resetState();
+                    drag.sent = now;
+                    byte[] opus = drag.encoder.encode(pcm);
+                    long sequence = drag.sequence++;
+                    if (opus == null || opus.length == 0) continue;
+                    for (var listener : drag.listeners.entrySet()) {
+                        var to = api.getConnectionOf(listener.getKey());
+                        if (to != null && to.isConnected() && !to.isDisabled())
+                            send(api, to, listener.getValue(), drag.channel, opus, sequence);
                     }
                 }
                 var idle = streams.values().iterator();
@@ -715,12 +754,46 @@ public final class MindVoice implements VoicechatPlugin {
                 if (!tail.key.listener.equals(player) && !tail.key.stream.speaker.equals(player)) return false;
                 tail.close(); return true;
             });
+            drags.entrySet().removeIf(entry -> {
+                entry.getValue().listeners.remove(player);
+                if (!entry.getKey().speaker.equals(player)) return false;
+                entry.getValue().close(); return true;
+            });
         }
 
         synchronized void stop() {
             if (worker != null) worker.shutdownNow(); worker = null;
             streams.values().forEach(HeardStream::close); streams.clear();
             tails.forEach(DyingVoice::close); tails.clear(); deliveries.clear(); api = null;
+            drags.values().forEach(DragStream::close); drags.clear();
+        }
+
+        /** {@code opus} to {@code to} as a packet like {@code original} (static, locational or from an entity), on our channel. */
+        private static void send(VoicechatServerApi api, VoicechatConnection to, SoundPacket original, UUID channel,
+                                 byte[] opus, long sequence) {
+            if (original instanceof StaticSoundPacket)
+                api.sendStaticSoundPacketTo(to, original.staticSoundPacketBuilder().channelId(channel)
+                        .opusEncodedData(opus).sequenceNumber(sequence).category(CATEGORY).build());
+            else if (original instanceof LocationalSoundPacket)
+                api.sendLocationalSoundPacketTo(to, original.locationalSoundPacketBuilder().channelId(channel)
+                        .opusEncodedData(opus).sequenceNumber(sequence).category(CATEGORY).build());
+            else if (original instanceof EntitySoundPacket)
+                api.sendEntitySoundPacketTo(to, original.entitySoundPacketBuilder().channelId(channel)
+                        .opusEncodedData(opus).sequenceNumber(sequence).category(CATEGORY).build());
+        }
+
+        /**
+         * A speaker in slowed time, dragged out ({@link TemporalVoice.Drag}) for everyone outside it who would have heard
+         * them: one effect and one encode per stream, sent to each listener as their last ordinary packet was shaped.
+         */
+        private static final class DragStream {
+            final TemporalVoice.Drag voice = new TemporalVoice.Drag();
+            final OpusEncoder encoder;
+            final UUID channel = UUID.randomUUID();
+            final Map<UUID, SoundPacket> listeners = new java.util.HashMap<>();
+            long heard = System.nanoTime(), sent = -1_000_000_000_000L, sequence;
+            DragStream(OpusEncoder encoder) { this.encoder = encoder; }
+            void close() { if (!encoder.isClosed()) encoder.close(); }
         }
 
         private record Delivery(SoundPacket packet, long at) {}
@@ -731,15 +804,17 @@ public final class MindVoice implements VoicechatPlugin {
             long sequence = Long.MIN_VALUE, at;
             int size;
             HeardStream(OpusDecoder decoder) { this.decoder = decoder; }
-            void hear(SoundPacket packet, long now) {
-                if (packet.getSequenceNumber() == sequence) return; // One decode per stream frame, however many listeners.
+            /** Decodes this stream frame once, however many listeners it reaches: the new speech, or {@code null}. */
+            short[] hear(SoundPacket packet, long now) {
+                if (packet.getSequenceNumber() == sequence) return null;
                 if (now - at > 300_000_000L) { size = 0; decoder.resetState(); }
                 sequence = packet.getSequenceNumber(); at = now;
                 short[] pcm = decoder.decode(packet.getOpusEncodedData());
-                if (pcm == null || pcm.length == 0) return;
+                if (pcm == null || pcm.length == 0) return null;
                 int length = Math.min(pcm.length, history.length), keep = Math.min(size, history.length - length);
                 System.arraycopy(history, size - keep, history, 0, keep);
                 System.arraycopy(pcm, pcm.length - length, history, keep, length); size = keep + length;
+                return pcm;
             }
             short[] recent() { return Arrays.copyOf(history, size); }
             void close() { if (!decoder.isClosed()) decoder.close(); }
@@ -756,16 +831,7 @@ public final class MindVoice implements VoicechatPlugin {
             boolean send(VoicechatServerApi api, VoicechatConnection to, long tick) {
                 byte[] opus = audio.frame(tick);
                 if (opus == null) return false;
-                long sequence = audio.cursor / TemporalVoice.FRAME - 1;
-                if (original instanceof StaticSoundPacket)
-                    api.sendStaticSoundPacketTo(to, original.staticSoundPacketBuilder().channelId(channel)
-                            .opusEncodedData(opus).sequenceNumber(sequence).category(CATEGORY).build());
-                else if (original instanceof LocationalSoundPacket)
-                    api.sendLocationalSoundPacketTo(to, original.locationalSoundPacketBuilder().channelId(channel)
-                            .opusEncodedData(opus).sequenceNumber(sequence).category(CATEGORY).build());
-                else if (original instanceof EntitySoundPacket)
-                    api.sendEntitySoundPacketTo(to, original.entitySoundPacketBuilder().channelId(channel)
-                            .opusEncodedData(opus).sequenceNumber(sequence).category(CATEGORY).build());
+                TemporalAudio.send(api, to, original, channel, opus, audio.cursor / TemporalVoice.FRAME - 1);
                 return true;
             }
             void close() { if (--audio.listeners == 0) audio.close(); }

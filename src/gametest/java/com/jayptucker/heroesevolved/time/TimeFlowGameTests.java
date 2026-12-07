@@ -79,6 +79,7 @@ public final class TimeFlowGameTests {
             var traveller = scene.player(ModAbilities.TIME_MANIPULATION_ID, 5, 0);
             var speedster = scene.player(ModAbilities.SUPERSPEED_ID, 3, 2);
             var walker = scene.player(null, 1, -2);
+            var friend = scene.player(null, -1, -2);
             TimeSlowService.start(traveller, 5);
             double slowed = PlayerTimeSlow.rate(update(walker));
             h.assertTrue(slowed < 0.2 && near(PlayerTimeSlow.movementScale(walker), 1),
@@ -93,9 +94,19 @@ public final class TimeFlowGameTests {
             h.assertTrue(TimeFlow.style(traveller) == TimeFlow.TIME && TimeFlow.style(speedster) == TimeFlow.SPEED
                     && TimeFlow.style(walker) == TimeFlow.NONE, "The traveller and the runner move through it; the walker is caught in it");
             // Voices: seeing the caster as a blur and dragging the runner change nothing about who can be heard.
+            update(friend);
             TemporalVoiceState.publish(h.getLevel().getServer());
-            h.assertTrue(TemporalVoiceState.frozen(walker.getUUID()) && !TemporalVoiceState.frozen(traveller.getUUID())
-                    && !TemporalVoiceState.frozen(speedster.getUUID()), "The walker's voice falls still; the traveller and the dragged runner keep theirs");
+            h.assertTrue(!TemporalVoiceState.frozen(walker.getUUID()) && !TemporalVoiceState.frozen(traveller.getUUID())
+                    && !TemporalVoiceState.frozen(speedster.getUUID()), "In slowed time nobody's voice stops: the walker speaks on, slowly");
+            h.assertTrue(TemporalVoiceState.dragged(walker.getUUID(), traveller.getUUID())
+                    && TemporalVoiceState.dragged(walker.getUUID(), speedster.getUUID())
+                    && TemporalVoiceState.dragSpeed(walker.getUUID()) == TemporalVoice.Drag.FLOOR,
+                    "Those outside the slowed time hear the walker dragged out, as slow as a voice still carries words");
+            h.assertTrue(!TemporalVoiceState.blocks(walker.getUUID(), friend.getUUID())
+                    && !TemporalVoiceState.dragged(walker.getUUID(), friend.getUUID()),
+                    "Two caught in the same slowed time hear each other plainly");
+            h.assertTrue(!TemporalVoiceState.dragged(traveller.getUUID(), walker.getUUID())
+                    && TemporalVoiceState.dragSpeed(traveller.getUUID()) == 1, "The traveller's voice isn't dragged: they move whole");
             h.assertTrue(!TemporalVoiceState.blocks(traveller.getUUID(), speedster.getUUID())
                     && !TemporalVoiceState.blocks(speedster.getUUID(), traveller.getUUID()), "The traveller and the runner hear each other");
             h.assertTrue(TemporalVoiceState.blocks(walker.getUUID(), traveller.getUUID())

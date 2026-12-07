@@ -9,23 +9,36 @@ import java.util.UUID;
 
 /** Immutable server-tick snapshot. Voice callbacks never inspect entities or the mutable time-field maps. */
 public final class TemporalVoiceState {
-    public record Listener(boolean affected, boolean perceives) {}
+    /**
+     * {@code slowed}: caught in slowed time only (not stopped, suspended or outrun by Perception), at {@code rate}, the
+     * share of each tick that passes for them ({@link PlayerTimeSlow#rate}).
+     */
+    public record Listener(boolean affected, boolean perceives, boolean slowed, double rate) {}
     private static volatile Map<UUID, Listener> players = Map.of();
 
     private TemporalVoiceState() {}
 
     public static void publish(MinecraftServer server) {
         Map<UUID, Listener> next = new HashMap<>();
-        for (var player : server.getPlayerList().getPlayers())
-            next.put(player.getUUID(), new Listener(TimeStopService.reaches(player) || TimeSlowService.reaches(player)
-                    || AdvancedTechniques.perceptionReaches(player) || SpaceTimeService.isSuspended(player),
-                    player.isAlive() && !player.isSpectator() && TimeVeil.movesInTime(player)));
+        for (var player : server.getPlayerList().getPlayers()) {
+            boolean held = TimeStopService.reaches(player) || AdvancedTechniques.perceptionReaches(player)
+                    || SpaceTimeService.isSuspended(player);
+            boolean perceives = player.isAlive() && !player.isSpectator() && TimeVeil.movesInTime(player);
+            double rate = PlayerTimeSlow.rate(player);
+            next.put(player.getUUID(), new Listener(held || TimeSlowService.reaches(player), perceives,
+                    !held && !perceives && rate > 0 && rate < 1, rate));
+        }
         players = Map.copyOf(next);
     }
 
-    /** Everyone caught in the changed time is silent, except voices between two temporal perceivers. */
+    /**
+     * Everyone caught in the changed time is silent, except voices between two temporal perceivers and between two
+     * players caught in the same slowed time (they share its pace). A slowed speaker is not silent to those outside it
+     * either: {@link #dragged} says who hears them dragged out instead of their ordinary voice.
+     */
     public static boolean blocks(UUID speaker, UUID listener) {
         Listener from = players.get(speaker), to = players.get(listener);
+        if (from != null && from.slowed && to != null && to.slowed) return false;
         return (from != null && from.affected || to != null && to.affected)
                 // Radio receivers and server audio channels can have a non-player sender. Frozen microphones are
                 // cancelled before radio input; a temporal listener can still hear the remaining radio output.
@@ -42,10 +55,29 @@ public final class TemporalVoiceState {
         return from != null && from.perceives && to != null && to.affected && !to.perceives;
     }
 
-    /** Cancel before Simple Radio or another microphone plugin can retransmit a frozen speaker. */
+    /**
+     * Whether {@code listener} hears {@code speaker}, caught in slowed time, dragged out (slow and low,
+     * {@link TemporalVoice.Drag}) in place of their blocked ordinary voice: anyone outside that slowed time who isn't
+     * themselves stopped. Two players slowed together hear each other plainly ({@link #blocks} is false for them).
+     */
+    public static boolean dragged(UUID speaker, UUID listener) {
+        Listener from = players.get(speaker), to = players.get(listener);
+        return from != null && from.slowed && (to == null || !to.slowed && (!to.affected || to.perceives));
+    }
+
+    /** How fast {@code speaker}'s dragged voice plays: their own rate, no slower than {@link TemporalVoice.Drag#FLOOR}. */
+    public static double dragSpeed(UUID speaker) {
+        Listener from = players.get(speaker);
+        return from == null || !from.slowed ? 1 : Math.max(TemporalVoice.Drag.FLOOR, from.rate);
+    }
+
+    /**
+     * Cancel before Simple Radio or another microphone plugin can retransmit a frozen speaker. A slowed speaker isn't
+     * frozen: they still speak, to those slowed with them plainly and to everyone else dragged out.
+     */
     public static boolean frozen(UUID speaker) {
         Listener from = players.get(speaker);
-        return from != null && from.affected && !from.perceives;
+        return from != null && from.affected && !from.perceives && !from.slowed;
     }
 
     public static void clear() { players = Map.of(); }

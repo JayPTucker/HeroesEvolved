@@ -275,6 +275,11 @@ public final class SlowedTimeBalancePreview {
             case 430 -> {
                 double rate = PlayerTimeSlow.rate(mc.player);
                 PreviewQuiet.check(TAG, Math.abs(rate - 1 / 7D) < 1e-3, "This client reads the server's rate for its own player (" + rate + ")");
+                boolean hooked = java.util.Arrays.stream(net.minecraft.client.MouseHandler.class.getDeclaredMethods())
+                        .anyMatch(method -> method.getName().contains("slowLook"));
+                PreviewQuiet.check(TAG, hooked && Math.abs(PlayerTimeSlow.lookScale(mc.player) - PlayerTimeSlow.LOOK_FLOOR) < 1e-9,
+                        "The mouse turns this caught player's head at the floor's pace (hooked " + hooked + ", scale "
+                                + PlayerTimeSlow.lookScale(mc.player) + ")");
                 runFrom = mc.player.position(); press(true);
                 Vec3 at = mc.player.position();
                 camera(at.x + 3, FLOOR + 1.6, LANE - 6, at.x + 3, FLOOR + 0.8, LANE);

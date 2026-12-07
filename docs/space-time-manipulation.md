@@ -100,7 +100,7 @@ Everything Between Seconds catches runs at one rate, the field's: one tick in 7 
 | What is caught | How it is slowed |
 | --- | --- |
 | Creatures | They live one tick in n: walking, attacks, AI, falling and every gifted move. |
-| Players | Everything that moves them runs in slow motion: walking and sprinting, jumps (as high, n times as long in the air), sprint-jumps (as far, not further), falls, swimming, flying, gliding and knockback. A bow draws, food is eaten and a crossbow charges one tick in n; their swings recharge, blocks break and guns fire n times slower (a gun's own gap between shots, stretched by the rate). Their arm swings n times as slowly, and power melee keeps the same pace: a fighting style's next strike, its combo, its dodge's dash, cooldown and evasion all wait n times as long. The same in an area or across the whole server. Whoever moves in time (the field's holder, a guest, a joiner, a speedster at speed) fights at full pace. |
+| Players | Everything that moves them runs in slow motion: walking and sprinting, jumps (as high, n times as long in the air), sprint-jumps (as far, not further), falls, swimming, flying, gliding and knockback. A bow draws, food is eaten and a crossbow charges one tick in n; their swings recharge, blocks break and guns fire n times slower (a gun's own gap between shots, stretched by the rate). Their mouse turns their head slowly too, at the field's rate but never below a quarter of its usual speed, so a caught player can't whip round to look. Their arm swings n times as slowly, and power melee keeps the same pace: a fighting style's next strike, its combo, its dodge's dash, cooldown and evasion all wait n times as long. The same in an area or across the whole server. Whoever moves in time (the field's holder, a guest, a joiner, a speedster at speed) fights at full pace. |
 | Shots | A slow shot keeps 1/n of its speed. Anything faster than 2 blocks a tick (bullets, a full-draw arrow) counts as flying at 2 first, so a bullet crawls at 2/n blocks a tick: under 6 blocks a second at Level 1, 2 at Level 5, slow enough to step aside from. An explosive round's fuse burns only as fast as the round flies. |
 
 Overlapping fields use the strongest rate. Someone moving in time (the one who bent it, a guest, a speedster at speed)
@@ -146,12 +146,15 @@ Speedsters join the same way with Perception, and an empath with an Echo of Betw
 (or a copied Perception from a speedster's set). A field an empath holds through a borrowed Space-Time set can be
 joined like anyone's, and their field lasts while another traveller's stopped time freezes them, as yours does.
 
-**Voice chat:** when time changes, voices already being heard drag down in pitch and trail into three seconds of
-reverb, followed by silence. New speech from players caught in time is cut off, even if they keep their microphone
-open. Players with Superspeed or Space-Time, Mimics channeling either, and invited companions can hear one another;
+**Voice chat:** when time stops, voices already being heard drag down in pitch and trail into three seconds of
+reverb, followed by silence. New speech from players frozen in stopped time is cut off, even if they keep their
+microphone open. **Slowed time doesn't silence anyone:** a player caught in Between Seconds keeps talking, and
+everyone outside it hears them dragged out, slower and deeper (at the field's rate, but never below about half speed,
+so the words still carry), with a little reverb, playing on a moment after they stop. Players slowed together hear
+each other plainly. Players caught in slowed time still don't hear anyone outside it. Players with Superspeed or Space-Time, Mimics channeling either, and invited companions can hear one another;
 ordinary frozen listeners cannot overhear them. Normal voice ranges, whispering, closed groups and telepathy's
 privacy rules still apply. This covers Simple Voice Chat proximity and groups, telepathic relays, Vibe breaches and
-Simple Radio input/output. The **Fading voices** slider controls the dying voice fragments. Speech resumes normally
+Simple Radio input/output. The **Fading voices** slider controls the dying voice fragments and the dragged-out voices. Speech resumes normally
 when time returns. The fragment is a short rolling buffer in memory and is discarded shortly afterward.
 
 ### Where a field reaches

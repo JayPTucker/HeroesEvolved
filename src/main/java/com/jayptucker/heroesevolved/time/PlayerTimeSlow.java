@@ -86,6 +86,18 @@ public final class PlayerTimeSlow {
         return rate == null ? 1 : Math.clamp(rate.getValue(), 0, 1);
     }
 
+    /** The slowest a caught player's head turns: a quarter of the mouse, however strong the field. */
+    public static final double LOOK_FLOOR = .25;
+
+    /**
+     * How much of the mouse's turn {@code player} gets: their {@link #rate}, no lower than {@link #LOOK_FLOOR}, so a
+     * caught player can't whip the camera round at full speed while their body moves at the field's pace (1 when free).
+     */
+    public static double lookScale(Player player) {
+        double rate = rate(player);
+        return rate >= 1 || rate <= 0 ? 1 : Math.max(LOOK_FLOOR, rate);
+    }
+
     /**
      * {@code ticks} of {@code player}'s own time, in world ticks: {@code n} times as many where a field of {@code n} holds
      * them, the same where they move freely (free, the field's holder, a guest or joiner, a speedster at speed). Power

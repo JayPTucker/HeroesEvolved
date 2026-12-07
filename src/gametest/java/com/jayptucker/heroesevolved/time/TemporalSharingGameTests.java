@@ -255,6 +255,35 @@ public final class TemporalSharingGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "time.sharing")
+    public static void aVoiceInSlowedTimePlaysOnSlowerAndLower(GameTestHelper h) {
+        var drag = new TemporalVoice.Drag();
+        h.assertTrue(!drag.playing() && drag.frame(.5) == null, "Nothing said, nothing played");
+        short[] second = new short[48_000];
+        for (int i = 0; i < second.length; i++) second[i] = (short) (12_000 * Math.sin(i * 2 * Math.PI * 440 / 48_000));
+        for (int i = 0; i < second.length; i += TemporalVoice.FRAME)
+            h.assertTrue(drag.feed(java.util.Arrays.copyOfRange(second, i, i + TemporalVoice.FRAME)), "A second of speech fits the backlog");
+        java.util.List<short[]> frames = new java.util.ArrayList<>();
+        for (short[] frame; (frame = drag.frame(.5)) != null && frames.size() < 1_000; ) frames.add(frame);
+        int length = frames.size() * TemporalVoice.FRAME;
+        h.assertTrue(length >= 96_000 && length <= 96_000 + 48_000, "A second said at half speed takes two seconds, then a short ring (" + length + ")");
+        short[] out = new short[length];
+        for (int i = 0; i < frames.size(); i++) System.arraycopy(frames.get(i), 0, out, i * TemporalVoice.FRAME, TemporalVoice.FRAME);
+        int crossings = 0;
+        for (int i = 24_001; i < 28_800; i++) if (out[i] >= 0 && out[i - 1] < 0) crossings++;
+        h.assertTrue(crossings > 18 && crossings < 26, "The pitch falls with the speed: 440 Hz plays near 220 (" + crossings + " in 0.1 s)");
+        long loud = 0;
+        for (int i = 24_000; i < 28_800; i++) loud += Math.abs(out[i]);
+        h.assertTrue(loud / 4_800 > 2_000, "The words are still clearly heard");
+        h.assertTrue(out[length - 1] == 0 && !drag.playing(), "It ends in silence");
+        var full = new TemporalVoice.Drag();
+        int kept = 0;
+        for (int i = 0; i < 200; i++) if (full.feed(new short[TemporalVoice.FRAME])) kept++;
+        h.assertTrue(kept * TemporalVoice.FRAME <= TemporalVoice.Drag.BACKLOG && kept < 200,
+                "Speech that keeps coming faster than it plays is capped, not queued forever");
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "time.sharing")
     public static void fadingVoiceDropsPitchReverberatesAndEndsInSilence(GameTestHelper h) {
         short[] tone = new short[TemporalVoice.HISTORY];
         for (int i = 0; i < tone.length; i++) tone[i] = (short) (12_000 * Math.sin(i * 2 * Math.PI * 440 / 48_000));

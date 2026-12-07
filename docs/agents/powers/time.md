@@ -315,6 +315,13 @@ them the ability to join, they should have a clock under their feet." What the p
   axis a collision stopped, vanilla's answer is kept (the ground's -0.0784 under your feet, a wall's 0), or a player
   would keep pushing into a wall and shoot off its end. Cutting the stride as well would slow ground speed by the rate
   twice: one factor, one place.
+- **Looking round on the slowed clock** (December 2026, "I shouldn't be able to look around super fast"). Walking,
+  swings and melee were slowed but the mouse turned the head at full speed. `mixin/SlowedLookMixin` (client) wraps
+  `MouseHandler.turnPlayer`'s `LocalPlayer.turn` and scales both angles by `PlayerTimeSlow.lookScale` (the synced rate,
+  floored at `LOOK_FLOOR` .25, so a strong field doesn't leave the camera stuck; 1 for anyone free). It reads the same
+  synced rate as everything else, so an area field and a server-wide one slow it alike; the slowbalance preview checks
+  the hook is in and the scale is the floor. Voices in slowed time drag out instead of falling silent: see
+  [telepathy.md](telepathy.md), "Slowed time drags instead of silencing".
 - **Item use on the slowed clock.** The same mixin cancels `updateUsingItem` unless `PlayerTimeSlow.due(player)`: one
   tick in n, staggered by entity id from game time, like the mob clock. Bows, food, crossbows and tridents all follow.
 - **Guns go through `TaczLink`** (`slowedTrigger`, `holdFuse`; see [weapons-and-dampener.md](../weapons-and-dampener.md)).

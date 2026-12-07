@@ -64,7 +64,17 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   handler cuts anyone in the Last Day's cutscene, `PrologueService.silenced`, so add any other "can't speak" to it) and gates
   all three concrete outgoing packet events, including groups, telepathy, breaches and radio output. Its voice worker
   stretches only the last already-delivered fragment through `time/TemporalVoice` into three seconds of reverb; no new
-  speech feeds the tail. Codecs, rolling buffers and tails are bounded and closed on disconnect/server stop. Category
+  speech feeds the tail. **Slowed time drags instead of silencing** (December 2026, "voices need to be dragged out,
+  not just stopped"): a speaker caught only in slowed time (`Listener.slowed`: not stopped, suspended or outrun by
+  Perception, synced rate under 1) isn't `frozen`, two slowed players aren't `blocked`, and `dragged(speaker,
+  listener)` names who outside hears them through `TemporalAudio`'s `DragStream`: the blocked packet is cancelled, its
+  speech (decoded once per stream frame by `HeardStream.hear`, which now returns it) is fed to a `TemporalVoice.Drag`
+  (tape-style at `dragSpeed`, the rate floored at `Drag.FLOOR` .45 because slower turns words to rumble; a two-second
+  backlog cap, extra speech dropped; a short ring, then silence), and the worker sends one encoded frame each 20 ms to
+  every listener, shaped like their last ordinary packet (`TemporalAudio.send`). Only the in-room routes are dragged;
+  telepathy, Puppet and breaches stay silent across slowed time, and a slowed speaker's radio isn't cut (their mic
+  isn't cancelled). Test: `TemporalSharingGameTests.aVoiceInSlowedTimePlaysOnSlowerAndLower`, rules in
+  `TimeFlowGameTests.aSpeedsterAtSpeedIsDraggedNotSlowed`. Codecs, rolling buffers and tails are bounded and closed on disconnect/server stop. Category
   names, like Minecraft profile names, must fit 16 characters or a joining client disconnects on packet encoding.
 - **Changing a voice for everyone: rewrite the microphone frame.** A player frozen solid speaks from inside the ice
   (`cryo/IcedVoice`, applied by `MindVoice.IceAudio`). `MicrophonePacket.setOpusEncodedData` replaces the bytes of the
