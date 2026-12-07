@@ -53,7 +53,9 @@ final class JeiCategories {
             for (ItemStack[] pair : new ItemStack[][] {
                     {water, new ItemStack(Items.BONE_MEAL)},
                     {new ItemStack(ModItems.BUFFERED_SALINE.get()), new ItemStack(ModItems.HELIXITE_SHARD.get())},
-                    {new ItemStack(ModItems.UNSTABLE_COMPOUND.get()), new ItemStack(ModItems.ISOLATED_CATALYST.get())}}) {
+                    {new ItemStack(ModItems.UNSTABLE_COMPOUND.get()), new ItemStack(ModItems.ISOLATED_CATALYST.get())},
+                    {new ItemStack(ModItems.UNSTABLE_COMPOUND.get()), new ItemStack(Items.FERMENTED_SPIDER_EYE)},
+                    {new ItemStack(ModItems.BUFFERED_SALINE.get()), new ItemStack(ModItems.ISOLATED_CATALYST.get())}}) {
                 ItemStack result = SynthesisStationBlockEntity.result(pair[0], pair[1]);
                 if (!result.isEmpty()) brews.add(new Brew(pair[0], pair[1], result));
             }

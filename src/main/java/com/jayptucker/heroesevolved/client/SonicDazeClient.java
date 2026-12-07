@@ -225,7 +225,7 @@ public final class SonicDazeClient {
     }
 
     /** The frame drawn again, tinted, shifted by ({@code dx}, {@code dy}) GUI pixels and faded in. */
-    private static void ghost(GuiGraphics g, int texture, int w, int h, float dx, float dy, float r, float gr, float b, float alpha) {
+    static void ghost(GuiGraphics g, int texture, int w, int h, float dx, float dy, float r, float gr, float b, float alpha) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, texture);
         RenderSystem.enableBlend();

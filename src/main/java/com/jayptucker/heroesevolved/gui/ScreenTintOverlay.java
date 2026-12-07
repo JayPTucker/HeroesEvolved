@@ -61,7 +61,7 @@ public final class ScreenTintOverlay {
     }
 
     /** Nested frames that grow fainter toward the centre of the screen. */
-    private static void drawVignette(GuiGraphics graphics, int rgb, int alpha) {
+    public static void drawVignette(GuiGraphics graphics, int rgb, int alpha) {
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         int depth = Math.max(8, Math.min(width, height) / 5);

@@ -73,8 +73,10 @@ public final class PlayerEnergyService {
     public static int getMaximumEnergy(ServerPlayer player) {
         Objects.requireNonNull(player, "Player cannot be null.");
         int level = PlayerProgressionService.getPowerLevel(player);
-        return (int) Math.round(HeroesEvolvedConfig.COMMON.baseEnergy.get()
-                + (level - 1) * HeroesEvolvedConfig.COMMON.energyPerPowerLevel.get());
+        // The Shanti strain shrinks the bar once it reaches the eyes.
+        return (int) Math.round((HeroesEvolvedConfig.COMMON.baseEnergy.get()
+                + (level - 1) * HeroesEvolvedConfig.COMMON.energyPerPowerLevel.get())
+                * com.jayptucker.heroesevolved.formula.ShantiService.maximum(player));
     }
 
     /** Spends {@code amount} for a move, or nothing if there isn't enough. Pauses recovery. */
@@ -165,7 +167,8 @@ public final class PlayerEnergyService {
         }
         // Hydrokinetics are fed by water and rain.
         base += com.jayptucker.heroesevolved.hydro.HydroService.seaEnergyBonus(player);
-        return base;
+        // The Shanti strain slows recovery from the first fever.
+        return base * com.jayptucker.heroesevolved.formula.ShantiService.recovery(player);
     }
 
     /**

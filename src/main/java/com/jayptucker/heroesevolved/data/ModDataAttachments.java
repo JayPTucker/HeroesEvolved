@@ -58,6 +58,10 @@ public final class ModDataAttachments {
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.formula.FormulaHistory>> FORMULA_HISTORY =
             ATTACHMENTS.register("formula_history", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.formula.FormulaHistory.NONE)
                     .serialize(com.jayptucker.heroesevolved.formula.FormulaHistory.CODEC).copyOnDeath().build());
+    /** The Shanti strain in a body (formula/ShantiService): a player's survives death until it is cured. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.formula.ShantiInfection>> SHANTI =
+            ATTACHMENTS.register("shanti", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.formula.ShantiInfection.NONE)
+                    .serialize(com.jayptucker.heroesevolved.formula.ShantiInfection.CODEC).copyOnDeath().build());
     /** On a chunk: the blocks in it players put down, which villages leave alone (village/PlayerBuilt). */
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.village.PlayerBuilt.Marks>> PLAYER_BUILT =
             ATTACHMENTS.register("player_built", () -> AttachmentType.builder(com.jayptucker.heroesevolved.village.PlayerBuilt.Marks::new)

@@ -105,6 +105,13 @@ That spends it, though.
 So one blood sample and one Helixite Shard can make up to three Formulas. Each vial's tooltip shows
 its donor, how the blood was taken, and its chance of success.
 
+The same station brews the [Shanti strain](#the-shanti-strain) and its cure:
+
+| Bottle | Ingredient | Makes |
+| --- | --- | --- |
+| Unstable Compound | **Fermented Spider Eye** | **Shanti Strain** (a thrown vial) |
+| Buffered Saline | **Isolated Catalyst** | **Shanti Cure** (one catalyst cures three) |
+
 **Automation:** both blocks work with hoppers and item pipes.
 
 | Block | Top | Sides | Bottom (outputs) |
@@ -160,6 +167,33 @@ A share lasts while you hold the power. If its owner ever lets it go, you become
 **Lore flag:** a player awakened by the Formula is marked as Formula-born, so later story content
 can treat them differently.
 
+## The Shanti strain
+
+A virus brewed from the same compound, and the one way a power can be lost.
+
+- **Catching it.** Throw a Shanti Strain vial: everyone within about two and a half blocks of the burst catches it.
+  Other players catch it only where PvP lets you hurt them. It also spreads on its own: every five seconds, anyone
+  standing within three blocks of someone who carries it (a player, a villager or a gifted creature) has a small
+  chance to catch it. Creative and spectating players never do.
+- **It stays.** Dying doesn't clear it, and milk doesn't wash it out. Only the cure does.
+- **With a power,** it worsens with the time you spend playing (logged out, it waits):
+
+| Stage | From (default) | What you notice |
+| --- | --- | --- |
+| Fever | the moment you catch it | Your stamina bar looks corrupt: dead cells flicker in it and a bruise creeps back from its end. Stamina recovers at three quarters of its speed. |
+| Strain | 3 minutes | Every few seconds your eyes strain: the view doubles, drifts and blurs, and the edge of your sight darkens. The bar twitches and shrinks to 70% of its size; recovery is halved. |
+| Silenced | 8 minutes | Your power won't answer at all, as if a dampener held it. The bar goes grey and cracked. |
+| Lost | 40 minutes | The strain burns the power out for good. It is freed for someone else to find (a Formula dose, the Eclipse), and your Power Level, mastery, skill tree, class, ranks and Evolution for it are gone. The strain leaves with it. |
+
+- **A Regeneration owner's body fights it,** so in them it worsens at half speed. A gifted villager's or creature's
+  gift goes the same way, and is gone for good at the end.
+- **Without a power** you only carry it: a cough, no harm, and it passes on its own after 20 minutes. You can still
+  pass it on until then.
+- **The cure.** Drink a Shanti Cure, or use it on an infected player or villager (it works on villagers before their
+  trading opens). The strain leaves; a silenced power answers again at once, exactly as it was (nothing is lost before
+  the end); and the cure keeps the strain off you for about a day. Drinking one while well gives the same protection.
+- Others see it too: someone who carries it coughs a dark breath now and then, more often as it worsens.
+
 ## Config (`heroesevolved-common.toml`, section `formula`)
 
 | Setting | Default |
@@ -176,15 +210,32 @@ can treat them differently.
 | `healerPrice` | `8` emeralds |
 | `healerRestDays` | `3.0` |
 
+Section `shanti`:
+
+| Setting | Default |
+| --- | --- |
+| `enabled` | `true` (off: the vials still brew, and nobody catches anything) |
+| `strainMinutes` | `3.0` |
+| `silenceMinutes` | `8.0` |
+| `lossMinutes` | `40.0` |
+| `takesPowers` | `true` (off: the strain stops at silence and never takes a power) |
+| `carrierMinutes` | `20.0` |
+| `spreadChance` | `0.08` (per body nearby, every five seconds) |
+| `immunityDays` | `1.0` |
+
 ## Admin
 
 - The admin menu's player page shows a body's Formula history on its Story line (awakenings, a shared power, the wait
   left). **Reset Formula** (Selected player / testing) clears it: no tolerance, no wait, and the blood order starts
   again. Offline, it waits for their login; `/heroesevolved player <name> reset_formula` does the same, online or not.
-- The creative tab has donated and forced variants of each sample, catalyst and vial.
+- **Shanti: infect / worsen / cure** (Selected player / testing) give a body the strain, move it on to its next stage
+  (worsening the last stage takes the power, if the server allows that), or cure it with the cure's protection. Its
+  stage shows on the player's Story line. Offline, each waits for their login; `/heroesevolved player <name>
+  shanti_infect` (or `shanti_worsen`, `shanti_cure`) does the same.
+- The creative tab has donated and forced variants of each sample, catalyst and vial, and the strain and its cure.
 
 ## Not yet included
 
 - The two lab blocks reuse the vanilla furnace and brewing stand screen art. They don't have custom GUI artwork yet.
 
-Regenerate the item, block and effect textures with `python3 tools/generate-formula-textures.py`.
+Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`.

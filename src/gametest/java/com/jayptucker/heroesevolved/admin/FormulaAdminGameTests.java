@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.admin;
 
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.formula.FormulaHistory;
+import com.jayptucker.heroesevolved.formula.ShantiService;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
 import com.jayptucker.heroesevolved.network.AdminActionPayload.Action;
 import com.jayptucker.heroesevolved.village.Days;
@@ -40,6 +41,39 @@ public final class FormulaAdminGameTests {
             OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), forger);
             helper.succeed();
         } finally {
+            OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), admin, hero);
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "admin.formula")
+    public static void anOperatorInfectsWorsensAndCuresTheShantiStrain(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var admin = OfflineAdminGameTests.operator(helper);
+        var hero = OfflineAdminGameTests.online(helper, new GameProfile(UUID.randomUUID(), "Feverish"));
+        hero.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        OfflineAdminGameTests.index(server).put(hero.getUUID(), hero);
+        OfflineAdminGameTests.listed(server).add(hero);
+        try {
+            var forger = OfflineAdminGameTests.online(helper, new GameProfile(UUID.randomUUID(), "NotAnOp"));
+            AdminService.handle(forger, AdminActionPayload.of(Action.SHANTI_INFECT, hero.getUUID()));
+            helper.assertTrue(!ShantiService.infected(hero), "Only an operator may infect someone");
+            OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), forger);
+
+            AdminService.handle(admin, AdminActionPayload.of(Action.SHANTI_INFECT, hero.getUUID()));
+            helper.assertTrue(ShantiService.infected(hero), "Infect gives them the strain");
+            var entry = OfflineAdminGameTests.entry(admin, hero.getUUID());
+            helper.assertTrue(entry != null && entry.story().contains("Shanti strain: carrying it"),
+                    "The player's line shows the strain: " + (entry == null ? "none" : entry.story()));
+            AdminService.handle(admin, AdminActionPayload.of(Action.SHANTI_WORSEN, hero.getUUID()));
+            helper.assertTrue(!ShantiService.infected(hero), "Worsening a carrier runs it to its end: it passes");
+            AdminService.handle(admin, AdminActionPayload.of(Action.SHANTI_INFECT, hero.getUUID()));
+            AdminService.handle(admin, AdminActionPayload.of(Action.SHANTI_CURE, hero.getUUID()));
+            helper.assertTrue(!ShantiService.infected(hero) && ShantiService.immune(hero), "Cure clears it and protects them");
+            helper.assertTrue(AdminService.WAITS.containsAll(java.util.List.of(Action.SHANTI_INFECT, Action.SHANTI_CURE, Action.SHANTI_WORSEN)),
+                    "Each can wait for an offline player's login");
+            helper.succeed();
+        } finally {
+            ShantiService.cure(hero);
             OfflineAdminGameTests.cleanUp(server, new GameProfile(UUID.randomUUID(), "none"), admin, hero);
         }
     }

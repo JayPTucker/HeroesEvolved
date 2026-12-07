@@ -125,7 +125,8 @@ public final class AdminService {
             AdminActionPayload.Action.RESET_RANKS, AdminActionPayload.Action.TAKE_SKILL_POINTS,
             AdminActionPayload.Action.RESET_SKILL_TREE, AdminActionPayload.Action.MIMIC_SET_LEVEL,
             AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE,
-            AdminActionPayload.Action.RESET_FORMULA);
+            AdminActionPayload.Action.RESET_FORMULA, AdminActionPayload.Action.SHANTI_INFECT,
+            AdminActionPayload.Action.SHANTI_CURE, AdminActionPayload.Action.SHANTI_WORSEN);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
     private static String offline(MinecraftServer server, String by, AdminActionPayload request) {
@@ -247,6 +248,9 @@ public final class AdminService {
             case MIMIC_SET_RESET -> "Reset copied " + powerName(argument) + " to Set Level 1";
             case MIMIC_SET_RESET_TREE -> "Reset copied " + powerName(argument) + "'s tree and class";
             case RESET_FORMULA -> "Reset Formula history";
+            case SHANTI_INFECT -> "Give the Shanti strain";
+            case SHANTI_CURE -> "Cure the Shanti strain";
+            case SHANTI_WORSEN -> "Worsen the Shanti strain";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
     }
@@ -470,6 +474,20 @@ public final class AdminService {
                 target.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.FORMULA_HISTORY,
                         com.jayptucker.heroesevolved.formula.FormulaHistory.NONE);
                 yield "Cleared " + name + "'s Formula history: no tolerance, no wait, and their blood order starts again.";
+            }
+            case SHANTI_INFECT -> com.jayptucker.heroesevolved.formula.ShantiService.infect(target, null)
+                    ? name + " caught the Shanti strain. " + com.jayptucker.heroesevolved.formula.ShantiService.describe(target)
+                    : com.jayptucker.heroesevolved.formula.ShantiService.infected(target) ? name + " already carries the Shanti strain."
+                    : name + " can't catch it now (creative, spectating, protected by a cure, or the strain is switched off).";
+            case SHANTI_CURE -> com.jayptucker.heroesevolved.formula.ShantiService.cure(target)
+                    ? "Cured " + name + " of the Shanti strain; everything they had answers again."
+                    : name + " wasn't infected; the cure's protection was given anyway.";
+            case SHANTI_WORSEN -> {
+                if (!com.jayptucker.heroesevolved.formula.ShantiService.infected(target)) yield name + " doesn't carry the Shanti strain.";
+                var stage = com.jayptucker.heroesevolved.formula.ShantiService.worsen(target);
+                yield stage == com.jayptucker.heroesevolved.formula.ShantiService.Stage.NONE
+                        ? "The strain ran its course in " + name + (PlayerAbilityService.getData(target).assignedPower().isEmpty() ? ": no power left in them." : ".")
+                        : name + "'s strain is now at " + stage.name().toLowerCase(java.util.Locale.ROOT) + ".";
             }
             case OPEN, REFRESH, CANCEL_PENDING -> "";
         };
@@ -838,7 +856,14 @@ public final class AdminService {
         SylarData.Stalk s = data.stalkOrNull(player.getUUID());
         return "Sylar: " + stages[Math.clamp(data.stage(), 0, 3)] + (data.listed().containsKey(player.getUUID()) ? ", on his list" : "")
                 + (s == null ? "" : ", seen " + s.sightings + "x (spotted " + s.spotted + ")" + (s.duelWon ? ", duel won" : s.losses > 0 ? ", duel lost " + s.losses + "x" : ""))
-                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player);
+                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player) + shanti(player);
+    }
+
+    /** "; Shanti strain: fever, 2.0 min in (...)", or nothing for a body it has never touched. */
+    static String shanti(ServerPlayer player) {
+        var state = com.jayptucker.heroesevolved.formula.ShantiService.state(player);
+        if (!state.infected() && !com.jayptucker.heroesevolved.formula.ShantiService.immune(player)) return "";
+        return "; " + com.jayptucker.heroesevolved.formula.ShantiService.describe(player);
     }
 
     /** "; Formula: 1 awakening, shared, next dose in 6 h", or nothing for a body the Formula never touched. */

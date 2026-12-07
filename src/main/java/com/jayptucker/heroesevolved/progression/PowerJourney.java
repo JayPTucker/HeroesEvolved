@@ -71,6 +71,13 @@ public record PowerJourney(Set<String> discoveries, Map<String, Integer> uses, M
         return new PowerJourney(discoveries, next, trials, evolved, taken);
     }
 
+    /** Everything this body learned with a power, gone (the Shanti strain burned it out): its ranks, trials and Evolution. */
+    public PowerJourney forget(String power) {
+        Map<String, Integer> nextTrials = new HashMap<>(trials); nextTrials.remove(power);
+        Set<String> nextEvolved = new HashSet<>(evolved); nextEvolved.remove(power);
+        return new PowerJourney(discoveries, withoutUses(power).uses(), nextTrials, nextEvolved, taken);
+    }
+
     public int trial(String power) { return trials.getOrDefault(power, 0); }
 
     public PowerJourney advance(String power, int amount) {

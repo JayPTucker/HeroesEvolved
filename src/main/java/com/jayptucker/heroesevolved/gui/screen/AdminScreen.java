@@ -342,7 +342,10 @@ public final class AdminScreen extends Screen {
         row(at, spec("God: " + (player && p.godMode() ? "ON" : "OFF"), Action.TOGGLE_GOD_MODE, "", player && p.godMode() ? 2 : 1, player, "Prevent all damage and death. Gold outline while enabled."), spec("Free stamina: " + (player && p.unlimitedEnergy() ? "ON" : "OFF"), Action.TOGGLE_UNLIMITED_ENERGY, "", player && p.unlimitedEnergy() ? 2 : 1, player, "Toggle unlimited stamina.")); at += 25;
         row(at, spec("Reset cooldowns", Action.RESET_COOLDOWNS, player, "Clear all ability cooldowns."), spec("Cancel awakening", Action.CANCEL_INTRO, player, "Cancel this player's awakening. Cancel time visions under Story.")); at += 25;
         row(at, spec("Give tuned radio", Action.GIVE_RADIO, player, "Give a walkie-talkie on 101.10 FM."),
-                spec("Reset Formula", Action.RESET_FORMULA, player, "Clear this body's Formula history: no tolerance, no wait between doses, and its blood order starts again. The Story line shows it.")); at += 32;
+                spec("Reset Formula", Action.RESET_FORMULA, player, "Clear this body's Formula history: no tolerance, no wait between doses, and its blood order starts again. The Story line shows it.")); at += 25;
+        row(at, spec("Shanti: infect", Action.SHANTI_INFECT, player, "Give this body the Shanti strain, as a thrown vial would. The Story line shows its stage."),
+                spec("Shanti: worsen", Action.SHANTI_WORSEN, player, "Move their strain on to its next stage: strain, then silence, then (if the server allows it) the power is lost for good."),
+                spec("Shanti: cure", Action.SHANTI_CURE, player, "Cure the strain: a silenced power answers again as it was, and the cure protects them for a while.")); at += 32;
         heading(at, "PLAYER GUIDANCE"); at += 17;
         row(at, spec("Replay tips", Action.RESET_GUIDANCE, player, "Enable tips and clear this player's saved field-note receipts."),
                 spec("Give civilian journal", Action.GIVE_SURVIVOR_JOURNAL, player, "Give one of the recovered Book and Quills from the live loot table.")); at += 32;

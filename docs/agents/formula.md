@@ -1,4 +1,4 @@
-# The Formula, blood draws and shared powers: notes for agents
+# The Formula, blood draws, shared powers and the Shanti strain: notes for agents
 
 What the player sees: [formula.md](../formula.md). Start at [AGENTS.md](../../AGENTS.md). Code: `formula/`.
 
@@ -22,8 +22,28 @@ What the player sees: [formula.md](../formula.md). Start at [AGENTS.md](../../AG
 - **Admin.** `AdminActionPayload.Action.RESET_FORMULA` (in `AdminService.WAITS`, so it waits for an offline login;
   also `/heroesevolved player <name> reset_formula`); the history shows on the player's Story line
   (`AdminService.formula`).
+- **The Shanti strain** (`ShantiService`; state `ShantiInfection`, attachment `SHANTI`, copied on death). Its stage
+  is worked out from ticks of play against config minutes (`stageAt`); `advance` runs every second from the server
+  tick for every loaded infected body (`SICK`, filled on infect, on `EntityJoinLevelEvent` and from the player list),
+  and `spread` every five seconds. The effect `ModItems.SHANTI` mirrors the stage in its amplifier (0 fever or carrier,
+  1 strain, 2 silenced), infinite, no cures, put back by `advance` after death or `/effect clear`; it is what clients
+  and `Dampening.dampened` (through `ShantiService.silenced`) read, so the server and the body's own HUD agree with no
+  payload. Stamina reads `recovery`/`maximum` in `PlayerEnergyService.regenerationPerSecond` and `getMaximumEnergy`.
+  The loss (`lose`) resets that power's tree and class (`SkillTreeService.reset`), Power Level and mastery
+  (`PLAYER_PROGRESSION`), ranks, trials and Evolution (`PowerJourney.forget`), removes the power and releases the
+  claim if this body owned it; a gifted mob is cleansed and a villager's dormant gift cleared.
+- **Its items.** `ShantiVialItem` throws a `ShantiVialItem.Thrown` (entity `shanti_strain`, `ThrownItemRenderer`)
+  that bursts through `ShantiService.splash` (PvP-checked for other players, the thrower included). `ShantiCureItem`
+  drinks, or gives through `give`, which a villager reaches by `PlayerInteractEvent.EntityInteract` (as `GiftedBlood`).
+  Brews are rows in `SynthesisStationBlockEntity.result`, so JEI's Synthesis page shows them from the rule.
+- **Its view.** `client/ShantiView`: `corrupt` and `jitter` are called by `EnergyHudOverlay` after the notches;
+  `eyes` (on `RenderGuiEvent.Pre`, like `SonicDazeClient.eyes`) reuses `SonicDazeClient.ghost` and
+  `ScreenTintOverlay.drawVignette`. Photographs: the stamina preview's `shanti-*.png` shots.
+- **Admin.** `SHANTI_INFECT`, `SHANTI_WORSEN`, `SHANTI_CURE` (all in `WAITS`), and `AdminService.shanti` on the Story
+  line.
 - Tests: `FormulaGameTests` (draws, the lab, order, tolerance, wait, a shared awakening, a healer's blood through the
-  real right-click) and `admin/FormulaAdminGameTests`.
+  real right-click), `ShantiGameTests` (stages, silence, cure, loss and release, spread, carriers, a gift burning out,
+  splash and PvP, brews) and `admin/FormulaAdminGameTests`.
 
 ## Reusable patterns
 
@@ -33,5 +53,12 @@ What the player sees: [formula.md](../formula.md). Start at [AGENTS.md](../../AG
 - **A test that awakens a power picks a quiet one.** Awakening intros of Radiation or Quake reach neighbouring tests.
   Claim every other power for a placeholder, or put the body's order at Telepathy
   (`FormulaHistory(bloodOrder.indexOf(TELEPATHY), -1)`), and set shared-power config explicitly, restoring it after.
+- **A fake player infected in a test keeps spreading.** Game-test players are never removed, so a body left infected
+  goes on advancing and coughing on the same spot (other tests' villagers) for twenty minutes. Cure every body in a
+  `finally` (`ShantiGameTests`).
+- **An effect a stage drives must not decide the stage.** The attachment holds the truth; the effect only mirrors it
+  and is put back each second, so death, milk or `/effect clear` can't cure anything.
+- **An effect strength drawn on a schedule never reaches 1 if it is scaled.** The eye-strain preview waited for
+  `strain > .9` while stage 2 peaks at `.85`, and missed the shot: wait for a value the curve can reach.
 - **A wait measured on the calendar survives `/time set` backwards:** treat a clock earlier than the stamp as no wait
   (`FormulaService.waitLeft`), or a player is stranded for good.

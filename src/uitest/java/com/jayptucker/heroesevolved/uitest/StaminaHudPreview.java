@@ -193,10 +193,47 @@ public final class StaminaHudPreview {
             case 552 -> capture = "super-gauge-6-level5.png";
             case 556 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }
             case 560 -> capture = "super-gauge-7-level5-scale3.png";
-            case 570 -> PreviewQuiet.quit();
+            // The Shanti strain: a fever, strained eyes and a silenced power, then the cure.
+            case 566 -> { mc.options.guiScale().set(2); mc.resizeDisplay(); }
+            case 770 -> server(mc, p -> {
+                StaminaDrain.stop(p, "speed_cyclone");
+                p.getInventory().setItem(0, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.SHANTI_STRAIN.get(), 8));
+                p.getInventory().setItem(1, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.SHANTI_CURE.get(), 3));
+                p.getInventory().selected = 0;
+                boolean caught = com.jayptucker.heroesevolved.formula.ShantiService.infect(p, null);
+                PreviewQuiet.report("STAMINA_PREVIEW shanti caught " + (caught ? "PASS" : "FAIL"));
+                PlayerEnergyService.restore(p, 999);
+                PlayerEnergyService.tryConsume(p, PlayerEnergyService.getEnergy(p) / 3);
+                PlayerEnergyService.sendNow(p);
+            });
+            case 790 -> capture = "shanti-1-fever.png";
+            case 796 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.formula.ShantiService.worsen(p);
+                PlayerEnergyService.sendNow(p);
+            });
+            case 1070 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.formula.ShantiService.worsen(p);
+                PlayerEnergyService.sendNow(p);
+            });
+            case 1350 -> server(mc, p -> {
+                boolean silent = com.jayptucker.heroesevolved.dampener.Dampening.dampened(p)
+                        && com.jayptucker.heroesevolved.formula.ShantiService.stage(p) == com.jayptucker.heroesevolved.formula.ShantiService.Stage.SILENCED;
+                PreviewQuiet.report("STAMINA_PREVIEW shanti silenced " + (silent ? "PASS" : "FAIL"));
+                com.jayptucker.heroesevolved.formula.ShantiService.cure(p);
+                PlayerEnergyService.sendNow(p);
+            });
+            case 1370 -> capture = "shanti-4-cured.png";
+            case 1380 -> PreviewQuiet.quit();
             default -> { }
         }
+        // Strained eyes come in episodes: shoot each stage at an episode's height.
+        int shown = com.jayptucker.heroesevolved.client.ShantiView.stage();
+        float strain = com.jayptucker.heroesevolved.client.ShantiView.strain(mc.player.tickCount, shown);
+        if (age > 800 && age < 1060 && shown == 2 && !strainShot && strain > .8F) { strainShot = true; capture = "shanti-2-strain.png"; }
+        if (age > 1080 && age < 1340 && shown == 3 && !silentShot && strain > .95F) { silentShot = true; capture = "shanti-3-silenced.png"; }
     }
+
+    private static boolean strainShot, silentShot;
 
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {
         if (capture == null) return;

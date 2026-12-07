@@ -89,7 +89,13 @@ public record AdminActionPayload(
         /** An empath's copied set's skills and class refunded, its Set Level kept ({@code argument}: its power id). */
         MIMIC_SET_RESET_TREE,
         /** Clears a body's Formula history: blood order back to its start, no tolerance, no wait between doses. */
-        RESET_FORMULA
+        RESET_FORMULA,
+        /** Gives a body the Shanti strain (formula/ShantiService), as a thrown vial would. */
+        SHANTI_INFECT,
+        /** Cures a body of the Shanti strain, with the cure's protection after. */
+        SHANTI_CURE,
+        /** Moves a body's Shanti strain on to its next stage (silence, then loss). */
+        SHANTI_WORSEN
     }
 
     public static final Type<AdminActionPayload> TYPE =

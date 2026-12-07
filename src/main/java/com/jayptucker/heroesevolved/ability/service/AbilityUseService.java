@@ -141,6 +141,8 @@ public final class AbilityUseService {
                             ? "Your power is still awakening..."
                             : com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
                             ? "Your power won't answer. The man in the gray suit is too close."
+                            : com.jayptucker.heroesevolved.formula.ShantiService.silenced(player)
+                            ? "The Shanti strain has silenced your power. Only the cure will bring it back."
                             : com.jayptucker.heroesevolved.dampener.Dampening.struck(player)
                             ? "A dampener round has smothered your power. It will come back."
                             : com.jayptucker.heroesevolved.dampener.Dampening.field(player) != null

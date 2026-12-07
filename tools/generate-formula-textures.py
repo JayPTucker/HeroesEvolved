@@ -1,7 +1,8 @@
 """Generate the original 16x16 Formula laboratory textures (standard library only).
 
 Run: python3 tools/generate-formula-textures.py
-Deterministic output: items, the Centrifuge and Synthesis Station faces, and the Drained effect icon.
+Deterministic output: items (the Shanti strain and its cure too), the Centrifuge and Synthesis Station faces, and the
+Drained, Radiation Sickness and Shanti Strain effect icons.
 """
 import pathlib
 import struct
@@ -67,6 +68,49 @@ def vial(liquid, glow=None):
                 put(pixels, x, y, glow if glow and (x + y) % 5 == 0 else liquid)
             else:
                 put(pixels, x, y, GLASS)
+    return pixels
+
+
+# The Shanti strain: a dark bruise with sick green flecks, a black-wax stopper; its cure is clear pale green.
+STRAIN, STRAIN_FLECK, CURE, CURE_GLOW = (59, 33, 71, 255), (169, 196, 106, 255), (176, 226, 170, 235), (232, 255, 220, 255)
+
+
+def strain_vial():
+    pixels = vial(STRAIN, STRAIN_FLECK)
+    for y in range(3, 5):
+        for x in range(6, 10):
+            put(pixels, x, y, (24, 16, 28, 255))
+    for x, y in ((7, 2), (8, 2)):
+        put(pixels, x, y, (24, 16, 28, 255))
+    # A drip down the glass.
+    for x, y in ((10, 6), (10, 7)):
+        put(pixels, x, y, STRAIN)
+    return pixels
+
+
+def cure_vial():
+    pixels = vial(CURE, CURE_GLOW)
+    # A white band across the glass with a green cross on it.
+    for x in range(6, 10):
+        put(pixels, x, 9, (236, 240, 236, 255))
+        put(pixels, x, 11, (236, 240, 236, 255))
+    for x, y in ((7, 10), (8, 10), (8, 9), (8, 11)):
+        put(pixels, x, y, (70, 160, 80, 255))
+    return pixels
+
+
+def shanti_icon():
+    """The effect: a dark droplet with a green fleck, cracked through."""
+    pixels = [[list(CLEAR) for _ in range(18)] for _ in range(18)]
+    for y in range(18):
+        for x in range(18):
+            d = ((x - 8.5) ** 2 / 1.1 + (y - 10.5) ** 2) ** 0.5
+            if d < 5.2 or (y < 10 and abs(x - 8.5) < (10 - y) * 0.5 and y > 2):
+                pixels[y][x] = list((24, 14, 30, 255) if d > 4.3 and y > 6 else STRAIN)
+    for x, y in ((7, 9), (8, 10), (8, 11), (9, 12), (10, 13)):
+        pixels[y][x] = [20, 10, 24, 255]
+    for x, y in ((10, 9), (6, 12)):
+        pixels[y][x] = list(STRAIN_FLECK)
     return pixels
 
 
@@ -153,6 +197,8 @@ png(items / "isolated_catalyst.png", catalyst())
 png(items / "buffered_saline.png", vial(SALINE))
 png(items / "unstable_compound.png", vial(COMPOUND, CRYSTAL[3]))
 png(items / "formula_vial.png", vial(FORMULA, FORMULA_GLOW))
+png(items / "shanti_strain.png", strain_vial())
+png(items / "shanti_cure.png", cure_vial())
 
 blocks = textures / "block"
 steel, copper = (150, 158, 166), (184, 110, 78)
@@ -167,7 +213,8 @@ png(blocks / "synthesis_station_front_on.png", machine_face(copper, copper, "sta
 
 png(textures / "mob_effect/drained.png", drained())
 png(textures / "mob_effect/radiation_sickness.png", radiation())
-print("PASS: wrote 6 item, 8 block and 1 effect textures")
+png(textures / "mob_effect/shanti_strain.png", shanti_icon())
+print("PASS: wrote 8 item, 8 block and 3 effect textures")
 
 
 # ----------------------------------------------------------------------

@@ -65,7 +65,8 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
     }
 
     public static boolean isIngredient(ItemStack stack) {
-        return stack.is(Items.BONE_MEAL) || stack.is(ModItems.HELIXITE_SHARD.get()) || stack.is(ModItems.ISOLATED_CATALYST.get());
+        return stack.is(Items.BONE_MEAL) || stack.is(ModItems.HELIXITE_SHARD.get()) || stack.is(ModItems.ISOLATED_CATALYST.get())
+                || stack.is(Items.FERMENTED_SPIDER_EYE);
     }
 
     /** The product of one bottle and one ingredient, or empty when they do not react. */
@@ -73,6 +74,11 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
         if (isWater(bottle) && ingredient.is(Items.BONE_MEAL)) return new ItemStack(ModItems.BUFFERED_SALINE.get());
         if (bottle.is(ModItems.BUFFERED_SALINE.get()) && ingredient.is(ModItems.HELIXITE_SHARD.get()))
             return new ItemStack(ModItems.UNSTABLE_COMPOUND.get());
+        // The Shanti strain: the compound turned against the body. Its cure is regenerating blood in saline.
+        if (bottle.is(ModItems.UNSTABLE_COMPOUND.get()) && ingredient.is(Items.FERMENTED_SPIDER_EYE))
+            return new ItemStack(ModItems.SHANTI_STRAIN.get());
+        if (bottle.is(ModItems.BUFFERED_SALINE.get()) && ingredient.is(ModItems.ISOLATED_CATALYST.get()))
+            return new ItemStack(ModItems.SHANTI_CURE.get());
         if (bottle.is(ModItems.UNSTABLE_COMPOUND.get()) && ingredient.is(ModItems.ISOLATED_CATALYST.get())) {
             ItemStack vial = new ItemStack(ModItems.FORMULA_VIAL.get());
             vial.set(ModItems.BLOOD_PURITY.get(), ingredient.get(ModItems.BLOOD_PURITY.get()));

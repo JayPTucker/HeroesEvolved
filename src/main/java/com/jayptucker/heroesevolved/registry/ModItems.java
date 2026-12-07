@@ -58,6 +58,9 @@ public final class ModItems {
     /** After a forced draw: weakened, and a regenerating body cannot regrow until it wears off. */
     public static final DeferredHolder<MobEffect, MobEffect> DRAINED = EFFECTS.register("drained",
             () -> new MobEffect(MobEffectCategory.HARMFUL, 0x7A1020) {});
+    /** The Shanti strain: its amplifier is the stage (0 fever, 1 strain, 2 silenced). See formula/ShantiService. */
+    public static final DeferredHolder<MobEffect, MobEffect> SHANTI = EFFECTS.register("shanti_strain",
+            com.jayptucker.heroesevolved.formula.ShantiService.Effect::new);
     /** Induced Radioactivity's radiation: a stacking dose that burns from inside. See RadiationSickness. */
     public static final DeferredHolder<MobEffect, MobEffect> RADIATION_SICKNESS = EFFECTS.register("radiation_sickness",
             com.jayptucker.heroesevolved.radiation.RadiationSickness::new);
@@ -96,6 +99,12 @@ public final class ModItems {
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<FormulaVialItem> FORMULA_VIAL = ITEMS.register("formula_vial",
             () -> new FormulaVialItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    /** A thrown vial of the Shanti strain (formula/ShantiService): it sickens powers, spreads, and can take one for good. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.formula.ShantiVialItem> SHANTI_STRAIN = ITEMS.register("shanti_strain",
+            () -> new com.jayptucker.heroesevolved.formula.ShantiVialItem(new Item.Properties().stacksTo(8).rarity(Rarity.UNCOMMON)));
+    /** The Shanti strain's cure, brewed from regenerating blood: drink it or give it. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.formula.ShantiCureItem> SHANTI_CURE = ITEMS.register("shanti_cure",
+            () -> new com.jayptucker.heroesevolved.formula.ShantiCureItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     /** What Sylar leaves when he falls: once a life, five seconds back. */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.SylarsWatchItem> SYLARS_WATCH = ITEMS.register("sylars_watch",
@@ -159,6 +168,8 @@ public final class ModItems {
                         output.accept(EMPTY_SYRINGE.get());
                         output.accept(BUFFERED_SALINE.get());
                         output.accept(UNSTABLE_COMPOUND.get());
+                        output.accept(SHANTI_STRAIN.get());
+                        output.accept(SHANTI_CURE.get());
                         output.accept(SYLARS_WATCH.get());
                         output.accept(REPAIR_TICKET.get());
                         output.accept(BRASS_MOVEMENT.get());

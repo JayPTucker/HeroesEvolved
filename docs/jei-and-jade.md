@@ -14,13 +14,13 @@ of the screen that names what you are looking at). Neither is needed: install ei
 | --- | --- |
 | **Suit Fabricator** | The eight protective suit pieces and their materials. Materials go in any of the six slots in any order; lead ingots from other mods count too. |
 | **Centrifuge** | A Regenerative Blood Sample and a redstone charge spin into an Isolated Catalyst in 20 seconds. |
-| **Synthesis Station** | The three brews of the Formula: water and bone meal make Buffered Saline, saline and a Helixite Shard make Unstable Compound, and compound and the catalyst make the Formula. Glowstone fuels it. |
+| **Synthesis Station** | The three brews of the Formula: water and bone meal make Buffered Saline, saline and a Helixite Shard make Unstable Compound, and compound and the catalyst make the Formula. Compound and a Fermented Spider Eye make the Shanti strain; saline and the catalyst make its cure. Glowstone fuels it. |
 
 - **Click the arrow** in a Suit Fabricator, Centrifuge or Synthesis Station to open its page. On the Suit Fabricator
   and Centrifuge pages, JEI's **+** button moves the materials in from your inventory; at the fabricator you still
   pick the pattern yourself.
 - **Information pages** (JEI's "i" page; press U on the item) say where to find what can't be crafted: Helixite and
-  lead ore, blood samples, the Formula, Sylar's Watch, Hiro Nakamura's sword (one of a kind), where copies of *Activating Evolution* (the guide) are found, and where the EMP grenade
+  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, Hiro Nakamura's sword (one of a kind), where copies of *Activating Evolution* (the guide) are found, and where the EMP grenade
   is made.
 - **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: O opens the
   admin menu in the world while JEI keeps Ctrl+O in menus. The

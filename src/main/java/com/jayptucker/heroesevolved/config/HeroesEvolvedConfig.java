@@ -261,6 +261,9 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue formulaSharedChance, formulaTolerance, formulaMinimumChance, formulaDoseWaitDays,
                 formulaHealerRestDays;
         public final ModConfigSpec.IntValue formulaHealerPrice;
+        public final ModConfigSpec.BooleanValue shantiEnabled, shantiTakesPowers;
+        public final ModConfigSpec.DoubleValue shantiStrainMinutes, shantiSilenceMinutes, shantiLossMinutes, shantiCarrierMinutes,
+                shantiSpreadChance, shantiImmunityDays;
         public final ModConfigSpec.IntValue pyroFlareEnergyCost;
         public final ModConfigSpec.IntValue pyroFlareCooldownTicks;
         public final ModConfigSpec.IntValue pyroPalmEnergyCost;
@@ -1132,6 +1135,27 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("healerPrice", 8, 0, 64);
                 formulaHealerRestDays = builder.comment("In-game days a gifted healer needs between vials, given or taken.")
                         .defineInRange("healerRestDays", 3.0, 0, 30);
+                builder.pop();
+
+                builder.push("shanti");
+                shantiEnabled = builder.comment("The Shanti strain: a brewed virus that sickens powers, spreads, and can take a power for good.",
+                                "False stops infections (the vials still brew, and do nothing).")
+                        .define("enabled", true);
+                shantiStrainMinutes = builder.comment("Minutes of play after infection before the eyes strain and the stamina bar shrinks.")
+                        .defineInRange("strainMinutes", 3.0, 0.1, 600);
+                shantiSilenceMinutes = builder.comment("Minutes of play after infection before the power falls silent.")
+                        .defineInRange("silenceMinutes", 8.0, 0.1, 600);
+                shantiLossMinutes = builder.comment("Minutes of play after infection before the power is lost for good (if takesPowers).")
+                        .defineInRange("lossMinutes", 40.0, 0.2, 6000);
+                shantiTakesPowers = builder.comment("An untreated infection takes the power for good: it is freed for someone else, and the",
+                                "body's Power Level, mastery, skill tree and class for it are gone. False stops at silence.")
+                        .define("takesPowers", true);
+                shantiCarrierMinutes = builder.comment("Minutes of play after which a body with no power clears the strain on its own.")
+                        .defineInRange("carrierMinutes", 20.0, 0.1, 600);
+                shantiSpreadChance = builder.comment("Chance, every five seconds, that the strain passes to each player or villager within three blocks.")
+                        .defineInRange("spreadChance", 0.08, 0, 1);
+                shantiImmunityDays = builder.comment("In-game days the cure protects a body from catching the strain again.")
+                        .defineInRange("immunityDays", 1.0, 0, 30);
                 builder.pop();
 
                 builder.push("pyrokinesis");

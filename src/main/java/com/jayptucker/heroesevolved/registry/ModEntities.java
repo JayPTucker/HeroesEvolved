@@ -136,6 +136,12 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown::new, MobCategory.MISC)
                     .sized(.25F, .25F).clientTrackingRange(64).updateInterval(5).build(id.toString()));
 
+    /** A thrown vial of the Shanti strain (formula/ShantiVialItem): it bursts on whatever it meets. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.formula.ShantiVialItem.Thrown>> SHANTI_STRAIN =
+            ENTITY_TYPES.register("shanti_strain", id -> EntityType.Builder.<com.jayptucker.heroesevolved.formula.ShantiVialItem.Thrown>of(
+                    com.jayptucker.heroesevolved.formula.ShantiVialItem.Thrown::new, MobCategory.MISC)
+                    .sized(.25F, .25F).clientTrackingRange(4).updateInterval(10).build(id.toString()));
+
     /** Shapeshifting's Decoy: the empty shell left where its maker stood (shapeshift/ShapeDecoy). Never saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.shapeshift.ShapeDecoy>> SHAPE_DECOY =
             ENTITY_TYPES.register("shape_decoy", id -> EntityType.Builder.<com.jayptucker.heroesevolved.shapeshift.ShapeDecoy>of(
