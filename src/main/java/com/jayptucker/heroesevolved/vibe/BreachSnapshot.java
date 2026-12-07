@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.vibe;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LightLayer;
@@ -13,11 +14,16 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The terrain round one breach mouth, as the other mouth's viewers see it through the opening: every block state and
- * its sky and block light in a sphere about the mouth, plus the colours the client can't look up for a world it isn't in
- * (the sky, grass, leaves and water there). Sent once when a breach opens, run-length packed.
+ * its sky and block light in a sphere about the mouth, plus what the client can't look up for a world it isn't in: the
+ * sky's colour there, the biome (its id in the biome registry, -1 if it has none) and its water colour. Sent once when a
+ * breach opens, run-length packed.
+ * <p>
+ * Grass and leaves are coloured on the client from {@link #biome}, never here: Minecraft loads the colour maps they are
+ * read from with the client's resources, so on a dedicated server {@code Biome.getGrassColor} and
+ * {@code getFoliageColor} return 0, and the far side's grass and leaves were drawn black.
  */
 public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, int[] states, byte[] light,
-                             int sky, int grass, int foliage, int water) {
+                             int sky, int biome, int water) {
     /** Equal reach in every direction, including above and below tilted openings. */
     public static final int REACH = 30;
     private static final int LIMIT = REACH * 2 + 1;
@@ -73,7 +79,7 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
         int sky = level.dimensionType().hasSkyLight() && !level.dimensionType().hasCeiling()
                 ? dim(biome.getSkyColor(), daylight(level)) : biome.getFogColor();
         return new BreachSnapshot(origin, sx, sy, sz, states, light, sky,
-                biome.getGrassColor(base.getX(), base.getZ()), biome.getFoliageColor(), biome.getWaterColor());
+                level.registryAccess().registryOrThrow(Registries.BIOME).getId(biome), biome.getWaterColor());
     }
 
     /** How lit the sky is there now, worked out as the client works out its own sky. */
@@ -137,8 +143,7 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
             i += run;
         }
         buf.writeInt(sky);
-        buf.writeInt(grass);
-        buf.writeInt(foliage);
+        buf.writeInt(biome);
         buf.writeInt(water);
     }
 
@@ -160,6 +165,6 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
             java.util.Arrays.fill(light, i, i + run, value);
             i += run;
         }
-        return new BreachSnapshot(origin, sx, sy, sz, states, light, buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt());
+        return new BreachSnapshot(origin, sx, sy, sz, states, light, buf.readInt(), buf.readInt(), buf.readInt());
     }
 }

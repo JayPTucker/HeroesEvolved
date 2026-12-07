@@ -73,7 +73,7 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   the pick and steps aside, so cooldown, stamina and sounds apply, and `SimpleAction.Builder.travel` adds the distance
   cost from the same pick. The server checks the player's current slot count on each wheel choice.
 - **Seeing through a portal.** When the destination chunks are loaded, the server captures a `BreachSnapshot` round each mouth (blocks and
-  packed light inside a 30-block sphere, plus that biome's sky, grass, foliage and water colours, run-length packed; a test keeps
+  packed light inside a 30-block sphere, plus that biome's sky and water colours and the biome's registry id, run-length packed; a test keeps
   a flat arena's under 64 KB) and sends it in `BreachViewPayload` to players within 112 blocks of the other mouth, and
   again to anyone who arrives later or changes world. `client/effects/BreachViewClient` tessellates it off the render
   thread with the vanilla block and liquid renderers over a `BlockAndTintGetter` backed by the snapshot, into the chunk
@@ -88,6 +88,16 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
     blocks in the mouth's plane go in both halves.
   - The liquid renderer writes positions within the block's chunk section and takes no pose; wrap its consumer to add
     the section's corner and the turn (`BreachViewClient.Moved`).
+  - **Grass and leaves are coloured on the client.** The getter's `getBlockTint` runs the client's own resolver on the
+    biome the snapshot names (`BreachViewClient.Getter`), so a season mod's tints come through too. The server once sent
+    grass and leaf colours it worked out itself, which are 0 on a dedicated server: the far side's grass, tufts and
+    leaves drew black there, while flowers and dirt drew fine. It showed first under Complementary on a hosted server
+    and was reported as a shader bug ([servers.md](../servers.md), "A dedicated server has no colour maps"). The
+    multiplayer check opens a breach and checks the colour (`MultiplayerCheckClient`, `multiplayer-breach.png`);
+    `-PcheckOnly=breach` on its server run does that step alone in about two minutes, with or without a shader pack.
+  - **The opening's sky fill draws through `EffectShaders`.** Through `position_color` a shader pack lit it like a sunlit
+    wall (Complementary's `gbuffers_basic`), so the upper half of every opening was a flat white wash under the pack
+    ([shaders.md](../shaders.md)).
   - A set piece that frames a window must leave its middle clear: `VibeArt` asks `BreachViewClient.showing(origin)` and
     keeps only the dark rim and the lip.
 - **Live entities in the window.** `BreachActorsPayload` sends bounded updates using spawn and appearance data from

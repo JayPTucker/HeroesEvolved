@@ -87,6 +87,18 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
+        // -PcheckOnly=breach: the Vibe breach step alone, for work on breaches (no drill, no meteors).
+        String only = System.getProperty("heroes.check.only");
+        if (only != null) {
+            if (!only.equals("breach")) {
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (only breach)"));
+                return;
+            }
+            at(40, "stage the player", () -> stage(p));
+            // After the client's own screens (its first 200 ticks), so its photograph finds the view.
+            breach(p, 200);
+            return;
+        }
         int t = 40;
         at(t, "stage the player", () -> stage(p));
         t += 40;
@@ -122,6 +134,116 @@ public final class MultiplayerCheckServer {
         at(t + 460, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
         puppet(p, t + 480);
         fists(p, t + 680);
+        breach(p, t + 720);
+    }
+
+    /**
+     * A Vibe breach seen through over the network (the client photographs it as {@code multiplayer-breach.png} and checks
+     * its grass colour). This server has no colour maps (Minecraft loads them with the client's resources): when the
+     * server coloured the snapshot, the far side's grass and leaves were drawn black on dedicated servers.
+     */
+    private static void breach(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        var level = p.server.overworld();
+        // The far side, 100 blocks from where the breach opens and clear of the zombies on the stage.
+        int farX = STAGE + 60, farZ = STAGE, nearX = STAGE - 40, nearZ = STAGE;
+        at(t, "breach grant", () -> {
+            // Vibe's awakening seen already, as the drill does: run alone (-PcheckOnly=breach) the intro was still playing
+            // when the step tuned, and PowerRules refused it.
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " vibe");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 20");
+            EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            level.getChunk(farX >> 4, farZ >> 4);
+            int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, farX, farZ);
+            // Things the biome colours, in front of the far mouth (it faces south, the way the player stands to tune it):
+            // tufts of grass, a hedge of oak leaves and a pool.
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = 3; dz <= 9; dz++) {
+                    var at = new net.minecraft.core.BlockPos(farX + dx, ground, farZ + dz);
+                    if (Math.abs(dx) <= 1 && dz >= 5 && dz <= 6)
+                        level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                    else if (dz == 9 || Math.abs(dx) == 4 && dz >= 6)
+                        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                                .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+                    else if ((dx + dz) % 2 == 0)
+                        level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState());
+                }
+            }
+            p.teleportTo(level, farX + .5, ground, farZ + .5, 0, 0);
+        });
+        at(t + 20, "breach tune", () -> {
+            // The far mouth faces where the player looks as they tune, and the client's own look replaces the teleport's
+            // once its next movement arrives: face south here, in the same tick.
+            face(p);
+            if (!com.jayptucker.heroesevolved.vibe.VibeFrequencies.mark(p, 0)) fail("Vibe couldn't tune the breach's far side");
+            line("MULTIPLAYER_CHECK breach tuned " + com.jayptucker.heroesevolved.vibe.VibeFrequencies.get(p, 0));
+            var there = new net.minecraft.core.BlockPos(farX, p.getBlockY(), farZ);
+            line("MULTIPLAYER_CHECK breach: this server's own grass colour there is #" + String.format("%06X",
+                    level.getBiome(there).value().getGrassColor(farX, farZ) & 0xFFFFFF) + " (no colour maps; the client colours the view)");
+        });
+        at(t + 40, "breach open", () -> {
+            level.getChunk(nearX >> 4, nearZ >> 4);
+            int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, nearX, nearZ);
+            p.teleportTo(level, nearX + .5, ground, nearZ + .5, 0, 0);
+        });
+        at(t + 50, "breach pick", () -> {
+            face(p);
+            com.jayptucker.heroesevolved.vibe.VibeFrequencies.choose(p, com.jayptucker.heroesevolved.network.FrequencyChoicePayload.BREACH, 0, "");
+        });
+        at(t + 110, "breach open?", () -> {
+            if (!com.jayptucker.heroesevolved.vibe.VibeBreaches.isOpen(p)) fail("the breach to the tuned spot never opened");
+            else {
+                line("MULTIPLAYER_CHECK breach open from " + p.blockPosition().toShortString() + " to " + farX + " " + farZ);
+                breachFacts(p);
+            }
+        });
+        at(t + 260, "breach close", () -> com.jayptucker.heroesevolved.vibe.VibeBreaches.close(p));
+    }
+
+    /**
+     * Where the open breach's mouths stand and face, and where the blocks staged at the far end fall in the near mouth's
+     * view (ahead of the far mouth is what a viewer behind the near mouth sees). Read through the package-visible test
+     * accessors on {@code VibeBreaches}.
+     */
+    private static void breachFacts(ServerPlayer p) {
+        try {
+            Class<?> breaches = com.jayptucker.heroesevolved.vibe.VibeBreaches.class;
+            var mouthAt = breaches.getDeclaredMethod("mouthAt", ServerPlayer.class, int.class);
+            var viewPayload = breaches.getDeclaredMethod("viewPayload", ServerPlayer.class, int.class);
+            mouthAt.setAccessible(true);
+            viewPayload.setAccessible(true);
+            var view = (com.jayptucker.heroesevolved.network.BreachViewPayload) viewPayload.invoke(null, p, 0);
+            line("MULTIPLAYER_CHECK breach mouths near " + mouthAt.invoke(null, p, 0) + " far " + mouthAt.invoke(null, p, 1)
+                    + "; the near view: center " + view.center() + " facing " + view.normal() + ", far " + view.farCenter()
+                    + " facing " + view.farNormal() + ", player at " + p.position() + " looking " + p.getLookAngle());
+            var snapshot = view.snapshot();
+            if (snapshot == null) { line("MULTIPLAYER_CHECK breach view has no snapshot yet"); return; }
+            int grass = net.minecraft.world.level.block.Block.getId(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState());
+            int found = 0;
+            double least = 1e9, most = -1e9;
+            for (int i = 0; i < snapshot.states().length; i++) {
+                if (snapshot.states()[i] != grass) continue;
+                found++;
+                double side = net.minecraft.world.phys.Vec3.atCenterOf(snapshot.at(i)).subtract(view.farCenter()).dot(view.farNormal());
+                least = Math.min(least, side);
+                most = Math.max(most, side);
+            }
+            line("MULTIPLAYER_CHECK breach snapshot holds " + found + " short grass (id " + grass + "), " + String.format("%.1f to %.1f", least, most)
+                    + " ahead of the far mouth");
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            line("MULTIPLAYER_CHECK breach facts unreadable: " + e);
+        }
+    }
+
+    /** Looks south and level on the server, for a step that reads the look in the same tick. */
+    private static void face(ServerPlayer p) {
+        p.setYRot(0);
+        p.setXRot(0);
+        p.setYHeadRot(0);
     }
 
     /** A fighting style's strike with a torch in hand: the torch is put away on the client (FistsPayload over the wire). */

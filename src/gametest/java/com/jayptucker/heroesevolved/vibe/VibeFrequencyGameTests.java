@@ -660,14 +660,21 @@ public final class VibeFrequencyGameTests {
     public static void aSnapshotSurvivesThePacketWhole(GameTestHelper h) {
         h.setBlock(new BlockPos(4, 2, 4), Blocks.OAK_LOG);
         h.setBlock(new BlockPos(4, 3, 4), Blocks.GLOWSTONE);
-        BreachSnapshot sent = BreachSnapshot.capture(h.getLevel(), Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5))));
+        Vec3 center = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
+        BreachSnapshot sent = BreachSnapshot.capture(h.getLevel(), center);
+        // Grass and leaves are coloured by the client from the biome: this server, like a dedicated one, has no colour
+        // maps, and the colours it once worked out itself drew the far side's grass black.
+        int here = h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getId(h.getLevel().getBiome(BlockPos.containing(center)).value());
+        h.assertTrue(here >= 0 && sent.biome() == here, "The snapshot names the far side's biome: " + sent.biome() + ", there " + here);
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         sent.write(buf);
         int bytes = buf.readableBytes();
         BreachSnapshot read = BreachSnapshot.read(buf);
         h.assertTrue(read.origin().equals(sent.origin()) && Arrays.equals(read.states(), sent.states())
-                && Arrays.equals(read.light(), sent.light()) && read.sky() == sent.sky() && read.grass() == sent.grass(),
-                "Every block, light value and colour arrives as it was sent");
+                && Arrays.equals(read.light(), sent.light()) && read.sky() == sent.sky() && read.biome() == sent.biome()
+                && read.water() == sent.water() && buf.readableBytes() == 0,
+                "Every block, light value, colour and the biome arrive as they were sent");
         h.assertTrue(read.state(h.absolutePos(new BlockPos(4, 2, 4))).is(Blocks.OAK_LOG), "A block reads back at its world position");
         h.assertTrue(bytes < 64_000, "Run-length packing keeps a flat arena small: " + bytes + " bytes");
         h.succeed();

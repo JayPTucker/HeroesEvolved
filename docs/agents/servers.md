@@ -44,6 +44,13 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
   `flightTrailIntervalTicks` in `FlightVaporClient`, is cosmetic. Tables both sides need (`power_balance.json`,
   `skill_trees.json`, blueprints, the End rituals) are read from the jar with `getResourceAsStream`, not from a data
   pack, so a remote client has them too.
+- **A dedicated server has no colour maps.** `GrassColor` and `FoliageColor` read a table that only the client fills
+  (from `colormap/*.png`, with its resources). On a server they start as zeros, so `Biome.getGrassColor` and
+  `getFoliageColor` return 0 there (black), while colours a biome sets outright (sky, fog, water) are right. The game
+  tests' server and single-player share the client's table or never draw, so only a real server shows it: a breach's
+  far side drew its grass and leaves black for players on a hosted server (reported as a shader bug, because it was
+  first seen under Complementary). Send the biome (its registry id: biomes are synced with the server's ids) and colour
+  on the client with its own resolvers (`BreachSnapshot.biome`, `BreachViewClient.Getter.getBlockTint`).
 
 ## The floating kick: powers that hold a player up
 
@@ -281,7 +288,7 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
 | Command | What it proves |
 | --- | --- |
 | `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` | every test, plus no client class loaded on the server (the tracer) |
-| `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse, a dialogue and Puppet (the client walks a held zombie and a shove sent to it must come back as its steps); every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots` |
+| `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse, a dialogue, Puppet (the client walks a held zombie and a shove sent to it must come back as its steps) and a Vibe breach (the client photographs it and checks its far side's grass is green, not black); every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots`. Working on breaches, add `-PcheckOnly=breach` to the server run: the breach step alone, about a minute instead of the whole drill (no meteors) |
 | `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
 | `./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle`, then `py -3 tools/modpack-check.py "<instance>"` | a real modpack (ATM10A) launched as its launcher would, with our mod as a jar: it loads, makes a normal world, fires every power and runs an Eclipse ("Modpacks" above). Photographs: `build/modpack-check/screenshots` |
 | `py -3 tools/find-mixin-clashes.py "<instance>/mods"` | no other mod `@Overwrite`s a method we inject into without our priority or `HeroesMixinPlugin` answering it |

@@ -44,7 +44,8 @@ public final class MultiplayerMeteorCheck {
 
     private MultiplayerMeteorCheck() {}
 
-    private static boolean on() { return Boolean.getBoolean("heroes.check.server"); }
+    /** Off when the check runs one step only ({@code -PcheckOnly}). */
+    private static boolean on() { return Boolean.getBoolean("heroes.check.server") && System.getProperty("heroes.check.only") == null; }
 
     @SubscribeEvent
     public static void join(PlayerEvent.PlayerLoggedInEvent event) {

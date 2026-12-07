@@ -69,7 +69,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | Vibe's vision | `client/effects/VibeVisionClient.java:80` | a post chain, after Iris's final pass | fine |
 | Clouds, sections | `mixin/CloudShaderMixin.java`, `mixin/CameraSectionsMixin.java` | left out under Sodium (`HeroesMixinPlugin.REPLACED_BY`); Iris replaces the cloud shader before ours runs | fine |
 | HUD, screens, title | `client/Title*.java`, gauges | drawn after the world | fine |
-| Breach views | `client/effects/BreachViewClient.java:223,410-575` | the far side's terrain drawn with the chunk-layer shaders inside a stencil at `AFTER_ENTITIES` | fine: the terrain programs bind the pack's own buffers, which share the main depth-stencil texture (Iris attaches it as depth and stencil), so the stencil holds and the pack lights the far side; the opening's sky is the pack's, since its depth is pushed to the far plane |
+| Breach views | `client/effects/BreachViewClient.java:223,410-575` | the far side's terrain drawn with the chunk-layer shaders inside a stencil at `AFTER_ENTITIES` | fine: the terrain programs bind the pack's own buffers, which share the main depth-stencil texture (Iris attaches it as depth and stencil), so the stencil holds and the pack lights the far side. fixed: the opening's sky fill went through `position_color`, the pack's `gbuffers_basic`, which lit it like a sunlit wall: a flat white wash (December 2026). It draws through `EffectShaders` now, the far biome's own sky colour as without a pack |
 | Eclipse sky | `render/EclipseSkyRenderer.java:82,149,224,245`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | drawn at `AFTER_SKY`, where the pack's sky programs repainted the moon grey behind its clouds, on vanilla's sun path while the pack draws its own sun on a tilted one | fixed: under a pack it draws at `AFTER_PARTICLES` on the pack's path (`IrisLink.sunPathRotation`), the moon and rim through `EffectShaders`; see "Known limits" |
 
 ## Known limits
@@ -80,6 +80,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   Eclipse (`EclipseOneMoonMixin` hides only vanilla's; the Eclipse preview skips that check under a pack). The
   preview's close shots aim at vanilla's sun, so under a pack the moon sits off-centre in them. The blackout itself
   (villages, meltdowns) is unchanged.
+- **A breach's opening** shows the far biome's flat sky colour, not the pack's sky: no clouds or sun glow inside, and a deeper blue than the pack's pale horizon (the opening's depth is put back for what draws later, so the pack's `deferred1` takes it for a surface, not sky). Water on the far side draws nearly clear, with no reflection: the view's chunk buffers are built in vanilla's vertex format, without the block ids the pack's water program reads.
 - **A translucent block item in hand** (glass, ice) draws our first-person arm in both of Iris's hand passes, so an
   additive glow on it doubles. Rare and harmless.
 
@@ -127,7 +128,14 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   real mod is a nested jar that a dev classpath never unpacks). `-PirisVersion`/`-PsodiumVersion` take Modrinth version
   IDs.
 - The pack is a zip you download yourself (Complementary Unbound from Modrinth or its own page) to
-  `build/shaderpacks/` or give with `-PshaderPack=<zip>`. Never commit a pack.
+  `build/shaderpacks/` or give with `-PshaderPack=<zip>`. Never commit a pack. A pack patched by another
+  (Complementary + Euphoria Patches) is a folder: give the player's own copy with `-PshaderPack=<folder>`, and its
+  settings file beside it (`<pack>.txt`) comes along, so the run sees what they see.
+- **Before blaming the pack, ask where the player was.** "Shaders break the breach" (December 2026) was a player on a
+  dedicated server: the far side's grass drew black because the server had coloured it without colour maps
+  ([servers.md](servers.md)), and the same pack drew it right in every preview. The tell was that only biome-tinted
+  faces were black (grass tops, tufts, the fringe on grass sides) while flowers and dirt were lit. The player's client
+  log names the server it joined (`Connecting to`).
 - With the pack on, the game ticks 4 times a second (`-PshaderTickRate`; `PreviewQuiet.started`): frames under a pack
   can take longer than a tick, and drivers capture by tick, so at full speed shots came late or were skipped. Gestures
   last for real milliseconds (`ClientArmPoseState`), so `PreviewQuiet` slows their clock by the same share. Without

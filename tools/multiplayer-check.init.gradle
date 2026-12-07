@@ -11,7 +11,8 @@
 // or the meteors' (multiplayer-check-meteors.txt, from uitest/MultiplayerMeteorCheck) has a FAIL line, if the
 // meteors' report is missing, or if it loaded a client-only class (tools/client-class-tracer.gradle); the client run
 // fails if it was disconnected any other way. Photographs land in build/multiplayer-check/client/screenshots. -PcheckPort=N picks
-// the port (25599 by default). Never bundled into the mod JAR.
+// the port (25599 by default). -PcheckOnly=breach (given to the server run) skips every power's drill and the meteors
+// and runs only the Vibe breach step, about a minute instead of seven, for work on breaches. Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -21,6 +22,7 @@ allprojects {
                 runtimeClasspath += sourceSets.main.runtimeClasspath
             }
             def port = (findProperty('checkPort') ?: '25599').toString()
+            def only = (findProperty('checkOnly') ?: '').toString()
             def serverDir = project.file('build/multiplayer-check/server')
             def clientDir = project.file('build/multiplayer-check/client')
             neoForge {
@@ -29,6 +31,7 @@ allprojects {
                     server {
                         gameDirectory = serverDir
                         systemProperty('heroes.check.server', 'true')
+                        if (!only.isEmpty()) systemProperty('heroes.check.only', only)
                     }
                     client {
                         gameDirectory = clientDir
@@ -61,7 +64,8 @@ allprojects {
                         throw new GradleException("The server stopped before the check finished. See ${new File(serverDir, 'logs/latest.log')}")
                     def lines = report.readLines('UTF-8')
                     def failures = lines.findAll { it.contains('FAIL') }
-                    if (!meteors.exists()) failures << 'MULTIPLAYER_CHECK meteors FAIL the meteor step never reported'
+                    if (!only.isEmpty()) { /* one step only: no meteors */ }
+                    else if (!meteors.exists()) failures << 'MULTIPLAYER_CHECK meteors FAIL the meteor step never reported'
                     else failures.addAll(meteors.readLines('UTF-8').findAll { it.contains('FAIL') })
                     if (!failures.isEmpty())
                         throw new GradleException("The multiplayer check reported failures:\n  " + failures.join('\n  '))

@@ -11,9 +11,11 @@
 //  - Iris and Sodium come from Modrinth's maven by version ID (Iris needs Sodium), into Gradle's cache only, and are
 //    copied into the run's mods folder: Sodium keeps its real mod in a nested jar, which a jar on the dev classpath
 //    never unpacks (every Sodium class was missing and Iris's mixins into it failed).
-//  - The shader pack is a zip you supply: -PshaderPack=<path to the zip>, by default
+//  - The shader pack is a zip or a folder you supply: -PshaderPack=<path>, by default
 //    build/shaderpacks/ComplementaryUnbound_r5.10.1.zip (downloaded by hand from Modrinth; never committed). It is
-//    copied into the run's shaderpacks folder and set on in config/iris.properties.
+//    copied into the run's shaderpacks folder, with its settings file beside it ("<pack>.txt") if there is one, and
+//    set on in config/iris.properties. A pack patched by another (Complementary + Euphoria Patches) is a folder:
+//    give the player's own copy to see what they see.
 //  - -PshadersOff keeps Iris and Sodium but turns the pack off: what a player with Iris and no pack sees.
 //  - With the pack on the game ticks 4 times a second (-PshaderTickRate=<n>; 20 is full speed), set by PreviewQuiet:
 //    frames under a pack can take longer than a tick, and drivers capture by tick, so at full speed shots came late
@@ -40,7 +42,7 @@ allprojects {
             tasks.named('runClient') { task ->
                 task.inputs.files(jars)
                 task.doFirst {
-                    if (on && !pack.isFile()) throw new GradleException("No shader pack at ${pack}: give -PshaderPack=<zip>")
+                    if (on && !pack.exists()) throw new GradleException("No shader pack at ${pack}: give -PshaderPack=<zip or folder>")
                     def mods = new File(gameDir, 'mods')
                     mods.mkdirs()
                     mods.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
@@ -49,8 +51,23 @@ allprojects {
                     }
                     def packs = new File(gameDir, 'shaderpacks')
                     packs.mkdirs()
-                    packs.listFiles()?.findAll { it.name.endsWith('.zip') }?.each { it.delete() }
-                    if (on) java.nio.file.Files.copy(pack.toPath(), new File(packs, pack.name).toPath())
+                    packs.listFiles()?.each { old -> if (old.isDirectory()) old.deleteDir() else old.delete() }
+                    if (on) {
+                        def from = pack.toPath(), to = new File(packs, pack.name).toPath()
+                        if (pack.isDirectory()) {
+                            def paths = java.nio.file.Files.walk(from)
+                            try {
+                                paths.iterator().each { p ->
+                                    def target = to.resolve(from.relativize(p).toString())
+                                    if (java.nio.file.Files.isDirectory(p)) java.nio.file.Files.createDirectories(target)
+                                    else java.nio.file.Files.copy(p, target)
+                                }
+                            } finally { paths.close() }
+                        } else java.nio.file.Files.copy(from, to)
+                        // The pack's settings, as the player set them in Iris's menu, sit beside it as "<pack>.txt".
+                        def settings = new File(pack.parentFile, pack.name + '.txt')
+                        if (settings.isFile()) java.nio.file.Files.copy(settings.toPath(), new File(packs, settings.name).toPath())
+                    }
                     def config = new File(gameDir, 'config')
                     config.mkdirs()
                     new File(config, 'iris.properties').text = [

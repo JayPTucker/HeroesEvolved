@@ -29,11 +29,15 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -85,6 +89,7 @@ public final class BreachViewClient {
     private static final double DRAW_RANGE = 96;
     private static final Map<Integer, View> VIEWS = new HashMap<>();
     private static @Nullable ClientLevel world;
+    private static int grassShown = -1;
 
     /** How open a scripted breach's view is, 0 to 1, at this frame's partial tick. */
     @FunctionalInterface public interface Opening { float at(float partial); }
@@ -157,7 +162,12 @@ public final class BreachViewClient {
         world = mc.level;
         View view = new View(payload, world.getGameTime());
         LevelLightEngine lightEngine = world.getLightEngine();
-        view.building = CompletableFuture.supplyAsync(() -> build(payload, lightEngine), Util.backgroundExecutor());
+        // Biomes are synced from the server with its ids, so the id names the same biome here.
+        Biome biome = world.registryAccess().registryOrThrow(Registries.BIOME).byId(payload.snapshot().biome());
+        Getter getter = new Getter(payload.snapshot(), lightEngine, biome);
+        Vec3 far = payload.farCenter();
+        grassShown = getter.getBlockTint(BlockPos.containing(far), BiomeColors.GRASS_COLOR_RESOLVER);
+        view.building = CompletableFuture.supplyAsync(() -> build(payload, getter), Util.backgroundExecutor());
         VIEWS.put(payload.id(), view);
     }
 
@@ -169,6 +179,9 @@ public final class BreachViewClient {
     }
 
     public static int count() { return VIEWS.size(); }
+
+    /** The grass colour the newest view's far side is drawn with (RGB), for checking it over a real network. */
+    public static int grassShown() { return grassShown; }
 
     /** A mouth this client shows that a shot crosses, and where on its face. */
     public record ShotRoute(BreachViewPayload mouth, Vec3 hit) {}
@@ -277,9 +290,8 @@ public final class BreachViewClient {
 
     // --- Building the far side ---
 
-    private static Built build(BreachViewPayload info, LevelLightEngine lightEngine) {
+    private static Built build(BreachViewPayload info, Getter getter) {
         BreachSnapshot snapshot = info.snapshot();
-        Getter getter = new Getter(snapshot, lightEngine);
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
         RandomSource random = RandomSource.create(42);
         Matrix4f turn = new Matrix4f().rotation(VibeGeometry.rotation(info.farNormal(), info.farYaw(), info.normal(), info.yaw()));
@@ -373,7 +385,7 @@ public final class BreachViewClient {
     }
 
     /** The far side as a world the block renderers can read: its blocks, light and colours, nothing else. */
-    private record Getter(BreachSnapshot snapshot, LevelLightEngine lightEngine) implements BlockAndTintGetter {
+    private record Getter(BreachSnapshot snapshot, LevelLightEngine lightEngine, @Nullable Biome biome) implements BlockAndTintGetter {
         @Override public float getShade(Direction direction, boolean shade) {
             if (!shade) return 1;
             return switch (direction) {
@@ -393,10 +405,14 @@ public final class BreachViewClient {
             return Math.max((light >> 4) - darken, light & 15);
         }
         @Override public boolean canSeeSky(BlockPos pos) { return snapshot.light(pos) >> 4 == 15; }
+        /**
+         * Coloured here, by the client's own resolvers (a season mod's included), never by the server: it has no colour
+         * maps, so the grass and leaf colours it worked out were 0 and drew the far side black on dedicated servers.
+         */
         @Override public int getBlockTint(BlockPos pos, ColorResolver resolver) {
-            if (resolver == BiomeColors.FOLIAGE_COLOR_RESOLVER) return snapshot.foliage();
+            if (biome != null) return resolver.getColor(biome, pos.getX(), pos.getZ());
             if (resolver == BiomeColors.WATER_COLOR_RESOLVER) return snapshot.water();
-            return snapshot.grass();
+            return resolver == BiomeColors.FOLIAGE_COLOR_RESOLVER ? FoliageColor.getDefaultColor() : GrassColor.getDefaultColor();
         }
         @Override public @Nullable BlockEntity getBlockEntity(BlockPos pos) { return null; }
         @Override public BlockState getBlockState(BlockPos pos) { return snapshot.state(pos); }
@@ -567,7 +583,9 @@ public final class BreachViewClient {
     private static void ellipse(Vec3 center, Vec3 normal, double rx, double ry, float phase, Vec3 camera, int colour) {
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
         boolean coloured = colour != -1;
-        RenderSystem.setShader(coloured ? GameRenderer::getPositionColorShader : GameRenderer::getPositionShader);
+        // The sky fill through EffectShaders: under a shader pack, position_color is the pack's gbuffers_basic, which lit
+        // the far side's sky like a sunlit wall and washed it flat white (Complementary, December 2026).
+        RenderSystem.setShader(coloured ? EffectShaders::positionColor : GameRenderer::getPositionShader);
         BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES,
                 coloured ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION);
         Vec3 c = center.subtract(camera);

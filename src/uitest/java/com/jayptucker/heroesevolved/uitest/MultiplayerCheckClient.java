@@ -13,6 +13,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * The client half of the multiplayer check ({@code tools/multiplayer-check.init.gradle}, flag
@@ -47,6 +49,9 @@ public final class MultiplayerCheckClient {
 
     /** When the dialogue box first opened (-1 until it has). */
     private static int boxAt = -1;
+    /** When the server's staged breach view first arrived (-1 until it has), and that view. */
+    private static int breachAt = -1;
+    private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
@@ -87,7 +92,8 @@ public final class MultiplayerCheckClient {
                 if (!why.contains(MultiplayerCheckServer.DONE)) {
                     end("MULTIPLAYER_CHECK FAIL the client was disconnected: " + why);
                 } else if (why.contains("failures=0")) {
-                    end("MULTIPLAYER_CHECK PASS the server fired every power at this client and reported no failures");
+                    if (breachAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
+                    end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
                 }
@@ -112,6 +118,29 @@ public final class MultiplayerCheckClient {
                 if (age > 200 && age % 300 == 0) capture = "multiplayer-" + String.format("%02d", ++shots) + ".png";
             }
         }
+        // The server's staged Vibe breach: once its view arrives, photograph it and check its grass came out green
+        // (coloured by the server, which has no colour maps, it was black). It is told from the drill's own breach,
+        // which opened a minute earlier onto bare ground, by the short grass the server planted at its far end.
+        if (age > 200 && breachAt < 0 && age % 5 == 0 && (staged = stagedView()) != null) breachAt = age;
+        if (breachAt >= 0 && age == breachAt + 50) {
+            // A menu the drill left open (Telepathy's suggestions) covered the first photograph.
+            if (mc.screen != null) mc.setScreen(null);
+            Vec3 to = staged.center().subtract(mc.player.getEyePosition());
+            float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+            mc.player.setYRot(yaw);
+            mc.player.yRotO = yaw;
+            mc.player.setXRot(8);
+            mc.player.xRotO = 8;
+        }
+        if (breachAt >= 0 && age == breachAt + 60) {
+            capture = "multiplayer-breach.png";
+            int grass = com.jayptucker.heroesevolved.client.effects.BreachViewClient.grassShown();
+            int red = grass >> 16 & 255, green = grass >> 8 & 255, blue = grass & 255;
+            // Colour-map colours carry a full alpha byte, so the int is negative: compare the channels only.
+            PreviewQuiet.check("MULTIPLAYER_CHECK breach", green > 80 && green >= red && green >= blue,
+                    "the far side's grass is drawn #" + String.format("%06X", grass & 0xFFFFFF));
+            viewFacts();
+        }
         // The server's conversation: photograph the box once, then press through it as a player would.
         if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
@@ -119,6 +148,64 @@ public final class MultiplayerCheckClient {
             else if (age > boxAt + 54 && age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
         if (age > CHECK_TIMEOUT) end("MULTIPLAYER_CHECK FAIL the server never finished the check");
+    }
+
+    /** The breach views this client holds (private to {@code BreachViewClient}: read for the check only). */
+    private static java.util.Collection<?> views() throws ReflectiveOperationException {
+        Field views = com.jayptucker.heroesevolved.client.effects.BreachViewClient.class.getDeclaredField("VIEWS");
+        views.setAccessible(true);
+        return List.copyOf(((java.util.Map<?, ?>) views.get(null)).values());
+    }
+
+    private static com.jayptucker.heroesevolved.network.BreachViewPayload info(Object view) throws ReflectiveOperationException {
+        Field info = view.getClass().getDeclaredField("info");
+        info.setAccessible(true);
+        return (com.jayptucker.heroesevolved.network.BreachViewPayload) info.get(view);
+    }
+
+    /** The view built and showing short grass on its far side, as only the server's staged breach does. */
+    private static com.jayptucker.heroesevolved.network.BreachViewPayload stagedView() {
+        try {
+            int grass = net.minecraft.world.level.block.Block.getId(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState());
+            for (Object view : views()) {
+                Field front = view.getClass().getDeclaredField("front");
+                front.setAccessible(true);
+                var payload = info(view);
+                if (front.get(view) == null || payload.snapshot() == null) continue;
+                for (int state : payload.snapshot().states()) if (state == grass) return payload;
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            System.out.println("MULTIPLAYER_CHECK breach views unreadable: " + e);
+        }
+        return null;
+    }
+
+    /** What this client holds of each breach view: the snapshot's short grass, and the chunk layers each built half has. */
+    private static void viewFacts() {
+        try {
+            int grass = net.minecraft.world.level.block.Block.getId(net.minecraft.world.level.block.Blocks.SHORT_GRASS.defaultBlockState());
+            for (Object view : views()) {
+                Field front = view.getClass().getDeclaredField("front"), back = view.getClass().getDeclaredField("back");
+                front.setAccessible(true);
+                back.setAccessible(true);
+                var payload = info(view);
+                int found = 0;
+                if (payload.snapshot() != null) for (int state : payload.snapshot().states()) if (state == grass) found++;
+                System.out.println("MULTIPLAYER_CHECK breach view " + payload.id() + " at " + payload.center() + " facing "
+                        + payload.normal() + ": snapshot short grass " + found + " (id " + grass + "), front " + layers(front.get(view))
+                        + ", back " + layers(back.get(view)));
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            System.out.println("MULTIPLAYER_CHECK breach view facts unreadable: " + e);
+        }
+    }
+
+    private static String layers(Object half) throws ReflectiveOperationException {
+        if (half == null) return "none";
+        var layers = half.getClass().getDeclaredMethod("layers");
+        layers.setAccessible(true);
+        return ((java.util.Map<?, ?>) layers.invoke(half)).keySet().stream()
+                .map(type -> type.toString().replaceAll(":.*", "").replace("RenderType[", "")).sorted().toList().toString();
     }
 
     /** The reason a disconnected screen shows, read from whichever field holds it in this version. */
