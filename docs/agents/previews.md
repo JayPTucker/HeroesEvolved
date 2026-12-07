@@ -101,6 +101,16 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   aims at behind their body: use first person or put the target close.
 - **Time shots to what the client has.** A cast reaches the client two or three ticks later (see "Photographing
   skills"). For a change that plays over time, shoot by its progress, not by tick (`ShapeshiftPreview.watch`).
+- **A step due before its neighbour's shot frames that shot.** `ProloguePreview` shoots three ticks after a step, and
+  any step due sooner runs first, so the shot shows what that step set up. The Last Day's "thread behind" shot showed a
+  guard's holster this way (the next camera moved two ticks on). Don't cure it by holding every step until its shot is
+  taken: a dozen of that preview's shots are framed by the step after them (`8jj-into-the-hall` is taken once the next
+  step has carried the player through the breach), and a global hold re-framed them all. Hold only the shot that needs it
+  (thread shots do), and take a waiting shot at once if the day's phase moves on, since its phase age starts again.
+- **Wait for state, not ticks, when the server re-sends it on a cadence.** The thread of light's way comes every half
+  second, so a shot three ticks after a teleport drew the way from where the player had been, off to one side. A thread
+  shot waits for a way that starts where the player stands, turns them to look down it, and fails the run if none comes
+  (`ProloguePreview.threadShot`).
 - To photograph what only one viewer sees (a foe's private piece), have the driver send that piece to the local player.
 - **People lying or sitting at street level** (the Last Day's family) took five passes to photograph. Stand the player
   well away and behind the camera (beside the target they fill the frame, or the camera ends up inside their head); pick

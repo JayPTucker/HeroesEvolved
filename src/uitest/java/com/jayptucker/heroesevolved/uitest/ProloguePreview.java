@@ -39,7 +39,7 @@ import java.util.function.BiConsumer;
 public final class ProloguePreview {
     private static boolean started, overworld;
     private static int ticks, step, wakeTicks;
-    private static String pending, shot;
+    private static String pending, shot, shotPhase;
     private static int shotAt = -1;
 
     /** {@code clock}: 0 the phase's own age, 1 the fight's clock, 2 ticks into Peter's rescue, 3 ticks into the cinematic. */
@@ -277,10 +277,12 @@ public final class ProloguePreview {
                 if (door != null) System.out.println("PROLOGUE_DOOR " + PrologueService.useDoor(p, door)
                         + " open=" + p.serverLevel().getBlockState(door).getValue(net.minecraft.world.level.block.DoorBlock.OPEN));
             }, null, null),
-            // Inside, along the front of the aisles: the thread ends at the counter, just out of reach; then a step up to it.
+            // Inside, at the head of the passage along the east wall, out of the counter's reach: until Guynorman has talked
+            // with them the thread ends in front of him (standing there counts as the counter), so it runs down the passage
+            // and turns into his aisle. Then a step up to the counter.
             new Step("evening", 98, (s, p) -> {
                 Vec3 c = com.jayptucker.heroesevolved.time.intro.city.Market.checkout();
-                stand(p, c.x + 4, c.y, c.z - 1, 90, 14);
+                stand(p, c.x + 5, c.y, c.z - 2, 0, 12);
             }, null, CameraType.FIRST_PERSON),
             new Step("evening", 108, null, "2f-thread-to-checkout", null),
             new Step("evening", 114, (s, p) -> {
@@ -699,7 +701,16 @@ public final class ProloguePreview {
         }
         String phase = PrologueService.phase();
         int age = PrologueService.age();
-        if (shot != null && age >= shotAt) { pending = shot; shot = null; }
+        // Three ticks on, so a teleport has reached the client; at once if the day moved on to its next phase meanwhile.
+        if (shot != null && (age >= shotAt || !phase.equals(shotPhase))) {
+            if (shot.contains("thread") && phase.equals(shotPhase) && !threadShot(mc)) return;
+            pending = shot;
+            shot = null;
+        }
+        // A shot of the thread shows its own step: the next step (here a camera moved two ticks on) waits until it is
+        // taken. Other shots are left to their ages: several are framed by the step after them (8jj is taken once the next
+        // step has carried the player into the hall), so holding every step re-framed a dozen of them.
+        if (shot != null && shot.contains("thread") || pending != null && pending.contains("thread")) return;
         if (step >= STEPS.length) {
             if (phase.equals("none") && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
                 overworld = true;
@@ -720,11 +731,54 @@ public final class ProloguePreview {
         if (s.action != null) onServer(mc, s.action);
         if (s.shot != null) {
             shotAt = age + 3;
+            shotPhase = phase;
             shot = "prologue-" + s.shot + ".png";
             // People lying or sitting at ground level: the chat box would cover them.
             mc.options.hideGui = BARE.contains(s.shot);
         }
         System.out.println("PROLOGUE_STEP " + step + " " + phase + " at " + age);
+    }
+
+    /** Client ticks a thread shot has waited for its way, and whether the player has been turned down it. */
+    private static int threadWait;
+    private static boolean threadTurned;
+
+    /**
+     * Readies a shot of the thread of light: false while it waits. The server sends a new way only every half second, so
+     * just after a teleport the client still holds the way from where the player was. It waits for one that starts where
+     * the player stands (two seconds at most), turns them to look down it, takes the shot a tick later, and fails the run
+     * if no way came.
+     */
+    private static boolean threadShot(Minecraft mc) {
+        var way = com.jayptucker.heroesevolved.client.effects.intro.GuideArt.showing();
+        Vec3 me = mc.player.position();
+        boolean here = !way.isEmpty() && way.getFirst().subtract(me).horizontalDistanceSqr() < 2.5 * 2.5;
+        if (!here && ++threadWait < 40) return false;
+        if (here && !threadTurned) {
+            // Toward where the way is five blocks on (or its end), where the thread has come up to full: aimed further,
+            // the market's shelves stood between the player and the way's turn. The step's pitch is kept.
+            Vec3 aim = way.getLast(), last = way.getFirst();
+            double walked = 0;
+            for (Vec3 p : way) {
+                double leg = p.distanceTo(last);
+                if (walked + leg >= 5) { aim = last.lerp(p, (5 - walked) / leg); break; }
+                walked += leg;
+                last = p;
+            }
+            float yaw = (float) Math.toDegrees(Math.atan2(-(aim.x - me.x), aim.z - me.z));
+            var player = mc.player;
+            player.setYRot(yaw);
+            player.yRotO = yaw;
+            player.setYHeadRot(yaw);
+            player.yHeadRotO = yaw;
+            player.yBodyRot = player.yBodyRotO = yaw;
+            threadTurned = true;
+            return false;
+        }
+        PreviewQuiet.check("PROLOGUE_THREAD_SHOT", here, shot + " has a way from where the player stands");
+        threadWait = 0;
+        threadTurned = false;
+        return true;
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
@@ -735,6 +789,11 @@ public final class ProloguePreview {
             Files.createDirectories(out.getParent());
             image.writeToFile(out);
             System.out.println("PROLOGUE_CAPTURE " + pending);
+            // Where the thread of light runs in this shot, if one is being drawn.
+            var way = com.jayptucker.heroesevolved.client.effects.intro.GuideArt.showing();
+            if (!way.isEmpty() && mc.player != null)
+                System.out.println("PROLOGUE_THREAD " + pending + " from " + mc.player.position() + " " + way.size()
+                        + " corners, " + way.getFirst() + " to " + way.getLast());
         } catch (Exception ex) { throw new RuntimeException(ex); }
         pending = null;
         mc.options.hideGui = false;
