@@ -89,9 +89,9 @@ public final class SkillTreeGameTests {
             PlayerProgressionService.setLevel(p, 2);
             h.assertTrue(SkillTreeService.purchase(p, "sonic_resonance_0_1"), "Level two can learn the child");
             var build = SkillTreeService.build(p, id("sonic_resonance"));
-            h.assertTrue(build.earned() == 5 && SkillCatalog.available("sonic_resonance", build) == 2, "Points must be spent exactly once");
+            h.assertTrue(build.earned() == 4 && SkillCatalog.available("sonic_resonance", build) == 1, "Points must be spent exactly once (tier 2 is Power Level 3: 4 points)");
             PlayerProgressionService.setLevel(p, 1); PlayerProgressionService.setLevel(p, 2);
-            h.assertTrue(SkillTreeService.build(p, id("sonic_resonance")).earned() == 5, "Level changes cannot re-award points");
+            h.assertTrue(SkillTreeService.build(p, id("sonic_resonance")).earned() == 4, "Level changes cannot re-award points");
             h.succeed();
         } finally { cleanup(p); }
     }

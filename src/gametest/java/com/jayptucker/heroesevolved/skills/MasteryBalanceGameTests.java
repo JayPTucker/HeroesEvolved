@@ -45,18 +45,18 @@ public final class MasteryBalanceGameTests {
     }
 
     /**
-     * December 2026: levels came too fast. Each now needs half again the Mastery it did, and a save from the old curve
+     * December 2026: levels came too fast. Each now needs twice the Mastery it did, so the climb lasts, and a save from the old curve
      * moves to the same level and the same share of the way to the next, so nobody loses a level, ability or point.
      */
     @GameTest(template = "rewind_empty", batch = "mastery.curve")
-    public static void levelsNeedHalfAgainTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
+    public static void levelsNeedTwiceTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
         var levels = new int[] {3, 6, 10, 15, 16, 19};
-        var needs = new long[] {1200, 3600, 7200, 12000, 13440, 17760};
+        var needs = new long[] {1600, 4800, 9600, 16000, 17920, 23680};
         for (int i = 0; i < levels.length; i++)
             h.assertTrue(com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]) == needs[i],
-                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (half again the old "
-                            + needs[i] * 2 / 3 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
-        long[][] moves = {{0, 0}, {800, 1200}, {1000, 1500}, {2400, 3600}, {4800, 7200}, {8000, 12000}, {8960, 13440}};
+                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (twice the old "
+                            + needs[i] / 2 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
+        long[][] moves = {{0, 0}, {800, 1600}, {1000, 2000}, {2400, 4800}, {4800, 9600}, {8000, 16000}, {8960, 17920}};
         for (long[] move : moves) {
             JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]);
             long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();

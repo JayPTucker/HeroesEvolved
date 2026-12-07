@@ -171,7 +171,7 @@ public final class SkillTreeService {
     public static void awardTraining(ServerPlayer player) {
         PlayerAbilityService.getData(player).assignedPower().ifPresent(e -> {
             var b = build(player, e.getKey());
-            save(player, e.getKey(), new SkillTreeData.Build(b.highestLevel(), b.learned(), b.slots(), Math.min(6, b.training() + 2)));
+            save(player, e.getKey(), new SkillTreeData.Build(b.highestLevel(), b.learned(), b.slots(), Math.min(SkillTreeData.Build.MAX_TRAINING, b.training() + 2)));
             sync(player);
         });
     }

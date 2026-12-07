@@ -310,11 +310,11 @@ public final class HeroesEvolvedConfig {
             // before is moved to the same level on the new curve (PowerLevels.fromOldCurve).
             baseMasteryPerLevel = builder
                     .comment("Mastery required to reach power tier 2 (Power Level 3). "
-                            + "With the defaults the curve is 1200 / 3600 / 7200 / 12000 "
-                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 1440 a level to 19. Progress combines active time, exploration and encounters.")
+                            + "With the defaults the curve is 1600 / 4800 / 9600 / 16000 "
+                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 1920 a level to 19. Progress combines active time, exploration and encounters.")
                     .defineInRange(
                             "masteryForTierTwo",
-                            1200L,
+                            1600L,
                             1L,
                             Long.MAX_VALUE
                     );
@@ -323,7 +323,7 @@ public final class HeroesEvolvedConfig {
                     .comment("Additional Mastery required for each later tier.")
                     .defineInRange(
                             "masteryIncreaseEachTier",
-                            1200L,
+                            1600L,
                             0L,
                             Long.MAX_VALUE
                     );

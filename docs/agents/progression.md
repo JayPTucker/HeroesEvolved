@@ -36,8 +36,18 @@ wrong.
   can't make fresh damage.
 - **Tests:** `skills/MasteryBalanceGameTests` (ledger round trip, local kill limits across a relog, spawn provenance and
   boss rewards, air casting, water loops and autoclickers, active time and exploration).
-- **Slowing levels without taking any away (December 2026).** The user found levelling too fast. Each level now needs
-  half again the Mastery (tiers 2 to 5 at 1,200 / 3,600 / 7,200 / 12,000), and what each source pays is unchanged, so
+- **Scarcer skill points without taking any away (December 2026).** Levels (28), training (6) and story notes (8)
+  gave 42 points against a 33 to 36-point tree, so a player could buy everything, and the user found points far too
+  easy. Now `PowerLevels.points` is 3 then 3 every four levels (17), `SkillTreeData.Build.MAX_TRAINING` 4 and
+  `PowerJourney.MAX_STORY_POINTS` 4: 25 at most, about three quarters of a tree. Keep 3 at awakening: a first try
+  with 2 meant a new player couldn't take a passive and its active (1 + 2) until Level 3, which
+  `SkillTreeGameTests` expects at Level 2. Old saves need no migration: `earned()` counts at
+  most `MAX_TRAINING` (the codec still reads 6), notes past 4 count nothing, and learned nodes are kept because nothing
+  checks spent against earned (`SkillCatalog.available` stays at 0 until earned passes spent).
+  `ProgressionReworkGameTests` checks the cap against real trees, so a new expensive tree can't slip past it.
+- **Slowing levels without taking any away (December 2026).** The user found levelling too fast and wants the climb to last.
+  Each level now needs twice the Mastery (tiers 2 to 5 at 1,600 / 4,800 / 9,600 / 16,000; a first try at half again was
+  still too quick), and what each source pays is unchanged, so
   the many tests that check a source's exact amount still hold. Three parts, all needed:
   - **Rename the config keys** (`masteryForTierTwo`, `masteryIncreaseEachTier`): a changed default never reaches an
     existing `heroesevolved-common.toml` (the tester's pack still had 800), only a new key does.

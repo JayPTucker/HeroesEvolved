@@ -12,6 +12,11 @@ public record SkillTreeData(Map<String, Build> powers) {
      */
     /** Saves from before the ability wheel was removed also hold "wheel"; the codec ignores it. */
     public record Build(int highestLevel, Set<String> learned, Map<String, String> slots, int training) {
+        /**
+         * Training points that count, at most (two discoveries' worth; it was 6). Saves may still hold 6, so the codec
+         * keeps reading up to 6 and {@link #earned} counts only this many.
+         */
+        public static final int MAX_TRAINING = 4;
         public static final Codec<Build> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 100).optionalFieldOf("highest_level").forGetter(b -> Optional.empty()),
                 Codec.intRange(1, 100).optionalFieldOf("highest_power_level").forGetter(b -> Optional.of(b.highestLevel())),
@@ -25,7 +30,7 @@ public record SkillTreeData(Map<String, Build> powers) {
         public Build(int level, Set<String> learned, Map<String, String> slots) { this(level, learned, slots, 0); }
         public static Build empty() { return new Build(1, Set.of(), Map.of()); }
         /** Points from the highest Power Level reached and from training; story points are added on top. */
-        public int earned() { return com.jayptucker.heroesevolved.progression.PowerLevels.points(highestLevel) + training; }
+        public int earned() { return com.jayptucker.heroesevolved.progression.PowerLevels.points(highestLevel) + Math.min(training, MAX_TRAINING); }
     }
     public static final Codec<SkillTreeData> CODEC = Codec.unboundedMap(Codec.STRING, Build.CODEC)
             .xmap(SkillTreeData::new, SkillTreeData::powers);

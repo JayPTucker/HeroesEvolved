@@ -18,7 +18,7 @@ public final class PowerLevels {
     private static final int[] TIER_START = {0, 1, 3, 6, 10, 15};
     /**
      * The curve before December 2026 (800 / 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast;
-     * the defaults now ask half again as much. Saves from before are moved off it by {@link #fromOldCurve}.
+     * the defaults now ask twice as much. Saves from before are moved off it by {@link #fromOldCurve}.
      */
     private static final long[] OLD_TIERS = {0, 0, 800, 2400, 4800, 8000};
 
@@ -105,8 +105,15 @@ public final class PowerLevels {
         return evolved ? level : Math.min(level, EVOLVED - 1);
     }
 
-    /** Skill points from levels alone: 3 at awakening, then 4 every 3 levels (21 at 15, 27 at 19, 28 Evolved). */
+    /**
+     * Skill points from levels alone: 3 at awakening (a first passive and its active by Level 2), then 3 every 4 levels
+     * (4 at Level 3, 13 at 15, 16 at 19, 17 Evolved). With training and story notes the most anyone earns is 25, about
+     * three quarters of a tree, so builds differ.
+     * December 2026: it was 3 and then 4 every 3 levels (28), and with training and notes (42) a player could buy every
+     * node of a 36-point tree; the user found points far too easy. Nodes already bought are kept (nothing checks spent
+     * against earned; {@code SkillCatalog.available} just stays at 0 until the player has earned past them).
+     */
     public static int points(int level) {
-        return 3 + 4 * (Math.clamp(level, 1, MAX) - 1) / 3;
+        return 3 + 3 * (Math.clamp(level, 1, MAX) - 1) / 4;
     }
 }

@@ -8,7 +8,7 @@ Existing node IDs, point history, and loadouts remain valid. Each expanded tree 
 
 Only one capstone can be learned in a power's build. **Respecialize** refunds all purchases and restores the original actions, while retaining earned points and action cooldowns. Taking or dealing damage prevents immediate respecialization; wait ten seconds after combat. The screen shows the server's purchase result rather than assuming a click succeeded.
 
-Discovering each shared reaction for the first time grants two training points to the current power. Training is capped at six extra points per power. Discovery flags persist across restart and replay, so repeating an operation or changing a build cannot farm the same reward.
+Discovering each shared reaction for the first time grants two training points to the current power. Training is capped at four extra points per power (two discoveries). Discovery flags persist across restart and replay, so repeating an operation or changing a build cannot farm the same reward.
 
 ## Expanded trees
 
