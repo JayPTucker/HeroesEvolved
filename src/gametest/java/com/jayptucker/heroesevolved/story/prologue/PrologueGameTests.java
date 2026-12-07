@@ -622,7 +622,7 @@ public final class PrologueGameTests {
                         helper.assertTrue(players[i].level() == server.overworld(), "103 years later: the bunker under spawn");
                         helper.assertTrue(BunkerService.isAwakening(players[i]), "The usual waking begins");
                         helper.assertTrue(data.pods.get(players[i].getUUID()) == pods[i], "Woken in the pod with the same number");
-                        helper.assertTrue(players[i].getPersistentData().getBoolean(PrologueService.SLEPT), "Never lives the day twice");
+                        helper.assertTrue(com.jayptucker.heroesevolved.data.LifelongFlags.has(players[i], PrologueService.SLEPT), "Never lives the day twice");
                     }
                     helper.assertTrue(city.getEntities(ModEntities.STORY_ACTOR.get(), e -> true).isEmpty()
                             && city.getEntities(ModEntities.CIVILIAN.get(), PrologueService::isScene).isEmpty(), "The city is cleared for the next");

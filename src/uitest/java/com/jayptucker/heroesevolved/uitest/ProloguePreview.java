@@ -675,7 +675,7 @@ public final class ProloguePreview {
                 });
             }
             if (wakeTicks == 215) onServer(mc, (s, p) -> System.out.println("PROLOGUE_CLAIRE_NOTE "
-                    + p.getPersistentData().getBoolean(com.jayptucker.heroesevolved.story.bunker.CryoChamberService.CLAIRE_NOTE)));
+                    + com.jayptucker.heroesevolved.data.LifelongFlags.has(p, com.jayptucker.heroesevolved.story.bunker.CryoChamberService.CLAIRE_NOTE)));
             if (wakeTicks == 218) pending = "prologue-24-claire-note.png";
             // Guynorman's pod, a hundred and three years on: open and empty, and his photograph in its frame.
             if (wakeTicks == 224) onServer(mc, (s, p) -> {
@@ -693,7 +693,7 @@ public final class ProloguePreview {
                 p.teleportTo(s.overworld(), front.x, front.y, front.z, yaw, 12);
             });
             if (wakeTicks == 236) onServer(mc, (s, p) -> System.out.println("PROLOGUE_GUY_NOTE "
-                    + p.getPersistentData().getBoolean(com.jayptucker.heroesevolved.story.bunker.CryoChamberService.GUYNORMAN_NOTE)));
+                    + com.jayptucker.heroesevolved.data.LifelongFlags.has(p, com.jayptucker.heroesevolved.story.bunker.CryoChamberService.GUYNORMAN_NOTE)));
             if (wakeTicks == 240) pending = "prologue-25-guynormans-pod.png";
             if (wakeTicks == 246) onServer(mc, (s, p) -> {
                 for (var stack : p.getInventory().items)

@@ -73,8 +73,8 @@ public final class EvolutionBooks {
      * no supply chest to find it in. A new player is only marked settled: theirs waits in the bunker. True if a copy was given.
      */
     public static boolean veteran(ServerPlayer player) {
-        if (player.getPersistentData().getBoolean(SETTLED)) return false;
-        player.getPersistentData().putBoolean(SETTLED, true);
+        if (com.jayptucker.heroesevolved.data.LifelongFlags.has(player, SETTLED)) return false;
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, SETTLED);
         boolean owed = player.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.BUNKER_AWOKEN)
                 || !com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.bunkerEnabled.get()
                 || PlayerAbilityService.getData(player).assignedPower().map(entry -> entry.getValue().isUnlocked()).orElse(false);

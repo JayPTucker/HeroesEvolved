@@ -5,6 +5,12 @@ The existing event cancellation rules remain in [village-events.md](village-even
 
 ## Keep every feature discoverable
 
+- **Once-per-player marks use `data/LifelongFlags`, never the top of `getPersistentData()`.** Only its
+  `PlayerPersisted` part survives a death or the End's return (`ServerPlayer.restoreFrom`). The "already handed
+  Activating Evolution" mark lived at the top, so every death meant another copy at the next login (December 2026).
+  Claire's and Guynorman's notes and the Last Day's "slept" mark had the same flaw. `LifelongFlags` still reads the
+  old spot, and `EvolutionBookGameTests.dyingDoesNotHandOutAnotherCopy` checks a death with `restoreFrom`.
+  A mark meant to last one life only (a hover, a held song) can stay where it was.
 - Update the relevant `guide.heroesevolved.<topic>.*` text in `en_us.json` when adding or changing player-facing
   behaviour. The Guide is a book now (see below): `gui/screen/GuideScreen` is *Activating Evolution* open in your
   hands. Its chapters point toward Loadout descriptions, key bindings, journals, JEI/Jade, signs and conversations.

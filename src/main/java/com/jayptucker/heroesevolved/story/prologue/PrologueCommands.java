@@ -68,7 +68,7 @@ public final class PrologueCommands {
         int done = 0;
         for (ServerPlayer player : players) {
             if (PrologueService.isMember(player) || PrologueService.isWaiting(player)) continue;
-            player.getPersistentData().remove(PrologueService.SLEPT);
+            com.jayptucker.heroesevolved.data.LifelongFlags.clear(player, PrologueService.SLEPT);
             player.setData(ModDataAttachments.BUNKER_AWOKEN, false);
             PrologueService.join(player);
             done++;

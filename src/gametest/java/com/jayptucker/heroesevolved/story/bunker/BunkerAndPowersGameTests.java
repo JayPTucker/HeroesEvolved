@@ -178,7 +178,7 @@ public final class BunkerAndPowersGameTests {
         h.assertTrue(!BunkerBuilder.log(overworld, note).isEmpty(), "...and is put back if someone takes it");
         // Walking up to Pod 14 turns up Claire's note, once; no right-click needed.
         ServerPlayer walker = player(h, null, 1);
-        walker.getPersistentData().remove(CryoChamberService.CLAIRE_NOTE);
+        com.jayptucker.heroesevolved.data.LifelongFlags.clear(walker, CryoChamberService.CLAIRE_NOTE);
         Vec3 front = Vec3.atBottomCenterOf(claire).add(-1.6, 0, 0);
         walker.setPos(front);
         h.assertTrue(CryoChamberService.noticeClaire(walker, data), "Walking up to Pod 14 finds what Claire left");
@@ -189,7 +189,7 @@ public final class BunkerAndPowersGameTests {
                 if (com.jayptucker.heroesevolved.story.bunker.PodSleepers.hallPod(i) && !data.pods.containsValue(i)) data.guynorman(i);
         int guyPod = data.guynorman;
         h.assertTrue(guyPod >= 0, "Guynorman has a pod in the present");
-        walker.getPersistentData().remove(CryoChamberService.GUYNORMAN_NOTE);
+        com.jayptucker.heroesevolved.data.LifelongFlags.clear(walker, CryoChamberService.GUYNORMAN_NOTE);
         walker.setPos(Vec3.atBottomCenterOf(data.origin.offset(layout.podOffset(guyPod))));
         int books = walker.getInventory().countItem(net.minecraft.world.item.Items.WRITTEN_BOOK);
         h.assertTrue(CryoChamberService.noticeGuynorman(walker, data), "Walking up to Guynorman's pod finds his photograph");

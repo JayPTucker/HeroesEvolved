@@ -201,7 +201,7 @@ public final class PrologueService {
     /** Whether this new player should live the Last Day before waking (rather than waking at once). */
     public static boolean wanted(ServerPlayer player) {
         return HeroesEvolvedConfig.COMMON.bunkerEnabled.get() && HeroesEvolvedConfig.COMMON.prologueEnabled.get()
-                && !player.getPersistentData().getBoolean(SLEPT) && player.getServer().getLevel(TimeIntroService.DIMENSION) != null;
+                && !com.jayptucker.heroesevolved.data.LifelongFlags.has(player, SLEPT) && player.getServer().getLevel(TimeIntroService.DIMENSION) != null;
     }
 
     /** A new player is ready to begin: into the run waiting in its apartments, or into the queue. */
@@ -226,7 +226,7 @@ public final class PrologueService {
             handOff(player, member);
             if (run.members.isEmpty()) end(player.getServer());
         } else {
-            player.getPersistentData().putBoolean(SLEPT, true);
+            com.jayptucker.heroesevolved.data.LifelongFlags.set(player, SLEPT);
             BunkerService.handOff(player);
         }
     }
@@ -1123,7 +1123,7 @@ public final class PrologueService {
         LastDayBreach.down(player);
         signPod(city, member.pod, String.format("SUBJECT %02d", member.pod + 1), player.getGameProfile().getName(), "STASIS", "SEALED");
         member.stowed = true;
-        player.getPersistentData().putBoolean(SLEPT, true);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, SLEPT);
         player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         // Knocked out (not a blink): dark until they wake in the pod, after the title.
         ScreenTintPayload.send(player, 0xFF000000, blink ? 30 : PODS_WAKE + 20, blink ? ScreenTintPayload.Style.FLASH : ScreenTintPayload.Style.HOLD);
@@ -1268,7 +1268,7 @@ public final class PrologueService {
         player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         if (CryoChamberService.isInside(player)) CryoChamberService.release(player);
         cue(player, TimeIntroPayload.PROLOGUE_END);
-        player.getPersistentData().putBoolean(SLEPT, true);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, SLEPT);
         BunkerService.handOff(player);
     }
 

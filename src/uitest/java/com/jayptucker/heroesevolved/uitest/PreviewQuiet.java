@@ -50,7 +50,7 @@ public final class PreviewQuiet {
     @SubscribeEvent public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || !previewRun()) return;
         if (KEEP_PROLOGUE.stream().anyMatch(Boolean::getBoolean)) return;
-        player.getPersistentData().putBoolean(com.jayptucker.heroesevolved.story.prologue.PrologueService.SLEPT, true);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, com.jayptucker.heroesevolved.story.prologue.PrologueService.SLEPT);
         System.out.println("PREVIEW_STAGE " + player.getName().getString() + " skips the Last Day: wakes in the bunker, in the overworld");
     }
 

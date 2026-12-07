@@ -96,11 +96,11 @@ public final class CryoChamberService {
      * level. It used to wait for a right-click on the pod, which nobody thought to do.
      */
     public static boolean noticeClaire(ServerPlayer player, BunkerData data) {
-        if (!data.built || player.level() != player.getServer().overworld() || player.getPersistentData().getBoolean(CLAIRE_NOTE)) return false;
+        if (!data.built || player.level() != player.getServer().overworld() || com.jayptucker.heroesevolved.data.LifelongFlags.has(player, CLAIRE_NOTE)) return false;
         Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE)));
         double dx = player.getX() - pod.x, dz = player.getZ() - pod.z;
         if (dx * dx + dz * dz > 9 || Math.abs(player.getY() - pod.y) > 2) return false;
-        player.getPersistentData().putBoolean(CLAIRE_NOTE, true);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, CLAIRE_NOTE);
         player.sendSystemMessage(Component.translatable("cryochamber.heroesevolved.claire_note").withStyle(ChatFormatting.AQUA));
         return true;
     }
@@ -115,11 +115,11 @@ public final class CryoChamberService {
      */
     public static boolean noticeGuynorman(ServerPlayer player, BunkerData data) {
         if (!data.built || data.guynorman < 0 || player.level() != player.getServer().overworld()
-                || player.getPersistentData().getBoolean(GUYNORMAN_NOTE)) return false;
+                || com.jayptucker.heroesevolved.data.LifelongFlags.has(player, GUYNORMAN_NOTE)) return false;
         Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(data.guynorman)));
         double dx = player.getX() - pod.x, dz = player.getZ() - pod.z;
         if (dx * dx + dz * dz > 9 || Math.abs(player.getY() - pod.y) > 2) return false;
-        player.getPersistentData().putBoolean(GUYNORMAN_NOTE, true);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, GUYNORMAN_NOTE);
         player.sendSystemMessage(Component.translatable("cryochamber.heroesevolved.guynorman_note", data.guynorman + 1).withStyle(ChatFormatting.AQUA));
         net.minecraft.world.item.ItemStack photo = BunkerLogs.guynormanPhoto();
         if (!player.getInventory().add(photo)) player.drop(photo, false);

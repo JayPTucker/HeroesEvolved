@@ -121,6 +121,27 @@ public final class EvolutionBookGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "guidance.book.after_death")
+    public static void dyingDoesNotHandOutAnotherCopy(GameTestHelper h) {
+        var level = h.getLevel();
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "BookDier");
+        FakePlayer veteran = new FakePlayer(level, profile);
+        veteran.setData(ModDataAttachments.BUNKER_AWOKEN, true);
+        h.assertTrue(EvolutionBooks.veteran(veteran), "Handed one at the first login");
+        // A death: the respawned body is a new player copied from the old one, as ServerPlayer.restoreFrom does.
+        FakePlayer reborn = new FakePlayer(level, profile);
+        reborn.restoreFrom(veteran, false);
+        h.assertTrue(!EvolutionBooks.veteran(reborn), "Dying and logging in again hands out no second copy");
+        // A mark written before the fix, at the top level, still counts, and moves where a death keeps it.
+        FakePlayer old = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "BookOldMark"));
+        old.getPersistentData().putBoolean(EvolutionBooks.SETTLED, true);
+        h.assertTrue(com.jayptucker.heroesevolved.data.LifelongFlags.has(old, EvolutionBooks.SETTLED), "An old mark still counts");
+        FakePlayer oldReborn = new FakePlayer(level, old.getGameProfile());
+        oldReborn.restoreFrom(old, false);
+        h.assertTrue(com.jayptucker.heroesevolved.data.LifelongFlags.has(oldReborn, EvolutionBooks.SETTLED), "...and outlives the next death");
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "guidance.book.recipe")
     public static void aCopyIsMadeFromABookAndAnInkSac(GameTestHelper h) {
         var input = CraftingInput.of(2, 1, List.of(new ItemStack(Items.BOOK), new ItemStack(Items.INK_SAC)));
