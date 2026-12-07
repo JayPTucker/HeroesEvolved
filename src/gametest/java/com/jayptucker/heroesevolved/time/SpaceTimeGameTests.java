@@ -64,6 +64,31 @@ public final class SpaceTimeGameTests {
             h.succeed();
         } finally { clear(p); }
     }
+    /** A tester's anchor 512 blocks off only worked when its chunk happened to be loaded (December 2026). */
+    @GameTest(template="rewind_empty", batch="time.redesign.anchorfar", timeoutTicks = 220)
+    public static void aFarAnchorWorksWhenItsChunkIsNotLoaded(GameTestHelper h) {
+        var p = player(h);
+        try {
+            var level = h.getLevel();
+            // 480 blocks off (within the anchor's 512), in open air above the ground: nobody keeps that chunk loaded.
+            Vec3 far = new Vec3(p.getX() + 480.5, p.getY() + 20, p.getZ() + 0.5);
+            var chunk = new net.minecraft.world.level.ChunkPos(BlockPos.containing(far));
+            // The anchor's ground was stood on once, so its chunk exists on disk: make it, then let it unload.
+            level.getChunk(chunk.x, chunk.z);
+            p.setData(ModDataAttachments.SPACE_TIME_ANCHOR, new SpaceTimeService.Anchor(true,
+                    level.dimension().location().toString(), far.x, far.y, far.z, 0, 0));
+            int[] waited = {0};
+            h.succeedWhen(() -> {
+                // Wait for it to unload (as long as the chunk round a far anchor usually is), then go.
+                if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null && waited[0]++ < 150)
+                    throw new GameTestAssertException("Waiting for the anchor's chunk to unload");
+                boolean loaded = level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null;
+                h.assertTrue(SpaceTimeService.recall(p) && p.position().distanceToSqr(far) < .01,
+                        "The anchor takes you home though its chunk was not loaded (loaded anyway: " + loaded + ")");
+                clear(p);
+            });
+        } catch (RuntimeException e) { clear(p); throw e; }
+    }
     @GameTest(template="rewind_empty", batch="time.redesign.history")
     public static void secondChanceRestoresOnlyPersonalStateAndConsumesHistory(GameTestHelper h) {
         var p = player(h);

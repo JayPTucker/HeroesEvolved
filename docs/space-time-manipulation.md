@@ -343,7 +343,7 @@ feels them all at once.
 | Skill | Kind | What it does |
 | --- | --- | --- |
 | **Behind You** | Passive | Fold Space aimed at an enemy lands you just behind it, facing it (round its side if its back is to a wall). Your next hit on it within two seconds lands 50% harder, or twice as hard if it is held in stopped time. |
-| **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three companions beside you (the same ones Fold Space's Group Teleport takes), each in the same place beside you. The destination survives relogging and death, but must be loaded and clear. |
+| **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three companions beside you (the same ones Fold Space's Group Teleport takes), each in the same place beside you. The destination survives relogging and death, and works however far off it is within the 512 blocks, loaded or not; it must be clear. |
 | **Snap Shut** | Passive | The hole Fold Space leaves behind snaps shut: enemies within 3 blocks of where you stood are dragged into it, take 3 damage and are slowed. The **Singularity** hangs from this node. |
 | **Moment's Edge** | Technique (27 stamina, 12 s) | Time stops for a heartbeat. You fold from enemy to enemy, up to three within 12 blocks (nearest first, then nearest to that one), cutting each for 2 + level and landing behind the last. They feel every cut at once when time resumes. |
 | **Long Edge** | Upgrade | Moment's Edge reaches 20 blocks and five enemies. |
@@ -430,7 +430,8 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 - Geometry is bounded and uses the shared detail setting/particle budget. No new audio files: imported Blink, Slow/Stop, and cinematic recordings are preserved.
 - Time Stop and selective stasis also block movement and interaction packets. Frozen players cannot attack, use items, drop/swap items, or click inventory slots to bypass the effect. Spectators are excluded.
 - Fields stop on death, logout, dimension change, suppression, or power removal. Frozen projectile velocity/gravity are restored; no permanent AI flags are written.
-- Blink and anchor travel reject obstructed, fluid-filled, out-of-bounds, or unloaded destinations. Blink avoids generating chunks along its aimed path. Personal history is at most 25 samples per traveller.
+- Blink and anchor travel reject obstructed, fluid-filled or out-of-bounds destinations; Blink also rejects unloaded
+  ones. The anchor loads its own chunks from disk first (they exist: someone stood there), so a far anchor works. Blink avoids generating chunks along its aimed path. Personal history is at most 25 samples per traveller.
 - Fifteen-second rewinds retain the existing local recording limits and completeness checks. They do not promise recovery of unrecorded distant chunks. Large existing block-rewind transactions remain a separate performance concern.
 
 ## Verification

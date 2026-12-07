@@ -27,6 +27,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns from the Space-Time rework
 
+- **A far destination loads its own chunks first.** `SpaceTimeService.safe` reads an unloaded block as blocked (right
+  for Blink, which must never generate along its path), so Spatial Anchor's 512 blocks only worked within view
+  distance until December 2026. `SpaceTimeService.warm` loads the anchor's chunks from disk (someone stood there, so
+  they exist) under vanilla's short `POST_TELEPORT` ticket before asking `safe`. Test it by waiting for the chunk to
+  unload (`SpaceTimeGameTests.aFarAnchorWorksWhenItsChunkIsNotLoaded`), and keep the test spot within the range in 3D:
+  an anchor 258 blocks up was out of range, not unloaded.
 Space-Time Manipulation's tree (`time/SpaceTimeSkills`, numbers in `time/TimeGeometry`, art in
 `client/effects/setpiece/TimeArt`) was rebuilt in November 2026: Stillness, Wayfinder and Historian, eighteen interaction
 nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md).

@@ -143,7 +143,9 @@ public final class SpaceTimeService {
         Anchor a = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR);
         if (!a.set() || !a.dimension.equals(p.level().dimension().location().toString())) return message(p, "anchor_dimension");
         // Fixed budget: no chunk generation and no tickets retained by travel.
-        if (p.position().distanceToSqr(a.position()) > 512 * 512 || !safe(p, a.position())) return message(p, "anchor_blocked");
+        if (p.position().distanceToSqr(a.position()) > 512 * 512) return message(p, "anchor_blocked");
+        warm(p.serverLevel(), a.position());
+        if (!safe(p, a.position())) return message(p, "anchor_blocked");
         // Friends beside you come back with you, each in the same place beside you.
         Vec3 from = p.position();
         List<LivingEntity> friends = company(p);
@@ -243,6 +245,24 @@ public final class SpaceTimeService {
             if (!level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty() || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.FIRE)) return false;
         }
         return level.noCollision(entity, box);
+    }
+    /**
+     * Loads the chunks round an anchor from disk and holds them a moment through the jump. The anchor was planted on
+     * ground someone stood on, so its chunks exist: this loads, never generates. Without it a far anchor's chunk was
+     * unloaded, {@link #safe} read that as blocked, and the anchor only worked within a player's view distance
+     * (December 2026). The ticket is vanilla's post-teleport one, which lets go by itself after a few ticks.
+     */
+    static void warm(ServerLevel level, Vec3 at) {
+        var chunks = level.getChunkSource();
+        // Companions land within a few blocks of the traveller: cover them too.
+        int x0 = net.minecraft.core.SectionPos.blockToSectionCoord(at.x - 4), x1 = net.minecraft.core.SectionPos.blockToSectionCoord(at.x + 4);
+        int z0 = net.minecraft.core.SectionPos.blockToSectionCoord(at.z - 4), z1 = net.minecraft.core.SectionPos.blockToSectionCoord(at.z + 4);
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                if (!level.getWorldBorder().isWithinBounds(new net.minecraft.world.level.ChunkPos(x, z))) continue;
+                chunks.addRegionTicket(net.minecraft.server.level.TicketType.POST_TELEPORT, new net.minecraft.world.level.ChunkPos(x, z), 1, x * 31 + z);
+                level.getChunk(x, z);
+            }
     }
     public static void travel(ServerPlayer p, Anchor a) {
         Vec3 from = p.position();
