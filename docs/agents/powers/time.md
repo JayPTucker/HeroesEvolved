@@ -319,7 +319,19 @@ them the ability to join, they should have a clock under their feet." What the p
   where they last stood) and `TimeArt.guests` draws it as a set piece (the shared `face` primitive flat on the ground,
   plus a thin ring like the field's edge): shapes through `EffectShaders`, so it holds under a shader pack, and skipped
   for anyone `TimeVeilClient.hidden` hides the guest from. Network version 184.
-- Tests: `SlowedTimeBalanceGameTests` (bullets and arrows at both levels, the fuse, a caught sprint and sprint-jump
+- **Power melee waited on the world's ticks** (December 2026, "you can still jump normal speed and punch normal speed
+  with power melee"). Every fighting engine (`ComboStyle`, `PyroCombat`, `ElectroCombat`, `HydroCombat`) set its gap,
+  combo window, dodge cooldown and loaded counter as `now + ticks`, and `StyleMotion` ran dashes by real age and opened
+  evasion, brace and cushion windows in real ticks, so a caught fighter struck as fast as a free one. Each now asks
+  `PlayerTimeSlow.stretch(player, ticks)` (ticks over the synced rate, unchanged for anyone free, a holder, guest or
+  joiner), and a dash's age advances by the rate each tick, so it covers its whole path n times as slowly. The arm's
+  swing (`getCurrentSwingDuration`, `SlowedPlayerTimeMixin`) stretches the same way on every client. A new timer a
+  fighter waits on goes through `stretch`, not world ticks. **Plain jumps were already slowed:** the slowbalance
+  preview now jumps on the real client (12 ticks free, 84 caught at 1/7, as high); its first try failed only because
+  `TimeSlowService.start` fields last ten seconds and the field ran out mid-jump. A speedster at speed is still the
+  exception by design (dragged stride, full rate), so they jump and strike at full pace in others' slowed time.
+- Tests: `SlowedMeleeGameTests` (a caught jump and swing in an area and server-wide; a firebender's and a cryokinetic's
+  strikes and dodge waiting n times as long; a joiner striking at full pace), and `SlowedTimeBalanceGameTests` (bullets and arrows at both levels, the fuse, a caught sprint and sprint-jump
   driven through `aiStep`, a bow drawn over real ticks, the gun gap and a held second shot, a guest's clock gained, lost
   on walking out and back, at the field's end and in Still World).
 

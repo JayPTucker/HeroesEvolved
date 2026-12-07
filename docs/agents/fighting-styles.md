@@ -26,6 +26,10 @@ Pyrokinesis gained a fighting style in November 2026 (`pyro/PyroCombat`, numbers
   click must never leave a player swinging at nothing.
 - **A combo is three numbers.** The next step, the last strike's time and when the next is allowed (`Fighter`). A click
   within `COMBO_WINDOW` carries on; the client also throttles so mashing doesn't flood the server.
+- **A fighter waits on their own clock.** Gaps, combo windows, dodge cooldowns, loaded counters and every
+  `StyleMotion` window go through `PlayerTimeSlow.stretch(player, ticks)`, and dashes age by the player's rate, so a
+  fighter caught in slowed time strikes and dodges at the field's rate ([powers/time.md](powers/time.md)). A new timer
+  does too; never `now + ticks` alone.
 - **Dodges with evasion.** `StyleMotion.evade(player, ticks)` opens an evasion window; `FightingStyles` cancels blows
   with an entity source in `LivingIncomingDamageEvent` (HIGH priority, before the power's immunities) and calls the
   style's `counter(player, source)` for the first one, the cross-move link (Counterflame, Ground Out, Turn the Tide).

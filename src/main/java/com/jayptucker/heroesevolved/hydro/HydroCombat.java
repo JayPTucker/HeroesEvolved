@@ -104,7 +104,7 @@ public final class HydroCombat {
         Fighter fighter = fighter(player);
         int level = PlayerProgressionService.getLevel(player);
         if (player.isCrouching() && level >= DAGGER_LEVEL) return Strike.WHEEL;
-        int step = now(player) - fighter.lastStrike > COMBO_WINDOW ? 0 : fighter.step;
+        int step = now(player) - fighter.lastStrike > com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, COMBO_WINDOW) ? 0 : fighter.step;
         return step == 2 && level >= DAGGER_LEVEL ? Strike.DAGGERS : step == 1 ? Strike.BACKHAND : Strike.LASH;
     }
 
@@ -141,11 +141,11 @@ public final class HydroCombat {
         if (loaded) { fighter.loadedUntil = -1000; fighter.attacker = null; }
         fighter.lastStrike = now;
         fighter.step = move == Strike.DAGGERS || move == Strike.WHEEL ? 0 : (fighter.step + 1) % (level >= DAGGER_LEVEL ? 3 : 2);
-        fighter.readyAt = now + switch (move) {
+        fighter.readyAt = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, switch (move) {
             case DAGGERS -> DAGGER_RECOVERY;
             case WHEEL -> WHEEL_RECOVERY;
             default -> LASH_GAP;
-        };
+        });
         return 1;
     }
 
@@ -299,7 +299,7 @@ public final class HydroCombat {
         }
         StyleMotion.evade(player, EVADE_TICKS);
         StyleMotion.cushion(player, CUSHION_TICKS);
-        fighter.dodgeReady = now + com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown("hydrokinesis", "dodge", COMMON.hydroDodgeCooldownTicks.get());
+        fighter.dodgeReady = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown("hydrokinesis", "dodge", COMMON.hydroDodgeCooldownTicks.get()));
         ArmPosePayload.show(player, vault ? ArmPose.WATER_VAULT : ArmPose.WATER_FLOW, vault ? HydroGeometry.VAULT_FLIP + 2 : 10);
         HydroService.sound(player, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, .7F, vault ? .8F : 1.3F);
         return true;
@@ -324,7 +324,7 @@ public final class HydroCombat {
     private static void turnTheTide(ServerPlayer player, DamageSource source) {
         Fighter fighter = fighter(player);
         long now = now(player);
-        fighter.loadedUntil = now + LOADED_TICKS;
+        fighter.loadedUntil = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, LOADED_TICKS);
         fighter.attacker = source.getEntity() instanceof LivingEntity attacker && attacker != player ? attacker.getUUID() : null;
         fighter.step = 1;
         fighter.lastStrike = now;

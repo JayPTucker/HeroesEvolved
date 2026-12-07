@@ -72,6 +72,35 @@ public final class SlowedTimeBalancePreview {
     private static Husk target;
     private static Vec3 runFrom;
     private static double free = -1;
+    /** A jump on this client: the age it began (-1 none), where from, its peak, and the free one's peak and air time. */
+    private static int jumpStart = -1, freeAir = -1;
+    private static double jumpFrom, jumpPeak, freePeak = -1;
+
+    /** Starts a standing jump on this client, the jump key held for one tick as a tap does. */
+    private static void jump(Minecraft mc) {
+        jumpStart = age; jumpFrom = mc.player.getY(); jumpPeak = 0;
+        mc.options.keyJump.setDown(true);
+    }
+
+    /** Follows the jump; when it lands, says its peak and air time (the free one is the yardstick). */
+    private static void followJump(Minecraft mc) {
+        if (jumpStart < 0) return;
+        if (age == jumpStart + 1) mc.options.keyJump.setDown(false);
+        jumpPeak = Math.max(jumpPeak, mc.player.getY() - jumpFrom);
+        if (age < jumpStart + 2 || !mc.player.onGround()) return;
+        int air = age - jumpStart;
+        jumpStart = -1;
+        if (freeAir < 0) {
+            freeAir = air; freePeak = jumpPeak;
+            System.out.println(TAG + " free jump peak " + jumpPeak + " air " + air);
+            return;
+        }
+        System.out.println(TAG + " caught jump peak " + jumpPeak + " air " + air + " against free " + freePeak + " in " + freeAir);
+        PreviewQuiet.check(TAG, Math.abs(jumpPeak - freePeak) < freePeak * 0.1,
+                "Caught, this client's jump rises as high as a free one: " + jumpPeak + " against " + freePeak);
+        PreviewQuiet.check(TAG, air > freeAir * 5,
+                "Caught, this client's jump hangs about 7 times as long: " + air + " ticks against " + freeAir);
+    }
 
     private static void server(Consumer<ServerPlayer> action) {
         var mc = Minecraft.getInstance(); var server = mc.getSingleplayerServer(); var id = mc.player.getUUID();
@@ -183,6 +212,7 @@ public final class SlowedTimeBalancePreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         age++;
         int slowRun = 20 * 7;
+        followJump(mc);
         switch (age) {
             case 160 -> server(SlowedTimeBalancePreview::stage);
             // A free sprint on this client first, the yardstick for the caught one at the end.
@@ -190,6 +220,7 @@ public final class SlowedTimeBalancePreview {
             case 192 -> { runFrom = mc.player.position(); press(true); }
             case 212 -> { press(false); free = mc.player.position().subtract(runFrom).horizontalDistance();
                 System.out.println(TAG + " free sprint 20 ticks " + free); }
+            case 228 -> jump(mc);
             case 220 -> server(p -> { p.connection.teleport(148.5, FLOOR, Z, -90, 0); cast(p); });
             case 240 -> {
                 mc.options.hideGui = true;
@@ -258,8 +289,12 @@ public final class SlowedTimeBalancePreview {
             PreviewQuiet.check(TAG, free > 0 && Math.abs(slowed - free) < free * 0.15,
                     "Caught, this client sprints in 140 ticks what it sprinted free in 20: " + slowed + " against " + free);
         }
-        if (age == 430 + slowRun + 10) server(p -> TimeSlowService.stop(traveller));
-        if (age == 430 + slowRun + 30) {
+        // A fresh field for the jump (Between Seconds started this way lasts its ten seconds), then a jump on this client.
+        if (age == 430 + slowRun + 4) server(p -> { TimeSlowService.stop(traveller); TimeSlowService.start(traveller, 1); });
+        if (age == 430 + slowRun + 10) jump(mc);
+        if (age == 430 + slowRun + 130) server(p -> TimeSlowService.stop(traveller));
+        if (age == 430 + slowRun + 150) {
+            PreviewQuiet.check(TAG, freeAir > 0 && jumpStart < 0, "Both jumps landed (free in " + freeAir + " ticks)");
             PreviewQuiet.report(TAG + " " + (photos == 11 ? "PASS" : "FAIL") + ": " + photos + "/11 photographs");
             PreviewQuiet.quit();
         }

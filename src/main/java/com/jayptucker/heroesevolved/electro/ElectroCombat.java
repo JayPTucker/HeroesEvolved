@@ -118,7 +118,7 @@ public final class ElectroCombat {
         Fighter fighter = fighter(player);
         int level = PlayerProgressionService.getLevel(player);
         if (player.isCrouching() && level >= CLAP_LEVEL) return Strike.GROUND;
-        int step = now(player) - fighter.lastStrike > COMBO_WINDOW ? 0 : fighter.step;
+        int step = now(player) - fighter.lastStrike > com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, COMBO_WINDOW) ? 0 : fighter.step;
         return step == 2 && level >= CLAP_LEVEL ? Strike.CLAP : step == 1 ? Strike.CROSS : Strike.JAB;
     }
 
@@ -155,11 +155,11 @@ public final class ElectroCombat {
         if (loaded) { fighter.loadedUntil = -1000; fighter.grounded = null; }
         fighter.lastStrike = now;
         fighter.step = move == Strike.CLAP || move == Strike.GROUND ? 0 : (fighter.step + 1) % (level >= CLAP_LEVEL ? 3 : 2);
-        fighter.readyAt = now + switch (move) {
+        fighter.readyAt = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, switch (move) {
             case CLAP -> CLAP_RECOVERY;
             case GROUND -> GROUND_RECOVERY;
             default -> JAB_GAP;
-        };
+        });
         backfireIfWet(player, level);
         return 1;
     }
@@ -339,7 +339,7 @@ public final class ElectroCombat {
                 ElectroGeometry.STEP_TICKS + 2, false, false);
         StyleMotion.evade(player, EVADE_TICKS);
         StyleMotion.cushion(player, CUSHION_TICKS);
-        fighter.dodgeReady = now + com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown("electrokinesis", "dodge", COMMON.electroDodgeCooldownTicks.get());
+        fighter.dodgeReady = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown("electrokinesis", "dodge", COMMON.electroDodgeCooldownTicks.get()));
 
         double travel = speed * ElectroGeometry.STEP_TICKS;
         ServerLevel world = player.serverLevel();
@@ -359,7 +359,7 @@ public final class ElectroCombat {
     private static void groundOut(ServerPlayer player, DamageSource source) {
         Fighter fighter = fighter(player);
         long now = now(player);
-        fighter.loadedUntil = now + LOADED_TICKS;
+        fighter.loadedUntil = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, LOADED_TICKS);
         fighter.grounded = source.getEntity() instanceof LivingEntity attacker && attacker != player ? attacker.getUUID() : null;
         // The rear fist carries the charge, so the counter is always the cross.
         fighter.step = 1;

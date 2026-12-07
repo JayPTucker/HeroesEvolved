@@ -88,7 +88,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
         Fighter fighter = fighter(player);
         int level = PlayerProgressionService.getLevel(player);
         if (player.isCrouching() && level >= FINISHER_LEVEL) return Move.LOW;
-        int step = now(player) - fighter.lastStrike > COMBO_WINDOW ? 0 : fighter.step;
+        int step = now(player) - fighter.lastStrike > com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, COMBO_WINDOW) ? 0 : fighter.step;
         return step == 2 && level >= FINISHER_LEVEL ? Move.FINISHER : step == 1 ? Move.REAR : Move.LEAD;
     }
 
@@ -134,11 +134,11 @@ public abstract class ComboStyle implements FightingStyles.Style {
         if (loaded) { fighter.loadedUntil = -1000; fighter.mark = null; }
         fighter.lastStrike = now;
         fighter.step = move == Move.FINISHER || move == Move.LOW ? 0 : (fighter.step + 1) % (level >= FINISHER_LEVEL ? 3 : 2);
-        fighter.readyAt = now + switch (move) {
+        fighter.readyAt = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, switch (move) {
             case FINISHER -> FINISHER_RECOVERY;
             case LOW -> LOW_RECOVERY;
             default -> GAP;
-        };
+        });
         player.swing(InteractionHand.MAIN_HAND, false);
         return 1;
     }
@@ -161,7 +161,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
         int evade = evadeTicks(special);
         if (evade > 0) StyleMotion.evade(player, evade);
         StyleMotion.cushion(player, CUSHION_TICKS);
-        fighter.dodgeReady = now + com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown(power.getPath(), "dodge", COMMON.styleDodgeCooldownTicks.get());
+        fighter.dodgeReady = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown(power.getPath(), "dodge", COMMON.styleDodgeCooldownTicks.get()));
         dodgeMove(player, fighter, dodge, direction, special, level);
         return true;
     }
@@ -170,7 +170,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
     public void counter(ServerPlayer player, DamageSource source) {
         Fighter fighter = fighter(player);
         long now = now(player);
-        fighter.loadedUntil = now + LOADED_TICKS;
+        fighter.loadedUntil = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, LOADED_TICKS);
         fighter.mark = source.getEntity() instanceof LivingEntity attacker && attacker != player ? attacker.getUUID() : null;
         fighter.step = 1;
         fighter.lastStrike = now;

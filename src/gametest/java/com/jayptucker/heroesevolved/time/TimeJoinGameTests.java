@@ -42,12 +42,12 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class TimeJoinGameTests {
     /** Players kept in the player list (the picture and the voice snapshot walk it), taken out again at the end. */
-    private static final class Scene implements AutoCloseable {
+    static final class Scene implements AutoCloseable {
         final GameTestHelper h;
         final List<ServerPlayer> players = new ArrayList<>();
         Scene(GameTestHelper h) { this.h = h; }
 
-        private ServerPlayer player(String name, int x, int z, PlayerAbilityData powers) {
+        ServerPlayer player(String name, int x, int z, PlayerAbilityData powers) {
             var player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
             // Listed players are sent the time every second: without a channel the server crashes (previews.md).
             try {

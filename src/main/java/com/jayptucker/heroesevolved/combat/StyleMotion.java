@@ -33,7 +33,7 @@ public final class StyleMotion {
      * With {@code ease} above 0 the push fades as {@code (1 - age / pushTicks)^ease} (a skid).
      */
     private record Dash(ServerPlayer player, Vec3 push, double lift, long start, int pushTicks, int length,
-                        boolean impulse, boolean flying, int ease) {}
+                        boolean impulse, boolean flying, int ease, double[] age) {}
     private static final class Evade { long until; boolean countered; }
 
     private static final Map<UUID, Dash> DASHES = new HashMap<>();
@@ -55,7 +55,7 @@ public final class StyleMotion {
      * Anything already running for this player is replaced.
      */
     public static void dash(ServerPlayer player, Vec3 push, double lift, int pushTicks, int length, boolean impulse, boolean flying) {
-        start(new Dash(player, push, lift, now(player), pushTicks, length, impulse, flying, 0));
+        start(new Dash(player, push, lift, now(player), pushTicks, length, impulse, flying, 0, new double[1]));
     }
 
     /**
@@ -64,7 +64,7 @@ public final class StyleMotion {
      * a stop. It stays on the ground (no hop) and stops at a wall. It covers {@code push * skidReach(ticks)} blocks.
      */
     public static void skid(ServerPlayer player, Vec3 push, int ticks) {
-        start(new Dash(player, push, 0, now(player), ticks, ticks, false, false, 3));
+        start(new Dash(player, push, 0, now(player), ticks, ticks, false, false, 3, new double[1]));
     }
 
     /** How many blocks a {@link #skid} of {@code ticks} covers for each block a tick of its starting push. */
@@ -77,7 +77,7 @@ public final class StyleMotion {
     private static void start(Dash dash) {
         DASHES.put(dash.player.getUUID(), dash);
         // A dash goes from standing to a block a tick at once and stops dead: a ragdoll mod reads that as a crash.
-        RagdollLink.ownMove(dash.player, dash.length + SETTLE_TICKS);
+        RagdollLink.ownMove(dash.player, com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(dash.player, dash.length + SETTLE_TICKS));
         dash.player.resetFallDistance();
         push(dash, 0);
     }
@@ -87,7 +87,7 @@ public final class StyleMotion {
     /** Blows from creatures and shots miss for the next {@code ticks}; the first one is the style's counter. */
     public static void evade(ServerPlayer player, int ticks) {
         Evade evade = new Evade();
-        evade.until = now(player) + ticks;
+        evade.until = now(player) + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, ticks);
         EVADES.put(player.getUUID(), evade);
     }
 
@@ -113,7 +113,7 @@ public final class StyleMotion {
      * Braces for {@code ticks}: blows still land, but the style decides what is left of each
      * ({@link FightingStyles.Style#braced}). Regeneration's brawler braces instead of dodging.
      */
-    public static void brace(ServerPlayer player, int ticks) { BRACES.put(player.getUUID(), now(player) + ticks); }
+    public static void brace(ServerPlayer player, int ticks) { BRACES.put(player.getUUID(), now(player) + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, ticks)); }
 
     public static boolean bracing(ServerPlayer player) {
         Long until = BRACES.get(player.getUUID());
@@ -121,7 +121,7 @@ public final class StyleMotion {
     }
 
     /** Falls are cushioned for {@code ticks}, so a flip off a ledge lands soft. */
-    public static void cushion(ServerPlayer player, int ticks) { CUSHIONS.put(player.getUUID(), now(player) + ticks); }
+    public static void cushion(ServerPlayer player, int ticks) { CUSHIONS.put(player.getUUID(), now(player) + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, ticks)); }
 
     public static boolean cushioned(ServerPlayer player) {
         Long until = CUSHIONS.get(player.getUUID());
@@ -157,7 +157,10 @@ public final class StyleMotion {
         long now = server.overworld().getGameTime();
         for (Dash dash : List.copyOf(DASHES.values())) {
             ServerPlayer player = dash.player;
-            int age = (int) (now - dash.start);
+            // A dash runs on the dasher's own clock: in slowed time of n it takes n times as long (each tick's step is cut
+            // to the rate as it moves, PlayerTimeSlow.travel), so it covers its whole path, not a share of it.
+            dash.age[0] += Math.max(0, com.jayptucker.heroesevolved.time.PlayerTimeSlow.rate(player));
+            int age = (int) (dash.age[0] + 1e-9);
             if (player.isRemoved() || !player.isAlive() || !PowerRules.canAct(player) || age >= dash.length
                     || age > 0 && !dash.impulse && player.horizontalCollision) {
                 DASHES.remove(player.getUUID());

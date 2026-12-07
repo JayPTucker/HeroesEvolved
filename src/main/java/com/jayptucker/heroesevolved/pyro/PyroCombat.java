@@ -113,7 +113,7 @@ public final class PyroCombat {
         Fighter fighter = fighter(player);
         int level = PlayerProgressionService.getLevel(player);
         if (player.isCrouching() && level >= KICK_LEVEL) return Strike.SWEEP;
-        int step = now(player) - fighter.lastStrike > COMBO_WINDOW ? 0 : fighter.step;
+        int step = now(player) - fighter.lastStrike > com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, COMBO_WINDOW) ? 0 : fighter.step;
         return step == 2 && level >= KICK_LEVEL ? Strike.ROUNDHOUSE : step == 1 ? Strike.CROSS : Strike.JAB;
     }
 
@@ -151,11 +151,11 @@ public final class PyroCombat {
         fighter.lastStrike = now;
         fighter.step = move == Strike.ROUNDHOUSE || move == Strike.SWEEP ? 0
                 : (fighter.step + 1) % (level >= KICK_LEVEL ? 3 : 2);
-        fighter.readyAt = now + switch (move) {
+        fighter.readyAt = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, switch (move) {
             case ROUNDHOUSE -> KICK_RECOVERY;
             case SWEEP -> SWEEP_RECOVERY;
             default -> JAB_GAP;
-        };
+        });
         return 1;
     }
 
@@ -292,7 +292,7 @@ public final class PyroCombat {
                 flip ? PyroGeometry.FLIP_SPIN : PyroGeometry.STEP_TICKS + 2, flip, flying);
         StyleMotion.evade(player, EVADE_TICKS);
         StyleMotion.cushion(player, CUSHION_TICKS);
-        fighter.dodgeReady = now + com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown("pyrokinesis", "dodge", COMMON.pyroDodgeCooldownTicks.get());
+        fighter.dodgeReady = now + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown("pyrokinesis", "dodge", COMMON.pyroDodgeCooldownTicks.get()));
 
         boolean blue = PyroService.isBlue(player);
         Vec3 from = player.position();
@@ -330,7 +330,7 @@ public final class PyroCombat {
 
     private static void counterflame(ServerPlayer player) {
         Fighter fighter = fighter(player);
-        fighter.loadedUntil = now(player) + LOADED_TICKS;
+        fighter.loadedUntil = now(player) + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, LOADED_TICKS);
         // The rear fist carries the fire, so the counter is always the cross.
         fighter.step = 1;
         fighter.lastStrike = now(player);

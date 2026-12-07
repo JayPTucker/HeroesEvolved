@@ -28,6 +28,10 @@ Telekinesis. [Vibe](vibe.md) also uses these controls. Every strike and counter 
   dodges. The numbers are under `fightingStyles` in the common config; the client config's `fightingStyleStrikes` and
   `fightingStyleDodges` turn the controls off.
 - **Mimicry:** Peter fights in the style of whatever power he is channelling, near or kept.
+- **Slowed time:** caught in someone else's Between Seconds or Perception, you fight at the field's rate: your arm
+  swings, the wait before your next strike, the combo window, a dodge's dash and its cooldown and evasion all take n
+  times as long (seven at Level 1). The field's holder, their guests and anyone who joined it fight at full pace
+  ([Space-Time Manipulation](space-time-manipulation.md#how-slowed-time-holds-what-it-catches)).
 
 ## Blur Boxing (Superspeed)
 

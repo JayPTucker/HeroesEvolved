@@ -87,6 +87,17 @@ public final class PlayerTimeSlow {
     }
 
     /**
+     * {@code ticks} of {@code player}'s own time, in world ticks: {@code n} times as many where a field of {@code n} holds
+     * them, the same where they move freely (free, the field's holder, a guest or joiner, a speedster at speed). Power
+     * melee waits by it (a fighting style's gap between strikes, combo window, dodge cooldown and evasion), so a caught
+     * fighter strikes, dodges and recovers at the field's one rate, as they walk and jump.
+     */
+    public static int stretch(Player player, int ticks) {
+        double rate = rate(player);
+        return rate >= 1 || rate <= 0 || ticks <= 0 ? ticks : (int) Math.ceil(ticks / rate - 1e-9);
+    }
+
+    /**
      * Whether this tick counts for {@code player}'s slowed clock: every tick when free, one in {@code n} in a field of
      * {@code n}, staggered by entity id as creatures are ({@link TimeSlowService#shouldSkipEntityTick}), from game time
      * both sides share. Item use (drawing a bow, eating, charging a crossbow) runs on it.
