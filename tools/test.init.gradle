@@ -1,0 +1,42 @@
+// The game-test run behind tools/test.py (run that, not this). It is the full suite's run (rewind-gametest.init.gradle)
+// in a world folder of its own, build/test-run-world, so a picked run never touches the CI run's world:
+//  - it compiles the same source set into the same classes folder (rewindGameTest), so switching between a picked run
+//    and the full suite recompiles nothing, and every helper is always there;
+//  - which tests run is decided inside the game by harness/TestRunHarness reading build/test-run-world/test-filter.txt,
+//    so the Gradle configuration (and its configuration cache entry) never changes between picks;
+//  - the server's exit code is ignored here, so the dedicated-server check still runs after failed tests; test.py reads
+//    build/test-run-world/test-results.txt for the verdict.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+      afterEvaluate {
+        def rewindTests = sourceSets.create('rewindGameTest') {
+            java.srcDir('src/gametest/java')
+            resources.srcDir('src/gametest/resources')
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+            runtimeClasspath += sourceSets.main.runtimeClasspath
+        }
+        neoForge {
+            mods {
+                heroesevolved {
+                    sourceSet(rewindTests)
+                }
+            }
+            runs {
+                gameTestServer {
+                    gameDirectory = project.file('build/test-run-world')
+                }
+            }
+        }
+        tasks.named('runGameTestServer') {
+            dependsOn(tasks.named('rewindGameTestClasses'))
+            ignoreExitValue = true
+            // A fresh world and the default config every run, as on GitHub (see rewind-gametest.init.gradle).
+            def staleWorld = project.file('build/test-run-world/world')
+            def staleConfig = project.file('build/test-run-world/config/heroesevolved-common.toml')
+            doFirst { staleWorld.deleteDir(); staleConfig.delete() }
+        }
+        ext.clientClassTracerRun = 'gameTestServer'
+        apply from: rootProject.file('tools/client-class-tracer.gradle')
+      }
+    }
+}

@@ -4,6 +4,7 @@ allprojects {
         afterEvaluate {
             def tests = sourceSets.create('vibeTest') {
                 java.srcDir('src/gametest/java')
+                java.include('com/jayptucker/heroesevolved/harness/**')  // the shutdown watchdog (harness/TestRunHarness)
                 java.include('com/jayptucker/heroesevolved/vibe/**')
                 java.include('com/jayptucker/heroesevolved/grid/**')
                 resources.srcDir('src/gametest/resources')

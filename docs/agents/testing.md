@@ -7,13 +7,49 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running them
 
+- **Run tests with `py -3 tools/test.py`** (December 2026). It takes any mix of targets and prints a few lines:
+
+  | Command | Runs |
+  | --- | --- |
+  | `py -3 tools/test.py DialogueGameTests` | a class (simple or full name, or its `.java` path) |
+  | `py -3 tools/test.py DialogueGameTests.aSceneThatTakesEveryoneEndsItQuietly` | one test (`Class.method`, `Class#method`, the bare method name, or the lowercase name the log prints) |
+  | `py -3 tools/test.py story/dialogue village/overload` | packages, with slashes or dots |
+  | `py -3 tools/test.py --failed` | the tests that failed in the last run |
+  | `py -3 tools/test.py --all` | every test, as CI does, in its own world folder |
+  | `py -3 tools/test.py --summary [log]` | no run: summarises any game-test `latest.log` (CI's artifact, a focused script's) |
+
+  - **What it prints:** the verdict and counts, the time split into Gradle, server start, tests and stop, and each
+    failure's test, file:line (the test's own line, then the line of ours the error came from) and message. Read that,
+    not the log: a full run's console is 9 MB at DEBUG. Gradle's output is in `build/test-run-world/gradle-output.txt`,
+    the game's in `build/test-run-world/logs/run-main.log` (and `run-rerun.log`).
+  - **A broken run says why:** compile errors with file:line, the dedicated-server check's report, or the crash.
+    A misspelt target is refused before anything starts, with the closest names.
+  - **Failures get one re-run on their own** (up to 10 required failures, skip with `--no-rerun`). One that then passes is
+    reported as "PASSED on its own (failed only in the big run)", never hidden: the order and load flakes below. Check
+    its message names nothing your change touched before calling it a flake.
+  - **Exit code:** 0 passed, 1 a required test failed, 3 failures passed on their own, 2 the run broke (compile error,
+    crash, dedicated-server check, timeout, nothing matched). `--timeout MINUTES` (15 by default, 40 with `--all`) stops
+    a stuck run and its server. Gradle arguments go after `--`: `py -3 tools/test.py compat -- -Pmca`.
+  - **How it works:** `tools/test.init.gradle` is the full suite's run with its own world, `build/test-run-world`. It
+    compiles all of `src/gametest` into the same classes folder as the full suite (so nothing recompiles between the
+    two, and no helper is ever missing), and picks tests inside the game: `harness/TestRunHarness` reads
+    `test-filter.txt` from the world folder on `ServerAboutToStartEvent`, which the game-test server posts before it
+    splits its tests into batches. Gradle's configuration never changes, so its configuration cache stays warm. The
+    harness also writes `test-results.txt` (one line per test) and installs the shutdown watchdog below. With no filter
+    file (the CI run) it narrows nothing.
+  - **Timings** (December 7, 2026, this machine, warm daemon): one class of 7 tests used to give its verdict in about
+    30 s and then hang (7.5 minutes until it was killed); it now finishes in 40 s, and 57 s with the re-run of its one
+    flaky failure. Two packages that needed the root helper listed by hand: 45 s. A typo: refused at once. The full suite is unchanged
+    (1,682 tests; 201 s before, 210 to 220 s after, the spread of other sessions sharing the machine), but prints six
+    lines instead of 9 MB.
 - **Where tests live.** `src/gametest/java` (NeoForge game tests) and `src/gametest/resources` (test structures such as
   `rewind_empty`, and `data/minecraft/worldgen/world_preset/flat.json`, which lists every dimension the test server has).
   They are loaded only by an init script, so they never ship in the mod's jar. The only plain check outside the game is
   the effect geometry check below.
 - **The whole suite** is what GitHub runs on every push (`.github/workflows/build.yml`):
   `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`. Every run starts from a fresh world and
-  the mod's default config. Failures are in `build/rewind-gametest-world/logs/gametest`.
+  the mod's default config. Failures are in `build/rewind-gametest-world/logs/latest.log`;
+  `py -3 tools/test.py --summary build/rewind-gametest-world/logs/latest.log` lists them with their files.
 - **The full suite also checks dedicated-server safety.** `rewind-gametest.init.gradle` applies
   `tools/client-class-tracer.gradle`, which fails the run if any test path loads a client-only class (a real server has
   none; the dev server has them all). Its log is `build/rewind-gametest-world/client-class-loads.txt`, with the stack
@@ -21,7 +57,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   ([servers.md](servers.md)).
 - **One or a few packages.** `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle
   -PtestPackages=vibe,time` runs only those packages (the default is `structure`, about a minute), in a world of its own.
-- **Focused suites** with their own worlds:
+  `tools/test.py vibe time` does the same without listing helpers.
+- **Focused suites** with their own worlds (older than `tools/test.py`, which runs any of these by class or package; a
+  new focused script must include `com/jayptucker/heroesevolved/harness/**` so it gets the shutdown watchdog):
 
 | Init script | Runs |
 | --- | --- |
@@ -51,7 +89,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 - **The other checks GitHub runs:** `./gradlew build`, `python3 tools/blueprint.py validate` over every blueprint, and
   `python3 tools/verify-skill-content.py`. Run `py -3 tools/balance.py --check` too whenever costs change,
-  and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does.
+  and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does. `py -3 tools/checks.py` runs those four
+  at once (`--build` adds the build) and prints one line each, with the tail of any that fails. `balance.py` reads the
+  newer action dump of the two game-test worlds (the full suite's, `tools/test.py`'s).
 - **Game tests call the server directly.** They never press a key, so a broken click, double-tap or key binding passes
   every test. The fighting preview's `-Pinput` run and `flight-roll-preview` are the checks of real input (see
   [previews.md](previews.md)).
@@ -78,12 +118,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   class or field that isn't in the source, delete only that folder's `classes` folder and run it again.
 
 <!-- from the Living Seal rework, November 2026 -->
-- **The endgame package's server can hang after passing.** On this Windows machine,
-  `-PtestPackages=endgame` (and, in December 2026, `vibe/VibeFrequencyGameTests.java` and once `-PtestPackages=meteor`) logs "All N required tests
-  passed", then "Saving worlds", and never exits (the commit before
-  the Dragon rework, `18b8775`, hangs the same way). Run it with a `timeout`, read the log for "required tests passed"
-  rather than trusting the exit code, and stop the leftover `java.exe` (match `*<your build folder>*` in its command
-  line, never the shared Gradle daemon) before the next run.
+- **The server can hang after the tests finish; the harness now ends it.** On this Windows machine many runs (the
+  endgame package, `vibe/VibeFrequencyGameTests.java`, `meteor`, and on December 7, 2026 the 7 dialogue tests) logged
+  "All N required tests passed", then "Saving worlds", and never exited. A thread dump shows the server thread spinning
+  in vanilla's stop loop (`MinecraftServer.stopServer` waits while `ChunkMap.hasWork()`, stuck in
+  `ChunkMap.processUnloads` -> `CompletableFuture.postComplete`). `harness/TestRunHarness` starts a watchdog on
+  `ServerStoppingEvent` once every test has reported: 20 s later it logs a warning, writes `HUNG_SHUTDOWN` to
+  `test-results.txt` and halts with the exit code the server would have used (the number of failed required tests).
+  It is in the CI run, `tools/test.py` and every focused script. If a run still hangs (a script without the harness),
+  stop the leftover `java.exe` (match `*<your build folder>*` in its command line, never the shared Gradle daemon).
 <!-- from rescue awakenings -->
 - **The suite is order-sensitive.** Adding or renaming test batches reshuffles the run order, and about eight older
   tests (conduits, Sylar's escape, rapid punches, Long Winter, Fault, the Sentry Seal) then fail on power-ownership
@@ -101,9 +144,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   past the test's forced chunks, and with the way there unloaded the brain found no path and dropped the target in its
   own tick, before the test looked (each tick runs entities, then the test's tasks, then `ServerTickEvent.Post`). The test
   now forces and waits for every chunk on the escape route. **Anything a test needs to walk, path or tick more than a
-  chunk outside its structure must have its chunks forced and entity-ticking first.** Its package can't be
-  run alone: `village` borrows `radiation`'s helpers, which borrow the root `PowerOwnershipTestSupport`, which focused
-  runs don't compile.
+  chunk outside its structure must have its chunks forced and entity-ticking first.** Its package
+  (`village`) borrows `radiation`'s helpers, which borrow the root `PowerOwnershipTestSupport`: run it alone with
+  `py -3 tools/test.py village`, which compiles every helper.
   `standingbesidethemsavesthem` (a siege) failed CI on six commits in a row and about one clean full run in four, and
   passed alone 40 times: the pillager's own villager-hunting goal took back the target the siege had set. Fixed in the
   mod (`Renegades.retarget`), see the gifted-mob notes. A cluster of four neighbours failed together once on December 6,

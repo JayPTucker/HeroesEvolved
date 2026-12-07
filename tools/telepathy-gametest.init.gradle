@@ -4,6 +4,7 @@ allprojects {
         afterEvaluate {
             def tests = sourceSets.create('telepathyTest') {
                 java.srcDir('src/gametest/java')
+                java.include('com/jayptucker/heroesevolved/harness/**')  // the shutdown watchdog (harness/TestRunHarness)
                 java.include('com/jayptucker/heroesevolved/telepathy/**')
                 resources.srcDir('src/gametest/resources')
                 compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output

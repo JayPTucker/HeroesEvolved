@@ -1,0 +1,298 @@
+package com.jayptucker.heroesevolved.harness;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import net.minecraft.Util;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestGenerator;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.gametest.framework.GameTestServer;
+import net.minecraft.gametest.framework.GlobalTestReporter;
+import net.minecraft.gametest.framework.LogTestReporter;
+import net.minecraft.gametest.framework.MultipleTestTracker;
+import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.gametest.framework.TestReporter;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.GameTestHooks;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * What tools/test.py needs from a game-test server run. Test code only (src/gametest), so it never ships in the jar.
+ * <ul>
+ * <li><b>Picks tests.</b> If the game folder holds {@value #FILTER}, only the tests it names run. Lines are
+ * {@code test <name>}, {@code class <fully.qualified.Class>} or {@code package <a.b.c>}. Everything is compiled, so no
+ * helper ever has to be listed by hand, and the Gradle configuration never changes between picks. The list is narrowed
+ * on {@link ServerAboutToStartEvent}, which {@code GameTestServer.initServer} posts before it splits its tests into
+ * batches. With no file (the CI run), every test runs, exactly as before.</li>
+ * <li><b>Writes {@value #RESULTS}:</b> one line per finished test with its class, where it failed (file and line from
+ * the stack) and its message, so nobody has to read the 9 MB log. The log's own lines are unchanged.</li>
+ * <li><b>Ends a hung shutdown.</b> Once every test has reported, vanilla's stop loop sometimes spins forever in
+ * {@code ChunkMap.processUnloads} ("Saving worlds", December 2026). After {@value #GRACE_SECONDS} s the server exits
+ * with the same code it would have used: the number of required tests that failed.</li>
+ * </ul>
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class TestRunHarness {
+    public static final String FILTER = "test-filter.txt";
+    public static final String RESULTS = "test-results.txt";
+    static final int GRACE_SECONDS = 20;
+    private static final Logger LOGGER = LogManager.getLogger("TestRunHarness");
+
+    private static Path results;
+    private static final Map<String, String> OWNERS = new HashMap<>();
+
+    private TestRunHarness() {
+    }
+
+    @SubscribeEvent
+    public static void aboutToStart(ServerAboutToStartEvent event) {
+        if (!(event.getServer() instanceof GameTestServer server))
+            return;
+        Path folder = server.getServerDirectory();
+        results = folder.resolve(RESULTS);
+        try {
+            Files.deleteIfExists(results);
+        } catch (IOException ignored) {
+        }
+        indexOwners();
+        try {
+            List<TestFunction> functions = testFunctions(server);
+            Path filterFile = folder.resolve(FILTER);
+            if (Files.exists(filterFile)) {
+                Filter filter = Filter.read(filterFile);
+                int before = functions.size();
+                functions.removeIf(function -> !filter.matches(function.testName(), OWNERS.get(key(function.testName()))));
+                LOGGER.info("Test filter {} kept {} of {} tests", filterFile.toAbsolutePath(), functions.size(), before);
+                write("FILTER\t" + functions.size() + "\t" + before);
+            }
+            write("RUN\t" + functions.size());
+        } catch (ReflectiveOperationException | IOException | RuntimeException e) {
+            LOGGER.error("Could not apply the test filter; running every test", e);
+            write("FILTER_ERROR\t" + oneLine(String.valueOf(e)));
+        }
+        TestReporter previous = currentReporter();
+        GlobalTestReporter.replaceWith(new ResultsReporter(previous));
+    }
+
+    @SubscribeEvent
+    public static void stopping(ServerStoppingEvent event) {
+        if (!(event.getServer() instanceof GameTestServer server))
+            return;
+        MultipleTestTracker tracker = tracker(server);
+        if (tracker == null || !tracker.isDone())
+            return;
+        int failed = tracker.getFailedRequiredCount();
+        Thread watchdog = new Thread(() -> {
+            try {
+                Thread.sleep(GRACE_SECONDS * 1000L);
+            } catch (InterruptedException e) {
+                return;
+            }
+            LOGGER.warn("The game-test server is still shutting down {} s after every test reported (the known hang in "
+                    + "ChunkMap.processUnloads). Exiting with {} failed required test(s).", GRACE_SECONDS, failed);
+            write("HUNG_SHUTDOWN\t" + GRACE_SECONDS);
+            LogManager.shutdown();
+            Runtime.getRuntime().halt(failed);
+        }, "Heroes test shutdown watchdog");
+        watchdog.setDaemon(true);
+        watchdog.start();
+    }
+
+    // ---- the list, the owners and the reporter ----
+
+    @SuppressWarnings("unchecked")
+    private static List<TestFunction> testFunctions(GameTestServer server) throws ReflectiveOperationException {
+        Field field = GameTestServer.class.getDeclaredField("testFunctions");
+        field.setAccessible(true);
+        return (List<TestFunction>) field.get(server);
+    }
+
+    private static MultipleTestTracker tracker(GameTestServer server) {
+        try {
+            Field field = GameTestServer.class.getDeclaredField("testTracker");
+            field.setAccessible(true);
+            return (MultipleTestTracker) field.get(server);
+        } catch (ReflectiveOperationException e) {
+            LOGGER.warn("Could not read the test tracker; no shutdown watchdog", e);
+            return null;
+        }
+    }
+
+    private static TestReporter currentReporter() {
+        try {
+            Field field = GlobalTestReporter.class.getDeclaredField("DELEGATE");
+            field.setAccessible(true);
+            return (TestReporter) field.get(null);
+        } catch (ReflectiveOperationException e) {
+            return new LogTestReporter();
+        }
+    }
+
+    /** Which class each test came from, by the name the registry gives it (see GameTestRegistry.turnMethodIntoTestFunction). */
+    private static void indexOwners() {
+        OWNERS.clear();
+        String holder = GameTestHolder.class.getName();
+        ModList.get().getAllScanData().stream()
+                .flatMap(data -> data.getAnnotations().stream())
+                .filter(annotation -> annotation.annotationType().getClassName().equals(holder))
+                .map(annotation -> annotation.clazz().getClassName())
+                .distinct()
+                .forEach(TestRunHarness::indexClass);
+    }
+
+    private static void indexClass(String className) {
+        Class<?> type;
+        try {
+            type = Class.forName(className, false, TestRunHarness.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            return;
+        }
+        for (Method method : type.getDeclaredMethods()) {
+            if (method.isAnnotationPresent(GameTest.class)) {
+                GameTest test = method.getAnnotation(GameTest.class);
+                String prefix = GameTestHooks.prefixGameTestTemplate(method) ? type.getSimpleName().toLowerCase(Locale.ROOT) + "." : "";
+                OWNERS.put(key(prefix + method.getName()), className);
+                if (!test.template().isEmpty())
+                    OWNERS.putIfAbsent(key(method.getName()), className);
+            } else if (method.isAnnotationPresent(GameTestGenerator.class) && Modifier.isStatic(method.getModifiers())
+                    && method.getParameterCount() == 0) {
+                try {
+                    method.setAccessible(true);
+                    if (method.invoke(null) instanceof Collection<?> made)
+                        for (Object function : made)
+                            if (function instanceof TestFunction f)
+                                OWNERS.put(key(f.testName()), className);
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                    // A generator that can't run twice is matched by name only.
+                }
+            }
+        }
+    }
+
+    private static String key(String name) {
+        return name.toLowerCase(Locale.ROOT);
+    }
+
+    private static String oneLine(String text) {
+        return text == null ? "" : text.replace('\t', ' ').replace("\r", "").replace('\n', ' ');
+    }
+
+    private static synchronized void write(String line) {
+        if (results == null)
+            return;
+        try {
+            Files.writeString(results, line + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            LOGGER.warn("Could not write {}", results, e);
+        }
+    }
+
+    private record ResultsReporter(TestReporter delegate) implements TestReporter {
+        @Override
+        public void onTestFailed(GameTestInfo info) {
+            delegate.onTestFailed(info);
+            Throwable error = info.getError();
+            String owner = OWNERS.getOrDefault(key(info.getTestName()), "");
+            write(String.join("\t", "FAIL", info.getTestName(), info.isRequired() ? "required" : "optional", owner,
+                    where(error, owner), oneLine(error == null ? "" : Util.describeError(error))));
+        }
+
+        @Override
+        public void onTestSuccess(GameTestInfo info) {
+            delegate.onTestSuccess(info);
+            write(String.join("\t", "PASS", info.getTestName(), info.isRequired() ? "required" : "optional",
+                    OWNERS.getOrDefault(key(info.getTestName()), "")));
+        }
+
+        @Override
+        public void finish() {
+            delegate.finish();
+            write("DONE");
+        }
+
+        /** The test's own line, then the first line of ours the error came from if that's elsewhere: "Class:line Class:line". */
+        private static String where(Throwable error, String owner) {
+            if (error == null)
+                return "";
+            Set<String> places = new LinkedHashSet<>();
+            List<StackTraceElement> ours = new ArrayList<>();
+            for (Throwable t = error; t != null && ours.isEmpty(); t = t.getCause())
+                for (StackTraceElement frame : t.getStackTrace())
+                    if (frame.getClassName().startsWith("com.jayptucker.") && !frame.getClassName().startsWith(TestRunHarness.class.getName()))
+                        ours.add(frame);
+            for (StackTraceElement frame : ours)
+                if (!owner.isEmpty() && frame.getClassName().startsWith(owner)) {
+                    places.add(place(frame));
+                    break;
+                }
+            if (!ours.isEmpty())
+                places.add(place(ours.get(0)));
+            return String.join(" ", places);
+        }
+
+        private static String place(StackTraceElement frame) {
+            String type = frame.getClassName();
+            int inner = type.indexOf('$');
+            return (inner < 0 ? type : type.substring(0, inner)) + ":" + frame.getLineNumber();
+        }
+    }
+
+    /** The lines of test-filter.txt. */
+    private record Filter(Set<String> tests, Set<String> classes, List<String> packages) {
+        static Filter read(Path file) throws IOException {
+            Set<String> tests = new LinkedHashSet<>();
+            Set<String> classes = new LinkedHashSet<>();
+            List<String> packages = new ArrayList<>();
+            for (String raw : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                String line = raw.strip();
+                int space = line.indexOf(' ');
+                if (line.isEmpty() || line.startsWith("#") || space < 0)
+                    continue;
+                String kind = line.substring(0, space);
+                String value = line.substring(space + 1).strip();
+                switch (kind) {
+                    case "test" -> tests.add(key(value));
+                    case "class" -> classes.add(value);
+                    case "package" -> packages.add(value + ".");
+                    default -> LOGGER.warn("Ignoring test filter line '{}'", line);
+                }
+            }
+            return new Filter(tests, classes, packages);
+        }
+
+        boolean matches(String testName, String owner) {
+            if (tests.contains(key(testName)))
+                return true;
+            if (owner == null)
+                return false;
+            if (classes.contains(owner))
+                return true;
+            for (String prefix : packages)
+                if (owner.startsWith(prefix))
+                    return true;
+            return false;
+        }
+    }
+}

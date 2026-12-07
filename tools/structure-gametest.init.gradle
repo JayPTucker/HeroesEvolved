@@ -9,6 +9,7 @@ allprojects {
             def packages = (project.findProperty('testPackages') ?: 'structure').toString().split(',')*.trim()
             def tests = sourceSets.create('structureTest') {
                 java.srcDir('src/gametest/java')
+                java.include('com/jayptucker/heroesevolved/harness/**')  // the shutdown watchdog (harness/TestRunHarness)
                 packages.each { java.include("com/jayptucker/heroesevolved/${it}/**") }
                 resources.srcDir('src/gametest/resources')
                 compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output

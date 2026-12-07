@@ -4,6 +4,7 @@ allprojects {
         afterEvaluate {
             def tests = sourceSets.create('perceptionProjectileTest') {
                 java.srcDir('src/gametest/java')
+                java.include('com/jayptucker/heroesevolved/harness/**')  // the shutdown watchdog (harness/TestRunHarness)
                 java.include('com/jayptucker/heroesevolved/speed/PerceptionProjectileGameTests.java')
                 java.include('com/jayptucker/heroesevolved/time/TimeFieldTestSupport.java')
                 resources.srcDir('src/gametest/resources')

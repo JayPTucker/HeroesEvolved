@@ -5,6 +5,7 @@ allprojects {
         afterEvaluate {
             def tests = sourceSets.create('densityTest') {
                 java.srcDir('src/gametest/java')
+                java.include('com/jayptucker/heroesevolved/harness/**')  // the shutdown watchdog (harness/TestRunHarness)
                 java.include('com/jayptucker/heroesevolved/phasing/**')
                 java.include('com/jayptucker/heroesevolved/combat/FightingStylesGameTests.java')
                 java.include('com/jayptucker/heroesevolved/skills/SkillTreeGameTests.java')
