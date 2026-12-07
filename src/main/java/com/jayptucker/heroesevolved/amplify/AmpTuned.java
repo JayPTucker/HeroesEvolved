@@ -45,7 +45,7 @@ import java.util.List;
  *   (Cryokinesis), Strain and its power (Quake), Resonance, Ringing and shattering (Sonic Resonance), a longer Grip
  *   (Telekinesis), a longer Stone Skin (Geokinesis), twice the Pressure (Invisibility), a stronger Rapid Mending (Regeneration),
  *   a faster-filling Core (Induced Radioactivity), an extra Shard (Matter Assembly), instant
- *   attunement and free Echoes (Empathic Mimicry), and slower Suspicion (Shapeshifting).</li>
+ *   attunement and Echoes at full strength (Empathic Mimicry), and slower Suspicion (Shapeshifting).</li>
  *   <li>Done here: Momentum, Daphne's run, the thousand voices, the storm, refilling water, the flash freeze, the
  *   levitation, the shelter of ground, the dome, the spilling heal, the Core pouring out, the grid answering, the shard orbit,
  *   the Apex growth, and every backlash.</li>

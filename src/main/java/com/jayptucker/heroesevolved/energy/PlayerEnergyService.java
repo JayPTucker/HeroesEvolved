@@ -106,6 +106,19 @@ public final class PlayerEnergyService {
         return true;
     }
 
+    /**
+     * Takes a small one-off cost that is not a move (an empath switching sets): no recovery pause, and no held-drain
+     * rate on the bar. Returns false, taking nothing, when there isn't enough left.
+     */
+    public static boolean spend(ServerPlayer player, double amount) {
+        if (amount < 0 || !Double.isFinite(amount)) throw new IllegalArgumentException("Spend must be a positive amount.");
+        if (hasUnlimitedEnergy(player)) return true;
+        double current = getStamina(player);
+        if (current + 1e-6 < amount) return false;
+        if (amount > 0) setStamina(player, current - amount);
+        return true;
+    }
+
     public static void restore(ServerPlayer player, int amount) {
         validateAmount(amount);
         restore(player, (double) amount);
@@ -155,10 +168,14 @@ public final class PlayerEnergyService {
         return base;
     }
 
-    /** Recovery per second right now: 0 while paused or while a held power stops it, more when calm. */
+    /**
+     * Recovery per second right now: 0 while paused or while a held power stops it, more when calm, plus an empath's
+     * stamina from the powers they feel near them (a flat amount, so it waits out a move's pause like the rest).
+     */
     public static double currentRegeneration(ServerPlayer player, long now) {
         if (paused(player, now) || StaminaDrain.holdsRecovery(player)) return 0;
-        return regenerationPerSecond(player) * (calm(player, now) ? HeroesEvolvedConfig.COMMON.staminaCalmRegenerationMultiplier.get() : 1);
+        return regenerationPerSecond(player) * (calm(player, now) ? HeroesEvolvedConfig.COMMON.staminaCalmRegenerationMultiplier.get() : 1)
+                + com.jayptucker.heroesevolved.mimicry.MimicryService.empathy(player);
     }
 
     /** Five seconds without dealing or taking damage. */

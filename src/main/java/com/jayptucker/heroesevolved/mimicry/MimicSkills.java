@@ -44,6 +44,18 @@ public final class MimicSkills {
     public static final int SURGE_TICKS = 160, MAX_LINKS = 8, MAX_SENSED = 12;
     /** Marks a piece's seed as a link to someone else (the low 24 bits a colour or a power's index). */
     public static final int LINK = 1 << 24;
+    /**
+     * The tree's row-1 and row-3 passives (blanket stamina, damage and cooldown nodes until December 2026, which made
+     * a built empath's Echoes cheaper and stronger than their owners'): Open Mind attunes in a second
+     * ({@code MimicryService.attune}), Long Thread makes Borrowed Strike a touch, Light Heart halves a switch's cost
+     * ({@code MimicryService.switchCost}), Kindred Echo lifts the copy tax near a set's source
+     * ({@code MimicryService.kindred}), Steady Heart widens Calm, and Shared Breath gives friends Calm reaches stamina.
+     */
+    public static final String OPEN_MIND = "empathic_mimicry_0_0", LONG_THREAD = "empathic_mimicry_0_2",
+            LIGHT_HEART = "empathic_mimicry_1_0", KINDRED_ECHO = "empathic_mimicry_1_2",
+            STEADY_HEART = "empathic_mimicry_2_0", SHARED_BREATH = "empathic_mimicry_2_2";
+    /** Calm's reach with Steady Heart, and the stamina Shared Breath gives each friend (a player) Calm reaches. */
+    public static final double STEADY_CALM_RANGE = 9, SHARED_BREATH_STAMINA = 6;
 
     private MimicSkills() {}
 
@@ -95,6 +107,8 @@ public final class MimicSkills {
                 target.getBoundingBox().getCenter(), index(power), p, 0, target.getId());
         target.hurt(p.damageSources().playerAttack(p), damage);
         Chorus.touch(p, power, target, damage, 0);
+        // Long Thread: the thread is a touch, so a foe with a power is kept (or attuned, below Level 6) from where it lands.
+        if (SkillTreeService.has(p, LONG_THREAD) && target.isAlive()) MimicryService.touch(p, target);
         sound(p, target.position(), SoundEvents.AMETHYST_CLUSTER_HIT, 1.1F, 1.3F);
         sound(p, target.position(), SoundEvents.PLAYER_ATTACK_STRONG, .7F, 1.4F);
         return true;
@@ -138,10 +152,16 @@ public final class MimicSkills {
     static boolean calm(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         Vec3 heart = MimicGeometry.heart(p, 1);
+        double range = calmRange(p);
+        boolean breath = SkillTreeService.has(p, SHARED_BREATH);
         ArmPosePayload.show(p, ArmPose.MIMIC_CALM, 26);
-        SetPiecePayload.sendSeeded(level, Piece.MIMIC_CALM, heart, p.position(), (float) CALM_RANGE, p, 0, 0);
+        // The ring's size is the scale, so the drawing settles exactly as far as Calm reaches.
+        SetPiecePayload.sendSeeded(level, Piece.MIMIC_CALM, heart, p.position(), (float) range, p, 0, 0);
         int links = 0;
-        for (LivingEntity friend : StyleOps.friends(p, p.position(), CALM_RANGE)) {
+        for (LivingEntity friend : StyleOps.friends(p, p.position(), range)) {
+            // Shared Breath: a friend (a player) Calm reaches gets a breath of stamina; the empath doesn't.
+            if (breath && friend != p && friend instanceof ServerPlayer other)
+                com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(other, SHARED_BREATH_STAMINA);
             for (MobEffectInstance effect : List.copyOf(friend.getActiveEffects())) {
                 if (effect.getEffect().value().isBeneficial()) continue;
                 friend.removeEffect(effect.getEffect());
@@ -156,6 +176,11 @@ public final class MimicSkills {
         sound(p, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1, .7F);
         sound(p, p.position(), SoundEvents.WARDEN_HEARTBEAT, .8F, .7F);
         return true;
+    }
+
+    /** How far Calm reaches: 6 blocks, 9 with Steady Heart. */
+    public static double calmRange(ServerPlayer p) {
+        return SkillTreeService.has(p, STEADY_HEART) ? STEADY_CALM_RANGE : CALM_RANGE;
     }
 
     // ------------------------------------------------------------------

@@ -183,9 +183,19 @@ act("cryo_flash_freeze", "cryokinesis", 2, "skill", "an ice wall or ramp", util=
 act("cryo_ice_wall", "cryokinesis", 3, "quick", "Glacier Ride: held; 4-8 a second, 6 a leap, 2 a point of ram damage (2-5)", fixed=12, cd=4)
 act("cryo_glacial_spikes", "cryokinesis", 4, "heavy", "Crystal Prison: a hold, then a shatter (5 + tier)", ctrl=3, dmg=9)
 act("cryo_blizzard", "cryokinesis", 5, "ultimate", "Whiteout", dmg=10, n=4, ctrl=3, ult=True)
-# --- Empathic Mimicry: an Echo pays the copied move's balanced cost (MimicryService), so the table passes it through.
+# --- Empathic Mimicry: an Echo pays the copied move's balanced cost (MimicryService), so the table passes it through,
+# times the copy tax. December 2026: with the tree's old blanket nodes a full Echo build paid about 0.6 of what the
+# power's owner pays, hit harder and, overcharged, recovered in about half the time. Now an Echo costs COPY_ENERGY times
+# the owner's price (Peter's Burden, or Kindred Echo near whoever it came from, lifts the tax, so never less than the
+# owner pays) and waits COPY_COOLDOWN times the owner's cooldown (an overcharged Echo with Twin Echo waits the owner's).
+COPY_ENERGY, COPY_COOLDOWN = 1.2, 1.5
+# Switching sets on the memory wheel (or a tap of B): a little stamina, half with Light Heart. Not a move, so it never
+# pauses recovery (MimicryService.choose drains it).
+MIMIC_SWITCH = 5
+ECHO_NOTE = (f"the copied move's own cost x{COPY_ENERGY:g} (x1 with Peter's Burden, or within reach of whoever it came "
+             f"from with Kindred Echo), and its cooldown x{COPY_COOLDOWN:g} (x1 overcharged with Twin Echo)")
 for i in range(1, 6):
-    act(f"mimicry_echo_{i}", "empathic_mimicry", i, "basic", "pays the copied move's own cost", passthrough=True)
+    act(f"mimicry_echo_{i}", "empathic_mimicry", i, "basic", ECHO_NOTE, passthrough=True)
 # --- Induced Radioactivity
 act("radiation_radiant_touch", "radiation", 1, "basic", "a cone of 3 + tier to up to six", dmg=4, n=3)
 act("radiation_pulse", "radiation", 2, "skill", "Fission Leap: a blast and a launch; the slam is free", dmg=6, n=2, blocks=8)
@@ -693,7 +703,8 @@ def core_table(dump):
         raw = d["raw"][tier - 1]
         row = dict(power=a["power"], action=action, unlock=tier)
         if a["passthrough"]:
-            row.update(energy=-1, cooldown=-1)
+            # An Echo: the copied move's own balanced cost and cooldown, times the copy tax.
+            row.update(energy=-1, cooldown=-1, copy_energy=COPY_ENERGY, copy_cooldown=COPY_COOLDOWN)
         else:
             cost = cost_of(a, slot)
             cd = cooldown_of(a, cost)
@@ -724,6 +735,8 @@ def core_table(dump):
         energy, cooldown = FINISHER
         rows.append(dict(power=power, action=f"finisher_{power}", energy=energy, base_energy=8, cooldown=cooldown,
                          base_cooldown=60, role="finisher"))
+    rows.append(dict(power="empathic_mimicry", action="mimicry_switch", energy=MIMIC_SWITCH, base_energy=MIMIC_SWITCH,
+                     role="switch", note="switching sets on the memory wheel; half with Light Heart; never pauses recovery"))
     return rows
 
 
@@ -969,7 +982,7 @@ def doc(rows, dump, skill_changes, reviews):
     w("")
     by_power = {}
     for r in rows:
-        if r.get("role") in ("style", "finisher", "kit"):
+        if r.get("role") in ("style", "finisher", "kit", "switch"):
             continue
         by_power.setdefault(r["power"], []).append(r)
     for power, items in by_power.items():
@@ -984,13 +997,17 @@ def doc(rows, dump, skill_changes, reviews):
             was = "" if old is None else f"{old['energy']} / {old['cooldown'] / 20:g}s, Level {[1, 3, 6, 10, 15][old['unlock'] - 1]}"
             level = [1, 3, 6, 10, 15][r["unlock"] - 1]
             if r["energy"] < 0:
-                stamina, cd = "copied", "copied x1.5"
+                stamina, cd = f"copied x{r['copy_energy']:g}", f"copied x{r['copy_cooldown']:g}"
             else:
                 stamina = str(r["energy"]) + (f" + {r['drain']:g}/s" if r.get("drain") else "") \
                           + (f" + {r['per_block']:g}/block" if r.get("per_block") else "")
                 cd = f"{r['cooldown'] / 20:g}s"
             w(f"| {key} | `{r['action']}` | {level} | {stamina} | {cd} | {was} | {r['note']} |")
         w("")
+        if power == "empathic_mimicry":
+            w(f"Switching sets on the memory wheel (or a tap of B) costs {MIMIC_SWITCH} stamina ({MIMIC_SWITCH / 2:g} with "
+              "Light Heart), `mimicry_switch`; it never pauses recovery.")
+            w("")
     w("## Fighting styles")
     w("")
     w("Strikes 2, finishers (kicks, claps, flourishes) 5 (Pressure Palm 6), dodges 8 and back dodges 11 (a speedster's")
@@ -1111,7 +1128,7 @@ def main():
     PORTAL_TUNING.write_text(portal_text, encoding="utf-8")
     END_BATTLE_TUNING.write_text(end_battle_text, encoding="utf-8")
     for r in rows:
-        if r.get("role") not in ("style", "finisher", "kit"):
+        if r.get("role") not in ("style", "finisher", "kit", "switch"):
             print(f"{r['action']:34} T{r['unlock']}  {r['energy']:>4}  {r.get('cooldown', 0) / 20:>6g}s")
     print(len(rows), "table rows;", len(skill_changes), "skills and class abilities")
 

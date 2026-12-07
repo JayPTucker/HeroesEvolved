@@ -3443,7 +3443,7 @@
       [
         {
           "name": "Open Mind",
-          "description": "Reduce activation stamina costs by 10%.",
+          "description": "You feel the power of someone near you in one second instead of two.",
           "level": 1
         },
         {
@@ -3456,8 +3456,8 @@
           "design_cooldown": 100
         },
         {
-          "name": "Open Mind Mastery",
-          "description": "Reduce activation stamina costs by another 15% (25% total).",
+          "name": "Long Thread",
+          "description": "Borrowed Strike's thread counts as a touch: a foe with a power that it hits gives you its set from as far as the thread reaches (kept, from Level 6).",
           "level": 3
         },
         {
@@ -3487,7 +3487,7 @@
         {
           "id": "empathic_mimicry_sylars_mirror",
           "name": "Sylar's Mirror",
-          "description": "Touching Sylar keeps everything in his collection that you have room for, and you can keep one more set.",
+          "description": "Touching Sylar keeps everything in his collection that you have room for at once, not one power a touch.",
           "active": false,
           "capstone": true,
           "level": 5,
@@ -3498,8 +3498,8 @@
       ],
       [
         {
-          "name": "Strong Echo",
-          "description": "Increase outgoing attack damage by 10%.",
+          "name": "Light Heart",
+          "description": "Switching sets on the memory wheel costs half the stamina: 2.5 instead of 5.",
           "level": 1
         },
         {
@@ -3512,8 +3512,8 @@
           "design_cooldown": 300
         },
         {
-          "name": "Strong Echo Mastery",
-          "description": "Increase outgoing attack damage by another 15% (25% total).",
+          "name": "Kindred Echo",
+          "description": "Within 8 blocks of whoever you copied a set from, its Echoes cost what their own moves do: no copy tax.",
           "level": 3
         },
         {
@@ -3533,7 +3533,7 @@
         {
           "id": "empathic_mimicry_twin_echo",
           "name": "Twin Echo",
-          "description": "An overcharged Echo recovers twice as fast.",
+          "description": "An Echo you overcharge recovers as fast as its owner's move, instead of taking half again as long.",
           "active": false,
           "level": 4,
           "cost": 1,
@@ -3543,7 +3543,7 @@
         {
           "id": "empathic_mimicry_peters_burden",
           "name": "Peter's Burden",
-          "description": "Echoes cost 25% less stamina.",
+          "description": "Every Echo costs what its owner's move does: no copy tax.",
           "active": false,
           "capstone": true,
           "level": 5,
@@ -3571,7 +3571,7 @@
       [
         {
           "name": "Steady Heart",
-          "description": "Reduce ability cooldowns by 10%.",
+          "description": "Calm reaches 9 blocks instead of 6.",
           "level": 1
         },
         {
@@ -3584,8 +3584,8 @@
           "design_cooldown": 240
         },
         {
-          "name": "Steady Heart Mastery",
-          "description": "Reduce ability cooldowns by another 15% (25% total).",
+          "name": "Shared Breath",
+          "description": "Friends your Calm reaches regain 6 stamina.",
           "level": 3
         },
         {

@@ -8,15 +8,21 @@ anyone, never claims a player's power, and a mimic can't copy Mimicry itself.
 | Power Level | Phase | What you carry |
 | --- | --- | --- |
 | 1 to 5 | **Near** | One power at a time: the power of whoever you were last near. |
-| 6 to 14 | **Kept** | The near power, plus **two** you keep by touch. |
-| 15 to 20 | **Remembered** | The near power, plus **three** kept (four at Evolved), and every copied kit is complete. |
+| 6 to 9 | **Kept** | The near power, plus **one** you keep. |
+| 10 to 14 | **Kept** | The near power, plus **two** kept. |
+| 15 to 20 | **Remembered** | The near power, plus **three** kept, and every copied kit is complete. |
+
+**Four powers at most**, the one you are near included. Nothing raises it: not Evolved, not Sylar's Mirror.
 
 - **Being near someone.** Stay within 10 blocks of anyone with a power, in sight, for two seconds and gold
   threads draw tight between you; then their power is yours. It becomes your **near** set, replacing the last
   one. This works at every level. You don't attune to someone whose set you already keep.
 - **Touching someone.** Hit them, or right-click them with an empty hand (not sneaking: sneak + use is a carry).
-  Below Level 6 a touch attunes at once. From Level 6 it **keeps** their set and channels it; when you are full,
-  the oldest kept set lets go. A kept set remembers who it came from.
+  Below Level 6 a touch attunes at once. From Level 6 it **keeps** their set and channels it. A kept set remembers
+  who it came from.
+- **When your memory is full** nothing you keep is pushed out. A touch puts the new power in your near place,
+  channeled so you can try it, and tells you so. To keep it, open the memory wheel and right-click the kept power
+  you want it to replace. If you don't, it stays only until you are near someone else.
 - **Who has a power:** players, **gifted villagers** (below), the radioactive villager of a meltdown, and Sylar (you
   get one of the powers in his collection).
 
@@ -26,8 +32,14 @@ Your five ability keys are **Echo I to V**: the channeled set's five abilities, 
 They open at your own Power Levels **1, 3, 6, 10 and 15**, so a low-level mimic has two of a copied kit and a
 Level 15 mimic has all of it.
 
-- Echoes run one level below yours (the Overcharge skill makes the next one full strength), with the copied
-  ability's stamina cost and **1.5×** its cooldown.
+- Echoes run one level below yours (the Overcharge skill makes the next one full strength).
+- **The copy tax.** An Echo costs the copied ability's stamina plus **a fifth** (×1.2), and waits **1.5×** its
+  cooldown. Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
+  set from; an Echo you overcharge with Twin Echo waits only as long as its owner's move. So an Echo never costs less
+  than its owner pays, or comes back sooner.
+- **Only the five keys come with a copy.** An Echo is the copied power's key as someone with no skill points has it:
+  none of its owner's skill tree, techniques, Signature or class Super comes with it. Your skill points go into your
+  own tree.
 - The key list and the HUD show the copied abilities' real names and icons.
 - A held or sustained copy (a borrowed flight, a Fade, a fire channel) ends cleanly when you switch sets, change
   dimension, log out or lose the power.
@@ -39,12 +51,20 @@ With no weapon or tool in hand, Peter fights in the style of the power he is cha
 ## The memory wheel
 
 **Hold B** (rebind under Heroes Evolved in Controls) to open the memory wheel. Your near set sits at the top,
-your kept sets follow, then the empty places still to fill (or the Level that opens them).
+your kept sets follow, then the empty places still to fill, then the Level that opens the next one.
 
 - Each set shows its power, the face of whoever it came from (or a mark: an emerald for a villager, a clock for
   Sylar) and a rim in that power's colour. The channeled set's rim breathes.
-- **Flick and let go** to channel a set. **Right-click** a kept set to let it go.
+- **Flick and let go** to channel a set.
+- **Right-click a kept set** to keep the power you are near in its place, or **right-click an empty place** to keep
+  it there. This is free, and whatever you were channeling stays channeled (the new power, if you were channeling it
+  or the one it replaced).
+- **Shift + right-click** a kept set to let it go (plain right-click when you are near no one new).
 - **Tap B** to step to the next set without opening the wheel.
+- **Switching costs 5 stamina** (2.5 with Light Heart). It never pauses your recovery; with less than that, the
+  switch is refused and you keep the set you have. Keeping or letting a set go is free.
+- **On the HUD**, a small tile after your ability keys shows the memory wheel's key, the emblem of the power you are
+  channeling and a dot for each power you carry.
 
 ## Gifted villagers
 
@@ -79,13 +99,19 @@ borrowed power shown in its own colour:
 
 ## Skill tree
 
-| Branch | Active skill | Technique, then upgrade, then capstone |
-| --- | --- | --- |
-| Echo Hunter | Borrowed Strike | **Sense Powers** (everyone with a power within 48 blocks glows), then Quick Study (feel powers from 20 blocks, through walls), then **Sylar's Mirror** (touching Sylar keeps everything he has stolen that you have room for, and you can keep one more set) |
-| Resonance | Empathic Surge | **Overcharge** (next Echo at full level), then Twin Echo (it recovers twice as fast), then **Peter's Burden** (Echoes cost 25% less) |
-| Empathy | Calm | **Absorb Pain** (take a friend's harmful effects at half duration and heal them), then Shared Healing, then **Empath's Calm** (immune to poison and wither) |
+| Branch | Row 1 | Active skill | Row 3 | Technique, then upgrade, then capstone |
+| --- | --- | --- | --- | --- |
+| Echo Hunter | **Open Mind:** you feel a power in one second instead of two | Borrowed Strike | **Long Thread:** Borrowed Strike's thread counts as a touch, so a foe with a power gives you its set from as far as the thread reaches | **Sense Powers** (everyone with a power within 48 blocks glows), then Quick Study (feel powers from 20 blocks, through walls), then **Sylar's Mirror** (touching Sylar keeps everything he has stolen that you have room for at once, not one power a touch) |
+| Resonance | **Light Heart:** switching sets costs half (2.5) | Empathic Surge | **Kindred Echo:** within 8 blocks of whoever you copied a set from, its Echoes pay no copy tax | **Overcharge** (next Echo at full level), then Twin Echo (it recovers as fast as its owner's move), then **Peter's Burden** (no copy tax on any Echo) |
+| Empathy | **Steady Heart:** Calm reaches 9 blocks instead of 6 | Calm | **Shared Breath:** friends your Calm reaches regain 6 stamina | **Absorb Pain** (take a friend's harmful effects at half duration and heal them), then Shared Healing, then **Empath's Calm** (immune to poison and wither) |
 
-**Passive:** near anyone with a power you regain stamina. Overexertion scrambles which set answers.
+Until December 2026 rows 1 and 3 took up to 25% off stamina and cooldowns and added 25% to every hit. With them, a
+built empath's Echoes cost about 60% of what the powers' owners paid and hit harder, so they became the empath's own
+skills above, as every other tree's had.
+
+**Passive:** while anyone with a power is within 8 blocks, your stamina recovers 1 a second faster. It stops with
+the rest of your recovery in the pause after a move, and while a held power holds it. Overexertion scrambles which set
+answers.
 
 ### Your own skills
 

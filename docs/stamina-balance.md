@@ -353,11 +353,13 @@ capstones at Level 15; signature skills at Level 10. Skill points: 3 at Level 1,
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `mimicry_echo_1` | 1 | copied | copied x1.5 | 0 / 1s, Level 1 | pays the copied move's own cost |
-| 2 | `mimicry_echo_2` | 3 | copied | copied x1.5 | 0 / 1s, Level 3 | pays the copied move's own cost |
-| 3 | `mimicry_echo_3` | 6 | copied | copied x1.5 | 0 / 1s, Level 6 | pays the copied move's own cost |
-| 4 | `mimicry_echo_4` | 10 | copied | copied x1.5 | 0 / 1s, Level 10 | pays the copied move's own cost |
-| 5 | `mimicry_echo_5` | 15 | copied | copied x1.5 | 0 / 1s, Level 15 | pays the copied move's own cost |
+| 1 | `mimicry_echo_1` | 1 | copied x1.2 | copied x1.5 | 0 / 1s, Level 1 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
+| 2 | `mimicry_echo_2` | 3 | copied x1.2 | copied x1.5 | 0 / 1s, Level 3 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
+| 3 | `mimicry_echo_3` | 6 | copied x1.2 | copied x1.5 | 0 / 1s, Level 6 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
+| 4 | `mimicry_echo_4` | 10 | copied x1.2 | copied x1.5 | 0 / 1s, Level 10 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
+| 5 | `mimicry_echo_5` | 15 | copied x1.2 | copied x1.5 | 0 / 1s, Level 15 | the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo) |
+
+Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Light Heart), `mimicry_switch`; it never pauses recovery.
 
 ### Radiation
 

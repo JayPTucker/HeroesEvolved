@@ -18,14 +18,16 @@ import java.util.Map;
  * the action's own tier ({@code base_energy}, {@code base_cooldown}). Other values the code computes (another tier,
  * another mode, a server's own config) are scaled in proportion, and zero stays zero, so free follow-ups and free
  * returns stay free. Optional fields: {@code unlock} (the tier the action opens at), {@code drain} (stamina per
- * second while it is held) and {@code per_block} (stamina per block travelled).</p>
+ * second while it is held), {@code per_block} (stamina per block travelled), and for an entry that passes its cost
+ * through (Mimicry's Echoes) {@code copy_energy} and {@code copy_cooldown}, what the copied move's cost and cooldown are
+ * multiplied by (the copy tax).</p>
  *
  * <p>The server config's {@code staminaCostScale} and {@code cooldownScale} multiply everything after the table.
  * Activation and the HUD use the same numbers.</p>
  */
 public final class PowerBalance {
     public record Tuning(String power, int energy, int cooldown, int baseEnergy, int baseCooldown, int unlock,
-                         double drain, double perBlock) {}
+                         double drain, double perBlock, double copyEnergy, double copyCooldown) {}
     private static final Map<String, Tuning> ACTIONS = load();
     private PowerBalance() {}
 
@@ -37,9 +39,11 @@ public final class PowerBalance {
                 JsonObject o = element.getAsJsonObject();
                 var tuning = new Tuning(o.get("power").getAsString(), integer(o, "energy", -1), integer(o, "cooldown", -1),
                         integer(o, "base_energy", 0), integer(o, "base_cooldown", 0), integer(o, "unlock", 0),
-                        decimal(o, "drain"), decimal(o, "per_block"));
+                        decimal(o, "drain"), decimal(o, "per_block"), factor(o, "copy_energy"), factor(o, "copy_cooldown"));
                 if (tuning.energy > 1000 || tuning.cooldown > 20 * 60 * 30 || tuning.unlock < 0 || tuning.unlock > 5
-                        || tuning.drain < 0 || tuning.perBlock < 0 || result.put(o.get("action").getAsString(), tuning) != null)
+                        || tuning.drain < 0 || tuning.perBlock < 0 || tuning.copyEnergy < 1 || tuning.copyEnergy > 3
+                        || tuning.copyCooldown < 1 || tuning.copyCooldown > 3
+                        || result.put(o.get("action").getAsString(), tuning) != null)
                     throw new IllegalStateException("Invalid power balance entry " + o);
             }
             return Map.copyOf(result);
@@ -52,6 +56,9 @@ public final class PowerBalance {
         if (!Double.isFinite(value)) throw new IllegalStateException("Invalid power balance number " + key);
         return value;
     }
+
+    /** A multiplier that defaults to 1 (no tax). */
+    private static double factor(JsonObject o, String key) { return o.has(key) ? decimal(o, key) : 1; }
 
     public static Map<String, Tuning> entries() { return ACTIONS; }
 
@@ -94,6 +101,21 @@ public final class PowerBalance {
     public static int unlock(ResourceLocation action, int fallback) {
         Tuning tuning = tuning(action);
         return tuning != null && tuning.unlock > 0 ? tuning.unlock : fallback;
+    }
+
+    /**
+     * The copy tax on an entry that passes a copied move's cost through (Mimicry's Echoes): what the copied move's
+     * balanced stamina is multiplied by. 1 for every other entry.
+     */
+    public static double copyEnergy(ResourceLocation action) {
+        Tuning tuning = tuning(action);
+        return tuning == null ? 1 : tuning.copyEnergy;
+    }
+
+    /** What a copied move's balanced cooldown is multiplied by for an Echo; 1 for every other entry. */
+    public static double copyCooldown(ResourceLocation action) {
+        Tuning tuning = tuning(action);
+        return tuning == null ? 1 : tuning.copyCooldown;
     }
 
     /** Stamina a second while an action is held (unscaled: {@link com.jayptucker.heroesevolved.energy.StaminaDrain} scales it). */

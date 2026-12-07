@@ -82,29 +82,43 @@ public final class MimicryGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "mimicry.kept")
-    public static void atMidLevelsATouchKeepsASetAndTheOldestMakesRoom(GameTestHelper h) {
+    public static void atMidLevelsATouchKeepsASetAndAFullMemoryWaitsForTheEmpathsChoice(GameTestHelper h) {
         ServerPlayer mimic = mimic(h, 8), pyro = player(h, ModAbilities.PYROKINESIS_ID, 3),
                 flyer = player(h, ModAbilities.FLIGHT_ID, 4), cryo = player(h, ModAbilities.CRYOKINESIS_ID, 5);
         try {
-            h.assertTrue(MimicryService.keepCapacity(mimic) == 2, "Levels 6 to 14 keep two sets");
+            h.assertTrue(MimicryService.keepCapacity(mimic) == 1 && MimicryService.slots(mimic, 8) == 2,
+                    "Levels 6 to 9 keep one set besides the near one: two in all");
             MimicryService.touch(mimic, pyro);
+            h.assertTrue(MimicryService.memory(mimic).kept().size() == 1
+                    && ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()), "A touch keeps the set and channels it");
             MimicryService.touch(mimic, flyer);
-            h.assertTrue(MimicryService.memory(mimic).kept().size() == 2
-                    && ModAbilities.FLIGHT_ID.equals(MimicryService.memory(mimic).current()), "Each touch keeps the set and channels it");
-            MimicryService.touch(mimic, cryo);
-            var kept = MimicryService.memory(mimic).kept();
-            h.assertTrue(kept.size() == 2 && kept.getFirst().power().equals(ModAbilities.FLIGHT_ID)
-                    && kept.get(1).power().equals(ModAbilities.CRYOKINESIS_ID), "A third touch lets the oldest go");
-            h.assertTrue(kept.getFirst().name().equals(flyer.getGameProfile().getName()), "A kept set remembers who it came from");
+            var memory = MimicryService.memory(mimic);
+            h.assertTrue(memory.kept().size() == 1 && memory.kept().getFirst().power().equals(ModAbilities.PYROKINESIS_ID)
+                    && memory.near().map(n -> n.power().equals(ModAbilities.FLIGHT_ID)).orElse(false)
+                    && ModAbilities.FLIGHT_ID.equals(memory.current()),
+                    "With the memory full nothing kept is pushed out: the new set waits in the near place, channeled to try");
+            h.assertTrue(MimicryService.save(mimic, 1), "On the wheel the empath keeps it in place of the set they choose");
+            memory = MimicryService.memory(mimic);
+            h.assertTrue(memory.kept().size() == 1 && memory.kept().getFirst().power().equals(ModAbilities.FLIGHT_ID)
+                    && memory.near().isEmpty() && ModAbilities.FLIGHT_ID.equals(memory.current()),
+                    "Flight is kept instead of fire, still channeled, and the near place is free");
+            h.assertTrue(memory.kept().getFirst().name().equals(flyer.getGameProfile().getName()), "A kept set remembers who it came from");
+            h.assertTrue(!MimicryService.save(mimic, 1), "With nobody near, there is nothing to keep");
             attune(mimic);
-            h.assertTrue(MimicryService.memory(mimic).near().isPresent()
-                    && ModAbilities.CRYOKINESIS_ID.equals(MimicryService.memory(mimic).current()),
+            h.assertTrue(MimicryService.memory(mimic).near().map(n -> n.power().equals(ModAbilities.PYROKINESIS_ID)).orElse(false)
+                    && ModAbilities.FLIGHT_ID.equals(MimicryService.memory(mimic).current()),
                     "Being near someone fills the near set without pulling you off the kept one you chose");
-            int flight = MimicryService.memory(mimic).slots().indexOf(MimicryService.memory(mimic).kept().getFirst());
-            h.assertTrue(MimicryService.choose(mimic, flight) && ModAbilities.FLIGHT_ID.equals(MimicryService.memory(mimic).current()),
+            h.assertTrue(MimicryService.choose(mimic, 0) && ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()),
                     "The memory wheel channels any set you carry");
-            h.assertTrue(MimicryService.forgetSlot(mimic, flight) && MimicryService.memory(mimic).kept().size() == 1,
-                    "A kept set can be let go");
+            h.assertTrue(MimicryService.forgetSlot(mimic, 1) && MimicryService.memory(mimic).kept().isEmpty(), "A kept set can be let go");
+            h.assertTrue(MimicryService.save(mimic, 1) && MimicryService.memory(mimic).kept().size() == 1
+                    && MimicryService.memory(mimic).kept().getFirst().power().equals(ModAbilities.PYROKINESIS_ID)
+                    && ModAbilities.PYROKINESIS_ID.equals(MimicryService.memory(mimic).current()),
+                    "The near set can be kept in an empty place too, and stays channeled");
+            PlayerProgressionService.setPowerLevel(mimic, 10);
+            MimicryService.touch(mimic, cryo);
+            h.assertTrue(MimicryService.keepCapacity(mimic) == 2 && MimicryService.memory(mimic).kept().size() == 2,
+                    "From Level 10 a second set is kept: three in all");
             h.succeed();
         } finally { remove(mimic, pyro, flyer, cryo); }
     }
@@ -115,7 +129,8 @@ public final class MimicryGameTests {
         try {
             h.assertTrue(MimicryService.keepCapacity(mimic) == 3, "Level 15 keeps three sets");
             PlayerProgressionService.setPowerLevel(mimic, 20);
-            h.assertTrue(MimicryService.keepCapacity(mimic) == 4, "Evolved keeps four");
+            h.assertTrue(MimicryService.keepCapacity(mimic) == 3 && MimicryService.slots(mimic, 20) == MimicryService.MOST_SETS,
+                    "Evolved keeps no more: four in all, the near one included");
             MimicryService.touch(mimic, pyro);
             var mimicry = AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID);
             var echoFive = mimicry.actions().get(AbilitySlot.QUINARY);

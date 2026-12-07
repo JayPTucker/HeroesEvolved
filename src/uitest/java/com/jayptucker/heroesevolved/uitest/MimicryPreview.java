@@ -185,6 +185,19 @@ public final class MimicryPreview {
             case 420 -> mc.setScreen(new MemoryWheelScreen().pin(2));
             case 426 -> pending = "m4-memory-wheel.png";
             case 432 -> mc.setScreen(null);
+            // A full memory asks: at Level 8 (one kept set) fire is kept, and cold, touched next, waits in the near place.
+            case 436 -> onServer(mc, p -> {
+                PlayerProgressionService.setPowerLevel(p, 8);
+                p.setData(ModDataAttachments.MIMIC_MEMORY, MimicryService.Memory.empty());
+                MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 1);
+                MimicryService.remember(p, ModAbilities.CRYOKINESIS_ID, 1);
+                System.out.println("MIMIC full memory " + MimicryService.memory(p).slots());
+            });
+            case 442 -> mc.setScreen(new MemoryWheelScreen().pin(1));
+            case 448 -> pending = "m4-memory-wheel-full.png";
+            case 452 -> { mc.setScreen(null); cleanHud = false; }
+            case 456 -> pending = "m4-hud-memory-tile.png";
+            case 460 -> { cleanHud = true; onServer(mc, p -> PlayerProgressionService.setPowerLevel(p, 15)); }
             // ------------------------------------------------------------------ the empath's own skills
             // Borrowed Strike, channelling fire: the thread whipped out of the open hand, the foe blooming orange.
             case 470 -> onServer(mc, p -> {

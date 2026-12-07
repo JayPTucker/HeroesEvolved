@@ -784,8 +784,10 @@
     "unlock": 1,
     "energy": -1,
     "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "pays the copied move's own cost"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
   },
   {
     "power": "empathic_mimicry",
@@ -793,8 +795,10 @@
     "unlock": 2,
     "energy": -1,
     "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "pays the copied move's own cost"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
   },
   {
     "power": "empathic_mimicry",
@@ -802,8 +806,10 @@
     "unlock": 3,
     "energy": -1,
     "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "pays the copied move's own cost"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
   },
   {
     "power": "empathic_mimicry",
@@ -811,8 +817,10 @@
     "unlock": 4,
     "energy": -1,
     "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "pays the copied move's own cost"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
   },
   {
     "power": "empathic_mimicry",
@@ -820,8 +828,10 @@
     "unlock": 5,
     "energy": -1,
     "cooldown": -1,
+    "copy_energy": 1.2,
+    "copy_cooldown": 1.5,
     "role": "basic",
-    "note": "pays the copied move's own cost"
+    "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
   },
   {
     "power": "radiation",
@@ -1683,5 +1693,13 @@
     "cooldown": 60,
     "base_cooldown": 60,
     "role": "finisher"
+  },
+  {
+    "power": "empathic_mimicry",
+    "action": "mimicry_switch",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "switch",
+    "note": "switching sets on the memory wheel; half with Light Heart; never pauses recovery"
   }
 ]

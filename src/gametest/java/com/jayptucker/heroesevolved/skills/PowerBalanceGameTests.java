@@ -60,6 +60,8 @@ public final class PowerBalanceGameTests {
             var ability = AbilityRegistry.ABILITIES.get(ResourceLocation.fromNamespaceAndPath("heroesevolved", tuning.power()));
             h.assertTrue(ability != null, "Unknown power in balance entry " + name);
             if (name.startsWith("style_")) continue;
+            // An empath switching sets on the memory wheel: a cost that is not an action (MimicryService.choose).
+            if (name.equals(com.jayptucker.heroesevolved.mimicry.MimicryService.SWITCH)) continue;
             // A finisher's entry must belong to a finisher that is built.
             if (name.startsWith("finisher_")) {
                 h.assertTrue(com.jayptucker.heroesevolved.combat.Takedowns.all().stream()

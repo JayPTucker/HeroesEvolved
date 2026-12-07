@@ -143,8 +143,8 @@ public final class SkillTreeGameTests {
     }
     @GameTest(template="rewind_empty", batch="skills.activation")
     public static void equippedSkillUsesRealDamageDiscountedEnergyAndPersistentCooldown(GameTestHelper h) {
-        // Empathic Mimicry keeps the stat nodes (Sonic Resonance's and Quake's trees became interactions), and its
-        // Borrowed Strike is a plain aimed hit.
+        // Empathic Mimicry's Borrowed Strike is a plain aimed hit. Its row-1 node no longer takes 10% off (December 2026:
+        // only Superspeed keeps the blanket stat nodes), so the skill pays its balanced stamina.
         var p = player(h, "empathic_mimicry", 5); var victim = target(h, p);
         try {
             ClassTestSupport.chooseClass(h, p);
@@ -153,12 +153,12 @@ public final class SkillTreeGameTests {
             int energy = PlayerEnergyService.getEnergy(p); float health = victim.getHealth();
             var result = AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false);
             h.assertTrue(result == AbilityUseResult.SUCCESS && victim.getHealth() < health, "New loadout skill must damage a real aimed mob");
-            // The node's balanced stamina (skill_trees.json), less Control's 10%, rounded up.
+            // The node's balanced stamina (skill_trees.json), with no blanket discount.
             int base = SkillCatalog.find("empathic_mimicry", "empathic_mimicry_0_1").orElseThrow().energy();
             // Then the practice discount for the Power Levels since the skill opened.
             int expected = com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(p, id("empathic_mimicry"),
-                    Loadout.resolve(p, id("empathic_mimicry"), "empathic_mimicry_0_1"), (int) Math.ceil(base * 0.9));
-            h.assertTrue(PlayerEnergyService.getEnergy(p) == energy - expected, base + " base stamina with 10% reduction rounds up to " + expected
+                    Loadout.resolve(p, id("empathic_mimicry"), "empathic_mimicry_0_1"), base);
+            h.assertTrue(PlayerEnergyService.getEnergy(p) == energy - expected, base + " base stamina comes to " + expected
                     + ", spent " + (energy - PlayerEnergyService.getEnergy(p)));
             h.assertTrue(CooldownService.isOnCooldown(p, id("empathic_mimicry_0_1")), "Sub-ability must use its own cooldown");
             SkillTreeService.equip(p, AbilitySlot.SECONDARY, "empathic_mimicry_0_1");

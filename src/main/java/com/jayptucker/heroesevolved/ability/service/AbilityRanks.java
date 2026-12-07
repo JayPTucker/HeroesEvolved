@@ -47,7 +47,7 @@ public final class AbilityRanks {
     /** An action's stamina after its level discount and Rank III's 10%, rounded up (never below 1). */
     public static int energy(ServerPlayer player, ResourceLocation power, AbilityAction action, int cost) {
         if (cost <= 0) return cost;
-        // A supercharge (Power Amplification) takes a quarter off; an overcharged empath's Echoes are free.
+        // A supercharge (Power Amplification) takes a quarter off.
         double amplified = com.jayptucker.heroesevolved.amplify.Amplification.cost(player, power, action.definition().id());
         if (amplified <= 0) return 0;
         double discounted = cost * (1 - levelDiscount(player, action)) * (rank(player, power, action) >= 3 ? 0.9 : 1) * amplified;

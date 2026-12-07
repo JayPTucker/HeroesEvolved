@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.amplify;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.network.SuperchargedPayload;
@@ -123,24 +122,22 @@ public final class Amplification {
     /** The stamina a supercharged player pays for a move of {@code power}. */
     public static double cost(ServerPlayer player, ResourceLocation power) { return cost(player, power, null); }
 
-    /** The stamina a supercharged player pays for {@code action} (an overcharged empath's Echoes are free). */
+    /**
+     * The stamina a supercharged player pays for {@code action}: the same quarter off for every power. (An overcharged
+     * empath's Echoes were free with no cooldown until December 2026, which let a borrowed Ultimate be cast again and
+     * again for six seconds; an overcharged empath's Echoes now run at full strength instead, in
+     * {@code MimicryService.selected}.)
+     */
     public static double cost(ServerPlayer player, ResourceLocation power, ResourceLocation action) {
-        if (!surged(player)) return 1;
-        return overcharged(player) && echo(power, action) ? 0 : SURGE_COST;
+        return surged(player) ? SURGE_COST : 1;
     }
 
     /** How long a supercharged player's cooldowns run. */
     public static double cooldown(ServerPlayer player, ResourceLocation power) { return cooldown(player, power, null); }
 
-    /** How long a supercharged player's cooldown for {@code action} runs (an overcharged empath's Echoes have none). */
+    /** How long a supercharged player's cooldown for {@code action} runs: a quarter shorter for every power. */
     public static double cooldown(ServerPlayer player, ResourceLocation power, ResourceLocation action) {
-        if (!surged(player)) return 1;
-        return overcharged(player) && echo(power, action) ? 0 : SURGE_COOLDOWN;
-    }
-
-    /** One of Empathic Mimicry's Echo keys (not its tree's or classes' moves). */
-    private static boolean echo(ResourceLocation power, ResourceLocation action) {
-        return ModAbilities.MIMICRY_ID.equals(power) && action != null && action.getPath().startsWith("mimicry_echo_");
+        return surged(player) ? SURGE_COOLDOWN : 1;
     }
 
     /** How fast a supercharged player's held powers drain. */

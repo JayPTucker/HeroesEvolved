@@ -538,8 +538,15 @@ public final class AmplificationGameTests {
                             (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.radiation.RadiationService.mass(a) >= 40, "Backlash: 40 Core floods back"))),
             boosted(ModAbilities.MATTER_ASSEMBLY_ID, NONE, NONE, effect(MobEffects.WEAKNESS, "you're worn out")),
             boosted(ModAbilities.MIMICRY_ID, NONE,
-                    (h, a, f, b) -> h.assertTrue(Amplification.cost(a, ModAbilities.MIMICRY_ID, ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "mimicry_echo_1")) == 0
-                            && Amplification.cost(a, ModAbilities.MIMICRY_ID) > 0, "Free echoes: an overcharged mimic's Echoes (only) cost nothing"),
+                    (h, a, f, b) -> {
+                        // December 2026: no longer free and without a cooldown (a borrowed Ultimate could be cast again and
+                        // again); an overcharged mimic's Echoes run at full strength, at every power's quarter off.
+                        var echo = ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "mimicry_echo_1");
+                        h.assertTrue(com.jayptucker.heroesevolved.mimicry.MimicryService.fullStrength(a)
+                                && Amplification.cost(a, ModAbilities.MIMICRY_ID, echo) == Amplification.SURGE_COST
+                                && Amplification.cooldown(a, ModAbilities.MIMICRY_ID, echo) == Amplification.SURGE_COOLDOWN,
+                                "Full strength: an overcharged mimic's Echoes run at its own level, a quarter cheaper and quicker like any move");
+                    },
                     locked(ModAbilities.MIMICRY_ID, "the Echoes go quiet")),
             boosted(ModAbilities.SHAPESHIFTING_ID, NONE,
                     (h, a, f, b) -> h.assertTrue(a.getScale() > 1.5F, "Apex now: the shapeshifter grows, scale " + a.getScale()),

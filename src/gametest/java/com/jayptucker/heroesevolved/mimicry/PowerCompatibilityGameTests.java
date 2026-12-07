@@ -105,10 +105,19 @@ public final class PowerCompatibilityGameTests {
             AbilityAction action = echo(AbilitySlot.PRIMARY);
             int baselineCost = action.energyCost(context(p)), baselineCooldown = action.cooldownTicks(context(p));
             learn(p, ModAbilities.MIMICRY_ID, "empathic_mimicry_sylars_mirror", "empathic_mimicry_peters_burden", "empathic_mimicry_twin_echo");
-            h.assertTrue(MimicryService.slots(p, 15) == 5, "At Level 15, Sylar's Mirror makes it the near set plus four kept ones");
-            h.assertTrue(action.energyCost(context(p)) == (int) Math.ceil(baselineCost * .75), "Peter's Burden discounts the actual borrowed move");
+            h.assertTrue(MimicryService.slots(p, 20) == MimicryService.MOST_SETS, "Even with Sylar's Mirror, four sets in all at most");
+            // The copy tax: an Echo costs a fifth more than its owner's move; Peter's Burden lifts it, to the owner's price.
+            AbilityAction owner = AbilityRegistry.ABILITIES.get(ModAbilities.PYROKINESIS_ID).actions().get(AbilitySlot.PRIMARY);
+            var echoed = new AbilityUseContext(p, ModAbilities.PYROKINESIS_ID, 4, false);
+            int owned = PowerBalance.energy(owner.definition().id(), owner.energyCost(echoed)) + owner.travelCost(echoed);
+            h.assertTrue(baselineCost == (int) Math.ceil(owned * PowerBalance.copyEnergy(action.definition().id()) - 1e-9)
+                    && baselineCost > owned, "Without Peter's Burden an Echo pays the copy tax: " + baselineCost + " for " + owned);
+            h.assertTrue(action.energyCost(context(p)) == owned, "Peter's Burden lifts the copy tax: the owner's own price, " + action.energyCost(context(p)));
             MimicryService.technique(context(p), "overcharge"); cast(h, p, action);
-            h.assertTrue(action.cooldownTicks(context(p)) == baselineCooldown / 2, "Twin Echo halves the empowered cast's recovery");
+            var full = new AbilityUseContext(p, ModAbilities.PYROKINESIS_ID, 5, false);
+            int ownerCooldown = PowerBalance.cooldown(owner.definition().id(), owner.cooldownTicks(full));
+            h.assertTrue(action.cooldownTicks(context(p)) == ownerCooldown && ownerCooldown < baselineCooldown,
+                    "Twin Echo: an overcharged Echo waits its owner's cooldown, never less, got " + action.cooldownTicks(context(p)));
             action.release(context(p));
             h.assertTrue(action.cooldownTicks(context(p)) == baselineCooldown, "Empowerment is spent once rather than persisting into later Echoes");
             h.succeed();

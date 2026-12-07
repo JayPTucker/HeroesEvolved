@@ -28,17 +28,20 @@ import java.util.UUID;
 
 /**
  * Empathic Mimicry's memory wheel: every power the empath carries, around the cursor. The set they are near sits at
- * the top; kept sets follow, then the empty places still to fill (or the Level that opens them). Hold the memory
- * key, flick toward a set and let go to channel it; right-click a kept set to let it go. Each set shows its power,
- * the face (or kind) of whoever it came from, and a rim in that power's colour.
+ * the top; kept sets follow, then the empty places still to fill, then the Level that opens the next. Hold the memory
+ * key, flick toward a set and let go to channel it. Right-click a kept set (or an empty place) to keep the set you are
+ * near there instead, which is how a full memory takes someone new; Shift + right-click a kept set to let it go. Each
+ * set shows its power, the face (or kind) of whoever it came from, and a rim in that power's colour.
  */
 public final class MemoryWheelScreen extends Screen {
     private static final int INNER = 38, OUTER = 104;
     private static final int SEGMENT = 0xB0181410, HOVER = 0xE0403018, EMPTY = 0x90101010, GOLD = 0xFFE8C27A;
     private static final int TEXT = 0xFFFFF4E0, MUTED = 0xFFA89A88;
 
-    /** One place on the wheel: a carried set, or an empty place with a reason. */
-    private record Place(MimicMemoryPayload.Slot slot, int index, String empty) {}
+    /** One place on the wheel: a carried set, or an empty place with a reason ({@code room}: one that can be filled now). */
+    private record Place(MimicMemoryPayload.Slot slot, int index, String empty, boolean room) {
+        Place(MimicMemoryPayload.Slot slot, int index, String empty) { this(slot, index, empty, false); }
+    }
 
     private final List<Place> places = new ArrayList<>();
     private final MimicMemoryPayload memory;
@@ -49,14 +52,23 @@ public final class MemoryWheelScreen extends Screen {
     public MemoryWheelScreen() {
         super(Component.translatable("screen.heroesevolved.memory_wheel"));
         memory = ClientMimicMemory.get();
-        boolean hasNear = !memory.slots().isEmpty() && !memory.slots().getFirst().kept();
-        if (!hasNear) places.add(new Place(null, -1, "Stand near someone with a power"));
+        if (near() == null) places.add(new Place(null, -1, "Stand near someone with a power"));
         for (int i = 0; i < memory.slots().size(); i++) places.add(new Place(memory.slots().get(i), i, null));
         int kept = (int) memory.slots().stream().filter(MimicMemoryPayload.Slot::kept).count();
-        if (memory.capacity() == 0) {
-            places.add(new Place(null, -1, "Keep a power by touch at Level 6"));
-            places.add(new Place(null, -1, "Remember whole sets at Level 15"));
-        } else for (int i = kept; i < memory.capacity(); i++) places.add(new Place(null, -1, "Touch someone to keep their power"));
+        for (int i = kept; i < memory.capacity(); i++)
+            places.add(new Place(null, memory.slots().size(), near() != null ? "Right-click to keep " + powerName(near()) + " here"
+                    : "Touch someone to keep their power", true));
+        int next = com.jayptucker.heroesevolved.mimicry.MimicryService.nextKeepLevel(memory.level());
+        if (next > 0) places.add(new Place(null, -1, (memory.capacity() == 0 ? "Keep a power at Level " : "Keep another at Level ") + next));
+    }
+
+    /** The set the empath is near (not kept), or null. */
+    private MimicMemoryPayload.Slot near() {
+        return !memory.slots().isEmpty() && !memory.slots().getFirst().kept() ? memory.slots().getFirst() : null;
+    }
+
+    private static String powerName(MimicMemoryPayload.Slot slot) {
+        return Component.translatable("ability.heroesevolved." + slot.power()).getString();
     }
 
     public MemoryWheelScreen pin(int place) { pinned = place; return this; }
@@ -75,7 +87,8 @@ public final class MemoryWheelScreen extends Screen {
             if (mc.player != null) mc.player.displayClientMessage(Component.translatable("mimicry.heroesevolved.empty"), true);
             return;
         }
-        PacketDistributor.sendToServer(new MimicChoicePayload(Math.floorMod(memory.selected() + 1, memory.slots().size()), false));
+        PacketDistributor.sendToServer(new MimicChoicePayload(Math.floorMod(memory.selected() + 1, memory.slots().size()),
+                MimicChoicePayload.CHANNEL));
     }
 
     @Override public boolean isPauseScreen() { return false; }
@@ -138,22 +151,29 @@ public final class MemoryWheelScreen extends Screen {
         if (hover >= 0) {
             Place place = places.get(hover);
             if (place.slot == null) {
-                centred(graphics, place.empty, cx, cy - 4, MUTED);
+                if (place.room && near() != null) hint(graphics, place.empty, cx, cy - 4, GOLD);
+                else centred(graphics, place.empty, cx, cy - 4, MUTED);
             } else {
                 MimicMemoryPayload.Slot slot = place.slot;
                 centred(graphics, Component.translatable("ability.heroesevolved." + slot.power()).getString(), cx, cy - 18, TEXT);
                 String from = slot.name().isEmpty() ? "a memory" : slot.name();
                 centred(graphics, "from " + from, cx, cy - 7, MUTED);
                 centred(graphics, slot.kept() ? "Kept" : "Near you", cx, cy + 4, GOLD);
-                if (place.index == memory.selected()) centred(graphics, "Channeling", cx, cy + 15, 0xFFFFD27A);
-                else if (slot.kept()) centred(graphics, "Right-click to let go", cx, cy + 15, 0xFF8A7A6A);
+                int line = cy + 15;
+                if (place.index == memory.selected()) { centred(graphics, "Channeling", cx, line, 0xFFFFD27A); line += 11; }
+                if (slot.kept()) {
+                    // A full memory takes someone new only in place of a set the empath chooses.
+                    if (near() != null) { hint(graphics, "Right-click: keep " + powerName(near()) + " here", cx, line, GOLD); line += 11; }
+                    hint(graphics, near() != null ? "Shift + right-click: let go" : "Right-click: let go", cx, line, 0xFFB8A898);
+                }
             }
         } else {
             centred(graphics, "Release to", cx, cy - 8, MUTED);
             centred(graphics, "keep channeling", cx, cy + 2, MUTED);
         }
         int kept = (int) memory.slots().stream().filter(MimicMemoryPayload.Slot::kept).count();
-        String footer = "Level " + memory.level() + (memory.capacity() > 0 ? "  ·  Kept " + kept + " of " + memory.capacity() : "  ·  One power at a time");
+        String footer = "Level " + memory.level() + (memory.capacity() > 0 ? "  ·  Kept " + kept + " of " + memory.capacity()
+                + ", and whoever you're near" : "  ·  One power at a time: whoever you're near");
         centred(graphics, footer, cx, cy + OUTER + 14, TEXT);
         centred(graphics, "Release to channel  ·  tap the key to step to the next", cx, cy + OUTER + 26, MUTED);
     }
@@ -187,6 +207,16 @@ public final class MemoryWheelScreen extends Screen {
         graphics.drawString(font, text, x - font.width(text) / 2, y, color, true);
     }
 
+    /** A line wider than the hub, on a dark band drawn over the sets' icons so it always reads. */
+    private void hint(GuiGraphics graphics, String text, int x, int y, int color) {
+        int half = font.width(text) / 2;
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 300);
+        graphics.fill(x - half - 3, y - 2, x + half + 3, y + 10, 0xE0100C08);
+        centred(graphics, text, x, y, color);
+        graphics.pose().popPose();
+    }
+
     private static void sector(VertexConsumer buffer, Matrix4f pose, int cx, int cy, int inner, int outer,
                                double from, double to, int color) {
         int steps = Math.max(1, (int) Math.ceil((to - from) / .08));
@@ -205,8 +235,13 @@ public final class MemoryWheelScreen extends Screen {
         int index = hovered(mouseX, mouseY);
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && index >= 0) {
             Place place = places.get(index);
-            if (place.slot != null && place.slot.kept()) {
-                PacketDistributor.sendToServer(new MimicChoicePayload(place.index, true));
+            int action = -1;
+            // Right-click keeps the near set here (over a kept one, or in an empty place); Shift, or nothing near, lets go.
+            if (place.slot != null && place.slot.kept())
+                action = near() != null && !hasShiftDown() ? MimicChoicePayload.KEEP_NEAR : MimicChoicePayload.FORGET;
+            else if (place.room && near() != null) action = MimicChoicePayload.KEEP_NEAR;
+            if (action >= 0) {
+                PacketDistributor.sendToServer(new MimicChoicePayload(place.index, action));
                 done = true;
                 onClose();
             }
@@ -236,7 +271,7 @@ public final class MemoryWheelScreen extends Screen {
         if (index >= 0) {
             Place place = places.get(index);
             if (place.slot != null && place.index != memory.selected())
-                PacketDistributor.sendToServer(new MimicChoicePayload(place.index, false));
+                PacketDistributor.sendToServer(new MimicChoicePayload(place.index, MimicChoicePayload.CHANNEL));
         }
         onClose();
     }

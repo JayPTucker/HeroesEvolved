@@ -84,3 +84,54 @@ red `BLOOD_THREAD`; Empathic Surge, Calm, Sense Powers and Overcharge drew nothi
 - **Poses:** `MIMIC_LASH`, `MIMIC_SURGE`, `MIMIC_CALM`, `MIMIC_ABSORB`, `MIMIC_SENSE` (appended to `ArmPose`), with
   first-person geometry for each; Overcharge uses `MIMIC_SHIFT`. Tests: `mimicry/MimicSkillGameTests`; photos:
   `tools/mimicry-preview.init.gradle` (the `m6`-`m11` shots).
+
+## Balance (December 2026)
+
+A server with real players found Mimicry too strong. Measured against each copied power's owner, a bare empath was fair
+(the owner's stamina, 1.5x the cooldown, a level weaker), but a built one was not: the tree's row-1 and row-3 nodes
+were still blanket bonuses (-25% stamina, +25% to every hit, -25% cooldowns) that every other tree but Superspeed's had
+lost, and they stacked with Peter's Burden (-25%), so Echoes cost a median 0.60 of the owner's price and hit harder;
+Overcharge with Twin Echo brought a borrowed Ultimate back in 0.56 of the owner's time; an amplifier's Overcharge made
+Echoes free with no cooldown at all; and the stamina passive was a flat refill that ignored the pause after a move.
+
+- **An Echo never costs less, or comes back sooner, than its owner's move.** The table holds the copy tax: the Echo
+  rows pass the copied cost through (`energy: -1`) and carry `copy_energy` (1.2) and `copy_cooldown` (1.5), read by
+  `PowerBalance.copyEnergy`/`copyCooldown` and set in `tools/balance.py` (`COPY_ENERGY`, `COPY_COOLDOWN`). One question,
+  `MimicryService.copyTax`, says when it is lifted: Peter's Burden, or Kindred Echo within `KINDRED_RANGE` of the
+  channeled set's `origin` (`MimicryService.kindred`). Twin Echo sets an overcharged Echo's cooldown to the owner's
+  (x1), not half. Round `Math.ceil(cost * tax - 1e-9)`: 10 x 1.2 is 12.000000000000002.
+- **No blanket stat nodes.** `SkillTreeService.bonus` returns 0 for Mimicry too. The six nodes kept their ids
+  (`empathic_mimicry_0_0` and so on, constants in `MimicSkills`) and became empath skills: Open Mind (attune in a
+  second), Long Thread (Borrowed Strike is a touch), Light Heart (half-price switch), Kindred Echo, Steady Heart (Calm
+  reaches 9) and Shared Breath (friends Calm reaches regain 6). `SkillTreeGameTests` no longer uses Mimicry for the
+  stat nodes; only Superspeed keeps them.
+- **Copies carry no skill tree.** `SkillTreeService.has` asks the player's own assigned power, so an Echo runs the
+  copied key with none of its owner's nodes. Keep it so: a one-branch-per-copied-tree rule was raised and isn't needed.
+- **A small cost that is not a move: `PlayerEnergyService.spend`.** Switching sets (`MimicryService.choose`, the wheel
+  and a tap of B) costs the table's `mimicry_switch` (5, a row with role `switch` that `PowerBalanceGameTests` lets
+  through), half with Light Heart. `spend` takes it without the recovery pause (`tryConsume`) or a held-drain rate on
+  the bar (`drain`). A refused switch flashes the bar and keeps the set. Overexertion's `recall` and a touch that keeps
+  a set don't pay.
+- **A passive that refills stamina belongs in recovery, not in a `restore`.** The empathy passive is now
+  `MimicryService.empathy`, added by `PlayerEnergyService.currentRegeneration` after the calm multiplier, so it stops in
+  a move's pause and under a held power that holds recovery, and the HUD's rate shows it. Who feels a power is
+  refreshed once a second (`MimicryService.empathize`, the `FEELING` set), never searched every tick.
+- **Full strength and the Overcharge are two flags.** An `EchoCast` is `full` (runs at the empath's own level: their
+  Overcharge or an amplifier's, `MimicryService.fullStrength`) and `charged` (their own Overcharge, spent by the cast
+  and what Twin Echo answers). An amplifier's Overcharge now gives an empath full-strength Echoes with every power's
+  quarter off (`Amplification.cost`/`cooldown` lost their Echo branch).
+- **Four sets at most, and a full memory asks.** The user's rule: one power below Level 6 (whoever you are near), then
+  two in all at 6, three at 10, four at 15, the near set counted (`keepCapacity` 0/1/2/3, `KEEP_LEVEL`,
+  `SECOND_KEEP_LEVEL`, `REMEMBER_LEVEL`, `MOST_SETS`); Evolved and Sylar's Mirror no longer add a place. A touch with
+  the memory full never pushes the oldest out (`keep` returns false): the set goes to the near place, channeled, with a
+  `mimicry.heroesevolved.full` line naming the wheel key (`Component.keybind`, so it shows the player's own binding).
+  The empath keeps it with `MimicryService.save(player, slot)`: over a kept set, or past them into an empty place;
+  the wheel sends it as `MimicChoicePayload.KEEP_NEAR` (right-click; Shift + right-click lets go). Saving empties the
+  near place and keeps the channel where it was. `fit` trims an older, bigger memory on login only: `remember` keeps
+  sets as if at a tier's level (tests, commands, Take It In), so a per-tick trim to the player's real level would undo
+  it. The HUD tile after the Super (`AbilitySlotHudOverlay.memoryTile`) shows the B key, the channeled emblem and a
+  dot per set, because nothing else pointed at B once the old ability wheel on R was gone.
+- Tests: `mimicry/MimicBalanceGameTests` (copy tax and Kindred Echo, switch cost, the passive's pause, the six nodes,
+  Long Thread and Shared Breath, an older memory fitting), `MimicryGameTests` (the counts, a full memory waiting for the
+  empath's choice, keeping into an empty place), `PowerCompatibilityGameTests` (Peter's Burden and Twin Echo against
+  the owner's numbers), `AmplificationGameTests` (full strength).

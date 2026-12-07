@@ -93,7 +93,7 @@ switches it all off, as it does every power.
 | Regeneration | Rapid Mending heals half again as much. | **The passive answered:** your healing spills over to friends within four blocks. *Backlash:* your Regrowth is spent. |
 | Induced Radioactivity | The Core fills half again as fast: amplifying a radioactive friend is a risk. | **The Core pours out:** every second, foes within eight blocks are dosed and ten Core vents. *Backlash:* 40 Core floods back. |
 | Matter Assembly | Every Shard Lance volley fires one more shard. | **Shard orbit:** a shard flies at the nearest foe every half second. *Backlash:* you're worn out (weakness). |
-| Empathic Mimicry | Attunement is instant. | **Free echoes:** your Echoes cost nothing and have no cooldown. *Backlash:* they go quiet for eight seconds. |
+| Empathic Mimicry | Attunement is instant. | **Full strength:** every Echo runs at your own level, as Overcharge's does (with the same quarter off stamina and cooldowns as any power). Until December 2026 Echoes were free with no cooldown, which let a borrowed Ultimate be cast again and again. *Backlash:* they go quiet for eight seconds. |
 | Shapeshifting | Suspicion builds half as fast. | **Apex now:** you grow half again in size and hit half again as hard. *Backlash:* Shapeshifting won't answer for six seconds. |
 
 ## Skill tree

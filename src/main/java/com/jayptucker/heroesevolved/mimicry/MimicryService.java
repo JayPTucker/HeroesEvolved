@@ -58,20 +58,36 @@ import java.util.function.Supplier;
  * <ul>
  *   <li><b>1 to 5, Near.</b> One set at a time: the power of whoever you were last near (a player, a gifted villager,
  *   the meltdown villager, Sylar or Elle). Two seconds within ten blocks attunes you; a touch does it at once.</li>
- *   <li><b>6 to 14, Kept.</b> Touch someone (a hit, or an empty-hand right-click) to keep their set: two kept sets
- *   besides the one you are near.</li>
- *   <li><b>15 to 20, Remembered.</b> Three kept sets (four at Evolved), and every copied kit is complete.</li>
+ *   <li><b>6 to 14, Kept.</b> Touch someone (a hit, or an empty-hand right-click) to keep their set, or keep the one
+ *   you are near from the memory wheel: one kept set besides the near one at 6, two at 10.</li>
+ *   <li><b>15 to 20, Remembered.</b> Three kept sets, and every copied kit is complete.</li>
  * </ul>
+ * Never more than {@link #MOST_SETS} in all (December 2026: it was the near set plus four, five with Sylar's Mirror).
+ * When the memory is full, nothing kept is pushed out: a new power waits in the near place, and the empath chooses on
+ * the wheel which kept set it takes the place of ({@link #save}).
  * Echo I to V perform the channeled set's five abilities, one level weaker than its owner's, unlocking at the mimic's
  * own levels 1, 3, 6, 10 and 15. The memory wheel switches between sets.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class MimicryService {
-    /** Power Levels where touch starts keeping sets, and where whole kits and a third set arrive. */
-    public static final int KEEP_LEVEL = 6, REMEMBER_LEVEL = 15;
+    /** Power Levels where a first kept set, a second, and whole kits with a third arrive. */
+    public static final int KEEP_LEVEL = 6, SECOND_KEEP_LEVEL = 10, REMEMBER_LEVEL = 15;
+    /** The most sets an empath carries at once, the near one included. */
+    public static final int MOST_SETS = 4;
     /** Ticks of being near someone before their power is yours. */
     public static final int ATTUNE_TICKS = 40;
     public static final double ATTUNE_RANGE = 10, QUICK_STUDY_RANGE = 20;
+    /** Kindred Echo: within this many blocks of whoever a set came from, its Echoes pay no copy tax. */
+    public static final double KINDRED_RANGE = 8;
+    /** The empathy passive: stamina a second while near anyone with a power, added to recovery (so a move pauses it). */
+    public static final double EMPATHY_STAMINA = 1;
+    /**
+     * Switching sets: the table's entry ({@code mimicry_switch} in {@code tools/balance.py}), the cost it scales from,
+     * and the share of it Light Heart pays.
+     */
+    public static final String SWITCH = "mimicry_switch";
+    public static final int SWITCH_BASE = 5;
+    public static final double LIGHT_HEART_SHARE = .5;
 
     /**
      * One borrowed set: the power, who it came from (their name, and their id when there is one) and what they were
@@ -139,7 +155,13 @@ public final class MimicryService {
     }
 
     private static final Set<UUID> OVERCHARGED = new HashSet<>();
-    private record EchoCast(AbilityAction action, AbilityUseContext context, boolean full) {}
+    /** Mimics who felt a power near them at the last check (once a second): the empathy passive. */
+    private static final Set<UUID> FEELING = new HashSet<>();
+    /**
+     * One Echo cast: {@code full} runs it at the empath's own level (their Overcharge, or an amplifier's);
+     * {@code charged} is the empath's own Overcharge, spent by this cast (what Twin Echo answers).
+     */
+    private record EchoCast(AbilityAction action, AbilityUseContext context, boolean full, boolean charged) {}
     private static final class Borrowing {
         final ServerPlayer player;
         final ServerLevel level;
@@ -177,10 +199,18 @@ public final class MimicryService {
         sync(player);
     }
 
-    /** How many sets a mimic can keep by touch at this Power Level (Sylar's Mirror adds one). */
+    /**
+     * How many sets a mimic can keep at this Power Level, besides the one they are near: none below 6, one from 6, two
+     * from 10, three from 15. Nothing adds to it, so {@link #MOST_SETS} is never passed.
+     */
     public static int keepCapacity(ServerPlayer player, int powerLevel) {
-        int base = powerLevel >= PowerLevels.EVOLVED ? 4 : powerLevel >= REMEMBER_LEVEL ? 3 : powerLevel >= KEEP_LEVEL ? 2 : 0;
-        return base == 0 ? 0 : base + (SkillTreeService.has(player, "empathic_mimicry_sylars_mirror") ? 1 : 0);
+        return powerLevel >= REMEMBER_LEVEL ? 3 : powerLevel >= SECOND_KEEP_LEVEL ? 2 : powerLevel >= KEEP_LEVEL ? 1 : 0;
+    }
+
+    /** The next Power Level that opens another kept place, or -1 when the memory is as big as it gets. */
+    public static int nextKeepLevel(int powerLevel) {
+        return powerLevel < KEEP_LEVEL ? KEEP_LEVEL : powerLevel < SECOND_KEEP_LEVEL ? SECOND_KEEP_LEVEL
+                : powerLevel < REMEMBER_LEVEL ? REMEMBER_LEVEL : -1;
     }
 
     public static int keepCapacity(ServerPlayer player) {
@@ -306,7 +336,9 @@ public final class MimicryService {
         }
         Attune attune = ATTUNES.computeIfAbsent(player.getUUID(), id -> new Attune());
         if (!nearest.getUUID().equals(attune.source)) { attune.source = nearest.getUUID(); attune.ticks = 0; }
-        attune.ticks += com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? ATTUNE_TICKS : 5;
+        // Open Mind feels a power in one second instead of two.
+        attune.ticks += com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? ATTUNE_TICKS
+                : SkillTreeService.has(player, MimicSkills.OPEN_MIND) ? 10 : 5;
         float progress = Math.min(1, attune.ticks / (float) ATTUNE_TICKS);
         if (attune.ticks % 10 == 5) MimicVisuals.attuning(player, nearest, found.power(), progress);
         if (attune.ticks < ATTUNE_TICKS) return;
@@ -320,8 +352,9 @@ public final class MimicryService {
     // ------------------------------------------------------------------
 
     /**
-     * A hit or an empty-hand touch: below Level 6 it attunes at once; from 6 it keeps the set, and channels it. The
-     * oldest kept set makes room when the memory is full.
+     * A hit or an empty-hand touch: below Level 6 it attunes at once; from 6 it keeps the set, and channels it. When the
+     * memory is full nothing kept is pushed out: the set waits in the near place, channeled so it can be tried, and the
+     * empath picks on the wheel which kept set it replaces ({@link #save}).
      */
     public static boolean touch(ServerPlayer player, LivingEntity target) {
         if (!isMimic(player) || !PowerRules.canAct(player)) return false;
@@ -335,23 +368,83 @@ public final class MimicryService {
         if (capacity == 0) setNear(player, imprint, true);
         else if (target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity sylar
                 && SkillTreeService.has(player, "empathic_mimicry_sylars_mirror")) {
-            // Sylar's Mirror: touching him keeps everything in his collection that there is room for.
+            // Sylar's Mirror: touching him keeps everything in his collection that there is room for (and offers the
+            // first that doesn't fit, as any touch does).
             for (ResourceLocation power : sylarLearned(sylar))
-                keep(player, new Imprint(power, "Sylar", Optional.of(target.getUUID()), "sylar"), capacity);
+                if (!keep(player, new Imprint(power, "Sylar", Optional.of(target.getUUID()), "sylar"), capacity)) break;
         } else keep(player, imprint, capacity);
         MimicVisuals.imprint(player, target, imprint.power(), true);
         return true;
     }
 
-    private static void keep(ServerPlayer player, Imprint imprint, int capacity) {
+    /**
+     * Keeps {@code imprint} and channels it, if there is room (or it is kept already). With the memory full it is offered
+     * instead: it fills the near place, channeled, and the empath is told how to keep it in place of a kept set.
+     * Returns whether it was kept.
+     */
+    private static boolean keep(ServerPlayer player, Imprint imprint, int capacity) {
         Memory memory = memory(player);
         List<Imprint> kept = new ArrayList<>(memory.kept());
-        kept.removeIf(imprint::same);
+        boolean already = kept.removeIf(imprint::same);
+        if (!already && kept.size() >= capacity) {
+            setNear(player, imprint, true);
+            player.displayClientMessage(Component.translatable("mimicry.heroesevolved.full", name(imprint.power()),
+                    Component.keybind("key.heroesevolved.memory_wheel")).withStyle(ChatFormatting.GOLD), true);
+            return false;
+        }
         kept.add(imprint);
-        while (kept.size() > capacity) kept.removeFirst();
-        store(player, new Memory(memory.near(), List.copyOf(kept), kept.size() - 1));
+        // A kept set no longer needs the near place.
+        Optional<Imprint> near = memory.near().filter(n -> !n.same(imprint));
+        store(player, new Memory(near, List.copyOf(kept), kept.size() - 1));
         player.displayClientMessage(Component.translatable("mimicry.heroesevolved.kept", name(imprint.power()), source(imprint))
                 .withStyle(ChatFormatting.GOLD), true);
+        return true;
+    }
+
+    /**
+     * From the memory wheel: keeps the set the empath is near in wheel slot {@code slot}. On a kept set it takes that
+     * set's place (the empath chose to let it go); past the kept sets it fills an empty place, if there is one. The near
+     * place empties, and whatever was channeled stays channeled (the new set, if it was the near one or the one it
+     * replaced). Free: it changes what is carried, not what is channeled.
+     */
+    public static boolean save(ServerPlayer player, int slot) {
+        if (!isMimic(player) || com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return false;
+        Memory memory = memory(player);
+        Imprint near = memory.near().orElse(null);
+        int capacity = keepCapacity(player);
+        if (near == null || capacity == 0 || memory.kept().stream().anyMatch(near::same)) return false;
+        Imprint channeled = memory.channeled();
+        List<Imprint> kept = new ArrayList<>(memory.kept());
+        int index = slot - 1;
+        Imprint gone = null;
+        if (index >= 0 && index < kept.size()) gone = kept.set(index, near);
+        else if (kept.size() < capacity) { kept.add(near); index = kept.size() - 1; }
+        else return false;
+        int channel = channeled == near || channeled == gone ? index : memory.channel();
+        store(player, new Memory(Optional.empty(), List.copyOf(kept), channel));
+        MimicVisuals.shift(player, near.power());
+        player.displayClientMessage((gone == null
+                ? Component.translatable("mimicry.heroesevolved.kept", name(near.power()), source(near))
+                : Component.translatable("mimicry.heroesevolved.kept_instead", name(near.power()), source(near), name(gone.power())))
+                .withStyle(ChatFormatting.GOLD), true);
+        return true;
+    }
+
+    /**
+     * Fits the memory to what the empath can keep now (an update that made it smaller, or a Level taken away by an
+     * admin), on login: the oldest kept sets go, never the channeled one unless nothing can be kept. Not on a tick, since
+     * {@link #remember} keeps sets as if at a tier's level for tests and commands. Public for tests.
+     */
+    public static void fit(ServerPlayer player) {
+        Memory memory = memory(player);
+        int capacity = keepCapacity(player);
+        if (memory.kept().size() <= capacity) return;
+        Imprint channeled = memory.channeled();
+        List<Imprint> kept = new ArrayList<>(memory.kept());
+        while (kept.size() > capacity) kept.remove(kept.getFirst() == channeled && kept.size() > 1 ? 1 : 0);
+        int channel = channeled == null ? -1 : kept.indexOf(channeled);
+        store(player, new Memory(memory.near(), List.copyOf(kept), channel));
+        player.displayClientMessage(Component.translatable("mimicry.heroesevolved.slipped", capacity), true);
     }
 
     @SubscribeEvent public static void attack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
@@ -374,7 +467,10 @@ public final class MimicryService {
     // The memory wheel
     // ------------------------------------------------------------------
 
-    /** Channels the set in wheel slot {@code slot} (the near set first, then the kept ones). */
+    /**
+     * Channels the set in wheel slot {@code slot} (the near set first, then the kept ones). It costs a little stamina
+     * ({@link #switchCost}), taken without pausing recovery; with too little the switch is refused.
+     */
     public static boolean choose(ServerPlayer player, int slot) {
         if (!isMimic(player) || com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return false;
         Memory memory = memory(player);
@@ -383,6 +479,13 @@ public final class MimicryService {
         long now = player.serverLevel().getGameTime();
         Long last = LAST_SWITCH.get(player.getUUID());
         if (last != null && now - last < 6) return false;
+        double cost = switchCost(player);
+        if (!PlayerEnergyService.spend(player, cost)) {
+            PlayerEnergyService.refused(player);
+            player.displayClientMessage(Component.translatable("mimicry.heroesevolved.switch_refused",
+                    stamina(cost), PlayerEnergyService.getEnergy(player)).withStyle(ChatFormatting.RED), true);
+            return false;
+        }
         LAST_SWITCH.put(player.getUUID(), now);
         int channel = memory.near().isPresent() ? slot - 1 : slot;
         store(player, new Memory(memory.near(), memory.kept(), channel));
@@ -391,6 +494,17 @@ public final class MimicryService {
         player.displayClientMessage(Component.translatable("mimicry.heroesevolved.channeling", name(chosen.power()), source(chosen))
                 .withStyle(ChatFormatting.GOLD), true);
         return true;
+    }
+
+    /** What switching sets costs this mimic: the table's {@link #SWITCH} entry, half with Light Heart. */
+    public static double switchCost(ServerPlayer player) {
+        double cost = com.jayptucker.heroesevolved.ability.PowerBalance.energy(SWITCH, SWITCH_BASE);
+        return SkillTreeService.has(player, MimicSkills.LIGHT_HEART) ? cost * LIGHT_HEART_SHARE : cost;
+    }
+
+    /** A stamina amount as the player reads it: "5", "2.5". */
+    static String stamina(double amount) {
+        return amount == Math.rint(amount) ? String.valueOf((long) amount) : String.format(java.util.Locale.ROOT, "%.1f", amount);
     }
 
     /** Lets a kept set go (the near set can't be forgotten: it is whoever you are next to). */
@@ -537,9 +651,35 @@ public final class MimicryService {
         Ability ability = power == null || power.equals(ModAbilities.MIMICRY_ID) ? null : AbilityRegistry.ABILITIES.get(power);
         AbilityAction action = ability == null ? null : ability.actions().get(slot);
         if (action == null) return null;
-        boolean full = OVERCHARGED.contains(c.player().getUUID());
+        boolean charged = OVERCHARGED.contains(c.player().getUUID()), full = fullStrength(c.player());
         return new EchoCast(action, new AbilityUseContext(c.player(), power,
-                full ? c.abilityLevel() : Math.max(1, c.abilityLevel() - 1), c.modifierHeld()), full);
+                full ? c.abilityLevel() : Math.max(1, c.abilityLevel() - 1), c.modifierHeld()), full, charged);
+    }
+
+    /**
+     * Whether the empath's next Echo runs at their own level rather than one below: their own Overcharge, or an
+     * amplifier's Overcharge (its "thousand times" for an empath) while it lasts.
+     */
+    public static boolean fullStrength(ServerPlayer player) {
+        return OVERCHARGED.contains(player.getUUID()) || com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player);
+    }
+
+    /**
+     * The copy tax an Echo pays now: the table's ({@code copy_energy}), unless Peter's Burden lifts it, or Kindred Echo
+     * does near whoever the channeled set came from. An Echo never costs less than its owner's move.
+     */
+    public static double copyTax(ServerPlayer player, ResourceLocation echo) {
+        if (SkillTreeService.has(player, "empathic_mimicry_peters_burden") || kindred(player)) return 1;
+        return com.jayptucker.heroesevolved.ability.PowerBalance.copyEnergy(echo);
+    }
+
+    /** Kindred Echo: the empath has it and stands within {@link #KINDRED_RANGE} of whoever the channeled set came from. */
+    public static boolean kindred(ServerPlayer player) {
+        if (!SkillTreeService.has(player, MimicSkills.KINDRED_ECHO)) return false;
+        Imprint imprint = memory(player).channeled();
+        if (imprint == null || imprint.origin().isEmpty()) return false;
+        net.minecraft.world.entity.Entity source = player.serverLevel().getEntity(imprint.origin().get());
+        return source != null && source.isAlive() && source.distanceToSqr(player) <= KINDRED_RANGE * KINDRED_RANGE;
     }
 
     /** Echo releases retain their original action, power and level even if Recall changes the memory. */
@@ -568,17 +708,21 @@ public final class MimicryService {
             @Override public int energyCost(AbilityUseContext c) {
                 EchoCast cast = selected(c, copied);
                 if (cast == null) return 0;
-                // The copied move's balanced cost (the Echo's own table entry passes it through unchanged).
+                // The copied move's balanced cost (the Echo's own table entry passes it through), times the copy tax.
                 int cost = com.jayptucker.heroesevolved.ability.PowerBalance.energy(cast.action.definition().id(), cast.action.energyCost(cast.context))
                         + cast.action.travelCost(cast.context);
-                return SkillTreeService.has(c.player(), "empathic_mimicry_peters_burden") ? (int) Math.ceil(cost * .75) : cost;
+                return (int) Math.ceil(cost * copyTax(c.player(), id) - 1e-9);
             }
             @Override public int cooldownTicks(AbilityUseContext c) {
                 EchoCast cast = pressed(c.player());
                 if (cast == null) cast = selected(c, copied);
                 if (cast == null) return 20;
-                int ticks = (int) Math.ceil(com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(cast.action.definition().id(), cast.action.cooldownTicks(cast.context)) * 1.5);
-                return cast.full && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo") ? ticks / 2 : ticks;
+                // The copied move's balanced cooldown, times the table's copy_cooldown; an Echo the empath overcharged
+                // themself, with Twin Echo, waits only as long as its owner's move.
+                double scale = cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
+                        ? 1 : com.jayptucker.heroesevolved.ability.PowerBalance.copyCooldown(id);
+                return (int) Math.ceil(com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(cast.action.definition().id(),
+                        cast.action.cooldownTicks(cast.context)) * scale - 1e-9);
             }
             @Override public AbilityActivationResult activate(AbilityUseContext c) {
                 EchoCast cast = selected(c, copied);
@@ -586,7 +730,7 @@ public final class MimicryService {
                         || !invoke(cast, () -> cast.action.canUse(cast.context))) return AbilityActivationResult.REJECTED;
                 AbilityActivationResult result = invoke(cast, () -> cast.action.activate(cast.context));
                 if (result != AbilityActivationResult.SUCCESS) return result;
-                if (cast.full) OVERCHARGED.remove(c.player().getUUID());
+                if (cast.charged) OVERCHARGED.remove(c.player().getUUID());
                 Borrowing state = BORROWING.computeIfAbsent(c.player().getUUID(), ignored -> new Borrowing(c.player()));
                 state.pressed.put(id, cast);
                 state.used.put(cast.context.abilityId(), cast.context);
@@ -745,22 +889,41 @@ public final class MimicryService {
         }
         if (now % 20 != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            empathize(player);
             if (!isMimic(player)) continue;
-            boolean near = !player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8),
-                    other -> other != player && imprintOf(player, other) != null).isEmpty();
-            if (near) PlayerEnergyService.restore(player, 1);
             // The Empath's Calm capstone: the poisons of borrowed powers cannot take hold.
             if (SkillTreeService.has(player, "empathic_mimicry_empaths_calm")) { player.removeEffect(MobEffects.POISON); player.removeEffect(MobEffects.WITHER); }
         }
     }
 
+    /**
+     * The empathy passive, checked once a second: whether a mimic feels anyone with a power within 8 blocks. While they
+     * do, {@link #empathy} adds {@link #EMPATHY_STAMINA} a second to their recovery, so it stops with recovery after a
+     * move (December 2026: it was a flat refill once a second that ignored the pause). Public for tests.
+     */
+    public static void empathize(ServerPlayer player) {
+        boolean near = isMimic(player) && !player.isSpectator()
+                && !player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8),
+                        other -> other != player && imprintOf(player, other) != null).isEmpty();
+        if (near) FEELING.add(player.getUUID()); else FEELING.remove(player.getUUID());
+    }
+
+    /** Stamina a second the empathy passive adds to this player's recovery: {@link #EMPATHY_STAMINA} near a power, else 0. */
+    public static double empathy(ServerPlayer player) {
+        return FEELING.contains(player.getUUID()) ? EMPATHY_STAMINA : 0;
+    }
+
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) sync(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // A memory saved before the December 2026 limits (or before an admin took Levels away) fits what can be kept now.
+        if (isMimic(player)) fit(player);
+        sync(player);
     }
 
     public static void forget(ServerPlayer player) {
         OVERCHARGED.remove(player.getUUID());
         ATTUNES.remove(player.getUUID());
+        FEELING.remove(player.getUUID());
         Borrowing state = BORROWING.remove(player.getUUID());
         if (state == null) return;
         for (EchoCast cast : state.pressed.values()) {
@@ -791,6 +954,6 @@ public final class MimicryService {
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
         for (Borrowing state : List.copyOf(BORROWING.values())) forget(state.player);
-        OVERCHARGED.clear(); INVOKING.clear(); ATTUNES.clear(); LAST_TOUCH.clear(); LAST_SWITCH.clear();
+        OVERCHARGED.clear(); INVOKING.clear(); ATTUNES.clear(); LAST_TOUCH.clear(); LAST_SWITCH.clear(); FEELING.clear();
     }
 }

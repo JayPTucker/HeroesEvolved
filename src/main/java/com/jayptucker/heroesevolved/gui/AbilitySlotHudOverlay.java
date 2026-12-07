@@ -129,6 +129,13 @@ public final class AbilitySlotHudOverlay {
             SuperGauge.hud(graphics, loadout.power(), gaugeX, y, TILE_HEIGHT);
             x = gaugeX + SuperGauge.WIDTH;
         }
+        // Empathic Mimicry: the memory wheel's key, showing the set being channeled, so an empath knows where to switch.
+        if (loadout.power().equals("empathic_mimicry") && !ModKeyMappings.MEMORY_WHEEL.isUnbound()) {
+            int tileX = x == START_X ? x : x + 6;
+            if (tileX + TILE > graphics.guiWidth() - START_X) { tileX = START_X; y += TILE_HEIGHT + GAP; }
+            memoryTile(graphics, colors, tileX, y);
+            x = tileX + TILE;
+        }
         if (x == START_X) return y;
         y += TILE_HEIGHT + GAP;
         for (Component modifier : modifiers) {
@@ -179,6 +186,36 @@ public final class AbilitySlotHudOverlay {
             g.fill(x + 18, y + 26, x + 23, y + 27, colors.accent());
             g.fill(x + 20, y + 24, x + 21, y + 29, colors.accent());
         }
+    }
+
+    /**
+     * The memory wheel's tile: its key on top, the emblem of the set being channeled under it with a rim in that power's
+     * colour, and a dot for each set carried. Empty (an outline) until the empath carries someone's power.
+     */
+    private static void memoryTile(GuiGraphics g, PowerUiColors.Palette colors, int x, int y) {
+        var font = Minecraft.getInstance().font;
+        var memory = com.jayptucker.heroesevolved.network.ClientMimicMemory.get();
+        var slots = memory.slots();
+        var channeled = memory.selected() >= 0 && memory.selected() < slots.size() ? slots.get(memory.selected()) : null;
+        int tint = channeled == null ? 0 : 0xFF000000 | com.jayptucker.heroesevolved.mimicry.MimicColors.color(channeled.power());
+        g.fill(x, y, x + TILE, y + TILE_HEIGHT, colors.surface());
+        g.renderOutline(x, y, TILE, TILE_HEIGHT, channeled == null ? PowerUiColors.MUTED_EDGE : tint);
+        g.fill(x + 1, y + 10, x + TILE - 1, y + 11, PowerUiColors.FRAME);
+        String key = ModKeyMappings.MEMORY_WHEEL.getTranslatedKeyMessage().getString();
+        float scale = Math.clamp((TILE - 4F) / Math.max(1, font.width(key)), .5F, 1F);
+        g.pose().pushPose();
+        g.pose().translate(x + TILE / 2F, y + 2, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawCenteredString(font, key, 0, 0, channeled == null ? PowerUiColors.MUTED_TEXT : PowerUiColors.TEXT);
+        g.pose().popPose();
+        if (channeled == null) {
+            g.renderOutline(x + 7, y + 15, 10, 10, PowerUiColors.MUTED_EDGE);
+            return;
+        }
+        g.renderItem(com.jayptucker.heroesevolved.gui.screen.PowerIcons.emblem(channeled.power()), x + 4, y + 12);
+        int dots = slots.size() * 3 - 1, dx = x + TILE / 2 - dots / 2, dy = y + TILE_HEIGHT - 3;
+        for (int i = 0; i < slots.size(); i++)
+            g.fill(dx + i * 3, dy, dx + i * 3 + 2, dy + 1, i == memory.selected() ? tint : PowerUiColors.MUTED_TEXT);
     }
 
     /** Use the power's live state so tapping a key or failing a cast never falsely marks it active. */
