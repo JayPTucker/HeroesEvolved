@@ -160,14 +160,14 @@ public final class VibeVisionGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.channel", timeoutTicks = 60)
-    public static void holdingBreachGoesBackToTheLastFrequencyAndShiftAims(GameTestHelper h) {
+    public static void holdingBreachGoesBackToTheLastPickUntilWhereYouLookIsPicked(GameTestHelper h) {
         ServerPlayer p = player(h, "vibe-last", 15, 5, 2);
         done(h, () -> {
             p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 8))));
             h.assertTrue(VibeFrequencies.mark(p, 0), "A frequency tunes");
             p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(0, 2, 0))).add(5, 0, 2));
             h.assertTrue(VibeFrequencies.last(p) == -1, "Nothing has been used yet");
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(p, 0);
             h.assertTrue(VibeBreaches.kind(p) == VibeBreaches.Kind.FREQUENCY && VibeFrequencies.last(p) == 0,
                     "A breach picked from the wheel is remembered");
             h.assertTrue(VibeBreaches.opening(p) < 1, "A wheel pick is channelled open too");
@@ -181,8 +181,8 @@ public final class VibeVisionGameTests {
             VibeBreaches.letGo(p);
             CooldownService.clearAll(p);
             PlayerEnergyService.restore(p, 999);
-            h.assertTrue(VibeBreaches.shiftHold(p) && VibeBreaches.kind(p) == VibeBreaches.Kind.AIMED,
-                    "With Shift held too, it opens where the viber looks instead");
+            h.assertTrue(VibeBreaches.pickAndHold(p, -1) && VibeBreaches.kind(p) == VibeBreaches.Kind.AIMED,
+                    "With \"where you look\" picked on the wheel, it opens where the viber looks instead");
         }, p);
     }
 

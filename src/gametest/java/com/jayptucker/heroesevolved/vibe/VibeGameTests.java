@@ -191,7 +191,7 @@ public final class VibeGameTests {
             EntityCarryEvents.onEntityInteract(pickup);
             p.setShiftKeyDown(false);
             h.assertTrue(pickup.isCanceled() && EntityCarryService.isBeingCarried(pig), "Sneak and right-click takes the pig in hand");
-            h.assertTrue(VibeBreaches.shiftHold(p),
+            h.assertTrue(VibeBreaches.aimHold(p),
                     "The carrier can open a linked breach while holding the pig");
         } catch (RuntimeException | AssertionError failure) {
             cleanup.run();
@@ -229,7 +229,7 @@ public final class VibeGameTests {
         try {
             h.setBlock(new BlockPos(5, 3, 4), Blocks.STONE);
             int energy = PlayerEnergyService.getEnergy(p);
-            h.assertTrue(!VibeBreaches.shiftHold(p)
+            h.assertTrue(!VibeBreaches.aimHold(p)
                     && PlayerEnergyService.getEnergy(p) == energy, "A mouth inside a wall must reject the cast without spending stamina");
             h.succeed();
         } finally { VibeService.forget(p); }
@@ -372,7 +372,7 @@ public final class VibeGameTests {
         var travel = h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(nether.isPositionEntityTicking(anchor), "The Nether fixture is ticking"))
                 .thenExecute(() -> {
-                    VibeFrequencies.choose(player, com.jayptucker.heroesevolved.network.FrequencyChoicePayload.BREACH, 0, "");
+                    VibeBreaches.pickAndHold(player, 0);
                     VibeBreaches.hurry(player);
                     h.assertTrue(VibeBreaches.kind(player) == VibeBreaches.Kind.FREQUENCY,
                             "With World Frequency, picking the Nether frequency opens a breach there");

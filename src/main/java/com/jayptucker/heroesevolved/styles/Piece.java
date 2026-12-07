@@ -139,6 +139,11 @@ public enum Piece {
     // centre; scale its radius; bound to the caster, whose palms feed it at first; seed how long it stays), and one
     // body's plunge out of it (bound to the body; origin where it comes out, target where it lands; scale its height)
     VIBE_RIFT_ZONE(20), VIBE_RIFT_SKY(70), VIBE_RIFT_FALL(13),
+    // A tapped Breach's marker, seen only by the viber: the far mouth's outline where the breach will come out (origin
+    // its centre, target one block along its facing; bound to the viber, so the aim's thread leaves their hand), for
+    // VibeGeometry.MARKER_TICKS, the time the server keeps it. VIBE_MARKER_END: the outline let go (bound to the viber;
+    // scale 2 when the breach it planned opens into it, 1 when it lapses or is replaced).
+    VIBE_MARKER(com.jayptucker.heroesevolved.vibe.VibeGeometry.MARKER_TICKS), VIBE_MARKER_END(12),
     // Space-Time's skill tree, drawn by TimeArt (clockwork made of light): Selective Stasis's cage (re-sent, bound to the
     // target) and the release when its stored blows land (scale is how many), a Spatial Anchor planted (target holds the
     // hands' time of day), Second Chance's arrival, Stasis Seal's sphere (re-sent; scale is its radius) and its throw, one

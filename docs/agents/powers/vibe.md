@@ -67,11 +67,45 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   player's persisted data (so they survive death), `slots(powerLevel, worlds)` deciding how many are usable (one, then
   one every four Power Levels, two more from World Frequency). An old single-value save (`heroesevolved_vibe_anchor`)
   is read into slot 1 on first use. Copy this for any power with saved places.
-- **A wheel pick that pays through the normal press.** The Breach key's `followUp` opens the frequency wheel for free.
-  The wheel's click (`FrequencyChoicePayload`) records a pick for this tick and calls
-  `AbilityUseService.activateAction` with Breach's built-in action key, so it works after a key rebind. `followUp` sees
-  the pick and steps aside, so cooldown, stamina and sounds apply, and `SimpleAction.Builder.travel` adds the distance
-  cost from the same pick. The server checks the player's current slot count on each wheel choice.
+- **A wheel pick only picks; the held key pays (December 2026).** The user asked for tap = marker, Shift + Breach =
+  the wheel, hold = open. Shift + Breach's `followUp` opens the wheel at once (marked handled, so its release does
+  nothing). A click sends `FrequencyChoicePayload.SELECT` (the old `BREACH`, same value 0): `VibeFrequencies.select`
+  remembers the slot (`last`), drops any marker and vision spot, and says "Picked: …"; nothing opens and nothing is paid.
+  The held key then fires the normal paid press with `VibeFrequencies.holdTarget`: marker, then vision, then the pick
+  (`DEATH` too), else where you look (-1). `PICKS` + `activatePick` still route that press through
+  `AbilityUseService.activateAction` with Breach's built-in action key, so it works after a rebind and cooldown,
+  stamina, sounds and `SimpleAction.Builder.travel`'s distance cost apply. `FrequencyListPayload` carries `selected`
+  (drawn as a bright band), `wayBack` and `deathNote` (why Where You Fell can't open, as a lang key). The server checks
+  the player's current slot count on each choice. Tests and previews: `VibeBreaches.pickAndHold(player, slot)` (pick,
+  press, fire; false if the pick is refused) and `aimHold` (press, hurry, fire at where you look).
+- **A marker a tap leaves.** `VibeBreaches.mark` works out the aimed exit now (`aimedExit` on `upright(player, 89.99F)`,
+  the same exit a hold would aim at) and keeps it in `MARKERS` with its `ServerPlayer` and an end tick
+  (`VibeGeometry.MARKER_TICKS`, 300, one constant the server and `VibeArt.marker`'s countdown arc both read). It is
+  sent only to the viber (`PacketDistributor.sendToPlayer`, a `VIBE_MARKER` piece bound to them: thread from the hand,
+  dashed outline, countdown, flicker in the last 40 ticks; culled at 320 blocks, not 224). A hold with a live marker
+  calls `openToMarker`: the usual near mouth, the marker's mouth as the far one (`Gate.marked`: never re-aimed by
+  `follow`), and on opening `unmark(owner, true)` sends `VIBE_MARKER_END` with scale 2 (fills white) instead of 1
+  (fades). A marker in another world than the viber's counts as gone.
+- **The way back: a destination that isn't a slot.** Where You Fell is `VibeFrequencies.DEATH` (-3; `MARKER` is -4,
+  `VISION` and -1 as before), a pick the wheel shows from `WayBack.LEVEL` (10) in Breach mode. `WayBack.frequency` makes
+  a `Frequency` from the player's own vanilla `getLastDeathLocation()` (dimension and block), so grave mods are never
+  touched and nothing new is saved. `WayBack.refusal` answers what can be known before loading (not unlocked, no death,
+  lost world, `travelWorld` false = sealed, world border, standing on it); `WayBack.loaded` waits for ±24 blocks
+  (`VibeFrequencies.loaded(level, frequency, slot)` asks it for `DEATH`), then `WayBack.exit` searches a disc of 16
+  across and 12 up/down for `standable` feet (solid harmless floor, two dry open blocks), nearest in 3D first, skipping
+  spots under 4 blocks from the viber, and returns the first upright mouth `exitFits` accepts at four turns; in the
+  open (no ceiling) it then tries the heightmap surface within 24, nearest across. A void death clamps the search
+  height into the world first. `WayBack.protectedAt` asks `WorldMutationPolicy.mayAffect` at the exit and the landing.
+  The gate is `Kind.WAY_BACK` (open `WayBack.LIFETIME`, 600 ticks); its channel art adds `VibeGeometry.WAY_BACK_FLAG` to
+  the scale so `VibeArt` draws the dashed outline and the violet rings. Cross-world without World Frequency: only
+  `VibeFrequencies.refusal` asks for World Frequency, and the way back skips it. Story worlds stay sealed: the
+  Collection sends a player home at once outside a fight and its rebuild discards every non-player entity, so a grave
+  there can't be reached anyway (a follow-up for the Collection, not for Vibe).
+- **Asking "may I change this ground?" without a break event.** `WorldMutationPolicy.mayAffect(player, level, pos)` is
+  the event-free half of `canEdit`: `mayBuild`, a loaded chunk, build height, the world border and `mayInteract`
+  (spawn protection). `canEdit` is now `mayAffect` plus the posted `BreakEvent`. Use `mayAffect` for any probe;
+  `VibeWayBackGameTests.groundYouMayNotBuildOnIsRefusedWithoutABreakEvent` counts break events to keep it so. A claim
+  mod that answers only block events can't be asked this way: it still stops the real edit, but not a breach.
 - **Seeing through a portal.** When the destination chunks are loaded, the server captures a `BreachSnapshot` round each mouth (blocks and
   packed light inside a 30-block sphere, plus that biome's sky and water colours and the biome's registry id, run-length packed; a test keeps
   a flat arena's under 64 KB) and sends it in `BreachViewPayload` to players within 112 blocks of the other mouth, and
@@ -128,7 +162,7 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   Run with `-Pbreaches` for the focused Fabulous preview of terrain, entities and tilted/floor openings.
 - **Tap or hold on a key with a free follow-up.** Breach's `followUp` only records the press (`VibeBreaches.PRESSES`,
   holding the `ServerPlayer`, since test players aren't in the player list) and returns true, so the press is free. The
-  `release` callback turns a quick let-go into the wheel; the server tick turns a press still down after `HOLD_TICKS`
+  `release` callback turns a quick let-go into a marker (`mark`); the server tick turns a press still down after `HOLD_TICKS`
   into the normal paid press (`VibeFrequencies.press`, the same path a wheel pick takes, so stamina, cooldown and the
   distance cost apply). A press while a breach is open closes it and marks itself handled, so its release does nothing.
 - **A channelled opening.** A breach begun from the key (`keyed`) takes `VibeGeometry.channelTicks(tier)` to open, its
@@ -137,7 +171,7 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   the viber so it leaves the visible palm, with the progress in its scale and the channel's length in its seed (built
   as a `SetPiecePayload` directly), so the client grows the tear smoothly and the newest copy supersedes the last. A
   mouth that moves needs its chunk tickets remembered (`Gate.tickets`), or close releases the wrong ones. Tests that
-  aren't about the channel call `VibeBreaches.hurry` / `shiftHold` to keep the old eight-tick opening.
+  aren't about the channel call `VibeBreaches.hurry` / `aimHold` to keep the old eight-tick opening.
 - **A vision is a spectator on a leash, with a double left behind.** `vibe/VibeVisions` saves the way home in the
   player's persisted data before anything changes, spawns a `StoryActorEntity` double (`Role.TRAVELER`, `doubleOf`),
   sets spectator mode and teleports; each tick it resets the camera (no riding a mob's eyes) and pulls the watcher back

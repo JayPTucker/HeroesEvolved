@@ -29,6 +29,7 @@ public final class VibeArt {
     private static final Set<Piece> GUARD_SHUT = Set.of(Piece.VIBE_GUARD_CLOSE);
     private static final Set<Piece> CHANNEL = Set.of(Piece.VIBE_BREACH_CHANNEL);
     private static final Set<Piece> STREAM = Set.of(Piece.VIBE_STREAM);
+    private static final Set<Piece> MARKER = Set.of(Piece.VIBE_MARKER, Piece.VIBE_MARKER_END);
 
     private VibeArt() {}
 
@@ -77,6 +78,8 @@ public final class VibeArt {
             case VIBE_RIFT_ZONE -> riftZone(c, a, t);
             case VIBE_RIFT_SKY -> riftSky(c, a, t);
             case VIBE_RIFT_FALL -> riftFall(c, a, t);
+            case VIBE_MARKER -> marker(c, a, t);
+            case VIBE_MARKER_END -> markerEnd(c, a, t);
             default -> { }
         }
     }
@@ -88,8 +91,10 @@ public final class VibeArt {
      */
     private static void channel(Canvas c, SetPieceClient.Active a, float t) {
         if (SetPieceClient.superseded(a, CHANNEL, a.start() + (long) t)) return;
+        // The Way Back's tear carries a flag in its scale: the same channel, in the violet of what already happened.
+        boolean back = a.scale() >= VibeGeometry.WAY_BACK_FLAG + .5F;
         float length = Math.max(4, a.seed());
-        float p = Mth.clamp(a.scale() - 1 + t / length, 0, 1);
+        float p = Mth.clamp(a.scale() - (back ? VibeGeometry.WAY_BACK_FLAG : 0) - 1 + t / length, 0, 1);
         float alpha = fade(t, 5, 0, 1.5F);
         if (alpha <= .005F) return;
         Vec3 normal = facing(a), center = a.origin();
@@ -98,7 +103,10 @@ public final class VibeArt {
         float near = smooth(1.4F, 3.4F, (float) center.distanceTo(c.camera()));
         float grow = .12F + .88F * (float) Math.pow(p, .8);
         double width = VibeGeometry.PORTAL_WIDTH * grow, height = VibeGeometry.PORTAL_HEIGHT * grow;
+        // The plan first: the full mouth's outline is there from the start, and the tear grows out to fill it.
+        if (back) outline(c, center, normal, 1, alpha * (1 - .7F * p) * (.35F + .65F * near), clock, 1, GHOST);
         iris(c, center, normal, width, height, (float) Math.pow(p, .6), alpha, clock * 1.6F, false, 0);
+        if (back) wayBack(c, a, center, normal, width, height, p, alpha * (.3F + .7F * near), clock);
         if (!c.glow()) return;
         blast(c, hand(c, a, false), center, alpha, clock, t * 2, a.seed());
         // The tear's rim crackles: short arcs jump round it, faster as it opens.
@@ -113,7 +121,7 @@ public final class VibeArt {
                 double out = 1.04 + (hash(a.seed() + k * 5 + i, frame + 11) - .3F) * .22;
                 points[i] = center.add(side.scale(Math.cos(angle) * width * out)).add(up.scale(Math.sin(angle) * height * out));
             }
-            stroke(c, points, .022F, alpha * (.5F + .5F * p), k % 2 == 0 ? ICE : WHITE);
+            stroke(c, points, .022F, alpha * (.5F + .5F * p), k % 2 == 0 ? (back ? GHOST : ICE) : WHITE);
         }
         // An inward swirl, the far side not yet showing through.
         for (int arm = 0; arm < (minimal() ? 1 : 2); arm++) {
@@ -124,10 +132,132 @@ public final class VibeArt {
                 spiral[i] = center.add(side.scale(Math.cos(angle) * width * r)).add(up.scale(Math.sin(angle) * height * r))
                         .add(normal.scale(-.06 * f));
             }
-            stroke(c, spiral, .02F, alpha * .55F * p * (.4F + .6F * near), arm == 0 ? ICE : GHOST);
+            stroke(c, spiral, .02F, alpha * .55F * p * (.4F + .6F * near), arm == 0 && !back ? ICE : GHOST);
         }
         c.glow(center, (float) (.25F + .6F * width), BLUE, alpha * (.35F + .3F * p) * (.25F + .75F * near));
         if (p < .25F) c.glow(center, .2F, WHITE, alpha * (1 - p * 4) * near);
+    }
+
+    /**
+     * What makes a tear The Way Back: echoes of the place the viber fell drift out of it toward them, violet rings that
+     * leave the far side and thin as they come (the past coming through), and a fine thread of light runs from the
+     * tear's heart back into it, the way they are being pulled.
+     */
+    private static void wayBack(Canvas c, SetPieceClient.Active a, Vec3 center, Vec3 normal, double width, double height,
+                                float p, float alpha, float clock) {
+        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
+        int rings = minimal() ? 1 : 3;
+        for (int i = 0; i < rings; i++) {
+            float f = ((clock * .045F + i / (float) rings) % 1F);
+            float k = alpha * p * Mth.sin(f * Mth.PI) * .8F;
+            if (k <= .01F) continue;
+            Vec3 at = center.add(normal.scale(-.35 + f * 1.25));
+            double rx = width * (.92 - .45 * f), ry = height * (.92 - .45 * f);
+            Vec3[] ring = new Vec3[25];
+            for (int j = 0; j < ring.length; j++) {
+                float angle = clock * .06F + i * 2.1F + Mth.TWO_PI * j / (ring.length - 1);
+                ring[j] = at.add(side.scale(Math.cos(angle) * rx)).add(up.scale(Math.sin(angle) * ry));
+            }
+            if (c.glow()) stroke(c, ring, .018F, k, GHOST);
+            else c.ribbon(ring, .06F, DEPTH, k * .4F, k * .4F);
+        }
+        if (c.glow() && p > .2F) {
+            Vec3 heart = center.add(normal.scale(-.05));
+            c.line(heart, heart.add(normal.scale(-.9 * p)), .012F, WHITE, alpha * .7F * p, 0);
+            c.glow(heart, .18F + .12F * p, GHOST, alpha * .45F * p);
+        }
+    }
+
+    /**
+     * A thin outline of a breach mouth ({@code size} of the full one), a blueprint: a dark seam under it so it reads at
+     * noon, a hairline over it in {@code tint}, broken into slowly turning dashes. {@code thick} widens it for a viewer
+     * far off, so a marker 200 blocks away is still a shape and not a speck.
+     */
+    private static void outline(Canvas c, Vec3 at, Vec3 normal, float size, float alpha, float clock, float thick, float[] tint) {
+        if (alpha <= .005F) return;
+        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
+        double x = VibeGeometry.PORTAL_WIDTH * size, y = VibeGeometry.PORTAL_HEIGHT * size;
+        int dashes = 14;
+        for (int d = 0; d < dashes; d++) {
+            float start = clock * .012F + Mth.TWO_PI * d / dashes, span = Mth.TWO_PI / dashes * .62F;
+            Vec3[] dash = new Vec3[6];
+            for (int i = 0; i < dash.length; i++) {
+                float angle = start + span * i / (dash.length - 1);
+                dash[i] = at.add(side.scale(Math.cos(angle) * x)).add(up.scale(Math.sin(angle) * y));
+            }
+            if (c.soft()) c.ribbon(dash, .07F * thick, DEPTH, alpha * .45F, alpha * .45F);
+            else if (c.glow()) c.ribbon(dash, .022F * thick, tint, alpha * .9F, alpha * .9F);
+        }
+    }
+
+    /**
+     * A tapped Breach's marker, seen only by the viber, for {@link VibeGeometry#MARKER_TICKS}: the aim leaves their palm
+     * as a thread and snaps into a dashed outline of the far mouth where the breach will come out, with four corner
+     * brackets that breathe and a bright arc round it that runs down as the marker's time does (the server forgets it
+     * on the same tick). Its last two seconds flicker. A hold opens the breach into it ({@code VIBE_MARKER_END}).
+     */
+    private static void marker(Canvas c, SetPieceClient.Active a, float t) {
+        if (SetPieceClient.superseded(a, MARKER, a.start() + (long) t)) return;
+        int life = VibeGeometry.MARKER_TICKS;
+        float alpha = fade(t, life, 2, 6);
+        if (t > life - 40) alpha *= .55F + .45F * (hash(a.seed(), (int) t / 2) > .3F ? 1 : 0);
+        if (alpha <= .005F) return;
+        Vec3 at = a.origin(), normal = facing(a);
+        float clock = clock(a, t);
+        float distance = (float) at.distanceTo(c.camera());
+        float thick = Math.max(1, distance / 14F);
+        float land = smooth(0, 6, t);
+        // The aim thrown from the hand: a thread that reaches the spot, then lets go.
+        if (c.glow() && t < 16) {
+            Vec3 hand = hand(c, a, false, true);
+            float k = alpha * (1 - smooth(8, 16, t));
+            filament(c, hand, hand.lerp(at, land), .06F, t, k, ICE);
+            if (t >= 5 && t < 12) c.glow(at, .5F * thick, WHITE, (1 - (t - 5) / 7) * alpha);
+        }
+        if (t >= 5) fragments(c, a, at, normal, t - 5, 12, 1.1F);
+        float unfold = smooth(4, 11, t);
+        if (unfold <= 0) return;
+        outline(c, at, normal, .2F + .8F * unfold, alpha * unfold, clock, thick, ICE);
+        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
+        double x = VibeGeometry.PORTAL_WIDTH * 1.18, y = VibeGeometry.PORTAL_HEIGHT * 1.12;
+        if (c.glow()) {
+            // The time left: an arc round the outline, full when tapped, gone when the marker is.
+            float left = 1 - t / life;
+            Vec3[] arc = new Vec3[Math.max(2, (int) (40 * left))];
+            for (int i = 0; i < arc.length; i++) {
+                float angle = Mth.HALF_PI + Mth.TWO_PI * left * i / (arc.length - 1);
+                arc[i] = at.add(side.scale(Math.cos(angle) * x)).add(up.scale(Math.sin(angle) * y));
+            }
+            c.ribbon(arc, .03F * thick, WHITE, alpha * .75F * unfold, alpha * .75F * unfold);
+            // Four corner brackets, a viewfinder round the spot, breathing.
+            float breathe = 1.22F + .05F * Mth.sin(clock * .15F);
+            for (int corner = 0; corner < 4; corner++) {
+                double sx = (corner & 1) == 0 ? -1 : 1, sy = (corner & 2) == 0 ? -1 : 1;
+                Vec3 tip = at.add(side.scale(sx * VibeGeometry.PORTAL_WIDTH * breathe)).add(up.scale(sy * VibeGeometry.PORTAL_HEIGHT * breathe));
+                c.line(tip, tip.add(side.scale(-sx * .28)), .026F * thick, BLUE, alpha * unfold, alpha * unfold * .2F);
+                c.line(tip, tip.add(up.scale(-sy * .28)), .026F * thick, BLUE, alpha * unfold, alpha * unfold * .2F);
+            }
+            c.glow(at, .22F * thick, BLUE, alpha * .35F * unfold);
+        }
+    }
+
+    /**
+     * The marker let go. Opened into (scale 2): every dash flares white and snaps inward onto the mouth now standing
+     * there, shedding chips, as a built part seats. Lapsed or replaced (scale 1): the outline drifts out and fades.
+     */
+    private static void markerEnd(Canvas c, SetPieceClient.Active a, float t) {
+        Vec3 at = a.origin(), normal = facing(a);
+        boolean used = a.scale() >= 1.5F;
+        float thick = Math.max(1, (float) at.distanceTo(c.camera()) / 14F);
+        float p = smooth(0, used ? 6 : 10, t), alpha = fade(t, 12, 0, used ? 6 : 10);
+        float clock = clock(a, t);
+        if (used) {
+            outline(c, at, normal, 1.12F - .12F * p, alpha, clock, thick * (1.4F - .4F * p), WHITE);
+            if (c.glow() && t < 4) c.glow(at, .9F * thick, WHITE, alpha * (1 - t / 4));
+            fragments(c, a, at, normal, t, 12, 1.3F);
+        } else {
+            outline(c, at, normal, 1 + .3F * p, alpha * .8F, clock, thick, ICE);
+        }
     }
 
     /**
@@ -806,14 +936,21 @@ public final class VibeArt {
         c.ribbon(points, widths, WHITE, opacity);
     }
 
-    private static Vec3 hand(Canvas c, SetPieceClient.Active a, boolean offHand) {
+    private static Vec3 hand(Canvas c, SetPieceClient.Active a, boolean offHand) { return hand(c, a, offHand, false); }
+
+    /**
+     * The palm the effect leaves: the visible hand in first person (camera space), the model's otherwise. A piece
+     * whose origin is more than three blocks from its owner starts there instead, unless {@code far} (a marker's thread
+     * runs from the hand however far the spot is).
+     */
+    private static Vec3 hand(Canvas c, SetPieceClient.Active a, boolean offHand, boolean far) {
         if (!(a.bound(c) instanceof LivingEntity owner)) return a.origin();
         var mc = Minecraft.getInstance();
         Vec3 aim = a.target().subtract(owner.getEyePosition(c.partial)).normalize();
         if (aim.lengthSqr() < .1) aim = owner.getViewVector(c.partial);
-        if (owner != mc.player || !mc.options.getCameraType().isFirstPerson()
-                || owner.position().distanceToSqr(a.origin()) > 9)
-            return owner.position().distanceToSqr(a.origin()) > 9 ? a.origin() : VibeGeometry.hand(owner, aim, c.partial, offHand);
+        boolean away = !far && owner.position().distanceToSqr(a.origin()) > 9;
+        if (owner != mc.player || !mc.options.getCameraType().isFirstPerson() || away)
+            return away ? a.origin() : VibeGeometry.hand(owner, aim, c.partial, offHand);
         Vec3 look = owner.getViewVector(c.partial);
         Vec3 side = VibeGeometry.side(look);
         HumanoidArm arm = offHand ? owner.getMainArm().getOpposite() : owner.getMainArm();

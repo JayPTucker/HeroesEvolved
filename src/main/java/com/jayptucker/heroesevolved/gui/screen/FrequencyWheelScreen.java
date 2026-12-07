@@ -21,19 +21,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Vibe's frequency wheel, opened by the Breach key (or Glimpse): every frequency the viber has tuned round the
- * cursor, the slots still empty after them, and one locked slot that says which Power Level opens it. Click a
- * frequency to breach there (or glimpse it), click an empty slot to tune where you stand, click the centre to breach
- * where you look. Shift-click re-tunes a slot to here, right-click forgets it and R renames it. Drawn in the breach's
- * deep blue and ice.
+ * Vibe's frequency wheel, opened by Shift + Breach (or Glimpse): every frequency the viber has tuned round the cursor,
+ * the slots still empty after them, one locked slot that says which Power Level opens it, and from Power Level 10 Where
+ * You Fell, in the violet of Vibe's echoes. On Breach's wheel a click picks where a held Breach goes (a frequency,
+ * where you fell, or the centre for where you look) and the pick is ringed; on Glimpse's it opens the window at once.
+ * Click an empty slot to tune where you stand; Shift-click re-tunes a slot to here, right-click forgets it and R
+ * renames it. Drawn in the breach's deep blue and ice.
  */
 public final class FrequencyWheelScreen extends Screen {
     private int inner = 40, outer = 112;
     private static final int SEGMENT = 0xB0071A38, HOVER = 0xE0183B80, EMPTY = 0x800A1020, LOCKED = 0x60060A14;
     private static final int ICE = 0xFF90E6FF, BLUE = 0xFF3096FF, TEXT = 0xFFEDFAFF, MUTED = 0xFF8AA6C8, WARN = 0xFFFFB27A;
+    /** Where You Fell's own colours: the cold violet of Vibe's echoes, the colour of what already happened. */
+    private static final int PAST = 0xB0241A4A, PAST_HOVER = 0xE03A2C78, PAST_LIP = 0x837CE8;
 
-    /** One place on the wheel: a frequency, an empty slot, or a slot the viber's level hasn't opened. */
-    private record Place(@Nullable FrequencyListPayload.Entry entry, int slot, boolean locked) {}
+    /**
+     * One place on the wheel: a frequency, an empty slot, a slot the viber's level hasn't opened, or Where You Fell
+     * (slot {@link FrequencyListPayload#DEATH}; its entry is null until they have died).
+     */
+    private record Place(@Nullable FrequencyListPayload.Entry entry, int slot, boolean locked) {
+        boolean death() { return slot == FrequencyListPayload.DEATH; }
+    }
 
     private final FrequencyListPayload list;
     private final List<Place> places = new ArrayList<>();
@@ -50,6 +58,8 @@ public final class FrequencyWheelScreen extends Screen {
             places.add(new Place(list.entries().stream().filter(e -> e.slot() == s).findFirst().orElse(null), slot, false));
         }
         if (list.slots() < list.most()) places.add(new Place(null, list.slots(), true));
+        if (list.wayBack() && !glimpse()) places.add(new Place(list.entries().stream()
+                .filter(e -> e.slot() == FrequencyListPayload.DEATH).findFirst().orElse(null), FrequencyListPayload.DEATH, false));
     }
 
     public static void open(FrequencyListPayload list) {
@@ -58,6 +68,12 @@ public final class FrequencyWheelScreen extends Screen {
     }
 
     public FrequencyWheelScreen pin(int place) { pinned = place; return this; }
+
+    /** Checks: what the server sent. */
+    public FrequencyListPayload list() { return list; }
+
+    /** Previews: how many places the wheel shows (Where You Fell, when shown, is the last). */
+    public int placeCount() { return places.size(); }
 
     private boolean glimpse() { return list.mode() == FrequencyListPayload.GLIMPSE; }
 
@@ -97,22 +113,30 @@ public final class FrequencyWheelScreen extends Screen {
 
         Matrix4f pose = graphics.pose().last().pose();
         VertexConsumer buffer = graphics.bufferSource().getBuffer(RenderType.gui());
+        float pulse = .5F + .5F * Mth.sin(clock * .2F);
         for (int i = 0; i < n; i++) {
             Place place = places.get(i);
             double from = -Math.PI / 2 - span / 2 + i * span + .025, to = from + span - .05;
             boolean filled = place.entry != null;
             int grow = i == hover && !place.locked ? 6 : 0;
-            int fill = place.locked ? LOCKED : !filled ? (i == hover ? 0x90122850 : EMPTY) : i == hover ? HOVER : SEGMENT;
+            int fill = place.death() ? (i == hover ? PAST_HOVER : PAST)
+                    : place.locked ? LOCKED : !filled ? (i == hover ? 0x90122850 : EMPTY) : i == hover ? HOVER : SEGMENT;
             sector(buffer, pose, cx, cy, inner, outer + grow, from, to, fill);
             if (filled) {
                 // An iris lip round each tuned slot, brighter under the cursor; unreachable ones stay dim.
                 int alpha = !place.entry.reachable() ? 70 : i == hover ? 235 : 140;
-                sector(buffer, pose, cx, cy, outer + grow - 3, outer + grow, from, to, alpha << 24 | (i == hover ? 0x90E6FF : 0x3096FF));
+                int lip = place.death() ? PAST_LIP : i == hover ? 0x90E6FF : 0x3096FF;
+                sector(buffer, pose, cx, cy, outer + grow - 3, outer + grow, from, to, alpha << 24 | lip);
+            }
+            if (selected(place)) {
+                // The pick a held Breach goes to: a bright inner band that breathes.
+                sector(buffer, pose, cx, cy, inner + 2, inner + 5, from + .04, to - .04, (int) (150 + 100 * pulse) << 24 | 0xEDFAFF);
             }
         }
         sector(buffer, pose, cx, cy, 0, inner - 6, 0, Math.PI * 2, hover == -2 ? HOVER : SEGMENT);
-        float pulse = .5F + .5F * Mth.sin(clock * .2F);
-        sector(buffer, pose, cx, cy, inner - 6, inner - 3, 0, Math.PI * 2, (int) (120 + 100 * pulse) << 24 | 0x3096FF);
+        boolean aiming = !glimpse() && list.selected() == -1;
+        sector(buffer, pose, cx, cy, inner - 6, inner - 3, 0, Math.PI * 2,
+                (int) (120 + 100 * pulse) << 24 | (aiming ? 0xEDFAFF : 0x3096FF));
         graphics.flush();
 
         for (int i = 0; i < n; i++) {
@@ -122,6 +146,18 @@ public final class FrequencyWheelScreen extends Screen {
             int x = cx + (int) Math.round(Math.cos(mid) * radius), y = cy + (int) Math.round(Math.sin(mid) * radius);
             if (place.locked) {
                 centred(graphics, list.nextLevel() > 0 ? "Lv " + list.nextLevel() : "Skill", x, y - 4, MUTED);
+                continue;
+            }
+            if (place.death()) {
+                int tone = place.entry != null && place.entry.reachable() ? TEXT : MUTED, room = Math.min(65, outer * 3 / 5);
+                // Two short lines when the name won't fit on one, never a clipped "Where …".
+                boolean one = font.width("Where you fell") <= room;
+                graphics.renderItem(new ItemStack(Items.RECOVERY_COMPASS), x - 8, one ? y - 14 : y - 19);
+                if (one) centred(graphics, "Where you fell", x, y + 4, tone);
+                else {
+                    centred(graphics, "Where", x, y - 1, tone);
+                    centred(graphics, "you fell", x, y + 9, tone);
+                }
                 continue;
             }
             if (place.entry == null) {
@@ -137,7 +173,18 @@ public final class FrequencyWheelScreen extends Screen {
         int top = cy - outer - 30;
         if (hover >= 0) {
             Place place = places.get(hover);
-            if (place.locked) {
+            if (place.death()) {
+                FrequencyListPayload.Entry e = place.entry;
+                centred(graphics, "Where you fell", cx, top - 6, TEXT);
+                if (e != null) {
+                    String where = e.x() + ", " + e.y() + ", " + e.z() + " · " + world(e.dimension());
+                    if (e.distance() >= 0) where += " · " + e.distance() + " blocks";
+                    centred(graphics, where, cx, top + 5, MUTED);
+                }
+                String action = !list.deathNote().isEmpty() ? Component.translatable(list.deathNote()).getString()
+                        : selected(place) ? "Hold Breach to open the way back" : "Click to pick, then hold Breach";
+                centred(graphics, action, cx, top + 16, list.deathNote().isEmpty() ? ICE : WARN);
+            } else if (place.locked) {
                 centred(graphics, list.nextLevel() > 0 ? "Another frequency opens at Power Level " + list.nextLevel()
                         : "World Frequency holds two more", cx, top + 4, MUTED);
             } else if (place.entry == null) {
@@ -151,14 +198,20 @@ public final class FrequencyWheelScreen extends Screen {
                 centred(graphics, where, cx, top + 5, MUTED);
                 String action = !e.reachable() ? (e.distance() < 0 && !list.worlds() ? "Needs World Frequency to reach another world"
                         : e.distance() >= 0 && e.distance() < 5 ? "You're standing on it" : "Out of reach from here")
-                        : glimpse() ? "Click to look through" : "Click to open a breach";
+                        : glimpse() ? "Click to look through"
+                        : selected(place) ? "Picked: hold Breach to open a breach here" : "Click to pick, then hold Breach";
                 centred(graphics, action, cx, top + 16, e.reachable() ? ICE : WARN);
             }
         } else if (hover == -2) {
-            centred(graphics, glimpse() ? "Close the wheel" : "Open a breach where you look, up to " + list.aimRange() + " blocks",
-                    cx, top + 4, TEXT);
+            if (glimpse()) {
+                centred(graphics, "Close the wheel", cx, top + 4, TEXT);
+            } else {
+                centred(graphics, "Where you look, up to " + list.aimRange() + " blocks", cx, top - 2, TEXT);
+                centred(graphics, list.selected() == -1 ? "Picked: hold Breach to open where you look"
+                        : "Click to pick, then hold Breach", cx, top + 9, ICE);
+            }
         }
-        int used = (int) places.stream().filter(p -> p.entry != null).count();
+        int used = (int) places.stream().filter(p -> p.entry != null && !p.death()).count();
         int footer = cy + outer + 13;
         if (naming != null) {
             centred(graphics, "Enter to save · Esc to cancel", cx, footer, TEXT);
@@ -166,13 +219,21 @@ public final class FrequencyWheelScreen extends Screen {
             centred(graphics, (glimpse() ? "Glimpse" : "Breach") + " · " + used + "/" + list.slots() + " frequencies", cx, footer, TEXT);
             String move = "Shift-click to move", edit = "R to rename · Right-click to forget";
             String controls = move + " · " + edit;
+            int below = footer + 12;
             if (font.width(controls) <= width - 16) {
-                centred(graphics, controls, cx, footer + 12, MUTED);
+                centred(graphics, controls, cx, below, MUTED);
             } else {
-                centred(graphics, move, cx, footer + 12, MUTED);
-                centred(graphics, edit, cx, footer + 23, MUTED);
+                centred(graphics, move, cx, below, MUTED);
+                centred(graphics, edit, cx, below += 11, MUTED);
             }
+            // Picking no longer opens anything: say how a pick is used.
+            if (!glimpse()) centred(graphics, "Hold Breach to open your pick · Tap Breach to mark where you look", cx, below + 11, ICE);
         }
+    }
+
+    /** Breach's wheel: this place is where a held Breach goes now. */
+    private boolean selected(Place place) {
+        return !glimpse() && !place.locked && list.selected() == place.slot && (place.entry != null || place.death());
     }
 
     private int namingPlace() {
@@ -267,7 +328,7 @@ public final class FrequencyWheelScreen extends Screen {
             double mx = minecraft.mouseHandler.xpos() * width / minecraft.getWindow().getScreenWidth();
             double my = minecraft.mouseHandler.ypos() * height / minecraft.getWindow().getScreenHeight();
             int index = pinned != -1 ? pinned : hovered(mx, my);
-            if (index >= 0 && places.get(index).entry != null) {
+            if (index >= 0 && places.get(index).entry != null && !places.get(index).death()) {
                 startNaming(places.get(index).slot);
                 return true;
             }
@@ -281,13 +342,20 @@ public final class FrequencyWheelScreen extends Screen {
         int index = hovered(mouseX, mouseY);
         if (index == -2) {
             if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true;
-            if (!glimpse()) send(FrequencyChoicePayload.BREACH, -1, "");
+            if (!glimpse()) send(FrequencyChoicePayload.SELECT, -1, "");
             onClose();
             return true;
         }
         if (index < 0) return super.mouseClicked(mouseX, mouseY, button);
         Place place = places.get(index);
         if (place.locked) return true;
+        if (place.death()) {
+            // Where You Fell can only be picked: it can't be tuned, moved, renamed or forgotten.
+            if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT || place.entry == null) return true;
+            send(FrequencyChoicePayload.SELECT, FrequencyListPayload.DEATH, "");
+            onClose();
+            return true;
+        }
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             if (place.entry != null) send(FrequencyChoicePayload.FORGET, place.slot, "");
             return true;
@@ -297,7 +365,7 @@ public final class FrequencyWheelScreen extends Screen {
             send(FrequencyChoicePayload.MARK, place.slot, "");
             return true;
         }
-        send(glimpse() ? FrequencyChoicePayload.GLIMPSE : FrequencyChoicePayload.BREACH, place.slot, "");
+        send(glimpse() ? FrequencyChoicePayload.GLIMPSE : FrequencyChoicePayload.SELECT, place.slot, "");
         onClose();
         return true;
     }

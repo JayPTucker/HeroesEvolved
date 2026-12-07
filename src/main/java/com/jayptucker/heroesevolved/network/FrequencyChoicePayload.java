@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * forget it or rename it.
  */
 public record FrequencyChoicePayload(int op, int slot, String name) implements CustomPacketPayload {
-    public static final int BREACH = 0, GLIMPSE = 1, MARK = 2, FORGET = 3, RENAME = 4;
+    public static final int SELECT = 0, GLIMPSE = 1, MARK = 2, FORGET = 3, RENAME = 4;
 
     public static final Type<FrequencyChoicePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "frequency_choice"));
     public static final StreamCodec<RegistryFriendlyByteBuf, FrequencyChoicePayload> STREAM_CODEC = StreamCodec.composite(

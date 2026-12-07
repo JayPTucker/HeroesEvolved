@@ -51,6 +51,8 @@ public final class MultiplayerCheckClient {
     private static int boxAt = -1;
     /** When the server's staged breach view first arrived (-1 until it has), and that view. */
     private static int breachAt = -1;
+    /** Whether the server's Breach wheel (with Where You Fell) has arrived and been checked. */
+    private static boolean wheelSeen;
     private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
 
     @SubscribeEvent
@@ -99,6 +101,7 @@ public final class MultiplayerCheckClient {
                     // Only a run that includes the breach step (all of it, or -PcheckOnly=breach) owes this client a breach view.
                     String only = System.getProperty("heroes.check.only", "");
                     if (breachAt < 0 && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
+                    if (!wheelSeen && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK wheel FAIL no Breach wheel reached this client");
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
@@ -127,6 +130,16 @@ public final class MultiplayerCheckClient {
         // The server's staged Vibe breach: once its view arrives, photograph it and check its grass came out green
         // (coloured by the server, which has no colour maps, it was black). It is told from the drill's own breach,
         // which opened a minute earlier onto bare ground, by the short grass the server planted at its far end.
+        if (!wheelSeen && mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.FrequencyWheelScreen wheel) {
+            wheelSeen = true;
+            var list = wheel.list();
+            boolean fell = list.wayBack() && list.entries().stream()
+                    .anyMatch(e -> e.slot() == com.jayptucker.heroesevolved.network.FrequencyListPayload.DEATH);
+            PreviewQuiet.check("MULTIPLAYER_CHECK wheel", fell && list.entries().size() >= 2,
+                    "the Breach wheel arrived over the network with " + list.entries().size() + " places, Where You Fell "
+                            + (fell ? "among them" : "missing") + ", pick " + list.selected() + ", note '" + list.deathNote() + "'");
+            mc.setScreen(null);
+        }
         if (age > 200 && breachAt < 0 && age % 5 == 0 && (staged = stagedView()) != null) breachAt = age;
         if (breachAt >= 0 && age == breachAt + 50) {
             // A menu the drill left open (Telepathy's suggestions) covered the first photograph.

@@ -21,6 +21,16 @@ public final class VibeGeometry {
     /** How long a mouth's view outlasts its breach, so the tear can be seen shutting. Shots don't cross in that time. */
     public static final int VIEW_LINGER_TICKS = 10;
     public static final Vec3 UP = new Vec3(0, 1, 0);
+    /**
+     * How long a tapped Breach's marker waits for a hold (15 seconds). The server drops the marker and the client stops
+     * drawing its outline on the same tick, because the {@code VIBE_MARKER} piece lasts exactly this long.
+     */
+    public static final int MARKER_TICKS = 300;
+    /**
+     * Added to a channelled tear's scale when it is The Way Back (a breach to where the viber last died), so the client
+     * draws it in the colour of the past. The channel's own scale runs 1 to 2, so the two never overlap.
+     */
+    public static final float WAY_BACK_FLAG = 4;
 
     private VibeGeometry() {}
 

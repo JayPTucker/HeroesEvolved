@@ -18,7 +18,8 @@ text, page by page. Turn pages with the arrows at the foot, the scroll wheel, Le
 past a chapter's last page opens the next chapter); Up/Down change chapter, Home and End go to its first and last page.
 
 The book explains things a player cannot easily infer from the world: assigning learned abilities, unbound
-keys, stamina, Mastery, fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
+keys, stamina, Mastery, Vibe's Breach key (tap to mark, Shift for the wheel, hold to open, and Where You Fell from
+Level 10, on Using powers), fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
 breaking out of ice (and why your voice chat sounds muffled while frozen),
 being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
 equipment, coats on your tools and conjured armour (Gear & machines), machine recipes and the powered

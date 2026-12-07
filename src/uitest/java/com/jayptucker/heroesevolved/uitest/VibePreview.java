@@ -17,6 +17,7 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
+import com.jayptucker.heroesevolved.vibe.VibeBreaches;
 import com.jayptucker.heroesevolved.vibe.VibeService;
 import com.jayptucker.heroesevolved.vibe.VibeFrequencies;
 import com.jayptucker.heroesevolved.network.FrequencyChoicePayload;
@@ -161,15 +162,19 @@ public final class VibePreview {
         System.out.println("VIBE_PREVIEW " + slot + " " + AbilityUseService.activateAssignedAction(player, slot, false));
     }
 
-    /** A tap of Breach: down and straight back up, which opens the frequency wheel. */
-    private static void tap(ServerPlayer player) {
-        cast(player, AbilitySlot.SECONDARY);
+    /** Shift + Breach: the frequency wheel opens at once (a plain tap would set a marker instead). */
+    private static void wheel(ServerPlayer player) {
+        System.out.println("VIBE_PREVIEW wheel " + AbilityUseService.activateAssignedAction(player, AbilitySlot.SECONDARY, true));
         AbilityUseService.releaseAssignedAction(player, AbilitySlot.SECONDARY);
     }
 
-    /** Shift + Breach, held (never let go): five ticks later a breach starts to channel open where the player looks. */
+    /**
+     * "Where you look" picked, then Breach held (never let go): five ticks later a breach starts to channel open where
+     * the player looks.
+     */
     private static void aim(ServerPlayer player) {
-        System.out.println("VIBE_PREVIEW aimed breach " + AbilityUseService.activateAssignedAction(player, AbilitySlot.SECONDARY, true));
+        VibeFrequencies.choose(player, FrequencyChoicePayload.SELECT, -1, "");
+        System.out.println("VIBE_PREVIEW aimed breach " + AbilityUseService.activateAssignedAction(player, AbilitySlot.SECONDARY, false));
     }
 
     private static void cast(ServerPlayer player, String action) {
@@ -212,18 +217,19 @@ public final class VibePreview {
                 p.serverLevel().addNewPlayer(walker);
                 reset(p, 208, 0, 0, 6000);
             });
-            case 159 -> {
+            // Shift + Breach opens the wheel; a click picks the garden; holding Breach then channels toward it.
+            case 153 -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON); mc.options.hideGui = false;
-                PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, false));
+                PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, true));
             }
-            // A tap: the wheel opens when the key comes back up (a hold would channel a breach instead).
-            case 160 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", false, false));
-            case 165 -> {
+            case 154 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", false, true));
+            case 158 -> {
                 if (mc.screen instanceof FrequencyWheelScreen wheel) {
                     wheel.mouseClicked(wheel.width / 2, wheel.height / 2 - Math.min(65, wheel.height / 4),
                             GLFW.GLFW_MOUSE_BUTTON_LEFT);
                 }
             }
+            case 159 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, false));
             case 184 -> capture = "43-breach-walking-player.png";
             case 188 -> capture = "44-breach-walking-player-next-step.png";
             case 185 -> {
@@ -256,12 +262,15 @@ public final class VibePreview {
                     reset(p, 248, 0, 78, 6000);
                 });
             }
-            case 221 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, true));
+            // "Where you look" picked on the wheel, then Breach held: it opens where the player looks, here the floor.
+            case 220 -> server(mc, p -> VibeFrequencies.choose(p, FrequencyChoicePayload.SELECT, -1, ""));
+            case 221 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, false));
             // Held: the floor breach starts five ticks later, then the camera steps back to look into it.
             case 228 -> server(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ() - 1.65, 0, 47));
             case 251 -> capture = "40-breach-underfoot.png";
             case 262 -> server(mc, p -> reset(p, 220, 0, -42, 6000));
-            case 270 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, true));
+            case 269 -> server(mc, p -> VibeFrequencies.choose(p, FrequencyChoicePayload.SELECT, -1, ""));
+            case 270 -> PacketDistributor.sendToServer(new ActionInputPayload(2, "", true, false));
             case 297 -> capture = "41-breach-upward.png";
             case 299 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             case 305 -> capture = "42-breach-upward-third-person.png";
@@ -277,7 +286,7 @@ public final class VibePreview {
                     System.out.println("VIBE_PREVIEW shot exit tuned " + VibeFrequencies.mark(p, 0));
                     reset(p, 208, 0, 0, 6000);
                     p.setOnGround(true);
-                    VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+                    VibeBreaches.pickAndHold(p, 0);
                 });
             }
             case 346 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(211.5, -57.6, -5.2), new Vec3(212, -58.9, 1.8));
@@ -557,7 +566,7 @@ public final class VibePreview {
                 guard.setItemSlot(EquipmentSlot.MAINHAND, Items.CROSSBOW.getDefaultInstance());
                 reset(p, 470, 0, 0, 6000);
             });
-            case 1215 -> server(mc, p -> tap(p));
+            case 1215 -> server(mc, p -> wheel(p));
             case 1219 -> { if (mc.screen instanceof FrequencyWheelScreen wheel) wheel.pin(0); }
             case 1222 -> capture = "31-frequency-wheel.png";
             case 1223 -> { if (mc.screen instanceof FrequencyWheelScreen wheel) wheel.keyPressed(GLFW.GLFW_KEY_R, 0, 0); }
@@ -569,6 +578,8 @@ public final class VibePreview {
                     wheel.mouseClicked(wheel.width / 2.0, firstSlotY, GLFW.GLFW_MOUSE_BUTTON_LEFT);
                 }
             }
+            // The click only picked it: Breach held opens the breach.
+            case 1228 -> server(mc, p -> cast(p, AbilitySlot.SECONDARY));
             case 1250 -> {
                 System.out.println("VIBE_PREVIEW views " + BreachViewClient.count() + " actors " + BreachViewClient.actorCount());
                 capture = "32-breach-view.png";

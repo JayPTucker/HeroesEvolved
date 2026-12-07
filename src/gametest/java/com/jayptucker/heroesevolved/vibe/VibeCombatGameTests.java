@@ -120,7 +120,7 @@ public final class VibeCombatGameTests {
         p.setXRot(-56);
         p.setNoGravity(true);
         Vec3 start = p.position(), eye = p.getEyePosition(), aim = p.getLookAngle();
-        guarded(cleanup, () -> h.assertTrue(VibeBreaches.shiftHold(p), "Shift + Breach opens along an upward aim"));
+        guarded(cleanup, () -> h.assertTrue(VibeBreaches.aimHold(p), "Breach held opens along an upward aim"));
         Vec3 near = VibeBreaches.mouthAt(p, 0), far = VibeBreaches.mouthAt(p, 1);
         guarded(cleanup, () -> {
             h.assertTrue(near.distanceToSqr(eye.add(aim.scale(2))) < 1e-5, "The near mouth is on the aim ray");
@@ -162,7 +162,7 @@ public final class VibeCombatGameTests {
         Vec3 start = p.position();
         Vec3[] ceiling = new Vec3[1];
         guarded(cleanup, () -> {
-            h.assertTrue(VibeBreaches.shiftHold(p),
+            h.assertTrue(VibeBreaches.aimHold(p),
                     "Shift + Breach looking down opens a breach");
             h.assertTrue(VibeBreaches.flat(p), "and its near mouth lies flat in the floor");
             ceiling[0] = VibeBreaches.mouthAt(p, 1);

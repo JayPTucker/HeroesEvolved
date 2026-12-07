@@ -39,16 +39,21 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A viber's frequencies: places they have tuned (breach waypoints), each a world, a spot and a facing. Breach opens a
- * link to any of them from the frequency wheel; Glimpse opens a window to one. A viber holds one at Power Level 1 and
- * one more every four levels (six at Level 20), and World Frequency adds two and reaches other dimensions.
- * Saved in the player's persisted data, so they survive death.
+ * A viber's frequencies: places they have tuned (breach waypoints), each a world, a spot and a facing. Shift + Breach
+ * opens the frequency wheel, where a click picks one as the place a held Breach goes; Glimpse's wheel opens a window to
+ * one at once. A viber holds one at Power Level 1 and one more every four levels (six at Level 20), and World Frequency
+ * adds two and reaches other dimensions. From Power Level {@link WayBack#LEVEL} the wheel also offers where they last
+ * died ({@link #DEATH}). Saved in the player's persisted data, so they survive death.
  */
 public final class VibeFrequencies {
     static final String KEY = "heroesevolved_vibe_frequencies", OLD_ANCHOR = "heroesevolved_vibe_anchor",
             LAST = "heroesevolved_vibe_last_frequency";
     /** A pick that means "where the last vision showed" ({@link VibeVisions#spot}), not a slot. */
     public static final int VISION = -2;
+    /** A pick that means "where I last died" ({@link WayBack}), not a slot. */
+    public static final int DEATH = -3;
+    /** A pick that means "the marker a tapped Breach left" ({@link VibeBreaches#marked}), not a slot. */
+    public static final int MARKER = -4;
     public static final int MOST = 8, LEVEL_STEP = 4, WORLD_BONUS = 2;
     /** Breach costs a little more stamina the farther it reaches: one per {@code BLOCKS_PER_STAMINA}, capped. */
     static final int BLOCKS_PER_STAMINA = 40, MOST_TRAVEL = 30, WORLD_TRAVEL = 15;
@@ -134,7 +139,9 @@ public final class VibeFrequencies {
         return out;
     }
 
+    /** The frequency in {@code slot}, or where the player last died for {@link #DEATH}; null if none. */
     public static @Nullable Frequency get(ServerPlayer player, int slot) {
+        if (slot == DEATH) return WayBack.frequency(player);
         return slot < 0 || slot >= MOST ? null : all(player)[slot];
     }
 
@@ -218,7 +225,11 @@ public final class VibeFrequencies {
 
     // --- The wheel ---
 
-    /** Opens the frequency wheel: Breach's plain press, or Glimpse. Only a native viber has frequencies to show. */
+    /**
+     * Opens the frequency wheel: Shift + Breach, or Glimpse. Only a native viber has frequencies to show. From
+     * {@link WayBack#LEVEL} Breach's wheel also lists where they last died (slot {@link #DEATH}), with why it can't be
+     * reached when it can't; below that level it isn't sent at all.
+     */
     public static boolean wheel(ServerPlayer player, int mode) {
         if (!VibeService.nativePower(player) || !VibeBreaches.canOpen(player)) return false;
         MODES.put(player.getUUID(), mode);
@@ -226,37 +237,82 @@ public final class VibeFrequencies {
         List<FrequencyListPayload.Entry> entries = new ArrayList<>();
         for (int i = 0; i < MOST; i++) {
             Frequency frequency = all[i];
-            if (frequency == null) continue;
-            ServerLevel world = world(player, frequency);
-            boolean here = world == player.serverLevel();
-            int distance = here ? (int) Math.sqrt(frequency.feet().distanceToSqr(player.position())) : -1;
-            entries.add(new FrequencyListPayload.Entry(i, frequency.name(), frequency.biome(), frequency.dimension().toString(),
-                    Mth.floor(frequency.feet().x), Mth.floor(frequency.feet().y), Mth.floor(frequency.feet().z), distance,
-                    refusal(player, frequency) == null));
+            if (frequency != null) entries.add(entry(player, i, frequency, refusal(player, frequency) == null));
+        }
+        String deathNote = "";
+        boolean wayBack = mode == FrequencyListPayload.BREACH && WayBack.unlocked(player);
+        if (wayBack) {
+            Frequency death = WayBack.frequency(player);
+            String refused = WayBack.refusal(player);
+            deathNote = refused == null ? "" : "vibe.heroesevolved." + refused;
+            if (death != null) entries.add(entry(player, DEATH, death, refused == null));
         }
         int level = PlayerProgressionService.getPowerLevel(player);
+        int selected = mode == FrequencyListPayload.BREACH ? last(player) : -1;
         PacketDistributor.sendToPlayer(player, new FrequencyListPayload(mode, entries, slots(player),
-                slots(PowerLevels.MAX, true), nextLevel(level), level, worlds(player), VibeBreaches.aimRange(player)));
+                slots(PowerLevels.MAX, true), nextLevel(level), level, worlds(player), VibeBreaches.aimRange(player),
+                selected, wayBack, deathNote));
         ArmPosePayload.show(player, ArmPose.VIBE_READ, 10);
         return true;
     }
 
-    /** A click on the wheel. Breaches and glimpses go through the normal press, so they pay and cool down as one. */
-    public static void choose(ServerPlayer player, int op, int slot, String name) {
-        if (com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return;
-        if (!VibeService.nativePower(player) || !VibeBreaches.canOpen(player)) return;
-        if (!(op == FrequencyChoicePayload.BREACH && slot == -1) && (slot < 0 || slot >= slots(player))) {
-            VibeBreaches.fail(player, "slot_locked");
-            return;
+    private static FrequencyListPayload.Entry entry(ServerPlayer player, int slot, Frequency frequency, boolean reachable) {
+        ServerLevel world = slot == DEATH ? WayBack.world(player, frequency) : world(player, frequency);
+        boolean here = world == player.serverLevel();
+        int distance = here ? (int) Math.sqrt(frequency.feet().distanceToSqr(player.position())) : -1;
+        return new FrequencyListPayload.Entry(slot, frequency.name(), frequency.biome(), frequency.dimension().toString(),
+                Mth.floor(frequency.feet().x), Mth.floor(frequency.feet().y), Mth.floor(frequency.feet().z), distance, reachable);
+    }
+
+    /**
+     * A click on the wheel. A Breach pick only chooses where a held Breach goes; glimpses go through the normal press,
+     * so they pay and cool down as one.
+     */
+    /** One click on the wheel. True if it did what it asked (a glimpse: if it began). */
+    public static boolean choose(ServerPlayer player, int op, int slot, String name) {
+        if (com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return false;
+        if (!VibeService.nativePower(player) || !VibeBreaches.canOpen(player)) return false;
+        boolean special = op == FrequencyChoicePayload.SELECT && (slot == -1 || slot == DEATH);
+        if (!special && (slot < 0 || slot >= slots(player))) return VibeBreaches.fail(player, "slot_locked");
+        int mode = MODES.getOrDefault(player.getUUID(), 0);
+        return switch (op) {
+            case FrequencyChoicePayload.SELECT -> select(player, slot);
+            case FrequencyChoicePayload.GLIMPSE -> { chooseDestination(player, slot, true); yield true; }
+            case FrequencyChoicePayload.MARK -> { boolean done = mark(player, slot); if (done) wheel(player, mode); yield done; }
+            case FrequencyChoicePayload.FORGET -> { boolean done = forget(player, slot); if (done) wheel(player, mode); yield done; }
+            case FrequencyChoicePayload.RENAME -> { boolean done = rename(player, slot, name); if (done) wheel(player, mode); yield done; }
+            default -> false;
+        };
+    }
+
+    /**
+     * Picks where a held Breach goes: a tuned slot, where you look (-1), or where you fell ({@link #DEATH}, from
+     * {@link WayBack#LEVEL}). Nothing opens yet. The pick replaces a marker or a vision's spot, since it is newer.
+     */
+    static boolean select(ServerPlayer player, int slot) {
+        if (slot == DEATH) {
+            if (!WayBack.unlocked(player)) return VibeBreaches.fail(player, "slot_locked");
+            String refused = WayBack.refusal(player);
+            if ("way_back.none".equals(refused)) return VibeBreaches.fail(player, refused);
+        } else if (slot != -1 && get(player, slot) == null) {
+            return VibeBreaches.fail(player, "no_frequency");
         }
-        switch (op) {
-            case FrequencyChoicePayload.BREACH, FrequencyChoicePayload.GLIMPSE ->
-                    chooseDestination(player, slot, op == FrequencyChoicePayload.GLIMPSE);
-            case FrequencyChoicePayload.MARK -> { if (mark(player, slot)) wheel(player, MODES.getOrDefault(player.getUUID(), 0)); }
-            case FrequencyChoicePayload.FORGET -> { if (forget(player, slot)) wheel(player, MODES.getOrDefault(player.getUUID(), 0)); }
-            case FrequencyChoicePayload.RENAME -> { if (rename(player, slot, name)) wheel(player, MODES.getOrDefault(player.getUUID(), 0)); }
-            default -> { }
-        }
+        remember(player, slot);
+        VibeBreaches.unmark(player, false);
+        VibeVisions.forgetSpot(player);
+        Component where = slot == -1 ? Component.translatable("vibe.heroesevolved.pick.aim")
+                : slot == DEATH ? Component.translatable("vibe.heroesevolved.pick.death")
+                : label(get(player, slot), slot);
+        player.displayClientMessage(Component.translatable("vibe.heroesevolved.picked", where), true);
+        StyleOps.sound(player.serverLevel(), player.getEyePosition(), SoundEvents.AMETHYST_BLOCK_CHIME, .35F, 1.4F);
+        return true;
+    }
+
+    /** What the wheel calls a tuned slot: its name, else its biome and number, else "Frequency" and number. */
+    private static Component label(Frequency frequency, int slot) {
+        if (!frequency.name().isEmpty()) return Component.literal(frequency.name());
+        if (!frequency.biome().isEmpty()) return Component.translatable(frequency.biome()).append(" " + (slot + 1));
+        return Component.literal("Frequency " + (slot + 1));
     }
 
     private static void chooseDestination(ServerPlayer player, int slot, boolean glimpse) {
@@ -284,32 +340,46 @@ public final class VibeFrequencies {
         return level.hasChunksAt(base.offset(-5, -2, -5), base.offset(5, 4, 5));
     }
 
-    /** The Breach key held down: the same paid press a wheel pick makes, for {@code slot} (or -1, or {@link #VISION}). */
+    /** As {@link #loaded(ServerLevel, Frequency)}, with the wider search round where the viber fell for {@link #DEATH}. */
+    static boolean loaded(ServerLevel level, Frequency frequency, int slot) {
+        return slot == DEATH ? WayBack.loaded(level, frequency) : loaded(level, frequency);
+    }
+
+    /**
+     * The Breach key held down: the same paid press a glimpse pick makes, for {@code slot} (or -1, {@link #VISION},
+     * {@link #DEATH} or {@link #MARKER}).
+     */
     static void press(ServerPlayer player, int slot) {
         cancelPending(player);
         activatePick(player, slot, false);
     }
 
-    /** Remembers the frequency a breach last went to (-1: where the viber looked). Saved, so it survives death. */
+    /**
+     * Remembers where a held Breach goes: a slot, -1 (where the viber looks) or {@link #DEATH}. Picked on the wheel, and
+     * kept when a breach opens. Saved, so it survives death.
+     */
     static void remember(ServerPlayer player, int slot) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         persisted.putInt(LAST, slot);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
     }
 
-    /** The frequency a breach last went to, or -1 (where the viber looked) if none. */
+    /** The frequency picked for a held Breach (or the one a breach last went to), or -1 (where the viber looks) if none. */
     public static int last(ServerPlayer player) {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         return persisted.contains(LAST) ? persisted.getInt(LAST) : -1;
     }
 
     /**
-     * Where a held Breach key goes: what a vision has just shown, else the frequency the breach last used if it can
-     * still be reached from here, else where the viber looks.
+     * Where a held Breach key goes: the marker a tap left ({@link VibeBreaches#marked}), else what a vision has just
+     * shown, else the frequency picked on the wheel if it can still be reached from here, else where the viber looks.
+     * Where You Fell, once picked, is always tried, so a hold says why it can't open rather than opening somewhere else.
      */
     static int holdTarget(ServerPlayer player) {
+        if (VibeBreaches.marked(player)) return MARKER;
         if (VibeVisions.spot(player) != null) return VISION;
         int last = last(player);
+        if (last == DEATH) return WayBack.unlocked(player) ? DEATH : -1;
         if (last < 0 || last >= slots(player)) return -1;
         return refusal(player, get(player, last)) == null ? last : -1;
     }
@@ -334,13 +404,16 @@ public final class VibeFrequencies {
             } else if (pending.slot() >= slots(player) || !pending.frequency().equals(get(player, pending.slot()))
                     || now >= pending.expires()) {
                 cancelPending(player);
-                VibeBreaches.fail(player, "no_exit");
-            } else if (loaded(pending.target(), pending.frequency())) {
+                VibeBreaches.fail(player, pending.slot() == DEATH ? "way_back.no_ground" : "no_exit");
+            } else if (loaded(pending.target(), pending.frequency(), pending.slot())) {
                 cancelPending(player);
                 activatePick(player, pending.slot(), pending.glimpse());
             }
         }
     }
+
+    /** Package-visible for tests: a breach is waiting for its destination to load. */
+    static boolean pending(ServerPlayer player) { return PENDING.containsKey(player.getUUID()); }
 
     static boolean cancelPending(ServerPlayer player) {
         Pending pending = PENDING.remove(player.getUUID());

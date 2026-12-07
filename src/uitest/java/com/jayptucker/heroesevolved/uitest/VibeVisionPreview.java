@@ -47,7 +47,9 @@ import java.util.function.Consumer;
 
 /**
  * Photographs Vibe's held Breach (the blast from the palm and the tear opening slowly, from the side, in first person
- * and turning with the look), a vision from inside it, and a hologram as the endangered ally sees it.
+ * and turning with the look), a vision from inside it, a hologram as the endangered ally sees it, the marker a tap
+ * leaves and a hold opening to it, and the way back (Where You Fell on the wheel, the breach opening from the side,
+ * someone stepping through and coming out beside the lava they died in). {@code -Pwayback} shoots only the last two.
  * Flag {@code heroes.preview.vibevision}; shots in {@code build/vibe-vision-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -167,6 +169,14 @@ public final class VibeVisionPreview {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (age >= 100) mc.getToasts().clear();
         ++age;
+        if (age == 112 && Boolean.getBoolean("heroes.preview.wayback")) age = 579;
+        // The viber walks into the near mouth (a fake player's connection ignores teleports, so it could not cross).
+        if (age >= 701 && age <= 744) server(mc, p -> { if (p.getZ() < 10) p.connection.teleport(p.getX(), p.getY(), p.getZ() + .17, 0, 0); });
+        // The bunker's wake-up tint and chat are not part of these shots.
+        if (age >= 580) {
+            com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
+            mc.gui.getChat().clearMessages(false);
+        }
         // Keep the bunker's wake-up tint off the shots (the vision draws its own, separately).
         if (age % 10 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
         switch (age) {
@@ -376,15 +386,105 @@ public final class VibeVisionPreview {
                     level.setBlockAndUpdate(new net.minecraft.core.BlockPos(414, -59, 8), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
                 });
             }
-            case 526 -> server(mc, p -> com.jayptucker.heroesevolved.vibe.VibeFrequencies.choose(p,
-                    com.jayptucker.heroesevolved.network.FrequencyChoicePayload.BREACH, 0, ""));
+            case 526 -> server(mc, p -> com.jayptucker.heroesevolved.vibe.VibeBreaches.pickAndHold(p, 0));
             case 556 -> capture = "79-beds-behind-a-breach.png";
             case 558 -> server(mc, p -> p.teleportTo(p.serverLevel(), 413.4, -60, -.5, -12, 4));
             case 562 -> capture = "80-beds-behind-a-breach-angle.png";
             case 564 -> server(mc, p -> p.teleportTo(p.serverLevel(), 412.5, -60, .9, 0, -8));
             case 568 -> capture = "81-breach-rim-close-in-rain.png";
             case 569 -> capture = "82-breach-rim-close-in-rain-next-frame.png";
-            case 576 -> PreviewQuiet.quit();
+            // ---------------------------------------------------------- a tap marks where you look; a hold opens to it
+            case 580 -> {
+                TempestCamera.fix(null, null);
+                mc.options.hideGui = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> {
+                    p.serverLevel().setWeatherParameters(6000, 0, false, false);
+                    reset(p, 330, 0, 6000);
+                    zombies(p, 3.5, 11, -3, 12.5);
+                    p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0, 15);
+                });
+            }
+            case 584 -> {
+                TempestCamera.fix(new Vec3(338.5, -57.4, 4.5), new Vec3(330.5, -59.2, 4.8));
+                server(mc, p -> {
+                    System.out.println("VIBE_VISION_PREVIEW tap " + AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false));
+                    AbilityUseService.releaseAssignedAction(p, AbilitySlot.SECONDARY);
+                });
+            }
+            case 587 -> capture = "83-marker-snap.png";
+            case 602 -> capture = "84-marker-waiting.png";
+            // Turned away, Breach held: the breach still comes out at the marker.
+            case 606 -> server(mc, p -> {
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), 90, 0);
+                hold(p);
+            });
+            case 620 -> capture = "85-breach-to-marker-tearing.png";
+            case 636 -> capture = "86-breach-to-marker-arrives.png";
+            case 648 -> capture = "86a-breach-to-marker-open.png";
+            // ---------------------------------------------------------- the way back
+            case 652 -> {
+                TempestCamera.fix(null, null);
+                server(mc, p -> {
+                    reset(p, 360, 0, 6000);
+                    var level = p.serverLevel();
+                    // Where they died: a pool of lava in the grass, forty blocks off.
+                    for (int x = 365; x <= 367; x++)
+                        for (int z = 39; z <= 41; z++)
+                            level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, -61, z), net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState());
+                    p.setLastDeathLocation(java.util.Optional.of(net.minecraft.core.GlobalPos.of(level.dimension(),
+                            new net.minecraft.core.BlockPos(366, -60, 40))));
+                    var far = EntityType.HUSK.create(level);
+                    far.setNoAi(true);
+                    far.setPersistenceRequired();
+                    far.moveTo(370.5, -60, 44.5, 135, 0);
+                    level.addFreshEntity(far);
+                    zombies(p, 3.5, 9, -3.5, 10);
+                });
+            }
+            case 655 -> {
+                mc.options.hideGui = false;
+                server(mc, p -> {
+                    System.out.println("VIBE_VISION_PREVIEW wheel " + AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, true));
+                    AbilityUseService.releaseAssignedAction(p, AbilitySlot.SECONDARY);
+                });
+            }
+            case 660 -> {
+                if (mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.FrequencyWheelScreen wheel) wheel.pin(wheel.placeCount() - 1);
+                else System.out.println("VIBE_VISION_PREVIEW no wheel open");
+            }
+            case 663 -> capture = "87-wheel-where-you-fell.png";
+            case 665 -> {
+                mc.setScreen(null);
+                mc.options.hideGui = true;
+                server(mc, p -> System.out.println("VIBE_VISION_PREVIEW picked " + com.jayptucker.heroesevolved.vibe.VibeFrequencies.choose(p,
+                        com.jayptucker.heroesevolved.network.FrequencyChoicePayload.SELECT, com.jayptucker.heroesevolved.vibe.VibeFrequencies.DEATH, "")));
+            }
+            case 668 -> {
+                TempestCamera.fix(new Vec3(367.6, -57.6, 3.4), new Vec3(360.5, -59.1, 2.6));
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 682 -> capture = "88-way-back-tearing.png";
+            // Three-quarters from in front, where the mouth's face and its violet rings show.
+            case 684 -> TempestCamera.fix(new Vec3(365.4, -57.6, 8.2), new Vec3(360.5, -59, 2.6));
+            case 688 -> capture = "88a-way-back-tearing-front.png";
+            case 694 -> TempestCamera.fix(new Vec3(367.6, -57.6, 3.4), new Vec3(360.5, -59.1, 2.6));
+            case 698 -> capture = "89-way-back-open.png";
+            // The viber steps aside; someone walks straight in.
+            case 700 -> server(mc, p -> p.connection.teleport(360.5, p.getY(), -1.6, 0, 0));
+            case 702 -> TempestCamera.fix(new Vec3(365.8, -57.5, 7.6), new Vec3(360.2, -59, 1.8));
+            case 718 -> capture = "90-stepping-through.png";
+            case 722 -> capture = "91-stepping-through-next.png";
+            case 726 -> server(mc, p -> System.out.println("VIBE_VISION_PREVIEW viber at " + p.blockPosition()));
+            case 728 -> TempestCamera.fix(new Vec3(373.5, -57.2, 36.5), new Vec3(366, -59.4, 39.5));
+            case 732 -> capture = "92-way-back-far-side.png";
+            case 738 -> capture = "92a-way-back-far-side-later.png";
+            case 742 -> {
+                TempestCamera.fix(new Vec3(359.5, -54.5, 30), new Vec3(365.5, -60, 40));
+                server(mc, p -> System.out.println("VIBE_VISION_PREVIEW viber later at " + p.blockPosition()));
+            }
+            case 746 -> capture = "93-way-back-from-above.png";
+            case 750 -> PreviewQuiet.quit();
             default -> { }
         }
     }

@@ -231,7 +231,7 @@ public final class VibeKitGameTests {
         p.setXRot(13);
         var cleanup = track(p);
         Pillager[] behind = new Pillager[1];
-        step(cleanup, () -> h.assertTrue(VibeBreaches.shiftHold(p), "A linked breach opens"));
+        step(cleanup, () -> h.assertTrue(VibeBreaches.aimHold(p), "A linked breach opens"));
         h.runAfterDelay(12, () -> p.setPos(start.add(0, 0, 2.35)));
         h.runAfterDelay(14, () -> step(cleanup, () -> {
             h.assertTrue(p.position().distanceToSqr(start) > 25, "The viber crosses to the exit");
@@ -263,7 +263,7 @@ public final class VibeKitGameTests {
         Pillager between = target(h, start.add(0, 0, 4));
         Pillager beyond = target(h, start.add(0, 0, 8.5));
         var cleanup = track(p, between, beyond);
-        step(cleanup, () -> h.assertTrue(VibeBreaches.shiftHold(p), "A linked breach opens"));
+        step(cleanup, () -> h.assertTrue(VibeBreaches.aimHold(p), "A linked breach opens"));
         h.runAfterDelay(11, () -> step(cleanup, () -> {
             p.setXRot(0);
             h.assertTrue(VibeBreaches.seam(p, p.getEyePosition(), p.getEyePosition().add(0, 0, 10)) != null,
@@ -285,7 +285,7 @@ public final class VibeKitGameTests {
         Vec3 start = p.position();
         p.setXRot(13);
         var cleanup = track(p);
-        step(cleanup, () -> h.assertTrue(VibeBreaches.shiftHold(p), "A linked breach opens"));
+        step(cleanup, () -> h.assertTrue(VibeBreaches.aimHold(p), "A linked breach opens"));
         h.runAfterDelay(11, () -> p.igniteForSeconds(4));
         h.runAfterDelay(12, () -> p.setPos(start.add(0, 0, 2.35)));
         h.runAfterDelay(14, () -> step(cleanup, () -> {

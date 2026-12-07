@@ -290,9 +290,17 @@ public final class MultiplayerCheckServer {
             int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, nearX, nearZ);
             p.teleportTo(level, nearX + .5, ground, nearZ + .5, 0, 0);
         });
+        at(t + 45, "breach wheel", () -> {
+            // The wheel crosses the network as well (FrequencyListPayload: the pick, Where You Fell and why it can't
+            // open). A death on record 30 blocks past the far side, so the wheel lists it; the client checks and closes it.
+            p.setLastDeathLocation(java.util.Optional.of(net.minecraft.core.GlobalPos.of(level.dimension(),
+                    new net.minecraft.core.BlockPos(farX + 30, p.getBlockY(), farZ))));
+            if (!com.jayptucker.heroesevolved.vibe.VibeFrequencies.wheel(p, com.jayptucker.heroesevolved.network.FrequencyListPayload.BREACH))
+                fail("the Breach wheel didn't open");
+        });
         at(t + 50, "breach pick", () -> {
             face(p);
-            com.jayptucker.heroesevolved.vibe.VibeFrequencies.choose(p, com.jayptucker.heroesevolved.network.FrequencyChoicePayload.BREACH, 0, "");
+            com.jayptucker.heroesevolved.vibe.VibeBreaches.pickAndHold(p, 0);
         });
         at(t + 110, "breach open?", () -> {
             if (!com.jayptucker.heroesevolved.vibe.VibeBreaches.isOpen(p)) fail("the breach to the tuned spot never opened");

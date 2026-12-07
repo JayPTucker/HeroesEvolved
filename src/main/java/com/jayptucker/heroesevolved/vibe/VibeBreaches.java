@@ -52,11 +52,13 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Breaches: two linked mouths anyone friendly can walk through, either way. A breach opens to where the viber looks
- * (Shift + Breach, or the wheel's centre) or to one of their frequencies ({@link VibeFrequencies}), however far, and
- * Glimpse opens one that can be looked through but not crossed. Each mouth shows the terrain round the other one:
- * when a breach opens, the server captures a {@link BreachSnapshot} round each mouth and sends it to players near the
- * other, and the client draws it through the opening.
+ * Breaches: two linked mouths anyone friendly can walk through, either way. The Breach key works in three ways: a tap
+ * marks where the viber looks (the far mouth's outline waits there for {@link VibeGeometry#MARKER_TICKS}); Shift + the
+ * key opens the frequency wheel to pick or tune a destination ({@link VibeFrequencies}); and a hold channels a breach
+ * open beside the viber, to the marker, else what a vision showed, else the pick, else where they look. One pick is
+ * where they last died ({@link WayBack}). Glimpse opens one that can be looked through but not crossed. Each mouth
+ * shows the terrain round the other one: when a breach opens, the server captures a {@link BreachSnapshot} round each
+ * mouth and sends it to players near the other, and the client draws it through the opening.
  */
 public final class VibeBreaches {
     private static final int LOAD_TIMEOUT = 160, LIFETIME = 180, FAR_LIFETIME = 300, GLIMPSE_LIFETIME = 200;
@@ -111,8 +113,11 @@ public final class VibeBreaches {
     /** Ticks after a drop before the same traveler can be taken by a flat mouth again (no falling straight back). */
     private static final int DROP_GAP = 30;
 
-    /** An aimed breach (where you look), a breach to a frequency, or a glimpse (a window you can't cross). */
-    enum Kind { AIMED, FREQUENCY, GLIMPSE }
+    /**
+     * An aimed breach (where you look, or a marker), a breach to a frequency, a glimpse (a window you can't cross), or
+     * The Way Back (where the viber last died: a frequency that stays open longer, drawn in the colour of the past).
+     */
+    enum Kind { AIMED, FREQUENCY, GLIMPSE, WAY_BACK }
 
     private record Approach(ServerLevel world, Vec3 center) {}
 
@@ -160,6 +165,8 @@ public final class VibeBreaches {
         double paid;
         /** Where the viber looked when it began: a keyed aimed breach re-aims its exit only if that changed. */
         Vec3 look = Vec3.ZERO;
+        /** Its far mouth is a marker's: it never re-aims, and opening uses the marker up. */
+        boolean marked;
         View[] views;
         final List<Ticket> tickets = new ArrayList<>();
         final Map<UUID, Approach> previous = new HashMap<>();
@@ -172,7 +179,8 @@ public final class VibeBreaches {
             this.exit = exit;
             this.kind = kind;
             started = entry.level().getGameTime();
-            lifetime = (kind == Kind.GLIMPSE ? GLIMPSE_LIFETIME : kind == Kind.FREQUENCY ? FAR_LIFETIME : LIFETIME)
+            lifetime = (kind == Kind.GLIMPSE ? GLIMPSE_LIFETIME : kind == Kind.FREQUENCY ? FAR_LIFETIME
+                    : kind == Kind.WAY_BACK ? WayBack.LIFETIME : LIFETIME)
                     * (com.jayptucker.heroesevolved.amplify.Amplification.surged(owner) ? 2 : 1);
             id = ++serial & 0x3FFFFFFF;
             views = views();
@@ -201,7 +209,7 @@ public final class VibeBreaches {
         }
     }
 
-    /** A press of the Breach key, until it is let go: a tap opens the wheel, a hold channels a breach. */
+    /** A press of the Breach key, until it is let go: a tap marks where the viber looks, a hold channels a breach. */
     private static final class Press {
         /** Kept, not looked up: game-test players aren't in the player list. */
         final ServerPlayer player;
@@ -234,8 +242,9 @@ public final class VibeBreaches {
     }
 
     /**
-     * The Breach key's paid press, which always comes from a pick: a slot on the frequency wheel, -1 for where you
-     * look, or {@link VibeFrequencies#VISION} for what a vision just showed. A hold picks for itself
+     * The Breach key's paid press, which always comes from a pick: -1 for where you look, a slot picked on the
+     * frequency wheel, {@link VibeFrequencies#VISION} for what a vision just showed, {@link VibeFrequencies#DEATH} for
+     * where the viber last died, or {@link VibeFrequencies#MARKER} for a tap's marker. A hold picks for itself
      * ({@link #fire}). The breach it opens is channelled from the palm and opens slowly.
      */
     public static boolean breach(AbilityUseContext context) {
@@ -247,8 +256,9 @@ public final class VibeBreaches {
             boolean opened;
             if (pick == null || pick == -1) opened = open(player);
             else if (pick == VibeFrequencies.VISION) opened = openToVision(player);
+            else if (pick == VibeFrequencies.MARKER) opened = openToMarker(player);
             else opened = openTo(player, pick, Kind.FREQUENCY);
-            if (opened && pick != null && pick != VibeFrequencies.VISION) VibeFrequencies.remember(player, pick);
+            if (opened && pick != null && (pick >= 0 || pick == VibeFrequencies.DEATH)) VibeFrequencies.remember(player, pick);
             return opened;
         } finally {
             keyed = was;
@@ -257,9 +267,10 @@ public final class VibeBreaches {
 
     /**
      * The Breach key going down, always free. A press while a breach is open (or a destination is loading) closes it.
-     * Otherwise the press is remembered: let go quickly and the wheel opens ({@link #breachRelease}); keep holding for
-     * {@link #HOLD_TICKS} and a breach starts to channel toward the last frequency used ({@link #fire}). False lets a
-     * wheel pick go on to {@link #breach}.
+     * Shift + the key opens the frequency wheel at once (a borrowed Vibe has none, so for it Shift changes nothing).
+     * Otherwise the press is remembered: let go quickly and it marks where the viber looks ({@link #breachRelease});
+     * keep holding for {@link #HOLD_TICKS} and a breach starts to channel ({@link #fire}). False lets a glimpse's pick
+     * go on to {@link #breach}.
      */
     public static boolean breachFollowUp(AbilityUseContext context) {
         ServerPlayer player = context.player();
@@ -270,18 +281,19 @@ public final class VibeBreaches {
             return true;
         }
         if (!canOpen(player)) return false;
-        PRESSES.put(player.getUUID(), new Press(player, now, context.modifierHeld(), false));
+        boolean wheel = context.modifierHeld()
+                && VibeFrequencies.wheel(player, com.jayptucker.heroesevolved.network.FrequencyListPayload.BREACH);
+        PRESSES.put(player.getUUID(), new Press(player, now, context.modifierHeld(), wheel));
         return true;
     }
 
-    /** The Breach key let go: a tap opens the wheel, and a held breach that hasn't opened yet collapses. */
+    /** The Breach key let go: a tap marks where the viber looks, and a held breach that hasn't opened yet collapses. */
     public static void breachRelease(AbilityUseContext context) {
         ServerPlayer player = context.player();
         Press press = PRESSES.remove(player.getUUID());
         if (press == null || press.handled) return;
         if (!press.fired) {
-            // A borrowed Vibe has no wheel: a tap opens where you look, as a hold does.
-            if (!VibeFrequencies.wheel(player, com.jayptucker.heroesevolved.network.FrequencyListPayload.BREACH)) fire(player, press);
+            mark(player);
             return;
         }
         if (VibeFrequencies.cancelPending(player)) {
@@ -301,13 +313,18 @@ public final class VibeBreaches {
     }
 
     /**
-     * A hold long enough to be one: open toward what a vision just showed, else the last frequency the breach used, else
-     * where you look. Shift (or a borrowed Vibe, with no frequencies) always opens where you look. The breach goes
-     * through the key's normal paid press, so stamina, cooldown and distance cost apply.
+     * A hold long enough to be one: open toward the marker a tap left, else what a vision just showed, else the
+     * frequency picked on the wheel, else where you look ({@link VibeFrequencies#holdTarget}). A borrowed Vibe has no
+     * frequencies: its hold opens to its marker or where it looks. The breach goes through the key's normal paid press,
+     * so stamina, cooldown and distance cost apply.
      */
     private static void fire(ServerPlayer player, Press press) {
+        fire(player, press, !VibeService.nativePower(player) ? marked(player) ? VibeFrequencies.MARKER : -1
+                : VibeFrequencies.holdTarget(player));
+    }
+
+    private static void fire(ServerPlayer player, Press press, int target) {
         press.fired = true;
-        int target = press.shift || !VibeService.nativePower(player) ? -1 : VibeFrequencies.holdTarget(player);
         double before = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(player);
         VibeFrequencies.press(player, target);
         Gate gate = GATES.get(player.getUUID());
@@ -325,14 +342,33 @@ public final class VibeBreaches {
         if (gate != null && gate.opened < 0) gate.channel = Math.min(gate.channel, VibeGeometry.BREACH_OPEN_TICKS);
     }
 
-    /** Tests: the Breach key, pressed with Shift and held long enough, opening where the viber looks. True if it opened. */
-    static boolean shiftHold(ServerPlayer player) {
+    /**
+     * Tests: the Breach key pressed and held long enough to open where the viber looks (no marker, vision or pick in
+     * the way), with the channel hurried. True if it opened.
+     */
+    public static boolean aimHold(ServerPlayer player) {
         if (com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(player,
-                com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, true)
+                com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false)
                 != com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS) return false;
         hurry(player);
-        holdNow(player);
+        Press press = PRESSES.get(player.getUUID());
+        if (press != null && !press.handled && !press.fired) fire(player, press, -1);
         return isOpen(player);
+    }
+
+    /**
+     * Tests and previews: a wheel pick of {@code slot} (a frequency, -1, or {@link VibeFrequencies#DEATH}), then the
+     * Breach key pressed and held long enough to channel toward it. True if a breach began (or its destination is
+     * loading).
+     */
+    public static boolean pickAndHold(ServerPlayer player, int slot) {
+        if (!VibeFrequencies.choose(player, com.jayptucker.heroesevolved.network.FrequencyChoicePayload.SELECT, slot, ""))
+            return false;
+        if (com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(player,
+                com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false)
+                != com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS) return false;
+        holdNow(player);
+        return isOpen(player) || VibeFrequencies.pending(player);
     }
 
     /** Tests: the press waiting on the Breach key has been held long enough. */
@@ -381,10 +417,11 @@ public final class VibeBreaches {
         return openTo(player, pick, Kind.GLIMPSE);
     }
 
-    /** The extra stamina a press will cost: the distance to a frequency picked on the wheel. */
+    /** The extra stamina a press will cost: the distance to a frequency picked on the wheel, or to where you fell. */
     public static int travelCost(AbilityUseContext context) {
         Integer pick = VibeFrequencies.picked(context.player(), false);
-        if (pick == null || pick == -1 || com.jayptucker.heroesevolved.amplify.Amplification.surged(context.player())) return 0;
+        if (pick == null || pick == -1 || pick == VibeFrequencies.MARKER
+                || com.jayptucker.heroesevolved.amplify.Amplification.surged(context.player())) return 0;
         var frequency = pick == VibeFrequencies.VISION ? VibeVisions.spot(context.player()) : VibeFrequencies.get(context.player(), pick);
         return frequency == null ? 0 : VibeFrequencies.travel(context.player(), frequency);
     }
@@ -429,7 +466,7 @@ public final class VibeBreaches {
      * Can the exit stay open: an upright mouth needs room and a footing on its far side, and a ceiling mouth needs
      * open air down to safe ground.
      */
-    private static boolean exitFits(ServerPlayer player, Mouth mouth) {
+    static boolean exitFits(ServerPlayer player, Mouth mouth) {
         if (!mouth.flat()) return clearMouth(player, mouth) && safeArrival(player, mouth, mouth.arrival(player, 1));
         ServerLevel level = mouth.level();
         Vec3 ground = mouth.feet().subtract(0, DROP, 0);
@@ -441,21 +478,108 @@ public final class VibeBreaches {
     private static boolean openTo(ServerPlayer player, int slot, Kind kind) {
         if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
         if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        boolean back = slot == VibeFrequencies.DEATH;
+        if (back && kind == Kind.GLIMPSE) return fail(player, "pick_frequency");
         var frequency = VibeFrequencies.get(player, slot);
-        String refused = VibeFrequencies.refusal(player, frequency);
+        String refused = back ? WayBack.refusal(player) : VibeFrequencies.refusal(player, frequency);
         if (refused != null) return fail(player, refused);
         Mouth entry = upright(player, FREQUENCY_TILT);
         if (!entryFits(player, entry)) return fail(player, "blocked");
-        ServerLevel target = VibeFrequencies.world(player, frequency);
+        ServerLevel target = back ? WayBack.world(player, frequency) : VibeFrequencies.world(player, frequency);
         if (target == null) return fail(player, "restricted");
-        if (!VibeFrequencies.loaded(target, frequency)) {
+        if (!VibeFrequencies.loaded(target, frequency, slot)) {
             // The normal ability path has checked cooldown and stamina. Spend them when a clear exit is ready.
             VibeFrequencies.prepare(player, target, frequency, slot, kind == Kind.GLIMPSE);
             return false;
         }
+        if (back) {
+            // Where the viber fell is often why they fell: the exit goes to the nearest ground they could stand on.
+            Mouth exit = WayBack.exit(player, target, frequency);
+            if (exit == null) return fail(player, "way_back.no_ground");
+            if (WayBack.protectedAt(player, exit)) return fail(player, "way_back.protected");
+            return begin(player, new Gate(player, entry, exit, Kind.WAY_BACK));
+        }
         Mouth exit = frequencyExit(player, target, frequency);
         if (exit == null) return fail(player, "no_exit");
         return begin(player, new Gate(player, entry, exit, kind));
+    }
+
+    // --- The marker a tap leaves ---
+
+    /** Where a tapped Breach will come out, kept for {@link VibeGeometry#MARKER_TICKS}. Holds its {@code ServerPlayer}. */
+    private record Marker(ServerPlayer player, Mouth exit, long until) {}
+
+    private static final Map<UUID, Marker> MARKERS = new HashMap<>();
+
+    /**
+     * A tap of the Breach key: works out where a breach along the look would come out, now, and keeps it as the far
+     * mouth of the next hold. The viber alone sees its outline there ({@code VIBE_MARKER}). Free; a new tap replaces it.
+     */
+    static boolean mark(ServerPlayer player) {
+        if (!canOpen(player)) return false;
+        if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        Mouth exit = aimedExit(player, upright(player, 89.99F));
+        if (exit == null) return fail(player, "no_exit");
+        unmark(player, false);
+        long until = player.serverLevel().getGameTime() + VibeGeometry.MARKER_TICKS;
+        MARKERS.put(player.getUUID(), new Marker(player, exit, until));
+        PacketDistributor.sendToPlayer(player, new SetPiecePayload(Piece.VIBE_MARKER.ordinal(), exit.center(),
+                exit.center().add(exit.direction()), 1, player.getId(), player.getRandom().nextInt(), 0));
+        ArmPosePayload.show(player, ArmPose.VIBE_READ, 10);
+        player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS, .7F, 1.6F);
+        player.displayClientMessage(Component.translatable("vibe.heroesevolved.marked",
+                (int) Math.round(exit.center().distanceTo(player.getEyePosition()))), true);
+        return true;
+    }
+
+    /** Whether the viber has a live marker in the world they stand in. */
+    static boolean marked(ServerPlayer player) {
+        Marker marker = MARKERS.get(player.getUUID());
+        if (marker == null) return false;
+        if (marker.until() > player.serverLevel().getGameTime() && marker.exit().level() == player.serverLevel()) return true;
+        MARKERS.remove(player.getUUID());
+        return false;
+    }
+
+    /** Package-visible for tests: where the live marker's far mouth stands, or null. */
+    static Vec3 markerAt(ServerPlayer player) {
+        return marked(player) ? MARKERS.get(player.getUUID()).exit().feet() : null;
+    }
+
+    /**
+     * Drops the viber's marker, telling their client to let the outline go: {@code used} when a breach opens into it
+     * (the outline fills), otherwise it simply fades.
+     */
+    static void unmark(ServerPlayer player, boolean used) {
+        Marker marker = MARKERS.remove(player.getUUID());
+        if (marker == null) return;
+        PacketDistributor.sendToPlayer(player, new SetPiecePayload(Piece.VIBE_MARKER_END.ordinal(), marker.exit().center(),
+                marker.exit().center().add(marker.exit().direction()), used ? 2 : 1, player.getId(), 0, 0));
+    }
+
+    /**
+     * A hold with a marker live: the near mouth beside the viber as always, the far one at the marker. Looking steeply
+     * down drops through the floor and out of a mouth over the marker's ground instead.
+     */
+    private static boolean openToMarker(ServerPlayer player) {
+        if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
+        if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        if (!marked(player)) return open(player);
+        Mouth exit = MARKERS.get(player.getUUID()).exit();
+        Mouth entry = entry(player);
+        if (!entryFits(player, entry)) return fail(player, "blocked");
+        if (entry.flat()) {
+            Vec3 ground = ground(player, exit.feet().add(0, .75, 0));
+            exit = ground == null ? null : Mouth.flat(player.serverLevel(), ground.add(0, DROP, 0), player.getYRot());
+            if (exit == null || ground.distanceToSqr(entry.feet()) < 25 || !exitFits(player, exit)) return fail(player, "no_exit");
+        } else if (exit.center().distanceToSqr(entry.center()) < 9) {
+            return fail(player, "at_marker");
+        } else if (!exitFits(player, exit)) {
+            return fail(player, "no_exit");
+        }
+        Gate gate = new Gate(player, entry, exit, Kind.AIMED);
+        gate.marked = true;
+        return begin(player, gate);
     }
 
     /** A breach to the place a vision just showed ({@link VibeVisions#spot}): beside the ally, or into the village. */
@@ -607,8 +731,9 @@ public final class VibeBreaches {
     private static void channel(Gate gate, long now) {
         float progress = Mth.clamp((now - gate.started) / (float) gate.channel, 0, 1);
         Mouth mouth = gate.entry;
+        float scale = 1 + progress + (gate.kind == Kind.WAY_BACK ? VibeGeometry.WAY_BACK_FLAG : 0);
         var payload = new SetPiecePayload(Piece.VIBE_BREACH_CHANNEL.ordinal(), mouth.center(),
-                mouth.center().add(mouth.direction()), 1 + progress, gate.owner.getId(), gate.channel, 0);
+                mouth.center().add(mouth.direction()), scale, gate.owner.getId(), gate.channel, 0);
         for (ServerPlayer viewer : mouth.level().players())
             if (viewer.position().distanceToSqr(mouth.center()) <= 128 * 128
                     && !com.jayptucker.heroesevolved.time.TimeVeil.masks(viewer, mouth.center()))
@@ -834,7 +959,8 @@ public final class VibeBreaches {
                     close(gate.owner);
                     continue;
                 }
-                if (gate.keyed && gate.kind == Kind.AIMED && !gate.flat() && gate.owner.getLookAngle().dot(gate.look) < .999) {
+                if (gate.keyed && gate.kind == Kind.AIMED && !gate.marked && !gate.flat()
+                        && gate.owner.getLookAngle().dot(gate.look) < .999) {
                     // The tear turned as it opened: the far mouth goes where the viber looks now.
                     Mouth exit = aimedExit(gate.owner, gate.entry);
                     if (exit != null) {
@@ -850,6 +976,7 @@ public final class VibeBreaches {
                     continue;
                 }
                 gate.opened = now;
+                if (gate.marked) unmark(gate.owner, true);
                 gate.entry.level().resetEmptyTime();
                 gate.exit.level().resetEmptyTime();
                 // Each mouth shows the terrain round the other one. A channelled mouth is already open: it only flares.
@@ -975,6 +1102,23 @@ public final class VibeBreaches {
     static Kind kind(ServerPlayer owner) {
         Gate gate = GATES.get(owner.getUUID());
         return gate == null ? null : gate.kind;
+    }
+
+    /** Tests: the far mouth of this viber's breach, or null. */
+    static Mouth exitOf(ServerPlayer owner) {
+        Gate gate = GATES.get(owner.getUUID());
+        return gate == null ? null : gate.exit;
+    }
+
+    /** Tests: whether this viber's breach came out at a marker, and how long it stays open (ticks). */
+    static boolean toMarker(ServerPlayer owner) {
+        Gate gate = GATES.get(owner.getUUID());
+        return gate != null && gate.marked;
+    }
+
+    static int lifetime(ServerPlayer owner) {
+        Gate gate = GATES.get(owner.getUUID());
+        return gate == null ? -1 : gate.lifetime;
     }
 
     /**
@@ -1265,11 +1409,13 @@ public final class VibeBreaches {
     static void dropPress(ServerPlayer player) {
         PRESSES.remove(player.getUUID());
         HURRIED.remove(player.getUUID());
+        MARKERS.remove(player.getUUID());
     }
 
     static void clear() {
         PRESSES.clear();
         HURRIED.clear();
+        MARKERS.clear();
         for (Gate gate : List.copyOf(GATES.values())) close(gate.owner);
         BreachVoiceRoutes.clear();
         CROSSING.clear();

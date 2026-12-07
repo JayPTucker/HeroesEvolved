@@ -11,12 +11,18 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.List;
 
 /**
- * A viber's frequencies (breach waypoints), sent when the Breach key (or Glimpse) opens the frequency wheel.
+ * A viber's frequencies (breach waypoints), sent when Shift + Breach (or Glimpse) opens the frequency wheel.
  * {@code slots} is how many they can hold at their Power Level, {@code most} the most any viber can, {@code nextLevel}
  * the Power Level that adds the next one (0 at the top), and {@code worlds} whether they can reach other dimensions.
+ * {@code selected} is where a held Breach goes now (a slot, -1 for where you look, -3 for where you fell). With
+ * {@code wayBack} the wheel offers Where You Fell: an entry with slot -3 if they have died, and {@code deathNote} the
+ * language key of why it can't be reached now (empty if it can).
  */
 public record FrequencyListPayload(int mode, List<Entry> entries, int slots, int most, int nextLevel, int level,
-                                   boolean worlds, int aimRange) implements CustomPacketPayload {
+                                   boolean worlds, int aimRange, int selected, boolean wayBack, String deathNote)
+        implements CustomPacketPayload {
+    /** The slot of Where You Fell's entry ({@code VibeFrequencies.DEATH}). */
+    public static final int DEATH = -3;
     public static final int BREACH = 0, GLIMPSE = 1;
 
     /** One saved frequency. {@code distance} is in blocks, or -1 in another dimension. */
@@ -39,7 +45,7 @@ public record FrequencyListPayload(int mode, List<Entry> entries, int slots, int
     }
 
     public static final Type<FrequencyListPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "frequency_list"));
-    private static final StreamCodec<RegistryFriendlyByteBuf, List<Entry>> ENTRIES = Entry.STREAM_CODEC.apply(ByteBufCodecs.list(16));
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Entry>> ENTRIES = Entry.STREAM_CODEC.apply(ByteBufCodecs.list(17));
     public static final StreamCodec<RegistryFriendlyByteBuf, FrequencyListPayload> STREAM_CODEC = StreamCodec.of(
             (buf, p) -> {
                 buf.writeVarInt(p.mode);
@@ -50,9 +56,13 @@ public record FrequencyListPayload(int mode, List<Entry> entries, int slots, int
                 buf.writeVarInt(p.level);
                 buf.writeBoolean(p.worlds);
                 buf.writeVarInt(p.aimRange);
+                buf.writeVarInt(p.selected);
+                buf.writeBoolean(p.wayBack);
+                buf.writeUtf(p.deathNote, 128);
             },
             buf -> new FrequencyListPayload(buf.readVarInt(), ENTRIES.decode(buf), buf.readVarInt(), buf.readVarInt(),
-                        buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt()));
+                        buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
+                        buf.readBoolean(), buf.readUtf(128)));
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 

@@ -9,7 +9,7 @@ Cisco Ramon's power from *The Flash* uses dimensional vibrations for concussive 
 | Slot | Ability | In play |
 | --- | --- | --- |
 | 1 | **Vibe Blast** | **Hold** it, as Cisco does: a steady, crackling blue blast pours from your palm to the first enemy or wall in its way. Every 6 ticks it hits that enemy (1.2 + 0.35 per tier, more if they've been read) and shoves them back. It drains 9 stamina a second until you let go or run out (it costs 4 to start). |
-| 2 | **Breach** | **Hold** Breach, as Cisco does: a crackling vibe blast leaves your palm and a tear swirls slowly open at the end of it, angled to where you look and turning with you while it opens. It goes to the last frequency you used (or where you aim, if you haven't used one; hold Shift too to aim instead). **Tap** Breach to open the frequency wheel and pick a saved location or the centre for where you look. Both mouths show the world on the other side. Allies and mobs can walk through either mouth. Press again to close the link for free. |
+| 2 | **Breach** | **Hold** Breach, as Cisco does: a crackling vibe blast leaves your palm and a tear swirls slowly open at the end of it, angled to where you look and turning with you while it opens. **Tap** Breach to set a marker where you look (it lasts 15 seconds); a hold then opens to the marker. With no marker it goes to what you picked on the wheel (or where you look, if you haven't picked anything). **Shift + Breach** opens the frequency wheel: click a saved location, the centre for where you look, or (from Power Level 10) **Where You Fell** to pick it, then hold Breach. Both mouths show the world on the other side. Allies and mobs can walk through either mouth. Press again to close the link for free. |
 | 3 | **Read the Vibe** | Reach toward a nearby person, mob or scene. Combat leaves 25-second echoes, replayed as ghosts of the real creatures (in the armour they wear and holding their weapons): the attacker, see-through and cold violet, lunges at its victim, who flinches back flashing red, with a thread of light between them. Revealed aggressors get a blue ripple and take more damage from your blast and Rift Fall. With your hand on something of another player's (their bed, chest or furnace, or their tamed animal), you get a vision of them instead (see Visions). |
 | 4 | **Breach Guard** | Open a moving iris in front of you. Arrows, TaCZ rounds and other incoming projectiles that cross the opening collapse into light. Press again to fire the stored impact for free, or hold Shift and press to close it. |
 | 5 | **Rift Fall** | Throw both hands up and a blast from each palm tears a great breach open in the sky (up to 15 blocks up) over a zone you aim at, five blocks round. A ring on the ground fills for a second: time to get out. Then a tear opens under every enemy still in it (up to 12), they drop through, and one after another they plummet out of the sky breach and slam down: 6 + 2 per tier (30% more if read), slowed, and a speedster knocked out of phase until the interference clears. Bosses and anything too big for a breach (or frozen, or held in stopped time) take the slam where they stand. |
@@ -21,13 +21,28 @@ your arm locks out toward where you look: a blue blast crackles from your palm a
 opens from a spark into a full iris, its rim spitting little arcs. It takes 30 ticks (1.5 seconds) at tier 1, three
 fewer each tier, 18 at tier 5. While it opens it follows your look, yaw and pitch; a breach to a frequency tilts at
 most 30° so you can always walk into it. You can let go once it has opened. Let go before that and it pinches shut,
-and you get the stamina back and no cooldown starts. Picking a frequency on the wheel channels the breach too, but
-you don't have to keep holding.
+and you get the stamina back and no cooldown starts.
 
-A held Breach goes to the last frequency a breach of yours went to, so a hold takes you home again. Shift + hold
-always opens where you look. If the last frequency is out of reach from here (you are standing on it, or it is in a
-world you can't reach), the hold opens where you look. For half a minute after a vision, a hold opens beside what the
-vision showed instead (see below).
+Where a hold goes, first to last:
+
+| What is set | Where the hold opens |
+| --- | --- |
+| A marker (a tap in the last 15 seconds) | At the marker |
+| A vision in the last 30 seconds | Beside what the vision showed (see below) |
+| A pick on the wheel | That frequency, where you look (the centre), or where you fell |
+| Nothing | Where you look |
+
+A pick stays picked, so a hold takes you home again until you pick something else. If the picked frequency is out of
+reach from here (you are standing on it, or it is in a world you can't reach), the hold opens where you look.
+
+## The marker
+
+**Tap** Breach (press and let go within a quarter of a second) and a thin violet outline of a doorway snaps into place
+where you look, on the ground or along your aim, the way a breach there would stand. Only you see it. A thread of light
+runs to it from your hand, an arc round it counts down its 15 seconds, and it flickers in the last two. Then **hold**
+Breach and the breach tears open in front of you as usual, with its far mouth at the marker, whichever way you are now
+facing: the outline fills in white as the mouth arrives. A tap costs nothing; another tap moves the marker. Picking
+something on the wheel clears it. Marking where there is no room for a breach is refused, as aiming there would be.
 
 ## Frequencies
 
@@ -36,8 +51,9 @@ unlocks at Power Level 3, click an empty slot to save where you stand on solid, 
 and gain another at Levels 4, 8, 12, 16 and 20. The dimmed slot on the wheel shows the next unlock. **World Frequency**
 adds two slots and lets a breach reach frequencies in other dimensions.
 
-On the wheel, click a frequency to open a breach there, Shift-click to move it to where you stand, right-click to
-forget it and press R over a slot to rename it. Moving a frequency keeps its custom name. Each slot shows its world,
+**Shift + Breach** opens the wheel at once. Click a frequency to pick it (the wheel shows your pick with a bright
+band, and closes), then hold Breach to open a breach there. Click the centre to pick where you look. Shift-click a
+frequency to move it to where you stand, right-click to forget it and press R over a slot to rename it. Moving a frequency keeps its custom name. Each slot shows its world,
 its name (the biome it was tuned in until you name it)
 and how far away it is. A breach to a frequency stays open for 15 seconds (an aimed one for 9) and costs Breach's
 stamina plus 1 for every 40 blocks, up to 30 more, or 15 more to another world. A frequency is kept through death. The
@@ -46,6 +62,26 @@ single location Attune Frequency used to save becomes your first frequency.
 A saved frequency opens an upright doorway. If the original spot is blocked, Breach looks up to three blocks
 around it for a clear landing and keeps the saved position. A destination in unloaded chunks is prepared before
 the cast spends stamina. Press Breach again to cancel while it is loading.
+
+## Where You Fell (the way back)
+
+From **Power Level 10** the Breach wheel has a violet sector, **Where You Fell**, under the frequencies. Pick it and
+hold Breach, and the breach opens to the place you last died, wherever that is: this world or another (no World Frequency
+needed). It is part of Breach: no skill point, no key of its own.
+
+- **Cost and time:** Breach's stamina plus 1 for every 40 blocks, up to 30 more, or 15 more to another world, the same
+  as a frequency. Breach's cooldown. It stays open 30 seconds, so you can walk back through with what you picked up.
+- **Who crosses:** the same as any breach: you, your friends and mobs that fit, both ways.
+- **Safe ground:** where you died is often why you died. The far mouth opens on the nearest ground you could stand on:
+  solid, not lava, fire, magma or powder snow, with two blocks of dry, open air, within 16 blocks across and 12 up or
+  down of the spot. Past that, in the open, it looks for the surface within 24 blocks (a fall off an End island, a deep
+  pit). If there is nothing, it stays shut and says so.
+- **Your grave:** a grave or dropped items (vanilla or a grave mod such as Corpse) are left exactly where they lie. The
+  breach only takes you there.
+- **When it won't open** (nothing is spent): you haven't died yet; you are below Level 10; you died in one of the mod's
+  story worlds (sealed, like every breach there); the world is gone; the spot is past the world border; you are
+  standing on it; there is no safe ground near it; or the ground there is somewhere you may not build (spawn
+  protection, adventure play). A far place is loaded first, as a frequency is.
 
 ## Visions
 
@@ -115,7 +151,7 @@ past the tear first. Glimpse lets you see entities without letting shots or trav
 
 ## Aiming a breach
 
-Hold Shift and Breach (or hold Breach before you have used a frequency) to link to a point along your aim. The range starts at 30 blocks. At Power Level 10
+Hold Breach with nothing marked or picked (or with the wheel's centre picked) to link to a point along your aim. The range starts at 30 blocks. At Power Level 10
 and again at 15 it matches Space-Time Manipulation's Fold Space range (230 and 300 blocks with default settings)
 through loaded terrain. Both mouths follow the pitch of your view. Aiming into open sky can put an exit in
 midair. Aiming at the ground places the exit at a clear landing with room between the mouths.
@@ -168,15 +204,21 @@ A held Breach locks the casting arm straight out at the tear, shaking with the b
 
 The awakening opens two flickering tears around the caster, then a breach opens flat in the ground under the one in danger. Alone, you drop through it and out of another breach overhead, at the first safe spot 16 to 28 blocks away from whatever was on you, which loses you. For a friend, they drop through and come out beside you. Whatever stood round them is knocked out of step as they go.
 
-Test the power with `/heroesevolved power give @s vibe` on a player without an assigned power.
+Test the power with `/heroesevolved power give @s vibe` on a player without an assigned power. `/heroesevolved vibe
+wayback status` says where a player last died and whether, and where, the way back would open;
+`wayback death <pos>` sets their last death in your world, `wayback forget` clears it, and `wayback open [players]`
+picks Where You Fell and holds Breach for them.
 
 - **Game tests:** `VibeGameTests` covers the five core moves and a breach to a Nether frequency; `VibeFrequencyGameTests`
   covers frequency slots, tuning, renaming, the wheel's free press, breaches and glimpses to a frequency, the terrain
-  each mouth is sent and the view's turn; `VibeCombatGameTests` covers floor breaches, the Rift Beast and Breach Boxing;
+  each mouth is sent and the view's turn; `VibeCombatGameTests` covers floor breaches, the Rift Beast and Breach Boxing; `VibeWayBackGameTests` covers the way back
+  (this world, the Nether without World Frequency, lava, stone, mid-air and void deaths, no death, below Level 10,
+  sealed, lost and far worlds, ground you may not build on with no block-break event posted) and the marker (a free tap,
+  a hold to it, fifteen seconds, a wheel pick replacing it);
   `VibeKitGameTests` covers every active
   skill, the Ultimates, the passives that link two moves, the speedster rule and both outcomes of the awakening;
   `VibeVisionGameTests` covers the held breach (the slow channel, following the look, letting go early, the last
-  frequency and Shift) and visions (an ally below three hearts more than 40 blocks off, touching another player's
+  pick and picking where you look) and visions (an ally below three hearts more than 40 blocks off, touching another player's
   chest or tamed wolf, the double and being torn back, the hologram and its voice, only
   watching below Level 12, seeing a village's trouble before it starts, and waking in your body after a crash).
   `VibeGameTests` also covers the held blast (it stops at cover, hits on, drains and ends on release), reading a scene
@@ -189,8 +231,10 @@ Test the power with `/heroesevolved power give @s vibe` on a player without an a
   `build/vibe-preview/screenshots/`. `./gradlew runClient --init-script tools/vibe-vision-preview.init.gradle`
   photographs a held breach from the side, in first person and turning with the look, a vision from inside it, a
   hologram as the ally sees it, the held Vibe Blast, a read's ghosts, a Breach Hop, Rift Fall from warning to landing,
-  and beds and chests standing behind a breach (which must not show through it), into
-  `build/vibe-vision-preview/screenshots/`.
+  beds and chests standing behind a breach (which must not show through it), the marker a tap leaves and a hold
+  opening to it, the wheel with Where You Fell, and the way back opening from the side and in front, someone stepping
+  through and coming out beside the lava they died in, into `build/vibe-vision-preview/screenshots/` (`-Pwayback`
+  shoots only the marker and the way back).
 
 ## Finishers: Off Frequency, Breach Drop, Point Blank
 

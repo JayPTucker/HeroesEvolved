@@ -14,6 +14,8 @@ allprojects {
                         gameDirectory = project.file('build/vibe-vision-preview')
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.vibevision', 'true')
+                        // -Pwayback: only the marker and the way back (from age 580), after the usual setup.
+                        if (project.hasProperty('wayback')) systemProperty('heroes.preview.wayback', 'true')
                     }
                 }
             }

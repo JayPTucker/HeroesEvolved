@@ -158,7 +158,7 @@ public final class VibeFrequencyGameTests {
                     "Moving a named frequency keeps its name");
             tune(h, p, 1, 8, 8);
             PlayerProgressionService.setPowerLevel(p, 3);
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 1, "");
+            VibeBreaches.pickAndHold(p, 1);
             VibeBreaches.hurry(p);
             VibeFrequencies.choose(p, FrequencyChoicePayload.FORGET, 1, "");
             h.assertTrue(!VibeBreaches.isOpen(p) && VibeFrequencies.get(p, 1) != null,
@@ -190,7 +190,7 @@ public final class VibeFrequencyGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.frequency")
-    public static void theBreachKeyOpensTheWheelForFreeAndShiftStillAims(GameTestHelper h) {
+    public static void aTapMarksShiftOpensTheWheelAndAHoldOpensAPaidBreach(GameTestHelper h) {
         ServerPlayer p = viber(h, 15);
         p.setXRot(13);
         done(h, p, () -> {
@@ -199,11 +199,17 @@ public final class VibeFrequencyGameTests {
                     && !VibeBreaches.isOpen(p) && PlayerEnergyService.getStamina(p) == stamina,
                     "A plain press costs nothing");
             VibeBreaches.letGo(p);
-            h.assertTrue(!VibeBreaches.isOpen(p) && !VibeBreaches.holding(p) && PlayerEnergyService.getStamina(p) == stamina,
-                    "and let go at once, it opens the frequency wheel and nothing else");
-            h.assertTrue(VibeBreaches.shiftHold(p)
+            h.assertTrue(!VibeBreaches.isOpen(p) && !VibeBreaches.holding(p) && PlayerEnergyService.getStamina(p) == stamina
+                    && VibeBreaches.marked(p), "and let go at once, it sets a marker where you look and nothing else");
+            VibeBreaches.unmark(p, false);
+            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS
+                    && !VibeBreaches.isOpen(p) && !VibeBreaches.holding(p) && !VibeBreaches.marked(p)
+                    && PlayerEnergyService.getStamina(p) == stamina, "Shift + Breach opens the wheel for free, and no breach");
+            VibeBreaches.letGo(p);
+            h.assertTrue(!VibeBreaches.marked(p), "Letting Shift + Breach go sets no marker");
+            h.assertTrue(VibeBreaches.aimHold(p)
                     && VibeBreaches.kind(p) == VibeBreaches.Kind.AIMED && PlayerEnergyService.getStamina(p) < stamina,
-                    "Shift-press opens a paid breach where you look");
+                    "Held, with nothing picked or marked, it opens a paid breach where you look");
         });
     }
 
@@ -220,13 +226,16 @@ public final class VibeFrequencyGameTests {
                     new SkillTreeData.Build(15, Set.of(), Map.of(Loadout.saveName(6), Loadout.base(AbilitySlot.SECONDARY),
                             Loadout.saveName(2), ""), 0)));
             double stamina = PlayerEnergyService.getStamina(p);
-            h.assertTrue(AbilityUseService.activateKey(p, 6, false) == AbilityUseResult.SUCCESS && !VibeBreaches.isOpen(p),
-                    "Breach opens the wheel when rebound to key six");
+            h.assertTrue(AbilityUseService.activateKey(p, 6, true) == AbilityUseResult.SUCCESS && !VibeBreaches.isOpen(p)
+                    && PlayerEnergyService.getStamina(p) == stamina, "Shift + Breach opens the wheel when rebound to key six");
             VibeBreaches.letGo(p);
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            h.assertTrue(VibeFrequencies.choose(p, FrequencyChoicePayload.SELECT, 0, "") && !VibeBreaches.isOpen(p)
+                    && PlayerEnergyService.getStamina(p) == stamina, "Clicking a frequency only picks it");
+            h.assertTrue(AbilityUseService.activateKey(p, 6, false) == AbilityUseResult.SUCCESS, "Breach goes down on key six");
+            VibeBreaches.holdNow(p);
             VibeBreaches.hurry(p);
             h.assertTrue(VibeBreaches.kind(p) == VibeBreaches.Kind.FREQUENCY,
-                    "Picking a frequency opens a breach even with the default key empty");
+                    "Held, it opens to the picked frequency even with the default key empty");
             h.assertTrue(PlayerEnergyService.getStamina(p) < stamina, "and pays Breach's cost");
         } catch (RuntimeException | AssertionError failure) {
             clean(p);
@@ -261,7 +270,7 @@ public final class VibeFrequencyGameTests {
         h.getLevel().addFreshEntity(mob);
         h.runAfterDelay(19, mob::discard);
         guarded(player, () -> {
-            VibeFrequencies.choose(player, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(player, 0);
             VibeBreaches.hurry(player);
             h.assertTrue(VibeBreaches.kind(player) == VibeBreaches.Kind.FREQUENCY && !VibeBreaches.flat(player),
                     "A saved waypoint opens upright even when looking down");
@@ -297,7 +306,7 @@ public final class VibeFrequencyGameTests {
             PlayerProgressionService.setPowerLevel(player, 15);
             player.setXRot(-90);
             double eyeY = player.getEyeY();
-            h.assertTrue(VibeBreaches.shiftHold(player),
+            h.assertTrue(VibeBreaches.aimHold(player),
                     "The high-tier caster can aim through open sky");
             h.assertTrue(Math.abs(VibeBreaches.mouthAt(player, 1).y - eyeY
                     - com.jayptucker.heroesevolved.time.SpaceTimeService.blinkRange(5)) < .05,
@@ -321,7 +330,7 @@ public final class VibeFrequencyGameTests {
             player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
 
             double stamina = PlayerEnergyService.getStamina(player);
-            VibeFrequencies.choose(player, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(player, 0);
             VibeBreaches.hurry(player);
             h.assertTrue(!VibeBreaches.isOpen(player) && PlayerEnergyService.getStamina(player) == stamina,
                     "Choosing an unloaded waypoint waits for chunks before paying for a breach");
@@ -340,7 +349,7 @@ public final class VibeFrequencyGameTests {
         });
         Vec3 destination = tune(h, listener, 0, 2, 8);
         speaker.setPos(destination.add(0, 0, 2.5));
-        VibeFrequencies.choose(listener, FrequencyChoicePayload.BREACH, 0, "");
+        VibeBreaches.pickAndHold(listener, 0);
         VibeBreaches.hurry(listener);
         h.runAfterDelay(11, () -> guarded(listener, () -> {
             var route = BreachVoiceRoutes.routes(speaker.getUUID()).stream()
@@ -413,7 +422,7 @@ public final class VibeFrequencyGameTests {
             place(h, p, 7, 8, 90);
             h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
             place(h, p, 5, 2, 0);
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(p, 0);
             VibeBreaches.hurry(p);
         });
         h.runAfterDelay(12, () -> done(h, p, () -> {
@@ -469,7 +478,7 @@ public final class VibeFrequencyGameTests {
             place(h, p, 7, 8, 90);
             h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
             place(h, p, 5, 2, 0);
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(p, 0);
             VibeBreaches.hurry(p);
             // One beyond the exit, in the line a shot leaves it (toward -X); one behind the entrance, where a shot
             // that wasn't routed would carry on.
@@ -537,7 +546,7 @@ public final class VibeFrequencyGameTests {
             place(h, p, 7, 8, 90);
             h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
             place(h, p, 5, 2, 0);
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(p, 0);
             VibeBreaches.hurry(p);
             for (var pillager : List.of(beyond, behind)) { pillager.setNoAi(true); pillager.setPersistenceRequired(); }
             beyond.moveTo(far.x - 4, far.y - VibeGeometry.PORTAL_HEIGHT, far.z, 90, 0);
@@ -613,7 +622,7 @@ public final class VibeFrequencyGameTests {
             place(h, p, 7, 8, 90);
             h.assertTrue(VibeFrequencies.mark(p, 0), "Tune an exit turned ninety degrees from the entrance");
             place(h, p, 5, 2, 0);
-            VibeFrequencies.choose(p, FrequencyChoicePayload.BREACH, 0, "");
+            VibeBreaches.pickAndHold(p, 0);
             VibeBreaches.hurry(p);
         });
         h.runAfterDelay(12, () -> done(h, p, () -> {

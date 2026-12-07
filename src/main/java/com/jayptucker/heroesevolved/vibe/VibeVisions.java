@@ -627,6 +627,9 @@ public final class VibeVisions {
         SPOTS.remove(player.getUUID());
     }
 
+    /** A later pick on the Breach wheel replaces what the last vision showed. */
+    static void forgetSpot(ServerPlayer player) { SPOTS.remove(player.getUUID()); }
+
     static void clear() {
         for (Vision vision : List.copyOf(VISIONS.values())) end(vision);
         VISIONS.clear();
