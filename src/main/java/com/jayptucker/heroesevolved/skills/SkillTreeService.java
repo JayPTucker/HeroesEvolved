@@ -100,9 +100,13 @@ public final class SkillTreeService {
         if (AbilityRegistry.ABILITIES.get(power) == null) return false;
         var build = build(player, power);
         if (actionKey != null && !actionKey.isEmpty()) {
-            if (Loadout.resolve(player, power, actionKey) == null) return false;
+            var action = Loadout.resolve(player, power, actionKey);
+            if (action == null) return false;
             var node = SkillCatalog.find(power.getPath(), actionKey).orElse(null);
             if (node != null && PlayerProgressionService.getLevel(player) < node.level()) return false;
+            // A locked core move or gift can't be put on a key by hand: the menu shows it as a padlock until its Level.
+            // (Keys 1 to 5 still start on the five core moves, locked or not.)
+            if (node == null && !action.definition().isUnlockedAt(PlayerProgressionService.getLevel(player))) return false;
         }
         // Release whatever is held on the key being changed and the action being moved, so a beam can't keep running.
         var context = new AbilityUseContext(player, power, PlayerProgressionService.getLevel(player), true);

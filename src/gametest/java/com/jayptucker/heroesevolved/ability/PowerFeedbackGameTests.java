@@ -32,6 +32,9 @@ public final class PowerFeedbackGameTests {
         helper.assertTrue(result == AbilityUseResult.ACTION_LOCKED, "Glacial Spikes is a tier 4 (Level 10) skill");
         helper.assertTrue(message != null && message.contains("unlocks at Level 10")
                 && message.contains("Level 1"), "Locked feedback must name both levels: " + message);
+        // It never names the move: a locked ability is a mystery until its Level.
+        helper.assertTrue(message.startsWith("This move unlocks") && !message.contains("glacial") && !message.contains("Glacial"),
+                "Locked feedback must not name the locked move: " + message);
         helper.succeed();
     }
 

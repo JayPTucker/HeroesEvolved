@@ -194,9 +194,10 @@ public final class AbilityUseService {
 
         // Breakthrough (Power Amplification): a partner on a Surge reaches one tier above what they've unlocked.
         if (!abilityAction.definition().isUnlockedAt(powerLevel + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player))) {
-            PowerFeedback.explain(player, actionName.copy().append(Component.literal(
-                    " unlocks at Level " + PowerLevels.levelForTier(abilityAction.definition().unlockLevel())
-                            + " (you're Level " + PlayerProgressionService.getPowerLevel(player) + ").")));
+            // Never its name: a locked move is a mystery until its Level (the hero menu shows "???" too).
+            PowerFeedback.explain(player, Component.literal(
+                    "This move unlocks at Level " + PowerLevels.levelForTier(abilityAction.definition().unlockLevel())
+                            + " (you're Level " + PlayerProgressionService.getPowerLevel(player) + ")."));
             return AbilityUseResult.ACTION_LOCKED;
         }
 

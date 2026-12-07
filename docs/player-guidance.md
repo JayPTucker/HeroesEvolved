@@ -24,7 +24,8 @@ being frozen or slowed by someone else's stopped or slowed time (When you're stu
 equipment, coats on your tools and conjured armour (Gear & machines), machine recipes and the powered
 End portal. **Teams & allies** explains inviting a player, what allies get and Team PvP ([teams.md](teams.md)); the first time
 you are near another player with no team, a field note points to it. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
-Growing stronger also shows your own Evolved trial and progress after awakening.
+Growing stronger also shows your own Evolved trial and progress after awakening, and says that anything you haven't
+unlocked shows only a padlock and the Level that opens it ([skill-trees.md](skill-trees.md), "Locked is a mystery").
 
 **The Hungry Cage** explains the breach the Wither is dragged through, that anyone may enter (it scales to who does), solo play,
 reading its body, fixed marks, jumpable rolling floor, three-hit stance breaks, baiting its charge into a pillar,

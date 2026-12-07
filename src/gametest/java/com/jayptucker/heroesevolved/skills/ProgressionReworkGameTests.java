@@ -147,6 +147,28 @@ public final class ProgressionReworkGameTests {
         h.succeed();
     }
 
+    /**
+     * A locked core move is a padlock in the menu and can't be put on a key by hand until its Level (keys 1 to 5 still
+     * start on the five core moves); then it can.
+     */
+    @GameTest(template = "rewind_empty", batch = "progress.lockedbind")
+    public static void aLockedCoreMoveCannotBePutOnAKeyUntilItsLevel(GameTestHelper h) {
+        var p = player(h, ModAbilities.QUAKE_ID, 1);
+        var quake = ModAbilities.QUAKE_ID;
+        String fifth = Loadout.base(AbilitySlot.QUINARY);
+        var action = AbilityRegistry.ABILITIES.get(quake).actions().get(AbilitySlot.QUINARY);
+        h.assertTrue(!action.definition().isUnlockedAt(PlayerProgressionService.getLevel(p)), "Quake's fifth move is locked at Level 1");
+        h.assertTrue(!SkillTreeService.bind(p, 6, fifth), "A locked core move can't go on key 6");
+        var build = SkillTreeService.build(p, quake);
+        h.assertTrue(Loadout.binding(build, 6).isEmpty() && Loadout.binding(build, 5).equals(fifth),
+                "Refused: key 6 stays empty and key 5 keeps its default");
+        h.assertTrue(SkillTreeService.bind(p, 6, Loadout.base(AbilitySlot.PRIMARY)), "An unlocked core move still can");
+        PlayerProgressionService.setLevel(p, 5);
+        h.assertTrue(SkillTreeService.bind(p, 7, fifth), "At its Level it can go on any key");
+        h.assertTrue(Loadout.binding(SkillTreeService.build(p, quake), 7).equals(fifth), "Key 7 holds it");
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "progress.ranks")
     public static void abilitiesRankUpWithUse(GameTestHelper h) {
         var p = player(h, ModAbilities.QUAKE_ID, 5);

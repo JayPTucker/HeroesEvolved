@@ -101,7 +101,15 @@ public final class PowersScreen extends HeroScreen {
                            boolean unlocked, int unlockLevel, int energy, int cooldown, String rank, String id, boolean superKey) {
         /** "18 stamina", "20 + 12/s stamina", "free". */
         String stamina() { return com.jayptucker.heroesevolved.ability.PowerBalance.describe(id, energy); }
+        /** Its name, or "???" while it is locked: a locked move is a mystery until its Level. */
+        Component shownName() { return unlocked ? name : Component.literal(MYSTERY); }
     }
+
+    /** What a locked ability, skill or class is called until it opens. */
+    private static final String MYSTERY = "???";
+
+    /** All a locked ability says about itself: the Power Level it opens at. */
+    private static String unlocksAt(int level) { return "Unlocks at Power Level " + level; }
 
     private static boolean awake() { AbilitySnapshot p = power(); return p != null && p.unlocked(); }
 
@@ -227,20 +235,21 @@ public final class PowersScreen extends HeroScreen {
             boolean isSelected = a == selected, over = mouseX >= x && mouseX < x + listW && mouseY >= y && mouseY < y + ROW - 2;
             g.fill(x, y, x + listW, y + ROW - 2, isSelected ? colors.selected() : over ? colors.surface() : 0x55000000);
             if (isSelected) g.renderOutline(x, y, listW, ROW - 2, colors.accent());
-            g.fill(x, y, x + 2, y + ROW - 2, roleColor(a.role));
-            AbilityIcons.draw(g, powerPath, a.id, x + 5, y + 3, 16);
-            if (!a.unlocked) g.fill(x + 5, y + 3, x + 21, y + 19, 0x99201A16);
+            g.fill(x, y, x + 2, y + ROW - 2, a.unlocked ? roleColor(a.role) : theme.line());
+            if (a.unlocked) AbilityIcons.draw(g, powerPath, a.id, x + 5, y + 3, 16);
+            else AbilityIcons.locked(g, x + 5, y + 3, 16);
             int textX = x + 25, keyIndex = a.superKey ? Loadout.SUPER : ClientLoadout.keyOf(a.actionKey);
             String keyText = a.superKey ? superKey() : keyIndex > 0 ? key(keyIndex) : "—";
             int keyW = Math.max(16, font.width(keyText) + 6);
             int nameRoom = listW - 25 - keyW - 8;
-            if (fitted(g, a.name.getString(), textX, y + 3, nameRoom, a.unlocked ? theme.text() : theme.dim(), false) && over) hover = a.name;
-            String facts = !a.unlocked ? "Unlocks at Level " + a.unlockLevel
+            if (fitted(g, a.shownName().getString(), textX, y + 3, nameRoom, a.unlocked ? theme.text() : theme.dim(), false) && over) hover = a.shownName();
+            String facts = !a.unlocked ? unlocksAt(a.unlockLevel)
                     : a.superKey ? (ClientSuper.full() ? "Super ready" : "Super meter " + (int) ClientSuper.shown() + "%")
                     : a.stamina() + " · " + seconds(a.cooldown);
-            int pillW = font.width(roleLabel(a.role)) + 6;
+            String tag = a.unlocked ? roleLabel(a.role) : "LOCKED";
+            int pillW = font.width(tag) + 6;
             g.drawString(font, ellipsis(facts, nameRoom - pillW - 4), textX, y + 12, theme.muted(), false);
-            pill(g, x + listW - keyW - 6 - pillW, y + 11, roleLabel(a.role), roleColor(a.role));
+            pill(g, x + listW - keyW - 6 - pillW, y + 11, tag, a.unlocked ? roleColor(a.role) : theme.dim());
             int kx = x + listW - keyW - 3;
             g.fill(kx, y + 4, kx + keyW, y + 17, keyIndex > 0 ? colors.surface() : 0x55000000);
             g.renderOutline(kx, y + 4, keyW, 13, keyIndex > 0 ? colors.edge() : theme.line());
@@ -259,29 +268,37 @@ public final class PowersScreen extends HeroScreen {
         int keysH = 2 * 26 + 14, detailBottom = bottom - keysH - 6;
         panel(g, rx, top, rw, detailBottom - top);
         if (selected != null) {
-            AbilityIcons.draw(g, powerPath, selected.id, rx + 6, top + 6, 16);
-            fitted(g, selected.name.getString(), rx + 26, top + 6, rw - 30, theme.text(), true);
-            int px = rx + 26 + pill(g, rx + 26, top + 16, roleLabel(selected.role), roleColor(selected.role)) + 4;
+            boolean open = selected.unlocked;
+            if (open) AbilityIcons.draw(g, powerPath, selected.id, rx + 6, top + 6, 16);
+            else AbilityIcons.locked(g, rx + 6, top + 6, 16);
+            fitted(g, selected.shownName().getString(), rx + 26, top + 6, rw - 30, open ? theme.text() : theme.dim(), true);
+            int px = rx + 26 + (open ? pill(g, rx + 26, top + 16, roleLabel(selected.role), roleColor(selected.role))
+                    : pill(g, rx + 26, top + 16, "LOCKED", theme.dim())) + 4;
             g.drawString(font, ellipsis(selected.kind, rx + rw - px - 4), px, top + 17, theme.muted(), false);
             String stamina = selected.stamina();
-            String facts = selected.superKey ? "No stamina or cooldown  ·  meter " + (int) ClientSuper.shown() + "%"
+            // Locked: no costs, numbers or words about what it does, only what opens it.
+            String facts = !open ? unlocksAt(selected.unlockLevel)
+                    : selected.superKey ? "No stamina or cooldown  ·  meter " + (int) ClientSuper.shown() + "%"
                     : (stamina.equals("free") ? "Free" : stamina) + "  ·  " + seconds(selected.cooldown) + " cooldown"
                     + (selected.rank.isEmpty() ? "" : "  ·  " + selected.rank);
-            g.drawString(font, ellipsis(facts, rw - 12), rx + 6, top + 30, theme.accent(), false);
+            g.drawString(font, ellipsis(facts, rw - 12), rx + 6, top + 30, open ? theme.accent() : theme.muted(), false);
             int lines = Math.max(1, (detailBottom - (top + 44) - 12) / 10);
-            int after = paragraph(g, selected.description, rx + 6, top + 43, rw - 12, lines, theme.text());
+            Component about = open ? selected.description : Component.literal("Locked. What this move is stays hidden until you reach Power Level "
+                    + selected.unlockLevel + ". Until then it can't go on a key.");
+            int after = paragraph(g, about, rx + 6, top + 43, rw - 12, lines, open ? theme.text() : theme.dim());
             int keyIndex = ClientLoadout.keyOf(selected.actionKey);
             String binding = keyIndex > 0 ? key(keyIndex) : "";
-            String status = !selected.unlocked ? "Unlocks at Level " + selected.unlockLevel
+            String status = !selected.unlocked ? unlocksAt(selected.unlockLevel)
                     : selected.superKey ? "On " + superKey() + ", the Super key: fill its meter, then press it"
                     : binding.isEmpty() ? "Not on a key: click a key below" : binding;
-            g.drawString(font, ellipsis(status, rw - 12), rx + 6, Math.min(after + 2, detailBottom - 11),
-                    selected.unlocked ? colors.highlight() : theme.dim(), false);
+            // A locked move's facts line already says what opens it.
+            if (open) g.drawString(font, ellipsis(status, rw - 12), rx + 6, Math.min(after + 2, detailBottom - 11), colors.highlight(), false);
         }
         int ky = detailBottom + 6;
         Map<String, Ability> byKey = new HashMap<>();
         list.forEach(a -> byKey.put(a.actionKey, a));
-        g.drawString(font, ellipsis("KEYS  ·  click one to put the selected move on it", rw), rx, ky + 2, theme.muted(), false);
+        g.drawString(font, ellipsis(selected != null && !selected.unlocked ? "KEYS  ·  a locked move can't go on a key"
+                : "KEYS  ·  click one to put the selected move on it", rw), rx, ky + 2, theme.muted(), false);
         renderKeyBindings(g, mouseX, mouseY, rx, ky + 14, rw, powerPath, colors, selected, byKey);
     }
 
@@ -303,8 +320,9 @@ public final class PowersScreen extends HeroScreen {
             bindingBox(g, sx, sy, slotW, 24, holdsSelected, over, colors);
             g.drawString(font, key(k), sx + 3, sy + 2, colors.highlight(), false);
             if (on != null) {
-                AbilityIcons.draw(g, powerPath, on.id, sx + slotW - 14, sy + 2, 12);
-                fitted(g, on.name.getString(), sx + 3, sy + 13, slotW - 6, theme.text(), false);
+                if (on.unlocked) AbilityIcons.draw(g, powerPath, on.id, sx + slotW - 14, sy + 2, 12);
+                else AbilityIcons.locked(g, sx + slotW - 14, sy + 2, 12);
+                fitted(g, on.unlocked ? on.name.getString() : "Locked", sx + 3, sy + 13, slotW - 6, on.unlocked ? theme.text() : theme.dim(), false);
             } else g.drawString(font, "empty", sx + 3, sy + 13, theme.dim(), false);
             int index = k;
             Ability chosen = selected;
@@ -312,8 +330,10 @@ public final class PowersScreen extends HeroScreen {
                 if (chosen == null || !chosen.unlocked || chosen.superKey) return;
                 bind(index, holdsSelected ? "" : chosen.actionKey);
             }, () -> bind(index, "")));
-            if (over) hover = (on == null ? Component.literal("Empty") : on.name.copy())
-                    .append(Component.literal("\nClick to assign. Right-click to clear."));
+            if (over) hover = (on == null ? Component.literal("Empty") : on.unlocked ? on.name.copy()
+                    : Component.literal("Locked: unlocks at Power Level " + on.unlockLevel))
+                    .append(Component.literal(chosen != null && !chosen.unlocked ? "\nA locked move can't go on a key. Right-click to clear."
+                            : "\nClick to assign. Right-click to clear."));
         }
     }
 
@@ -391,7 +411,7 @@ public final class PowersScreen extends HeroScreen {
         // The classes, as buttons on the right.
         int count = Math.max(1, styles.size()), gap = 3;
         int bw = Mth.clamp((w - h - 8) * 11 / 20 / count - gap, 40, 92), bx0 = x + w - count * bw - (count - 1) * gap;
-        boolean open = awake && styles.stream().allMatch(s -> level >= PowerLevels.levelForTier(s.level()));
+        boolean open = awake && styles.stream().allMatch(s -> opens(s, level));
         for (int i = 0; i < styles.size(); i++) {
             SkillCatalog.Node s = styles.get(i);
             int bx = bx0 + i * (bw + gap), color = roleColor(s.role());
@@ -404,7 +424,8 @@ public final class PowersScreen extends HeroScreen {
             if (picked) g.renderOutline(bx - 1, top - 1, bw + 2, h + 2, theme.accent());
             int ly = top + (h - 18) / 2;
             centered(g, roleLabel(s.role()) + (mine ? " ✔" : ""), bx + bw / 2, ly, bw - 4, color, true);
-            String under = !awake ? "Not awake" : !open && !mine ? "Level " + PowerLevels.levelForTier(s.level()) : s.name();
+            boolean shown = revealed(s, awake, level, learned());
+            String under = !awake ? "Not awake" : !shown || !open && !mine ? "Level " + PowerLevels.levelForTier(s.level()) : s.name();
             centered(g, under, bx + bw / 2, ly + 10, bw - 4, open || mine ? theme.text() : theme.dim(), false);
             String id = s.id();
             boolean choosable = !mine && open && !pending;
@@ -412,7 +433,9 @@ public final class PowersScreen extends HeroScreen {
                 if (id.equals(selectedNode) && choosable) buy(id);
                 selectedNode = id;
             }, null));
-            if (over) hover = Component.literal(roleLabel(s.role()) + ": " + s.name()).withColor(color)
+            if (over && !shown) hover = Component.literal(roleLabel(s.role()) + ": locked").withColor(color)
+                    .append(Component.literal("\n" + (awake ? unlocksAt(PowerLevels.levelForTier(s.level())) + "." : "Once your power wakes.")).withColor(0xFFAAAAAA));
+            else if (over) hover = Component.literal(roleLabel(s.role()) + ": " + s.name()).withColor(color)
                     .append(Component.literal("\n" + PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(s.role()))]).withColor(0xFFDDDDDD))
                     .append(Component.literal(mine ? "\nYour class." : picked && choosable ? "\nClick again to " + (chosen == null ? "choose" : "switch to") + " it. It's free."
                             : "\nClick to see it in the card.").withColor(0xFFAAAAAA));
@@ -486,7 +509,7 @@ public final class PowersScreen extends HeroScreen {
             int fb = b, cx = colX + b * colW + colW / 2;
             if (b > 0) g.fill(colX + b * colW, top, colX + b * colW + 1, bottom, 0x14FFFFFF);
             long total = nodes.stream().filter(n -> n.branch() == fb).count();
-            long owned = nodes.stream().filter(n -> n.branch() == fb && (n.innate() || learned.contains(n.id()))).count();
+            long owned = nodes.stream().filter(n -> n.branch() == fb && (n.innate() && opens(n, level) || learned.contains(n.id()))).count();
             String name = SkillCatalog.branchName(path, b).toUpperCase();
             centered(g, name, cx, top + 1, colW - 4, theme.text(), false);
             int barW = Math.min(colW - 12, 56), barX = cx - barW / 2;
@@ -515,7 +538,8 @@ public final class PowersScreen extends HeroScreen {
         for (SkillCatalog.Node n : nodes) {
             int[] c = at.get(n.id());
             int cellX = c[0] + hw / 2 - c[2] / 2, cellY = c[1] - offset;
-            boolean has = n.innate() || learned.contains(n.id());
+            boolean shown = revealed(n, awake, level, learned);
+            boolean has = shown && (n.innate() || learned.contains(n.id()));
             boolean canLearn = canLearn(n, awake, has, level, learned, points, capstoneTaken);
             boolean over = mouseX >= cellX && mouseX < cellX + c[2] && mouseY >= cellY && mouseY < cellY + rowH;
             g.pose().pushPose();
@@ -523,17 +547,19 @@ public final class PowersScreen extends HeroScreen {
             g.pose().scale(scale, scale, 1);
             if (has) inked(g, HEX_LEARNED, 0, 0);
             else g.blitSprite(canLearn ? HEX_OPEN : HEX_LOCKED, 0, 0, HEX_W, HEX_H);
-            AbilityIcons.draw(g, path, n.id(), 5, 7, 16);
-            if (!has && !canLearn) g.fill(4, 7, 22, 23, 0x88201A16);
-            // Badges keep their own colours whatever the theme: a gold capstone on the right, a violet signature on the left.
-            if (n.capstone()) g.drawString(font, "✦", HEX_W - 7, -1, CAPSTONE, true);
-            if (n.signature()) g.drawString(font, "★", -1, -1, SIGNATURE, true);
+            if (!shown) AbilityIcons.locked(g, 5, 7, 16);
+            else AbilityIcons.draw(g, path, n.id(), 5, 7, 16);
+            if (shown && !has && !canLearn) g.fill(4, 7, 22, 23, 0x88201A16);
+            // Badges keep their own colours whatever the theme: a gold capstone on the right, a violet signature on the
+            // left. A locked skill shows neither: what it is stays a surprise.
+            if (shown && n.capstone()) g.drawString(font, "✦", HEX_W - 7, -1, CAPSTONE, true);
+            if (shown && n.signature()) g.drawString(font, "★", -1, -1, SIGNATURE, true);
             if (!has && canLearn && (frame / 10) % 2 == 0) inked(g, HEX_SELECTED, 0, 0);
             if (n.id().equals(selectedNode) || over) inked(g, HEX_SELECTED, 0, 0);
             g.pose().popPose();
-            if (over) hover = badged(n);
-            // The name under its hex, in whole words, as large as the lane and the row allow.
-            Label label = underHex(n.name(), Math.max(16, c[2] - 3), labelRoom);
+            if (over) hover = shown ? badged(n) : Component.literal("Locked").append(Component.literal("\n" + unlocks(n, awake, level, learned) + ".").withColor(0xFFAAAAAA));
+            // The name under its hex, in whole words, as large as the lane and the row allow; "???" while locked.
+            Label label = underHex(shown ? n.name() : MYSTERY, Math.max(16, c[2] - 3), labelRoom);
             if (label != null) {
                 int lineH = Math.round(9 * label.scale());
                 for (int line = 0; line < label.lines().size(); line++) {
@@ -624,7 +650,7 @@ public final class PowersScreen extends HeroScreen {
     private String blocker(SkillCatalog.Node n, boolean awake, int level, Set<String> learned, boolean capstoneTaken) {
         if (!awake) return "NOT AWAKE";
         if (!SkillCatalog.classChosen(n.power(), learned)) return "CLASS FIRST";
-        if (level < PowerLevels.levelForTier(n.level())) return "LEVEL " + PowerLevels.levelForTier(n.level());
+        if (!opens(n, level)) return "LEVEL " + PowerLevels.levelForTier(n.level());
         if (!SkillCatalog.satisfied(n.power(), learned, n.prerequisite())) return "LEARN ITS PARENT";
         if (n.capstone() && capstoneTaken) return "ONE CAPSTONE";
         return "NEEDS " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS");
@@ -641,6 +667,7 @@ public final class PowersScreen extends HeroScreen {
         g.renderOutline(x, y, w, h, theme.line());
         String path = n.power();
         int pad = 5, ix = x + pad, iw = w - 2 * pad;
+        if (!revealed(n, awake, level, learned)) { lockedCard(g, n, x, y, w, h, mouseX, mouseY, awake, level, learned); return; }
         AbilityIcons.draw(g, path, n.id(), ix, y + pad, 16);
         boolean has = n.innate() || learned.contains(n.id());
         String role = n.style() ? n.role() : n.active() ? roleOf(n.role(), n.description()) : "";
@@ -696,7 +723,7 @@ public final class PowersScreen extends HeroScreen {
 
         if (n.style()) {
             boolean mine = n == chosen;
-            boolean open = awake && level >= PowerLevels.levelForTier(n.level());
+            boolean open = awake && opens(n, level);
             Component label = mine ? Component.literal("YOUR CLASS ✔") : !awake ? Component.literal("NOT AWAKE")
                     : !open ? Component.literal("LEVEL " + PowerLevels.levelForTier(n.level()))
                     : Component.literal(chosen == null ? "CHOOSE · FREE" : "SWITCH · FREE");
@@ -716,7 +743,7 @@ public final class PowersScreen extends HeroScreen {
             if (!canLearn && mouseX >= ix && mouseX < ix + iw && mouseY >= by && mouseY < by + learnH) hover = Component.literal(
                     !awake ? "Your power hasn't woken yet."
                             : !SkillCatalog.classChosen(path, learned) ? "Choose a class first: one of the three at the top of Build. It's free, and you can switch later."
-                            : level < PowerLevels.levelForTier(n.level()) ? "Reach Level " + PowerLevels.levelForTier(n.level()) + "."
+                            : !opens(n, level) ? "Reach Level " + PowerLevels.levelForTier(n.level()) + "."
                             : !SkillCatalog.satisfied(path, learned, n.prerequisite()) ? "Learn the skill before it first."
                             : n.capstone() && capstoneTaken ? "You already chose a capstone: a build has one." : "Needs " + n.cost() + " points; you have " + points + ".");
         }
@@ -727,6 +754,62 @@ public final class PowersScreen extends HeroScreen {
             if (mouseX >= ix && mouseX < ix + iw && mouseY >= rby && mouseY < rby + respecH)
                 hover = Component.literal("Refund every skill point. Your class stays. Needs ten seconds out of combat.");
         }
+    }
+
+    /**
+     * Whether a skill or class shows what it is. A learned one always does; otherwise it opens at its Level once the
+     * power is awake, and a skill also needs a class chosen first (an innate skill needs none: nothing is chosen for it).
+     * The same rules the server buys by ({@link #opens}, {@link SkillCatalog#classChosen}); until then it is a mystery.
+     */
+    private static boolean revealed(SkillCatalog.Node n, boolean awake, int level, Set<String> learned) {
+        if (learned.contains(n.id())) return true;
+        return awake && opens(n, level) && (n.style() || n.innate() || SkillCatalog.classChosen(n.power(), learned));
+    }
+
+    /** Whether Power Level {@code level} has reached the tier a skill or class opens at. */
+    private static boolean opens(SkillCatalog.Node n, int level) { return level >= PowerLevels.levelForTier(n.level()); }
+
+    /** The one thing a locked skill or class says: what opens it. */
+    private static String unlocks(SkillCatalog.Node n, boolean awake, int level, Set<String> learned) {
+        if (!awake) return "Opens once your power wakes";
+        if (!opens(n, level)) return unlocksAt(PowerLevels.levelForTier(n.level()));
+        return "Needs a class: choose one at the top of Build";
+    }
+
+    /**
+     * The card for a locked skill or class: the padlock, "???", and only what opens it. No cost, numbers, role or words
+     * about what it does; its button is shut.
+     */
+    private void lockedCard(GuiGraphics g, SkillCatalog.Node n, int x, int y, int w, int h, int mouseX, int mouseY,
+                            boolean awake, int level, Set<String> learned) {
+        int pad = 5, ix = x + pad, iw = w - 2 * pad;
+        AbilityIcons.locked(g, ix, y + pad, 16);
+        fitted(g, MYSTERY, ix + 20, y + pad, iw - 20, theme.dim(), true);
+        int px = ix + 20, py = y + pad + 11;
+        if (n.style()) px += pill(g, px, py, roleLabel(n.role()), roleColor(n.role())) + 4;
+        else px += pill(g, px, py, "LOCKED", theme.dim()) + 4;
+        g.drawString(font, ellipsis(n.style() ? "Class" : n.innate() ? "Passive" : "Skill", ix + iw - px), px, py + 1, theme.muted(), false);
+        List<String[]> rows = new ArrayList<>();
+        if (!n.style()) rows.add(new String[] {"Branch", SkillCatalog.branchName(n.power(), n.branch())});
+        rows.add(new String[] {"Opens", "Level " + PowerLevels.levelForTier(n.level())});
+        if (!n.style() && !n.innate() && opens(n, level) && !SkillCatalog.classChosen(n.power(), learned)) rows.add(new String[] {"Needs", "A class"});
+        int ry = y + pad + 26;
+        for (String[] row : rows) {
+            g.drawString(font, row[0], ix, ry, theme.muted(), false);
+            String value = ellipsis(row[1], iw - font.width(row[0]) - 6);
+            g.drawString(font, value, ix + iw - font.width(value), ry, theme.text(), false);
+            ry += 10;
+        }
+        g.fill(ix, ry + 1, ix + iw, ry + 2, theme.line());
+        int learnH = 16, by = y + h - pad - learnH;
+        String why = unlocks(n, awake, level, learned) + ". What it is stays hidden until then.";
+        int dy = ry + 6, dh = by - 4 - dy;
+        if (dh >= 8) block(g, why, ix, dy, iw, dh, theme.dim());
+        String label = !awake ? "NOT AWAKE" : !opens(n, level) ? "LOCKED · LEVEL " + PowerLevels.levelForTier(n.level()) : "CLASS FIRST";
+        Component full = Component.literal(label).withStyle(ChatFormatting.BOLD);
+        button(g, ix, by, iw, learnH, font.width(full) + 8 <= iw ? full : Component.literal("LOCKED").withStyle(ChatFormatting.BOLD),
+                false, false, mouseX, mouseY, () -> { });
+        if (mouseX >= ix && mouseX < ix + iw && mouseY >= by && mouseY < by + learnH) hover = Component.literal(unlocks(n, awake, level, learned) + ".");
     }
 
     /** The badges on a hex, which keep these colours in every power's theme. */
@@ -811,7 +894,7 @@ public final class PowersScreen extends HeroScreen {
 
     private static boolean canLearn(SkillCatalog.Node n, boolean awake, boolean has, int level, Set<String> learned, int points, boolean capstoneTaken) {
         return awake && !has && SkillCatalog.classChosen(n.power(), learned)
-                && level >= PowerLevels.levelForTier(n.level()) && SkillCatalog.satisfied(n.power(), learned, n.prerequisite())
+                && opens(n, level) && SkillCatalog.satisfied(n.power(), learned, n.prerequisite())
                 && points >= n.cost() && !(n.capstone() && capstoneTaken);
     }
 

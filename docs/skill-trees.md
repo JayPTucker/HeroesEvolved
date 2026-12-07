@@ -31,6 +31,15 @@ and Build):
     (the last skill of a branch; you can learn only one) and a **violet ★** on the power's
     **Signature** skill (its showpiece move). Hover a hex, or select it, and the card says what
     each mark means.
+- **Locked is a mystery.** Anything you can't use yet shows only a **padlock** and **???**: no name,
+  icon, cost, cooldown, role or description, and no ★ or ✦ mark. It says one thing, what opens it:
+  **Unlocks at Power Level 10**, or **Needs a class** for a skill whose Level you've reached before
+  you've chosen a class. This holds on Loadout (the list, the card and the key slots: a locked core
+  ability can't be put on a key, though keys 1 to 5 start on your five core abilities), on Build (the
+  hexes, the names under them, the class buttons and the card, whose button reads **LOCKED · LEVEL 10**)
+  and on the HUD's key tiles. Pressing a key that holds one says only the Level it opens at. The
+  moment you reach its Level (and, for a skill, have a class) it shows exactly as everything else
+  does. A skill you have already learned always shows.
 - **Team**, **Journal** and **Settings** open your team, the story journal and the effects settings.
   The hero menu (the Powers key or the inventory's eclipse button) opens once your gift has woken;
   before that the Journal key opens the frame with only Team, Journal and Settings. The Guide is a book now,

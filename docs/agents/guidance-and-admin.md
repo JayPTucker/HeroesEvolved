@@ -115,6 +115,20 @@ The existing event cancellation rules remain in [village-events.md](village-even
   awakening and comes **before** the skills note in `GuidanceData.next`, because no skill can be learned until a
   class is chosen (the id stays 10; only the order changed). The Guide's controls page lists the Super key after keys
   1 to 8 (`super_key`). `GuideScreen.text` passes the Super key as `%13$s`.
+- **Locked is a mystery (December 2026).** The user wants what a player hasn't unlocked kept secret until it is
+  earned. Every surface that shows a locked core ability, gift, Super, skill or class draws `AbilityIcons.locked`
+  (the padlock, `gui/sprites/padlock.png` from `tools/generate-hex-icons.py`) instead of its glyph, "???" for its name,
+  no role, cost, cooldown, rank, description or ★/✦ badge, and says only what opens it ("Unlocks at Power Level N",
+  "Needs a class"). Loadout's rows, card and key chips read `Ability.unlocked`, which is the server's
+  `LoadoutPayload.Entry.unlocked()` (the tier rule in `PlayerPowerSyncService.entry`); Build reads
+  `PowersScreen.revealed` (learned, or awake and `opens` its Level, and for a non-innate skill `classChosen`), and
+  `PowersScreen.lockedCard` is the card. `opens` is now the screen's one Level check (`canLearn`, the class buttons,
+  `blocker` use it). The server still sends locked entries' names and numbers (the HUD and Loadout need the entry);
+  only drawing hides them. Two server pieces keep the secret too: `AbilityUseService`'s refusal says "This move unlocks
+  at Level N", never the name (`PowerFeedbackGameTests`), and `SkillTreeService.bind` refuses a locked core move or
+  gift (`isUnlockedAt`, `ProgressionReworkGameTests.aLockedCoreMoveCannotBePutOnAKeyUntilItsLevel`); keys 1 to 5 still
+  start on the five core moves. A new page or tooltip that shows an ability must ask the same questions, never its
+  own. Photographed by `tools/locked-preview.init.gradle`.
 - **No ability wheel (December 2026).** The user removed it once the Key clash pop-up made binding keys painless:
   every move is cast from keys 1 to 8 or the Super key, and a newly learned active skill goes on the first empty key
   (`SkillTreeService.purchase`). Old saves' "wheel" field is ignored by the codec. Don't add a cast-by-pick screen

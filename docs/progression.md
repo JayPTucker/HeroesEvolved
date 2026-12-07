@@ -111,6 +111,10 @@ to 4) and 40 Mastery. A book you signed yourself never counts.
 
 ## Keys
 
+Until you reach the Level a core ability unlocks at, the hero menu and the HUD show it only as a padlock with
+**???** and "Unlocks at Power Level N": what it is stays a mystery until then, and it can't be put on a key
+([skill-trees.md](skill-trees.md), "Locked is a mystery").
+
 There are **eight ability keys**. Keys 1 to 5 start on G, H, Z, X and V with your five core
 abilities; keys 6 to 8 start unbound (set them in Options > Controls under Heroes Evolved). Any
 ability you can cast, core or learned, can go on any key, or on none.

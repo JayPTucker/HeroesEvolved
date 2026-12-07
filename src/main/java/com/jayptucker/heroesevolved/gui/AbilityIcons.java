@@ -22,7 +22,19 @@ public final class AbilityIcons {
     private static final Map<String, Integer> POSITIONS = index();
     private static final int ROWS = Math.ceilDiv(POSITIONS.size(), COLUMNS);
 
+    /** The padlock drawn instead of a locked ability's glyph (tools/generate-hex-icons.py). */
+    private static final ResourceLocation PADLOCK = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "padlock");
+
     private AbilityIcons() {}
+
+    /**
+     * A locked ability's place: a darkened square with the padlock in it, never its own glyph, so what it is stays a
+     * mystery until the Level that unlocks it (the Loadout, the Build page's hexes, the HUD's keys).
+     */
+    public static void locked(GuiGraphics graphics, int x, int y, int size) {
+        graphics.fill(x, y, x + size, y + size, 0xCC0B0D12);
+        graphics.blitSprite(PADLOCK, x, y, size, size);
+    }
 
     public static void draw(GuiGraphics graphics, String power, String id, int x, int y, int size) {
         Integer index = POSITIONS.get(id);

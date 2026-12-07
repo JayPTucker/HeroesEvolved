@@ -162,12 +162,10 @@ public final class AbilitySlotHudOverlay {
             g.fill(x + 11, y + 20, x + 13, y + 22, edge);
             return;
         }
-        AbilityIcons.draw(g, power, entry.path(), x + 2, y + 11, 20);
-        if (!unlocked) {
-            g.fill(x + 1, y + 11, x + TILE - 1, y + TILE_HEIGHT - 1, 0xA00B0D12);
-            g.renderOutline(x + 15, y + 21, 5, 5, PowerUiColors.MUTED_TEXT);
-            g.fill(x + 14, y + 24, x + 21, y + 29, PowerUiColors.MUTED_TEXT);
-        } else if (left > 0) {
+        // A locked move shows only its padlock: what it is stays hidden until its Level.
+        if (!unlocked) AbilityIcons.locked(g, x + 2, y + 11, 20);
+        else AbilityIcons.draw(g, power, entry.path(), x + 2, y + 11, 20);
+        if (unlocked && left > 0) {
             int sweep = (int) Math.ceil(20 * Math.min(1.0, left / (double) Math.max(1, duration)));
             g.fill(x + 1, y + TILE_HEIGHT - 1 - sweep, x + TILE - 1, y + TILE_HEIGHT - 1, 0xB00B0D12);
             long seconds = (left + 19) / 20;
