@@ -227,12 +227,25 @@ public final class VibeGameTests {
     public static void blockedEntryCostsNothing(GameTestHelper h) {
         ServerPlayer p = viber(h);
         try {
+            // One block where the mouth would go: it is nudged to the nearest spot that fits (December 2026).
             h.setBlock(new BlockPos(5, 3, 4), Blocks.STONE);
+            h.assertTrue(VibeBreaches.aimHold(p) && !BlockPos.containing(VibeBreaches.entryOf(p).center()).equals(h.absolutePos(new BlockPos(5, 3, 4))),
+                    "A block where the mouth would go only moves it aside");
+            VibeBreaches.close(p);
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            PlayerEnergyService.restore(p, 999);
+            // Walled in on every side and overhead: nowhere for a body to pass.
+            for (int x = 4; x <= 6; x++) for (int y = 2; y <= 4; y++) for (int z = 1; z <= 6; z++)
+                if (!(x == 5 && z == 2 && y < 4)) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
             int energy = PlayerEnergyService.getEnergy(p);
             h.assertTrue(!VibeBreaches.aimHold(p)
-                    && PlayerEnergyService.getEnergy(p) == energy, "A mouth inside a wall must reject the cast without spending stamina");
+                    && PlayerEnergyService.getEnergy(p) == energy, "With nowhere for a mouth, the cast is refused without spending stamina");
             h.succeed();
-        } finally { VibeService.forget(p); }
+        } finally {
+            VibeService.forget(p);
+            VibeBreaches.close(p);
+            for (int x = 4; x <= 6; x++) for (int y = 2; y <= 4; y++) for (int z = 1; z <= 6; z++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.read")

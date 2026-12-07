@@ -443,31 +443,59 @@ public final class VibeBreaches {
         return upright(player, 89.99F);
     }
 
+    /** How far ahead, how high and how far aside a near mouth may be nudged to find a place it fits (December 2026). */
+    private static final double[] REACHES = {2, 1.5, 2.5, 1.1, 3}, LIFTS = {0, .5, 1, -.5}, ASIDE = {0, .6, -.6};
+
     /**
-     * A near mouth facing along the look, tilted to its pitch (at most {@code tilt}): on the ground two steps ahead, or
-     * in the air. A frequency's mouth tilts at most {@link #FREQUENCY_TILT}, so it is always one you can walk into.
+     * A near mouth facing along the look, tilted to its pitch (at most {@code tilt}, which is any angle): on the ground
+     * two steps ahead, or in the air. If that spot is blocked (a low ceiling, a wall in the way, a tight corridor) it is
+     * nudged nearer, farther, higher or aside, then tilted less, to the nearest place a body can pass through it. If
+     * nothing fits, the first spot is returned, and {@link #entryFits} refuses it.
      */
     private static Mouth upright(ServerPlayer player, float tilt) {
-        Vec3 normal = Vec3.directionFromRotation(Mth.clamp(player.getXRot(), -tilt, tilt), player.getYRot());
-        if (player.onGround() && normal.y <= .15) {
-            Vec3 foot = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(2));
-            Mouth grounded = Mouth.grounded(player.serverLevel(), foot, normal, player.getYRot());
-            if (safe(player, grounded, grounded.arrival(player, 1))) return grounded;
+        Mouth first = null;
+        float[] tilts = tilt > FREQUENCY_TILT ? new float[]{tilt, FREQUENCY_TILT, 0} : new float[]{tilt, 0};
+        for (float limit : tilts) {
+            Vec3 normal = Vec3.directionFromRotation(Mth.clamp(player.getXRot(), -limit, limit), player.getYRot());
+            Vec3 forward = Vec3.directionFromRotation(0, player.getYRot()), side = new Vec3(-forward.z, 0, forward.x);
+            for (double reach : REACHES) {
+                for (double aside : ASIDE) {
+                    if (player.onGround() && normal.y <= .15) {
+                        Vec3 foot = player.position().add(forward.scale(reach)).add(side.scale(aside));
+                        Vec3 floor = Math.abs(aside) < 1e-6 && reach == 2 ? foot : ground(player, foot.add(0, 1.2, 0));
+                        if (floor != null && Math.abs(floor.y - player.getY()) <= 1.25) {
+                            // Standing on the ground it stays one you can walk into, whatever the pitch.
+                            Vec3 walkable = Vec3.directionFromRotation(Mth.clamp(player.getXRot(), -FREQUENCY_TILT, FREQUENCY_TILT), player.getYRot());
+                            Mouth grounded = Mouth.grounded(player.serverLevel(), floor, walkable, player.getYRot());
+                            if (first == null) first = grounded;
+                            if (entryFits(player, grounded) && safe(player, grounded, grounded.arrival(player, 1))) return grounded;
+                        }
+                    }
+                    for (double lift : LIFTS) {
+                        Vec3 center = player.getEyePosition().add(normal.scale(reach)).add(side.scale(aside)).add(0, lift, 0);
+                        Mouth floating = Mouth.floating(player, center, normal);
+                        if (first == null) first = floating;
+                        if (entryFits(player, floating)) return floating;
+                    }
+                }
+            }
         }
-        return Mouth.floating(player, player.getEyePosition().add(normal.scale(2)), normal);
+        return first;
     }
 
+    /** A near mouth can be walked (or jumped, or fallen) into: a body fits at its plane and the viber can see it. */
     private static boolean entryFits(ServerPlayer player, Mouth entry) {
         if (entry.flat()) return player.onGround() && safe(player, entry, entry.feet());
-        return exitFits(player, entry) && clearLine(player, entry.center());
+        return passable(player, entry) && clearLine(player, entry.center());
     }
 
     /**
-     * Can the exit stay open: an upright mouth needs room and a footing on its far side, and a ceiling mouth needs
-     * open air down to safe ground.
+     * Can the exit stay open: an upright or slanted mouth needs only its own centre in open air (so it can sit flush on
+     * a wall or under a ceiling) and a safe place for a body to come out on its far side; a ceiling mouth over a floor
+     * breach needs open air down to safe ground. The rim may cut into the blocks round it.
      */
     static boolean exitFits(ServerPlayer player, Mouth mouth) {
-        if (!mouth.flat()) return clearMouth(player, mouth) && safeArrival(player, mouth, mouth.arrival(player, 1));
+        if (!mouth.flat()) return openCenter(player, mouth) && safeArrival(player, mouth, mouth.arrival(player, 1));
         ServerLevel level = mouth.level();
         Vec3 ground = mouth.feet().subtract(0, DROP, 0);
         var column = new net.minecraft.world.phys.AABB(ground.x - .35, ground.y + .05, ground.z - .35,
@@ -483,7 +511,7 @@ public final class VibeBreaches {
         var frequency = VibeFrequencies.get(player, slot);
         String refused = back ? WayBack.refusal(player) : VibeFrequencies.refusal(player, frequency);
         if (refused != null) return fail(player, refused);
-        Mouth entry = upright(player, FREQUENCY_TILT);
+        Mouth entry = upright(player, 89.99F);
         if (!entryFits(player, entry)) return fail(player, "blocked");
         ServerLevel target = back ? WayBack.world(player, frequency) : VibeFrequencies.world(player, frequency);
         if (target == null) return fail(player, "restricted");
@@ -596,7 +624,7 @@ public final class VibeBreaches {
             VibeFrequencies.prepare(player, target, spot, VibeFrequencies.VISION, false);
             return false;
         }
-        Mouth entry = upright(player, FREQUENCY_TILT);
+        Mouth entry = upright(player, 89.99F);
         if (!entryFits(player, entry)) return fail(player, "blocked");
         Mouth exit = frequencyExit(player, target, spot);
         if (exit == null) return fail(player, "no_exit");
@@ -659,7 +687,10 @@ public final class VibeBreaches {
         boolean surface = hit.getType() == HitResult.Type.BLOCK;
         boolean groundHit = surface && hit.getDirection() == Direction.UP;
         if (groundHit || Math.abs(normal.y) < .08) {
-            Vec3 landing = ground(player, surface ? target.subtract(normal.scale(.65)) : target);
+            Vec3 probe = surface ? target.subtract(normal.scale(.65)) : target;
+            Vec3 landing = ground(player, probe);
+            // Under a roof two blocks high the probe starts inside the roof: look again from waist height.
+            if (landing == null) landing = ground(player, new Vec3(probe.x, Math.min(probe.y, player.getY() + 1), probe.z));
             Vec3 forward = Vec3.directionFromRotation(0, player.getYRot());
             if (groundHit && !entry.airborne() && landing != null && landing.distanceToSqr(entry.feet()) < 9) {
                 // The ray meets the floor too close to fit two mouths. Keep the tilt and open farther along the floor.
@@ -675,11 +706,35 @@ public final class VibeBreaches {
                 }
             }
         }
+        // A ceiling: the far mouth opens flush under it, facing down, and travellers drop out of it.
+        if (surface && hit.getDirection() == Direction.DOWN) {
+            Mouth under = surfaceExit(player, hit, entry);
+            if (under != null) return under;
+        }
         // Leave space past an exit on the ray for the traveler's whole body, even at ceilings and steep slopes.
         double reach = eye.distanceTo(target);
-        for (double d = reach - (surface ? 1.5 : 0); d >= 4.5 && d >= reach - 4; d -= .5) {
+        for (double d = reach - (surface ? 1.5 : 0); d >= 3 && d >= reach - 6; d -= .5) {
             Mouth candidate = Mouth.floating(player, eye.add(normal.scale(d)), normal);
             if (candidate.center().distanceToSqr(entry.center()) >= 9 && exitFits(player, candidate)) return candidate;
+        }
+        // Nothing along the ray: flush on the surface it met (a wall or floor), facing out of it.
+        return surface ? surfaceExit(player, hit, entry) : null;
+    }
+
+    /**
+     * A far mouth flat against the face the aim met, facing out of it: under a ceiling (travellers drop out), on a wall
+     * (they step out of it) or on a floor (they rise out of it). Nudged along the face to the nearest spot with room.
+     */
+    private static Mouth surfaceExit(ServerPlayer player, BlockHitResult hit, Mouth entry) {
+        Vec3 face = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+        Vec3 across = VibeGeometry.side(face), along = across.cross(face).normalize();
+        for (double off = 0; off <= 2; off += .5) {
+            for (Vec3 step : off == 0 ? List.of(Vec3.ZERO) : List.of(across.scale(off), across.scale(-off), along.scale(off), along.scale(-off))) {
+                Vec3 center = hit.getLocation().add(face.scale(.06)).add(step);
+                Mouth mouth = Mouth.floating(player, center, face);
+                if (mouth.center().distanceToSqr(entry.center()) >= 9 && clearLine(player, center.add(face.scale(.3)))
+                        && exitFits(player, mouth)) return mouth;
+            }
         }
         return null;
     }
@@ -750,7 +805,7 @@ public final class VibeBreaches {
     /** While a keyed breach opens, its near mouth turns with the viber's look (a floor breach stays in the floor). */
     private static void follow(Gate gate) {
         if (gate.flat() || gate.owner.level() != gate.entry.level()) return;
-        Mouth next = upright(gate.owner, gate.kind == Kind.AIMED ? 89.99F : FREQUENCY_TILT);
+        Mouth next = upright(gate.owner, 89.99F);
         if (next.center().distanceToSqr(gate.entry.center()) < 1e-6 && next.direction().distanceToSqr(gate.entry.direction()) < 1e-6) return;
         if (entryFits(gate.owner, next)) {
             gate.entry = next;
@@ -974,7 +1029,7 @@ public final class VibeBreaches {
                     }
                 }
                 gate.views = gate.views();
-                boolean entryClear = gate.flat() ? safe(gate.owner, gate.entry, gate.entry.feet()) : exitFits(gate.owner, gate.entry);
+                boolean entryClear = gate.flat() ? safe(gate.owner, gate.entry, gate.entry.feet()) : passable(gate.owner, gate.entry);
                 if (!entryClear || !exitFits(gate.owner, gate.exit)) {
                     fail(gate.owner, "no_exit");
                     close(gate.owner);
@@ -995,7 +1050,7 @@ public final class VibeBreaches {
             if ((now - gate.opened) % 10 == 0) {
                 boolean obstructed = gate.flat()
                         ? !safe(gate.owner, gate.entry, gate.entry.feet()) || !exitFits(gate.owner, gate.exit)
-                        : !exitFits(gate.owner, gate.entry) || !exitFits(gate.owner, gate.exit);
+                        : !passable(gate.owner, gate.entry) || !exitFits(gate.owner, gate.exit);
                 if (obstructed) {
                     close(gate.owner);
                     continue;
@@ -1110,6 +1165,11 @@ public final class VibeBreaches {
     }
 
     /** Tests: the far mouth of this viber's breach, or null. */
+    static Mouth entryOf(ServerPlayer owner) {
+        Gate gate = GATES.get(owner.getUUID());
+        return gate == null ? null : gate.entry;
+    }
+
     static Mouth exitOf(ServerPlayer owner) {
         Gate gate = GATES.get(owner.getUUID());
         return gate == null ? null : gate.exit;
@@ -1198,7 +1258,7 @@ public final class VibeBreaches {
                 // back through the exit lands you behind the entry instead of in front of it (and bouncing back).
                 double side = center.subtract(previous.center()).dot(from.direction()) < 0 ? -1 : 1;
                 Vec3 arrival = to.arrival(traveler, side);
-                if (!clearMouth(traveler, from) || !safeArrival(traveler, to, arrival) || !clearMouth(traveler, to)) {
+                if (!openCenter(traveler, to) || !safeArrival(traveler, to, arrival)) {
                     if (traveler instanceof ServerPlayer player) fail(player, "no_exit");
                     continue;
                 }
@@ -1343,29 +1403,21 @@ public final class VibeBreaches {
         StyleOps.sound(level, center, ModSounds.VIBE_SHUT.get(), .65F, 1.55F);
     }
 
-    private static boolean clearMouth(LivingEntity player, Mouth mouth) {
-        Vec3 side = VibeGeometry.side(mouth.direction());
-        Vec3 up = side.cross(mouth.direction()).normalize();
-        Vec3 center = mouth.center();
-        double floor = mouth.airborne() ? Double.NEGATIVE_INFINITY : mouth.feet().y + .01;
-        double width = VibeGeometry.PORTAL_WIDTH, height = VibeGeometry.PORTAL_HEIGHT;
-        double xRange = Math.hypot(side.x * width, up.x * height) + .13;
-        double yRange = Math.hypot(side.y * width, up.y * height) + .13;
-        double zRange = Math.hypot(side.z * width, up.z * height) + .13;
-        AABB bounds = new AABB(center.x - xRange, Math.max(floor, center.y - yRange), center.z - zRange,
-                center.x + xRange, center.y + yRange, center.z + zRange);
-        if (clear(player, mouth.level(), bounds)) return true;
-        for (int x = -4; x <= 4; x++) {
-            for (int y = -5; y <= 5; y++) {
-                double across = x / 4.0, vertical = y / 5.0;
-                if (across * across + vertical * vertical > 1) continue;
-                Vec3 point = center.add(side.scale(across * width)).add(up.scale(vertical * height));
-                double bottom = Math.max(point.y - .13, floor);
-                AABB box = new AABB(point.x - .13, bottom, point.z - .13, point.x + .13, point.y + .13, point.z + .13);
-                if (!clear(player, mouth.level(), box)) return false;
-            }
-        }
-        return true;
+    /**
+     * A body fits at the opening's plane: standing on a grounded mouth's feet, or centred on a floating one. This, not
+     * the whole rim, is what an opening needs (December 2026: "less obstructed"); the rim may cut into a wall, a low
+     * ceiling or a corridor's sides.
+     */
+    private static boolean passable(LivingEntity body, Mouth mouth) {
+        var size = dimensions(body);
+        Vec3 at = mouth.airborne() ? mouth.center().subtract(0, size.height() / 2, 0) : mouth.feet();
+        return clear(body, mouth.level(), size.makeBoundingBox(at));
+    }
+
+    /** The opening's own centre is in open air (no block, fluid or fire), loaded and inside the world border. */
+    private static boolean openCenter(LivingEntity body, Mouth mouth) {
+        Vec3 c = mouth.center();
+        return clear(body, mouth.level(), new AABB(c.x - .04, c.y - .04, c.z - .04, c.x + .04, c.y + .04, c.z + .04));
     }
 
     private static net.minecraft.world.entity.EntityDimensions dimensions(LivingEntity entity) {

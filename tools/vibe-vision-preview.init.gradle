@@ -16,6 +16,8 @@ allprojects {
                         systemProperty('heroes.preview.vibevision', 'true')
                         // -Pwayback: only the marker and the way back (from age 580), after the usual setup.
                         if (project.hasProperty('wayback')) systemProperty('heroes.preview.wayback', 'true')
+                        // -Pangles: only breaches straight up, slanted, under a ceiling and in a tight corridor.
+                        if (project.hasProperty('angles')) systemProperty('heroes.preview.angles', 'true')
                     }
                 }
             }

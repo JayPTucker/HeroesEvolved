@@ -35,6 +35,14 @@ Vibe (`vibe/`, art in `client/effects/setpiece/VibeArt`) is Cisco Ramon's power,
 two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the slot that was Frequency Lock). What the player sees is in
 [docs/vibe.md](../../../docs/vibe.md).
 
+- **A mouth needs room for a body, not its rim (December 2026).** Breaches were refused in corridors, under low
+  roofs and beside one block because `clearMouth` asked for the whole 0.96 x 1.27 iris box to be empty. Now a standing
+  mouth asks `passable` (the traveler's own box at its feet, or centred on a floating mouth) and the far mouth asks
+  `openCenter` plus the existing `safeArrival`. `upright` nudges instead of refusing: it walks tilts, then reaches
+  (`REACHES`), lifts and side steps, and takes the first candidate that fits, so a refusal only happens when nothing
+  near fits. Aimed exits that hit a face try `surfaceExit` (flush on the face, facing out); hitting a ceiling tries it
+  first so the exit opens under the roof, not on top. Grounded entries clamp their tilt to `FREQUENCY_TILT` so a mob
+  can still walk in when the viber looks steeply down at a frequency. Tests: `VibeBreachAngleGameTests`.
 - **One crossing test for every opening.** `VibeGeometry.crossing(from, to, center, normal, width, height)` checks a
   segment against the same ellipse the viewer sees. Breaches use it on each traveler's last two body centres; the guard
   uses it on each shot's step. Reuse it for any doorway, rift or window.

@@ -19,8 +19,9 @@ Cisco Ramon's power from *The Flash* uses dimensional vibrations for concussive 
 A breach from the Breach key is channelled, the way it looks on the show. Hold the key for a quarter of a second and
 your arm locks out toward where you look: a blue blast crackles from your palm and, a couple of steps ahead, a tear
 opens from a spark into a full iris, its rim spitting little arcs. It takes 30 ticks (1.5 seconds) at tier 1, three
-fewer each tier, 18 at tier 5. While it opens it follows your look, yaw and pitch; a breach to a frequency tilts at
-most 30° so you can always walk into it. You can let go once it has opened. Let go before that and it pinches shut,
+fewer each tier, 18 at tier 5. While it opens it follows your look, yaw and pitch, at any angle: straight up,
+slanted, or level. Standing on the ground, a breach to a frequency, a vision or Where You Fell tilts at most 30° so
+you can always walk into it; in the air it faces wherever you look. You can let go once it has opened. Let go before that and it pinches shut,
 and you get the stamina back and no cooldown starts.
 
 Where a hold goes, first to last:
@@ -59,7 +60,7 @@ and how far away it is. A breach to a frequency stays open for 15 seconds (an ai
 stamina plus 1 for every 40 blocks, up to 30 more, or 15 more to another world. A frequency is kept through death. The
 single location Attune Frequency used to save becomes your first frequency.
 
-A saved frequency opens an upright doorway. If the original spot is blocked, Breach looks up to three blocks
+A saved frequency opens a doorway you can walk out of. If the original spot is blocked, Breach looks up to three blocks
 around it for a clear landing and keeps the saved position. A destination in unloaded chunks is prepared before
 the cast spends stamina. Press Breach again to cancel while it is loading.
 
@@ -164,7 +165,9 @@ past the tear first. Glimpse lets you see entities without letting shots or trav
 Hold Breach with nothing marked or picked (or with the wheel's centre picked) to link to a point along your aim. The range starts at 30 blocks. At Power Level 10
 and again at 15 it matches Space-Time Manipulation's Fold Space range (230 and 300 blocks with default settings)
 through loaded terrain. Both mouths follow the pitch of your view. Aiming into open sky can put an exit in
-midair. Aiming at the ground places the exit at a clear landing with room between the mouths.
+midair. Aiming at the ground places the exit at a clear landing with room between the mouths. Aiming at a wall or a
+ceiling opens the far mouth flush against it, facing out of the face you hit, so a breach under a roof comes out
+under the roof.
 
 Look steeply down (at least 60°) while standing to open the near mouth flat in the ground under your feet. You
 drop through and fall out of a mouth that opens three blocks above clear ground near where you aimed. When the
@@ -172,6 +175,12 @@ ground you aimed at is right under you, the exit looks for room about twelve blo
 shows the ground waiting below the far mouth. Allies and mobs who step onto the hole follow you down. Jump up through
 the far mouth to come back out a step beside the hole. Nobody is taken again for a second and a half after a drop, so
 nobody falls straight back. Blasts don't pass through floor breaches.
+
+A breach needs room for a body to pass, not for its whole rim: it opens in a corridor one block wide and two high,
+under a low ceiling or beside a block. When something is in the way, the near mouth slides to the closest spot that
+fits (a little nearer or further, up or down, or to one side) instead of refusing; only when nothing near you fits is
+the cast refused, for free. You never come out inside blocks, in fluid you would be stuck in, past the world border
+or in unloaded land.
 
 Breach travel requires room for the opening and the traveler. You come out on the side you were heading for,
 turned by the angle between the two mouths. Mobs can cross if they fit. The mod's story and rewind

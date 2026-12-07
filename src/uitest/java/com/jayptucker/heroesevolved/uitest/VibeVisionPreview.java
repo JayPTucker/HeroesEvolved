@@ -170,6 +170,9 @@ public final class VibeVisionPreview {
         if (age >= 100) mc.getToasts().clear();
         ++age;
         if (age == 112 && Boolean.getBoolean("heroes.preview.wayback")) age = 579;
+        if (age == 112 && Boolean.getBoolean("heroes.preview.angles")) age = 799;
+        // The angle scenes stop here.
+        if (age == 750 && Boolean.getBoolean("heroes.preview.angles")) age = 999;
         // The viber walks into the near mouth (a fake player's connection ignores teleports, so it could not cross).
         if (age >= 701 && age <= 744) server(mc, p -> { if (p.getZ() < 10) p.connection.teleport(p.getX(), p.getY(), p.getZ() + .17, 0, 0); });
         // The bunker's wake-up tint and chat are not part of these shots.
@@ -485,6 +488,66 @@ public final class VibeVisionPreview {
             }
             case 746 -> capture = "93-way-back-from-above.png";
             case 750 -> PreviewQuiet.quit();
+            // ---------------------------------------------------------- breaches at any angle (-Pangles)
+            // Straight up, from the side.
+            case 800 -> server(mc, p -> {
+                reset(p, 400, 0, 6000);
+                p.connection.teleport(400.5, -60, .5, 0, -90);
+            });
+            case 803 -> {
+                TempestCamera.fix(new Vec3(407, -57.5, 1.5), new Vec3(400.5, -56.2, .5));
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 838 -> capture = "94-breach-straight-up.png";
+            // Slanted up, from the side.
+            case 842 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.vibe.VibeBreaches.close(p);
+                reset(p, 400, 0, 6000);
+                p.connection.teleport(400.5, -60, .5, 0, -35);
+            });
+            case 845 -> {
+                TempestCamera.fix(new Vec3(409, -56.5, 6), new Vec3(400.5, -56.5, 6));
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 880 -> capture = "95-breach-slanted.png";
+            // Under a ceiling: the far mouth opens flush under the stone, facing down.
+            case 884 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.vibe.VibeBreaches.close(p);
+                var level = p.serverLevel();
+                for (int x = 414; x <= 426; x++)
+                    for (int z = -6; z <= 14; z++)
+                        level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, -56, z), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                reset(p, 420, 0, 6000);
+                p.connection.teleport(420.5, -60, -3.5, 0, -20);
+            });
+            case 887 -> {
+                TempestCamera.fix(new Vec3(428.5, -58.4, 5), new Vec3(420.5, -57.6, 2.5));
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 922 -> capture = "96-breach-under-a-ceiling.png";
+            // A corridor one block wide and two high, from behind the viber.
+            case 926 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.vibe.VibeBreaches.close(p);
+                var level = p.serverLevel();
+                var stone = net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+                for (int z = -6; z <= 14; z++) {
+                    for (int y = -60; y <= -59; y++) {
+                        level.setBlockAndUpdate(new net.minecraft.core.BlockPos(439, y, z), stone);
+                        level.setBlockAndUpdate(new net.minecraft.core.BlockPos(441, y, z), stone);
+                    }
+                    for (int x = 439; x <= 441; x++) level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, -58, z), stone);
+                }
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(440, -60, 14), stone);
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(440, -59, 14), stone);
+                reset(p, 440, 0, 6000);
+                p.connection.teleport(440.5, -60, -1.5, 0, 0);
+            });
+            case 929 -> {
+                TempestCamera.fix(new Vec3(440.5, -58.5, 3.4), new Vec3(440.5, -59.0, -1.5));
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 964 -> capture = "97-breach-in-a-corridor.png";
+            case 970 -> PreviewQuiet.quit();
             default -> { }
         }
     }
