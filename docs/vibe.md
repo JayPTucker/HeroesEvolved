@@ -65,7 +65,9 @@ off). The wait is saved on the player, so logging out and back in doesn't reset 
 
 A chat line says what and where ("Claire is in danger, 44 blocks south"). Then for ten seconds the viber leaves their
 body: they drift as a spectator in a washed-out, cold blue world with soft bright edges, scan lines and the odd
-stutter, kept within 24 blocks of what they are shown. A still double of them stands where they were. Anyone who
+stutter, kept within 24 blocks of what they are shown. They start in open air with a clear view of it, from your
+side when that side is open, and otherwise from another side, closer in or higher up (inside the room, if it's
+indoors). A still double of them stands where they were. Anyone who
 attacks the vision's ally is marked for half a minute, so Vibe Blast and Rift Fall hit them harder. A blow to the
 double tears the viber back at once and lands on them. Their powers don't answer during a vision.
 

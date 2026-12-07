@@ -233,6 +233,45 @@ public final class VibeVisionGameTests {
                 "Nobody hears a hologram that has gone"), p, ally));
     }
 
+    /**
+     * A tester's vision of a villager put them inside the ground: the watcher's spot was taken blind, 9 blocks toward the
+     * viber and 5 up, which behind a hill is solid stone. The spot must be open air that sees what it shows.
+     */
+    private static String clipped(ServerLevel level, Vec3 from, Vec3 to) {
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getType() + " " + hit.getBlockPos() + " " + level.getBlockState(hit.getBlockPos());
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.vantage", timeoutTicks = 20, skyAccess = true)
+    public static void aVisionNeverPutsTheWatcherInsideTheGround(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Vec3 villager = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 5))), towardViber = new Vec3(1, 0, 0);
+        Vec3 planned = villager.add(towardViber.scale(9)).add(0, 5, 0);
+        Vec3 open = VibeVisions.vantage(level, villager, towardViber, false);
+        h.assertTrue(open.distanceTo(planned) < 1e-6, "In open country the watcher stands where they always did: " + open
+                + " not " + planned + " (" + level.getBlockState(BlockPos.containing(planned)) + ", below "
+                + level.getBlockState(BlockPos.containing(planned).below()) + ", line hits " + clipped(level, planned, villager.add(0, 1, 0)) + ", villager on " + level.getBlockState(BlockPos.containing(villager).below()) + ")");
+        java.util.List<BlockPos> hill = new java.util.ArrayList<>();
+        // Inside the test's own walls (at 12; skyAccess lifts only the lid), so nothing outside is touched.
+        for (int x = 7; x <= 11; x++) for (int y = 2; y <= 11; y++) for (int z = 0; z <= 11; z++) hill.add(h.absolutePos(new BlockPos(x, y, z)));
+        try {
+            for (BlockPos at : hill) level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            h.assertTrue(!level.getBlockState(BlockPos.containing(planned)).isAir(), "The old spot is inside the hill");
+            Vec3 eye = VibeVisions.vantage(level, villager, towardViber, false);
+            BlockPos head = BlockPos.containing(eye);
+            h.assertTrue(level.getBlockState(head).isAir() && level.getBlockState(head.below()).isAir(),
+                    "The watcher's head and body are in open air: " + eye);
+            var sight = level.clip(new net.minecraft.world.level.ClipContext(eye, villager.add(0, 1, 0),
+                    net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            h.assertTrue(sight.getType() == net.minecraft.world.phys.HitResult.Type.MISS, "And they can see the villager from there: " + eye);
+            h.succeed();
+        } finally {
+            for (BlockPos at : hill) level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.vision.young", timeoutTicks = 60)
     public static void aYoungViberOnlyWatchesAndTheVisionEndsOnItsOwn(GameTestHelper h) {
         ServerPlayer p = player(h, "vibe-young", 6, 5, 1);

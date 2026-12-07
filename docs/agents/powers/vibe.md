@@ -136,6 +136,14 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   loads without its vision. `StoryActorEntity.hurt` swallows every blow before `LivingIncomingDamageEvent`, so the
   double's "tear them back" hook lives in `hurt` itself. Use this for any out-of-body view (astral projection, a
   remote camera).
+- **An out-of-body view is placed by looking, never blind (December 2026).** A tester's vision of a villager put them
+  inside the ground: the eye was always 9 blocks toward the viber and 5 up, which behind a hill is solid stone.
+  `VibeVisions.vantage` keeps that spot when it is open air (head and body block, no fluid, chunk loaded) with a clear
+  `ClipContext.Block.VISUAL` line to the target, else tries farther then nearer spots, at its height then higher,
+  turning round from the viber's side; then the first open one; then above the heightmap. Any new camera that is put
+  somewhere for the player should go through it. Testing: a game-test arena's barrier walls and lid block that line,
+  so `VibeVisionGameTests.aVisionNeverPutsTheWatcherInsideTheGround` uses `skyAccess = true` and builds its hill
+  inside the walls (and only clears what it built).
 - **Who triggers a vision.** An ally (`Danger.ally`) more than `ALLY_NEAREST` (40) blocks off and under
   `DANGER_HEALTH` (three hearts) always does; village trouble rolls `CHANCE`. The wait between visions is saved in the
   player's persisted data (`VibeVisions.next`/`rest`), so relogging can't reset it. `trigger` skips the wait and the

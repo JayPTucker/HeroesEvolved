@@ -410,8 +410,7 @@ public final class VibeVisions {
         Vec3 from = vision.at.subtract(center).multiply(1, 0, 1);
         from = from.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : from.normalize();
         boolean person = vision.sight.kind() == Kind.ALLY || vision.sight.kind() == Kind.TOUCH;
-        double back = person ? 4.5 : 9;
-        Vec3 eye = center.add(from.scale(back)).add(0, person ? 1.6 : 5, 0);
+        Vec3 eye = vantage(vision.sight.level(), center, from, person);
         Vec3 look = center.add(0, 1, 0).subtract(eye);
         float yaw = VibeGeometry.yaw(look), pitch = VibeGeometry.pitch(look);
         player.teleportTo(vision.sight.level(), eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
@@ -419,6 +418,44 @@ public final class VibeVisions {
         player.absMoveTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
         if (PlayerProgressionService.getPowerLevel(player) >= HOLOGRAM_LEVEL && vision.sight.kind() != Kind.FUTURE)
             player.sendSystemMessage(Component.translatable("vibe.heroesevolved.vision.hint").withStyle(ChatFormatting.GRAY));
+        return true;
+    }
+
+    /**
+     * Where a watcher's eye goes for what they are shown at {@code center}: a few blocks off toward {@code from} (the
+     * viber's side) and a little up, if that is open air with a clear line to it. A tester's vision of a villager put them
+     * inside a hill, because the spot was taken blind (9 blocks back, 5 up). So: farther spots first, then nearer
+     * (a villager indoors is seen from inside the room), each at its planned height and higher, turning round from the
+     * viber's side; if none sees it, the first open one; if none is open, above the highest block over it.
+     */
+    static Vec3 vantage(ServerLevel level, Vec3 center, Vec3 from, boolean person) {
+        double up = person ? 1.6 : 5;
+        double[] backs = person ? new double[] {4.5, 3, 2} : new double[] {9, 6, 3};
+        Vec3 target = center.add(0, 1, 0), firstOpen = null;
+        for (double back : backs)
+            for (int lift = 0; lift <= 6; lift += 2)
+                for (int turn = 0; turn < 8; turn++) {
+                    double angle = Math.toRadians(45 * ((turn + 1) / 2) * (turn % 2 == 0 ? 1 : -1));
+                    double cos = Math.cos(angle), sin = Math.sin(angle);
+                    Vec3 way = new Vec3(from.x * cos - from.z * sin, 0, from.x * sin + from.z * cos);
+                    Vec3 eye = center.add(way.scale(back)).add(0, Math.min(up + lift, back + lift), 0);
+                    if (!open(level, eye)) continue;
+                    if (firstOpen == null) firstOpen = eye;
+                    if (level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
+                            net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == HitResult.Type.MISS) return eye;
+                }
+        if (firstOpen != null) return firstOpen;
+        BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(center));
+        return new Vec3(center.x, Math.max(top.getY(), center.y) + up + 1, center.z);
+    }
+
+    /** Open air for a watcher's head and the body under it: loaded, nothing solid, no water to drown the view. */
+    private static boolean open(ServerLevel level, Vec3 eye) {
+        for (int dy = 0; dy >= -1; dy--) {
+            BlockPos at = BlockPos.containing(eye).above(dy);
+            if (!level.hasChunkAt(at) || !level.getBlockState(at).getCollisionShape(level, at).isEmpty()
+                    || !level.getFluidState(at).isEmpty()) return false;
+        }
         return true;
     }
 
