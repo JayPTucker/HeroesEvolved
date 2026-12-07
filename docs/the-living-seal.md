@@ -13,7 +13,8 @@ pale cyan `A6F3E8`, bone white `F0F2DC`; Sylar adds brass `E9BC6A` and a dangero
 The powered stronghold portal and the Wither's containment notes lead here. Entry to the encounter requires an
 awakened ability and **Power Level 16**. Solo play is fully supported; friends can join late. No power is mandatory.
 
-Sylar is drawn across a fractured worldline. If you defeated him in the Collection, that victory still happened.
+Sylar is drawn across a fractured worldline. This is the real fight with him: before it, he only watches you and tests
+you once on open ground ([sylar.md](sylar.md)). If you defeated him in the Collection, that victory still happened.
 He remembers a different possibility. The finale must not undo choices about Claire or Ted in the earlier story.
 
 ## The island
@@ -176,6 +177,20 @@ Dragon-sized web of energy, not an enlarged ordinary zombie.
 | **Worldline Step** | 1.8 s, from phase two | A fixed lane commits him to a swept dash, with full-body echoes behind the real body | Leave the path; follow his recovery |
 | **Eventide** | 2 s, from phase two | Three staggered pressure rings spread over the terrain | Time your jumps or change height |
 | **Every Possible Ending** | 3.5 s, phase three | Wing arcs close around the island, leaving golden safe orbits, a lit sector and real cover | Reach a nearby golden orbit, the sector, or cover; an altar overload interrupts him |
+
+### The End remembers the watching
+
+What happened on the Overworld follows the party in (`SylarStalk`, read once when his battle begins):
+
+- **A head start.** He arrives already hurt by 3% for each sighting the party caught between them (five count at
+  most) and 10% more if any fighter beat him in the duel: 25% at most.
+- **The page he studied.** The last sighting someone in the party never caught left him that person's power (the
+  most recent one counts). He opens holding it: the fight starts with its echo prism already up.
+- **Pages he emptied.** The powers of the people crossed off his list (one for each sighting) join Read You's
+  rotation alongside the fighters' own, so a party can meet a gift none of them carries. Once the gifts are given
+  back after his defeat, the list no longer adds any.
+- **His first line** names how long he has watched (`endgame.heroesevolved.arrival.watched`), or, for someone he never
+  met, the old "remembered" and "new" lines.
 
 Prisms are objectives, not an excuse to disable a player's kit. Each broken prism returns a large bite through his
 ordinary caps, ends its cast and gives a stagger. Finishers work at phase thresholds and in his final tenth.

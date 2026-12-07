@@ -35,7 +35,9 @@ public record Gift(ResourceLocation power, Rarity rarity, boolean evil, String n
         /** Given by an admin command. */
         ADMIN,
         /** Someone the Company took, whose gift it woke and turned to its own use (company/Taken). Can be brought back. */
-        ASSET
+        ASSET,
+        /** Sylar in the duel on open ground: every power he has taken, one move at a time (story/sylar/SylarDuel). */
+        COLLECTOR
     }
 
     public static Gift read(Entity entity) {

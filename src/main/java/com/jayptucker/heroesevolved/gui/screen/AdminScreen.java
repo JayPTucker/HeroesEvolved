@@ -290,8 +290,8 @@ public final class AdminScreen extends Screen {
         else body("Cancel event", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), true, "Cancel this event and its queued starts. " + event.scope());
         at += 35;
         if (event.id().equals("sylar")) {
-            body("Advance story", dx, at, dw, () -> send(Action.SYLAR_NEXT), target() != null, "Advance the prisoner's story one step."); at += 25;
-            body("Give Repair Ticket", dx, at, dw, () -> send(Action.SYLAR_TICKET), target() != null, "Give this player a Collection rematch ticket."); at += 25;
+            body("Advance story", dx, at, dw, () -> send(Action.SYLAR_NEXT), target() != null, "Advance the story one step: wake him, let him out, then this player's next sighting."); at += 25;
+            body("Give Repair Ticket", dx, at, dw, () -> send(Action.SYLAR_TICKET), target() != null, "Give this player a Collection ticket (it opens once he is beaten at the End)."); at += 25;
         }
         if (event.id().equals("prologue")) {
             body("Jump all to pods", dx, at, dw, () -> send(Action.SKIP_TO_POD), state.world().has(AdminStatePayload.World.LAST_DAY), "Skip the shared Last Day to the cryopods."); at += 25;

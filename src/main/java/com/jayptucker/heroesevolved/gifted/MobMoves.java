@@ -60,6 +60,8 @@ public final class MobMoves {
                        boolean needsSight, boolean signature, Pose pose, Action telegraph, Action pulse, Action execute) {}
 
     private static final Action NOTHING = (g, l, t, p) -> { };
+    /** The dive's landing ring and the skyburst's lane, shared with their drawings ({@code GIFT_LANDING_MARK}, {@code GIFT_LANE_MARK}). */
+    public static final double DIVE_RADIUS = 3, LANE_HALF_WIDTH = 2;
 
     private static Move m(String id, ResourceLocation power, int windup, int cooldown, double min, double max, boolean sight,
                           Pose pose, Action telegraph, Action pulse, Action execute) {
@@ -405,20 +407,25 @@ public final class MobMoves {
                     }),
 
             // ---- Flight: a dive, a gale, a skyburst ----
-            m("dive", FLIGHT, 20, 260, 4, 20, true, Pose.CAST,
+            // The spot is fixed as it rises and drawn at once (a ring that fills as it comes down), so moving beats it.
+            m("dive", FLIGHT, Piece.GIFT_LANDING_MARK.ticks, 260, 4, 20, true, Pose.CAST,
                     (g, l, t, p) -> {
+                        g.mark(t.position());
+                        SetPiecePayload.sendSeeded(l, Piece.GIFT_LANDING_MARK, g.mark(), g.mark(), (float) DIVE_RADIUS, null, 0,
+                                com.jayptucker.heroesevolved.mimicry.MimicColors.index(FLIGHT.getPath()));
                         push(g.mob, new Vec3(0, 1.1, 0));
                         AbilityEffects.send(l, Kind.FLIGHT_BURST, g.mob.position(), g.mob.position().add(0, 1, 0), 1.6);
                         sound(l, g.mob.position(), SoundEvents.BREEZE_JUMP, 1, .6F);
                     },
                     (g, l, t, p) -> g.mob.setDeltaMovement(g.mob.getDeltaMovement().multiply(.6, .3, .6)),
                     (g, l, t, p) -> {
-                        Vec3 at = free(g.mob, t.position()) ? t.position() : t.position().add(flat(g.mob.position().subtract(t.position())).scale(1.2));
+                        Vec3 spot = g.mark();
+                        Vec3 at = free(g.mob, spot) ? spot : spot.add(flat(g.mob.position().subtract(spot)).scale(1.2));
                         Vec3 from = g.mob.position();
                         g.mob.teleportTo(at.x, at.y, at.z);
                         AbilityEffects.send(l, Kind.SPEED_ZIP, from, at, 1.4);
                         AbilityEffects.send(l, Kind.QUAKE_IMPACT, at, at, 3);
-                        for (LivingEntity e : foes(g, at, 3)) { hurt(g, e, 7 * p); push(e, flat(e.position().subtract(at)).scale(.7).add(0, .5, 0)); }
+                        for (LivingEntity e : foes(g, spot, DIVE_RADIUS)) { hurt(g, e, 7 * p); push(e, flat(e.position().subtract(at)).scale(.7).add(0, .5, 0)); }
                         sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8F);
                     }),
             m("gale", FLIGHT, 10, 150, 0, 10, true, Pose.POINT,
@@ -430,16 +437,24 @@ public final class MobMoves {
                         for (LivingEntity e : cone(g, from, aim, 10, .7)) { push(e, aim.scale(1.8).add(0, .5, 0)); hurt(g, e, 3 * p); }
                         sound(l, from, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1, .9F);
                     }),
-            sig("skyburst", FLIGHT, 22, 380, 4, 20, true, Pose.NONE,
-                    (g, l, t, p) -> { AbilityEffects.send(l, Kind.FLIGHT_CHARGE, g.mob.position(), g.mob.position().add(0, 1, 0), 1.4); push(g.mob, new Vec3(0, .6, 0)); },
+            // The lane is fixed when it starts to charge and drawn on the ground at once: step out of it.
+            sig("skyburst", FLIGHT, Piece.GIFT_LANE_MARK.ticks, 380, 4, 20, true, Pose.NONE,
+                    (g, l, t, p) -> {
+                        Vec3 from = g.mob.position(), dir = flat(t.position().subtract(from));
+                        g.mark(from.add(dir.scale(Math.min(g.mob.distanceTo(t) + 4, 22))));
+                        SetPiecePayload.sendSeeded(l, Piece.GIFT_LANE_MARK, from, g.mark(), (float) LANE_HALF_WIDTH, null, 0,
+                                com.jayptucker.heroesevolved.mimicry.MimicColors.index(FLIGHT.getPath()));
+                        AbilityEffects.send(l, Kind.FLIGHT_CHARGE, from, from.add(0, 1, 0), 1.4);
+                        push(g.mob, new Vec3(0, .6, 0));
+                    },
                     (g, l, t, p) -> { AbilityEffects.send(l, Kind.FLIGHT_CHARGE, g.mob.position(), g.mob.position().add(0, 1, 0), 1); g.mob.setDeltaMovement(g.mob.getDeltaMovement().multiply(.5, .2, .5)); },
                     (g, l, t, p) -> {
-                        Vec3 from = g.mob.position(), dir = chest(t).subtract(chest(g.mob)).normalize();
-                        double reach = Math.min(g.mob.distanceTo(t) + 4, 22);
-                        Vec3 end = com.jayptucker.heroesevolved.speed.SpeedService.swept(g.mob, dir.scale(reach));
+                        Vec3 from = g.mob.position(), lane = g.mark().subtract(from);
+                        Vec3 dir = lane.normalize();
+                        Vec3 end = com.jayptucker.heroesevolved.speed.SpeedService.swept(g.mob, lane);
                         g.mob.teleportTo(end.x, end.y, end.z);
                         AbilityEffects.send(l, Kind.FLIGHT_SKYBURST, from, end, 1.4);
-                        for (LivingEntity e : line(g, from, end, 2)) { hurt(g, e, 9 * p); push(e, dir.scale(1.4).add(0, .4, 0)); }
+                        for (LivingEntity e : line(g, from, end, LANE_HALF_WIDTH)) { hurt(g, e, 9 * p); push(e, dir.scale(1.4).add(0, .4, 0)); }
                         sound(l, end, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .5F);
                     }),
 

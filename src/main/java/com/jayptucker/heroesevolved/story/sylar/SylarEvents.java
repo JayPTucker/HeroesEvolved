@@ -8,7 +8,10 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.tags.DamageTypeTags;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -62,6 +65,9 @@ public final class SylarEvents {
             if (boss == null || !boss.party().contains(player)) CollectionArena.sendHome(player);
         }
         if (player.isAlive()) unstash(player);
+        // A restart or a logout mid-duel: they go back where he took them from.
+        if (player.isAlive() && !CollectionArena.inCollection(player) && SylarData.get(player.getServer()).home(player.getUUID()) != null
+                && !SylarDuel.party().contains(player)) SylarDuel.sendHome(player);
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -78,8 +84,36 @@ public final class SylarEvents {
                 && event.getFrom().equals(SylarGeometry.DIMENSION)) CollectionArena.forget(player);
     }
 
-    @SubscribeEvent public static void death(LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && CollectionArena.inCollection(player)) CollectionArena.forget(player);
+    /** Nothing touches a fighter he has knocked out. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void incoming(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && CollectionArena.knockedOut(player)
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+    }
+
+    /** The blow that would kill a fighter in his hall knocks them out instead (they wake at home with their things). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void knockout(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !CollectionArena.inCollection(player)) return;
+        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (CollectionArena.knockedOut(player)) { event.setNewDamage(0); return; }
+        if (event.getNewDamage() >= player.getHealth()) {
+            event.setNewDamage(Math.max(0, player.getHealth() - 1));
+            CollectionArena.knockOut(player);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void death(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !CollectionArena.inCollection(player)) return;
+        // Anything that still kills them there (another mod's damage) knocks them out all the same.
+        if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setCanceled(true);
+            player.setHealth(1);
+            CollectionArena.knockOut(player);
+            return;
+        }
+        CollectionArena.forget(player);
     }
 
     /** He keeps nothing of yours: what you drop dying in his hall is handed back when you respawn. */
@@ -108,6 +142,7 @@ public final class SylarEvents {
         CollectionArena.reset(event.getServer());
         SylarStory.reset();
         SylarVoice.clear();
+        SylarMimicry.clear();
         SWINGS.clear();
     }
 }

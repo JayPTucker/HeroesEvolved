@@ -39,7 +39,9 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.BooleanValue sylarEnabled, sylarCanStealPowers;
         public final ModConfigSpec.BooleanValue bunkerEnabled, prologueEnabled;
         public final ModConfigSpec.IntValue prologueEveningSeconds, prologueRunSeconds, prologueReadySeconds;
-        public final ModConfigSpec.IntValue sylarTicketPowerLevel, sylarFightMinutes;
+        public final ModConfigSpec.IntValue sylarNoticePowerLevel, sylarDuelPowerLevel, sylarSightingsBeforeDuel, sylarFightMinutes;
+        public final ModConfigSpec.IntValue sylarMinDaysBetweenSightings, sylarMaxDaysBetweenSightings, sylarDaysInCell, sylarRematchDays;
+        public final ModConfigSpec.BooleanValue sylarVoiceMimicry;
         public final ModConfigSpec.IntValue maximumLevel;
         public final ModConfigSpec.LongValue baseMasteryPerLevel;
         public final ModConfigSpec.LongValue masteryIncreasePerLevel;
@@ -291,12 +293,30 @@ public final class HeroesEvolvedConfig {
                     .defineInRange("prologueRunSeconds", 150, 20, 600);
             builder.pop();
             builder.push("sylar");
-            sylarEnabled = builder.comment("Sylar's story: his Repair Ticket and the fight in his Collection.").define("enabled", true);
-            sylarCanStealPowers = builder.comment("Let his Appraisal put a player's power in one of his cases until the case breaks or the fight ends.")
-                    .define("canStealPowers", true);
-            sylarTicketPowerLevel = builder.comment("The Power Level at which the story leaves his first Repair Ticket in an awakened player's pocket.")
-                    .defineInRange("ticketPowerLevel", 8, 1, 20);
-            sylarFightMinutes = builder.comment("How long a fight in the Collection may run before he closes up.")
+            sylarEnabled = builder.comment("Sylar's story: waking in Level 5, watching (sightings), the duel on open ground, and the",
+                    "re-fight in his Collection. Off: he does nothing at all, wherever his story stands (a sighting or a duel under way",
+                    "ends, with nobody hurt); turned back on, he picks up where he was.").define("enabled", true);
+            sylarCanStealPowers = builder.comment("Let his Appraisal (in a Collection re-fight) put a player's power in one of his cases until the case",
+                    "breaks or the fight ends.").define("canStealPowers", true);
+            sylarNoticePowerLevel = builder.comment("The Power Level at which he notices a player: he wakes in Level 5 (or, already out,",
+                    "puts them on his list), and from then on they may see him.").defineInRange("noticePowerLevel", 4, 1, 20);
+            sylarDuelPowerLevel = builder.comment("The Power Level a player must reach before he fights them (after their sightings).",
+                    "Between noticePowerLevel and this, his sightings grow bolder at even steps.").defineInRange("duelPowerLevel", 12, 1, 20);
+            sylarSightingsBeforeDuel = builder.comment("How many times a player sees him before he fights them.")
+                    .defineInRange("sightingsBeforeDuel", 8, 1, 30);
+            sylarMinDaysBetweenSightings = builder.comment("The fewest Minecraft days (20 minutes of play each) between two sightings of one player.")
+                    .defineInRange("minDaysBetweenSightings", 3, 1, 60);
+            sylarMaxDaysBetweenSightings = builder.comment("The most Minecraft days between two sightings of one player (a quiet moment permitting).")
+                    .defineInRange("maxDaysBetweenSightings", 5, 1, 60);
+            sylarDaysInCell = builder.comment("How many Minecraft days after waking he stays in his cell if nobody visits him.")
+                    .defineInRange("daysInCell", 3, 0, 60);
+            sylarRematchDays = builder.comment("How many Minecraft days after a lost duel he comes back for another.")
+                    .defineInRange("rematchDays", 2, 1, 60);
+            sylarVoiceMimicry = builder.comment("Let him speak in a friend's real voice through Simple Voice Chat while he wears their face.",
+                    "Also needs the friend's own consent (their client setting 'Let Sylar copy my voice', off by default). Clips of",
+                    "consenting players' last words are kept in memory only, never written anywhere, and played to one listener.")
+                    .define("voiceMimicry", false);
+            sylarFightMinutes = builder.comment("How long a re-fight in the Collection may run before he closes up.")
                     .defineInRange("fightMinutes", 10, 2, 60);
             builder.pop();
             builder.push("progression");

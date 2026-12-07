@@ -67,7 +67,11 @@ public final class EndMoves {
     public static Pattern shape(int seed){return shape(move(seed),power(seed));}
     public static void warn(EndBattle.Encounter e,EndGeometry.Move move){
         List<ServerPlayer> fighters=e.fighters();if(fighters.isEmpty())return;
-        if(move==EndGeometry.Move.READ){e.sampled=PlayerAbilityService.getData(fighters.get(e.rotation%fighters.size())).assignedPower().map(p->MimicColors.index(p.getKey().getPath())).orElse(3);}
+        if(move==EndGeometry.Move.READ){
+            // He reads the fighters in turn, and between them the powers he took from the list's people.
+            var emptied=com.jayptucker.heroesevolved.story.sylar.SylarStalk.emptiedPages(e.level.getServer());int k=e.rotation%(fighters.size()+emptied.size());
+            e.sampled=k<fighters.size()?PlayerAbilityService.getData(fighters.get(k)).assignedPower().map(p->MimicColors.index(p.getKey().getPath())).orElse(3)
+                    :MimicColors.index(emptied.get(k-fighters.size()).getPath());}
         Pattern shape=shape(move,e.sampled);int power=move==EndGeometry.Move.PATTERN||move==EndGeometry.Move.READ?e.sampled:-1;
         for(ServerPlayer p:fighters)e.marks.add(p.position().add(0,.9,0));
         if(shape==Pattern.FAN||shape==Pattern.LATTICE||shape==Pattern.FRAME||shape==Pattern.PRISM||shape==Pattern.FAULT){

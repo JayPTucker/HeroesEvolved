@@ -70,7 +70,8 @@ final class GiftArt {
             clock = (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(entity.getId(), 0, c.partial) % 24000;
             float[] p = power(s.power());
             float dim = s.spent() ? .4F : 1;
-            sigil(c, body, feet, s, p, clock, dim, minimal);
+            // Sylar wears no crown: what he holds is his, and his own art shows it.
+            if (!(body instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)) sigil(c, body, feet, s, p, clock, dim, minimal);
             if (s.casting()) cast(c, body, feet, s, p, s.castProgress(now, c.partial), clock, minimal);
             if (s.unbound() && !minimal) flames(c, body, feet, s, p, clock, dim);
         }

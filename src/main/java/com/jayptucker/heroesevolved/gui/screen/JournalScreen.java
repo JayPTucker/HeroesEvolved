@@ -167,9 +167,11 @@ public final class JournalScreen extends HeroScreen {
                     case 1 -> "A hatch has opened in the floor of Cell 3, Gabriel Gray's old cell in the bunker's containment block. Below it is "
                             + "Level 5, where the Company kept him, and he is still there, behind glass, a hundred and three years later. "
                             + "By his cell, their watch list is being crossed out, one name a night. Stay near the people on it after dark.";
-                    case 2 -> "His cell is open. Every name above yours is crossed out, and he is coming for you: at night, wherever you are, "
-                            + "or at once if you go down to Level 5. Anyone near you when he takes you comes too.";
-                    case 3 -> "Someone beat him in his Collection. A brass movement from his watch makes a Repair Ticket, if you want to meet him yourself.";
+                    case 2 -> "His cell is open and he is out. He doesn't come for you; he watches. Once your power grows (Power Level 4), "
+                            + "look twice: a man who stands too still, an animal that stares, a friend who says the wrong thing. Catch him "
+                            + "looking and he goes; let him watch and he learns how you fight. One day he will want to see it for himself, "
+                            + "on open ground, and nobody dies of that.";
+                    case 3 -> "He has been beaten. A brass movement from his watch makes a Repair Ticket, and Gray & Sons will see you in his Collection.";
                     default -> "You beat him in his Collection. Break the case he draws from and his own power turns on him; "
                             + "a brass movement from his watch makes a Repair Ticket for another fight.";
                 }), j.sylarChapter() == 0 ? theme.muted() : theme.text(), wrap, 0);
@@ -177,7 +179,7 @@ public final class JournalScreen extends HeroScreen {
                     gap(out);
                     heading(out, "THE WATCH LIST");
                     for (String row : j.sylarList()) {
-                        if (row.length() < 2) continue;
+                        if (row.length() < 2 || row.charAt(0) == 'w') continue;
                         char mark = row.charAt(0);
                         String text = row.substring(2);
                         Component line = switch (mark) {
@@ -192,6 +194,12 @@ public final class JournalScreen extends HeroScreen {
                         };
                         add(out, line, color, wrap, 4);
                     }
+                }
+                List<String> watched = j.sylarList().stream().filter(row -> row.startsWith("w|")).toList();
+                if (!watched.isEmpty()) {
+                    gap(out);
+                    heading(out, "WATCHED");
+                    for (String row : watched) add(out, Component.literal(row.substring(2)), theme.text(), wrap, 4);
                 }
                 if (!j.sylarLearned().isEmpty()) {
                     gap(out);

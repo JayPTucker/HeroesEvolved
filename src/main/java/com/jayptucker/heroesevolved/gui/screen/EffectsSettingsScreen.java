@@ -17,7 +17,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class EffectsSettingsScreen extends Screen {
     private static final double[] STEPS = {1.0D, 0.75D, 0.5D, 0.25D, 0.0D};
     private static final int PANEL_WIDTH = 260;
-    private static final int PANEL_HEIGHT = 302;
+    private static final int PANEL_HEIGHT = 326;
 
     private final Screen parent;
 
@@ -77,10 +77,25 @@ public final class EffectsSettingsScreen extends Screen {
                 })
                 .bounds(x, top + 202, buttonWidth, 20)
                 .build());
+        addRenderableWidget(Button.builder(voiceLabel(), button -> {
+                    ClientVisualSettings.SYLAR_VOICE.set(!ClientVisualSettings.SYLAR_VOICE.get());
+                    ClientVisualSettings.SPEC.save();
+                    com.jayptucker.heroesevolved.network.VoiceConsentPayload.send();
+                    button.setMessage(voiceLabel());
+                })
+                .bounds(x, top + 226, buttonWidth, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "If the server allows it, Sylar may speak to others in a few words you really said lately, while he"
+                                + " wears your face. Kept in the server's memory only, never saved. Off by default.")))
+                .build());
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(left + PANEL_WIDTH / 2 - 40, top + PANEL_HEIGHT - 28, 80, 20)
                 .build());
+    }
+
+    private static Component voiceLabel() {
+        return Component.literal("Let Sylar copy my voice: " + (ClientVisualSettings.SYLAR_VOICE.get() ? "Yes" : "No"));
     }
 
     private static Component ultimateLabel() {
@@ -149,14 +164,14 @@ public final class EffectsSettingsScreen extends Screen {
         graphics.fill(left, top, left + PANEL_WIDTH, top + 1, theme.accent());
         graphics.drawCenteredString(font, title, width / 2, top + 12, theme.accent());
         graphics.drawCenteredString(font, Component.literal(
-                        "Only changes this computer. Click to cycle."),
-                width / 2, top + 230, theme.muted());
+                        "Only changes this computer, but for your voice. Click to cycle."),
+                width / 2, top + 254, theme.muted());
         graphics.drawCenteredString(font, Component.literal(
                         "Minecraft's Hide Lightning Flashes and Distortion"),
-                width / 2, top + 242, theme.dim());
+                width / 2, top + 266, theme.dim());
         graphics.drawCenteredString(font, Component.literal(
                         "Effects options are respected too."),
-                width / 2, top + 252, theme.dim());
+                width / 2, top + 276, theme.dim());
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

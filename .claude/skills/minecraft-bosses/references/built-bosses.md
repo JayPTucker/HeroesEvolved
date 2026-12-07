@@ -247,7 +247,11 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 | `SylarMoves` | Every move as a `Move` record (windup, cooldown, the case it draws on, `start`, `pulse`, `land`, `cancel`), the moves still landing after their windup (the ring, the hand, the dashes, the reel, the slab in flight) and the Appraisal hold |
 | `SylarGeometry` | Every position, reach and timing the server and the art share; each windup is its telegraph piece's length |
 | `CollectionArena` | The pocket dimension: building it, the party in (`open(holder, story)`) and everyone home, the lights, the pillars, outcomes, prizes |
-| `SylarStory` | How you meet him: waking at the configured Power Level, the watch list (old names, three gifted villagers named lazily, the listed players), a name crossed out each night unless guarded, the prisoner's paced talk, the stiff release lever, and him coming up behind a listed player once his cell is open |
+| `SylarStory` | How you meet him: waking at the configured Power Level, the watch list (old names, three gifted villagers named lazily, the listed players), the prisoner's paced talk, the stiff release lever, his cell opening on its own after `daysInCell`, and a name crossed out at nightfall for each sighting owed |
+| `SylarStalk` | Once he is out: when each listed player is next watched (Power Level gate, days apart, quiet, one at a time server-wide), which kind of sighting by act, the record per player (`SylarData.Stalk`), the duel's turn, the End's head start, studied page and emptied pages, and moving old worlds on (`migrate`) |
+| `SylarSightings` | The sightings themselves: one at a time, him as an actor who can't be hurt, every way to catch him (a long look, a blow, a touch, a telekinetic hold, a read, a Dampener round), and the two outcomes, spotted or studied |
+| `SylarDuel` | The duel on open ground: finding dry land near the player, the brass ring, the talk, his kit from `GiftedMobs.bestow` steered by `GiftedMob.direct`, knockdowns instead of deaths, the yield at half health, the rematch |
+| `SylarMimicry`, `telepathy/MindVoice`, `network/VoiceConsentPayload` | A friend's real voice while he wears their face: opt-in twice (server switch and the speaker's own consent), the last minute kept in memory only, played to one listener with a metallic ring |
 | `LevelFive` | Where he was kept: a pocket dimension built once from `level_five`, the hatch in Cell 3, the lift, the glass, the list's signs, the prisoner, protection |
 | `SylarData` | Saved: the story's stage, the list and who has heard what, the hatch, visits, wins, each fighter's way home, what they dropped in the hall; and `holds(power)`, which asks the past's own records whether a story case is full |
 | `SylarEvents`, `SylarCommands`, `SylarVoice`, `RepairTicketItem`, `SylarsWatchItem` | Hooks (charged swings, the story's clock, login/respawn safety), operator commands (`next` moves the story a step), the paced voice (and `sayNow` for scenes), the re-fight's way in, the first-kill reward |
@@ -257,11 +261,12 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 ## Reusable patterns from the Collection
 
 - **Bring the boss with a mystery the player solves, not an item that arrives.** The first version left a ticket in
-  the player's pocket at Power Level 8; the user didn't like meeting him that way. Now he is a prisoner who is helpful
-  through his glass while the names on a list by his cell are crossed out one a night, and the player works out who is
-  doing it before he comes for them. It gives the foreshadowing days of play, reasons to travel (guarding a listed
-  villager spares them a night), a choice (pull the lever early, sparing the rest), and the reveal its weight. Keep an
-  item (the Repair Ticket) for re-fights only. The story's lessons are in
+  the player's pocket at Power Level 8; the user didn't like meeting him that way. Then he was a prisoner who is
+  helpful through his glass while the names on a list by his cell were crossed out one a night; that came too fast,
+  too. Now the prisoner and his list stay, his cell opens on its own after some nights, and names are crossed out only
+  as he watches people (one for each sighting, below), so the player works out who is doing it over weeks. It gives the
+  foreshadowing days of play, reasons to travel (guarding a listed villager spares them a night), and the reveal its
+  weight. Keep an item (the Repair Ticket) for re-fights only. The story's lessons are in
   [story-and-scenes.md](../../../../docs/agents/story-and-scenes.md) ("the prisoner and the list").
 
 - **Make the room's machines the boss's move list.** Each case holds one power and powers one move; while a move winds up,
@@ -315,6 +320,67 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 - **Test fixtures in the boss's package.** `SylarCollectionGameTests` reads package-private state (`safeHour`, the moves'
   weights) and runs with `tools/sylar-gametest.init.gradle`, which includes the root test helpers that
   `structure-gametest`'s package filter leaves out.
+
+## Reusable patterns from the stalker and the duel (December 2026)
+
+The user found the first version (he came up behind you, snatched you into his hall and could kill you away from
+your things) "silly": too fast, too often, and a death you couldn't walk back from. What replaced it:
+
+- **A villain who watches before he fights.** Sightings start at Power Level 4 (`sylar.noticePowerLevel`), come days
+  apart (`sylar.minDaysBetweenSightings` and `maxDaysBetweenSightings`), only to a quiet player (Overworld, 200
+  calm ticks, not asleep, possessed, in a dialogue, the prologue or the bunker) and one at a time server-wide. They climb in acts gated by Power Level (4/7/10) so a new player
+  meets the watcher and a strong one meets the stopped moment. The duel waits for both a count of sightings and Power
+  Level 12. Pace by days and gates, never by chance per tick: a per-tick chance clumps.
+- **Every sighting can be caught, by powers as well as eyes.** A long look (a spyglass shortens it), a blow, a touch,
+  a telekinetic hold, a telepath's read (`ShapeshiftSuspicion.read`, the same question disguises answer) or a Dampener
+  round all count. Caught or not, the sighting counts and a name is owed at nightfall, so the threat moves on either
+  way; catching him buys something later (the End's head start), letting him study you costs something (his opening
+  prism). A watcher that can't be answered is just a cutscene.
+- **Nobody dies away from their things.** A blow that would kill in the hall or the duel is cut to leave one heart
+  (`LivingDamageEvent.Pre` at LOWEST, `setNewDamage(health - 1)`), the player is knocked down (blind, slowed, ignored
+  by `SylarEntity.counts`), and then sent home with everything and a minute of Weakness. A `LivingDeathEvent` at
+  HIGHEST cancels any death that slips through, except a source that bypasses invulnerability (`/kill`, the void),
+  which must still kill. Copy `CollectionArena.knockOut` and `SylarDuel`'s `down`. Down means flat: the server forces
+  `Pose.SLEEPING` every tick while down and sends the Wither's `DazePayload` (its client lays the body down too), and
+  every way out (getting up, the yield, closing time, a cancel, a server stop) stands them up again
+  (`SylarDuel.standEveryoneUp`). Vanilla doesn't sync a forced pose, so onlookers still see the body standing: a shared
+  "laid flat" sync for every player would fix this here, at the Wither and in the Last Day's wave.
+- **Find fighters through the party, not the player list.** The duel kept its downed and reeled players by UUID and
+  looked them up with `getPlayerList().getPlayer`; a fake player (a preview's stand-in, another mod's) isn't in that
+  list, so its knockdown dropped the tick after it began and it stood up in the ring. `SylarDuel.member` checks the
+  party's own `ServerPlayer`s first.
+- **A talk before the fight stands everyone within the dialogue box's reach.** `Dialogue` ends a talk once its viewer
+  is more than 10 blocks from the speaker (in 3D); the duel first set the party 17 blocks from him, so the talk closed
+  on the next tick and the fight began with nothing said. Then 7 blocks across still failed in the test, where he stood
+  8 blocks higher: find the party's footing near his height, not the site's (`SylarDuel.FACE`). A test that checks
+  `talking()` on the tick the duel begins can't see this: check a few ticks later (the duel test's first step).
+- **Check a yield threshold on the landing blow, not only on tick.** Gifted mobs heal out of combat
+  (`GiftedMob`, 1 health every 10 ticks after 200 calm ticks), so a test or a slow party that brought him to half and
+  then waited watched him heal back over the line before the tick check ran. `SylarDuel.yields` runs right after a hit
+  lands, on tick and in the test hook (`woundTo`).
+- **Keep a borrowed gift directed until the body is gone.** The first yield called `direct(false)` as he rose: the
+  next tick the Mythic gift, no longer directed and at half health, turned unbound (a burst, a dark sky, raiders
+  answering its call) in the middle of "Not yet. Not here." `SylarDuel.win` leaves it directed; the yield test checks
+  that nothing unbinds and no raider comes.
+- **A join hook that turns strays away must know the real one first.** `SylarSightings.join` cancels any held
+  creeper that isn't the running sighting's, so `creeper()` must set `s.creeper` *before* `addFreshEntity`; the other
+  order turned every creeper sighting away the moment it began. The photographs caught it; a test now does.
+- **The villain's powers are the gifted mobs' kits.** The duel bestows Telekinesis (MYTHIC) with `GiftedMobs.bestow`
+  and picks each move itself with `GiftedMob.direct(true)` (Space-Time, Flight and Shapeshifting moves from
+  `MobMoves`), so every telegraph, sigil and counter is the one players already learned from gifted mobs. No copy.
+- **An operator's fight costs no ticket.** `CollectionArena.open(holder, true)` skips tearing the ticket and narrates
+  "taken"; `operatorRefusal` asks only "can it open at all?", while a player's `refusal` adds the story's gate (the
+  End won, or an old world's Collection win).
+- **Another person's voice needs two yeses and no disk.** The server switch and the speaker's own client consent
+  (`VoiceConsentPayload`, default no); the last minute of their encoded frames lives in `MindVoice`'s memory only and
+  is dropped on logout, on a no, or with the switch. `SylarMimicry` publishes a snapshot once a second because the
+  voice thread reads it. Played to one listener only, with a tell (a metallic ring).
+- **Hooks for tests and previews:** `SylarStalk.show(player, kind)` starts a chosen sighting, `SylarSightings.hurry`
+  ends one either way, `SylarDuel.skipTalk` and `woundTo(fraction)` jump the duel. The preview
+  (`tools/sylar-stalk-preview.init.gradle`) uses a `FakePlayer` stand-in as the friend (`ContainmentPreview.standIn`).
+- **Move saved stories on once.** `SylarData.VERSION` and `SylarStalk.migrate`: a world whose cell was open starts its
+  listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
+  and lets him out again unless the End is already won.
 
 ## From the retired fights
 

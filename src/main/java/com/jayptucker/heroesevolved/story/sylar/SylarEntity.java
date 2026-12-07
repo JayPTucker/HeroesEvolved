@@ -73,6 +73,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     /** Synced flags: fighting, winding a move up, reeling, spent, dying, downed, hovering. */
     public static final int FIGHTING = 1, CASTING = 2, STAGGERED = 4, SPENT = 8, DYING = 16, DOWNED = 32, HOVERING = 64, FINISHABLE = 128;
     private static final int CATCHING = 256;
+    /**
+     * Watching someone (a sighting, {@link SylarSightings}): the client draws the glint of his loupe on him, whatever
+     * shape he wears. A decoy is one of the copies he leaves in the duel: no glint, and gone at a touch.
+     */
+    public static final int STALKING = 1024, DECOY = 2048;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
     public enum Pose { NONE, ONE_HAND, TWO_HANDS, RAISED, CROUCH, STAGGER, HOLD, KNEEL, RUPTURE }
@@ -271,6 +276,38 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     float castProgress() { return casting == null ? 0 : Math.min(1, castTicks / (float) Math.max(1, casting.windup())); }
 
     private void flag(int flag, boolean on) { entityData.set(FLAGS, on ? flags() | flag : flags() & ~flag); }
+    public boolean stalking() { return is(STALKING); }
+    public void stalking(boolean on) { flag(STALKING, on); }
+    public boolean decoy() { return is(DECOY); }
+    public void decoy(boolean on) { flag(DECOY, on); }
+    public void hovering(boolean on) { flag(HOVERING, on); setNoGravity(on); }
+
+    // ------------------------------------------------------------------
+    // A borrowed shape (an animal, or a friend's face) and the duel on open ground
+    // ------------------------------------------------------------------
+
+    private com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm wearing;
+    private boolean dueling;
+
+    /** What shape he wears now (null: his own). */
+    public com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm wearing() { return wearing; }
+
+    /** He wears {@code form} (null: his own face), drawn by the Shapeshifting client like any morph. */
+    public void wear(com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm form, boolean animate) {
+        wearing = form;
+        if (!level().isClientSide)
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(this, morphPayload(animate));
+    }
+
+    public com.jayptucker.heroesevolved.network.MorphStatePayload morphPayload(boolean animate) {
+        return new com.jayptucker.heroesevolved.network.MorphStatePayload(getId(), java.util.Optional.ofNullable(wearing), animate, 0);
+    }
+
+    /** The duel on open ground drives him ({@link SylarDuel}): his own Collection brain sleeps. */
+    public boolean dueling() { return dueling; }
+    public void dueling(boolean on) { dueling = on; actor = false; if (on) flag(FIGHTING, false); }
+    /** A blow the duel has already capped. */
+    public boolean duelDamage(DamageSource source, float amount) { return super.hurt(source, amount); }
     void pose(Pose pose) { entityData.set(POSE, pose.ordinal()); }
     void drawing(int hour) { entityData.set(DRAWING, hour); }
 
@@ -310,7 +347,10 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     }
 
     /** A player who fights (not watching in creative or as a spectator). */
-    static boolean counts(Player player) { return player.isAlive() && !player.isSpectator() && !player.isCreative(); }
+    static boolean counts(Player player) {
+        return player.isAlive() && !player.isSpectator() && !player.isCreative()
+                && !(player instanceof ServerPlayer sp && CollectionArena.knockedOut(sp));
+    }
 
     /** The fighters still in the hall with him. */
     List<ServerPlayer> fighters() {
@@ -381,6 +421,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         if(inheritance()){getNavigation().stop();setDeltaMovement(Vec3.ZERO);fallDistance=0;return;}
+        if (dueling && level() instanceof ServerLevel duelLevel) { SylarDuel.tick(this, duelLevel); return; }
+        if (stalking() && level() instanceof ServerLevel stalkLevel) { SylarSightings.tickActor(this, stalkLevel); return; }
         if (level() instanceof ServerLevel actorLevel && actor()) { tickActor(actorLevel); return; }
         if (!(level() instanceof ServerLevel level) || !fighting()) return;
         fightTicks++;
@@ -716,6 +758,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
 
     @Override public boolean hurt(DamageSource source, float amount) {
         if(inheritance())return com.jayptucker.heroesevolved.endgame.EndBattle.sylarHit(this,source,amount);
+        if (!level().isClientSide && dueling) return SylarDuel.hurt(this, source, amount);
+        if (!level().isClientSide && (stalking() || decoy()) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            SylarSightings.struck(this, source);
+            return false;
+        }
         if (!level().isClientSide && actor() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             // He is here to talk. A hand moves, and whoever struck at him is somewhere else.
             if (source.getEntity() instanceof LivingEntity attacker)
@@ -1037,8 +1084,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     // Housekeeping
     // ------------------------------------------------------------------
 
-    @Override public boolean isPushable() { return !fighting() && super.isPushable(); }
-    @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return !fighting() && super.causeFallDamage(distance, multiplier, source); }
+    @Override public boolean isPushable() { return !fighting() && !dueling && !stalking() && super.isPushable(); }
+    @Override public boolean causeFallDamage(float distance, float multiplier, DamageSource source) { return !fighting() && !dueling && !stalking() && super.causeFallDamage(distance, multiplier, source); }
     @Override public void remove(RemovalReason reason) {
         bar.removeAllPlayers();
         for (var echo : List.copyOf(echoes.keySet())) if (!echo.isRemoved()) echo.discard();

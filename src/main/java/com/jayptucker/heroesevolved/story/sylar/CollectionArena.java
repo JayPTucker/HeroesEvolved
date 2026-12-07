@@ -45,10 +45,15 @@ public final class CollectionArena {
 
     private static final Set<UUID> STOLEN = new HashSet<>();
     private static final Set<UUID> MOVING = new HashSet<>();
+    /** Fighters he has knocked out, and the hall tick they are sent home on (nobody dies in his hall). */
+    private static final Map<UUID, Integer> KNOCKED = new HashMap<>();
+    /** How long a knocked-out fighter lies in the hall before they wake at home. */
+    public static final int KNOCKOUT = 40;
+    private static int hallAge;
     private static final Map<UUID, List<ItemStack>> GIFTS = new HashMap<>();
     private static final Map<ItemEntity, UUID> PRIZES = new HashMap<>();
     private static Map<String, List<BlockPos>> marks = Map.of();
-    private static boolean open, byStory;
+    private static boolean open, byOperator;
     private static int closeIn = -1, coverAge = -1;
     private static UUID opener;
     private static SylarEntity sylar;
@@ -67,6 +72,25 @@ public final class CollectionArena {
     static void unsteal(UUID player) { STOLEN.remove(player); }
     /** This player is being moved into or out of the hall by the fight itself. */
     public static boolean moving(Player player) { return MOVING.contains(player.getUUID()); }
+
+    /** Whether he has knocked {@code player} out (they lie still until they wake at home). */
+    public static boolean knockedOut(Player player) { return KNOCKED.containsKey(player.getUUID()); }
+
+    /**
+     * The blow that would have killed a fighter in his hall knocks them out instead: they lie in the dark a moment and
+     * wake where they came from, with everything they carried, weak for a minute. Nobody dies in the Collection, so no
+     * grave or death-chest mod can catch their things somewhere they can't reach.
+     */
+    public static void knockOut(ServerPlayer player) {
+        if (KNOCKED.containsKey(player.getUUID())) return;
+        KNOCKED.put(player.getUUID(), hallAge + KNOCKOUT);
+        player.setHealth(Math.max(1, player.getHealth()));
+        player.clearFire();
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, KNOCKOUT + 20, 0, false, false, false));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, KNOCKOUT + 20, 0, false, false, false));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, KNOCKOUT, 9, false, false, false));
+        SylarVoice.sayNow(player, "story.heroesevolved.sylar.duel.knocked");
+    }
     static List<BlockPos> marked(String marker) { return marks.getOrDefault(marker, List.of()); }
     /** How long a fight may run before he closes up. */
     static int fightTicks() { return HeroesEvolvedConfig.COMMON.sylarFightMinutes.get() * 1200; }
@@ -91,6 +115,18 @@ public final class CollectionArena {
 
     /** Why a ticket can't be used here and now, or null if it can. */
     public static Component refusal(ServerPlayer player) {
+        Component busy = operatorRefusal(player);
+        if (busy != null) return busy;
+        // The Collection is a re-fight: Gray & Sons opens once he has been beaten at the End (or, in a world from
+        // before the stalker, once anyone had already beaten him there).
+        SylarData data = SylarData.get(player.getServer());
+        if (!com.jayptucker.heroesevolved.endgame.EndData.get(player.getServer()).completed && data.winners().isEmpty())
+            return Component.translatable("story.heroesevolved.sylar.ticket.not_yet");
+        return null;
+    }
+
+    /** Why the hall can't open even for an operator (switched off, missing, already open), or null: they skip only the End. */
+    public static Component operatorRefusal(ServerPlayer player) {
         if (!HeroesEvolvedConfig.COMMON.sylarEnabled.get()) return Component.translatable("story.heroesevolved.sylar.ticket.disabled");
         if (level(player.getServer()) == null) return Component.translatable("story.heroesevolved.sylar.ticket.disabled");
         if (open) return Component.translatable("story.heroesevolved.sylar.ticket.busy");
@@ -102,11 +138,11 @@ public final class CollectionArena {
     public static SylarEntity open(ServerPlayer holder) { return open(holder, false); }
 
     /**
-     * As {@link #open(ServerPlayer)}; {@code story} is the story's own way in ({@link SylarStory}: his hand on your wrist,
-     * not a ticket in it), which only changes what everyone is told.
+     * As {@link #open(ServerPlayer)}; {@code operator} is an operator's way in (the admin console or a command): it skips
+     * the End's gate, tears no ticket, and tells everyone they were taken rather than that they read a ticket.
      */
-    public static SylarEntity open(ServerPlayer holder, boolean story) {
-        if (refusal(holder) != null) return null;
+    public static SylarEntity open(ServerPlayer holder, boolean operator) {
+        if ((operator ? operatorRefusal(holder) : refusal(holder)) != null) return null;
         MinecraftServer server = holder.getServer();
         ServerLevel hall = level(server);
         build(hall);
@@ -120,7 +156,7 @@ public final class CollectionArena {
         boss.moveTo(at.x, at.y, at.z, 0, 0);
         boss.setYHeadRot(0);
         if (!hall.addFreshEntity(boss)) return null;
-        open = true; closeIn = -1; opener = holder.getUUID(); sylar = boss; byStory = story;
+        open = true; closeIn = -1; opener = holder.getUUID(); sylar = boss; byOperator = operator;
         SylarData data = SylarData.get(server);
         boolean refight = data.wins(holder.getUUID()) > 0;
         for (int i = 0; i < party.size(); i++) {
@@ -136,7 +172,7 @@ public final class CollectionArena {
         CameraShakePayload.sendAround(hall, at, 48, 0.3F, 10);
         for (ServerPlayer player : party) {
             SylarVoice.narrate(player, refight ? "story.heroesevolved.sylar.narrate.again"
-                    : story ? "story.heroesevolved.sylar.narrate.taken" : "story.heroesevolved.sylar.narrate.arrive");
+                    : operator ? "story.heroesevolved.sylar.narrate.taken" : "story.heroesevolved.sylar.narrate.arrive");
             SylarVoice.say(player, refight ? "story.heroesevolved.sylar.say.again" : "story.heroesevolved.sylar.say.meet");
             String yours = SylarMoves.power(player) == null ? "story.heroesevolved.sylar.say.powerless"
                     : "story.heroesevolved.sylar.say.want." + SylarMoves.power(player).getPath();
@@ -243,7 +279,8 @@ public final class CollectionArena {
             boolean first = data.wins(player.getUUID()) == 0;
             List<ItemStack> prizes = new ArrayList<>();
             if (first) {
-                prizes.add(new ItemStack(ModItems.SYLARS_WATCH.get()));
+                // Anyone who beat him on open ground already carries his watch.
+                if (!data.stalk(player.getUUID()).duelWon) prizes.add(new ItemStack(ModItems.SYLARS_WATCH.get()));
                 prizes.add(ledger(server));
             }
             prizes.add(new ItemStack(ModItems.BRASS_MOVEMENT.get()));
@@ -261,7 +298,7 @@ public final class CollectionArena {
         }
         ServerPlayer holder = server.getPlayerList().getPlayer(opener);
         if (holder == null) for (ServerPlayer p : boss.party()) if (p.getUUID().equals(opener)) holder = p;
-        if (holder != null && !byStory) RepairTicketItem.tear(holder);
+        if (holder != null && !byOperator) RepairTicketItem.tear(holder);
         SylarStory.beaten(server);
         close(server, 140);
     }
@@ -291,6 +328,8 @@ public final class CollectionArena {
     public static void tick(MinecraftServer server) {
         ServerLevel hall = level(server);
         if (hall == null) return;
+        hallAge++;
+        tickKnocked(server);
         tickCover(hall);
         if (closeIn > 0 && --closeIn == 0) {
             for (var entry : PRIZES.entrySet()) {
@@ -316,6 +355,24 @@ public final class CollectionArena {
             if (player.getY() < ORIGIN.getY() - 8) {
                 move(player, hall, center().add(0, 0, 11), player.getYRot(), 0);
             }
+        }
+    }
+
+    private static void tickKnocked(MinecraftServer server) {
+        for (var it = KNOCKED.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            if (p == null) { it.remove(); continue; }
+            p.setDeltaMovement(Vec3.ZERO);
+            if (hallAge < e.getValue()) continue;
+            it.remove();
+            STOLEN.remove(p.getUUID());
+            p.removeEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
+            p.removeEffect(net.minecraft.world.effect.MobEffects.DARKNESS);
+            if (inCollection(p)) sendHome(p);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 1200, 1));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 1200, 0));
+            SylarVoice.narrateNow(p, "story.heroesevolved.sylar.duel.woke");
         }
     }
 
@@ -353,7 +410,7 @@ public final class CollectionArena {
 
     /** For tests and server stops: no fight, nobody owed anything. */
     public static void reset(MinecraftServer server) {
-        STOLEN.clear(); MOVING.clear(); GIFTS.clear(); PRIZES.clear();
+        STOLEN.clear(); MOVING.clear(); GIFTS.clear(); PRIZES.clear(); KNOCKED.clear();
         if (sylar != null && !sylar.isRemoved()) sylar.discard();
         open = false; closeIn = -1; coverAge = -1; sylar = null; opener = null;
     }

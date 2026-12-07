@@ -156,6 +156,11 @@ server, which moved the body with `travel` and sent it back three ticks late; th
   Voice Chat stops calling listeners after a cancel** (`PluginManager.dispatchEvent` breaks), so it runs after
   `microphone` (links carry it first; a voice spoken in thought is cancelled there and never thrown) and the ice
   (900) still reaches it. `TelepathyReworkGameTests.aFrozenMouth...` checks the ice is the last listener above 0.
+- **Sylar's borrowed voice records last (priority -1000), never first.** `MindVoice`'s `BORROWED.record` keeps a
+  consenting player's last minute of frames for `story/sylar/SylarMimicry`. At 2000 it sat ahead of the time cancel,
+  so it kept words spoken in stopped time or under ice, and it broke two tests that run the listeners in order
+  (`TemporalSharingGameTests.voicePluginGates...` calls the first one and expects a cancel). After every gate, a
+  cancelled frame never reaches it, so it keeps only what was really said aloud.
 - **Puppet is paid in stamina, nothing else** (the user, December 5, 2026: "telepathy puppeting should just consume
   stamina. Takes more at lower levels"). Taking hold costs the table's 16; from the moment control begins,
   `StaminaDrain.start(owner, PossessionService.DRAIN, drainPerSecond(level), true, ...)` drains the table's `drain`

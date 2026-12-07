@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class VersionMismatch {
     /** The payload registrar's version. Bump it whenever the set of payloads or a codec changes. */
-    public static final String NETWORK = "183";
+    public static final String NETWORK = "184";
     /** The one row our failures fold into. */
     public static final ResourceLocation ROW = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "version");
 

@@ -383,9 +383,9 @@ public final class AdminService {
             }
             case SYLAR_NEXT -> com.jayptucker.heroesevolved.story.sylar.SylarStory.next(target);
             case SYLAR_FIGHT -> {
-                var refused = CollectionArena.refusal(target);
+                var refused = CollectionArena.operatorRefusal(target);
                 if (refused != null) yield refused.getString();
-                yield CollectionArena.open(target) != null ? name + " is in the Collection. Gray & Sons is open." : "The Collection couldn't be opened.";
+                yield CollectionArena.open(target, true) != null ? name + " is in the Collection. Gray & Sons is open." : "The Collection couldn't be opened.";
             }
             case SYLAR_DISMISS -> {
                 boolean was = CollectionArena.open();
@@ -771,7 +771,9 @@ public final class AdminService {
         SylarData data = SylarData.get(server);
         int wins = data.wins(player.getUUID());
         String[] stages = {"asleep", "awake in Level 5", "out of his cell", "beaten"};
+        SylarData.Stalk s = data.stalkOrNull(player.getUUID());
         return "Sylar: " + stages[Math.clamp(data.stage(), 0, 3)] + (data.listed().containsKey(player.getUUID()) ? ", on his list" : "")
-                + (wins > 0 ? ", beaten " + wins + "x" : "");
+                + (s == null ? "" : ", seen " + s.sightings + "x (spotted " + s.spotted + ")" + (s.duelWon ? ", duel won" : s.losses > 0 ? ", duel lost " + s.losses + "x" : ""))
+                + (wins > 0 ? ", Collection won " + wins + "x" : "");
     }
 }

@@ -134,7 +134,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   announced with `ClientboundPlayerInfoUpdatePacket.createPlayerInitializing`, and given an `EmbeddedChannel` as its
   connection's channel. **Without the channel the server crashes** the first time it syncs the time to every player
   (see `uitest/ContainmentPreview`). Game tests that hurt a `FakePlayer` must also zero its
-  `spawnInvulnerableTime`, or it ignores damage for its first three seconds.
+  `spawnInvulnerableTime`, or it ignores damage for its first three seconds. **A `FakePlayer` ignores `teleportTo`**
+  (its connection's `teleport` does nothing): move it with `moveTo`, and set it down by hand after anything that
+  folds a party somewhere (`uitest/SylarStalkPreview.stand`).
+- **Granting a power plays its awakening.** Granting Pyrokinesis in a preview rang the ground with fire that burned
+  through every later shot, and Quake carved a crater under the player. Add the power to
+  `ModDataAttachments.POWER_INTRO_HISTORY` before granting it (as `EveryPowerDrill` and `SylarStalkPreview` do).
 <!-- from Empathic Mimicry -->
 - **Preview gotchas.** A camera behind the player can't see a thread that runs straight ahead (the body hides it):
   stage sources off to the side.
@@ -438,7 +443,8 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `freeze-gun-preview.init.gradle` | The Freeze Gun model and continuous blast: first person, side/front, freeze, release, terrain, night, Minimal particles and JEI workbench recipe | Holds TaCZ's real trigger in survival; checks charge use and release; eleven photographs |
 | **Bosses, mobs and events** | | |
 | `sylar-preview.init.gradle` | Sylar's Collection: the ticket, the hall, every telegraph assembling and landing, each phase, the backfire, Appraisal, the light, Claire's case, his death | |
-| `level5-preview.init.gradle` | How you meet Sylar: the hatch in Cell 3, Level 5's corridor, the prisoner behind glass and his talk in chat, the watch list, the release lever, the glass falling out, him behind you at dusk, the Collection | A fixed camera only draws the player in third person: set `THIRD_PERSON_BACK` before `TempestCamera.fix` when the player should be in shot |
+| `sylar-stalk-preview.init.gradle` | Sylar the stalker: every kind of sighting (watcher, animal, calling card, whispers, a friend's face, the haunting, stopped time, the flyover, the held creeper) and the duel (talk, ring, a telegraphed move, phase two's copies, a knockdown, the yield), from the side, with a `FakePlayer` friend in iron | `SylarStalk.show(player, kind)` starts a chosen sighting; turn the player away from him first, or a long look catches him before the shot |
+| `level5-preview.init.gradle` | How you meet Sylar: the hatch in Cell 3, Level 5's corridor, the prisoner behind glass and his talk in chat, the watch list, the release lever, the glass falling out, the cell open and him out watching, the Collection | A fixed camera only draws the player in third person: set `THIRD_PERSON_BACK` before `TempestCamera.fix` when the player should be in shot |
 | `gifted-preview.init.gradle` | gifted mobs, sigils, poses, a turn, flares, a crater | |
 | `remote-events-preview.init.gradle` | Village events where no player is: in a normal world, a renegade, a meltdown, an overload and a great meteor each started in a village 400 blocks from the player (never loaded for the first), checked to start, keep going 15 seconds later and reach the player's radio; then beside a village with no radio, nothing about a renegade or a meltdown in chat until a radio is picked up | Prints a `REMOTE_EVENTS` line per check and every chat line it got (`REMOTE_EVENTS_CHAT`). Shots `remote-1` to `4` look toward the far village (the flare and the chat call), `5` and `6` beside a village with no radio, `7` once a radio is picked up |
 | `real-village-preview.init.gradle` | The village systems on real generated villages, one of each kind in a normal world (seed in `RealVillagePreview.SEED`): board, tier, the village's own houses read from its pieces, one rebuilt bigger before and after, a market, a town house in the kind's colours, someone carrying a share to the board, a house blown up, its crew mending it, mended | Prints a `REAL_VILLAGE` line per village (homes, standings, checks) and fails on any loose pane, unsettled stair or half door it built. Flies to each village with `findNearestMapStructure` and waits for its chunks and bell (a step queue, not fixed ticks: far terrain takes its own time). The blueprint preview stages at spawn by the bunker; use this one to see village buildings in place |

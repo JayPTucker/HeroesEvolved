@@ -207,6 +207,7 @@ public final class GiftedMobs {
         if (data.getBoolean(ROLLED) || data.getBoolean(FOLLOWER) || !mayCarry(mob)) return;
         data.putBoolean(ROLLED, true);
         if (mob instanceof AbstractVillager) return; // villagers roll a dormant gift instead (GiftedVillagers)
+        if (mob instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity) return;
         RandomSource random = mob.getRandom();
         var config = HeroesEvolvedConfig.COMMON;
         if (mob instanceof Raider raider && raider.getCurrentRaid() != null) {
@@ -231,7 +232,9 @@ public final class GiftedMobs {
      * illusioners). People, in other words. Zombies, skeletons, witches, piglins, ravagers and every other mob may not.
      */
     public static boolean mayCarry(Entity entity) {
-        return entity instanceof AbstractVillager || entity instanceof net.minecraft.world.entity.monster.AbstractIllager;
+        // And Sylar, who takes his from other people (story/sylar/SylarDuel bestows them; he never rolls one).
+        return entity instanceof AbstractVillager || entity instanceof net.minecraft.world.entity.monster.AbstractIllager
+                || entity instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity;
     }
 
     @SubscribeEvent

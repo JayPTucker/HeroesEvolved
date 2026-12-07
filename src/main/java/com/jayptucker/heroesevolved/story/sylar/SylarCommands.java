@@ -27,6 +27,44 @@ public final class SylarCommands {
                     context.getSource().sendSuccess(() -> Component.literal(said), true);
                     return 1;
                 })))
+                // The stalker: a sighting or the duel now, one player's record, forgetting it, calling off what runs.
+                .then(Commands.literal("sighting").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                    String said = SylarStalk.next(EntityArgument.getPlayer(context, "player"));
+                    context.getSource().sendSuccess(() -> Component.literal(said), true);
+                    return 1;
+                }).then(Commands.argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                java.util.Arrays.stream(SylarStalk.Kind.values()).map(SylarStalk.Kind::key), builder))
+                        .executes(context -> {
+                            String key = com.mojang.brigadier.arguments.StringArgumentType.getString(context, "kind");
+                            SylarStalk.Kind kind = java.util.Arrays.stream(SylarStalk.Kind.values()).filter(k -> k.key().equals(key)).findFirst().orElse(null);
+                            if (kind == null) { context.getSource().sendFailure(Component.literal("No such sighting: " + key)); return 0; }
+                            String said = SylarStalk.show(EntityArgument.getPlayer(context, "player"), kind);
+                            context.getSource().sendSuccess(() -> Component.literal(said), true);
+                            return 1;
+                        }))))
+                .then(Commands.literal("duel").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                    String said = SylarStalk.duel(EntityArgument.getPlayer(context, "player"));
+                    context.getSource().sendSuccess(() -> Component.literal(said), true);
+                    return 1;
+                })))
+                .then(Commands.literal("stalk")
+                        .then(Commands.literal("status").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            String said = SylarStalk.status(EntityArgument.getPlayer(context, "player")) + " Now: " + SylarStalk.running() + ".";
+                            context.getSource().sendSuccess(() -> Component.literal(said), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("forget").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            var player = EntityArgument.getPlayer(context, "player");
+                            SylarStalk.reset(player);
+                            context.getSource().sendSuccess(() -> Component.literal("Forgot " + player.getName().getString() + "'s sightings."), true);
+                            return 1;
+                        })))
+                        .then(Commands.literal("calloff").executes(context -> {
+                            String was = SylarStalk.cancel(context.getSource().getServer());
+                            context.getSource().sendSuccess(() -> Component.literal("Called off " + was + "."), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("reset").executes(context -> {
                     var server = context.getSource().getServer();
                     SylarStory.reset();
@@ -37,9 +75,9 @@ public final class SylarCommands {
                 }))
                 .then(Commands.literal("fight").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
                     var player = EntityArgument.getPlayer(context, "player");
-                    Component refused = CollectionArena.refusal(player);
+                    Component refused = CollectionArena.operatorRefusal(player);
                     if (refused != null) { context.getSource().sendFailure(refused); return 0; }
-                    boolean started = CollectionArena.open(player) != null;
+                    boolean started = CollectionArena.open(player, true) != null;
                     context.getSource().sendSuccess(() -> Component.literal(started ? "Gray & Sons is open." : "The Collection couldn't be opened."), true);
                     return started ? 1 : 0;
                 })))

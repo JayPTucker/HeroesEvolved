@@ -187,7 +187,7 @@ public final class SetPieceClient {
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !TakedownArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live()
-                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live()) return;
+                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -299,6 +299,7 @@ public final class SetPieceClient {
             com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);
             GiftArt.drawLive(c);
+            SylarArt.drawLive(c);
             VillageArt.flares(c);
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);

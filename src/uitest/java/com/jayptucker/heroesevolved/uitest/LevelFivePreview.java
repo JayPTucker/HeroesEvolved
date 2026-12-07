@@ -41,7 +41,7 @@ import java.util.function.Consumer;
 /**
  * How you meet Sylar, photographed: the hatch in Gray's old cell, Level 5's corridor, the prisoner behind his glass and
  * what he says, the watch list on the wall, the release lever, the glass falling out when it is pulled, and, his cell
- * open, him standing behind you at dusk. Run with {@code ./gradlew runClient --init-script tools/level5-preview.init.gradle};
+ * open, the first time he watches you at dusk. Run with {@code ./gradlew runClient --init-script tools/level5-preview.init.gradle};
  * shots land in {@code build/level5-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -164,7 +164,8 @@ public final class LevelFivePreview {
                 SylarData.get(p.getServer()).lastNight(1_000_000);
                 move(p, world, new Vec3(300.5, -60, 0.5), 0);
             });
-            case 600 -> server(mc, p -> SylarStory.comeFor(p, 0));
+            // Out of his cell he doesn't come for you; he watches (the stalker's own preview photographs every kind).
+            case 600 -> server(mc, p -> System.out.println("LEVEL5_PREVIEW sighting: " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(p)));
             case 604 -> {
                 // Third person, so the player is drawn: they face the camera, and he is over their shoulder.
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -175,8 +176,8 @@ public final class LevelFivePreview {
             }
             case 628 -> { mc.options.hideGui = false; shot("10-behind-you"); }
             case 700 -> free(mc, CameraType.THIRD_PERSON_BACK);
-            case 760 -> shot("11-taken");
-            case 780 -> server(mc, p -> CollectionArena.end(p.getServer(), CollectionArena.Outcome.ABANDONED));
+            case 760 -> shot("11-watched");
+            case 780 -> server(mc, p -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(p.getServer()));
             case 840 -> {
                 System.out.println("LEVEL5_PREVIEW_RESULT " + (photos >= PHOTOS ? "PASS" : "FAIL") + ": " + photos + " photos");
                 if (photos < PHOTOS) PreviewQuiet.report("LEVEL5_PREVIEW FAIL only " + photos + " photos");

@@ -33,25 +33,24 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import java.util.*;
 
 /**
- * How you meet Sylar: the prisoner, and the list.
+ * How you meet Sylar: the prisoner, and the list. (What follows, the watching and the duel, is {@link SylarStalk}.)
  *
- * <p><b>He wakes.</b> When anyone's power is first worth taking (an awakened power at
- * {@code sylarTicketPowerLevel}), something under the bunker starts to tick: a hatch is set in the floor of Gray's old
+ * <p><b>He wakes.</b> When anyone's power is first worth his notice (an awakened power at
+ * {@code sylar.noticePowerLevel}), something under the bunker starts to tick: a hatch is set in the floor of Gray's old
  * cell in containment ({@link LevelFive#placeHatch}), and below it is Level 5, where the Company has kept him for a
  * hundred and three years. He is behind glass, polite, and helpful: he tells each visitor something true about their
  * power, and asks them, in time, to pull the release lever.</p>
  *
  * <p><b>The list.</b> On the wall by his cell, the Company's watch list of evolved persons: nine old names crossed out in
  * faded ink (whose powers stand in his cases), then {@link #LIVING} new ones in a careful hand (gifted villagers in real
- * villages, found when someone comes near), then the name of every player whose power is worth taking. Each night one
- * living name is crossed out and its villager is emptied of their gift, unless someone stands guard nearby. The prisoner
+ * villages, found when someone comes near), then the name of every player whose power is worth his notice. The prisoner
  * knows the names. Nobody told him.</p>
  *
- * <p><b>His name is next.</b> The night after the last living name goes, his cell stands open, and he comes for a listed
- * player: behind them, wherever they are, or at once if they go down to Level 5. A few words, and his hand closes on
- * their wrist: the Collection ({@link CollectionArena#open(ServerPlayer, boolean)}). Pulling the lever (twice: it is
- * stiff) lets him out at once, and spares whoever is still on the list. Beaten, the people he emptied get their gifts
- * back. From then on a Repair Ticket brings the fight back.</p>
+ * <p><b>He leaves.</b> His cell opens when a visitor leaves Level 5 having heard him out, when {@code sylar.daysInCell}
+ * nights have passed, or when someone pulls the release lever (twice: it is stiff), and he thanks them and folds away.
+ * Out, he watches the players on his list ({@link SylarStalk}); after each sighting one living name is crossed out at the
+ * next nightfall and its villager emptied of their gift, unless someone stands guard nearby. When the End is won the
+ * people he emptied get their gifts back; from then on a Repair Ticket brings the Collection's fight back.</p>
  *
  * <p>Server-wide: one prisoner, one list. Its state is {@link SylarData}'s; the place is {@link LevelFive}.</p>
  */
@@ -71,14 +70,8 @@ public final class SylarStory {
     public static final double TALK = 7, READ = 3.5;
     /** The gap between his lines through the glass. */
     public static final int TALK_GAP = 140;
-    /** From his first word behind you to the fold into his hall. */
-    public static final int REVEAL_TICKS = 70;
-    /** How long after stepping out of the lift he comes for you, once his cell is open. */
-    public static final int CELL_EMPTY_TICKS = 80;
     /** How long a first pull of the stiff release lever waits for the second. */
     public static final int LEVER_WINDOW = 200;
-    /** How long the story waits, after telling the list's players his cell is open, before he comes. */
-    public static final int OUT_DELAY = 200;
     public static final int CHECK = 100;
     public static final String LISTED_TAG = HeroesEvolved.MOD_ID + "_sylar_listed", EMPTIED_TAG = HeroesEvolved.MOD_ID + "_sylar_emptied";
 
@@ -95,10 +88,6 @@ public final class SylarStory {
 
     private record Line(String key, boolean speech, Object[] args) {}
     private static final class Talk { final Deque<Line> lines = new ArrayDeque<>(); long next; }
-    private static final class Reveal {
-        final ServerPlayer player; SylarEntity actor; int ticks; final boolean released;
-        Reveal(ServerPlayer player, SylarEntity actor, int ticks, boolean released) { this.player = player; this.actor = actor; this.ticks = ticks; this.released = released; }
-    }
 
     private static final Map<UUID, Talk> TALKS = new HashMap<>();
     /** Who he has spoken to this visit, who has been in Level 5 since when, and who he has already come for this visit. */
@@ -107,7 +96,6 @@ public final class SylarStory {
     /** Who sat up with a listed villager last night, and which living villagers each player has met (not saved). */
     private static final Set<UUID> GUARDS = new HashSet<>();
     private static final Set<String> MET = new HashSet<>();
-    private static final List<Reveal> REVEALS = new ArrayList<>();
 
     private SylarStory() {}
 
@@ -137,7 +125,7 @@ public final class SylarStory {
     public static boolean qualifies(ServerPlayer player) {
         if (!enabled() || player.isSpectator() || !player.isAlive()) return false;
         if (player.level().dimension() != Level.OVERWORLD || SylarMoves.power(player) == null) return false;
-        return PlayerProgressionService.getPowerLevel(player) >= HeroesEvolvedConfig.COMMON.sylarTicketPowerLevel.get();
+        return PlayerProgressionService.getPowerLevel(player) >= HeroesEvolvedConfig.COMMON.sylarNoticePowerLevel.get();
     }
 
     /** Wakes him, or adds this player to his list, if their power is worth it. Returns true if anything changed. */
@@ -212,7 +200,8 @@ public final class SylarStory {
     // ------------------------------------------------------------------
 
     public static void tick(MinecraftServer server) {
-        tickReveals(server);
+        SylarStalk.tick(server);
+        tickFolds(server);
         long now = server.overworld().getGameTime();
         SylarData data = SylarData.get(server);
         if (now % 10 == 0) tickLevelFive(server, data, now);
@@ -221,32 +210,42 @@ public final class SylarStory {
         LevelFive.tick(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) check(player);
         if (!enabled() || data.stage() == SylarData.DORMANT || data.stage() == SylarData.BEATEN) return;
+        // The End is won: he is gone, and the people he emptied get their gifts back.
+        if (com.jayptucker.heroesevolved.endgame.EndData.get(server).completed) { beaten(server); return; }
+        if (data.stage() == SylarData.AWAKE && cellOpensAt >= 0 && now >= cellOpensAt && !anyoneBelow(server)) { cellOpensAt = -1; out(server); }
         if (data.hatch() != null && server.overworld().isLoaded(data.hatch())
                 && !LevelFive.isHatch(server.overworld().getBlockState(data.hatch()))) LevelFive.placeHatch(server);
         assign(server, data);
         night(server, data);
     }
 
-    /** What the night brings: a name crossed out, or, with none left, his cell open; once it's open, him. */
+    /**
+     * What nightfall brings: in his cell, a night closer to leaving it ({@code sylar.daysInCell}); out of it, a name
+     * crossed out for each sighting since the last (one a night), unless it is guarded.
+     */
     static void night(MinecraftServer server, SylarData data) {
         long night = nightOf(clock(server.overworld()));
         if (!enabled() || night <= data.lastNight()) return;
+        data.lastNight(night);
         if (data.stage() == SylarData.AWAKE) {
-            if (data.list().stream().anyMatch(e -> !e.crossed)) {
-                cross(server);
-                data.lastNight(night);
-                return;
-            }
-            out(server);
+            if (night - data.awokeNight() >= HeroesEvolvedConfig.COMMON.sylarDaysInCell.get() && !anyoneBelow(server)) out(server);
+            return;
         }
-        if (data.stage() == SylarData.OUT && REVEALS.isEmpty() && !CollectionArena.open()) {
-            ServerPlayer target = null;
-            for (ServerPlayer p : server.overworld().players())
-                if (data.listed().containsKey(p.getUUID()) && SylarEntity.counts(p) && !p.isSleeping() && (target == null || p.getRandom().nextBoolean()))
-                    target = p;
-            if (target != null) { comeFor(target, OUT_DELAY); data.lastNight(night); }
-        }
+        if (data.stage() != SylarData.OUT || data.owed() <= 0) return;
+        if (data.giftsBack() || data.list().stream().allMatch(e -> e.crossed)) { data.owed(0); return; }
+        if (cross(server) != null) data.owed(data.owed() - 1);
     }
+
+    /** Whether anyone is down in Level 5 now (his cell never opens in front of a visitor by itself). */
+    private static boolean anyoneBelow(MinecraftServer server) {
+        ServerLevel five = LevelFive.level(server);
+        return five != null && five.players().stream().anyMatch(p -> !p.isSpectator());
+    }
+
+    /** When his cell opens because someone heard him out and went back up (game time), or -1. */
+    private static long cellOpensAt = -1;
+    /** How long after the last visitor who heard him out has gone up before the glass breaks. */
+    public static final int CELL_OPENS_AFTER = 600;
 
     /**
      * Tonight's name: the first living one nobody is guarding. A player near a listed villager when the night turns keeps
@@ -302,6 +301,8 @@ public final class SylarStory {
         SylarData data = SylarData.get(server);
         if (data.stage() >= SylarData.OUT) return;
         data.stage(SylarData.OUT);
+        data.outAt(server.overworld().getGameTime());
+        cellOpensAt = -1;
         ServerLevel five = LevelFive.level(server);
         if (five != null && data.levelFiveBuilt() >= LevelFive.VERSION) LevelFive.glass(five, false, !five.players().isEmpty());
         LevelFive.refresh(server);
@@ -315,6 +316,10 @@ public final class SylarStory {
         if (data.stage() == SylarData.BEATEN) return;
         boolean wasStory = data.stage() != SylarData.DORMANT;
         data.stage(SylarData.BEATEN);
+        data.giftsBack(true);
+        data.owed(0);
+        SylarSightings.cancel(server);
+        if (SylarDuel.running()) SylarDuel.cancel(server, "story.heroesevolved.sylar.duel.cancelled");
         ServerLevel overworld = server.overworld();
         boolean anyone = false;
         for (SylarData.Entry entry : data.list()) {
@@ -322,8 +327,6 @@ public final class SylarStory {
             anyone = true;
             if (entry.villager != null && overworld.getEntity(entry.villager) instanceof Villager villager) restore(villager, entry);
         }
-        REVEALS.forEach(r -> { if (r.actor != null) r.actor.discard(); });
-        REVEALS.clear();
         LevelFive.refresh(server);
         if (wasStory && anyone)
             for (ServerPlayer p : server.getPlayerList().getPlayers())
@@ -361,7 +364,7 @@ public final class SylarStory {
         villager.addTag(LISTED_TAG);
         villager.setPersistenceRequired();
         SylarData data = SylarData.get(villager.getServer());
-        if (entry.crossed && data.stage() != SylarData.BEATEN) empty(villager, entry);
+        if (entry.crossed && !data.giftsBack()) empty(villager, entry);
         else restore(villager, entry);
         data.changed();
     }
@@ -390,7 +393,7 @@ public final class SylarStory {
         SylarData data = SylarData.get(villager.getServer());
         for (SylarData.Entry entry : data.list()) {
             if (!villager.getUUID().equals(entry.villager)) continue;
-            boolean empty = entry.crossed && data.stage() != SylarData.BEATEN;
+            boolean empty = entry.crossed && !data.giftsBack();
             if (empty && !villager.getTags().contains(EMPTIED_TAG)) empty(villager, entry);
             else if (!empty && villager.getTags().contains(EMPTIED_TAG)) restore(villager, entry);
         }
@@ -441,6 +444,9 @@ public final class SylarStory {
     /** Someone took the lift up. */
     static void left(ServerPlayer player) {
         UUID id = player.getUUID();
+        // Heard him out and went back up: the glass breaks behind them a little later.
+        if (SylarData.get(player.getServer()).stage() == SylarData.AWAKE && SPOKEN.contains(id) && talkPending(player) == 0 && enabled())
+            cellOpensAt = player.getServer().overworld().getGameTime() + CELL_OPENS_AFTER;
         SPOKEN.remove(id); CAME.remove(id); TALKS.remove(id); ARRIVED.remove(id); LEVER.remove(id);
     }
 
@@ -464,9 +470,6 @@ public final class SylarStory {
                     else SylarVoice.narrateNow(player, line.key, line.args);
                     talk.next = now + TALK_GAP;
                 }
-            } else if (data.stage() == SylarData.OUT && enabled() && SylarEntity.counts(player) && now - ARRIVED.get(id) >= CELL_EMPTY_TICKS
-                    && REVEALS.isEmpty() && !CollectionArena.open() && CAME.add(id)) {
-                comeFor(player, 0);
             }
         }
     }
@@ -541,7 +544,7 @@ public final class SylarStory {
         release(player);
     }
 
-    /** The lever is down: his glass falls out of its frame, and he thanks whoever pulled it. Then his hand is on their wrist. */
+    /** The lever is down: his glass falls out of its frame, he thanks whoever pulled it, and folds away. He'll be watching. */
     public static void release(ServerPlayer player) {
         MinecraftServer server = player.getServer();
         SylarData data = SylarData.get(server);
@@ -551,6 +554,7 @@ public final class SylarStory {
         if (gray != null) gray.removeTag(LevelFive.PRISONER);
         data.stage(SylarData.OUT);
         data.lastNight(nightOf(clock(server.overworld())));
+        cellOpensAt = -1;
         five.playSound(null, LevelFive.at("lever"), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0F, 0.6F);
         LevelFive.glass(five, false, true);
         LevelFive.refresh(server);
@@ -560,57 +564,32 @@ public final class SylarStory {
         }
         for (ServerPlayer p : server.getPlayerList().getPlayers())
             if (data.listed().containsKey(p.getUUID()) && !LevelFive.in(p)) SylarVoice.narrateNow(p, "story.heroesevolved.sylar.narrate.released_far");
+        // He thanks whoever pulled it, and folds away. He will be seeing them.
         if (gray != null) {
             gray.scenePose(SylarEntity.Pose.ONE_HAND);
-            CAME.add(player.getUUID());
-            REVEALS.add(new Reveal(player, gray, 20, true));
-        } else comeFor(player, 0);
-    }
-
-    // ------------------------------------------------------------------
-    // The man behind you
-    // ------------------------------------------------------------------
-
-    /** In {@code delay} ticks, he is standing behind {@code player}; a few words later, the Collection. */
-    public static void comeFor(ServerPlayer player, int delay) {
-        REVEALS.add(new Reveal(player, null, -Math.max(0, delay), false));
-    }
-
-    /** Whether he is on his way to someone, or standing behind them now. */
-    public static boolean coming() { return !REVEALS.isEmpty(); }
-
-    private static void tickReveals(MinecraftServer server) {
-        for (Reveal r : List.copyOf(REVEALS)) {
-            r.ticks++;
-            if (r.ticks < 0) continue;
-            ServerPlayer p = r.player;
-            boolean gone = !enabled() || p.isRemoved() || !SylarEntity.counts(p) || CollectionArena.inCollection(p)
-                    || r.actor != null && (r.actor.isRemoved() || r.actor.level() != p.level() || r.actor.distanceTo(p) > 24);
-            if (gone) {
-                if (r.actor != null && !r.actor.isRemoved()) r.actor.foldAway();
-                REVEALS.remove(r);
-                continue;
-            }
-            if (r.actor == null) {
-                r.actor = behind(p);
-                if (r.actor == null) { REVEALS.remove(r); continue; }
-                SylarVoice.narrateNow(p, "story.heroesevolved.sylar.narrate.behind");
-                p.serverLevel().playSound(null, r.actor.blockPosition(), com.jayptucker.heroesevolved.sounds.ModSounds.SYLAR_WATCH.get(), SoundSource.HOSTILE, 1.2F, 1.0F);
-            }
-            r.actor.getLookControl().setLookAt(p, 30, 30);
-            if (r.ticks == 20 && !r.released)
-                for (ServerPlayer near : p.serverLevel().players())
-                    if (near.distanceToSqr(p) < SylarGeometry.PARTY * SylarGeometry.PARTY)
-                        SylarVoice.sayNow(near, "story.heroesevolved.sylar.say.behind");
-            if (r.ticks == REVEAL_TICKS - 15) r.actor.scenePose(SylarEntity.Pose.ONE_HAND);
-            if (r.ticks >= REVEAL_TICKS) {
-                REVEALS.remove(r);
-                if (CollectionArena.open()) { r.actor.foldAway(); continue; }
-                r.actor.discard();
-                CollectionArena.open(p, true);
-            }
+            gray.getLookControl().setLookAt(player, 30, 30);
+            FOLDS.put(gray, server.overworld().getGameTime() + 60);
         }
+        data.outAt(server.overworld().getGameTime());
     }
+
+    /** Actors who fold away at a set time (the freed prisoner, once he has said thank you). */
+    private static final Map<SylarEntity, Long> FOLDS = new HashMap<>();
+
+    private static void tickFolds(MinecraftServer server) {
+        if (FOLDS.isEmpty()) return;
+        long now = server.overworld().getGameTime();
+        FOLDS.entrySet().removeIf(e -> {
+            if (e.getKey().isRemoved()) return true;
+            if (now < e.getValue()) return false;
+            e.getKey().foldAway();
+            return true;
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // The man behind you (previews and the trailer)
+    // ------------------------------------------------------------------
 
     /** A Sylar standing two and a half blocks behind {@code player}, facing them (or beside them, if behind is a wall). */
     static SylarEntity behind(ServerPlayer player) {
@@ -686,6 +665,15 @@ public final class SylarStory {
         }
         data.listed().forEach((id, name) -> out.add((id.equals(reader.getUUID()) ? "y|" : "p|") + name));
         if (data.stage() == SylarData.BEATEN) out.add("g|Gabriel Gray");
+        // What the reader has seen of him ("w|" rows: the journal's WATCHED section).
+        SylarData.Stalk s = data.stalkOrNull(reader.getUUID());
+        if (s != null && s.sightings > 0) {
+            out.add("w|You have seen him " + s.sightings + (s.sightings == 1 ? " time" : " times") + ", and caught him looking "
+                    + s.spotted + (s.spotted == 1 ? " time." : " times."));
+            if (s.studied > 0) out.add("w|He watched you work " + s.studied + (s.studied == 1 ? " time" : " times") + " without being seen.");
+            if (s.duelWon) out.add("w|You stood him off on open ground. \"Not yet. Not here.\"");
+            else if (s.losses > 0) out.add("w|He put you down on open ground " + s.losses + (s.losses == 1 ? " time" : " times") + ", and sent you home.");
+        }
         return out;
     }
 
@@ -709,37 +697,32 @@ public final class SylarStory {
                 return "He is awake. The hatch is at " + (hatch == null ? "?" : hatch.toShortString()) + "; " + name + " is on his list.";
             }
             case SylarData.AWAKE -> {
-                if (data.list().stream().anyMatch(e -> !e.crossed)) {
-                    SylarData.Entry crossed = cross(server);
-                    data.lastNight(nightOf(clock(server.overworld())));
-                    return crossed == null ? "Everyone left on the list is being guarded tonight." : crossed.name + " is crossed out.";
-                }
                 out(server);
-                return "His cell stands open. Use it again to send him to " + name + ".";
+                return "His cell stands open; he is out and watching. Use it again for " + name + "'s next sighting.";
             }
-            case SylarData.OUT -> {
-                if (CollectionArena.open() || coming()) return "He is busy.";
-                comeFor(target, 0);
-                data.lastNight(nightOf(clock(server.overworld())));
-                return "He is behind " + name + ".";
-            }
-            default -> { return "He has been beaten. A Repair Ticket brings the fight back."; }
+            case SylarData.OUT -> { return SylarStalk.next(target); }
+            default -> { return "He is gone (the End is won). A Repair Ticket brings the Collection's fight back."; }
         }
     }
 
     /** One line on where the story stands. */
     public static String status(MinecraftServer server) {
         SylarData data = SylarData.get(server);
-        String[] stages = {"asleep below the bunker", "awake in Level 5", "out of his cell", "beaten"};
+        String[] stages = {"asleep below the bunker", "awake in Level 5", "out of his cell, watching", "gone (the End is won)"};
         return "The prisoner is " + stages[Math.clamp(data.stage(), 0, 3)] + "; " + data.crossedCount() + " of " + data.list().size()
-                + " living names crossed out, " + data.listed().size() + " players on his list."
+                + " living names crossed out" + (data.owed() > 0 ? " (" + data.owed() + " owed)" : "") + ", " + data.listed().size() + " players on his list."
+                + (SylarSightings.running() ? " A sighting is under way: " + SylarSightings.describe() + "." : "")
+                + (SylarDuel.running() ? " The duel is under way (phase " + SylarDuel.phase() + ")." : "")
                 + (enabled() ? "" : " He is switched off (sylar.enabled = false): he does nothing until it is turned back on.");
     }
 
     /** Nothing in flight: no talk, no reveal (an actor standing behind someone folds away). */
     public static void reset() {
-        for (Reveal r : REVEALS) if (r.actor != null && !r.actor.isRemoved()) r.actor.discard();
-        REVEALS.clear(); TALKS.clear(); SPOKEN.clear(); CAME.clear(); ARRIVED.clear(); LEVER.clear(); GUARDS.clear(); MET.clear();
+        FOLDS.keySet().forEach(gray -> { if (!gray.isRemoved()) gray.discard(); });
+        FOLDS.clear(); TALKS.clear(); SPOKEN.clear(); CAME.clear(); ARRIVED.clear(); LEVER.clear(); GUARDS.clear(); MET.clear();
+        cellOpensAt = -1;
+        SylarSightings.reset();
+        SylarDuel.reset();
     }
 
     /** The lines still waiting for {@code player} at the glass (tests). */

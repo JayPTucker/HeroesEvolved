@@ -147,6 +147,15 @@ public final class AdminEvents {
         out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
                 com.jayptucker.heroesevolved.endgame.EndBattle.status(server), com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon"));
+        out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: the sighting or duel running (whole server)",
+                (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
+                        + "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.running() + ". Next sighting starts this"
+                        + " player's next one at once; Start duel brings him to open ground near them now; Forget record starts"
+                        + " them again from their first sighting. Cancel sends everyone home and nothing counts.",
+                com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() || com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
+                player && !com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() && !com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
+                "Next sighting", "Start duel", "Forget record"));
         out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
                 CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
         out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
@@ -278,9 +287,14 @@ public final class AdminEvents {
                     : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid"}[variant], target) != null
                     ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
                     : "Company start refused: already busy, or no loaded village/prisoner available.";
+            case "sylarstalk" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
+                case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
+                default -> { com.jayptucker.heroesevolved.story.sylar.SylarStalk.reset(target); yield "Forgot " + target.getName().getString() + "'s sightings; they start again from the first."; }
+            };
             case "sylar" -> {
-                var refused = CollectionArena.refusal(target);
-                yield refused != null ? refused.getString() : CollectionArena.open(target) != null
+                var refused = CollectionArena.operatorRefusal(target);
+                yield refused != null ? refused.getString() : CollectionArena.open(target, true) != null
                         ? "Opened the Collection." : "The Collection could not open.";
             }
             case "prologue" -> {
@@ -360,6 +374,7 @@ public final class AdminEvents {
                 if (raid == null) yield "No active raid within 64 blocks of the selected player.";
                 raid.stop(); yield "Cancelled the village raid. Surviving raiders remain.";
             }
+            case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
             case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
             case "prologue" -> {
                 if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";

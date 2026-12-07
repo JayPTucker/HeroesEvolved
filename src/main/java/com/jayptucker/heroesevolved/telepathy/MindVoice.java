@@ -71,6 +71,7 @@ public final class MindVoice implements VoicechatPlugin {
     private static final Map<UUID, Head> HEADS = new ConcurrentHashMap<>();
     private static final TemporalAudio TEMPORAL = new TemporalAudio();
     private static final IceAudio ICE = new IceAudio();
+    private static final BorrowedAudio BORROWED = new BorrowedAudio();
 
     private record Head(OpusDecoder decoder, OpusEncoder encoder, PsychicVoice voice) {
         void close() {
@@ -86,6 +87,7 @@ public final class MindVoice implements VoicechatPlugin {
     @Override public void registerEvents(EventRegistration registration) {
         registration.registerEvent(VoicechatServerStartedEvent.class, this::started);
         registration.registerEvent(VoicechatServerStoppedEvent.class, event -> {
+            BORROWED.stop();
             TEMPORAL.stop();
             ICE.stop();
             TemporalVoiceState.clear();
@@ -96,6 +98,7 @@ public final class MindVoice implements VoicechatPlugin {
             HEADS.clear();
         });
         registration.registerEvent(PlayerDisconnectedEvent.class, event -> {
+            BORROWED.forget(event.getPlayerUuid());
             TEMPORAL.forget(event.getPlayerUuid());
             ICE.forget(event.getPlayerUuid());
             Head head = HEADS.remove(event.getPlayerUuid());
@@ -104,6 +107,10 @@ public final class MindVoice implements VoicechatPlugin {
             HOLOGRAM_CHANNELS.remove(event.getPlayerUuid());
             PUPPET_CHANNELS.remove(event.getPlayerUuid());
         });
+        // Last of all, and never cancelling: the last minute of a consenting player's own clear words, in memory only,
+        // for Sylar to speak with while he wears their face (story/sylar/SylarMimicry). After every gate (stopped time,
+        // ice, telepathy, Simple Radio at 0), so only what was really said aloud is kept, and the gates keep their order.
+        registration.registerEvent(MicrophonePacketEvent.class, BORROWED::record, -1000);
         // Ahead of Simple Radio (priority 0): a frozen mouth must never enter a transmitter's buffer. Nor anyone in the
         // Last Day's cutscene: nobody talks over the film, the dark or the title.
         registration.registerEvent(MicrophonePacketEvent.class, event -> {
@@ -135,6 +142,7 @@ public final class MindVoice implements VoicechatPlugin {
         broken = breachBroken = puppetBroken = false;
         ICE.failed = false;
         TEMPORAL.start(event.getVoicechat());
+        BORROWED.start(event.getVoicechat());
         try {
             VoicechatServerApi api = event.getVoicechat();
             MindVoiceRoutes.voiceDistance(api.getVoiceChatDistance());
@@ -345,6 +353,120 @@ public final class MindVoice implements VoicechatPlugin {
     private static UUID channel(Map<UUID, UUID> channels, UUID speaker, String kind) {
         return channels.computeIfAbsent(speaker, s -> UUID.nameUUIDFromBytes(
                 ("heroesevolved:telepathy:" + kind + ":" + s).getBytes(StandardCharsets.UTF_8)));
+    }
+
+    /** Drops what was kept of one player's voice, or of everyone's ({@code null}). Any thread. */
+    public static void forgetBorrowed(UUID player) { BORROWED.forget(player); }
+
+    /**
+     * Plays the latest phrase {@code speaker} said to {@code listener} alone, from a point in {@code level} (a Minecraft
+     * {@code ServerLevel}), with the metallic ring that gives it away. False if nothing usable is kept or the voice chat
+     * isn't there; the caller then says it in chat only. Server thread.
+     */
+    public static boolean speakBorrowed(UUID speaker, UUID listener, Object level, double x, double y, double z) {
+        return BORROWED.speak(speaker, listener, level, x, y, z);
+    }
+
+    /**
+     * Sylar's borrowed voices ({@code story/sylar/SylarMimicry}, which decides whose voice may be kept). The frames are
+     * the speaker's own encoded words, held for a minute in memory and never written anywhere; a clip is decoded,
+     * given its ring, and played once on a channel only its one listener hears. Guarded like the rest: a failure logs
+     * once, drops everything kept, and he speaks in chat only.
+     */
+    private static final class BorrowedAudio {
+        private static final String CATEGORY = "sylar_voice";
+        private record Frame(long at, byte[] opus) {}
+        private final Map<UUID, java.util.ArrayDeque<Frame>> kept = new ConcurrentHashMap<>();
+        private volatile VoicechatServerApi api;
+        private volatile boolean failed;
+
+        void start(VoicechatServerApi voice) {
+            kept.clear();
+            api = voice;
+            failed = false;
+            try {
+                voice.registerVolumeCategory(voice.volumeCategoryBuilder().setId(CATEGORY).setName("Borrowed voices")
+                        .setDescription("A voice you know, from someone who isn't them (only if they agreed)").build());
+            } catch (Throwable error) { fail(error); }
+        }
+
+        void stop() { api = null; kept.clear(); }
+
+        private void fail(Throwable error) {
+            if (!failed) HeroesEvolved.LOGGER.warn("Simple Voice Chat link failed (borrowed voices); Sylar will speak in chat only", error);
+            failed = true;
+            kept.clear();
+        }
+
+        void forget(UUID player) {
+            if (player == null) kept.clear();
+            else kept.remove(player);
+        }
+
+        void record(MicrophonePacketEvent event) {
+            if (failed || event.isCancelled()) return;
+            try {
+                var sender = event.getSenderConnection();
+                if (sender == null || sender.getPlayer() == null) return;
+                UUID speaker = sender.getPlayer().getUuid();
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarMimicry.keeps(speaker)) {
+                    if (!kept.isEmpty()) kept.remove(speaker);
+                    return;
+                }
+                byte[] opus = event.getPacket().getOpusEncodedData();
+                if (opus == null || opus.length == 0) return;
+                long now = System.nanoTime();
+                java.util.ArrayDeque<Frame> frames = kept.computeIfAbsent(speaker, id -> new java.util.ArrayDeque<>());
+                synchronized (frames) {
+                    frames.addLast(new Frame(now, opus.clone()));
+                    while (frames.size() > com.jayptucker.heroesevolved.story.sylar.SylarMimicry.KEEP_FRAMES
+                            || now - frames.peekFirst().at > com.jayptucker.heroesevolved.story.sylar.SylarMimicry.KEEP_NANOS)
+                        frames.removeFirst();
+                }
+            } catch (Throwable error) { fail(error); }
+        }
+
+        boolean speak(UUID speaker, UUID listener, Object level, double x, double y, double z) {
+            VoicechatServerApi voice = api;
+            if (voice == null || failed) return false;
+            try {
+                java.util.ArrayDeque<Frame> frames = kept.get(speaker);
+                if (frames == null) return false;
+                List<Frame> copy;
+                synchronized (frames) { copy = new ArrayList<>(frames); }
+                long[] times = new long[copy.size()];
+                for (int i = 0; i < times.length; i++) times[i] = copy.get(i).at;
+                int[] span = com.jayptucker.heroesevolved.story.sylar.SylarMimicry.phrase(times);
+                if (span == null) return false;
+                List<short[]> parts = new ArrayList<>();
+                int total = 0;
+                OpusDecoder decoder = voice.createDecoder();
+                try {
+                    for (int i = span[0]; i < span[1]; i++) {
+                        short[] part = decoder.decode(copy.get(i).opus);
+                        if (part == null) continue;
+                        parts.add(part);
+                        total += part.length;
+                    }
+                } finally { if (!decoder.isClosed()) decoder.close(); }
+                if (total == 0) return false;
+                short[] pcm = new short[total];
+                int at = 0;
+                for (short[] part : parts) { System.arraycopy(part, 0, pcm, at, part.length); at += part.length; }
+                short[] ringed = com.jayptucker.heroesevolved.story.sylar.SylarMimicry.ring(pcm);
+                de.maxhenkel.voicechat.api.audiochannel.LocationalAudioChannel channel = voice.createLocationalAudioChannel(
+                        UUID.randomUUID(), voice.fromServerLevel(level), voice.createPosition(x, y, z));
+                if (channel == null) return false;
+                channel.setCategory(CATEGORY);
+                channel.setDistance(com.jayptucker.heroesevolved.story.sylar.SylarMimicry.RANGE);
+                channel.setFilter(player -> player.getUuid().equals(listener));
+                OpusEncoder encoder = voice.createEncoder(OpusEncoderMode.VOIP);
+                de.maxhenkel.voicechat.api.audiochannel.AudioPlayer player = voice.createAudioPlayer(channel, encoder, ringed);
+                player.setOnStopped(() -> { if (!encoder.isClosed()) encoder.close(); });
+                player.startPlaying();
+                return true;
+            } catch (Throwable error) { fail(error); return false; }
+        }
     }
 
     /**

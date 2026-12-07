@@ -80,8 +80,82 @@ final class SylarArt {
             case SYLAR_COVER -> cover(c, a, t);
             case SYLAR_ARRIVE -> arrive(c, a, t);
             case SYLAR_DEATH -> death(c, a, t);
+            case SYLAR_DUEL_RING -> duelRing(c, a, t);
+            case SYLAR_STUDY -> study(c, a, t);
+            case GIFT_LANDING_MARK -> ringMark(c, a, t);
+            case GIFT_LANE_MARK -> lineMark(c, a, t, a.scale());
             default -> {}
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Watching, and the ground he draws a ring round
+    // ------------------------------------------------------------------
+
+    /** Whether any Sylar near enough to matter is watching someone (his loupe's glint to draw). */
+    static boolean live() {
+        var level = Minecraft.getInstance().level;
+        var camera = Minecraft.getInstance().getCameraEntity();
+        if (level == null || camera == null) return false;
+        for (Entity e : level.entitiesForRendering())
+            if (e instanceof SylarEntity s && s.stalking() && s.distanceToSqr(camera) < GLINT_RANGE * GLINT_RANGE) return true;
+        return false;
+    }
+
+    static final double GLINT_RANGE = 96;
+
+    /**
+     * The tell: the brass of his loupe catching the light, at his right eye, whatever face he wears (an animal's eye, a
+     * friend's). A slow wink every couple of seconds, brighter when the sun or the moon is behind you. Never on a decoy.
+     */
+    static void drawLive(Canvas c) {
+        if (c.level == null || !c.glow()) return;
+        for (Entity e : c.level.entitiesForRendering()) {
+            if (!(e instanceof SylarEntity s) || !s.stalking() || s.decoy() || s.isInvisible()) continue;
+            Vec3 feet = s.getPosition(c.partial);
+            if (feet.distanceToSqr(c.cx, c.cy, c.cz) > GLINT_RANGE * GLINT_RANGE) continue;
+            var form = com.jayptucker.heroesevolved.client.MorphClient.form(s.getId());
+            double eye = form == null || form.person() ? s.getEyeHeight() : form.type().getDimensions().eyeHeight();
+            float yaw = Mth.lerp(c.partial, s.yHeadRotO, s.yHeadRot) * Mth.DEG_TO_RAD;
+            Vec3 face = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), right = new Vec3(-face.z, 0, face.x);
+            double size = form == null || form.person() ? 1 : Math.max(.4, form.type().getDimensions().height() / 1.8);
+            Vec3 lens = feet.add(0, eye + .02, 0).add(face.scale(.27 * size)).add(right.scale(-.1 * size));
+            float time = (s.tickCount + c.partial) * 0.11F + s.getId();
+            float wink = Mth.clamp(Mth.sin(time) * 3 - 2, 0, 1);
+            float a = 0.35F + 0.65F * wink;
+            c.glow(lens, (float) (0.09 * size) * (1 + wink), GILT, a);
+            if (wink > 0.2F) {
+                Vec3 up = new Vec3(0, 1, 0);
+                c.line(lens.add(right.scale(-.22 * wink * size)), lens.add(right.scale(.22 * wink * size)), .012F, GILT, a, a);
+                c.line(lens.add(up.scale(-.16 * wink * size)), lens.add(up.scale(.16 * wink * size)), .012F, GILT, a, a);
+            }
+        }
+    }
+
+    /** The brass ring round the duel's ground, with its twelve hours, standing while the duel does. */
+    private static void duelRing(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float life = a.piece().ticks, r = a.scale();
+        float alpha = Mth.clamp(t / 4, 0, 1) * Mth.clamp((life - t) / 4, 0, 1);
+        Vec3 p = a.origin().add(0, 0.08, 0);
+        float w = Math.max(0.08F, r * 0.006F);
+        c.ring(p, UP, r, w, 0, TWO_PI, BRASS, alpha * 0.8F);
+        c.ring(p, UP, r, w * 4, 0, TWO_PI, DEEP, alpha * 0.25F);
+        for (int h = 0; h < 12; h++) {
+            double g = h * PI / 6;
+            c.line(at(p, g, r - (h % 3 == 0 ? 1.4F : 0.8F)), at(p, g, r), w * (h % 3 == 0 ? 2 : 1.2F), GILT, alpha * 0.7F, alpha * 0.7F);
+        }
+    }
+
+    /** He studies you across the distance: a hair-thin line of brass light from his eye to yours, and his lens. */
+    private static void study(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float life = a.piece().ticks, f = fade(t, life, 6, 10);
+        Vec3 from = a.origin(), to = a.target();
+        beam(c, from, to, 0.008F, DEEP, BRASS, GILT, f * 0.45F);
+        Vec3 dir = to.subtract(from).normalize();
+        c.ring(from.add(dir.scale(0.3)), dir, 0.16F, 0.025F, 0, TWO_PI, BRASS, f);
+        c.glow(from.add(dir.scale(0.3)), 0.18F, GILT, f * 0.5F);
     }
 
     // ------------------------------------------------------------------

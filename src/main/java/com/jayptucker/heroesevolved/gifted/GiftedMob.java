@@ -73,6 +73,13 @@ public final class GiftedMob {
     private int sentFlags = -1, sentPose = -1, sentPower = -1;
     /** Shapeshifting's Apex Form: grown until then. */
     int grownUntil;
+    /**
+     * Directed: something else picks its moves and calls {@link #start} ({@code story/sylar/SylarDuel}: Sylar reaching
+     * for whichever power he wants). It never chooses or walks in on its own, and is never unbound by its wounds.
+     * {@code reaching} is the power of the move it last started, which its colour, bar and casts then show.
+     */
+    boolean directed;
+    ResourceLocation reaching;
 
     private record Later(int at, Runnable run) {}
 
@@ -133,6 +140,7 @@ public final class GiftedMob {
 
     /** The power its moves come from now: its own, or (a mimic) whatever it copied from its foe. */
     ResourceLocation movePower() {
+        if (reaching != null) return reaching;
         return gift.power().equals(ModAbilities.MIMICRY_ID) ? (copied != null ? copied : ModAbilities.TELEKINESIS_ID) : gift.power();
     }
 
@@ -168,13 +176,14 @@ public final class GiftedMob {
         if (dampened) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
         if (staggered()) { mob.getNavigation().stop(); return; }
-        if (gift.rarity().boss() && !unbound && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
+        if (gift.rarity().boss() && !unbound && !directed && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
         // A courier in the air (or away over the horizon) has the post to deliver, not a fight.
         LivingEntity target = mob.getTags().contains(com.jayptucker.heroesevolved.village.GiftedWork.COURIER_TAG) ? null : target();
         if (casting != null) { tickCast(); return; }
         if (target == null) { idle(now); return; }
         lastCombat = now;
         if (gift.power().equals(ModAbilities.MIMICRY_ID)) copy(target);
+        if (directed) return;
         if (now >= readyAt) choose(target);
         // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
         if (casting == null && gift.origin() == Gift.Origin.RENEGADE) close(target);
@@ -327,8 +336,20 @@ public final class GiftedMob {
         return Math.max(4, reach - 2);
     }
 
+    /** Hands its choice of moves to someone else ({@link #directed}), or takes it back. */
+    public void direct(boolean on) { directed = on; if (!on) reaching = null; sync(); }
+
+    /** Free to start a move now: not winding one up, rested, steady and with its power on. */
+    public boolean ready() {
+        return casting == null && now() >= readyAt && !staggered() && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob);
+    }
+
+    /** Whether {@code id} is still cooling down. */
+    public boolean cooling(String id) { return cooldowns.getOrDefault(id, 0) > now(); }
+
     /** Starts winding {@code move} up at {@code target} (tests and commands call it directly). */
     public void start(MobMoves.Move move, LivingEntity target) {
+        if (directed) reaching = move.power();
         casting = move; castTicks = 0; castTarget = target.getUUID();
         mob.getNavigation().stop();
         face(target);

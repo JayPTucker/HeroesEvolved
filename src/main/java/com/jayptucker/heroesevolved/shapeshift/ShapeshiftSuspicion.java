@@ -127,6 +127,9 @@ public final class ShapeshiftSuspicion {
      * and the disguise is exposed. True if it did wear one.
      */
     public static boolean read(ServerPlayer reader, LivingEntity target) {
+        // Sylar watching in a borrowed shape, or one of his copies: the reader knows him (story/sylar/SylarSightings).
+        if (target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity sylar && (sylar.stalking() || sylar.decoy()))
+            return com.jayptucker.heroesevolved.story.sylar.SylarSightings.read(reader, sylar);
         if (!(target instanceof ServerPlayer worn) || worn == reader || !ShapeshiftService.morphed(worn)) return false;
         reader.displayClientMessage(Component.translatable("shapeshift.heroesevolved.seen_through", worn.getGameProfile().getName()), false);
         PrivateGlow.glow(reader, worn, EXPOSED_GLOW);

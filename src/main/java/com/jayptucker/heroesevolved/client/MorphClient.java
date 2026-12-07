@@ -352,6 +352,10 @@ public final class MorphClient {
         standIn.yBodyRot = who.yBodyRot; standIn.yBodyRotO = who.yBodyRotO;
         standIn.yHeadRot = who.yHeadRot; standIn.yHeadRotO = who.yHeadRotO;
         standIn.setOnGround(who.onGround());
+        // Sylar in a friend's face wears what they wear (he copies it onto himself; story/sylar/SylarSightings).
+        if (face.person() && who instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)
+            for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values())
+                if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ANIMAL_ARMOR) standIn.setItemSlot(slot, who.getItemBySlot(slot));
         standIn.tickCount = who.tickCount;
         standIn.hurtTime = who.hurtTime;
         standIn.walkAnimation.setSpeed(who.walkAnimation.speed());

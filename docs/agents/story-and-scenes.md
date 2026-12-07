@@ -180,7 +180,11 @@ then the freeze, a rewind of everyone to the arrival and the beginning (Sylar's 
 ## Reusable patterns from the prisoner and the list (how you meet Sylar)
 
 `story/sylar/SylarStory` runs it, `story/sylar/LevelFive` is the place, `SylarData` keeps the state (its stage, the
-list's `Entry`s, the hatch, visits); what the player sees is in [sylar.md](../sylar.md).
+list's `Entry`s, the hatch, visits); what the player sees is in [sylar.md](../sylar.md). Since December 2026 the cell
+opens on its own after `sylar.daysInCell` and nobody is snatched: he stalks the listed players (`SylarStalk`), and once
+he is out a name is crossed out at nightfall only for each sighting owed (`SylarData.owed`). The stalker's lessons are in the
+bosses skill's [built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "the stalker and
+the duel".
 
 - **A story told over nights counts nights, not ticks.** `SylarStory.nightOf(clock)` is `floorDiv(clock - 13000,
   24000)`: it turns over at dusk, so a night slept through still advances it, and the story compares it with the last

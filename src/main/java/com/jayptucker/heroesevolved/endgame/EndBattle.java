@@ -389,6 +389,11 @@ public final class EndBattle {
             stage=SYLAR;stageAge=0;phase=1;data.stage=SYLAR;data.checkpoint=SYLAR;data.changed();rest=100;transition=30;stagger=0;
             if(sylar==null||sylar.isRemoved()){sylar=ModEntities.SYLAR.get().create(level);sylar.moveTo(EndGeometry.center(data.floor).add(0,2,0));sylar.beginInheritance();level.addFreshEntity(sylar);}
             damage.clear();damage.scale(sylar,EndGeometry.SYLAR_HEALTH,Math.max(1,party.size()));sylar.setHealth(sylar.getMaxHealth());
+            // What the stalking left him: hurt by every time he was caught watching (and by a lost duel), and already
+            // holding the page he studied last, in a prism they can break (SylarStalk, "The End remembers").
+            float head=SylarStalk.headStart(level.getServer(),fighters());if(head>0)sylar.setHealth(sylar.getMaxHealth()*(1-head));
+            var page=SylarStalk.studiedPage(level.getServer(),fighters());
+            if(page!=null&&!data.anchors.isEmpty()){sampled=MimicColors.index(page.getPath());spawnPrism();}
             sylar.inheritancePose(phase,SylarEntity.Pose.ONE_HAND,false,false,false);updateBar();
             for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.inheritance");
         }
@@ -414,7 +419,7 @@ public final class EndBattle {
             if(empty>=400){abandon();return;}
             if(stage==ABSORPTION){
                 if(sylar==null) {stage=DRAGON_DEATH;startAbsorption(deathAt);}
-                if(stageAge==100)for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.arrival."+(SylarData.get(level.getServer()).wins(p.getUUID())>0?"remembered":"new"));
+                if(stageAge==100)for(ServerPlayer p:party.values())SylarStalk.arrival(p);
                 if(stageAge>=EndGeometry.ABSORPTION_TICKS)beginSylar();return;
             }
             if(stage==VICTORY){

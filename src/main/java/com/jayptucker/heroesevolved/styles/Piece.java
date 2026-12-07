@@ -78,6 +78,12 @@ public enum Piece {
     SYLAR_HOURS_MARK(60), SYLAR_HOURS(36), SYLAR_LIGHT_MARK(60), SYLAR_LIGHT(40), SYLAR_FIZZLE(30), SYLAR_APPRAISE_MARK(16),
     SYLAR_HOLD(12), SYLAR_TAKE(36), SYLAR_RELEASE(30), SYLAR_YOURS_MARK(16), SYLAR_YOURS(12), SYLAR_BACKFIRE(36),
     SYLAR_STAGGER(30), SYLAR_PHASE(40), SYLAR_COVER(40), SYLAR_SHOVE(10), SYLAR_ARRIVE(30), SYLAR_DEATH(60),
+    // Sylar watching (story/sylar/SylarSightings) and his duel on open ground (SylarDuel). SYLAR_DUEL_RING: the brass
+    // ring he draws round the ground (origin its middle, scale its radius; sent again while it stands). SYLAR_STUDY:
+    // his loupe's look across the distance, a thin line of light from his eye to whoever he studies (origin his eye,
+    // target theirs). GIFT_LANDING_MARK / GIFT_LANE_MARK: a gifted flyer's dive ring and skyburst lane (MobMoves; their
+    // windups are these lifetimes; scale the radius or half width, seed the power's colour).
+    SYLAR_DUEL_RING(40), SYLAR_STUDY(40), GIFT_LANDING_MARK(20), GIFT_LANE_MARK(22),
     // The power-themed TaCZ guns: the heat gun's flame, the cold gun's frost streak (scale 0) and burst (scale 1), and a
     // taser's barbs and current (bound to whoever they bit)
     GUN_HEAT(8), GUN_FROST(12), GUN_TASER(16),

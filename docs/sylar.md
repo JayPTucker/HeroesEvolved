@@ -1,12 +1,17 @@
-# Sylar: the Collection
+# Sylar: the watcher, the duel and the Collection
 
 Character sources: [Gabriel Gray](https://heroes.fandom.com/wiki/Gabriel_Gray),
 [Intuitive Aptitude](https://heroes.fandom.com/wiki/Intuitive_Aptitude) and
 [Telekinesis](https://heroes.fandom.com/wiki/Telekinesis). This adapts the series' antagonist: a watchmaker who sees how
-things work, takes powers apart to learn them, and keeps what he takes. His hall, his cases, his lines, the fight and
+things work, takes powers apart to learn them, and keeps what he takes. His hall, his cases, his lines, the fights and
 every number here are our own.
 
 **What he wants from you:** to see how your power works, and to keep it.
+
+**Where you fight him for real: the End.** He is the finale of [The Living Seal](the-living-seal.md). Before that he
+never takes you anywhere you can't get your things back from. He watches you, now and then, and once he has seen enough
+he wants one look at your power up close, on open ground, where nobody dies. His Collection is the re-fight, opened
+once he has been beaten at the End.
 
 **The one idea every attack speaks in: he sees how it works.** Every move is drawn first as a watchmaker's schematic in
 brass: parts float apart and slide together, and the move lands as the last part seats. What you see is exactly when and
@@ -16,11 +21,9 @@ Sylar catches incoming TaCZ rounds in a telekinetic grip just before they reach 
 
 ## How you meet him: the prisoner and the list
 
-Sylar doesn't stalk you. He *collects*, and for a hundred and three years the Company has kept him where he can't:
-Level 5, under the bunker. That is how he is still alive. He keeps every power he has taken under glass, in a round
-hall outside time he calls the Collection, and you meet him there in the end. First you meet him behind glass.
+For a hundred and three years the Company has kept him in Level 5, under the bunker. That is how he is still alive.
 
-**He wakes.** The first time anyone's awakened power reaches Power Level 8 (`sylar.ticketPowerLevel`), they hear it:
+**He wakes.** The first time anyone's awakened power reaches Power Level 4 (`sylar.noticePowerLevel`), they hear it:
 *Somewhere under your feet, something has started to tick.* A hatch is now set in the floor of Cell 3 in the bunker's
 containment block, Gray's old cell. (A world with no Sublevel 4 bunker gets the hatch in the ground beside world spawn,
 and its coordinates.) Everyone else whose power gets that far later hears the same, and goes on his list.
@@ -48,28 +51,112 @@ he talks, a line every seven seconds while you stay:
 | The players he has listed | In yellow, at the bottom |
 | Gabriel Gray | Crossed out last, once he is beaten |
 
-The journal's Sylar page shows the same list, with each living name's power and roughly where their village is.
+The journal's Sylar page shows the same list, with each living name's power and roughly where their village is, and a
+**Watched** section: how often you have seen him, caught him, been read by him, and how your duel went.
 
-**Each night, one name.** When night falls, the first living name nobody is guarding is crossed out, and that villager
-is emptied: their gift is gone, their name turns grey, and they tell you a man came to fix their clock. **Stand within
-24 blocks of a listed villager when the night turns** and he passes them by (you hear something tick in the dark and
-move away); he takes the next unguarded name instead. A night slept through still counts. Down in Level 5 he names
-each one to you, and he was behind his glass the whole time.
+**His cell opens.** Three nights after he wakes (`sylar.daysInCell`), his glass breaks by itself, never while someone is
+down there with him. Or let him out sooner: the release lever in the guard post opposite his cell is stiff with rust,
+so pull it twice. His glass falls out of its frame, he thanks you, and folds away. Nobody is taken anywhere.
 
-**Your name is next.** The night after the last living name goes, his cell stands open. He comes for someone on his list:
-behind them, wherever they are. *Behind you, a watch is ticking.* A few words, then his hand closes on their wrist and
-they, and everyone within 16 blocks, are in the Collection. Go down to Level 5 while his cell is open and he is behind
-you a few seconds after you step out of the lift.
+## Watched: the sightings
 
-**Or let him out.** The release lever in the guard post opposite his cell is stiff with rust: pull it twice. His glass
-falls out of its frame, he thanks you, and the fight begins at once. Anyone still on the list is spared.
+Out of his cell, he watches the people on his list. **Not often:** three to five Minecraft days apart for each player
+(`sylar.minDaysBetweenSightings`, `maxDaysBetweenSightings`), one sighting at a time on the whole server, and only when
+the moment is quiet: in the Overworld, awake, not fighting (ten calm seconds), not in a conversation, a scene, the
+Last Day or the bunker. Nobody sees him before their power reaches Power Level 4.
 
-**After.** If the fight is lost, he comes again the next night. Beat him and the story is over: the people he emptied
-get their gifts back, and his name is crossed off the list. From then on the fight comes back only with a **Repair
-Ticket**, crafted from a Brass Movement he leaves (below): hold use on it for two seconds while the ticking gets louder,
-and you and everyone within 16 blocks are folded into the Collection. **One fight at a time** on a server.
+Every sighting is **Spotted** or **Studied**:
+
+- **Spotted.** Catch him at it and he says a word and folds away. Look straight at him long enough (about three
+  quarters of a second from far off, a third of a second through a spyglass, half a second up close), walk up to him,
+  touch him, strike him (it never hurts him), move him with telekinesis, hit him with a Dampener round, or read him with
+  a mind power (a telepath's read, Read the Vibe). Each catch is counted, and it counts at the End.
+- **Studied.** Let it run its course and he has learned how you fight: a look across the distance, a line, and later a
+  page number. He keeps a page of your power for the End.
+
+Nothing in a sighting can kill you, and nothing he moves stays moved.
+
+| Act | Power Level | Kind | What happens |
+| --- | --- | --- | --- |
+| 1 | 4 | **The watcher** | A still figure 40 to 64 blocks off on open ground at dusk or night, a glint of brass at his eye. Halfway, he is suddenly nearer |
+| 1 | 4 | **The animal** | An animal that suits the place (a wolf in the taiga, a fox in woods and snow, a rabbit in sand, else a cat or a sheep) follows you at a distance. Your own tamed wolves and cats growl or hiss at it. Stare it down from four blocks |
+| 1 | 4 | **The calling card** | The last tool you wore out, mended, left on your bed (or in your pocket): "Mended. It was wearing badly on one side." With no worn tool, a pocket watch from Gray & Sons |
+| 2 | 7 | **Whispers** | Private messages from Sylar about what you have done since he last looked (what you killed, how far you walked, how long since you slept, where your bed is, your power and its level), then *Turn around.* He is ten blocks behind you |
+| 2 | 7 | **A friend** | Someone allied to you (else anyone online) waves from 24 to 36 blocks off, in their real skin, armour and held items, and says friendly things in chat that are slightly wrong. The real friend coming near, or you walking up, gives him away |
+| 2 | 7 | **The haunting** | Indoors or near your bed: a chest lid, a door, what's on the floor and what's in your hand move by themselves. Everything goes back when it ends |
+| 3 | 10 | **Stopped time** | Everything stops; he walks up from fourteen blocks behind to five and studies you. A Space-Time holder isn't stopped and sees him coming |
+| 3 | 10 | **The flyover** | At night he flies over and hovers eighteen blocks off, looking down |
+| 3 | 10 | **The creeper** | He holds a creeper in a telekinetic grip, swelling and easing. Catch him and he sets it down, gently; kill it in his grip and that counts too. Left alone, it goes off on a telegraphed ring that breaks no blocks |
+
+Afterwards, within three days and 96 blocks of where it happened, the first villager you stand near tells you about the
+man in the dark coat who was asking after you, and which way he went.
+
+**Each sighting costs a name.** At the next nightfall after a sighting, the first living name on the list nobody is
+guarding is crossed out, and that villager is emptied: their gift is gone, their name turns grey, and they tell you a
+man came to fix their clock. **Stand within 24 blocks of a listed villager when the night turns** and he passes them by
+(you hear something tick in the dark and move away); he takes the next unguarded name instead. A night slept through
+still counts.
+
+## The duel on open ground
+
+After eight sightings (`sylar.sightingsBeforeDuel`) and once your power reaches Power Level 12 (`sylar.duelPowerLevel`),
+the next time he comes he wears a friend's face and asks you to follow him: *come with me, there's something you need to
+see*. Follow him to open ground nearby (80 to 150 blocks away, else 40 to 80, flat, dry and not built on), or walk away.
+Anyone within 16 blocks of you comes too.
+
+He talks first, face to face, in the dialogue box (you land a few steps in front of him): how often you saw him, how
+often you caught him, how many pages he read. Walking off ends the talk and starts the fight. Then a
+**ring of light 24 blocks across** marks the ground. **Stay in it:** step out and a line from his hand reaches for you,
+and he pulls you back. Anyone who walks into the ring joins.
+
+He fights with **telekinesis** (his real moves, from the gifted mobs' telekinesis: every area hit is marked on the
+ground first, and the mark never moves). At three quarters of his health he rises into the air, his moves get bigger,
+and two copies of him appear: hit a copy and it pops; a mind reader sees which one is him.
+
+| Rule | Value |
+| --- | --- |
+| His health | 200, more for more fighters |
+| Caps | The same per-hit and per-second caps as in his hall; anything but a player does at most 3 a blow |
+| He yields | At half his health: *Not yet. Not here.* He folds away |
+| Time | Six minutes, then *Time's up*, everyone goes home, and he comes again in two days |
+
+**Nobody dies.** A blow that would kill you knocks you down instead: you lie on your back in the dark three seconds while he looks,
+then wake where he took you from, with everything you carried, weak and slow for a minute. Everyone down and he has
+won: he comes back for another look in two days (`sylar.rematchDays`). A restart or a logout mid-duel sends you home too.
+
+**Win it** and each fighter gets a Brass Movement, and the first time, **Sylar's Watch**. He stops watching you. A duel
+win is not a Collection win: the Repair Ticket still waits for the End.
+
+## The voice
+
+**In chat**, he speaks as *Sylar:* in red, one paced queue per player, at least eight seconds apart; warnings you must
+act on now go to the action bar.
+
+**In a friend's voice** (Simple Voice Chat): while he wears a friend's face, he may say a few words in their real voice,
+taken from the last minute of what they said, played to you alone, from where he stands, with a faint metallic ring a
+careful ear can hear. **Both have to say yes:** the server (`sylar.voiceMimicry`, off by default) and the friend
+(Effects settings, *Let Sylar copy my voice*, off until they turn it on). Nothing is saved: a minute of voice is kept
+in memory only while both allow it, and dropped the moment either says no, the friend leaves, or the server stops.
+
+## The End remembers
+
+At the finale of [The Living Seal](the-living-seal.md) he starts:
+
+- **lower on health**: 3% for each time any fighter caught him watching (five at most) and 10% more if any of them won
+  the duel, a quarter at most;
+- **holding the page he studied last**, in a prism you can break, as his opening pattern;
+- **with the powers he emptied** out of the list's people among the pages he reads;
+- and he greets each of you with how many times he watched you, and how often you caught him.
+
+When he is beaten at the End, the story is over: the people he emptied get their gifts back, and his name is crossed
+off the list. **Gray & Sons opens:** from then on the Repair Ticket takes you to his Collection for a re-fight.
 
 ## The Collection
+
+The re-fight, once he has been beaten at the End: read a **Repair Ticket** (hold use for two seconds while the ticking
+gets louder) and you and everyone within 16 blocks are folded into his hall. Before the End is won the ticket is
+refused: *Gray & Sons is closed.* (A world from before the stalker, where someone had already beaten him here, keeps its
+re-fights.) **One fight at a time** on a server.
 
 A round hall in a pocket dimension (`heroesevolved:the_collection`), rebuilt from the `the_collection` blueprint before
 every fight, so whatever the last fight tore up, froze or broke is whole again.
@@ -209,18 +296,21 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Leash | Thrown out of the hall, he steps back onto the dais |
 | Time | Ten minutes (`sylar.fightMinutes`); then he closes up |
 
-**Your things are safe.** Whatever you drop dying in his hall is handed back to you when you respawn. A restart or a
-logout mid-fight sends you home to where you stood.
+**Nobody dies in his hall.** A blow that would kill you knocks you out instead: you lie in the dark two seconds,
+nothing touches you, then you wake where you stood when the ticket took you, with everything you carried, weak and slow
+for a minute. (Anything that still kills you there, another mod's damage, knocks you out the same way, so no grave or
+death-chest mod can catch your things in a place you can't reach.) A restart or a logout mid-fight sends you home to
+where you stood.
 
 ## How it ends
 
 | Outcome | What happens | A Repair Ticket |
 | --- | --- | --- |
-| **Beaten** | His death scene, then his prizes land where he fell; the hall closes seven seconds later and everyone goes home. The first time, the story ends | Torn |
-| **Everyone down** | "Ready for collection. All of you." The hall closes. In the story, he comes again the next night | Kept: read it again when you're ready |
+| **Beaten** | His death scene, then his prizes land where he fell; the hall closes seven seconds later and everyone goes home | Torn |
+| **Everyone knocked out** | "Ready for collection. All of you." The hall closes | Kept: read it again when you're ready |
 | **Time up** | "Closing time." The hall closes | Kept |
 
-Everyone goes home to where they stood when they were taken: wherever he found them, or Level 5.
+Everyone goes home to where they stood when the ticket took them.
 
 He never runs from his own hall.
 
@@ -234,16 +324,17 @@ back, and the music ends on his last chord. Then silence, and he falls.
 
 ## Rewards
 
-- **The first time you beat him: Sylar's Watch** (its glass cracked, still ticking: use it to go back five seconds, to
-  where you stood and how hurt you were; once a life) **and Gray's Ledger**, the catalogue of his collection. The ledger
+- **The first time you beat him here: Gray's Ledger**, the catalogue of his collection, **and Sylar's Watch** (its
+  glass cracked, still ticking: use it to go back five seconds, to where you stood and how hurt you were; once a life),
+  unless you already won it in the duel. The ledger
   reads differently in a world that kept Claire's pod shut or kept him from the light, and its last line, in newer
   ink, points onward.
 - **Every win: a Brass Movement** for each fighter, the works of his watch.
 - **Beaten again:** a one in ten chance, for each fighter, of **the record of his theme**: *Gray & Sons - The
   Collection*, a music disc that plays the whole fight (eight bars of each phase, the stingers at the turns, his last
   chord) in any jukebox.
-- **A re-fight:** craft a **Repair Ticket** from paper, a Brass Movement and an ink sac. A re-fight is the same hall,
-  phases and rules, without the story's lines, and gives no second watch or ledger.
+- **A re-fight:** craft a **Repair Ticket** from paper, a Brass Movement and an ink sac (it opens once he is beaten at
+  the End). A re-fight is the same hall, phases and rules, and gives no second watch or ledger.
 - Every prize lands where he fell; whatever is still lying there when the hall closes goes to its owner's pocket.
 
 ## Music
@@ -264,55 +355,84 @@ It plays as the game's music while you are in his hall (it follows your music sl
 drum, a brass rise and the choir) marks each phase change, and his death ends the music on a last chord (the watch's
 last ticks, a bell, D minor settling to an open fifth), then silence.
 
-## The voice
+## His lines in the hall
 
-Everything he says goes through one paced queue per player, at least eight seconds apart. Warnings you must act on now
-go to the action bar: the ring under your feet, being held, your power in a case, the gold hours, the light, Claire's
-case. He has a line for meeting you, for each power you might have, for each phase, the backfire, a theft, Your Own,
-Claire's gift, his defeat, everyone down and closing time.
+Warnings you must act on now go to the action bar: the ring under your feet, being held, your power in a case, the gold
+hours, the light, Claire's case. He has a line for meeting you, for each power you might have, for each phase, the
+backfire, a theft, Your Own, Claire's gift, his defeat, everyone knocked out and closing time.
 
 ## Configuration and commands
 
-The common configuration's `sylar` section: `enabled`, `canStealPowers` (Appraisal still lifts you, but takes nothing),
-`ticketPowerLevel` (default 8: the Power Level that wakes him and puts a player on his list) and `fightMinutes` (default
-10). The old stalking keys are ignored. With `enabled` false he does nothing at all, wherever his story stands: he
-doesn't wake, cross out names or come for anyone (a visit already on its way is called off), his lever stays stiff, no
-Ticket opens the fight, and `/heroesevolved sylar next` moves nothing on. Turned back on, he picks up where he was.
+The common configuration's `sylar` section:
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `enabled` | true | The whole story. Off, he does nothing at all, wherever his story stands: he doesn't wake or cross out names, a sighting or duel under way is called off (everyone home, nothing counts), his lever stays stiff, no Ticket opens the hall, and `next` moves nothing on. Turned back on, he picks up where he was |
+| `noticePowerLevel` | 4 | The Power Level that wakes him and puts a player on his list; from then on they may see him |
+| `duelPowerLevel` | 12 | The Power Level the duel waits for; the acts' levels are spread evenly between the two (4, 7, 10) |
+| `sightingsBeforeDuel` | 8 | Sightings before the duel (three eighths act 1, then act 2 to six eighths, the rest act 3) |
+| `minDaysBetweenSightings`, `maxDaysBetweenSightings` | 3, 5 | Minecraft days between two sightings of one player |
+| `daysInCell` | 3 | Nights in his cell after he wakes, if nobody lets him out |
+| `rematchDays` | 2 | Days after a lost or timed-out duel before he comes again |
+| `voiceMimicry` | false | Let him speak in a friend's real voice (each friend must also agree on their own client) |
+| `canStealPowers` | true | In a Collection re-fight, Appraisal puts your power in a case (off: it lifts you, but takes nothing) |
+| `fightMinutes` | 10 | The Collection's time limit |
+
+Each player's own client setting (Effects settings): *Let Sylar copy my voice*, off by default.
 
 ```
-/heroesevolved sylar next <player>     move the story on a step: wake him for them, cross out the next name, open his
-                                       cell, or send him to them now
-/heroesevolved sylar ticket <player>   a Repair Ticket in their pocket
-/heroesevolved sylar fight <player>    open the Collection for them and everyone near them now
-/heroesevolved sylar end               close the Collection; everyone goes home
-/heroesevolved sylar reset             put him back to sleep and forget his list (a hatch already placed stays)
-/heroesevolved sylar status            the story, the fight, his wins, and which of the past's cases stand full
+/heroesevolved sylar next <player>            move the story on a step: wake him for them, open his cell, or their next sighting now
+/heroesevolved sylar sighting <player>        their next sighting now, whatever its day or their Power Level
+/heroesevolved sylar sighting <player> <kind> that kind now (watcher, animal, card, whisper, friend, haunting, stopped,
+                                              flyover, creeper; follow is the duel)
+/heroesevolved sylar duel <player>            the duel now, near them
+/heroesevolved sylar stalk status <player>    seen, caught, studied, the last page, the duel, and what comes next and when
+/heroesevolved sylar stalk forget <player>    forget their sightings: they start again from the first
+/heroesevolved sylar stalk calloff            call off the sighting or duel under way (everyone home, nothing counts)
+/heroesevolved sylar ticket <player>          a Repair Ticket in their pocket
+/heroesevolved sylar fight <player>           open the Collection for them and everyone near them now (before the End too)
+/heroesevolved sylar end                      close the Collection; everyone goes home
+/heroesevolved sylar reset                    put him back to sleep and forget his list (a hatch already placed stays)
+/heroesevolved sylar status                   the story, the fight, his wins, and which of the past's cases stand full
 ```
 
-The admin screen's World tab has Next, Ticket, Fight and End.
+The admin screen's Events tab has **Sylar: the stalker** (the selected player's record and what is running now; Next
+sighting, Start duel, Forget record, and Cancel) and **Sylar's Collection** (Start fight, Advance story, Give Repair
+Ticket, Cancel).
+
+**Old worlds.** A world saved before the stalker moves over once, on load: if his cell was open, everyone on his list
+picks up three sightings in, a day later; if he had been beaten in his Collection before the End, he is out again,
+the people he emptied keep their gifts, and whoever beat him counts as having won the duel.
 
 ## Elsewhere in the story
 
 Sylar is still the actor in the story's scenes: the Last Day's fight with Peter, the avenue at 6:14 (keep him from the
 light) and Night Three (keep him from Pod 14). Each of those changes his Collection and his list as above. He no longer
-turns up at the Last Signal's relay: he is in his cell.
+turns up at the Last Signal's relay.
 
 ## Photographs and tests
 
 `./gradlew runClient --init-script tools/level5-preview.init.gradle` photographs how you meet him: the hatch in Cell 3,
 Level 5's corridor, the prisoner behind his glass and his talk, the watch list, the release lever, the glass falling
-out, him behind you at dusk, and the Collection, into `build/level5-preview/screenshots/`.
+out, and his first sighting at dusk, into `build/level5-preview/screenshots/`.
+
+`./gradlew runClient --init-script tools/sylar-stalk-preview.init.gradle` photographs every kind of sighting and the duel
+from the side, with real players, into `build/sylar-stalk-preview/screenshots/`.
 
 `./gradlew runClient --init-script tools/sylar-preview.init.gradle` photographs the ticket, the hall, every telegraph
 while it assembles and as it lands, each phase, the backfire, Appraisal, the pillars and the great movement, Every
 Hour, the light, Claire's case, his death and the drop, into `build/sylar-preview/screenshots/`.
 
 `./gradlew runGameTestServer --init-script tools/sylar-gametest.init.gradle` runs `SylarCollectionGameTests`: the hall's
-markers against its geometry; the ticket taking its holder and friends in and everyone home; the caps, falloff and
-non-player blows; the phases and what they do to the hall; the backfire and the locked case; moves landing only when
-their schematic assembles, and moving beating them; Appraisal and getting your power back; Every Hour's spared hours;
-the light and its cover; the failed light; Claire's case, the death scene and the rewards; the echoes and their
-cases; a real finisher forcing his next phase, and a finish in his last tenth; what you drop coming back; and the
-story: waking at the right Power Level with the hatch and the list, the nightly crossings and guarding, an emptied
-villager getting their gift back when he is beaten, Level 5's glass, list and prisoner, the stiff lever letting him out
-and the fold into his hall and home to Level 5, and him coming up behind a listed player and a win ending the story.
+markers against its geometry; the ticket taking its holder and friends in and everyone home; a killing blow in the
+hall knocking out and sending home with everything; the caps, falloff and non-player blows; the phases and what they do
+to the hall; the backfire and the locked case; moves landing only when their schematic assembles, and moving beating
+them; Appraisal and getting your power back; Every Hour's spared hours; the light and its cover; the failed light;
+Claire's case, the death scene and the rewards; the echoes and their cases; a real finisher forcing his next phase,
+and a finish in his last tenth; what you drop coming back; and the story: waking at the right Power Level with the
+hatch and the list, the nightly crossings and guarding, an emptied villager getting their gift back when he is
+beaten, his cell opening after its nights (and not while switched off), Level 5's glass, list and prisoner, the stiff
+lever letting him out and nobody taken, and the ticket waiting for the End. And `SylarStalkGameTests`: the ladder's
+acts, Power Levels and days, the voice rules (both yeses, the clip, the ring), a sighting caught and one studied, one
+at a time, the held creeper at their shoulder, the duel's knockdown and loss (home with everything, the rematch day), a won duel (his watch, no Collection
+win, the End's head start, and no unbound burst as he yields), the off switch calling off a sighting and a duel, and old worlds moved onto the stalker.

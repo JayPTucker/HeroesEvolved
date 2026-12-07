@@ -48,7 +48,8 @@ import java.util.*;
  * room, the cases (a backfire when the drawn case breaks, a locked case mending), Appraisal and getting your power back,
  * Every Hour's spared hours, the light and its cover (and the light that fails in a world that kept him from it), Claire's
  * case, the death scene and its rewards, what you drop in his hall coming back, and how you meet him: the prisoner in
- * Level 5 and his list (waking, the nightly crossings and guarding, the glass and the lever, the man behind you).
+ * Level 5 and his list (waking, the nightly crossings and guarding, the glass and the lever), and the Collection waiting
+ * for the End. The stalker (sightings, the duel, the switch, old worlds) is {@link SylarStalkGameTests}.
  *
  * <p>Each test runs alone in its batch: there is one Collection, and a test that dies mid-way takes its players with it
  * (a player left behind keeps their power from every later test).</p>
@@ -65,7 +66,7 @@ public final class SylarCollectionGameTests {
     }
 
     /** A listed survival player with a power, who can be hurt at once and can cross into the hall and back. */
-    private static ServerPlayer player(GameTestHelper helper, ResourceLocation power, int x, String name) {
+    static ServerPlayer player(GameTestHelper helper, ResourceLocation power, int x, String name) {
         List<Packet<?>> packets = new ArrayList<>();
         ServerPlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
             @Override public boolean isInvulnerableTo(DamageSource source) { return false; }
@@ -104,14 +105,16 @@ public final class SylarCollectionGameTests {
         return player;
     }
 
-    private static void reset(GameTestHelper helper) {
+    static void reset(GameTestHelper helper) {
         if (!LIVE.isEmpty()) remove(LIVE.toArray(ServerPlayer[]::new));
         CollectionArena.reset(helper.getLevel().getServer());
         SylarStory.reset();
         helper.getLevel().getServer().overworld().getDataStorage().set(SylarData.NAME, new SylarData());
+        // A fresh story is already in the stalker's shape: nothing for the migration to move.
+        SylarData.get(helper.getLevel().getServer()).version(SylarData.VERSION);
     }
 
-    private static void remove(ServerPlayer... players) {
+    static void remove(ServerPlayer... players) {
         if (players.length == 0) return;
         var server = players[0].getServer();
         CollectionArena.reset(server);
@@ -128,17 +131,24 @@ public final class SylarCollectionGameTests {
     }
 
     /** A test step that, if it fails, takes its players with it. */
-    private static Runnable guard(Runnable step) {
+    static Runnable guard(Runnable step) {
         return () -> {
             try { step.run(); }
             catch (RuntimeException | AssertionError error) { remove(LIVE.toArray(ServerPlayer[]::new)); throw error; }
         };
     }
 
-    /** Opens the Collection with {@code holder} and returns its Sylar, kept still and with no move of his own. */
+    /**
+     * Opens the Collection with {@code holder}'s ticket (as if the End were won, which the ticket waits for) and returns its
+     * Sylar, kept still and with no move of his own.
+     */
     private static SylarEntity open(GameTestHelper helper, ServerPlayer holder) {
         helper.assertTrue(CollectionArena.level(holder.getServer()) != null, "The Collection's dimension must load from the datapack");
-        SylarEntity sylar = CollectionArena.open(holder);
+        var end = com.jayptucker.heroesevolved.endgame.EndData.get(holder.getServer());
+        boolean won = end.completed;
+        end.completed = true;
+        SylarEntity sylar;
+        try { sylar = CollectionArena.open(holder); } finally { end.completed = won; }
         helper.assertTrue(sylar != null && sylar.fighting() && CollectionArena.inCollection(holder), "The ticket takes its holder into his hall");
         sylar.still(true);
         sylar.holdOff(100_000);
@@ -165,7 +175,7 @@ public final class SylarCollectionGameTests {
         return SylarGeometry.center().add(SylarGeometry.dx(g, r), 0, SylarGeometry.dz(g, r));
     }
 
-    private static boolean has(ServerPlayer player, net.minecraft.world.item.Item item) {
+    static boolean has(ServerPlayer player, net.minecraft.world.item.Item item) {
         return player.getInventory().items.stream().anyMatch(stack -> stack.is(item));
     }
 
@@ -236,6 +246,39 @@ public final class SylarCollectionGameTests {
                                 "Nobody is owed a way home any more");
                         helper.succeed();
                     } finally { remove(holder, friend); }
+                }));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "sylar.knockout", timeoutTicks = 300)
+    public static void aBlowThatWouldKillInTheHallKnocksOutAndSendsHomeWithEverything(GameTestHelper helper) {
+        reset(helper);
+        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-knocked");
+        fighter.getInventory().add(new ItemStack(Items.DIAMOND, 5));
+        Vec3 home = fighter.position();
+        SylarEntity[] sylar = new SylarEntity[1];
+        try { sylar[0] = open(helper, fighter); }
+        catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenExecuteAfter(5, guard(() -> {
+                    fighter.invulnerableTime = 0;
+                    fighter.hurt(fighter.damageSources().generic(), 1000);
+                    helper.assertTrue(fighter.isAlive() && fighter.getHealth() >= 1 && CollectionArena.knockedOut(fighter),
+                            "Knocked out, not killed: " + fighter.getHealth());
+                    float health = fighter.getHealth();
+                    fighter.invulnerableTime = 0;
+                    fighter.hurt(fighter.damageSources().generic(), 5);
+                    helper.assertTrue(fighter.getHealth() == health, "Nothing touches them while they are down");
+                    helper.assertTrue(!SylarEntity.counts(fighter), "and they no longer count as fighting");
+                }))
+                .thenExecuteAfter(CollectionArena.KNOCKOUT + 10, guard(() -> {
+                    try {
+                        helper.assertTrue(!CollectionArena.inCollection(fighter) && fighter.position().distanceToSqr(home) < 0.01,
+                                "They wake at home: " + fighter.position());
+                        helper.assertTrue(fighter.getInventory().countItem(Items.DIAMOND) == 5, "with everything they carried");
+                        helper.assertTrue(fighter.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "weak for a minute");
+                        helper.succeed();
+                    } finally { remove(fighter); }
                 }));
     }
 
@@ -698,11 +741,11 @@ public final class SylarCollectionGameTests {
     // ------------------------------------------------------------------
 
     /** Wakes him for {@code player} with the hatch in the test's own floor, and freezes the story's nights. */
-    private static SylarData wake(GameTestHelper helper, ServerPlayer player) {
+    static SylarData wake(GameTestHelper helper, ServerPlayer player) {
         SylarData data = SylarData.get(player.getServer());
         // The hatch goes in the test's floor, not some real bunker's.
         data.hatch(helper.absolutePos(new BlockPos(1, 1, 1)));
-        PlayerProgressionService.setPowerLevel(player, com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarTicketPowerLevel.get());
+        PlayerProgressionService.setPowerLevel(player, com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarNoticePowerLevel.get());
         SylarStory.wake(player);
         data.lastNight(1_000_000);
         return data;
@@ -724,7 +767,7 @@ public final class SylarCollectionGameTests {
             data.hatch(helper.absolutePos(new BlockPos(1, 1, 1)));
             PlayerProgressionService.setPowerLevel(player, 2);
             helper.assertTrue(!SylarStory.check(player), "Not before their power is worth taking");
-            PlayerProgressionService.setPowerLevel(player, com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarTicketPowerLevel.get());
+            PlayerProgressionService.setPowerLevel(player, com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarNoticePowerLevel.get());
             if (overworld) {
                 helper.assertTrue(SylarStory.check(player), "At the configured Power Level, he wakes");
                 helper.assertTrue(data.stage() == SylarData.AWAKE && data.listed().containsKey(player.getUUID()), "and their name is on his list");
@@ -783,11 +826,14 @@ public final class SylarCollectionGameTests {
                     && villager.getCustomName().getStyle().isItalic(), "Crossed out: the villager sits there emptied, their name in grey");
             helper.assertTrue(SylarStory.cross(server) == third && data.list().stream().allMatch(e -> e.crossed), "The third night, the last living name");
             helper.assertTrue(SylarStory.listLines(server).get(SylarStory.OLD.size()).getStyle().isStrikethrough(), "Crossed out on the wall too");
-            // The night after the last name: his cell stands open, and he comes for someone on his list.
+            // His cell opens after his nights in it (sylar.daysInCell), and he takes nobody: he watches.
             player.setGameMode(GameType.SURVIVAL);
-            data.lastNight(SylarStory.nightOf(SylarStory.clock(server.overworld())) - 1);
+            long tonight = SylarStory.nightOf(SylarStory.clock(server.overworld()));
+            data.awokeNight(tonight - com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarDaysInCell.get());
+            data.lastNight(tonight - 1);
             SylarStory.night(server, data);
-            helper.assertTrue(data.stage() == SylarData.OUT && SylarStory.coming(), "With no name left above theirs, he is out and coming");
+            helper.assertTrue(data.stage() == SylarData.OUT && !CollectionArena.open() && !SylarDuel.running(),
+                    "After his nights in the cell he is out, and takes nobody anywhere");
             SylarStory.reset();
             // Beaten: the people he emptied get their gifts back.
             SylarStory.beaten(server);
@@ -800,7 +846,7 @@ public final class SylarCollectionGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "sylar.story_off", timeoutTicks = 200)
-    public static void switchedOffHeStaysWhereHeIsAndComesForNobody(GameTestHelper helper) {
+    public static void switchedOffHisCellStaysShutUntilHeIsOnAgain(GameTestHelper helper) {
         reset(helper);
         ServerPlayer player = player(helper, ModAbilities.PYROKINESIS_ID, 4, "collection-off");
         var enabled = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarEnabled;
@@ -808,27 +854,18 @@ public final class SylarCollectionGameTests {
         try {
             SylarData data = wake(helper, player);
             var server = player.getServer();
-            player.setGameMode(GameType.CREATIVE);
-            for (int i = 0; i < 5 && data.list().stream().anyMatch(e -> !e.crossed); i++) SylarStory.cross(server);
-            player.setGameMode(GameType.SURVIVAL);
+            long tonight = SylarStory.nightOf(SylarStory.clock(server.overworld()));
+            data.awokeNight(tonight - com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarDaysInCell.get() - 1);
+            data.lastNight(tonight - 1);
             enabled.set(false);
-            data.lastNight(SylarStory.nightOf(SylarStory.clock(server.overworld())) - 1);
             SylarStory.night(server, data);
-            helper.assertTrue(data.stage() == SylarData.AWAKE && !SylarStory.coming(), "Switched off, the night after the last name his cell stays shut");
+            helper.assertTrue(data.stage() == SylarData.AWAKE, "Switched off, his cell stays shut after his nights in it");
             String said = SylarStory.next(player);
             helper.assertTrue(data.stage() == SylarData.AWAKE && said.contains("switched off"), "An operator's Next moves nothing on: " + said);
-            // Already out and on his way when it is switched off: the visit is called off.
-            data.stage(SylarData.OUT);
-            SylarStory.comeFor(player, 0);
-            SylarStory.tick(server);
-            helper.assertTrue(!SylarStory.coming() && !CollectionArena.open(), "A visit on its way is called off");
-            data.lastNight(SylarStory.nightOf(SylarStory.clock(server.overworld())) - 1);
-            SylarStory.night(server, data);
-            helper.assertTrue(!SylarStory.coming() && SylarStory.status(server).contains("switched off"), "and no new one comes");
             enabled.set(true);
             SylarStory.night(server, data);
-            helper.assertTrue(SylarStory.coming(), "Switched back on, he comes again");
-            SylarStory.reset();
+            helper.assertTrue(data.stage() == SylarData.OUT && !CollectionArena.open() && !SylarDuel.running(),
+                    "Switched back on, his cell opens, and he takes nobody anywhere");
             helper.succeed();
         } finally { enabled.set(was); remove(player); }
     }
@@ -863,19 +900,13 @@ public final class SylarCollectionGameTests {
             SylarStory.lever(player);
             helper.assertTrue(data.stage() == SylarData.AWAKE, "One pull only loosens it");
             SylarStory.lever(player);
-            helper.assertTrue(data.stage() == SylarData.OUT && SylarStory.coming() && LevelFive.marked("glass").stream().allMatch(p -> five.getBlockState(p).isAir()),
-                    "Two: his glass is gone, and he is coming");
+            helper.assertTrue(data.stage() == SylarData.OUT && LevelFive.marked("glass").stream().allMatch(p -> five.getBlockState(p).isAir()),
+                    "Two: his glass is gone, and he is out");
         }));
-        helper.runAfterDelay(25 + SylarStory.REVEAL_TICKS, guard(() -> {
-            SylarEntity boss = CollectionArena.sylar();
-            helper.assertTrue(boss != null && CollectionArena.inCollection(player) && boss.party().contains(player), "His hand on their wrist: the Collection");
-            helper.assertTrue(LevelFive.prisoners(five).isEmpty(), "and his cell is empty");
-            CollectionArena.end(server, CollectionArena.Outcome.ABANDONED);
-        }));
-        helper.runAfterDelay(25 + SylarStory.REVEAL_TICKS + 40, guard(() ->
-                helper.assertTrue(LevelFive.in(player), "Home again is where they were taken: Level 5")));
-        helper.runAfterDelay(25 + SylarStory.REVEAL_TICKS + 40 + SylarStory.CELL_EMPTY_TICKS + 40, guard(() -> {
-            helper.assertTrue(!SylarStory.coming() && !CollectionArena.open(), "He doesn't come again until they come down again");
+        helper.runAfterDelay(25 + 60 + 20, guard(() -> {
+            helper.assertTrue(five.getEntitiesOfClass(SylarEntity.class, new net.minecraft.world.phys.AABB(LevelFive.cell(), LevelFive.cell()).inflate(48)).isEmpty(),
+                    "He thanks them and folds away");
+            helper.assertTrue(LevelFive.in(player) && !CollectionArena.open() && !SylarDuel.running(), "and takes nobody anywhere: they are still in Level 5");
             LevelFive.ascend(player);
             helper.assertTrue(player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD
                     && player.blockPosition().equals(data.hatch().above()), "The lift goes up to the hatch");
@@ -885,39 +916,30 @@ public final class SylarCollectionGameTests {
         }));
     }
 
-    @GameTest(template = "rewind_empty", batch = "sylar.story_reveal", timeoutTicks = 500)
-    public static void outOfHisCellHeComesUpBehindYouAndBeatingHimEndsTheStory(GameTestHelper helper) {
+    @GameTest(template = "rewind_empty", batch = "sylar.story_beaten", timeoutTicks = 100)
+    public static void grayAndSonsOpensOnceHeIsBeatenAtTheEnd(GameTestHelper helper) {
         reset(helper);
         ServerPlayer player = player(helper, ModAbilities.ELECTROKINESIS_ID, 4, "collection-next");
-        SylarData data = wake(helper, player);
         var server = player.getServer();
-        Vec3 stood = player.position();
-        for (SylarData.Entry e : data.list()) e.crossed = true;
-        SylarStory.out(server);
-        helper.assertTrue(data.stage() == SylarData.OUT, "Every living name crossed out: his cell stands open");
-        SylarStory.comeFor(player, 0);
-        SylarEntity[] behind = new SylarEntity[1];
-        helper.runAfterDelay(5, guard(() -> {
-            List<SylarEntity> near = helper.getLevel().getEntitiesOfClass(SylarEntity.class, player.getBoundingBox().inflate(4), SylarEntity::actor);
-            helper.assertTrue(near.size() == 1, "He is standing behind them");
-            behind[0] = near.getFirst();
-            Vec3 toHim = behind[0].position().subtract(player.position());
-            helper.assertTrue(toHim.horizontalDistance() < 3.5, "close: " + toHim);
-        }));
-        helper.runAfterDelay(SylarStory.REVEAL_TICKS + 5, guard(() -> {
-            SylarEntity boss = CollectionArena.sylar();
-            helper.assertTrue(boss != null && CollectionArena.inCollection(player) && behind[0].isRemoved(), "A few words, then his hall");
-            CollectionArena.defeated(server, boss, player.getUUID());
-            helper.assertTrue(data.stage() == SylarData.BEATEN && data.wins(player.getUUID()) == 1, "Beaten: the story is over");
-        }));
-        helper.runAfterDelay(SylarStory.REVEAL_TICKS + 5 + 160, guard(() -> {
-            helper.assertTrue(player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD && player.position().distanceTo(stood) < 1.5,
-                    "Home, where he found them");
-            helper.assertTrue(has(player, ModItems.SYLARS_WATCH.get()) && has(player, ModItems.BRASS_MOVEMENT.get()), "with his watch and a movement for a ticket");
-            SylarStory.comeFor(player, 0);
-            remove(player);
-            SylarStory.reset();
+        var end = com.jayptucker.heroesevolved.endgame.EndData.get(server);
+        boolean was = end.completed;
+        try {
+            SylarData data = wake(helper, player);
+            SylarStory.out(server);
+            end.completed = false;
+            var refused = CollectionArena.refusal(player);
+            helper.assertTrue(refused != null && refused.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals("story.heroesevolved.sylar.ticket.not_yet"), "Before the End is won, the ticket is refused: " + refused);
+            helper.assertTrue(CollectionArena.operatorRefusal(player) == null, "but an operator can still open the hall");
+            end.completed = true;
+            helper.assertTrue(CollectionArena.refusal(player) == null, "Beaten at the End: Gray & Sons is open for re-fights");
+            SylarStory.beaten(server);
+            helper.assertTrue(data.stage() == SylarData.BEATEN && data.giftsBack() && data.owed() == 0, "and the story is over, gifts given back");
+            // A world from before the stalker, where someone had already beaten him in the Collection, keeps its re-fights.
+            end.completed = false;
+            data.won(player.getUUID());
+            helper.assertTrue(CollectionArena.refusal(player) == null, "Old Collection winners keep their tickets");
             helper.succeed();
-        }));
+        } finally { end.completed = was; remove(player); }
     }
 }
