@@ -85,6 +85,8 @@ public final class AbilitySlotHudOverlay {
         com.jayptucker.heroesevolved.client.ClientOverloads.gauges(gauges);
         HudGauges.burn(gauges);
         com.jayptucker.heroesevolved.client.ClientCompany.gauges(gauges);
+        // Last in the row: OVERCHARGED is the widest label, and nothing then sits to its right.
+        ChargeMeter.gauges(gauges, deltaTracker.getGameTimeDeltaPartialTick(false));
         y = HudGauges.row(guiGraphics, START_X, y + 2, gauges);
         // Words stay only for what you must do right now.
         y = downedHint(guiGraphics, y);

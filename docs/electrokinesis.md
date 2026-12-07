@@ -11,9 +11,18 @@ current is the look; her weakness to water is the drawback. Numbers are configur
 - **Charge (0–100):** static builds in you as you fight. Each shock adds 3 (2 per Live Current
   pulse), sprinting adds 2 a second, and standing in a thunderstorm adds 3 a second. It starts
   draining eight seconds after you stop.
-  - **Charged (50+):** your body crackles with visible arcs, Chain Lightning leaps one extra time,
-    and Static Touch hits 2 harder.
+  - **Charged (50+):** Chain Lightning leaps one extra time, and Static Touch hits 2 harder.
   - **Overcharged (100):** your next power is **empowered** and spends the whole Charge (see the table).
+- **You can see your Charge.** A faint field of blue-white current hugs your body just off the skin (and your
+  armour, when you wear it), scrolling and flickering. It is barely there at low Charge, brighter and livelier as it
+  fills, and at 100 it pulses. Small arcs crawl over your arms, legs and chest now and then, spit off your fingertips
+  and leap from one hand to the other; more of them, more often, the fuller you are. The field follows every pose,
+  and in first person you see it on your hands. Everyone near you sees it too, so a full Charge is a warning.
+- **The Charge meter** is a ring at the top left, under your ability keys with the other powers' rings, shown
+  whenever you hold any Charge: your Charge in the middle and a notch at 50. It is blue while building, turns pale
+  blue at **CHARGED** and flashes white at **OVERCHARGED**, with a burst and sparks off the rim when it fills. When
+  you spend Charge the ring empties with a pale trail showing what went; if a move is ever refused for lack of
+  Charge, the ring shakes and the number turns red.
 - **Lightning feeds you.** Lightning never hurts you: it restores 30 stamina and fills your Charge.
   Thunderstorms also speed up stamina regeneration.
 - **Static Touch (level 2):** each punch you can pay 4 stamina for shocks and briefly stuns its target.

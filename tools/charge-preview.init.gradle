@@ -1,0 +1,29 @@
+// Photographs Electrokinesis's stored Charge: the field the body wears at low, half and full Charge (side, front, a bent
+// gesture and first person, with foes standing by), and the HUD's Charge meter in each state (uitest/ChargeAuraPreview).
+// -Ptag=<name> names the shots (charge-<tag>-...), so a run before a change and one after make pairs.
+// With tools/shaders.init.gradle after it, the same shots are taken under a shader pack.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('chargePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/charge-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.charge', 'true')
+                        systemProperty('heroes.preview.charge.tag', (findProperty('tag') ?: 'shot').toString())
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('chargePreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

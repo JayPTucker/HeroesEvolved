@@ -298,6 +298,54 @@ public final class ElectroGameTests {
         });
     }
 
+    /**
+     * The field a charged body wears and the HUD's meter draw the server's Charge: every change in a tick goes out once,
+     * on the next server tick, a refusal goes with it (the meter shakes), and losing the power tells the client to forget.
+     */
+    @GameTest(template = "rewind_empty", batch = "electro.charge")
+    public static void chargeReachesItsClientsOnTheNextTickWithAnyRefusal(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        ElectroService.addCharge(p, 30);
+        ElectroService.addCharge(p, 12);
+        h.assertTrue(ElectroService.syncedCharge(p) == -1, "Nothing goes out until the server tick");
+        h.assertTrue(ElectroService.CHARGED == ElectroGeometry.CHARGED && ElectroService.MAX_CHARGE == ElectroGeometry.MAX_CHARGE,
+                "The server's thresholds are the ones the field and the meter read");
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(ElectroService.syncedCharge(p) == 42,
+                        "Both gains went out as one Charge of 42, got " + ElectroService.syncedCharge(p)))
+                .thenExecute(() -> {
+                    ElectroService.refuseCharge(p);
+                    ElectroService.addCharge(p, -2);
+                    h.assertTrue(ElectroService.chargeRefusalPending(p), "A refusal waits for the next sync");
+                })
+                .thenWaitUntil(() -> h.assertTrue(!ElectroService.chargeRefusalPending(p) && ElectroService.syncedCharge(p) == 40,
+                        "The refusal went out with the new Charge"))
+                .thenExecute(() -> {
+                    ElectroService.forget(p);
+                    h.assertTrue(ElectroService.syncedCharge(p) == -1 && ElectroService.charge(p) == 0, "Forgetting the power drops the Charge");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "electro.charge_command")
+    public static void operatorsSetFillClearAndShakeTheCharge(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        var commands = h.getLevel().getServer().getCommands();
+        var source = p.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+        commands.performPrefixedCommand(source, "heroesevolved charge set 60");
+        h.assertTrue(ElectroService.charge(p) == 60, "set puts the Charge where asked, got " + ElectroService.charge(p));
+        commands.performPrefixedCommand(source, "heroesevolved charge fill");
+        h.assertTrue(ElectroService.charge(p) == ElectroGeometry.MAX_CHARGE, "fill reaches Overcharged");
+        commands.performPrefixedCommand(source, "heroesevolved charge refuse");
+        h.assertTrue(ElectroService.chargeRefusalPending(p), "refuse shakes the meter with the next sync");
+        commands.performPrefixedCommand(source, "heroesevolved charge clear");
+        h.assertTrue(ElectroService.charge(p) == 0, "clear empties it");
+        commands.performPrefixedCommand(p.createCommandSourceStack().withPermission(0).withSuppressedOutput(), "heroesevolved charge fill");
+        h.assertTrue(ElectroService.charge(p) == 0, "a player without operator rights changes nothing");
+        ElectroService.forget(p);
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "electro.water")
     public static void waterTurnsYourChargeOnYou(GameTestHelper h) {
         ServerPlayer p = player(h, 3);

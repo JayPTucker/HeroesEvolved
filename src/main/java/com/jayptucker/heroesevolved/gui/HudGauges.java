@@ -36,11 +36,12 @@ public final class HudGauges {
 
     /** One ring. Build with {@link #ring} (or {@link #dial}) and the setters, which return the gauge. */
     public static final class Gauge {
-        float from, to;
-        int color, middleColor, labelColor = LABEL, pips, pipsLit, pipColor;
+        float from, to, ghost = -1;
+        int color, middleColor, labelColor = LABEL, pips, pipsLit, pipColor, ghostColor, nudge;
         String middle = "", label = "";
         float[] notches = {};
         boolean rainbow;
+        Decoration decoration;
 
         private Gauge() {}
 
@@ -70,8 +71,20 @@ public final class HudGauges {
         public Gauge notches(float... at) { notches = at; return this; }
         /** Pips under the ring for a setting ({@code lit} of {@code count}), with the label drawn small beneath them. */
         public Gauge pips(int count, int lit, int color) { pips = count; pipsLit = lit; pipColor = color; return this; }
+        /** What was just spent: a pale arc from the fill on to {@code to} (0 to 1), which the caller shrinks away. */
+        public Gauge ghost(float to, int color) { ghost = Mth.clamp(to, 0, 1); ghostColor = color; return this; }
+        /** Draws this ring {@code dx} GUI pixels aside from its place in the row: a shake. */
+        public Gauge nudge(int dx) { nudge = dx; return this; }
+        /** Something more drawn over the ring once it is drawn (a burst, sparks), told where its top-left corner landed. */
+        public Gauge decorate(Decoration then) { decoration = then; return this; }
         /** The filled arc runs through every colour, shifting with time. */
         public Gauge rainbow() { rainbow = true; return this; }
+    }
+
+    /** Extra drawing over one ring, given the corner it was drawn at. */
+    @FunctionalInterface
+    public interface Decoration {
+        void draw(GuiGraphics g, int x, int y);
     }
 
     /** The server's word on this speedster's friction heat. */
@@ -172,6 +185,7 @@ public final class HudGauges {
 
     private static void draw(GuiGraphics g, Gauge gauge, int x, int y) {
         var mc = Minecraft.getInstance();
+        x += gauge.nudge;
         float cx = x + SIZE / 2F, cy = y + SIZE / 2F, outer = SIZE / 2F, inner = outer - THICK;
         Matrix4f pose = g.pose().last().pose();
         VertexConsumer out = g.bufferSource().getBuffer(RenderType.gui());
@@ -188,6 +202,7 @@ public final class HudGauges {
                 }
             } else arc(out, pose, cx, cy, inner, outer, gauge.from, gauge.to, gauge.color);
         }
+        if (gauge.ghost > gauge.to + 0.004F) arc(out, pose, cx, cy, inner, outer, gauge.to, gauge.ghost, gauge.ghostColor);
         for (float notch : gauge.notches) arc(out, pose, cx, cy, inner - 0.5F, outer + 0.5F, notch - 0.006F, notch + 0.006F, NOTCH);
         g.flush();
         // The value in the middle, small enough to fit.
@@ -207,6 +222,7 @@ public final class HudGauges {
         } else {
             small(g, gauge.label, cx, under + 1, 0.5F, gauge.labelColor);
         }
+        if (gauge.decoration != null) gauge.decoration.draw(g, x, y);
     }
 
     /** Text centred on {@code cx}, at {@code scale}. */
@@ -221,7 +237,7 @@ public final class HudGauges {
     }
 
     /** A ring segment from {@code from} to {@code to} of the way round (clockwise from the top), between two radii. */
-    private static void arc(VertexConsumer out, Matrix4f pose, float cx, float cy, float r0, float r1, float from, float to, int color) {
+    static void arc(VertexConsumer out, Matrix4f pose, float cx, float cy, float r0, float r1, float from, float to, int color) {
         int segments = Math.max(2, (int) Math.ceil((to - from) * 48));
         for (int i = 0; i < segments; i++) {
             float a0 = Mth.TWO_PI * (from + (to - from) * i / segments) - Mth.HALF_PI;

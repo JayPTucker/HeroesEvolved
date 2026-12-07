@@ -110,6 +110,9 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   them, wrapping at the screen's edge. Words remain only for an instruction you need right now (giving up when down,
   steering a flight maneuver). Each ring
   only appears while it has something to say. Prefer a ring to another line of text and a bar when adding a readout.
+  A ring can show what was just spent (`Gauge.ghost(to, colour)`, a pale arc past the fill that the caller shrinks),
+  shake (`nudge(dx)`) and draw more over itself where the row put it (`decorate`, a burst or sparks); Electrokinesis's
+  Charge ring (`gui/ChargeMeter`) uses all three. Every power's ring belongs in this row, never beside the stamina bar.
   `uitest/HudGaugePreview` (flag `heroes.preview.gauges`) photographs every state with the readings set on the client. A value the server sends in small steps (the burn healing) looks still on the
   client, so "regrowing" is remembered for a moment after each step down (`BurnClient.regrowing`).
 - **Friction from real movement.** `SpeedFriction` measures a runner's own displacement each tick (smoothed, ignoring

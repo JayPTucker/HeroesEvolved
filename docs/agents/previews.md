@@ -9,6 +9,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running one
 
+- **Electrokinesis's Charge** (`tools/charge-preview.init.gradle`, `uitest/ChargeAuraPreview`, flag
+  `heroes.preview.charge`, `-Ptag=<name>` for before/after sets): the field and arcs from the side, the front and two
+  poses, first person and cupped palms at 20, 55 and 100 Charge with husks present, at dusk, then the HUD meter empty,
+  filling, charged, full, spent and refused (in the ring row at the top left). Add the shaders script for the pack's look.
 - **Matter Assembly** (`tools/assembly-preview.init.gradle`, `uitest/AssemblyPreview`, flag `heroes.preview.assembly`):
   25 shots of the whole kit from side cameras, with checks. It paid for four lessons that apply to any preview:
   `TempestCamera.fix` for a side view (third-person back hides whatever the player aims at behind the head); a

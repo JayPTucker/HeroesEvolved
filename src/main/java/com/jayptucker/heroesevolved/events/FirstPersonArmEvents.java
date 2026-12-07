@@ -68,6 +68,8 @@ public final class FirstPersonArmEvents {
         // per-hand item transforms otherwise rotate the arms across each other.
         renderArm(event.getPoseStack(), event, player, HumanoidArm.RIGHT, frame);
         renderArm(event.getPoseStack(), event, player, HumanoidArm.LEFT, frame);
+        // An electrokinetic's Charge arcs between the two palms now and then.
+        com.jayptucker.heroesevolved.client.ElectroChargeField.firstPersonHands(event.getMultiBufferSource(), player, event.getPartialTick());
     }
 
     @SubscribeEvent
@@ -135,6 +137,9 @@ public final class FirstPersonArmEvents {
                 arm.render(poseStack, glow, 0xF000F0, OverlayTexture.NO_OVERLAY, color);
                 if (showSleeve) sleeve.render(poseStack, glow, 0xF000F0, OverlayTexture.NO_OVERLAY, color);
             }
+            // An electrokinetic's stored Charge, worn on the arm as on the body.
+            com.jayptucker.heroesevolved.client.ElectroChargeField.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm,
+                    event.getPartialTick());
         } finally {
             arm.loadPose(oldArm);
             sleeve.loadPose(oldSleeve);

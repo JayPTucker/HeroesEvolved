@@ -70,6 +70,52 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
 - **Telegraphs share their timing.** `ElectroGeometry.STRIKE_DELAY` and `SURGE_TICKS` drive both the server's delay and
   the warning ring's build, so the marker always fills exactly as the bolt lands.
 
+## The Charge field and meter (December 2026)
+
+The user asked for stored Charge to be seen on the body (a charged creeper's field, subtler, in Electro's palette) and
+read on the HUD. Before it, Charge showed only as two straight `ELECTRO_AURA` forks re-sent every second from the
+server, which stuck out of the body whatever its pose and streaked across the first-person view.
+
+- **Synced, not sent as pieces.** `ElectroService` keeps each Charge's `ServerPlayer` and sends `ChargeStatePayload`
+  (entity, charge, flags; charge -1 forgets) from `syncCharges()`, the first thing its server tick does, to the owner
+  and everyone tracking them, whenever the value changed or a refusal waits; `tracking()` answers `StartTracking` with
+  the current value or -1, so a body that walked out of sight never keeps a stale field. `client/ClientCharge` eases
+  `shown` toward it and keeps a trailing value and "since spend / refusal / full / surge" counters (Matter's pattern).
+  The thresholds live in `ElectroGeometry` (`MAX_CHARGE`, `CHARGED`, `CHARGE_HOLD_TICKS`, `CHARGE_DECAY`,
+  `chargeShare`), which the server, the field and the meter all read. `ELECTRO_AURA` is no longer sent.
+- **The field is a render layer of shells** (`client/ElectroChargeField`, after `SuperchargeField`): `PlayerModel`s
+  baked with `CubeDeformation` 0.6 (just outside hat and jacket), 1.2 over armour (per part: head, chest, feet slots)
+  and 0.32 for first-person arms. Each part `copyFrom`s the posed part, so the rig's bends and `FightingStylePoseRenderer`'s
+  turns carry it. Two `energySwirl` passes of `electro_field.png` (36 short jagged leaders in a 128 tile from
+  `GenerateElectroTextures.field()`, about 17% lit) drift on out-of-step sine offsets, never one diagonal. Brightness
+  is the vertex colour: about 0.07 at 20 Charge, 0.15 at half, 0.34 pulsing at full, a flicker re-struck every other
+  tick, and a flare for 14 ticks after a gain of 20 or more, all times `EffectShaders.lift()` (a pack lights the shell
+  like a mob, and in daylight it washed out).
+- **Arcs are worked out from the posed parts, each frame.** `Arcs.body` takes each part's matrix
+  (`translateAndRotate`) and walks a short path round its box's sides (`around`), arching off the shell, or sparks off
+  the fingertips, or leaps palm to palm bowed "ahead" of the body; 2 to 4 staggered slots, each re-struck every two
+  ticks. Strokes are camera-facing strips in `RenderType.lightning()` (stays full-bright under a pack), the camera at
+  the origin of the entity pose space.
+- **First person needs its own widths and its own shell.** A hand is 0.3 to 0.8 blocks from the eye: the body's arc
+  widths made pale bands across the view, and the body's 0.6 shell (and the armour shell, though vanilla draws no
+  armour on that arm) swelled into a ghost beside the arm. `stroke(..., near)` caps the half-width per block from the
+  eye (`FIRST_PERSON_CRAWL`, `FIRST_PERSON_LEAP`), and the hand shell is 0.32. Under a shader pack the hand shell is
+  not drawn at all: the pack's hand pass turned its lines into holes through the arm; the arcs still draw. Gesture arms get it from
+  `FirstPersonArmEvents.renderArm`; vanilla's empty hand through `Hands` (`RenderArmEvent` at LOWEST, cancel, redraw,
+  field on top, as `RadiationHandGlow`). The hands' tips are remembered per frame for the arc between them.
+- **The meter is a ring in the top-left row with every power's readouts** (`gui/ChargeMeter.gauges`, added last by
+  `AbilitySlotHudOverlay` since OVERCHARGED is the row's widest label). It was first put beside the stamina bar; the
+  user wants every power's ring at the top left with the others. Like them it shows only while it has something to
+  say (any Charge, or a spend or refusal still showing). `Gauge.ghost` shows the trail of what was spent, a notch at
+  50, CHARGE / CHARGED / OVERCHARGED, `Gauge.decorate` draws a burst ring and rim sparks at full, and `Gauge.nudge`
+  shakes it with a red number when `ElectroService.refuseCharge(player)` was called. **Nothing in the kit refuses for lack of Charge yet:** a move that
+  needs Charge must call `refuseCharge` where it refuses.
+- **Operators:** `/heroesevolved charge status|fill|set <amount>|clear|refuse [targets]` (`electro/ElectroCommands`).
+- **Checks:** `ElectroGameTests` (`electro.charge`, `electro.charge_command`), the multiplayer check's
+  `-PcheckOnly=charge` step for the payload, and `tools/charge-preview.init.gradle` (`uitest/ChargeAuraPreview`, flag
+  `heroes.preview.charge`, `-Ptag=` names the shots): side, front, slam and coil poses, first person and cupped palms at
+  20, 55 and 100, dusk, then every meter state, into `build/charge-preview/screenshots/`.
+
 ## Reusable patterns from absorbing Technopathy (November 2026)
 
 Technopathy was retired and its best ideas became six Electrokinesis nodes (`electro/ElectroMachines`): Remote Hand,

@@ -14,6 +14,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 import static com.jayptucker.heroesevolved.electro.ElectroGeometry.*;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
+import com.jayptucker.heroesevolved.network.ChargeStatePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
@@ -75,7 +76,8 @@ import java.util.UUID;
  * </ul>
  */
 public final class ElectroService {
-    public static final int MAX_CHARGE = 100, CHARGED = 50;
+    /** The same numbers the field and the HUD's meter read ({@link ElectroGeometry}). */
+    public static final int MAX_CHARGE = ElectroGeometry.MAX_CHARGE, CHARGED = ElectroGeometry.CHARGED;
     public static final int STATIC_TOUCH_UNLOCK_LEVEL = 2;
     public static final int STATIC_TOUCH_ENERGY_COST = 4;
     /** Held longer than this, Chain Lightning becomes Live Current. */
@@ -85,7 +87,16 @@ public final class ElectroService {
     private static final double ORB_SPEED = .55;
     private static final int ORB_LIFETIME_TICKS = (int) Math.ceil(ProjectileRanges.BALL_LIGHTNING / ORB_SPEED) + 1;
 
-    private static final class Charge { int value; long lastGain; int tier; }
+    /**
+     * One electrokinetic's Charge. It keeps its {@code ServerPlayer} (game-test players are not ticked by the level), and
+     * what its owner's client and watchers last heard, so a change goes out once, on the next server tick.
+     */
+    private static final class Charge {
+        ServerPlayer player;
+        int value, tier, synced = -1;
+        long lastGain;
+        boolean refused;
+    }
     private static final class Hold {
         final ServerPlayer player; final int level; final long started; final ResourceKey<Level> dimension;
         /** Shift was held as the key went down: a tap at a device switches it off (Remote Hand, Kill Switch). */
@@ -128,6 +139,7 @@ public final class ElectroService {
 
     public static void addCharge(ServerPlayer player, int amount) {
         Charge charge = CHARGE.computeIfAbsent(player.getUUID(), ignored -> new Charge());
+        charge.player = player;
         charge.value = Math.clamp(charge.value + amount, 0, MAX_CHARGE);
         if (amount > 0) charge.lastGain = player.serverLevel().getGameTime();
         announce(player, charge);
@@ -159,6 +171,64 @@ public final class ElectroService {
         return spent;
     }
 
+    /**
+     * A move was refused for lack of Charge: the owner's meter shakes, as the stamina bar does for stamina. Call it
+     * wherever a move needs Charge it doesn't have.
+     */
+    public static void refuseCharge(ServerPlayer player) {
+        Charge charge = CHARGE.computeIfAbsent(player.getUUID(), ignored -> new Charge());
+        charge.player = player;
+        charge.refused = true;
+    }
+
+    /** Whether a refusal is waiting to go to this player's meter with the next sync: for tests. */
+    public static boolean chargeRefusalPending(ServerPlayer player) {
+        Charge charge = CHARGE.get(player.getUUID());
+        return charge != null && charge.refused;
+    }
+
+    /** What this player's client was last told their Charge is (-1 before anything was sent): for tests. */
+    public static int syncedCharge(ServerPlayer player) {
+        Charge charge = CHARGE.get(player.getUUID());
+        return charge == null ? -1 : charge.synced;
+    }
+
+    /** Tells the owner and everyone watching of every Charge that changed (or was refused) since the last tick. */
+    private static void syncCharges() {
+        for (Charge charge : CHARGE.values()) {
+            if (charge.player == null || charge.value == charge.synced && !charge.refused) continue;
+            int flags = charge.refused ? ChargeStatePayload.REFUSED : 0;
+            charge.synced = charge.value;
+            charge.refused = false;
+            sendCharge(charge.player, charge.value, flags);
+        }
+    }
+
+    private static void sendCharge(ServerPlayer player, int value, int flags) {
+        if (player.connection == null) return;
+        try {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                    new ChargeStatePayload(player.getId(), value, flags));
+        } catch (RuntimeException ignored) {
+            // A game-test fake player has no tracking set; the Charge still lives on the server.
+        }
+    }
+
+    /**
+     * Someone started watching a player: tell them how charged that body is now, or that it holds none, so a Charge
+     * that faded while they were out of sight is never drawn from what they heard before.
+     */
+    public static void tracking(ServerPlayer watcher, Entity target) {
+        if (!(target instanceof ServerPlayer tracked) || watcher.connection == null) return;
+        Charge charge = CHARGE.get(tracked.getUUID());
+        try {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(watcher,
+                    new ChargeStatePayload(tracked.getId(), charge == null ? -1 : charge.value, 0));
+        } catch (RuntimeException ignored) {
+            // A fake watcher has no connection to send on.
+        }
+    }
+
     private static void announce(ServerPlayer player, Charge charge) {
         int tier = charge.value >= MAX_CHARGE ? 2 : charge.value >= CHARGED ? 1 : 0;
         if (tier == charge.tier) return;
@@ -176,19 +246,17 @@ public final class ElectroService {
         }
     }
 
-    /** Every tick for an awakened electrokinetic: static from sprinting and storms, decay, water, the visible aura. */
+    /** Every tick for an awakened electrokinetic: static from sprinting and storms, decay, water. */
     public static void playerTick(ServerPlayer player) {
         long now = player.serverLevel().getGameTime();
         if (player.tickCount % 20 == 0) {
             if (player.isSprinting()) addCharge(player, 2);
             if (stormEnergyBonus(player) > 0) addCharge(player, 3);
             Charge charge = CHARGE.get(player.getUUID());
-            if (charge != null && charge.value > 0 && now - charge.lastGain > 160) addCharge(player, -3);
+            if (charge != null && charge.value > 0 && now - charge.lastGain > CHARGE_HOLD_TICKS) addCharge(player, -CHARGE_DECAY);
         }
         if (player.isInWaterOrBubble() && charge(player) >= 20) waterDischarge(player);
-        int value = charge(player);
-        if (value >= CHARGED && player.tickCount % 6 == 0)
-            show(player.serverLevel(), Piece.ELECTRO_AURA, player.position(), player.position(), value >= MAX_CHARGE ? 2 : 1, player);
+        // The body wears its Charge as a field (client/ElectroChargeField), drawn from the synced number: nothing to send.
         ambientCrackle(player, now);
     }
 
@@ -914,8 +982,8 @@ public final class ElectroService {
      */
     public static boolean absorbLightning(ServerPlayer player) {
         PlayerEnergyService.restore(player, 30);
+        // Filling the Charge flares the field the body wears (client/ElectroChargeField sees the jump).
         fillCharge(player);
-        show(player.serverLevel(), Piece.ELECTRO_AURA, player.position(), player.position(), 2, player);
         player.displayClientMessage(Component.literal("You drink in the lightning.").withStyle(ChatFormatting.AQUA), true);
         ScreenTintPayload.send(player, ELECTRIC_TINT, 30, ScreenTintPayload.Style.VIGNETTE);
         return true;
@@ -959,6 +1027,7 @@ public final class ElectroService {
 
     public static void tick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
+        syncCharges();
         for (Hold hold : List.copyOf(HOLDS.values())) tickHold(hold, hold.player.serverLevel().getGameTime());
         for (Surge surge : List.copyOf(SURGES.values())) tickSurge(surge, surge.player.serverLevel().getGameTime());
 
@@ -1008,7 +1077,8 @@ public final class ElectroService {
         ORBS.removeIf(orb -> orb.ownerId.equals(id));
         STRIKES.removeIf(strike -> strike.owner.equals(id));
         SCARS.removeIf(scar -> scar.owner.equals(id));
-        CHARGE.remove(id);
+        // Watchers drop the field, and the owner's meter empties.
+        if (CHARGE.remove(id) != null) sendCharge(player, -1, 0);
         ElectroMachines.forget(player);
     }
 

@@ -65,6 +65,11 @@ public final class ElectroEvents {
     }
 
     @SubscribeEvent
+    public static void tracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer watcher) ElectroService.tracking(watcher, event.getTarget());
+    }
+
+    @SubscribeEvent
     public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) ElectroService.forget(player);
     }

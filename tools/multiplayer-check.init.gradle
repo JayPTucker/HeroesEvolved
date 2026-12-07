@@ -12,8 +12,9 @@
 // meteors' report is missing, or if it loaded a client-only class (tools/client-class-tracer.gradle); the client run
 // fails if it was disconnected any other way. Photographs land in build/multiplayer-check/client/screenshots. -PcheckPort=N picks
 // the port (25599 by default). -PcheckOnly=breach (given to the server run) skips every power's drill and the meteors
-// and runs only the Vibe breach step, about a minute instead of seven, for work on breaches; -PcheckOnly=dialogue and
-// -PcheckOnly=admin (the admin console with an offline player's waiting edits) do the same. Never bundled into the mod JAR.
+// and runs only the Vibe breach step, about a minute instead of seven, for work on breaches; -PcheckOnly=dialogue,
+// -PcheckOnly=admin (the admin console with an offline player's waiting edits) and -PcheckOnly=charge
+// (Electrokinesis's Charge syncs) do the same. Never bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.
 // Pair it with a server built from a copy with another mod_version and VersionMismatch.NETWORK (docs/agents/servers.md).

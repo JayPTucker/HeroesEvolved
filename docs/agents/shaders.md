@@ -63,6 +63,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | Fighting-style turns | `render/FightingStylePoseRenderer.java:41,64,71` | kept per player and game tick, read not advanced | fine |
 | Gesture blending | `client/BodyMotion.java:53,73` | blends by time, not per call | fine |
 | Copies, afterimages | `client/effects/setpiece/BodyCopies.java:59,79`, `SpeedAfterimages.java:66` | copies drawn inside the body's own render (in the shadow pass they cast shadows, as a body should); afterimages captured on the client tick | fine |
+| Electro Charge field | `client/ElectroChargeField.java` | the body's shell (`energySwirl`) is lit like a mob under a pack, so faint at low Charge and plain at full; its arcs (`lightning`) stay bright. On a first-person arm the shell drew as holes through the arm, the grass behind showing in the field's lines (December 2026) | fixed: no shell on first-person arms under a pack (`IrisLink.shadersOn`), arcs only; the body's shell brightness gets `EffectShaders.lift` |
 | First-person arms | `events/FirstPersonArmEvents.java:38`, `client/HandMotion.java:51` | `HandMotion.frame` gives the same answer twice in one frame | fine; a translucent block item in hand draws our arm twice (its additive glow doubles) |
 | Camera moves | `client/effects/TempestCamera.java`, `mixin/TornadoCameraMixin.java:24`, `CarriedCameraMixin.java:31` | moved at the end of `Camera.setup`; the shadow camera follows the main one | fine |
 | Particles | `client/effects/PowerParticle.java:212` | `PARTICLE_SHEET_TRANSLUCENT` | fine |

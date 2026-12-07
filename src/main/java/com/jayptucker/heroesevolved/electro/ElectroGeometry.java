@@ -15,6 +15,18 @@ public final class ElectroGeometry {
     /** Ride the Lightning runs along the ground: it follows a drop this deep, and stops at the edge of a deeper one. */
     public static final double RIDE_DROP = 4.5;
 
+    // ------------------------------------------------------------------
+    // Charge: the static stored in her body, read by the server, the field she wears and the HUD's meter
+    // ------------------------------------------------------------------
+
+    /** Charge runs 0 to MAX_CHARGE; from CHARGED she is Charged, and at MAX_CHARGE Overcharged. */
+    public static final int MAX_CHARGE = 100, CHARGED = 50;
+    /** Charge holds this long after the last gain, then fades CHARGE_DECAY a second. */
+    public static final int CHARGE_HOLD_TICKS = 160, CHARGE_DECAY = 3;
+
+    /** How far toward full a Charge is, 0 to 1. */
+    public static float chargeShare(float charge) { return Math.clamp(charge / MAX_CHARGE, 0, 1); }
+
     private ElectroGeometry() {}
 
     public static Vec3 hand(Player player, float partial, double reach) {

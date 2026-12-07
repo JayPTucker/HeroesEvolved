@@ -87,8 +87,15 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
-        // -PcheckOnly=breach or dialogue: that step alone (no drill of every power, no meteors). Test what a change touches.
+        // -PcheckOnly=breach, dialogue, admin or charge: that step alone (no drill of every power, no meteors). Test what a change
+        // touches.
         String only = System.getProperty("heroes.check.only");
+        if ("charge".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
+            charge(p, 300);
+            return;
+        }
         if (only != null && !only.equals("dialogue")) {
             if (only.equals("admin")) {
                 at(40, "stage the player", () -> stage(p));
@@ -96,7 +103,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue or admin)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin or charge)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -161,6 +168,7 @@ public final class MultiplayerCheckServer {
         fists(p, t + 740);
         breach(p, t + 780);
         admin(p, t + 1060);
+        charge(p, t + 1200);
     }
 
     /**
@@ -195,6 +203,37 @@ public final class MultiplayerCheckServer {
             } catch (ReflectiveOperationException e) { fail("couldn't read the admin filters: " + e); }
             com.jayptucker.heroesevolved.admin.OfflineEdits.get(p.getServer()).cancel(away, -1);
             p.getServer().getPlayerList().deop(p.getGameProfile());
+        });
+    }
+
+    /**
+     * Electrokinesis's Charge over the network ({@code ChargeStatePayload}): set, refused, filled and emptied with the
+     * operator commands, each a sync the client must decode, and a disconnect fails the check.
+     */
+    private static void charge(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        at(t, "charge grant", () -> {
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " electrokinesis");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 10");
+        });
+        at(t + 10, "charge set", () -> EveryPowerDrill.command(p, "heroesevolved charge set 40 " + name));
+        at(t + 20, "charge refuse", () -> {
+            if (com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p) != 40)
+                fail("a Charge of 40 never went out (last sent " + com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p) + ")");
+            EveryPowerDrill.command(p, "heroesevolved charge refuse " + name);
+        });
+        at(t + 30, "charge fill", () -> EveryPowerDrill.command(p, "heroesevolved charge fill " + name));
+        at(t + 50, "charge clear", () -> {
+            if (com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p) != 100) fail("the full Charge never went out");
+            EveryPowerDrill.command(p, "heroesevolved charge clear " + name);
+        });
+        at(t + 70, "charge done", () -> {
+            // What the client was last told must be the server's Charge, emptied (a zombie's blow on the stage can add a
+            // little back, so not necessarily 0).
+            int sent = com.jayptucker.heroesevolved.electro.ElectroService.syncedCharge(p);
+            int held = com.jayptucker.heroesevolved.electro.ElectroService.charge(p);
+            if (sent != held || sent >= com.jayptucker.heroesevolved.electro.ElectroGeometry.MAX_CHARGE) fail("the emptied Charge never went out (sent " + sent + ", held " + held + ")");
+            else line("MULTIPLAYER_CHECK charge sent 40, a refusal, 100 and " + sent + " to the client");
         });
     }
 
