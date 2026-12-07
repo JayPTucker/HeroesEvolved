@@ -10,7 +10,7 @@ letting it land.
 Nobody can sleep while stars are falling ("the sky's too bright to sleep"): a night slept through would skip the
 shower, for one player alone or for a whole server. Players within 96 blocks of one another share their falling stars,
 so a group sees as many as someone alone; players far apart each get their own. The great meteor is one a night for the
-whole server (on 35% of starfall nights), near a random player.
+whole server (on 25% of starfall nights), near a random player.
 
 Code: `meteor/` (`Starfall` schedules the night, `Meteors` runs every meteor, `Impact` runs a landing,
 `MeteorGeometry` holds the numbers the drawing shares), art in `client/effects/setpiece/MeteorArt`. Tests:
@@ -25,11 +25,11 @@ great landing in a forest hamlet, into `build/meteor-impact-preview/screenshots/
 - **Starfall night** is the night before each Eclipse day (the new moon): from dusk to dawn of the day before it. With a
   ten-day Eclipse cycle that is once every ten nights (`meteors.showers` turns it off).
 - **The sky:** streaks of teal-white light cross the sky all night, everywhere in the Overworld.
-- **Falling stars near you:** about once a minute on average (`meteors.meteorSeconds`, 60), one comes down somewhere
+- **Falling stars near you:** about once every minute and a half on average (`meteors.meteorSeconds`, 90), one comes down somewhere
   between 24 and 96 blocks from each player, on whatever is there: ground, a roof, a lake or the sea. The night has a
-  shape: few at dusk (about one every two and a half minutes), most around midnight (about one every 46 seconds),
+  shape: few at dusk (about one every three and three-quarter minutes), most around midnight (about one every 70 seconds),
   thinning toward dawn, about as many over the night as an even shower. A shower started by hand falls evenly.
-- **A great one:** on one starfall night in three (`meteors.greatChance`, 35%), between two and a half and five minutes
+- **A great one:** on one starfall night in four (`meteors.greatChance`, 25%), between two and a half and five minutes
   after dusk, a great meteor comes down near a random player, wherever the roll puts it (December 2026: "random
   landings", "no home protection"):
 
