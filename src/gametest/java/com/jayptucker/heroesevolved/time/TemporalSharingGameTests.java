@@ -311,7 +311,9 @@ public final class TemporalSharingGameTests {
                     case "cancel" -> { cancelled[0] = true; yield null; }
                     default -> null;
                 });
-                accept(callbacks.get(type).firstEntry().getValue(), event);
+                // Every listener in priority order, as Simple Voice Chat runs them: Vibe's vision voice (-500) comes
+                // before the time gate (-1000) and must let a packet it doesn't own pass through to it.
+                for (var callback : callbacks.get(type).values()) accept(callback, event);
                 h.assertTrue(cancelled[0], "Outgoing " + type.getSimpleName() + " cannot leak live speech");
             }
             h.assertTrue(TemporalVoiceState.blocks(UUID.randomUUID(), guest.getUUID())
