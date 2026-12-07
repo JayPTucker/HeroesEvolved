@@ -167,6 +167,7 @@ public final class NightThreeGameTests {
         NightThreeData data = NightThreeData.get(server);
         Vec3 origin = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3)));
         ServerPlayer[] player = new ServerPlayer[1];
+        endsBeforeTimeout(h, 1200, player, data);
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(!NightThreeService.running(), "Waiting for the bunker"))
                 .thenExecute(() -> {
@@ -239,6 +240,7 @@ public final class NightThreeGameTests {
         NightThreeData data = NightThreeData.get(server);
         Vec3 origin = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3)));
         ServerPlayer[] player = new ServerPlayer[1];
+        endsBeforeTimeout(h, 1200, player, data);
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(!NightThreeService.running(), "Waiting for the bunker"))
                 .thenExecute(() -> {
@@ -256,8 +258,7 @@ public final class NightThreeGameTests {
                     NightThreeService.sendGrayToPod(NightThreeService.CHANNEL_TICKS - 6);
                 })
                 .thenExecuteAfter(12, () -> {
-                    h.assertTrue(NightThreeService.outcome() == NightThreeService.Outcome.TAKEN, "Left alone at Pod 14, Gray opens it: "
-                            + NightThreeService.outcome() + " at " + NightThreeService.channel());
+                    h.assertTrue(NightThreeService.outcome() == NightThreeService.Outcome.TAKEN, "Left alone at Pod 14, Gray opens it: " + NightThreeService.outcome() + " at " + NightThreeService.channel() + whyNot(night));
                     BlockState pod = night.getBlockState(NightThreeBunker.pod());
                     h.assertTrue(pod.getValue(CryoChamberBlock.OPEN), "Pod 14 stands open");
                 })
@@ -266,7 +267,7 @@ public final class NightThreeGameTests {
                     ServerPlayer p = player[0];
                     try {
                         h.assertTrue(data.best(p.getUUID()).runs() == 1 && !data.best(p.getUUID()).kept() && !data.podKept(),
-                                "A night Gray wins changes nothing in the present");
+                                "A night Gray wins changes nothing in the present: " + data.best(p.getUUID()) + ", pod kept " + data.podKept());
                         h.assertTrue(!PastRecords.has(p, PastRecords.POD_FOURTEEN), "No letter is written");
                         h.assertTrue(SylarData.holds(server, ModAbilities.REGENERATION_ID), "Sylar still has Claire's gift in its case");
                         h.succeed();
@@ -275,6 +276,48 @@ public final class NightThreeGameTests {
                         remove(p);
                     }
                 });
+    }
+
+    /**
+     * Ends the night two ticks before the test would time out, if the test hasn't finished. A step that fails is retried
+     * every tick until the timeout, so nothing else runs after it: the night went on to 3:00 AM without the test, came out
+     * kept, and left Pod 14 "kept" and the runner in the player list for later tests (Claire's case in Sylar's Collection
+     * then read full).
+     */
+    private static void endsBeforeTimeout(GameTestHelper h, int timeout, ServerPlayer[] runner, NightThreeData data) {
+        h.runAtTickTime(timeout - 2, () -> {
+            NightThreeService.shutdown(h.getLevel().getServer());
+            data.forgetAll();
+            if (runner[0] != null && runner[0].getServer().getPlayerList().getPlayer(runner[0].getUUID()) == runner[0]) remove(runner[0]);
+        });
+    }
+
+    /** What could keep Gray from Pod 14, for a failure message. */
+    private static String whyNot(ServerLevel night) {
+        SylarEntity gray = NightThreeService.gray();
+        if (gray == null) return "; no Gray";
+        CompanyAgentEntity quiet = SuppressorField.source(gray);
+        return "; Gray " + String.format("%.2f", gray.position().distanceTo(NightThreeService.POD_FRONT)) + " from the pod, age " + gray.tickCount
+                + (quiet == null ? ", nothing quiets him" : ", quieted by " + (quiet == NightThreeService.suppressor() ? "the night's own suppressor" : "another suppressor")
+                + " age " + quiet.tickCount + " tags " + quiet.getTags() + " at " + quiet.blockPosition().toShortString())
+                + "; suppressors awake " + SuppressorField.active().size() + "; night players " + night.players().size();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "story.night.stale")
+    public static void nobodyFromAnOldNightComesBackFromDisk(GameTestHelper h) {
+        ServerLevel night = h.getLevel().getServer().getLevel(NightThreeBunker.DIMENSION);
+        CompanyAgentEntity agent = CompanyAgentEntity.create(com.jayptucker.heroesevolved.registry.ModEntities.COMPANY_AGENT.get(), night,
+                CompanyAgentEntity.Role.SUPPRESSOR, new Vec3(4.5, 65, 60.5), 180, true);
+        h.assertTrue(agent != null, "An agent can be made in the night");
+        agent.addTag(NightThreeService.TAG);
+        var saved = new net.neoforged.neoforge.event.entity.EntityJoinLevelEvent(agent, night, true);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(saved);
+        h.assertTrue(saved.isCanceled(), "A man in the gray suit saved before a crash doesn't come back to stand beside the new one");
+        var fresh = new net.neoforged.neoforge.event.entity.EntityJoinLevelEvent(agent, night, false);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(fresh);
+        h.assertTrue(!fresh.isCanceled(), "The night's own people, made fresh, still come in");
+        agent.discard();
+        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "story.night.briefing")
@@ -293,7 +336,12 @@ public final class NightThreeGameTests {
     public static void theLetterAndTheWorldChangeOnlyOnce(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         NightThreeData data = NightThreeData.get(server);
-        data.forgetAll();
+        // Only this player's record and Pod 14's flag change, and both are put back: wiping every record (forgetAll) once
+        // erased the night aNightWhenGrayOpensThePod was running at the same time. Nor does it run during a night.
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(!NightThreeService.running(), "Waiting for the bunker")).thenExecute(() -> {
+        boolean wasKept = data.podKept();
+        UUID id = UUID.randomUUID();
+        data.forget(id, false);
         try {
             h.assertTrue(StoryDiscoveries.ORDER.getLast().title().equals(PastRecords.POD_FOURTEEN)
                     && StoryDiscoveries.ORDER.getLast().place() == StoryDiscoveries.Place.PAST, "Claire's letter is the last record the past writes");
@@ -301,7 +349,7 @@ public final class NightThreeGameTests {
             String text = letter.pages().stream().map(page -> page.raw().getString()).collect(Collectors.joining("\n"));
             h.assertTrue(letter.author().equals("Claire") && text.contains("Still me"), "Claire wrote it: " + text);
 
-            ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "night-reward"));
+            ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(id, "night-reward"));
             p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))));
             p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID).unlock(ModAbilities.QUAKE_ID));
             NightThreeService.reward(p, false);
@@ -316,7 +364,8 @@ public final class NightThreeGameTests {
                     "The letter is written once");
             h.succeed();
         } finally {
-            data.forgetAll();
+            data.forget(id, wasKept);
         }
+        });
     }
 }

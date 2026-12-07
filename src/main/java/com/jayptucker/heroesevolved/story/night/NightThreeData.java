@@ -57,6 +57,16 @@ public final class NightThreeData extends SavedData {
         setDirty();
     }
 
+    /**
+     * For the game tests: forget one player's nights and put Pod 14 back as it was. A test that checks rewards alone uses this
+     * instead of {@link #forgetAll}, which would also wipe the record of a night another test is running at the same time.
+     */
+    public void forget(UUID player, boolean wasKept) {
+        best.remove(player);
+        podKept = wasKept;
+        setDirty();
+    }
+
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         tickets.forEach((id, p) -> {

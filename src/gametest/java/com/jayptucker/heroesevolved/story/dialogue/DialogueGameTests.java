@@ -39,8 +39,19 @@ public final class DialogueGameTests {
 
         Listener(ServerLevel level, String name) { super(level, new GameProfile(UUID.randomUUID(), name)); }
 
-        @Override public void sendSystemMessage(Component message) { heard.add(message); }
-        @Override public void sendSystemMessage(Component message, boolean overlay) { if (!overlay) heard.add(message); }
+        @Override public void sendSystemMessage(Component message) { if (!fromTheTestRunner()) heard.add(message); }
+        @Override public void sendSystemMessage(Component message, boolean overlay) { if (!overlay && !fromTheTestRunner()) heard.add(message); }
+
+        /**
+         * Vanilla tells every player in the level when any test passes or fails ("aloneleavingjustendsit passed! (0ms)"), and
+         * these listeners are in the level. When another test in the batch finished during this one, "nothing is said in chat"
+         * failed in full runs and passed alone. Only what the mod says counts.
+         */
+        private static boolean fromTheTestRunner() {
+            return StackWalker.getInstance().walk(frames -> frames.anyMatch(f -> f.getClassName().equals(REPORTER)));
+        }
+
+        private static final String REPORTER = "net.minecraft.gametest.framework.ReportGameListener";
 
         /** Whether they were sent a line with this key that names {@code who}. */
         boolean heard(String key, String who) {
@@ -51,6 +62,9 @@ public final class DialogueGameTests {
         }
 
         boolean heardAny() { return !heard.isEmpty(); }
+
+        /** What they were sent, for a failure message. */
+        String said() { return heard.stream().map(c -> c.getContents() instanceof TranslatableContents t ? t.getKey() : c.getString()).toList().toString(); }
     }
 
     private static Listener player(GameTestHelper h, double x, String name) {
@@ -266,7 +280,7 @@ public final class DialogueGameTests {
         });
         h.runAfterDelay(3, () -> guarded(h, s, all, () -> {
             h.assertTrue(talk[0].over() && !talk[0].abandoned() && again.get() == 0, "The scene ended it: nobody walked out");
-            h.assertTrue(!a.heardAny() && !b.heardAny(), "...and nothing is said in chat");
+            h.assertTrue(!a.heardAny() && !b.heardAny(), "...and nothing is said in chat: " + a.said() + " " + b.said());
         }));
         h.runAfterDelay(4, () -> {
             cleanup(h, s, all);

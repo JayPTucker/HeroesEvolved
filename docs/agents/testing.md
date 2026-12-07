@@ -131,11 +131,25 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **The suite is order-sensitive.** Adding or renaming test batches reshuffles the run order, and about eight older
   tests (conduits, Sylar's escape, rapid punches, Long Winter, Fault, the Sentry Seal) then fail on power-ownership
   leaks with no code change. Check against the untouched code with stand-in tests of the same names before blaming a
-  change. On December 7, 2026, sixteen new Mimicry tests (`BorrowedMoveGameTests`, `MimicSetGameTests`) made five fail in
-  every full run and pass on their own: Gray opening Pod 14, Claire's case, the meltdown shock waves, Long Winter and
-  Moment's Edge. Untouched main with empty same-named stand-ins failed the same five, plus a dialogue test. To check this
-  way, write stand-ins that only call `succeed()` under the same class, method and batch names into a clean
-  `git worktree add --detach <dir> origin/main`, then run `tools/test.py --all --no-rerun` there.
+  change. To check this way, write stand-ins that only call `succeed()` under the same class, method and batch names into
+  a clean `git worktree add --detach <dir> origin/main`, then run `tools/test.py --all --no-rerun` there.
+- **Find what leaks, not only which test fails.** Batches overlap in time (many start within the same millisecond), and
+  the test world in `build/test-run-world` is kept between runs. On December 7, 2026, five tests failed every full run
+  and passed alone. There were four causes, now fixed:
+  - **Vanilla despawned their mobs.** `Mob.checkDespawn` discards a mob that isn't persistent once the nearest listed
+    player is over 128 blocks away. A mock player from any other test counts, but a `FakePlayer` doesn't. The sign:
+    `age 0` and `removed DISCARDED`. `harness/NoTestDespawn` denies vanilla despawning in game-test servers.
+  - **A step guard that ends the scene on failure is wrong.** A `GameTestSequence` step that throws is retried every
+    tick until the timeout. Clean up from `h.runAtTickTime(timeout - 2, ...)` instead: `NightThreeGameTests.endsBeforeTimeout`.
+    A test that timed out with a night running left Pod 14 "kept" for Sylar's tests.
+  - **Never wipe shared saved data that a running test reads.** `forgetAll()` erased another test's night record. Forget
+    only your own player's record (`NightThreeData.forget`), and wait for the scene to be idle.
+  - **Saved entities come back.** A night agent saved by an autosave loaded a few ticks after `start()` swept the
+    dimension, so a second Suppressor kept Gray quiet. `NightThreeService.spawn` now turns away scene entities
+    `loadedFromDisk`. Any scene that sweeps stale entities needs the same.
+  Vanilla also tells every listed player when a test passes. A listener that checks "nothing is said in chat" must
+  ignore `ReportGameListener` (`DialogueGameTests.Listener`). Still open: Sylar Collection tests share his saved cases,
+  so `theTicketTakesItsHolderAndFriendsInAndEveryoneHome` fails when only the story classes run together (not in full runs).
 <!-- from Shapeshifting -->
 - **Known flaky tests.** `facilitybuildsinbatchesandmanualroutecansavebothcaptives` (waits on chunk loading) failed once
   during this work and passed on the next run with no change. Re-run before blaming new code.

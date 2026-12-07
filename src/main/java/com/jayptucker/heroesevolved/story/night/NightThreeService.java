@@ -747,8 +747,13 @@ public final class NightThreeService {
 
     @SubscribeEvent public static void spawn(EntityJoinLevelEvent event) {
         // Server only: tags aren't sent to clients, so a client would turn away everyone the night put there.
-        if (!event.getLevel().isClientSide() && inNight(event.getLevel()) && event.getEntity() instanceof Mob && !isScene(event.getEntity()))
-            event.setCanceled(true);
+        if (event.getLevel().isClientSide() || !inNight(event.getLevel())) return;
+        Entity entity = event.getEntity();
+        if (entity instanceof Mob && !isScene(entity)) event.setCanceled(true);
+        // The night's people are made fresh each night. One that comes back from disk was saved by an autosave before a
+        // crash: start() can't sweep it, because saved entities load a few ticks after the chunks are forced. A stale
+        // man in the gray suit then stood awake at his post beside the new one and kept Pod 14 in his quiet all night.
+        else if (isScene(entity) && event.loadedFromDisk()) event.setCanceled(true);
     }
 
     @SubscribeEvent public static void breaking(BlockEvent.BreakEvent event) {
