@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.radio;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.company.CompanyOps;
+import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.company.Convoy;
 import com.jayptucker.heroesevolved.company.Investigation;
 import com.jayptucker.heroesevolved.company.Raid;
@@ -40,15 +41,24 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The villages talking on the emergency band between calls for help: every minute or two, a village near someone with
- * a radio says something (its news, its neighbours', the weather, small talk) as a line in chat and a murmur of a voice
- * on the radio. Other systems post what happened with {@link #news}, so the band knows; this class picks what is worth
+ * The villages talking on the emergency band between calls for help: every few minutes ({@link #beatTicks}), a village
+ * near someone with a radio says something (its news, its neighbours', the weather, small talk) as a line in chat and a
+ * soft murmur of a voice on the radio. Other systems post what happened with {@link #news}, so the band knows; this class picks what is worth
  * saying, newest first. What the player sees: {@code docs/living-radio.md}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BandChatter {
-    /** Ticks between one beat of chatter and the next, at least and at most. */
-    public static final int BEAT_MIN = 1200, BEAT_MAX = 2400;
+    /**
+     * Ticks between one beat of chatter and the next: {@code villages.radioChatterMinutes} (eight by default), from three
+     * quarters of it to a quarter more, or -1 when the villages keep quiet. It was a minute or two, and a tester found the
+     * band never stopped talking; small talk is background, so it comes seldom and softly ({@link Voice#LEVEL}).
+     */
+    public static int beatTicks(RandomSource random) {
+        int minutes = HeroesEvolvedConfig.COMMON.radioChatterMinutes.get();
+        if (minutes <= 0) return -1;
+        int mean = minutes * 1200;
+        return mean * 3 / 4 + random.nextInt(mean / 2 + 1);
+    }
     /** A village knows what happened within this of its bell; a listener hears villages within the band's range. */
     public static final int KNOWS = 512;
     /** A village whose news is this many days old has stopped talking about it. */
@@ -91,9 +101,10 @@ public final class BandChatter {
         for (Voice v : List.copyOf(VOICES)) if (!v.tick()) VOICES.remove(v);
         if (now % 20 != 0) return;
         NEWS.removeIf(n -> now > n.until);
-        if (nextBeat < 0) nextBeat = now + BEAT_MIN;
+        if (HeroesEvolvedConfig.COMMON.radioChatterMinutes.get() <= 0) { nextBeat = -1; return; }
+        if (nextBeat < 0) nextBeat = now + beatTicks(level.random);
         if (now < nextBeat) return;
-        nextBeat = now + BEAT_MIN + level.random.nextInt(BEAT_MAX - BEAT_MIN + 1);
+        nextBeat = now + beatTicks(level.random);
         beat(level, listeners(level));
     }
 
@@ -365,6 +376,11 @@ public final class BandChatter {
      */
     static final class Voice {
         private static final int RATE = EmergencyBand.SAMPLE_RATE, PER_TICK = EmergencyBand.SAMPLES_PER_TICK;
+        /**
+         * How loud the murmur is at most, in 16-bit samples. It was 14,000, louder than a distress call's SOS (an RMS of
+         * about 6,600 against the call's 4,600), so idle talk drowned out what matters. Now about a third of the call's.
+         */
+        static final int LEVEL = 3_600;
         private static final double[][] VOWELS = {{730, 1090}, {530, 1840}, {270, 2290}, {570, 840}, {440, 1020}, {300, 870}, {660, 1720}};
         final UUID id;
         final Object transmitter;
@@ -415,7 +431,7 @@ public final class BandChatter {
                 high += (low - high) * 0.04;
                 double band = low - high;
                 // Softly limited, so a loud syllable rounds off instead of clipping.
-                out[i] = (short) Math.round(Math.tanh(band * 1.2) * 14000);
+                out[i] = (short) Math.round(Math.tanh(band * 1.2) * LEVEL);
             }
             return out;
         }

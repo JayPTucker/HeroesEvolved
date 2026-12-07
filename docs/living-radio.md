@@ -26,10 +26,14 @@ or is full, the radio is left on the floor where the chest stood. Without Simple
 ## Hearing the villages
 
 Anyone holding a radio tuned to 101.10 FM (or standing within 8 blocks of a radio block tuned to it) hears the
-villages within 768 blocks (`villages.distressRange`) talk, every minute or two:
+villages within 768 blocks (`villages.distressRange`) talk, about every eight minutes (anywhere from six to ten):
 
 - a line in chat: `📻 101.10 FM  Ashford: Storm's coming in from the west. Get the sheep in.`
-- and on the radio itself, a burst of static and a distant voice saying it (a murmur, never words).
+- and on the radio itself, a burst of static and a distant voice saying it (a murmur, never words), kept well under
+  the loudness of a distress call, so a call for help always stands out.
+
+A server sets how often with `villages.radioChatterMinutes` in the common config (8 by default; 0 keeps the villages
+quiet between calls, which still come through).
 
 Nobody without a radio hears the chatter, or sees a distress call ([Emergency band](emergency-band.md)). While
 one is on the air, the other villages talk about it ("Anyone near Ashford? They need help over there!").

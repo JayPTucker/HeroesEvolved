@@ -222,7 +222,35 @@ public final class LivingRadioGameTests {
         double squelch = 0;
         for (int i = 0; i < 2000; i++) squelch += Math.abs(start[i]);
         h.assertTrue(squelch / 2000 > 50, "A squelch click opens it");
+        // Idle talk sits well under a call for help: a tester found the murmur louder than the SOS.
+        var call = new EmergencyBand.Call(UUID.randomUUID(), h.getLevel(), h.absolutePos(new BlockPos(1, 2, 1)),
+                EmergencyBand.Trouble.OTHER, Component.empty(), h.getLevel().getGameTime() + 100, null);
+        short[] sos = EmergencyBand.audio(call, EmergencyBand.SAMPLE_RATE * 6);
+        double help = 0;
+        for (short s : sos) help += s * (double) s;
+        help = Math.sqrt(help / sos.length);
+        h.assertTrue(loud < help * 0.5, "Small talk is under half a distress call's loudness: rms " + loud + " against " + help);
         h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.pace")
+    public static void theVillagesTalkEveryFewMinutesAndCanBeQuietened(GameTestHelper h) {
+        var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.radioChatterMinutes;
+        int was = config.get();
+        try {
+            config.set(8);
+            var random = net.minecraft.util.RandomSource.create(11);
+            int least = Integer.MAX_VALUE, most = 0;
+            for (int i = 0; i < 400; i++) {
+                int wait = BandChatter.beatTicks(random);
+                least = Math.min(least, wait);
+                most = Math.max(most, wait);
+            }
+            h.assertTrue(least >= 6 * 1200 && most <= 10 * 1200, "Eight minutes means six to ten between lines: " + least + " to " + most + " ticks");
+            config.set(0);
+            h.assertTrue(BandChatter.beatTicks(random) < 0, "0 keeps the villages quiet between calls");
+            h.succeed();
+        } finally { config.set(was); }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.starland")

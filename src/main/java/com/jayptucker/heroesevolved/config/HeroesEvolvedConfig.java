@@ -98,6 +98,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue villageIncidentChance;
         public final ModConfigSpec.IntValue villageIncidentRange;
         public final ModConfigSpec.IntValue distressRange;
+        public final ModConfigSpec.IntValue radioChatterMinutes;
         public final ModConfigSpec.IntValue renegadeKillSeconds;
         public final ModConfigSpec.DoubleValue overloadChance;
         public final ModConfigSpec.IntValue overloadTicks;
@@ -541,6 +542,10 @@ public final class HeroesEvolvedConfig {
                 distressRange = builder
                         .comment("How far (in blocks) a village's distress call carries without a radio: a line in chat, a reminder of which way every thirty seconds, and a flare in the sky. A radio tuned to 101.10 FM hears every call in the same world.")
                         .defineInRange("distressRange", 768, 64, 8_192);
+
+                radioChatterMinutes = builder
+                        .comment("Villages near someone with a radio tuned to 101.10 FM talk on it (news, weather, small talk) about every this many minutes: somewhere between three quarters of it and a quarter more. Distress calls are not affected. 0 keeps the villages quiet between calls.")
+                        .defineInRange("radioChatterMinutes", 8, 0, 240);
 
                 renegadeKillSeconds = builder
                         .comment("A renegade takes one of its village every this many seconds while nobody stops it. Ten villagers give players several minutes to arrive.")
