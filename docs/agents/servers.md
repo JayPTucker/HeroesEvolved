@@ -13,7 +13,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Hosted world (Open to LAN, Essential's Host World, e4mc) | the host's game; friends join over the network | everything below for the guests, and server code reading the host's client state |
 | Dedicated server | a server install with no client classes at all | everything below, plus any server path that loads a client class crashes the server |
 
-The mod is required on both sides (the payload registrar's version string in `ModPayloads` must match),
+The mod is required on both sides (the payload registrar's version string, `VersionMismatch.NETWORK`, must match),
 as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are optional.
 
 ## Dedicated servers: never load a client class
@@ -77,9 +77,43 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
   (about 1 MiB to a client, 32 KiB to the server) only fails over a real network: on a server, or for a guest in a
   hosted world. The client is then disconnected with a decoder error.
 - **The multiplayer check is the test for that** (below). Run it after adding or changing payloads, and bump the
-  registrar's version string when the set of payloads changes.
+  registrar's version string (`VersionMismatch.NETWORK`) when the set of payloads changes.
 - **A serverbound handler must check its sender.** Anyone on a server can send any payload with any values.
   `AdminService.handle` refuses non-admins; follow that pattern for anything that changes another player or the world.
+
+## When a player's copy doesn't match the server's
+
+- **What NeoForge 21.1 does.** On joining, the client lists its channels and the server's
+  `NetworkRegistry.initializeNeoForgeConnection` negotiates them (`NetworkComponentNegotiator`). On a failure the server
+  sends `ModdedNetworkSetupFailedPayload` (a map of channel id to reason) and disconnects with
+  `multiplayer.disconnect.incompatible` ("Incompatible client! Please use NeoForge ..."); the client's
+  `ClientConfigurationPacketListenerImpl.createDisconnectScreen` then opens `ModMismatchDisconnectedScreen`, a
+  "Connection Lost" table with one row per failed channel. For us that was up to two hundred rows of "payload version
+  179 / 180" with no word about updating.
+- **The negotiator stops at the first kind of failure:** channels the client has and the server lacks, then channels
+  the server has and the client lacks, and only then version or flow mismatches. A build that added a payload therefore
+  fails as "missing on the server" for just the new channels, with no version in the reason. Don't rely on the
+  version.mismatch reason being there.
+- **Both sides answer it, through `network/VersionMismatch`:**
+  - **server:** `mixin/NegotiationFailureMixin` (`@WrapOperation` on the `new ModdedNetworkSetupFailedPayload` in
+    `initializeNeoForgeConnection`, `require = 0`) folds every `heroesevolved:` row into one, `heroesevolved:version`,
+    naming the server's build and the client's (read from the client's own channel list), or saying the client lacks
+    the mod. It is `translatableWithFallback` with English fallback, so a client with an older copy, or none, reads it.
+  - **client:** `mixin/MismatchScreenMixin` (`@ModifyReturnValue` on `createDisconnectScreen`, `require = 0`) hands
+    NeoForge's screen to `client/MismatchScreens`, which reads its rows (`ModMismatchScreenAccess`) and, if only ours
+    failed, shows a vanilla `DisconnectedScreen` titled "Heroes Evolved doesn't match this server" with the message;
+    if other mods failed too, it leaves NeoForge's table and folds our rows into one. From an older server it names the
+    server's build when NeoForge's reason gives it, and says "doesn't run Heroes Evolved" when the core channels
+    (power sync, stamina) are all missing there. Other mods' rows are never changed.
+- **What a version is.** `mod_version` in `gradle.properties` is still 0.1.0, so the build number shown is the
+  registrar's (`0.1.0 build 180`). Bump `mod_version` with each release so players can tell copies apart.
+- **Not covered:** a vanilla (non-NeoForge) client (NeoForge's own message), and the server list: NeoForge 21.1's ping
+  carries no mod list, so the mods.toml `displayTest` doesn't mark an entry, and nothing can warn before joining.
+- **The check:** game tests `network/VersionMismatchGameTests` run NeoForge's real negotiator on channel lists like a
+  join's. For real builds, copy the source twice to a scratch folder (an archive of `origin/main` for a build from
+  before a change), change `mod_version` and `NETWORK` in one, run its server (`-PcheckPort=N`), and run the client
+  with `-PcheckMismatch=true`: it expects to be refused, photographs `mismatch-refused.png` and fails unless the screen
+  names Heroes Evolved and says what to do.
 
 ## Hosted worlds (LAN, Essential)
 

@@ -59,6 +59,10 @@ public final class MultiplayerCheckClient {
         Minecraft mc = Minecraft.getInstance();
         clock++;
         if (mc.getOverlay() != null) return;
+        if (Boolean.getBoolean("heroes.check.mismatch")) {
+            mismatch(mc);
+            return;
+        }
         if (!joined) {
             if (mc.player != null && mc.getConnection() != null) {
                 joined = true;
@@ -151,6 +155,65 @@ public final class MultiplayerCheckClient {
             else if (age > boxAt + 54 && age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
         if (age > CHECK_TIMEOUT) end("MULTIPLAYER_CHECK FAIL the server never finished the check");
+    }
+
+    /** When the refusal screen first showed (-1 until it has). */
+    private static int refusedAt = -1;
+
+    /**
+     * The mismatch check ({@code -PcheckMismatch=true}): this client's Heroes Evolved differs from the server's, so the
+     * join must be refused with a screen that names Heroes Evolved and says what to do. Photographs it
+     * ({@code mismatch-refused.png}) and prints every line it shows. Reads NeoForge's table by reflection, so the same
+     * file runs in a build from before the plain message existed.
+     */
+    private static void mismatch(Minecraft mc) {
+        if (mc.player != null) {
+            end("MULTIPLAYER_CHECK FAIL joined a server whose Heroes Evolved differs");
+            return;
+        }
+        net.minecraft.client.gui.screens.Screen screen = mc.screen;
+        boolean refused = screen instanceof DisconnectedScreen
+                || screen instanceof net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
+        if (refused) {
+            if (refusedAt < 0) refusedAt = clock;
+            if (clock == refusedAt + 20) capture = "mismatch-refused.png";
+            if (clock == refusedAt + 30) {
+                String text = shown(screen);
+                System.out.println("MULTIPLAYER_CHECK refusal screen " + screen.getClass().getSimpleName() + ": " + text);
+                boolean plain = text.contains("Heroes Evolved") && (text.contains("up-to-date") || text.contains("doesn't run"));
+                end(plain ? "MULTIPLAYER_CHECK PASS the join was refused with Heroes Evolved's message: " + text
+                        : "MULTIPLAYER_CHECK FAIL the refusal doesn't explain the Heroes Evolved mismatch: " + text);
+            }
+            return;
+        }
+        if (!(screen instanceof ConnectScreen) && mc.level == null && clock >= nextTry) {
+            if (++attempts > JOIN_ATTEMPTS) {
+                end("MULTIPLAYER_CHECK FAIL never reached the server");
+                return;
+            }
+            mc.options.onboardAccessibility = false;
+            String address = "127.0.0.1:" + Integer.getInteger("heroes.check.port", 25599);
+            ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(address),
+                    new ServerData("Heroes Evolved check", address, ServerData.Type.OTHER), false, null);
+            nextTry = clock + 600;
+        }
+    }
+
+    /** Everything a refusal screen says: its title, its reason, and NeoForge's channel table when it is one. */
+    private static String shown(net.minecraft.client.gui.screens.Screen screen) {
+        if (screen instanceof DisconnectedScreen disconnected) return reason(disconnected);
+        StringBuilder text = new StringBuilder(screen.getTitle().getString());
+        try {
+            Field rows = screen.getClass().getDeclaredField("mismatchedChannelData");
+            rows.setAccessible(true);
+            java.util.Map<?, ?> table = (java.util.Map<?, ?>) rows.get(screen);
+            text.append(" (").append(table.size()).append(" rows)");
+            table.entrySet().stream().limit(4).forEach(row -> text.append(" | ").append(row.getKey()).append(": ")
+                    .append(((Component) row.getValue()).getString()));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            text.append(" (table unreadable: ").append(e).append(")");
+        }
+        return text.toString();
     }
 
     /** The breach views this client holds (private to {@code BreachViewClient}: read for the check only). */

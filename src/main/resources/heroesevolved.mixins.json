@@ -5,6 +5,7 @@
   "plugin": "com.jayptucker.heroesevolved.mixin.HeroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "NegotiationFailureMixin",
     "LevelBlockRewindMixin",
     "EmpSignalMixin",
     "BlockEntityStallMixin",
@@ -51,6 +52,9 @@
     "ExplosionAccess"
   ],
   "client": [
+    "MismatchScreenMixin",
+    "ModMismatchScreenAccess",
+    "DisconnectedScreenAccess",
     "ImbueCoatMixin",
     "BossOverlayAccess",
     "ToastsAccess",

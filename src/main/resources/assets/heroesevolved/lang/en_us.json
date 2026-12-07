@@ -1,4 +1,9 @@
 {
+  "heroesevolved.multiplayer.mismatch.title": "Heroes Evolved doesn't match this server",
+  "heroesevolved.multiplayer.mismatch": "Heroes Evolved on this server doesn't match yours (server %s, you %s). This version may not be the right one: check for a more up-to-date version of Heroes Evolved.",
+  "heroesevolved.multiplayer.missing_client": "This server runs Heroes Evolved %s, and you don't have it. Install Heroes Evolved, and check for a more up-to-date version so it matches the server's.",
+  "heroesevolved.multiplayer.missing_server": "This server doesn't run Heroes Evolved, but you do (%s). Join a server that has it, or play without it.",
+  "heroesevolved.multiplayer.unknown": "unknown",
   "keyclash.heroesevolved.title": "Key clash",
   "keyclash.heroesevolved.shared": "%1$s is on %2$s, and so is:",
   "keyclash.heroesevolved.rival": "• %1$s (%2$s)",
