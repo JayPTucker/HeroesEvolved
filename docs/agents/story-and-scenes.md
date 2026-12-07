@@ -279,6 +279,11 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
 - **A checkpoint is a place, not a radius in the road.** The errand's checkpoint is `Market.checkout()`, on the shop floor
   in front of the counter (`Market.arrived` is inside the shop and within four blocks of it); the thread then leads back
   out to `Market.beacon()`, the avenue in front, where the fight, the rubble and the wave are staged.
+- **The evening's thread ends in front of Guynorman, not at the counter,** until he has talked with them
+  (`LastDayFamily.stage()`, down his aisle; standing there counts as reaching the checkout). Anything that looks for the
+  thread at the counter looks the wrong way: the prologue preview's checkout shot did, and showed no thread. The way is
+  re-sent every ten ticks at most (`PrologueService.evening`), so photograph it as [previews.md](previews.md) says
+  ("Wait for state, not ticks").
 - **A slow scene reads; a fast one is skipped.** Noah's scene was a line every two or three seconds and the user found it
   rushed. Its beats are named constants (`PrologueService.NOAH_PLEA` ... `NOAH_ORDER`), about a hundred ticks apart, and
   tests and previews skip by name, so retiming the scene never breaks them.

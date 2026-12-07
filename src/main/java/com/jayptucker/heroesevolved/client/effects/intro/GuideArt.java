@@ -47,6 +47,9 @@ public final class GuideArt {
 
     public static void reset() { route = fading = List.of(); }
 
+    /** The way being drawn now (empty when there's none), for checking a photograph. */
+    public static List<Vec3> showing() { return route; }
+
     /** Rounds the corners a little (Chaikin, twice), so the thread curves through a turn rather than snapping. */
     private static List<Vec3> smooth(List<Vec3> in) {
         List<Vec3> pts = new ArrayList<>(in);
