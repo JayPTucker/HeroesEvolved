@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.network;
 
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
+import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,7 @@ public final class EclipseVisualSyncService {
     }
 
     private static EclipseStatePayload payload(MinecraftServer server) {
-        return EclipseStatePayload.of(EclipseService.timeline(server), EclipseCalendar.intervalDays());
+        return EclipseStatePayload.of(EclipseService.timeline(server), EclipseCalendar.intervalDays(),
+                EclipseSavedData.get(server.overworld()).anchorDay());
     }
 }

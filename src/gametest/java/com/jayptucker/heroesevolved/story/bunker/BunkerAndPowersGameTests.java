@@ -529,7 +529,12 @@ public final class BunkerAndPowersGameTests {
         }
         // Out past the lobby into the world.
         sleeper.setPos(Vec3.atBottomCenterOf(data.origin.offset(60, 34, -40)));
+        var eclipses = com.jayptucker.heroesevolved.data.EclipseSavedData.get(overworld);
+        long anchor = eclipses.anchorDay();
         BunkerService.music(sleeper, data);
+        // Walking out ends the story, which may anchor the Eclipse calendar; put it back in the same tick for the other suites.
+        eclipses.anchor(anchor);
+        com.jayptucker.heroesevolved.data.EclipseCalendar.setAnchorDay(anchor);
         h.assertTrue(!BunkerService.musicPlaying(sleeper) && !BunkerService.surfaced(sleeper), "Leaving the bunker ends the music");
         var advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("heroesevolved", "what_happened"));
         // (A fake player ignores awards, so only check the advancement is there to earn, after Wake Up.)

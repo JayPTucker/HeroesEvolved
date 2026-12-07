@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.EclipseCalendar;
+import com.jayptucker.heroesevolved.data.EclipseSavedData;
 import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -70,7 +71,9 @@ public final class EclipseGameTests {
     @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
     public static void eclipseFallsEveryTenthDayAtANewMoon(GameTestHelper helper) {
         int previous = EclipseCalendar.intervalDays();
+        long previousAnchor = EclipseCalendar.anchorDay();
         EclipseCalendar.setIntervalDays(10);
+        EclipseCalendar.setAnchorDay(EclipseCalendar.UNANCHORED);
         try {
             helper.assertTrue(EclipseCalendar.isEclipseDay(9) && EclipseCalendar.isEclipseDay(19)
                     && !EclipseCalendar.isEclipseDay(0) && !EclipseCalendar.isEclipseDay(10), "Eclipses fall on the tenth day of each cycle");
@@ -84,10 +87,60 @@ public final class EclipseGameTests {
                     "The Overworld's real moon follows the Eclipse calendar");
             helper.assertTrue(EclipseCalendar.firstContactTimeOfDay(3600, 4200) == 300, "Mid-totality lands at noon");
             helper.succeed();
-        } finally { EclipseCalendar.setIntervalDays(previous); }
+        } finally { EclipseCalendar.setIntervalDays(previous); EclipseCalendar.setAnchorDay(previousAnchor); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "eclipse.timeline")
+    /**
+     * The first walk out of the bunker anchors the calendar: the night outside is the starfall, the first Eclipse comes
+     * at the noon after it, and every Nth day from there. Only once, and never in a world that has seen an Eclipse.
+     */
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
+    public static void theFirstEclipseFollowsTheFirstNightAfterTheStory(GameTestHelper helper) {
+        int previous = EclipseCalendar.intervalDays();
+        long previousAnchor = EclipseCalendar.anchorDay();
+        EclipseCalendar.setIntervalDays(10);
+        long tpd = EclipseCalendar.TICKS_PER_DAY;
+        try {
+            // Out of the bunker on the morning of day 3 (the fourth day): that night is starfall, day 4 is the Eclipse.
+            EclipseSavedData fresh = new EclipseSavedData();
+            helper.assertTrue(EclipseService.anchorAfterStory(fresh, 3 * tpd + 1_000) && fresh.anchorDay() == 4,
+                    "The story ending on day 3 sets the first Eclipse for day 4, not " + fresh.anchorDay());
+            helper.assertTrue(!EclipseService.anchorAfterStory(fresh, 3 * tpd + 2_000) && fresh.anchorDay() == 4,
+                    "A second player out of the bunker does not move it");
+            EclipseCalendar.setAnchorDay(fresh.anchorDay());
+            helper.assertTrue(EclipseCalendar.isEclipseDay(4) && EclipseCalendar.isEclipseDay(14) && !EclipseCalendar.isEclipseDay(9)
+                    && !EclipseCalendar.isEclipseDay(3), "From the anchor on, every tenth day");
+            helper.assertTrue(EclipseCalendar.nextEclipseDay(0) == 4 && EclipseCalendar.nextEclipseDay(5) == 14,
+                    "The next Eclipse is counted from the anchor");
+            helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.night(3 * tpd + 14_000)
+                    && !com.jayptucker.heroesevolved.meteor.Starfall.night(8 * tpd + 14_000), "The first night outside is the starfall");
+            helper.assertTrue(EclipseCalendar.moonPhase(4 * tpd + EclipseCalendar.PEAK_TIME_OF_DAY) == EclipseCalendar.NEW_MOON,
+                    "The moon is new on the first Eclipse");
+            // Out late in the night, or after dawn: a whole night still comes first.
+            helper.assertTrue(EclipseService.firstEclipseDayAfterStory(3 * tpd + 15_000) == 4
+                    && EclipseService.firstEclipseDayAfterStory(3 * tpd + 21_000) == 5
+                    && EclipseService.firstEclipseDayAfterStory(3 * tpd + 23_500) == 5, "Most of a night comes before it");
+            // A world that has already had an Eclipse keeps its calendar.
+            EclipseSavedData seen = new EclipseSavedData();
+            seen.begin(EclipseTimeline.NONE, 9);
+            helper.assertTrue(!EclipseService.anchorAfterStory(seen, 3 * tpd) && seen.anchorDay() == EclipseCalendar.UNANCHORED,
+                    "An Eclipse already seen keeps the calendar");
+            // The dormant power's advancement tells nobody else and names no power.
+            var advancement = helper.getLevel().getServer().getAdvancements().get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "something_feels_different"));
+            var display = advancement == null ? null : advancement.value().display().orElse(null);
+            helper.assertTrue(display != null && !display.shouldAnnounceChat() && display.isHidden()
+                    && display.getType() == net.minecraft.advancements.AdvancementType.TASK
+                    && !display.getIcon().is(net.minecraft.world.item.Items.CLOCK),
+                    "Feels different… is private, plain and hints at no power");
+            helper.succeed();
+        } finally {
+            EclipseCalendar.setIntervalDays(previous);
+            EclipseCalendar.setAnchorDay(previousAnchor);
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
     public static void moonApproachesCoversTheSunThenLeaves(GameTestHelper helper) {
         int approach = HeroesEvolvedConfig.COMMON.eclipseApproachTicks.get();
         int totality = HeroesEvolvedConfig.COMMON.eclipseTotalityTicks.get();
