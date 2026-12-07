@@ -15,7 +15,8 @@ import java.util.List;
 
 /**
  * Hiro Nakamura's sword: the katana Sylar carries out of nowhere at the end of the Last Day and runs Peter through with
- * (story/prologue/LastDayFinale). One of a kind: there is one in a world, and it is never worn down. Our own design (a
+ * (story/prologue/LastDayFinale). One of a kind: there is one in a world ({@link Relics}: the first duel against Sylar won
+ * gives it), and it is never worn down. Our own design (a
  * black lacquered katana, a black wrap, a small gold mark of our own on the grip), drawn by its own model.
  */
 public final class HiroSwordItem extends SwordItem {
@@ -24,6 +25,14 @@ public final class HiroSwordItem extends SwordItem {
                 .attributes(SwordItem.createAttributes(Tiers.NETHERITE, 4, -2.2F))
                 .stacksTo(1).rarity(Rarity.EPIC).fireResistant()
                 .component(DataComponents.UNBREAKABLE, new Unbreakable(true)));
+    }
+
+    // One of a kind (item/Relics): nothing destroys it on the ground, it never despawns, and the void gives it back.
+    @Override public boolean canBeHurtBy(ItemStack stack, net.minecraft.world.damagesource.DamageSource source) { return false; }
+    @Override public int getEntityLifespan(ItemStack stack, net.minecraft.world.level.Level level) { return Integer.MAX_VALUE; }
+    @Override public boolean onEntityItemUpdate(ItemStack stack, net.minecraft.world.entity.item.ItemEntity entity) {
+        Relics.keep(entity);
+        return false;
     }
 
     @Override

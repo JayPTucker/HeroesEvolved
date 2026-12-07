@@ -648,6 +648,13 @@ public final class SylarDuel {
             if (first) give(p, new ItemStack(ModItems.SYLARS_WATCH.get()));
             SylarVoice.sayNow(p, "story.heroesevolved.sylar.duel.not_yet");
             SylarVoice.narrate(p, first ? "story.heroesevolved.sylar.duel.won_first" : "story.heroesevolved.sylar.duel.won");
+            // The first duel won in the world: he leaves Hiro's sword point down in the ground (item/Relics: one ever).
+            ItemStack sword = com.jayptucker.heroesevolved.item.Relics.mint(server, com.jayptucker.heroesevolved.item.Relics.Relic.HIRO_SWORD,
+                    "won from Sylar by " + p.getGameProfile().getName());
+            if (sword != null) {
+                give(p, sword);
+                SylarVoice.narrate(p, "story.heroesevolved.sylar.duel.sword");
+            }
         }
         data.changed();
     }

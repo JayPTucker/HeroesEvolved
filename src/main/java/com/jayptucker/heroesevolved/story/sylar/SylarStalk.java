@@ -166,6 +166,8 @@ public final class SylarStalk {
         int level = PlayerProgressionService.getPowerLevel(player);
         int before = before(), n = s.sightings + 1;
         if (SylarSightings.running() || SylarDuel.running()) return null;
+        // He can't find someone wearing the Haitian's necklace: he looks again in half a day.
+        if (!forced && com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(player)) { s.next = now + DAY / 2; data.changed(); return null; }
         if (n > before) {
             if (s.duelWon && !forced) return null;
             if (!forced && (level < gate(4) || now < s.rematch)) { s.next = Math.max(now + DAY / 2, s.rematch); data.changed(); return null; }

@@ -125,7 +125,11 @@ then wake where he took you from, with everything you carried, weak and slow for
 won: he comes back for another look in two days (`sylar.rematchDays`). A restart or a logout mid-duel sends you home too.
 
 **Win it** and each fighter gets a Brass Movement, and the first time, **Sylar's Watch**. He stops watching you. A duel
-win is not a Collection win: the Repair Ticket still waits for the End.
+win is not a Collection win: the Repair Ticket still waits for the End. The **first duel won in the world** also leaves
+**Hiro Nakamura's sword** point down in the ground as he yields: there is only one, and it goes to the first of the fighters
+([relics.md](relics.md)).
+
+Someone wearing the Haitian's necklace is hidden from him: no sighting comes for them while it is on.
 
 ## The voice
 

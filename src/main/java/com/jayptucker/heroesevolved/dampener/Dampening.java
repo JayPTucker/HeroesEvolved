@@ -58,7 +58,7 @@ public final class Dampening {
     // The question
     // ------------------------------------------------------------------
 
-    /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain or an absorber's hand. Server side for fields. */
+    /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain, an absorber's hand or the Haitian's necklace. Server side for fields. */
     public static boolean dampened(Entity entity) {
         if (entity instanceof LivingEntity living && living.hasEffect(ModItems.DAMPENED)) return true;
         // A Suppressor's quiet is a dampening field that walks (a convoy's prisoner, a gifted mob near a raid).
@@ -67,6 +67,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.formula.ShantiService.silenced(entity)) return true;
         // Someone drew it out of them (Power Absorption): it answers again when it is given back.
         if (com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(entity)) return true;
+        // The Haitian's necklace, worn: the quiet goes where the wearer goes.
+        if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity)) return true;
         return field(entity) != null;
     }
 

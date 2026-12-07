@@ -41,7 +41,7 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public final class AbsorptionGameTests {
     /** A survival player who owns {@code power}, awake, at Power Level {@code level}, {@code ahead} blocks along +x. */
-    static ServerPlayer hero(GameTestHelper h, String name, ResourceLocation power, int level, double ahead) {
+    public static ServerPlayer hero(GameTestHelper h, String name, ResourceLocation power, int level, double ahead) {
         ServerPlayer p = player(h, name);
         p.setGameMode(GameType.SURVIVAL);
         // A test that failed before its clean-up may have left the power claimed in this world.
@@ -62,7 +62,7 @@ public final class AbsorptionGameTests {
      * A fake player who may hurt other players where PvP allows (NeoForge's own never may, so every power would spare
      * it), as the other power tests make them.
      */
-    static ServerPlayer player(GameTestHelper h, String name) {
+    public static ServerPlayer player(GameTestHelper h, String name) {
         ServerPlayer p = new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name)) {
             @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource damage) { return false; }
             @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other) { return !isAlliedTo(other); }

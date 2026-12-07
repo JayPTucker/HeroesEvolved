@@ -1,6 +1,6 @@
-# The Formula, blood draws, shared powers and the Shanti strain: notes for agents
+# The Formula, blood draws, shared powers, the Shanti strain and the one-of-a-kind relics: notes for agents
 
-What the player sees: [formula.md](../formula.md). Start at [AGENTS.md](../../AGENTS.md). Code: `formula/`.
+What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `formula/`.
 
 ## How it is built
 
@@ -44,6 +44,19 @@ What the player sees: [formula.md](../formula.md). Start at [AGENTS.md](../../AG
 - Tests: `FormulaGameTests` (draws, the lab, order, tolerance, wait, a shared awakening, a healer's blood through the
   real right-click), `ShantiGameTests` (stages, silence, cure, loss and release, spread, carriers, a gift burning out,
   splash and PvP, brews) and `admin/FormulaAdminGameTests`.
+- **Relics** (`item/Relics`, SavedData `heroesevolved_relics`): the world's one-of-a-kind things, `Relic.HIRO_SWORD`
+  and `Relic.HAITIAN_NECKLACE`. `Relics.mint(server, relic, how)` is the only way one comes out: it returns the stack
+  and records it (how, and the day), or null once one is out. `available`, `reset` (admin `RESET_RELICS`, "Relics:
+  found again") and `describe` (the diagnostics line). Where they come from: `Relics.drops` (the first lethal
+  Suppressor's `LivingDropsEvent`) and `SylarDuel.win` (the first duel won). Both items refuse every damage on the
+  ground (`canBeHurtBy`), never despawn (`getEntityLifespan`) and call `Relics.keep` from `onEntityItemUpdate`, which
+  lifts one fallen below the world back to the surface.
+- **The necklace** (`item/HaitianNecklaceItem`): use toggles a `worn` flag in its custom data; `worn(entity)` (any
+  inventory slot) is the one question, asked by `Dampening.dampened` (so Mimicry, Absorption and every refusal follow),
+  `TelepathyService.mindInSight` and `TelepathySkills.mind`, `CompanyAttention.noticeable` and `SylarStalk.begin`
+  (skips wearers unless forced). `AbilityUseService` names the necklace in its refusal.
+- Tests: `item/RelicGameTests` (worn quiets, hides the mind and the file; each relic once until reset; the Suppressor
+  drop; nothing destroys one on the ground and the void gives it back).
 
 ## Reusable patterns
 
@@ -60,5 +73,8 @@ What the player sees: [formula.md](../formula.md). Start at [AGENTS.md](../../AG
   and is put back each second, so death, milk or `/effect clear` can't cure anything.
 - **An effect strength drawn on a schedule never reaches 1 if it is scaled.** The eye-strain preview waited for
   `strain > .9` while stage 2 peaks at `.85`, and missed the shot: wait for a value the curve can reach.
+- **One of a kind is a saved flag, not a structure.** A relic placed in a structure can be found twice (two copies of
+  the structure) or never (a world that doesn't generate it). Mint it at an event that happens once per world and
+  record it in world SavedData (`Relics.mint`), and make the item itself impossible to lose on the ground.
 - **A wait measured on the calendar survives `/time set` backwards:** treat a clock earlier than the stamp as no wait
   (`FormulaService.waitLeft`), or a player is stranded for good.

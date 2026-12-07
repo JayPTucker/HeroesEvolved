@@ -53,7 +53,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (recorded CC0 instruments, a mix and master, a measuring script; audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [docs/stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
-| The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
+| The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (Haitian's necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
 | Player guidance, the Guide (the book *Activating Evolution*), contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md), [admin-menu.md](docs/admin-menu.md) |
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
@@ -103,7 +103,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
 [the-past.md](docs/the-past.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
-[formula.md](docs/formula.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
+[formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
 [a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
 built yet: [todo.md](docs/todo.md); take a line off when you build it.
 

@@ -62,6 +62,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, SuitItems.RAW_LEAD.get(), "lead", SuitItems.LEAD_ORE_ITEM.get(), SuitItems.DEEPSLATE_LEAD_ORE_ITEM.get());
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
+            info(registration, ModItems.HAITIAN_NECKLACE.get(), "haitian_necklace");
             info(registration, ModItems.ACTIVATING_EVOLUTION.get(), "activating_evolution");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
             info(registration, ModItems.SHANTI_STRAIN.get(), "shanti_strain");

@@ -486,6 +486,7 @@ public final class AdminEvents {
                         + " | paintings waiting: " + com.jayptucker.heroesevolved.foretold.ForetoldCommands.waiting(server),
                 "Radio: " + (EmergencyBand.onAir() ? "connected" : "subtitle fallback") + " | distress calls: " + EmergencyBand.calls(),
                 "Last Day: " + PrologueService.phase() + " | Collection: " + (CollectionArena.open() ? "open" : "closed"),
+                com.jayptucker.heroesevolved.item.Relics.describe(server),
                 "Coats: " + com.jayptucker.heroesevolved.conjure.Imbue.count() + " | conjured armour: " + com.jayptucker.heroesevolved.conjure.ConjuredArmor.count()
                         + (target == null ? "" : " | " + com.jayptucker.heroesevolved.conjure.ConjureCommands.describe(target)));
     }

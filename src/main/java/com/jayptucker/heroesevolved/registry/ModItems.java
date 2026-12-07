@@ -131,6 +131,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HiroSwordItem> HIRO_SWORD = ITEMS.register("hiro_sword",
             com.jayptucker.heroesevolved.item.HiroSwordItem::new);
 
+    /** The Haitian's necklace: one in a world (item/Relics), dropped by the first man in the gray suit killed. Worn, your power is quiet. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.HaitianNecklaceItem> HAITIAN_NECKLACE = ITEMS.register("haitian_necklace",
+            com.jayptucker.heroesevolved.item.HaitianNecklaceItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -184,6 +188,7 @@ public final class ModItems {
                         output.accept(ACTIVATING_EVOLUTION.get());
                         output.accept(HORN_RIMMED_GLASSES.get());
                         output.accept(HIRO_SWORD.get());
+                        output.accept(HAITIAN_NECKLACE.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         com.jayptucker.heroesevolved.hazard.SuitItems.tab(output);

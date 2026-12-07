@@ -253,6 +253,7 @@ public final class AdminService {
             case SHANTI_CURE -> "Cure the Shanti strain";
             case SHANTI_WORSEN -> "Worsen the Shanti strain";
             case ABSORPTION_RETURN -> "Give back a taken power";
+            case RESET_RELICS -> "Let the relics be found again";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
     }
@@ -265,7 +266,7 @@ public final class AdminService {
     private static boolean needsTarget(AdminActionPayload.Action action) {
         return switch (action) {
             case START_ECLIPSE, STOP_ECLIPSE, ECLIPSE_TOTALITY, SYLAR_DISMISS, MELTDOWN_CANCEL, SKIP_TO_POD,
-                    EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS -> false;
+                    EVENT_START, EVENT_CANCEL, CANCEL_ALL_EVENTS, RESET_RELICS -> false;
             default -> true;
         };
     }
@@ -499,6 +500,12 @@ public final class AdminService {
                 }
                 yield com.jayptucker.heroesevolved.absorption.AbsorptionService.returnTo(target)
                         ? name + "'s power came back to them." : name + " holds nothing, and nobody holds theirs.";
+            }
+            case RESET_RELICS -> {
+                boolean sword = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.HIRO_SWORD);
+                boolean necklace = com.jayptucker.heroesevolved.item.Relics.reset(server, com.jayptucker.heroesevolved.item.Relics.Relic.HAITIAN_NECKLACE);
+                yield sword || necklace ? "Hiro's sword and the Haitian's necklace can be found again (any already out are still out there)."
+                        : "Neither relic had come out yet.";
             }
             case OPEN, REFRESH, CANCEL_PENDING -> "";
         };

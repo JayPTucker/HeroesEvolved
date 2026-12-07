@@ -53,6 +53,8 @@ until it breaks through and throws your head back and your arms open.
 - **Nightmare:** connected players see an approaching double of the telepath; affected mobs flee.
   Private whispers and violet edges accompany the illusion. The old unavoidable damage over time
   and blindness have been removed so the false scene remains visible.
+- **A mind you can't find.** Someone wearing the Haitian's necklace ([relics.md](relics.md)) has no mind to find:
+  every reach into a mind looks straight past them.
 
 ## Puppet
 

@@ -143,6 +143,8 @@ public final class AbilityUseService {
                             ? "Your power won't answer. The man in the gray suit is too close."
                             : com.jayptucker.heroesevolved.formula.ShantiService.silenced(player)
                             ? "The Shanti strain has silenced your power. Only the cure will bring it back."
+                            : com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(player)
+                            ? "The Haitian's necklace keeps your power quiet. Take it off to use it."
                             : com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(player)
                             ? com.jayptucker.heroesevolved.absorption.AbsorptionService.takenBy(player)
                                 + " holds your power. It comes back if they let it go, or if you kill them for it."

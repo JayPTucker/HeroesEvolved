@@ -121,7 +121,7 @@ public final class TelepathySkills {
     }
 
     private static boolean mind(LivingEntity t) {
-        return t.isAlive() && !t.isSpectator();
+        return t.isAlive() && !t.isSpectator() && !com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(t);
     }
 
     /** Bosses keep their weapons and can't be talked round. */

@@ -63,7 +63,9 @@ public final class TelepathyService {
     // ------------------------------------------------------------------
 
     public static LivingEntity mindInSight(ServerPlayer player, double range) {
-        return Targeting.livingEntityInSight(player, range * com.jayptucker.heroesevolved.amplify.Amplification.reach(player), target -> true);
+        // A mind behind the Haitian's necklace can't be found at all.
+        return Targeting.livingEntityInSight(player, range * com.jayptucker.heroesevolved.amplify.Amplification.reach(player),
+                target -> !com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(target));
     }
 
     /** Hear what a creature is thinking; what it hunts glows for you. */

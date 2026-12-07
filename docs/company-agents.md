@@ -51,6 +51,9 @@ him **no power answers**, a player's or Gray's, through walls, as during the Ecl
 grey motes on the floor marks the edge of his quiet, and trying to use a power inside it says why. Up
 close he still hits you. Put him down and the quiet lifts at once.
 
+His quiet was the **Haitian's necklace**: the first Suppressor killed in the world drops it, and no other Suppressor
+ever does ([relics.md](relics.md)). Wearing it quiets your own power and hides you from the Company.
+
 ## In the past
 
 An agent in the past is **non-lethal**: nobody from the present can kill anyone there. A blow that would

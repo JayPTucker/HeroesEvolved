@@ -136,7 +136,9 @@ public final class CompanyAttention extends SavedData {
 
     /** Creative and spectating players, and anyone outside the overworld, are never noticed. */
     static boolean noticeable(ServerPlayer p) {
-        return enabled() && !p.isCreative() && !p.isSpectator() && p.level().dimension() == Level.OVERWORLD;
+        // The Haitian's necklace: whoever wears it slips the Company's notice (and its operations).
+        return enabled() && !p.isCreative() && !p.isSpectator() && p.level().dimension() == Level.OVERWORLD
+                && !com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(p);
     }
 
     /** Sets it outright (admin, a raid's end). */

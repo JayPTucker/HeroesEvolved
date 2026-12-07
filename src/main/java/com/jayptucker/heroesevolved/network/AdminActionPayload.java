@@ -97,7 +97,9 @@ public record AdminActionPayload(
         /** Moves a body's Shanti strain on to its next stage (silence, then loss). */
         SHANTI_WORSEN,
         /** Gives back a stolen power (absorption/AbsorptionService): what this player holds, or theirs from whoever holds it. */
-        ABSORPTION_RETURN
+        ABSORPTION_RETURN,
+        /** Lets the one-of-a-kind relics (item/Relics: Hiro's sword, the Haitian's necklace) be found again. */
+        RESET_RELICS
     }
 
     public static final Type<AdminActionPayload> TYPE =
