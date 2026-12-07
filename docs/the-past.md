@@ -32,7 +32,8 @@ New players first live [the Last Day](the-last-day.md), which ends with them sea
 2. **37,620 days.** The pod's counter: 103 years. Frost on the glass. The pod holds you while the revival protocol runs.
 3. **You are awake.** The pod chimes and hisses open (about 5.5 seconds in), the waking's music begins, and you earn **Wake Up**.
    Once you are out of the pod and the alarm is over, the waking's music (a recorded track) fades in and plays for as long as you are in
-   the bunker, its stair or the ruin of Primatech Paper at its top. Step out into the world and it fades away, and you earn
+   the bunker and on its stair. As you climb the last steps into the ruin of Primatech Paper it fades away and a second
+   track, *Exit the Bunker*, fades in over it and plays once through (it doesn't loop). Step out into the world and you earn
    **What happened...?**
 4. **The power comes back.** The alarm holds until you step out of the pod. Then it cuts off, a breaker
    slams, and the bunker's lights click on in a wave from the generator, down the hall from its door to

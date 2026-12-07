@@ -501,7 +501,10 @@ public final class BunkerAndPowersGameTests {
      * The Helix Ward takes one of a group sealed together, never someone who lived the Last Day alone, only once, and
      * never in a bunker built before the rebuild; its sleeper carries a random power, dormant.
      */
-    /** The waking's music plays while a woken sleeper is in the bunker, and leaving it ends the music with "What happened...?". */
+    /**
+     * The waking's music plays while a woken sleeper is in the bunker; at the head of the stair it gives way to "Exit the
+     * Bunker"; and leaving it ends the music with "What happened...?".
+     */
     @GameTest(template = "rewind_empty", batch = "bunker.music", timeoutTicks = 400)
     public static void theWakingMusicPlaysUntilTheyLeaveTheBunker(GameTestHelper h) {
         var server = h.getLevel().getServer();
@@ -509,16 +512,25 @@ public final class BunkerAndPowersGameTests {
         var overworld = server.overworld();
         FakePlayer sleeper = new FakePlayer(overworld, new GameProfile(java.util.UUID.randomUUID(), "music-sleeper"));
         sleeper.getPersistentData().putBoolean(BunkerService.MUSIC, true);
-        // In the stasis hall, and up in the ruined lobby: still the bunker.
-        for (BlockPos inside : new BlockPos[] {data.origin.offset(0, 1, 50), data.origin.offset(6, 30, -4)}) {
-            sleeper.setPos(Vec3.atBottomCenterOf(inside));
+        // In the stasis hall, and down the stair short of its last steps: the exploring music.
+        for (BlockPos below : new BlockPos[] {data.origin.offset(0, 1, 50), data.origin.offset(6, 20, -4)}) {
+            sleeper.setPos(Vec3.atBottomCenterOf(below));
             BunkerService.music(sleeper, data);
-            h.assertTrue(BunkerService.musicPlaying(sleeper), "The music plays on inside the bunker at " + inside);
+            h.assertTrue(BunkerService.musicPlaying(sleeper) && !BunkerService.surfaced(sleeper),
+                    "The exploring music plays on inside the bunker at " + below);
+        }
+        // Up the last steps into the ruined lobby: still the bunker, but "Exit the Bunker" now.
+        boolean deep = data.origin.getY() > overworld.getMinBuildHeight() + 2;
+        for (BlockPos top : new BlockPos[] {data.origin.offset(6, 30, -4), data.origin.offset(6, 32, -6)}) {
+            sleeper.setPos(Vec3.atBottomCenterOf(top));
+            BunkerService.music(sleeper, data);
+            h.assertTrue(BunkerService.musicPlaying(sleeper), "Still in the bunker at the head of the stair, " + top);
+            h.assertTrue(BunkerService.surfaced(sleeper) == deep, "At the head of the stair the exit music starts, at " + top);
         }
         // Out past the lobby into the world.
         sleeper.setPos(Vec3.atBottomCenterOf(data.origin.offset(60, 34, -40)));
         BunkerService.music(sleeper, data);
-        h.assertTrue(!BunkerService.musicPlaying(sleeper), "Leaving the bunker ends the music");
+        h.assertTrue(!BunkerService.musicPlaying(sleeper) && !BunkerService.surfaced(sleeper), "Leaving the bunker ends the music");
         var advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath("heroesevolved", "what_happened"));
         // (A fake player ignores awards, so only check the advancement is there to earn, after Wake Up.)
         h.assertTrue(advancement != null && advancement.value().parent().map(id -> id.getPath().equals("wake_up")).orElse(false),

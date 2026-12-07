@@ -57,6 +57,8 @@ public final class BunkerService {
     public static final String MUSIC = "heroesevolved_bunker_music";
     /** Those whose client has been told to play it (and hasn't since left the Overworld or logged out). */
     private static final Set<UUID> PLAYING = new HashSet<>();
+    /** Who has reached the head of the stair since their music started (they have been sent "Exit the Bunker"). */
+    private static final Set<UUID> SURFACED = new HashSet<>();
 
     /** Handed over from the Last Day this tick (their client keeps them in the dark until the pod is in place). */
     private static final java.util.Set<UUID> FROM_LAST_DAY = new java.util.HashSet<>();
@@ -330,12 +332,16 @@ public final class BunkerService {
         UUID id = player.getUUID();
         if (player.level() != server.overworld()) { PLAYING.remove(id); return; }
         if (withinBunker(data, player.blockPosition())) {
-            // Not over the alarm: it starts when the alarm stops and the lights come back.
-            if (!alarmed && PLAYING.add(id)) cue(player, TimeIntroPayload.BUNKER_MUSIC);
+            // At the head of the stair: the exploring music gives way to the user's "Exit the Bunker", played once.
+            if (atStairHead(server, data, player.blockPosition()) && SURFACED.add(id)) cue(player, TimeIntroPayload.BUNKER_TOP);
+            // Not over the alarm: it starts when the alarm stops and the lights come back (and not once they are up).
+            if (!alarmed && !SURFACED.contains(id) && PLAYING.add(id)) cue(player, TimeIntroPayload.BUNKER_MUSIC);
             return;
         }
         player.getPersistentData().remove(MUSIC);
         PLAYING.remove(id);
+        SURFACED.remove(id);
+        // Out of the ruin: the exploring music fades (and "Exit the Bunker" starts, if the stair head didn't start it).
         cue(player, TimeIntroPayload.BUNKER_EXIT);
         AdvancementHolder advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "what_happened"));
         if (advancement != null) player.getAdvancements().award(advancement, "granted");
@@ -348,6 +354,21 @@ public final class BunkerService {
         return at.getX() >= PrimatechRuin.LOT_X0 - 3 && at.getX() <= PrimatechRuin.LOT_X1 + 3 && at.getZ() >= PrimatechRuin.LOT_Z0 - 3
                 && at.getZ() <= PrimatechRuin.LOT_Z1 + 3 && at.getY() >= -3 && at.getY() <= 120;
     }
+
+    /**
+     * Whether {@code pos} is at the head of the stair or above it, in the ruined lobby: the last three steps up to the
+     * lobby floor and anything higher over the ruin's lot. Only known where the bunker lies its full {@link BunkerBuilder#DEPTH}
+     * down; on a world too shallow for that, the music changes when the player walks out instead.
+     */
+    public static boolean atStairHead(MinecraftServer server, BunkerData data, BlockPos pos) {
+        if (data.origin.getY() <= server.overworld().getMinBuildHeight() + 2) return false;
+        BlockPos at = pos.subtract(data.origin);
+        return at.getY() >= BunkerBuilder.DEPTH - 3 && at.getX() >= PrimatechRuin.LOT_X0 - 3 && at.getX() <= PrimatechRuin.LOT_X1 + 3
+                && at.getZ() >= PrimatechRuin.LOT_Z0 - 3 && at.getZ() <= PrimatechRuin.LOT_Z1 + 3;
+    }
+
+    /** For tests: whether {@code player} has reached the head of the stair (and been sent "Exit the Bunker"). */
+    public static boolean surfaced(ServerPlayer player) { return SURFACED.contains(player.getUUID()); }
 
     /** For tests: whether the waking's music is still due to play for {@code player}. */
     public static boolean musicPlaying(ServerPlayer player) { return player.getPersistentData().getBoolean(MUSIC); }
@@ -371,6 +392,7 @@ public final class BunkerService {
         STEPPED_OUT.remove(event.getEntity().getUUID());
         HEARING.remove(event.getEntity().getUUID());
         PLAYING.remove(event.getEntity().getUUID());
+        SURFACED.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
@@ -378,6 +400,7 @@ public final class BunkerService {
         STEPPED_OUT.clear();
         HEARING.clear();
         PLAYING.clear();
+        SURFACED.clear();
         alarmed = false;
         BunkerPower.reset();
     }

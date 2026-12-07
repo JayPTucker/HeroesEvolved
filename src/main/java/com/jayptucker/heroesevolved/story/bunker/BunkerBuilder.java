@@ -328,6 +328,9 @@ public final class BunkerBuilder {
         level.sendBlockUpdated(pos, level.getBlockState(pos), level.getBlockState(pos), Block.UPDATE_CLIENTS);
     }
 
+    /** How far below the ground the bunker's floor is put, where the world is deep enough: the stair climbs this far to the lobby. */
+    static final int DEPTH = 32;
+
     /** Whether {@code pos} is inside the bunker under spawn. */
     public static boolean inside(BunkerData data, BlockPos pos) { return data.layout().inside(data.origin, pos); }
 
@@ -341,7 +344,7 @@ public final class BunkerBuilder {
         // hillside it sits on the slope instead of in a pit cut down to wherever spawn happened to be lowest.
         int surface = BunkerStair.groundLevel(level, spawn);
         // Deep enough to be a secret; on shallow worlds, as deep as the world allows.
-        int floor = Math.max(level.getMinBuildHeight() + 2, surface - 32);
+        int floor = Math.max(level.getMinBuildHeight() + 2, surface - DEPTH);
         BunkerBuilder builder = new BunkerBuilder(level, new BlockPos(spawn.getX(), floor, spawn.getZ()), surface);
         builder.build();
         return builder.origin;

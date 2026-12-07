@@ -280,7 +280,12 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   until the wave, and `story_after_blast` after it, both `client/sound/StoryTrack` (one class for a looped story track:
   fade in and out, 0.8 underground, once a day); `story_peter` for the film (`FinaleMusic`); `story_exploring`
   (exploring-bunker.flac) for the present-day waking, played by `BunkerMusic` in place of the synthesized
-  `story_wake_music` (its file and generator are left, unused). Both FLACs arrived quiet (-24 and -26 dBFS), so even at
+  `story_wake_music` (its file and generator are left, unused).  At the head of the stair (`BunkerService.atStairHead`: the last
+  three steps and up, over the ruin's lot, known only where the bunker lies its full `BunkerBuilder.DEPTH` down) the
+  server sends `BUNKER_TOP` once (`SURFACED`); `BunkerMusic.surface()` fades the exploring loop out over 5 s while
+  `story_exit` (exit-the-bunker.m4a, December 6, 2026; 5 min 24 s, -23 dBFS) fades in over 2 s and plays once, not
+  looped. Walking out of the ruin (`BUNKER_EXIT`, with *What happened...?*) runs the same crossfade if the stair head
+  didn't, and never restarts it; the exploring music won't restart over it while the player is up there. Both FLACs arrived quiet (-24 and -26 dBFS), so even at
   full peak they sit near -21 and -20 dBFS: if they're too quiet in game, only a limiter can take them further.
 - **After the wave, the user's second track** (`after-explosion-1.m4a` → `story/story_after_blast.ogg`, made with
   `wav-to-ogg.py --normalize --peak 0.9`, about -14 dBFS: a first cut at -19, "a smidge" under the film's -17 as asked,

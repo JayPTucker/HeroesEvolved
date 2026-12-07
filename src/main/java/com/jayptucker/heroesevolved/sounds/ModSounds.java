@@ -159,7 +159,9 @@ public final class ModSounds {
             /** The Last Day from the street doors opening until the wave (the user's own track). */
             STORY_LEAVING = story("story_leaving"),
             /** Exploring the bunker after waking, in the present (the user's own track; BunkerMusic). */
-            STORY_EXPLORING = story("story_exploring");
+            STORY_EXPLORING = story("story_exploring"),
+            /** Reaching the head of the bunker's stair and going out into the world, played once (the user's own track; BunkerMusic). */
+            STORY_EXIT = story("story_exit");
 
     /**
      * The Last Day (tools/generate-lastday-music.py): the ringing in your ears after the wave, and the crash of every

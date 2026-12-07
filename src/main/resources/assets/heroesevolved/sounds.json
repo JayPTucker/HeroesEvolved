@@ -1133,6 +1133,15 @@
       }
     ]
   },
+  "story_exit": {
+    "subtitle": "subtitles.heroesevolved.story_exit",
+    "sounds": [
+      {
+        "name": "heroesevolved:story/story_exit",
+        "stream": true
+      }
+    ]
+  },
   "story_after_blast": {
     "subtitle": "subtitles.heroesevolved.story_after_blast",
     "sounds": [

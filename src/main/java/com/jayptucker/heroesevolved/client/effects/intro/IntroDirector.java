@@ -213,6 +213,7 @@ public final class IntroDirector {
             // Out of the pod and the alarm over: the waking's music plays until the way out, and fades away there.
             case TimeIntroPayload.BUNKER_MUSIC -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.start();
             case TimeIntroPayload.BUNKER_EXIT -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.exit();
+            case TimeIntroPayload.BUNKER_TOP -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.surface();
             case TimeIntroPayload.PROLOGUE_BLAST -> {
                 if (prologueBlastHeard) break;
                 prologueBlastHeard = true;
