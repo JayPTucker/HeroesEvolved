@@ -131,7 +131,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **The suite is order-sensitive.** Adding or renaming test batches reshuffles the run order, and about eight older
   tests (conduits, Sylar's escape, rapid punches, Long Winter, Fault, the Sentry Seal) then fail on power-ownership
   leaks with no code change. Check against the untouched code with stand-in tests of the same names before blaming a
-  change.
+  change. On December 7, 2026, sixteen new Mimicry tests (`BorrowedMoveGameTests`, `MimicSetGameTests`) made five fail in
+  every full run and pass on their own: Gray opening Pod 14, Claire's case, the meltdown shock waves, Long Winter and
+  Moment's Edge. Untouched main with empty same-named stand-ins failed the same five, plus a dialogue test. To check this
+  way, write stand-ins that only call `succeed()` under the same class, method and batch names into a clean
+  `git worktree add --detach <dir> origin/main`, then run `tools/test.py --all --no-rerun` there.
 <!-- from Shapeshifting -->
 - **Known flaky tests.** `facilitybuildsinbatchesandmanualroutecansavebothcaptives` (waits on chunk loading) failed once
   during this work and passed on the next run with no change. Re-run before blaming new code.
