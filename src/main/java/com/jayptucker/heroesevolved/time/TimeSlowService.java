@@ -168,7 +168,7 @@ public final class TimeSlowService {
             // Matches Time Stop: an Eclipse suppresses active fields too.
             boolean hasEnded = level == null
                     || owner == null
-                    || !owner.isAlive() || owner.level() != level || !SpaceTimeService.awakened(owner)
+                    || !owner.isAlive() || owner.level() != level || !SpaceTimeService.wields(owner)
                     || com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(owner)
                     || EclipseService.arePowersSuppressed(owner)
                     || field.advanceTimer();

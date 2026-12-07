@@ -296,7 +296,7 @@ public final class TimeStopService {
 
             boolean hasEnded = level == null
                     || owner == null
-                    || !owner.isAlive() || owner.level() != level || !SpaceTimeService.awakened(owner)
+                    || !owner.isAlive() || owner.level() != level || !SpaceTimeService.wields(owner)
                     || com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(owner)
                     || EclipseService.arePowersSuppressed(owner)
                     || field.advanceTimer();

@@ -41,6 +41,10 @@ Level 15 mimic has all of it.
   none of its owner's skill tree, techniques, Signature or class Super comes with it. Your skill points go into your
   own tree.
 - The key list and the HUD show the copied abilities' real names and icons.
+- **Borrowed moves last as their owner's do.** A borrowed run keeps running, Still World and Between Seconds hold
+  until you press the key again, a borrowed Note hums and a Wall of sound stands, Backdraft's jets fly and land on a
+  second press, and a form wheel you opened with an Echo lets you pick. While you carry Space-Time your last thirty
+  seconds are remembered, so a borrowed Rewind has something to fold back.
 - A held or sustained copy (a borrowed flight, a Fade, a fire channel) ends cleanly when you switch sets, change
   dimension, log out or lose the power.
 
@@ -67,10 +71,11 @@ your kept sets follow, then the empty places still to fill, then the Level that 
   channeling and a dot for each power you carry.
 - **Borrowed resources show too.** Every power you carry that keeps a resource shows its ring under your keys, as
   it does for its owner: Electrokinesis's Charge, Pyrokinesis's Heat, Induced Radioactivity's Core, Sonic Resonance's
-  Resonance, Quake's Strain, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter and Flight's Momentum.
+  Resonance, Quake's Strain, Geokinesis's Root, Hydrokinesis's Water, Matter Assembly's Matter, Flight's Momentum
+  and Superspeed's Momentum.
   What your Echoes build stays with you while you carry the power, fades as it would for its owner (Critical Mass
-  bleeds away, a borrowed quake's Strain eases), and goes when you let the power go, ring and all. Superspeed's
-  Momentum, Regeneration's Regrowth and an amplifier's Charge belong to their owners alone.
+  bleeds away, a borrowed quake's Strain eases), and goes when you let the power go, ring and all. Regeneration's
+  Regrowth and an amplifier's Charge belong to their owners alone, and so does a speedster's Overrun.
 
 ## Gifted villagers
 

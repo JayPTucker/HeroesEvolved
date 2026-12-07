@@ -58,6 +58,14 @@ public final class SpaceTimeService {
     public static boolean awakened(ServerPlayer p) {
         return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getKey().equals(ModAbilities.TIME_MANIPULATION_ID) && e.getValue().isUnlocked()).isPresent();
     }
+    /**
+     * Whether this player's held time still answers them: their own Space-Time, or an empath on a real Echo of it
+     * (December 2026: Still World, Between Seconds and Stasis asked {@link #awakened}, so a borrowed field ended the tick
+     * after it began). The owner's own extras (Foreknowledge, the future warning) still ask {@link #awakened}.
+     */
+    public static boolean wields(ServerPlayer p) {
+        return awakened(p) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(p, ModAbilities.TIME_MANIPULATION_ID);
+    }
     private static LivingEntity aimed(ServerPlayer p) {
         return Targeting.livingEntityInSight(p, 20, t -> !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
                 && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other)));
@@ -94,7 +102,7 @@ public final class SpaceTimeService {
         return true;
     }
     private static boolean valid(Stasis s) {
-        return s.target.level() == s.owner.level() && s.until > now(s.owner) && s.owner.isAlive() && awakened(s.owner);
+        return s.target.level() == s.owner.level() && s.until > now(s.owner) && s.owner.isAlive() && wields(s.owner);
     }
     /** Who holds this creature in stopped time (Selective Stasis, a Stasis Seal, Moment's Edge), or null. */
     public static java.util.UUID holder(Entity entity) {
@@ -309,7 +317,7 @@ public final class SpaceTimeService {
         for (var it = STASIS.values().iterator(); it.hasNext(); ) {
             Stasis s = it.next();
             if (tick >= s.until || !s.target.isAlive() || s.target.isRemoved()
-                    || s.target.level() != s.owner.level() || !awakened(s.owner) || !PowerRules.canAct(s.owner)) {
+                    || s.target.level() != s.owner.level() || !wields(s.owner) || !PowerRules.canAct(s.owner)) {
                 it.remove();
                 ended.add(s);
             }

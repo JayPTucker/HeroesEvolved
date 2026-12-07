@@ -85,7 +85,10 @@ public final class TimeRewindService {
     }
 
     static void record(ServerPlayer player, long gameTime) {
-        if (!hasAwakenedTimeManipulation(player)) {
+        // An empath carrying Space-Time keeps a history too, so a borrowed Rewind has something to fold back
+        // (December 2026: only owners recorded, and an Echo of Rewind was always refused).
+        if (!hasAwakenedTimeManipulation(player)
+                && !com.jayptucker.heroesevolved.mimicry.MimicryService.carries(player, ModAbilities.TIME_MANIPULATION_ID)) {
             // Only drop what Rewind kept: the shared journals may be a speedster's (see SpeedOverrun).
             if (HISTORY.containsKey(player.getUUID()) || DEATHS.containsKey(player.getUUID())) forget(player);
             return;

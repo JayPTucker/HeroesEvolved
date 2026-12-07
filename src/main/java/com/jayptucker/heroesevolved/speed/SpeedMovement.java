@@ -85,7 +85,7 @@ public final class SpeedMovement {
         return player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isFallFlying()
                 && attribute != null && attribute.hasModifier(SpeedService.ACCELERATING)
                 && (!(player instanceof ServerPlayer server) || SpeedService.active(server)
-                    && SpeedService.awakened(server) && PowerRules.canAct(server));
+                    && SpeedService.runs(server) && PowerRules.canAct(server));
     }
 
     public static boolean canAdjustSpeed(Player player) {

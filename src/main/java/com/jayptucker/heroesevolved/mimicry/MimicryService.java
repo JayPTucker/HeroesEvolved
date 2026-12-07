@@ -628,6 +628,25 @@ public final class MimicryService {
         return isBorrowingConstructPower(player, ModAbilities.PHASING_ID);
     }
 
+    /**
+     * The one question every power's ownership gate asks for an empath: is {@code player} using {@code power} through a
+     * real Echo right now (inside the call, or in the session it started while the set is still channeled)? A power
+     * whose upkeep ends a held move when its user doesn't own it ("is this a speedster?", "is this a singer?") asks
+     * this too, or the move ends the tick after an Echo starts it (December 2026: Superspeed's run, Space-Time's
+     * fields, Sonic's notes and walls, Flame Flight and the form wheel all did).
+     */
+    public static boolean isBorrowing(ServerPlayer player, ResourceLocation power) {
+        return isBorrowingConstructPower(player, power);
+    }
+
+    /**
+     * Whether an empath carries a set of {@code power} (near or kept), channeled or not: what a power's own resource or
+     * record (Charge, Rewind's history) is kept for, so it is there when the set is channeled.
+     */
+    public static boolean carries(ServerPlayer player, ResourceLocation power) {
+        return isMimic(player) && memory(player).powers().contains(power);
+    }
+
     /** Only a real Echo invocation or its still-selected session authorizes these constructs. */
     private static boolean isBorrowingConstructPower(ServerPlayer player, ResourceLocation power) {
         if (player.isRemoved() || !isMimic(player) || !PowerRules.canAct(player)
@@ -741,6 +760,16 @@ public final class MimicryService {
                 Borrowing state = BORROWING.get(c.player().getUUID());
                 EchoCast cast = state == null ? null : state.pressed.remove(id);
                 if (cast != null) invoke(cast, () -> { cast.action.release(cast.context); return true; });
+            }
+            // A copied move that ends (or chains) on a second press asks its own question: Still World, Between
+            // Seconds, Blitz's chain, Flame Flight's landing, a ride or a prison. Without it the second press of an
+            // Echo fell through to the cooldown and the held move ran on, paid for every second.
+            @Override public boolean deactivateOnPress(AbilityUseContext c) {
+                EchoCast cast = pressed(c.player());
+                if (cast == null) cast = selected(c, copied);
+                if (cast == null) return false;
+                EchoCast held = cast;
+                return invoke(held, () -> held.action.deactivateOnPress(held.context));
             }
             @Override public boolean followUp(AbilityUseContext c) {
                 EchoCast cast = selected(c, copied);

@@ -140,12 +140,29 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   player tick, Pyro's state packet via `PyroService.heated`, Radiation's cooling in `RadiationService.tick`, Sonic's
   meter, Quake's body); the HUD asks `ClientPowerState.holds`, the same `usable` rule fed the power snapshot and
   `ClientMimicMemory`. Letting a copy go hides its ring at once and drains what it held (Charge, Critical Mass, Strain).
-  Superspeed's Momentum, Regrowth and an amplifier's Charge stay owner-only (`copies` false): the server never gives a
-  copy them. **A new resource gets a `Resource` row and both sides ask it; never write another "owns X" check for a
+  Regrowth and an amplifier's Charge stay owner-only (`copies` false): the server never gives a copy them.
+  Superspeed's Momentum copies since the borrowed run works (below). **A new resource gets a `Resource` row and both sides ask it; never write another "owns X" check for a
   ring.** Rings with several powers showing lay out by label width (`HudGauges.layout`), so none overlaps.
   Tests: `mimicry/MimicGaugeGameTests`; photos and checks through the real server: `tools/mimic-gauge-preview.init.gradle`
   (`uitest/MimicGaugePreview`).
-- Tests: `mimicry/MimicBalanceGameTests` (copy tax and Kindred Echo, switch cost, the passive's pause, the six nodes,
+- **A power's upkeep asks `MimicryService.isBorrowing(player, power)`, not only "is this the owner?" (December 2026,
+  1.2).** A tester's empath couldn't use copied Superspeed: the Echo of Accelerate started a run and `SpeedService`'s
+  tick, asking `awakened` (owner only), stopped it the next tick. The same shape broke Still World, Between Seconds and
+  Stasis (`SpaceTimeService.awakened`), every Sonic move (`SonicService.singer` dropped the note, wall, cry, dive and
+  crescendo), Backdraft (`PyroFlightService.canStart` asked `isPyrokinetic`) and the form wheel (`ShapeshiftService.choose`
+  asked `owns`). Each power now has one gate that says owner **or** borrowing: `SpeedService.runs`,
+  `SpaceTimeService.wields`, `singer`, and the existing `isBorrowingPyrokinesis`; the owner's own extras (Overrun,
+  Focus's dodge, Foreknowledge, the future warning, passives) still ask the owner question on purpose. Two more Echo
+  holes: **the Echo now passes `deactivateOnPress` through** (a second press ended Still World, Between Seconds, a ride,
+  a prison, Backdraft or Blitz's chain for the owner, but fell through to the cooldown for an Echo, so a held drain ran
+  on), and **Rewind's history records while an empath carries Space-Time** (`MimicryService.carries`, the question
+  `PowerResources.holds` also asks), or a borrowed Rewind never had anything to fold back. A new power with a held
+  state: give its tick the owner-or-borrowing gate and add a test to `mimicry/BorrowedMoveGameTests` that runs the
+  Echo and then the power's real tick. Known and left for the per-set levels: services that read
+  `PlayerProgressionService.getLevel` instead of the context's level (Superspeed's top speed and water run, Flame
+  Flight's jets) give an Echo the empath's own tier, not one below.
+- Tests: `mimicry/BorrowedMoveGameTests` (each move above, run through the Echo and the power's own tick),
+  `mimicry/MimicBalanceGameTests` (copy tax and Kindred Echo, switch cost, the passive's pause, the six nodes,
   Long Thread and Shared Breath, an older memory fitting), `MimicryGameTests` (the counts, a full memory waiting for the
   empath's choice, keeping into an empty place), `PowerCompatibilityGameTests` (Peter's Burden and Twin Echo against
   the owner's numbers), `AmplificationGameTests` (full strength).

@@ -44,8 +44,8 @@ public final class PowerResources {
         MATTER(ModAbilities.MATTER_ASSEMBLY_ID, true),
         /** Flight: Momentum and the speed setting ({@code FlightService}, which a borrowed flight runs). */
         FLIGHT(ModAbilities.FLIGHT_ID, true),
-        /** Superspeed: Momentum, the run speed and Overrun. The run is the speedster's own ({@code SpeedService.awakened}). */
-        MOMENTUM(ModAbilities.SUPERSPEED_ID, false),
+        /** Superspeed: Momentum and the run speed ({@code SpeedService.runs}: an Echo of Accelerate runs, December 2026). */
+        MOMENTUM(ModAbilities.SUPERSPEED_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
@@ -76,8 +76,7 @@ public final class PowerResources {
     public static boolean holds(ServerPlayer player, Resource resource) {
         Set<ResourceLocation> owned = owned(player);
         if (owned.contains(resource.power)) return true;
-        return resource.copies && MimicryService.isMimic(player)
-                && usable(resource, owned, MimicryService.memory(player).powers());
+        return resource.copies && MimicryService.carries(player, resource.power);
     }
 
     /** Whether {@code player} holds {@code resource} only through a borrowed copy (an owner's upkeep runs elsewhere). */

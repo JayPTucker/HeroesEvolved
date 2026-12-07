@@ -122,9 +122,14 @@ public final class SonicService {
                 && (!(target instanceof ServerPlayer other) || player.getServer().isPvpAllowed() && player.canHarmPlayer(other));
     }
 
+    /**
+     * Whose song still holds: a singer's, or an empath's on a real Echo of Sonic Resonance (December 2026: an Echo's note,
+     * wall, cry, dive and crescendo were dropped the tick after they began, because this asked for the owner alone).
+     */
     public static boolean singer(ServerPlayer player) {
-        return PowerRules.canAct(player) && PlayerAbilityService.getData(player).assignedPower()
-                .filter(e -> e.getValue().isUnlocked() && e.getKey().equals(ModAbilities.SONIC_RESONANCE_ID)).isPresent();
+        return PowerRules.canAct(player) && (PlayerAbilityService.getData(player).assignedPower()
+                .filter(e -> e.getValue().isUnlocked() && e.getKey().equals(ModAbilities.SONIC_RESONANCE_ID)).isPresent()
+                || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(player, ModAbilities.SONIC_RESONANCE_ID));
     }
 
     static void push(Entity target, Vec3 velocity) {

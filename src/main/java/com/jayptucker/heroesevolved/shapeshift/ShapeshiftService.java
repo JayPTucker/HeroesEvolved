@@ -366,7 +366,9 @@ public final class ShapeshiftService {
      */
     public static boolean choose(ServerPlayer player, String id) {
         if (com.jayptucker.heroesevolved.telepathy.PossessionService.locked(player)) return false;
-        if (!owns(player) || !com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(player)) return false;
+        // An empath who opened the wheel with an Echo picks from it too (December 2026: the pick was refused).
+        if (!owns(player) && !com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(player, ModAbilities.SHAPESHIFTING_ID)
+                || !com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(player)) return false;
         long now = player.serverLevel().getGameTime();
         Long last = LAST_CHOICE.get(player.getUUID());
         if (last != null && now - last < CHOICE_GAP && now >= last) return false;

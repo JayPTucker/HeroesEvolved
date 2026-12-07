@@ -94,6 +94,14 @@ public final class SpeedService {
     public static boolean awakened(ServerPlayer p) {
         return PlayerAbilityService.getData(p).assignedPower().filter(e -> e.getKey().equals(ModAbilities.SUPERSPEED_ID) && e.getValue().isUnlocked()).isPresent();
     }
+    /**
+     * Whether this player may run now: a speedster, or an empath running on a real Echo of Superspeed (December 2026: the
+     * run asked {@link #awakened}, so a borrowed Accelerate stopped the tick after it started). The speedster's own
+     * extras (Overrun, Focus's dodge) still ask {@link #awakened}.
+     */
+    public static boolean runs(ServerPlayer p) {
+        return awakened(p) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(p, ModAbilities.SUPERSPEED_ID);
+    }
     public static boolean active(ServerPlayer p) { return RUNNERS.containsKey(p.getUUID()); }
     public static boolean toggle(ServerPlayer p) {
         if (active(p)) { stop(p); return true; }
@@ -135,7 +143,7 @@ public final class SpeedService {
         Runner r = RUNNERS.get(p.getUUID());
         return r != null && r.level == p.level() && p.isAlive() && !p.isPassenger() && !p.isSpectator()
                 && p.isSprinting() && !p.isShiftKeyDown() && r.lastMoving != Long.MIN_VALUE
-                && now(p) - r.lastMoving <= 2 && awakened(p) && !CryoService.isFrozen(p)
+                && now(p) - r.lastMoving <= 2 && runs(p) && !CryoService.isFrozen(p)
                 && !EclipseService.arePowersSuppressed(p);
     }
     static boolean canHit(ServerPlayer p, LivingEntity t) {
@@ -293,7 +301,7 @@ public final class SpeedService {
         for (Runner r : List.copyOf(RUNNERS.values())) tickRunner(r.player);
         for (Flurry f : List.copyOf(FLURRIES.values())) {
             long age = now - f.start;
-            if (age >= 12 || !awakened(f.player) || !PowerRules.canAct(f.player) || !f.target.isAlive()
+            if (age >= 12 || !runs(f.player) || !PowerRules.canAct(f.player) || !f.target.isAlive()
                     || f.target.level() != f.player.level() || !canHit(f.player, f.target)
                     || f.player.distanceToSqr(f.target) > 36 || !f.player.hasLineOfSight(f.target)) {
                 FLURRIES.remove(f.player.getUUID()); continue;
@@ -323,7 +331,7 @@ public final class SpeedService {
             r.lastMoving = now(p); r.speed = Math.sqrt(distance);
             r.heading = horizontal(p.position().subtract(r.previous));
         }
-        if (!awakened(p) || !PowerRules.canAct(p) || p.isPassenger() || p.level() != r.level || p.isFallFlying()) { stop(p); return; }
+        if (!runs(p) || !PowerRules.canAct(p) || p.isPassenger() || p.level() != r.level || p.isFallFlying()) { stop(p); return; }
         int level = PlayerProgressionService.getLevel(p);
         int maximum = maximumSpeedStep(level);
         r.speedStep = Math.min(r.speedStep, maximum);
@@ -507,7 +515,7 @@ public final class SpeedService {
     public static void skidStop(ServerPlayer p) {
         Runner r = RUNNERS.get(p.getUUID());
         long now = now(p);
-        if (r == null || !awakened(p) || !PowerRules.canAct(p) || p.isPassenger() || p.isFallFlying() || now < r.skidReady
+        if (r == null || !runs(p) || !PowerRules.canAct(p) || p.isPassenger() || p.isFallFlying() || now < r.skidReady
                 || com.jayptucker.heroesevolved.combat.StyleMotion.dashing(p) || now - r.lastMoving > 4) return;
         r.skidReady = now + SKID_GAP;
         r.skidUntil = now + SKID_POSE - 4;
@@ -600,7 +608,7 @@ public final class SpeedService {
         if (end == WallRun.End.NONE) {
             boolean resume = r.wallEnd == WallRun.End.VAULT && now - r.wallEnded <= WallRun.RESUME + 4;
             // The client says when; the server still checks there is a wall beside the body and that it saw the run.
-            if (!awakened(p) || !PowerRules.canAct(p) || p.isPassenger() || p.isFallFlying() || p.isInWater()
+            if (!runs(p) || !PowerRules.canAct(p) || p.isPassenger() || p.isFallFlying() || p.isInWater()
                     || pace < WallRun.MIN_PACE || !resume && r.wallPace < WallRun.MIN_PACE * .7
                     || !WallRun.beside(p.level(), p, face)) return;
             // Never longer than the pace the server saw allows (moves arrive unevenly, so allow it some slack).

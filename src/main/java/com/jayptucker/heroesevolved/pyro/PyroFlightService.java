@@ -120,7 +120,9 @@ public final class PyroFlightService {
         return jets != null && jets.takeoffTicks > 0;
     }
     public static boolean canStart(ServerPlayer player) {
-        return PyroService.isPyrokinetic(player) && PlayerProgressionService.getLevel(player) >= 3
+        // An Echo of Backdraft flies too (December 2026: it was refused, the owner alone could take off).
+        return (PyroService.isPyrokinetic(player) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingPyrokinesis(player))
+                && PlayerProgressionService.getLevel(player) >= 3
                 && PowerRules.canAct(player) && !player.isPassenger() && !player.isInWaterRainOrBubble()
                 && !player.isFallFlying();
     }
