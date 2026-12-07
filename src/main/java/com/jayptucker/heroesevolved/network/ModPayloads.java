@@ -121,6 +121,7 @@ public final class ModPayloads {
             .playToClient(TimeIntroPayload.TYPE, TimeIntroPayload.STREAM_CODEC, TimeIntroPayload::handle)
             .playToClient(LastDayGuidePayload.TYPE, LastDayGuidePayload.STREAM_CODEC, LastDayGuidePayload::handle)
             .playToClient(DazePayload.TYPE, DazePayload.STREAM_CODEC, DazePayload::handle)
+            .playToClient(LaidFlatPayload.TYPE, LaidFlatPayload.STREAM_CODEC, LaidFlatPayload::handle)
             .playToClient(SonicDazePayload.TYPE, SonicDazePayload.STREAM_CODEC, SonicDazePayload::handle)
             .playToClient(GridFieldPayload.TYPE, GridFieldPayload.STREAM_CODEC, GridFieldPayload::handle)
             .playToServer(

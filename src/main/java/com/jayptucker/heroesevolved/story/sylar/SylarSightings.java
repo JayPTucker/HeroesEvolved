@@ -103,6 +103,12 @@ public final class SylarSightings {
         Outcome outcome;
         Vec3 placed, start, site;
         GameProfile face;
+        /**
+         * The worn player's name as chat shows it: their display name, which carries their team's colour (a hero team
+         * is mirrored onto a coloured scoreboard team, {@code team/HeroTeams}), so an ally's name is in their team's
+         * colour here as in their own chat.
+         */
+        Component faceName;
         Creeper creeper;
         final List<Object[]> undo = new ArrayList<>();
         List<Component> whispers = List.of();
@@ -513,6 +519,7 @@ public final class SylarSightings {
         if (face == null && !others.isEmpty()) face = others.get(p.getRandom().nextInt(others.size()));
         ServerPlayer worn = face == null ? p : face;
         s.face = worn.getGameProfile();
+        s.faceName = worn.getDisplayName();
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.ANIMAL_ARMOR) continue;
             s.actor.setItemSlot(slot, worn.getItemBySlot(slot).copy());
@@ -522,9 +529,14 @@ public final class SylarSightings {
         s.actor.setCustomName(Component.literal(s.face.getName()));
     }
 
-    /** What he says as your friend, in chat under their name, and (if they agreed) in their voice. */
+    /**
+     * What he says as your friend, in chat under their name, and (if they agreed) in their voice. The name is their
+     * display name, team colour and all, exactly as a real line from them reads (the user, December 2026: an ally's
+     * name shows in its team colour, only the name).
+     */
     private static void speakAs(Sighting s, String key) {
-        s.player.sendSystemMessage(Component.translatable("chat.type.text", Component.literal(s.face.getName()), Component.translatable(key)));
+        Component name = s.faceName != null ? s.faceName : Component.literal(s.face.getName());
+        s.player.sendSystemMessage(Component.translatable("chat.type.text", name, Component.translatable(key)));
         if (!s.face.getId().equals(s.player.getUUID())) SylarMimicry.speak(s.face.getId(), s.player, s.actor.getEyePosition());
     }
 

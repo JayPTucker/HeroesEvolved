@@ -157,6 +157,14 @@ public final class SylarStalkPreview {
 
     private static void callOff(ServerPlayer p) { SylarStalk.cancel(p.getServer()); }
 
+    /** What this client sees of Mara's body: flat while she is down, on her feet once he yields. */
+    private static void flatSeen(Minecraft mc, boolean down) {
+        if (mara == null || mc.level == null) return;
+        var seen = mc.level.getEntity(mara.getId());
+        boolean flat = seen != null && seen.getPose() == net.minecraft.world.entity.Pose.SLEEPING;
+        if (flat != down) fail("Mara is seen " + (flat ? "lying down" : "standing") + " here while the server has her " + (down ? "down" : "up"));
+    }
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         if (!on()) return;
         var mc = Minecraft.getInstance();
@@ -203,6 +211,12 @@ public final class SylarStalkPreview {
                 // A few stones on the floor and a bow in hand, for the whispers and the haunting to work with.
                 p.getInventory().add(new ItemStack(Items.BOW));
                 mara = standIn(p, "Mara", HERE.add(70, 0, 0));
+                // On one team, coloured as a new hero team is: when he wears her face, her name shows in that colour.
+                var board = p.getServer().getScoreboard();
+                var party = board.getPlayerTeam("preview_party") != null ? board.getPlayerTeam("preview_party") : board.addPlayerTeam("preview_party");
+                board.addPlayerToTeam(p.getScoreboardName(), party);
+                board.addPlayerToTeam(mara.getScoreboardName(), party);
+                party.setColor(com.jayptucker.heroesevolved.team.HeroTeams.COLORS.getFirst());
             });
             return;
         }
@@ -336,8 +350,12 @@ public final class SylarStalkPreview {
                 SylarEntity him = SylarDuel.sylar();
                 if (him != null) side(mc, mara.position(), him.position(), 6, 2);
             });
+            // Mara is a stand-in with no player tick of her own: her body's pose is checked for her.
+            case 1352, 1356, 1384, 1388 -> server(mc, p -> { if (mara != null) com.jayptucker.heroesevolved.motion.LaidFlat.check(mara); });
+            case 1360 -> flatSeen(mc, true);
             case 1362 -> shot(mc, "22-knocked-down", false);
             case 1380 -> server(mc, p -> { SylarDuel.woundTo(SylarDuel.END_AT); duelSide(mc, p, 10, 2.5); });
+            case 1390 -> flatSeen(mc, false);
             case 1392 -> shot(mc, "23-yields", true);
             case 1420 -> shot(mc, "24-folding-away", false);
             case 1480 -> {
