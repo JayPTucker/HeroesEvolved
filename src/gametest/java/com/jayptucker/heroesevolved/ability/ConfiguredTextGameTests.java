@@ -41,7 +41,7 @@ public final class ConfiguredTextGameTests {
     }
 
     private static Object[] guideKeys() {
-        Object[] keys = new Object[13];
+        Object[] keys = new Object[14];
         for (int i = 0; i < keys.length; i++) keys[i] = "[key " + (i + 1) + "]";
         return keys;
     }
