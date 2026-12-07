@@ -279,7 +279,14 @@ more on its own.
 
 Sprint movement uses native synced attributes. Running builds Momentum, adding up to another 2x to the selected speed. At least 50 Momentum empowers the next direct attack, consuming the charge for up to 12 bonus damage against mobs or 4 against players. The flurry deals 60% base damage against players. Other ordinary movement modifiers still apply. Camera expansion is capped at 1.12x to avoid extreme speed-induced distortion. While Accelerate is on you step straight up a full block (or a block and a slab) without jumping, sprinting or not. Running, you go up stairs (and staircases of full blocks) at your running pace, as many steps a tick as your speed carries you (up to eight), instead of stumbling up one step a tick; a wall more than a step and a half high still stops you. Run off a ledge of up to about two and a half blocks and you drop straight onto the lower ground, keeping your run, instead of hanging in the air; deeper drops fall normally. You take **no fall damage** while Accelerate is on. If you are on fire, half a second of running flat out (0.6 blocks a tick or more) fans the flames out, with a puff of smoke; it does nothing in lava.
 
-At **level 3**, sprinting with Accelerate supports your feet on the water surface using matching client/server collision. This includes flowing water and water plants. Release sprint, crouch, or disable Accelerate to sink normally. It does not lift submerged swimmers, support lava running, or catch long falls. Movement still benefits from in-game feel testing across terrain and server latency.
+At **level 3**, sprinting with Accelerate supports your feet on the water surface using matching client/server collision. This includes flowing water and water plants.
+
+- **Dodge and steer on it.** Skid dodges (A, S or D), strafing, backing off and punching all keep you up while you
+  are still moving: the run on the water only ends when you stop with no key held, crouch, or turn Accelerate off.
+- **Climb back on from a swim.** In the water, hold Forward and Sprint and swim up (or jump): once your feet are within
+  about a block of the top, you burst out onto the surface with a splash and run on. You can't climb out under a
+  ceiling, from deep down (swim up first) or while crouching.
+- It does not support lava running or catch long falls.
 
 ### Wall running
 

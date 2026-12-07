@@ -26,6 +26,7 @@ public final class SpeedWaterFoodGameTests {
     private static class Runner extends FakePlayer {
         Runner(GameTestHelper h) { super(h.getLevel(), new GameProfile(UUID.randomUUID(), "water-food-test")); }
         void foodTick() { updateUsingItem(getUseItem()); }
+        void charge() { attackStrengthTicker = 100; }
     }
     private static Runner player(GameTestHelper h, int level) {
         var p = new Runner(h);
@@ -69,6 +70,61 @@ public final class SpeedWaterFoodGameTests {
                 p.setPos(water.getX() + .5, water.getY() + .1, water.getZ() + .5);
                 h.assertTrue(state.getCollisionShape(h.getLevel(), water, CollisionContext.of(p)).isEmpty(), "No solid water around a submerged swimmer");
             }
+            h.succeed();
+        } finally { SpeedService.forget(p); }
+    }
+    @GameTest(template="rewind_empty", batch="speed.water_dodge")
+    public static void aDodgeOrAStrafeOrABlowOnTheWaterKeepsTheRunGoing(GameTestHelper h) {
+        var p = player(h, 3); BlockPos water = p.blockPosition().below();
+        try {
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
+                h.getLevel().setBlock(water.offset(x, 0, z), Blocks.WATER.defaultBlockState(), 2);
+            p.setPos(water.getX() + .5, water.getY() + 1, water.getZ() + .5); p.fallDistance = 0;
+            p.move(MoverType.SELF, new Vec3(0, -.3, 0));
+            h.assertTrue(SpeedMovement.onWaterRun(p), "Standing on the water at a run");
+            // Vanilla drops the sprint when only A, S or D is held (a dodge, a strafe): the run on the water keeps it.
+            p.setDeltaMovement(Vec3.ZERO);
+            h.assertTrue(SpeedMovement.keepsWaterRun(p, true), "Steering on the water keeps the sprint");
+            p.setDeltaMovement(.6, 0, 0);
+            h.assertTrue(SpeedMovement.keepsWaterRun(p, false), "A dodge's slide keeps the sprint with no key held");
+            p.setDeltaMovement(.05, 0, 0);
+            h.assertTrue(!SpeedMovement.keepsWaterRun(p, false), "Stopped with no key held, the runner may sink");
+            p.setShiftKeyDown(true);
+            h.assertTrue(!SpeedMovement.keepsWaterRun(p, true), "Crouching still dives");
+            p.setShiftKeyDown(false);
+            // A sprinting blow ends the sprint on land; on the water it would drop the runner in mid-fight.
+            var dummy = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+            dummy.setPos(p.getX() + 1.2, p.getY(), p.getZ()); dummy.setNoAi(true); h.getLevel().addFreshEntity(dummy);
+            p.setSprinting(true); p.charge(); p.attack(dummy);
+            h.assertTrue(p.isSprinting(), "A punch on the water keeps the sprint");
+            dummy.discard();
+            h.succeed();
+        } finally { SpeedService.forget(p); }
+    }
+    @GameTest(template="rewind_empty", batch="speed.water_surfacing")
+    public static void aSwimmerClimbsBackOntoTheWaterOnlyFromNearTheTopUnderOpenSky(GameTestHelper h) {
+        var p = player(h, 3); BlockPos top = p.blockPosition();
+        try {
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = -1; y <= 0; y++)
+                h.getLevel().setBlock(top.offset(x, y, z), Blocks.WATER.defaultBlockState(), 2);
+            double surface = top.getY() + 8 / 9.0 + .001;
+            p.setPos(top.getX() + .5, top.getY() + .1, top.getZ() + .5); p.baseTick();
+            h.assertTrue(p.isInWater(), "The swimmer is in the water");
+            h.assertTrue(Math.abs(SpeedMovement.surfacing(p) - surface) < .0001, "From just under the top, the surface is where the feet go");
+            p.setPos(p.getX(), surface, p.getZ()); p.setDeltaMovement(0, .2, 0); p.setSprinting(true);
+            for (int i = 0; i < 8; i++) { p.setDeltaMovement(p.getDeltaMovement().x, p.getDeltaMovement().y - .08, 0); p.move(MoverType.SELF, p.getDeltaMovement()); }
+            h.assertTrue(Math.abs(p.getY() - surface) < .0001 && p.onGround(), "Once out, the bound lands back on the surface and holds");
+            p.setPos(top.getX() + .5, top.getY() - .9, top.getZ() + .5); p.baseTick();
+            h.assertTrue(Double.isNaN(SpeedMovement.surfacing(p)), "Too deep: swim up first");
+            p.setPos(top.getX() + .5, top.getY() + .1, top.getZ() + .5); p.baseTick();
+            h.getLevel().setBlock(top.above(), Blocks.STONE.defaultBlockState(), 2);
+            h.assertTrue(Double.isNaN(SpeedMovement.surfacing(p)), "No climbing out under a ceiling");
+            h.getLevel().setBlock(top.above(), Blocks.AIR.defaultBlockState(), 2);
+            p.setShiftKeyDown(true);
+            h.assertTrue(Double.isNaN(SpeedMovement.surfacing(p)), "Crouching stays under");
+            p.setShiftKeyDown(false);
+            PlayerProgressionService.setLevel(p, 2); SpeedService.tickRunner(p);
+            h.assertTrue(Double.isNaN(SpeedMovement.surfacing(p)), "Level two cannot run on water");
             h.succeed();
         } finally { SpeedService.forget(p); }
     }

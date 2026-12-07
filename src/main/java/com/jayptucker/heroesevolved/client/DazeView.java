@@ -157,7 +157,9 @@ public final class DazeView {
         if (duck >= 1) { ringing = ringing && owner != null; }
     }
 
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { clear(); lastDuck = 1; }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clear(); lastDuck = 1; held = false; heldAt = lookAt = null;
+    }
 
     /**
      * Held off the ground by the throat (the Last Day's snatch, set each tick by {@code LastDayArt}): how tight, 0 to 1,
@@ -165,6 +167,14 @@ public final class DazeView {
      */
     public static float strangled;
     public static boolean held;
+    /**
+     * While held: where the body's feet go next tick (set each tick by {@code LastDayArt} from the server's own path),
+     * reached by its own move so the camera's in-between frames stay smooth, and the head the eyes are drawn to.
+     */
+    public static net.minecraft.world.phys.Vec3 heldAt, lookAt;
+    /** How fast the eyes go back to his, per second (about 18% a tick). */
+    static final double LOOK_RATE = 4;
+    private static long lastFrame = -1;
     /** For previews photographing someone else's view of it: no blur or closing in. */
     public static boolean clearSight;
     /**
@@ -180,6 +190,29 @@ public final class DazeView {
         event.getInput().leftImpulse = 0;
         event.getInput().jumping = false;
         event.getInput().shiftKeyDown = false;
+        // Carried along the grip's path by its own move (a teleport each tick has no in-between frames). Far off (a
+        // late client), the server puts the body back instead.
+        var player = event.getEntity();
+        if (held && heldAt != null && player.position().distanceToSqr(heldAt) < 4) {
+            player.setDeltaMovement(heldAt.subtract(player.position()));
+            player.resetFallDistance();
+        }
+    }
+
+    /** The eyes drawn back to his, eased every frame: set once a tick, the turn moved in visible steps (Trello #223). */
+    @SubscribeEvent public static void turn(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        long now = System.nanoTime();
+        if (!held || lookAt == null || player == null || mc.isPaused()) { lastFrame = -1; return; }
+        double dt = lastFrame < 0 ? 0 : Math.min(.1, (now - lastFrame) / 1e9);
+        lastFrame = now;
+        float k = (float) (1 - Math.exp(-LOOK_RATE * dt));
+        var look = lookAt.subtract(player.getEyePosition(event.getPartialTick().getGameTimeDeltaPartialTick(true)));
+        float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+        player.setYRot(player.getYRot() + Mth.wrapDegrees(yaw - player.getYRot()) * k);
+        player.setXRot(Mth.clamp(player.getXRot() + (pitch - player.getXRot()) * k, -90, 90));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

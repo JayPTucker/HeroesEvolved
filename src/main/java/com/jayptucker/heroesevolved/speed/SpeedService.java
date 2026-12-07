@@ -371,8 +371,9 @@ public final class SpeedService {
             r.trailPrevious = p.position();
         } else if (!running || distance >= 25) r.trailPrevious = p.position();
         // Zero-value attribute markers synchronize eligibility without changing movement values.
-        // Surface collision runs on both sides instead of repeatedly pushing the client upward.
-        syncMarker(p, WATER_RUN, running && level >= 3);
+        // Surface collision runs on both sides instead of repeatedly pushing the client upward. The marker says only who
+        // may run on water (the surface itself still needs the sprint), so a swimmer has it before their sprint arrives.
+        syncMarker(p, WATER_RUN, level >= 3);
         if (running && distance > .01) r.runMomentum = r.momentum;
         skidDust(p, r);
         stopping(p, r, distance);

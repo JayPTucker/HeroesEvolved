@@ -140,6 +140,8 @@ public final class LastDayArt {
         if (!live()) {
             com.jayptucker.heroesevolved.client.DazeView.strangled = 0;
             com.jayptucker.heroesevolved.client.DazeView.held = false;
+            com.jayptucker.heroesevolved.client.DazeView.heldAt = null;
+            com.jayptucker.heroesevolved.client.DazeView.lookAt = null;
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -340,6 +342,9 @@ public final class LastDayArt {
         boolean mine = sn.on() && mc.player != null && mc.player.getId() == sn.victim();
         com.jayptucker.heroesevolved.client.DazeView.strangled = mine ? sn.choke(t) * 0.9F : 0;
         com.jayptucker.heroesevolved.client.DazeView.held = mine && sn.gripping(t);
+        // Where their own client carries them next tick, along the server's path: moved, not teleported, so it is smooth.
+        com.jayptucker.heroesevolved.client.DazeView.heldAt = mine && sn.gripping(t + 1) ? sn.held(t + 1, f) : null;
+        com.jayptucker.heroesevolved.client.DazeView.lookAt = null;
         if (!sn.on()) return;
         if (snatchFor != sn.start()) { snatchFor = sn.start(); snatchPlayed = 0; }
         float u = t - sn.start();
@@ -377,15 +382,8 @@ public final class LastDayArt {
             heartbeat = Math.max(9, 18 - (int) (u / 20));
             mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.WARDEN_HEARTBEAT, 0.85F, 0.9F));
         }
-        // Held facing him: the eyes keep going back to his.
-        if (s != null && mc.player != null) {
-            Vec3 look = s.add(0, 1.6, 0).subtract(mc.player.getEyePosition());
-            float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
-            float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
-            float k = 0.18F;
-            mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(yaw - mc.player.getYRot()) * k);
-            mc.player.setXRot(mc.player.getXRot() + (pitch - mc.player.getXRot()) * k);
-        }
+        // Held facing him: the eyes keep going back to his, eased every frame (DazeView.turn), not stepped each tick.
+        if (s != null) com.jayptucker.heroesevolved.client.DazeView.lookAt = s.add(0, 1.6, 0);
     }
 
     // ------------------------------------------------------------------
