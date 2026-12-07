@@ -511,10 +511,13 @@ Villages chatting on 101.10 between calls (`radio/BandChatter`) and the bunker's
   owner, or players within 8 blocks of a radio block), the same as distress subtitles. Chatter goes to chat (one line
   per beat), not the action bar. `beat(level, listeners)` takes the list, so tests pass their own player.
 - **Background talk is rare and soft.** Chatter beat every 1 to 2 minutes with a murmur louder than a distress call
-  (RMS about 6,600 against the SOS's 4,600), and a tester heard the band as never stopping. Now
-  `BandChatter.beatTicks` waits `villages.radioChatterMinutes` (8; 0 is off) from three quarters to a quarter more, and
-  `Voice.LEVEL` (3,600) keeps the murmur under half the call's loudness (`LivingRadioGameTests` measures both). A sound
-  that only sets a scene must sit under the sounds that ask the player to act.
+  (RMS about 6,600 against the SOS's 4,600), and a tester heard the band as never stopping. Then every 8 minutes at a
+  `Voice.LEVEL` of 3,600 was still too busy and loud, and the SOS itself too loud (December 2026). Now
+  `BandChatter.beatTicks` waits `villages.radioChatterEveryMinutes` (15; 0 is off; renamed so old configs take the new
+  default) from three quarters to a quarter more, the SOS sits at an RMS of about 2,300 (`EmergencyBand.STATIC`,
+  `TONE`, beeps ramped over `EDGE` so they don't click), and `Voice.LEVEL` (1,400) keeps the murmur under half the
+  call's loudness (`LivingRadioGameTests` measures all three). A sound that only sets a scene must sit under the sounds
+  that ask the player to act, and none of them should be loud: radios are heard over everything else.
 - **A voice without words.** `BandChatter.Voice` synthesizes a radio murmur: a buzz at a speaking pitch through two
   vowel resonators, cut into syllables, band-limited to 300 Hz to 3 kHz, over static, with squelch clicks, softly
   limited (`tanh`) so it never clips (it did at first: a test checks the peak). Pushed through a transmitter opened at the

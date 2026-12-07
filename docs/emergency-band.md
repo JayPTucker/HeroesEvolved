@@ -53,7 +53,7 @@ Players who ride into range, or pick up a radio, after a call started are told t
 **A radio tuned to 101.10 FM.** Tune any Simple Radio radio or transceiver to **101.10 FM** and keep it on you or nearby. You
 hear every call in the same world, however far:
 
-- **On the radio:** static that drifts in and out, with an SOS tone keyed through it.
+- **On the radio:** soft static that drifts in and out, with a quiet SOS tone keyed through it.
 - **As a subtitle** above the hotbar every three seconds: what the village is saying, plus which way it is and how far,
   for example `101.10 FM  Mayday! … 3:42  (north-east, 212 blocks)`.
 

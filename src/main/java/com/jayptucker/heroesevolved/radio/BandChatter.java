@@ -49,12 +49,13 @@ import java.util.UUID;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class BandChatter {
     /**
-     * Ticks between one beat of chatter and the next: {@code villages.radioChatterMinutes} (eight by default), from three
-     * quarters of it to a quarter more, or -1 when the villages keep quiet. It was a minute or two, and a tester found the
-     * band never stopped talking; small talk is background, so it comes seldom and softly ({@link Voice#LEVEL}).
+     * Ticks between one beat of chatter and the next: {@code villages.radioChatterEveryMinutes} (fifteen by default),
+     * from three quarters of it to a quarter more, or -1 when the villages keep quiet. It was a minute or two, then eight,
+     * and testers still found the band too busy; small talk is background, so it comes seldom and softly
+     * ({@link Voice#LEVEL}).
      */
     public static int beatTicks(RandomSource random) {
-        int minutes = HeroesEvolvedConfig.COMMON.radioChatterMinutes.get();
+        int minutes = HeroesEvolvedConfig.COMMON.radioChatterEveryMinutes.get();
         if (minutes <= 0) return -1;
         int mean = minutes * 1200;
         return mean * 3 / 4 + random.nextInt(mean / 2 + 1);
@@ -101,7 +102,7 @@ public final class BandChatter {
         for (Voice v : List.copyOf(VOICES)) if (!v.tick()) VOICES.remove(v);
         if (now % 20 != 0) return;
         NEWS.removeIf(n -> now > n.until);
-        if (HeroesEvolvedConfig.COMMON.radioChatterMinutes.get() <= 0) { nextBeat = -1; return; }
+        if (HeroesEvolvedConfig.COMMON.radioChatterEveryMinutes.get() <= 0) { nextBeat = -1; return; }
         if (nextBeat < 0) nextBeat = now + beatTicks(level.random);
         if (now < nextBeat) return;
         nextBeat = now + beatTicks(level.random);
@@ -378,9 +379,10 @@ public final class BandChatter {
         private static final int RATE = EmergencyBand.SAMPLE_RATE, PER_TICK = EmergencyBand.SAMPLES_PER_TICK;
         /**
          * How loud the murmur is at most, in 16-bit samples. It was 14,000, louder than a distress call's SOS (an RMS of
-         * about 6,600 against the call's 4,600), so idle talk drowned out what matters. Now about a third of the call's.
+         * about 6,600 against the call's 4,600), so idle talk drowned out what matters; then 3,600, still found too loud.
+         * Now about a quarter of the (quieter) call's loudness.
          */
-        static final int LEVEL = 3_600;
+        static final int LEVEL = 1_400;
         private static final double[][] VOWELS = {{730, 1090}, {530, 1840}, {270, 2290}, {570, 840}, {440, 1020}, {300, 870}, {660, 1720}};
         final UUID id;
         final Object transmitter;

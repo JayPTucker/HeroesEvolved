@@ -197,7 +197,9 @@ public final class EmergencyBand {
 
     /**
      * The sound of a call: radio static (noise, softened), a slow wash in and out, and an SOS tone at 820 Hz keyed in it
-     * (three short, three long, three short, then a pause).
+     * (three short, three long, three short, then a pause). A tester found it too loud at an RMS of about 4,600; it is
+     * now about half that ({@link #STATIC}, {@link #TONE}), and each beep fades in and out over {@link #EDGE} seconds
+     * instead of clicking on and off.
      */
     static short[] audio(Call c, int count) {
         short[] out = new short[count];
@@ -207,22 +209,40 @@ public final class EmergencyBand {
             float white = (float) (c.noise.nextDouble() * 2 - 1);
             c.low += (white - c.low) * 0.35F;
             double drift = 0.55 + 0.45 * Math.sin(t * 0.7) * Math.sin(t * 1.9 + 1);
-            double sample = c.low * 0.22 * drift;
+            double sample = c.low * STATIC * drift;
             // SOS: a dot is 0.12 s; dashes are three dots; gaps of a dot between, three between letters, seven after.
-            if (keyed(t)) sample += Math.sin(t * Math.PI * 2 * 820) * 0.28;
+            sample += Math.sin(t * Math.PI * 2 * 820) * TONE * key(t);
             out[i] = (short) Mth.clamp((int) (sample * 32767), Short.MIN_VALUE, Short.MAX_VALUE);
         }
         return out;
     }
 
+    /** How loud the static and the tone are, as a share of full scale. */
+    static final double STATIC = 0.11, TONE = 0.14;
+    /** How long each beep takes to fade in and out, in seconds. */
+    static final double EDGE = 0.006;
     private static final double DOT = 0.12;
     /** The SOS pattern in dots: on/off runs. */
     private static final int[] SOS = {1, 1, 1, 1, 1, 3, 3, 1, 3, 1, 3, 3, 1, 1, 1, 1, 1, 7};
 
+    /** How far the key is down at {@code t}: 1 inside a beep, 0 between, ramped over {@link #EDGE} at each end. */
+    static double key(double t) {
+        int total = 0;
+        for (int d : SOS) total += d;
+        double unit = ((t / DOT) % total + total) % total;
+        boolean on = true;
+        for (int d : SOS) {
+            if (unit < d) return on ? Math.min(1, Math.min(unit, d - unit) * DOT / EDGE) : 0;
+            unit -= d;
+            on = !on;
+        }
+        return 0;
+    }
+
     static boolean keyed(double t) {
         int total = 0;
         for (int d : SOS) total += d;
-        double unit = (t / DOT) % total;
+        double unit = ((t / DOT) % total + total) % total;
         boolean on = true;
         for (int d : SOS) {
             if (unit < d) return on;

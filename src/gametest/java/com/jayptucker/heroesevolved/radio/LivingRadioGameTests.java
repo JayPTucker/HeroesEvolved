@@ -230,14 +230,20 @@ public final class LivingRadioGameTests {
         for (short s : sos) help += s * (double) s;
         help = Math.sqrt(help / sos.length);
         h.assertTrue(loud < help * 0.5, "Small talk is under half a distress call's loudness: rms " + loud + " against " + help);
+        // Testers found the SOS itself too loud at an RMS of about 4,600.
+        h.assertTrue(help < 2_800, "The SOS sits at about half its old loudness: rms " + help);
+        // Each beep fades in rather than clicking on: the first samples of a beep are quiet.
+        h.assertTrue(EmergencyBand.key(0) < 0.01 && EmergencyBand.key(0.06) == 1 && EmergencyBand.key(0.18) == 0,
+                "The key ramps in, holds, and is up between beeps");
         h.succeed();
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.pace")
     public static void theVillagesTalkEveryFewMinutesAndCanBeQuietened(GameTestHelper h) {
-        var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.radioChatterMinutes;
+        var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.radioChatterEveryMinutes;
         int was = config.get();
         try {
+            h.assertTrue(config.getDefault() >= 15, "Testers found every eight minutes too busy: the default is " + config.getDefault());
             config.set(8);
             var random = net.minecraft.util.RandomSource.create(11);
             int least = Integer.MAX_VALUE, most = 0;
