@@ -44,6 +44,10 @@ public final class ModDataAttachments {
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.mimicry.MimicryService.Memory>> MIMIC_MEMORY =
             ATTACHMENTS.register("mimic_memory", () -> AttachmentType.builder(com.jayptucker.heroesevolved.mimicry.MimicryService.Memory::empty)
                     .serialize(com.jayptucker.heroesevolved.mimicry.MimicryService.Memory.CODEC).copyOnDeath().build());
+    /** Empathic Mimicry: each copied power's own Set Level, Mastery and tree (mimicry/MimicSets), kept for good. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.mimicry.MimicSets.Data>> MIMIC_SETS =
+            ATTACHMENTS.register("mimic_sets", () -> AttachmentType.builder(com.jayptucker.heroesevolved.mimicry.MimicSets.Data::empty)
+                    .serialize(com.jayptucker.heroesevolved.mimicry.MimicSets.Data.CODEC).copyOnDeath().build());
     /** Set once a player has woken from (or been told about) the stasis bunker. */
     public static final Supplier<AttachmentType<Boolean>> BUNKER_AWOKEN =
             ATTACHMENTS.register("bunker_awoken", () -> AttachmentType.<Boolean>builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());

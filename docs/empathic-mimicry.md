@@ -29,17 +29,18 @@ anyone, never claims a player's power, and a mimic can't copy Mimicry itself.
 ## Echoes: your five keys
 
 Your five ability keys are **Echo I to V**: the channeled set's five abilities, on the same keys its owner uses.
-They open at your own Power Levels **1, 3, 6, 10 and 15**, so a low-level mimic has two of a copied kit and a
-Level 15 mimic has all of it.
+Each opens at your own Power Levels **1, 3, 6, 10 and 15** and, since December 2026, when the **set's own Set Level**
+(below) reaches the Level its owner learns that move at. A power you have just copied gives you only its first move;
+a set you have channeled for a long time gives you all of it. A locked Echo shows a padlock and the Set Level that
+opens it, and pressing it says so.
 
-- Echoes run one level below yours (the Overcharge skill makes the next one full strength).
+- Echoes run one tier below the set's own (the Overcharge skill makes the next one full strength).
 - **The copy tax.** An Echo costs the copied ability's stamina plus **a fifth** (×1.2), and waits **1.5×** its
   cooldown. Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
   set from; an Echo you overcharge with Twin Echo waits only as long as its owner's move. So an Echo never costs less
   than its owner pays, or comes back sooner.
-- **Only the five keys come with a copy.** An Echo is the copied power's key as someone with no skill points has it:
-  none of its owner's skill tree, techniques, Signature or class Super comes with it. Your skill points go into your
-  own tree.
+- **A copy comes with its five keys; the rest you earn.** Its owner's skill tree, class and Super are not copied:
+  each set grows its own (Set Levels, below).
 - The key list and the HUD show the copied abilities' real names and icons.
 - **Borrowed moves last as their owner's do.** A borrowed run keeps running, Still World and Between Seconds hold
   until you press the key again, a borrowed Note hums and a Wall of sound stands, Backdraft's jets fly and land on a
@@ -47,6 +48,48 @@ Level 15 mimic has all of it.
   seconds are remembered, so a borrowed Rewind has something to fold back.
 - A held or sustained copy (a borrowed flight, a Fade, a fire channel) ends cleanly when you switch sets, change
   dimension, log out or lose the power.
+
+## Set Levels: every copy grows on its own
+
+Every power you copy has its own **Set Level**, kept for good: let a set go and copy it again and it is where you
+left it.
+
+- **It earns while you channel it.** Whatever Mastery you earn, the set you are channeling earns the same (it is
+  not split), on a road **half as long** as its owner's. It **never passes your own Power Level**: held there, its bar
+  fills to just short of the next and waits for you.
+- **A new copy starts at Set Level 1.** Sets you carried before December 2026 start at your own Power Level, with no
+  points spent and no class.
+
+| Set Level | Mastery (default curve) | Skill points | What opens |
+| --- | --- | --- | --- |
+| 1 | 0 | 1 | Echo I; choose the set's class |
+| 3 | 1,000 | 2 | Echo II |
+| 6 | 3,000 | 3 | Echo III; can be recalled at Level 15 |
+| 10 | 6,000 | 4 | Echo IV |
+| 15 | 10,000 | 6 | Echo V; the set's Super |
+| 18 | 13,600 | 7 (the most) | |
+
+**Its own tree.** In **Build**, arrows at the top step from your own tree through each set you carry. A set's page
+shows its Set Level and a bar of its Mastery, and its tree is that power's own: its own **class** (free; switch only
+after ten seconds out of combat), and skills bought with its own points, **half its owner's** and never more than
+**7** (no training or story points), so a set never takes a capstone. Respec on a set's page refunds that set only.
+
+- **A set's class perk** (Offense hits harder, Defense takes less, Support's regeneration) works while you channel
+  it, beside your own class's. Two of the same role don't stack.
+- **A set's skills** go on your first empty ability key and answer while that set is channeled (pay the copy tax and
+  run one tier below the set, as Echoes do). Copied passives that only ask whether you have the skill work while it is
+  channeled.
+- **A set's Super:** from Set Level 15, with a class chosen, the Super key casts that set's Super while you channel it
+  (one meter, filled by that class's role). Otherwise it casts your own.
+
+**Choosing whom to copy.**
+
+| Your Power Level | How you take a set |
+| --- | --- |
+| 1 to 5 | The closest person with a power within 10 blocks, in sight, after 2 seconds (1 with Open Mind), or a touch |
+| 6 to 9 | As above, and a touch keeps their set |
+| 10 to 14 | The memory wheel also lists **everyone with a power within 20 blocks**: let go on one to keep theirs by choice |
+| 15 to 20 | The wheel also lists every set you have raised to **Set Level 6** or more that you no longer carry: let go on one to **recall** it without its owner, **once per in-game day** |
 
 ## Fighting styles
 
@@ -65,6 +108,8 @@ your kept sets follow, then the empty places still to fill, then the Level that 
   or the one it replaced).
 - **Shift + right-click** a kept set to let it go (plain right-click when you are near no one new).
 - **Tap B** to step to the next set without opening the wheel.
+- Each set's hover shows its **Set Level**. From Level 10, people near you with a power sit on the wheel as
+  **Pick**; from Level 15, levelled sets you no longer carry sit there as **Recall** (once a day).
 - **Switching costs 5 stamina** (2.5 with Light Heart). It never pauses your recovery; with less than that, the
   switch is refused and you keep the set you have. Keeping or letting a set go is free.
 - **On the HUD**, a small tile after your ability keys shows the memory wheel's key, the emblem of the power you are

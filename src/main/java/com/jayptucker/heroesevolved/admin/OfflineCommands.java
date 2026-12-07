@@ -156,6 +156,15 @@ public final class OfflineCommands {
                     return 0;
                 }
             }
+            // mimic_set_level <power> <level>, mimic_set_reset <power>, mimic_set_reset_tree <power>: an empath's copied set.
+            case MIMIC_SET_LEVEL, MIMIC_SET_RESET, MIMIC_SET_RESET_TREE -> {
+                String[] words = text.split(" +");
+                argument = words[0].contains(":") ? words[0] : HeroesEvolved.MOD_ID + ":" + words[0];
+                if (action == AdminActionPayload.Action.MIMIC_SET_LEVEL) {
+                    try { value = Integer.parseInt(words.length > 1 ? words[1] : ""); }
+                    catch (NumberFormatException e) { source.sendFailure(Component.literal("Give a power and a Set Level, such as superspeed 6.")); return 0; }
+                } else value = 1;
+            }
             case SET_LEVEL, ADD_MASTERY, SET_ATTENTION, MELTDOWN_START, TAKE_SKILL_POINTS -> {
                 try { value = Integer.parseInt(text); }
                 catch (NumberFormatException e) { source.sendFailure(Component.literal(chatName(action) + " needs a number.")); return 0; }

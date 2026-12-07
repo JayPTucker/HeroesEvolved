@@ -105,8 +105,8 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   second), Long Thread (Borrowed Strike is a touch), Light Heart (half-price switch), Kindred Echo, Steady Heart (Calm
   reaches 9) and Shared Breath (friends Calm reaches regain 6). `SkillTreeGameTests` no longer uses Mimicry for the
   stat nodes; only Superspeed keeps them.
-- **Copies carry no skill tree.** `SkillTreeService.has` asks the player's own assigned power, so an Echo runs the
-  copied key with none of its owner's nodes. Keep it so: a one-branch-per-copied-tree rule was raised and isn't needed.
+- **Copies carry none of their owner's tree; each set grows its own** (Set Levels, below). `SkillTreeService.has`
+  asks the player's own power, then the channeled set's own tree (`MimicSets.has`).
 - **A small cost that is not a move: `PlayerEnergyService.spend`.** Switching sets (`MimicryService.choose`, the wheel
   and a tap of B) costs the table's `mimicry_switch` (5, a row with role `switch` that `PowerBalanceGameTests` lets
   through), half with Light Heart. `spend` takes it without the recovery pause (`tryConsume`) or a held-drain rate on
@@ -161,8 +161,56 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   Echo and then the power's real tick. Known and left for the per-set levels: services that read
   `PlayerProgressionService.getLevel` instead of the context's level (Superspeed's top speed and water run, Flame
   Flight's jets) give an Echo the empath's own tier, not one below.
-- Tests: `mimicry/BorrowedMoveGameTests` (each move above, run through the Echo and the power's own tick),
+- **Set Levels: each copied power levels on its own (December 2026, 1.2, approved by the user).** The report: copies
+  gave every move at once, with no class, and the Build page had nothing for them. `mimicry/MimicSets` holds it all,
+  saved in the `MIMIC_SETS` attachment (`Data(sets by power id, recalled day, version)`, each `Entry(mastery, build)`):
+  - **Earning is a mirror, not a split.** `PlayerProgressionService.awardMastery` is the one Mastery funnel, so it calls
+    `MimicSets.mirror`: the channeled set gains the same amount, on `SHARE` (0.5) of the owner's curve
+    (`threshold(level)`), capped at the empath's own Power Level (`levelFor(mastery, cap)`; held sets fill to just short
+    of the next). A level-up says so in chat; smaller changes ask `MimicryService.syncSoon` (one sync a second).
+  - **Gates read the set, not the empath.** `MimicryService.echoLock(player, power, copied)` compares the copied
+    action's own `unlockLevel()` with the set's tier (plus an amplifier's Breakthrough); the Echo's own table unlock
+    (1 to 5 against the empath's tier) is unchanged, so no balance row moved. A locked Echo refuses with its Set Level
+    (`mimicry.heroesevolved.echo_locked`) and shows locked in menus (`PlayerPowerSyncService.entry`/`toSnapshots`). The
+    `EchoCast` context runs at the set's tier less one (`MimicryService.cast`), not the empath's.
+  - **One borrowed wrapper.** `MimicryService.borrowed(definition, select, echo, refusal)` is the Echo's old anonymous
+    class: Echoes, a set's learned skills (`setAction(node)`, cached per node) and a set's Super all go through it, so
+    they share `INVOKING`/`BORROWING` and every ownership gate's `isBorrowing` answer. A set skill keeps its node's
+    definition (the table scales it as its owner's) and pays the Echo rows' copy tax and cooldown (`ECHO_TAX`).
+  - **Keys and Loadout.** `Loadout.resolve(player, MIMICRY, id)` falls back to `MimicryService.setSkill` (the channeled
+    set's learned active), `Loadout.available` lists the channeled set's skills, `Loadout.superAction` returns
+    `MimicryService.setSuper` when `MimicSets.superHolder` (channeled, a class, Set Level 15). A set's new active skill
+    is placed on Mimicry's first empty key (`SkillTreeService.placeOnFreeKey`), and a set respec takes its skills off
+    (`unplace`).
+  - **Class and Super.** `StyleRuntime.hasClass(player, role)` answers own class or channeled set's class for the perks.
+    `SuperMeter.chosen/role/level/rank` follow the holder; casts still count under Mimicry's id (what
+    `AbilityRanks.used` records for anything cast from an empath's keys).
+  - **Points.** `MimicSets.points(level)` = half of `PowerLevels.points`, capped at `MOST_POINTS` (7); no training or
+    story points; `purchase` refuses capstones. Its build is stored with `highestLevel` rewritten to the Set Level.
+  - **Saves.** `version` 0 means sets predate this: `migrate` (login, before `fit`) raises every carried set to the
+    empath's own Power Level, no points spent, no class. `ensure` (every `store`) gives a new copy Set Level 1;
+    `remember(player, power, tier)` raises the set to that tier's Level, so tests and commands that keep sets "as if at a
+    tier" still get the moves.
+  - **Client.** `MimicMemoryPayload.Slot` carries each set's Set Level, Mastery into/needed, held flag, points and learned
+    nodes; `Other` rows are the wheel's Level 10 picks (people within `PICK_RANGE`, by entity id) and Level 15 recalls
+    (`MimicSets.recallable`, once a day). `MimicChoicePayload` gained `PICK`, `RECALL` and a `target` string;
+    `SkillTreeActionPayload` gained `power` (a set's path) for BUY and RESPEC. `PowersScreen.renderSetStrip` draws the
+    arrows; the tree page reads a static `shownSet` while it draws, so `learned()`, `superOpen()` and `unlocksAt` answer
+    for the set, and the header's points chip asks `headerPoints()` (a `HeroScreen` hook) so it shows the set's points.
+    Every "Power Level" a set's page prints says "Set Level" instead (the first photographs still said Power Level on
+    the chip, the class card and the locked Echoes). On the Loadout page a locked Echo whose Level the empath has passed
+    is waiting for the set, so `levelWord(Ability)` says "Set Level" there.
+  - **Admin.** `MIMIC_SET_LEVEL`, `MIMIC_SET_RESET`, `MIMIC_SET_RESET_TREE` (appended to `AdminActionPayload.Action`,
+    all in `AdminService.WAITS`, so offline players get them at login), the "MIMICRY SETS / LIVE" panel on the Players
+    page (`AdminScreen.mimicSets`), and chat: `/heroesevolved player <name> mimic_set_level <power> <level>`,
+    `mimic_set_reset <power>`, `mimic_set_reset_tree <power>`.
+  - **Known limit.** A copied passive whose event handler first asks "is this the owner?" stays off even when the set
+    learned it; give it the owner-or-borrowing gate (as above) when one is wanted. Superspeed's top speed and water run
+    and Flame Flight's jets still read the empath's own tier.
+- Tests: `mimicry/MimicSetGameTests` (Set Level curve and cap, mirror, Echo lock, set purchase, class perk, Super
+  holder, pick, recall, migration, admin), `mimicry/BorrowedMoveGameTests` (each move above, run through the Echo and the power's own tick),
   `mimicry/MimicBalanceGameTests` (copy tax and Kindred Echo, switch cost, the passive's pause, the six nodes,
   Long Thread and Shared Breath, an older memory fitting), `MimicryGameTests` (the counts, a full memory waiting for the
   empath's choice, keeping into an empty place), `PowerCompatibilityGameTests` (Peter's Burden and Twin Echo against
-  the owner's numbers), `AmplificationGameTests` (full strength).
+  the owner's numbers), `AmplificationGameTests` (full strength). Photographs of the sets: `uitest/MimicSetPreview`
+  (`tools/mimicry-sets-preview.init.gradle`; the Build page arrows, Set Level 1 and 15, the wheel's pick and recall).

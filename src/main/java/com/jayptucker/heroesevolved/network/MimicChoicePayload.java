@@ -12,13 +12,16 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * From the memory wheel: channel the set in {@code slot}, let it go, or keep the set the empath is near there (in place
- * of a kept set, or in an empty place past them).
+ * of a kept set, or in an empty place past them); or, by {@code target}, keep someone near by choice (Level 10: their
+ * entity id) or recall a levelled set without its owner (Level 15: the power's path).
  */
-public record MimicChoicePayload(int slot, int action) implements CustomPacketPayload {
-    public static final int CHANNEL = 0, FORGET = 1, KEEP_NEAR = 2;
+public record MimicChoicePayload(int slot, int action, String target) implements CustomPacketPayload {
+    public static final int CHANNEL = 0, FORGET = 1, KEEP_NEAR = 2, PICK = 3, RECALL = 4;
+    public MimicChoicePayload(int slot, int action) { this(slot, action, ""); }
     public static final Type<MimicChoicePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "mimic_choice"));
     public static final StreamCodec<RegistryFriendlyByteBuf, MimicChoicePayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, MimicChoicePayload::slot, ByteBufCodecs.VAR_INT, MimicChoicePayload::action, MimicChoicePayload::new);
+            ByteBufCodecs.VAR_INT, MimicChoicePayload::slot, ByteBufCodecs.VAR_INT, MimicChoicePayload::action,
+            ByteBufCodecs.stringUtf8(64), MimicChoicePayload::target, MimicChoicePayload::new);
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
@@ -28,6 +31,14 @@ public record MimicChoicePayload(int slot, int action) implements CustomPacketPa
             switch (payload.action) {
                 case FORGET -> MimicryService.forgetSlot(player, payload.slot);
                 case KEEP_NEAR -> MimicryService.save(player, payload.slot);
+                case PICK -> {
+                    try { MimicryService.pick(player, java.util.UUID.fromString(payload.target)); }
+                    catch (IllegalArgumentException ignored) { }
+                }
+                case RECALL -> {
+                    ResourceLocation power = ResourceLocation.tryBuild(HeroesEvolved.MOD_ID, payload.target);
+                    if (power != null) MimicryService.recallSet(player, power);
+                }
                 default -> MimicryService.choose(player, payload.slot);
             }
         });

@@ -72,6 +72,10 @@ public final class Loadout {
         // Gifts every holder has without learning them: an elemental coat for a tool, conjured armour (conjure/).
         for (AbilityAction gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(power))
             entries.add(new Entry(gift.definition().id().getPath(), gift, null, null));
+        // An empath's channeled set: the active skills its own tree has learned, cast as Mimicry's while it is channeled.
+        if (power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID))
+            for (SkillCatalog.Node node : com.jayptucker.heroesevolved.mimicry.MimicryService.setSkills(player))
+                entries.add(new Entry(node.id(), com.jayptucker.heroesevolved.mimicry.MimicryService.setAction(node), null, node));
         return entries;
     }
 
@@ -98,13 +102,22 @@ public final class Loadout {
         AbilityAction gift = com.jayptucker.heroesevolved.conjure.ConjureActions.find(power, actionKey);
         if (gift != null) return gift;
         var build = SkillTreeService.build(player, power);
-        return SkillCatalog.find(power.getPath(), actionKey)
+        AbilityAction own = SkillCatalog.find(power.getPath(), actionKey)
                 .filter(node -> node.active() && !node.innate() && !node.style() && build.learned().contains(node.id()))
                 .map(SkillCatalog.Node::action).orElse(null);
+        // An empath's key can hold a skill of a set's own tree: it answers while that set is channeled.
+        if (own == null && power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID))
+            return com.jayptucker.heroesevolved.mimicry.MimicryService.setSkill(player, actionKey);
+        return own;
     }
 
     /** The chosen class's Super (its Ultimate), cast only by the Super key; null with no class. */
     public static AbilityAction superAction(ServerPlayer player, ResourceLocation power) {
+        // An empath's channeled set casts its own class's Super once it reaches Set Level 15 (MimicSets.superHolder).
+        if (power.equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.MIMICRY_ID)) {
+            AbilityAction set = com.jayptucker.heroesevolved.mimicry.MimicryService.setSuper(player);
+            if (set != null) return set;
+        }
         return SkillCatalog.chosenStyle(power.getPath(), SkillTreeService.build(player, power)).map(SkillCatalog.Node::action).orElse(null);
     }
 

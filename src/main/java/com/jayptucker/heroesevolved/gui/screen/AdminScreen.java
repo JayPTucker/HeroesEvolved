@@ -35,6 +35,8 @@ public final class AdminScreen extends Screen {
     private static int resetIndex;
     private static boolean resetClass, confirmingReset;
     private static UUID resetFor;
+    /** The empath's copied set the Mimicry sets controls act on (an index into the player's sets). */
+    private static int setIndex;
     private final int[] scroll = new int[Tab.values().length];
     private String commandFilter = "";
     /** The player search, sent with every refresh: the server lists offline players matching it. */
@@ -187,6 +189,7 @@ public final class AdminScreen extends Screen {
                 spec("Take 5", Action.TAKE_SKILL_POINTS, "", 5, true, "Take five skill points away." + keep));
         at += 32;
         at = reset(p, at);
+        at = mimicSets(p, at);
         heading(at, "RECOVERY & TRAVEL"); at += 16;
         row(at, spec("Refill stamina", Action.REFILL_ENERGY, true, "Fill stamina."), spec("Full heal", Action.FULL_HEAL, true, "Restore health and food; clear effects and fire.")); at += 25;
         boolean other = minecraft != null && minecraft.player != null && !minecraft.player.getUUID().equals(p.id());
@@ -205,6 +208,35 @@ public final class AdminScreen extends Screen {
             at = wrap(x(), at, w(), t.learned().isEmpty() ? "Nothing learned." : "Learned (" + t.learned().size() + "): " + String.join(", ", t.learned()), MUTED) + 5;
         }
         return at + 5;
+    }
+
+    /**
+     * An empath's copied sets, live, and the controls for one: each set's Set Level (capped at their own Power Level),
+     * Mastery, points and class; then pick a set and set its Level, or reset its tree, or the whole set.
+     */
+    private int mimicSets(PlayerEntry p, int at) {
+        if (p.sets().isEmpty()) return at;
+        heading(at, "MIMICRY SETS / LIVE"); at += 16;
+        for (var s : p.sets())
+            at = wrap(x(), at, w(), powerName(s.power()) + (s.carried() ? "" : " (not carried)") + "  |  Set Level " + s.setLevel()
+                    + "  |  Mastery " + s.mastery() + (s.next() > 0 ? " / " + s.next() : "") + "  |  points " + s.spent() + " of " + s.points()
+                    + (s.role().isEmpty() ? "" : "  |  " + s.role()), s.carried() ? TEXT : MUTED) + 2;
+        at += 4;
+        setIndex = Math.floorMod(setIndex, p.sets().size());
+        var set = p.sets().get(setIndex);
+        int each = (w() - 16) / 5;
+        body(powerName(set.power()) + " ›", x(), at, each, () -> { setIndex++; rebuildWidgets(); }, p.sets().size() > 1,
+                "Which copied set the buttons act on. Click to cycle.");
+        body("Set Lv -1", x() + each + 4, at, each, () -> { send(Action.MIMIC_SET_LEVEL, set.power(), set.setLevel() - 1); rebuildWidgets(); },
+                waits(Action.MIMIC_SET_LEVEL) && set.setLevel() > 1, "Put this set one Set Level lower.");
+        body("Set Lv +1", x() + 2 * (each + 4), at, each, () -> { send(Action.MIMIC_SET_LEVEL, set.power(), set.setLevel() + 1); rebuildWidgets(); },
+                waits(Action.MIMIC_SET_LEVEL) && set.setLevel() < p.level(), "Put this set one Set Level higher (never past their own Power Level).");
+        body("Reset tree", x() + 3 * (each + 4), at, each, () -> { send(Action.MIMIC_SET_RESET_TREE, set.power(), 1); rebuildWidgets(); },
+                waits(Action.MIMIC_SET_RESET_TREE) && (set.spent() > 0 || !set.role().isEmpty()), "Refund this set's skills and class; its Set Level stays.");
+        body("Reset set", x() + 4 * (each + 4), at, each, () -> { send(Action.MIMIC_SET_RESET, set.power(), 1); rebuildWidgets(); },
+                waits(Action.MIMIC_SET_RESET), "This set back to Set Level 1, with an empty tree and no class.");
+        at += 25;
+        return wrap(x(), at, w(), "A copied set earns the Mastery its empath earns while channeled, on a curve half as long, and never passes their own Level.", MUTED) + 8;
     }
 
     /** What the reset can act on: each tree they have, then all of them. An empty id is the power they hold. */

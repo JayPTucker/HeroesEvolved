@@ -129,12 +129,15 @@ public final class PlayerPowerSyncService {
         var recovery = action.recovery(preview, cooldown);
         // An Echo shows the copied ability it would perform (its name and its icon).
         var shown = com.jayptucker.heroesevolved.mimicry.MimicryService.shown(player, action);
+        // An Echo whose copied move the channeled set hasn't reached: locked, at the Set Level it opens at.
+        int setLock = com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action);
         int alternateCooldown = 0;
         long alternateCooldownEnd = 0;
         return new LoadoutPayload.Entry(entry.key(), shown == null ? id.getPath() : shown.id().getPath(),
-                shown == null ? action.definition().displayNameKey() : shown.displayNameKey(), tier >= unlockTier,
+                shown == null ? action.definition().displayNameKey() : shown.displayNameKey(), tier >= unlockTier && setLock == 0,
                 // A learned node is usable from its tier; the Level shown is the one it can be learned from (18 for a capstone).
-                entry.node() != null ? entry.node().opensAt() : com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(unlockTier),
+                setLock > 0 && tier >= unlockTier ? setLock
+                        : entry.node() != null ? entry.node().opensAt() : com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(unlockTier),
                 energy, recovery.ticks(),
                 recovery.until(),
                 com.jayptucker.heroesevolved.ability.service.AbilityRanks.rank(uses), uses, alternateCooldown, alternateCooldownEnd);
@@ -170,7 +173,8 @@ public final class PlayerPowerSyncService {
         ResourceLocation actionId = action.definition().id();
         int level = PlayerProgressionService.getLevel(player);
         int unlockLevel = action.definition().unlockLevel();
-        boolean unlocked = action.definition().isUnlockedAt(level + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player));
+        boolean unlocked = action.definition().isUnlockedAt(level + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player))
+                && com.jayptucker.heroesevolved.mimicry.MimicryService.echoLock(player, action) == 0;
 
         AbilityUseContext preview = previewContext(player, false);
         var shown = com.jayptucker.heroesevolved.mimicry.MimicryService.shown(player, action);

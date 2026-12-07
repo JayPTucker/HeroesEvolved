@@ -31,7 +31,10 @@ import java.util.UUID;
  * the top; kept sets follow, then the empty places still to fill, then the Level that opens the next. Hold the memory
  * key, flick toward a set and let go to channel it. Right-click a kept set (or an empty place) to keep the set you are
  * near there instead, which is how a full memory takes someone new; Shift + right-click a kept set to let it go. Each
- * set shows its power, the face (or kind) of whoever it came from, and a rim in that power's colour.
+ * set shows its power, the face (or kind) of whoever it came from, its Set Level, and a rim in that power's colour.
+ * From Level 10 the wheel also lists everyone with a power within 20 blocks: release on one to keep theirs by choice.
+ * From Level 15 it lists the sets you have levelled to Set Level 6 that you no longer carry: release on one to recall
+ * it without its owner, once a day.
  */
 public final class MemoryWheelScreen extends Screen {
     private static final int INNER = 38, OUTER = 104;
@@ -39,8 +42,9 @@ public final class MemoryWheelScreen extends Screen {
     private static final int TEXT = 0xFFFFF4E0, MUTED = 0xFFA89A88;
 
     /** One place on the wheel: a carried set, or an empty place with a reason ({@code room}: one that can be filled now). */
-    private record Place(MimicMemoryPayload.Slot slot, int index, String empty, boolean room) {
-        Place(MimicMemoryPayload.Slot slot, int index, String empty) { this(slot, index, empty, false); }
+    private record Place(MimicMemoryPayload.Slot slot, int index, String empty, boolean room, MimicMemoryPayload.Other other) {
+        Place(MimicMemoryPayload.Slot slot, int index, String empty) { this(slot, index, empty, false, null); }
+        Place(MimicMemoryPayload.Slot slot, int index, String empty, boolean room) { this(slot, index, empty, room, null); }
     }
 
     private final List<Place> places = new ArrayList<>();
@@ -60,6 +64,8 @@ public final class MemoryWheelScreen extends Screen {
                     : "Touch someone to keep their power", true));
         int next = com.jayptucker.heroesevolved.mimicry.MimicryService.nextKeepLevel(memory.level());
         if (next > 0) places.add(new Place(null, -1, (memory.capacity() == 0 ? "Keep a power at Level " : "Keep another at Level ") + next));
+        // Level 10: whoever is near, to keep by choice; Level 15: levelled sets to recall without their owner.
+        for (MimicMemoryPayload.Other other : memory.others()) places.add(new Place(null, -1, null, false, other));
     }
 
     /** The set the empath is near (not kept), or null. */
@@ -120,12 +126,13 @@ public final class MemoryWheelScreen extends Screen {
         for (int i = 0; i < n; i++) {
             Place place = places.get(i);
             double from = -Math.PI / 2 - span / 2 + i * span + .03, to = from + span - .06;
-            boolean filled = place.slot != null, selected = filled && place.index == memory.selected();
+            boolean filled = place.slot != null || place.other != null, selected = place.slot != null && place.index == memory.selected();
             int grow = i == hover && filled ? 6 : 0;
             sector(buffer, pose, cx, cy, INNER, OUTER + grow, from, to, !filled ? EMPTY : i == hover ? HOVER : SEGMENT);
             if (filled) {
-                // The rim takes the borrowed power's colour; the channeled set's rim breathes.
-                int tint = MimicColors.color(place.slot.power());
+                // The rim takes the borrowed power's colour; the channeled set's rim breathes. An offer's rim is thin.
+                int tint = MimicColors.color(place.slot != null ? place.slot.power() : place.other.power());
+                if (place.other != null) { sector(buffer, pose, cx, cy, OUTER + grow - 2, OUTER + grow, from, to, 0x90000000 | tint); continue; }
                 int alpha = selected ? (int) (170 + 85 * pulse) : i == hover ? 230 : 150;
                 sector(buffer, pose, cx, cy, OUTER + grow - (selected ? 5 : 3), OUTER + grow, from, to, alpha << 24 | tint);
                 if (selected) sector(buffer, pose, cx, cy, INNER, INNER + 3, from, to, 0xFF000000 | 0xE8C27A);
@@ -139,6 +146,11 @@ public final class MemoryWheelScreen extends Screen {
             double mid = -Math.PI / 2 + i * span;
             int radius = (INNER + OUTER) / 2 + (i == hover ? 3 : 0);
             int x = cx + (int) Math.round(Math.cos(mid) * radius), y = cy + (int) Math.round(Math.sin(mid) * radius);
+            if (place.other != null) {
+                graphics.renderItem(PowerIcons.emblem(place.other.power()), x - 8, y - 14);
+                centred(graphics, place.other.recall() ? "Recall" : "Pick", x, y + 4, place.other.recall() ? 0xFFB8A0FF : GOLD);
+                continue;
+            }
             if (place.slot == null) {
                 centred(graphics, "·", x, y - 4, MUTED);
                 continue;
@@ -150,7 +162,15 @@ public final class MemoryWheelScreen extends Screen {
 
         if (hover >= 0) {
             Place place = places.get(hover);
-            if (place.slot == null) {
+            if (place.other != null) {
+                MimicMemoryPayload.Other other = place.other;
+                centred(graphics, Component.translatable("ability.heroesevolved." + other.power()).getString(), cx, cy - 18, TEXT);
+                centred(graphics, other.recall() ? "from memory" : "from " + (other.name().isEmpty() ? "someone" : other.name()), cx, cy - 7, MUTED);
+                centred(graphics, "Set Level " + other.setLevel(), cx, cy + 4, GOLD);
+                if (!other.recall()) hint(graphics, "Release: keep their power", cx, cy + 15, GOLD);
+                else if (memory.recallReady()) hint(graphics, "Release: recall it (once a day)", cx, cy + 15, 0xFFB8A0FF);
+                else centred(graphics, "Recalled today already", cx, cy + 15, MUTED);
+            } else if (place.slot == null) {
                 if (place.room && near() != null) hint(graphics, place.empty, cx, cy - 4, GOLD);
                 else centred(graphics, place.empty, cx, cy - 4, MUTED);
             } else {
@@ -158,7 +178,7 @@ public final class MemoryWheelScreen extends Screen {
                 centred(graphics, Component.translatable("ability.heroesevolved." + slot.power()).getString(), cx, cy - 18, TEXT);
                 String from = slot.name().isEmpty() ? "a memory" : slot.name();
                 centred(graphics, "from " + from, cx, cy - 7, MUTED);
-                centred(graphics, slot.kept() ? "Kept" : "Near you", cx, cy + 4, GOLD);
+                centred(graphics, (slot.kept() ? "Kept" : "Near you") + "  ·  Set Level " + slot.setLevel(), cx, cy + 4, GOLD);
                 int line = cy + 15;
                 if (place.index == memory.selected()) { centred(graphics, "Channeling", cx, line, 0xFFFFD27A); line += 11; }
                 if (slot.kept()) {
@@ -270,7 +290,10 @@ public final class MemoryWheelScreen extends Screen {
         int index = hovered(mouseX, mouseY);
         if (index >= 0) {
             Place place = places.get(index);
-            if (place.slot != null && place.index != memory.selected())
+            if (place.other != null && (!place.other.recall() || memory.recallReady()))
+                PacketDistributor.sendToServer(new MimicChoicePayload(0, place.other.recall() ? MimicChoicePayload.RECALL : MimicChoicePayload.PICK,
+                        place.other.recall() ? place.other.power() : place.other.origin()));
+            else if (place.slot != null && place.index != memory.selected())
                 PacketDistributor.sendToServer(new MimicChoicePayload(place.index, MimicChoicePayload.CHANNEL));
         }
         onClose();

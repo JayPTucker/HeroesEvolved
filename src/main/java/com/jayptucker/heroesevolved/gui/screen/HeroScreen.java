@@ -139,7 +139,7 @@ public abstract class HeroScreen extends Screen {
             int level = power.unlocked() ? loadout.level() : 1;
             String stage = power.unlocked() ? "Level " + level + " · " + PowerLevels.stage(level).title : "Dormant: it has not woken yet";
             g.drawString(font, stage, x + 20, 16, theme.muted(), false);
-            int points = points();
+            int points = headerPoints();
             if (power.unlocked()) {
                 String label = points + (points == 1 ? " point" : " points");
                 int w = font.width(label) + 14, px = contentRight() - w - 18;
@@ -217,6 +217,9 @@ public abstract class HeroScreen extends Screen {
         var sync = ClientPowerState.getSnapshot();
         return sync.abilities().stream().findFirst().orElse(null);
     }
+
+    /** The points the header shows: the player's own unless a page shows another tree's. */
+    protected int headerPoints() { return points(); }
 
     /** Unspent skill points, or 0 if the tree hasn't arrived yet. */
     protected static int points() {

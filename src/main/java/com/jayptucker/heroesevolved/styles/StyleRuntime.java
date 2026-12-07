@@ -37,9 +37,18 @@ public final class StyleRuntime {
                 .map(SkillCatalog.Node::role).orElse("");
     }
 
+    /**
+     * Whether this player has a class of {@code role} working now: their own power's, or (an empath) the class of the
+     * set they channel, whose perk works while it is channeled. Two of the same role never stack.
+     */
+    public static boolean hasClass(ServerPlayer player, String role) {
+        return role.equals(role(player)) || com.jayptucker.heroesevolved.mimicry.MimicSets.channeledClass(player)
+                .map(SkillCatalog.Node::role).filter(role::equals).isPresent();
+    }
+
     /** Support: friends near you regenerate, and so do you while one is near. */
     private static void supportPerk(ServerPlayer player) {
-        if (!"support".equals(role(player)) || !PowerRules.canAct(player)) return;
+        if (!hasClass(player, "support") || !PowerRules.canAct(player)) return;
         List<LivingEntity> friends = StyleOps.friends(player, player.position(), 12);
         if (friends.size() < 2) return;
         for (LivingEntity friend : friends) friend.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 110, 0, true, false, true));
@@ -49,8 +58,8 @@ public final class StyleRuntime {
     @SubscribeEvent(priority = EventPriority.HIGH) public static void incoming(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) return;
-        if (event.getSource().getEntity() instanceof ServerPlayer attacker && attacker != victim && "offense".equals(role(attacker)))
+        if (event.getSource().getEntity() instanceof ServerPlayer attacker && attacker != victim && hasClass(attacker, "offense"))
             event.setAmount(event.getAmount() * 1.10F);
-        if (victim instanceof ServerPlayer player && "defense".equals(role(player))) event.setAmount(event.getAmount() * 0.88F);
+        if (victim instanceof ServerPlayer player && hasClass(player, "defense")) event.setAmount(event.getAmount() * 0.88F);
     }
 }

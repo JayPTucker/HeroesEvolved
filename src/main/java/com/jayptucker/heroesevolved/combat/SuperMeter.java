@@ -131,11 +131,34 @@ public final class SuperMeter {
         if (!PlayerEnergyService.hasUnlimitedEnergy(player)) set(player, rank(player) >= TOP ? KEPT : 0);
     }
 
-    /** The chosen class's role ("offense", "defense", "support"), or "" with none. */
-    public static String role(ServerPlayer player) { return StyleRuntime.role(player); }
+    /**
+     * The role of the class whose Super the key casts ("offense", "defense", "support"), or "" with none: the player's
+     * own, or an empath's channeled set's once it holds the Super ({@code MimicSets.superHolder}).
+     */
+    public static String role(ServerPlayer player) {
+        return com.jayptucker.heroesevolved.mimicry.MimicSets.superHolder(player) != null
+                ? chosen(player).map(SkillCatalog.Node::role).orElse("") : StyleRuntime.role(player);
+    }
+
+    /**
+     * The class whose Super the Super key casts: an empath's channeled set's from Set Level {@link #UNLOCK} (when it has
+     * chosen one), otherwise the player's own power's. One meter either way.
+     */
+    public static java.util.Optional<SkillCatalog.Node> chosen(ServerPlayer player) {
+        if (com.jayptucker.heroesevolved.mimicry.MimicSets.superHolder(player) != null)
+            return com.jayptucker.heroesevolved.mimicry.MimicSets.channeledClass(player);
+        return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
+                .flatMap(e -> SkillCatalog.chosenStyle(e.getKey().getPath(), SkillTreeService.build(player, e.getKey())));
+    }
+
+    /** The Level the Super's Super Levels are measured by: the holding set's Set Level, or the player's Power Level. */
+    public static int level(ServerPlayer player) {
+        var holder = com.jayptucker.heroesevolved.mimicry.MimicSets.superHolder(player);
+        return holder != null ? com.jayptucker.heroesevolved.mimicry.MimicSets.level(player, holder) : PlayerProgressionService.getPowerLevel(player);
+    }
 
     /** The chosen Super's level, 1 to {@link #TOP}, from Power Level and its casts; 0 before it opens at {@link #UNLOCK}. */
-    public static int rank(ServerPlayer player) { return rank(PlayerProgressionService.getPowerLevel(player), casts(player)); }
+    public static int rank(ServerPlayer player) { return rank(level(player), casts(player)); }
 
     /** The Super Level this Power Level and this many casts of the Ultimate reach: every earlier level's needs met too. */
     public static int rank(int powerLevel, int casts) {
@@ -146,9 +169,9 @@ public final class SuperMeter {
 
     /** Casts of the chosen class's Ultimate with this power (its uses, as every ability counts them), or 0. */
     public static int casts(ServerPlayer player) {
+        // Casts count under the power that cast them: an empath's set's Super is cast as Mimicry's.
         return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
-                .map(e -> SkillCatalog.chosenStyle(e.getKey().getPath(), SkillTreeService.build(player, e.getKey()))
-                        .map(n -> player.getData(ModDataAttachments.POWER_JOURNEY).uses(e.getKey().getPath(), n.id())).orElse(0))
+                .map(e -> chosen(player).map(n -> player.getData(ModDataAttachments.POWER_JOURNEY).uses(e.getKey().getPath(), n.id())).orElse(0))
                 .orElse(0);
     }
 
@@ -335,9 +358,7 @@ public final class SuperMeter {
 
     /** The chosen class's node, for the client's gauge (its icon and name). */
     private static String action(ServerPlayer player) {
-        return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
-                .flatMap(e -> SkillCatalog.chosenStyle(e.getKey().getPath(), SkillTreeService.build(player, e.getKey())))
-                .map(SkillCatalog.Node::id).orElse("");
+        return chosen(player).map(SkillCatalog.Node::id).orElse("");
     }
 
     /**
@@ -350,7 +371,7 @@ public final class SuperMeter {
         int shown = full ? (int) FULL : (int) charge(player);
         String action = action(player);
         int casts = casts(player);
-        int rank = rank(PlayerProgressionService.getPowerLevel(player), casts);
+        int rank = rank(level(player), casts);
         announce(player, action, rank);
         boolean running = Ultimates.running(player);
         String key = shown + "|" + action + "|" + rank + "|" + casts + "|" + running + "|" + full;
@@ -369,8 +390,7 @@ public final class SuperMeter {
         if (was == null || action.isEmpty() || rank == 0) return;
         int bar = was.lastIndexOf('|');
         if (!was.substring(0, bar).equals(action) || Integer.parseInt(was.substring(bar + 1)) >= rank) return;
-        String name = PlayerAbilityService.getData(player).assignedPower()
-                .flatMap(e -> SkillCatalog.find(e.getKey().getPath(), action)).map(SkillCatalog.Node::name).orElse("Your Super");
+        String name = chosen(player).filter(n -> n.id().equals(action)).map(SkillCatalog.Node::name).orElse("Your Super");
         player.displayClientMessage(Component.literal(rank == 1 ? name + " unlocked: your Super. " + gives(1)
                         : name + " reached Super Level " + roman(rank) + ": " + gives(rank))
                 .withStyle(net.minecraft.ChatFormatting.GOLD), false);

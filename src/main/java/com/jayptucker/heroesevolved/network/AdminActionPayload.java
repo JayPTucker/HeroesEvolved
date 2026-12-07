@@ -81,7 +81,13 @@ public record AdminActionPayload(
          * A full respec: {@code argument} is a power id, "all" for every tree they have, or "" for the power they hold;
          * {@code value} 1 clears the class too (0 keeps it). Points earned stay to be spent again.
          */
-        RESET_SKILL_TREE
+        RESET_SKILL_TREE,
+        /** An empath's copied set: {@code argument} is its power id, {@code value} the Set Level to put it at. */
+        MIMIC_SET_LEVEL,
+        /** An empath's copied set back to Set Level 1, with an empty tree and no class ({@code argument}: its power id). */
+        MIMIC_SET_RESET,
+        /** An empath's copied set's skills and class refunded, its Set Level kept ({@code argument}: its power id). */
+        MIMIC_SET_RESET_TREE
     }
 
     public static final Type<AdminActionPayload> TYPE =

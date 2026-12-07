@@ -47,6 +47,13 @@ public final class PowersScreen extends HeroScreen {
     private boolean pending;
     private SkillTreeStatePayload seenState;
     private Component hover;
+    /**
+     * The Build page's tree, by the arrows an empath has: 0 their own (Mimicry's), 1 and on the sets they carry in the
+     * wheel's order (the near one first). Each set has its own Set Level, points, class and tree.
+     */
+    private int view;
+    /** The set the Build page is drawing right now, or null for the player's own tree (read by the static helpers). */
+    private static MimicMemoryPayload.Slot shownSet;
 
     public PowersScreen() { this(null); }
 
@@ -56,6 +63,12 @@ public final class PowersScreen extends HeroScreen {
     private static ResourceLocation hex(String name) { return ResourceLocation.fromNamespaceAndPath("heroesevolved", "hex/" + name); }
 
     @Override protected Tab tab() { return page; }
+
+    /** The header's points: a set's own while the Build page shows it (its purchases spend those). */
+    @Override protected int headerPoints() {
+        MimicMemoryPayload.Slot set = page == Tab.BUILD ? viewedSet() : null;
+        return set != null ? set.points() : points();
+    }
 
     /** Shows one of this screen's pages: Loadout or Build. */
     public PowersScreen page(Tab tab) {
@@ -87,7 +100,31 @@ public final class PowersScreen extends HeroScreen {
     private void buy(String nodeId) {
         if (minecraft.getConnection() == null || pending) return;
         pending = true;
-        PacketDistributor.sendToServer(new SkillTreeActionPayload(SkillTreeActionPayload.Operation.BUY, nodeId, AbilitySlot.PRIMARY));
+        MimicMemoryPayload.Slot set = viewedSet();
+        PacketDistributor.sendToServer(new SkillTreeActionPayload(SkillTreeActionPayload.Operation.BUY, nodeId, AbilitySlot.PRIMARY,
+                set == null ? "" : set.power()));
+    }
+
+    /** The sets an empath's Build arrows step through (none for anyone else). */
+    private static List<MimicMemoryPayload.Slot> sets() {
+        AbilitySnapshot power = power();
+        if (power == null || !power.unlocked() || !power.abilityId().getPath().equals("empathic_mimicry")) return List.of();
+        return ClientMimicMemory.get().slots();
+    }
+
+    /** The set the Build page shows, or null for the player's own tree. */
+    private MimicMemoryPayload.Slot viewedSet() {
+        List<MimicMemoryPayload.Slot> sets = sets();
+        if (view > sets.size()) view = 0;
+        return view == 0 ? null : sets.get(view - 1);
+    }
+
+    /** Steps the Build page's arrows: your own tree, then each set carried, and round. Used by the UI preview too. */
+    public PowersScreen step(int by) {
+        int count = sets().size() + 1;
+        view = Math.floorMod(view + by, count);
+        selectedNode = "";
+        return this;
     }
 
     private void bind(int key, String actionKey) {
@@ -110,12 +147,23 @@ public final class PowersScreen extends HeroScreen {
     /** What a locked ability, skill or class is called until it opens. */
     private static final String MYSTERY = "???";
 
-    /** All a locked ability says about itself: the Power Level it opens at. */
-    private static String unlocksAt(int level) { return "Unlocks at Power Level " + level; }
+    /** All a locked ability says about itself: the Power Level it opens at (a set's Build page: its Set Level). */
+    private static String unlocksAt(int level) { return "Unlocks at " + (shownSet != null ? "Set" : "Power") + " Level " + level; }
+
+    /**
+     * A locked move on the Loadout page. An empath's Echo locked at a Level they have already passed is waiting for the
+     * channeled set's Set Level (the server sends that level), so it says so.
+     */
+    private static String unlocksAt(Ability a) { return "Unlocks at " + levelWord(a) + " Level " + a.unlockLevel; }
+
+    private static String levelWord(Ability a) {
+        return !a.unlocked && !sets().isEmpty() && a.unlockLevel <= ClientLoadout.get().level() ? "Set" : "Power";
+    }
 
     private static boolean awake() { AbilitySnapshot p = power(); return p != null && p.unlocked(); }
 
     private static Set<String> learned() {
+        if (shownSet != null) return shownSet.learned();
         AbilitySnapshot power = power();
         var tree = ClientSkillTreeState.get();
         return power != null && tree.power().equals(power.abilityId().getPath()) ? tree.build().learned() : Set.of();
@@ -155,9 +203,24 @@ public final class PowersScreen extends HeroScreen {
                     entry != null ? entry.cooldownTicks() : gift.cooldownTicks(Math.max(1, power.level())), entry == null ? "" : rank(entry), key, false));
         }
         Set<String> learned = learned();
+        // An empath's channeled set: its own tree's skills, cast from Mimicry's keys while it is channeled, and its
+        // class's Super from Set Level 15 (the Super key then casts it instead of Mimicry's own).
+        MimicMemoryPayload.Slot channeled = path.equals("empathic_mimicry") ? channeledSet() : null;
+        SkillCatalog.Node setSuper = channeled == null || channeled.setLevel() < SuperMeter.UNLOCK ? null
+                : SkillCatalog.styles(channeled.power()).stream().filter(n -> channeled.learned().contains(n.id())).findFirst().orElse(null);
+        if (setSuper != null) list.add(new Ability(setSuper.id(), Component.literal(setSuper.name()), Component.literal(setSuper.description()),
+                setSuper.role(), "Super · your " + setName(channeled) + " set", true, SuperMeter.UNLOCK, 0, 0, superNext(), setSuper.id(), true));
+        if (channeled != null) for (SkillCatalog.Node node : SkillCatalog.nodes(channeled.power())) {
+            if (!node.active() || node.innate() || !channeled.learned().contains(node.id())) continue;
+            LoadoutPayload.Entry entry = ClientLoadout.entry(node.id());
+            list.add(new Ability(node.id(), Component.literal(node.name()), Component.literal(node.description()),
+                    roleOf(node.role(), node.description()), "Set skill · " + setName(channeled), awake, node.opensAt(),
+                    entry != null ? entry.energy() : node.energy(), entry != null ? entry.cooldownTicks() : node.cooldown(),
+                    entry == null ? "" : rank(entry), node.id(), false));
+        }
         // The class's Super: on the Super key, never keys 1 to 8.
         for (SkillCatalog.Node node : SkillCatalog.styles(path)) {
-            if (!learned.contains(node.id())) continue;
+            if (!learned.contains(node.id()) || setSuper != null) continue;
             list.add(new Ability(node.id(), Component.literal(node.name()), Component.literal(node.description()), node.role(),
                     ClientSuper.rank() == 0 ? "Super" : "Super · Level " + roman(ClientSuper.rank()) + " of " + roman(SuperMeter.TOP),
                     awake && superOpen(), SuperMeter.UNLOCK, 0, 0, superNext(), node.id(), true));
@@ -171,6 +234,16 @@ public final class PowersScreen extends HeroScreen {
                     entry != null ? entry.cooldownTicks() : node.cooldown(), entry == null ? "" : rank(entry), node.id(), false));
         }
         return list;
+    }
+
+    /** The set an empath channels now, or null. */
+    private static MimicMemoryPayload.Slot channeledSet() {
+        MimicMemoryPayload memory = ClientMimicMemory.get();
+        return memory.selected() >= 0 && memory.selected() < memory.slots().size() ? memory.slots().get(memory.selected()) : null;
+    }
+
+    private static String setName(MimicMemoryPayload.Slot set) {
+        return Component.translatable("ability.heroesevolved." + set.power()).getString();
     }
 
     private static String rank(LoadoutPayload.Entry entry) {
@@ -244,7 +317,7 @@ public final class PowersScreen extends HeroScreen {
             int keyW = Math.max(16, font.width(keyText) + 6);
             int nameRoom = listW - 25 - keyW - 8;
             if (fitted(g, a.shownName().getString(), textX, y + 3, nameRoom, a.unlocked ? theme.text() : theme.dim(), false) && over) hover = a.shownName();
-            String facts = !a.unlocked ? unlocksAt(a.unlockLevel)
+            String facts = !a.unlocked ? unlocksAt(a)
                     : a.superKey ? (ClientSuper.full() ? "Super ready" : "Super meter " + (int) ClientSuper.shown() + "%")
                     : a.stamina() + " · " + seconds(a.cooldown);
             String tag = a.unlocked ? roleLabel(a.role) : "LOCKED";
@@ -278,7 +351,7 @@ public final class PowersScreen extends HeroScreen {
             g.drawString(font, ellipsis(selected.kind, rx + rw - px - 4), px, top + 17, theme.muted(), false);
             String stamina = selected.stamina();
             // Locked: no costs, numbers or words about what it does, only what opens it.
-            String facts = !open ? unlocksAt(selected.unlockLevel)
+            String facts = !open ? unlocksAt(selected)
                     // The kind above already names the Super Level: here the meter, what the next level needs, and no costs.
                     : selected.superKey ? "Meter " + (int) ClientSuper.shown() + "%"
                     + (selected.rank.isEmpty() ? "" : "  ·  next " + selected.rank) + "  ·  no stamina or cooldown"
@@ -286,12 +359,12 @@ public final class PowersScreen extends HeroScreen {
                     + (selected.rank.isEmpty() ? "" : "  ·  " + selected.rank);
             g.drawString(font, ellipsis(facts, rw - 12), rx + 6, top + 30, open ? theme.accent() : theme.muted(), false);
             int lines = Math.max(1, (detailBottom - (top + 44) - 12) / 10);
-            Component about = open ? selected.description : Component.literal("Locked. What this move is stays hidden until you reach Power Level "
-                    + selected.unlockLevel + ". Until then it can't go on a key.");
+            Component about = open ? selected.description : Component.literal("Locked. What this move is stays hidden until you reach " + levelWord(selected)
+                    + " Level " + selected.unlockLevel + ". Until then it can't go on a key.");
             int after = paragraph(g, about, rx + 6, top + 43, rw - 12, lines, open ? theme.text() : theme.dim());
             int keyIndex = ClientLoadout.keyOf(selected.actionKey);
             String binding = keyIndex > 0 ? key(keyIndex) : "";
-            String status = !selected.unlocked ? unlocksAt(selected.unlockLevel)
+            String status = !selected.unlocked ? unlocksAt(selected)
                     : selected.superKey ? "On " + superKey() + ", the Super key: fill its meter, then press it"
                     : binding.isEmpty() ? "Not on a key: click a key below" : binding;
             // A locked move's facts line already says what opens it.
@@ -334,7 +407,7 @@ public final class PowersScreen extends HeroScreen {
                 bind(index, holdsSelected ? "" : chosen.actionKey);
             }, () -> bind(index, "")));
             if (over) hover = (on == null ? Component.literal("Empty") : on.unlocked ? on.name.copy()
-                    : Component.literal("Locked: unlocks at Power Level " + on.unlockLevel))
+                    : Component.literal("Locked: unlocks at " + levelWord(on) + " Level " + on.unlockLevel))
                     .append(Component.literal(chosen != null && !chosen.unlocked ? "\nA locked move can't go on a key. Right-click to clear."
                             : "\nClick to assign. Right-click to clear."));
         }
@@ -349,20 +422,69 @@ public final class PowersScreen extends HeroScreen {
      * right, a card for the selected skill or class: its facts as rows, its whole description and its buttons.
      */
     private void renderBuild(GuiGraphics g, int mouseX, int mouseY) {
+        MimicMemoryPayload.Slot set = viewedSet();
+        int stripH = sets().isEmpty() ? 0 : renderSetStrip(g, mouseX, mouseY, set);
+        shownSet = set;
+        try { renderTree(g, mouseX, mouseY, set, stripH); }
+        finally { shownSet = null; }
+    }
+
+    /**
+     * An empath's strip over the Build page: arrows either side and, between them, whose tree this is. For a set, its
+     * Set Level and a bar of the Mastery to the next (it earns while channeled, never past your own Level).
+     */
+    private int renderSetStrip(GuiGraphics g, int mouseX, int mouseY, MimicMemoryPayload.Slot set) {
+        int x = contentLeft(), top = contentTop(), w = contentWidth(), h = 16, arrowW = 18;
+        button(g, x, top, arrowW, h, Component.literal("‹").withStyle(ChatFormatting.BOLD), true, false, mouseX, mouseY, () -> step(-1));
+        button(g, x + w - arrowW, top, arrowW, h, Component.literal("›").withStyle(ChatFormatting.BOLD), true, false, mouseX, mouseY, () -> step(1));
+        int mx = x + arrowW + 4, mw = w - 2 * arrowW - 8, count = sets().size() + 1;
+        panel(g, mx, top, mw, h);
+        String page = (view + 1) + " / " + count;
+        if (set == null) {
+            fitted(g, "YOUR OWN TREE · EMPATHIC MIMICRY", mx + 5, top + 4, mw - font.width(page) - 14, theme.text(), true);
+        } else {
+            int color = 0xFF000000 | com.jayptucker.heroesevolved.mimicry.MimicColors.color(set.power());
+            String name = Component.translatable("ability.heroesevolved." + set.power()).getString().toUpperCase();
+            boolean channeled = ClientMimicMemory.get().slots().indexOf(set) == ClientMimicMemory.get().selected();
+            String title = name + " · SET LEVEL " + set.setLevel() + (channeled ? " · CHANNELED" : "");
+            int titleW = Math.min(font.width(title) + 4, mw * 11 / 20);
+            fitted(g, title, mx + 5, top + 4, titleW, color, true);
+            int bx = mx + 10 + titleW, bw = mx + mw - font.width(page) - 12 - bx;
+            if (bw > 24) {
+                float fill = set.needed() <= 0 ? 1 : Math.min(1F, set.into() / (float) set.needed());
+                g.fill(bx, top + 6, bx + bw, top + 9, 0x66000000);
+                g.fill(bx, top + 6, bx + Math.round(bw * fill), top + 9, set.held() ? theme.dim() : color);
+            }
+            if (mouseX >= mx && mouseX < mx + mw && mouseY >= top && mouseY < top + h)
+                hover = Component.literal(name + ", Set Level " + set.setLevel()).withColor(color)
+                        .append(Component.literal("\n" + (set.needed() <= 0 ? "The top." : set.held()
+                                ? "Held at your own Level: it grows again when you do."
+                                : "Mastery " + set.into() + " / " + set.needed() + " to Set Level " + (set.setLevel() + 1) + "."))
+                                .withColor(0xFFDDDDDD))
+                        .append(Component.literal("\nA set earns the Mastery you earn while it is channeled, on a curve half as long."
+                                + " Its moves open by its Set Level; its tree has half the points, and its class's Super opens at Set Level "
+                                + SuperMeter.UNLOCK + ".").withColor(0xFFAAAAAA));
+        }
+        g.drawString(font, page, mx + mw - font.width(page) - 5, top + 4, theme.muted(), false);
+        return h + 4;
+    }
+
+    private void renderTree(GuiGraphics g, int mouseX, int mouseY, MimicMemoryPayload.Slot set, int stripH) {
         AbilitySnapshot power = power();
-        String path = power.abilityId().getPath();
-        boolean awake = power.unlocked();
+        String path = set != null ? set.power() : power.abilityId().getPath();
+        boolean awake = set != null || power.unlocked();
         Set<String> learned = learned();
-        int points = points(), level = ClientLoadout.get().level();
+        int points = set != null ? set.points() : points(), level = set != null ? set.setLevel() : ClientLoadout.get().level();
         List<SkillCatalog.Node> nodes = SkillCatalog.nodes(path), styles = new ArrayList<>(SkillCatalog.styles(path));
         styles.sort(java.util.Comparator.comparingInt(n -> SkillCatalog.ROLES.indexOf(n.role())));
         SkillCatalog.Node chosen = styles.stream().filter(n -> learned.contains(n.id())).findFirst().orElse(null);
         // Nothing picked yet: the class, or with none chosen the first class, since a class comes before any skill.
         if (SkillCatalog.find(path, selectedNode).isEmpty())
             selectedNode = chosen != null ? chosen.id() : !styles.isEmpty() ? styles.getFirst().id() : !nodes.isEmpty() ? nodes.getFirst().id() : "";
-        // A build holds one capstone, and a second once Evolved: "taken" means it holds as many as it may.
-        boolean capstoneTaken = nodes.stream().filter(n -> n.capstone() && learned.contains(n.id())).count() >= SkillCatalog.capstones(level);
-        int x = contentLeft(), top = contentTop(), bottom = contentBottom() - 4, w = contentWidth();
+        // A build holds one capstone, and a second once Evolved: "taken" means it holds as many as it may. A set never
+        // holds one.
+        boolean capstoneTaken = set != null || nodes.stream().filter(n -> n.capstone() && learned.contains(n.id())).count() >= SkillCatalog.capstones(level);
+        int x = contentLeft(), top = contentTop() + stripH, bottom = contentBottom() - 4, w = contentWidth();
         int cardW = Mth.clamp(w * 3 / 10, 112, 168), cardX = x + w - cardW, treeRight = cardX - 6;
         int headerH = Mth.clamp((bottom - top) / 8, 28, 36);
         renderClassHeader(g, mouseX, mouseY, styles, chosen, awake, level, x, top, treeRight - x, headerH);
@@ -380,7 +502,7 @@ public final class PowersScreen extends HeroScreen {
     private static String roman(int rank) { return SuperMeter.roman(Math.max(1, rank)); }
 
     /** Whether the Super has opened (Power Level {@link SuperMeter#UNLOCK}); before that it is a mystery, as any lock is. */
-    private static boolean superOpen() { return ClientLoadout.get().level() >= SuperMeter.UNLOCK; }
+    private static boolean superOpen() { return (shownSet != null ? shownSet.setLevel() : ClientLoadout.get().level()) >= SuperMeter.UNLOCK; }
 
     /** The next Super Level in a few words, "Lv 18 · 9/15 casts", or "" at the top. */
     private static String superNext() {
@@ -461,7 +583,7 @@ public final class PowersScreen extends HeroScreen {
             }, null));
             if (over && !shown) hover = Component.literal(roleLabel(s.role()) + ": locked").withColor(color)
                     .append(Component.literal("\n" + (awake ? unlocksAt(s.opensAt()) + "." : "Once your power wakes.")).withColor(0xFFAAAAAA));
-            else if (over) hover = Component.literal(roleLabel(s.role()) + ": " + (superOpen() ? s.name() : "its Super unlocks at Power Level " + SuperMeter.UNLOCK)).withColor(color)
+            else if (over) hover = Component.literal(roleLabel(s.role()) + ": " + (superOpen() ? s.name() : "its Super unlocks at " + (shownSet != null ? "Set" : "Power") + " Level " + SuperMeter.UNLOCK)).withColor(color)
                     .append(Component.literal("\n" + PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(s.role()))]).withColor(0xFFDDDDDD))
                     .append(Component.literal(mine ? "\nYour class." : picked && choosable ? "\nClick again to " + (chosen == null ? "choose" : "switch to") + " it. It's free."
                             : "\nClick to see it in the card.").withColor(0xFFAAAAAA));
@@ -684,6 +806,7 @@ public final class PowersScreen extends HeroScreen {
         if (!SkillCatalog.classChosen(n.power(), learned)) return "CLASS FIRST";
         if (!opens(n, level)) return "LEVEL " + n.opensAt();
         if (!SkillCatalog.satisfied(n.power(), learned, n.prerequisite())) return "LEARN ITS PARENT";
+        if (n.capstone() && shownSet != null) return "NOT FOR SETS";
         if (n.capstone() && capstoneTaken) return SkillCatalog.capstones(level) > 1 ? "TWO CAPSTONES" : "ONE CAPSTONE";
         return "NEEDS " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS");
     }
@@ -754,7 +877,8 @@ public final class PowersScreen extends HeroScreen {
         StringBuilder about = new StringBuilder();
         if (n.style()) about.append(PERKS[Math.max(0, SkillCatalog.ROLES.indexOf(n.role()))]).append(' ');
         // A Super stays a mystery until it opens, as every locked ability does; the class's perk works from Level 1.
-        if (n.style() && !superOpen()) about.append("Its Super unlocks at Power Level ").append(SuperMeter.UNLOCK)
+        if (n.style() && !superOpen()) about.append("Its Super unlocks at ").append(shownSet != null ? "Set" : "Power")
+                .append(" Level ").append(SuperMeter.UNLOCK)
                 .append(": what it is stays hidden until then. It then grows through five Super Levels as you climb to 20 and cast it.");
         else about.append(n.description());
         if (n.style() && superOpen()) about.append(" Super Levels: each needs a Power Level (15 to 20) and casts of this Super, and adds damage, healing, guard and meter speed.");
@@ -788,6 +912,8 @@ public final class PowersScreen extends HeroScreen {
                             : !SkillCatalog.classChosen(path, learned) ? "Choose a class first: one of the three at the top of Build. It's free, and you can switch later."
                             : !opens(n, level) ? "Reach Level " + n.opensAt() + "."
                             : !SkillCatalog.satisfied(path, learned, n.prerequisite()) ? "Learn the skill before it first."
+                            : n.capstone() && shownSet != null ? "A copied set never takes a capstone: its tree has "
+                            + com.jayptucker.heroesevolved.mimicry.MimicSets.MOST_POINTS + " points at most."
                             : n.capstone() && capstoneTaken ? (SkillCatalog.capstones(level) > 1 ? "You hold two capstones, an Evolved build's most."
                             : "You already chose a capstone: a build holds one until your power Evolves (Level 20), which opens a second.")
                             : "Needs " + n.cost() + " points; you have " + points + ".");
@@ -795,7 +921,9 @@ public final class PowersScreen extends HeroScreen {
         if (anySkill) {
             int rby = by + learnH + 3;
             button(g, ix, rby, iw, respecH, Component.literal("RESPEC"), !pending, false, mouseX, mouseY,
-                    () -> { pending = true; PacketDistributor.sendToServer(new SkillTreeActionPayload(SkillTreeActionPayload.Operation.RESPEC, "", AbilitySlot.PRIMARY)); });
+                    () -> { pending = true; MimicMemoryPayload.Slot viewed = viewedSet();
+                        PacketDistributor.sendToServer(new SkillTreeActionPayload(SkillTreeActionPayload.Operation.RESPEC, "", AbilitySlot.PRIMARY,
+                                viewed == null ? "" : viewed.power())); });
             if (mouseX >= ix && mouseX < ix + iw && mouseY >= rby && mouseY < rby + respecH)
                 hover = Component.literal("Refund every skill point. Your class stays. Needs ten seconds out of combat.");
         }
