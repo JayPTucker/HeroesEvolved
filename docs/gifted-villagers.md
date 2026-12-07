@@ -56,6 +56,18 @@ calm line over their head) and on the radio ([The living radio](living-radio.md)
 village thinks a little better of you (it is remembered with the rest: [Lasting consequences](lasting-consequences.md)).
 Without the items, using them opens their trades as usual. A favour nobody does is forgotten after two days (calendar days: slept nights count).
 
+## Blood for the Formula
+
+A Healer's blood regenerates, so it can start [the Formula](formula.md) in a world with no Regeneration player.
+Use an **Empty Syringe** on them:
+
+- **Bought:** they fill it for **8 emeralds** (taken from your inventory), unless their village thinks badly of you.
+- **By force:** crouch and use it while they are asleep, frozen, held, stopped or badly hurt. It hurts them and leaves
+  them drained, their people think much worse of you, and the village remembers.
+
+Either way a Healer needs **three days** before giving or losing blood again. Travelling healers do the same
+([Travellers](travellers.md)).
+
 ## Admin
 
 - `/heroesevolved village work` makes the nearest guardian do their job now.

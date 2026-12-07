@@ -124,7 +124,8 @@ public final class AdminService {
             AdminActionPayload.Action.RESET_LOADOUT, AdminActionPayload.Action.ADD_TRAINING,
             AdminActionPayload.Action.RESET_RANKS, AdminActionPayload.Action.TAKE_SKILL_POINTS,
             AdminActionPayload.Action.RESET_SKILL_TREE, AdminActionPayload.Action.MIMIC_SET_LEVEL,
-            AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE);
+            AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE,
+            AdminActionPayload.Action.RESET_FORMULA);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
     private static String offline(MinecraftServer server, String by, AdminActionPayload request) {
@@ -245,6 +246,7 @@ public final class AdminService {
             case MIMIC_SET_LEVEL -> "Copied " + powerName(argument) + " to Set Level " + value;
             case MIMIC_SET_RESET -> "Reset copied " + powerName(argument) + " to Set Level 1";
             case MIMIC_SET_RESET_TREE -> "Reset copied " + powerName(argument) + "'s tree and class";
+            case RESET_FORMULA -> "Reset Formula history";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
     }
@@ -464,6 +466,11 @@ public final class AdminService {
                         + " (" + now + " taken in all). Learned skills stay; Respec refunds against the new total.";
             }
             case MIMIC_SET_LEVEL, MIMIC_SET_RESET, MIMIC_SET_RESET_TREE -> mimicSet(target, request.action(), request.argument(), request.value());
+            case RESET_FORMULA -> {
+                target.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.FORMULA_HISTORY,
+                        com.jayptucker.heroesevolved.formula.FormulaHistory.NONE);
+                yield "Cleared " + name + "'s Formula history: no tolerance, no wait, and their blood order starts again.";
+            }
             case OPEN, REFRESH, CANCEL_PENDING -> "";
         };
     }
@@ -831,6 +838,18 @@ public final class AdminService {
         SylarData.Stalk s = data.stalkOrNull(player.getUUID());
         return "Sylar: " + stages[Math.clamp(data.stage(), 0, 3)] + (data.listed().containsKey(player.getUUID()) ? ", on his list" : "")
                 + (s == null ? "" : ", seen " + s.sightings + "x (spotted " + s.spotted + ")" + (s.duelWon ? ", duel won" : s.losses > 0 ? ", duel lost " + s.losses + "x" : ""))
-                + (wins > 0 ? ", Collection won " + wins + "x" : "");
+                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player);
+    }
+
+    /** "; Formula: 1 awakening, shared, next dose in 6 h", or nothing for a body the Formula never touched. */
+    static String formula(ServerPlayer player) {
+        var history = com.jayptucker.heroesevolved.formula.FormulaService.history(player);
+        if (history.lastDose() < 0 && history.awakenings() == 0) return "";
+        long wait = com.jayptucker.heroesevolved.formula.FormulaService.waitLeft(player);
+        boolean shared = PlayerAbilityService.getData(player).assignedPower()
+                .map(entry -> com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(player.getServer()).shares(entry.getKey(), player.getUUID()))
+                .orElse(false);
+        return "; Formula: " + history.awakenings() + " awakening" + (history.awakenings() == 1 ? "" : "s")
+                + (shared ? ", shared power" : "") + (wait > 0 ? ", next dose in " + (wait + 999) / 1000 + " h" : "");
     }
 }

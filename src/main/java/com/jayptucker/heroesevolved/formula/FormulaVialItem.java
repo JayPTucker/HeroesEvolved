@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * The finished Formula. Use it with an Empty Syringe in your inventory to inject yourself,
- * or use it on a crouching player to inject them. It only ever awakens an unclaimed power.
+ * or use it on a crouching player to inject them. What it wakes follows the body's blood order ({@link FormulaService}).
  */
 public final class FormulaVialItem extends PurityItem {
     public FormulaVialItem(Properties properties) {
@@ -45,7 +45,7 @@ public final class FormulaVialItem extends PurityItem {
         if (result == FormulaService.Injection.NOT_CONSENTING)
             injector.displayClientMessage(Component.translatable("formula.heroesevolved.inject.consent", recipient.getName()), true);
         return result != FormulaService.Injection.NOT_CONSENTING && result != FormulaService.Injection.NOTHING_LEFT
-                && result != FormulaService.Injection.ECLIPSE;
+                && result != FormulaService.Injection.ECLIPSE && result != FormulaService.Injection.TOO_SOON;
     }
 
     @Override

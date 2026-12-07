@@ -22,7 +22,9 @@ public final class PowerOwnershipTestSupport {
         CompoundTag owners = tag.getCompound("owners");
         for (String power : java.util.Set.copyOf(owners.getAllKeys()))
             if (owners.getUUID(power).equals(player.getUUID())) owners.remove(power);
-        replace(player.getServer(), PowerOwnershipSavedData.load(tag, player.getServer().registryAccess()));
+        PowerOwnershipSavedData fresh = PowerOwnershipSavedData.load(tag, player.getServer().registryAccess());
+        fresh.unshareAll(player.getUUID());
+        replace(player.getServer(), fresh);
     }
     public static void replace(MinecraftServer server, PowerOwnershipSavedData data) {
         try {

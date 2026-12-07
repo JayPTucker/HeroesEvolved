@@ -51,6 +51,21 @@ public final class PlayerAbilityService {
         return true;
     }
 
+    /**
+     * The Formula's shared awakening: {@code abilityId} lies dormant in {@code player} although someone else owns it. It
+     * is recorded beside the owner ({@link PowerOwnershipSavedData#share}), never in their place, and dropped when the
+     * power leaves this player. An unowned power is simply claimed.
+     */
+    public static boolean assignShared(ServerPlayer player, ResourceLocation abilityId) {
+        validateRegisteredAbility(abilityId);
+        PlayerAbilityData data = getData(player);
+        if (data.hasAssignedPower()) return false;
+        var ownership = PowerOwnershipSavedData.get(player.getServer());
+        if (!ownership.claim(abilityId, player.getUUID())) ownership.share(abilityId, player.getUUID());
+        saveData(player, data.assignDormant(abilityId));
+        return true;
+    }
+
     public static boolean grantAbility(
             ServerPlayer player,
             ResourceLocation abilityId
@@ -149,6 +164,8 @@ public final class PlayerAbilityService {
 
         com.jayptucker.heroesevolved.skills.SkillActionService.forget(player);
         com.jayptucker.heroesevolved.expansion.ExpansionSkills.forget(player);
+        if (player.getServer() != null)
+            PowerOwnershipSavedData.get(player.getServer()).unshare(assignment.getKey(), player.getUUID());
 
         if (ability != null) {
             ability.onRevoked(new AbilityUseContext(
@@ -205,7 +222,9 @@ public final class PlayerAbilityService {
     public static boolean availableTo(ServerPlayer player, ResourceLocation abilityId) {
         return PowerOwnershipSavedData.get(player.getServer()).available(abilityId, player.getUUID());
     }
+    /** Takes or keeps {@code abilityId} for {@code player}: theirs to own, or already theirs as a Formula share. */
     private static boolean claim(ServerPlayer player, ResourceLocation abilityId) {
-        return PowerOwnershipSavedData.get(player.getServer()).claim(abilityId, player.getUUID());
+        var ownership = PowerOwnershipSavedData.get(player.getServer());
+        return ownership.claim(abilityId, player.getUUID()) || ownership.shares(abilityId, player.getUUID());
     }
 }

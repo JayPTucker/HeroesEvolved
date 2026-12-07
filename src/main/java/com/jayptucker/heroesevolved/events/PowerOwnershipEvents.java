@@ -33,6 +33,8 @@ public final class PowerOwnershipEvents {
             return;
         }
         if (ownership.claim(assigned.get().getKey(), player.getUUID())) return;
+        // The Formula gave it to them beside its owner: theirs too.
+        if (ownership.shares(assigned.get().getKey(), player.getUUID())) return;
         // Migrate older worlds with duplicate assignments before that player can use the duplicate.
         PlayerAbilityService.removeAssignedAbility(player);
         var replacement = AbilityRegistry.ABILITIES.keySet().stream().sorted()

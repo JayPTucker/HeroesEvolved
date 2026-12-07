@@ -3,16 +3,18 @@
 Story sources: [the Formula](https://heroes.fandom.com/wiki/Formula) and
 [Claire Bennett](https://heroes.fandom.com/wiki/Claire_Bennett). In Heroes, Pinehearst built a
 Formula that could give people abilities, and Claire's regenerating blood was the key ingredient.
-Here, a player with no power can brew it and inject it to awaken one of the **unclaimed** powers.
+Here, a player with no power can brew it and inject it to awaken a power. It works in single-player too: a gifted
+healer villager's blood will do.
 
-The one-owner-per-power rule stays intact. The Formula only ever awakens a power nobody owns, and
-it uses the same ownership, awakening intro and advancement as a natural awakening. Numbers below
-are config defaults.
+What it wakes is decided by your own blood (below). It usually wakes a power nobody holds, but it can wake one someone
+else already has, and then you **share** it. It uses the same awakening intro and advancement as a natural awakening.
+Safeguards stop anyone from taking it over and over: a fixed order, tolerance, and a wait. Numbers below are config
+defaults.
 
 ## The chain
 
 ```text
-Empty Syringe ──(use on the Regeneration owner)──► Regenerative Blood Sample
+Empty Syringe ──(use on a Regeneration owner or a gifted healer)──► Regenerative Blood Sample
                                                           │
                                      Centrifuge ─────────┘──► Isolated Catalyst
 Water Bottle ─► Buffered Saline ─► Unstable Compound ──┐
@@ -35,7 +37,8 @@ nights bring more down from the sky ([Starfall](meteor-shower.md)).
 
 ## Getting blood
 
-The Formula requires a regenerative blood sample. A **Regeneration** owner can provide one.
+The Formula requires a regenerative blood sample: from a player who owns **Regeneration**, or from a **gifted healer**,
+a villager whose gift is Regeneration.
 
 **Donated (85% success):**
 
@@ -62,6 +65,20 @@ passive regeneration stops. They're told who did it. While Drained, the Regenera
 - Each Regeneration owner can be forced at most once every **10 minutes**. The timer survives logout and death.
 - Forced draws follow the server's PvP setting and scoreboard teams.
 - Server owners can turn them off entirely with `formula.allowForcedDraws = false`.
+
+### From a gifted healer
+
+A village's Healer ([Gifted villagers](gifted-villagers.md)) and a travelling healer ([Travellers](travellers.md))
+both have regenerating blood. Use an Empty Syringe on them:
+
+| How | What happens |
+| --- | --- |
+| **Buy it** (just use it on them) | They fill it for **8 emeralds**, taken from your inventory. Donated blood. They refuse anyone their village distrusts. |
+| **Take it** (crouch and use it) | Only while they are asleep, frozen, held, stopped or below 30% health. Up to 6 damage (never lethal), **Drained** for 30 seconds, much worse standing with their people and their village. Forced blood. |
+| A renegade whose gift is Regeneration | It never sells. Use the syringe once it is helpless or beaten down below 30% health. |
+
+A healer needs **3 days** between vials, given or taken. Their blood is as strong as their gift is rare: an Uncommon
+healer counts as Level 1, Rare as 3, Epic as 6 and Mythic as 10 for the success chance.
 
 **Other sources.** The stasis bunker's lab keeps a donated sample for a world where no one owns
 Regeneration. Older bunkers may still contain Noah Bennet's sample in his former office.
@@ -106,15 +123,39 @@ Hold **The Formula** with an **Empty Syringe** anywhere in your inventory:
 
 | Situation | Result |
 | --- | --- |
-| No power, unclaimed powers remain, the roll succeeds | A random **unclaimed** power awakens immediately, with its full intro. The ownership is permanent, exactly like a natural awakening. Earns **The Formula** advancement. |
+| No power, the roll succeeds | The next power in **your blood order** (below) awakens immediately, with its full intro. Earns **The Formula** advancement. |
 | You hold a **dormant** power (the Eclipse chose you, but it hasn't woken) | On success, the Formula wakes *that* power, not a new one. |
-| The roll fails | Rejection: 30 seconds of Nausea and Weakness, plus Poison (never lethal). The vial and syringe are used up. |
+| The roll fails | Rejection: 30 seconds of Nausea and Weakness, plus Poison (never lethal), 15 seconds longer for each earlier awakening. The vial and syringe are used up. |
+| Your body took a dose less than a day ago | Nothing happens and **you keep the vial**: *"Your blood is still fighting the last dose."* |
 | You already have an awakened power | Your body rejects it: up to 4 damage plus sickness, and the dose is spent. Powers don't stack. |
-| Every power is already claimed | Nothing happens, and **you keep the vial**. |
+| Shared powers are off and every power is held | Nothing happens, and **you keep the vial**. |
 | During an Eclipse's totality | Nothing happens: *"The Formula is inert under the black sun."* The partial phases before and after do not stop it. |
 
 **Success chance:** 85% for donated blood or 60% for forced, plus 2% for each level the donor had
-above 1. For example, donated blood from a level 5 Regeneration owner has a 93% chance.
+above 1. For example, donated blood from a level 5 Regeneration owner has a 93% chance. Then:
+
+- **+10%** sealed in a stasis pod ([the Helix Ward](the-past.md#the-helix-ward)).
+- **−20% for each power the Formula has already woken in your body** (tolerance), never below 10%.
+
+The vial's tooltip shows the blood's own chance, before the pod and tolerance.
+
+## What wakes: your blood order
+
+Your blood holds every power in an order of its own, fixed for good (by the world and by you). Each power the Formula
+wakes moves you one step along it.
+
+- **A failed dose never re-rolls.** Try again and the same power waits, at the same odds less nothing.
+- **A power nobody holds** is woken.
+- **A power someone else already holds** is usually passed over for the next one. About one time in three (decided
+  for you, once, so trying again gives the same answer) your blood insists and you **share** it: you both have that
+  power in full. You're told someone else already carries it, and if they're online they feel an echo. In
+  single-player nobody else holds anything, so this never comes up.
+- If every power is held, the first one in your order is shared.
+
+**The wait.** After any dose that goes in (woken or rejected) your body needs **one in-game day** before the next.
+Slept nights count.
+
+A share lasts while you hold the power. If its owner ever lets it go, you become its owner.
 
 **Lore flag:** a player awakened by the Formula is marked as Formula-born, so later story content
 can treat them differently.
@@ -127,10 +168,23 @@ can treat them differently.
 | `forcedDrawCooldownSeconds` | `600` |
 | `donatedSuccessChance` | `0.85` |
 | `forcedSuccessChance` | `0.60` |
+| `sharedPowers` | `true` (off: the Formula only ever wakes a power nobody holds) |
+| `sharedChance` | `0.35` |
+| `tolerancePerAwakening` | `0.20` |
+| `minimumChance` | `0.10` |
+| `doseWaitDays` | `1.0` |
+| `healerPrice` | `8` emeralds |
+| `healerRestDays` | `3.0` |
+
+## Admin
+
+- The admin menu's player page shows a body's Formula history on its Story line (awakenings, a shared power, the wait
+  left). **Reset Formula** (Selected player / testing) clears it: no tolerance, no wait, and the blood order starts
+  again. Offline, it waits for their login; `/heroesevolved player <name> reset_formula` does the same, online or not.
+- The creative tab has donated and forced variants of each sample, catalyst and vial.
 
 ## Not yet included
 
-- No admin commands for the Formula. Use the creative tab, which has donated and forced variants of each sample, catalyst and vial.
 - The two lab blocks reuse the vanilla furnace and brewing stand screen art. They don't have custom GUI artwork yet.
 
 Regenerate the item, block and effect textures with `python3 tools/generate-formula-textures.py`.

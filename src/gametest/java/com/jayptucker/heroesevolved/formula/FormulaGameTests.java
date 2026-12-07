@@ -29,7 +29,24 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.lang.reflect.Field;
+import java.util.List;
 import java.util.UUID;
+
+import com.jayptucker.heroesevolved.gifted.Gift;
+import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
+import com.jayptucker.heroesevolved.gifted.Rarity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -156,6 +173,9 @@ public final class FormulaGameTests {
     public static void injectionAwakensOnlyUnclaimedPowersAndRejectsThePowered(GameTestHelper h) {
         ServerPlayer powered = regenerator(h), recipient = player(h, "volunteer"), unlucky = player(h, "unlucky");
         ServerPlayer placeholder = player(h, "placeholder");
+        // Held powers are never shared here: the dose must reach the one free power.
+        boolean shares = COMMON.formulaSharedPowers.get();
+        COMMON.formulaSharedPowers.set(false);
         try {
             ItemStack first = vial(true);
             h.assertTrue(FormulaService.inject(powered, powered, first, 0) == FormulaService.Injection.ALREADY_POWERED,
@@ -191,10 +211,155 @@ public final class FormulaGameTests {
                     "Injecting someone else needs their consent");
             h.succeed();
         } finally {
+            COMMON.formulaSharedPowers.set(shares);
             PowerIntroService.cancel(recipient);
             PowerOwnershipTestSupport.release(recipient);
             PowerOwnershipTestSupport.release(powered);
             PowerOwnershipTestSupport.release(placeholder);
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "formula.order")
+    public static void theBloodOrderNeverRerollsAndToleranceAndTheWaitStopRepeats(GameTestHelper h) {
+        ServerPlayer body = player(h, "pinehearst-volunteer"), holder = player(h, "holder");
+        boolean shares = COMMON.formulaSharedPowers.get();
+        double chance = COMMON.formulaSharedChance.get();
+        try {
+            List<ResourceLocation> order = FormulaService.bloodOrder(body);
+            h.assertTrue(order.equals(FormulaService.bloodOrder(body)) && order.size() == FormulaService.unclaimed(body).size(),
+                    "A body's blood order is fixed and holds every power the Formula can wake");
+            h.assertTrue(!order.equals(FormulaService.bloodOrder(holder)) || order.size() < 3, "Each body has its own order");
+            h.assertTrue(FormulaService.next(body).equals(new FormulaService.Choice(order.get(0), false)),
+                    "The first dose wakes the first power in the order");
+
+            ItemStack failing = vial(true);
+            h.assertTrue(FormulaService.inject(body, body, failing, 0.99) == FormulaService.Injection.REJECTED, "A bad roll rejects the dose");
+            h.assertTrue(FormulaService.next(body).power().equals(order.get(0)), "A rejected dose never re-rolls the power");
+            ItemStack early = vial(true);
+            h.assertTrue(FormulaService.inject(body, body, early, 0) == FormulaService.Injection.TOO_SOON && !early.isEmpty(),
+                    "The body waits after a dose, and the vial is kept");
+            h.assertTrue(FormulaService.waitLeft(body) > 0, "The wait is counted");
+
+            // Two earlier awakenings: two steps along the order, and 40 points of tolerance off donated blood's 85.
+            body.setData(ModDataAttachments.FORMULA_HISTORY, new FormulaHistory(2, -1));
+            h.assertTrue(FormulaService.next(body).power().equals(order.get(2)), "Each awakening moves one step along the order");
+            double odds = FormulaService.chanceFor(body, new BloodPurity(true, 1, "test"));
+            h.assertTrue(Math.abs(odds - 0.45) < 1e-6, "Tolerance lowers the odds: " + odds);
+            body.setData(ModDataAttachments.FORMULA_HISTORY, new FormulaHistory(20, -1));
+            h.assertTrue(Math.abs(FormulaService.chanceFor(body, new BloodPurity(true, 1, "test")) - COMMON.formulaMinimumChance.get()) < 1e-6,
+                    "Tolerance never takes the odds below the floor");
+
+            // Someone else holds the next power: passed over, or shared, by the body's own fixed draw.
+            body.setData(ModDataAttachments.FORMULA_HISTORY, FormulaHistory.NONE);
+            PowerOwnershipSavedData.get(h.getLevel().getServer()).claim(order.get(0), holder.getUUID());
+            COMMON.formulaSharedChance.set(0.0);
+            h.assertTrue(FormulaService.next(body).equals(new FormulaService.Choice(order.get(1), false)), "A held power is passed over");
+            COMMON.formulaSharedChance.set(1.0);
+            h.assertTrue(FormulaService.next(body).equals(new FormulaService.Choice(order.get(0), true)), "or shared when the blood insists");
+            COMMON.formulaSharedPowers.set(false);
+            h.assertTrue(FormulaService.next(body).power().equals(order.get(1)), "Without shared powers it is always passed over");
+            h.succeed();
+        } finally {
+            COMMON.formulaSharedPowers.set(shares);
+            COMMON.formulaSharedChance.set(chance);
+            PowerOwnershipTestSupport.release(body);
+            PowerOwnershipTestSupport.release(holder);
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "formula.shared")
+    public static void aSharedAwakeningSitsBesideTheOwnerAndLeavesWithThePower(GameTestHelper h) {
+        ServerPlayer body = player(h, "second-telepath"), holder = player(h, "first-telepath");
+        boolean shares = COMMON.formulaSharedPowers.get();
+        double chance = COMMON.formulaSharedChance.get();
+        var ownership = PowerOwnershipSavedData.get(h.getLevel().getServer());
+        try {
+            COMMON.formulaSharedPowers.set(true);
+            COMMON.formulaSharedChance.set(1.0);
+            // Every power is held, and the body's place in its order is Telepathy (a quiet awakening for a test).
+            for (var power : AbilityRegistry.ABILITIES.keySet()) ownership.claim(power, holder.getUUID());
+            int at = FormulaService.bloodOrder(body).indexOf(ModAbilities.TELEPATHY_ID);
+            body.setData(ModDataAttachments.FORMULA_HISTORY, new FormulaHistory(at, -1));
+            h.assertTrue(FormulaService.inject(body, body, vial(true), 0) == FormulaService.Injection.AWAKENED,
+                    "A held power can still be woken");
+            var power = PlayerAbilityService.getData(body).assignedPower().orElseThrow();
+            h.assertTrue(power.getKey().equals(ModAbilities.TELEPATHY_ID) && power.getValue().isUnlocked(), "It wakes the power the order reached");
+            h.assertTrue(ownership.owner(ModAbilities.TELEPATHY_ID).orElseThrow().equals(holder.getUUID())
+                            && ownership.shares(ModAbilities.TELEPATHY_ID, body.getUUID()),
+                    "The owner keeps it; the new holder is recorded beside them");
+            h.assertTrue(FormulaService.history(body).awakenings() == at + 1 && FormulaService.history(body).lastDose() >= 0,
+                    "The awakening is counted and the wait starts");
+            PowerIntroService.cancel(body);
+            PlayerAbilityService.removeAssignedAbility(body);
+            h.assertTrue(!ownership.shares(ModAbilities.TELEPATHY_ID, body.getUUID()), "A share ends when the power leaves them");
+            h.succeed();
+        } finally {
+            COMMON.formulaSharedPowers.set(shares);
+            COMMON.formulaSharedChance.set(chance);
+            PowerIntroService.cancel(body);
+            PowerOwnershipTestSupport.release(body);
+            PowerOwnershipTestSupport.release(holder);
+        }
+    }
+
+    private static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, double x) {
+        T mob = type.create(h.getLevel());
+        if (mob == null) throw new AssertionError("No " + type);
+        mob.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))).add(x, 0, 0));
+        mob.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
+        if (mob instanceof Villager v) GiftedVillagers.give(v, null);
+        mob.setNoAi(true);
+        h.getLevel().addFreshEntity(mob);
+        return mob;
+    }
+
+    @GameTest(template = "rewind_empty", batch = "formula.healer")
+    public static void aGiftedHealerSellsBloodAndOnlyTheHelplessCanBeDrained(GameTestHelper h) {
+        Villager healer = mob(h, EntityType.VILLAGER, 0), baker = mob(h, EntityType.VILLAGER, 2);
+        Pillager renegade = mob(h, EntityType.PILLAGER, 4);
+        ServerPlayer buyer = player(h, "buyer");
+        buyer.setGameMode(GameType.SURVIVAL);
+        try {
+            GiftedMobs.bestow(healer, ModAbilities.REGENERATION_ID, Rarity.RARE, false, Gift.Origin.GUARDIAN, null, null);
+            GiftedMobs.bestow(renegade, ModAbilities.REGENERATION_ID, Rarity.UNCOMMON, true, Gift.Origin.PATROL, null, null);
+            h.assertTrue(GiftedBlood.regenerative(healer) && GiftedBlood.regenerative(renegade) && !GiftedBlood.regenerative(baker),
+                    "Only a gift of Regeneration gives regenerating blood");
+            ItemStack syringe = new ItemStack(ModItems.EMPTY_SYRINGE.get(), 8);
+            buyer.setItemInHand(InteractionHand.MAIN_HAND, syringe);
+
+            h.assertTrue(GiftedBlood.draw(buyer, healer, syringe) == GiftedBlood.Draw.UNPAID, "A healer wants paying");
+            buyer.getInventory().add(new ItemStack(Items.EMERALD, COMMON.formulaHealerPrice.get()));
+            // Through the real right-click, so a villager's trade screen can't take it.
+            var click = new PlayerInteractEvent.EntityInteract(buyer, InteractionHand.MAIN_HAND, healer);
+            NeoForge.EVENT_BUS.post(click);
+            h.assertTrue(click.isCanceled(), "The syringe takes the right-click from trading");
+            h.assertTrue(buyer.getInventory().countItem(Items.EMERALD) == 0, "The price is paid");
+            ItemStack bought = buyer.getInventory().items.stream().filter(s -> s.is(ModItems.BLOOD_SAMPLE.get())).findFirst().orElseThrow();
+            BloodPurity purity = bought.get(ModItems.BLOOD_PURITY.get());
+            h.assertTrue(purity.donated() && purity.donorLevel() == 3, "Bought blood is donated, as strong as the gift is rare: " + purity);
+            buyer.getInventory().add(new ItemStack(Items.EMERALD, COMMON.formulaHealerPrice.get()));
+            h.assertTrue(GiftedBlood.draw(buyer, healer, syringe) == GiftedBlood.Draw.RESTING, "A healer rests between vials");
+
+            healer.getPersistentData().remove(GiftedBlood.LAST_DRAWN);
+            buyer.setShiftKeyDown(true);
+            h.assertTrue(GiftedBlood.draw(buyer, healer, syringe) == GiftedBlood.Draw.NOT_HELPLESS, "A healthy healer pulls away");
+            healer.setHealth(4);
+            h.assertTrue(GiftedBlood.draw(buyer, healer, syringe) == GiftedBlood.Draw.FORCED, "One who can't resist is drained");
+            h.assertTrue(healer.hasEffect(ModItems.DRAINED) && healer.isAlive(), "Draining weakens but never kills");
+            h.assertTrue(healer.getPlayerReputation(buyer) < 0, "The village's people remember it");
+            buyer.setShiftKeyDown(false);
+            healer.getPersistentData().remove(GiftedBlood.LAST_DRAWN);
+            h.assertTrue(GiftedBlood.draw(buyer, healer, syringe) == GiftedBlood.Draw.DISTRUSTED, "and won't sell to you again");
+
+            h.assertTrue(GiftedBlood.draw(buyer, renegade, syringe) == GiftedBlood.Draw.NOT_HELPLESS, "A renegade fights the needle off");
+            renegade.setHealth(3);
+            h.assertTrue(GiftedBlood.draw(buyer, renegade, syringe) == GiftedBlood.Draw.FORCED, "until it is beaten down");
+            h.succeed();
+        } finally {
+            for (var mob : new Mob[] {healer, baker, renegade}) {
+                if (GiftedMobs.isGifted(mob)) GiftedMobs.cleanse(mob);
+                mob.discard();
+            }
         }
     }
 

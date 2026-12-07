@@ -14,10 +14,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/** One persistent owner per power, shared by every dimension and retained while owners are offline. */
+/**
+ * One persistent owner per power, shared by every dimension and retained while owners are offline. The Formula can also
+ * wake a power someone else holds: those holders are {@link #shared} beside the owner, never in its place, and lose the
+ * share when the power leaves them.
+ */
 public final class PowerOwnershipSavedData extends SavedData {
     public static final String NAME = "heroesevolved_power_owners";
     private final Map<ResourceLocation, UUID> owners = new HashMap<>();
+    private final Map<ResourceLocation, Set<UUID>> shared = new HashMap<>();
     private boolean initialized;
     public static PowerOwnershipSavedData get(MinecraftServer server) {
         PowerOwnershipSavedData data = server.overworld().getDataStorage().computeIfAbsent(
@@ -32,13 +37,48 @@ public final class PowerOwnershipSavedData extends SavedData {
             ResourceLocation power = ResourceLocation.tryParse(key);
             if (power != null && entries.hasUUID(key)) data.owners.put(power, entries.getUUID(key));
         }
+        CompoundTag shares = tag.getCompound("shared");
+        for (String key : shares.getAllKeys()) {
+            ResourceLocation power = ResourceLocation.tryParse(key);
+            if (power == null) continue;
+            for (var element : shares.getList(key, net.minecraft.nbt.Tag.TAG_INT_ARRAY))
+                data.shared.computeIfAbsent(power, p -> new HashSet<>()).add(net.minecraft.nbt.NbtUtils.loadUUID(element));
+        }
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         CompoundTag entries = new CompoundTag();
         owners.forEach((power, owner) -> entries.putUUID(power.toString(), owner));
-        tag.put("owners", entries); return tag;
+        tag.put("owners", entries);
+        CompoundTag shares = new CompoundTag();
+        shared.forEach((power, holders) -> {
+            if (holders.isEmpty()) return;
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            holders.stream().sorted().forEach(holder -> list.add(net.minecraft.nbt.NbtUtils.createUUID(holder)));
+            shares.put(power.toString(), list);
+        });
+        tag.put("shared", shares);
+        return tag;
     }
+
+    /** Players the Formula gave {@code power} although someone else owns it. */
+    public Set<UUID> sharers(ResourceLocation power) { return Set.copyOf(shared.getOrDefault(power, Set.of())); }
+    public boolean shares(ResourceLocation power, UUID player) { return shared.getOrDefault(power, Set.of()).contains(player); }
+    /** Records {@code player} as holding {@code power} beside its owner (the Formula's shared awakening). */
+    public void share(ResourceLocation power, UUID player) {
+        if (player.equals(owners.get(power))) return;
+        if (shared.computeIfAbsent(power, p -> new HashSet<>()).add(player)) setDirty();
+    }
+    /** {@code player} no longer holds {@code power} as a share. */
+    public void unshare(ResourceLocation power, UUID player) {
+        Set<UUID> holders = shared.get(power);
+        if (holders != null && holders.remove(player)) {
+            if (holders.isEmpty()) shared.remove(power);
+            setDirty();
+        }
+    }
+    /** Every share {@code player} holds dropped (tests, and a share turned into ownership). */
+    public void unshareAll(UUID player) { for (ResourceLocation power : List.copyOf(shared.keySet())) unshare(power, player); }
     public Optional<UUID> owner(ResourceLocation power) { return Optional.ofNullable(owners.get(power)); }
     /** True while no power in this world has ever had an owner. */
     public boolean noneClaimed() { return owners.isEmpty(); }
@@ -48,6 +88,8 @@ public final class PowerOwnershipSavedData extends SavedData {
     public boolean claim(ResourceLocation power, UUID player) {
         if (!available(power, player)) return false;
         if (owners.putIfAbsent(power, player) == null) setDirty();
+        // A sharer whose owner let the power go now owns it outright.
+        unshare(power, player);
         return true;
     }
     /**

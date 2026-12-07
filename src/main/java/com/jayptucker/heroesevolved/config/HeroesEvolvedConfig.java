@@ -257,6 +257,10 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.BooleanValue formulaAllowForcedDraws;
         public final ModConfigSpec.IntValue formulaForcedDrawCooldownSeconds;
         public final ModConfigSpec.DoubleValue formulaDonatedSuccess, formulaForcedSuccess;
+        public final ModConfigSpec.BooleanValue formulaSharedPowers;
+        public final ModConfigSpec.DoubleValue formulaSharedChance, formulaTolerance, formulaMinimumChance, formulaDoseWaitDays,
+                formulaHealerRestDays;
+        public final ModConfigSpec.IntValue formulaHealerPrice;
         public final ModConfigSpec.IntValue pyroFlareEnergyCost;
         public final ModConfigSpec.IntValue pyroFlareCooldownTicks;
         public final ModConfigSpec.IntValue pyroPalmEnergyCost;
@@ -1107,6 +1111,22 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("donatedSuccessChance", 0.85, 0, 1);
                 formulaForcedSuccess = builder.comment("Chance an injection awakens a power when its blood was taken by force.")
                         .defineInRange("forcedSuccessChance", 0.60, 0, 1);
+                formulaSharedPowers = builder.comment("Let the Formula wake a power another player already holds, so two people share it.",
+                                "Off: it only ever wakes a power nobody holds.")
+                        .define("sharedPowers", true);
+                formulaSharedChance = builder.comment("When a player's blood order reaches a power someone else holds, the chance it is woken",
+                                "anyway (shared) rather than passed over. Fixed per player and dose, so trying again gives the same answer.")
+                        .defineInRange("sharedChance", 0.35, 0, 1);
+                formulaTolerance = builder.comment("How much each earlier Formula awakening in the same body lowers the next dose's chance.")
+                        .defineInRange("tolerancePerAwakening", 0.20, 0, 1);
+                formulaMinimumChance = builder.comment("The lowest a dose's chance can fall through tolerance.")
+                        .defineInRange("minimumChance", 0.10, 0, 1);
+                formulaDoseWaitDays = builder.comment("In-game days a body needs after a dose (woken or rejected) before it takes another.")
+                        .defineInRange("doseWaitDays", 1.0, 0, 30);
+                formulaHealerPrice = builder.comment("Emeralds a gifted healer (a villager whose gift is Regeneration) asks for a vial of blood.")
+                        .defineInRange("healerPrice", 8, 0, 64);
+                formulaHealerRestDays = builder.comment("In-game days a gifted healer needs between vials, given or taken.")
+                        .defineInRange("healerRestDays", 3.0, 0, 30);
                 builder.pop();
 
                 builder.push("pyrokinesis");

@@ -49,6 +49,8 @@ A villager whose gift is Regeneration, travelling to whoever needs them. Every f
 8 blocks (players, villagers, golems, animals: 3 health each, with the healer's light), on the road and wherever they
 stop. They won't fight.
 Their healing stops while their gift is dampened, including inside an Ability Dampener or a Suppressor's field.
+They sell a vial of their blood for the [Formula](formula.md) for 8 emeralds (use an Empty Syringe on them), as a
+village Healer does ([Gifted villagers](gifted-villagers.md#blood-for-the-formula)).
 
 ## The caravan
 

@@ -94,6 +94,7 @@ sieges, turning villagers, meteors, Company operations, distress calls, radio co
 | Reset cooldowns | Clears their ability cooldowns. |
 | Cancel awakening | Cancels their awakening; time visions have separate controls under Story. |
 | Give tuned radio | Gives a walkie-talkie on 101.10 FM. |
+| Reset Formula | Clears their body's Formula history: no tolerance, no wait between doses, and their blood order starts again. Their Story line shows the history ([The Formula](formula.md)). |
 | Company attention | Clear, Noticed, Watched or Hunted presets for the selected player. Cancel current operations separately under Events. |
 | God mode, free stamina, cooldowns, attention, tips, journal, radio | Wait for an offline player's login like the Players page's edits. God mode and free stamina wait as the state the button shows, so two clicks never cancel each other out. |
 | Cancel all events | Server-wide cleanup: world events, queued incidents, Company operations, vanilla raids (including villages with nobody nearby), active stories and awakenings. |

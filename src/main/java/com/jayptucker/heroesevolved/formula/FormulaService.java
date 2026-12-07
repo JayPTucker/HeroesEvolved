@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.events.AwakeningService;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -37,15 +38,24 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  *
  * <p>Blood can be donated (the owner crouches, or bottles their own Blood Gift)
  * or forced from a helpless owner. Forced draws respect PvP and teams, can be
- * disabled, and protect each owner for a configurable cooldown. Injection only
- * ever awakens an unclaimed power, through the normal ownership path.</p>
+ * disabled, and protect each owner for a configurable cooldown. Gifted healers
+ * (villagers and mobs whose gift is Regeneration) give blood too: {@link GiftedBlood}.</p>
+ *
+ * <p>Injection follows the body's own <b>blood order</b>: a fixed shuffle of the powers, seeded by the world and the
+ * player, so trying again never re-rolls. Each awakening moves one step along it, passing over powers someone else
+ * holds unless a seeded draw says the blood insists ({@code sharedChance}): then the power is shared, recorded beside
+ * its owner. Every earlier awakening lowers the next dose's odds (tolerance), and every dose taken makes the body wait
+ * ({@code doseWaitDays}) before the next.</p>
  */
 public final class FormulaService {
     public static final float DONATION_COST = 8, FORCED_DAMAGE = 6;
-    private static final int DRAINED_TICKS = 20 * 30;
+    static final int DRAINED_TICKS = 20 * 30;
 
     public enum Draw { DONATED, FORCED, NOT_REGENERATION, REFUSED, PROTECTED, NOT_HELPLESS, DISABLED }
-    public enum Injection { AWAKENED, REJECTED, ALREADY_POWERED, NOTHING_LEFT, ECLIPSE, NOT_CONSENTING }
+    public enum Injection { AWAKENED, REJECTED, ALREADY_POWERED, NOTHING_LEFT, ECLIPSE, NOT_CONSENTING, TOO_SOON }
+
+    /** What the next good dose will wake: a power, and whether someone else already holds it. */
+    public record Choice(ResourceLocation power, boolean shared) {}
 
     private FormulaService() {}
 
@@ -58,7 +68,7 @@ public final class FormulaService {
     }
 
     /** Frozen, held, stopped, asleep or badly hurt: someone who cannot resist a needle. */
-    public static boolean isHelpless(ServerPlayer target) {
+    public static boolean isHelpless(net.minecraft.world.entity.LivingEntity target) {
         return target.getHealth() < target.getMaxHealth() * 0.3F || CryoService.isFrozen(target)
                 || TelekinesisService.isHeld(target) || SpaceTimeService.isSuspended(target)
                 || TimeStopService.isStopped(target) || target.isSleeping();
@@ -145,7 +155,7 @@ public final class FormulaService {
         player.sendSystemMessage(Component.translatable("formula.heroesevolved.rescue_sample").withStyle(ChatFormatting.AQUA));
     }
 
-    private static void give(ServerPlayer holder, ItemStack syringe, ItemStack sample) {
+    static void give(ServerPlayer holder, ItemStack syringe, ItemStack sample) {
         if (!holder.getAbilities().instabuild) syringe.shrink(1);
         if (!holder.getInventory().add(sample)) holder.drop(sample, false);
     }
@@ -155,10 +165,11 @@ public final class FormulaService {
         splash(donor);
     }
 
-    private static void splash(ServerPlayer donor) {
-        donor.serverLevel().sendParticles(new DustParticleOptions(new Vector3f(0.7F, 0.05F, 0.1F), 1.2F),
+    static void splash(net.minecraft.world.entity.LivingEntity donor) {
+        if (!(donor.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+        level.sendParticles(new DustParticleOptions(new Vector3f(0.7F, 0.05F, 0.1F), 1.2F),
                 donor.getX(), donor.getY() + 1, donor.getZ(), 12, 0.25, 0.3, 0.25, 0);
-        donor.serverLevel().playSound(null, donor.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8F, 0.7F);
+        level.playSound(null, donor.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.8F, 0.7F);
     }
 
     // ------------------------------------------------------------------
@@ -178,6 +189,68 @@ public final class FormulaService {
                 .sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
+    // ------------------------------------------------------------------
+    // The body's history: blood order, tolerance and the wait
+    // ------------------------------------------------------------------
+
+    public static FormulaHistory history(ServerPlayer player) { return player.getData(ModDataAttachments.FORMULA_HISTORY); }
+
+    private static long seed(ServerPlayer player) {
+        java.util.UUID id = player.getUUID();
+        return player.getServer().overworld().getSeed() * 31 ^ id.getMostSignificantBits() ^ Long.rotateLeft(id.getLeastSignificantBits(), 17);
+    }
+
+    /** Every power the Formula can wake, in the order this body's blood holds them: fixed for this world and player. */
+    public static List<ResourceLocation> bloodOrder(ServerPlayer player) {
+        List<ResourceLocation> order = new java.util.ArrayList<>(AbilityRegistry.ABILITIES.keySet().stream()
+                .filter(ModAbilities::rollable).sorted(Comparator.comparing(ResourceLocation::toString)).toList());
+        java.util.Collections.shuffle(order, new java.util.Random(seed(player)));
+        return order;
+    }
+
+    /**
+     * What a good dose would wake in {@code recipient} now, or null for nothing. From their place in the blood order (one
+     * step per earlier awakening), the first power nobody else holds; a held power on the way is shared instead when this
+     * body's seeded draw for that step says so. With every power held, the first held one is shared. Without shared
+     * powers (config), held ones are passed over.
+     */
+    public static Choice next(ServerPlayer recipient) {
+        List<ResourceLocation> order = bloodOrder(recipient);
+        if (order.isEmpty()) return null;
+        int start = history(recipient).awakenings();
+        boolean shares = COMMON.formulaSharedPowers.get();
+        double chance = COMMON.formulaSharedChance.get();
+        ResourceLocation firstHeld = null;
+        for (int i = 0; i < order.size(); i++) {
+            ResourceLocation power = order.get((start + i) % order.size());
+            if (PlayerAbilityService.availableTo(recipient, power)) return new Choice(power, false);
+            if (!shares) continue;
+            if (firstHeld == null) firstHeld = power;
+            if (new java.util.Random(seed(recipient) ^ (start * 1_000_003L + i * 7_919L)).nextDouble() < chance)
+                return new Choice(power, true);
+        }
+        return firstHeld == null ? null : new Choice(firstHeld, true);
+    }
+
+    /** This vial's chance in this body: the blood's own odds, the stasis pod's help, less tolerance for earlier awakenings. */
+    public static double chanceFor(ServerPlayer recipient, BloodPurity purity) {
+        double base = Math.min(1, successChance(purity)
+                + (com.jayptucker.heroesevolved.story.bunker.CryoChamberService.isInside(recipient) ? 0.10 : 0));
+        double tolerated = base - COMMON.formulaTolerance.get() * history(recipient).awakenings();
+        return Math.max(Math.min(base, COMMON.formulaMinimumChance.get()), tolerated);
+    }
+
+    /** Ticks of the calendar ({@code village/Days}) before this body takes another dose; 0 when it may. */
+    public static long waitLeft(ServerPlayer player) {
+        long last = history(player).lastDose();
+        if (last < 0) return 0;
+        long now = com.jayptucker.heroesevolved.village.Days.clock(player.serverLevel());
+        // Time wound back (an admin's /time set) never strands anyone.
+        if (now < last) return 0;
+        long wait = Math.round(COMMON.formulaDoseWaitDays.get() * com.jayptucker.heroesevolved.village.Days.DAY);
+        return Math.max(0, last + wait - now);
+    }
+
     /** Injects a vial into {@code recipient} using {@code roll} in [0, 1). The vial is consumed except when nothing is left. */
     public static Injection inject(ServerPlayer injector, ServerPlayer recipient, ItemStack vial, double roll) {
         if (injector != recipient && !recipient.isShiftKeyDown()) return Injection.NOT_CONSENTING;
@@ -195,33 +268,54 @@ public final class FormulaService {
             return Injection.ALREADY_POWERED;
         }
         // A dormant assignment is already this person's power: the Formula can only wake that one.
-        List<ResourceLocation> available = assignment.map(entry -> List.of(entry.getKey())).orElseGet(() -> unclaimed(recipient));
-        if (available.isEmpty()) {
+        Choice choice = assignment.map(entry -> new Choice(entry.getKey(), false)).orElseGet(() -> next(recipient));
+        if (choice == null) {
             message(injector, recipient, "formula.heroesevolved.inject.nothing_left");
             return Injection.NOTHING_LEFT;
         }
+        long wait = waitLeft(recipient);
+        if (wait > 0) {
+            message(injector, recipient, Component.translatable("formula.heroesevolved.inject.too_soon",
+                    Math.max(1, (wait + 999) / 1000)));
+            return Injection.TOO_SOON;
+        }
         consume(injector, vial);
         recipient.serverLevel().playSound(null, recipient.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.4F);
-        // A sealed Cryochamber is a controlled environment: +10%.
-        double chance = Math.min(1, successChance(purity)
-                + (com.jayptucker.heroesevolved.story.bunker.CryoChamberService.isInside(recipient) ? 0.10 : 0));
+        int earlier = history(recipient).awakenings();
+        // A sealed Cryochamber is a controlled environment (+10%); every earlier awakening costs tolerance.
+        double chance = chanceFor(recipient, purity);
+        long clock = com.jayptucker.heroesevolved.village.Days.clock(recipient.serverLevel());
         if (roll >= chance) {
-            sicken(recipient, 600);
+            recipient.setData(ModDataAttachments.FORMULA_HISTORY, history(recipient).dosed(clock, false));
+            // A body that has taken the Formula before fights a failed dose longer.
+            sicken(recipient, 600 + 300 * earlier);
             message(injector, recipient, "formula.heroesevolved.inject.rejected");
             return Injection.REJECTED;
         }
-        ResourceLocation power = available.get(Math.min(available.size() - 1,
-                (int) (recipient.getRandom().nextDouble() * available.size())));
-        boolean assigned = assignment.isPresent() || PlayerAbilityService.assignDormantAbility(recipient, power);
+        ResourceLocation power = choice.power();
+        boolean assigned = assignment.isPresent() || (choice.shared()
+                ? PlayerAbilityService.assignShared(recipient, power) : PlayerAbilityService.assignDormantAbility(recipient, power));
         if (!assigned || !AwakeningService.awakenAssigned(recipient)) {
             HeroesEvolved.LOGGER.warn("Formula could not awaken {} for {}", power, recipient.getGameProfile().getName());
             sicken(recipient, 300);
             return Injection.REJECTED;
         }
+        recipient.setData(ModDataAttachments.FORMULA_HISTORY, history(recipient).dosed(clock, true));
         recipient.setData(ModDataAttachments.FORMULA_BORN, true);
         recipient.sendSystemMessage(Component.translatable("formula.heroesevolved.inject.awakened").withStyle(ChatFormatting.GOLD));
+        if (choice.shared() && assignment.isEmpty()) shared(recipient, power);
         award(recipient, "the_formula");
         return Injection.AWAKENED;
+    }
+
+    /** A shared awakening: the new holder learns they are not the only one, and the owner feels it. */
+    private static void shared(ServerPlayer recipient, ResourceLocation power) {
+        recipient.sendSystemMessage(Component.translatable("formula.heroesevolved.inject.shared").withStyle(ChatFormatting.GOLD));
+        PowerOwnershipSavedData.get(recipient.getServer()).owner(power)
+                .map(id -> recipient.getServer().getPlayerList().getPlayer(id))
+                .filter(owner -> owner != recipient)
+                .ifPresent(owner -> owner.sendSystemMessage(Component.translatable("formula.heroesevolved.inject.shared_owner")
+                        .withStyle(ChatFormatting.GOLD)));
     }
 
     private static void consume(ServerPlayer injector, ItemStack vial) {
@@ -248,11 +342,15 @@ public final class FormulaService {
     }
 
     private static void message(ServerPlayer injector, ServerPlayer recipient, String key) {
-        recipient.sendSystemMessage(Component.translatable(key));
-        if (injector != recipient) injector.displayClientMessage(Component.translatable(key), true);
+        message(injector, recipient, Component.translatable(key));
     }
 
-    private static void award(ServerPlayer player, String name) {
+    private static void message(ServerPlayer injector, ServerPlayer recipient, Component text) {
+        recipient.sendSystemMessage(text);
+        if (injector != recipient) injector.displayClientMessage(text, true);
+    }
+
+    static void award(ServerPlayer player, String name) {
         AdvancementHolder advancement = player.getServer().getAdvancements()
                 .get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name));
         if (advancement != null) player.getAdvancements().award(advancement, "granted");
