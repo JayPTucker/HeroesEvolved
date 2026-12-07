@@ -97,6 +97,9 @@ their rewards remain available alongside them.
 ## Operator tools
 
 Operators can open the admin console with **O** (or their rebound admin key), or `/heroesevolved admin`.
+The Players page also lists offline players (search by name or UUID); edits to them wait and apply when they next
+join, with a list of what is waiting and a way to cancel it. `/heroesevolved player <name> <action>` and
+`/heroesevolved offline list|cancel|find` do the same from chat ([admin-menu.md](admin-menu.md), "Offline players").
 Story includes **Wither: Containment Failure**: open a breach near the selected player, enter an eligible fighter,
 advance the encounter's phase, finish it (the death scene, detonation and exit), read its live status or cancel and
 return every fighter safely.

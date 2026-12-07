@@ -90,8 +90,13 @@ public final class MultiplayerCheckServer {
         // -PcheckOnly=breach or dialogue: that step alone (no drill of every power, no meteors). Test what a change touches.
         String only = System.getProperty("heroes.check.only");
         if (only != null && !only.equals("dialogue")) {
+            if (only.equals("admin")) {
+                at(40, "stage the player", () -> stage(p));
+                admin(p, 300);
+                return;
+            }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach or dialogue)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue or admin)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -155,6 +160,42 @@ public final class MultiplayerCheckServer {
         puppet(p, t + 540);
         fists(p, t + 740);
         breach(p, t + 780);
+        admin(p, t + 1060);
+    }
+
+    /**
+     * The admin console over the network, with an offline player who has edits waiting: the state (offline entries,
+     * their waiting list, the build line) goes out, the open screen's own two-second refresh comes back carrying its
+     * player search, and nobody is disconnected by a codec.
+     */
+    private static void admin(ServerPlayer p, int t) {
+        java.util.UUID away = java.util.UUID.nameUUIDFromBytes("check-away".getBytes());
+        at(t, "admin open", () -> {
+            var server = p.getServer();
+            server.getPlayerList().op(p.getGameProfile());
+            var body = new net.neoforged.neoforge.common.util.FakePlayer(server.overworld(), new com.mojang.authlib.GameProfile(away, "CheckAway"));
+            try {
+                var file = com.jayptucker.heroesevolved.admin.OfflinePlayers.file(server, away);
+                java.nio.file.Files.createDirectories(file.getParent());
+                net.minecraft.nbt.NbtIo.writeCompressed(net.minecraft.nbt.NbtUtils.addCurrentDataVersion(body.saveWithoutId(new net.minecraft.nbt.CompoundTag())), file);
+            } catch (Exception e) { fail("couldn't save the offline player: " + e); return; }
+            com.jayptucker.heroesevolved.admin.OfflineEdits.get(server).seen(away, "CheckAway");
+            String queued = com.jayptucker.heroesevolved.admin.AdminService.request(server, p, p.getName().getString(),
+                    new com.jayptucker.heroesevolved.network.AdminActionPayload(com.jayptucker.heroesevolved.network.AdminActionPayload.Action.SET_LEVEL, away, "", 9));
+            line("MULTIPLAYER_CHECK admin " + queued);
+            com.jayptucker.heroesevolved.admin.AdminService.open(p);
+        });
+        at(t + 120, "admin refresh", () -> {
+            try {
+                var field = com.jayptucker.heroesevolved.admin.AdminService.class.getDeclaredField("FILTERS");
+                field.setAccessible(true);
+                if (!((java.util.Map<?, ?>) field.get(null)).containsKey(p.getUUID()))
+                    fail("the admin console's refresh never came back over the network");
+                else line("MULTIPLAYER_CHECK admin console state out and its refresh back, " + com.jayptucker.heroesevolved.admin.OfflineEdits.get(p.getServer()).pending(away).size() + " edit waiting");
+            } catch (ReflectiveOperationException e) { fail("couldn't read the admin filters: " + e); }
+            com.jayptucker.heroesevolved.admin.OfflineEdits.get(p.getServer()).cancel(away, -1);
+            p.getServer().getPlayerList().deop(p.getGameProfile());
+        });
     }
 
     /**

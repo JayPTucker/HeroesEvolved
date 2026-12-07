@@ -74,6 +74,8 @@ public final class HeroesEvolvedCommands {
                                     c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Cleared " + n + " trace(s)."), true);
                                     return n;
                                 })))
+                        .then(com.jayptucker.heroesevolved.admin.OfflineCommands.player())
+                        .then(com.jayptucker.heroesevolved.admin.OfflineCommands.offline())
                         .then(Commands.literal("admin")
                                 .executes(context -> {
                                     com.jayptucker.heroesevolved.admin.AdminService

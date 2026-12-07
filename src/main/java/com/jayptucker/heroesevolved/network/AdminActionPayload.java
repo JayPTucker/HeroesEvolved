@@ -65,7 +65,18 @@ public record AdminActionPayload(
         CANCEL_INTRO,
         RESET_GUIDANCE,
         GIVE_SURVIVOR_JOURNAL,
-        REMOVE_FROM_TEAM
+        REMOVE_FROM_TEAM,
+        // Offline players and builds (December 2026). Toggles also take a value now: 0 flips, 1 on, 2 off.
+        /** Drops a waiting edit for an offline player: {@code value} is its place in the list, or -1 for all. */
+        CANCEL_PENDING,
+        /** Chooses the class whose role is {@code argument} (offense, defense or support). */
+        SET_CLASS,
+        RESPEC_SKILLS,
+        RESET_LOADOUT,
+        ADD_TRAINING,
+        RESET_RANKS,
+        /** Takes {@code value} skill points away; a negative value gives taken points back. */
+        TAKE_SKILL_POINTS
     }
 
     public static final Type<AdminActionPayload> TYPE =

@@ -4,19 +4,39 @@ Press the admin key (O by default), or run `/heroesevolved admin`. Permission le
 checked again on the server and every change is logged. The result stays at the bottom of the console; hover it to read
 a long message. State refreshes every two seconds, and **Refresh** updates it immediately.
 
-Choose an online player on the left. Their name stays in the footer so it is clear who receives a power, travels, or
-becomes the centre of an event. Scroll the player list independently from the page. The console fits smaller windows
+Choose a player on the left. Online players come first; players who are offline follow, marked **○** (with **+n**
+when edits are waiting for them). Type part of a name or UUID into the box above the list to find someone; offline
+players come from the world's saved player files. Their name stays in the footer so it is clear who receives a power,
+travels, or becomes the centre of an event. Scroll the player list independently from the page. The console fits smaller windows
 and larger GUI scales: scroll the main page, or use Page Up / Page Down, to reach its remaining controls.
 
 ## Players
 
-The player card shows their current power and whether it is awake, Power Level, Mastery, stamina, dimension and position.
+The player card shows their current power and whether it is awake, Power Level, Mastery, stamina, dimension and position,
+and their class, skills learned and skill points free.
 
 | Section | Controls |
 | --- | --- |
 | Power assignment | Choose a power with the arrows. **Give awake** replaces their power already awakened; **Dormant** assigns it without a scene; **Remove** takes it away. Both grant options respect unique ownership. |
 | Progression | Adjust Power Level by one or jump to 1, 10, 15 or 20. Grant 100, 1,000 or 10,000 Mastery. **Awaken** starts a dormant power's scene. **Reset progress** returns them to Level 1 with zero Mastery. |
+| Class and skills | Choose **Offense**, **Defense** or **Support** (free, as on the Build page; switching needs ten seconds out of combat). **Respec** refunds every learned skill and keeps the class. **Reset loadout** puts ability keys 1 to 8 back to their defaults. **+2 training** gives two training points (at most four count). **Reset ranks** puts every move of their power back to Rank I. **Take 1 point** / **Take 5** remove skill points from their total (up to 100); **Give 1 back** returns a taken one. Skills already learned are kept, so their free points can show below zero until they earn more; a Respec refunds against the smaller total. |
 | Recovery and travel | Refill stamina, restore health and food, teleport to the player or bring them to you, including across dimensions. |
+
+### Offline players
+
+Select an offline player to see what their saved file holds: power, Level, Mastery, stamina, class and where they
+logged out. A gold line says the figures are saved ones.
+
+Edits to an offline player **wait for their login**. Their saved file is never written; when they next join, every
+waiting edit runs in the order it was made, exactly as if they had been online, and operators who are online are told.
+After they join, the Players page shows **Applied at their last login** with each edit's result.
+
+- **Waiting for login** lists each edit and who made it. **Cancel** drops one; **Cancel all waiting** drops them all.
+  A newer Level, class, attention, God mode or free-stamina choice replaces an older one still waiting; Mastery grants
+  add up. **Reset progress** drops waiting Level and Mastery changes before it.
+- Anything that needs them in the world (travel, meltdowns and incidents near them, Sylar fights, raids) is greyed
+  out while they are offline. **Remove from team** acts at once.
+- A click that arrives just after they join is applied live, never queued for a login that already happened.
 
 ## Events
 
@@ -69,7 +89,24 @@ sieges, turning villagers, meteors, Company operations, distress calls, radio co
 | Cancel awakening | Cancels their awakening; time visions have separate controls under Story. |
 | Give tuned radio | Gives a walkie-talkie on 101.10 FM. |
 | Company attention | Clear, Noticed, Watched or Hunted presets for the selected player. Cancel current operations separately under Events. |
+| God mode, free stamina, cooldowns, attention, tips, journal, radio | Wait for an offline player's login like the Players page's edits. God mode and free stamina wait as the state the button shows, so two clicks never cancel each other out. |
 | Cancel all events | Server-wide cleanup: world events, queued incidents, Company operations, vanilla raids (including villages with nobody nearby), active stories and awakenings. |
 
 Cancellation does not reverse terrain damage, remove established guardians or surviving raiders, or disable future
 automatic event scheduling. Village growth and expansion tools are managed separately.
+
+## From chat
+
+Everything on the Players page also works from chat, for online and offline players alike:
+
+| Command | Does |
+| --- | --- |
+| `/heroesevolved player <name or UUID> <action> [input]` | Any player action of the console, such as `set_level 10`, `add_mastery 1000`, `give_power quake`, `give_dormant_power heroesevolved:cryokinesis`, `set_class defense`, `respec_skills`, `reset_loadout`, `add_training`, `reset_ranks`, `take_skill_points 3` (a negative number gives taken points back), `toggle_god_mode on`, `toggle_unlimited_energy off`, `set_attention 50`. Applied at once, or waiting for an offline player's login. |
+| `/heroesevolved offline list [name]` | What is waiting, for everyone or one player, numbered. |
+| `/heroesevolved offline cancel <name> [number or all]` | Drops one waiting edit, or all of them. |
+| `/heroesevolved offline find <text>` | Online and offline players whose name or UUID contains the text, with when they were last saved. |
+
+Any other `/heroesevolved` command that names a single player (`power give`, `power level`, `stamina unlimited`,
+`ultimate super set` and so on) also accepts an offline player's name: the command waits and runs as typed, at the
+permission level you typed it with, when they join. A command naming several players at once is refused while one of
+them is offline. A name the server has never seen is refused, so a typo never queues anything.

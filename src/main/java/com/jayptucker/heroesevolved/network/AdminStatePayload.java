@@ -84,8 +84,25 @@ public record AdminStatePayload(
             String whereabouts,
             String story,
             /** Their hero team, as "Name (n members)", or empty. */
-            String team
+            String team,
+            /** False for a player read from their saved file: the figures above are what is saved. */
+            boolean online,
+            /** Class, skills learned and points free, one line; empty without a power. */
+            String build,
+            /** Edits waiting for an offline player's login, in the order they will apply. */
+            List<String> pending,
+            /** What their last login applied, for an online player who had edits waiting. */
+            List<String> applied
     ) {
+        /** The same figures, read from a saved file, as an offline entry with its waiting edits. */
+        public PlayerEntry offline(String name, String whereabouts, List<String> pending) {
+            return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
+                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of());
+        }
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES =
+                ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)).cast();
+
         public static final StreamCodec<RegistryFriendlyByteBuf, PlayerEntry>
                 STREAM_CODEC = StreamCodec.of(
                         (buffer, entry) -> {
@@ -103,6 +120,10 @@ public record AdminStatePayload(
                             buffer.writeUtf(entry.whereabouts(), 128);
                             buffer.writeUtf(entry.story(), 256);
                             buffer.writeUtf(entry.team(), 64);
+                            buffer.writeBoolean(entry.online());
+                            buffer.writeUtf(entry.build(), 256);
+                            LINES.encode(buffer, entry.pending());
+                            LINES.encode(buffer, entry.applied());
                         },
                         buffer -> new PlayerEntry(
                                 UUIDUtil.STREAM_CODEC.decode(buffer),
@@ -118,7 +139,11 @@ public record AdminStatePayload(
                                 buffer.readBoolean(),
                                 buffer.readUtf(128),
                                 buffer.readUtf(256),
-                                buffer.readUtf(64)
+                                buffer.readUtf(64),
+                                buffer.readBoolean(),
+                                buffer.readUtf(256),
+                                LINES.decode(buffer),
+                                LINES.decode(buffer)
                         )
                 );
     }

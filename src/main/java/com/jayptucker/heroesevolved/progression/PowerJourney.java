@@ -12,49 +12,69 @@ import java.util.Set;
 /**
  * What a player has done with their powers, kept across death: story notes found (each one a skill
  * point), how often each action was used (its rank), progress on each power's Evolved trial, and the
- * powers that have Evolved. Action and trial keys are prefixed with the power's path.
+ * powers that have Evolved. Action and trial keys are prefixed with the power's path. {@code taken} is skill points an
+ * operator took away (the admin console's "Take points"), subtracted from every build's total.
  */
-public record PowerJourney(Set<String> discoveries, Map<String, Integer> uses, Map<String, Integer> trials, Set<String> evolved) {
+public record PowerJourney(Set<String> discoveries, Map<String, Integer> uses, Map<String, Integer> trials, Set<String> evolved,
+                           int taken) {
     /** Skill points story notes can give, at most (it was 8; see {@code PowerLevels.points}). */
     public static final int MAX_STORY_POINTS = 4;
     public static final Codec<PowerJourney> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().xmap(Set::copyOf, ArrayList::new).optionalFieldOf("discoveries", Set.of()).forGetter(PowerJourney::discoveries),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("uses", Map.of()).forGetter(PowerJourney::uses),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trials", Map.of()).forGetter(PowerJourney::trials),
-            Codec.STRING.listOf().xmap(Set::copyOf, ArrayList::new).optionalFieldOf("evolved", Set.of()).forGetter(PowerJourney::evolved)
+            Codec.STRING.listOf().xmap(Set::copyOf, ArrayList::new).optionalFieldOf("evolved", Set.of()).forGetter(PowerJourney::evolved),
+            Codec.intRange(0, 100).optionalFieldOf("taken_points", 0).forGetter(PowerJourney::taken)
     ).apply(i, PowerJourney::new));
+    /** The most skill points an operator can take away. */
+    public static final int MAX_TAKEN = 100;
 
     public PowerJourney {
         discoveries = Set.copyOf(discoveries); uses = Map.copyOf(uses); trials = Map.copyOf(trials); evolved = Set.copyOf(evolved);
     }
 
+    public PowerJourney(Set<String> discoveries, Map<String, Integer> uses, Map<String, Integer> trials, Set<String> evolved) {
+        this(discoveries, uses, trials, evolved, 0);
+    }
+
     public static PowerJourney empty() { return new PowerJourney(Set.of(), Map.of(), Map.of(), Set.of()); }
+
+    /** Takes {@code points} more away (a negative number gives taken points back), kept between 0 and {@link #MAX_TAKEN}. */
+    public PowerJourney take(int points) {
+        return new PowerJourney(discoveries, uses, trials, evolved, (int) Math.clamp((long) taken + points, 0, MAX_TAKEN));
+    }
 
     public int storyPoints() { return Math.min(MAX_STORY_POINTS, discoveries.size()); }
 
     public PowerJourney discover(String id) {
         Set<String> next = new HashSet<>(discoveries); next.add(id);
-        return new PowerJourney(next, uses, trials, evolved);
+        return new PowerJourney(next, uses, trials, evolved, taken);
     }
 
     public int uses(String power, String action) { return uses.getOrDefault(power + "|" + action, 0); }
 
     public PowerJourney used(String power, String action) {
         Map<String, Integer> next = new HashMap<>(uses); next.merge(power + "|" + action, 1, Integer::sum);
-        return new PowerJourney(discoveries, next, trials, evolved);
+        return new PowerJourney(discoveries, next, trials, evolved, taken);
+    }
+
+    /** Every action of a power back to Rank I (an operator's reset); other powers keep their ranks. */
+    public PowerJourney withoutUses(String power) {
+        Map<String, Integer> next = new HashMap<>(uses); next.keySet().removeIf(key -> key.startsWith(power + "|"));
+        return new PowerJourney(discoveries, next, trials, evolved, taken);
     }
 
     public int trial(String power) { return trials.getOrDefault(power, 0); }
 
     public PowerJourney advance(String power, int amount) {
         Map<String, Integer> next = new HashMap<>(trials); next.merge(power, amount, Integer::sum);
-        return new PowerJourney(discoveries, uses, next, evolved);
+        return new PowerJourney(discoveries, uses, next, evolved, taken);
     }
 
     public boolean isEvolved(String power) { return evolved.contains(power); }
 
     public PowerJourney evolve(String power) {
         Set<String> next = new HashSet<>(evolved); next.add(power);
-        return new PowerJourney(discoveries, uses, trials, next);
+        return new PowerJourney(discoveries, uses, trials, next, taken);
     }
 }

@@ -156,6 +156,49 @@ The existing event cancellation rules remain in [village-events.md](village-even
   since other tests run beside it, and turns the file write off (`TimeFieldSettings.writes`): NeoForge reloads a
   saved config file a moment later, and that reload once put 128 blocks back over the test server's 50 and failed a
   neighbouring time test.
+- **Offline players wait in a queue; their files are never written (December 2026).** The user runs a server and asked
+  to edit players who are offline. Of the two safe ways (load the `.dat`, apply, save; or a pending store applied at
+  login) we chose the store, because writing someone's file races their login and every service would need a body to
+  act on anyway:
+  - `admin/OfflinePlayers` finds them (`playerdata/*.dat`, the user cache **by UUID only**, and the world's own record
+    of names, `OfflineEdits.seen`) and reads a saved file into a `FakePlayer` that is never added to a level, so
+    `AdminService.describe` shows saved figures through the same getters as an online player. Never call
+    `GameProfileCache.get(name)`: a name it lacks goes to Mojang (the search "away" once listed a stranger called
+    "Away"), and an offline-mode server invents a profile. The user cache also forgets names after a month, which is
+    why the world keeps its own.
+  - `admin/OfflineEdits` (SavedData) holds each player's waiting edits: a menu action by its **enum name** (so
+    renumbering never changes what a save means) or a chat command with the permission level it was typed at. A
+    `PlayerLoggedInEvent` handler at `LOWEST` priority takes the whole list off the queue, then runs each through
+    `AdminService.applyWaiting` → the same `perform` as an online click, or the command dispatcher. Login and admin
+    requests share the server thread, so a request either finds the player online and applies live or queues; nothing
+    can land between `placeNewPlayer` and the login event. That is the whole "edit races a login" story, and
+    `OfflineAdminGameTests` checks both orders.
+  - `AdminService.WAITS` is the one list of actions that can wait (anything saved with the player); travel, incidents,
+    meltdowns, fights and raids need them in the world and are refused with a reason. The screen greys the same set
+    (`AdminScreen.waits`). A new player action joins `WAITS` if it only changes saved state.
+  - Toggles take a value now (0 flips, 1 on, 2 off). The menu sends the state its button shows, and a queued flip is
+    stored as the state it flips to, so two clicks can't silently cancel out across a login.
+  - "Setter" edits (Level, class, attention, the toggles, reset) replace an older one of the same kind still waiting;
+    Mastery grants add up. Cancel with `CANCEL_PENDING` (index, or -1 for all).
+  - `admin/OfflineCommands`: `/heroesevolved player <name|uuid> <action> [input]` routes any menu player action through
+    `AdminService.request`; `offline list|cancel|find` manage the queue; and a `CommandEvent` listener lets **every**
+    `/heroesevolved` command that names one player take an offline name. It queues the parsed command with the name
+    replaced by `OfflineEdits.NAME` (a player argument takes no UUID: `EntitySelectorParser` marks a UUID as an entity
+    and `EntityArgument.players()` refuses it), filled in with the name they join under. Never write a second offline
+    path for a command; it gets this for free.
+  - The menu: offline entries are marked ○ (+n waiting), searched with the box above the list (the filter rides on
+    REFRESH's argument and is kept per operator in `AdminService.FILTERS`), read in full only when selected. The page
+    shows the saved figures, **Waiting for login** with a Cancel per edit, and after a join **Applied at their last
+    login** (`OfflineEdits.applied`, kept in memory only).
+- **Class & skills on the Players page (December 2026).** `SET_CLASS` (argument: role) goes through
+  `SkillTreeService.purchase` on the class node, `RESPEC_SKILLS` through `respecialize`, `RESET_LOADOUT` through
+  `bind(key, null)` for keys 1 to 8, `ADD_TRAINING` through `awardTraining`, `RESET_RANKS` through
+  `PowerJourney.withoutUses`. Each then calls `SkillTreeService.sync`.
+- **Taking skill points away.** `TAKE_SKILL_POINTS` (value: points; negative gives taken ones back) moves
+  `PowerJourney.taken` (saved as `taken_points`, 0 to 100). `SkillTreeService.storyPoints` subtracts it, so every
+  spend, refund and display already counts it, and no second rule exists. The free total may go below zero: learned
+  skills stay, nothing new can be bought, and a Respec refunds against the smaller total. Takes queued for an offline
+  player add up (they are not a setter); the Build line in the console shows "k taken".
 - Guidance itself has “Replay tips” and “Give civilian journal” under Debug. Journal delivery reads the actual
   loot table, so editing its content needs no duplicate admin catalogue. Resetting another player's history is an
   operator action, never a normal player's client preference request.
@@ -163,7 +206,11 @@ The existing event cancellation rules remain in [village-events.md](village-even
 ## Verification
 
 - `tools/structure-gametest.init.gradle -PtestPackages=guidance` checks hints, persistence and actual journal loot.
-- `tools/admin-gametest.init.gradle` checks operator protections, the command catalogue and admin actions.
+- `tools/admin-gametest.init.gradle` checks operator protections, the command catalogue and admin actions, and
+  `OfflineAdminGameTests` (an edit shows up at the join, one races the login, permission refusal, codec and save).
+  A test "login" loads the saved file into a FakePlayer, puts it in `PlayerList`'s `players` and `playersByUUID` by
+  reflection (the getters are read-only, and a queued command finds its player by name through the list), calls
+  `OfflineEdits.login`, and takes it out again in the same tick.
 - `tools/guidance-preview.init.gradle` photographs every chapter of *Activating Evolution*, Claire's copy, a page
   turn into the next chapter, every note, binding edge case and journal page; `-Plive` checks login sync, rendered
   receipts and the real Tips button over an integrated server connection, then the copies in the supply chest, using
@@ -171,5 +218,8 @@ The existing event cancellation rules remain in [village-events.md](village-even
 - `-PtestPackages=guidance` also runs `EvolutionBookGameTests` (copies owed and stocked, Claire's copy once beside her
   note, veterans handed one, the recipe).
 - `tools/admin-preview.init.gradle` clicks the real console, checks filtering and opens a command template without
-  submitting it, at normal and compact GUI scales. Look at every changed screenshot. Run the whole gameplay suite
+  submitting it, at normal and compact GUI scales. Its last part saves an "Away_Hero" file, types "away" into the
+  player search, selects them, queues three edits, checks travel is greyed and cancels one (`admin-19` to `22`).
+  Scroll the page at the middle of the body (`s.width / 2.0 + 60`): the old `s.width - 25` fell outside the panel,
+  so `click` never scrolled and buttons below the fold were reported missing. Look at every changed screenshot. Run the whole gameplay suite
   after focused tests pass, and keep [player-guidance.md](../player-guidance.md) current.

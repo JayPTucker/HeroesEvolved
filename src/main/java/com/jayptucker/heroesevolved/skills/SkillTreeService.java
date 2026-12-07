@@ -143,8 +143,13 @@ public final class SkillTreeService {
         if (ultimate != null) all.add(ultimate);
         return all;
     }
+    /**
+     * Points on top of a build's own (levels and training): story notes found, less any an operator took away. It can
+     * be negative. The one server question, also synced to the Build page, so both count the same total.
+     */
     public static int storyPoints(ServerPlayer player) {
-        return player.getData(ModDataAttachments.POWER_JOURNEY).storyPoints();
+        var journey = player.getData(ModDataAttachments.POWER_JOURNEY);
+        return journey.storyPoints() - journey.taken();
     }
     public static int activationCost(ServerPlayer player, ResourceLocation power, int cost) {
         return discounted(cost, bonus(player, power, 0));

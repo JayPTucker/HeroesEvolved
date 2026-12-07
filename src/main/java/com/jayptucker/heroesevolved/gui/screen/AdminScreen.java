@@ -33,7 +33,9 @@ public final class AdminScreen extends Screen {
     private static String selectedEvent = "eclipse";
     private final int[] scroll = new int[Tab.values().length];
     private String commandFilter = "";
-    private EditBox commandSearch;
+    /** The player search, sent with every refresh: the server lists offline players matching it. */
+    private static String playerFilter = "";
+    private EditBox commandSearch, playerSearch;
     private int left, top, panelWidth, panelHeight, sidebar, bodyTop, bodyBottom, maxScroll, refreshTicks;
     private String lastEvent = "";
     private String feedback = "Select a player. Event cards show where their controls act.";
@@ -50,11 +52,13 @@ public final class AdminScreen extends Screen {
     public static void showEvent(String id) { selectedEvent = id; tab = Tab.EVENTS; }
     public void onStateUpdated() {
         boolean editing = commandSearch != null && getFocused() == commandSearch;
-        int cursor = editing ? commandSearch.getCursorPosition() : 0;
+        boolean searching = playerSearch != null && getFocused() == playerSearch;
+        int cursor = editing ? commandSearch.getCursorPosition() : searching ? playerSearch.getCursorPosition() : 0;
         String focused = getFocused() instanceof Button b ? b.getMessage().getString() : "";
         if (!ClientAdminState.get().feedback().isEmpty()) feedback = ClientAdminState.get().feedback();
         rebuildWidgets();
         if (editing && commandSearch != null) { setFocused(commandSearch); commandSearch.setCursorPosition(cursor); }
+        if (searching && playerSearch != null) { setFocused(playerSearch); playerSearch.setCursorPosition(cursor); }
         if (!focused.isEmpty()) for (var child : children())
             if (child instanceof Button b && b.active && b.getMessage().getString().equals(focused)) { setFocused(b); break; }
     }
@@ -79,13 +83,27 @@ public final class AdminScreen extends Screen {
         String[] names = {"Players", "Events", "Story", "Debug", "Commands"}; int each = (w() - 3 * (names.length - 1)) / names.length;
         for (Tab t : Tab.values()) button(names[t.ordinal()], x() + t.ordinal() * (each + 3), top + 40, each,
                 () -> { tab = t; eventScroll = 0; rebuildWidgets(); }, true, tab == t, names[t.ordinal()] + " controls");
-        int visible = Math.max(1, (bodyBottom - top - 70) / 28);
+        playerSearch = new EditBox(font, left + 8, top + 56, sidebar - 4, 16, Component.literal("Find a player"));
+        playerSearch.setMaxLength(40);
+        playerSearch.setValue(playerFilter);
+        playerSearch.setHint(Component.literal("Name or UUID…"));
+        playerSearch.setTooltip(Tooltip.create(Component.literal("Find online and offline players by part of a name or UUID. Offline players are read from their saved files.")));
+        playerSearch.setResponder(value -> {
+            int cursor = playerSearch.getCursorPosition();
+            playerFilter = value; playerScroll = 0; send(Action.REFRESH);
+            rebuildWidgets(); setFocused(playerSearch); playerSearch.setCursorPosition(cursor);
+        });
+        addRenderableWidget(playerSearch);
+        int visible = Math.max(1, (bodyBottom - top - 78) / 25);
         playerScroll = Math.clamp(playerScroll, 0, Math.max(0, state.players().size() - visible));
         for (int i = 0; i < visible && playerScroll + i < state.players().size(); i++) {
             var p = state.players().get(playerScroll + i);
-            button(p.name(), left + 8, top + 70 + i * 28, sidebar - 4, () -> {
+            String text = p.online() ? p.name() : "○ " + p.name() + (p.pending().isEmpty() ? "" : " +" + p.pending().size());
+            String tip = p.online() ? p.name() + " | Level " + p.level() + "\n" + powerName(p.powerId()) + "\n" + p.whereabouts()
+                    : p.name() + " | OFFLINE\n" + p.whereabouts() + (p.pending().isEmpty() ? "" : "\n" + p.pending().size() + " edit(s) waiting for their login");
+            button(text, left + 8, top + 78 + i * 25, sidebar - 4, () -> {
                 selectedPlayer = p.id(); send(Action.REFRESH); rebuildWidgets();
-            }, true, p.id().equals(selectedPlayer), p.name() + " | Level " + p.level() + "\n" + powerName(p.powerId()) + "\n" + p.whereabouts());
+            }, true, p.id().equals(selectedPlayer), tip);
         }
         switch (tab) {
             case PLAYER -> { if (target() != null) player(target(), state); }
@@ -98,34 +116,73 @@ public final class AdminScreen extends Screen {
     }
 
     private void player(PlayerEntry p, AdminStatePayload state) {
-        label(0, p.name() + " / Level " + p.level() + " of " + state.maximumLevel(), GOLD);
+        label(0, p.name() + " / Level " + p.level() + " of " + state.maximumLevel() + (p.online() ? "" : "  (offline)"), GOLD);
         label(15, powerName(p.powerId()) + (p.powerId().isEmpty() ? "" : p.awakened() ? " (awake)" : " (dormant)"), TEXT);
         label(30, "Mastery " + NumberFormat.getIntegerInstance().format(p.mastery()) + " / " + NumberFormat.getIntegerInstance().format(p.masteryForNextLevel()), MUTED);
         label(44, "Stamina " + (p.unlimitedEnergy() ? "unlimited" : p.energy() + " / " + p.maximumEnergy()), TEAL);
-        label(59, p.whereabouts() + (p.team().isEmpty() ? "" : "  |  Team: " + p.team()), MUTED); heading(81, "POWER ASSIGNMENT");
+        int at = wrap(x(), 59, w(), p.whereabouts() + (p.team().isEmpty() ? "" : "  |  Team: " + p.team()), MUTED) + 4;
+        if (!p.online()) at = wrap(x(), at, w(), "OFFLINE: these figures are their saved file. Edits wait below and apply the moment they join; their file is never written.", GOLD) + 4;
+        if (!p.pending().isEmpty()) {
+            heading(at + 6, "WAITING FOR LOGIN / " + p.pending().size()); at += 23;
+            for (int i = 0; i < p.pending().size(); i++) {
+                int index = i;
+                int bw = 58;
+                labels.add(new Label(x(), y(at + 6), w() - bw - 6, (i + 1) + ". " + p.pending().get(i), TEXT));
+                body("Cancel", x() + w() - bw, at, bw, () -> send(Action.CANCEL_PENDING, "", index), true, "Drop this waiting edit: " + p.pending().get(i));
+                at += 23;
+            }
+            row(at, spec("Cancel all waiting", Action.CANCEL_PENDING, "", -1, true, "Drop every edit waiting for " + p.name() + "."));
+            at += 25;
+        }
+        if (p.online() && !p.applied().isEmpty()) {
+            heading(at + 6, "APPLIED AT THEIR LAST LOGIN"); at += 22;
+            for (String line : p.applied()) at = wrap(x(), at, w(), line, MUTED) + 2;
+        }
+        at += 10; heading(at, "POWER ASSIGNMENT"); at += 16;
         if (!state.powers().isEmpty()) {
             powerIndex = Math.floorMod(powerIndex, state.powers().size()); String power = state.powers().get(powerIndex);
-            body("<", x(), 97, 22, () -> { powerIndex--; rebuildWidgets(); }, true, "Previous power");
-            body(powerName(power), x() + 25, 97, w() - 50, () -> { powerIndex++; rebuildWidgets(); }, true,
+            body("<", x(), at, 22, () -> { powerIndex--; rebuildWidgets(); }, true, "Previous power");
+            body(powerName(power), x() + 25, at, w() - 50, () -> { powerIndex++; rebuildWidgets(); }, true,
                     "Choose power " + (powerIndex + 1) + " / " + state.powers().size() + ". Click to cycle forward.");
-            body(">", x() + w() - 22, 97, 22, () -> { powerIndex++; rebuildWidgets(); }, true, "Next power");
-            row(122, spec("Give awake", Action.GIVE_POWER, power, 0, true, "Replace with the chosen awakened power. Unique ownership applies."),
+            body(">", x() + w() - 22, at, 22, () -> { powerIndex++; rebuildWidgets(); }, true, "Next power");
+            at += 25;
+            row(at, spec("Give awake", Action.GIVE_POWER, power, 0, true, "Replace with the chosen awakened power. Unique ownership applies."),
                     spec("Dormant", Action.GIVE_DORMANT_POWER, power, 0, true, "Assign without an awakening scene."),
                     spec("Remove", Action.REMOVE_POWER, !p.powerId().isEmpty(), "Remove their power."));
+            at += 32;
         }
-        heading(154, "PROGRESSION");
+        heading(at, "PROGRESSION"); at += 16;
         int[] levels = {p.level() - 1, 1, 10, 15, 20, p.level() + 1}; String[] names = {"-1", "Lv 1", "10", "15", "20", "+1"};
         Spec[] buttons = new Spec[6];
         for (int i = 0; i < 6; i++) buttons[i] = spec(names[i], Action.SET_LEVEL, "", levels[i],
                 levels[i] >= 1 && levels[i] <= state.maximumLevel() && levels[i] != p.level(), "Set Power Level to " + levels[i] + ".");
-        row(170, buttons);
-        row(195, spec("+100", Action.ADD_MASTERY, "", 100, true, "Grant 100 Mastery."), spec("+1,000", Action.ADD_MASTERY, "", 1000, true, "Grant 1,000 Mastery."), spec("+10,000", Action.ADD_MASTERY, "", 10000, true, "Grant 10,000 Mastery."));
-        row(220, spec("Awaken", Action.AWAKEN, !p.powerId().isEmpty() && !p.awakened(), "Awaken with their first scene."), spec("Reset progress", Action.RESET_PROGRESS, true, "Reset this player's Power Level to 1 and Mastery to zero."));
-        heading(252, "RECOVERY & TRAVEL");
-        row(268, spec("Refill stamina", Action.REFILL_ENERGY, true, "Fill stamina."), spec("Full heal", Action.FULL_HEAL, true, "Restore health and food; clear effects and fire."));
+        row(at, buttons); at += 25;
+        row(at, spec("+100", Action.ADD_MASTERY, "", 100, true, "Grant 100 Mastery."), spec("+1,000", Action.ADD_MASTERY, "", 1000, true, "Grant 1,000 Mastery."), spec("+10,000", Action.ADD_MASTERY, "", 10000, true, "Grant 10,000 Mastery.")); at += 25;
+        row(at, spec("Awaken", Action.AWAKEN, !p.powerId().isEmpty() && !p.awakened(), "Awaken with their first scene."), spec("Reset progress", Action.RESET_PROGRESS, true, "Reset this player's Power Level to 1 and Mastery to zero.")); at += 32;
+        heading(at, "CLASS & SKILLS"); at += 16;
+        at = wrap(x(), at, w(), p.build().isEmpty() ? "No power, so no class or skills." : p.build(), MUTED) + 5;
+        boolean awake = !p.powerId().isEmpty() && (p.awakened() || !p.online());
+        Spec[] classes = new Spec[com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES.size()];
+        for (int i = 0; i < classes.length; i++) {
+            String role = com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES.get(i);
+            String title = role.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + role.substring(1);
+            classes[i] = spec(title, Action.SET_CLASS, role, 0, awake && !p.build().startsWith("Class " + title), "Choose the " + title + " class: free, as on the Build page. Switching needs ten seconds out of combat.");
+        }
+        row(at, classes); at += 25;
+        row(at, spec("Respec", Action.RESPEC_SKILLS, awake, "Refund every learned skill; the class stays."), spec("Reset loadout", Action.RESET_LOADOUT, awake, "Put ability keys 1 to 8 back to their defaults."));
+        at += 25;
+        row(at, spec("+2 training", Action.ADD_TRAINING, !p.powerId().isEmpty(), "Two training points (skill points; at most four count)."), spec("Reset ranks", Action.RESET_RANKS, !p.powerId().isEmpty(), "Every move of their power back to Rank I."));
+        at += 25;
+        String keep = "\nLearned skills stay; Respec refunds against the new total.";
+        row(at, spec("Take 1 point", Action.TAKE_SKILL_POINTS, "", 1, true, "Take one skill point away from every build." + keep),
+                spec("Take 5", Action.TAKE_SKILL_POINTS, "", 5, true, "Take five skill points away." + keep),
+                spec("Give 1 back", Action.TAKE_SKILL_POINTS, "", -1, p.build().contains(" taken") || !p.online(), "Give back one point you took."));
+        at += 32;
+        heading(at, "RECOVERY & TRAVEL"); at += 16;
+        row(at, spec("Refill stamina", Action.REFILL_ENERGY, true, "Fill stamina."), spec("Full heal", Action.FULL_HEAL, true, "Restore health and food; clear effects and fire.")); at += 25;
         boolean other = minecraft != null && minecraft.player != null && !minecraft.player.getUUID().equals(p.id());
-        row(293, spec("Go to player", Action.TELEPORT_TO, other, "Teleport yourself to this player and dimension."), spec("Bring here", Action.BRING_HERE, other, "Teleport them to your position and dimension."));
-        extent(320);
+        row(at, spec("Go to player", Action.TELEPORT_TO, other, "Teleport yourself to this player and dimension."), spec("Bring here", Action.BRING_HERE, other, "Teleport them to your position and dimension."));
+        extent(at + 27);
     }
 
     private void events(AdminStatePayload state) {
@@ -179,7 +236,7 @@ public final class AdminScreen extends Screen {
         for (String line : state.diagnostics()) at = wrap(x(), at, w(), line, MUTED) + 4;
         at += 9; heading(at, "SELECTED PLAYER / TESTING"); at += 18;
         var p = target(); boolean player = p != null;
-        row(at, spec("God: " + (player && p.godMode() ? "ON" : "OFF"), Action.TOGGLE_GOD_MODE, player, "Prevent all damage and death. Gold outline while enabled."), spec("Free stamina: " + (player && p.unlimitedEnergy() ? "ON" : "OFF"), Action.TOGGLE_UNLIMITED_ENERGY, player, "Toggle unlimited stamina.")); at += 25;
+        row(at, spec("God: " + (player && p.godMode() ? "ON" : "OFF"), Action.TOGGLE_GOD_MODE, "", player && p.godMode() ? 2 : 1, player, "Prevent all damage and death. Gold outline while enabled."), spec("Free stamina: " + (player && p.unlimitedEnergy() ? "ON" : "OFF"), Action.TOGGLE_UNLIMITED_ENERGY, "", player && p.unlimitedEnergy() ? 2 : 1, player, "Toggle unlimited stamina.")); at += 25;
         row(at, spec("Reset cooldowns", Action.RESET_COOLDOWNS, player, "Clear all ability cooldowns."), spec("Cancel awakening", Action.CANCEL_INTRO, player, "Cancel this player's awakening. Cancel time visions under Story.")); at += 25;
         row(at, spec("Give tuned radio", Action.GIVE_RADIO, player, "Give a walkie-talkie on 101.10 FM.")); at += 32;
         heading(at, "PLAYER GUIDANCE"); at += 17;
@@ -224,7 +281,18 @@ public final class AdminScreen extends Screen {
     private Spec spec(String text, Action action, String arg, int value, boolean active, String tip) { return new Spec(text, action, arg, value, active, tip); }
     private void row(int offset, Spec... specs) {
         int each = (w() - 4 * (specs.length - 1)) / specs.length;
-        for (int i = 0; i < specs.length; i++) { Spec s = specs[i]; body(s.text(), x() + i * (each + 4), offset, each, () -> send(s.action(), s.argument(), s.value()), s.active(), s.tip()); }
+        for (int i = 0; i < specs.length; i++) {
+            Spec s = specs[i]; boolean waits = waits(s.action());
+            body(s.text(), x() + i * (each + 4), offset, each, () -> send(s.action(), s.argument(), s.value()), s.active() && waits,
+                    waits ? s.tip() + (target() != null && !target().online() && s.action() != Action.CANCEL_PENDING ? "\nOffline: waits for their login." : "")
+                            : s.tip() + "\nNeeds them online: it can't wait for their login.");
+        }
+    }
+    /** Whether a button can act on the selected player now or at their login (the server asks the same question). */
+    private boolean waits(Action action) {
+        var p = target();
+        return p == null || p.online() || com.jayptucker.heroesevolved.admin.AdminService.WAITS.contains(action)
+                || action == Action.REMOVE_FROM_TEAM || action == Action.CANCEL_PENDING || action == Action.CANCEL_ALL_EVENTS;
     }
     private void heading(int offset, String text) { label(offset, text, TEAL); }
     private void label(int offset, String text, int colour) { labels.add(new Label(x(), y(offset), w(), text, colour)); }
@@ -252,7 +320,7 @@ public final class AdminScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double mx, double my, double dx, double dy) {
         if (dy == 0 || my < bodyTop || my >= bodyBottom) return super.mouseScrolled(mx, my, dx, dy);
-        if (mx >= left && mx < x()) playerScroll -= (int) Math.signum(dy);
+        if (mx >= left && mx < x()) { playerScroll -= (int) Math.signum(dy); }
         else if ((tab == Tab.EVENTS || tab == Tab.STORY) && mx >= x() && mx < x() + (panelWidth < 480 ? 96 : 124)) eventScroll -= (int) Math.signum(dy);
         else if (mx >= x() && mx < x() + w()) scroll[tab.ordinal()] = Math.clamp(scroll[tab.ordinal()] - (int) (dy * 24), 0, maxScroll);
         else return super.mouseScrolled(mx, my, dx, dy);
@@ -266,8 +334,8 @@ public final class AdminScreen extends Screen {
         g.drawString(font, "HEROES EVOLVED", left + 11, top + 8, TEXT, false);
         g.drawString(font, "ADMIN CONSOLE", left + 11, top + 21, TEAL, false);
         g.fill(left + 5, top + 38, left + sidebar + 8, bodyBottom, PANEL);
-        g.drawString(font, "ONLINE / " + ClientAdminState.get().players().size(), left + 10, top + 45, MUTED, false);
-        g.drawString(font, "Choose target", left + 10, top + 57, MUTED, false);
+        long on = ClientAdminState.get().players().stream().filter(PlayerEntry::online).count();
+        g.drawString(font, font.plainSubstrByWidth(on + " ON / " + (ClientAdminState.get().players().size() - on) + " OFF", sidebar - 4), left + 10, top + 44, MUTED, false);
         g.enableScissor(x(), bodyTop, x() + w(), bodyBottom);
         for (Label l : labels) if (l.y + 9 >= bodyTop && l.y < bodyBottom) g.drawString(font, font.plainSubstrByWidth(l.text, l.width), l.x, l.y, l.colour, false);
         g.disableScissor();
@@ -278,7 +346,7 @@ public final class AdminScreen extends Screen {
             g.fill(left + panelWidth - 7, sy, left + panelWidth - 5, sy + thumb, TEAL);
         }
         g.fill(left + 8, bodyBottom + 6, left + panelWidth - 8, bodyBottom + 7, RULE);
-        g.drawString(font, (target() == null ? "No target" : "Target: " + target().name()) + " | Live / 2s", left + 10, bodyBottom + 11, TEAL, false);
+        g.drawString(font, (target() == null ? "No target" : "Target: " + target().name() + (target().online() ? "" : " (offline: edits wait for login)")) + " | Live / 2s", left + 10, bodyBottom + 11, TEAL, false);
         g.drawString(font, font.plainSubstrByWidth(feedback, panelWidth - 22), left + 10, bodyBottom + 23, TEXT, false);
         super.render(g, mx, my, dt);
         if (my >= bodyBottom + 21 && my < bodyBottom + 34 && mx >= left && mx < left + panelWidth) g.renderTooltip(font, font.split(Component.literal(feedback), Math.min(350, panelWidth - 24)), mx, my);
@@ -291,7 +359,8 @@ public final class AdminScreen extends Screen {
     private void send(Action action) { send(action, "", 0); }
     private void send(Action action, String argument, int value) {
         UUID target = selectedPlayer != null ? selectedPlayer : minecraft != null && minecraft.player != null ? minecraft.player.getUUID() : new UUID(0, 0);
-        PacketDistributor.sendToServer(new AdminActionPayload(action, target, argument, value));
+        // A refresh carries the player search, so the server lists the offline players it matches.
+        PacketDistributor.sendToServer(new AdminActionPayload(action, target, action == Action.REFRESH || action == Action.OPEN ? playerFilter : argument, value));
     }
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float dt) {}
     @Override public boolean isPauseScreen() { return false; }
@@ -305,7 +374,8 @@ public final class AdminScreen extends Screen {
             var font = net.minecraft.client.Minecraft.getInstance().font; String text = getMessage().getString();
             if (font.width(text) > width - 8) text = font.plainSubstrByWidth(text, Math.max(1, width - 15)) + "…";
             boolean cleanup = getMessage().getString().startsWith("Cancel") || getMessage().getString().equals("Remove") || getMessage().getString().equals("Reset progress");
-            g.drawCenteredString(font, text, getX() + width / 2, getY() + 6, !active ? 0xFF61707C : selected ? TEAL : cleanup ? RED : TEXT);
+            boolean away = getMessage().getString().startsWith("○ ");
+            g.drawCenteredString(font, text, getX() + width / 2, getY() + 6, !active ? 0xFF61707C : selected ? TEAL : cleanup ? RED : away ? MUTED : TEXT);
         }
     }
 }

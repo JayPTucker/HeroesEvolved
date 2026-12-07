@@ -96,7 +96,9 @@ public final class MultiplayerCheckClient {
                 if (!why.contains(MultiplayerCheckServer.DONE)) {
                     end("MULTIPLAYER_CHECK FAIL the client was disconnected: " + why);
                 } else if (why.contains("failures=0")) {
-                    if (breachAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
+                    // Only a run that includes the breach step (all of it, or -PcheckOnly=breach) owes this client a breach view.
+                    String only = System.getProperty("heroes.check.only", "");
+                    if (breachAt < 0 && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");

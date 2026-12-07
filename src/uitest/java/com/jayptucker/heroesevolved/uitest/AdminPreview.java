@@ -105,7 +105,7 @@ public final class AdminPreview {
             case 185 -> shot("1-player");
             case 186 -> scrollBottom(mc);
             case 187 -> shot("12-player-tools");
-            case 188 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width - 25, s.height / 2.0, 0, 100); }
+            case 188 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
             case 190 -> { AdminScreen.showWorld(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
             case 198 -> shot("2-world");
             case 205 -> { AdminScreen.showEvent("meltdown"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
@@ -128,7 +128,7 @@ public final class AdminPreview {
             case 340 -> scrollBottom(mc);
             case 345 -> shot("7-debug-tools");
             case 350 -> click(mc, "Cancel all events");
-            case 355 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width - 25, s.height / 2.0, 0, 100); }
+            case 355 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
             case 356 -> click(mc, "Replay tips");
             case 360 -> click(mc, "Give civilian journal");
             case 366 -> onServer(mc, p -> {
@@ -154,7 +154,8 @@ public final class AdminPreview {
             }
             case 445 -> {
                 if (mc.screen instanceof AdminScreen s) {
-                    var search = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox).findFirst().orElse(null);
+                    var search = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox box
+                            && box.getMessage().getString().equals("Filter mod commands")).findFirst().orElse(null);
                     s.setFocused(search);
                     for (char letter : "trace".toCharArray()) s.charTyped(letter, 0);
                 }
@@ -196,13 +197,88 @@ public final class AdminPreview {
                 check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SETTINGS, false);
                 PreviewQuiet.report("ADMIN_SETTINGS " + (com.jayptucker.heroesevolved.time.TimeFlow.radius() == 128 ? "PASS" : "FAIL") + ": reset to 128");
             }
-            case 535 -> PreviewQuiet.quit();
+            // An offline player: found by typing in the search, edited, the edits shown waiting, one cancelled.
+            case 535 -> { mc.setScreen(null); onServer(mc, AdminPreview::saveAwayPlayer); }
+            case 545 -> { AdminScreen.showPlayer(); onServer(mc, AdminService::open); }
+            case 555 -> type(mc, "Find a player", "away");
+            case 565 -> click(mc, "○ Away_Hero");
+            case 575 -> {
+                var away = selected(mc);
+                PreviewQuiet.report("ADMIN_OFFLINE " + (away != null && !away.online() && away.level() == 7 && away.powerId().endsWith("quake")
+                        ? "PASS" : "FAIL") + ": found by search, read from the saved file: " + away);
+                shot("19-offline-selected");
+            }
+            case 580 -> click(mc, "15");
+            case 585 -> click(mc, "+1,000");
+            case 590 -> click(mc, "Defense");
+            case 595 -> click(mc, "Take 1 point");
+            case 605 -> { if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
+            case 610 -> {
+                var away = selected(mc);
+                boolean travel = mc.screen instanceof AdminScreen s && s.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b
+                        && b.getMessage().getString().equals("Go to player") && b.active);
+                PreviewQuiet.report("ADMIN_OFFLINE " + (away != null && away.pending().size() == 4 && !travel ? "PASS" : "FAIL")
+                        + ": four edits wait (one takes a skill point), travel offered=" + travel + " (" + (away == null ? "-" : away.pending()) + ")");
+                shot("20-offline-pending");
+            }
+            case 615 -> click(mc, "Cancel");
+            case 625 -> {
+                var away = selected(mc);
+                onServer(mc, p -> PreviewQuiet.report("ADMIN_OFFLINE " + (com.jayptucker.heroesevolved.admin.OfflineEdits.get(p.getServer())
+                        .pending(away == null ? p.getUUID() : away.id()).size() == 3 ? "PASS" : "FAIL") + ": one cancelled from the menu, three wait"));
+                shot("21-offline-cancelled");
+            }
+            case 630 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 640 -> shot("22-compact-offline");
+            case 645 -> PreviewQuiet.quit();
             default -> { }
         }
     }
 
+    /** A player who has played and logged out: a saved file at Level 7 with a dormant power, and a name on record. */
+    private static void saveAwayPlayer(ServerPlayer operator) {
+        var server = operator.getServer();
+        var profile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("Away_Hero".getBytes()), "Away_Hero");
+        var body = new net.neoforged.neoforge.common.util.FakePlayer(server.overworld(), profile);
+        body.setPos(1520.5, -60, 12.5);
+        body.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.QUAKE_ID));
+        PlayerProgressionService.setPowerLevel(body, 7);
+        save(server, body);
+        com.jayptucker.heroesevolved.admin.OfflineEdits.get(server).seen(profile.getId(), profile.getName());
+        String[] names = {"Mohinder_S", "Claire_B", "Hiro_N"};
+        for (String name : names) {
+            var other = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name);
+            save(server, new net.neoforged.neoforge.common.util.FakePlayer(server.overworld(), other));
+            com.jayptucker.heroesevolved.admin.OfflineEdits.get(server).seen(other.getId(), name);
+        }
+    }
+
+    private static void save(net.minecraft.server.MinecraftServer server, ServerPlayer body) {
+        try {
+            var file = com.jayptucker.heroesevolved.admin.OfflinePlayers.file(server, body.getUUID());
+            Files.createDirectories(file.getParent());
+            net.minecraft.nbt.NbtIo.writeCompressed(net.minecraft.nbt.NbtUtils.addCurrentDataVersion(body.saveWithoutId(new net.minecraft.nbt.CompoundTag())), file);
+        } catch (Exception ex) { throw new RuntimeException(ex); }
+    }
+
+    private static com.jayptucker.heroesevolved.network.AdminStatePayload.PlayerEntry selected(Minecraft mc) {
+        return com.jayptucker.heroesevolved.network.ClientAdminState.get().players().stream()
+                .filter(p -> p.name().equals("Away_Hero")).findFirst().orElse(null);
+    }
+
+    /** Types into one of the screen's text boxes as a player would. */
+    private static void type(Minecraft mc, String box, String text) {
+        if (!(mc.screen instanceof AdminScreen s)) { PreviewQuiet.report("ADMIN_INPUT FAIL: screen closed for " + box); return; }
+        var field = s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox b
+                && b.getMessage().getString().equals(box)).findFirst().orElse(null);
+        if (field == null) { PreviewQuiet.report("ADMIN_INPUT FAIL: missing box " + box); return; }
+        s.setFocused(field);
+        for (char letter : text.toCharArray()) mc.screen.charTyped(letter, 0);
+        PreviewQuiet.report("ADMIN_INPUT PASS: typed " + text);
+    }
+
     private static void scrollBottom(Minecraft mc) {
-        if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width - 25, s.height / 2.0, 0, -100);
+        if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -100);
     }
 
     private static void click(Minecraft mc, String label) {
@@ -213,7 +289,7 @@ public final class AdminPreview {
                 s.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + 10, 0);
                 PreviewQuiet.report("ADMIN_INPUT PASS: " + label); return;
             }
-            s.mouseScrolled(s.width - 25, s.height / 2.0, 0, -1);
+            s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -1);
         }
         PreviewQuiet.report("ADMIN_INPUT FAIL: missing button " + label);
     }
