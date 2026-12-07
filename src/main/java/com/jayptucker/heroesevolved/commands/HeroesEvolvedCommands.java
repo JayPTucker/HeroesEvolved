@@ -219,6 +219,15 @@ public final class HeroesEvolvedCommands {
                                                 )
                                         )
                                 )
+                                // Over-exertion: knock someone out as a held power past empty would, or bring them round.
+                                .then(Commands.literal("collapse")
+                                        .then(Commands.argument("targets", EntityArgument.players())
+                                                .executes(context -> overexertion(context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"), true))))
+                                .then(Commands.literal("wake")
+                                        .then(Commands.argument("targets", EntityArgument.players())
+                                                .executes(context -> overexertion(context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"), false))))
                         )
                         .then(Commands.literal("eclipse")
                                 .then(Commands.literal("start")
@@ -327,6 +336,21 @@ public final class HeroesEvolvedCommands {
                 false
         );
         return 1;
+    }
+
+    /** Knocks each target out as over-exertion does ({@code collapse}), or brings them round at once. */
+    private static int overexertion(CommandSourceStack source, java.util.Collection<ServerPlayer> targets, boolean collapse) {
+        int n = 0;
+        for (ServerPlayer player : targets) {
+            if (collapse == com.jayptucker.heroesevolved.energy.OverexertionService.collapsed(player)) continue;
+            if (collapse) com.jayptucker.heroesevolved.energy.OverexertionService.collapse(player);
+            else com.jayptucker.heroesevolved.energy.OverexertionService.wake(player);
+            n++;
+        }
+        int count = n;
+        if (count == 0) source.sendFailure(Component.literal(collapse ? "Already collapsed." : "Nobody there has collapsed."));
+        else source.sendSuccess(() -> Component.literal((collapse ? "Collapsed " : "Woke ") + count + " player(s)."), true);
+        return count;
     }
 
     private static int setUnlimitedStamina(

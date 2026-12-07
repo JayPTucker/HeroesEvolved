@@ -223,13 +223,19 @@ public final class EnergyHudOverlay {
         if (intensity <= 0.0F) return;
         int width = guiGraphics.guiWidth();
         int height = guiGraphics.guiHeight();
-        float time = Minecraft.getInstance().level.getGameTime();
-        float pulse = .78F + .22F * (float) Math.pow(Math.max(0, Math.sin(time * .19)), 4);
-        int depth = Math.max(20, Math.min(width, height) / 9);
+        Minecraft mc = Minecraft.getInstance();
+        float time = mc.level.getGameTime();
+        // The red closes in the lower health is: a ninth of the screen at full health, nearly half of it at one heart,
+        // and darker, with the pulse quickening like a heartbeat.
+        float hurt = mc.player == null ? 0 : 1 - Mth.clamp(mc.player.getHealth() / Math.max(1, mc.player.getMaxHealth()), 0, 1);
+        float beat = (float) Math.pow(Math.max(0, Math.sin(time * (.19F + .2F * hurt))), 4);
+        float pulse = .78F + .22F * beat;
+        int depth = Math.max(20, (int) (Math.min(width, height) * (1 / 8F + .36F * hurt * hurt + .02F * hurt * beat)));
+        float strength = 85 + 150 * hurt;
         for (int i = 0; i < depth; i++) {
             float falloff = 1 - i / (float) depth;
-            int alpha = (int) (58 * intensity * pulse * falloff * falloff);
-            int color = alpha << 24 | 0x611525;
+            int alpha = Math.min(255, (int) (strength * intensity * pulse * falloff * falloff));
+            int color = alpha << 24 | 0x7A0A14;
             guiGraphics.fill(i, i, width - i, i + 1, color);
             guiGraphics.fill(i, height - i - 1, width - i, height - i, color);
             guiGraphics.fill(i, i + 1, i + 1, height - i - 1, color);

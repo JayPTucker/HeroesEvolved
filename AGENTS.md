@@ -190,7 +190,8 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 - **Every area hit is telegraphed** before it lands, and its spot is fixed when the windup starts, so moving beats it.
 - **Held things tick on the server tick and keep their `ServerPlayer`,** not a UUID: game-test players and other mods'
   fake players are not ticked by the level and are not in the player list.
-- **A held power pays with `drain`,** never `tryConsume`, or recovery stops for good (see below).
+- **A held power pays with `drain`** (`OverexertionService.drain`: past an empty bar it over-exerts), never
+  `tryConsume`, or recovery stops for good (see below).
 - **Clear synced state after a change, not before:** a sync sent while the power is still owned re-sends the old state
   ([awakenings.md](docs/agents/awakenings.md)).
 - **Never `Minecraft.setCameraEntity(otherEntity)`:** the local player stops moving and reporting. Move the camera at the

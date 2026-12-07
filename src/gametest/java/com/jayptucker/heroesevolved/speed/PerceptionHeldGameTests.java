@@ -102,11 +102,18 @@ public final class PerceptionHeldGameTests {
         });
         h.runAfterDelay(240, () -> {
             try {
-                h.assertTrue(over(p), "An empty bar ends it");
+                h.assertTrue(!over(p) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(p), "Past an empty bar it over-exerts rather than ending");
+                com.jayptucker.heroesevolved.energy.OverexertionService.collapse(p);
+            } catch (RuntimeException e) { AdvancedTechniques.endPerception(p); com.jayptucker.heroesevolved.energy.OverexertionService.forget(p); throw e; }
+        });
+        h.runAfterDelay(243, () -> {
+            try {
+                h.assertTrue(over(p), "A body that gives out ends it");
                 h.succeed();
             } finally {
                 AdvancedTechniques.endPerception(p);
                 StaminaDrain.forget(p);
+                com.jayptucker.heroesevolved.energy.OverexertionService.forget(p);
                 SpeedService.forget(p);
             }
         });

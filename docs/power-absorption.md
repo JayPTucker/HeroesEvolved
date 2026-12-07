@@ -24,7 +24,7 @@ Its own store (Charge, Core and the like) shows as a ring at the top left while 
 
 - It takes 3 seconds of holding the key. The person you are drawing from is slowed and warned in chat.
 - A blow landing on you, letting the key go, or them getting more than 6.5 blocks away or behind a wall breaks it.
-  Running out of stamina breaks it too.
+  Past an empty stamina bar the draw [over-exertion](stamina-balance.md#over-exertion)s; your body giving out breaks it.
 - You hold one power at a time. Taking another sends the last one back to whoever it came from.
 - After taking one, your body needs 30 seconds before it can take another.
 

@@ -383,19 +383,14 @@ public final class FlightService {
 
         double energyDrain = drainPerSecond(flightData.visualPoseActive());
 
-        if (PlayerEnergyService.getStamina(player) < energyDrain) {
-            // Sustained Flight is still an ability use. If its next drain
-            // cannot be paid, the player overexerts once, then Flight ends.
-            // This uses the shared system so every power has the same
-            // damage, Weakness, Nausea, chat warning, and crimson border.
-            OverexertionService.apply(player, (int) Math.ceil(energyDrain));
+        // Past an empty bar Flight over-exerts: it keeps you up on your health until you land or your body gives out.
+        double before = PlayerEnergyService.getStamina(player);
+        if (!OverexertionService.drain(player, energyDrain)) {
             endSession(player, true);
             return;
         }
-
-        if (PlayerEnergyService.drain(player, energyDrain)) {
-            MasteryService.awardEnergySpent(player, (int) Math.round(energyDrain));
-        }
+        double paid = before - PlayerEnergyService.getStamina(player);
+        if (paid > 0) MasteryService.awardEnergySpent(player, (int) Math.round(paid));
     }
 
     /**

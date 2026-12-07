@@ -261,7 +261,7 @@ public final class AbsorptionService {
         if (target.isRemoved() || !target.isAlive() || target.level() != owner.level()) { broken(draw, "slipped"); return; }
         if (target.distanceTo(owner) > BREAK_REACH || !owner.hasLineOfSight(target)) { broken(draw, "slipped"); return; }
         if (imprint(owner, target) == null || com.jayptucker.heroesevolved.dampener.Dampening.dampened(target)) { broken(draw, "slipped"); return; }
-        if (!PlayerEnergyService.drain(owner, PowerBalance.scaledDrain(ABSORB.getPath(), DRAW_DRAIN) / 20D)) {
+        if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(owner, PowerBalance.scaledDrain(ABSORB.getPath(), DRAW_DRAIN) / 20D)) {
             PlayerEnergyService.refused(owner);
             broken(draw, "spent");
             return;

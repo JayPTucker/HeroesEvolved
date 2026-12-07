@@ -16,13 +16,40 @@ Change a number there and re-run it, not here.
   without dealing or taking damage. It runs every tick, so the bar fills smoothly.
 - **The pause:** spending stamina on a move stops recovery for 1.5 seconds. A fight is paid for out of the bar; the
   quiet afterwards refills it.
-- **Held powers** drain a little every tick while they last, and end when the bar can't pay for the next tick. They
-  don't restart the pause, so recovery works against a light drain (flying, Fade, Accelerate). Still World and
-  Between Seconds hold recovery while they run: nothing comes back until time moves again.
-- **Overexertion** is unchanged: hold Shift to use a move you can't afford, and pay in health, Weakness and Nausea.
+- **Held powers** drain a little every tick while they last. They don't restart the pause, so recovery works against
+  a light drain (flying, Fade, Accelerate). Still World and Between Seconds hold recovery while they run: nothing
+  comes back until time moves again. Past an empty bar they don't stop: they over-exert (below).
+- **Overexertion** with a move: hold Shift to use a move you can't afford, and pay in health, Weakness and Nausea.
 - **Server config** (`energy` section): `baseEnergy`, `staminaPerPowerLevel`, `staminaRegenerationPerSecond`,
   `staminaRegenerationPerPowerLevel`, `staminaCalmRegenerationMultiplier`, `staminaRecoveryDelayTicks`, and
   `staminaCostScale` / `cooldownScale`, which multiply every cost and cooldown after the table.
+
+## Over-exertion
+
+Pushing a power past an empty stamina bar costs your body instead (December 2026).
+
+- **Held powers keep going.** Anything you switch on and keep up (Flight and Tempest, Flame Flight, Between Seconds,
+  Still World, Superspeed's run, Cyclone, Wind Arms and Perception, Levitate and a held meteor, Maelstrom, the
+  Meltdown Beam, the lightning stream, the palm flame, Quake's blast, the sonic channel, the cold stream, the ice ride,
+  Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, a large or boss form, and an absorber's draw)
+  keeps running when the bar is empty. Your body pays instead.
+- **Half a heart at a time, faster and faster.** The first half-heart goes a second and a half after the bar empties,
+  then the gaps shrink each time (1.3 s, 1.1 s, 0.9 s and so on, never under 0.4 s). A power that pays once a second,
+  like Flight, costs at most half a heart a second. From full health that is roughly ten seconds of pushing. Armour
+  and Resistance don't help.
+- **Stamina doesn't recover while you strain.** Let go of the power, or press its key again, and the strain stops at
+  once; recovery starts again a second later.
+- **What you see.** Your nose bleeds (everyone near sees it), and a red edge pulses at the edges of your sight. The
+  lower your health, the further it closes in and the faster it beats.
+- **It never kills.** Over-exertion never takes you below one heart. At one heart your body gives out: every held
+  power ends, you drop to the ground (the fall doesn't hurt you), blind and unable to move, lie there about four
+  seconds, then blink awake with Weakness. Anything else can still hurt you while you are down.
+- **A move you can't afford** (hold Shift) costs health, Weakness and Nausea as before. It never takes you below one
+  heart either: a price that would knocks you out the same way.
+- **Upkeep that isn't a power being pushed** still simply ends at an empty bar: a conjured coat or armour, the End
+  portal offering and the Living Seal's altars.
+- **Admins:** `/heroesevolved stamina collapse <players>` knocks someone out as over-exertion would, and
+  `/heroesevolved stamina wake <players>` brings them round at once.
 
 ## The HUD
 
@@ -42,8 +69,9 @@ Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`,
 | Move | Cost |
 | --- | --- |
 | Still World | 20 to start (21 at Level 15 after its practice discount), then 12 a second at Level 6, 10 at
-  Level 10, 8 at Level 15. It lasts until you press the key again or the stamina runs out (recovery stops
-  meanwhile): about 8 s at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20 from a full bar. |
+  Level 10, 8 at Level 15. It lasts until you press the key again or your body gives out from over-exertion
+  (recovery stops meanwhile); a full bar alone lasts about 8 s at Level 6, 11 at Level 10, 17 at Level 15 and 19
+  at Level 20. |
 | Between Seconds | 10 to start, then 5 a second (4 at Level 15), recovery stopped; press again to end. |
 | Fold Space | 4 to start plus 0.3 for every block folded, at full price: 9 for a 16-block fold, 28 for 80, 49
   for 150. Practice takes up to 30% off (35 for a 150-block fold at Level 15). |

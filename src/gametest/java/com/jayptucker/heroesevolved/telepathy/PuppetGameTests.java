@@ -163,11 +163,19 @@ public final class PuppetGameTests {
         });
         h.runAfterDelay(75, () -> {
             try {
+                h.assertTrue(PossessionService.controlling(a.player) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(a.player),
+                        "When the bar can't pay, the hold over-exerts rather than ending");
+                com.jayptucker.heroesevolved.energy.OverexertionService.collapse(a.player);
+            } catch (RuntimeException e) { mob.discard(); com.jayptucker.heroesevolved.energy.OverexertionService.forget(a.player); clean(a); throw e; }
+        });
+        h.runAfterDelay(78, () -> {
+            try {
                 h.assertTrue(!PossessionService.controlling(a.player) && !com.jayptucker.heroesevolved.energy.StaminaDrain.active(a.player, PossessionService.DRAIN),
-                        "When the bar can't pay, the telepath wakes in their own body and the drain stops");
+                        "When the body gives out, the telepath wakes in their own body and the drain stops");
                 h.assertTrue(mob.isAlive(), "The body is let go alive");
                 h.succeed();
             } finally {
+                com.jayptucker.heroesevolved.energy.OverexertionService.forget(a.player);
                 mob.discard();
                 clean(a);
             }

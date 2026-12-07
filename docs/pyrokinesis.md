@@ -126,8 +126,8 @@ landing work the same for all three.
 - **X** ends flight. **Shift + X** while airborne starts **Meteor Dive**. Hang for 0.4 s as flame folds
   inward, then steer the accelerating plunge. On contact, flame washes out in a circle and nearby
   players feel the impact. Exposed enemies burn and get thrown clear.
-- Stopping flight, running out of stamina, or being quenched by water or rain gives **6 seconds
-  of Slow Falling**. Death, logout, dimension changes and loss of the power clear flight state.
+- Past an empty bar Flame Flight [over-exertion](stamina-balance.md#over-exertion)s and keeps you up on your health. Stopping flight, your body giving
+  out, or being quenched by water or rain gives **6 seconds of Slow Falling**. Death, logout, dimension changes and loss of the power clear flight state.
 - **Pillar of Flame** reduces hover drain to 4 stamina per second and strengthens vertical thrust.
 
 Place Firestorm, then feed it with Dragon's Breath to gather a wider group. Collapse the fed circle

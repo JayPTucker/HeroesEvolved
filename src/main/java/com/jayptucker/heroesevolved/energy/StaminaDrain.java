@@ -11,9 +11,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Powers held for as long as you can pay for them. A drain takes {@code perSecond} stamina a little every
- * server tick; when the bar can't cover the next tick the drain ends and calls {@code onEmpty}, which ends the
- * power. Still World and Between Seconds use it: they last until the key is pressed again or the stamina runs
- * out.
+ * server tick. Past an empty bar a power over-exerts ({@link OverexertionService}): it keeps going on the body's
+ * health until it is let go or the body gives out, and only then does the drain end and call {@code onEmpty}, which
+ * ends the power. Upkeep started with {@code overexerts} false ends at an empty bar instead. Still World and Between
+ * Seconds use it: they last until the key is pressed again or the body gives out.
  *
  * <p>A drain that {@code holdsRecovery} stops stamina recovering while it runs (the world is stopped, and so
  * is your second wind); others let recovery work against them.</p>
@@ -22,7 +23,12 @@ import java.util.concurrent.ConcurrentHashMap;
  * too, which the level never ticks.</p>
  */
 public final class StaminaDrain {
-    public record Drain(ServerPlayer player, String id, double perSecond, boolean holdsRecovery, Runnable onEmpty) {}
+    /**
+     * {@code overexerts}: past an empty bar the power keeps going and the body pays ({@link OverexertionService#drain});
+     * {@code onEmpty} then runs only when the body gives out. Off for upkeep that is not a power being pushed (a
+     * conjured coat or armour, a ritual), which ends at an empty bar as before.
+     */
+    public record Drain(ServerPlayer player, String id, double perSecond, boolean holdsRecovery, boolean overexerts, Runnable onEmpty) {}
 
     private static final Map<UUID, Map<String, Drain>> DRAINS = new ConcurrentHashMap<>();
     private static final Map<UUID, Double> MASTERY = new ConcurrentHashMap<>();
@@ -31,9 +37,14 @@ public final class StaminaDrain {
 
     /** Starts (or replaces) a drain. {@code perSecond} is scaled by the server's stamina cost scale. */
     public static void start(ServerPlayer player, String id, double perSecond, boolean holdsRecovery, Runnable onEmpty) {
+        start(player, id, perSecond, holdsRecovery, true, onEmpty);
+    }
+
+    /** As above; {@code overexerts} false for upkeep that simply ends at an empty bar. */
+    public static void start(ServerPlayer player, String id, double perSecond, boolean holdsRecovery, boolean overexerts, Runnable onEmpty) {
         double scaled = perSecond * com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.staminaCostScale.get();
         DRAINS.computeIfAbsent(player.getUUID(), key -> new ConcurrentHashMap<>())
-                .put(id, new Drain(player, id, Math.max(0, scaled), holdsRecovery, onEmpty));
+                .put(id, new Drain(player, id, Math.max(0, scaled), holdsRecovery, overexerts, onEmpty));
     }
 
     /** Ends a drain without calling its {@code onEmpty}. */
@@ -88,7 +99,8 @@ public final class StaminaDrain {
                     continue;
                 }
                 double before = PlayerEnergyService.getStamina(player);
-                if (!PlayerEnergyService.drain(player, drain.perSecond() / 20.0D * com.jayptucker.heroesevolved.amplify.Amplification.drain(player))) {
+                double owedNow = drain.perSecond() / 20.0D * com.jayptucker.heroesevolved.amplify.Amplification.drain(player);
+                if (!(drain.overexerts() ? OverexertionService.drain(player, owedNow) : PlayerEnergyService.drain(player, owedNow))) {
                     stop(player, drain.id());
                     empty.add(drain);
                     continue;

@@ -134,7 +134,7 @@ public final class ConjuredArmor {
             suit.left[i] = bare ? plate(element, i).integrity() : 0;
         }
         SUITS.put(player.getUUID(), suit);
-        if (upkeep) StaminaDrain.start(player, drainId(), PowerBalance.drain(element.armorId(), 2), false, () -> end(player, false));
+        if (upkeep) StaminaDrain.start(player, drainId(), PowerBalance.drain(element.armorId(), 2), false, false, () -> end(player, false));
         ArmPosePayload.show(player, gesture(element), ConjureGeometry.ARMOR_GESTURE);
         ServerLevel level = player.serverLevel();
         // The fragments leave the hand and reach each piece's place on the tick it lands (ConjureArt reads the same schedule).

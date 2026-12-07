@@ -75,7 +75,8 @@ A blast that goes off inside a bubble is held in if the bubble is strong enough.
   gets out. After ten seconds the blast is defused and a player's Core settles at 30. Crush won't close a bubble
   like this.
   - Below tier 4 the heat tears straight through the bubble.
-  - Run out of stamina or go too far, and the bubble gives way and the countdown runs on.
+  - Past an empty stamina bar holding it [over-exertion](stamina-balance.md#over-exertion)s. Go too far, or let your body give out, and the bubble gives way and
+    the countdown runs on.
 
 ## Fighting style: Force Palm
 

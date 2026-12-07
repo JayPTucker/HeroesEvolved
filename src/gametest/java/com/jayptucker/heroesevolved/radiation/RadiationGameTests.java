@@ -601,11 +601,15 @@ public final class RadiationGameTests {
                     "A second of beam costs " + perSecond + " stamina");
             com.jayptucker.heroesevolved.energy.PlayerEnergyService.drain(player, com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(player) - .01);
             com.jayptucker.heroesevolved.energy.StaminaDrain.tick(helper.getLevel().getServer());
-            helper.assertTrue(!RadiationService.isEmitting(player), "An empty bar ends the beam");
+            helper.assertTrue(RadiationService.isEmitting(player) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(player), "Past an empty bar the beam over-exerts");
+            com.jayptucker.heroesevolved.energy.OverexertionService.collapse(player);
+            com.jayptucker.heroesevolved.energy.StaminaDrain.tick(helper.getLevel().getServer());
+            helper.assertTrue(!RadiationService.isEmitting(player), "A body that gives out ends the beam");
+            com.jayptucker.heroesevolved.energy.OverexertionService.wake(player);
             helper.assertTrue(RadiationService.startEmission(player, 4) && RadiationService.stopEmission(player)
                     && !com.jayptucker.heroesevolved.energy.StaminaDrain.active(player, "radiation_meltdown_beam"), "Stopping the beam ends its drain");
             helper.succeed();
-        } finally { com.jayptucker.heroesevolved.energy.StaminaDrain.forget(player); remove(player); }
+        } finally { com.jayptucker.heroesevolved.energy.StaminaDrain.forget(player); com.jayptucker.heroesevolved.energy.OverexertionService.forget(player); remove(player); }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "radiation.emission")

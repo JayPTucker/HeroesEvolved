@@ -112,11 +112,11 @@ public final class CryoBlastService {
             }
             boolean pulse = (age - 2) % PULSE_TICKS == 0;
             int cost = critical ? 1 : PULSE_COST;
-            if (pulse && !PlayerEnergyService.drain(player, cost)) {
+            if (pulse && !com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, cost)) {
                 stop(player);
                 continue;
             }
-            if (pulse) MasteryService.awardEnergySpent(player, cost);
+            if (pulse && !com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, cost);
             boolean cooling = coolReactor(stream, reactor, critical, pulse);
             if (pulse) applyPulse(stream, contact, cooling);
             // Every tick, not every pulse: an arrow crosses the stream in a tick or two.

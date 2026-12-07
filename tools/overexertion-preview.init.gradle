@@ -1,0 +1,22 @@
+// Photographs over-exertion: the nosebleed, the red edge closing in, the collapse, Flight past empty.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('overexertionPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory = project.file('build/overexertion-preview')
+                    programArguments.addAll('--width', '1280', '--height', '900')
+                    systemProperty('heroes.preview.overexertion', 'true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('overexertionPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

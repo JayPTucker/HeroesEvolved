@@ -674,7 +674,7 @@ public final class ForceFieldService {
         LivingEntity t = b.target;
         if (b.reactorFrom < 0) b.reactorFrom = time;
         boolean able = p.distanceToSqr(t) <= REACTOR_REACH * REACTOR_REACH && PowerRules.canAct(p);
-        if (!able || !PlayerEnergyService.drain(p, REACTOR_DRAIN * PowerBalance.costScale() / 20)) {
+        if (!able || !com.jayptucker.heroesevolved.energy.OverexertionService.drain(p, REACTOR_DRAIN * PowerBalance.costScale() / 20)) {
             if (able) PlayerEnergyService.refused(p);
             endBubble(b, true);
             p.displayClientMessage(Component.translatable("invisibility.heroesevolved.reactor_lost", t.getDisplayName())

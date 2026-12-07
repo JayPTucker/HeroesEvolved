@@ -214,4 +214,4 @@ Each press of C plays one of three at random, never the one you used last. Break
 
 ## Damage and stamina
 
-Maelstrom costs its startup stamina plus **12 stamina per second**, from the windup until it ends. Exhaustion ends it. Pressure Jet deals 0.65 + 0.1 per tier on each of its 19 tenth-second contacts. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+Maelstrom costs its startup stamina plus **12 stamina per second**, from the windup until it ends. Past an empty bar it [over-exertion](stamina-balance.md#over-exertion)s; it ends when your body gives out. Pressure Jet deals 0.65 + 0.1 per tier on each of its 19 tenth-second contacts. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

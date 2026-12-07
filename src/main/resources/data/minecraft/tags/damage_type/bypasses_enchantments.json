@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:disintegrated"
+    "heroesevolved:disintegrated",
+    "heroesevolved:overexertion"
   ]
 }

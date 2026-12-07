@@ -134,7 +134,7 @@ form's own blow and break blocks at the bare-hand rate.
 
 **Cost.** Morphing costs stamina by size: 8 for small and human-sized forms, 16 for large ones, 30 for boss
 forms. Small and human-sized forms cost nothing to hold. Large forms drain 1 stamina a second and boss forms
-3, so a giant form never lasts long. When your stamina runs out, you revert.
+3, so a giant form never lasts long. Past an empty bar a large form [over-exertion](stamina-balance.md#over-exertion)s; you revert when your body gives out.
 
 ### Block forms
 

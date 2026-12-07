@@ -1036,8 +1036,8 @@ public final class PyroService {
                 continue;
             }
             if (now % 5 != 0) continue;
-            if (!PlayerEnergyService.drain(player, 3)) { stopPalm(player); continue; }
-            MasteryService.awardEnergySpent(player, 3);
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, 3)) { stopPalm(player); continue; }
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, 3);
             palmPulse(channel, now);
         }
 

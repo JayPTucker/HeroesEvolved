@@ -210,8 +210,8 @@ Wind puts fire out: flying fast through fire (faster than a sprint) blows it out
 and a Tempest puts out fire round its foot.
 Maneuvers cannot overwrite each other. The landing cushion from a dive expires after the maneuver.
 A canceled wind-up keeps its original stamina cost and cooldown; releasing
-Skyburst never charges a second activation cost. Running out of stamina ends sustained flight
-with its existing safe-landing behavior.
+Skyburst never charges a second activation cost. Past an empty stamina bar sustained flight [over-exertion](stamina-balance.md#over-exertion): it keeps you up on your health,
+half a heart at a time, until you land or your body gives out, when it ends and you fall (the fall doesn't hurt).
 
 New config defaults: Skyburst costs 18 stamina with a 3-second cooldown. Flying forward costs the balance table's
 `flight_toggle` drain, 4 stamina a second (it was 9), and hovering that times `energyDrainPerSecond /
@@ -253,4 +253,4 @@ Game tests never press a key, so `tools/flight-roll-preview.init.gradle` presses
 
 ## Damage and stamina
 
-Tempest costs its startup stamina plus **12 stamina per second**, from the windup until it ends. Exhaustion ends the vortex. Thermal Column hits for 6; Vacuum Clap hits for 7 + 0.05 per Momentum spent. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+Tempest costs its startup stamina plus **12 stamina per second**, from the windup until it ends. Past an empty bar it [over-exertion](stamina-balance.md#over-exertion)s; it ends when your body gives out. Thermal Column hits for 6; Vacuum Clap hits for 7 + 0.05 per Momentum spent. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

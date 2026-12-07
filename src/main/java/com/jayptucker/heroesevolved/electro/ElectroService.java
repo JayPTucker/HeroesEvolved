@@ -406,8 +406,8 @@ public final class ElectroService {
             return;
         }
         if (now % 4 == 0) {
-            if (!PlayerEnergyService.drain(player, 3)) { HOLDS.remove(player.getUUID()); endStream(player); return; }
-            MasteryService.awardEnergySpent(player, 3);
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, 3)) { HOLDS.remove(player.getUUID()); endStream(player); return; }
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, 3);
         }
         if (now % 2 == 0) streamPulse(hold, now % 4 == 0);
     }

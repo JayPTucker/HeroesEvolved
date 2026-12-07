@@ -62,7 +62,7 @@ Lightspeed spends all your Momentum.
   they cross the edge; a ring of gold light over the land marks where it ends. The server can change its size or make
   it reach everywhere (see [Where a field reaches](space-time-manipulation.md#where-a-field-reaches)). It lasts **as
   long as you pay for it**: 14 stamina to start, then 3 a second (2 with Long Perception), and your stamina doesn't
-  recover meanwhile. Press its key again, or Shift and its key, to end it; it also ends when your stamina runs out.
+  recover meanwhile. Press its key again, or Shift and its key, to end it; past an empty bar it [over-exertion](stamina-balance.md#over-exertion)s until you do, or your body gives out.
   The action bar shows what it costs and how long your stamina will last at that. Other players in the field move and
   recharge attacks more slowly, and their screens take a faint amber cast, so they can tell time is being slowed.
   Projectiles, including your own arrows and TaCZ rounds, slow down once fired and keep moving even with Flash Time.
@@ -162,7 +162,7 @@ Keep the key held for **9½ seconds** and the ring **rises into a tornado**. A q
 - **Hold it to anchor it.** Cyclone costs 4 stamina a second from the start, including the low ring and vacuum. Keep holding for **three seconds after it
   rises** and it is anchored with a roll of thunder. Let go then and you step out of it,
   free to move, while it stands on its own until **thirty seconds** after it rose. The anchored tornado
-  still drains your stamina. Let go before anchoring, or run out of stamina at any point, and it comes down at once.
+  still drains your stamina. Let go before anchoring, or let your body give out from [over-exertion](stamina-balance.md#over-exertion) at any point, and it comes down at once.
 - **Coming down.** It lifts off the ground and thins away from the bottom up, and everything it carried is
   thrown out of it from wherever it was, so the fall does the rest.
 

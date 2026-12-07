@@ -105,7 +105,7 @@ public final class EndPortalRitual {
         CHANNELS.put(player.getUUID(), channel);
         // This transaction pays an exact, captured bar in installments below. The shared held-drain owns recovery
         // and lifetime, but has no extra rate to discount or double-charge; there is no practice-Mastery farm.
-        StaminaDrain.start(player, DRAIN, 0, true, () -> cancel(player));
+        StaminaDrain.start(player, DRAIN, 0, true, false, () -> cancel(player));
         pulse(channel);
         sound(level, frame, SoundEvents.BEACON_POWER_SELECT, .35F, .7F);
         return AbilityUseResult.SUCCESS;

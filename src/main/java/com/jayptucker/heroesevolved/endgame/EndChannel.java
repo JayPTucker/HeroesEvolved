@@ -31,7 +31,7 @@ public final class EndChannel {
         if(!EndBattle.eligible(p)||power.isEmpty()||!PowerRules.canAct(p)||!battle.canChannel(index))return refused(p,"endgame.heroesevolved.channel.unavailable");
         if(PlayerEnergyService.getStamina(p)+1e-6<EndTuning.CHANNEL_DRAIN*EndTuning.CHANNEL_TICKS/20){PlayerEnergyService.refused(p);return refused(p,"endgame.heroesevolved.channel.stamina");}
         HELD.put(p.getUUID(),new Held(p,power.get().getKey(),index,input,p.position()));
-        StaminaDrain.start(p,DRAIN,0,true,()->cancel(p));pulse(p,index,power.get().getKey(),battle);return AbilityUseResult.SUCCESS;
+        StaminaDrain.start(p,DRAIN,0,true,false,()->cancel(p));pulse(p,index,power.get().getKey(),battle);return AbilityUseResult.SUCCESS;
     }
     private static boolean near(ServerPlayer p,Vec3 focus){
         Vec3 d=focus.subtract(p.getEyePosition());return d.lengthSqr()<36&&Math.abs(p.getY()-(focus.y-3.5))<2.5&&p.getLookAngle().dot(d.normalize())>.75;

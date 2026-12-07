@@ -493,18 +493,19 @@ public final class InvisibilityGameTests {
             try {
                 h.assertTrue(!RadiationService.critical(reactor) && !ForceFieldService.contained(reactor),
                         "Ten seconds held must defuse the blast and free the bubble");
-                // Without stamina to pay for it, the bubble gives way at once.
+                // Without stamina the caster's body pays; once it gives out, the bubble gives way at once.
                 RadiationService.beginDetonation(reactor, 5, true);
                 PlayerEnergyService.drain(strong, PlayerEnergyService.getStamina(strong));
                 ForceFieldService.contain(strong, reactor, 100, false);
+                com.jayptucker.heroesevolved.energy.OverexertionService.collapse(strong);
             } catch (RuntimeException e) { cleanReactor(reactor, weak, strong); throw e; }
         });
         h.runAfterDelay(ForceFieldService.REACTOR_DEFUSE_TICKS + 14, () -> {
             try {
                 h.assertTrue(!ForceFieldService.contained(reactor) && RadiationService.critical(reactor),
-                        "A bubble its caster can't pay for gives way and the countdown runs on");
+                        "A bubble whose caster's body gives out gives way and the countdown runs on");
                 h.succeed();
-            } finally { cleanReactor(reactor, weak, strong); }
+            } finally { com.jayptucker.heroesevolved.energy.OverexertionService.forget(strong); cleanReactor(reactor, weak, strong); }
         });
     }
     /** Puts a test player in the player list, as radiation's own tick looks reactors up there. */

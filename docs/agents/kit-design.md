@@ -190,12 +190,41 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
 - **Anything that runs while its key is held pays while it runs.** Every action that overrides `release` (or a
   `SimpleAction` built with `.release`) and keeps going between press and release needs a per-second cost: a
   `StaminaDrain.start` with `PowerBalance.drain(id, fallback)`, stopped on every path that ends it (release, Shift-stop,
-  `stopAll`/`forget`, `clear`, and the drain's own `onEmpty`), or a `PlayerEnergyService.drain` on its pulse. Cyclone once
+  `stopAll`/`forget`, `clear`, and the drain's own `onEmpty`), or an `OverexertionService.drain` on its pulse. Cyclone once
   skipped its first three seconds and its anchored storm, Wind Arms, Tempest and Maelstrom paid only to start, and the
   Meltdown Beam (`RadiationService.startEmission`) and Read Mind (`TelepathyFocus.start`) were free for as long as they
-  were held. Put the rate in `tools/balance.py` as `drain=`, and test a paid second plus an empty bar ending it
+  were held. Put the rate in `tools/balance.py` as `drain=`, and test a paid second plus a collapse ending it
   (`energy/HeldWindGameTests`, `meltdownBeamPaysStaminaEverySecondItIsHeld`). Hold-to-charge moves that fire once on
   release (spears, Inferno, Crescendo, Rock Strike) are one cast and don't drain.
+- **Past an empty bar a held power over-exerts; it doesn't end** (December 2026, the user: "slowing down time, it may
+  hurt half a heart the longer they have it and no stamina, nose bleed. Flight, half a heart. Red on the player's
+  screen closing in the lower health they are"). One place: `energy/OverexertionService`. A held power pays through
+  `OverexertionService.drain(player, amount)` (a `StaminaDrain` does it for you; a pulse calls it instead of
+  `PlayerEnergyService.drain`). It pays from stamina while it can; past that it spends what is left, marks a strain
+  and returns true, so the power runs on; it returns false only once the body has given out, and the caller ends the
+  power on the same branch it always had. Award Mastery only for what stamina paid (`if (!straining(p))`), or
+  straining becomes a free Mastery farm. Rules the first draft broke:
+  - **A due strain lands on a payment, never in the tick loop.** Strains landing on the service's own tick kept
+    hitting for the 22-tick grace after the key was let go; now `strain` applies the half-heart when the power next
+    pays, so letting go costs nothing more and a once-a-second pulse (Flight) takes at most one a second.
+  - **It never kills.** `harm` never takes health under `FLOOR` (one heart); reaching it calls `collapse`: blind,
+    still (Jump Boost 200 wraps to no jumping, as `SylarDuel.knockdown`), fall cancelled (`StaminaEvents.fall`),
+    `DazePayload` once landed, `PowerRules.canActHeldInTime` and `immobilized` say no, `wake` after `KNOCKDOWN`. The
+    Shift-overexerted move (`apply`) goes through the same `harm`.
+  - **Its damage type is its own** (`heroesevolved:overexertion`): armour, effects, resistance, enchantments and
+    knockback don't touch it, and it is in `#minecraft:bypasses_cooldown`, or a hit inside the hurt cooldown (or any
+    hit on an unticked test player after the first) is swallowed.
+  - **Recovery holds while straining** (`PlayerEnergyService.currentRegeneration`), so the bar stays empty and the
+    strain doesn't flicker on and off as recovery trickles in.
+  - **Upkeep that isn't a power being pushed passes `overexerts` false** to `StaminaDrain.start` (conjured coats and
+    armour, the portal offering, the End altars) and still ends at an empty bar.
+  - **The nosebleed is one long piece, not refreshes.** `Piece.OVEREXERTION` at scale 1 wells up; scale 2 carries on one
+    already running (no fade-in), so the refreshes after each strain and the fade after letting go never restart it.
+  - **The red edge reads health on the client** (`EnergyHudOverlay.renderOverexertionBorder`); the server only keeps
+    `ClientOverexertionState` alive with a 30-tick `OverexertionEffectPayload` every 10 ticks while straining.
+  - Tests: `energy/OverexertionGameTests` (pace, release, floor, collapse, upkeep, Shift move). A test player needs
+    `isInvulnerableTo` false and `spawnInvulnerableTime` 0, or no strain lands. Tests that once emptied the bar to end a
+    held power now empty it, check the strain, then `collapse` and check the end.
 - **Damage answers to its stamina.** `tools/balance.py` keeps a `DAMAGE_AUDIT` entry for every tree active, signature,
   Ultimate and fighting-style move, measured from the Java (the full sequence on one target at the unlock tier,
   pulses and hops counted, invulnerability resets checked), and fails if one is missing or more than 30% off what its

@@ -105,8 +105,12 @@ public final class SpeedGameTests {
             h.assertTrue(PlayerEnergyService.getEnergy(p) == 17, "Running must spend three stamina per second");
             PlayerEnergyService.consumeUpTo(p, 10000);
             for (int i = 0; i < 20; i++) SpeedService.tickRunner(p);
-            h.assertTrue(!SpeedService.active(p) && !p.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SpeedService.STRIDE), "Empty energy must end the boost"); h.succeed();
-        } finally { SpeedService.forget(p); }
+            h.assertTrue(SpeedService.active(p) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(p),
+                    "Past an empty bar the run over-exerts rather than ending");
+            com.jayptucker.heroesevolved.energy.OverexertionService.collapse(p);
+            for (int i = 0; i < 20; i++) SpeedService.tickRunner(p);
+            h.assertTrue(!SpeedService.active(p) && !p.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SpeedService.STRIDE), "A body that gives out ends the boost"); h.succeed();
+        } finally { com.jayptucker.heroesevolved.energy.OverexertionService.forget(p); SpeedService.forget(p); }
     }
     @GameTest(template="rewind_empty", batch="speed.toggle_budget")
     public static void rapidlyTogglingCannotAvoidRunningCost(GameTestHelper h) {

@@ -810,16 +810,22 @@ public final class MeteorGameTests {
                     MeteorGrips.steer(m, m.aimed().add(500, 0, 0), 1000);
                     helper.assertTrue(Math.abs(Math.hypot(m.land().x - m.aimed().x, m.land().z - m.aimed().z) - MeteorGeometry.steerMost(true)) < 0.05,
                             "never more than " + MeteorGeometry.steerMost(true) + " from where it was going");
-                    // Out of stamina, the hand slips.
+                    // Out of stamina the hold over-exerts; when the body gives out, the hand slips.
                     face(mover, body.getBoundingBox().getCenter(), new Vec3(-14, 0, 0));
                     helper.assertTrue(MeteorGrips.take(mover), "Taken again");
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.drain(mover, com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(mover));
                 } catch (RuntimeException | AssertionError e) { cleanup(m, all); throw e; }
                 helper.runAfterDelay(3, () -> {
                     try {
-                        helper.assertTrue(!MeteorGrips.holding(mover) && m.grips().isEmpty() && m.pace() == 1, "With nothing left to pay, the hand slips: it falls at its own pace");
+                        helper.assertTrue(MeteorGrips.holding(mover) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(mover), "With nothing left to pay, the hold over-exerts");
+                        com.jayptucker.heroesevolved.energy.OverexertionService.collapse(mover);
+                    } catch (RuntimeException | AssertionError e) { com.jayptucker.heroesevolved.energy.OverexertionService.forget(mover); cleanup(m, all); throw e; }
+                });
+                helper.runAfterDelay(6, () -> {
+                    try {
+                        helper.assertTrue(!MeteorGrips.holding(mover) && m.grips().isEmpty() && m.pace() == 1, "When the body gives out, the hand slips: it falls at its own pace");
                         helper.succeed();
-                    } finally { cleanup(m, all); }
+                    } finally { com.jayptucker.heroesevolved.energy.OverexertionService.forget(mover); cleanup(m, all); }
                 });
             });
         });

@@ -329,11 +329,11 @@ public final class InvisibilityService {
             boolean moving = distance > .02 && distance < 4;
             if (fade.drains) {
                 double cost = upkeep(p, moving, fade.sharing) / 20;
-                if (!PlayerEnergyService.drain(p, cost)) {
+                if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(p, cost)) {
                     p.displayClientMessage(Component.translatable("invisibility.heroesevolved.exhausted").withStyle(ChatFormatting.GRAY), true);
                     unfade(p); continue;
                 }
-                fade.spent += cost;
+                if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(p)) fade.spent += cost;
                 if (fade.spent >= 1) { MasteryService.awardEnergySpent(p, (int) fade.spent); fade.spent -= (int) fade.spent; }
             }
             double amount = moving ? p.isSprinting() ? .45 + .1 * (6 - level)

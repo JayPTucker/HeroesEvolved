@@ -172,11 +172,11 @@ public final class PlayerEnergyService {
     }
 
     /**
-     * Recovery per second right now: 0 while paused or while a held power stops it, more when calm, plus an empath's
+     * Recovery per second right now: 0 while paused, while a held power stops it or runs on an empty bar, more when calm, plus an empath's
      * stamina from the powers they feel near them (a flat amount, so it waits out a move's pause like the rest).
      */
     public static double currentRegeneration(ServerPlayer player, long now) {
-        if (paused(player, now) || StaminaDrain.holdsRecovery(player)) return 0;
+        if (paused(player, now) || StaminaDrain.holdsRecovery(player) || OverexertionService.straining(player)) return 0;
         return regenerationPerSecond(player) * (calm(player, now) ? HeroesEvolvedConfig.COMMON.staminaCalmRegenerationMultiplier.get() : 1)
                 + com.jayptucker.heroesevolved.mimicry.MimicryService.empathy(player);
     }

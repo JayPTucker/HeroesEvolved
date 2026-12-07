@@ -239,8 +239,8 @@ public final class PyroFlightService {
         boolean pillar = SkillTreeService.has(player, "pyrokinesis_pillar_of_flame");
         if (jets.age % 20 == 0) {
             int drain = moving ? 10 : pillar ? 4 : 6;
-            if (!PlayerEnergyService.drain(player, drain)) { stop(player, true); return; }
-            MasteryService.awardEnergySpent(player, drain);
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, drain)) { stop(player, true); return; }
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, drain);
             if (!jets.boosted) PyroService.addHeat(player, 2);
         }
         double displacement = player.position().distanceTo(jets.lastPosition);

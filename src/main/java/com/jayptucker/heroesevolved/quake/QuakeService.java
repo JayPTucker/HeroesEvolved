@@ -339,11 +339,11 @@ public final class QuakeService {
         if (blast.ageTicks % 10 == 0) {
             int drain = Math.max(1,
                     HeroesEvolvedConfig.COMMON.quakeBlastDrainPerSecond.get() / 2);
-            if (!PlayerEnergyService.drain(player, drain)) {
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(player, drain)) {
                 stopQuakeBlast(player, true);
                 return;
             }
-            MasteryService.awardEnergySpent(player, drain);
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(player)) MasteryService.awardEnergySpent(player, drain);
             ArmPosePayload.show(player, blast.propelling ? ArmPose.QUAKE_FLY : ArmPose.QUAKE_BEAM, 15);
             QuakeKit.strain(player, QuakeKit.BLAST_STRAIN);
             if (!BLASTS.containsKey(player.getUUID())) return;

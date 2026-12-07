@@ -884,8 +884,8 @@ public final class SonicService {
             }
         }
         if (now % 10 == 0) for (Channel channel : List.copyOf(CHANNELS.values())) {
-            if (!PlayerEnergyService.drain(channel.player, 6)) { stop(channel.player); continue; }
-            MasteryService.awardEnergySpent(channel.player, 6); cry(channel.player, channel.level, true);
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(channel.player, 6)) { stop(channel.player); continue; }
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(channel.player)) MasteryService.awardEnergySpent(channel.player, 6); cry(channel.player, channel.level, true);
         }
         CUSHION.values().removeIf(until -> until < now);
         LANDED.values().removeIf(until -> until < now);

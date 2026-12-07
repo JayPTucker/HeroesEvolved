@@ -16,12 +16,20 @@ public final class StaminaEvents {
     @SubscribeEvent
     public static void serverTick(ServerTickEvent.Post event) {
         StaminaDrain.tick(event.getServer());
+        OverexertionService.tick(event.getServer());
+    }
+
+    /** A body that gave out from over-exertion is not hurt by its own fall. */
+    @SubscribeEvent
+    public static void fall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && OverexertionService.collapsed(player)) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             StaminaDrain.forget(player);
+            OverexertionService.forget(player);
             PlayerEnergyService.forget(player);
         }
     }
@@ -34,5 +42,6 @@ public final class StaminaEvents {
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent event) {
         StaminaDrain.clear();
+        OverexertionService.clear();
     }
 }

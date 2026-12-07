@@ -309,8 +309,8 @@ public final class CryoRideService {
         r.previous = p.position();
         if (r.age % 20 == 0) {
             int drain = speed > .05 ? DRAIN_MOVING : DRAIN_STILL;
-            if (!PlayerEnergyService.drain(p, drain)) { stop(p, true); return; }
-            MasteryService.awardEnergySpent(p, drain);
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(p, drain)) { stop(p, true); return; }
+            if (!com.jayptucker.heroesevolved.energy.OverexertionService.straining(p)) MasteryService.awardEnergySpent(p, drain);
         }
         BlockPos actual = ground(r.level, p.position(), 8, r.foundations);
         if (actual != null) { r.groundTop = (actual.getY() + 1) * 2; r.unsupported = 0; }

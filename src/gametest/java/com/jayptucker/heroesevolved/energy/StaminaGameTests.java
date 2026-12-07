@@ -72,6 +72,7 @@ public final class StaminaGameTests {
         TimeStopService.stop(p);
         TimeSlowService.stop(p);
         StaminaDrain.forget(p);
+        OverexertionService.forget(p);
         PlayerEnergyService.forget(p);
         list(p, false);
     }
@@ -98,12 +99,19 @@ public final class StaminaGameTests {
                     h.assertTrue(spent > 12 && spent < 20, "Two seconds should take about 16, took " + spent);
                 } catch (RuntimeException e) { done(p); throw e; }
             });
-            // 60 less the start leaves enough for a few seconds; then the stamina gives out and time runs on.
+            // 60 less the start leaves enough for a few seconds; past that the body pays, until it gives out.
             h.runAfterDelay(200, () -> {
                 try {
-                    h.assertTrue(!TimeStopService.hasActiveField(p), "Still World ends when the stamina runs out");
-                    h.assertTrue(!StaminaDrain.active(p, TimeStopService.DRAIN), "The drain ends with it");
                     h.assertTrue(PlayerEnergyService.getStamina(p) < 1, "It spent the bar");
+                    h.assertTrue(TimeStopService.hasActiveField(p) && OverexertionService.straining(p),
+                            "Past an empty bar Still World over-exerts rather than ending");
+                    OverexertionService.collapse(p);
+                } catch (RuntimeException e) { done(p); throw e; }
+            });
+            h.runAfterDelay(202, () -> {
+                try {
+                    h.assertTrue(!TimeStopService.hasActiveField(p), "Still World ends when the body gives out");
+                    h.assertTrue(!StaminaDrain.active(p, TimeStopService.DRAIN), "The drain ends with it");
                     h.succeed();
                 } finally { done(p); }
             });
@@ -135,10 +143,17 @@ public final class StaminaGameTests {
             spendTo(p, 20);
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS
                     && TimeSlowService.hasActiveField(p), "Between Seconds starts");
-            // 20 less 10 to start leaves two seconds at 5 a second.
+            // 20 less 10 to start leaves two seconds at 5 a second; past that it over-exerts until the body gives out.
             h.runAfterDelay(70, () -> {
                 try {
-                    h.assertTrue(!TimeSlowService.hasActiveField(p), "Between Seconds ends when the stamina does");
+                    h.assertTrue(TimeSlowService.hasActiveField(p) && OverexertionService.straining(p),
+                            "Past an empty bar Between Seconds over-exerts rather than ending");
+                    OverexertionService.collapse(p);
+                } catch (RuntimeException e) { done(p); throw e; }
+            });
+            h.runAfterDelay(72, () -> {
+                try {
+                    h.assertTrue(!TimeSlowService.hasActiveField(p), "Between Seconds ends when the body gives out");
                     h.succeed();
                 } finally { done(p); }
             });

@@ -724,9 +724,12 @@ public final class TelepathyReworkGameTests {
             h.assertTrue(TelepathyFocus.start(a.player, 5), "A second read");
             PlayerEnergyService.drain(a.player, PlayerEnergyService.getStamina(a.player) - .01);
             com.jayptucker.heroesevolved.energy.StaminaDrain.tick(h.getLevel().getServer());
-            h.assertTrue(!TelepathyFocus.reading(a.player), "An empty bar breaks the read");
+            h.assertTrue(TelepathyFocus.reading(a.player) && com.jayptucker.heroesevolved.energy.OverexertionService.straining(a.player), "Past an empty bar the read over-exerts");
+            com.jayptucker.heroesevolved.energy.OverexertionService.collapse(a.player);
+            com.jayptucker.heroesevolved.energy.StaminaDrain.tick(h.getLevel().getServer());
+            h.assertTrue(!TelepathyFocus.reading(a.player), "A body that gives out breaks the read");
             h.succeed();
-        } finally { com.jayptucker.heroesevolved.energy.StaminaDrain.forget(a.player); clean(a, b); }
+        } finally { com.jayptucker.heroesevolved.energy.StaminaDrain.forget(a.player); com.jayptucker.heroesevolved.energy.OverexertionService.forget(a.player); clean(a, b); }
     }
 
     @GameTest(template = "rewind_empty", batch = "telepathy.minds_eye")

@@ -45,14 +45,19 @@ public final class HeldWindGameTests {
         h.assertTrue(!StaminaDrain.holdsRecovery(p), "Wind upkeep allows normal stamina recovery");
     }
 
+    /** Empties the bar: the held power over-exerts and keeps going, until the body gives out and it ends. */
     private static void empty(ServerPlayer p) {
         PlayerEnergyService.drain(p, PlayerEnergyService.getStamina(p) - .01);
+        StaminaDrain.tick(p.getServer());
+        if (!StaminaDrain.active(p) || !OverexertionService.straining(p))
+            throw new AssertionError("A held power past an empty bar over-exerts instead of ending");
+        OverexertionService.collapse(p);
         StaminaDrain.tick(p.getServer());
     }
 
     private static void cleanup(ServerPlayer p) {
         SpeedService.forget(p); FlightService.stopForPowerRemoval(p); HydroService.leave(p);
-        StaminaDrain.forget(p); PlayerEnergyService.forget(p); MasteryService.forgetPlayer(p.getUUID());
+        StaminaDrain.forget(p); OverexertionService.forget(p); PlayerEnergyService.forget(p); MasteryService.forgetPlayer(p.getUUID());
     }
 
     @GameTest(template = "rewind_empty", batch = "heldwind.first")
@@ -62,7 +67,7 @@ public final class HeldWindGameTests {
             h.assertTrue(SpeedKit.cyclone(p, 3, true), "The held Cyclone starts");
             paidSecond(h, p, PowerBalance.drain("speed_cyclone", 4));
             empty(p);
-            h.assertTrue(!SpeedKit.cycloning(p) && !StaminaDrain.active(p, "speed_cyclone"), "An unpaid next tick ends the vortex and its HUD drain");
+            h.assertTrue(!SpeedKit.cycloning(p) && !StaminaDrain.active(p, "speed_cyclone"), "A body that gives out ends the vortex and its HUD drain");
             h.succeed();
         } finally { cleanup(p); }
     }
@@ -109,7 +114,7 @@ public final class HeldWindGameTests {
             FlightService.cancelCyclone(p);
             h.assertTrue(!StaminaDrain.active(p, "flight_cyclone"), "Canceling Tempest clears its drain");
             FlightService.startCyclone(p); empty(p);
-            h.assertTrue(!FlightService.isCycloneActive(p) && !StaminaDrain.active(p), "An unpaid Tempest ends without overexertion");
+            h.assertTrue(!FlightService.isCycloneActive(p) && !StaminaDrain.active(p), "A Tempest ends when the body gives out");
             h.succeed();
         } finally { cleanup(p); }
     }

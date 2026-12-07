@@ -126,7 +126,7 @@ public final class Imbue {
         if (!canStart(player, element)) return false;
         ItemStack stack = player.getMainHandItem();
         COATS.put(player.getUUID(), new Coat(player, element, stack, player.level().getGameTime()));
-        StaminaDrain.start(player, drainId(), PowerBalance.drain(element.imbueId(), 1), false, () -> end(player, false));
+        StaminaDrain.start(player, drainId(), PowerBalance.drain(element.imbueId(), 1), false, false, () -> end(player, false));
         ArmPosePayload.show(player, gesture(element), ConjureGeometry.COAT_GESTURE);
         ServerLevel level = player.serverLevel();
         SetPiecePayload.sendSeeded(level, Piece.CONJURE_COAT, ConjureGeometry.hand(player, 1, false), ConjureGeometry.hand(player, 1, true),

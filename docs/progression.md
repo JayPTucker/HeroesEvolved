@@ -186,9 +186,10 @@ is already somewhere else. Flight's double-jump always toggles flight, whatever 
 
 A skill you learn goes on the **first empty key** at once (usually key 6), and chat says which; Loadout moves it.
 With every key full it goes on none until you put it on one. There is no ability wheel: every move is cast from a
-key, so the keys you bind are your whole kit. Shift still works as usual for overexerting. Overexertion fades in as
-a soft, pulsing red edge to your view. Other people can see a small nosebleed that follows your face and fades away
-as you recover.
+key, so the keys you bind are your whole kit. Shift still works as usual for overexerting, and a held power past an empty bar over-exerts on its own
+([Over-exertion](stamina-balance.md#over-exertion)). Overexertion fades in as a pulsing red edge to your view that
+closes in the lower your health is. Other people can see a small nosebleed that follows your face and fades away as
+you recover.
 
 The top-left HUD shows the icon and current control for each bound ability. Locked abilities are
 dimmed, cooldowns count down over the icon, and an active marker appears on abilities such as
