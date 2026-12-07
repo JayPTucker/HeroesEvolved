@@ -79,6 +79,8 @@ With no weapon or tool in hand you fight in the Pressure Palm style on the share
 The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
 Node IDs are unchanged, so earlier purchases carry over.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Live Fault waits for Fault Line, so Faultwright (Live Fault, then Seismic Lance) opens at Level 6. Pressure Skin opens at Level 3 with Vibration Shell, and Sympathetic Frequency at 3 with Resonate.
+
 ### Faultwright (the ground)
 
 | Node | What it does |

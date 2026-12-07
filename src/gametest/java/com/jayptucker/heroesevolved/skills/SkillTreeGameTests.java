@@ -97,12 +97,14 @@ public final class SkillTreeGameTests {
     }
     @GameTest(template="rewind_empty", batch="skills.budget")
     public static void spendingCannotExceedEarnedPointsAndDormantPlayersCannotBuy(GameTestHelper h) {
-        var p = player(h, "quake", 1);
+        // Pyrokinesis: all three of its opening passives improve Level 1 moves, so all three open at Level 1 (1.3: Quake's
+        // improve Resonate, Vibration Shell and Fault Line, and open at 3 and 6).
+        var p = player(h, "pyrokinesis", 1);
         ClassTestSupport.chooseClass(h, p);
-        for (int branch = 0; branch < 3; branch++) h.assertTrue(SkillTreeService.purchase(p, "quake_" + branch + "_0"), "Each opening branch should cost one point");
-        h.assertTrue(SkillCatalog.available("quake", SkillTreeService.build(p, id("quake"))) == 0, "No points should remain");
-        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(id("quake")));
-        h.assertTrue(!SkillTreeService.purchase(p, "quake_0_1") && !SkillTreeService.equip(p, AbilitySlot.PRIMARY, ""), "Dormant powers cannot change builds");
+        for (int branch = 0; branch < 3; branch++) h.assertTrue(SkillTreeService.purchase(p, "pyrokinesis_" + branch + "_0"), "Each opening branch should cost one point");
+        h.assertTrue(SkillCatalog.available("pyrokinesis", SkillTreeService.build(p, id("pyrokinesis"))) == 0, "No points should remain");
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(id("pyrokinesis")));
+        h.assertTrue(!SkillTreeService.purchase(p, "pyrokinesis_0_1") && !SkillTreeService.equip(p, AbilitySlot.PRIMARY, ""), "Dormant powers cannot change builds");
         h.succeed(); cleanup(p);
     }
     @GameTest(template="rewind_empty", batch="skills.persistence")

@@ -167,6 +167,8 @@ borrowed power shown in its own colour:
 
 ## Skill tree
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Steady Heart opens at Level 3 with Calm. Light Heart waits for a second set to switch to, so Resonance (Light Heart, then Empathic Surge) opens at Level 6. A copied set's tree keeps the same order by its Set Level.
+
 | Branch | Row 1 | Active skill | Row 3 | Technique, then upgrade, then capstone |
 | --- | --- | --- | --- | --- |
 | Echo Hunter | **Open Mind:** you feel a power in one second instead of two | Borrowed Strike | **Long Thread:** Borrowed Strike's thread counts as a touch, so a foe with a power gives you its set from as far as the thread reaches | **Sense Powers** (everyone with a power within 48 blocks glows), then Quick Study (feel powers from 20 blocks, through walls), then **Sylar's Mirror** (touching Sylar keeps everything he has stolen that you have room for at once, not one power a touch) |

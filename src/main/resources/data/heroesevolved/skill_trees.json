@@ -7,7 +7,8 @@
           "name": "Live Fault",
           "description": "A Fault Line that runs under an enemy you are Resonating breaks the resonance at once (Shatter's blow) and throws them twice as high.",
           "mechanic": "live_fault",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Seismic Lance",
@@ -16,7 +17,8 @@
           "cooldown": 90,
           "level": 2,
           "design_energy": 24,
-          "design_cooldown": 90
+          "design_cooldown": 90,
+          "power_level": 6
         },
         {
           "name": "Deep Roots",
@@ -82,7 +84,8 @@
           "name": "Pressure Skin",
           "description": "While you are braced (Counterforce), holding Quake Blast or inside your Vibration Shell, a shot or bullet that reaches you shakes apart on your skin instead (+4 Strain).",
           "mechanic": "pressure_skin",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Vibration Shell",
@@ -141,7 +144,8 @@
           "name": "Sympathetic Frequency",
           "description": "A Resonate that runs its full course jumps once to the nearest enemy within 6 blocks and shakes it for another second and a half.",
           "mechanic": "sympathetic_frequency",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Pressure Step",
@@ -522,7 +526,8 @@
         {
           "name": "Architectural Memory",
           "description": "Glacial Sculpt constructs last four seconds longer, preserving their original terrain until they melt.",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Crystal Lance",
@@ -579,7 +584,8 @@
         {
           "name": "Sure Footing",
           "description": "Glacier Ride responds more steadily to steering and braking and loses half as much momentum in carves, helping you hold a fast, controlled line.",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Frost Armor",
@@ -588,7 +594,8 @@
           "cooldown": 260,
           "level": 2,
           "design_energy": 30,
-          "design_cooldown": 260
+          "design_cooldown": 260,
+          "power_level": 6
         },
         {
           "name": "Cold Wake",
@@ -650,7 +657,8 @@
         {
           "name": "Echoing Fracture",
           "description": "A deliberate prison shatter spreads a brief Frost pulse to nearby enemies, setting up another frozen opening.",
-          "level": 3
+          "level": 3,
+          "power_level": 10
         },
         {
           "id": "cryokinesis_brittle_constellation",
@@ -903,7 +911,8 @@
           "description": "Shift + Ride the Lightning while aiming at iron, copper, chain, a rail, a lightning rod or your own lattice anchor within 24 blocks: current magnetises you and a line hauls you there, up walls too. You land without fall damage.",
           "level": 1,
           "active": false,
-          "mechanic": "counterweight"
+          "mechanic": "counterweight",
+          "power_level": 10
         },
         {
           "name": "Overcharge",
@@ -912,14 +921,8 @@
           "cooldown": 220,
           "level": 2,
           "design_energy": 25,
-          "design_cooldown": 220
-        },
-        {
-          "name": "Winchline",
-          "description": "An Arc Lattice wire that catches someone reels them toward its nearest anchor for a second. Cover or a wall in the way snaps the line.",
-          "level": 3,
-          "active": false,
-          "mechanic": "winchline"
+          "design_cooldown": 220,
+          "power_level": 10
         },
         {
           "id": "electrokinesis_arc_lattice",
@@ -933,7 +936,18 @@
           "energy": 14,
           "cooldown": 55,
           "design_energy": 10,
-          "design_cooldown": 20
+          "design_cooldown": 20,
+          "power_level": 10
+        },
+        {
+          "id": "electrokinesis_2_2",
+          "name": "Winchline",
+          "description": "An Arc Lattice wire that catches someone reels them toward its nearest anchor for a second. Cover or a wall in the way snaps the line.",
+          "level": 3,
+          "active": false,
+          "mechanic": "winchline",
+          "requires": "electrokinesis_arc_lattice",
+          "power_level": 10
         },
         {
           "id": "electrokinesis_closed_circuit",
@@ -1146,7 +1160,8 @@
         {
           "name": "Grounding",
           "description": "Vector Step stores one safe landing for five seconds. The landing uses it up.",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Vector Step",
@@ -1258,7 +1273,8 @@
           "name": "Whispered Orders",
           "description": "A Suggestion to a mind you hold a 30+ Focus thread to lasts twenty seconds instead of ten, and giving it deepens the thread by 20.",
           "mechanic": "whispered_orders",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Drop It",
@@ -1273,7 +1289,8 @@
           "name": "Strings Attached",
           "description": "Let a possessed mob go and it keeps fighting your enemies for fifteen seconds. A possessed player you let go is slowed and can't strike you for three.",
           "mechanic": "strings_attached",
-          "level": 3
+          "level": 3,
+          "power_level": 10
         },
         {
           "id": "telepathy_persuasion",
@@ -1392,7 +1409,8 @@
           "name": "Shared Burden",
           "description": "While you share a Mind Link or Hive Link with a friend, your Strain falls twice as fast and looking through a friend’s eyes builds it half as fast.",
           "mechanic": "shared_burden",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Dream Double",
@@ -1401,7 +1419,8 @@
           "cooldown": 180,
           "level": 2,
           "design_energy": 32,
-          "design_cooldown": 180
+          "design_cooldown": 180,
+          "power_level": 6
         },
         {
           "name": "Waking Fright",
@@ -1505,7 +1524,8 @@
           "name": "Shared Blood",
           "description": "Friends you heal with Blood Gift, Blood Stream, Bloodletting or Second Life are bonded to you for six seconds, as if by Blood Bond: you take 35% of their wounds.",
           "mechanic": "shared_blood",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Bloodletting",
@@ -1564,7 +1584,8 @@
           "name": "Reckless Abandon",
           "description": "Your Reckless punches throw what they hit, and each hand you break on someone gives 4 Regrowth instead of 2.",
           "mechanic": "reckless_abandon",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Adrenal Rush",
@@ -1573,13 +1594,8 @@
           "cooldown": 240,
           "level": 2,
           "design_energy": 30,
-          "design_cooldown": 240
-        },
-        {
-          "name": "Callus",
-          "description": "Adaptation remembers the last three kinds of harm at once instead of only the last.",
-          "mechanic": "callus",
-          "level": 3
+          "design_cooldown": 240,
+          "power_level": 6
         },
         {
           "id": "regeneration_adaptation",
@@ -1594,6 +1610,14 @@
           "cooldown": 335,
           "design_energy": 20,
           "design_cooldown": 600
+        },
+        {
+          "id": "regeneration_1_2",
+          "name": "Callus",
+          "description": "Adaptation remembers the last three kinds of harm at once instead of only the last.",
+          "mechanic": "callus",
+          "level": 3,
+          "requires": "regeneration_adaptation"
         },
         {
           "id": "regeneration_thick_skin",
@@ -1752,7 +1776,8 @@
           "name": "Still Point",
           "description": "While your Still World holds, Fold Space costs nothing and waits on no cooldown, three times.",
           "mechanic": "still_point",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Selective Stasis",
@@ -1761,7 +1786,8 @@
           "cooldown": 160,
           "level": 2,
           "design_energy": 22,
-          "design_cooldown": 160
+          "design_cooldown": 160,
+          "power_level": 6
         },
         {
           "name": "Compound Interest",
@@ -1886,7 +1912,8 @@
           "name": "Foreknowledge",
           "description": "When you Rewrite the Moment or take a Second Chance, you remember who hurt you in the time you undid. For ten seconds they are marked to you alone, and your hits on them land 30% harder.",
           "mechanic": "foreknowledge",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Second Chance",
@@ -2017,7 +2044,8 @@
           "description": "Meltdown Beam deals 30% more damage.",
           "icon": "minecraft:spyglass",
           "mechanic": "focused_beam",
-          "level": 3
+          "level": 3,
+          "power_level": 10
         },
         {
           "id": "radiation_heat_vent",
@@ -2140,7 +2168,8 @@
           "description": "Fission Leap's launch leaves the ground you left contaminated for 5 seconds.",
           "icon": "minecraft:leather_boots",
           "mechanic": "fallout_boots",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Decontaminate",
@@ -2330,7 +2359,8 @@
           "name": "Perfect Pitch",
           "description": "Enemies your Resonant Note lures glow for you through walls, and they come to it faster.",
           "mechanic": "perfect_pitch",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Dissonant Wave",
@@ -2389,7 +2419,8 @@
           "name": "Sympathetic Strings",
           "description": "Your friends' shots pass through your Wall of Sound instead of turning back, and come out half again as fast and hard.",
           "mechanic": "sympathetic_strings",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Resonant Guard",
@@ -2398,7 +2429,8 @@
           "cooldown": 220,
           "level": 2,
           "design_energy": 30,
-          "design_cooldown": 220
+          "design_cooldown": 220,
+          "power_level": 6
         },
         {
           "name": "Sustain",
@@ -3412,7 +3444,7 @@
           "active": false,
           "level": 4,
           "cost": 1,
-          "requires": "phasing_phase_fall",
+          "requires": "phasing_2_1",
           "mechanic": "uproot"
         },
         {
@@ -3543,7 +3575,8 @@
         {
           "name": "Light Heart",
           "description": "Switching sets on the memory wheel costs half the stamina: 2.5 instead of 5.",
-          "level": 1
+          "level": 1,
+          "power_level": 6
         },
         {
           "name": "Empathic Surge",
@@ -3552,7 +3585,8 @@
           "cooldown": 300,
           "level": 2,
           "design_energy": 26,
-          "design_cooldown": 300
+          "design_cooldown": 300,
+          "power_level": 6
         },
         {
           "name": "Kindred Echo",
@@ -3616,7 +3650,8 @@
         {
           "name": "Steady Heart",
           "description": "Calm reaches 9 blocks instead of 6.",
-          "level": 1
+          "level": 1,
+          "power_level": 3
         },
         {
           "name": "Calm",
@@ -3995,7 +4030,8 @@
           "icon": "minecraft:wind_charge",
           "level": 1,
           "cost": 1,
-          "active": false
+          "active": false,
+          "power_level": 3
         },
         {
           "id": "vibe_0_1",
@@ -4017,7 +4053,8 @@
           "icon": "minecraft:shield",
           "level": 3,
           "cost": 1,
-          "active": false
+          "active": false,
+          "power_level": 10
         },
         {
           "id": "vibe_backscatter",
@@ -4026,7 +4063,8 @@
           "icon": "minecraft:spectral_arrow",
           "level": 3,
           "cost": 1,
-          "active": false
+          "active": false,
+          "power_level": 10
         },
         {
           "id": "vibe_reverb",
@@ -4061,7 +4099,8 @@
           "icon": "minecraft:ender_pearl",
           "level": 1,
           "cost": 1,
-          "active": false
+          "active": false,
+          "power_level": 3
         },
         {
           "id": "vibe_1_1",
@@ -4332,7 +4371,8 @@
           "icon": "minecraft:bone",
           "level": 1,
           "cost": 1,
-          "active": false
+          "active": false,
+          "power_level": 3
         },
         {
           "id": "shapeshifting_1_1",
@@ -4955,7 +4995,8 @@
           "icon": "minecraft:feather",
           "level": 1,
           "cost": 1,
-          "active": false
+          "active": false,
+          "power_level": 3
         },
         {
           "id": "amp_2_1",

@@ -96,6 +96,8 @@ Three branches of six, built around the kit: every node changes how a move plays
 together, and none is a flat stat bonus. Purchases from the older tree carry over (the node IDs are
 unchanged). Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Fallout Boots opens at Level 3 with Fission Leap, and Focused Beam at 10 with Meltdown Beam.
+
 | Branch | Passive | Active | Passive | Technique | Upgrade | Capstone |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Meltdown** (heat and the beam) | **Searing Palms**: Radiant Heat reaches 11 blocks and throws harder; three or more enemies in one cone build twice the Core. | **Gamma Lance**: a lance pierces everything on a line up to 40 blocks for 4 + 0.5 per level and a stage of sickness. With 15 Core it spends it and hits twice as hard with two stages. | **Focused Beam**: Meltdown Beam deals 30% more damage. | **Heat Vent**: dump up to 30 Core into a roaring 9-block cone that burns harder the more you vent, ignites and throws. | **Chain Vent**: every sick enemy Heat Vent hits bursts as if it had died, spreading the sickness. | **Supercritical**: while Critical, every enemy you kill bursts in a small blast and feeds you 5 Core. |

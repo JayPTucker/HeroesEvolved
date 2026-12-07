@@ -197,6 +197,8 @@ stat nodes any more. Node IDs are unchanged, so earlier purchases carry over; th
 and Shared Sight copied the core's Suggestion and Mind Link, so their slots now hold Drop It and Far
 Hearing.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Whispered Orders opens at Level 3 with Suggestion, and Strings Attached at 10 with Puppet. Shared Burden waits for Mind Link, so Dreamweaver (Shared Burden, then Dream Double) opens at Level 6.
+
 | Branch | Node | What it does |
 | --- | --- | --- |
 | **Puppet Master** | Whispered Orders | A Suggestion to a mind you hold a 30+ thread to lasts 20 seconds, and deepens the thread by 20. |

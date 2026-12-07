@@ -93,6 +93,8 @@ With no weapon or tool in hand you fight in the Reckless Brawler style on the sh
 The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
 Node IDs are unchanged, so earlier purchases carry over.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Shared Blood opens at Level 3 with Blood Gift. Reckless Abandon waits for Indestructible's reckless punches, so the Adaptation branch (Reckless Abandon, then Adrenal Rush) opens at Level 6. Callus sits under Adaptation, which it changes.
+
 ### Martyr (other people's pain)
 
 | Node | What it does |
@@ -106,7 +108,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 
 ### Signature: Last One Standing
 
-Under Adaptation, after Adrenal Rush. Spread your arms and **make yourself the target**: for six seconds every foe within
+Under Adaptation, after the Adaptation technique and Callus. Spread your arms and **make yourself the target**: for six seconds every foe within
 12 blocks turns on you (a crimson tether runs from each of them to your chest), and a ring on the ground shows the
 reach. You take every blow at **half strength** and bank all of it, which also feeds your Regrowth. When the six seconds
 end, or when you **press again** (free), you let it go: dark veins burst out over the ground from your feet, a heartbeat
@@ -119,8 +121,8 @@ back. Line of sight is needed, so a wall still shelters a foe.
 | --- | --- |
 | **Reckless Abandon** | Reckless punches throw what they hit, and each broken hand gives 4 Regrowth instead of 2. |
 | **Adrenal Rush** (active) | Spend up to 40 Regrowth: heal 4 plus one per 5 spent, with Speed II, Haste and Jump Boost for 8 seconds. |
-| **Callus** | Adaptation remembers the last three kinds of harm at once. |
 | **Adaptation** (technique) | For thirty seconds, each repeat of the same kind of harm hurts 40% less. |
+| **Callus** (under the technique) | Adaptation remembers the last three kinds of harm at once. |
 | **Thick Skin** | Repeated harm is cut by 60%. |
 | **Perfect Adaptation** | Fire and wither can no longer hurt you. |
 

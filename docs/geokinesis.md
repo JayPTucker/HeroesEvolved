@@ -86,6 +86,8 @@ Every Tiger and Crane blow is a quarter harder at full Root.
 Every node changes a move or ties two together; none is a plain stat bonus. Node ids are unchanged from the older tree,
 so anything already bought stays bought (each slot now holds its earthbending node).
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Uproot sits under Tunnel, since it changes surfacing from one (Wait and Listen follows it).
+
 ### Boulder (Hung Gar's tiger, and Bolin)
 
 | Node | Kind | What it does |

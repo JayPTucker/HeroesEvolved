@@ -107,7 +107,7 @@ passive. Existing power skills keep their normal level unlocks.
 ### Levels 15 to 20
 
 Every tree opens by row: Level 1, 3, 6 (two rows), 10 (and the Signature), and its three **capstones at Level 18**
-(they opened at 15 before version 1.2, when the trees stopped there). **Evolving (Level 20)** lets a build hold a
+(they opened at 15 before version 1.2, when the trees stopped there). **A skill never opens before the move it changes** (1.3): a passive that improves a move you get at Level 6 waits for 6, and whatever sits under it waits with it, so a few branches open at 3, 6 or 10 instead of 1 (Electrokinesis's Storm Geometry waits for Ride the Lightning at 10). Each power's page says which, and the full list is in [stamina and balance](stamina-balance.md#unlock-levels). **Evolving (Level 20)** lets a build hold a
 **second capstone** and gives two skill points instead of one. A whole branch costs 10 or 11 points, so two capstones
 take about every point you can earn, with nothing left for the Signature: that is the choice. Your class's Super opens
 at 15 and climbs through its own five Super Levels from 15 to 20 ([Classes](classes.md#your-super)). A capstone you

@@ -126,7 +126,9 @@ public final class SkillCatalog {
                 INNATE.put(power, nodes.stream().filter(Node::innate).map(Node::id).collect(java.util.stream.Collectors.toUnmodifiableSet()));
                 if (branch != 3 || nodes.stream().map(Node::id).distinct().count() != nodes.size()
                         || nodes.stream().anyMatch(n -> n.cost < 1 || n.level < 1 || n.opensAt < com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.level)
-                                || n.opensAt > com.jayptucker.heroesevolved.progression.PowerLevels.MAX || !n.prerequisite.isEmpty() && nodes.stream().noneMatch(parent -> parent.id.equals(n.prerequisite) && parent.tier < n.tier))
+                                || n.opensAt > com.jayptucker.heroesevolved.progression.PowerLevels.MAX || !n.prerequisite.isEmpty() && nodes.stream().noneMatch(parent -> parent.id.equals(n.prerequisite) && parent.tier < n.tier
+                                        // Never before its parent (balance.py's unlock_order opens both when what they need does).
+                                        && parent.opensAt <= n.opensAt))
                         || nodes.stream().anyMatch(n -> n.signature && (!n.active || n.capstone))
                         || nodes.stream().anyMatch(n -> n.innate && (!n.active || n.capstone || n.signature))
                         || result.put(power, List.copyOf(nodes)) != null)

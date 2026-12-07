@@ -41,6 +41,7 @@ Super deals less than its Signature or any of its skills.
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -768,6 +769,7 @@ LANE_LEVELS = [1, 2, 3, 3, 4, 5]
 # 20 earned nothing; capstones now wait for Level 18, and Evolving (20) lets a build take a second one
 # (SkillTreeService.capstones). The Super opens at 15 too (SuperMeter.UNLOCK) and grows through five Ultimate Levels.
 CAPSTONE_POWER_LEVEL = 18
+POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
 # no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
 # start, then 3 a second (2 with Long Perception, in AdvancedTechniques) while recovery waits, like Between Seconds'
@@ -882,6 +884,208 @@ def normalize_skills(trees):
     return changes
 
 
+# ---- Unlock order (1.3, December 2026) ----
+# A skill must never open before the move it changes or needs can be used: the user found nodes (Counterweight,
+# Live Fault, Through the Seam...) learnable at Level 1 that did nothing until a move opened at 3, 6 or 10.
+# unlock_order() reads every tree node's description, finds the moves it names, and works out when the node can
+# first do something; a node then opens at that Power Level ("power_level"), and so does everything under it.
+#
+# A named move counts as needed. What a description names but doesn't need, or needs only one of, is said here:
+#   "~id"         named, not needed (a second clause, an optional combo, a comparison)
+#   "a|b|c"       any one of these is enough
+#   "id"          needed although the description doesn't name it in so many words (or names only a descendant)
+# A node can rely on a tree node only if that node is above it (its "requires" chain) or under it (then both open
+# together). A node that names a skill in another path is an error: it could be learned without it.
+USES = {
+    "quake_0_2": ["quake_fault_line|quake_earthquake"],
+    "quake_1_0": ["quake_1_1|quake_counterforce|quake_blast"],
+    "telekinesis_2_0": ["telekinesis_2_1"],
+    "telepathy_2_0": ["telepathy_mind_link|telepathy_hive_link"],
+    "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
+    "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr"],
+    "time_manipulation_2_0": ["time_rewind|time_manipulation_2_1"],
+    "radiation_1_2": ["radiation_emp|radiation_meltdown_beam"],
+    "sonic_resonance_0_2": ["~sonic_crescendo"],
+    "pyrokinesis_ember_mine": ["~pyrokinesis_blue_lance"],
+    "pyrokinesis_blue_lance": ["~pyrokinesis_ember_mine"],
+    "pyrokinesis_2_2": ["~pyrokinesis_fire_shepherd"],
+    "pyrokinesis_fire_shepherd": ["~pyrokinesis_thaw"],
+    "invisibility_lingering_mirage": ["~invisibility_0_1"],
+    "invisibility_assassin": ["~invisibility_cloak_field", "~invisibility_2_1"],
+    "invisibility_phantom": ["~invisibility_1_1"],
+    "matter_assembly_rails": ["~matter_assembly_switchback"],
+    "shapeshifting_0_2": ["~shapeshift_reflection"],
+    "empathic_mimicry_2_0": ["empathic_mimicry_2_1"],
+}
+# Words that name a move without its name, by power. Gates are things a kit has from a Power Level without a key.
+ALIASES = {
+    "quake": {"Resonating": "quake_resonate"},
+    "cryokinesis": {"prison shatter": "cryo_glacial_spikes"},
+    "telepathy": {"possessed": "telepathy_puppet"},
+    "regeneration": {"Reckless": "regeneration_indestructible"},
+    "empathic_mimicry": {"Switching sets": "gate:second_set"},
+    "shapeshifting": {"Lunge": "shapeshift_instinct", "reflect": "shapeshift_reflection"},
+    "hydrokinesis": {"Ice Daggers": "gate:style_finisher", "Flow Step": "gate:style_dodge"},
+    "invisibility": {"Force Push": "invisibility_silent_step"},
+    "phasing": {"tunnel": "phasing_2_1"},
+    "vibe": {"Return Fire": "vibe_breach_guard"},
+}
+# (Power Level, where the code says so). The fighting-style finisher, low strike and back-dodge special open at tier 2
+# (ComboStyle.FINISHER_LEVEL and each style's KICK/CLAP/DAGGER_LEVEL); an empath keeps a second set at Level 6.
+GATES = {"gate:style_finisher": (3, "ComboStyle.FINISHER_LEVEL (tier 2)"),
+         "gate:style_dodge": (1, "FightingStyles: dodges from the start"),
+         "gate:second_set": (6, "MimicryService.KEEP_LEVEL")}
+SUPER_LEVEL = 15  # SuperMeter.UNLOCK
+# Every node that opens later than its row because of what it needs, and the Level it opens at. unlock_order() works
+# this out and fails if it differs, so a description that starts naming a later move can't move a node unnoticed:
+# change the node, or add it here, with the move it waits for (nodes under a raised one follow it). The generated
+# doc lists them.
+OPENS_LATE = {
+    "quake_0_0": (6, "Fault Line (6)"),
+    "quake_0_1": (6, "under Live Fault"),
+    "quake_1_0": (3, "Vibration Shell (3), Counterforce or Quake Blast"),
+    "quake_2_0": (3, "Resonate (3)"),
+    "cryokinesis_0_0": (3, "Glacial Sculpt (3)"),
+    "cryokinesis_1_0": (6, "Glacier Ride (6)"),
+    "cryokinesis_1_1": (6, "under Sure Footing"),
+    "cryokinesis_2_2": (10, "Crystal Prison's shatter (10)"),
+    "electrokinesis_2_0": (10, "Shift + Ride the Lightning (10)"),
+    "electrokinesis_2_1": (10, "under Counterweight"),
+    "electrokinesis_arc_lattice": (10, "under Counterweight"),
+    "electrokinesis_2_2": (10, "under Arc Lattice"),
+    "telekinesis_2_0": (3, "Vector Step (3)"),
+    "telepathy_0_0": (3, "Suggestion (3)"),
+    "telepathy_0_2": (10, "Puppet's release (10)"),
+    "telepathy_2_0": (6, "Mind Link (6) or Hive Link"),
+    "telepathy_2_1": (6, "under Shared Burden"),
+    "regeneration_0_0": (3, "Blood Gift (3) or Bloodletting"),
+    "regeneration_1_0": (6, "Indestructible's reckless punches (6)"),
+    "regeneration_1_1": (6, "under Reckless Abandon"),
+    "time_manipulation_0_0": (6, "Still World (6)"),
+    "time_manipulation_0_1": (6, "under Still Point"),
+    "time_manipulation_2_0": (3, "Second Chance (3) or Rewrite the Moment"),
+    "radiation_0_2": (10, "Meltdown Beam (10)"),
+    "radiation_2_0": (3, "Fission Leap (3)"),
+    "sonic_resonance_1_0": (3, "Resonant Note (3)"),
+    "sonic_resonance_2_0": (6, "Wall of Sound (6)"),
+    "sonic_resonance_2_1": (6, "under Sympathetic Strings"),
+    "empathic_mimicry_1_0": (6, "a second set to switch to (6)"),
+    "empathic_mimicry_1_1": (6, "under Light Heart"),
+    "empathic_mimicry_2_0": (3, "Calm (3)"),
+    "vibe_0_0": (3, "Breach (3)"),
+    "vibe_0_2": (10, "Breach Guard (10)"),
+    "vibe_backscatter": (10, "Breach Guard's Return Fire (10)"),
+    "vibe_1_0": (3, "Breach (3)"),
+    "shapeshifting_1_0": (3, "Instinct (3)"),
+    "amp_2_0": (3, "Shock Therapy (3)"),
+}
+
+
+def unlock_order(trees, language):
+    """Open every node when what it needs can be used, write that as "power_level", and fail on anything unclear."""
+    errors, late = [], {}
+    for tree in trees:
+        power = tree["power"]
+        moves = {a: LEVELS[d["tier"]] for a, d in A.items() if d["power"] == power}
+        moves.update({a: LEVELS[v[4]] for a, v in KIT.items() if v[0] == power})
+        moves.update({s["id"]: SUPER_LEVEL for s in tree.get("styles", [])})
+        nodes, parent_of, base, row_level = {}, {}, {}, {}
+        for b, lane in enumerate(tree["branches"]):
+            parent = ""
+            for row, n in enumerate(lane):
+                nid = n.get("id", f"{power}_{b}_{row}")
+                nodes[nid] = n
+                parent_of[nid] = n.get("requires", parent)
+                row_level[nid] = LEVELS[n["level"]]
+                base[nid] = CAPSTONE_POWER_LEVEL if n.get("capstone") else row_level[nid]
+                parent = nid
+
+        def above(nid):
+            out, p = [], parent_of[nid]
+            while p:
+                out.append(p)
+                p = parent_of.get(p, "")
+            return out
+
+        # Names to look for, longest first: Supers, then core moves, then tree nodes (a node wins a shared name).
+        names = {s["name"]: s["id"] for s in tree.get("styles", [])}
+        names.update({language[f"action.heroesevolved.{a}"]: a for a in moves if f"action.heroesevolved.{a}" in language})
+        names.update({n["name"]: nid for nid, n in nodes.items()})
+        names.update(ALIASES.get(power, {}))
+        order = sorted(names, key=len, reverse=True)
+
+        def named(text, own):
+            found = []
+            for name in order:
+                pattern = r"(?<![A-Za-z])" + re.escape(name) + r"(?:s|es)?(?![A-Za-z])"
+                for m in re.finditer(pattern, text):
+                    found.append(names[name])
+                    text = text[:m.start()] + "#" * (m.end() - m.start()) + text[m.end():]
+            return [f for f in dict.fromkeys(found) if f != own]
+
+        needs = {}
+        for nid, n in nodes.items():
+            declared = USES.get(nid, [])
+            mentioned = {d.lstrip("~") for entry in declared for d in entry.split("|")}
+            groups = [entry.split("|") for entry in declared if not entry.startswith("~")]
+            for ref in named(n["description"], nid):
+                if ref in mentioned or ref in above(nid):
+                    continue
+                if ref in nodes:
+                    errors.append(f"{nid} ({n['name']}) names {nodes[ref]['name']}, a skill on another path: "
+                                  "say in USES whether it is needed (then move the node under it) or not (~)")
+                    continue
+                groups.append([ref])
+            for group in groups:
+                for ref in group:
+                    if ref not in nodes and ref not in moves and ref not in GATES:
+                        errors.append(f"{nid}: unknown move {ref} in USES or ALIASES")
+            needs[nid] = groups
+
+        # Open each node when its parent has opened and one of each group of what it needs can be used. A node under
+        # it counts from its own opening (they are learned together); one on another path never counts.
+        opens = dict(base)
+        for _ in range(len(nodes)):
+            changed = False
+            for nid, n in nodes.items():
+                level = max(base[nid], opens.get(parent_of[nid], 0))
+                for group in needs[nid]:
+                    when = []
+                    for ref in group:
+                        if ref in moves:
+                            when.append(moves[ref])
+                        elif ref in GATES:
+                            when.append(GATES[ref][0])
+                        elif ref in nodes and (ref in above(nid) or nid in above(ref)):
+                            when.append(opens[ref] if nid in above(ref) else 0)
+                    if not when:
+                        errors.append(f"{nid} ({n['name']}) needs {' or '.join(group)}, which it can be learned "
+                                      "without: put it under that skill")
+                        continue
+                    level = max(level, min(when))
+                if level != opens[nid]:
+                    opens[nid], changed = level, True
+            if not changed:
+                break
+        for nid, n in nodes.items():
+            if opens[nid] > POWER_LEVEL_MAX:
+                errors.append(f"{nid} would open at {opens[nid]}, past Level {POWER_LEVEL_MAX}")
+            if opens[nid] != base[nid]:
+                late[nid] = opens[nid]
+            if opens[nid] != row_level[nid]:
+                n["power_level"] = opens[nid]
+            else:
+                n.pop("power_level", None)
+    for nid in sorted(set(late) | set(OPENS_LATE)):
+        if late.get(nid) != OPENS_LATE.get(nid, (None,))[0]:
+            errors.append(f"{nid} opens at Level {late.get(nid, 'its row')}, but OPENS_LATE says "
+                          f"{OPENS_LATE.get(nid, ('its row',))[0]}: change the node, or OPENS_LATE if that is meant")
+    if errors:
+        raise ValueError("Unlock order:\n  " + "\n  ".join(dict.fromkeys(errors)))
+    return late
+
+
+
 def ladder(trees, reviews):
     """The power ladder: each power's Offense Super deals at least as much as its Signature and every skill."""
     dealt = {r["action"]: r["new"] for r in reviews}
@@ -901,7 +1105,7 @@ def ladder(trees, reviews):
         raise ValueError("Power ladder broken: " + "; ".join(failures))
 
 
-def doc(rows, dump, skill_changes, reviews):
+def doc(rows, dump, skill_changes, reviews, trees, late):
     lines = []
     w = lines.append
     w("# Stamina and balance")
@@ -996,6 +1200,19 @@ def doc(rows, dump, skill_changes, reviews):
     w("capstone. Skill points: 3 at Level 1, then 2 every three levels (12 at Level 15, 15 at 19) and 2 for Evolving (17),")
     w("plus up to 2 from training and 3 from story notes (22 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
+    w("")
+    w("A skill never opens before the move it changes or needs (1.3): `unlock_order` reads each description, and a node")
+    w("that would do nothing yet opens when its move does, with everything under it. These open later than their row:")
+    w("")
+    w("| Skill | Power | Opens at | Waits for |")
+    w("| --- | --- | --- | --- |")
+    names = {}
+    for tree in trees:
+        for b, lane in enumerate(tree["branches"]):
+            for row, n in enumerate(lane):
+                names[n.get("id", f"{tree['power']}_{b}_{row}")] = (n["name"], tree["power"])
+    for nid, level in sorted(late.items(), key=lambda kv: (names[kv[0]][1], kv[1], kv[0])):
+        w(f"| {names[nid][0]} (`{nid}`) | {names[nid][1]} | {level} | {OPENS_LATE[nid][1]} |")
     w("")
     w("## Damage that changed")
     w("")
@@ -1137,11 +1354,12 @@ def main():
     language = json.loads(LANG.read_text(encoding="utf-8"))
     skill_changes = normalize_skills(trees)
     normalize_descriptions(trees, language)
+    late = unlock_order(trees, language)
     reviews = damage_reviews(trees)
     ladder(trees, reviews)
     trees_text = json.dumps(trees, indent=2, ensure_ascii=False) + "\n"
     language_text = json.dumps(language, indent=2, ensure_ascii=False) + "\n"
-    doc_text = doc(rows, dump, skill_changes, reviews) + "\n"
+    doc_text = doc(rows, dump, skill_changes, reviews, trees, late) + "\n"
     portal_text = json.dumps(END_PORTAL, indent=2) + "\n"
     end_battle_text = json.dumps(END_BATTLE, indent=2) + "\n"
     stale = [p for p, t in ((TABLE, table), (TREES, trees_text), (LANG, language_text), (DOC, doc_text), (PORTAL_TUNING, portal_text), (END_BATTLE_TUNING, end_battle_text))

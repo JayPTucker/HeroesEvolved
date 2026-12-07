@@ -83,6 +83,8 @@ out (the rest still plays).
 The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
 Node IDs are unchanged, so earlier purchases carry over.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Perfect Pitch opens at Level 3 with Resonant Note. Sympathetic Strings waits for Wall of Sound, so Harmonist (Sympathetic Strings, then Resonant Guard) opens at Level 6.
+
 ### Resonant Breaker (the voice as force)
 
 | Node | What it does |

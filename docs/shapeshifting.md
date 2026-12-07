@@ -282,6 +282,8 @@ move where it already decides something (`shapeshift/ShapeshiftSkills`), and Sha
 `SkillTreeService.bonus`'s no-stat-bonus list. Positions 1 and 4 of each branch are the active skills; 5 is the
 capstone.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Natural Weapons opens at Level 3 with Instinct.
+
 **Infiltrator: never be noticed.**
 - **Blend In** (root): Suspicion rises 30% slower, and hunters lose you after one second out of sight instead of two.
 - **Quick Change** (active): switch at once to the shape you wore before this one (or your own body), with no study.

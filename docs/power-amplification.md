@@ -100,6 +100,8 @@ switches it all off, as it does every power.
 
 Three lanes of six. In each lane the 2nd and 5th are active skills and the 6th is the capstone.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Steady Hands opens at Level 3 with Shock Therapy.
+
 ### Sidekick (making a friend stronger)
 
 1. **Close Friends.** A Surge runs at half speed, lasting about twice as long, while you stay within three blocks.

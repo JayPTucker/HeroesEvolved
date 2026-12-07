@@ -60,6 +60,24 @@ wrong.
   [ultimates.md](ultimates.md). Test players are tier 5 (Level 15): a test that buys a capstone sets
   `setPowerLevel(p, 18)` first. Tests: `UnwrittenGameTests.namedPrerequisitesCapstonesAndRespecializationAreEnforced`,
   `SuperMeterGameTests.theSuperWaitsForFifteenAndItsCastsRaiseItsLevel`.
+- **A skill never opens before its move (1.3, December 2026).** The user found nodes learnable at Level 1 that did
+  nothing until a core move opened at 3, 6 or 10 (Counterweight needs Ride the Lightning, Live Fault needs Fault Line,
+  Through the Seam needs Breach), and three that changed a skill on another path, so they could be bought without it
+  (Winchline under Overcharge changed Arc Lattice; Callus under Adrenal Rush changed Adaptation; Uproot under Earth
+  Surf changed Tunnel). The cause was rows: a branch's opening passive is row 1 (Level 1) whatever it improves.
+  `tools/balance.py`'s `unlock_order` now reads every description for the names of the power's core moves, coats,
+  Supers and nodes (plus `ALIASES` for words like "possessed" or "Reckless", and `GATES` for things with no key: the
+  style finisher at 3, an empath's second set at 6). A named move is needed unless `USES` says `~id` (named, not
+  needed) or `a|b` (any one); a node above it is free, one under it opens together with it, and one on another path is
+  an error: move the node under it, as those three were (ids kept; only `requires` and the lane order changed).
+  The node then opens at the latest of its row, its parent and what it needs, written as `"power_level"`, and
+  everything under it follows. Every such node must be listed in `OPENS_LATE` with its reason, so a description that
+  starts naming a later move fails the check instead of quietly moving a branch; the generated
+  `docs/stamina-balance.md` lists them. Raising a node never changes its tier (damage, its action) or its id.
+  `SkillCatalog` also refuses a tree where a node opens before its parent. A copied set's tree uses the same
+  `opensAt` against its Set Level (`MimicSets`), so the order holds there too. Supers open at 15 and are checked
+  the same way. Eight branches now open later than Level 1 because their opening passive needs a later move (Electro's
+  Storm Geometry at 10); a new opening passive should improve something the power has at Level 1.
 - **Slowing levels without taking any away (December 2026).** The user found levelling too fast and wants the climb to last.
   Each level now needs two and a half times the original Mastery (tiers 2 to 5 at 2,000 / 6,000 / 12,000 / 20,000;
   tries at half again, then twice, were still too quick), and what each source pays is unchanged, so

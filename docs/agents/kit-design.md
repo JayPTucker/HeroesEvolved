@@ -27,6 +27,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Echoes of it work | ownership gates ask `MimicryService.isBorrowing...` | [powers/mimicry.md](powers/mimicry.md) |
 | The tree and three classes | `skill_trees.json`, `SkillCatalog.Node.action`, `SkillTreeService.bonus`'s no-stat list, `EvolutionTrials` | [powers/shapeshifting.md](powers/shapeshifting.md), "Wiring a new power's tree and classes"; [powers/radiation.md](powers/radiation.md) |
 | Three Ultimates (the classes' abilities) | a `<Power>Ultimates` class, its rows in `combat/UltimateTable`, `<POWER>_ULT_*` pieces in the power's art | [ultimates.md](ultimates.md) |
+| Every node opens when its move does | `USES`, `ALIASES` and `OPENS_LATE` in `tools/balance.py` (`unlock_order`, run by `balance.py` and `checks.py`) | a node that names a later move opens with it; [progression.md](progression.md), "A skill never opens before its move" |
 | Names that match | `en_us.json`; `python tools/verify-skill-content.py` | keep node and action IDs when reworking ([powers/radiation.md](powers/radiation.md)) |
 | Three finishers | `Takedowns.FINISHERS`, `FINISHER_POWERS` in `tools/balance.py`, a lang line each | [finishers.md](finishers.md) |
 | Sounds | the tables at the top of `sounds/PowerSounds` | [audio.md](audio.md) |

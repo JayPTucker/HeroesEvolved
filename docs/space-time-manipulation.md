@@ -321,6 +321,8 @@ Learn and equip these through the inventory **Skills** button. The tree was rebu
 rather than stat bonuses: every node now changes a move or ties two together, and no generic cost, damage or cooldown
 nodes remain. Node IDs, points and key assignments carry over from the old tree.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Foreknowledge opens at Level 3 with Second Chance. Still Point waits for Still World, so Stillness (Still Point, then Selective Stasis) opens at Level 6.
+
 One rule runs through it: **anything you hold in stopped time stores your blows.** A creature in your Still World,
 your Selective Stasis, your Stasis Seal or your Moment's Edge doesn't feel your hits until it is let go, and then
 feels them all at once.

@@ -33,6 +33,8 @@ round you, and dodges are your own far hand shoving you. A blow you evade is ans
 
 Node IDs are kept from the first kit, so old builds and loadouts load; names and what they do are new.
 
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Grounding opens at Level 3 with Vector Step.
+
 | Branch | Node | What it does |
 | --- | --- | --- |
 | Fine Hands | Soft Landing | Friends you set down float to the ground. Once every twenty seconds the far hand **catches** you or a friend within 16 blocks at the end of a fall of five blocks or more. |
