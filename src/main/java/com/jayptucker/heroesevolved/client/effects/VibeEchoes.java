@@ -111,7 +111,8 @@ public final class VibeEchoes {
     }
 
     @SubscribeEvent public static void draw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        // Not in Iris's shadow pass, which fires this event again with the shadow's matrices.
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || com.jayptucker.heroesevolved.compat.iris.IrisLink.shadowPass()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         var echoes = SetPieceClient.running(Piece.VIBE_ECHO);

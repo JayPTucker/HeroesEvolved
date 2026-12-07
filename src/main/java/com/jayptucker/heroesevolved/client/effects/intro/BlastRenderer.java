@@ -16,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
 /**
  * Ted Sprague's light, the fireball, the mushroom cloud, the wall of dust and the burning sky, drawn
@@ -174,7 +175,7 @@ final class BlastRenderer {
         System.arraycopy(FOG, 0, LIGHT.fog, 0, 3);
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(EffectShaders::positionColor);
         try {
             sky(matrix, t);
             if (t <= 0) return;
@@ -273,7 +274,7 @@ final class BlastRenderer {
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(EffectShaders::positionColor);
         try {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             BufferBuilder additive = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);

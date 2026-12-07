@@ -62,6 +62,18 @@ player:
 - Packs with Sodium (or Embeddium) and with Sable's moving ships are fine: Heroes Evolved steps aside where those mods
   take over the same part of the game.
 
+## Shader packs (Iris)
+
+Heroes Evolved works with Iris and shader packs such as Complementary Unbound. Neither is needed; add them only if you
+want them. With a pack on, powers' effects (set pieces, lightning, rings, glows) keep their own colours and stay smooth
+and bright day and night, while the pack's lighting, shadows and bloom fall on everything around them. Bodies, poses,
+dodges and copies move exactly as they do without shaders, and cast the pack's shadows. Breaches show the far side
+through the opening, lit by the pack. With the pack off nothing looks different from a game without Iris.
+
+One thing reads differently: during the Eclipse the sky is the pack's. The new moon still crosses the pack's sun and
+covers it at totality, but its corona is fainter, the sky dims only part of the way, and the pack's own moon can rise at
+dusk beside it.
+
 ## Modpacks with their own main menu (FancyMenu)
 
 Many modpacks use FancyMenu to replace the main menu with one of their own. Heroes Evolved's main menu (the eclipse, its

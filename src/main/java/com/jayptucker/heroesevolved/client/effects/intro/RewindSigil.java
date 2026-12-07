@@ -21,6 +21,7 @@ import org.joml.Matrix4f;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
 /**
  * The power at work. While time holds and runs back at the end of the vision, whoever has Time
@@ -91,7 +92,7 @@ final class RewindSigil {
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(EffectShaders::positionColor);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         try {
             BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);

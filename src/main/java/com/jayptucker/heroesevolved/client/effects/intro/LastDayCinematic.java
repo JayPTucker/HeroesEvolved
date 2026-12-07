@@ -43,6 +43,7 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
 /**
  * The Last Day's cinematic, about a minute long, for everyone once the last of them is through Peter's breach
@@ -831,7 +832,7 @@ public final class LastDayCinematic {
             float white = Mth.clamp((c - Finale.RESUMES) / (Finale.SHUT_FROM + 24 - Finale.RESUMES), 0, 1);
             float r = Mth.lerp(white, 0.5F, 1F), g = Mth.lerp(white, 0.42F, 0.96F), b = Mth.lerp(white, 0.36F, 0.86F);
             double z = mouth.z + (eye.z > mouth.z ? -0.3 : 0.3);
-            var fill = buffers.getBuffer(RenderType.debugQuads());
+            var fill = buffers.getBuffer(EffectShaders.debugQuads());
             quad(fill, m, eye, new Vec3(mouth.x - 3, mouth.y - 3, z), new Vec3(mouth.x + 3, mouth.y - 3, z),
                     new Vec3(mouth.x + 3, mouth.y + 3, z), new Vec3(mouth.x - 3, mouth.y + 3, z), r, g, b, 1);
             if (white > 0) {
@@ -847,7 +848,7 @@ public final class LastDayCinematic {
         double around = Math.atan2(mouth.z - cz, mouth.x - cx), floor = CityGrid.STREET_Y + 0.5;
         int pieces = 16;
         double half = 30 / edge;
-        var wall = buffers.getBuffer(RenderType.debugQuads());
+        var wall = buffers.getBuffer(EffectShaders.debugQuads());
         for (int i = 0; i < pieces; i++) {
             double a0 = around - half + 2 * half * i / pieces, a1 = around - half + 2 * half * (i + 1) / pieces;
             double r = edge - 2.5;

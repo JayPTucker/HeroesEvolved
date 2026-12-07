@@ -73,7 +73,8 @@ public final class CryoSkillVisuals {
         VISUALS.removeIf(v->now-v.born>=v.life||v.first!=null&&entity(v.first)==null);
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
-        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)return;
+        // Not in Iris's shadow pass, which fires this event again with the shadow's matrices.
+        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || com.jayptucker.heroesevolved.compat.iris.IrisLink.shadowPass())return;
         var mc=Minecraft.getInstance();level(mc.level);if(world==null)return;
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now=world.getGameTime()+partial;Vec3 camera=event.getCamera().getPosition();

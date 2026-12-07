@@ -43,7 +43,7 @@ public final class ColdDomeClient {
                 .limit(4).sorted(Comparator.comparingDouble((BlizzardFog.Storm storm) -> camera.distanceToSqr(storm.center())).reversed()).toList();
         if (storms.isEmpty()) return;
         RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.disableCull(); RenderSystem.depthMask(false);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(EffectShaders::positionColor);
         try {
             BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             for (var storm : storms) {
