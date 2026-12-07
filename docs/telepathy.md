@@ -197,7 +197,7 @@ stat nodes any more. Node IDs are unchanged, so earlier purchases carry over; th
 and Shared Sight copied the core's Suggestion and Mind Link, so their slots now hold Drop It and Far
 Hearing.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Whispered Orders opens at Level 3 with Suggestion, and Strings Attached at 10 with Puppet. Shared Burden waits for Mind Link, so Dreamweaver (Shared Burden, then Dream Double) opens at Level 6.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Whispered Orders opens at Level 3 with Suggestion, and Strings Attached at 10 with Puppet. Shared Burden opens at Level 3, when Strain starts with Suggestion: a friend within 8 blocks is enough, and a Mind Link or Hive Link works from anywhere.
 
 | Branch | Node | What it does |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ Hearing.
 | | **Memory Walk** | A palm passed before the eyes. The mind's last 30 s show for you alone as footsteps that unspool backward in time, red where it was hurt, with a pale echo where the memory began, and you're told who hurt it. Aim at the ground instead to see the trails of up to four creatures that passed within 6 blocks. |
 | | Deep Read | Memory Walk reaches back a minute and leaves a 40-Focus thread. |
 | | Lost in Thought | An enemy you walk relives it: a mob wanders back along its own trail for 6 s and can't take a target; a player is slowed and their sight clouded for 4 s. |
-| **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, Strain falls twice as fast and looking through a friend's eyes builds it half as fast. |
+| **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, or a friend stands within 8 blocks, Strain falls twice as fast and looking through a friend's eyes builds it half as fast. |
 | | Dream Double (active) | Unchanged: a private clone, zombie, creeper, chest or shelter. The hands now weave while you choose, and you see the threads spin into the victim's head. |
 | | Waking Fright | A mind that walks into or touches your illusion (Nightmare's double too) is thrown back, slowed and Shaken: your next hit on it deals 6 more. |
 | | **Hive Link** | A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching to volunteer) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices from anywhere, see each other through walls, and see a small halo over each other's heads that swells while they speak and flares red below a third of their health. Anyone in it who holds Shift while they talk is heard only inside the linked minds. |

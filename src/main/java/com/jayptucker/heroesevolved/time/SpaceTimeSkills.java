@@ -89,6 +89,10 @@ public final class SpaceTimeSkills {
     /** Creatures stopped by a seal or Moment's Edge (Selective Stasis keeps its own single target). */
     private static final Map<UUID, Hold> HELD = new HashMap<>();
     private static final Map<UUID, Integer> FOLDS = new HashMap<>();
+    /** When Still Point last gave its folds: at most once every {@link #STILL_POINT_EVERY} ticks. */
+    private static final Map<UUID, Long> FOLDS_GIVEN = new HashMap<>();
+    /** Still World's own cooldown, so a cheap Between Seconds pressed again and again can't refill the free folds. */
+    public static final int STILL_POINT_EVERY = 200;
     private static final Map<UUID, Seal> SEALS = new HashMap<>();
     private static final List<Homing> HOMING = new ArrayList<>();
     private static final Map<UUID, Edge> EDGES = new HashMap<>();
@@ -136,13 +140,25 @@ public final class SpaceTimeSkills {
     // Stillness
     // ------------------------------------------------------------------
 
-    /** Still Point: a Still World gives three folds that cost nothing. */
+    /**
+     * Still Point: a Still World, or Between Seconds started from its key, gives three folds that cost nothing. (Between
+     * Seconds since 1.3, so the node does something from Level 1; it used to wait for Still World at 6.)
+     */
     public static void stillWorldStarted(ServerPlayer p) {
-        if (has(p, STILL_POINT)) FOLDS.put(p.getUUID(), FREE_FOLDS);
+        if (!has(p, STILL_POINT)) return;
+        long now = p.serverLevel().getGameTime();
+        if (now - FOLDS_GIVEN.getOrDefault(p.getUUID(), -1000L) < STILL_POINT_EVERY) return;
+        FOLDS_GIVEN.put(p.getUUID(), now);
+        FOLDS.put(p.getUUID(), FREE_FOLDS);
+    }
+
+    /** Is time held for this traveller, stopped or slowed, so Still Point's folds still count? */
+    static boolean holdingTime(ServerPlayer p) {
+        return TimeStopService.hasActiveField(p) || TimeSlowService.hasActiveField(p);
     }
 
     public static boolean freeFold(ServerPlayer p) {
-        return FOLDS.getOrDefault(p.getUUID(), 0) > 0 && TimeStopService.hasActiveField(p);
+        return FOLDS.getOrDefault(p.getUUID(), 0) > 0 && holdingTime(p);
     }
 
     /** Compound Interest: each stored blow adds a tenth to them all, up to 60%. */
@@ -608,7 +624,7 @@ public final class SpaceTimeSkills {
                         TimeGeometry.show(level, Piece.TIME_STASIS, t.position(), t.getEyePosition(), t.getBbHeight(), t);
         FOLDS.keySet().removeIf(id -> {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            return p == null || !TimeStopService.hasActiveField(p);
+            return p == null || !holdingTime(p);
         });
         for (Seal seal : List.copyOf(SEALS.values())) {
             ServerPlayer p = seal.owner;
@@ -672,7 +688,7 @@ public final class SpaceTimeSkills {
 
     public static void clear() {
         SEALS.values().forEach(SpaceTimeSkills::resume);
-        SEALS.clear(); HELD.clear(); FOLDS.clear(); HOMING.clear(); EDGES.clear(); BEHIND.clear();
+        SEALS.clear(); HELD.clear(); FOLDS.clear(); FOLDS_GIVEN.clear(); HOMING.clear(); EDGES.clear(); BEHIND.clear();
         HURT_BY.clear(); DEALT.clear(); MARKS.clear();
     }
 

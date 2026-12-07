@@ -83,7 +83,7 @@ out (the rest still plays).
 The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
 Node IDs are unchanged, so earlier purchases carry over.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Perfect Pitch opens at Level 3 with Resonant Note. Sympathetic Strings waits for Wall of Sound, so Harmonist (Sympathetic Strings, then Resonant Guard) opens at Level 6.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Perfect Pitch opens at Level 3 with Resonant Note. Harmonist (Sympathetic Strings, then Resonant Guard) opens at Level 3: friends' shots pass through Resonant Guard's shell, and through the Wall of Sound once it comes at 6.
 
 ### Resonant Breaker (the voice as force)
 
@@ -111,7 +111,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 
 | Node | What it does |
 | --- | --- |
-| **Sympathetic Strings** | Friends' shots pass through your Wall of Sound and come out half again as fast and hard. |
+| **Sympathetic Strings** | Friends' shots pass through your Wall of Sound and your Resonant Guard's shell and come out half again as fast and hard. |
 | **Resonant Guard** (active) | Arms crossed, a low hum: Resistance for 5 seconds and a shell of standing waves 7 blocks across that turns incoming shots back (4 Resonance each). |
 | **Sustain** | The Wall of Sound and Resonant Guard last half again as long, and Resonance doesn't fade while either stands. |
 | **Quiet Zone** (technique) | A finger to the lips: a field of silence 6 blocks across for ten seconds. Mobs inside lose their targets and can't pick new ones. |

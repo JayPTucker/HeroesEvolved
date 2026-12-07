@@ -5,10 +5,9 @@
       [
         {
           "name": "Live Fault",
-          "description": "A Fault Line that runs under an enemy you are Resonating breaks the resonance at once (Shatter's blow) and throws them twice as high.",
+          "description": "A Shockwave that hits the same enemy twice within 3 seconds splits the ground under them and throws them twice as high. A Fault Line that runs under an enemy you are Resonating breaks the resonance at once (Shatter's blow) and throws them twice as high too.",
           "mechanic": "live_fault",
-          "level": 1,
-          "power_level": 6
+          "level": 1
         },
         {
           "name": "Seismic Lance",
@@ -17,8 +16,7 @@
           "cooldown": 90,
           "level": 2,
           "design_energy": 24,
-          "design_cooldown": 90,
-          "power_level": 6
+          "design_cooldown": 90
         },
         {
           "name": "Deep Roots",
@@ -583,9 +581,9 @@
       [
         {
           "name": "Sure Footing",
-          "description": "Glacier Ride responds more steadily to steering and braking and loses half as much momentum in carves, helping you hold a fast, controlled line.",
+          "description": "Standing on ice you sculpted with Glacial Sculpt quickens your step. Glacier Ride responds more steadily to steering and braking and loses half as much momentum in carves, helping you hold a fast, controlled line.",
           "level": 1,
-          "power_level": 6
+          "power_level": 3
         },
         {
           "name": "Frost Armor",
@@ -594,8 +592,7 @@
           "cooldown": 260,
           "level": 2,
           "design_energy": 30,
-          "design_cooldown": 260,
-          "power_level": 6
+          "design_cooldown": 260
         },
         {
           "name": "Cold Wake",
@@ -908,11 +905,10 @@
       [
         {
           "name": "Counterweight",
-          "description": "Shift + Ride the Lightning while aiming at iron, copper, chain, a rail, a lightning rod or your own lattice anchor within 24 blocks: current magnetises you and a line hauls you there, up walls too. You land without fall damage.",
+          "description": "Shift + tap Chain Lightning (or Shift + Ride the Lightning) while aiming at iron, copper, chain, a rail, a lightning rod or your own lattice anchor within 24 blocks: current magnetises you and a line hauls you there, up walls too. You land without fall damage. A device or machine you aim at still answers first.",
           "level": 1,
           "active": false,
-          "mechanic": "counterweight",
-          "power_level": 10
+          "mechanic": "counterweight"
         },
         {
           "name": "Overcharge",
@@ -921,8 +917,7 @@
           "cooldown": 220,
           "level": 2,
           "design_energy": 25,
-          "design_cooldown": 220,
-          "power_level": 10
+          "design_cooldown": 220
         },
         {
           "id": "electrokinesis_arc_lattice",
@@ -936,8 +931,7 @@
           "energy": 14,
           "cooldown": 55,
           "design_energy": 10,
-          "design_cooldown": 20,
-          "power_level": 10
+          "design_cooldown": 20
         },
         {
           "id": "electrokinesis_2_2",
@@ -946,8 +940,7 @@
           "level": 3,
           "active": false,
           "mechanic": "winchline",
-          "requires": "electrokinesis_arc_lattice",
-          "power_level": 10
+          "requires": "electrokinesis_arc_lattice"
         },
         {
           "id": "electrokinesis_closed_circuit",
@@ -1407,10 +1400,10 @@
       [
         {
           "name": "Shared Burden",
-          "description": "While you share a Mind Link or Hive Link with a friend, your Strain falls twice as fast and looking through a friend’s eyes builds it half as fast.",
+          "description": "While you share a Mind Link or Hive Link with a friend, or a friend stands within 8 blocks, your Strain falls twice as fast and looking through a friend’s eyes builds it half as fast.",
           "mechanic": "shared_burden",
           "level": 1,
-          "power_level": 6
+          "power_level": 3
         },
         {
           "name": "Dream Double",
@@ -1419,8 +1412,7 @@
           "cooldown": 180,
           "level": 2,
           "design_energy": 32,
-          "design_cooldown": 180,
-          "power_level": 6
+          "design_cooldown": 180
         },
         {
           "name": "Waking Fright",
@@ -1582,10 +1574,9 @@
       [
         {
           "name": "Reckless Abandon",
-          "description": "Your Reckless punches throw what they hit, and each hand you break on someone gives 4 Regrowth instead of 2.",
+          "description": "For 4 seconds after Rapid Mending, and while you are Indestructible, your punches are Reckless: they throw what they hit, and each hand you break on someone gives 4 Regrowth instead of 2.",
           "mechanic": "reckless_abandon",
-          "level": 1,
-          "power_level": 6
+          "level": 1
         },
         {
           "name": "Adrenal Rush",
@@ -1594,8 +1585,7 @@
           "cooldown": 240,
           "level": 2,
           "design_energy": 30,
-          "design_cooldown": 240,
-          "power_level": 6
+          "design_cooldown": 240
         },
         {
           "id": "regeneration_adaptation",
@@ -1774,10 +1764,9 @@
       [
         {
           "name": "Still Point",
-          "description": "While your Still World holds, Fold Space costs nothing and waits on no cooldown, three times.",
+          "description": "When you start Between Seconds or Still World, Fold Space costs nothing and waits on no cooldown while it holds, three times (the three come back at most once every 10 seconds).",
           "mechanic": "still_point",
-          "level": 1,
-          "power_level": 6
+          "level": 1
         },
         {
           "name": "Selective Stasis",
@@ -1786,8 +1775,7 @@
           "cooldown": 160,
           "level": 2,
           "design_energy": 22,
-          "design_cooldown": 160,
-          "power_level": 6
+          "design_cooldown": 160
         },
         {
           "name": "Compound Interest",
@@ -2417,10 +2405,10 @@
       [
         {
           "name": "Sympathetic Strings",
-          "description": "Your friends' shots pass through your Wall of Sound instead of turning back, and come out half again as fast and hard.",
+          "description": "Your friends' shots pass through your Wall of Sound and your Resonant Guard's shell instead of turning back, and come out half again as fast and hard.",
           "mechanic": "sympathetic_strings",
           "level": 1,
-          "power_level": 6
+          "power_level": 3
         },
         {
           "name": "Resonant Guard",
@@ -2429,8 +2417,7 @@
           "cooldown": 220,
           "level": 2,
           "design_energy": 30,
-          "design_cooldown": 220,
-          "power_level": 6
+          "design_cooldown": 220
         },
         {
           "name": "Sustain",
@@ -3574,9 +3561,8 @@
       [
         {
           "name": "Light Heart",
-          "description": "Switching sets on the memory wheel costs half the stamina: 2.5 instead of 5.",
-          "level": 1,
-          "power_level": 6
+          "description": "Your Echoes pay half the copy tax, and switching sets on the memory wheel costs half the stamina: 2.5 instead of 5.",
+          "level": 1
         },
         {
           "name": "Empathic Surge",
@@ -3585,8 +3571,7 @@
           "cooldown": 300,
           "level": 2,
           "design_energy": 26,
-          "design_cooldown": 300,
-          "power_level": 6
+          "design_cooldown": 300
         },
         {
           "name": "Kindred Echo",

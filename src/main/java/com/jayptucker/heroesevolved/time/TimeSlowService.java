@@ -86,6 +86,7 @@ public final class TimeSlowService {
      */
     public static void hold(ServerPlayer player, int powerLevel) {
         start(player, powerLevel, HELD_TICKS, true);
+        SpaceTimeSkills.stillWorldStarted(player); // Still Point's free folds
         com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, drainPerSecond(powerLevel), true, () -> {
             if (!hasActiveField(player)) return;
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed_out"), true);

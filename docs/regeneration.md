@@ -93,7 +93,7 @@ With no weapon or tool in hand you fight in the Reckless Brawler style on the sh
 The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
 Node IDs are unchanged, so earlier purchases carry over.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Shared Blood opens at Level 3 with Blood Gift. Reckless Abandon waits for Indestructible's reckless punches, so the Adaptation branch (Reckless Abandon, then Adrenal Rush) opens at Level 6. Callus sits under Adaptation, which it changes.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Shared Blood opens at Level 3 with Blood Gift. Reckless Abandon works after Rapid Mending, so the Adaptation branch opens at Level 1. Callus sits under Adaptation, which it changes.
 
 ### Martyr (other people's pain)
 
@@ -119,7 +119,7 @@ back. Line of sight is needed, so a wall still shelters a foe.
 
 | Node | What it does |
 | --- | --- |
-| **Reckless Abandon** | Reckless punches throw what they hit, and each broken hand gives 4 Regrowth instead of 2. |
+| **Reckless Abandon** | For 4 seconds after Rapid Mending your punches are Reckless (+2 damage), as they are while you are Indestructible: they throw what they hit, and each broken hand gives 4 Regrowth instead of 2. |
 | **Adrenal Rush** (active) | Spend up to 40 Regrowth: heal 4 plus one per 5 spent, with Speed II, Haste and Jump Boost for 8 seconds. |
 | **Adaptation** (technique) | For thirty seconds, each repeat of the same kind of harm hurts 40% less. |
 | **Callus** (under the technique) | Adaptation remembers the last three kinds of harm at once. |

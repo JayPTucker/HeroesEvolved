@@ -515,9 +515,21 @@ public final class TelepathySkills {
         return ticks * 2;
     }
 
-    /** Shared Burden: Strain eases twice as fast, and builds half as fast, while you're linked with a friend. */
+    /** How near a friend has to stand for Shared Burden without a link. */
+    public static final double BURDEN_REACH = 8;
+
+    /**
+     * Shared Burden: Strain eases twice as fast, and builds half as fast, while you're linked with a friend or one stands
+     * within {@link #BURDEN_REACH} blocks (1.3: the nearness, so it works from the first Strain at Level 3 instead of
+     * waiting for Mind Link at 6).
+     */
     public static boolean sharesBurden(ServerPlayer p) {
-        return has(p, SHARED_BURDEN) && (TelepathyService.hasLink(p) || inHive(p));
+        return has(p, SHARED_BURDEN) && (TelepathyService.hasLink(p) || inHive(p) || friendNear(p));
+    }
+
+    private static boolean friendNear(ServerPlayer p) {
+        return !p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(BURDEN_REACH),
+                o -> o != p && o.isAlive() && !o.isSpectator() && com.jayptucker.heroesevolved.team.Allies.allied(p, o)).isEmpty();
     }
 
     /** Strings Attached: a body let go after possession stays on your side for a while. */

@@ -71,6 +71,10 @@ public final class RegenerationService {
     public static final ResourceLocation SECOND_LIFE_ID = ResourceLocation.fromNamespaceAndPath(
             com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "regeneration_second_life");
     private static final Map<UUID, Long> INDESTRUCTIBLE_UNTIL = new HashMap<>();
+    /** Reckless Abandon: the few seconds after a Rapid Mending in which her punches are reckless too. */
+    private static final Map<UUID, Long> RECKLESS_UNTIL = new HashMap<>();
+    /** How long a Rapid Mending leaves her reckless with Reckless Abandon. */
+    public static final int RECKLESS_TICKS = 80;
     private static final Map<UUID, Integer> REGROWTH = new HashMap<>();
     private static final Map<UUID, Integer> SENT = new HashMap<>();
     /** Creatures carrying Claire's blood, and when it stops protecting them. */
@@ -190,7 +194,17 @@ public final class RegenerationService {
                 : purged ? "Your body burns the poison away."
                 : "Your bones click back into place.")
                 .withStyle(ChatFormatting.RED), true);
+        // Reckless Abandon (1.3, so the node works from Level 1 and not only once Indestructible opens at 6): fresh bones
+        // don't care what they break, for a few seconds.
+        if (com.jayptucker.heroesevolved.skills.SkillTreeService.has(player, RegenSkills.RECKLESS_ABANDON))
+            RECKLESS_UNTIL.put(player.getUUID(), level.getGameTime() + RECKLESS_TICKS);
         MasteryService.markPowerUse(player, ModAbilities.REGENERATION_ID);
+    }
+
+    /** Are her punches reckless: Indestructible, or just mended with Reckless Abandon? */
+    public static boolean reckless(ServerPlayer player) {
+        Long until = RECKLESS_UNTIL.get(player.getUUID());
+        return isIndestructible(player) || until != null && player.serverLevel().getGameTime() < until;
     }
 
     /** Pushes every lodged arrow and stinger out (arrows drop at her feet). Each gives 4 Regrowth; returns how many. */
@@ -346,7 +360,8 @@ public final class RegenerationService {
                 player.getEyePosition(), 1.0D);
         player.serverLevel().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 0.8F);
-        return 3.0F + powerLevel;
+        // Just mended (Reckless Abandon) rather than Indestructible: the throw and the Regrowth, and a lighter blow.
+        return isIndestructible(player) ? 3.0F + powerLevel : 2.0F;
     }
 
     /**
@@ -625,13 +640,14 @@ public final class RegenerationService {
     public static void forget(ServerPlayer player) {
         RegenSkills.forget(player);
         INDESTRUCTIBLE_UNTIL.remove(player.getUUID());
+        RECKLESS_UNTIL.remove(player.getUUID());
         HEALING_AURAS.remove(player.getUUID());
         REGROWTH.remove(player.getUUID());
         SENT.remove(player.getUUID());
     }
 
     public static void clear() {
-        INDESTRUCTIBLE_UNTIL.clear(); HEALING_AURAS.clear(); REGROWTH.clear(); SENT.clear(); SECOND_LIFE.clear(); SHARED.clear();
+        INDESTRUCTIBLE_UNTIL.clear(); RECKLESS_UNTIL.clear(); HEALING_AURAS.clear(); REGROWTH.clear(); SENT.clear(); SECOND_LIFE.clear(); SHARED.clear();
     }
 
     private static boolean purgeToxins(LivingEntity entity) {

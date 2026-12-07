@@ -150,12 +150,12 @@ With no weapon or tool in hand you fight in the Ice Skater style on the shared f
 The branches unlock interactions; their roots and masteries no longer silently apply the
 old blanket cost, damage or cooldown bonuses.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Architectural Memory opens at Level 3 with Glacial Sculpt. Sure Footing waits for Glacier Ride, so Glacier (Sure Footing, then Frost Armor) opens at Level 6. Echoing Fracture opens at 10 with Crystal Prison.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Architectural Memory opens at Level 3 with Glacial Sculpt. Sure Footing opens at Level 3 too: standing on your own sculpted ice quickens you, and once Glacier Ride comes at 6 it steadies your skating as well. Echoing Fracture opens at 10 with Crystal Prison.
 
 | Branch | Opening → active → mastery | Technique → upgrade → capstone |
 | --- | --- | --- |
 | **Sculptor** | **Architectural Memory:** longer-lived sculpted ice → **Crystal Lance:** forge and launch a physical spear → **Fracture Lines:** collapsing constructed ice spreads Frost | **Rime Loom:** grow and guide a physical path → **Double Weave:** wider path and skating ribbon → **Suspension Stitch:** longer weave with bounded rising stairs |
-| **Glacier** | **Sure Footing:** steadier skating that keeps its speed through carves → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Sterile Ice:** cleanse harmful effects → **Second Spring:** stronger opening recovery and nearby healing |
+| **Glacier** | **Sure Footing:** your own sculpted ice quickens your step; steadier skating that keeps its speed through carves → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Sterile Ice:** cleanse harmful effects → **Second Spring:** stronger opening recovery and nearby healing |
 | **Winterbinder** | **Hoarfrost:** faster stream buildup → **Cold Snap:** expanding cold front → **Echoing Fracture:** deliberate prison shatters spread Frost | **Brittle Constellation:** share Frost through crystal stars → **Long Winter:** longer network → **Shattered Sky:** stronger staged fractures that refreeze prepared surviving mobs |
 
 ### Six active sub-abilities

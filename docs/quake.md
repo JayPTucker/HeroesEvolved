@@ -79,13 +79,13 @@ With no weapon or tool in hand you fight in the Pressure Palm style on the share
 The tree is built around the kit rather than stat bonuses: every node changes a move or ties two together.
 Node IDs are unchanged, so earlier purchases carry over.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Live Fault waits for Fault Line, so Faultwright (Live Fault, then Seismic Lance) opens at Level 6. Pressure Skin opens at Level 3 with Vibration Shell, and Sympathetic Frequency at 3 with Resonate.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Live Fault works with Shockwave, so Faultwright opens at Level 1. Pressure Skin opens at Level 3 with Vibration Shell, and Sympathetic Frequency at 3 with Resonate.
 
 ### Faultwright (the ground)
 
 | Node | What it does |
 | --- | --- |
-| **Live Fault** | A Fault Line (or Upheaval) that runs under an enemy you are Resonating breaks the resonance at once, with Shatter's blow, and throws them twice as high. |
+| **Live Fault** | A Shockwave cracks the ground under whoever it throws; a second Shockwave that finds them there within 3 seconds splits it and throws them twice as high. From Level 6, a Fault Line (or Upheaval) that runs under an enemy you are Resonating breaks the resonance at once, with Shatter's blow, and throws them twice as high too. |
 | **Seismic Lance** (active) | An uppercut, and a moment later a column of earth bursts up under one enemy within 24 blocks (a ring marks its feet first): 10 + level, thrown straight up. An enemy already in the air is smashed back down instead, for double. |
 | **Deep Roots** | Earthquake's fissures run half again as far, and Fault Lines climb one-block steps and cross deeper drops instead of stopping. |
 | **Fault Script** (technique) | Trail a hand along the ground and write a twelve-step fault ahead of you. It glows brighter until it erupts two seconds later, hitting each enemy once. A Shockwave fired along it sets it off at once. |

@@ -97,38 +97,23 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Skill | Power | Opens at | Waits for |
 | --- | --- | --- | --- |
 | Architectural Memory (`cryokinesis_0_0`) | cryokinesis | 3 | Glacial Sculpt (3) |
-| Sure Footing (`cryokinesis_1_0`) | cryokinesis | 6 | Glacier Ride (6) |
-| Frost Armor (`cryokinesis_1_1`) | cryokinesis | 6 | under Sure Footing |
+| Sure Footing (`cryokinesis_1_0`) | cryokinesis | 3 | Glacial Sculpt (3) |
 | Echoing Fracture (`cryokinesis_2_2`) | cryokinesis | 10 | Crystal Prison's shatter (10) |
-| Counterweight (`electrokinesis_2_0`) | electrokinesis | 10 | Shift + Ride the Lightning (10) |
-| Overcharge (`electrokinesis_2_1`) | electrokinesis | 10 | under Counterweight |
-| Winchline (`electrokinesis_2_2`) | electrokinesis | 10 | under Arc Lattice |
-| Arc Lattice (`electrokinesis_arc_lattice`) | electrokinesis | 10 | under Counterweight |
 | Steady Heart (`empathic_mimicry_2_0`) | empathic_mimicry | 3 | Calm (3) |
-| Light Heart (`empathic_mimicry_1_0`) | empathic_mimicry | 6 | a second set to switch to (6) |
-| Empathic Surge (`empathic_mimicry_1_1`) | empathic_mimicry | 6 | under Light Heart |
 | Steady Hands (`amp_2_0`) | power_amplification | 3 | Shock Therapy (3) |
 | Pressure Skin (`quake_1_0`) | quake | 3 | Vibration Shell (3), Counterforce or Quake Blast |
 | Sympathetic Frequency (`quake_2_0`) | quake | 3 | Resonate (3) |
-| Live Fault (`quake_0_0`) | quake | 6 | Fault Line (6) |
-| Seismic Lance (`quake_0_1`) | quake | 6 | under Live Fault |
 | Fallout Boots (`radiation_2_0`) | radiation | 3 | Fission Leap (3) |
 | Focused Beam (`radiation_0_2`) | radiation | 10 | Meltdown Beam (10) |
 | Shared Blood (`regeneration_0_0`) | regeneration | 3 | Blood Gift (3) or Bloodletting |
-| Reckless Abandon (`regeneration_1_0`) | regeneration | 6 | Indestructible's reckless punches (6) |
-| Adrenal Rush (`regeneration_1_1`) | regeneration | 6 | under Reckless Abandon |
 | Natural Weapons (`shapeshifting_1_0`) | shapeshifting | 3 | Instinct (3) |
 | Perfect Pitch (`sonic_resonance_1_0`) | sonic_resonance | 3 | Resonant Note (3) |
-| Sympathetic Strings (`sonic_resonance_2_0`) | sonic_resonance | 6 | Wall of Sound (6) |
-| Resonant Guard (`sonic_resonance_2_1`) | sonic_resonance | 6 | under Sympathetic Strings |
+| Sympathetic Strings (`sonic_resonance_2_0`) | sonic_resonance | 3 | Resonant Guard (3, under it) or Wall of Sound |
 | Grounding (`telekinesis_2_0`) | telekinesis | 3 | Vector Step (3) |
 | Whispered Orders (`telepathy_0_0`) | telepathy | 3 | Suggestion (3) |
-| Shared Burden (`telepathy_2_0`) | telepathy | 6 | Mind Link (6) or Hive Link |
-| Dream Double (`telepathy_2_1`) | telepathy | 6 | under Shared Burden |
+| Shared Burden (`telepathy_2_0`) | telepathy | 3 | Suggestion (3), where Strain starts |
 | Strings Attached (`telepathy_0_2`) | telepathy | 10 | Puppet's release (10) |
 | Foreknowledge (`time_manipulation_2_0`) | time_manipulation | 3 | Second Chance (3) or Rewrite the Moment |
-| Still Point (`time_manipulation_0_0`) | time_manipulation | 6 | Still World (6) |
-| Selective Stasis (`time_manipulation_0_1`) | time_manipulation | 6 | under Still Point |
 | Through the Seam (`vibe_0_0`) | vibe | 3 | Breach (3) |
 | Slingshot (`vibe_1_0`) | vibe | 3 | Breach (3) |
 | Return Address (`vibe_0_2`) | vibe | 10 | Breach Guard (10) |

@@ -76,8 +76,15 @@ wrong.
   `docs/stamina-balance.md` lists them. Raising a node never changes its tier (damage, its action) or its id.
   `SkillCatalog` also refuses a tree where a node opens before its parent. A copied set's tree uses the same
   `opensAt` against its Set Level (`MimicSets`), so the order holds there too. Supers open at 15 and are checked
-  the same way. Eight branches now open later than Level 1 because their opening passive needs a later move (Electro's
-  Storm Geometry at 10); a new opening passive should improve something the power has at Level 1.
+  the same way. The first pass left eight branches opening late (Electro's Storm Geometry at 10), so the user had
+  their openers redesigned to hook onto an early move as well (ids kept, only text and code): Counterweight answers
+  Shift + Chain Lightning, Still Point comes with Between Seconds (refilled at most once every 10 s, or a 10-stamina
+  press would make long folds free), Live Fault splits a second Shockwave, Reckless Abandon follows Rapid Mending,
+  Light Heart also halves the Echo copy tax, Sure Footing quickens you on your own sculpted ice, Shared Burden needs
+  only a friend within 8 blocks, and Sympathetic Strings works through Resonant Guard's shell. Every branch now opens
+  by Level 3 (`UnlockOrderGameTests` checks it in game, and that a 1.2 build keeps every skill it learned: learned
+  nodes are never stripped, and using one asks its tier, never `opensAt`). A new opening passive should improve
+  something the power has at Level 1, or 3 at most; when it improves a later move, give it an early hook as well.
 - **Slowing levels without taking any away (December 2026).** The user found levelling too fast and wants the climb to last.
   Each level now needs two and a half times the original Mastery (tiers 2 to 5 at 2,000 / 6,000 / 12,000 / 20,000;
   tries at half again, then twice, were still too quick), and what each source pays is unchanged, so

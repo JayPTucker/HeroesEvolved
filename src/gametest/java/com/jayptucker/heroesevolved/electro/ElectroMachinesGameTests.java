@@ -288,6 +288,24 @@ public final class ElectroMachinesGameTests {
         h.succeed();
     }
 
+    @GameTest(template = "rewind_empty", batch = "electro.machines.haul_chain", timeoutTicks = 60)
+    public static void counterweightAnswersShiftChainLightningFromLevelOne(GameTestHelper h) {
+        ServerPlayer p = electro(h, ElectroMachines.COUNTERWEIGHT);
+        PlayerProgressionService.setPowerLevel(p, 1);
+        BlockPos iron = new BlockPos(3, 6, 12);
+        h.setBlock(iron, Blocks.IRON_BLOCK);
+        try {
+            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillCatalog.find("electrokinesis", ElectroMachines.COUNTERWEIGHT)
+                    .map(n -> n.opensAt() == 1).orElse(false), "Counterweight opens at Level 1, with Chain Lightning");
+            look(p, Vec3.atCenterOf(h.absolutePos(iron)));
+            ElectroService.chainLightning(p, 1, false);
+            h.assertFalse(ElectroMachines.hauling(p), "A plain Chain Lightning only charges the metal");
+            ElectroService.chainLightning(p, 1, true);
+            h.assertTrue(ElectroMachines.hauling(p), "Shift + Chain Lightning at iron hauls her to it");
+        } finally { done(p); }
+        h.succeed();
+    }
+
     private static void look(ServerPlayer p, Vec3 point) {
         Vec3 d = point.subtract(p.getEyePosition());
         p.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));

@@ -36,7 +36,7 @@ opens it, and pressing it says so.
 
 - Echoes run one tier below the set's own (the Overcharge skill makes the next one full strength).
 - **The copy tax.** An Echo costs the copied ability's stamina plus **a fifth** (×1.2), and waits **1.5×** its
-  cooldown. Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
+  cooldown. Light Heart halves the extra (×1.1), Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
   set from; an Echo you overcharge with Twin Echo waits only as long as its owner's move. So an Echo never costs less
   than its owner pays, or comes back sooner.
 - **A copy comes with its five keys; the rest you earn.** Its owner's skill tree, class and Super are not copied:
@@ -167,12 +167,12 @@ borrowed power shown in its own colour:
 
 ## Skill tree
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Steady Heart opens at Level 3 with Calm. Light Heart waits for a second set to switch to, so Resonance (Light Heart, then Empathic Surge) opens at Level 6. A copied set's tree keeps the same order by its Set Level.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Steady Heart opens at Level 3 with Calm. Light Heart opens at Level 1: it halves the copy tax on your Echoes from the start, and switching sets once you keep a second one at Level 6. A copied set's tree keeps the same order by its Set Level.
 
 | Branch | Row 1 | Active skill | Row 3 | Technique, then upgrade, then capstone |
 | --- | --- | --- | --- | --- |
 | Echo Hunter | **Open Mind:** you feel a power in one second instead of two | Borrowed Strike | **Long Thread:** Borrowed Strike's thread counts as a touch, so a foe with a power gives you its set from as far as the thread reaches | **Sense Powers** (everyone with a power within 48 blocks glows), then Quick Study (feel powers from 20 blocks, through walls), then **Sylar's Mirror** (touching Sylar keeps everything he has stolen that you have room for at once, not one power a touch) |
-| Resonance | **Light Heart:** switching sets costs half (2.5) | Empathic Surge | **Kindred Echo:** within 8 blocks of whoever you copied a set from, its Echoes pay no copy tax | **Overcharge** (next Echo at full level), then Twin Echo (it recovers as fast as its owner's move), then **Peter's Burden** (no copy tax on any Echo) |
+| Resonance | **Light Heart:** Echoes pay half the copy tax, and switching sets costs half (2.5) | Empathic Surge | **Kindred Echo:** within 8 blocks of whoever you copied a set from, its Echoes pay no copy tax | **Overcharge** (next Echo at full level), then Twin Echo (it recovers as fast as its owner's move), then **Peter's Burden** (no copy tax on any Echo) |
 | Empathy | **Steady Heart:** Calm reaches 9 blocks instead of 6 | Calm | **Shared Breath:** friends your Calm reaches regain 6 stamina | **Absorb Pain** (take a friend's harmful effects at half duration and heal them), then Shared Healing, then **Empath's Calm** (immune to poison and wither) |
 
 Until December 2026 rows 1 and 3 took up to 25% off stamina and cooldowns and added 25% to every hit. With them, a

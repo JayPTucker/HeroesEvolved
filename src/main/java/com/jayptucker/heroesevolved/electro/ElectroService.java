@@ -352,8 +352,10 @@ public final class ElectroService {
             show(level, Piece.ELECTRO_ARC, hand, hit.getLocation(), 1, player);
             if (hit.getType() == HitResult.Type.BLOCK) {
                 show(level, Piece.ELECTRO_PULSE, hit.getLocation(), hit.getLocation(), 1.2, null, 2);
-                if (!ElectroMachines.struck(player, hit, off)) energize(level, hit.getBlockPos(), player, COMMON.gridLightningCharge.get());
-            }
+                // Shift: a device or machine answers first (Remote Hand, Kill Switch); bare metal hauls you (Counterweight).
+                if (!ElectroMachines.struck(player, hit, off) && !(off && ElectroMachines.counterweight(player)))
+                    energize(level, hit.getBlockPos(), player, COMMON.gridLightningCharge.get());
+            } else if (off) ElectroMachines.counterweight(player); // a lattice anchor in the open
             flashLight(level, hit.getLocation(), 3);
         } else {
             float damage = (4.0F + powerLevel * 1.5F) * (over ? 1.4F : 1.0F);

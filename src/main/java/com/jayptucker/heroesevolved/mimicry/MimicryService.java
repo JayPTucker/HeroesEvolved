@@ -83,7 +83,7 @@ public final class MimicryService {
     public static final double EMPATHY_STAMINA = 1;
     /**
      * Switching sets: the table's entry ({@code mimicry_switch} in {@code tools/balance.py}), the cost it scales from,
-     * and the share of it Light Heart pays.
+     * and the share of it (and of an Echo's copy tax) Light Heart pays.
      */
     public static final String SWITCH = "mimicry_switch";
     public static final int SWITCH_BASE = 5;
@@ -836,14 +836,16 @@ public final class MimicryService {
     }
 
     /**
-     * The copy tax an Echo pays now: the table's ({@code copy_energy}), unless Peter's Burden lifts it, or Kindred Echo
-     * does near whoever the channeled set came from. An Echo never costs less than its owner's move.
+     * The copy tax an Echo pays now: the table's ({@code copy_energy}), half of the extra with Light Heart, none when
+     * Peter's Burden lifts it or Kindred Echo does near whoever the channeled set came from. An Echo never costs less
+     * than its owner's move.
      */
     public static double copyTax(ServerPlayer player, ResourceLocation echo) {
         // An absorber pays what the power's owner pays: it is not a copy.
         if (!isMimic(player)) return 1;
         if (SkillTreeService.has(player, "empathic_mimicry_peters_burden") || kindred(player)) return 1;
-        return com.jayptucker.heroesevolved.ability.PowerBalance.copyEnergy(echo);
+        double tax = com.jayptucker.heroesevolved.ability.PowerBalance.copyEnergy(echo);
+        return SkillTreeService.has(player, MimicSkills.LIGHT_HEART) ? 1 + (tax - 1) * LIGHT_HEART_SHARE : tax;
     }
 
     /** Kindred Echo: the empath has it and stands within {@link #KINDRED_RANGE} of whoever the channeled set came from. */

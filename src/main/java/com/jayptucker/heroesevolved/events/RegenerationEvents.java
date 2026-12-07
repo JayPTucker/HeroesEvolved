@@ -133,10 +133,10 @@ public final class RegenerationEvents {
             event.setAmount(event.getAmount() * 0.5F);
             RegenerationService.ejectProjectile(claire, projectile);
         }
-        // Reckless: an Indestructible Claire punches without caring what breaks.
+        // Reckless: an Indestructible (or, with Reckless Abandon, just mended) Claire punches without caring what breaks.
         if (source.getEntity() instanceof ServerPlayer claire && source.getDirectEntity() == claire
                 && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                && RegenerationService.isIndestructible(claire) && event.getEntity() != claire) {
+                && RegenerationService.reckless(claire) && event.getEntity() != claire) {
             event.setAmount(event.getAmount() + RegenerationService.recklessBlow(claire, event.getEntity(),
                     PlayerProgressionService.getLevel(claire)));
         }

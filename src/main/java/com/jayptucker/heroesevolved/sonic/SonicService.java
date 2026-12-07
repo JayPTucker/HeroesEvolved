@@ -572,7 +572,19 @@ public final class SonicService {
         return true;
     }
 
-    private static boolean friendlyShot(ServerPlayer owner, Projectile shot) {
+    /**
+     * Sympathetic Strings: a friend's shot crossing your Wall of Sound or Resonant Guard's shell (1.3: the shell too, so
+     * the node works from Level 3) passes through and comes out half again as fast and hard, once.
+     */
+    static void strum(ServerLevel level, Projectile shot) {
+        if (!STRUNG.add(shot.getUUID())) return;
+        push(shot, shot.getDeltaMovement().scale(1.5));
+        if (shot instanceof AbstractArrow arrow) arrow.setBaseDamage(arrow.getBaseDamage() * 1.5);
+        SonicGeometry.show(level, Piece.SONIC_RING, shot.position(), shot.position(), 0.3, shot);
+        sound(level, shot.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
+    }
+
+    static boolean friendlyShot(ServerPlayer owner, Projectile shot) {
         Entity shooter = shot.getOwner();
         return shooter != null && shooter != owner && (shooter instanceof LivingEntity l && (owner.isAlliedTo(l)
                 || l instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerUUID())));
@@ -604,13 +616,7 @@ public final class SonicService {
                 if (Math.abs(rel.dot(side)) > SonicGeometry.WALL_HALF || Math.abs(rel.y) > 1.9) continue;
                 double d = rel.dot(wall.normal), toward = v.dot(wall.normal);
                 if (strings && friendlyShot(wall.owner, shot)) {
-                    // A friend's shot passes through and comes out faster and harder, once.
-                    if (Math.abs(d) < 1.2 && STRUNG.add(shot.getUUID())) {
-                        push(shot, v.scale(1.5));
-                        if (shot instanceof AbstractArrow arrow) arrow.setBaseDamage(arrow.getBaseDamage() * 1.5);
-                        SonicGeometry.show(wall.level, Piece.SONIC_RING, shot.position(), shot.position(), 0.3, shot);
-                        sound(wall.level, shot.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.0F, 1.8F);
-                    }
+                    if (Math.abs(d) < 1.2) strum(wall.level, shot);
                     continue;
                 }
                 if (rolling) {

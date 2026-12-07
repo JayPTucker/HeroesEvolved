@@ -251,8 +251,10 @@ public final class QuakeService {
             double falloff = 1.0D - 0.4D * (along / (length + 0.5D));
             if (living.hurt(player.damageSources().playerAttack(player),
                     (float) (damage * falloff))) QuakeKit.landed(player, living);
+            // Live Fault: a blast that finds them on its own crack splits it and throws them twice as high.
+            boolean split = QuakeKit.liveFault(player, living);
             setVelocity(living, direction.scale(knockback * falloff)
-                    .add(0.0D, 0.35D, 0.0D));
+                    .add(0.0D, split ? 0.7D : 0.35D, 0.0D));
         }
     }
 

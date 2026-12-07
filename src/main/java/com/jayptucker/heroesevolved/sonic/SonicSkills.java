@@ -281,6 +281,11 @@ public final class SonicSkills {
         int turned = 0;
         for (Projectile shot : f.level.getEntitiesOfClass(Projectile.class, new AABB(f.center, f.center).inflate(GUARD_RADIUS),
                 s -> s.getOwner() != f.owner && s.position().distanceToSqr(f.center) <= GUARD_RADIUS * GUARD_RADIUS)) {
+            // Sympathetic Strings: a friend's shot passes through the shell, faster and harder.
+            if (SonicService.friendlyShot(f.owner, shot) && SonicService.has(f.owner, SonicService.SYMPATHETIC)) {
+                SonicService.strum(f.level, shot);
+                continue;
+            }
             Vec3 away = shot.position().subtract(f.center).normalize();
             if (shot.getDeltaMovement().dot(away) >= 0) continue;
             if (++turned > 32) break;

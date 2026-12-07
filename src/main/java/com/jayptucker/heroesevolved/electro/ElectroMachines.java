@@ -68,7 +68,8 @@ import java.util.*;
  *   ({@link Jamming}).</li>
  *   <li><b>Return to Sender</b> ({@link #RETURN_TO_SENDER}): Static Screen catches bullets as well as arrows and sends
  *   every shot back at whoever fired it.</li>
- *   <li><b>Counterweight</b> ({@link #COUNTERWEIGHT}): Shift + Ride the Lightning at metal hauls you to it.</li>
+ *   <li><b>Counterweight</b> ({@link #COUNTERWEIGHT}): Shift + tap Chain Lightning (or Shift + Ride the Lightning) at metal
+ *   hauls you to it. Chain Lightning since 1.3, so the node works from Level 1; a device or machine still answers first.</li>
  *   <li><b>Winchline</b> ({@link #WINCHLINE}): an Arc Lattice wire that catches someone reels them to its anchor.</li>
  * </ul>
  *
@@ -333,7 +334,7 @@ public final class ElectroMachines {
                 || s.is(Blocks.IRON_TRAPDOOR) || s.is(Blocks.HOPPER) || s.is(Blocks.CAULDRON) || s.is(Blocks.LANTERN);
     }
 
-    /** Shift + Ride the Lightning: a magnetic line hauls you to the metal (or your own lattice anchor) you are aiming at. */
+    /** Shift + Chain Lightning or Ride the Lightning: a magnetic line hauls you to the metal (or your own lattice anchor) you are aiming at. */
     public static boolean counterweight(ServerPlayer p) {
         if (!has(p, COUNTERWEIGHT) || p.isPassenger() || HAULS.containsKey(p.getUUID())) return false;
         Vec3 anchor = haulTarget(p);

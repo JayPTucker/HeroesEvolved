@@ -501,6 +501,32 @@ public final class CryoReworkGameTests {
         }
     }
 
+    @GameTest(template="rewind_empty", batch="cryo.sure_footing", timeoutTicks = 100)
+    public static void sureFootingQuickensYouOnYourOwnSculptedIce(GameTestHelper h) {
+        ServerPlayer p = player(h, 3, true); p.setXRot(42);
+        PlayerProgressionService.setPowerLevel(p, 3);
+        p.setData(ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty().with(
+                ModAbilities.CRYOKINESIS_ID.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(3,
+                        java.util.Set.of(CryoKitService.SURE_FOOTING), java.util.Map.of())));
+        h.assertTrue(com.jayptucker.heroesevolved.skills.SkillCatalog.find("cryokinesis", CryoKitService.SURE_FOOTING)
+                .map(n -> n.opensAt() == 3).orElse(false), "Sure Footing opens at Level 3, with Glacial Sculpt");
+        if (!CryoKitService.sculpt(p, 3, false)) { clean(p); h.fail("Sculpt must accept a clear aimed foundation"); }
+        h.runAfterDelay(15, () -> {
+            var ice = CryoKitService.constructBlocks(p);
+            if (ice.isEmpty()) { clean(p); h.fail("The sculpted ice must finish growing"); }
+            BlockPos top = ice.stream().max(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow();
+            p.setPos(Vec3.atBottomCenterOf(top.above())); p.setOnGround(true);
+            p.removeEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED);
+            h.runAfterDelay(12, () -> {
+                try {
+                    h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED),
+                            "Standing on her own sculpted ice quickens her step");
+                    h.succeed();
+                } finally { clean(p); }
+            });
+        });
+    }
+
     @GameTest(template="rewind_empty", batch="cryo.rework_build_permission")
     public static void sculptHonorsBuildPermissions(GameTestHelper h) {
         ServerPlayer p = player(h, 3, true);

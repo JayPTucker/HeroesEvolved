@@ -102,6 +102,11 @@ public final class QuakeKit {
     private static final Map<UUID, Body> BODIES = new HashMap<>();
     private static final Map<UUID, Resonance> RESONATING = new HashMap<>();
     private static final List<Fissure> FISSURES = new ArrayList<>();
+    /** Live Fault: whoever a Shockwave threw stands on a crack of yours (target -> owner, until). */
+    private static final Map<UUID, Crack> CRACKED = new HashMap<>();
+    private record Crack(UUID owner, long until) {}
+    /** How long a Shockwave's crack waits for the next blast. */
+    public static final int CRACK_TICKS = 60;
 
     private QuakeKit() {}
 
@@ -170,6 +175,30 @@ public final class QuakeKit {
         level.playSound(null, p.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 0.8F, 0.6F);
         ArmPosePayload.show(p, ArmPose.QUAKE_FRACTURED, 40);
         p.displayClientMessage(Component.translatable("quake.heroesevolved.fractured").withStyle(ChatFormatting.DARK_RED), false);
+    }
+
+    /**
+     * Live Fault on a Shockwave (1.3, so the node works from Level 1): the blast cracks the ground under whoever it
+     * throws, and a blast that finds them still on the crack (within {@link #CRACK_TICKS}) splits it open. True when this
+     * blast splits it: the caller throws them twice as high.
+     */
+    public static boolean liveFault(ServerPlayer p, LivingEntity target) {
+        if (!SkillTreeService.has(p, QuakeSkills.LIVE_FAULT)) return false;
+        ServerLevel level = p.serverLevel();
+        long now = level.getGameTime();
+        Crack crack = CRACKED.get(target.getUUID());
+        Vec3 feet = target.position();
+        if (crack != null && crack.owner.equals(p.getUUID()) && now <= crack.until) {
+            CRACKED.remove(target.getUUID());
+            AbilityEffects.send(level, Kind.QUAKE_ERUPT, feet, feet.add(0, 1, 0), 1.3);
+            QuakeService.burstDebris(level, target.blockPosition().below(), new Vec3(0, 1, 0), 3, 0.55);
+            level.playSound(null, target.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.5F, 0.8F);
+            return true;
+        }
+        if (CRACKED.size() > 64) CRACKED.values().removeIf(c -> c.until < now);
+        CRACKED.put(target.getUUID(), new Crack(p.getUUID(), now + CRACK_TICKS));
+        AbilityEffects.send(level, Kind.QUAKE_ERUPT, feet, feet.add(0, .3, 0), 0.6);
+        return false;
     }
 
     /** One of her quakes landed. Hits taken at the edge of breaking count toward the Evolved trial. */
@@ -503,8 +532,9 @@ public final class QuakeKit {
 
     @SubscribeEvent public static void death(LivingDeathEvent event) {
         RESONATING.remove(event.getEntity().getUUID());
+        CRACKED.remove(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer p) { Body b = BODIES.get(p.getUUID()); if (b != null) { b.strain = 0; b.fracturedUntil = 0; sync(p, b); } }
     }
 
-    @SubscribeEvent public static void stopping(ServerStoppingEvent event) { BODIES.clear(); RESONATING.clear(); FISSURES.clear(); }
+    @SubscribeEvent public static void stopping(ServerStoppingEvent event) { BODIES.clear(); RESONATING.clear(); FISSURES.clear(); CRACKED.clear(); }
 }

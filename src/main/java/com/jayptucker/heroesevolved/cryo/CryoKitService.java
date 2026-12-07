@@ -12,6 +12,8 @@ import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.BlizzardStatePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -50,6 +52,7 @@ public final class CryoKitService {
     private static final Map<UUID,Long> RESHAPE_READY=new HashMap<>();
     private static final Map<UUID,Prison> PRISONS=new HashMap<>();
     private static final Map<UUID,Storm> STORMS=new HashMap<>();
+    public static final String SURE_FOOTING="cryokinesis_1_0";
     private CryoKitService() {}
     public static boolean authorized(ServerPlayer p) {
         return PlayerAbilityService.getData(p).assignedPower().filter(e->e.getKey().equals(ModAbilities.CRYOKINESIS_ID)&&e.getValue().isUnlocked()).isPresent()
@@ -246,6 +249,10 @@ public final class CryoKitService {
                     CryoCastEffects.spray(c.owner,freshIce.scale(1.0/grown),.92F);
                     c.nextSpray=now+4;
                 }
+                // Sure Footing (1.3: so the node works from Glacial Sculpt at Level 3, not only Glacier Ride at 6): your own
+                // sculpted ice quickens you while you stand on it.
+                if(now%10==0&&c.owner.onGround()&&c.blocks.contains(c.owner.getOnPos())&&SkillTreeService.has(c.owner,SURE_FOOTING))
+                    c.owner.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,15,0,false,false,true));
             }
             if(list.isEmpty())CONSTRUCTS.remove(entry.getKey());
         }
