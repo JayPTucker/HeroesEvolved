@@ -54,6 +54,13 @@ public final class GenerateWeaponTextures {
             freezeGun();
             gun(zip, "gun/cz75_geo", TASER, "taser");
             gun(zip, "gun/deagle_geo", NULLIFIER, "dampener_gun");
+            // The Longshot's AWP frame is mostly turned cubes (an octagonal barrel, an angled stock): project them.
+            // Its icons also show the scope it always carries (TaCZ's scout scope, a built-in attachment), on its mount.
+            Model longshot = Model.read(zip, MODELS + "gun/ai_awp_geo.json");
+            write(paint(longshot, NULLIFIER, 2), ROOT + "gun/uv/dampener_sniper.png");
+            longshot.mount(Model.read(zip, MODELS + "attachment/scope_scout_geo.json"), "scope_pos");
+            write(sideTurned(longshot, NULLIFIER, 64, 64, 4), ROOT + "gun/slot/dampener_sniper.png");
+            write(sideTurned(longshot, NULLIFIER, 384, 128, 10), ROOT + "gun/hud/dampener_sniper.png");
             ammo(zip, HEAT, "fuel_cell");
             ammo(zip, COLD, "cryo_cell");
             ammo(zip, TASER, "taser_cartridge");
@@ -146,6 +153,91 @@ public final class GenerateWeaponTextures {
         return image;
     }
 
+    /**
+     * An icon like {@link #side}, but every cube of a shown bone is drawn, turned ones too: each cube's eight corners go
+     * through its rotation about its pivot (Bedrock files store X and Y negated and X mirrored; Blockbench applies X,
+     * then Y, then Z), and the outline of their (z, y) shadow is filled. Far cubes first, muzzle to the right.
+     */
+    private static BufferedImage sideTurned(Model geo, Palette palette, int width, int height, int margin) {
+        record Shadow(double[] z, double[] y, double depth, Part part) {}
+        List<Shadow> shadows = new ArrayList<>();
+        for (Cube c : geo.cubes) {
+            if (!c.boneVisible) continue;
+            double[] zs = new double[8], ys = new double[8];
+            double near = -Double.MAX_VALUE;
+            for (int i = 0; i < 8; i++) {
+                // Blockbench's own frame: x mirrored.
+                double x = -((i & 1) == 0 ? c.x0 : c.x1), y = (i & 2) == 0 ? c.y0 : c.y1, z = (i & 4) == 0 ? c.z0 : c.z1;
+                if (c.rotation != null) {
+                    double px = -c.pivot[0], py = c.pivot[1], pz = c.pivot[2];
+                    x -= px; y -= py; z -= pz;
+                    double ax = Math.toRadians(-c.rotation[0]), ay = Math.toRadians(-c.rotation[1]), az = Math.toRadians(c.rotation[2]);
+                    double t;
+                    t = y * Math.cos(ax) - z * Math.sin(ax); z = y * Math.sin(ax) + z * Math.cos(ax); y = t;
+                    t = x * Math.cos(ay) + z * Math.sin(ay); z = -x * Math.sin(ay) + z * Math.cos(ay); x = t;
+                    t = x * Math.cos(az) - y * Math.sin(az); y = x * Math.sin(az) + y * Math.cos(az); x = t;
+                    x += px; y += py; z += pz;
+                }
+                zs[i] = z; ys[i] = y;
+                near = Math.max(near, -x);
+            }
+            shadows.add(new Shadow(zs, ys, near, c.part));
+        }
+        shadows.sort(Comparator.comparingDouble(Shadow::depth));
+        double minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE, minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (Shadow s : shadows)
+            for (int i = 0; i < 8; i++) {
+                minZ = Math.min(minZ, s.z[i]); maxZ = Math.max(maxZ, s.z[i]);
+                minY = Math.min(minY, s.y[i]); maxY = Math.max(maxY, s.y[i]);
+            }
+        double scale = Math.min((width - 2.0 * margin) / (maxZ - minZ), (height - 2.0 * margin) / (maxY - minY));
+        double offX = (width - (maxZ - minZ) * scale) / 2, offY = (height - (maxY - minY) * scale) / 2;
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (Shadow s : shadows) {
+            double[] px = new double[8], py = new double[8];
+            for (int i = 0; i < 8; i++) {
+                px[i] = offX + (maxZ - s.z[i]) * scale;
+                py[i] = offY + (maxY - s.y[i]) * scale;
+            }
+            java.awt.geom.Path2D hull = hull(px, py);
+            java.awt.Rectangle box = hull.getBounds();
+            double depth = 0.82 + 0.18 * Math.clamp((s.depth + 4) / 8.0, 0, 1);
+            for (int y = Math.max(0, box.y - 1); y < Math.min(height, box.y + box.height + 1); y++)
+                for (int x = Math.max(0, box.x - 1); x < Math.min(width, box.x + box.width + 1); x++) {
+                    // A pixel is covered when its centre is inside, or the shape is thinner than a pixel and crosses it.
+                    if (!hull.contains(x + 0.5, y + 0.5) && !hull.intersects(x + 0.25, y + 0.25, 0.5, 0.5)) continue;
+                    boolean top = !hull.contains(x + 0.5, y - 0.5);
+                    double sh = depth * (top ? 1.18 : 1.0) * (1 + (hash(x, y, 9) - 0.5) * 0.05);
+                    image.setRGB(x, y, shadeColor(palette.of(s.part), sh));
+                }
+        }
+        outline(image);
+        return image;
+    }
+
+    /** The convex outline of a cube's projected corners (gift wrapping; eight points). */
+    private static java.awt.geom.Path2D hull(double[] x, double[] y) {
+        int n = x.length, start = 0;
+        for (int i = 1; i < n; i++) if (x[i] < x[start] || (x[i] == x[start] && y[i] < y[start])) start = i;
+        java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
+        path.moveTo(x[start], y[start]);
+        int at = start;
+        for (int guard = 0; guard < n; guard++) {
+            int next = (at + 1) % n;
+            for (int i = 0; i < n; i++) {
+                double cross = (x[next] - x[at]) * (y[i] - y[at]) - (y[next] - y[at]) * (x[i] - x[at]);
+                double far = (x[i] - x[at]) * (x[i] - x[at]) + (y[i] - y[at]) * (y[i] - y[at]);
+                double nearNext = (x[next] - x[at]) * (x[next] - x[at]) + (y[next] - y[at]) * (y[next] - y[at]);
+                if (cross < -1e-9 || (Math.abs(cross) <= 1e-9 && far > nearNext)) next = i;
+            }
+            at = next;
+            if (at == start) break;
+            path.lineTo(x[at], y[at]);
+        }
+        path.closePath();
+        return path;
+    }
+
     /** A one-pixel dark outline round the silhouette, so icons read on any slot colour. */
     private static void outline(BufferedImage image) {
         int w = image.getWidth(), h = image.getHeight();
@@ -228,11 +320,41 @@ public final class GenerateWeaponTextures {
         final Map<String, double[]> faces = new LinkedHashMap<>();
         Part part;
         boolean visible;
+        /** Whether its bone is shown at rest, whether or not the cube itself is turned ({@link #sideTurned}). */
+        boolean boneVisible;
+        /** The cube's own rotation in degrees and its pivot, or null when it isn't turned. */
+        double[] rotation, pivot;
+        String bone;
     }
 
     static final class Model {
         int width, height;
         final List<Cube> cubes = new ArrayList<>();
+        final Map<String, double[]> pivots = new HashMap<>();
+
+        /**
+         * Adds an attachment's shown cubes at the bone {@code at} (a gun's {@code scope_pos}), for the icons only: its
+         * body in the grip colour, its mount as detail. Reticle planes, lenses and views are left out.
+         */
+        void mount(Model attachment, String at) {
+            double[] o = pivots.getOrDefault(at, new double[]{0, 0, 0});
+            for (Cube c : attachment.cubes) {
+                String b = c.bone.toLowerCase();
+                if (!c.boneVisible || b.contains("division") || b.contains("dot") || b.contains("lens") || b.contains("ocular")
+                        || b.contains("view")) continue;
+                Cube m = new Cube();
+                m.x0 = c.x0 + o[0]; m.y0 = c.y0 + o[1]; m.z0 = c.z0 + o[2];
+                m.x1 = c.x1 + o[0]; m.y1 = c.y1 + o[1]; m.z1 = c.z1 + o[2];
+                if (c.rotation != null) {
+                    m.rotation = c.rotation;
+                    m.pivot = new double[]{c.pivot[0] + o[0], c.pivot[1] + o[1], c.pivot[2] + o[2]};
+                }
+                m.part = b.contains("mount") || b.contains("pin") ? Part.DETAIL : Part.GRIP;
+                m.boneVisible = true;
+                m.bone = c.bone;
+                cubes.add(m);
+            }
+        }
 
         @SuppressWarnings("unchecked")
         static Model read(ZipFile zip, String entry) throws IOException {
@@ -255,6 +377,7 @@ public final class GenerateWeaponTextures {
             List<Map<String, Object>> bones = (List<Map<String, Object>>) (List<?>) geometry.get("bones");
             java.util.Set<String> turned = new java.util.HashSet<>();
             for (Map<String, Object> bone : bones) {
+                if (bone.get("pivot") != null) model.pivots.put((String) bone.get("name"), numbers(bone.get("pivot")));
                 if (bone.get("parent") != null) parents.put((String) bone.get("name"), (String) bone.get("parent"));
                 if (bone.get("rotation") != null) {
                     double[] r = numbers(bone.get("rotation"));
@@ -277,6 +400,12 @@ public final class GenerateWeaponTextures {
                     cube.x1 = origin[0] + size[0]; cube.y1 = origin[1] + size[1]; cube.z1 = origin[2] + size[2];
                     cube.part = part;
                     cube.visible = visible && c.get("rotation") == null;
+                    cube.boneVisible = visible;
+                    cube.bone = name;
+                    if (c.get("rotation") != null) {
+                        cube.rotation = numbers(c.get("rotation"));
+                        cube.pivot = c.get("pivot") != null ? numbers(c.get("pivot")) : new double[]{0, 0, 0};
+                    }
                     if (c.get("uv") instanceof Map<?, ?> uv)
                         for (Map.Entry<?, ?> face : uv.entrySet()) {
                             Map<String, Object> f = (Map<String, Object>) face.getValue();

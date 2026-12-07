@@ -42,6 +42,29 @@ public final class DampenerGeometry {
     public static final int MARK_RESEND = 10, MARK_PIECE = 12;
     public static final double RANGE = 48;
 
+    // ------------------------------------------------------------------
+    // The Longshot: the Nullifier as a bolt-action sniper rifle
+    // ------------------------------------------------------------------
+
+    /**
+     * The Longshot's round is heavier (twice a pistol round's FE), so the same 96,000 FE battery holds half as many.
+     * Its reach is TaCZ's speed times lifetime less a tick (TaCZ drops a round after {@code life - 1} ticks: 400 blocks
+     * a second for 0.45 s is 8 ticks of 20 blocks), matching {@code dampener_sniper_data.json}.
+     */
+    public static final int SNIPER_FE_PER_ROUND = 8_000, SNIPER_BATTERY_ROUNDS = 12, SNIPER_MAGAZINE = 4;
+    public static final double SNIPER_RANGE = 160;
+
+    /** One dampener gun's battery and reach: what {@code Nullifier} and the shot's drawing read for that gun. */
+    public record Gun(int fePerRound, int batteryRounds, int magazine, double range) {
+        /** The battery's capacity in Forge Energy. */
+        public int capacity() { return fePerRound * batteryRounds; }
+        /** The reserve's cap: the battery and one magazine, so unloading a full magazine into a full battery loses nothing. */
+        public int reserveCap() { return batteryRounds + magazine; }
+    }
+
+    public static final Gun PISTOL = new Gun(FE_PER_ROUND, BATTERY_ROUNDS, MAGAZINE, RANGE);
+    public static final Gun SNIPER = new Gun(SNIPER_FE_PER_ROUND, SNIPER_BATTERY_ROUNDS, SNIPER_MAGAZINE, SNIPER_RANGE);
+
     private DampenerGeometry() {}
 
     /** Forge Energy a projector burns each tick at {@code radius}. */

@@ -112,26 +112,29 @@ final class DampenerArt {
         double length = path.length();
         if (length < 0.1) return;
         Vec3 dir = path.scale(1 / length);
-        float flight = (float) clamp(length / 24, 1, 2.5F);
+        // Scale 1 is the Longshot: a heavier trace and a longer wake (the muzzle ring stays small: it is at the lens).
+        boolean longshot = a.scale() >= 0.5F;
+        float flight = (float) clamp(length / 24, 1, longshot ? 4 : 2.5F);
         float front = smooth(0, flight, t), tail = smooth(flight * 0.5F, flight + 6, t);
         float alpha = fade(t, a.piece().ticks, 0.5F, 6);
         Vec3 head = from.lerp(end, front), back = from.lerp(end, tail);
         if (c.soft()) {
-            if (head.distanceToSqr(back) > 0.01) c.line(back, head, 0.05F, STEEL, alpha * 0.15F, alpha * 0.55F);
+            if (head.distanceToSqr(back) > 0.01) c.line(back, head, longshot ? 0.08F : 0.05F, STEEL, alpha * 0.15F, alpha * 0.55F);
             // A ring at the muzzle that closes as the round leaves.
-            c.ring(from, dir, 0.22F * (1 - smooth(0, 4, t)) + 0.02F, 0.03F, 0, TWO_PI, SLATE, alpha * 0.6F);
+            // Down a scope the muzzle is just under the lens: fade the Longshot's ring there, or it blooms over the view.
+            c.ring(from, dir, 0.22F * (1 - smooth(0, 4, t)) + 0.02F, 0.03F, 0, TWO_PI, SLATE, alpha * 0.6F * (longshot ? clear(c, from) : 1));
             return;
         }
-        if (head.distanceToSqr(back) > 0.01) c.line(back, head, 0.018F, CORE, alpha * 0.2F, alpha * 0.85F);
-        if (t < flight + 0.5F) c.glow(head, 0.16F, HUM, alpha * 0.7F * clear(c, head));
+        if (head.distanceToSqr(back) > 0.01) c.line(back, head, longshot ? 0.03F : 0.018F, CORE, alpha * 0.2F, alpha * 0.85F);
+        if (t < flight + 0.5F) c.glow(head, longshot ? 0.24F : 0.16F, HUM, alpha * 0.7F * clear(c, head));
         // The wake: rings left along the path, each closing down and going out.
-        int wakes = minimal() ? 3 : 6;
+        int wakes = minimal() ? 3 : longshot ? 14 : 6;
         for (int i = 1; i <= wakes; i++) {
             float at = i / (wakes + 1F);
             float born = at * flight, age = t - born;
             if (age < 0 || at > front) continue;
             float k = 1 - smooth(0, 5, age);
-            c.ring(from.lerp(end, at), dir, 0.05F + 0.25F * k, 0.025F, 0, TWO_PI, HUM, alpha * 0.5F * k);
+            c.ring(from.lerp(end, at), dir, 0.05F + (longshot ? 0.4F : 0.25F) * k, 0.025F, 0, TWO_PI, HUM, alpha * 0.5F * k);
         }
     }
 

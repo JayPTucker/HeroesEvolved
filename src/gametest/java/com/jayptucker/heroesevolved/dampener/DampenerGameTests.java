@@ -278,4 +278,93 @@ public final class DampenerGameTests {
             pig.discard();
         });
     }
+
+    // ------------------------------------------------------------------
+    // The Longshot (Trello #206): the Nullifier as a sniper rifle
+    // ------------------------------------------------------------------
+
+    @GameTest(template = "rewind_empty", batch = "dampener.longshot")
+    public static void theLongshotIsANullifierWithAHeavierRound(GameTestHelper h) {
+        ItemStack gun = PowerWeapons.gun(PowerWeapons.DAMPENER_SNIPER);
+        h.assertTrue(Nullifier.is(gun) && Nullifier.isLongshot(gun) && PowerWeapons.rounds(gun) >= DampenerGeometry.SNIPER_MAGAZINE,
+                "TaCZ makes a loaded Longshot, and it counts as a dampener gun");
+        h.assertTrue(!Nullifier.isLongshot(PowerWeapons.gun(PowerWeapons.DAMPENER_GUN)), "The pistol is not the Longshot");
+        h.assertTrue(PowerWeapons.reserve(gun) == 0, "It has its own battery, empty at first");
+        Nullifier.receive(gun, DampenerGeometry.SNIPER_FE_PER_ROUND * 2 + 1_000, false);
+        h.assertTrue(Nullifier.rounds(gun) == 2, "A Longshot round costs " + DampenerGeometry.SNIPER_FE_PER_ROUND + " FE");
+        IEnergyStorage storage = gun.getCapability(Capabilities.EnergyStorage.ITEM);
+        h.assertTrue(storage != null, "Any RF charger sees it as a Forge Energy item");
+        for (int i = 0; i < 40; i++) storage.receiveEnergy(DampenerGeometry.GUN_MAX_RECEIVE * 4, false);
+        h.assertTrue(Nullifier.rounds(gun) == DampenerGeometry.SNIPER_BATTERY_ROUNDS && Nullifier.batteryRounds(gun) == DampenerGeometry.SNIPER_BATTERY_ROUNDS
+                        && storage.getEnergyStored() == DampenerGeometry.SNIPER.capacity(),
+                "Its battery fills at " + DampenerGeometry.SNIPER_BATTERY_ROUNDS + " rounds (" + Nullifier.rounds(gun) + ")");
+        h.assertTrue(DampenerGeometry.SNIPER.capacity() == DampenerGeometry.PISTOL.capacity(), "The same battery as the pistol, half as many rounds");
+        h.assertTrue(Nullifier.longshot().isEmpty() == false && Nullifier.rounds(Nullifier.longshot()) == DampenerGeometry.SNIPER_BATTERY_ROUNDS,
+                "The creative tab's Longshot comes charged");
+
+        pylon(h, 100_000);
+        ServerPlayer p = gifted(h, PYLON.offset(1, 0, 0));
+        ItemStack fresh = PowerWeapons.gun(PowerWeapons.DAMPENER_SNIPER);
+        int moved = Nullifier.charge(p, fresh, h.absolutePos(PYLON));
+        h.assertTrue(moved == DampenerGeometry.MAX_EXTRACT && Nullifier.rounds(fresh) == DampenerGeometry.MAX_EXTRACT / DampenerGeometry.SNIPER_FE_PER_ROUND,
+                "A projector charges it like the pistol (moved " + moved + ")");
+
+        var recipe = h.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("heroesevolved", "gun/dampener_sniper"));
+        h.assertTrue(recipe.isPresent() && recipe.get().value().getType().toString().contains("gun_smith_table"), "The Longshot is crafted at the gun smith table");
+        h.succeed();
+    }
+
+    /**
+     * A real Longshot shot, down its scope, dampens a pig 64 blocks away; the pistol's rounds fall short of a second pig
+     * at the same distance. Above the arena's lid, with the chunks between held loaded.
+     */
+    @GameTest(template = "rewind_empty", batch = "dampener.longshot.range", timeoutTicks = 400)
+    public static void aRealLongshotDampensFarBeyondThePistolsReach(GameTestHelper h) {
+        int far = 64;
+        var level = h.getLevel();
+        BlockPos a = h.absolutePos(new BlockPos(0, 12, 0)), b = h.absolutePos(new BlockPos(far + 6, 12, 12));
+        java.util.List<net.minecraft.world.level.ChunkPos> held = new java.util.ArrayList<>();
+        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++)
+            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++)
+                if (level.setChunkForced(cx, cz, true)) held.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+        Pig target = floating(h, EntityType.PIG.create(level), new BlockPos(2 + far, 12, 3));
+        Pig control = floating(h, EntityType.PIG.create(level), new BlockPos(2 + far, 12, 9));
+        ArmorStand sniper = floating(h, EntityType.ARMOR_STAND.create(level), new BlockPos(2, 12, 3));
+        ArmorStand pistol = floating(h, EntityType.ARMOR_STAND.create(level), new BlockPos(2, 12, 9));
+        sniper.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.DAMPENER_SNIPER));
+        pistol.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.DAMPENER_GUN));
+        PowerWeapons.draw(sniper);
+        PowerWeapons.draw(pistol);
+        int[] pistolShots = {0};
+        h.onEachTick(() -> {
+            long wait = 50 - (System.currentTimeMillis() - lastTick);
+            if (wait > 0 && wait <= 50) try { Thread.sleep(wait); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            lastTick = System.currentTimeMillis();
+            if (sniper.tickCount == 14) { PowerWeapons.aim(sniper, true); PowerWeapons.aim(pistol, true); }
+            if (sniper.tickCount > 30 && !Dampening.struck(target)) {
+                if (PowerWeapons.rounds(sniper.getMainHandItem()) <= 1) PowerWeapons.reload(sniper.getMainHandItem());
+                if ("NEED_BOLT".equals(PowerWeapons.fire(sniper, target.getBoundingBox().getCenter()))) PowerWeapons.bolt(sniper);
+            }
+            if (pistol.tickCount > 30 && pistol.tickCount % 5 == 0) {
+                if (PowerWeapons.rounds(pistol.getMainHandItem()) <= 1) PowerWeapons.reload(pistol.getMainHandItem());
+                if ("SUCCESS".equals(PowerWeapons.fire(pistol, control.getBoundingBox().getCenter()))) pistolShots[0]++;
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(Dampening.struck(target), "A Longshot round dampens a pig " + far + " blocks away");
+            h.assertTrue(pistolShots[0] >= 10, "(the pistol has fired ten times: " + pistolShots[0] + ")");
+            h.assertFalse(Dampening.struck(control), "The pistol's rounds fall short at " + far + " blocks");
+            for (var c : held) level.setChunkForced(c.x, c.z, false);
+            target.discard(); control.discard(); sniper.discard(); pistol.discard();
+        });
+    }
+
+    /** {@code entity} placed at {@code at} with no gravity and no AI, so it hangs where the shot is aimed. */
+    private static <T extends net.minecraft.world.entity.LivingEntity> T floating(GameTestHelper h, T entity, BlockPos at) {
+        entity.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at)));
+        entity.setNoGravity(true);
+        if (entity instanceof net.minecraft.world.entity.Mob mob) { mob.setNoAi(true); mob.setPersistenceRequired(); }
+        h.getLevel().addFreshEntity(entity);
+        return entity;
+    }
 }

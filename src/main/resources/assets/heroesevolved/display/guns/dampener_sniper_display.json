@@ -1,0 +1,57 @@
+{
+  "ads_preset": "tacz:renew",
+  "model": "tacz:gun/ai_awp_geo",
+  "texture": "heroesevolved:gun/uv/dampener_sniper",
+  "hud": "heroesevolved:gun/hud/dampener_sniper",
+  "slot": "heroesevolved:gun/slot/dampener_sniper",
+  "animation": "tacz:ai_awp",
+  "state_machine": "tacz:ai_awp_state_machine",
+  "state_machine_param": {
+    "bolt_shell_ejecting_time": 0.42,
+    "reload_empty_shell_ejecting_time": 2.62
+  },
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [0.6, 0.6, 0.6],
+      "ground": [0.6, 0.6, 0.6],
+      "fixed": [1.2, 1.2, 1.2]
+    }
+  },
+  "iron_zoom": 1.5,
+  "model_fov": 60,
+  "zoom_model_fov": 35,
+  "muzzle_flash": {
+    "type": "renew",
+    "texture": "tacz:flash/common_muzzle_flash",
+    "scale": 0.35,
+    "smoke_scale": 0.8,
+    "initial_speed_scale": 1.2,
+    "smoke_particle_count": 6
+  },
+  "sounds": {
+    "reload_empty": "tacz:ai_awp/awp_reload_empty",
+    "reload_tactical": "tacz:ai_awp/awp_reload_tactical",
+    "inspect": "tacz:ai_awp/awp_inspect",
+    "inspect_empty": "tacz:ai_awp/awp_inspect_empty",
+    "draw": "tacz:ai_awp/awp_draw",
+    "shoot": "tacz:ai_awp/awp_silence",
+    "shoot_3p": "tacz:ai_awp/awp_silence_3p",
+    "silence": "tacz:ai_awp/awp_silence",
+    "silence_3p": "tacz:ai_awp/awp_silence_3p",
+    "bolt": "tacz:ai_awp/awp_bolt",
+    "put_away": "tacz:ai_awp/awp_put_away"
+  },
+  "offhand_show": {
+    "pos": [6, 18, 4],
+    "rotate": [-90, -5, -90],
+    "scale": [0.5, 0.5, 0.5]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [-3, 18, 4],
+      "rotate": [-90, -5, -90],
+      "scale": [0.5, 0.5, 0.5]
+    }
+  }
+}

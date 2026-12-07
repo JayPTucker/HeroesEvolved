@@ -1,0 +1,8 @@
+{
+  "name": "heroesevolved.gun.dampener_sniper.name",
+  "display": "heroesevolved:dampener_sniper_display",
+  "data": "heroesevolved:dampener_sniper_data",
+  "tooltip": "heroesevolved.gun.dampener_sniper.desc",
+  "type": "sniper",
+  "sort": 95
+}

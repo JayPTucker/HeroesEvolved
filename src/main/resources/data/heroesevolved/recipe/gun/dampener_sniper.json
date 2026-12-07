@@ -1,0 +1,45 @@
+{
+  "materials": [
+    {
+      "item": {
+        "tag": "c:ingots/iron"
+      },
+      "count": 24
+    },
+    {
+      "item": {
+        "tag": "c:ingots/copper"
+      },
+      "count": 12
+    },
+    {
+      "item": {
+        "item": "heroesevolved:helixite_shard"
+      },
+      "count": 6
+    },
+    {
+      "item": {
+        "item": "minecraft:amethyst_shard"
+      },
+      "count": 8
+    },
+    {
+      "item": {
+        "item": "minecraft:redstone_block"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "minecraft:spyglass"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "type": "gun",
+    "id": "heroesevolved:dampener_sniper"
+  },
+  "type": "tacz:gun_smith_table_crafting"
+}

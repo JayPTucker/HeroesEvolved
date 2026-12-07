@@ -38,6 +38,8 @@ import java.util.function.UnaryOperator;
  *   jumping, no landing blows (see {@link Stun}). A weak Electrokinesis hit.</li>
  *   <li><b>Nullifier</b>: dampener rounds made from the Forge Energy in its own battery, not from ammo items. A hit
  *   dampens the target's power for a while (see {@code dampener/Dampening} and {@code dampener/Nullifier}).</li>
+ *   <li><b>Longshot</b>: the Nullifier as a bolt-action sniper rifle with a built-in scope. The same rounds and the
+ *   same hold, from up to 160 blocks; a heavier round, so its battery holds half as many.</li>
  * </ul>
  */
 public final class PowerWeapons {
@@ -45,6 +47,8 @@ public final class PowerWeapons {
     public static final ResourceLocation FUEL_CELL = id("fuel_cell"), CRYO_CELL = id("cryo_cell"), TASER_CARTRIDGE = id("taser_cartridge");
     /** The Nullifier and its dampener round. The rounds come out of the gun's RF battery, never the inventory. */
     public static final ResourceLocation DAMPENER_GUN = id("dampener_gun"), DAMPENER_ROUND = id("dampener_round");
+    /** The Longshot: the Nullifier as a sniper rifle. It fires the same dampener round, out of its own battery. */
+    public static final ResourceLocation DAMPENER_SNIPER = id("dampener_sniper");
     /** The Company's sidearm: TaCZ's own Glock 17. */
     public static final ResourceLocation AGENT_PISTOL = ResourceLocation.fromNamespaceAndPath("tacz", "glock_17");
 
@@ -70,8 +74,13 @@ public final class PowerWeapons {
     /** Cold pulses are freezing damage, so continued contact cannot shatter the shell it just made. */
     public static boolean isColdBullet(@Nullable Entity entity) { return TaczLink.coldBullet(entity); }
 
-    /** A Nullifier's round: it switches a power off, so it is never a blow (a meltdown's villager isn't made hotter by it). */
-    public static boolean isDampenerRound(@Nullable Entity entity) { return TaczLink.bulletOf(entity, DAMPENER_GUN); }
+    /** A Nullifier's or Longshot's round: it switches a power off, so it is never a blow (a meltdown's villager isn't made hotter by it). */
+    public static boolean isDampenerRound(@Nullable Entity entity) {
+        return TaczLink.bulletOf(entity, DAMPENER_GUN) || TaczLink.bulletOf(entity, DAMPENER_SNIPER);
+    }
+
+    /** Whether {@code gun} fires dampener rounds (the Nullifier or the Longshot). */
+    public static boolean isDampenerGun(ResourceLocation gun) { return gun.equals(DAMPENER_GUN) || gun.equals(DAMPENER_SNIPER); }
 
     public static boolean bulletObstructed(Projectile round, Vec3 from, Vec3 to) {
         return TaczLink.bulletObstructed(round, from, to);
@@ -94,7 +103,7 @@ public final class PowerWeapons {
     /** A loaded gun: a full magazine and a round chambered. Empty if TaCZ doesn't know the id. */
     public static ItemStack gun(ResourceLocation id) {
         ItemStack gun = TaczLink.gun(id, magazine(id), id.equals(HEAT_GUN) || id.equals(COLD_GUN));
-        if (id.equals(DAMPENER_GUN) && !gun.isEmpty()) com.jayptucker.heroesevolved.dampener.Nullifier.prepare(gun);
+        if (isDampenerGun(id) && !gun.isEmpty()) com.jayptucker.heroesevolved.dampener.Nullifier.prepare(gun);
         return gun;
     }
 
@@ -120,6 +129,7 @@ public final class PowerWeapons {
         if (id.equals(COLD_GUN)) return 40;
         if (id.equals(TASER)) return 1;
         if (id.equals(DAMPENER_GUN)) return com.jayptucker.heroesevolved.dampener.DampenerGeometry.MAGAZINE;
+        if (id.equals(DAMPENER_SNIPER)) return com.jayptucker.heroesevolved.dampener.DampenerGeometry.SNIPER_MAGAZINE;
         return 17;
     }
 
@@ -129,6 +139,15 @@ public final class PowerWeapons {
 
     /** Raises the gun in a creature's main hand. Call it whenever the hand changes, then wait for the draw. */
     public static void draw(LivingEntity shooter) { TaczLink.draw(shooter); }
+
+    /** Raises (or lowers) a creature's sights, so its shots take the gun's aimed inaccuracy (a rifle down its scope). */
+    public static void aim(LivingEntity shooter, boolean aiming) { TaczLink.aim(shooter, aiming); }
+
+    /** How far {@code shooter}'s sights are raised, 0 (from the hip) to 1 (aimed); the art moves the muzzle with it. */
+    public static float aiming(LivingEntity shooter) { return TaczLink.aiming(shooter); }
+
+    /** Works a creature's bolt after a shot from a bolt-action gun (the Longshot); until then TaCZ answers {@code NEED_BOLT}. */
+    public static void bolt(LivingEntity shooter) { TaczLink.bolt(shooter); }
 
     /** Fills a creature's gun (an agent changing magazines). */
     public static void reload(ItemStack gun) {
@@ -173,6 +192,13 @@ public final class PowerWeapons {
                     reach(shooter, com.jayptucker.heroesevolved.dampener.DampenerGeometry.RANGE, ClipContext.Fluid.NONE), 0, shooter);
             level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.5F, 2.0F);
             level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.7F, 0.7F);
+        } else if (gun.equals(DAMPENER_SNIPER)) {
+            // Scale 1 marks the long shot: a heavier trace and a longer wake (DampenerArt.shot).
+            SetPiecePayload.send(level, Piece.DAMPENER_SHOT, muzzle(shooter),
+                    reach(shooter, com.jayptucker.heroesevolved.dampener.DampenerGeometry.SNIPER_RANGE, ClipContext.Fluid.NONE), 1, shooter);
+            level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.8F, 1.4F);
+            level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.9F, 0.5F);
+            level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 0.5F);
         }
     }
 
@@ -182,7 +208,7 @@ public final class PowerWeapons {
         if (gun.equals(HEAT_GUN)) heat(attacker, target);
         else if (gun.equals(COLD_GUN)) cold(attacker, target, at);
         else if (gun.equals(TASER)) tase(attacker, target, at);
-        else if (gun.equals(DAMPENER_GUN)) com.jayptucker.heroesevolved.dampener.Dampening.strike(attacker, target, at);
+        else if (isDampenerGun(gun)) com.jayptucker.heroesevolved.dampener.Dampening.strike(attacker, target, at);
     }
 
     /** A round struck a block or liquid. */

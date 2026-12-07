@@ -181,6 +181,8 @@ public final class ModItems {
                         output.accept(fullDampener);
                         ItemStack nullifier = com.jayptucker.heroesevolved.dampener.Nullifier.charged();
                         if (!nullifier.isEmpty()) output.accept(nullifier);
+                        ItemStack longshot = com.jayptucker.heroesevolved.dampener.Nullifier.longshot();
+                        if (!longshot.isEmpty()) output.accept(longshot);
                         for (boolean donated : new boolean[] {true, false}) {
                             BloodPurity purity = new BloodPurity(donated, 3, "Creative");
                             for (Item item : new Item[] {BLOOD_SAMPLE.get(), ISOLATED_CATALYST.get(), FORMULA_VIAL.get()}) {
