@@ -108,7 +108,8 @@ public final class CryoMeshVisuals {
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         var mc=Minecraft.getInstance();
-        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || mc.level==null)return;
+        // Iris draws its shadow map through the chunk layers again, and this event with them: not the ice.
+        if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || mc.level==null || com.jayptucker.heroesevolved.compat.iris.IrisLink.shadowPass())return;
         level(mc.level);
         var buffers=mc.renderBuffers().bufferSource();
         var ice=buffers.getBuffer(RenderType.entityTranslucent(ICE));

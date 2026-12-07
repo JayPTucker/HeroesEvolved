@@ -1,0 +1,65 @@
+// Runs the client with Iris and Sodium and a shader pack, to see the mod under shaders. Never bundled into the mod
+// JAR and never a dependency the mod needs: Iris is optional, and only compat/iris/IrisLink asks about it (by name).
+//
+// Give it after a preview's own init script, so it can move that preview's game folder:
+//
+//     ./gradlew runClient --init-script tools/assembly-preview.init.gradle --init-script tools/shaders.init.gradle
+//
+// The photographs then land in build/<preview folder>-shaders/screenshots, beside the same preview's own folder, so the
+// two runs make before-and-after pairs. Alone it runs the plain dev client in build/shaders-client.
+//
+//  - Iris and Sodium come from Modrinth's maven by version ID (Iris needs Sodium), into Gradle's cache only, and are
+//    copied into the run's mods folder: Sodium keeps its real mod in a nested jar, which a jar on the dev classpath
+//    never unpacks (every Sodium class was missing and Iris's mixins into it failed).
+//  - The shader pack is a zip you supply: -PshaderPack=<path to the zip>, by default
+//    build/shaderpacks/ComplementaryUnbound_r5.10.1.zip (downloaded by hand from Modrinth; never committed). It is
+//    copied into the run's shaderpacks folder and set on in config/iris.properties.
+//  - -PshadersOff keeps Iris and Sodium but turns the pack off: what a player with Iris and no pack sees.
+//  - With the pack on the game ticks 4 times a second (-PshaderTickRate=<n>; 20 is full speed), set by PreviewQuiet:
+//    frames under a pack can take longer than a tick, and drivers capture by tick, so at full speed shots came late
+//    (a kick already over) or were skipped. The animations run on ticks, so the slower game draws the same moments.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            // Iris 1.8.14-beta.1 for NeoForge 1.21.1 (Modrinth version KduFYu4t) needs Sodium 0.8.13 (uMOpc5uV).
+            def iris = (findProperty('irisVersion') ?: 'KduFYu4t').toString()
+            def sodium = (findProperty('sodiumVersion') ?: 'uMOpc5uV').toString()
+            def jars = configurations.detachedConfiguration(
+                    dependencies.create("maven.modrinth:iris:${iris}"),
+                    dependencies.create("maven.modrinth:sodium:${sodium}"))
+            jars.transitive = false
+            def run = neoForge.runs.client
+            def given = run.gameDirectory.getOrNull()?.asFile
+            def gameDir = given == null || given == project.file('run')
+                    ? project.file('build/shaders-client')
+                    : new File(given.parentFile, given.name + '-shaders')
+            run.gameDirectory = gameDir
+            def pack = project.file((findProperty('shaderPack') ?: 'build/shaderpacks/ComplementaryUnbound_r5.10.1.zip').toString())
+            def on = !project.hasProperty('shadersOff')
+            if (on) run.systemProperty('heroes.preview.tickrate', (findProperty('shaderTickRate') ?: '4').toString())
+            tasks.named('runClient') { task ->
+                task.inputs.files(jars)
+                task.doFirst {
+                    if (on && !pack.isFile()) throw new GradleException("No shader pack at ${pack}: give -PshaderPack=<zip>")
+                    def mods = new File(gameDir, 'mods')
+                    mods.mkdirs()
+                    mods.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+                    jars.files.each { jar ->
+                        java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+                    }
+                    def packs = new File(gameDir, 'shaderpacks')
+                    packs.mkdirs()
+                    packs.listFiles()?.findAll { it.name.endsWith('.zip') }?.each { it.delete() }
+                    if (on) java.nio.file.Files.copy(pack.toPath(), new File(packs, pack.name).toPath())
+                    def config = new File(gameDir, 'config')
+                    config.mkdirs()
+                    new File(config, 'iris.properties').text = [
+                            "enableShaders=${on}",
+                            "shaderPack=${on ? pack.name : ''}",
+                            'disableUpdateMessage=true',
+                    ].join('\n') + '\n'
+                }
+            }
+        }
+    }
+}

@@ -14,7 +14,6 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -198,7 +197,7 @@ public final class SetPieceClient {
         c.daylight = net.minecraft.util.Mth.clamp(mc.level.getSkyDarken(c.partial), 0.2F, 1);
         RenderSystem.enableDepthTest();
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         try {
             if (solid) {
                 RenderSystem.depthMask(true);
@@ -209,11 +208,15 @@ public final class SetPieceClient {
                 RenderSystem.depthMask(false);
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
+                // Under a shader pack, lifted to hold their own against the pack's brighter sky (EffectShaders.lift).
+                float lift = com.jayptucker.heroesevolved.client.effects.EffectShaders.lift();
+                RenderSystem.setShaderColor(lift, lift, lift, 1);
                 pass(c, Canvas.Pass.SOFT);
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 pass(c, Canvas.Pass.GLOW);
             }
         } finally {
+            RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.defaultBlendFunc();
             RenderSystem.depthMask(true);
             RenderSystem.disableBlend();

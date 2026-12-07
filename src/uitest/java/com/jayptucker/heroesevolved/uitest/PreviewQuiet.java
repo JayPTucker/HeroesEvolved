@@ -54,6 +54,30 @@ public final class PreviewQuiet {
         System.out.println("PREVIEW_STAGE " + player.getName().getString() + " skips the Last Day: wakes in the bunker, in the overworld");
     }
 
+    /**
+     * A slower game for a run whose frames are slow (a shader pack: {@code tools/shaders.init.gradle} sets
+     * {@code -Dheroes.preview.tickrate=4}). Drivers stage and capture by client tick; when a frame takes longer than a
+     * tick, several ticks pass in one frame and a capture set for one tick lands late or not at all. The client follows
+     * the integrated server's tick rate, and every animation runs on ticks, so a slower rate gives each tick its frame
+     * and the shots match the ones taken at full speed.
+     */
+    @SubscribeEvent public static void started(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+        String rate = System.getProperty("heroes.preview.tickrate");
+        if (rate == null || !previewRun()) return;
+        try {
+            float tps = Float.parseFloat(rate);
+            event.getServer().tickRateManager().setTickRate(tps);
+            // Gestures last for real milliseconds (ClientArmPoseState), so at 4 ticks a second a kick would be over
+            // before the tick that photographs it: their clock slows by the same share as the game.
+            long origin = net.minecraft.Util.getMillis();
+            com.jayptucker.heroesevolved.network.ClientArmPoseState.clock(
+                    () -> origin + (long) ((net.minecraft.Util.getMillis() - origin) * tps / 20F));
+            System.out.println("PREVIEW_STAGE the game ticks " + rate + " times a second");
+        } catch (NumberFormatException e) {
+            report("PREVIEW_STAGE FAIL heroes.preview.tickrate is not a number: " + rate);
+        }
+    }
+
     /** A preview player below the world is photographing the void: that fails the run, whatever the driver checks. */
     @SubscribeEvent public static void fell(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || player.tickCount % 20 != 0 || !previewRun()) return;

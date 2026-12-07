@@ -373,6 +373,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 
 | Script | What it photographs | Options |
 | --- | --- | --- |
+| `shaders.init.gradle` | given after any preview's script: the same preview under Iris, Sodium and a shader pack, into `build/<preview>-shaders` for before-and-after pairs, ticking 4 times a second so slow frames still land on their ticks ([shaders.md](shaders.md)) | `-PshaderPack=<zip>` (never committed), `-PshadersOff`, `-PshaderTickRate=<n>` |
 | `motion-preview.init.gradle` | any gesture as a strip of frames ("Body motion as strips" above) | `-Pgestures=A,B`, `-Pset=moves,rig,first`, `-Plabel=before` |
 | **Powers** | | |
 | `amp-preview.init.gradle` | Power Amplification: Supercharge, Overcharges, the tree, the HUD ring | `-Ponly=boost` (the twenty boosted powers) |

@@ -147,7 +147,11 @@ public final class EclipsePreview {
     static void judge() {
         int during = CENTRE_LIGHT.getOrDefault("dusk-east-during-eclipse.png", 255);
         int without = CENTRE_LIGHT.getOrDefault("dusk-east-no-eclipse.png", 0);
-        PreviewQuiet.check("ECLIPSE_PREVIEW", without > during + 60,
+        // A shader pack draws its own moon from the time of day, past vanilla's (EclipseOneMoonMixin can't hide it).
+        if (com.jayptucker.heroesevolved.compat.iris.IrisLink.shadersOn())
+            System.out.println("ECLIPSE_PREVIEW SKIP the rising full moon under a shader pack (the pack draws its own; brightest "
+                    + during + " during, " + without + " without)");
+        else PreviewQuiet.check("ECLIPSE_PREVIEW", without > during + 60,
                 "the rising full moon is hidden during an Eclipse (brightest " + during + ") and shown otherwise (" + without + ")");
         int full = light(4), newMoon = light(9), crescent = light(5);
         PreviewQuiet.check("ECLIPSE_PREVIEW", full > newMoon + 60 && crescent > newMoon + 20,

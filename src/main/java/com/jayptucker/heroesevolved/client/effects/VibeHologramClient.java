@@ -92,8 +92,9 @@ public final class VibeHologramClient {
 
     @SubscribeEvent public static void draw(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
+        // Not in Iris's shadow pass, which fires this event again with the shadow's matrices.
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || GHOSTS.isEmpty() || mc.level == null
-                || mc.getConnection() == null) return;
+                || mc.getConnection() == null || com.jayptucker.heroesevolved.compat.iris.IrisLink.shadowPass()) return;
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float now = mc.level.getGameTime() + partial;

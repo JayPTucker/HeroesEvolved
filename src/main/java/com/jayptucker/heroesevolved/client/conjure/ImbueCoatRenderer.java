@@ -26,6 +26,7 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
 /**
  * A coat on a held tool. On a flat item every coat is pixel art made from the item's own sprite ({@link CoatSprites}),
@@ -307,7 +308,7 @@ public final class ImbueCoatRenderer {
             List<float[]> crust = spread(rim, Math.min(rim.size(), minimal ? 48 : 140)), points = spread(rim, minimal ? 5 : 11);
             switch (element) {
                 case FROST -> {
-                    VertexConsumer out = buffers.getBuffer(RenderType.debugQuads());
+                    VertexConsumer out = buffers.getBuffer(EffectShaders.debugQuads());
                     for (int i = 0; i < crust.size(); i++) {
                         float[] q = crust.get(i);
                         cube(out, at(q, .35F * px), k * px * (.42F + .2F * hash(i + 40)), hash(i) * 6, palette.bright(), palette.body(), .82F);
@@ -334,7 +335,7 @@ public final class ImbueCoatRenderer {
                     charge(out, points, px);
                 }
                 case STONE -> {
-                    VertexConsumer out = buffers.getBuffer(RenderType.debugQuads());
+                    VertexConsumer out = buffers.getBuffer(EffectShaders.debugQuads());
                     for (int i = 0; i < crust.size(); i++) {
                         float[] q = crust.get(i);
                         // Rough stone along the edge, a fleck of jade every few chunks.

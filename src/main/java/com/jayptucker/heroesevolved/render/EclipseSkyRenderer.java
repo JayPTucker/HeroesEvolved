@@ -76,7 +76,12 @@ public final class EclipseSkyRenderer {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         Minecraft minecraft = Minecraft.getInstance();
 
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || minecraft.level == null) {
+        // Under a shader pack, what is drawn at AFTER_SKY is repainted by the pack's sky programs (washed grey, behind
+        // its clouds), and the pack draws its own sun on a tilted path. So the Eclipse is drawn after the scene instead,
+        // on the pack's path, with full-bright shaders (EffectShaders); terrain still hides it by depth.
+        boolean pack = com.jayptucker.heroesevolved.client.effects.EffectShaders.pack();
+        RenderLevelStageEvent.Stage stage = pack ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_SKY;
+        if (event.getStage() != stage || minecraft.level == null) {
             return;
         }
 
@@ -93,8 +98,11 @@ public final class EclipseSkyRenderer {
         }
 
         PoseStack poseStack = new PoseStack();
-        poseStack.mulPose(event.getModelViewMatrix());
+        // The sky is drawn before vanilla turns the render system's model-view to the camera; after the sky it already
+        // is, so the camera's turn is added here only at AFTER_SKY.
+        if (!pack) poseStack.mulPose(event.getModelViewMatrix());
         poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+        if (pack) poseStack.mulPose(Axis.ZP.rotationDegrees(com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation()));
         poseStack.mulPose(Axis.XP.rotationDegrees(minecraft.level.getTimeOfDay(partialTick) * 360.0F));
         Matrix4f matrix = poseStack.last().pose();
 
@@ -140,7 +148,7 @@ public final class EclipseSkyRenderer {
 
         // The moon itself, solid so no sun shows through it: slate while far off, the title's blue-black at totality.
         RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         float shade = 1.0F - coverage;
         square(matrix, moonX, moonZ, MOON_HALF_SIZE,
                 Mth.lerp(shade, NIGHT_RED, 0.1F), Mth.lerp(shade, NIGHT_GREEN, 0.12F),
@@ -236,7 +244,7 @@ public final class EclipseSkyRenderer {
      */
     private static void rim(Matrix4f matrix, float x, float z, float leavingX, float leavingZ,
                             float returningX, float returningZ, float leaving, float strength) {
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         BufferBuilder buffer = Tesselator.getInstance().begin(
                 VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         float[][] bands = {{1.19F, 0.0F}, {1.04F, 0.30F}, {1.04F, 0.30F}, {0.995F, 1.0F}};

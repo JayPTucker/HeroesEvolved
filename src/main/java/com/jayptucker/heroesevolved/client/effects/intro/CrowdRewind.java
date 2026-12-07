@@ -37,6 +37,7 @@ import org.joml.Matrix4f;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
 /**
  * Everything at Ted's side, run back. Every person there ({@code CivilianEntity}), Peter, Sylar and Ted, and every player
@@ -276,7 +277,7 @@ final class CrowdRewind {
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(EffectShaders::positionColor);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         try {
             BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);

@@ -20,6 +20,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import com.jayptucker.heroesevolved.client.effects.EffectShaders;
 
 /**
  * A limb growing back from the bone out. While it is missing it is a raw stump; then the bone pushes
@@ -131,7 +132,7 @@ public final class RegrowthLayer extends RenderLayer<AbstractClientPlayer, Playe
         float glow = Mth.clamp(amount * 1.3F, 0, 1) * (.5F + .5F * beat);
         float[] core = {Mth.lerp(amount, 1F, 1F), Mth.lerp(amount, .25F, .85F), Mth.lerp(amount, .31F, .63F)};
         // One buffer at a time: asking the source for a second render type ends the first one's batch.
-        veinPass(pose, buffers.getBuffer(RenderType.debugQuads()), false, model, slim, seed, amount, glow, core);
+        veinPass(pose, buffers.getBuffer(EffectShaders.debugQuads()), false, model, slim, seed, amount, glow, core);
         veinPass(pose, buffers.getBuffer(RenderType.lightning()), true, model, slim, seed, amount, glow, core);
     }
 
