@@ -14,11 +14,16 @@ public final class FutureWarningCommands {
             root.then(Commands.literal(action).then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                 var p = EntityArgument.getPlayer(c, "player");
                 boolean ok = true;
+                String refused = null;
                 switch (action) {
-                    case "omen", "now" -> ok = FutureWarning.start(p, action.equals("now"));
+                    case "omen", "now" -> {
+                        refused = FutureWarning.refusal(p);
+                        ok = FutureWarning.start(p, action.equals("now"));
+                    }
                     case "cancel", "reset" -> FutureWarning.cancel(p, action.equals("reset"));
                 }
-                String result = ok ? FutureWarning.status(p.getServer(), p) : "Encounter refused: player busy, unsafe, or no clear space behind them.";
+                String result = ok ? FutureWarning.status(p.getServer(), p)
+                        : refused != null ? refused : "Warning refused: player busy, unsafe, or no clear space behind them.";
                 c.getSource().sendSuccess(() -> Component.literal(result), false);
                 return ok ? 1 : 0;
             })));

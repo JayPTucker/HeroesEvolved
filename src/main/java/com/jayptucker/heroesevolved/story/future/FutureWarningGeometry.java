@@ -6,6 +6,8 @@ import net.minecraft.world.phys.Vec3;
 /** One beat sheet for the actor, the breach and the light that drags them away. */
 public final class FutureWarningGeometry {
     public static final int OMEN = 90, TURN = 30, PULL = 180, SHUT = 240, END = 260;
+    /** The double's first words: from this tick the warning counts as heard and is never replayed. */
+    public static final int WORDS = 42;
     public static final float BOOM_VOLUME = 10;
     private FutureWarningGeometry() {}
     public static float smooth(float x) { x = Mth.clamp(x, 0, 1); return x * x * (3 - 2 * x); }

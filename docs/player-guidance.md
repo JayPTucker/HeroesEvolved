@@ -32,7 +32,8 @@ seven-second anchor feeds, the death blast (raise a shield or be thrown flat) an
 can be read before entering.
 
 Following leads also describes the [warning from a future self](future-self-warning.md): a flickering breach can
-return a day later with a visitor's warning. It needs no input or owned power and waits while its recipient is unavailable.
+return a day later with a visitor's warning. It comes only to the owner of Space-Time Manipulation, once, needs no
+input, and waits while its recipient is unavailable.
 
 ## Key clashes
 

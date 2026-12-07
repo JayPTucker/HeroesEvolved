@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.village.Days;
 import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
@@ -36,12 +37,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** An omen, then a warning one Minecraft day later. The scene never edits terrain, teleports or traps its audience. */
+/**
+ * An omen, then a warning one Minecraft day later, for the owner of Space-Time Manipulation only: a future self can come
+ * back only through a gift that travels in time. The scene never edits terrain, teleports or traps its audience, and its
+ * words are said once: from the first line on, the warning counts as heard (saved), so nothing can make it repeat.
+ */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FutureWarning {
     private static final String TAG = "heroesevolved_future_warning";
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private FutureWarning() {}
+
+    /** Whom a future self can visit: the owner of Space-Time Manipulation (Barry, December 2026: it came to anyone). */
+    public static boolean recipient(ServerPlayer p) { return p != null && SpaceTimeService.awakened(p); }
 
     /** Natural encounters wait for an ordinary, quiet moment in the present. Operators use the same safety checks. */
     public static boolean eligible(ServerPlayer p) {
@@ -72,8 +80,28 @@ public final class FutureWarning {
         return null;
     }
 
+    /**
+     * What keeps a running encounter going. It starts only in a quiet moment ({@link #eligible}), but once it runs, a
+     * jump, a blow or a step into water must not stop it: a stopped warning was replayed from the start a second later,
+     * so a player who moved heard their double's words over and over (Barry, December 2026). It stops only when they
+     * leave it: dead, gone, out of the Overworld, a spectator, taken by another scene, or (in {@link #tick}) too far away.
+     */
+    static boolean stays(ServerPlayer p) {
+        return p != null && p.isAlive() && !p.isRemoved() && p.level().dimension() == Level.OVERWORLD && !p.isSpectator()
+                && recipient(p) && !CryoChamberService.isInside(p) && !PrologueService.isMember(p)
+                && !PrologueService.isWaiting(p) && !PowerIntroService.isActive(p);
+    }
+
+    /** Why {@link #start} would refuse this player now, for the command and the admin menu (null if it would not). */
+    public static String refusal(ServerPlayer p) {
+        if (!recipient(p)) return "Warning refused: only the owner of Space-Time Manipulation is visited by a future self.";
+        if (active(p)) return "Warning refused: one is already playing for this player.";
+        if (!eligible(p)) return "Warning refused: player busy or unsafe. Try standing on dry, open ground in the Overworld.";
+        return site(p) == null ? "Warning refused: no clear space behind them. Try standing on dry, open ground." : null;
+    }
+
     public static boolean start(ServerPlayer p, boolean warning) {
-        if (!eligible(p) || active(p)) return false;
+        if (!recipient(p) || !eligible(p) || active(p)) return false;
         Vec3 center = site(p);
         if (center == null) return false;
         Run run = new Run(p, center, warning);
@@ -95,7 +123,8 @@ public final class FutureWarning {
         Run run = RUNS.get(p.getUUID());
         if (run != null) return (run.warning ? "Warning" : "Omen") + " playing: " + run.age + " ticks.";
         var due = data.due(p.getUUID());
-        if (due == null) return data.heard(p.getUUID()) ? "Warning heard or cancelled; natural replay suppressed." : "Not yet chosen.";
+        if (due == null) return data.heard(p.getUUID()) ? "Warning heard or cancelled; natural replay suppressed."
+                : recipient(p) ? "Not yet chosen." : "Never chosen: only the owner of Space-Time Manipulation is visited.";
         long remaining = Math.max(0, Math.min(due.calendar() - Days.clock(server.overworld()), due.game() - server.overworld().getGameTime()));
         return remaining == 0 ? "Warning due; waiting for a safe, clear moment in the Overworld." : "Warning in " + remaining + " ticks (sleep advances the calendar).";
     }
@@ -124,7 +153,7 @@ public final class FutureWarning {
         MinecraftServer server = event.getServer();
         for (Run run : List.copyOf(RUNS.values())) {
             ServerPlayer p = run.player;
-            if (!eligible(p) || p.serverLevel() != run.level || p.position().distanceToSqr(run.center) > 24 * 24
+            if (!stays(p) || p.serverLevel() != run.level || p.position().distanceToSqr(run.center) > 24 * 24
                     || run.actor != null && run.actor.isRemoved()) { suspend(p); continue; }
             if (++run.age >= (run.warning ? FutureWarningGeometry.END : FutureWarningGeometry.OMEN)) {
                 suspend(p);
@@ -140,17 +169,24 @@ public final class FutureWarning {
         ServerPlayer chosen = choose(server.getPlayerList().getPlayers(), data, level.random);
         if (chosen != null) start(chosen, false);
     }
-    /** Delivers only to the original recipient, when they are online and safe; a failed start keeps the saved queue. */
+    /**
+     * Delivers only to the original recipient, when they are online and safe; a failed start keeps the saved queue. An
+     * appointment made for someone without Space-Time Manipulation (before only its owner was visited, or whose power
+     * has gone) is dropped unheard, so it never plays to them and they could be chosen if they ever own it.
+     */
     static void deliver(MinecraftServer server) {
         var level = server.overworld();
         var data = FutureWarningData.get(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             var due = data.due(p.getUUID());
-            if (due != null && due.ready(Days.clock(level), level.getGameTime()) && !active(p)) start(p, true);
+            if (due == null || active(p)) continue;
+            if (!recipient(p)) data.reset(p.getUUID());
+            else if (due.ready(Days.clock(level), level.getGameTime())) start(p, true);
         }
     }
     static ServerPlayer choose(List<ServerPlayer> players, FutureWarningData data, net.minecraft.util.RandomSource random) {
-        List<ServerPlayer> candidates = players.stream().filter(p -> data.available(p.getUUID()) && eligible(p) && site(p) != null).toList();
+        List<ServerPlayer> candidates = players.stream().filter(p -> data.available(p.getUUID()) && recipient(p)
+                && eligible(p) && site(p) != null).toList();
         return candidates.isEmpty() ? null : candidates.get(random.nextInt(candidates.size()));
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { if (e.getEntity() instanceof ServerPlayer p) suspend(p); }
@@ -197,7 +233,11 @@ public final class FutureWarning {
             if (age < FutureWarningGeometry.SHUT && age % 10 == 0)
                 SetPiecePayload.sendSeeded(level, Piece.FUTURE_BREACH, center, center.add(normal), 1, actor, 0, age);
             if (age == 0) sound(ModSounds.VIBE_BREACH.get(), 1.2F, .7F);
-            if (age == 42) say("Listen. When Sylar looks past you... don't let him reach the dragon.");
+            if (age == FutureWarningGeometry.WORDS) {
+                say("Listen. When Sylar looks past you... don't let him reach the dragon.");
+                // The words are out: from here an interrupted warning is not played again.
+                FutureWarningData.get(level.getServer()).finish(player.getUUID());
+            }
             if (age == 108) say("The wings aren't what you should be afraid of. The light after—");
             if (age == 184) { say("I thought we had another chance. Please—"); sound(ModSounds.TIME_BLINK.get(), 1.5F, .5F); }
             if (age == FutureWarningGeometry.SHUT) {
@@ -208,8 +248,9 @@ public final class FutureWarning {
                 CameraShakePayload.sendAround(level, center, 128, .35F, 18);
             }
         }
+        /** The words are for the one they came for (the only owner of Space-Time); others nearby see and hear the breach. */
         void say(String line) {
-            actor.say(line, false, level.players().stream().filter(p -> p.distanceToSqr(actor) < 32 * 32).toList(), TAG);
+            actor.say(line, false, List.of(player), TAG);
         }
     }
 }

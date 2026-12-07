@@ -1,7 +1,10 @@
 package com.jayptucker.heroesevolved.story.future;
 
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.admin.AdminService;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.network.AdminActionPayload;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.village.VillageTickets;
@@ -10,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
@@ -19,6 +23,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,13 +37,25 @@ public final class FutureWarningGameTests {
             return (List<net.minecraft.server.level.ServerPlayer>) field.get(p.getServer().getPlayerList());
         } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
     }
-    private static FakePlayer player(GameTestHelper h) {
-        var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "future-test"));
-        p.moveTo(h.absolutePos(new BlockPos(6, 2, 3)).getBottomCenter(), 180, 0);
+    /** The owner of Space-Time Manipulation, the only player a future self visits. */
+    private static FakePlayer player(GameTestHelper h) { return player(h, new BlockPos(6, 2, 3), true, null); }
+    /** A player at {@code at}, with Space-Time or none, whose chat lines (if {@code chat} is given) are kept. */
+    private static FakePlayer player(GameTestHelper h, BlockPos at, boolean spaceTime, List<Component> chat) {
+        var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "future-test")) {
+            @Override public void sendSystemMessage(Component message) { if (chat != null) chat.add(message); }
+            @Override public void sendSystemMessage(Component message, boolean bar) { if (chat != null) chat.add(message); }
+        };
+        p.moveTo(h.absolutePos(at).getBottomCenter(), 180, 0);
         p.setOnGround(true); p.setGameMode(GameType.SURVIVAL);
+        if (spaceTime) owns(p);
         h.getLevel().addNewPlayer(p);
         return p;
     }
+    private static void owns(FakePlayer p) {
+        var time = ModAbilities.TIME_MANIPULATION_ID;
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(time).unlock(time));
+    }
+    private static long words(List<Component> chat) { return chat.stream().filter(c -> c.getString().contains("Sylar")).count(); }
     private static void remove(FakePlayer p) {
         FutureWarning.cancel(p, true);
         listed(p).remove(p);
@@ -170,5 +187,60 @@ public final class FutureWarningGameTests {
             h.assertTrue(!FutureWarning.active(p) && !FutureWarning.pending(p), "Global cancel also suppresses future delivery");
             h.succeed();
         } finally { remove(p); }
+    }
+
+    /** Barry, December 2026: the warning came to players without Space-Time. A future self comes back only to its owner. */
+    @GameTest(template = "rewind_empty", batch = "future.owner", timeoutTicks = 40, skyAccess = true)
+    public static void onlyTheOwnerOfSpaceTimeIsVisited(GameTestHelper h) {
+        var p = player(h, new BlockPos(6, 2, 3), false, null); var server = p.getServer();
+        try {
+            h.assertTrue(FutureWarning.eligible(p) && FutureWarning.site(p) != null, "A quiet player with room behind them");
+            h.assertTrue(FutureWarning.choose(List.of(p), new FutureWarningData(), RandomSource.create(9)) == null,
+                    "Without Space-Time Manipulation they are never drawn");
+            h.assertTrue(!FutureWarning.start(p, false) && !FutureWarning.start(p, true), "Neither the omen nor the warning comes to them");
+            h.assertTrue(FutureWarning.refusal(p).contains("Space-Time"), "The command and the admin menu say why");
+            var data = FutureWarningData.get(server);
+            data.queue(p.getUUID(), 0, 0);
+            listed(p).add(p);
+            try { FutureWarning.deliver(server); } finally { listed(p).remove(p); }
+            h.assertTrue(!FutureWarning.active(p) && !FutureWarning.pending(p) && data.available(p.getUUID()),
+                    "An appointment made before the fix is dropped unheard and never played");
+            owns(p);
+            h.assertTrue(FutureWarning.choose(List.of(p), new FutureWarningData(), RandomSource.create(9)) == p,
+                    "Once they own Space-Time they can be drawn");
+            h.succeed();
+        } finally { remove(p); }
+    }
+
+    /**
+     * Barry, December 2026: the double's words repeated over and over. A jump or a blow stopped the warning and the next
+     * second's delivery played it again from the start. It now plays on, and from its first words it is heard for good.
+     */
+    @GameTest(template = "rewind_empty", batch = "future.once", timeoutTicks = 120, skyAccess = true)
+    public static void theWarningPlaysThroughAJumpAndItsWordsComeOnceToItsRecipientAlone(GameTestHelper h) {
+        List<Component> chat = new ArrayList<>(), overheard = new ArrayList<>();
+        var p = player(h, new BlockPos(6, 2, 3), true, chat);
+        var bystander = player(h, new BlockPos(9, 2, 3), false, overheard);
+        Runnable both = () -> { remove(p); remove(bystander); };
+        try { h.assertTrue(FutureWarning.start(p, true), "Warning starts"); } catch (RuntimeException | AssertionError e) { both.run(); throw e; }
+        h.runAfterDelay(5, () -> { p.setOnGround(false); p.hurtTime = 5; });
+        h.runAfterDelay(FutureWarningGeometry.WORDS + 4, () -> {
+            try {
+                var server = p.getServer();
+                h.assertTrue(FutureWarning.active(p), "A jump and a blow don't stop the warning");
+                h.assertTrue(words(chat) == 1, "The double's first line reaches its recipient once: " + words(chat));
+                h.assertTrue(words(overheard) == 0, "A player without Space-Time standing by doesn't get the words");
+                h.assertTrue(FutureWarningData.get(server).heard(p.getUUID()) && !FutureWarning.pending(p),
+                        "From its first words the warning counts as heard, and that is saved");
+                FutureWarning.logout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
+                p.setOnGround(true); p.hurtTime = 0;
+                listed(p).add(p);
+                try { FutureWarning.deliver(server); } finally { listed(p).remove(p); }
+                h.assertTrue(!FutureWarning.active(p), "An interrupted warning whose words were said is not played again");
+                h.assertTrue(FutureWarning.choose(List.of(p), FutureWarningData.get(server), RandomSource.create(9)) == null,
+                        "Nor is its recipient drawn again");
+            } finally { both.run(); }
+            h.succeed();
+        });
     }
 }

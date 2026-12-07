@@ -11,9 +11,22 @@ traveler actor and its player skin; the focused suite is `-PtestPackages=story/f
 `tools/future-warning-preview.init.gradle` photographs the encounter, Guide and real operator buttons.
 
 - **Persist the appointment, not the actor.** `FutureWarningData` keeps the original recipient and due calendar/game
-  clocks. Reconnecting or restarting before completion replays the warning; only completion or explicit cancellation
-  consumes it. Global cancellation must consume offline recipients too. `FutureWarning.deliver` retries safe starts;
-  `suspend` removes the actor, releases the look and chunk ticket while retaining the saved appointment.
+  clocks. Reconnecting or restarting before the double speaks replays the warning; its first words
+  (`FutureWarningGeometry.WORDS`), completion or explicit cancellation consume it. Global cancellation must consume
+  offline recipients too. `FutureWarning.deliver` retries safe starts; `suspend` removes the actor, releases the look
+  and chunk ticket while retaining the saved appointment.
+- **A start condition is not a keep-going condition.** The warning ended whenever `eligible` failed (it asks for a
+  quiet moment: on the ground, unhurt, dry), and `deliver` started it again from the top a second later, so a player who
+  jumped heard their double's words over and over (Barry, December 2026). A running scene now asks only
+  `FutureWarning.stays` (still there, still in the Overworld, not taken by another scene), and the words mark it heard
+  as they are said, so nothing can replay them. Any scene that retries a saved start needs both: a looser check while
+  it runs, and "already said" saved at the moment the player gets the payoff, not at the end.
+- **Who it is for is one question.** Only the owner of Space-Time Manipulation is visited
+  (`FutureWarning.recipient`, which asks `SpaceTimeService.awakened`): the draw, delivery, starts from the menu and
+  command, and the chat lines (to the recipient alone; others nearby still see the breach). Space-Time has one owner a
+  world, so in practice it is once a world. `deliver` drops (unheard) any appointment whose recipient no longer qualifies,
+  which clears worlds that queued one for anyone before the rule. Tests:
+  `FutureWarningGameTests.onlyTheOwnerOfSpaceTimeIsVisited` and `theWarningPlaysThroughAJumpAndItsWordsComeOnceToItsRecipientAlone`.
 - **A flat tear needs a withdrawal cutoff.** Moving a double behind a membrane left its body visible to side-on viewers
   after it had gone through. `FutureWarning` hides it eight ticks before the snap, and `FutureWarningArt` terminates the
   pulling beams inside the opening. Put a front preview camera between the observer and the opening: behind their head,

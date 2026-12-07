@@ -298,8 +298,10 @@ public final class AdminEvents {
                     com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, true);
                     yield "Reset this player's warning; they may be chosen again.";
                 }
+                String refused = com.jayptucker.heroesevolved.story.future.FutureWarning.refusal(target);
                 yield com.jayptucker.heroesevolved.story.future.FutureWarning.start(target, variant == 1)
                         ? "Started " + entry.starts().get(variant) + " for " + target.getName().getString() + "."
+                        : refused != null ? refused
                         : "Warning refused: player busy or unsafe, or no clear space behind them. Try standing on dry, open ground in the Overworld.";
             }
             case "timefields" -> {
