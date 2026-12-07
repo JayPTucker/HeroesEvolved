@@ -123,13 +123,19 @@ public final class SylarStory {
     /** Which night {@code clock} falls in or after: it turns over at dusk (13000), so a night slept through still counts. */
     public static long nightOf(long clock) { return Math.floorDiv(clock - 13000, 24000); }
 
+    /**
+     * The config's {@code sylar.enabled}. Off, he stays where he is in his story but does nothing: no waking, no names
+     * crossed out, no visits (a visit on its way is called off), his lever stays stiff, and no Ticket opens the fight.
+     */
+    public static boolean enabled() { return HeroesEvolvedConfig.COMMON.sylarEnabled.get(); }
+
     // ------------------------------------------------------------------
     // Waking, and who goes on the list
     // ------------------------------------------------------------------
 
     /** Whether this player's power is worth his attention. */
     public static boolean qualifies(ServerPlayer player) {
-        if (!HeroesEvolvedConfig.COMMON.sylarEnabled.get() || player.isSpectator() || !player.isAlive()) return false;
+        if (!enabled() || player.isSpectator() || !player.isAlive()) return false;
         if (player.level().dimension() != Level.OVERWORLD || SylarMoves.power(player) == null) return false;
         return PlayerProgressionService.getPowerLevel(player) >= HeroesEvolvedConfig.COMMON.sylarTicketPowerLevel.get();
     }
@@ -214,7 +220,7 @@ public final class SylarStory {
         if (now % CHECK != 0) return;
         LevelFive.tick(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) check(player);
-        if (data.stage() == SylarData.DORMANT || data.stage() == SylarData.BEATEN) return;
+        if (!enabled() || data.stage() == SylarData.DORMANT || data.stage() == SylarData.BEATEN) return;
         if (data.hatch() != null && server.overworld().isLoaded(data.hatch())
                 && !LevelFive.isHatch(server.overworld().getBlockState(data.hatch()))) LevelFive.placeHatch(server);
         assign(server, data);
@@ -224,7 +230,7 @@ public final class SylarStory {
     /** What the night brings: a name crossed out, or, with none left, his cell open; once it's open, him. */
     static void night(MinecraftServer server, SylarData data) {
         long night = nightOf(clock(server.overworld()));
-        if (night <= data.lastNight()) return;
+        if (!enabled() || night <= data.lastNight()) return;
         if (data.stage() == SylarData.AWAKE) {
             if (data.list().stream().anyMatch(e -> !e.crossed)) {
                 cross(server);
@@ -458,7 +464,7 @@ public final class SylarStory {
                     else SylarVoice.narrateNow(player, line.key, line.args);
                     talk.next = now + TALK_GAP;
                 }
-            } else if (data.stage() == SylarData.OUT && SylarEntity.counts(player) && now - ARRIVED.get(id) >= CELL_EMPTY_TICKS
+            } else if (data.stage() == SylarData.OUT && enabled() && SylarEntity.counts(player) && now - ARRIVED.get(id) >= CELL_EMPTY_TICKS
                     && REVEALS.isEmpty() && !CollectionArena.open() && CAME.add(id)) {
                 comeFor(player, 0);
             }
@@ -525,7 +531,7 @@ public final class SylarStory {
         }
         long now = player.getServer().overworld().getGameTime();
         Long first = LEVER.get(player.getUUID());
-        if (first == null || now - first > LEVER_WINDOW) {
+        if (first == null || now - first > LEVER_WINDOW || !enabled()) {
             LEVER.put(player.getUUID(), now);
             player.serverLevel().playSound(null, at, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.8F, 0.4F);
             SylarVoice.narrateNow(player, "story.heroesevolved.sylar.narrate.lever_stiff");
@@ -578,7 +584,7 @@ public final class SylarStory {
             r.ticks++;
             if (r.ticks < 0) continue;
             ServerPlayer p = r.player;
-            boolean gone = p.isRemoved() || !SylarEntity.counts(p) || CollectionArena.inCollection(p)
+            boolean gone = !enabled() || p.isRemoved() || !SylarEntity.counts(p) || CollectionArena.inCollection(p)
                     || r.actor != null && (r.actor.isRemoved() || r.actor.level() != p.level() || r.actor.distanceTo(p) > 24);
             if (gone) {
                 if (r.actor != null && !r.actor.isRemoved()) r.actor.foldAway();
@@ -695,6 +701,7 @@ public final class SylarStory {
         MinecraftServer server = target.getServer();
         SylarData data = SylarData.get(server);
         String name = target.getName().getString();
+        if (!enabled()) return "Sylar is switched off (sylar.enabled = false in the common config); nothing moves on.";
         switch (data.stage()) {
             case SylarData.DORMANT -> {
                 wake(target);
@@ -725,7 +732,8 @@ public final class SylarStory {
         SylarData data = SylarData.get(server);
         String[] stages = {"asleep below the bunker", "awake in Level 5", "out of his cell", "beaten"};
         return "The prisoner is " + stages[Math.clamp(data.stage(), 0, 3)] + "; " + data.crossedCount() + " of " + data.list().size()
-                + " living names crossed out, " + data.listed().size() + " players on his list.";
+                + " living names crossed out, " + data.listed().size() + " players on his list."
+                + (enabled() ? "" : " He is switched off (sylar.enabled = false): he does nothing until it is turned back on.");
     }
 
     /** Nothing in flight: no talk, no reveal (an actor standing behind someone folds away). */

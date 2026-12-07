@@ -275,7 +275,9 @@ Claire's gift, his defeat, everyone down and closing time.
 
 The common configuration's `sylar` section: `enabled`, `canStealPowers` (Appraisal still lifts you, but takes nothing),
 `ticketPowerLevel` (default 8: the Power Level that wakes him and puts a player on his list) and `fightMinutes` (default
-10). The old stalking keys are ignored.
+10). The old stalking keys are ignored. With `enabled` false he does nothing at all, wherever his story stands: he
+doesn't wake, cross out names or come for anyone (a visit already on its way is called off), his lever stays stiff, no
+Ticket opens the fight, and `/heroesevolved sylar next` moves nothing on. Turned back on, he picks up where he was.
 
 ```
 /heroesevolved sylar next <player>     move the story on a step: wake him for them, cross out the next name, open his

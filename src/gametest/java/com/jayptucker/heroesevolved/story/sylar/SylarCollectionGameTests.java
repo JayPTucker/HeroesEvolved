@@ -799,6 +799,40 @@ public final class SylarCollectionGameTests {
         } finally { remove(player); }
     }
 
+    @GameTest(template = "rewind_empty", batch = "sylar.story_off", timeoutTicks = 200)
+    public static void switchedOffHeStaysWhereHeIsAndComesForNobody(GameTestHelper helper) {
+        reset(helper);
+        ServerPlayer player = player(helper, ModAbilities.PYROKINESIS_ID, 4, "collection-off");
+        var enabled = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.sylarEnabled;
+        boolean was = enabled.get();
+        try {
+            SylarData data = wake(helper, player);
+            var server = player.getServer();
+            player.setGameMode(GameType.CREATIVE);
+            for (int i = 0; i < 5 && data.list().stream().anyMatch(e -> !e.crossed); i++) SylarStory.cross(server);
+            player.setGameMode(GameType.SURVIVAL);
+            enabled.set(false);
+            data.lastNight(SylarStory.nightOf(SylarStory.clock(server.overworld())) - 1);
+            SylarStory.night(server, data);
+            helper.assertTrue(data.stage() == SylarData.AWAKE && !SylarStory.coming(), "Switched off, the night after the last name his cell stays shut");
+            String said = SylarStory.next(player);
+            helper.assertTrue(data.stage() == SylarData.AWAKE && said.contains("switched off"), "An operator's Next moves nothing on: " + said);
+            // Already out and on his way when it is switched off: the visit is called off.
+            data.stage(SylarData.OUT);
+            SylarStory.comeFor(player, 0);
+            SylarStory.tick(server);
+            helper.assertTrue(!SylarStory.coming() && !CollectionArena.open(), "A visit on its way is called off");
+            data.lastNight(SylarStory.nightOf(SylarStory.clock(server.overworld())) - 1);
+            SylarStory.night(server, data);
+            helper.assertTrue(!SylarStory.coming() && SylarStory.status(server).contains("switched off"), "and no new one comes");
+            enabled.set(true);
+            SylarStory.night(server, data);
+            helper.assertTrue(SylarStory.coming(), "Switched back on, he comes again");
+            SylarStory.reset();
+            helper.succeed();
+        } finally { enabled.set(was); remove(player); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "sylar.story_level5", timeoutTicks = 500)
     public static void levelFiveKeepsHimBehindGlassAndTheLeverLetsHimOut(GameTestHelper helper) {
         reset(helper);
