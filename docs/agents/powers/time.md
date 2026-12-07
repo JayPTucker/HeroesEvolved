@@ -323,6 +323,47 @@ them the ability to join, they should have a clock under their feet." What the p
   driven through `aiStep`, a bow drawn over real ticks, the gun gap and a held second shot, a guest's clock gained, lost
   on walking out and back, at the field's end and in Still World).
 
+## Joining someone else's time with your own key (December 2026, 1.2)
+
+The user: "if Empathic Mimicry uses Time Manipulation, or two time users at once are slowing down time, other abilities
+like Speedsters/Space-time should be able to toggle their slow/stop abilities to join into that slowdown or stop". No
+such toggle existed on main (the guest's clock did: only an invitation brought anyone in). What the player sees:
+[docs/space-time-manipulation.md](../../space-time-manipulation.md#joining-someone-elses-time).
+
+- **A join is a guest record, not a new exemption.** `TemporalSharing.press` makes the joiner a `Guest` (`joined`
+  true) of every field they stand in, so every existing "moves with" check frees them at once: `playerSlowInterval`,
+  the stop field's `getContainingField`, Perception's interval, the veil, voices, the clock (`host`). A second list of
+  "players free in time" would have needed every one of those copied.
+- **Two fields are two guest records.** A joiner standing in two fields is a guest of both owners, or the other one
+  still holds them (slowed time takes the slowest field, stopped time any field). `TemporalSharing.joiners` runs each
+  tick: crossing into another field joins it, one field ending removes only its records (`end(owner)`), and the join
+  itself (`JOINERS`) lasts until the same key is pressed again or no other field is left in their world.
+- **One question: which field holds this player.** `TimeFlow.holding(player)` (someone else's field reaching them whose
+  owner they don't move with; stopped first, then the slowest) answers "may they join" and a runner's drag
+  (`TimeFlow.drag` asked `stoppedAround`/`TimeSlowService.reaches`, which counted fields a guest moves freely in, so an
+  invited speedster was dragged at 0.4 in a Still World they were free in).
+- **A frozen player's press must get through.** `PowerRules.canAct` refuses anyone `TimeStopService.isStopped`, so the
+  join is asked in `AbilityUseService.activate` before that refusal, with `PowerRules.canActHeldInTime` (everything
+  else `canAct` asks: dampened, Eclipse, cryo, downed). A new "you may press this while stopped" goes there too.
+- **Keys by id, Echoes by what they copy.** `TemporalSharing.timeKey` takes `time_slow`, `time_stop` and
+  `superspeed_perception`; an Echo is read through `MimicryService.shown` (the copied definition) and `echoLock`, a
+  set's copied Perception by its own id. Shift skips the join (Shift + Still World still starts your own with a
+  companion), and once joined only the key that joined lets go, so the other key can still cast its own field.
+- **Joined guests outlive their owner's bad moment.** Invited guests go when the owner can't act (`canAct(owner)`); a
+  joiner stays while the field exists, because a field whose owner is frozen in a third field still slows whoever it
+  reaches, and letting the joiner go would only catch them in it again.
+- **A borrowed field survived a stop it shouldn't have lost.** `MimicryService.isBorrowingConstructPower` asked
+  `canAct`, so an empath's borrowed Between Seconds ended the tick another traveller's Still World froze them (an
+  owner's, gated on `awakened`, didn't). It asks `canActHeldInTime` now. `TemporalSharing.include` asked `awakened`
+  and so an empath couldn't invite anyone into a borrowed field; it asks `SpaceTimeService.wields`.
+- **Owners of game-test fields.** `TimeFlow.owner` falls back to each service's kept owner
+  (`TimeSlowService.owner`, `TimeStopService.owner`, `AdvancedTechniques.perceiver`): a `FakePlayer` is in neither the
+  player list nor its level.
+- **The note says how.** `TimeHeld.JOIN` (4) rides on the held state for a time user who `mayJoin`; `TimeHeldClient`
+  adds `time.heroesevolved.held.join` to the note. Network version 189.
+- Tests: `TimeJoinGameTests` (an empath's borrowed field joined and let go, a frozen empath and speedster joining a
+  Still World, a borrowed field outlasting another's stop, two overlapping fields, two apart and walked between).
+
 ## The Rewind dial and The Other You (Trello #200, December 2026)
 
 Walk the Past (recording an area, visiting it with echoes, revenge on an echoed killer, paradox damage) is gone, with

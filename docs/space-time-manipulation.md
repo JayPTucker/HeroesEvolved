@@ -125,6 +125,27 @@ a thin ring like the field's edge. Its rim draws round, then the face snaps in w
 ground; it follows them, stays on the ground when they jump, and shrinks away when they walk out of your field or the
 field ends. Someone time holds can't see a guest of Still World, and so can't see their clock either.
 
+#### Joining someone else's time
+
+When another traveller's Between Seconds or Still World, a speedster's
+Perception, or an empath's borrowed field holds you, press your own Between Seconds or Still World (without Shift) and you
+move in it as a guest instead of starting a field of your own. It works even when stopped time has frozen you (your
+note at the top of the screen says so), costs nothing, and you wear the field's clock under your feet.
+
+| What happens | Joined |
+| --- | --- |
+| You stand in two fields at once (overlapping) | You move freely in both; the clock is the one you stand in. |
+| You walk from one field into another one | You join that one too as you cross its edge. |
+| One of the fields ends | You keep moving in the others. |
+| The last field ends | The join is over; there is nothing left to join. |
+| You press the key you joined with again | The fields you stand in hold you again. |
+| You press your other time key | It does its own move (start your own field); out of every field, the join lapses quietly. |
+| Shift and the key | Your own move as ever: Shift and Still World stops time round you even inside someone else's slowed time. |
+
+Speedsters join the same way with Perception, and an empath with an Echo of Between Seconds, Still World or Perception
+(or a copied Perception from a speedster's set). A field an empath holds through a borrowed Space-Time set can be
+joined like anyone's, and their field lasts while another traveller's stopped time freezes them, as yours does.
+
 **Voice chat:** when time changes, voices already being heard drag down in pitch and trail into three seconds of
 reverb, followed by silence. New speech from players caught in time is cut off, even if they keep their microphone
 open. Players with Superspeed or Space-Time, Mimics channeling either, and invited companions can hear one another;

@@ -24,8 +24,16 @@ public final class PowerRules {
     }
     /** Only the cocoon's explicit release may ignore its own preservation lock. */
     public static boolean canActWithoutPreservation(ServerPlayer player) {
+        return !TimeStopService.isStopped(player) && canActHeldInTime(player);
+    }
+    /**
+     * Everything {@link #canActWithoutPreservation} asks but stopped time. A time user frozen in someone else's Still
+     * World may still press their own slow or stop to move in it ({@link com.jayptucker.heroesevolved.time.TemporalSharing#press}),
+     * and an empath's borrowed field lasts while another's stops them, as its owner's does.
+     */
+    public static boolean canActHeldInTime(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && !CryoService.isFrozen(player)
-                && !TimeStopService.isStopped(player) && !REWINDING.contains(player.getUUID())
+                && !REWINDING.contains(player.getUUID())
                 && !com.jayptucker.heroesevolved.story.bunker.CryoChamberService.isInside(player)
                 && !EclipseService.arePowersSuppressed(player) && !PowerIntroService.isActive(player)
                 && !TimeIntroService.blocksPowers(player)

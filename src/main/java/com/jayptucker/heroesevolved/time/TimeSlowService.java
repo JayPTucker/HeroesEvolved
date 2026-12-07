@@ -39,7 +39,7 @@ public final class TimeSlowService {
      */
     private static final Map<UUID, ServerPlayer> OWNERS = new HashMap<>();
 
-    private static ServerPlayer owner(MinecraftServer server, UUID id) {
+    static ServerPlayer owner(MinecraftServer server, UUID id) {
         ServerPlayer listed = server.getPlayerList().getPlayer(id);
         if (listed != null) return listed;
         ServerPlayer kept = OWNERS.get(id);

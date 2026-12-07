@@ -744,7 +744,10 @@ public final class MimicryService {
 
     /** Only a real Echo invocation or its still-selected session authorizes these constructs. */
     private static boolean isBorrowingConstructPower(ServerPlayer player, ResourceLocation power) {
-        if (player.isRemoved() || !isMimic(player) || !PowerRules.canAct(player)
+        // Stopped time doesn't end what is borrowed, as it doesn't end its owner's: an empath holding a borrowed field
+        // when another traveller stops time over them once lost it on the spot (December 2026).
+        if (player.isRemoved() || !isMimic(player) || !PowerRules.canActHeldInTime(player)
+                || com.jayptucker.heroesevolved.expansion.ExpansionSkills.preserved(player)
                 || !power.equals(memory(player).current())) return false;
         if (power.equals(INVOKING.get(player.getUUID()))) return true;
         Borrowing state = BORROWING.get(player.getUUID());

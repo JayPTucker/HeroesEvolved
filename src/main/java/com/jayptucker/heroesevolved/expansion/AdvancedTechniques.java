@@ -330,6 +330,12 @@ public final class AdvancedTechniques {
     /** True while {@code p} has Perception up. */
     public static boolean perceiving(ServerPlayer p) { return PERCEPTION.containsKey(p.getUUID()); }
 
+    /** Whoever holds the Perception {@code owner} names, as they began it (a game-test player is in no list), or null. */
+    public static ServerPlayer perceiver(java.util.UUID owner) {
+        Perception field = PERCEPTION.get(owner);
+        return field == null || field.owner.isRemoved() ? null : field.owner;
+    }
+
     /** Every live Perception, for {@link com.jayptucker.heroesevolved.time.TimeFlow}: each stays where it began. */
     public static void describe(List<com.jayptucker.heroesevolved.time.TimeFlow.Field> into) {
         for (Perception field : PERCEPTION.values())

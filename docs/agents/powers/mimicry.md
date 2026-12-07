@@ -38,6 +38,9 @@ became a three-phase kit in November 2026: the power of whoever you are near (Le
   native gates check ownership ask `MimicryService.isBorrowingX(player)` (Flight, Pyrokinesis, Invisibility,
   Cryokinesis, Vibe, Matter Assembly, Hydrokinesis, Density). A new power with an ownership gate needs one of these, or Echoes of it
   fail. Switching sets, logging out or changing dimension runs `forget`, which ends every held borrowed action.
+- **Stopped time doesn't end a borrowed construct.** `isBorrowingConstructPower` asks `PowerRules.canActHeldInTime`
+  (plus Stillheart's preservation), not `canAct`: being frozen in another traveller's Still World once ended an empath's
+  borrowed Between Seconds on the spot, where its owner's lasted ([time.md](time.md), "Joining someone else's time").
 - **One question: who has a power.** `MimicryService.imprintOf(mimic, entity)` answers for players, gifted villagers,
   the meltdown villager and Sylar (whatever stands in his cases). Attunement, touch, Sense Powers and the stamina passive all use it, so a new
   powered NPC is one more branch there.

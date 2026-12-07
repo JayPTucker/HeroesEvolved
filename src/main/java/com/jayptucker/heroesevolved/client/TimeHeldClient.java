@@ -35,7 +35,10 @@ public final class TimeHeldClient {
     }
 
     /** What the server last said holds this player: 0 free, 1 slowed, 2 stopped (for previews). */
-    public static int state() { return state; }
+    public static int state() { return state & ~JOIN; }
+
+    /** Added to the state for a time user who could join the time holding them (the server's TimeHeld.JOIN). */
+    private static final int JOIN = 4;
 
     /** Whether the note is on screen, even fading (field notes make way for it). */
     public static boolean showing() { return fade > 0 && shown != 0; }
@@ -54,8 +57,11 @@ public final class TimeHeldClient {
         Minecraft mc = Minecraft.getInstance();
         if (fade == 0 || shown == 0 || mc.options.hideGui || mc.player == null) return;
         float alpha = Math.clamp((fade + (state != 0 ? partial : -partial)) / FADE, 0, 1);
-        Component text = Component.translatable(shown == 2 ? "time.heroesevolved.held.stop" : "time.heroesevolved.held.slow")
+        boolean stopped = (shown & ~JOIN) == 2;
+        Component text = Component.translatable(stopped ? "time.heroesevolved.held.stop" : "time.heroesevolved.held.slow")
                 .withStyle(net.minecraft.ChatFormatting.ITALIC);
+        // A speedster or traveller is told how to move in it: their own slow or stop joins it.
+        if ((shown & JOIN) != 0) text = text.copy().append(" ").append(Component.translatable("time.heroesevolved.held.join").withStyle(net.minecraft.ChatFormatting.ITALIC));
         // At the top, clear of chat (where the hints in grey land as time changes) and below any boss bars, wrapped
         // to a short width: at a large GUI scale one line once ran off both sides of the screen.
         var lines = mc.font.split(text, Math.min(g.guiWidth() - 24, 300));
@@ -72,7 +78,7 @@ public final class TimeHeldClient {
         int back = Math.round(alpha * 0x70) << 24 | 0x0C0A14;
         g.fill(x - 6, y - 4, x + width + 6, y + lines.size() * 10 + 3, back);
         // Cold violet while time is stopped, amber while it is slowed: the same colours the screen takes.
-        int colour = Math.max(4, Math.round(alpha * 255)) << 24 | (shown == 2 ? 0xCDBEFF : 0xFFD58A);
+        int colour = Math.max(4, Math.round(alpha * 255)) << 24 | (stopped ? 0xCDBEFF : 0xFFD58A);
         for (var line : lines) {
             g.drawString(mc.font, line, (g.guiWidth() - mc.font.width(line)) / 2, y, colour, false);
             y += 10;

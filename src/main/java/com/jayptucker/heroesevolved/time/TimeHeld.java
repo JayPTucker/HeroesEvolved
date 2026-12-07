@@ -16,6 +16,11 @@ import java.util.UUID;
  */
 public final class TimeHeld {
     public static final int FREE = 0, SLOWED = 1, STOPPED = 2;
+    /**
+     * Added to {@link #SLOWED} or {@link #STOPPED} for a time user who could join the time that holds them with their own
+     * slow or stop ({@link TemporalSharing#mayJoin}): their note says so.
+     */
+    public static final int JOIN = 4;
     /** What each player was last told, by id; free players are left out. */
     private static final Map<UUID, Integer> TOLD = new HashMap<>();
 
@@ -30,17 +35,17 @@ public final class TimeHeld {
         if (player.connection != null) PacketDistributor.sendToPlayer(player, new TimeHeldPayload(state));
         // Walking into stopped time (or out of it) changes whom they see as they are: at once, not at the next refresh,
         // so a frozen player sees the traveller held where they were the moment time took them.
-        if ((state == STOPPED || was == STOPPED) && player.connection != null) TimeVeil.refresh(player);
+        if (((state & ~JOIN) == STOPPED || (was & ~JOIN) == STOPPED) && player.connection != null) TimeVeil.refresh(player);
     }
 
     /** Stopped, slowed (and not a runner wading through it, who moves in time), or free. */
     static int held(ServerPlayer player, int slowInterval, double drag) {
         if (!player.isAlive() || player.isSpectator()) return FREE;
-        if (TimeStopService.isStopped(player)) return STOPPED;
-        return slowInterval > 1 && drag >= 1 ? SLOWED : FREE;
+        int state = TimeStopService.isStopped(player) ? STOPPED : slowInterval > 1 && drag >= 1 ? SLOWED : FREE;
+        return state != FREE && TemporalSharing.mayJoin(player) ? state | JOIN : state;
     }
 
-    /** What {@code player}'s client was last told (for tests and the admin view). */
+    /** What {@code player}'s client was last told (for tests and the admin view), with {@link #JOIN} added if it applies. */
     public static int state(ServerPlayer player) { return TOLD.getOrDefault(player.getUUID(), FREE); }
 
     /** A player who leaves starts free when they come back; their client starts free too. */

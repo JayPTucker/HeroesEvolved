@@ -109,6 +109,12 @@ public final class AbilityUseService {
         if (com.jayptucker.heroesevolved.vibe.VibeVisions.watching(player))
             return com.jayptucker.heroesevolved.vibe.VibeVisions.press(player) ? AbilityUseResult.SUCCESS : AbilityUseResult.CANNOT_USE;
         if (EclipseService.arePowersSuppressed(player)) return AbilityUseResult.POWER_SUPPRESSED;
+        // A time user held in someone else's slowed or stopped time presses their own slow or stop to move in it (or,
+        // joined, to leave it). Even frozen: so it comes before the refusal below.
+        if (com.jayptucker.heroesevolved.time.TemporalSharing.press(player, chooser, allowOverexertion)) {
+            PlayerPowerSyncService.sync(player);
+            return AbilityUseResult.SUCCESS;
+        }
         // A preserved caster can open only their own learned cocoon; other actions stay locked.
         if (com.jayptucker.heroesevolved.cryo.CryoTechniqueService.canReleaseCocoon(player)) {
             var assignment = PlayerAbilityService.getData(player).assignedPower();

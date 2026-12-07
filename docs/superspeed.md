@@ -77,6 +77,11 @@ Lightspeed spends all your Momentum.
       someone else's slowed time you are slowed like anyone until you break into a run. You wade: a ripple spreads across the ground from each footfall,
       rings of air peel off your body behind you, the air piles up ahead of your shins like a bow wave with a V of wake
       opening behind, and your feet kick the ground up into a spray that hangs along your path.
+    - **Join someone else's time.** When another speedster's Perception or a traveller's Between Seconds or Still World
+      holds you (an empath's borrowed one too), press Perception without Shift: you move in it at your full pace, frozen
+      or not, with its clock under your feet, at no cost. You move in every other field you walk into, keep moving when
+      one of them ends, and are held again when you press Perception again or the last one ends. See
+      [Joining someone else's time](space-time-manipulation.md#joining-someone-elses-time).
     - **A blur to everyone.** Everyone sees you run in slowed time as a smear of faint gold afterimages, left every so
       far you travel, so the faster you go the more of them there are (about one a tick at full speed).
     - **Too fast to follow.** Ordinary mobs keep targeting the position where you entered Perception. Their attacks,

@@ -210,12 +210,18 @@ public final class TimeFlow {
         return ended;
     }
 
-    /** A field's owner: online, or (a game-test or another mod's fake player) the entity in the field's world. */
-    private static ServerPlayer owner(MinecraftServer server, Field field) {
+    /**
+     * A field's owner: online, or (a game-test or another mod's fake player) the entity in the field's world, or the
+     * player each service kept as it began the field (a fake player is in neither).
+     */
+    static ServerPlayer owner(MinecraftServer server, Field field) {
         ServerPlayer listed = server.getPlayerList().getPlayer(field.owner());
         if (listed != null) return listed;
         var level = server.getLevel(field.dimension());
-        return level != null && level.getEntity(field.owner()) instanceof ServerPlayer player ? player : null;
+        if (level != null && level.getEntity(field.owner()) instanceof ServerPlayer player) return player;
+        ServerPlayer kept = TimeSlowService.owner(server, field.owner());
+        if (kept == null) kept = TimeStopService.owner(server, field.owner());
+        return kept != null ? kept : AdvancedTechniques.perceiver(field.owner());
     }
 
     /** A speedster, or a Mimic channeling one. */
@@ -243,8 +249,26 @@ public final class TimeFlow {
      */
     public static double drag(ServerPlayer player) {
         if (!speedster(player) || !running(player)) return 1;
-        if (stoppedAround(player)) return DRAG_STOP;
-        return TimeSlowService.reaches(player) || AdvancedTechniques.othersPerceptionReaches(player) ? DRAG_SLOW : 1;
+        Field held = holding(player);
+        return held == null ? 1 : held.stopped() ? DRAG_STOP : DRAG_SLOW;
+    }
+
+    /**
+     * The field that holds {@code player}: someone else's (never their own), reaching where they stand, whose owner they
+     * don't move with (a guest, invited, spared or joined, moves freely in it). Stopped time first, then the slowest.
+     * Null when no field holds them. A runner is dragged by it ({@link #drag}), and a time user may join it with their
+     * own slow or stop ({@link TemporalSharing#press}). Two fields at once are two answers: the one they stand in wins.
+     */
+    public static Field holding(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator()) return null;
+        Field strongest = null;
+        for (Field field : fields(player.getServer())) {
+            if (field.owner().equals(player.getUUID()) || TemporalSharing.movesWith(field.owner(), player)
+                    || !reaches(field.dimension(), field.center(), field.radius(), player.level(), player.position())) continue;
+            if (strongest == null || field.stopped() && !strongest.stopped()
+                    || !strongest.stopped() && !field.stopped() && field.interval() > strongest.interval()) strongest = field;
+        }
+        return strongest;
     }
 
     /**
