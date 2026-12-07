@@ -31,6 +31,12 @@ Space-Time Manipulation's tree (`time/SpaceTimeSkills`, numbers in `time/TimeGeo
 `client/effects/setpiece/TimeArt`) was rebuilt in November 2026: Stillness, Wayfinder and Historian, eighteen interaction
 nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md).
 
+- **A cheap move never has a zero cooldown (December 2026).** Fold Space costs 4 stamina for a short hop, and its
+  per-tier config cooldowns were 0 from tier 3. The balance table scales a cooldown by `configured / base_cooldown`,
+  and zero stays zero, so from Power Level 6 folds chained as fast as the key. The defaults now run 3 s, 2 s, 1 s,
+  0.5 s and 0.25 s by tier (`blinkTier<N>CooldownTicks`, renamed so old config files take them), and
+  `BlinkCooldownGameTests` checks the charged numbers. Any move that scales with distance or tier needs a floor.
+
 - **Mobs have one temporal clock.** `time/TemporalMobTime.interval` is the strongest field's interval (0 stopped,
   1 normal); vanilla mob ticks and the whole gifted tick, including delayed steps, pulses and flurries, use it.
   `MobTimeSync` sends rate changes and initial tracking state. `client/ClientMobTime` drives body interpolation,

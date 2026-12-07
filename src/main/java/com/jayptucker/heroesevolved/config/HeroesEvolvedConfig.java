@@ -742,24 +742,29 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("blinkEnergyCost", 25, 0, 1_000);
 
                 timeBlinkLevelOneCooldownTicks = builder
-                        .comment("Cooldown in ticks after Level 1 Blink.")
-                        .defineInRange("blinkLevel1CooldownTicks", 20 * 6, 0, 20 * 60);
+                        .comment("Cooldown in ticks after Blink at tier 1 (Power Levels 1-2), before the balance table scales it (it halves the defaults). "
+                                + "Never 0: a free fold could be spammed for the cost of a short hop. Renamed from blinkLevel1CooldownTicks when the defaults rose.")
+                        .defineInRange("blinkTier1CooldownTicks", 20 * 6, 0, 20 * 60);
 
                 timeBlinkLevelTwoCooldownTicks = builder
-                        .comment("Cooldown in ticks after Level 2 Blink.")
-                        .defineInRange("blinkLevel2CooldownTicks", 20 * 3, 0, 20 * 60);
+                        .comment("Cooldown in ticks after Blink at tier 2 (Power Levels 3-5), before the balance table scales it (it halves the defaults). "
+                                + "Never 0: a free fold could be spammed for the cost of a short hop. Renamed from blinkLevel2CooldownTicks when the defaults rose.")
+                        .defineInRange("blinkTier2CooldownTicks", 80, 0, 20 * 60);
 
                 timeBlinkLevelThreeCooldownTicks = builder
-                        .comment("Cooldown in ticks after Level 3 Blink.")
-                        .defineInRange("blinkLevel3CooldownTicks", 0, 0, 20 * 60);
+                        .comment("Cooldown in ticks after Blink at tier 3 (Power Levels 6-9), before the balance table scales it (it halves the defaults). "
+                                + "Never 0: a free fold could be spammed for the cost of a short hop. Renamed from blinkLevel3CooldownTicks when the defaults rose.")
+                        .defineInRange("blinkTier3CooldownTicks", 40, 0, 20 * 60);
 
                 timeBlinkLevelFourCooldownTicks = builder
-                        .comment("Cooldown in ticks after Level 4 Blink.")
-                        .defineInRange("blinkLevel4CooldownTicks", 0, 0, 20 * 60);
+                        .comment("Cooldown in ticks after Blink at tier 4 (Power Levels 10-14), before the balance table scales it (it halves the defaults). "
+                                + "Never 0: a free fold could be spammed for the cost of a short hop. Renamed from blinkLevel4CooldownTicks when the defaults rose.")
+                        .defineInRange("blinkTier4CooldownTicks", 20, 0, 20 * 60);
 
                 timeBlinkLevelFiveCooldownTicks = builder
-                        .comment("Cooldown in ticks after Level 5 Blink.")
-                        .defineInRange("blinkLevel5CooldownTicks", 0, 0, 20 * 60);
+                        .comment("Cooldown in ticks after Blink at tier 5 (Power Levels 15+), before the balance table scales it (it halves the defaults). "
+                                + "Never 0: a free fold could be spammed for the cost of a short hop. Renamed from blinkLevel5CooldownTicks when the defaults rose.")
+                        .defineInRange("blinkTier5CooldownTicks", 10, 0, 20 * 60);
 
                 timeBlinkLevelOneDistance = builder
                         .comment("Base Blink distance at Level 1; the shared ranged-power multiplier doubles this in play.")

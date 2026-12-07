@@ -949,12 +949,12 @@
     "action": "time_blink",
     "unlock": 1,
     "energy": 4,
-    "cooldown": 30,
+    "cooldown": 60,
     "base_energy": 25,
     "base_cooldown": 120,
     "per_block": 0.3,
     "role": "quick",
-    "note": "Fold Space: 4 to start, 0.3 for every block folded"
+    "note": "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15"
   },
   {
     "power": "time_manipulation",

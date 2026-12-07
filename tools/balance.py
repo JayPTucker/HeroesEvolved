@@ -218,7 +218,7 @@ act("phasing_sink", "phasing", 3, "quick", "Pillar (4 + tier and a throw, or a l
 act("phasing_hollow", "phasing", 5, "ultimate", "Rising Mountain: a telegraphed lift and slam, 8 + 2/tier to all on it",
     dmg=18 * .75, n=3, ctrl=3, ult=True)
 # --- Space-Time Manipulation
-act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 for every block folded", fixed=4, cd=1.5, per_block=0.3)
+act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15", fixed=4, cd=3, per_block=0.3)
 act("time_slow", "time_manipulation", 1, "skill", "Between Seconds: held, 5 a second (recovery stops)", fixed=10, cd=2, drain=5)
 act("time_stop", "time_manipulation", 3, "heavy", "Still World: held, 12/10/8 a second by tier (recovery stops)", fixed=20, cd=10, drain=12)
 act("time_rewind", "time_manipulation", 4, "ultimate", "Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; "
