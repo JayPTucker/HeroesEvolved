@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.radiation;
 
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +18,7 @@ public final class RadiationDecay {
     private RadiationDecay() {}
     public static void tick(ServerPlayer player, float progress, boolean awakening) {
         ServerLevel level = player.serverLevel();
-        if (!player.mayBuild() || TimeIntroService.isCity(level) || TemporalSnapshotService.isTemporalDimension(level)) {
+        if (!player.mayBuild() || TimeIntroService.isCity(level)) {
             clear(player); return;
         }
         var blocks = ACTIVE.computeIfAbsent(player.getUUID(), ignored -> new LinkedHashMap<>());

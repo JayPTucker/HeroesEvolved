@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -35,13 +34,6 @@ public final class EntityCarryEvents {
         }
 
         Entity target = event.getTarget();
-        if (target instanceof TemporalEchoEntity echo
-                && com.jayptucker.heroesevolved.time.TemporalParadoxService
-                .restoreByEcho(player, echo.getProfileId())) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            return;
-        }
         if (!canPickUp(player, target)) {
             if (target instanceof net.minecraft.world.entity.LivingEntity && !com.jayptucker.heroesevolved.entity.CarryGeometry.liftable(target, false))
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("carry.heroesevolved.too_big"), true);

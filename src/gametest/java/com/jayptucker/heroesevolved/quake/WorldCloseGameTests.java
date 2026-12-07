@@ -4,9 +4,7 @@ import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.events.QuakeEvents;
-import com.jayptucker.heroesevolved.events.TemporalSnapshotEvents;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -42,21 +40,5 @@ public final class WorldCloseGameTests {
         QuakeEvents.onServerStopping(new ServerStoppingEvent(h.getLevel().getServer()));
         h.assertTrue(QuakeService.waves() == 0, "No wave outlives the world");
         h.succeed();
-    }
-
-    /** The test server has no Past dimension, so a real build can't start: an entry stands in for one. */
-    @GameTest(template = "rewind_empty", batch = "world_close.snapshot")
-    @SuppressWarnings("unchecked")
-    public static void closingTheWorldStopsASnapshotBuild(GameTestHelper h) throws ReflectiveOperationException {
-        var field = TemporalSnapshotService.class.getDeclaredField("ACTIVE_BUILDS");
-        field.setAccessible(true);
-        var builds = (java.util.Map<UUID, Object>) field.get(null);
-        UUID id = UUID.randomUUID();
-        builds.put(id, null);
-        try {
-            TemporalSnapshotEvents.onServerStopping(new ServerStoppingEvent(h.getLevel().getServer()));
-            h.assertTrue(!builds.containsKey(id), "The build is gone with the world");
-            h.succeed();
-        } finally { builds.remove(id); }
     }
 }

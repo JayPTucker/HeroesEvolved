@@ -57,6 +57,10 @@ public final class SpeedHands {
             if (distance < bestDistance) { bestDistance = distance; best = shot; }
         }
         if (best == null) return;
+        // A creature under the crosshair nearer than the shot takes the click: in stopped time the arrows fired at a
+        // friend hang beside them, and right-clicking the friend (to bring them into your time) caught an arrow instead.
+        if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult aimed
+                && aimed.getLocation().distanceToSqr(player.getEyePosition()) < bestDistance) return;
         PacketDistributor.sendToServer(new SpeedCatchPayload(best.getId()));
         event.setSwingHand(true);
         event.setCanceled(true);

@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
@@ -17,7 +16,6 @@ import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -139,7 +137,6 @@ public final class TelekinesisService {
                 living.hurt(player.damageSources().playerAttack(player), 2 + shove.level * .25F);
                 registerImpact(player, living, 3 + shove.level, false, 24);
                 if (TelekinesisSkillService.has(player, "1_0")) thrown(player, living, 3 + shove.level, 24);
-                if (TemporalEntityEchoService.isReplaying(living)) TemporalEntityEchoService.disturb(living, player);
             } else if (entity instanceof Projectile shot) shot.setOwner(player);
             setVelocity(entity, velocity);
             Vec3 at = entity.getBoundingBox().getCenter();
@@ -827,7 +824,6 @@ public final class TelekinesisService {
         return target != player && target.isAlive() && !target.isRemoved() && !target.isSpectator()
                 && target.level() == player.level() && !target.noPhysics
                 && !target.isPassenger() && target.getPassengers().isEmpty()
-                && !(target instanceof TemporalEchoEntity) && !TemporalEntityEchoService.isPastCopy(target)
                 && !EntityCarryService.isBeingCarried(target);
     }
 

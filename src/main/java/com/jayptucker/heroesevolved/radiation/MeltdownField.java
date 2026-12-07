@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.speed.SpeedContainment;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -105,7 +104,7 @@ public final class MeltdownField {
     /** One tick of {@code core}'s meltdown, {@code progress} of the way to going off. */
     public static void tick(LivingEntity core, float progress, boolean held) {
         if (!(core.level() instanceof ServerLevel level) || !core.isAlive() || !enabled()
-                || TimeIntroService.isCity(level) || TemporalSnapshotService.isTemporalDimension(level)) return;
+                || TimeIntroService.isCity(level)) return;
         Core c = CORES.computeIfAbsent(core.getUUID(), id -> new Core());
         if (c.level != level) { forgetCrumbles(c); c.level = level; }
         long now = level.getGameTime();

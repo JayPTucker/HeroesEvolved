@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.events.RadiationEvents;
 import com.jayptucker.heroesevolved.flight.FlightSkillService;
@@ -137,8 +136,7 @@ public final class CryoBlastService {
         BlockHitResult block = level.clip(new ClipContext(eye, reach, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
         Vec3 end = block.getLocation();
         var hit = com.jayptucker.heroesevolved.ability.Targeting.firstLivingHit(player, eye, end,
-                CryoBlastGeometry.AIM_PADDING, entity -> !(entity instanceof TemporalEchoEntity)
-                        && player.hasLineOfSight(entity));
+                CryoBlastGeometry.AIM_PADDING, entity -> player.hasLineOfSight(entity));
         LivingEntity first = hit == null ? null : (LivingEntity) hit.getEntity();
         if (hit != null) end = hit.getLocation();
         return new Contact(end, first, block);

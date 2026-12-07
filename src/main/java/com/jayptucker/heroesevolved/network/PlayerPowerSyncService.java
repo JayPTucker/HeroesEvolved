@@ -131,13 +131,6 @@ public final class PlayerPowerSyncService {
         var shown = com.jayptucker.heroesevolved.mimicry.MimicryService.shown(player, action);
         int alternateCooldown = 0;
         long alternateCooldownEnd = 0;
-        if (id.getPath().equals("temporal_snapshot")) {
-            var alternate = previewContext(player, true);
-            alternateCooldown = com.jayptucker.heroesevolved.ability.service.AbilityRanks.cooldown(player, power, action,
-                    com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, power,
-                            com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(id, action.cooldownTicks(alternate))));
-            alternateCooldownEnd = CooldownService.getExpirationGameTime(player, action.cooldownId(alternate));
-        }
         return new LoadoutPayload.Entry(entry.key(), shown == null ? id.getPath() : shown.id().getPath(),
                 shown == null ? action.definition().displayNameKey() : shown.displayNameKey(), tier >= unlockTier,
                 com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(unlockTier), energy, recovery.ticks(),
@@ -176,38 +169,6 @@ public final class PlayerPowerSyncService {
         int level = PlayerProgressionService.getLevel(player);
         int unlockLevel = action.definition().unlockLevel();
         boolean unlocked = action.definition().isUnlockedAt(level + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player));
-
-        if (actionId.equals(ResourceLocation.fromNamespaceAndPath(
-                com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID,
-                "temporal_snapshot"
-        ))) {
-            AbilityUseContext create = previewContext(player, true);
-            AbilityUseContext travel = previewContext(player, false);
-            return Stream.of(
-                    new AbilityActionSnapshot(
-                            slot,
-                            "hud.heroesevolved.temporal_snapshot_create",
-                            unlocked,
-                            CooldownService.getExpirationGameTime(player,
-                                    TimeManipulationAbility
-                                            .TEMPORAL_SNAPSHOT_CREATE_COOLDOWN),
-                            unlockLevel,
-                            com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, create.abilityId(), action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, create.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.energy(actionId, action.energyCost(create)))),
-                            com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, create.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(actionId, action.cooldownTicks(create)))
-                    ),
-                    new AbilityActionSnapshot(
-                            slot,
-                            "hud.heroesevolved.temporal_snapshot_travel",
-                            unlocked,
-                            CooldownService.getExpirationGameTime(player,
-                                    TimeManipulationAbility
-                                            .TEMPORAL_SNAPSHOT_TRAVEL_COOLDOWN),
-                            unlockLevel,
-                            com.jayptucker.heroesevolved.ability.service.AbilityRanks.energy(player, travel.abilityId(), action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, travel.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.energy(actionId, action.energyCost(travel)))),
-                            com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, travel.abilityId(), com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(actionId, action.cooldownTicks(travel)))
-                    )
-            );
-        }
 
         AbilityUseContext preview = previewContext(player, false);
         var shown = com.jayptucker.heroesevolved.mimicry.MimicryService.shown(player, action);

@@ -45,7 +45,8 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
 
     /**
      * Puts the decoy's place, facing, swing and hurt flash on the body drawn for it. A speedster's copy (a Mirage's, or
-     * a Between Heartbeats illusion) is also dressed in its maker's own armour and held items: it is them.
+     * a Between Heartbeats illusion) and a Space-Time user's other self are also dressed in their maker's own armour and
+     * held items: they are them.
      */
     public static void sync(ShapeDecoy decoy, LivingEntity body) {
         body.setPosRaw(decoy.getX(), decoy.getY(), decoy.getZ());
@@ -61,7 +62,7 @@ public final class ShapeDecoyRenderer extends EntityRenderer<ShapeDecoy> {
         body.swingTime = decoy.swingTime;
         body.attackAnim = decoy.attackAnim;
         body.oAttackAnim = decoy.oAttackAnim;
-        if (decoy.speedster() && decoy.ownerId() >= 0 && decoy.level().getEntity(decoy.ownerId()) instanceof LivingEntity owner)
+        if ((decoy.speedster() || decoy.secondSelf()) && decoy.ownerId() >= 0 && decoy.level().getEntity(decoy.ownerId()) instanceof LivingEntity owner)
             dress(owner, body);
     }
 

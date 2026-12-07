@@ -14,16 +14,13 @@ import com.jayptucker.heroesevolved.ability.AbilityDefinition;
 import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.progression.MasteryService;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.time.TimeSlowService;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
 import com.jayptucker.heroesevolved.time.SpaceTimeSkills;
 import com.jayptucker.heroesevolved.time.TemporalStoryService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,17 +41,6 @@ import java.util.List;
 import java.util.Map;
 
 public final class TimeManipulationAbility implements Ability {
-    public static final ResourceLocation TEMPORAL_SNAPSHOT_CREATE_COOLDOWN =
-            ResourceLocation.fromNamespaceAndPath(
-                    HeroesEvolved.MOD_ID,
-                    "temporal_snapshot_create"
-            );
-    public static final ResourceLocation TEMPORAL_SNAPSHOT_TRAVEL_COOLDOWN =
-            ResourceLocation.fromNamespaceAndPath(
-                    HeroesEvolved.MOD_ID,
-                    "temporal_snapshot_travel"
-            );
-
     private static final AbilityDefinition DEFINITION =
             new AbilityDefinition(
                     0,
@@ -69,8 +55,7 @@ public final class TimeManipulationAbility implements Ability {
 
     private static final AbilityAction TIME_STOP = new TimeStopAction();
 
-    private static final AbilityAction TEMPORAL_SNAPSHOT =
-            new TemporalSnapshotAction();
+    private static final AbilityAction SECOND_SELF = new SecondSelfAction();
 
     /**
      * Level 4: restore the recorded local timeline, including blocks and entities. It costs a full tank
@@ -84,11 +69,22 @@ public final class TimeManipulationAbility implements Ability {
         @Override public int energyCost(int level) { return HeroesEvolvedConfig.COMMON.timeRewindEnergyCost.get(); }
         @Override public int cooldownTicks(int level) { return com.jayptucker.heroesevolved.time.TimeRewindService.cooldownTicks(level); }
         @Override public boolean canUse(AbilityUseContext context) {
-            return !context.player().isPassenger() && com.jayptucker.heroesevolved.time.TimeRewindService.canRewind(context.player());
+            return !context.player().isPassenger() && !com.jayptucker.heroesevolved.time.TimeRewindDial.dialing(context.player())
+                    && com.jayptucker.heroesevolved.time.TimeRewindService.canRewind(context.player(),
+                    com.jayptucker.heroesevolved.time.TimeRewindService.SHORTEST_SECONDS);
         }
+        // The press starts the dial (time/TimeRewindDial): a tap folds back fifteen seconds when the key comes up,
+        // a hold winds from five to thirty. The press pays the tap's price; the fold settles the difference.
         @Override public AbilityActivationResult activate(AbilityUseContext context) {
-            return com.jayptucker.heroesevolved.time.TimeRewindService.rewind(context.player())
-                    ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
+            ServerPlayer player = context.player();
+            int paid = com.jayptucker.heroesevolved.ability.service.AbilityUseService.chargedEnergy(player, context.abilityId(), this, context);
+            int cooldown = com.jayptucker.heroesevolved.ability.service.AbilityUseService.chargedCooldown(player, context.abilityId(), this, context);
+            boolean overexerted = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getEnergy(player) < paid;
+            com.jayptucker.heroesevolved.time.TimeRewindDial.press(player, paid, cooldown, overexerted);
+            return AbilityActivationResult.SUCCESS;
+        }
+        @Override public void release(AbilityUseContext context) {
+            com.jayptucker.heroesevolved.time.TimeRewindDial.release(context.player());
         }
     };
 
@@ -97,7 +93,7 @@ public final class TimeManipulationAbility implements Ability {
             AbilitySlot.SECONDARY, TIME_SLOW,
             AbilitySlot.TERTIARY, TIME_STOP,
             AbilitySlot.QUATERNARY, REWIND,
-            AbilitySlot.QUINARY, TEMPORAL_SNAPSHOT
+            AbilitySlot.QUINARY, SECOND_SELF
     );
 
     @Override
@@ -126,6 +122,7 @@ public final class TimeManipulationAbility implements Ability {
         TimeSlowService.stop(context.player());
         TimeStopService.stop(context.player());
         com.jayptucker.heroesevolved.time.TimeRewindService.forget(context.player());
+        com.jayptucker.heroesevolved.time.SecondSelf.stop(context.player());
     }
 
     @Override
@@ -472,100 +469,36 @@ public final class TimeManipulationAbility implements Ability {
         }
     }
 
-    private static final class TemporalSnapshotAction implements AbilityAction {
-        private static final AbilityActionDefinition DEFINITION =
-                new AbilityActionDefinition(
-                        ResourceLocation.fromNamespaceAndPath(
-                                HeroesEvolved.MOD_ID,
-                                "temporal_snapshot"
-                        ),
-                        "action.heroesevolved.temporal_snapshot",
-                        5,
-                        0,
-                        0
-                );
+    /**
+     * The Other You (tier 5): tear a second you out of yourself for a minute (time/SecondSelf). Pressed again it swaps
+     * you into the other body; with Shift it gives the other self a job by what you look at. Both are free follow-ups.
+     */
+    private static final class SecondSelfAction implements AbilityAction {
+        private static final AbilityActionDefinition DEFINITION = new AbilityActionDefinition(
+                ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "time_second_self"),
+                "action.heroesevolved.time_second_self", 5, 0, 0);
 
-        @Override
-        public AbilityActionDefinition definition() {
-            return DEFINITION;
-        }
+        @Override public AbilityActionDefinition definition() { return DEFINITION; }
+        @Override public int energyCost(int powerLevel) { return HeroesEvolvedConfig.COMMON.timeSecondSelfEnergyCost.get(); }
+        @Override public int cooldownTicks(int powerLevel) { return HeroesEvolvedConfig.COMMON.timeSecondSelfCooldownTicks.get(); }
 
-        @Override
-        public int energyCost(AbilityUseContext context) {
-            if (inPast(context)) {
-                // Returning is always free, so a traveller who has spent
-                // their energy can never be stranded in the Past.
-                return 0;
-            }
-
-            return creatingSnapshot(context)
-                    ? HeroesEvolvedConfig.COMMON.timeSnapshotEnergyCost.get()
-                    : HeroesEvolvedConfig.COMMON
-                            .timeSnapshotTravelEnergyCost.get();
-        }
-
-        @Override
-        public int cooldownTicks(AbilityUseContext context) {
-            if (inPast(context)) return 0;
-            return creatingSnapshot(context)
-                    ? HeroesEvolvedConfig.COMMON.timeSnapshotCooldownTicks.get()
-                    : HeroesEvolvedConfig.COMMON
-                            .timeSnapshotTravelCooldownTicks.get();
-        }
-
-        @Override
-        public ResourceLocation cooldownId(AbilityUseContext context) {
-            if (inPast(context)) return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "temporal_return");
-            return creatingSnapshot(context)
-                    ? TEMPORAL_SNAPSHOT_CREATE_COOLDOWN
-                    : TEMPORAL_SNAPSHOT_TRAVEL_COOLDOWN;
-        }
-
-        @Override
-        public boolean canUse(AbilityUseContext context) {
-            // canUse must only check. Travel used to happen here, before
-            // the energy check, so it was free whenever energy ran short.
+        // While the two of you stand, the key swaps you between them, and Shift gives the other one a job.
+        @Override public boolean followUp(AbilityUseContext context) {
             ServerPlayer player = context.player();
-            if (inPast(context)) {
-                return TemporalSnapshotService.canReturnToPresent(player);
-            }
-
-            return context.modifierHeld()
-                    ? TemporalSnapshotService.canBeginSnapshot(player)
-                    : TemporalSnapshotService.canEnterSnapshot(player);
+            if (!com.jayptucker.heroesevolved.time.SecondSelf.active(player)) return false;
+            if (com.jayptucker.heroesevolved.time.SecondSelf.other(player) == null) return true;
+            return context.modifierHeld() ? com.jayptucker.heroesevolved.time.SecondSelf.order(player)
+                    : com.jayptucker.heroesevolved.time.SecondSelf.swap(player);
         }
 
-        @Override
-        public AbilityActivationResult activate(AbilityUseContext context) {
-            ServerPlayer player = context.player();
-            boolean succeeded;
-            boolean travellingToPast = !inPast(context) && !context.modifierHeld();
-            if (inPast(context)) {
-                succeeded = TemporalSnapshotService.returnToPresent(player);
-            } else if (context.modifierHeld()) {
-                succeeded = TemporalSnapshotService.beginSnapshot(player);
-            } else {
-                succeeded = TemporalSnapshotService.enterSnapshot(player);
-            }
-
-            if (succeeded) {
-                MasteryService.markPowerUse(player, context.abilityId());
-                if (travellingToPast) TemporalStoryService.reach(player, TemporalStoryService.TRAVEL);
-            }
-            return succeeded
-                    ? AbilityActivationResult.SUCCESS
-                    : AbilityActivationResult.REJECTED;
+        @Override public boolean canUse(AbilityUseContext context) {
+            return com.jayptucker.heroesevolved.time.SecondSelf.canSplit(context.player());
         }
 
-        private static boolean inPast(AbilityUseContext context) {
-            return TemporalSnapshotService.isTemporalDimension(
-                    context.player().serverLevel()
-            );
-        }
-
-        /** Shift creates a snapshot in the Present; in the Past it means nothing. */
-        private static boolean creatingSnapshot(AbilityUseContext context) {
-            return context.modifierHeld() && !inPast(context);
+        @Override public AbilityActivationResult activate(AbilityUseContext context) {
+            return com.jayptucker.heroesevolved.time.SecondSelf.split(context.player(),
+                    HeroesEvolvedConfig.COMMON.timeSecondSelfSeconds.get())
+                    ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
         }
     }
 }

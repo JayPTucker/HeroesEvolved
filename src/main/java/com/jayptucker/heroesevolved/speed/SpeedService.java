@@ -140,7 +140,6 @@ public final class SpeedService {
     }
     static boolean canHit(ServerPlayer p, LivingEntity t) {
         return t != p && t.isAlive() && !t.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
-                && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other));
     }
     public static LivingEntity target(ServerPlayer p, double baseRange) { return Targeting.livingEntityInSight(p, baseRange, t -> canHit(p, t)); }
@@ -221,8 +220,6 @@ public final class SpeedService {
     private static LivingEntity passenger(ServerPlayer p) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(1.5), t -> t != p && t.isAlive()
                 && !t.isPassenger() && !t.isSpectator() && !(t instanceof Enemy)
-                && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
-                && !com.jayptucker.heroesevolved.time.TemporalEntityEchoService.isReplaying(t)
                 && t.distanceToSqr(p) <= 2.25
                 && (!(t instanceof ServerPlayer other) || p.isAlliedTo(other) || other.isShiftKeyDown()))
                 .stream().min(Comparator.comparingDouble(t -> t.distanceToSqr(p))).orElse(null);

@@ -545,7 +545,7 @@ public final class PowerArmPoses {
             case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL ->
+                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL, TIME_SPLIT ->
                     time(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
@@ -1644,6 +1644,17 @@ public final class PowerArmPoses {
                 float x = Mth.lerp(lock, -1.2F * in, -.95F);
                 set(main, x + shake, inward * .5F * in, inward * .15F * in);
                 set(off, x - shake, -inward * .5F * in, -inward * .15F * in);
+            }
+            case TIME_SPLIT -> {
+                // The palm pressed flat to the chest, trembling; then flung out to the side after the other self.
+                float in = move(age, 0, TimeMotion.PRESSED_IN, Ease.SMOOTH);
+                float torn = move(age, TimeMotion.SHUDDERED, TimeMotion.TORN, Ease.SNAP);
+                float home = move(age, TimeMotion.TORN_HELD, TimeMotion.SPLIT_DONE, Ease.SMOOTH);
+                float shake = Mth.sin(age * 3.1F) * .06F * in * (1 - torn);
+                float reach = torn * (1 - home);
+                set(main, Mth.lerp(reach, -1.1F * in, -.5F) + shake, Mth.lerp(reach, inward * .7F * in, 0),
+                        Mth.lerp(reach, inward * .1F * in, -inward * 1.0F));
+                set(off, -.25F * in + .1F * reach, -inward * .1F * in, inward * (.15F * in + .2F * reach));
             }
             default -> { }
         }

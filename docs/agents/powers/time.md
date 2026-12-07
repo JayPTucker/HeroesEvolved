@@ -17,7 +17,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   `TIME_CRUSH` (Singularity: reached out, the fingers close on the point); `TEMPLE` became `TIME_STILL` (Still World
   and Between Seconds: drawn in and clenched, shaking, then locked dead still) and `TIME_WIND` (Rewind). The stopped
   finisher's six cuts were the shared `STYLE_CROSS`/`STYLE_HOOK` punches; they are now the blade, `TIME_DRAW` and its
-  return `TIME_CUT`. Snapshot (`temporal_snapshot`) frames the moment with `TIME_FRAME`.
+  return `TIME_CUT`. Stasis Seal frames its point with `TIME_FRAME`. The Other You (December 2026) tears itself
+  out with `TIME_SPLIT`: a palm pressed to the chest, shaking (`PRESSED_IN` to `SHUDDERED`), then the arm swept out
+  and the body snapped open at `TORN`, held to `TORN_HELD`, square again by `SPLIT_DONE`.
 - **`ONE_HAND` is gone from `ArmPose`:** Space-Time was the last power to show it. `ArmPosePayload.clear` now sends a
   zero-length `TWO_HANDS`, which drops any pose just the same.
 - **Space-Time has no awakening gesture of its own:** its awakening is the Odessa vision (`TimeIntroService`), a
@@ -256,16 +258,64 @@ blocks; `SERVER` brings the old behaviour back). What the player sees: [docs/spa
   `@Local MutableBlockPos` for the column), keeps the camera's clock for the rest, and gates splashes and the patter by
   `ClientTimeFlow.splashes`. If a Minecraft update moves those reads, rain inside a field stops hanging: look at
   `AreaFieldPreview`'s rain shot.
+- **A click's reach is the crosshair's, not feet to feet** (December 2026, "make sure a right-click brings a player
+  into the freeze"). `TemporalSharing.include` measured `distanceToSqr` against `entityInteractionRange()`, so a click
+  that landed on a player's hitbox about three blocks off did nothing; it now asks `canInteractWithEntity(target, 1)`,
+  the same test (and slack) the interact packet passes. And the shot catch (`client/SpeedHands.use`) took any stopped
+  shot along the aim within 7 blocks, even one hanging behind the player under the crosshair (arrows fired at someone
+  in stopped time hang beside them): a creature under the crosshair nearer than the shot now gets the click.
+  `TemporalSharingGameTests.aRightClickThatReachesAPlayerBringsThemIn` walks a player in from out of reach and checks
+  that every click the packet would let through brings them in.
 - Tests: `AreaFieldGameTests` (fixed spot, any height, walking in, mobs outside, who is spared), `TimeBlocksGameTests`
   (water and a hopper held, a stretched tick and a machine running one tick in n, a held blast and a paced one).
 
-- **An echo wears its player's gear for drawing only.** `TemporalEchoEntity.dress` puts the recorded armour (inventory
-  slots 36 to 39), off hand (40) and held slot (`TemporalEchoData.selected`, -1 in older recordings) in synced entity
-  data; the client copies them into its own equipment for `TemporalEchoRenderer`'s armour and held-item layers. The
-  server's slots stay empty, so a hostile echo can't drop, be disarmed of, or fight harder with copies of real items.
-  Time ghosts (Fold Space, Rewind) and Time Veil's stand-in draw the caster's gear through `client/effects/Likeness`.
-- **A recorded past is consumed on entry, after its echoes are spawned.** Clearing it earlier loses the cast;
-  clearing only on return permits repeat visits. `TemporalSnapshotService.enter` keeps the return trip in visit
-  data and empties the recording. `TemporalRevenge` saves eligible deaths, actual death drops and pending returns;
-  an echoed killer's defeat claims a death once, invalidates its tagged originals, then delivers in the present.
-  Player/item ticks, container opening and machine transfers purge invalidated stacks even after unloading.
+## The Rewind dial and The Other You (Trello #200, December 2026)
+
+Walk the Past (recording an area, visiting it with echoes, revenge on an echoed killer, paradox damage) is gone, with
+no migration (there were no worlds to keep): `TemporalSnapshot*`, `TemporalEcho*`, `TemporalRevenge`,
+`TemporalParadoxService`, the `temporal_snapshot` dimension and the `temporal_paradox` damage type were deleted. Its key
+(V, `AbilitySlot.QUINARY`, tier 5) is now The Other You, `time_second_self`. What the player sees is in
+[docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md), "The Rewind dial" and "The Other You".
+
+- **A tap and a hold on one key: pay the tap at the press, settle at the commit** (`time/TimeRewindDial`). `activate`
+  runs before `AbilityUseService` takes payment, so it reads what the press is about to charge with
+  `AbilityUseService.chargedEnergy`/`chargedCooldown` (the table, ranks and discounts, the same numbers the press
+  takes) and hands them to the dial. The release (`AbilityAction.release`) commits: under `TAP_TICKS` it is a tap
+  (fifteen seconds), else what the dial reads. The commit consumes or restores `paid * (factor - 1)` and restarts the
+  cooldown at `cooldown * factor`; a cancel (Shift, death, riding, logout) or a fold that fails refunds everything and
+  clears the cooldown. **Releases are never trusted:** a dial that has stopped at its cap commits after
+  `SETTLE_TICKS`. The cap is the least of 30 s, what is recorded (`TimeRewindService.reach`) and what the stamina
+  left can pay for; an overexerted press is held to the tap. Every history store keeps `LONGEST_SECONDS` now
+  (`TimeRewindService.KEEP_TICKS`, `TimeRewindBlocks.RETENTION_TICKS`), and every rewind path takes its seconds
+  (`rewind(player, seconds)`, `findTarget(..., ticks)`, `mark(player, seconds)`), with the travel time growing a tick
+  a second past fifteen.
+- **The second body is `ShapeDecoy` in self mode, not a new entity.** `setupSelf(player, hit)` gives it the player's
+  max and current health and routes every `hurt` to a predicate (`SecondSelf.hurt`: armour through `CombatRules`,
+  anger kept on it), which calls `takeHit` for the real damage; its own tick does nothing. `ShapeDecoyRenderer`
+  dresses it from its owner (`client/effects/Likeness`: skin, armour, held items) when `speedster() || secondSelf()`.
+  **Don't name a method `self()` on an entity:** NeoForge's `IEntityExtension.self()` already has that name, and a
+  `boolean self()` doesn't compile against it (hence `secondSelf()`).
+- **Dying in one body wakes you in the other** with a `LivingDeathEvent` handler at `EventPriority.HIGH` that cancels
+  the death (`SecondSelf.dying`). It skips `BYPASSES_INVULNERABILITY` (the void, `/kill`), so those deaths stand.
+  `TimeRewindService.died` listens at `LOWEST` and checks nothing else, so a cancelled death never offers the death
+  rewind: keep any new "this death didn't happen" handler above it.
+- **A follow-up press is free, and swallowed while it can't act.** `SecondSelfAction.followUp` is V's swap or (Shift)
+  the job while the body stands; while it is still tearing out (`active` but not standing) it returns true so the press
+  isn't read as a second cast.
+- **The server and the drawing share the tear.** `SecondSelf.TORN` is `TimeMotion.TORN`: the ghosts
+  (`TimeGhostPayload.echo`) slide from you to the side between `TORN` and `SOLID`, the body stands at `SOLID`, and
+  `TimeArt.split` (`Piece.TIME_SPLIT`) peaks at the same tick. `Piece.TIME_OTHER`, re-sent every second, is the clock
+  over its head; its scale is the share of the minute left (clamped at 0.05, the client's floor).
+- **Work a creature does for you posts its `BreakEvent` only at the real break.** The other self digs at vanilla's pace
+  for the held tool (`SecondSelf.pace`, with the player's mining efficiency), shows crack stages with
+  `destroyBlockProgress(body id)`, and asks `WorldMutationPolicy.canEdit(player, ...)` only once the block is due, then
+  takes `Block.getDrops(state, level, pos, be, player, tool)` into its pocket and wears the tool. The vein is a
+  breadth-first walk of the same block, capped (`VEIN_MOST`, and `seen` at four times that).
+- **A body that works away from you holds its chunk** with `VillageTickets.hold(level, pos, "second_self:" + uuid,
+  SPOT)` every tick and `release` at the end, and reads no block where `hasChunkAt` is false.
+- **The split map is walked as a copy and each entry checked** (`SPLITS.get(uuid) == split`): a blow the other self
+  strikes can kill a player and end another split mid-walk. Logout folds back; `ServerStoppingEvent` ends every one.
+- **Admin:** the console's "The Other You" row and `/heroesevolved otherself list|split|stop|stopall`
+  (`SecondSelfCommands`) both run `AdminEvents`; `SecondSelf.status()` is the live line.
+- Tests: `SecondSelfGameTests` (the tear, swap, death switch, the other dying, mining and handing over, a fight order,
+  stopping) and `RewindDialGameTests` (tap, depth, cost and cooldown scaling, refunds).

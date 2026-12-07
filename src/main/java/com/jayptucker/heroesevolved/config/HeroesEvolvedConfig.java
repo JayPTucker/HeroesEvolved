@@ -153,13 +153,9 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue timeStopLevelThreeDurationSeconds;
         public final ModConfigSpec.IntValue timeStopLevelFourDurationSeconds;
         public final ModConfigSpec.IntValue timeStopLevelFiveDurationSeconds;
-        public final ModConfigSpec.IntValue timeSnapshotEnergyCost;
-        public final ModConfigSpec.IntValue timeSnapshotTravelEnergyCost;
-        public final ModConfigSpec.IntValue timeSnapshotCooldownTicks;
-        public final ModConfigSpec.IntValue timeSnapshotTravelCooldownTicks;
-        public final ModConfigSpec.IntValue timeSnapshotWidthChunks;
-        public final ModConfigSpec.IntValue timeSnapshotCopyBlocksPerTick;
-        public final ModConfigSpec.DoubleValue timeSnapshotGroupTravelRadius;
+        public final ModConfigSpec.IntValue timeSecondSelfEnergyCost;
+        public final ModConfigSpec.IntValue timeSecondSelfCooldownTicks;
+        public final ModConfigSpec.IntValue timeSecondSelfSeconds;
         public final ModConfigSpec.IntValue timeSlowEnergyCost;
         public final ModConfigSpec.IntValue timeSlowCooldownTicks;
         public final ModConfigSpec.IntValue timeSlowDurationSeconds;
@@ -773,33 +769,17 @@ public final class HeroesEvolvedConfig {
                         .comment("Maximum seconds Level 5 Time Stop remains active.")
                         .defineInRange("stopLevel5DurationSeconds", 60, 1, 60);
 
-                timeSnapshotEnergyCost = builder
-                        .comment("Energy consumed when creating or replacing a Temporal Snapshot.")
-                        .defineInRange("snapshotEnergyCost", 100, 0, 1_000);
+                timeSecondSelfEnergyCost = builder
+                        .comment("Energy consumed to split into two of yourself (The Other You).")
+                        .defineInRange("secondSelfEnergyCost", 90, 0, 1_000);
 
-                timeSnapshotTravelEnergyCost = builder
-                        .comment("Energy consumed when travelling into a Temporal Snapshot. Returning to the present is free.")
-                        .defineInRange("snapshotTravelEnergyCost", 40, 0, 1_000);
+                timeSecondSelfCooldownTicks = builder
+                        .comment("Cooldown in ticks after The Other You folds back into one.")
+                        .defineInRange("secondSelfCooldownTicks", 20 * 120, 0, 20 * 60 * 30);
 
-                timeSnapshotCooldownTicks = builder
-                        .comment("Cooldown in ticks after creating or replacing a Temporal Snapshot.")
-                        .defineInRange("snapshotCooldownTicks", 20 * 60 * 20, 0, 20 * 60 * 30);
-
-                timeSnapshotTravelCooldownTicks = builder
-                        .comment("Cooldown in ticks after travelling between the present and a Temporal Snapshot.")
-                        .defineInRange("snapshotTravelCooldownTicks", 20 * 30, 0, 20 * 60 * 30);
-
-                timeSnapshotWidthChunks = builder
-                        .comment("Width of each Temporal Snapshot area, in chunks.")
-                        .defineInRange("snapshotWidthChunks", 12, 2, 24);
-
-                timeSnapshotCopyBlocksPerTick = builder
-                        .comment("Snapshot block states copied per server tick while a snapshot is forming.")
-                        .defineInRange("snapshotCopyBlocksPerTick", 8_192, 256, 32_768);
-
-                timeSnapshotGroupTravelRadius = builder
-                        .comment("Radius, in blocks, of players brought along during Temporal Snapshot travel.")
-                        .defineInRange("snapshotGroupTravelRadius", 6.0D, 1.0D, 32.0D);
+                timeSecondSelfSeconds = builder
+                        .comment("Seconds the two of you last before folding back into one.")
+                        .defineInRange("secondSelfSeconds", 60, 10, 300);
 
                 timeSlowEnergyCost = builder
                         .comment("Energy consumed to create a Time Slow field.")

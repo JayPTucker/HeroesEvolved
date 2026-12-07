@@ -208,8 +208,11 @@ act("phasing_hollow", "phasing", 5, "ultimate", "Rising Mountain: a telegraphed 
 act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 for every block folded", fixed=4, cd=1.5, per_block=0.3)
 act("time_slow", "time_manipulation", 1, "skill", "Between Seconds: held, 5 a second (recovery stops)", fixed=10, cd=2, drain=5)
 act("time_stop", "time_manipulation", 3, "heavy", "Still World: held, 12/10/8 a second by tier (recovery stops)", fixed=20, cd=10, drain=12)
-act("time_rewind", "time_manipulation", 4, "ultimate", "Rewrite the Moment: most of a tank, a long recovery", fixed=120, cd=240)
-act("temporal_snapshot", "time_manipulation", 5, "ultimate", "Walk the Past: travel 35, recording 18, return free", fixed=35, cd=30)
+act("time_rewind", "time_manipulation", 4, "ultimate", "Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; "
+    "held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200)",
+    fixed=120, cd=240)
+act("time_second_self", "time_manipulation", 5, "ultimate", "The Other You: a second body for a minute that fights, mines and "
+    "takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)", fixed=70, cd=120)
 # --- Sonic Resonance
 act("sonic_cry", "sonic_resonance", 1, "basic", "tap: 4 + 1.2/tier in a narrow cone; held: 12 a second", dmg=5.2, n=1.5)
 act("sonic_note", "sonic_resonance", 2, "skill", "a lure that plays 8 s", util=14)

@@ -120,6 +120,37 @@ public final class TemporalSharingGameTests {
         }
     }
 
+    /**
+     * Anyone a right-click can reach can be brought in, in Between Seconds and in Still World. The share once measured
+     * feet to feet against the 3-block reach, so a click that landed on a player about three blocks off (their hitbox is
+     * nearer than their feet) did nothing.
+     */
+    @GameTest(template = "rewind_empty", batch = "time.sharing_reach")
+    public static void aRightClickThatReachesAPlayerBringsThemIn(GameTestHelper h) {
+        for (boolean still : new boolean[] {false, true}) {
+            try (var scene = new Scene(h)) {
+                var owner = scene.player(ModAbilities.TIME_MANIPULATION_ID, 5, 0);
+                var guest = scene.player(null, 1, 6);
+                if (still) TimeStopService.start(owner, 5); else TimeSlowService.start(owner, 5);
+                boolean in = false;
+                // From out of reach to touching, as the packet's own check would let the click through.
+                for (double x = 6; x >= .75; x -= .25) {
+                    guest.setPos(owner.position().add(x, 0, 0));
+                    boolean click = owner.canInteractWithEntity(guest.getBoundingBox(), 1.0);
+                    var event = new PlayerInteractEvent.EntityInteract(owner, InteractionHand.MAIN_HAND, guest);
+                    if (click) NeoForge.EVENT_BUS.post(event);
+                    h.assertTrue(event.isCanceled() == click, (still ? "Still World" : "Between Seconds") + ": a click at "
+                            + x + " blocks " + (click ? "reaches them, so it must bring them in" : "can't land"));
+                    in |= click;
+                }
+                h.assertTrue(in && TemporalSharing.shared(guest), (still ? "Still World" : "Between Seconds") + " shares its time");
+                h.assertTrue(still ? !TimeStopService.isStopped(guest) : PlayerTimeSlow.movementScale(guest) == 1,
+                        "and the guest moves freely in it");
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "time.sharing")
     public static void guestsCannotBeAddedAtRangeOrThroughWalls(GameTestHelper h) {
         try (var scene = new Scene(h)) {

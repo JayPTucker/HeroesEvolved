@@ -7,11 +7,9 @@ import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
-import com.jayptucker.heroesevolved.time.TemporalParadoxService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -224,8 +222,7 @@ public final class RegenerationService {
     // ------------------------------------------------------------------
 
     public static LivingEntity findBloodGiftTarget(ServerPlayer player) {
-        return Targeting.livingEntityInSight(player, 6.0D,
-                target -> !(target instanceof TemporalEchoEntity));
+        return Targeting.livingEntityInSight(player, 6.0D, target -> true);
     }
 
     /**
@@ -548,7 +545,7 @@ public final class RegenerationService {
 
     /** The friend Second Life would reach: in sight within twelve blocks, friendly, alive. */
     public static LivingEntity findSecondLifeTarget(ServerPlayer player) {
-        return Targeting.livingEntityInSight(player, 6.0D, target -> !(target instanceof TemporalEchoEntity) && bonded(player, target));
+        return Targeting.livingEntityInSight(player, 6.0D, target -> bonded(player, target));
     }
 
     /**

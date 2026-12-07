@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.AbilityRanges;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -284,8 +283,7 @@ public final class RadiationService {
     }
 
     static boolean hostile(ServerPlayer player, LivingEntity target) {
-        return com.jayptucker.heroesevolved.expansion.ExpansionSkills.hostile(player, target)
-                && !(target instanceof TemporalEchoEntity);
+        return com.jayptucker.heroesevolved.expansion.ExpansionSkills.hostile(player, target);
     }
 
     // ------------------------------------------------------------------

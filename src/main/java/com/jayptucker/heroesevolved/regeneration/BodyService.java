@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.BodyStatePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
-import com.jayptucker.heroesevolved.time.TemporalParadoxService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -224,10 +223,9 @@ public final class BodyService {
         return (int) (20 * seconds * (1 - 0.4F * Math.clamp(regrowth, 0, 100) / 100F));
     }
 
-    /** The only things that still kill her: the void and /kill, a paradox, Sylar, and a body drained of its blood. */
+    /** The only things that still kill her: the void and /kill, Sylar, and a body drained of its blood. */
     public static boolean trulyKills(ServerPlayer player, DamageSource source) {
         return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.GENERIC_KILL)
-                || source.is(TemporalParadoxService.TEMPORAL_PARADOX_DAMAGE)
                 || source.getEntity() instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
                 || player.hasEffect(ModItems.DRAINED);
     }

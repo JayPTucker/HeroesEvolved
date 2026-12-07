@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.entity;
 
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.registry.ModEntities;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -64,8 +63,7 @@ public final class EntityCarryService {
                 || !player.isAlive() || player.isRemoved() || player.isSpectator() || player.isSleeping()
                 || PowerRules.immobilized(player) || player.isPassenger() || !player.getPassengers().isEmpty()
                 || target.level() != player.level() || !target.isAlive() || target.isRemoved() || target.isSpectator()
-                || target instanceof CarryAnchorEntity || target instanceof TemporalEchoEntity
-                || TemporalEntityEchoService.isPastCopy(target) || target.isPassenger() || !target.getPassengers().isEmpty()
+                || target instanceof CarryAnchorEntity || target.isPassenger() || !target.getPassengers().isEmpty()
                 || CARRIES.containsKey(target.getUUID()) || CARRIERS_BY_CARGO.containsKey(player.getUUID())
                 || isCarrying(player) || CARRIERS_BY_CARGO.containsKey(target.getUUID())) return false;
         Vec3 center = target.getBoundingBox().getCenter();

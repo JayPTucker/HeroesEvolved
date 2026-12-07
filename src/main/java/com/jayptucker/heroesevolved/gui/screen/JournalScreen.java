@@ -32,7 +32,7 @@ public final class JournalScreen extends HeroScreen {
             {"No One Left Behind", "Carry a companion through space, or share stopped time."},
             {"A Place to Return", "Establish a spatial anchor."},
             {"The Butterfly Effect", "Successfully rewrite fifteen seconds."},
-            {"The Road Not Taken", "Enter a recorded past."}
+            {"The Road Not Taken", "Swap into your other self."}
     };
 
     private static Chapter last = Chapter.SIGNAL;

@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.effects.PrivateGlow;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
@@ -122,7 +121,7 @@ public final class TelepathySkills {
     }
 
     private static boolean mind(LivingEntity t) {
-        return t.isAlive() && !t.isSpectator() && !(t instanceof TemporalEchoEntity);
+        return t.isAlive() && !t.isSpectator();
     }
 
     /** Bosses keep their weapons and can't be talked round. */

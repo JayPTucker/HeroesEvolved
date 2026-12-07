@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.AbilityRanges;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
@@ -19,7 +18,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -364,7 +362,7 @@ public final class CryoService {
         double range = ProjectileRanges.ICE_BOLT;
         // The bolt flies past allies to whatever is behind them.
         LivingEntity target = Targeting.livingEntityInRange(player, range, ClipContext.Fluid.ANY,
-                entity -> !(entity instanceof TemporalEchoEntity) && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
+                entity -> !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
 
         BlockHitResult blockHit = level.clip(new ClipContext(eye, eye.add(look.scale(range)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
@@ -374,9 +372,6 @@ public final class CryoService {
         CryoCastEffects.spray(player, end, .75F);
 
         if (target != null) {
-            if (TemporalEntityEchoService.isReplaying(target)) {
-                TemporalEntityEchoService.disturb(target, player);
-            }
             coldHit(player, target, 3.0F + powerLevel);
             chill(target, 80 + powerLevel * 15, player);
         } else if (blockHit.getType() == HitResult.Type.BLOCK) {
@@ -399,16 +394,13 @@ public final class CryoService {
     /** Tracy's touch: whatever she reaches freezes solid where it stands. */
     public static boolean flashFreeze(ServerPlayer player, int powerLevel) {
         LivingEntity target = Targeting.livingEntityInSight(player, 6.0D,
-                entity -> !(entity instanceof TemporalEchoEntity) && !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
+                entity -> !com.jayptucker.heroesevolved.team.Allies.spares(player, entity));
         if (target == null) {
             player.displayClientMessage(Component.literal(
                     "You need to be close enough to touch them."), true);
             return false;
         }
 
-        if (TemporalEntityEchoService.isReplaying(target)) {
-            TemporalEntityEchoService.disturb(target, player);
-        }
         // Players are held for less time, to keep fights fair.
         int duration = target instanceof ServerPlayer
                 ? 40 + powerLevel * 6

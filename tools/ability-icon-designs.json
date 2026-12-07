@@ -224,7 +224,7 @@
       "time_slow": "hourglass",
       "time_stop": "pause",
       "time_rewind": "rewind",
-      "temporal_snapshot": "clock/book",
+      "time_second_self": "people/portal",
       "time_manipulation_0_0": "target/clock",
       "time_manipulation_0_1": "pause/target",
       "time_manipulation_0_2": "clock/up",

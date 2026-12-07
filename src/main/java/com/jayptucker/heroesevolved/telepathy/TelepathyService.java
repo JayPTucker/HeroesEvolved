@@ -4,12 +4,10 @@ import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.PrivateGlow;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -65,8 +63,7 @@ public final class TelepathyService {
     // ------------------------------------------------------------------
 
     public static LivingEntity mindInSight(ServerPlayer player, double range) {
-        return Targeting.livingEntityInSight(player, range * com.jayptucker.heroesevolved.amplify.Amplification.reach(player),
-                target -> !(target instanceof TemporalEchoEntity));
+        return Targeting.livingEntityInSight(player, range * com.jayptucker.heroesevolved.amplify.Amplification.reach(player), target -> true);
     }
 
     /** Hear what a creature is thinking; what it hunts glows for you. */

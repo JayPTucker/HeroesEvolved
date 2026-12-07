@@ -46,7 +46,6 @@ public final class ExpansionSkills {
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     public static boolean hostile(ServerPlayer p, LivingEntity t) {
         return t != p && t.isAlive() && !t.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
-                && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 // Your own pets are never foes (as StyleOps.isFoe), nor are armor stands.
                 && !(t instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == p)
                 && !(t instanceof net.minecraft.world.entity.decoration.ArmorStand)

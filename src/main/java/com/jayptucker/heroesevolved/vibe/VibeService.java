@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -122,7 +121,7 @@ public final class VibeService {
     }
 
     static boolean hostile(ServerPlayer owner, LivingEntity target) {
-        return StyleOps.isFoe(owner, target) && !(target instanceof TemporalEchoEntity);
+        return StyleOps.isFoe(owner, target);
     }
 
     public static boolean blast(AbilityUseContext context, Blast kind) {

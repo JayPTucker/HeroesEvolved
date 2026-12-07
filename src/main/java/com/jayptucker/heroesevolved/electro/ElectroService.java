@@ -18,7 +18,6 @@ import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.speed.SpeedService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -623,7 +622,6 @@ public final class ElectroService {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(impact, impact).inflate(STRIKE_RADIUS),
                 entity -> entity != owner && entity.isAlive() && entity.position().distanceToSqr(impact) <= STRIKE_RADIUS * STRIKE_RADIUS
                         && visible(owner, contact, entity.getBoundingBox().getCenter()))) {
-            if (TemporalEntityEchoService.isReplaying(entity)) TemporalEntityEchoService.disturb(entity, owner);
             if (!hostile(owner, entity)) continue;
             // Vanilla's lightning reactions: charged creepers, witches, zombified piglins and the rest.
             if (bolt != null) entity.thunderHit(level, bolt);

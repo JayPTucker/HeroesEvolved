@@ -979,18 +979,18 @@
     "base_energy": 130,
     "base_cooldown": 4800,
     "role": "ultimate",
-    "note": "Rewrite the Moment: most of a tank, a long recovery"
+    "note": "Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200)"
   },
   {
     "power": "time_manipulation",
-    "action": "temporal_snapshot",
+    "action": "time_second_self",
     "unlock": 5,
-    "energy": 35,
-    "cooldown": 600,
-    "base_energy": 40,
-    "base_cooldown": 600,
+    "energy": 70,
+    "cooldown": 2400,
+    "base_energy": 90,
+    "base_cooldown": 2400,
     "role": "ultimate",
-    "note": "Walk the Past: travel 35, recording 18, return free"
+    "note": "The Other You: a second body for a minute that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past)"
   },
   {
     "power": "sonic_resonance",

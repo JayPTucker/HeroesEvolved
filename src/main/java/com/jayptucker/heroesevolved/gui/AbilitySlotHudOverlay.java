@@ -16,7 +16,6 @@ import com.jayptucker.heroesevolved.network.ClientPowerState;
 import com.jayptucker.heroesevolved.network.ClientStamina;
 import com.jayptucker.heroesevolved.network.LoadoutPayload;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -108,23 +107,16 @@ public final class AbilitySlotHudOverlay {
             if (x + TILE > graphics.guiWidth() - START_X) { x = START_X; y += TILE_HEIGHT + GAP; }
             long end = entry.cooldownEnd();
             int cooldown = entry.cooldownTicks();
-            boolean snapshot = entry.path().equals("temporal_snapshot") && loadout.power().equals("time_manipulation")
-                    && !mc.level.dimension().equals(TemporalSnapshotService.TEMPORAL_DIMENSION);
             boolean groupFold = entry.path().equals("time_blink") && loadout.power().equals("time_manipulation")
                     && loadout.level() >= PowerLevels.levelForTier(2);
             String key = mapping.getTranslatedKeyMessage().getString();
             if (sneak && entry.unlocked()) {
-                if (snapshot) {
-                    end = entry.alternateCooldownEnd();
-                    cooldown = entry.alternateCooldownTicks();
-                    modifiers.add(Component.translatable("hud.heroesevolved.ability_modifier", key,
-                            Component.translatable("hud.heroesevolved.temporal_snapshot_create")));
-                } else if (groupFold) {
+                if (groupFold) {
                     modifiers.add(Component.translatable("hud.heroesevolved.ability_modifier", key,
                             Component.translatable("hud.heroesevolved.group_teleport")));
                 }
             }
-            drawTile(graphics, loadout.power(), colors, entry, key, x, y, end - now, cooldown, snapshot || groupFold);
+            drawTile(graphics, loadout.power(), colors, entry, key, x, y, end - now, cooldown, groupFold);
             x += TILE + GAP;
         }
 

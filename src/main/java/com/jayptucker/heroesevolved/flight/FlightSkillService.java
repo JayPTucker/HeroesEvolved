@@ -681,7 +681,6 @@ public final class FlightSkillService {
     public static boolean hostile(ServerPlayer player, LivingEntity target) {
         return !com.jayptucker.heroesevolved.team.Allies.shielded(player, target) && target.isAlive() && !target.isSpectator()
                 && !com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(target)
-                && !(target instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 && (!(target instanceof ServerPlayer other)
                     || player.getServer().isPvpAllowed() && player.canHarmPlayer(other));
     }

@@ -119,7 +119,6 @@ public final class SonicService {
 
     static boolean canHit(ServerPlayer player, LivingEntity target) {
         return target != player && target.isAlive() && !target.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(player, target)
-                && !(target instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
                 && (!(target instanceof ServerPlayer other) || player.getServer().isPvpAllowed() && player.canHarmPlayer(other));
     }
 

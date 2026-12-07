@@ -127,6 +127,14 @@ public final class AdminEvents {
                 player ? com.jayptucker.heroesevolved.time.TimeFlow.holds(target)
                         : !com.jayptucker.heroesevolved.time.TimeFlow.fields(server).isEmpty(),
                 player && !com.jayptucker.heroesevolved.time.TimeFlow.holds(target), "Between Seconds", "Still World"));
+        out.add(entry("otherself", "The Other You", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: this player's other self (no selection: every one)",
+                com.jayptucker.heroesevolved.time.SecondSelf.status()
+                        + " Split tears a second body out of the player for the configured time, power or not; cancel folds it"
+                        + " back, handing over what it mined.",
+                player ? com.jayptucker.heroesevolved.time.SecondSelf.active(target)
+                        : com.jayptucker.heroesevolved.time.SecondSelf.count() > 0,
+                player && !com.jayptucker.heroesevolved.time.SecondSelf.active(target), "Split"));
         out.add(new EventEntry(SETTINGS, "Time field settings", false, "Entire server; saved to the config file",
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Still World"
                         + " change size at once; a running Perception keeps its size. Reset puts back an area of 128 blocks"
@@ -301,6 +309,10 @@ public final class AdminEvents {
                         + target.blockPosition().toShortString() + ". "
                         + com.jayptucker.heroesevolved.time.TimeFlow.status(server);
             }
+            case "otherself" -> com.jayptucker.heroesevolved.time.SecondSelf.split(target,
+                    HeroesEvolvedConfig.COMMON.timeSecondSelfSeconds.get())
+                    ? "Split " + target.getName().getString() + " in two; the other self stands beside them in a moment."
+                    : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             default -> "Unknown event.";
         };
@@ -366,6 +378,11 @@ public final class AdminEvents {
                             : target.getName().getString() + " holds no time field."
                     : "Ended the time fields of " + com.jayptucker.heroesevolved.time.TimeFlow.endAll(server) + " player(s)"
                             + blasts(com.jayptucker.heroesevolved.time.TimeBlasts.release()) + ".";
+            case "otherself" -> target != null
+                    ? com.jayptucker.heroesevolved.time.SecondSelf.stop(target)
+                            ? "Folded " + target.getName().getString() + "'s other self back."
+                            : target.getName().getString() + " is not split in two."
+                    : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             default -> "Unknown event.";
         };

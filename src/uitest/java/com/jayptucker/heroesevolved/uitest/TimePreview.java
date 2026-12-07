@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -101,9 +102,6 @@ public final class TimePreview {
             case 322 -> pending = "time-3-stop-clock.png";
             case 350 -> pending = "time-3-stop-dome.png";
             case 360 -> cast(mc, AbilitySlot.TERTIARY, true);
-            // Remember This Moment.
-            case 380 -> cast(mc, AbilitySlot.QUINARY, true);
-            case 382 -> pending = "time-4-snapshot.png";
             // The Rewind marker, seen from the front: the ghost of where you were fifteen seconds ago.
             // Turn around and look back down the path: your ghost is standing where you were.
             case 700 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 90, 12)); }
@@ -111,12 +109,49 @@ public final class TimePreview {
             case 712 -> pending = "time-5-rewind-marker.png";
             // Rewind, from behind.
             case 716 -> onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -90, 8));
-            case 720 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); cast(mc, AbilitySlot.QUATERNARY, false); }
+            // A tap: pressed and let go at once (held, the dial would wind instead).
+            case 720 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); onServer(mc, p -> {
+                PlayerEnergyService.restore(p, 999);
+                System.out.println("TIME_CAST rewind -> " + AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false));
+                AbilityUseService.releaseAssignedAction(p, AbilitySlot.QUATERNARY);
+            }); }
             case 722 -> pending = "time-6-rewind-a.png";
             case 726 -> pending = "time-6-rewind-b.png";
-            case 760 -> PreviewQuiet.quit();
+            // The Other You, from the front with foes behind: the tear, the other you sliding out, standing, then sent
+            // to fight, and a swap.
+            case 770 -> onServer(mc, p -> {
+                place(p, 300, 0, -90, 4);
+                for (double[] at : new double[][] {{295, 2}, {294, -1}}) {
+                    var mob = EntityType.PILLAGER.create(p.serverLevel());
+                    mob.setNoAi(true); mob.setInvulnerable(true); mob.setPersistenceRequired();
+                    mob.moveTo(at[0] + 0.5, -60, at[1] + 0.5, -90, 0);
+                    p.serverLevel().addFreshEntity(mob);
+                }
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            });
+            case 772 -> camera(new Vec3(304.6, -58.4, -1.4), new Vec3(300.6, -59.0, 1.3));
+            case 776 -> cast(mc, AbilitySlot.QUINARY, false);
+            case 780 -> pending = "time-7-split-a-pressed.png";
+            case 786 -> pending = "time-7-split-b-torn.png";
+            case 790 -> pending = "time-7-split-c-sliding.png";
+            case 800 -> pending = "time-7-split-d-standing.png";
+            case 812 -> onServer(mc, p -> {
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, new Vec3(294.5, -58.4, -0.5));
+                System.out.println("TIME_ORDER fight -> " + com.jayptucker.heroesevolved.time.SecondSelf.order(p)
+                        + " " + com.jayptucker.heroesevolved.time.SecondSelf.job(p));
+            });
+            case 814 -> camera(new Vec3(299.0, -57.6, -6.5), new Vec3(296.0, -59.2, 0.8));
+            case 840 -> pending = "time-7-split-e-fighting.png";
+            case 850 -> { camera(new Vec3(304.6, -58.4, -1.4), new Vec3(298.6, -59.0, 0.8)); cast(mc, AbilitySlot.QUINARY, false); }
+            case 852 -> pending = "time-7-split-f-swap.png";
+            case 870 -> { onServer(mc, com.jayptucker.heroesevolved.time.SecondSelf::stop); camera(null, null); }
+            case 880 -> PreviewQuiet.quit();
             default -> { }
         }
+    }
+
+    private static void camera(Vec3 at, Vec3 look) {
+        com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(at, look);
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {

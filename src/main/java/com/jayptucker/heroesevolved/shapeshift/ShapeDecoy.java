@@ -31,7 +31,8 @@ import java.util.UUID;
  *
  * <p>Superspeed borrows it twice: a Speed Mirage's running copies ({@link #setupSpeed}), and Between Heartbeats'
  * illusions ({@link #setupIllusion}), which the Ultimate's run drives every tick and which take a few blows before they
- * break.</p>
+ * break. Space-Time borrows it for The Other You ({@link #setupSelf}, {@code time/SecondSelf}): a whole second body with
+ * its own health, driven by its jobs, that can be killed.</p>
  */
 public final class ShapeDecoy extends PathfinderMob implements IEntityWithComplexSpawn, OwnableEntity {
     public static final int LIFE = 120;
@@ -54,7 +55,11 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
     private int ownerId = -1;
     /** What a blow on a driven illusion does (on the server): its run decides whether it dodges or breaks. */
     private @Nullable java.util.function.Predicate<net.minecraft.world.entity.Entity> struck;
+    /** A second self (The Other You): dressed like its maker, and every hurt goes to {@link #selfHit}. */
+    private boolean self;
+    private @Nullable java.util.function.BiPredicate<DamageSource, Float> selfHit;
     public boolean speedster() { return speedster; }
+    public boolean secondSelf() { return self; }
     public boolean driven() { return driven; }
     public int ownerId() { return ownerId; }
     /** The same targetable double, running as a speed mirage instead of standing as a shed shell. */
@@ -74,6 +79,26 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         speedster = true; driven = true; speedCenter = player.position(); this.lane = lane;
         ownerId = player.getId();
         this.struck = struck;
+    }
+
+    /**
+     * A second self (The Other You): its maker's face, armour and held items, as much health as they have now (out of
+     * the same most), moved by {@code time/SecondSelf}'s jobs through {@link #runToward}. Every hurt asks {@code hit}
+     * (which can pass it on to {@link #takeHit}); it never bursts by itself, its maker's service ends it.
+     */
+    public void setupSelf(Player player, java.util.function.BiPredicate<DamageSource, Float> hit) {
+        setup(ShapeshiftForm.of(player.getGameProfile()), player, Integer.MAX_VALUE, null, false);
+        driven = true; self = true;
+        ownerId = player.getId();
+        selfHit = hit;
+        var health = getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) health.setBaseValue(player.getMaxHealth());
+        setHealth(player.getHealth());
+    }
+
+    /** A hurt as an ordinary body takes it (armour, the flash, death), for {@link #setupSelf}'s hook to pass on. */
+    public boolean takeHit(DamageSource source, float amount) {
+        return super.hurt(source, amount);
     }
 
     /**
@@ -200,12 +225,15 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
             return;
         }
         if (speedster && !driven) runMirage(); else if (walk != null) step();
+        if (self) return;
         if (--life <= 0 || owner == null) ShapeshiftTricks.burst(this, null);
     }
 
     /** Any blow from something bursts the shell; nothing else (falling, fire, suffocation) touches it. */
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide() || isRemoved()) return false;
+        // A second self is a body: its service decides what reaches it.
+        if (self) return selfHit != null && selfHit.test(source, amount);
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (source.getEntity() == null && source.getDirectEntity() == null) return false;
         var by = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
@@ -226,6 +254,7 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         buffer.writeVarInt(life);
         buffer.writeBoolean(speedster);
         buffer.writeBoolean(driven);
+        buffer.writeBoolean(self);
         buffer.writeVarInt(ownerId + 1);
     }
 
@@ -234,6 +263,7 @@ public final class ShapeDecoy extends PathfinderMob implements IEntityWithComple
         life = buffer.readVarInt();
         speedster = buffer.readBoolean();
         driven = buffer.readBoolean();
+        self = buffer.readBoolean();
         ownerId = buffer.readVarInt() - 1;
         refreshDimensions();
     }
