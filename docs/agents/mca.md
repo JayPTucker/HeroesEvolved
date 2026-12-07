@@ -89,8 +89,7 @@ pose, a gift turning someone renegade and a shapeshifter becoming a vanilla vill
 
 ## Testing
 
-- `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle "-PtestPackages=compat,travel/TravellerBodiesGameTests.java" -Pmca`
-  runs the compat tests with the real MCA. Without `-Pmca` the same tests check plain vanilla spawning.
+- `py -3 tools/test.py compat TravellerBodiesGameTests -- -Pmca` runs the compat tests with the real MCA. Without `-Pmca` the same tests check plain vanilla spawning.
 - MCA's classes are reached in tests only through `McaTestCalls`, so the suite still loads without MCA.
 - `aNewPlayerGetsTheStoryNotMcasDestiny` switches MCA's start back on, waits for `keepTheStart`, then runs MCA's
   `onPlayerJoin` on a `FakePlayer` (its connection swallows packets): no Invisibility, no MCA body.

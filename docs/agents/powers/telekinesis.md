@@ -96,7 +96,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 - `TelekinesisBaseGameTests` (the core keys) and `TelekinesisFarHandGameTests` (the tree, Skyfall, swinging and
   throwing, Disarm's fling, Levitate, the catch, cleanup):
-  `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle -PtestPackages=telekinesis`.
+  `py -3 tools/test.py telekinesis`.
   The test area is twelve blocks across: a foe placed farther out sits in ground that doesn't tick, and a thrown thing
   freezes at its edge.
 - `tools/telekinesis-preview.init.gradle` (`uitest/TelekinesisPreview`, flag `heroes.preview.telekinesis`) shoots 30

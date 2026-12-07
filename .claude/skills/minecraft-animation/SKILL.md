@@ -124,12 +124,11 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
    arm; the feet touch the ground in every standing frame; arms that should open, open; nothing passes through the head
    or chest; the last frame matches standing (it blends back); in first person, no hand fills the middle and no sliver
    sits at an edge. Fix, reshoot only what changed (`… <pkg>-fix NAME NAME`), and look again.
-10. **Test:** `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle -PtestPackages=motion,<pkg>`
-    (add any package its tests borrow from if it fails to compile), then in the background the whole suite and checks:
-    `./gradlew build runGameTestServer --init-script tools/rewind-gametest.init.gradle`, `py -3 tools/pose-audit.py --check`,
-    `py -3 tools/balance.py --check`, `py -3 tools/verify-skill-content.py`. A power drawn only in the air also needs
-    its own live preview (Flight's `tools/flight-preview.init.gradle`). **One failure in another package:** re-run the
-    whole suite once (`./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`) before looking;
+10. **Test:** `py -3 tools/test.py motion <pkg>` (it compiles every helper), then in the background the whole suite
+    and checks: `py -3 tools/test.py --all` and `py -3 tools/checks.py --build` (build, poses, balance, skill content,
+    blueprints). A power drawn only in the air also needs
+    its own live preview (Flight's `tools/flight-preview.init.gradle`). **One failure in another package:** `tools/test.py`
+    re-runs failures alone once and says "PASSED on its own" for an order flake; check its message before looking;
     [testing.md](../../../docs/agents/testing.md) lists the known flaky tests (`hisneighboursscreamandrun` is one).
 11. **Show the user old and new on one page:** write `SPEC.json` (see `tools/motion-page.py`'s docstring) with every
     move, a one-line "what it does now" each, and `"before_names"` for every renamed move (new name to the old one it

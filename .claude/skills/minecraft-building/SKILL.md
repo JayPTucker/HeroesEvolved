@@ -74,9 +74,9 @@ Building well means looking at what you built. Work in this loop and don't skip 
 6. **Fix what you see, then repeat 3–5.** Typical fixes: rooms too dark, a flat wall that needs
    texture, decorations that read as clutter, a door that lands in a wall.
 7. **Wire it up and test.** Place it from code with markers for anything that needs contents, and
-   run the gameplay tests: `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`.
+   run the gameplay tests: `py -3 tools/test.py --all`.
    `BlueprintPlacementGameTests` places every blueprint and fails on any block the game would remove or redraw; for a
-   quick run of only that and the block facts, use `tools/structure-gametest.init.gradle` (about a minute).
+   quick run of only that and the block facts, use `py -3 tools/test.py structure`.
    If code or tests depend on specific cells, add a test (see `BunkerAndPowersGameTests.blueprintsLoadWithTheirMarkers`).
 
 Show the user the in-game screenshots when you finish: they judge the look, not the grid.

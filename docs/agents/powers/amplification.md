@@ -79,6 +79,6 @@ in [docs/power-amplification.md](../../../docs/power-amplification.md).
   must be given in full (`heroesevolved:rewind_empty`) for a generated test. Measure a boost with a plain blow (a
   `GENERIC` source with the ally as its entity): a power's own punch passive (Electrokinesis's shock) adds to a
   `playerAttack`. State kept per listed player (a speedster's friction heat) needs the test player in the player list.
-- **Focused tests:** `tools/amp-gametest.init.gradle` runs the amplify, skills and finisher tests in about two minutes.
+- **Focused tests:** `py -3 tools/test.py amplify skills TakedownGameTests` runs the amplify, skills and finisher tests.
 - **Photographs:** `tools/amp-preview.init.gradle` (`uitest/AmpPreview`, flag `heroes.preview.amp`, `-Ponly=boost` for
   the twenty boosted powers) with stand-in players as allies, into `build/amp-preview/screenshots/`.

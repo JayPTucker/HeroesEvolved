@@ -36,7 +36,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Finishers | [finishers.md](docs/agents/finishers.md) |
 | Classes and their Ultimates | [ultimates.md](docs/agents/ultimates.md) |
 | Awakenings, intros, saving someone in danger | [awakenings.md](docs/agents/awakenings.md) |
-| Teams, allies, who a power spares or helps | [teams.md](docs/agents/teams.md) |
+| Teams, allies, who a power spares or helps | [teams.md](docs/agents/teams.md); the player's page is [docs/teams.md](docs/teams.md) |
 | Two powers acting on each other | [power-interactions.md](docs/agents/power-interactions.md) |
 | Opening the End portal, shared channeling or a solo offering | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
@@ -48,15 +48,15 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids, camps, salvage), Isaac's paintings, the living radio, gifted villagers' work and favours, power traces, travellers on the road, villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone) | [village-events.md](docs/agents/village-events.md) |
 | Holes in the clouds (flyers, shots, blasts, storms, booms), Create: Sky | [sky.md](docs/agents/sky.md) |
 | Coats on held tools (Frost/Flame/Charged/Stone Edge), conjured armour (Rime/Bedrock Mail), loadout gifts | [conjuring.md](docs/agents/conjuring.md) |
-| TaCZ guns, Forge Energy machines, the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md) |
-| Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md) |
+| TaCZ guns, Forge Energy machines, the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
+| Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
 | Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (recorded CC0 instruments, a mix and master, a measuring script; audio.md, "How music is made now") |
 | Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [docs/stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
-| Player guidance, the Guide (the book *Activating Evolution*), contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md) |
+| Player guidance, the Guide (the book *Activating Evolution*), contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md), [admin-menu.md](docs/admin-menu.md) |
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
-| Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu | [servers.md](docs/agents/servers.md) |
+| Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu | [servers.md](docs/agents/servers.md), [multiplayer.md](docs/multiplayer.md) |
 | Shader packs (Iris), render stages, the shaders or RenderTypes world effects draw with | [shaders.md](docs/agents/shaders.md) |
 | Writing, running or fixing game tests, or the effect geometry check | [testing.md](docs/agents/testing.md) |
 | Screenshots of anything in game | [previews.md](docs/agents/previews.md) |
@@ -80,7 +80,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Regeneration | [powers/regeneration.md](docs/agents/powers/regeneration.md) | [regeneration.md](docs/regeneration.md) |
 | Shapeshifting | [powers/shapeshifting.md](docs/agents/powers/shapeshifting.md) | [shapeshifting.md](docs/shapeshifting.md) |
 | Sonic Resonance | [powers/sonic.md](docs/agents/powers/sonic.md) | [sonic-resonance.md](docs/sonic-resonance.md) |
-| Space-Time Manipulation, slowed time | [powers/time.md](docs/agents/powers/time.md) | [space-time-manipulation.md](docs/space-time-manipulation.md) |
+| Space-Time Manipulation, slowed time | [powers/time.md](docs/agents/powers/time.md) | [space-time-manipulation.md](docs/space-time-manipulation.md), [time-manipulation-intro.md](docs/time-manipulation-intro.md), [future-self-warning.md](docs/future-self-warning.md) |
 | Superspeed | [powers/superspeed.md](docs/agents/powers/superspeed.md) | [superspeed.md](docs/superspeed.md) |
 | Telepathy | [powers/telepathy.md](docs/agents/powers/telepathy.md) | [telepathy.md](docs/telepathy.md) |
 | Vibe | [powers/vibe.md](docs/agents/powers/vibe.md) | [vibe.md](docs/vibe.md) |
@@ -100,7 +100,10 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/isaacs-paintings.md),
 [the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
 [the-past.md](docs/the-past.md), [jei-and-jade.md](docs/jei-and-jade.md),
-[minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md).
+[minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
+[formula.md](docs/formula.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
+[a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not
+built yet: [todo.md](docs/todo.md); take a line off when you build it.
 
 ## Pyrokinesis is the bar for movement and fighting
 
@@ -138,7 +141,10 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
   `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `hazard`, `structure` (blueprints),
-  `mixin`, `compat` (the optional JEI and Jade plugins).
+  `mixin`, `compat` (the optional JEI and Jade plugins). Also: `admin` (the console), `guidance` (the Guide, tips),
+  `gui`, `team`, `conjure`, `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
+  power reactions), `foretold` (Isaac's paintings), `formula`, `grid`, `events` (awakenings, the blackout), `input`
+  (keys), `data` (saved data, the Eclipse's calendar).
 - `src/main/resources/data/heroesevolved/`: `blueprints/`, `power_balance.json`, `skill_trees.json`, tags, damage types.
 - `src/gametest/` (game tests) and `src/uitest/` (preview drivers) load only through init scripts in `tools/`, so they
   never ship in the jar.
@@ -226,7 +232,9 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 ## Stamina and balance
 
 Every cost, cooldown, per-second drain and unlock tier is set in one place. The rules and the full table are in
-[docs/stamina-balance.md](docs/stamina-balance.md).
+[docs/stamina-balance.md](docs/stamina-balance.md). How the code is built (fractional stamina, held drains, distance
+costs, the HUD, the practice discount, menus, photographs) is in [kit-design.md](docs/agents/kit-design.md), "Stamina:
+how it is built"; read it before touching a cost.
 
 - **Change numbers in `tools/balance.py`, never by hand.** It holds the rules (about 2 stamina per point of damage at
   the unlock tier, +40% per extra target, 3 per second of control, 0.35 per block, a band per key) and every core
@@ -236,38 +244,12 @@ Every cost, cooldown, per-second drain and unlock tier is set in one place. The 
   each game-test world (the newest wins).
 - **The table is absolute, scaled from each action's own base.** `PowerBalance.energy(id, configured)` returns the
   table's stamina times `configured / base_energy`, so another tier, mode or server config scales in proportion, and
-  zero stays zero (free follow-ups, free returns). An entry with `energy: -1` passes the code's value through (Mimicry's
-  Echoes already pay the copied move's balanced cost). The table can also set `unlock` (read by
-  `AbilityActionDefinition.unlockLevel()`), `drain` and `per_block`, and fighting-style moves as
-  `style_<power>_<move>` (`PowerBalance.styleEnergy`). A new core action must be added there, or
-  `PowerBalanceGameTests` fails.
-- **Stamina is fractional.** `PlayerEnergyService.getStamina` is exact; `getEnergy` rounds down for code that thinks in
-  whole points. Recovery runs every tick (`PlayerEnergyService.tick`, from the player tick) and a small
-  `StaminaPayload` carries the bar; the full power sync no longer goes out on every change.
+  zero stays zero. A new core action must be added there, or `PowerBalanceGameTests` fails.
 - **Two ways to spend.** `tryConsume` / `consumeUpTo` are for moves: they pause recovery for
-  `staminaRecoveryDelayTicks` (1.5 s). `drain(player, amount)` is for anything held (flights, toggles, beams, streams,
-  a morph's upkeep): fractions are fine and it never restarts the pause. A held power must use `drain`, or flying
-  would stop recovery for good.
-- **Held for as long as it is paid for.** `energy/StaminaDrain.start(player, id, perSecond, holdsRecovery, onEmpty)`
-  takes stamina every server tick and calls `onEmpty` when the bar can't pay; `stop` ends it quietly. Still World
-  (`TimeStopService.hold`) and Between Seconds (`TimeSlowService.hold`) use it with `holdsRecovery` true, and end on a
-  second press (`deactivateOnPress`). `start` still gives the old fixed-length field to scenes, intros and tests.
-  Drains tick on the server tick and keep their `ServerPlayer`, so they run for game-test players.
-- **Costs that depend on what a use will do.** `AbilityAction.travelCost(context)` adds stamina after the table (Fold
-  Space: 0.3 a block to the destination its own `destination(...)` search finds, the same one the fold then uses). It
-  is not scaled by the table again; skill and rank discounts still apply.
-- **The HUD reads `ClientStamina`,** which runs the bar forward on the server's rates between packets and keeps a
-  trailing "just spent" value. `PlayerEnergyService.refused(player)` flashes and shakes the bar; call it wherever a move
-  is refused for lack of stamina (`AbilityUseService` and `ComboStyle.pay` do).
-- **Practice discount.** `AbilityRanks.energy` takes 4% off per Power Level since an action unlocked (its
-  `definition().unlockLevel()`, so skills and class abilities count from their node's level), capped at 30%, then
-  Rank III's 10%. Activation and every HUD path go through it; held drains don't. Tests that check a charged cost
-  must compute it with `AbilityRanks.energy`, not read the table.
-- **Menus describe costs with `PowerBalance.describe(path, energy)`** ("20 + 12/s stamina"), so held and distance
-  costs read the same on the Loadout and Build pages.
-- **Photographs:** `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`)
-  shoots the bar full, just spent, recovering, during Still World, low and refused into `build/stamina-preview/`.
-  A preview must call `PlayerPowerSyncService.sync` after granting a power, or the HUD doesn't know it has one.
+  `staminaRecoveryDelayTicks` (1.5 s). `drain(player, amount)` (or `energy/StaminaDrain.start`) is for anything held:
+  fractions are fine and it never restarts the pause.
+- **Practice discount.** `AbilityRanks.energy` takes 4% off per Power Level since an action unlocked, capped at 30%,
+  then Rank III's 10%. Tests that check a charged cost must compute it with `AbilityRanks.energy`, not read the table.
 
 ## Finishing a piece of work
 

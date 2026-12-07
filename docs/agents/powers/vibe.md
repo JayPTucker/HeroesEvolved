@@ -253,4 +253,4 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   plane, and two surfaces at one depth z-fight, which flickered as jagged shards round the edge.
 - **Photographs:** `tools/vibe-vision-preview.init.gradle` (`uitest/VibeVisionPreview`, flag
   `heroes.preview.vibevision`). A player just released from the bunker has a darkness effect for a few seconds: clear
-  effects before the first shot. Tests: `tools/vibe-gametest.init.gradle` runs only the Vibe (and grid) tests.
+  effects before the first shot. Tests: `py -3 tools/test.py vibe grid` runs only the Vibe (and grid) tests.

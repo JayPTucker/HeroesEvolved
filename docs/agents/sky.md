@@ -88,8 +88,7 @@ clouds of blocks, and the Simple Clouds and Atmosphere support was removed).
 
 ## Checking it
 
-- Tests: `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle "-PtestPackages=sky,admin,PowerOwnershipTestSupport.java"`
-  (`sky/CloudHoleGameTests`: which cues tear, shapes, throttles, no sky in the Nether, the admin console).
+- Tests: `py -3 tools/test.py sky` (`sky/CloudHoleGameTests`: which cues tear, shapes, throttles, no sky in the Nether, the admin console).
 - Photographs: `./gradlew runClient --init-script tools/cloud-holes-preview.init.gradle` (vanilla), and again with
   `-PcreateSky` (Create: Sky from Curse Maven, its cover raised to 0.85 by a written `config/createsky-client.toml` so
   an overcast deck gives every hole cloud to cut), which writes to `build/cloud-holes-preview-createsky/`.

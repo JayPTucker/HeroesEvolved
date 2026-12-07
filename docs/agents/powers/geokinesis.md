@@ -147,8 +147,8 @@ still match (each node slot now holds its earthbending node).
 - **A test player takes no mob damage.** The test server's difficulty scales a mob's blow on a player to nothing, so
   `ServerPlayer.hurt` never reaches `LivingIncomingDamageEvent`. `DensitySkillsGameTests.blow` builds the event
   (`new LivingIncomingDamageEvent(p, new DamageContainer(source, amount))`) and calls the hooks in priority order.
-- **Focused run:** `tools/density-gametest.init.gradle` runs the Geokinesis tests with the styles, the tree catalog and the
-  balance checks in about two minutes.
+- **Focused run:** `py -3 tools/test.py phasing FightingStylesGameTests SkillTreeGameTests PowerBalanceGameTests` runs
+  the Geokinesis tests with the styles, the tree catalog and the balance checks.
 - **Photographs:** `tools/earth-preview.init.gradle` (`uitest/EarthPreview`, flag `heroes.preview.earth`) stages every
   scene on force-loaded overworld grass and shoots into `build/earth-preview/screenshots/`.
 

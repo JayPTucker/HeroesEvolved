@@ -80,7 +80,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   of their own stay fixed: role colours (`roleColor`), `RED`/`GREEN`, team colours, the Journal's lead.
 - **Headings are lifted, not raw.** `MenuTheme.readable` lifts the power colour toward white until it reads
   (`READABLE`, 0.62 by eye) on the dark backdrop: Amplification's red would vanish otherwise.
-  `MenuThemeGameTests` (`-PtestPackages=gui`) checks every power for this and for text contrast.
+  `MenuThemeGameTests` (`py -3 tools/test.py gui`) checks every power for this and for text contrast.
 - **Hex sprites are neutral and inked.** `hex/learned` and `hex/selected` are grey and white
   (`tools/generate-hex-icons.py`); `PowersScreen.inked` multiplies them by `theme.ink()` with `GuiGraphics.setColor`
   and resets it to white. A coloured sprite would muddy under the tint.
@@ -229,9 +229,9 @@ The existing event cancellation rules remain in [village-events.md](village-even
 
 ## Verification
 
-- `tools/structure-gametest.init.gradle -PtestPackages=guidance` checks hints, persistence and actual journal loot.
-- `tools/admin-gametest.init.gradle` checks operator protections, the command catalogue and admin actions, and
-  `OfflineAdminGameTests` (an edit shows up at the join, one races the login, permission refusal, codec and save).
+- `py -3 tools/test.py guidance` checks hints, persistence and actual journal loot.
+- `py -3 tools/test.py admin` checks operator protections, the command catalogue and admin actions,
+  `SkillResetAdminGameTests` and `OfflineAdminGameTests` (an edit shows up at the join, one races the login, permission refusal, codec and save).
   A test "login" loads the saved file into a FakePlayer, puts it in `PlayerList`'s `players` and `playersByUUID` by
   reflection (the getters are read-only, and a queued command finds its player by name through the list), calls
   `OfflineEdits.login`, and takes it out again in the same tick.
@@ -239,7 +239,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   turn into the next chapter, every note, binding edge case and journal page; `-Plive` checks login sync, rendered
   receipts and the real Tips button over an integrated server connection, then the copies in the supply chest, using
   Claire's copy, and the eclipse button and Powers key before and after awakening.
-- `-PtestPackages=guidance` also runs `EvolutionBookGameTests` (copies owed and stocked, Claire's copy once beside her
+- `guidance` also runs `EvolutionBookGameTests` (copies owed and stocked, Claire's copy once beside her
   note, veterans handed one, the recipe).
 - `tools/admin-preview.init.gradle` clicks the real console, checks filtering and opens a command template without
   submitting it, at normal and compact GUI scales. Its last part saves an "Away_Hero" file, types "away" into the

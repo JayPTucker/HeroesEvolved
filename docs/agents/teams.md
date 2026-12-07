@@ -52,6 +52,6 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
 
 ## Checking it
 
-`./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle -PtestPackages=team` runs
+`py -3 tools/test.py team` runs
 `team/TeamGameTests` (invites, the mirror, leaders, the helpers, pets, area effects sparing allies). The Team page is
 photographed by `tools/team-preview.init.gradle` into `build/team-preview/screenshots/`.

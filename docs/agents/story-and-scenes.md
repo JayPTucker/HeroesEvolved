@@ -7,7 +7,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 ## Reusable patterns from the future-self warning
 
 What the player sees: [future-self-warning.md](../future-self-warning.md). `story/future/FutureWarning` reuses the
-traveler actor and its player skin; the focused suite is `-PtestPackages=story/future`, and
+traveler actor and its player skin; the focused suite is `py -3 tools/test.py story/future`, and
 `tools/future-warning-preview.init.gradle` photographs the encounter, Guide and real operator buttons.
 
 - **Persist the appointment, not the actor.** `FutureWarningData` keeps the original recipient and due calendar/game
@@ -302,14 +302,15 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   re-sent every ten ticks at most (`PrologueService.evening`), so photograph it as [previews.md](previews.md) says
   ("Wait for state, not ticks").
 - **A slow scene reads; a fast one is skipped.** Noah's scene was a line every two or three seconds and the user found it
-  rushed. Its beats are named constants (`PrologueService.NOAH_PLEA` ... `NOAH_ORDER`), about a hundred ticks apart, and
-  tests and previews skip by name, so retiming the scene never breaks them.
-- **Someone who shoots you walks up first.** The stun guns (`ModItems.STUN_GUN`, a plain item with a box model, so it
-  reads as a taser and not a TaCZ gun) are fired through `PrologueService.Tase`: each shooter walks to an arm's length
-  (`TASE_REACH`), following their target, raises it (`Pose.AIM` on an actor, `CompanyAgentEntity.aiming` on a guard),
-  holds it for `TASE_AIM`, and fires; one target at a time per shooter. Alone, Noah does it; with a group he orders the
-  guards in the bunker to (`order`). The hall is closed while it happens: anyone outside it is put back at
-  `Scene.GATHER`. The test checks `PrologueService.firedFrom()`, how far the farthest shot was taken from.
+  rushed. Its beats were named constants (`NOAH_PLEA` ... `NOAH_ORDER`), about a hundred ticks apart, and
+  tests and previews skipped by name, so retiming the scene never broke them. (That bunker scene, its stun guns and
+  their `Tase` records were removed on December 3, 2026, with the Last Day's new ending; the lessons stand.)
+- **Someone who shoots you walks up first.** The stun guns (a plain item with a box model, so it read as a taser and
+  not a TaCZ gun) were fired through a `Tase` record: each shooter walked to an arm's length
+  (`TASE_REACH`), following their target, raised it (`Pose.AIM` on an actor, `CompanyAgentEntity.aiming` on a guard),
+  held it for `TASE_AIM`, and fired; one target at a time per shooter. Alone, Noah did it; with a group he ordered the
+  guards in the bunker to. The hall was closed while it happened: anyone outside it was put back at the gathering
+  point. The test checked how far the farthest shot was taken from.
 - **A mob's walk goes with the square of its speed.** `MoveControl` sets both the mob's speed and its forward input to
   `modifier * MOVEMENT_SPEED`, and the two multiply, so an actor told to walk at 0.5 covers about a block a second: Noah
   fired from eight blocks off before `STRIDE` (0.95) gave him a normal pace. Time a walk in a test before writing a
@@ -431,7 +432,7 @@ rework), a busier city, better screams, and a fiercer fight. `story/prologue/Las
 
 ## Sylar's snatch: holding a scripted fight (December 2026)
 
-The user asked for Sylar to grab a player running for Lily ("You...", like he knows them), choke them in the air, let
+The user asked for Sylar to grab a player running for Lily (since cut for Guynorman) ("You...", like he knows them), choke them in the air, let
 them answer, and have Peter interrupt before he can reply, mid-fight. `story/prologue/LastDaySnatch` (server) and
 `LastDayFight.Snatch` (timing and paths, shared with `LastDayArt`).
 
@@ -480,7 +481,7 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
   then -> then.say(...)), ...).shout(...).narrate(Component).then(action)`; `Dialogue.start(player, speaker, name,
   voice, script, others, onEnd)`. A reply's pages play before the rest; `onShow` is where a pose or a turn of the head
   goes; `onEnd` runs however it ended (finished, Escape, drifting apart, knocked flat), so put what must happen there
-  (Lily is lifted in hers). One partner per conversation, and nothing of it goes to chat (except who left a group one); chat is hidden while the box is
+  (the Last Day's conversations do). One partner per conversation, and nothing of it goes to chat (except who left a group one); chat is hidden while the box is
   up (`DialogueScreen.hideChat`), or old lines peek out over its top edge.
 - **The server and the box share the typing speed** (`DialogueTiming`, about 30 letters a second with a breath at each
   full stop). A beat can land as a line finishes typing: the fireworks line is a `hold` page (can't be clicked past) and
@@ -828,7 +829,8 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
   `BunkerBuilder.log` reads it back from a chest or a lectern, and opening a chest with a story note in it counts as
   reading it (`StoryDiscoveryEvents`).
 - **A new block needs fresh facts.** `tools/blueprint.py validate` and its support rules read `tools/block-facts.json.gz`;
-  after adding or removing a block, run `tools/structure-gametest.init.gradle` and copy `build/block-facts.json.gz` over it.
+  after adding or removing a block, run `py -3 tools/test.py BlockStateFactsGameTests` and copy `build/block-facts.json.gz`
+  over it.
 - **Long edit scripts go in files.** On this machine a long heredoc passed to the shell failed with `ENAMETOOLONG` and
   another with a quoting error; write the script with the file tool and run it.
 

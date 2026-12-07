@@ -318,8 +318,8 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   some other way) hands the blow to `phaseFinished` instead of killing. The finisher plays in full; the boss takes a
   slice, jumps to its next phase and reels after the transition (`pendingStagger`), or dies in its last tenth.
 - **Test fixtures in the boss's package.** `SylarCollectionGameTests` reads package-private state (`safeHour`, the moves'
-  weights) and runs with `tools/sylar-gametest.init.gradle`, which includes the root test helpers that
-  `structure-gametest`'s package filter leaves out.
+  weights) and runs with `py -3 tools/test.py story/sylar` (with `SylarStalkGameTests`), which compiles the root test
+  helpers too.
 
 ## Reusable patterns from the stalker and the duel (December 2026)
 
@@ -385,6 +385,11 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
 - **Hooks for tests and previews:** `SylarStalk.show(player, kind)` starts a chosen sighting, `SylarSightings.hurry`
   ends one either way, `SylarDuel.skipTalk` and `woundTo(fraction)` jump the duel. The preview
   (`tools/sylar-stalk-preview.init.gradle`) uses a `FakePlayer` stand-in as the friend (`ContainmentPreview.standIn`).
+- **An off switch stops every stage, not only the start.** `sylar.enabled` once stopped only his waking and the
+  Tickets: an awake or released Sylar still crossed out names and came for listed players. Every stage now asks
+  `SylarStory.enabled()` (nights, visits, a visit already on its way is called off, the lever, the operator's Next),
+  and the admin status says he is switched off. A boss or event with a config switch asks one such question in every
+  tick and trigger, and a test switches it off mid-story (`SylarCollectionGameTests`).
 - **Move saved stories on once.** `SylarData.VERSION` and `SylarStalk.migrate`: a world whose cell was open starts its
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.

@@ -82,7 +82,7 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   Superspeed needs tier 4 (Power Level 10). It grants movement in that owner's field, a veil, temporal sight and voice
   access together; ending the field releases them, while another owner's invitation remains independent. The guest's
   gold lightning waist-ring is `SPEED_SHARED_TIME`, re-sent every eight ticks only to temporal perceivers. Photographs:
-  `tools/temporal-preview.init.gradle`; focused rules/audio/event tests: `tools/temporal-gametest.init.gradle`.
+  `tools/temporal-preview.init.gradle`; focused rules/audio/event tests: `py -3 tools/test.py TemporalSharingGameTests TimeFlowGameTests`.
 - **Ask before you carry someone's voice.** Hive Link and Hive Mind take teammates or players who crouch to volunteer,
   never every nearby player (with PvP off, `StyleOps.isFriend` is true for everyone). A listened-to speaker gets a hint.
 - **A talk-down everyone can see.** Persuasion's windup (`TelepathyGeometry.PERSUADE_TICKS`) is a public `TELE_PERSUADE`

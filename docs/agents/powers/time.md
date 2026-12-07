@@ -185,7 +185,7 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
   shoots dust and rain, a traveller's blur, a creeper's slowed fuse and blast, shot wakes, Still World, the resume and a
   speedster wading through Perception into `build/slowtime-preview/screenshots/`. It drives the real player with
   `keyUp`/`keySprint.setDown` and runs a side camera alongside with `TempestCamera.fix` each tick. Tests:
-  `TimeFlowGameTests` (in `tools/temporal-gametest.init.gradle`).
+  `py -3 tools/test.py TimeFlowGameTests`.
 
 ## Reusable patterns from area fields (December 2026)
 

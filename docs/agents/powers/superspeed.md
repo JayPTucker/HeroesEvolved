@@ -82,8 +82,7 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   unsent, so it can come back. If it does, the client and the server must ask one shared question in `WallRun` before
   a climb or a pass (they once disagreed on which happened), and the server should cross square to the face
   (`Passage.through`) so a slanted run can't reach a second layer. Any rule that two client-side moves share like this
-  goes in the shared class, never in two copies. Tests: `WallRunGameTests` (`-PtestPackages=speed,radiation/MeltdownFieldGameTests.java`: two older speed
-  tests use that helper); photographs: `tools/speed-wallrun-preview.init.gradle`, a real client up real walls. The game
+  goes in the shared class, never in two copies. Tests: `WallRunGameTests` (`py -3 tools/test.py speed`); photographs: `tools/speed-wallrun-preview.init.gradle`, a real client up real walls. The game
   tests stand the runner against a wall in doubles: the test world lies over a million blocks out, where
   `wall.getX() - getBbWidth() / 2` (int minus float) rounds to an eighth of a block and puts the body inside the wall.
 - **The whole model can move as well as turn.** `BodyMotion.whole` blends five channels across gesture changes

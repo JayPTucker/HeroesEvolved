@@ -148,7 +148,7 @@ share; art in `client/effects/setpiece/OverloadArt`). Built November 2026. What 
   block-placing tests at y 300. A mob with no AI never moves however its velocity is set (no `travel`): give AI to
   anything the wind must push. Storms reach past a test's plot: one batch per test, `mobGriefing` off while blocks
   would land on other plots, and hold a far chunk loaded with `setChunkForced`. `Overloads.progress`, `calm` and `hurry`
-  stage a storm anywhere in its life; `-PtestPackages=village/overload` runs only these.
+  stage a storm anywhere in its life; `py -3 tools/test.py village/overload` runs only these.
 
 ## Reusable patterns from Starfall (the Helixite meteor shower)
 
@@ -461,7 +461,7 @@ An attention meter per player (`company/CompanyAttention`, overworld `SavedData`
 Trello card 208 called the Company visits dull: a man walks in, talks, walks out. Every operation now sends up drones
 (`company/CompanyDrone`), and each visit has a way to play it other than a fight: shoot the investigator's drone down (he
 files half as much), lift his notebook from behind (the Company File, -10), catch a convoy unawares (a stun), and stay
-out of a raid's searchlights or be marked. Tests: `CompanyDroneGameTests` (in `-PtestPackages=company`). Photographs:
+out of a raid's searchlights or be marked. Tests: `CompanyDroneGameTests` (`py -3 tools/test.py company`). Photographs:
 `tools/company-drone-preview.init.gradle` (`uitest/CompanyDronePreview`, flag `heroes.preview.companydrone`, 13 shots
 into `build/company-drone-preview/screenshots/`: close and from under by day, over the village, the file's three pages,
 the raid's searchlights and a pool, caught, shot down, falling, the wreck, the convoy).

@@ -26,7 +26,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | The armour on the body | `client/conjure/ConjuredArmorLayer`, `tools/generate-conjured-armor-textures.py` | its own models (vanilla armour boxes plus 3D details) on 128x64 textures, a plan ghost before each piece lands, three crack stages by wear (over 8%, 35%, 65%), each adding to the last, cut to each armour's own boxes (`conjured_crack_*`, `conjured_bedrock_crack_*`); Rime Mail's eyes, core and buckle, and Bedrock Mail's eye slit, gems and jade seams, glow in a second pass (`RenderType.eyes`, `conjured_rime_glow.png`, `conjured_bedrock_glow.png`) |
 | Gestures | `client/ConjurePoses` (arms), `conjure/ConjureMotion` (bodies) | `CRYO_COAT`, `FIRE_COAT`, `ELECTRO_COAT`, `EARTH_COAT`, `CRYO_MAIL`, `EARTH_MAIL`; each element moves in its power's temper |
 | Balance | `tools/balance.py`, `KIT` | rows with `role: "kit"`; per-blow, per-block and regrowth costs are constants in `Imbue` and `ConjuredArmor` |
-| Tests | `src/gametest/.../conjure/ConjureGameTests` | `-PtestPackages=conjure` |
+| Tests | `src/gametest/.../conjure/ConjureGameTests` | `py -3 tools/test.py conjure` |
 | Photographs | `uitest/ConjurePreview`, `tools/conjure-preview.init.gradle` | coats in third and first person, armour forming, cracked and broken, Rime and Bedrock Mail close from the front, back and side, Rime over real leggings, Frost Edge close on four tools and in first person, Flame, Charged and Stone Edge close on three tools each and in first person (57 shots; see [previews.md](previews.md)) |
 
 ## Design choices

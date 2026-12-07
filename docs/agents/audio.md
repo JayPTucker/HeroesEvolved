@@ -256,7 +256,7 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   with the user's permission into `build/scream-sources/`, never committed): a loudness gate with hysteresis finds the
   utterances, anything under 20 dB over the recording's own floor or clipped is dropped (four of eighteen sources
   were), and the rest are high-passed, levelled to -17 dBFS RMS and written as Ogg Vorbis (`audio/panic/<voice>_<n>.ogg`,
-  `audio/cry/` for Lily). `PanicSounds` groups them by voice and gives each runner one; the crowd bed also lets a whole
+  `audio/cry/` for Lily, who was cut in December 2026; nothing plays those now). `PanicSounds` groups them by voice and gives each runner one; the crowd bed also lets a whole
   scream carry from far off. Credits: `audio/panic/credits.txt`.
 - **The user's own tracks (m4a) become Ogg without ffmpeg or Blender** (neither is on this machine):
   `powershell -ExecutionPolicy Bypass -File tools/m4a-to-wav.ps1 IN.m4a OUT.wav` (Windows' MediaTranscoder; copy the

@@ -21,7 +21,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Step | Where | Notes |
 | --- | --- | --- |
 | Keep it out of random rolls while it is built | `ModAbilities.IN_DEVELOPMENT` | [powers/shapeshifting.md](powers/shapeshifting.md), "A power still being built" |
-| A balance entry for every action | `tools/balance.py`, then `py -3 tools/balance.py` | [AGENTS.md](../../AGENTS.md#stamina-and-balance); `PowerBalanceGameTests` fails without it |
+| A balance entry for every action | `tools/balance.py`, then `py -3 tools/balance.py` | "Stamina: how it is built" below; `PowerBalanceGameTests` fails without it |
 | An awakening and the dangers it answers | intro `Spec` in `PowerIntroService`, `Danger`'s sets, a case in `intro/PerilRelease` | [awakenings.md](awakenings.md) |
 | A colour and an icon | `mimicry/MimicColors`, `PowerIcons` | Mimicry's threads and the wheel use the colour |
 | Echoes of it work | ownership gates ask `MimicryService.isBorrowing...` | [powers/mimicry.md](powers/mimicry.md) |
@@ -45,8 +45,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | A second press that is free and ignores the cooldown | `SimpleAction.builder(...).followUp(...)` | [powers/radiation.md](powers/radiation.md) (Fission Leap), [powers/quake.md](powers/quake.md) |
 | Two different follow-ups on one key | the follow-up reads `c.modifierHeld()` | [powers/sonic.md](powers/sonic.md) |
 | Tap for one thing, hold for another | record the press, let the server tick decide | [powers/regeneration.md](powers/regeneration.md) (Blood Gift), [powers/vibe.md](powers/vibe.md) (Breach) |
-| A move held for as long as it is paid for | `StaminaDrain.start`, `drain` | [AGENTS.md](../../AGENTS.md#stamina-and-balance), [powers/vibe.md](powers/vibe.md) (held Vibe Blast) |
-| A cost that depends on distance | `AbilityAction.travelCost` | [AGENTS.md](../../AGENTS.md#stamina-and-balance) |
+| A move held for as long as it is paid for | `StaminaDrain.start`, `drain` | "Stamina: how it is built" below, [powers/vibe.md](powers/vibe.md) (held Vibe Blast) |
+| A cost that depends on distance | `AbilityAction.travelCost` | "Stamina: how it is built" below |
 | A big ultimate others can stop | a long, visible charge that damage breaks | [powers/radiation.md](powers/radiation.md) (Critical Mass) |
 | A channel that collapses if released early | re-aimed each tick, refund on early release | [powers/vibe.md](powers/vibe.md) |
 | A follow-up that spends what the first part banked | a running total on the move | [powers/regeneration.md](powers/regeneration.md) (Blood Bond) |
@@ -140,6 +140,43 @@ Armor, Chorus, Ballista, Leviathan, Overdrive) share one runner, `expansion/Sign
 | Carrying | `CarryAnchorEntity` | [powers/flight.md](powers/flight.md) |
 | A chain of teleports behind targets | a ticked sequence | [powers/time.md](powers/time.md) (Moment's Edge) |
 | A vortex, whirlpool or storm | a new style of the shared tornado | [powers/flight.md](powers/flight.md), [powers/hydrokinesis.md](powers/hydrokinesis.md) (Maelstrom) |
+
+## Stamina: how it is built
+
+Moved here from AGENTS.md's "Stamina and balance" (December 2026), which keeps the rules every task needs. The rules
+and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numbers change in `tools/balance.py`.
+
+- **What the table can say.** An entry with `energy: -1` passes the code's value through (Mimicry's Echoes already
+  pay the copied move's balanced cost). The table can also set `unlock` (read by
+  `AbilityActionDefinition.unlockLevel()`), `drain` and `per_block`, and fighting-style moves as
+  `style_<power>_<move>` (`PowerBalance.styleEnergy`).
+- **Stamina is fractional.** `PlayerEnergyService.getStamina` is exact; `getEnergy` rounds down for code that thinks in
+  whole points. Recovery runs every tick (`PlayerEnergyService.tick`, from the player tick) and a small
+  `StaminaPayload` carries the bar; the full power sync no longer goes out on every change.
+- **Two ways to spend.** `tryConsume` / `consumeUpTo` are for moves: they pause recovery for
+  `staminaRecoveryDelayTicks` (1.5 s). `drain(player, amount)` is for anything held (flights, toggles, beams, streams,
+  a morph's upkeep): fractions are fine and it never restarts the pause. A held power must use `drain`, or flying
+  would stop recovery for good.
+- **Held for as long as it is paid for.** `energy/StaminaDrain.start(player, id, perSecond, holdsRecovery, onEmpty)`
+  takes stamina every server tick and calls `onEmpty` when the bar can't pay; `stop` ends it quietly. Still World
+  (`TimeStopService.hold`) and Between Seconds (`TimeSlowService.hold`) use it with `holdsRecovery` true, and end on a
+  second press (`deactivateOnPress`). `start` still gives the old fixed-length field to scenes, intros and tests.
+  Drains tick on the server tick and keep their `ServerPlayer`, so they run for game-test players.
+- **Costs that depend on what a use will do.** `AbilityAction.travelCost(context)` adds stamina after the table (Fold
+  Space: 0.3 a block to the destination its own `destination(...)` search finds, the same one the fold then uses). It
+  is not scaled by the table again; skill and rank discounts still apply.
+- **The HUD reads `ClientStamina`,** which runs the bar forward on the server's rates between packets and keeps a
+  trailing "just spent" value. `PlayerEnergyService.refused(player)` flashes and shakes the bar; call it wherever a move
+  is refused for lack of stamina (`AbilityUseService` and `ComboStyle.pay` do).
+- **Practice discount.** `AbilityRanks.energy` takes 4% off per Power Level since an action unlocked (its
+  `definition().unlockLevel()`, so skills and class abilities count from their node's level), capped at 30%, then
+  Rank III's 10%. Activation and every HUD path go through it; held drains don't. Tests that check a charged cost
+  must compute it with `AbilityRanks.energy`, not read the table.
+- **Menus describe costs with `PowerBalance.describe(path, energy)`** ("20 + 12/s stamina"), so held and distance
+  costs read the same on the Loadout and Build pages.
+- **Photographs:** `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`)
+  shoots the bar full, just spent, recovering, during Still World, low and refused into `build/stamina-preview/`.
+  A preview must call `PlayerPowerSyncService.sync` after granting a power, or the HUD doesn't know it has one.
 
 ## Reusable patterns from stamina bookkeeping
 

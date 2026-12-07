@@ -65,7 +65,7 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
   a client mirror (`client/ClientGifted`, fed by `GiftedMobPayload` on change and `StartTracking`). Uncross the arms
   (`arms.visible = false`) before posing them.
 - **Tests.** `GiftedMobGameTests` (run them with the village, radiation and mimicry tests:
-  `./gradlew runGameTestServer --init-script tools/gifted-gametest.init.gradle`). `GiftedMob.land(move, target)` runs a
+  `py -3 tools/test.py gifted village radiation mimicry`). `GiftedMob.land(move, target)` runs a
   move from telegraph to landing at once; `Renegades.hurry` brings a renegade's next turn forward. A raid can be built in
   a test (`new Raid(id, level, center)`, `setLeader`, `joinRaid`). Mark test mobs `ROLLED` and give test villagers a null
   gift, or the rolls make the test random. Kill a mini-boss in a test with a player's blow: anything else is capped.

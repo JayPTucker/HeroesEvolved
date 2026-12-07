@@ -55,38 +55,44 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   none; the dev server has them all). Its log is `build/rewind-gametest-world/client-class-loads.txt`, with the stack
   of each load. Game tests never encode packets: use the multiplayer check for payloads
   ([servers.md](servers.md)).
-- **One or a few packages.** `./gradlew runGameTestServer --init-script tools/structure-gametest.init.gradle
-  -PtestPackages=vibe,time` runs only those packages (the default is `structure`, about a minute), in a world of its own.
-  `tools/test.py vibe time` does the same without listing helpers.
-- **Focused suites** with their own worlds (older than `tools/test.py`, which runs any of these by class or package; a
-  new focused script must include `com/jayptucker/heroesevolved/harness/**` so it gets the shutdown watchdog):
+- **Focused runs by area.** Name the classes or packages to `tools/test.py`; it compiles every helper, so nothing is
+  listed by hand. What each area's tests are called:
 
-| Init script | Runs |
+| Area | `py -3 tools/test.py ...` |
 | --- | --- |
-| `tools/admin-gametest.init.gradle` | admin protection, permissions and dormant assignments |
-| `tools/amp-gametest.init.gradle` | Power Amplification, every power's skill-tree, class and balance checks, and the finisher tests (about two minutes) |
-| `tools/combat-target-gametest.init.gradle` | who powers may target |
-| `tools/elements-gametest.init.gradle` | Hydrokinesis in the Nether, Pyrokinesis in the rain |
-| `tools/fighting-gametest.init.gradle` | `FightingStylesGameTests` |
-| `tools/structure-gametest.init.gradle "-PtestPackages=story/prologue,PowerOwnershipTestSupport.java"` | The Last Day: the whole day with three players (Guynorman's conversations in the dialogue box, clicked through with `Dialogue.advance`/`choose`/`finish`; the wave on stepping out, the rubble, Lily, the darted straggler, the pods), the fight's paths in open air, the cryopod jump (about 30 s; the root helper file is needed or it won't compile) |
-| `tools/structure-gametest.init.gradle -PtestPackages=radio/LivingRadioGameTests.java,village/GiftedWorkGameTests.java` | The living radio (bunker radios, chatter, the voice) and gifted villagers at work (every job, the courier, favours) |
-| `tools/structure-gametest.init.gradle -PtestPackages=trace,travel,village/VillageGrowthGameTests.java,village/VillageProjectGameTests.java,village/VillageUpgradeGameTests.java,village/VillageLifeGameTests.java,village/VillageWorkGameTests.java` | Power traces, travellers on the road (and the Company's pursuit), villages that grow, notice boards and projects, tiers, rebuilt homes and town houses, player blocks left alone, homes of your own, market days, gathering, building crews, mending, slopes |
-| `tools/structure-gametest.init.gradle -PtestPackages=village/WorldEventBalanceGameTests.java` | World events in multiplayer and singleplayer: player groups, one trouble per village, party scaling, starfall and sleep, calendar days |
-| `tools/structure-gametest.init.gradle "-PtestPackages=compat,travel/TravellerBodiesGameTests.java" -Pmca` | Villagers with the real Minecraft Comes Alive ([mca.md](mca.md)); without `-Pmca`, the same tests on vanilla spawning |
-| `tools/structure-gametest.init.gradle -PtestPackages=company` | The Company: agents, attention, investigators, convoys, raids (`CompanyAgentGameTests`, `CompanyNoticeGameTests`) |
-| `tools/structure-gametest.init.gradle -PtestPackages=village/ConsequenceGameTests.java` | What villages remember, scars, rebuilding (a single file works as a package) |
-| `tools/structure-gametest.init.gradle -PtestPackages=meteor` | Starfall's meteors (`meteor/MeteorGameTests`), in a world of their own |
-| `tools/structure-gametest.init.gradle "-PtestPackages=sky,admin,PowerOwnershipTestSupport.java"` | Holes in the clouds (`sky/CloudHoleGameTests`) with the admin console's tests, which need the root helper |
-| `tools/gifted-gametest.init.gradle` | gifted mobs, village events (overloads too: `-PtestPackages=village/overload` with the structure script runs only those), nuclear blasts, mimicry |
-| `tools/perception-projectile-gametest.init.gradle` | Perception and projectiles, with real TaCZ entity ticks |
-| `tools/projectile-gametest.init.gradle` | long range, obstruction and projectile lifetimes |
-| `tools/radiation-gametest.init.gradle` | radiation, the first awakening and crater recovery |
-| `tools/sylar-gametest.init.gradle` | Sylar's Collection and how you meet him (`story/sylar`: the fight, Level 5, the list), with the root test helpers |
-| `tools/structure-gametest.init.gradle` | `structure` by default, or `-PtestPackages=a,b` |
-| `tools/telepathy-gametest.init.gradle` | Telepathy |
-| `tools/temporal-gametest.init.gradle` | voice and shared-time rules, `TimeFlowGameTests` |
-| `tools/vibe-gametest.init.gradle` | Vibe and the grid |
+| Admin protection, permissions, dormant assignments, offline edits | `admin` |
+| Power Amplification, skill trees, classes, balance, finishers | `amplify skills TakedownGameTests` |
+| The Super meter, Ultimates | `SuperMeterGameTests UltimateGameTests` |
+| Who powers may target | `CombatTargetGameTests` |
+| Fighting styles | `FightingStylesGameTests` |
+| Hydrokinesis in the Nether, Pyrokinesis in the rain | `ElementsGameTests` |
+| The Last Day: the whole day with three players (Guynorman's conversations in the dialogue box, clicked through with `Dialogue.advance`/`choose`/`finish`; the wave on stepping out, the rubble, the darted straggler, the pods), the fight's paths in open air, the cryopod jump | `story/prologue` |
+| The dialogue box | `story/dialogue` |
+| Sylar: his Collection, Level 5, the list, the stalker's sightings and the duel | `story/sylar` |
+| The living radio and gifted villagers at work | `LivingRadioGameTests GiftedWorkGameTests` |
+| Power traces, travellers, growing villages, projects, tiers, homes, markets, building crews | `trace travel VillageGrowthGameTests VillageProjectGameTests VillageUpgradeGameTests VillageLifeGameTests VillageWorkGameTests` |
+| World events in multiplayer and singleplayer | `WorldEventBalanceGameTests` |
+| Villagers with the real Minecraft Comes Alive ([mca.md](mca.md)); without `-Pmca`, the same tests on vanilla spawning | `compat TravellerBodiesGameTests -- -Pmca` |
+| The Company: agents, attention, investigators, convoys, raids, drones | `company` |
+| What villages remember, scars, rebuilding | `ConsequenceGameTests` |
+| Overloads (the storms) | `village/overload` |
+| Starfall's meteors | `meteor` |
+| Holes in the clouds | `sky` |
+| Gifted mobs, village events, nuclear blasts, Empathic Mimicry | `gifted village radiation mimicry` |
+| Perception and projectiles, with real TaCZ entity ticks | `PerceptionProjectileGameTests` |
+| Long range, obstruction and projectile lifetimes | `ProjectileRangeGameTests` |
+| Radiation, the first awakening, crater recovery | `radiation` |
+| Telepathy | `telepathy` |
+| Voice and shared-time rules, time flow, the veil | `TemporalSharingGameTests FrozenProjectileGameTests TimeFlowGameTests TimeVeilGameTests` |
+| Vibe and the grid | `vibe grid` |
+| Geokinesis with the styles, the tree catalog and balance | `phasing FightingStylesGameTests SkillTreeGameTests PowerBalanceGameTests` |
 
+- **The older focused scripts still work** (`tools/<name>-gametest.init.gradle`, and
+  `tools/structure-gametest.init.gradle -PtestPackages=a,b`, whose default is `structure`), each in a world and classes
+  folder of its own. They compile only the folders they list, so a package that borrows the root
+  `PowerOwnershipTestSupport` or another package's helpers fails to compile unless those are listed too: prefer
+  `tools/test.py`. A new focused script must include `com/jayptucker/heroesevolved/harness/**` so it gets the shutdown
+  watchdog; better, add a row above instead of a script.
 - **The other checks GitHub runs:** `./gradlew build`, `python3 tools/blueprint.py validate` over every blueprint, and
   `python3 tools/verify-skill-content.py`. Run `py -3 tools/balance.py --check` too whenever costs change,
   and `py -3 tools/pose-audit.py --check` whenever a gesture (`ArmPose`) does. `py -3 tools/checks.py` runs those four
@@ -309,7 +315,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **PvP is always off on the game-test server** (`setPvpAllowed(true)` is ignored), so player-on-player damage never
   lands. Test the rule itself, as the shield test calls `NuclearShields.brace` and Vibe's tests call `desync`.
 - **Tests that check a charged cost** must work it out with `AbilityRanks.energy`, not read the balance table
-  ([AGENTS.md](../../AGENTS.md#stamina-and-balance)). `PlayerProgressionService.getLevel` is the power's tier (1 to 5);
+  ([kit-design.md](kit-design.md), "Stamina: how it is built"). `PlayerProgressionService.getLevel` is the power's tier (1 to 5);
   the unlock check uses `getPowerLevel`, and tests set it with `setPowerLevel`.
 <!-- from Between Heartbeats and the Amplification passives, November 2026 -->
 - **A mob's blow on a player scales with difficulty.** `mobAttack` is changed by `Player.hurt` before any of our hooks
