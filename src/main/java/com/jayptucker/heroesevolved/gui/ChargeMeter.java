@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.gui;
 
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.PowerResources;
 import com.jayptucker.heroesevolved.client.ClientCharge;
 import com.jayptucker.heroesevolved.electro.ElectroGeometry;
 import com.jayptucker.heroesevolved.network.ClientPowerState;
@@ -15,8 +15,9 @@ import java.util.List;
 
 /**
  * Electrokinesis's stored Charge at a glance: a ring gauge in the row of every power's readouts under the ability keys
- * at the top left ({@link HudGauges}, built by {@link AbilitySlotHudOverlay}). Only an electrokinetic sees it, and like
- * the other rings only while it has something to say: any Charge, or a spend or refusal still showing.
+ * at the top left ({@link HudGauges}, built by {@link AbilitySlotHudOverlay}). Whoever can use Charge sees it (an
+ * electrokinetic, or an empath carrying Electrokinesis: {@link ClientPowerState#holds}), and like the other rings only
+ * while it has something to say: any Charge, or a spend or refusal still showing.
  *
  * <ul>
  *   <li>Fills smoothly clockwise from the top, blue, turning ion-bright from Charged (the notch at half, read from
@@ -32,10 +33,9 @@ public final class ChargeMeter {
 
     private ChargeMeter() {}
 
-    /** Whether the local player holds Electrokinesis, awakened. */
+    /** Whether the local player can use Charge: Electrokinesis of their own, or a set of it they carry as an empath. */
     public static boolean shown() {
-        return ClientPowerState.getSnapshot().abilities().stream()
-                .anyMatch(a -> a.unlocked() && a.abilityId().equals(ModAbilities.ELECTROKINESIS_ID));
+        return ClientPowerState.holds(PowerResources.Resource.CHARGE);
     }
 
     /** Adds the Charge ring to the row of power readouts, when there is something to show. */

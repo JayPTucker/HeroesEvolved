@@ -79,6 +79,8 @@ public final class HudGauges {
         public Gauge decorate(Decoration then) { decoration = then; return this; }
         /** The filled arc runs through every colour, shifting with time. */
         public Gauge rainbow() { rainbow = true; return this; }
+        /** The word under the ring (for checks: which rings are in the row). */
+        public String label() { return label; }
     }
 
     /** Extra drawing over one ring, given the corner it was drawn at. */
@@ -171,13 +173,42 @@ public final class HudGauges {
     // Drawing
     // ------------------------------------------------------------------
 
-    /** Draws the rings in a row at {@code x, y}, wrapping at the screen's edge; returns the y below them. */
+    /**
+     * Draws the rings in rows at {@code x, y}, each ring given room for its label (OVERCHARGED is wider than a ring),
+     * wrapping at the screen's edge so several powers' rings (an empath carrying two) stack as neat rows under the
+     * ability keys; returns the y below them.
+     */
     public static int row(GuiGraphics g, int x, int y, List<Gauge> gauges) {
         if (gauges.isEmpty()) return y;
-        int perRow = Math.max(1, (g.guiWidth() - 2 * x) / STEP);
-        for (int i = 0; i < gauges.size(); i++)
-            draw(g, gauges.get(i), x + (i % perRow) * STEP, y + (i / perRow) * ROW);
-        return y + ((gauges.size() - 1) / perRow + 1) * ROW;
+        var font = Minecraft.getInstance().font;
+        int[][] at = layout(gauges.stream().mapToInt(gauge -> font.width(gauge.label)).toArray(), x, g.guiWidth() - x);
+        int rows = 0;
+        for (int i = 0; i < gauges.size(); i++) {
+            draw(g, gauges.get(i), at[i][0], y + at[i][1] * ROW);
+            rows = Math.max(rows, at[i][1] + 1);
+        }
+        return y + rows * ROW;
+    }
+
+    /** Room a ring takes in its row: a ring's step, or its label's width (drawn at half size) and a little air. */
+    public static int width(int labelWidth) {
+        return Math.max(STEP, (labelWidth + 1) / 2 + 6);
+    }
+
+    /**
+     * Where each ring goes, as {x, row}: left to right from {@code left}, a ring wider than a step centred in its room, and
+     * a new row when the next would pass {@code right}. Pure arithmetic, so a test can check it without a screen.
+     */
+    public static int[][] layout(int[] labelWidths, int left, int right) {
+        int[][] at = new int[labelWidths.length][];
+        int cursor = left, row = 0;
+        for (int i = 0; i < labelWidths.length; i++) {
+            int room = width(labelWidths[i]);
+            if (cursor > left && cursor + Math.max(SIZE, room - 6) > right) { cursor = left; row++; }
+            at[i] = new int[] {cursor + (room - STEP) / 2, row};
+            cursor += room;
+        }
+        return at;
     }
 
     /** One ring on its own, its top-left corner at {@code x, y} (for a readout centred on the screen). */

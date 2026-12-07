@@ -103,8 +103,10 @@ server, which stuck out of the body whatever its pose and streaked across the fi
   not drawn at all: the pack's hand pass turned its lines into holes through the arm; the arcs still draw. Gesture arms get it from
   `FirstPersonArmEvents.renderArm`; vanilla's empty hand through `Hands` (`RenderArmEvent` at LOWEST, cancel, redraw,
   field on top, as `RadiationHandGlow`). The hands' tips are remembered per frame for the arc between them.
-- **The meter is a ring in the top-left row with every power's readouts** (`gui/ChargeMeter.gauges`, added last by
-  `AbilitySlotHudOverlay` since OVERCHARGED is the row's widest label). It was first put beside the stamina bar; the
+- **The meter is a ring in the top-left row with every power's readouts** (`gui/ChargeMeter.gauges`; the row gives
+  OVERCHARGED, its widest label, room of its own). It shows for whoever can use Charge, an empath carrying
+  Electrokinesis too (`PowerResources.Resource.CHARGE`, see [mimicry.md](mimicry.md), "Resource rings"), and the
+  Charge's upkeep (`ElectroEvents.onPlayerTick`) asks the same; a copy let go drains it. It was first put beside the stamina bar; the
   user wants every power's ring at the top left with the others. Like them it shows only while it has something to
   say (any Charge, or a spend or refusal still showing). `Gauge.ghost` shows the trail of what was spent, a notch at
   50, CHARGE / CHARGED / OVERCHARGED, `Gauge.decorate` draws a burst ring and rim sparks at full, and `Gauge.nudge`

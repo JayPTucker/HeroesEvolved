@@ -131,6 +131,20 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   sets as if at a tier's level (tests, commands, Take It In), so a per-tick trim to the player's real level would undo
   it. The HUD tile after the Super (`AbilitySlotHudOverlay.memoryTile`) shows the B key, the channeled emblem and a
   dot per set, because nothing else pointed at B once the old ability wheel on R was gone.
+- **Resource rings follow what the empath carries (December 2026, 1.2).** A tester's empath had Electrokinesis copied
+  and never saw its Charge: every power's ring at the top left asked "is this my own power?", and so did much of the
+  server's upkeep, so a borrowed Charge never faded, Critical Mass never bled away, and Resonance and Strain were thrown
+  away the tick after an Echo built them. Now **one question, `ability/PowerResources`,** answers "can this player use
+  this resource?" for both sides: their own power, or (when the resource's `copies` flag says the server keeps it for
+  a copy) a set carried near or kept (`Memory.powers()`). The server asks `PowerResources.holds`/`borrowed` (Electro's
+  player tick, Pyro's state packet via `PyroService.heated`, Radiation's cooling in `RadiationService.tick`, Sonic's
+  meter, Quake's body); the HUD asks `ClientPowerState.holds`, the same `usable` rule fed the power snapshot and
+  `ClientMimicMemory`. Letting a copy go hides its ring at once and drains what it held (Charge, Critical Mass, Strain).
+  Superspeed's Momentum, Regrowth and an amplifier's Charge stay owner-only (`copies` false): the server never gives a
+  copy them. **A new resource gets a `Resource` row and both sides ask it; never write another "owns X" check for a
+  ring.** Rings with several powers showing lay out by label width (`HudGauges.layout`), so none overlaps.
+  Tests: `mimicry/MimicGaugeGameTests`; photos and checks through the real server: `tools/mimic-gauge-preview.init.gradle`
+  (`uitest/MimicGaugePreview`).
 - Tests: `mimicry/MimicBalanceGameTests` (copy tax and Kindred Echo, switch cost, the passive's pause, the six nodes,
   Long Thread and Shared Breath, an older memory fitting), `MimicryGameTests` (the counts, a full memory waiting for the
   empath's choice, keeping into an empty place), `PowerCompatibilityGameTests` (Peter's Burden and Twin Echo against

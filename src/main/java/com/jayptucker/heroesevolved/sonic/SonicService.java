@@ -896,7 +896,10 @@ public final class SonicService {
             Meter m = entry.getValue();
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             if (player == null) continue;
-            if (!singer(player)) { forget(player); continue; }
+            // Resonance stays with whoever can use it: a singer, or an empath carrying Sonic Resonance (a harmonic Echo
+            // spends it).
+            if (!singer(player) && !(PowerRules.canAct(player)
+                    && com.jayptucker.heroesevolved.ability.PowerResources.borrowed(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.RESONANCE))) { forget(player); continue; }
             if (m.value > 0 && now - m.lastGain > 200 && now % 20 == 0 && !sustained(player)) { m.value--; syncMeter(player); }
         }
     }

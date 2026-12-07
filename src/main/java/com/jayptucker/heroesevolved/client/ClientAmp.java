@@ -87,9 +87,7 @@ public final class ClientAmp {
     public static void gauges(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        boolean holds = com.jayptucker.heroesevolved.network.ClientPowerState.getSnapshot().abilities().stream()
-                .anyMatch(a -> a.unlocked() && a.abilityId().equals(ModAbilities.AMPLIFICATION_ID));
-        if (!holds) return;
+        if (!com.jayptucker.heroesevolved.network.ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.AMP_CHARGE)) return;
         State s = STATES.get(mc.player.getId());
         int charge = s == null ? AmpService.REST : s.charge;
         boolean sparking = s != null && (s.flags & AmpService.SPARKING) != 0;

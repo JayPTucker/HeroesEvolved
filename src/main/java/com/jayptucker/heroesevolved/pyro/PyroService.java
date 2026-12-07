@@ -137,6 +137,14 @@ public final class PyroService {
                 .isPresent() && !EclipseService.arePowersSuppressed(player);
     }
 
+    /**
+     * Whether this player can use Heat, so their HUD hears of it: a pyrokinetic, or an empath carrying Pyrokinesis
+     * (whose Echoes build the same Heat). Heat cools for anyone ({@link #tick}).
+     */
+    public static boolean heated(ServerPlayer player) {
+        return com.jayptucker.heroesevolved.ability.PowerResources.holds(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.HEAT) && !EclipseService.arePowersSuppressed(player);
+    }
+
     /** Fire needs the power (own or borrowed) and dry air: rain puts every flame of it out. */
     private static boolean canSustainFire(ServerPlayer player) {
         return (isPyrokinetic(player)

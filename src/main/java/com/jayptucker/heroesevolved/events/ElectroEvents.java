@@ -57,10 +57,13 @@ public final class ElectroEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && hasAwakenedElectrokinesis(player)
-                && !EclipseService.arePowersSuppressed(player)) {
-            ElectroService.playerTick(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // Whoever can use Charge keeps it: an electrokinetic, or an empath carrying Electrokinesis (its Echoes build and
+        // spend the same Charge). It builds, fades and bleeds into water for both; a copy let go takes its Charge with it.
+        if (com.jayptucker.heroesevolved.ability.PowerResources.holds(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CHARGE)) {
+            if (!EclipseService.arePowersSuppressed(player)) ElectroService.playerTick(player);
+        } else if (ElectroService.charge(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)) {
+            ElectroService.drainCharge(player);
         }
     }
 

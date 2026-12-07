@@ -125,8 +125,9 @@ public final class PyroFlightClient {
     /** Heat (blue when the flames are), and in flame flight its Momentum with pips for the speed setting. */
     public static void gauges(java.util.List<com.jayptucker.heroesevolved.gui.HudGauges.Gauge> gauges) {
         Minecraft mc = Minecraft.getInstance();
+        // Heat shows for whoever can use it: a pyrokinetic, or an empath carrying Pyrokinesis (the server's state says so too).
         if (mc.player == null || mc.level == null || !state.pyro() || mc.level.getGameTime() - seen > 20
-                || ClientPowerState.getSnapshot().abilities().stream().noneMatch(a -> a.unlocked() && a.abilityId().equals(ModAbilities.PYROKINESIS_ID)))
+                || !ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.HEAT))
             return;
         int heat = Math.clamp(state.heat(), 0, 100);
         int color = state.blue() ? 0xFF68C5FF : 0xFFFF943D;

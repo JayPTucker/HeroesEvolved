@@ -16,7 +16,8 @@ lower and lower over a shape you can't yet hold, until you rise with it and chec
 ## Matter
 
 You carry **Matter**: amber crystal fragments orbiting your chest, two rings turning opposite ways. Everyone can see
-how much you carry.
+how much you carry, and a **MATTER** ring under your ability keys counts it for you (it reads NO MATTER when you are
+out).
 
 - **Every cell of every construct costs one Matter.** Shards cost none (they are paid in stamina).
 - **It comes home.** Take a construct apart (Shift + any of your keys), or let it run its time out, and its

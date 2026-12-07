@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.gui;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.PowerResources.Resource;
 import com.jayptucker.heroesevolved.client.ClientHydroState;
 import com.jayptucker.heroesevolved.client.MorphClient;
 import com.jayptucker.heroesevolved.client.OpticalClient;
@@ -68,15 +68,26 @@ public final class AbilitySlotHudOverlay {
         // Without a power the keys stay hidden, but rings that aren't a power's own (faded, burnt) still show.
         int y = hasUnlockedAbility() ? drawLoadout(guiGraphics) : START_Y;
         // Every power's readout is a ring in one compact row (gui/HudGauges); each shows only while it has something to say.
+        y = HudGauges.row(guiGraphics, START_X, y + 2, gauges(deltaTracker.getGameTimeDeltaPartialTick(false)));
+        // Words stay only for what you must do right now.
+        y = downedHint(guiGraphics, y);
+        flightHint(guiGraphics, y);
+    }
+
+    /** The rings at the top left this frame, in their order in the row (public for the previews' checks). */
+    public static List<HudGauges.Gauge> gauges(float partial) {
         List<HudGauges.Gauge> gauges = new ArrayList<>();
+        // Each power's own rings show while the player can use its resource: their own power, or a set they carry as an
+        // empath (ClientPowerState.holds, the server's own rule in ability/PowerResources).
         radiationCore(gauges);
         resonance(gauges);
-        if (holds(ModAbilities.SUPERSPEED_ID)) HudGauges.speed(gauges);
+        if (holds(Resource.MOMENTUM)) HudGauges.speed(gauges);
         density(gauges);
         strain(gauges);
         regrowth(gauges);
         flight(gauges);
-        com.jayptucker.heroesevolved.client.ClientHydroState.gauges(gauges, holds(ModAbilities.HYDROKINESIS_ID));
+        com.jayptucker.heroesevolved.client.ClientHydroState.gauges(gauges, holds(Resource.WATER));
+        matter(gauges);
         com.jayptucker.heroesevolved.client.FlightRollClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.PyroFlightClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.OpticalClient.gauges(gauges);
@@ -85,12 +96,8 @@ public final class AbilitySlotHudOverlay {
         com.jayptucker.heroesevolved.client.ClientOverloads.gauges(gauges);
         HudGauges.burn(gauges);
         com.jayptucker.heroesevolved.client.ClientCompany.gauges(gauges);
-        // Last in the row: OVERCHARGED is the widest label, and nothing then sits to its right.
-        ChargeMeter.gauges(gauges, deltaTracker.getGameTimeDeltaPartialTick(false));
-        y = HudGauges.row(guiGraphics, START_X, y + 2, gauges);
-        // Words stay only for what you must do right now.
-        y = downedHint(guiGraphics, y);
-        flightHint(guiGraphics, y);
+        ChargeMeter.gauges(gauges, partial);
+        return gauges;
     }
 
     private static int drawLoadout(GuiGraphics graphics) {
@@ -237,14 +244,30 @@ public final class AbilitySlotHudOverlay {
         };
     }
 
-    private static boolean holds(net.minecraft.resources.ResourceLocation power) {
-        return ClientPowerState.getSnapshot().abilities().stream().anyMatch(ability -> ability.unlocked() && ability.abilityId().equals(power));
+    private static boolean holds(Resource resource) {
+        return ClientPowerState.holds(resource);
+    }
+
+    /**
+     * Matter Assembly's Matter: the pieces carried (it orbits the body too), filling toward the pool's size. Shown while the
+     * server keeps a pool for the player (an assembler, or an empath's borrowed session).
+     */
+    private static void matter(List<HudGauges.Gauge> gauges) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || !holds(Resource.MATTER)) return;
+        var pool = com.jayptucker.heroesevolved.client.ClientMatterState.get(mc.player.getId());
+        if (pool == null || pool.capacity <= 0) return;
+        int matter = Math.round(pool.matter), capacity = Math.round(pool.capacity);
+        boolean full = matter >= capacity;
+        int color = full ? 0xFFF4E6B0 : matter == 0 ? 0xFF8A7F6A : 0xFFE0B64A;
+        gauges.add(HudGauges.Gauge.ring(pool.shown / pool.capacity, color).middle(Integer.toString(matter))
+                .label(matter == 0 ? "NO MATTER" : "MATTER", matter == 0 ? 0xFFE08A6A : HudGauges.LABEL));
     }
 
     /** Induced Radioactivity's Core: notches at Hot, Glowing and Critical; orange when Hot, red when Critical, flashing at 100. */
     private static void radiationCore(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || !holds(ModAbilities.RADIATION_ID)) return;
+        if (mc.player == null || !holds(Resource.CORE)) return;
         int core = Math.max(0, com.jayptucker.heroesevolved.client.effects.RadiationVisuals.stress(mc.player.getId()));
         boolean overdrive = com.jayptucker.heroesevolved.client.effects.RadiationVisuals.overdrive(mc.player.getId());
         String tier = overdrive ? "OVERDRIVE" : core >= 100 ? "VENT NOW!" : core >= 80 ? "CRITICAL" : core >= 60 ? "GLOWING" : core >= 40 ? "HOT" : "CORE";
@@ -257,7 +280,7 @@ public final class AbilitySlotHudOverlay {
 
     /** Sonic Resonance: through every colour, the way Emma sees a rising note; the notch marks a harmonic Note's cost. */
     private static void resonance(List<HudGauges.Gauge> gauges) {
-        if (Minecraft.getInstance().player == null || !holds(ModAbilities.SONIC_RESONANCE_ID)) return;
+        if (Minecraft.getInstance().player == null || !holds(Resource.RESONANCE)) return;
         int resonance = com.jayptucker.heroesevolved.network.ClientResonance.get();
         gauges.add(HudGauges.Gauge.ring(resonance / 100F, 0xFFE0B8FF).rainbow().middle(Integer.toString(resonance)).label("RESONANCE").notches(0.3F));
     }
@@ -268,7 +291,7 @@ public final class AbilitySlotHudOverlay {
      */
     private static void density(List<HudGauges.Gauge> gauges) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || !holds(ModAbilities.PHASING_ID)) return;
+        if (mc.player == null || !holds(Resource.ROOT)) return;
         int root = com.jayptucker.heroesevolved.network.ClientDensity.root();
         int color = root >= 100 ? 0xFF7FC48A : 0xFFB89A74;
         gauges.add(HudGauges.Gauge.ring(root / 100F, color).middle(Integer.toString(root)).label("ROOT").notches(0.5F));
@@ -281,7 +304,7 @@ public final class AbilitySlotHudOverlay {
 
     /** Daisy Johnson's Strain: blue in control, amber past 50, flickering red past 80; while her arms are fractured it says so. */
     private static void strain(List<HudGauges.Gauge> gauges) {
-        if (Minecraft.getInstance().player == null || !holds(ModAbilities.QUAKE_ID)) return;
+        if (Minecraft.getInstance().player == null || !holds(Resource.STRAIN)) return;
         int strain = com.jayptucker.heroesevolved.network.ClientStrain.get();
         if (com.jayptucker.heroesevolved.network.ClientStrain.fractured()) {
             gauges.add(HudGauges.Gauge.ring(1, 0xFFFF4040).middle("!").label("FRACTURED", 0xFFFF4040));
@@ -296,7 +319,7 @@ public final class AbilitySlotHudOverlay {
      * the time until she's up, filling as she holds the give-up key.
      */
     private static void regrowth(List<HudGauges.Gauge> gauges) {
-        if (Minecraft.getInstance().player == null || !holds(ModAbilities.REGENERATION_ID)) return;
+        if (Minecraft.getInstance().player == null || !holds(Resource.REGROWTH)) return;
         int regrowth = com.jayptucker.heroesevolved.network.ClientRegenerationState.regrowth();
         int color = regrowth >= 50 ? 0xFFFF5A64 : 0xFFD0303C;
         gauges.add(HudGauges.Gauge.ring(regrowth / 100F, color).middle(Integer.toString(regrowth)).label("REGROWTH").notches(0.5F));
@@ -314,7 +337,7 @@ public final class AbilitySlotHudOverlay {
     /** Down on the ground and allowed to give up: how. */
     private static int downedHint(GuiGraphics guiGraphics, int y) {
         var mc = Minecraft.getInstance();
-        if (!holds(ModAbilities.REGENERATION_ID) || com.jayptucker.heroesevolved.network.ClientRegenerationState.downedRemaining() <= 0
+        if (!holds(Resource.REGROWTH) || com.jayptucker.heroesevolved.network.ClientRegenerationState.downedRemaining() <= 0
                 || com.jayptucker.heroesevolved.network.ClientRegenerationState.giveUp() < 0) return y;
         guiGraphics.drawString(mc.font, Component.translatable("hud.heroesevolved.give_up", mc.options.keyShift.getTranslatedKeyMessage()),
                 START_X, y, 0xFFB89A9A, true);
@@ -326,8 +349,8 @@ public final class AbilitySlotHudOverlay {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !hasFlightSpeedControl()) return;
         int id = mc.player.getId();
-        int tier = ClientPowerState.getSnapshot().abilities().stream().filter(a -> a.unlocked() && a.abilityId().equals(ModAbilities.FLIGHT_ID))
-                .mapToInt(a -> a.level()).findFirst().orElse(1);
+        // The speed setting's ceiling follows the player's Power Level, as FlightService's does (an empath's too).
+        int tier = ClientPowerState.level();
         int step = ClientFlightVisualState.speedStep(id), steps = com.jayptucker.heroesevolved.flight.FlightSpeedControl.maximumStep(tier) + 1;
         boolean flying = ClientFlightVisualState.isFlightEnabled(id) || ClientFlightVisualState.isDiving(id);
         int momentum = flying ? ClientFlightVisualState.momentum(id) : 0;
@@ -352,11 +375,7 @@ public final class AbilitySlotHudOverlay {
     }
 
     private static boolean hasFlightSpeedControl() {
-        return ClientPowerState.getSnapshot().abilities().stream().anyMatch(
-                ability -> ability.unlocked()
-                        && ability.abilityId().equals(ModAbilities.FLIGHT_ID)
-                        && ability.level() >= 1
-        );
+        return holds(Resource.FLIGHT);
     }
 
     private static boolean hasUnlockedAbility() {

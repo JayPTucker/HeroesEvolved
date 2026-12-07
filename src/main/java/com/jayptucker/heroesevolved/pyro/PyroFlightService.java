@@ -183,7 +183,7 @@ public final class PyroFlightService {
     public static void tick(ServerPlayer player) {
         Jets jets = ACTIVE.get(player.getUUID());
         if (jets == null) {
-            if (player.tickCount % 5 == 0 && PyroService.isPyrokinetic(player)) sync(player);
+            if (player.tickCount % 5 == 0 && PyroService.heated(player)) sync(player);
             return;
         }
         if (jets.level != player.serverLevel() || !canStart(player)) {
@@ -365,7 +365,7 @@ public final class PyroFlightService {
     public static void forget(ServerPlayer player) { stop(player, false); }
     public static void clear() { for (Jets jets : List.copyOf(ACTIVE.values())) stop(jets.player, false); }
     public static void sync(ServerPlayer player) {
-        PyroStatePayload.send(player, PyroService.isPyrokinetic(player), isFlying(player), isDiving(player),
+        PyroStatePayload.send(player, PyroService.heated(player), isFlying(player), isDiving(player),
                 PyroService.heat(player), PyroService.isBlue(player));
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }

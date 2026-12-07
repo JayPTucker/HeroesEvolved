@@ -18,8 +18,8 @@ current is the look; her weakness to water is the drawback. Numbers are configur
   fills, and at 100 it pulses. Small arcs crawl over your arms, legs and chest now and then, spit off your fingertips
   and leap from one hand to the other; more of them, more often, the fuller you are. The field follows every pose,
   and in first person you see it on your hands. Everyone near you sees it too, so a full Charge is a warning.
-- **The Charge meter** is a ring at the top left, under your ability keys with the other powers' rings, shown
-  whenever you hold any Charge: your Charge in the middle and a notch at 50. It is blue while building, turns pale
+- **The Charge meter** is a ring at the top left, under your ability keys with the other powers' rings (an empath
+  carrying Electrokinesis sees it too), shown whenever you hold any Charge: your Charge in the middle and a notch at 50. It is blue while building, turns pale
   blue at **CHARGED** and flashes white at **OVERCHARGED**, with a burst and sparks off the rim when it fills. When
   you spend Charge the ring empties with a pale trail showing what went; if a move is ever refused for lack of
   Charge, the ring shakes and the number turns red.

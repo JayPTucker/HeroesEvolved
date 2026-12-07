@@ -107,8 +107,12 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   half or three-quarter scale and a tiny label or setting pips under it. Every power's readout is one (radiation Core,
   Resonance in a rainbow, Strain, Geokinesis's Root (and Breath while tunnelling), Regrowth and the downed timer, Flight, Momentum and
   Overrun, heat and skin): each adds `HudGauges.Gauge.ring(...)` (or `dial`) to one list, and `HudGauges.row` draws
-  them, wrapping at the screen's edge. Words remain only for an instruction you need right now (giving up when down,
-  steering a flight maneuver). Each ring
+  them, each ring given room for its label (`HudGauges.layout`, so OVERCHARGED never runs into its neighbour), wrapping
+  into rows at the screen's edge. Words remain only for an instruction you need right now (giving up when down,
+  steering a flight maneuver). A power's ring shows for whoever can use its resource, asked of
+  `ClientPowerState.holds(PowerResources.Resource.X)`, the same rule the server keeps the resource by (an empath's
+  copies included; [powers/mimicry.md](powers/mimicry.md), "Resource rings"), never a check of the player's own power.
+  Matter Assembly's Matter has a ring too (`AbilitySlotHudOverlay.matter`). Each ring
   only appears while it has something to say. Prefer a ring to another line of text and a bar when adding a readout.
   A ring can show what was just spent (`Gauge.ghost(to, colour)`, a pale arc past the fill that the caller shrinks),
   shake (`nudge(dx)`) and draw more over itself where the row put it (`decorate`, a burst or sparks); Electrokinesis's

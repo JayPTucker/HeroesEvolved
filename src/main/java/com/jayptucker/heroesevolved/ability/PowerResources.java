@@ -1,0 +1,92 @@
+package com.jayptucker.heroesevolved.ability;
+
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.mimicry.MimicryService;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Collection;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * One question: <b>can this player use a power's own resource</b> (Electrokinesis's Charge, Pyrokinesis's Heat and the
+ * rest)? The server asks it to keep a resource alive (its decay, its sync, its upkeep) and the HUD asks it, through
+ * {@code ClientPowerState.holds}, to show the resource's ring, so the two never disagree.
+ * <p>
+ * A resource is usable by the power's owner, and, when {@link Resource#copies} says a borrowed copy keeps it on the
+ * server, by an empath carrying a set of that power (near or kept, {@link MimicryService.Memory#powers}): its Echoes
+ * build and spend the same per-player store an owner's moves do, and switching sets keeps it. A power granted by an
+ * admin, an item or a ritual is an owned power like any other; {@code RetiredPowers} migrates an old id in both the
+ * assigned power and an empath's kept sets, so a retired power's resource follows its successor.
+ * <p>
+ * Shapeshift forms and an amplifier's boost give no other power, so they hold no other resource.
+ */
+public final class PowerResources {
+    /** Every per-power resource with a ring at the top left, and whether a borrowed copy holds it on the server. */
+    public enum Resource {
+        /** Electrokinesis: stored Charge ({@code ElectroService}); Echoes build and spend it. */
+        CHARGE(ModAbilities.ELECTROKINESIS_ID, true),
+        /** Pyrokinesis: Heat ({@code PyroService}); Echoes build it, and it cools for anyone. */
+        HEAT(ModAbilities.PYROKINESIS_ID, true),
+        /** Induced Radioactivity: Critical Mass, the Core ({@code RadiationService}, a data attachment). */
+        CORE(ModAbilities.RADIATION_ID, true),
+        /** Sonic Resonance: Resonance ({@code SonicService}); a harmonic Echo spends it. */
+        RESONANCE(ModAbilities.SONIC_RESONANCE_ID, true),
+        /** Quake: Strain ({@code QuakeKit}); a borrowed quake strains the empath's arms as it would hers. */
+        STRAIN(ModAbilities.QUAKE_ID, true),
+        /** Geokinesis: Root and, underground, Breath ({@code DensityService}, alive while a borrowed session lasts). */
+        ROOT(ModAbilities.PHASING_ID, true),
+        /** Hydrokinesis: carried Water ({@code HydroService}). */
+        WATER(ModAbilities.HYDROKINESIS_ID, true),
+        /** Matter Assembly: Matter ({@code Matter}, a pool alive while a borrowed session lasts). */
+        MATTER(ModAbilities.MATTER_ASSEMBLY_ID, true),
+        /** Flight: Momentum and the speed setting ({@code FlightService}, which a borrowed flight runs). */
+        FLIGHT(ModAbilities.FLIGHT_ID, true),
+        /** Superspeed: Momentum, the run speed and Overrun. The run is the speedster's own ({@code SpeedService.awakened}). */
+        MOMENTUM(ModAbilities.SUPERSPEED_ID, false),
+        /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
+        REGROWTH(ModAbilities.REGENERATION_ID, false),
+        /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
+        AMP_CHARGE(ModAbilities.AMPLIFICATION_ID, false);
+
+        public final ResourceLocation power;
+        /** Whether an empath carrying a copy of {@link #power} keeps this resource on the server. */
+        public final boolean copies;
+
+        Resource(ResourceLocation power, boolean copies) {
+            this.power = power;
+            this.copies = copies;
+        }
+    }
+
+    private PowerResources() {}
+
+    /**
+     * The rule itself, for both sides: {@code owned} are the player's own unlocked powers, {@code carried} the powers
+     * an empath holds sets of (ignored unless {@code owned} has Empathic Mimicry).
+     */
+    public static boolean usable(Resource resource, Collection<ResourceLocation> owned, Collection<ResourceLocation> carried) {
+        if (owned.contains(resource.power)) return true;
+        return resource.copies && owned.contains(ModAbilities.MIMICRY_ID) && carried.contains(resource.power);
+    }
+
+    /** Whether {@code player} can use {@code resource} now: their own power, or a set they carry as an empath. */
+    public static boolean holds(ServerPlayer player, Resource resource) {
+        Set<ResourceLocation> owned = owned(player);
+        if (owned.contains(resource.power)) return true;
+        return resource.copies && MimicryService.isMimic(player)
+                && usable(resource, owned, MimicryService.memory(player).powers());
+    }
+
+    /** Whether {@code player} holds {@code resource} only through a borrowed copy (an owner's upkeep runs elsewhere). */
+    public static boolean borrowed(ServerPlayer player, Resource resource) {
+        return !owned(player).contains(resource.power) && holds(player, resource);
+    }
+
+    private static Set<ResourceLocation> owned(ServerPlayer player) {
+        return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
+                .map(Map.Entry::getKey).map(Set::of).orElse(Set.of());
+    }
+}

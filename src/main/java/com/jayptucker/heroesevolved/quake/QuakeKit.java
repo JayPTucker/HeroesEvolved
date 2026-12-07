@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.events.EclipseService;
@@ -108,10 +107,9 @@ public final class QuakeKit {
 
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
 
+    /** Whoever keeps a body with Strain: Quake herself, or an empath carrying Quake (a borrowed quake strains them too). */
     private static boolean isQuake(ServerPlayer p) {
-        return PlayerAbilityService.getData(p).assignedPower()
-                .filter(e -> e.getKey().equals(ModAbilities.QUAKE_ID) && e.getValue().isUnlocked()).isPresent()
-                && !EclipseService.arePowersSuppressed(p);
+        return com.jayptucker.heroesevolved.ability.PowerResources.holds(p, com.jayptucker.heroesevolved.ability.PowerResources.Resource.STRAIN) && !EclipseService.arePowersSuppressed(p);
     }
 
     private static Body body(ServerPlayer p) { return BODIES.computeIfAbsent(p.getUUID(), id -> new Body(p)); }
@@ -466,7 +464,12 @@ public final class QuakeKit {
         long now = server.overworld().getGameTime();
         for (Body b : List.copyOf(BODIES.values())) {
             ServerPlayer p = b.player;
-            if (p.isRemoved() || !isQuake(p)) { BODIES.remove(p.getUUID()); continue; }
+            if (p.isRemoved() || !isQuake(p)) {
+                BODIES.remove(p.getUUID());
+                // A copy let go (or the power gone): the HUD hears its Strain is gone.
+                if (!p.isRemoved() && b.sent > 0) StrainPayload.send(p, 0, false);
+                continue;
+            }
             tickStillness(p, b, now);
             // Rest brings Strain down: slowly on the move, faster crouched and still.
             if (b.strain > 0 && now - b.lastUse > REST_DELAY && now % (b.stillTicks > 0 ? 4 : 10) == 0) b.strain--;
