@@ -64,21 +64,21 @@ public final class ProgressionReworkGameTests {
         }
         for (int level = 2; level <= 20; level++)
             h.assertTrue(PowerLevels.masteryFor(level) > PowerLevels.masteryFor(level - 1), "Every level must cost Mastery");
-        h.assertTrue(PowerLevels.points(1) == 3 && PowerLevels.points(3) == 4 && PowerLevels.points(15) == 13
-                && PowerLevels.points(19) == 16 && PowerLevels.points(20) == 17, "Points: 3 at awakening, 13 at 15, 16 at 19, 17 Evolved");
-        // Everything a player can earn buys about three quarters of a tree, never all of it (December 2026: it bought all).
+        h.assertTrue(PowerLevels.points(1) == 3 && PowerLevels.points(3) == 4 && PowerLevels.points(15) == 12
+                && PowerLevels.points(19) == 15 && PowerLevels.points(20) == 16, "Points: 3 at awakening, 12 at 15, 15 at 19, 16 Evolved");
+        // Everything a player can earn buys about three fifths of a tree, never all of it (December 2026: it bought all).
         int most = PowerLevels.points(20) + com.jayptucker.heroesevolved.skills.SkillTreeData.Build.MAX_TRAINING
                 + com.jayptucker.heroesevolved.progression.PowerJourney.MAX_STORY_POINTS;
         for (String power : List.of("quake", "pyrokinesis", "hydrokinesis", "flight")) {
             int tree = com.jayptucker.heroesevolved.skills.SkillCatalog.all(power).stream().filter(n -> !n.innate())
                     .mapToInt(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::cost).sum();
-            h.assertTrue(most == 25 && most * 5 < tree * 4, "At most " + most + " points against " + power + "'s " + tree + "-point tree");
+            h.assertTrue(most == 21 && most * 3 < tree * 2, "At most " + most + " points against " + power + "'s " + tree + "-point tree");
         }
         var saved = new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(15, java.util.Set.of(), java.util.Map.of(), 6);
-        h.assertTrue(saved.earned() == PowerLevels.points(15) + 4, "A save holding 6 training points counts 4");
+        h.assertTrue(saved.earned() == PowerLevels.points(15) + 2, "A save holding 6 training points counts 2");
         var journey = com.jayptucker.heroesevolved.progression.PowerJourney.empty();
         for (int i = 0; i < 8; i++) journey = journey.discover("note" + i);
-        h.assertTrue(journey.storyPoints() == 4, "Eight notes found give 4 points");
+        h.assertTrue(journey.storyPoints() == 3, "Eight notes found give 3 points");
         h.assertTrue(PowerLevels.stage(4) == PowerLevels.Stage.MANIFESTING && PowerLevels.stage(5) == PowerLevels.Stage.CONTROLLED
                 && PowerLevels.stage(19) == PowerLevels.Stage.MASTERED && PowerLevels.stage(20) == PowerLevels.Stage.EVOLVED, "Stages");
         PlayerProgressionService.setPowerLevel(p, 9);
@@ -212,7 +212,7 @@ public final class ProgressionReworkGameTests {
                     StoryDiscoveries.NOTES.get(title), 0, List.of(), true));
             StoryDiscoveries.found(p, note);
         }
-        h.assertTrue(SkillTreeService.storyPoints(p) == 4, "Story points stop at four (December 2026; it was eight)");
+        h.assertTrue(SkillTreeService.storyPoints(p) == 3, "Story points stop at three (December 2026; it was eight, then four)");
         h.succeed();
     }
 

@@ -102,9 +102,9 @@ and discovery points. Every original
 branch contains an opening passive, an optional active skill, and a mastery
 passive. Existing power skills keep their normal level unlocks.
 
-You receive **3 points at awakening**, then **3 every four Power Levels** (13 at Level 15,
-17 Evolved), plus up to 4 from training and 4 from story notes; see [progression](progression.md).
-That is 25 at most against 33 to 36 for a whole tree, so every build leaves branches unfinished. Purchases and assignments
+You receive **3 points at awakening**, then **2 every three Power Levels** (12 at Level 15, 15 at 19)
+and one for Evolving (16), plus up to 2 from training and 3 from story notes; see [progression](progression.md).
+That is 21 at most against 33 to 36 for a whole tree, so every build leaves branches unfinished. Purchases and assignments
 survive death and relogging. The "level" requirements in the table below are tiers: tier 2 is
 Power Level 3, tier 4 is Level 10.
 

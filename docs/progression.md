@@ -15,29 +15,29 @@ Your power grows from Level 1 to 20 in five stages, as it does in the show:
 | Mastered | 15 to 19 | fifth at 15 |
 | Evolved | 20 | needs the power's Evolved trial |
 
-Levels unlock the core kit. **Skill points** buy the 18-node trees: 3 at awakening, then 3 every
-four levels (4 at Level 3, 13 at 15, 16 at 19, 17 Evolved). Up to 4 more come from **training** (new
-reactions) and up to 4 from **story notes** (below): 25 at most, about three quarters of a tree, so
-every build leaves things out. One capstone per build, and **RESPEC** still refunds everything.
+Levels unlock the core kit. **Skill points** buy the 18-node trees: 3 at awakening, then 2 every
+three levels (4 at Level 3, 12 at 15, 15 at 19) and one for Evolving (16). Up to 2 more come from
+**training** (your first new reaction) and up to 3 from **story notes** (below): 21 at most, about three
+fifths of a tree, so every build leaves whole branches out. One capstone per build, and **RESPEC** still refunds everything.
 
 Since December 2026 points are scarcer (it was 3, then 4 every three levels for 28, with up to 6 from
-training and 8 from notes, enough to buy a whole tree). Skills you had already learned stay learned;
+training and 8 from notes, enough to buy a whole tree; then 25 at most, still too many). Skills you had already learned stay learned;
 if they cost more than you now earn, you earn no new points until your level catches up.
 
 ### How much Mastery a level needs
 
 | Power Level | Total Mastery |
 | --- | --- |
-| 3 (tier 2) | 1,600 |
-| 6 (tier 3) | 4,800 |
-| 10 (tier 4) | 9,600 |
-| 15 (tier 5) | 16,000 |
-| 16 to 19 | 1,920 more each (23,680 at 19) |
-| 20 | 25,600, and the Evolved trial |
+| 3 (tier 2) | 2,000 |
+| 6 (tier 3) | 6,000 |
+| 10 (tier 4) | 12,000 |
+| 15 (tier 5) | 20,000 |
+| 16 to 19 | 2,400 more each (29,600 at 19) |
+| 20 | 32,000, and the Evolved trial |
 
-Levels between those climb evenly. Since December 2026 every level needs twice the Mastery it did (Level 15 was 8,000),
-because players levelled too fast and the climb should last; what each activity pays is unchanged. Server owners can
-set the curve in the common config (`masteryForTierTwo`, `masteryIncreaseEachTier`).
+Levels between those climb evenly. Since December 2026 every level needs two and a half times the Mastery it did
+(Level 15 was 8,000), because players levelled too fast and the climb should last; what each activity pays is
+unchanged. Server owners can set the curve in the common config (`tierTwoMastery`, `tierMasteryIncrease`).
 
 ### What "Level N" means in older docs
 

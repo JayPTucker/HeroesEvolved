@@ -17,10 +17,14 @@ public final class PowerLevels {
     public static final int MAX = 20, EVOLVED = 20;
     private static final int[] TIER_START = {0, 1, 3, 6, 10, 15};
     /**
-     * The curve before December 2026 (800 / 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast;
-     * the defaults now ask twice as much. Saves from before are moved off it by {@link #fromOldCurve}.
+     * The curves saves were earned on, by {@code PlayerProgressionData}'s {@code curve}: 1, before December 2026 (800 /
+     * 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast; 2, twice that (December 2026). The
+     * defaults now ask two and a half times curve 1. Saves on an older curve are moved off it by {@link #fromCurve}.
      */
-    private static final long[] OLD_TIERS = {0, 0, 800, 2400, 4800, 8000};
+    private static final long[][] OLD_CURVES = {
+            {0, 0, 800, 2400, 4800, 8000},
+            {0, 0, 800, 2400, 4800, 8000},
+            {0, 0, 1600, 4800, 9600, 16000}};
 
     private PowerLevels() {}
 
@@ -86,8 +90,12 @@ public final class PowerLevels {
      * today's curve, so slowing levels takes nobody's level, abilities or skill points away. Whatever this server's
      * curve is, the level is kept; Mastery past Level 20 is carried over as it was.
      */
-    public static long fromOldCurve(long mastery) {
-        IntToLongFunction old = tier -> OLD_TIERS[Math.clamp(tier, 1, 5)];
+    public static long fromOldCurve(long mastery) { return fromCurve(1, mastery); }
+
+    /** Mastery saved on curve {@code curve} (1 or 2), moved the same way. */
+    public static long fromCurve(int curve, long mastery) {
+        long[] tiers = OLD_CURVES[Math.clamp(curve, 1, OLD_CURVES.length - 1)];
+        IntToLongFunction old = tier -> tiers[Math.clamp(tier, 1, 5)];
         int level = 1;
         for (int candidate = 2; candidate <= MAX; candidate++) if (mastery >= masteryFor(candidate, old)) level = candidate;
         long from = masteryFor(level, old), now = masteryFor(level);
@@ -106,14 +114,16 @@ public final class PowerLevels {
     }
 
     /**
-     * Skill points from levels alone: 3 at awakening (a first passive and its active by Level 2), then 3 every 4 levels
-     * (4 at Level 3, 13 at 15, 16 at 19, 17 Evolved). With training and story notes the most anyone earns is 25, about
-     * three quarters of a tree, so builds differ.
+     * Skill points from levels alone: 3 at awakening (a first passive and its active by Level 2), then 2 every 3 levels
+     * (4 at Level 3, 12 at 15, 15 at 19), and one more for Evolving (16). With training and story notes the most anyone
+     * earns is 21, about three fifths of a tree, so builds differ.
      * December 2026: it was 3 and then 4 every 3 levels (28), and with training and notes (42) a player could buy every
-     * node of a 36-point tree; the user found points far too easy. Nodes already bought are kept (nothing checks spent
-     * against earned; {@code SkillCatalog.available} just stays at 0 until the player has earned past them).
+     * node of a 36-point tree; the user found points far too easy. A first cut to 3 every 4 levels (25 at most) was
+     * still too many. Nodes already bought are kept (nothing checks spent against earned; {@code SkillCatalog.available}
+     * just stays at 0 until the player has earned past them).
      */
     public static int points(int level) {
-        return 3 + 3 * (Math.clamp(level, 1, MAX) - 1) / 4;
+        int clamped = Math.clamp(level, 1, MAX);
+        return 3 + 2 * (Math.min(clamped, EVOLVED - 1) - 1) / 3 + (clamped >= EVOLVED ? 1 : 0);
     }
 }

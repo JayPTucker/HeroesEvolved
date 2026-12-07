@@ -17,8 +17,8 @@ import java.util.Set;
  */
 public record PowerJourney(Set<String> discoveries, Map<String, Integer> uses, Map<String, Integer> trials, Set<String> evolved,
                            int taken) {
-    /** Skill points story notes can give, at most (it was 8; see {@code PowerLevels.points}). */
-    public static final int MAX_STORY_POINTS = 4;
+    /** Skill points story notes can give, at most (it was 8, then 4; see {@code PowerLevels.points}). */
+    public static final int MAX_STORY_POINTS = 3;
     public static final Codec<PowerJourney> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.listOf().xmap(Set::copyOf, ArrayList::new).optionalFieldOf("discoveries", Set.of()).forGetter(PowerJourney::discoveries),
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("uses", Map.of()).forGetter(PowerJourney::uses),

@@ -38,23 +38,27 @@ wrong.
   boss rewards, air casting, water loops and autoclickers, active time and exploration).
 - **Scarcer skill points without taking any away (December 2026).** Levels (28), training (6) and story notes (8)
   gave 42 points against a 33 to 36-point tree, so a player could buy everything, and the user found points far too
-  easy. Now `PowerLevels.points` is 3 then 3 every four levels (17), `SkillTreeData.Build.MAX_TRAINING` 4 and
-  `PowerJourney.MAX_STORY_POINTS` 4: 25 at most, about three quarters of a tree. Keep 3 at awakening: a first try
+  easy. A first cut (3 every four levels, training 4, notes 4: 25) was still too many. Now `PowerLevels.points` is 3,
+  then 2 every three levels, plus 1 for Evolving (16), `SkillTreeData.Build.MAX_TRAINING` 2 (one discovery) and
+  `PowerJourney.MAX_STORY_POINTS` 3: 21 at most, about three fifths of a tree. Keep 3 at awakening: a first try
   with 2 meant a new player couldn't take a passive and its active (1 + 2) until Level 3, which
   `SkillTreeGameTests` expects at Level 2. Old saves need no migration: `earned()` counts at
-  most `MAX_TRAINING` (the codec still reads 6), notes past 4 count nothing, and learned nodes are kept because nothing
+  most `MAX_TRAINING` (the codec still reads 6), notes past the cap count nothing, and learned nodes are kept because nothing
   checks spent against earned (`SkillCatalog.available` stays at 0 until earned passes spent).
   `ProgressionReworkGameTests` checks the cap against real trees, so a new expensive tree can't slip past it.
 - **Slowing levels without taking any away (December 2026).** The user found levelling too fast and wants the climb to last.
-  Each level now needs twice the Mastery (tiers 2 to 5 at 1,600 / 4,800 / 9,600 / 16,000; a first try at half again was
-  still too quick), and what each source pays is unchanged, so
+  Each level now needs two and a half times the original Mastery (tiers 2 to 5 at 2,000 / 6,000 / 12,000 / 20,000;
+  tries at half again, then twice, were still too quick), and what each source pays is unchanged, so
   the many tests that check a source's exact amount still hold. Three parts, all needed:
-  - **Rename the config keys** (`masteryForTierTwo`, `masteryIncreaseEachTier`): a changed default never reaches an
-    existing `heroesevolved-common.toml` (the tester's pack still had 800), only a new key does.
+  - **Rename the config keys** (now `tierTwoMastery`, `tierMasteryIncrease`; before them `masteryForTierTwo`,
+    `masteryIncreaseEachTier`): a changed default never reaches an existing `heroesevolved-common.toml` (the tester's
+    pack still had 800), only a new key does. The step to twice changed only the defaults, so files written at half
+    again kept 1,200; don't skip this.
   - **Move old saves, don't scale them.** A level is worked out from Mastery every time (`PowerLevels.levelFor`), so a
     steeper curve alone would demote everyone and strand spent skill points. `PlayerProgressionData` saves a `curve`
-    version (absent = 1); a save from curve 1 goes through `PowerLevels.fromOldCurve` as it loads, which finds its level
-    and share on the old curve (`OLD_TIERS`) and puts it at the same level and share on whatever the server's curve is
-    now. A plain multiplier would be wrong on a server with its own curve.
+    version (absent = 1); a save from an older curve goes through `PowerLevels.fromCurve(curve, mastery)` as it loads,
+    which finds its level and share on that curve (`OLD_CURVES`: 1 is the original, 2 is twice it) and puts it at the
+    same level and share on whatever the server's curve is now. A plain multiplier would be wrong on a server with its
+    own curve. `CURVE` is 3 now.
   - **Bump `CURVE` and keep the old tiers** the next time the curve changes, so saves from every older curve still move.
-  Test: `MasteryBalanceGameTests.levelsNeedHalfAgainTheMasteryAndOldSavesKeepTheirPlace`.
+  Test: `MasteryBalanceGameTests.levelsNeedTwoAndAHalfTimesTheMasteryAndOldSavesKeepTheirPlace`.

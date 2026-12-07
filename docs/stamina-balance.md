@@ -86,8 +86,8 @@ One new key at each stage: Power Level 1, 3, 6, 10 and 15 (tiers 1 to 5). A kit 
 (Free Flight, Accelerate, Fade, Shift) opens its second key at Level 1 too. Superspeed's Cyclone moved from
 Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.
 Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the
-capstones at Level 15; signature skills at Level 10. Skill points: 3 at Level 1, then 3 every four levels
-(13 at Level 15, 17 Evolved), plus up to 4 from training and 4 from story notes, against 33 to 36 for a whole tree.
+capstones at Level 15; signature skills at Level 10. Skill points: 3 at Level 1, then 2 every three levels
+(12 at Level 15, 16 Evolved), plus up to 2 from training and 3 from story notes, against 33 to 36 for a whole tree.
 
 ## Damage that changed
 

@@ -45,22 +45,29 @@ public final class MasteryBalanceGameTests {
     }
 
     /**
-     * December 2026: levels came too fast. Each now needs twice the Mastery it did, so the climb lasts, and a save from the old curve
+     * December 2026: levels came too fast. Each now needs two and a half times the Mastery it did, so the climb lasts, and a save from an old curve
      * moves to the same level and the same share of the way to the next, so nobody loses a level, ability or point.
      */
     @GameTest(template = "rewind_empty", batch = "mastery.curve")
-    public static void levelsNeedTwiceTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
+    public static void levelsNeedTwoAndAHalfTimesTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
         var levels = new int[] {3, 6, 10, 15, 16, 19};
-        var needs = new long[] {1600, 4800, 9600, 16000, 17920, 23680};
+        var needs = new long[] {2000, 6000, 12000, 20000, 22400, 29600};
         for (int i = 0; i < levels.length; i++)
             h.assertTrue(com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]) == needs[i],
-                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (twice the old "
-                            + needs[i] / 2 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
-        long[][] moves = {{0, 0}, {800, 1600}, {1000, 2000}, {2400, 4800}, {4800, 9600}, {8000, 16000}, {8960, 17920}};
+                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (two and a half times the old "
+                            + needs[i] * 2 / 5 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
+        long[][] moves = {{0, 0}, {800, 2000}, {1000, 2500}, {2400, 6000}, {4800, 12000}, {8000, 20000}, {8960, 22400}};
         for (long[] move : moves) {
             JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]);
             long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
             h.assertTrue(moved == move[1], "Old " + move[0] + " Mastery moves to " + move[1] + ", the same level and share: " + moved);
+        }
+        // Saves from the twice-as-slow curve (curve 2) keep their place too.
+        long[][] twice = {{1600, 2000}, {2000, 2500}, {4800, 6000}, {16000, 20000}, {17920, 22400}};
+        for (long[] move : twice) {
+            JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]); old.addProperty("curve", 2);
+            long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
+            h.assertTrue(moved == move[1], "Curve-2 " + move[0] + " Mastery moves to " + move[1] + ": " + moved);
         }
         h.assertTrue(roundTrip(new PlayerProgressionData(1000)).mastery() == 1000, "Mastery saved on the new curve is never moved again");
         h.succeed();

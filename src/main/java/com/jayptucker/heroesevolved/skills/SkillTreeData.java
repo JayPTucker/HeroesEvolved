@@ -13,10 +13,10 @@ public record SkillTreeData(Map<String, Build> powers) {
     /** Saves from before the ability wheel was removed also hold "wheel"; the codec ignores it. */
     public record Build(int highestLevel, Set<String> learned, Map<String, String> slots, int training) {
         /**
-         * Training points that count, at most (two discoveries' worth; it was 6). Saves may still hold 6, so the codec
-         * keeps reading up to 6 and {@link #earned} counts only this many.
+         * Training points that count, at most (one discovery's worth; it was 6, then 4). Saves may still hold 6, so the
+         * codec keeps reading up to 6 and {@link #earned} counts only this many.
          */
-        public static final int MAX_TRAINING = 4;
+        public static final int MAX_TRAINING = 2;
         public static final Codec<Build> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(1, 100).optionalFieldOf("highest_level").forGetter(b -> Optional.empty()),
                 Codec.intRange(1, 100).optionalFieldOf("highest_power_level").forGetter(b -> Optional.of(b.highestLevel())),
