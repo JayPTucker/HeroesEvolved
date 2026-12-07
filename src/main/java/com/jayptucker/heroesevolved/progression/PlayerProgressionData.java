@@ -12,16 +12,23 @@ import java.util.Set;
 public record PlayerProgressionData(long mastery, long activeTicks, int practiceLeft, boolean explorationReady,
                                     Set<String> explored, Map<String, Integer> encounters) {
     public static final int PRACTICE_PER_MINUTE = 6, MAX_PLACES = 8192;
+    /**
+     * Which level curve the saved Mastery was earned on: 1 (absent) before December 2026, 2 for the slower curve. A save
+     * from the old curve is moved to the same level on the new one as it loads ({@link PowerLevels#fromOldCurve}).
+     */
+    public static final int CURVE = 2;
     public static final Codec<PlayerProgressionData> CODEC =
         RecordCodecBuilder.create(instance ->
             instance.group(
                 Codec.LONG.fieldOf("mastery").forGetter(PlayerProgressionData::mastery),
+                Codec.INT.optionalFieldOf("curve", 1).forGetter(data -> CURVE),
                 Codec.LONG.optionalFieldOf("active_ticks", 0L).forGetter(PlayerProgressionData::activeTicks),
                 Codec.INT.optionalFieldOf("practice_left", PRACTICE_PER_MINUTE).forGetter(PlayerProgressionData::practiceLeft),
                 Codec.BOOL.optionalFieldOf("exploration_ready", true).forGetter(PlayerProgressionData::explorationReady),
                 Codec.STRING.listOf().xmap(Set::copyOf, ArrayList::new).optionalFieldOf("explored", Set.of()).forGetter(PlayerProgressionData::explored),
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("encounters", Map.of()).forGetter(PlayerProgressionData::encounters)
-            ).apply(instance, PlayerProgressionData::new)
+            ).apply(instance, (mastery, curve, active, practice, ready, explored, encounters) -> new PlayerProgressionData(
+                    curve < CURVE ? PowerLevels.fromOldCurve(mastery) : mastery, active, practice, ready, explored, encounters))
         );
     
     public PlayerProgressionData {

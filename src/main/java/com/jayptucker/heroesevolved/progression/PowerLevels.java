@@ -2,6 +2,8 @@ package com.jayptucker.heroesevolved.progression;
 
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 
+import java.util.function.IntToLongFunction;
+
 /**
  * Power Level 1 to 20, in five stages from the show: Manifesting (1-4), Controlled (5-9), Practiced
  * (10-14), Mastered (15-19) and Evolved (20, after the power's trial).
@@ -14,6 +16,11 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 public final class PowerLevels {
     public static final int MAX = 20, EVOLVED = 20;
     private static final int[] TIER_START = {0, 1, 3, 6, 10, 15};
+    /**
+     * The curve before December 2026 (800 / 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast;
+     * the defaults now ask half again as much. Saves from before are moved off it by {@link #fromOldCurve}.
+     */
+    private static final long[] OLD_TIERS = {0, 0, 800, 2400, 4800, 8000};
 
     private PowerLevels() {}
 
@@ -58,19 +65,38 @@ public final class PowerLevels {
     }
 
     /** Total Mastery needed to stand at {@code level}. */
-    public static long masteryFor(int level) {
+    public static long masteryFor(int level) { return masteryFor(level, PowerLevels::tierMastery); }
+
+    private static long masteryFor(int level, IntToLongFunction tierMastery) {
         level = Math.clamp(level, 1, MAX);
         if (level >= 15) {
-            long base = tierMastery(5);
+            long base = tierMastery.applyAsLong(5);
             // Past Mastered, each level costs half again what the Mastered stretch did.
-            long step = Math.max(1, (tierMastery(5) - tierMastery(4)) * 3 / 10);
+            long step = Math.max(1, (tierMastery.applyAsLong(5) - tierMastery.applyAsLong(4)) * 3 / 10);
             return base + step * (level - 15);
         }
         int tier = tierFor(level);
         int from = TIER_START[tier], to = TIER_START[tier + 1];
-        long low = tierMastery(tier), high = tierMastery(tier + 1);
+        long low = tierMastery.applyAsLong(tier), high = tierMastery.applyAsLong(tier + 1);
         return low + (high - low) * (level - from) / (to - from);
     }
+
+    /**
+     * Mastery saved on the old curve, moved to the same Power Level and the same share of the way to the next on
+     * today's curve, so slowing levels takes nobody's level, abilities or skill points away. Whatever this server's
+     * curve is, the level is kept; Mastery past Level 20 is carried over as it was.
+     */
+    public static long fromOldCurve(long mastery) {
+        IntToLongFunction old = tier -> OLD_TIERS[Math.clamp(tier, 1, 5)];
+        int level = 1;
+        for (int candidate = 2; candidate <= MAX; candidate++) if (mastery >= masteryFor(candidate, old)) level = candidate;
+        long from = masteryFor(level, old), now = masteryFor(level);
+        if (level >= MAX) return saturating(now, mastery - from);
+        long span = masteryFor(level + 1, old) - from, nowSpan = masteryFor(level + 1) - now;
+        return saturating(now, span <= 0 ? 0 : (long) ((double) (mastery - from) / span * nowSpan));
+    }
+
+    private static long saturating(long a, long b) { return Long.MAX_VALUE - a < b ? Long.MAX_VALUE : a + b; }
 
     /** The level this much Mastery reaches, before the Evolved trial (so at most 19 without it). */
     public static int levelFor(long mastery, boolean evolved) {

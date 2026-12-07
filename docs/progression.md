@@ -20,6 +20,21 @@ three levels (21 at Level 15, 27 at 19, 28 Evolved). Up to 8 more come from **st
 Completing every branch still costs more than you can earn, so builds stay different. One capstone
 per build, and **RESPEC** still refunds everything.
 
+### How much Mastery a level needs
+
+| Power Level | Total Mastery |
+| --- | --- |
+| 3 (tier 2) | 1,200 |
+| 6 (tier 3) | 3,600 |
+| 10 (tier 4) | 7,200 |
+| 15 (tier 5) | 12,000 |
+| 16 to 19 | 1,440 more each (17,760 at 19) |
+| 20 | 19,200, and the Evolved trial |
+
+Levels between those climb evenly. Since December 2026 every level needs half again the Mastery it did (Level 15 was
+8,000), because players levelled too fast; what each activity pays is unchanged. Server owners can set the curve in the
+common config (`masteryForTierTwo`, `masteryIncreaseEachTier`).
+
 ### What "Level N" means in older docs
 
 The power guides were written when there were five levels. Their "Level 1" to "Level 5" are now
@@ -28,8 +43,10 @@ use the tier, so a formula's numbers at old "Level 5" are what you get from Powe
 
 ### Existing worlds
 
-Nothing needs to be done. The Mastery curve is built so each tier's starting level needs exactly the
-Mastery the old level did, so an old Level 5 player loads in at **Level 15** with every ability,
+Nothing needs to be done. When levels slowed down (December 2026), every player's saved Mastery was moved to the same
+level and the same share of the way to the next on the new curve, so nobody lost a level, an ability or a skill point;
+the next level simply takes longer. Saves from the five-level days come forward the same way: each tier starts at the
+level that needs that tier's Mastery, so an old Level 5 player loads in at **Level 15** with every ability,
 every skill they bought, and their key setup. They get the larger point total (21 instead of 11) to
 spend on top.
 

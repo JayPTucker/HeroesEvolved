@@ -304,24 +304,25 @@ public final class HeroesEvolvedConfig {
                     .comment("The highest character level a player can reach.")
                     .defineInRange("maximumLevel", 5, 1, 1_000);
 
-            // Key names changed with the energy-based rebalance, so existing
-            // config files pick up the new defaults instead of the old curve.
+            // Key names change whenever the curve does (the energy-based rebalance, then December 2026's slower
+            // levels), so existing config files pick up the new defaults instead of the old curve. Saved Mastery from
+            // before is moved to the same level on the new curve (PowerLevels.fromOldCurve).
             baseMasteryPerLevel = builder
-                    .comment("Mastery required to advance from level 1 to level 2. "
-                            + "With the defaults the curve is 800 / 2400 / 4800 / 8000 "
-                            + "total for tiers 2-5 (Power Levels 3/6/10/15). Progress now combines active time, exploration and encounters.")
+                    .comment("Mastery required to reach power tier 2 (Power Level 3). "
+                            + "With the defaults the curve is 1200 / 3600 / 7200 / 12000 "
+                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 1440 a level to 19. Progress combines active time, exploration and encounters.")
                     .defineInRange(
-                            "masteryForLevelTwo",
-                            800L,
+                            "masteryForTierTwo",
+                            1200L,
                             1L,
                             Long.MAX_VALUE
                     );
 
             masteryIncreasePerLevel = builder
-                    .comment("Additional Mastery required for each later level.")
+                    .comment("Additional Mastery required for each later tier.")
                     .defineInRange(
-                            "masteryIncreaseEachLevel",
-                            800L,
+                            "masteryIncreaseEachTier",
+                            1200L,
                             0L,
                             Long.MAX_VALUE
                     );

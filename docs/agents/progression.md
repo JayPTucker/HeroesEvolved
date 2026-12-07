@@ -36,3 +36,15 @@ wrong.
   can't make fresh damage.
 - **Tests:** `skills/MasteryBalanceGameTests` (ledger round trip, local kill limits across a relog, spawn provenance and
   boss rewards, air casting, water loops and autoclickers, active time and exploration).
+- **Slowing levels without taking any away (December 2026).** The user found levelling too fast. Each level now needs
+  half again the Mastery (tiers 2 to 5 at 1,200 / 3,600 / 7,200 / 12,000), and what each source pays is unchanged, so
+  the many tests that check a source's exact amount still hold. Three parts, all needed:
+  - **Rename the config keys** (`masteryForTierTwo`, `masteryIncreaseEachTier`): a changed default never reaches an
+    existing `heroesevolved-common.toml` (the tester's pack still had 800), only a new key does.
+  - **Move old saves, don't scale them.** A level is worked out from Mastery every time (`PowerLevels.levelFor`), so a
+    steeper curve alone would demote everyone and strand spent skill points. `PlayerProgressionData` saves a `curve`
+    version (absent = 1); a save from curve 1 goes through `PowerLevels.fromOldCurve` as it loads, which finds its level
+    and share on the old curve (`OLD_TIERS`) and puts it at the same level and share on whatever the server's curve is
+    now. A plain multiplier would be wrong on a server with its own curve.
+  - **Bump `CURVE` and keep the old tiers** the next time the curve changes, so saves from every older curve still move.
+  Test: `MasteryBalanceGameTests.levelsNeedHalfAgainTheMasteryAndOldSavesKeepTheirPlace`.
