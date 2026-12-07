@@ -322,6 +322,11 @@ them the ability to join, they should have a clock under their feet." What the p
   synced rate as everything else, so an area field and a server-wide one slow it alike; the slowbalance preview checks
   the hook is in and the scale is the floor. Voices in slowed time drag out instead of falling silent: see
   [telepathy.md](telepathy.md), "Slowed time drags instead of silencing".
+- **Never key a map of players by `Player` for both sides at once.** An entity's `equals` and `hashCode` are its id,
+  and in single player the client's player and the integrated server's share one, so `PlayerTimeSlow`'s gathered
+  share (one map, two threads) counted both sides' moves on one entry: on the client a slowed jump kept its rising
+  speed for 3 moves of 7 and rose 1.07 blocks instead of 1.25 (the game tests, server only, never saw it; the
+  slowbalance preview did). It is one map per side now (`gathered(player)`); do the same, or key by identity.
 - **Item use on the slowed clock.** The same mixin cancels `updateUsingItem` unless `PlayerTimeSlow.due(player)`: one
   tick in n, staggered by entity id from game time, like the mob clock. Bows, food, crossbows and tridents all follow.
 - **Guns go through `TaczLink`** (`slowedTrigger`, `holdFuse`; see [weapons-and-dampener.md](../weapons-and-dampener.md)).

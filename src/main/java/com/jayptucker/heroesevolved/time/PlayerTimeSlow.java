@@ -42,10 +42,18 @@ public final class PlayerTimeSlow {
     /**
      * How much of a vanilla tick each slowed player has gathered toward their next velocity change ({@link #travel}).
      * Counted per move, not read from game time, so a move run twice in one tick still counts twice. Weak and
-     * synchronised: the integrated server and the client keep their own players in it from two threads.
+     * synchronised, and one map per side: an entity's {@code equals} is its id, and in single player the client's
+     * player and the integrated server's share one, so a single map counted both moves every tick on one entry. The
+     * client's jump then kept its rising speed for 3 moves of 7 instead of 7 and rose 1.07 blocks, not 1.25.
      */
-    private static final java.util.Map<Player, double[]> GATHERED =
+    private static final java.util.Map<Player, double[]> GATHERED_SERVER =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Map<Player, double[]> GATHERED_CLIENT =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static java.util.Map<Player, double[]> gathered(Player player) {
+        return player.level().isClientSide ? GATHERED_CLIENT : GATHERED_SERVER;
+    }
 
     private PlayerTimeSlow() {}
 
@@ -134,14 +142,14 @@ public final class PlayerTimeSlow {
     public static void travel(Player player, Runnable travel) {
         double rate = rate(player);
         if (rate >= 1 || rate <= 0 || STEPPING.get() != null) {
-            if (rate >= 1 && !GATHERED.isEmpty()) GATHERED.remove(player);
+            if (rate >= 1 && !gathered(player).isEmpty()) gathered(player).remove(player);
             travel.run();
             return;
         }
         Vec3 before = player.getDeltaMovement();
         boolean resting = player.onGround() && before.y <= 0;
         // Leaving the ground (a jump, a blow) starts the arc on a whole tick, or its first stretch would end early.
-        if (player.onGround() && before.y > 0) GATHERED.remove(player);
+        if (player.onGround() && before.y > 0) gathered(player).remove(player);
         STEPPING.set(player);
         STEP_RATE.get()[0] = rate;
         try {
@@ -149,7 +157,7 @@ public final class PlayerTimeSlow {
         } finally {
             STEPPING.remove();
         }
-        double[] gathered = GATHERED.computeIfAbsent(player, p -> new double[1]);
+        double[] gathered = gathered(player).computeIfAbsent(player, p -> new double[1]);
         gathered[0] += rate;
         if (gathered[0] >= 1 - 1e-6) {
             gathered[0] = Math.max(0, gathered[0] - 1);
