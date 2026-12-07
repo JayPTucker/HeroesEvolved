@@ -763,8 +763,22 @@ public final class VibeArt {
      */
     private static void echo(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 from = a.origin(), to = a.target();
-        boolean attacker = a.scale() >= .8F;
         float alpha = fade(t, 29, 2, 10);
+        if (a.scale() >= com.jayptucker.heroesevolved.vibe.VibeSight.USE_SCALE - .5F) {
+            // A power used: a thread in its colour runs out from the hand along the aim, and a glow where the hand was.
+            if (!c.glow()) return;
+            float[] color = rgb(com.jayptucker.heroesevolved.mimicry.MimicColors.color(
+                    Math.round(a.scale() - com.jayptucker.heroesevolved.vibe.VibeSight.USE_SCALE)));
+            Vec3 aim = to.subtract(from);
+            if (aim.lengthSqr() < 1e-4) return;
+            Vec3 hand = from.add(0, .45, 0).add(aim.normalize().scale(.55));
+            float p = smooth(4, 10, t);
+            if (p <= 0) return;
+            c.glow(hand, .3F * (1 - smooth(14, 24, t)) + .08F, color, alpha * .8F);
+            filament(c, hand, hand.add(aim.scale(p)), .12F, t, alpha * .75F, color);
+            return;
+        }
+        boolean attacker = a.scale() >= .8F;
         if (attacker) {
             if (!c.glow()) return;
             float p = smooth(4, 9, t);

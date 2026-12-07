@@ -29,7 +29,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Records short combat traces and replays them privately when a viber touches a witness or the scene. */
+/**
+ * Records short combat traces and the powers people used, and replays them privately when a viber touches a witness or
+ * the scene: blows as an attacker lunging at its victim, uses as the user's ghost in that power's colour with its hand
+ * out along the way they aimed (December 2026: a read used to see only blows that hurt someone).
+ */
 public final class VibeSight {
     private static final int MEMORY = 20 * 25, MAX_TRACES = 384;
     private static final int MARK_TICKS = 120;
@@ -44,7 +48,15 @@ public final class VibeSight {
                          Component attackerName, Component victimName, long tick,
                          EntityType<?> attackerType, EntityType<?> victimType) {}
     private record Mark(ServerLevel world, long until) {}
+    /** A power used: who, where they stood (body centre), the way they aimed, which power and move, and when. */
+    private record Use(ServerLevel world, UUID user, Component userName, Vec3 at, Vec3 look, String power, Component action,
+                       long tick, EntityType<?> userType) {}
     private static final Deque<Trace> TRACES = new ArrayDeque<>();
+    private static final Deque<Use> USES = new ArrayDeque<>();
+    /** How many uses each viber's last read replayed (tests). */
+    private static final Map<UUID, Integer> USES_REPLAYED = new HashMap<>();
+    /** A use's echo carries its power in the piece's scale: this plus the power's {@code MimicColors} index. */
+    public static final float USE_SCALE = 2;
     private static final Map<UUID, Map<UUID, Mark>> MARKS = new HashMap<>();
     /** How many blows each viber's last read replayed (tests). */
     private static final Map<UUID, Integer> REPLAYED = new HashMap<>();
@@ -58,6 +70,17 @@ public final class VibeSight {
         TRACES.addLast(new Trace(world, attacker.getUUID(), victim.getUUID(), attacker.getBoundingBox().getCenter(),
                 victim.getBoundingBox().getCenter(), attacker.getDisplayName().copy(), victim.getDisplayName().copy(), now,
                 attacker.getType(), victim.getType()));
+    }
+
+    /**
+     * {@code player} used {@code action} of {@code power} ({@code AbilityUseService}, beside {@code Traces.left}): kept for
+     * {@link #MEMORY}, so a read replays it even if it hurt nobody (a fold, a flight, stopped time, a shield, a miss).
+     */
+    public static void used(ServerPlayer player, net.minecraft.resources.ResourceLocation power, Component action) {
+        ServerLevel world = player.serverLevel();
+        if (USES.size() >= MAX_TRACES) USES.removeFirst();
+        USES.addLast(new Use(world, player.getUUID(), player.getDisplayName().copy(), player.getBoundingBox().getCenter(),
+                player.getLookAngle(), power.getPath(), action.copy(), world.getGameTime(), player.getType()));
     }
 
     public static boolean read(ServerPlayer player, boolean share) {
@@ -83,6 +106,17 @@ public final class VibeSight {
             }
         }
         REPLAYED.put(player.getUUID(), scene.size());
+        // Powers used here (or by the witness), newest first; never the reader's own.
+        List<Use> uses = new ArrayList<>();
+        for (Use use : USES.reversed()) {
+            if (use.world() != player.serverLevel() || player.serverLevel().getGameTime() - use.tick() > MEMORY
+                    || use.user().equals(player.getUUID()) || use.at().distanceToSqr(player.position()) > 48 * 48) continue;
+            if (witness == null ? use.at().distanceToSqr(touch) <= radius * radius : use.user().equals(witness.getUUID())) {
+                uses.add(use);
+                if (uses.size() == (SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3)) break;
+            }
+        }
+        USES_REPLAYED.put(player.getUUID(), uses.size());
         // A shapeshifter's vibration is their own, whatever shape they wear: reading one sees through it.
         if (witness != null) com.jayptucker.heroesevolved.shapeshift.ShapeshiftSuspicion.read(player, witness);
         ArmPosePayload.show(player, ArmPose.VIBE_READ, 24);
@@ -94,17 +128,24 @@ public final class VibeSight {
                 : List.of(player);
         for (ServerPlayer viewer : viewers) {
             ScreenTintPayload.send(viewer, 0x90223D83, 34, ScreenTintPayload.Style.VIGNETTE);
-            if (scene.isEmpty()) viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.quiet"), true);
+            if (scene.isEmpty() && uses.isEmpty()) viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.quiet"), true);
             for (int i = 0; i < scene.size(); i++) {
                 Trace trace = scene.get(scene.size() - 1 - i);
                 echo(viewer, trace, true, 5 + i * 9);
                 echo(viewer, trace, false, 5 + i * 9);
             }
-            if (!scene.isEmpty()) {
-                Trace last = scene.getFirst();
+            // Uses play after the blows, oldest first, so the scene unfolds in order.
+            for (int i = 0; i < uses.size(); i++) echo(viewer, uses.get(uses.size() - 1 - i), 5 + (scene.size() + i) * 9);
+            // The line names whatever happened last: a blow, or a power used.
+            Trace last = scene.isEmpty() ? null : scene.getFirst();
+            Use lastUse = uses.isEmpty() ? null : uses.getFirst();
+            long now = player.serverLevel().getGameTime();
+            if (lastUse != null && (last == null || lastUse.tick() > last.tick()))
+                viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.echo_use",
+                        lastUse.userName(), lastUse.action(), Math.max(0, (now - lastUse.tick()) / 20)), true);
+            else if (last != null)
                 viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.echo",
-                        last.attackerName(), last.victimName(), Math.max(0, (player.serverLevel().getGameTime() - last.tick()) / 20)), true);
-            }
+                        last.attackerName(), last.victimName(), Math.max(0, (now - last.tick()) / 20)), true);
             // No outlines: a white silhouette seen through bodies and walls read as a stick figure. The ghosts of the
             // blows say who did what; a ripple over each one now marked says who to hit.
             if (witness instanceof Mob mob && mob.getTarget() != null && mob.getTarget().distanceToSqr(player) <= 576)
@@ -136,12 +177,26 @@ public final class VibeSight {
                 live == null ? -1 : live.getId(), BuiltInRegistries.ENTITY_TYPE.getId(type), delay));
     }
 
+    /**
+     * A power used, privately to {@code viewer}: the user's ghost where they stood, facing the way they aimed, in the
+     * power's colour (its index in the scale, after {@link #USE_SCALE}), its hand thrown out along the aim.
+     */
+    private static void echo(ServerPlayer viewer, Use use, int delay) {
+        Entity live = use.world().getEntity(use.user());
+        PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(Piece.VIBE_ECHO.ordinal(), use.at(), use.at().add(use.look().scale(3)),
+                USE_SCALE + com.jayptucker.heroesevolved.mimicry.MimicColors.index(use.power()),
+                live == null ? -1 : live.getId(), BuiltInRegistries.ENTITY_TYPE.getId(use.userType()), delay));
+    }
+
     /** A blue ripple over a body, privately: the viewer now knows it (a marked foe, or what the witness was after). */
     private static void ripple(ServerPlayer viewer, LivingEntity target) {
         Vec3 center = target.getBoundingBox().getCenter();
         VibeGeometry.privatePiece(viewer, Piece.VIBE_HIT, center, center.add(0, 1, 0), Math.max(.8F, target.getBbHeight() * .55F),
                 target.getId(), 10);
     }
+
+    /** Package-visible for tests: how many power uses this viber's last read replayed. */
+    static int usesReplayed(ServerPlayer player) { return USES_REPLAYED.getOrDefault(player.getUUID(), 0); }
 
     /** Package-visible for tests: how many blows this viber's last read replayed. */
     static int replayed(ServerPlayer player) { return REPLAYED.getOrDefault(player.getUUID(), -1); }

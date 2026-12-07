@@ -40,7 +40,9 @@ import java.util.UUID;
 /**
  * Read the Vibe's replayed blows, as ghosts of the real creatures: each {@code VIBE_ECHO} piece is one body (its type in
  * the seed, the living creature in the entity id if it is still about), drawn with its own model and skin, see-through
- * and cold blue, flickering. The attacker leans in and swings at its victim; the victim flinches back, flashing red.
+ * and cold blue, flickering. The attacker leans in and swings at its victim; the victim flinches back, flashing red. A
+ * power used ({@code VibeSight.USE_SCALE} and up in the scale) is its user in that power's colour, throwing a hand out
+ * along the way they aimed.
  * Stand-ins are created per type (a player's from their profile), never added to the level, and cached.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
@@ -143,9 +145,13 @@ public final class VibeEchoes {
     private static void ghost(Minecraft mc, LivingEntity stand, SetPieceClient.Active a, float t, float partial, Vec3 camera,
                               RenderLevelStageEvent event) {
         if (!(mc.getEntityRenderDispatcher().getRenderer(stand) instanceof LivingEntityRenderer renderer)) return;
-        boolean attacker = a.scale() >= .8F;
+        boolean cast = a.scale() >= com.jayptucker.heroesevolved.vibe.VibeSight.USE_SCALE - .5F;
+        boolean attacker = !cast && a.scale() >= .8F;
+        int power = cast ? com.jayptucker.heroesevolved.mimicry.MimicColors.color(
+                Math.round(a.scale() - com.jayptucker.heroesevolved.vibe.VibeSight.USE_SCALE)) : 0;
         float height = stand.getBbHeight();
-        Vec3 toward = a.target().subtract(a.origin()).multiply(1, 0, 1);
+        Vec3 aim = a.target().subtract(a.origin());
+        Vec3 toward = aim.multiply(1, 0, 1);
         toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
         float yaw = (float) Math.toDegrees(Math.atan2(-toward.x, toward.z));
         // The attacker leans in as it strikes; the victim is knocked back a step when the blow lands.
@@ -159,7 +165,9 @@ public final class VibeEchoes {
         stand.yRotO = yaw;
         stand.yBodyRot = stand.yBodyRotO = yaw;
         stand.yHeadRot = stand.yHeadRotO = yaw;
-        stand.setXRot(attacker ? 8 : -12 * recoil);
+        // A user looks where they aimed.
+        float pitch = cast && aim.lengthSqr() > 1e-4 ? (float) -Math.toDegrees(Math.asin(Mth.clamp(aim.normalize().y, -1, 1))) : 0;
+        stand.setXRot(cast ? Mth.clamp(pitch, -60, 60) : attacker ? 8 : -12 * recoil);
         stand.xRotO = stand.getXRot();
         var model = renderer.getModel();
         model.attackTime = attacker ? Mth.clamp((t - 4) / 6, 0, 1) : 0;
@@ -174,13 +182,21 @@ public final class VibeEchoes {
             if (humanoid != null && source instanceof LivingEntity live) Likeness.hold(humanoid, live);
             model.prepareMobModel(stand, 0, 0, partial);
             model.setupAnim(stand, 0, 0, t, 0, stand.getXRot());
+            if (cast && humanoid != null) {
+                // The hand thrown out along the aim as the power goes, then lowered.
+                float raise = smooth((t - 2) / 5) * (1 - smooth((t - 18) / 8));
+                float reach = (float) Math.toRadians(-90 + pitch);
+                humanoid.rightArm.xRot = Mth.lerp(raise, humanoid.rightArm.xRot, reach);
+                humanoid.rightArm.yRot = Mth.lerp(raise, humanoid.rightArm.yRot, -.1F);
+                humanoid.rightArm.zRot = Mth.lerp(raise, humanoid.rightArm.zRot, 0);
+            }
             ResourceLocation texture = renderer.getTextureLocation(stand);
             float fade = fade(t, Piece.VIBE_ECHO.ticks, 3, 10);
             float flicker = .62F + .2F * Mth.sin(t * 1.3F + a.seed()) + .12F * Mth.sin(t * 3.1F);
             if (hash((int) t * 31 + a.seed()) < .08F) flicker *= .3F;
             int alpha = Mth.clamp((int) (fade * flicker * 170), 0, 255);
             if (alpha <= 2) return;
-            boolean hurt = !attacker && t >= 8 && t < 13;
+            boolean hurt = !attacker && !cast && t >= 8 && t < 13;
             int overlay = OverlayTexture.pack(OverlayTexture.u(0), OverlayTexture.v(hurt));
             PoseStack pose = new PoseStack();
             pose.translate(feet.x - camera.x, feet.y - camera.y, feet.z - camera.z);
@@ -189,7 +205,8 @@ public final class VibeEchoes {
             if (stand instanceof AbstractClientPlayer) pose.scale(.9375F, .9375F, .9375F);
             pose.translate(0, -1.501, 0);
             int light = 0xF000F0;
-            int tint = attacker ? 0x8C96FF : 0x8CC8FF;
+            // A user in their power's colour, paled toward the memory's blue-white.
+            int tint = cast ? mix(power, 0xDCE6FF, .35F) : attacker ? 0x8C96FF : 0x8CC8FF;
             // In its armour and holding its weapon (what the creature wears now, if it is still about): a copy is the creature.
             // Gear first, so its depth hides the body it covers.
             if (humanoid != null && source instanceof LivingEntity live)
@@ -198,10 +215,17 @@ public final class VibeEchoes {
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, overlay, alpha << 24 | tint);
             // A cold glow over it, so it reads as a memory and not a creature standing there.
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(texture)), light, OverlayTexture.NO_OVERLAY,
-                    (int) (alpha * .55F) << 24 | (attacker ? 0x3A3CA8 : 0x2C66B0));
+                    (int) (alpha * .55F) << 24 | (cast ? mix(power, 0x000000, .55F) : attacker ? 0x3A3CA8 : 0x2C66B0));
         } finally {
             if (humanoid != null) { humanoid.leftArmPose = left; humanoid.rightArmPose = right; }
         }
+    }
+
+    /** {@code a} moved toward {@code b} by {@code f}, per channel. */
+    private static int mix(int a, int b, float f) {
+        int r = (int) Mth.lerp(f, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(f, a >> 8 & 255, b >> 8 & 255),
+                bl = (int) Mth.lerp(f, a & 255, b & 255);
+        return r << 16 | g << 8 | bl;
     }
 
     private static float smooth(float x) {

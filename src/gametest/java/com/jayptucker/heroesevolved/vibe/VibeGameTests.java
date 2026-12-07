@@ -248,6 +248,29 @@ public final class VibeGameTests {
         }
     }
 
+    /** A read used to see only blows that hurt someone (December 2026): powers used there replay too, never the reader's own. */
+    @GameTest(template = "rewind_empty", batch = "vibe.read_uses")
+    public static void readingTheSceneShowsPowersUsedThereEvenIfNobodyWasHurt(GameTestHelper h) {
+        ServerPlayer p = viber(h);
+        // Another viber nearby uses a power (their own Read the Vibe) through the usual key: nobody is hurt.
+        ServerPlayer other = viber(h);
+        other.setPos(p.position().add(3, 0, 2));
+        try {
+            h.assertTrue(AbilityUseService.activateAssignedAction(other, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS,
+                    "The other viber uses a power");
+            // And the reader's own earlier use is never shown to them.
+            VibeSight.used(p, ModAbilities.VIBE_ID, net.minecraft.network.chat.Component.literal("own"));
+            p.setXRot(28);
+            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS,
+                    "Read the Vibe reads the scene");
+            h.assertTrue(VibeSight.usesReplayed(p) == 1, "The other's power is replayed, the reader's own is not: " + VibeSight.usesReplayed(p));
+            h.succeed();
+        } finally {
+            VibeService.forget(p);
+            VibeService.forget(other);
+        }
+    }
+
     /** A tester had to touch nearly the exact spot of a fight to replay it (December 2026): a scene read reaches round. */
     @GameTest(template = "rewind_empty", batch = "vibe.read_wide")
     public static void readingTheSceneReachesAFightNearbyNotJustTheExactSpot(GameTestHelper h) {

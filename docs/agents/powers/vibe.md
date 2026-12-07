@@ -57,6 +57,10 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   seconds; a read replays the matching ones privately (`VibeGeometry.privatePiece`) and marks the attackers. Any
   "what happened here" power can read the same trace. A scene read reaches `VibeSight.SCENE_RADIUS` (12) round the
   touched spot from either fighter: 5 round the victim alone made testers touch the exact spot to replay a fight.
+  Powers used are kept beside the blows (`VibeSight.used`, called from `AbilityUseService` next to `Traces.left`, which
+  keeps the days-long merged marks; this keeps each use for 25 seconds) and replay as `VIBE_ECHO` pieces whose scale is
+  `VibeSight.USE_SCALE` plus the power's `MimicColors` index: the client draws the user tinted that colour with the
+  right arm out along the aim, and a thread from the hand. A read never shows the reader's own uses.
 - **Catching fast shots needs three hooks.** The guard screens each projectile's step in `EntityTickEvent.Pre`
   (lowest priority), again in `ProjectileImpactEvent` (a shot whose whole step fell between ticks), and TaCZ rounds in
   `TaczLink`'s `EntityHurtByGunEvent.Pre`.

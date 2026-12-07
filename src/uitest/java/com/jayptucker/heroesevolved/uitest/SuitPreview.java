@@ -207,7 +207,7 @@ public final class SuitPreview {
     }
 
     /** How long the close-ups take; everything after them waits this much longer. */
-    private static final int CLOSE = 240;
+    private static final int CLOSE = 276;
 
     /** Close on the player from (ox, height, oz) round them, aimed at the given height on them. */
     private static void look(double ox, double height, double oz, double at) {
@@ -370,11 +370,25 @@ public final class SuitPreview {
                         theirs, mine, 1, zombie.getId(), net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getId(EntityType.ZOMBIE), 0));
             });
             case 229 -> capture = "03r-vibe-echoes.png";
-            case 232 -> server(mc, p -> {
+            // Powers used, replayed by Read the Vibe: the player as a Space-Time user aiming up and ahead (violet), and as
+            // a pyrokinetic aiming to the side (orange), each with a hand out along the aim and a thread from it.
+            case 254 -> server(mc, p -> {
+                clear();
+                int piece = com.jayptucker.heroesevolved.styles.Piece.VIBE_ECHO.ordinal();
+                int player = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getId(EntityType.PLAYER);
+                Vec3 time = ANCHOR.add(-1.1, 1, -2.4), pyro = ANCHOR.add(1.3, 1, -3.2);
+                float base = com.jayptucker.heroesevolved.vibe.VibeSight.USE_SCALE;
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.jayptucker.heroesevolved.network.SetPiecePayload(piece,
+                        time, time.add(-.6, 1.2, -2.6), base + com.jayptucker.heroesevolved.mimicry.MimicColors.index("time_manipulation"), p.getId(), player, 0));
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.jayptucker.heroesevolved.network.SetPiecePayload(piece,
+                        pyro, pyro.add(2.8, .2, -.6), base + com.jayptucker.heroesevolved.mimicry.MimicColors.index("pyrokinesis"), p.getId(), player, 0));
+            });
+            case 265 -> capture = "03s-vibe-uses.png";
+            case 268 -> server(mc, p -> {
                 clear();
                 for (EquipmentSlot slot : EquipmentSlot.values()) p.setItemSlot(slot, ItemStack.EMPTY);
             });
-            case 236 -> {
+            case 272 -> {
                 if (Boolean.getBoolean("heroes.preview.suits.only")) PreviewQuiet.quit();
             }
             default -> { }
