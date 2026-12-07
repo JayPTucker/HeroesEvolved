@@ -143,9 +143,14 @@ borrowed power shown in its own colour:
 - **Attuning:** three gold threads sag between you and them, drawing tighter as it builds, with a bead of light
   running down them in a heartbeat's rhythm and a small ring of their power's colour at their chest. Heartbeats
   quicken.
-- **Taking a set:** the thread snaps straight, a pulse rushes into your chest, and their colour blooms out of it
-  in rings. A touch also leaves a handprint of light where your palm met them, and your arm lays an open palm
-  forward while the other hand rests at your heart.
+- **Taking a set (quiet):** a faint thread runs to you, then a soft gold glow settles round you, with a thin gold
+  ring rising from your waist to your shoulders and a small ring of their power's colour at your heart. A soft
+  chime and a faint heartbeat go with it. Being near someone takes their set again and again, so this is
+  how every take looks while you're near someone, and how a touch looks below Power Level 10.
+- **Keeping a set from Power Level 10:** a touch, a pick or a recall is a choice, so it still blooms. The thread
+  snaps straight, a pulse rushes into your chest, their colour blooms out of it in rings, and the chime sounds
+  louder (still about half as loud as it used to). A touch also leaves a handprint of light where your palm met them, and your arm lays an
+  open palm forward while the other hand rests at your heart.
 - **Switching:** a hand drawn to the heart, then opened outward; the gold ring is drawn in, and the new power's
   colour opens out.
 - **How your body moves:** you feel first, then echo. Every move starts at your heart, the body drawn in over it, and

@@ -24,7 +24,7 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Hydrokinesis | swishes, bubbles, splashes, a crashing wave, a whip's wet crack |
 | Invisibility | a beating glass chord, force-field thuds and booms |
 | Matter Assembly | ratchets and clicks locking into a heavy clunk |
-| Empathic Mimicry | a sung chord with echoes (an Echo also sounds like the power it borrows) |
+| Empathic Mimicry | a sung chord with echoes (an Echo also sounds like the power it borrows); taking a set is a soft amethyst chime and a faint heartbeat (14 dB under the old take; a keep from Level 10 is 7 dB under) |
 | Geokinesis | the phasing-era cues (flanged whooshes and very dense thuds) under each move's own stone, gravel and deepslate sounds; to be re-voiced as grinding rock |
 | Pyrokinesis | fire whooshes, roars, crackle, flame jets |
 | Quake | thumps, rumbling, grinding and cracking rock |

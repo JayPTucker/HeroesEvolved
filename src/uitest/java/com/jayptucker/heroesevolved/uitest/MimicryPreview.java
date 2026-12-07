@@ -141,7 +141,8 @@ public final class MimicryPreview {
                             .assignDormant(ModAbilities.MIMICRY_ID).unlock(ModAbilities.MIMICRY_ID));
                     p.setData(ModDataAttachments.POWER_INTRO_HISTORY,
                             p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.MIMICRY_ID));
-                    PlayerProgressionService.setPowerLevel(p, 15);
+                    // An early empath: every take is the quiet gold glow until a touch at Level 10.
+                    PlayerProgressionService.setPowerLevel(p, 6);
                     place(p, 1500, 0, 0, 8);
                     p.removeAllEffects();
                     System.out.println("MIMIC_PREVIEW staged in " + p.level().dimension().location() + " at " + p.blockPosition()
@@ -153,7 +154,11 @@ public final class MimicryPreview {
             case 220 -> onServer(mc, p -> pyro = villager(p, 1505, 2, ModAbilities.PYROKINESIS_ID));
             case 232 -> pending = "m1-attune-building.png";
             case 243 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); pending = "m1-attune-tight.png"; }
+            // The take itself from the side: a faint thread, then the soft gold glow round the empath.
+            case 252 -> side(mc, 1495, -58.6, 1.2, 1501.5, -59.1, 1.4);
             case 262 -> pending = "m1-attune-imprint.png";
+            case 270 -> pending = "m1-attune-glow.png";
+            case 280 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
             // Touches keep sets: a palm laid on a villager, and a handprint of light.
             case 300 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -173,6 +178,20 @@ public final class MimicryPreview {
             }
             case 346 -> onServer(mc, p -> System.out.println("MIMIC touch cryo " + MimicryService.touch(p, cryo)));
             case 348 -> pending = "m2-touch-firstperson.png";
+            case 354 -> pending = "m2-touch-firstperson-glow.png";
+            // From Level 10 a touch blooms in the power's colour, as before.
+            case 358 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+                onServer(mc, p -> {
+                    PlayerProgressionService.setPowerLevel(p, 15);
+                    place(p, 1575, 0, 0, 14);
+                    var child = villager(p, 1575, 1.2, ModAbilities.HYDROKINESIS_ID);
+                    child.setBaby(true);
+                    flyer = child;
+                });
+            }
+            case 364 -> onServer(mc, p -> System.out.println("MIMIC touch hydro at 15 " + MimicryService.touch(p, flyer)));
+            case 370 -> pending = "m2-touch-full-level15.png";
             // Switching sets: the gold drawn in, the chosen power's colour opening out.
             case 380 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);

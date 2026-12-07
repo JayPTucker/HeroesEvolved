@@ -70,6 +70,9 @@ final class MimicArt {
         boolean touched = a.scale() >= 32;
         int index = (int) floor(touched ? a.scale() - 32 : a.scale());
         float[] tint = rgb(MimicColors.color(index));
+        // The server adds a half for the quiet take (MimicVisuals.SUBTLE); gifted mimics send .99 and keep the bloom.
+        float fraction = a.scale() - (float) floor(a.scale());
+        if (fraction > .4F && fraction < .6F) { glow(c, a, t, chest, tint, touched); return; }
         float life = a.piece().ticks;
         Vec3 from = a.origin();
         float rush = smooth(0, 4, t);
@@ -109,6 +112,43 @@ final class MimicArt {
                 }
                 c.glow(palm, .35F, tint, .7F * print);
             }
+        }
+    }
+
+    /**
+     * The quiet take: a faint thread, then a soft gold glow round the empath. A thin gold ring rises from the waist to
+     * the shoulders, and only a small ring of the power's colour shows at the heart.
+     */
+    private static void glow(Canvas c, Active a, float t, Vec3 chest, float[] tint, boolean touched) {
+        float life = a.piece().ticks;
+        Vec3 from = a.origin();
+        float threadAlpha = .45F * (1 - smooth(3, 9, t));
+        if (threadAlpha > .01F && !minimal()) {
+            Vec3[] line = new Vec3[9];
+            for (int i = 0; i < line.length; i++) line[i] = from.lerp(chest, i / 8.0);
+            thread(c, line, .025F, threadAlpha);
+            if (c.glow()) c.glow(from.lerp(chest, smooth(0, 4, t)), .16F, THREAD, threadAlpha);
+        }
+        float alpha = fade(t - 2, life - 2, 5, 12);
+        if (alpha <= .01F) return;
+        float rise = smooth(2, life - 4, t);
+        if (c.glow()) {
+            // A gold aura down the body: waist, heart and head, the heart brightest.
+            c.glow(chest.add(0, -.5, 0), .55F, THREAD, .4F * alpha);
+            c.glow(chest, .7F + .25F * rise, THREAD, .65F * alpha);
+            c.glow(chest.add(0, .45, 0), .45F, THREAD, .35F * alpha);
+            c.glow(chest, .2F, CORE, .5F * alpha);
+        }
+        ring(c, chest.add(0, -.55 + .75 * rise, 0), UP, .45F, .03F, THREAD, .75F * alpha);
+        ring(c, chest, UP, .16F + .18F * rise, .018F, tint, .4F * alpha);
+        // A touch still leaves its handprint, faint.
+        if (touched && c.glow()) {
+            float print = .6F * fade(t, 18, 1, 10);
+            Vec3 normal = chest.subtract(from);
+            normal = normal.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : normal.normalize();
+            Vec3 palm = from.add(normal.scale(.32));
+            c.disc(palm, normal, .12F, THREAD, .8F * print, .2F * print);
+            c.glow(palm, .28F, THREAD, .6F * print);
         }
     }
 

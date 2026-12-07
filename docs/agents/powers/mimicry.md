@@ -210,6 +210,13 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   - **Known limit.** A copied passive whose event handler first asks "is this the owner?" stays off even when the set
     learned it; give it the owner-or-borrowing gate (as above) when one is wanted. Superspeed's top speed and water run
     and Flame Flight's jets still read the empath's own tier.
+- **The take is quiet unless it is a choice** (December 2026: the user found the old take, a colour bloom and a
+  full-volume ding on every attunement, too loud for early play). `MimicVisuals.imprint` adds `SUBTLE` (0.5) to the
+  piece's scale for every passive take and for touches below `FULL_LEVEL` (10); `MimicArt.glow` draws it (faint
+  thread, gold aura, rising gold ring, a small tint ring). Gifted mimic mobs send `index + .99` and keep the bloom,
+  so only a fraction between .4 and .6 means quiet. Chime `IMPRINT_DING` 0.2 / `IMPRINT_DING_FULL` 0.45 (was 1),
+  heartbeat 0.2 / 0.4 (was 0.7): measured from the vanilla OGGs, -14 dB and about -7 dB. Shots: `m1-attune-*`,
+  `m2-touch-*` and `m2-touch-full-level15` in `tools/mimicry-preview.init.gradle` (the preview stages a Level 6 empath).
 - Tests: `mimicry/MimicSetGameTests` (Set Level curve and cap, mirror, Echo lock, set purchase, class perk, Super
   holder, pick, recall, migration, admin), `mimicry/BorrowedMoveGameTests` (each move above, run through the Echo and the power's own tick),
   `mimicry/MimicBalanceGameTests` (copy tax and Kindred Echo, switch cost, the passive's pause, the six nodes,

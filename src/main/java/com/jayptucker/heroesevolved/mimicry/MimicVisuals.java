@@ -17,6 +17,10 @@ import net.minecraft.world.phys.Vec3;
  */
 final class MimicVisuals {
     static final int TOUCH = 32;
+    /** Added to an imprint's scale for the quiet take: a soft gold glow instead of the colour bloom. */
+    static final float SUBTLE = .5F;
+    /** From this Power Level a deliberate keep (a touch, a pick, a recall) blooms in the power's colour. */
+    static final int FULL_LEVEL = 10;
 
     private MimicVisuals() {}
 
@@ -30,14 +34,24 @@ final class MimicVisuals {
                 .25F + .35F * progress, 1.3F + .4F * progress);
     }
 
-    /** The moment a set is taken: a pulse rushes down the thread and the power's colour blooms round the mimic. */
+    /**
+     * The moment a set is taken. Usually quiet: a soft gold glow on the mimic and a soft chime, since being near
+     * someone takes their set again and again. From {@link #FULL_LEVEL} a deliberate keep (a touch, a pick, a recall)
+     * still sends a pulse down the thread and blooms in the power's colour.
+     */
     static void imprint(ServerPlayer mimic, LivingEntity source, ResourceLocation power, boolean touched) {
-        float scale = MimicColors.index(power.getPath()) + (touched ? TOUCH : 0);
+        boolean full = touched && com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(mimic) >= FULL_LEVEL;
+        float scale = MimicColors.index(power.getPath()) + (touched ? TOUCH : 0) + (full ? 0 : SUBTLE);
         SetPiecePayload.send(mimic.serverLevel(), Piece.MIMIC_IMPRINT, chest(source), chest(mimic), scale, mimic);
         if (touched) ArmPosePayload.show(mimic, ArmPose.MIMIC_TOUCH, 12);
-        mimic.serverLevel().playSound(null, mimic.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, .7F);
-        mimic.serverLevel().playSound(null, mimic.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, .7F, 1.6F);
+        mimic.serverLevel().playSound(null, mimic.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS,
+                full ? IMPRINT_DING_FULL : IMPRINT_DING, .7F);
+        mimic.serverLevel().playSound(null, mimic.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS,
+                full ? .4F : .2F, 1.6F);
     }
+
+    /** The take's chime (vanilla's amethyst resonance; it was played at 1). */
+    static final float IMPRINT_DING = .2F, IMPRINT_DING_FULL = .45F;
 
     /** Switching sets: the old colour drawn in to the chest, the new one opening out from it. */
     static void shift(ServerPlayer mimic, ResourceLocation power) {
