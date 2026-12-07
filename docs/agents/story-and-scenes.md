@@ -48,6 +48,19 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
   the vision's visitors.
 - **Ready-up without a screen.** A clickable chat line runs `/lastday ready` in the lobby (see the rework below for the
   rules). Late arrivals wait on a held black tint until the run ends.
+- **A card that outlives the dimension change.** Joining the Last Day (`PrologueService.join`) first sends
+  `PROLOGUE_MUSIC_CARD`, so the client's `client/effects/intro/MusicCard` (headphones icon from
+  `tools/generate-music-card.py`, "turn the music up", the live Music/Master volume) is up before the teleport. It is
+  timed on `Util.getMillis`, not ticks (no level ticks while loading), and drawn twice: on `RenderGuiEvent.Post` (after
+  every layer, so F1 can't hide it, where a `registerAboveAll` layer would vanish) and on `ScreenEvent.Render.Post` for
+  `ReceivingLevelScreen`, so "Loading terrain" never shows between. Previews run muted, so `MusicCard.shownVolumes`
+  lets `uitest/MusicCardPreview` show an ordinary volume.
+- **Something drawn over the whole HUD needs the nearest depth, not the depth test off.** The first card flickered (the
+  user saw it blink on and off): each HUD layer draws `Z_SEPARATION` nearer with the depth test on, so a card at depth 0
+  in `RenderGuiEvent.Post` lost to the waiting room's black tint in some frames, and `RenderSystem.disableDepthTest()`
+  does nothing because `GuiGraphics`' render types turn it back on. Translate to `ClientHooks.getGuiFarPlane() - 11000`
+  (less a little), the nearest depth the GUI's projection shows, and reset the shader colour first.
+  `MusicCardPreview` samples every third frame of the hold and fails if the card is missing from any.
 - **Tension without the payoff.** The light grows on one shared curve (`PrologueTimeline`) read by the server (white
   flashes and tremors on each surge) and the client (the glow's size), but it never detonates on screen. Save the
   real blast for the vision.

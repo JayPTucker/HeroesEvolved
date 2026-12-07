@@ -31,7 +31,7 @@ public final class PreviewQuiet {
     /** When this run began: photographs and crash reports older than this belong to an earlier run. */
     private static final long STARTED = System.currentTimeMillis();
     /** Previews that photograph the Last Day itself, and so keep a new player's prologue. */
-    private static final java.util.Set<String> KEEP_PROLOGUE = java.util.Set.of("heroes.preview.prologue");
+    private static final java.util.Set<String> KEEP_PROLOGUE = java.util.Set.of("heroes.preview.prologue", "heroes.preview.musiccard");
     /** Preview players already reported as fallen below the world (once each). */
     private static final java.util.Set<java.util.UUID> FELL = java.util.concurrent.ConcurrentHashMap.newKeySet();
 

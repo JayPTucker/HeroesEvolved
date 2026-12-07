@@ -206,6 +206,9 @@ public final class PrologueService {
 
     /** A new player is ready to begin: into the run waiting in its apartments, or into the queue. */
     public static void join(ServerPlayer player) {
+        // While Odessa loads: a black card that says the story is told with music, so turn it up (sent before the move
+        // into the city, so it is up before the "Loading terrain" screen).
+        cue(player, TimeIntroPayload.PROLOGUE_MUSIC_CARD);
         if (run != null && open(run)) {
             add(player, run);
             return;

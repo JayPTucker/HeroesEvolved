@@ -45,6 +45,8 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
     public static final int BUNKER_MUSIC = 30, BUNKER_EXIT = 31;
     /** At the head of the bunker's stair: the waking's music fades and the user's "Exit the Bunker" plays, once (BunkerMusic). */
     public static final int BUNKER_TOP = 57;
+    /** Joining the Last Day: the black card that says to turn the music up, while Odessa loads (client/effects/intro/MusicCard). */
+    public static final int PROLOGUE_MUSIC_CARD = 58;
     /**
      * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
      * get to the stair; and before the doors open, go down to the lobby.

@@ -12,6 +12,11 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
 
 ## What happens
 
+0. **Turn the music up.** While Odessa loads, the screen goes black for about seven seconds and shows a pair of
+   headphones round a music note: *Best experienced with Music volume turned up. The story is told with music.
+   Headphones recommended.* Under it is your Music volume as it stands; if your Music or Master volume is off, that line
+   turns amber and says where to turn it up (**Options → Music & Sounds**). It stays up over the "Loading terrain" screen,
+   then the black clears onto your apartment (or onto the wait, if the city is still being built).
 1. **Your apartment.** You wake in the **Odessa Arms**, a brick walk-up a block west of Primatech Paper, with a fire
    escape up its front and a water tank on its roof. The first line in chat sets the scene: ***» The time is 6:10 PM...
    That nap was the worst. Nightmares of a city falling and people flying. How weird. Time to pick yourself up and go

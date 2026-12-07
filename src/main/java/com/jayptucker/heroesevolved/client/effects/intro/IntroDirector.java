@@ -214,6 +214,7 @@ public final class IntroDirector {
             case TimeIntroPayload.BUNKER_MUSIC -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.start();
             case TimeIntroPayload.BUNKER_EXIT -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.exit();
             case TimeIntroPayload.BUNKER_TOP -> com.jayptucker.heroesevolved.client.sound.BunkerMusic.surface();
+            case TimeIntroPayload.PROLOGUE_MUSIC_CARD -> MusicCard.show();
             case TimeIntroPayload.PROLOGUE_BLAST -> {
                 if (prologueBlastHeard) break;
                 prologueBlastHeard = true;
