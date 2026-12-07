@@ -116,7 +116,10 @@ player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
   push off as a cube, so most of the ground goes in the first ticks and the rest is a short slide; `skidReach(ticks)`
   turns a distance into a push (the Blitz stops `BLITZ_STOP` short of the foe). Each skid has its own pose
   (`SPEED_SKID_BACK` kneels side-on, `SPEED_SKID_LEFT`/`RIGHT` lean away from the slide over a braking hand) and ends in
-  Superspeed's `SPEED_GUST` piece for the skid marks and dust.
+  Superspeed's `SPEED_GUST` piece for the skid marks and dust. A flat dash on the ground presses down by one tick's
+  fall only: `push` used to send the fall a body would have built up in the air (over half a block a tick by a skid's
+  seventh tick), which the ground ignores but the speedster's water surface reads as a long fall and lets go of, so
+  a skid dodge on water dropped them in (Trello #214).
 - **A run's stop is a client-owned skid.** `client/SpeedSkid` sees Forward released at speed and keeps an easing slide
   on the runner's own client (a server push would stop and restart them), then sends `SpeedSkidPayload`;
   `SpeedService.skidStop` checks the run and shows everyone `SPEED_SKID_STOP`. A runner at full pace is off the ground

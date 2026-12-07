@@ -175,8 +175,9 @@ final class WeaponArt {
     // ------------------------------------------------------------------
 
     /**
-     * The muzzle of whoever fired, this frame: in first person, low and right of the camera where TaCZ draws the gun;
-     * otherwise forward and right of the eyes. Falls back to where the server said.
+     * The muzzle of whoever fired, this frame: in first person, low and right of the camera where TaCZ draws the gun,
+     * sliding in under the crosshair as the sights come up (TaCZ's synced aim progress); otherwise forward and right of
+     * the eyes. Falls back to where the server said.
      */
     static Vec3 muzzle(Canvas c, Entity shooter, Vec3 fallback) {
         if (!(shooter instanceof LivingEntity living)) return fallback;
@@ -185,7 +186,8 @@ final class WeaponArt {
         Vec3 right = Vec3.directionFromRotation(0, living.getViewYRot(c.partial) + 90);
         if (living == mc.player && mc.options.getCameraType().isFirstPerson()) {
             Vec3 cameraUp = right.cross(look).normalize();
-            return c.camera().add(look.scale(0.95)).add(right.scale(0.24)).subtract(cameraUp.scale(0.2));
+            float aimed = Math.clamp(com.jayptucker.heroesevolved.weapons.PowerWeapons.aiming(living), 0F, 1F);
+            return c.camera().add(look.scale(0.95)).add(right.scale(0.24 * (1 - aimed))).subtract(cameraUp.scale(0.2 - 0.1 * aimed));
         }
         return living.getEyePosition(c.partial).add(look.scale(0.7)).add(right.scale(0.28)).add(0, -0.22, 0);
     }

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-/** The Nullifier's battery and an Ability Dampener item's stored charge, under their names. */
+/** The Nullifier's and the Longshot's battery, and an Ability Dampener item's stored charge, under their names. */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class DampenerTooltips {
     private DampenerTooltips() {}
@@ -33,7 +33,7 @@ public final class DampenerTooltips {
         if (!Nullifier.is(stack)) return;
         int at = Math.min(1, event.getToolTip().size());
         event.getToolTip().add(at, Component.translatable("item.heroesevolved.nullifier.battery", Nullifier.rounds(stack),
-                DampenerGeometry.BATTERY_ROUNDS, n.format(Nullifier.stored(stack))).withStyle(ChatFormatting.AQUA));
+                Nullifier.batteryRounds(stack), n.format(Nullifier.stored(stack))).withStyle(ChatFormatting.AQUA));
         event.getToolTip().add(at + 1, Component.translatable("item.heroesevolved.nullifier.how").withStyle(ChatFormatting.GRAY));
     }
 }

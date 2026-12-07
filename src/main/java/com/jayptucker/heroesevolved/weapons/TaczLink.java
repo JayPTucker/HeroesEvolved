@@ -177,7 +177,9 @@ final class TaczLink {
     static ItemStack gun(ResourceLocation id, int ammo, boolean automatic) {
         if (broken) return ItemStack.EMPTY;
         try {
+            // Built-in attachments (the Longshot's scope) are fitted as the gun smith table fits them; none for most guns.
             return GunItemBuilder.create().setId(id).setAmmoCount(ammo).setAmmoInBarrel(true)
+                    .putAllVirtualAttachment(com.tacz.guns.util.DefaultGunAttachments.defaults(id))
                     .setFireMode(automatic ? FireMode.AUTO : FireMode.SEMI).build();
         } catch (Throwable t) {
             fail("gun", t);
@@ -282,6 +284,37 @@ final class TaczLink {
             IGunOperator.fromLivingEntity(shooter).draw(shooter::getMainHandItem);
         } catch (Throwable t) {
             fail("draw", t);
+        }
+    }
+
+    /** Raises or lowers the sights of a creature's drawn gun: aimed shots take the gun's much smaller aim inaccuracy. */
+    static void aim(LivingEntity shooter, boolean aiming) {
+        if (broken) return;
+        try {
+            IGunOperator.fromLivingEntity(shooter).aim(aiming);
+        } catch (Throwable t) {
+            fail("aim", t);
+        }
+    }
+
+    /** How far a shooter's sights are raised, 0 (hip) to 1 (aimed), as TaCZ syncs it to every side. 0 if unknown. */
+    static float aiming(LivingEntity shooter) {
+        if (broken) return 0;
+        try {
+            return IGunOperator.fromLivingEntity(shooter).getSynAimingProgress();
+        } catch (Throwable t) {
+            fail("aiming", t);
+            return 0;
+        }
+    }
+
+    /** Works the bolt of a creature's bolt-action gun after a shot (TaCZ answers {@code NEED_BOLT} until it does). */
+    static void bolt(LivingEntity shooter) {
+        if (broken) return;
+        try {
+            IGunOperator.fromLivingEntity(shooter).bolt();
+        } catch (Throwable t) {
+            fail("bolt", t);
         }
     }
 

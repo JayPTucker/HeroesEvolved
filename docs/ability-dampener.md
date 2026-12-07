@@ -1,6 +1,6 @@
-# The Ability Dampener and the Nullifier
+# The Ability Dampener, the Nullifier and the Longshot
 
-Two pieces of Primatech hardware that switch powers off. Both run on **Forge Energy (RF/FE)**, the energy every
+Primatech hardware that switches powers off. Both run on **Forge Energy (RF/FE)**, the energy every
 tech mod shares: Mekanism, Thermal, Powah, Flux Networks, Create Crafts & Additions and the rest. Heroes Evolved
 makes none of its own, so plug them into whatever powers your base. An Electrokinetic's lightning also charges the
 projector (Chain Lightning, Live Current, Storm Surge), as it does any machine.
@@ -60,6 +60,27 @@ It does almost no damage (2). It is for shutting a power off, not for killing.
 | Range | about 50 blocks |
 | Battery | 24 rounds, 4,000 FE each (96,000 FE full) |
 
+## The Longshot (TaCZ sniper rifle)
+
+The Nullifier as a sniper rifle: a bolt-action Primatech rifle (TaCZ's AWP frame, repainted the same slate with a pale
+battery cell) with a **built-in scope** (4.5×, or 10× when you switch zoom with TaCZ's zoom key). It fires the same
+**dampener rounds**, and a hit does exactly what a Nullifier round does: the power goes quiet for 8 seconds on a player,
+10 on anything else, a meltdown cools, a renegade's power stops. It reaches far enough to stop a gifted mob or a
+meltdown before you are in its reach.
+
+| | |
+| --- | --- |
+| Magazine | 4 rounds, bolt-action (work the bolt after each shot, as with any TaCZ bolt rifle) |
+| Range | about 160 blocks |
+| Damage | 4 (it is still not for killing) |
+| Battery | 12 rounds, 8,000 FE each (96,000 FE full: the same battery as the pistol, holding heavier rounds) |
+
+Aim down the scope for an accurate shot: from the hip it scatters. Its shot draws a heavier trace than the pistol's, with
+a longer wake of closing rings. It is charged in every way the Nullifier is (below), and its tooltip shows its battery.
+
+Craft it at TaCZ's gun smith table, *Sniper* tab: 24 iron, 12 copper, 6 Helixite shards, 8 amethyst shards, a block of
+redstone and a spyglass.
+
 ### Noah's Nullifier
 
 One waits in the stasis bunker: Noah Bennet's, signed out of the Company years before the Last Day and never signed
@@ -70,6 +91,8 @@ or Noah's strongbox. There is one per world: whoever takes it keeps it. Claire f
 (her Day 2902, in the ruins).
 
 ### Charging it
+
+This is the same for the Longshot.
 
 The Nullifier isn't loaded with ammunition items: **its rounds are made from the energy in its own battery**, and a
 reload pulls them out of the battery (the HUD counts them). Dampener rounds can't be crafted. To charge it:
@@ -92,15 +115,18 @@ of redstone.
 - `dampener/AbilityDampenerBlockEntity` holds the battery (exposed on every side through NeoForge's
   `Capabilities.EnergyStorage.BLOCK`) and pays the upkeep each tick. The field is live only while it has paid this tick
   or the last, so a stall (an EMP) drops it with no extra bookkeeping.
-- `dampener/Nullifier` is the gun's battery. It uses TaCZ's own internal reserve ("dummy ammo") as the store of
+- `dampener/Nullifier` is the battery of both guns (`Nullifier.spec(stack)` says which, from
+  `DampenerGeometry.PISTOL` or `SNIPER`). It uses TaCZ's own internal reserve ("dummy ammo") as the store of
   rounds, so TaCZ reloads from it; part-made rounds are kept in the stack's custom data. The gun's Forge Energy
   capability is registered on TaCZ's gun item and answers only for the Nullifier.
-- Numbers live in `dampener/DampenerGeometry`; the gun's handling in
-  `data/heroesevolved/data/guns/dampener_gun_data.json`.
+- Numbers live in `dampener/DampenerGeometry`; the guns' handling in
+  `data/heroesevolved/data/guns/dampener_gun_data.json` and `dampener_sniper_data.json` (the Longshot's built-in scope
+  is its `builtin_attachments`; its reach, speed times lifetime less a tick, must match `SNIPER_RANGE`).
 - `DampenerArt` draws the field, the shot, the hit, a dampened body's collar and the gun charging.
 - Textures: `java tools/GenerateDampenerTextures.java` (block and effect icon) and
   `java tools/GenerateWeaponTextures.java` (the gun and its round).
-- Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown) and
+- Tests: `DampenerGameTests` (a real shot dampens a pig and cools a villager in a meltdown; a real scoped Longshot shot
+  dampens a pig 64 blocks away where the pistol's rounds fall short) and
   `GiftedMobGameTests.aDampenedRenegadesPowerStopsAllAtOnce`. Photographs (`uitest/DampenerPreview`, saved to
   `build/dampener-preview/screenshots/`; the last three are the meltdown cooled):
 

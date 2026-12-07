@@ -43,7 +43,9 @@ import java.util.function.Consumer;
  * The Ability Dampener and the Nullifier: a projector spinning up and holding its field (from outside, by day and by
  * night, and from inside), a powered and an unpowered projector side by side, the Nullifier firing at a husk and the
  * hit and collar that follow, the gun drinking from a projector, the gun held in first person, and a Nullifier round
- * cooling a villager in a meltdown. Staged 1700 blocks from spawn. Screenshots go to build/dampener-preview/screenshots.
+ * cooling a villager in a meltdown. Then the Longshot (the Nullifier as a sniper rifle): held, down its scope and fired
+ * by the player at a husk 71 blocks off, a stand's long shot from the side, and the hit and collar at the far end.
+ * Staged 1700 blocks from spawn. Screenshots go to build/dampener-preview/screenshots.
  *
  * <pre>./gradlew runClient --init-script tools/dampener-preview.init.gradle</pre>
  */
@@ -58,6 +60,10 @@ public final class DampenerPreview {
     /** The villager in a meltdown the last scene cools, and the tick he was cooled (0: not yet). */
     private static Villager hot;
     private static volatile int cooledAt;
+    /** The Longshot scenes: the stand that fires it, its far husk, and the ticks its shots left the muzzle (0: not yet). */
+    private static ArmorStand sniper;
+    private static Mob far;
+    private static volatile int longFired, longHitFired;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -120,6 +126,7 @@ public final class DampenerPreview {
             });
         }
         if (cooledAt > 0 && (t == cooledAt + 1 || t == cooledAt + 4)) shot("14-cooled-" + (t == cooledAt + 1 ? "a" : "b"));
+        longshot(mc, t);
         if (t >= 330 && t <= 372 && t % 8 == 2) onServer(mc, p -> {
             if (PowerWeapons.rounds(shooter.getMainHandItem()) <= 1) PowerWeapons.reload(shooter.getMainHandItem());
             System.out.println("DAMPENER_FIRE " + PowerWeapons.fire(shooter, husk.getBoundingBox().getCenter()));
@@ -165,6 +172,8 @@ public final class DampenerPreview {
                 level.addFreshEntity(husk);
             });
             case 310 -> view(mc, X - 4.5, Y + 3.5, Z + 12.5, 0, 22);
+            // Down the sights: from the hip a pistol round scatters three degrees and can miss.
+            case 320 -> onServer(mc, p -> PowerWeapons.aim(shooter, true));
             case 331 -> shot("7-shot-a");
             case 333 -> shot("7-shot-b");
             case 336 -> shot("8-hit");
@@ -201,7 +210,85 @@ public final class DampenerPreview {
                 shot("15-cooled-after");
                 PreviewQuiet.check("DAMPENER", cooledAt > 0 && hot != null && hot.isAlive(), "a Nullifier round cools a villager in a meltdown (cooled at " + cooledAt + ")");
             }
-            case 548 -> PreviewQuiet.quit();
+            case 712 -> PreviewQuiet.quit();
+            default -> { }
+        }
+    }
+
+    /** Fires the Longshot stand at its husk until TaCZ takes the shot, working the bolt when it asks, and notes the tick. */
+    private static void fireLong(Minecraft mc, int t, boolean second) {
+        onServer(mc, p -> {
+            if ((second ? longHitFired : longFired) > 0) return;
+            if (PowerWeapons.rounds(sniper.getMainHandItem()) <= 1) PowerWeapons.reload(sniper.getMainHandItem());
+            String result = PowerWeapons.fire(sniper, far.getBoundingBox().getCenter());
+            System.out.println("DAMPENER_LONGSHOT_FIRE " + result);
+            if ("NEED_BOLT".equals(result)) PowerWeapons.bolt(sniper);
+            if ("SUCCESS".equals(result)) { if (second) longHitFired = t; else longFired = t; }
+        });
+    }
+
+    private static void longshot(Minecraft mc, int t) {
+        if (t >= 636 && t <= 650 && longFired == 0) fireLong(mc, t, false);
+        if (longFired > 0 && (t == longFired + 1 || t == longFired + 3)) shot("19-longshot-side-" + (t == longFired + 1 ? "a" : "b"));
+        if (t >= 664 && t <= 690 && longHitFired == 0) fireLong(mc, t, true);
+        if (longHitFired > 0 && t == longHitFired + 3) shot("20-longshot-hit");
+        if (longHitFired > 0 && t == longHitFired + 16) shot("21-longshot-collar");
+        switch (t) {
+            // The player holds the Longshot 71 blocks from a husk, looks down the scope and fires.
+            case 550 -> onServer(mc, p -> {
+                ServerLevel level = p.serverLevel();
+                if (hot != null) { VillagerMeltdown.cancel(hot); hot.discard(); }
+                if (shooter != null) shooter.discard();
+                if (husk != null) husk.discard();
+                far = EntityType.HUSK.create(level);
+                far.moveTo(X + 50.5, Y, Z + 34.5, 90, 0);
+                far.setNoAi(true);
+                far.setPersistenceRequired();
+                level.addFreshEntity(far);
+                p.setItemInHand(InteractionHand.MAIN_HAND, Nullifier.longshot());
+                // Eye to the husk's middle: 71 blocks along +x, 0.6 down.
+                p.teleportTo(level, X - 20.5, Y, Z + 34.5, -90, (float) Math.toDegrees(Math.atan2(0.62, 71)));
+            });
+            case 552 -> {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+                mc.gui.getChat().clearMessages(false);
+                mc.getToasts().clear();
+            }
+            case 566 -> shot("16-longshot-held");
+            // TaCZ reads its aim key every tick (hold to aim), so hold the key down.
+            case 568 -> com.tacz.guns.client.input.AimKey.AIM_KEY.setDown(true);
+            case 590 -> shot("17-longshot-scope");
+            case 592 -> System.out.println("DAMPENER_LONGSHOT_PLAYER " + com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot());
+            case 593 -> shot("18-longshot-fired");
+            case 606 -> onServer(mc, p -> System.out.println("DAMPENER_LONGSHOT_PLAYER_HIT struck=" + Dampening.struck(far)));
+            // A stand fires it from the side, so the whole 71-block shot is in frame; then the far end up close.
+            case 610 -> {
+                com.tacz.guns.client.input.AimKey.AIM_KEY.setDown(false);
+                mc.options.hideGui = true;
+                onServer(mc, p -> {
+                    ServerLevel level = p.serverLevel();
+                    p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    far.removeAllEffects();
+                    sniper = new ArmorStand(EntityType.ARMOR_STAND, level);
+                    sniper.moveTo(X - 20.5, Y, Z + 34.5, -90, 0);
+                    sniper.setShowArms(true);
+                    sniper.setItemSlot(EquipmentSlot.MAINHAND, Nullifier.longshot());
+                    level.addFreshEntity(sniper);
+                    PowerWeapons.draw(sniper);
+                    // Setting down for the scoped shot ended the flight: fly again, or the camera falls.
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.teleportTo(level, X + 15.5, Y + 16, Z + 4.5, 0, 26);
+                });
+            }
+            case 626 -> onServer(mc, p -> PowerWeapons.aim(sniper, true));
+            case 656 -> view(mc, X + 44.5, Y + 2.5, Z + 28.5, -45, 12);
+            case 700 -> onServer(mc, p -> {
+                boolean struck = Dampening.struck(far);
+                System.out.println("DAMPENER_LONGSHOT_HUSK struck=" + struck);
+                PreviewQuiet.check("DAMPENER", struck && longFired > 0 && longHitFired > 0, "a Longshot round dampens a husk 71 blocks away");
+            });
             default -> { }
         }
     }

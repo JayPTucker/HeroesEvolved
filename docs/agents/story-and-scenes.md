@@ -436,10 +436,21 @@ them answer, and have Peter interrupt before he can reply, mid-fight. `story/pro
 - **A speaker who exists only in the drawing** can still have the box: `Dialogue.start(player, anchor, portrait, ...)`
   with a negative portrait id, which the client resolves through `DialogueScreen.STAND_INS` (`LastDayArt` registers the
   drawn Sylar). The anchor (the player themself) keeps the distance rule happy.
-- **Holding a real player in the air** is `teleportTo` plus `absMoveTo` every tick (as `SylarMoves.place`), with
-  `Airborne.moved` so the floating kick never fires, and `DazeView.held` so their own input doesn't fight it. The choke
-  is client-side from the shared timing: `DazeView.strangled` (blur and a dark red vignette), a heartbeat, the head drawn
-  toward him. `DazeView.clearSight` turns it off for a preview photographing it from the street.
+- **Holding a real player in the air** is their own client moving them along the shared path, with the server only
+  correcting drift. A `teleportTo` every tick (as `SylarMoves.place` does for mobs) made the held view shake (Trello
+  #223): an absolute teleport sets the client's old position to the new one, so the camera has no in-between frames,
+  and it carried the server's stale copy of the player's turn, snapping the view back against the client's own. Now
+  `LastDayArt` sets `DazeView.heldAt` to `Snatch.held(t + 1)` and the input event sets the body's velocity to reach it
+  (moved, so interpolated); `LastDaySnatch.hold` does `absMoveTo` on the server and teleports only past `DRIFT`, with
+  `RelativeMovement.ROTATION` so the turn is never touched. The eyes drawn toward him are eased every frame
+  (`DazeView.turn`, a `RenderFrameEvent`), never set once a tick: a local player's view reads `yRot` raw, without
+  interpolation. The dialogue box's own turn to the speaker (`DialogueScreen.face`) had the same once-a-tick step in
+  every conversation, and fought the grip's pull aiming at a slightly different point; it is now eased from `render`
+  with the frame's time and stands aside while `DazeView` holds the eyes. `Airborne.moved` keeps the floating kick away and `DazeView.held` blocks their input. The choke is
+  client-side from the shared timing: `DazeView.strangled` (blur and a dark red vignette), a heartbeat.
+  `ProloguePreview` measures the held view frame by frame (`PROLOGUE_HELD_TURN`: no turn reversing, no jolt in turn
+  speed, no frame standing still); judge steps by speed (step over frame time), since a photograph's save makes a long
+  frame. `DazeView.clearSight` turns it off for a preview photographing it from the street.
 
 ## The dialogue box: conversations face to face (December 2026)
 

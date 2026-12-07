@@ -2,7 +2,7 @@
 
 Heroes Evolved requires [TaCZ (Timeless and Classics Zero)](https://modrinth.com/mod/timeless-and-classics-zero)
 for NeoForge 1.21.1 (the official 1.2.0 build). Its gun smith table makes four weapons that imitate the powers, a
-little weaker than the real thing, and the Company's guards carry TaCZ guns.
+little weaker than the real thing, two guns that switch powers off, and the Company's guards carry TaCZ guns.
 
 All of them are crafted at TaCZ's **gun smith table**, in its usual tabs.
 
@@ -13,9 +13,10 @@ All of them are crafted at TaCZ's **gun smith table**, in its usual tabs.
 | **Company Taser** | Pistol | 8 iron, 6 copper, 8 redstone, 2 yellow dye | One cartridge, eight blocks. A hit locks the target up: barely moving, no jumping and no landing blows for two and a half seconds (a second and a half for a player). |
 | **EMP Grenade** (×2) | Explosives | 4 iron, 6 copper, 1 block of redstone, 2 gunpowder | Throw it (use). It sticks where it lands, beeps for a second, and pulses. |
 | **Nullifier** (dampener pistol) | Pistol | 16 iron, 8 copper, 4 Helixite shards, 6 amethyst shards, 1 block of redstone | Dampener rounds, six to a magazine: whoever one hits loses their power for eight seconds. It is charged with Forge Energy, not loaded with ammo. See [ability-dampener.md](ability-dampener.md). |
+| **Longshot** (dampener sniper rifle) | Sniper | 24 iron, 12 copper, 6 Helixite shards, 8 amethyst shards, 1 block of redstone, 1 spyglass | The Nullifier as a bolt-action rifle with a built-in scope: the same rounds and the same hold, from up to 160 blocks, four to a magazine. Charged like the Nullifier. See [ability-dampener.md](ability-dampener.md). |
 
-Their ammunition is made at the same table, in the *Alternative projectiles* tab (the Nullifier makes its own rounds
-from the RF in its battery):
+Their ammunition is made at the same table, in the *Alternative projectiles* tab (the Nullifier and the Longshot make
+their own rounds from the RF in their batteries):
 
 | Ammo | Materials | Makes |
 | --- | --- | --- |

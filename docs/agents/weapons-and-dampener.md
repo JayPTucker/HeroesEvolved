@@ -100,6 +100,23 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   edge a player must cross is what matters. Rings that close inward read as "power swallowed"; every other power's rings
   open outward.
 
+- **A second gun on the same battery is a spec, not a copy** (the Longshot, Trello #206). `DampenerGeometry.Gun` holds
+  one dampener gun's FE per round, battery, magazine and reach; `Nullifier.spec(stack)` picks it by gun id, and every
+  battery, charging, capability and tooltip path reads the spec. `PowerWeapons.isDampenerGun` / `isDampenerRound` are
+  the one question for "does this gun (or bullet) dampen". A new dampener gun is a spec, a gun id and its pack files.
+- **A gun that always has a scope.** TaCZ's gun data takes `"builtin_attachments": {"scope": {"attachments": [...],
+  "default": "tacz:scope_standard_8x"}}`: the default is fitted and zooms with no attachment item (the AUG's pattern;
+  the serializer also reads `display_attachment` and `show_icon`). `scope_standard_8x` is TaCZ's scout scope (4.5x/10x),
+  not an 8x. Allowed swaps are a `tacz_tags/attachments/allow_attachments/<gun>.json` in our namespace.
+- **Creatures can aim and work a bolt.** `PowerWeapons.aim(mob, true)` takes the gun's aimed inaccuracy (a rifle shot
+  from the hip scatters 5 degrees, a miss at 64 blocks); after a bolt-action shot TaCZ answers `NEED_BOLT` until
+  `PowerWeapons.bolt(mob)`. `DampenerGameTests.aRealLongshotDampensFarBeyondThePistolsReach` shows both, and holds the
+  chunks between shooter and target with `setChunkForced` so a 64-block shot is real.
+- **Icons of guns built from turned cubes.** `GenerateWeaponTextures.side` leaves out every turned cube, which is fine
+  for the pistols but left the AWP frame (octagonal barrel, angled stock) in pieces. `sideTurned` projects each cube's
+  corners through its rotation about its pivot (Bedrock stores X and Y negated with X mirrored; Blockbench turns X, then
+  Y, then Z) and fills their outline; `Model.mount` adds an attachment (the scope) at a bone such as `scope_pos` for the
+  icons only. It is opt-in so the older guns' icons stay byte-identical.
 - **A jammed gun is a status, not a flag.** Electrokinesis's Dead Trigger puts `ModItems.JAMMED` on whoever holds the
   gun; `TaczLink` cancels its shot, fire and reload events on both sides while `Jamming.jammed` says so. Any new way
   to stop a gun is one more branch in `Jamming`, not a second check in `TaczLink`.

@@ -62,6 +62,19 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   forgotten after `WallRun.longest(pace)` (a lost packet). In the air input acceleration is tiny, so `steer` sets the
   velocity outright each tick, with a small press into the wall so `touching` stays true; a vault resets the fall
   distance and the client turns sprint back on, or the run ends at the lip.
+- **Running on water hangs on the sprint flag, so keep the sprint, not the shape (Trello #214, December 2026).**
+  `SpeedMovement.waterSurface` (via `SpeedWaterCollisionMixin`) gives water a top only for a sprinter, on both sides.
+  Vanilla's `LocalPlayer.aiStep` drops the sprint the moment Forward is let go, so a skid dodge (A, S or D alone), a
+  strafe or a sprint punch dropped the runner in. `SpeedWaterSprintMixin` (client, `aiStep`) and `SpeedWaterAttackMixin`
+  (`Player.attack`, both sides) veto only `setSprinting(false)` while `SpeedMovement.keepsWaterRun` holds: on the
+  surface right now (`onWaterRun`) and still steering or gliding faster than `WATER_GLIDE`. The server sees the same
+  sprint through vanilla's sprint command, so its collision check agrees; don't widen `waterSurface` itself to non-sprinters
+  (the server can't see the keys). The surface catches only feet arriving from above, so a swimmer never got back on:
+  `client/SpeedSurfacing` lifts a sprint-swimmer heading up (or head out) onto `SpeedMovement.surfacing` (the water's
+  top within `SURFACING_DEPTH`, open above, room to stand) with a small bound, as `SpeedLedge` drops one: the client owns
+  its movement and the lift is under the server's move limits. `WATER_RUN` now marks only eligibility (Level 3 with
+  Accelerate on), not "running this tick", so a paddling swimmer has it before their sprint reaches the server.
+  `SpeedWaterFoodGameTests` checks both; `tools/speed-water-preview.init.gradle` drives the real keys in a real client.
 - **Speedsters no longer phase through blocks at all (removed 5 December 2026, "for now").** Vibrate (running into a
   wall at 80 Momentum shook you through up to 3 blocks; briefly, one block past the sound barrier) and Blitz's pass
   through a wall to a target seen through a window were both removed at the user's request: every wall is run up, and

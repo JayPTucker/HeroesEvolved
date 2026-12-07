@@ -115,7 +115,6 @@ public final class DialogueScreen extends Screen {
 
     @Override public void tick() {
         age++;
-        face();
         shake *= 0.82F;
         int shown = DialogueTiming.shown(text, age);
         if (!typedOut && shown >= text.length()) typedOut = true;
@@ -132,18 +131,30 @@ public final class DialogueScreen extends Screen {
         }
     }
 
-    /** Eyes on whoever is speaking: the view turns to their face (narration leaves it where it is). */
-    private void face() {
+    /** How fast the view turns to the speaker, per second (about 30% a tick: half a second to get there). */
+    private static final double FACE_RATE = 7;
+    private long lastFace = -1;
+
+    /**
+     * Eyes on whoever is speaking: the view turns to their face (narration leaves it where it is). Eased every frame: a
+     * local player's view reads its turn raw, so a turn set once a tick moved in visible steps (Trello #223).
+     */
+    private void face(float partial) {
+        long now = System.nanoTime();
+        double dt = lastFace < 0 ? 0 : Math.min(.1, (now - lastFace) / 1e9);
+        lastFace = now;
+        // Held by the throat, the grip already draws the eyes to him (DazeView.turn): two pulls would fight.
+        if (com.jayptucker.heroesevolved.client.DazeView.held && com.jayptucker.heroesevolved.client.DazeView.lookAt != null) return;
         if (minecraft == null || minecraft.player == null || minecraft.level == null || (page.flags() & DialoguePayload.NARRATION) != 0) return;
         Entity speaker = page.speaker() < -1 ? standIn(page.speaker()) : minecraft.level.getEntity(page.speaker());
         if (speaker == null || speaker == minecraft.player) return;
-        net.minecraft.world.phys.Vec3 look = speaker.getEyePosition().subtract(minecraft.player.getEyePosition());
+        net.minecraft.world.phys.Vec3 look = speaker.getEyePosition(partial).subtract(minecraft.player.getEyePosition(partial));
         if (look.lengthSqr() < 0.01) return;
         float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
         // Turned smoothly, in about half a second: a speaker who calls them from behind (Peter over the stone) was once a
         // snap of the whole view, which read as a glitch.
-        float k = 0.3F;
+        float k = (float) (1 - Math.exp(-FACE_RATE * dt));
         minecraft.player.setYRot(minecraft.player.getYRot() + net.minecraft.util.Mth.wrapDegrees(yaw - minecraft.player.getYRot()) * k);
         minecraft.player.setXRot(minecraft.player.getXRot() + (pitch - minecraft.player.getXRot()) * k);
         minecraft.player.setYHeadRot(minecraft.player.getYRot());
@@ -233,6 +244,7 @@ public final class DialogueScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        face(partial);
         renderBackground(g, mouseX, mouseY, partial);
         boolean narration = (page.flags() & DialoguePayload.NARRATION) != 0;
         boolean shout = (page.flags() & DialoguePayload.SHOUT) != 0;

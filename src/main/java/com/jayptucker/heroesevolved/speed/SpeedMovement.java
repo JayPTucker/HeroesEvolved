@@ -92,12 +92,63 @@ public final class SpeedMovement {
         return player.isSprinting() && !player.isShiftKeyDown() && accelerating(player);
     }
 
+    /** How fast (blocks a tick) a runner on the water may still be gliding with no key held and stay up (a skid, a dodge). */
+    public static final double WATER_GLIDE = .15;
+    /** How far below the water's top a sprint-swimmer's feet may be and still climb back onto it. */
+    public static final double SURFACING_DEPTH = 1.2;
+
+    /** Accelerate is on and the server says this runner may run on water (Power Level 3). */
+    public static boolean waterRunner(Player player) {
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        return accelerating(player) && speed != null && speed.hasModifier(SpeedService.WATER_RUN);
+    }
+
+    /** Standing on the water's surface on a run right now: the surface is what is under their feet. */
+    public static boolean onWaterRun(Player player) {
+        return player.onGround() && player.isSprinting() && !player.isShiftKeyDown() && !player.isInWater()
+                && waterRunner(player)
+                && player.level().getFluidState(BlockPos.containing(player.getX(), player.getY() - .05, player.getZ())).is(FluidTags.WATER);
+    }
+
+    /**
+     * Whether a runner on the water keeps the sprint vanilla would drop: the surface holds only a sprinter, and vanilla
+     * ends the sprint the moment Forward is let go, so a dodge (A, S or D on their own) or a strafe dropped the runner in
+     * (Trello #214). It is kept while they still steer or are still gliding; standing still with no key lets them sink.
+     */
+    public static boolean keepsWaterRun(Player player, boolean steering) {
+        return onWaterRun(player)
+                && (steering || player.getDeltaMovement().horizontalDistanceSqr() > WATER_GLIDE * WATER_GLIDE);
+    }
+
+    /** The top of the water a block of water presents to a runner's feet (its surface shape's top). */
+    public static double surfaceTop(BlockGetter level, BlockPos pos) {
+        int height = Math.clamp(Math.round(level.getFluidState(pos).getHeight(level, pos) * 9), 1, 9);
+        return pos.getY() + Math.min(1, height / 9.0 + .001);
+    }
+
+    /**
+     * Where a swimming runner's feet go to climb back onto the water: the top of the water above them, when it is
+     * within {@link #SURFACING_DEPTH} of their feet, open sky (no water or block) is above it and they fit standing
+     * there; otherwise {@code NaN}.
+     */
+    public static double surfacing(Player player) {
+        if (!player.isInWater() || player.isShiftKeyDown() || player.isPassenger() || !waterRunner(player)) return Double.NaN;
+        var level = player.level();
+        BlockPos pos = BlockPos.containing(player.getX(), player.getY(), player.getZ());
+        for (int i = 0; i < 3 && level.getFluidState(pos.above()).is(FluidTags.WATER); i++) pos = pos.above();
+        if (!level.getFluidState(pos).is(FluidTags.WATER) || level.getFluidState(pos.above()).is(FluidTags.WATER)) return Double.NaN;
+        double top = surfaceTop(level, pos);
+        if (top - player.getY() > SURFACING_DEPTH || top < player.getY()) return Double.NaN;
+        AABB standing = player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(player.getX(), top, player.getZ());
+        return level.noCollision(player, standing.deflate(1.0E-3).move(0, .01, 0)) ? top : Double.NaN;
+    }
+
     public static VoxelShape waterSurface(BlockGetter level, BlockPos pos, FluidState fluid, CollisionContext context) {
         if (!(context instanceof EntityCollisionContext entityContext)
                 || !(entityContext.getEntity() instanceof Player player)
                 || !player.isSprinting() || player.isShiftKeyDown()
                 || player.fallDistance >= 3 || player.getDeltaMovement().y <= -.5
-                || !accelerating(player) || !player.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(SpeedService.WATER_RUN)
+                || !waterRunner(player)
                 || !fluid.is(FluidTags.WATER) || level.getFluidState(pos.above()).is(FluidTags.WATER)) return Shapes.empty();
         // Match source/flowing water height, with a tiny clearance to prevent swimming drag.
         int height = Math.clamp(Math.round(fluid.getHeight(level, pos) * 9), 1, 9);

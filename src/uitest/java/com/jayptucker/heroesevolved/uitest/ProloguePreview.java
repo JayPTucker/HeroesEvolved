@@ -27,6 +27,8 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -426,13 +428,14 @@ public final class ProloguePreview {
             new Step("light", SNATCH_AT, (s, p) -> System.out.println("PROLOGUE_SNATCH " + PrologueService.snatch(p)
                     + " fight " + PrologueService.fightTime()), null, null),
             new Step("light", SNATCH_AT + 28, null, "7a-sylar-comes", null),
+            new Step("light", SNATCH_AT + 50, (s, p) -> HeldFrames.start(), null, null),
             new Step("light", SNATCH_AT + 58, (s, p) -> System.out.println("PROLOGUE_HELD y " + p.getY()), "7b-lifted", null),
             new Step("light", SNATCH_AT + 66, (s, p) -> box("you"), "7c-you", null),
             new Step("light", SNATCH_AT + 76, (s, p) -> {
                 pick(0);
                 System.out.println("PROLOGUE_HELD_SERVER y " + p.getY() + " state " + PrologueService.snatchState());
             }, null, null),
-            new Step("light", SNATCH_AT + 100, (s, p) -> box("his answer"), "7d-his-answer", null),
+            new Step("light", SNATCH_AT + 100, (s, p) -> { box("his answer"); HeldFrames.report(); }, "7d-his-answer", null),
             // From the side, as someone else in the street would see it (without the held one's blur): held, then Peter's hit.
             new Step("light", SNATCH_AT + 104, (s, p) -> {
                 com.jayptucker.heroesevolved.client.DazeView.clearSight = true;
@@ -781,7 +784,53 @@ public final class ProloguePreview {
         return true;
     }
 
+    /**
+     * Frame by frame while held by the throat (Trello #223: the turn shook): the camera's turn and height each frame. A
+     * smooth view turns one way and eases, never stepping back and forth, and moves on every frame, not once a tick.
+     */
+    private static final class HeldFrames {
+        private static volatile boolean on;
+        private static final List<double[]> FRAMES = new ArrayList<>();
+
+        static void start() { synchronized (FRAMES) { FRAMES.clear(); } on = true; }
+
+        static void frame() {
+            if (!on) return;
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            synchronized (FRAMES) { FRAMES.add(new double[]{cam.getYRot(), cam.getXRot(), cam.getPosition().y, System.nanoTime() / 1e9}); }
+        }
+
+        static void report() {
+            on = false;
+            List<double[]> f;
+            synchronized (FRAMES) { f = List.copyOf(FRAMES); }
+            int reversals = 0, still = 0, jolts = 0;
+            double biggest = 0;
+            for (int i = 1; i < f.size(); i++)
+                System.out.printf("PROLOGUE_HELD_FRAME %d yaw %.2f pitch %.2f y %.4f dt %.4f%n", i, f.get(i)[0], f.get(i)[1], f.get(i)[2],
+                        f.get(i)[3] - f.get(i - 1)[3]);
+            for (int i = 2; i < f.size(); i++) {
+                for (int a = 0; a < 2; a++) {
+                    double d0 = net.minecraft.util.Mth.wrapDegrees(f.get(i - 1)[a] - f.get(i - 2)[a]);
+                    double d1 = net.minecraft.util.Mth.wrapDegrees(f.get(i)[a] - f.get(i - 1)[a]);
+                    // Turn speeds (degrees a second): a slow frame (a photograph being saved) takes a longer step at the same speed.
+                    double v0 = d0 / Math.max(1e-3, f.get(i - 1)[3] - f.get(i - 2)[3]), v1 = d1 / Math.max(1e-3, f.get(i)[3] - f.get(i - 1)[3]);
+                    biggest = Math.max(biggest, Math.abs(d1));
+                    if (Math.abs(d0) > 0.3 && Math.abs(d1) > 0.3 && Math.signum(d0) != Math.signum(d1)) reversals++;
+                    // A turn set once a tick: a jump, then frames that hardly move.
+                    if (Math.abs(d1) > 0.5 && Math.abs(v1) > 3 * Math.abs(v0) + 5) jolts++;
+                }
+                if (Math.abs(f.get(i)[2] - f.get(i - 1)[2]) < 1e-6) still++;
+            }
+            PreviewQuiet.report("PROLOGUE_HELD_FRAMES " + f.size() + " turn reversals " + reversals + " jolts " + jolts
+                    + " biggest step " + String.format("%.2f", biggest) + " frames without movement " + still);
+            PreviewQuiet.check("PROLOGUE_HELD_TURN", f.size() > 20 && reversals <= 2 && jolts <= 3 && biggest < 8,
+                    "the held view turns smoothly (no snapping back, no once-a-tick jolts, no big steps)");
+        }
+    }
+
     @SubscribeEvent public static void render(RenderFrameEvent.Post e) {
+        HeldFrames.frame();
         if (pending == null) return;
         Minecraft mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

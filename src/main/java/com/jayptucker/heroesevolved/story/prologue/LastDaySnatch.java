@@ -87,9 +87,19 @@ final class LastDaySnatch {
         return true;
     }
 
-    /** Hangs them in the air in his grip. */
+    /** How far the body may drift from his grip before the server puts it back (blocks). */
+    static final double DRIFT = 1.0;
+
+    /**
+     * Hangs them in the air in his grip. Their own client moves them along the same path ({@code LastDayArt}, from the
+     * shared timing) and eases their eyes to his every frame, so the view stays smooth. A teleport every tick, with the
+     * server's stale copy of their turn, snapped the view back and stopped the camera's in-between frames: the turn
+     * shook (Trello #223). So only a body that has drifted (a late or lagging client, a test body with no client) is put
+     * back, and never its turn.
+     */
     private void hold(Vec3 at) {
-        victim.teleportTo(victim.serverLevel(), at.x, at.y, at.z, victim.getYRot(), victim.getXRot());
+        if (victim.position().distanceToSqr(at) > DRIFT * DRIFT)
+            victim.connection.teleport(at.x, at.y, at.z, 0, 0, net.minecraft.world.entity.RelativeMovement.ROTATION);
         victim.absMoveTo(at.x, at.y, at.z);
         victim.setDeltaMovement(Vec3.ZERO);
         victim.fallDistance = 0;
