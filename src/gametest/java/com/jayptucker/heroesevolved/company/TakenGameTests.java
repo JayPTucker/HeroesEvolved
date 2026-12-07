@@ -74,6 +74,8 @@ public final class TakenGameTests {
         CompanyAttention.set(p, 90);
         Raid op = Raid.start(level, p, at(h, 6, 6), spot(h, 3, 3));
         h.assertTrue(op != null, "A raid");
+        // The taken come with the last wave.
+        op.lastWave();
         op.now();
         Mob[] asset = {null};
         h.runAfterDelay(4, () -> {

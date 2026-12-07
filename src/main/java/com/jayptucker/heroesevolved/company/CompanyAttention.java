@@ -48,6 +48,16 @@ public final class CompanyAttention extends SavedData {
     public static final float HERO = 12, HIT_HERO = 6, PRESENT = 5, AGENT_SAW = 10, FILED = 10, KILLED = 20, FREED = 10;
     /** Losses. */
     public static final float COVERED = 8, WIPED = 10, GOT_AWAY = 15, LIFTED = 10;
+    /**
+     * At the door ({@link Canvass}): a name given (to whoever was named), a threat, Company property found in a search,
+     * an agent hurt; and what giving a name takes off your own file.
+     */
+    public static final float TIP = 15, THREAT = 5, FOUND = 5, ASSAULT = 10, NAMED_CREDIT = 10;
+    /**
+     * Words at a door never take anyone past this ({@link #hearsay}): the Company watches and hunts on what it sees, not
+     * on what the neighbours say.
+     */
+    public static final float HEARSAY_CAP = WATCHED - 1;
     /** What a raid leaves it at. */
     public static final float RAID_BEATEN = 35, RAID_WON = 50, RAID_DAWN = 60;
     /** After a day with nothing seen, it falls this much a day. */
@@ -74,8 +84,18 @@ public final class CompanyAttention extends SavedData {
         int told;
         /** What was last sent to their HUD. */
         int sentAttention = -1, sentOp = -1;
+        /** When the Company next knocks on their door, on the calendar ({@code village/Days}); -1 until it plans one. */
+        long knockDue = -1;
+        /** Who last gave the Company their name at a door, and on what day: their next knock comes soon. */
+        String namedBy;
+        long namedOn = -1;
+        /** They gave the Company a name that led nowhere: their own next visit comes back to them, and it searches. */
+        boolean wastedTip;
 
         public float attention() { return attention; }
+        public long knockDue() { return knockDue; }
+        public String namedBy() { return namedBy; }
+        public boolean wastedTip() { return wastedTip; }
         public BlockPos site() { return site; }
         public long siteAt() { return siteAt; }
         public long nextOp() { return nextOp; }
@@ -117,6 +137,18 @@ public final class CompanyAttention extends SavedData {
 
     public static CompanyAttention get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(CompanyAttention::new, CompanyAttention::load), NAME);
+    }
+
+    /**
+     * Where everyone the Company has Noticed or more (but {@code except}) was last seen doing something big, online or
+     * not: the neighbourhoods it canvasses ({@link Canvass}).
+     */
+    static java.util.List<BlockPos> watchedSites(MinecraftServer server, UUID except) {
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        get(server).files.forEach((id, f) -> {
+            if (!id.equals(except) && f.attention >= NOTICED && f.site != null) out.add(f.site);
+        });
+        return out;
     }
 
     public static File file(ServerPlayer p) {
@@ -172,6 +204,17 @@ public final class CompanyAttention extends SavedData {
         changed(p, f);
         if (site != null) CompanyOps.noticed(p, site);
         return gain;
+    }
+
+    /**
+     * Raises it by {@code by} for what someone said at a door (a name given, a threat), never past {@link #HEARSAY_CAP}.
+     * Returns the gain.
+     */
+    public static float hearsay(ServerPlayer p, float by, String why) {
+        float room = HEARSAY_CAP - of(p);
+        if (room <= 0) return 0;
+        float scale = (float) (double) HeroesEvolvedConfig.COMMON.companyAttentionScale.get();
+        return raise(p, Math.min(by, scale <= 0 ? 0 : room / scale), null, why);
     }
 
     /** Lowers it by {@code by} (not scaled: covering for someone is worth the same everywhere). */
@@ -344,6 +387,10 @@ public final class CompanyAttention extends SavedData {
             if (f.site != null) t.putLong("site", f.site.asLong());
             t.putLong("site_at", f.siteAt);
             t.putLong("next_op", f.nextOp);
+            t.putLong("knock_due", f.knockDue);
+            if (f.namedBy != null) t.putString("named_by", f.namedBy);
+            t.putLong("named_on", f.namedOn);
+            t.putBoolean("wasted_tip", f.wastedTip);
             list.add(t);
         });
         tag.put("files", list);
@@ -361,6 +408,10 @@ public final class CompanyAttention extends SavedData {
             if (t.contains("site")) f.site = BlockPos.of(t.getLong("site"));
             f.siteAt = t.getLong("site_at");
             f.nextOp = t.getLong("next_op");
+            f.knockDue = t.contains("knock_due") ? t.getLong("knock_due") : -1;
+            if (t.contains("named_by")) f.namedBy = t.getString("named_by");
+            f.namedOn = t.contains("named_on") ? t.getLong("named_on") : -1;
+            f.wastedTip = t.getBoolean("wasted_tip");
             f.told = band(f.attention).ordinal();
             data.files.put(t.getUUID("id"), f);
         }

@@ -273,6 +273,18 @@ final class TaczLink {
         }
     }
 
+    /** The TaCZ ammo id of a stack, or null if it isn't TaCZ ammo. */
+    static @Nullable ResourceLocation ammoId(ItemStack stack) {
+        if (broken || stack.isEmpty()) return null;
+        try {
+            com.tacz.guns.api.item.IAmmo ammo = com.tacz.guns.api.item.IAmmo.getIAmmoOrNull(stack);
+            return ammo == null ? null : ammo.getAmmoId(stack);
+        } catch (Throwable t) {
+            fail("ammoId", t);
+            return null;
+        }
+    }
+
     static int ammoCount(ItemStack stack) {
         if (broken) return 0;
         try {

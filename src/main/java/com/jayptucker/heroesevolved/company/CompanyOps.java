@@ -50,7 +50,7 @@ public final class CompanyOps {
     public static final String AGENT_TAG = HeroesEvolved.MOD_ID + "_company_errand";
     public static final String PRISONER_TAG = HeroesEvolved.MOD_ID + "_company_prisoner";
     /** {@link #SALVAGE} and {@link #CAMP} belong to a place, not to a player: their {@code subject} is null. */
-    public enum Kind { NONE, INVESTIGATION, CONVOY, RAID, PURSUIT, SALVAGE, CAMP }
+    public enum Kind { NONE, INVESTIGATION, CONVOY, RAID, PURSUIT, SALVAGE, CAMP, CANVASS }
     /** An investigator arrives this long after the move that brought him. */
     public static final int INVESTIGATOR_DELAY = 1200;
     /** The rest after an operation before the next one. */
@@ -168,7 +168,16 @@ public final class CompanyOps {
         }
 
         /** An agent for this operation, at {@code at}: tagged, off his leash, and in the world. */
-        CompanyAgentEntity spawn(CompanyAgentEntity.Role role, Vec3 at, float yaw) {
+        CompanyAgentEntity spawn(CompanyAgentEntity.Role role, Vec3 at, float yaw) { return spawn(role, at, yaw, null); }
+
+        /**
+         * As {@link #spawn(CompanyAgentEntity.Role, Vec3, float)}, {@code dress} first changing what he carries before he
+         * joins the world, so clients see it with him. A hand changed in the tick he spawns is never sent: the door
+         * partner's Glock went on his hip and his hand was empty on the server, but every client kept drawing the Glock
+         * held out in front of him.
+         */
+        CompanyAgentEntity spawn(CompanyAgentEntity.Role role, Vec3 at, float yaw,
+                                 @org.jetbrains.annotations.Nullable java.util.function.Consumer<CompanyAgentEntity> dress) {
             CompanyAgentEntity a = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), level, role, at, yaw, false);
             if (a == null) return null;
             a.addTag(AGENT_TAG);
@@ -176,6 +185,7 @@ public final class CompanyOps {
             // Out in the open he keeps track of whoever he's after further than at a post.
             var follow = a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
             if (follow != null) follow.setBaseValue(32);
+            if (dress != null) dress.accept(a);
             LIVE.add(a.getUUID());
             if (!level.addFreshEntity(a)) {
                 LIVE.remove(a.getUUID());
@@ -240,7 +250,9 @@ public final class CompanyOps {
 
     public static Kind kind(ServerPlayer p) {
         Op op = current(p);
-        return op == null ? Kind.NONE : op.kind();
+        if (op != null) return op.kind();
+        // Anyone else within a raid's reach of the home it came for is in it too: its music, and the ring's word.
+        return Raid.around(p) != null ? Kind.RAID : Kind.NONE;
     }
 
     /** The operation {@code entity} is an agent or prisoner of, or null. */
@@ -357,6 +369,9 @@ public final class CompanyOps {
         if (!CompanyAttention.noticeable(p) || current(p) != null || p.isDeadOrDying()) return null;
         ServerLevel level = p.serverLevel();
         if (level.getServer().overworld().getGameTime() < CompanyAttention.file(p).nextOp) return null;
+        // A knock at the door, now and then: anyone it has noticed, their neighbours, and anyone named to it (Canvass).
+        Op knock = Canvass.consider(p, timeOfDay);
+        if (knock != null) return knock;
         switch (CompanyAttention.band(p)) {
             case HUNTED -> {
                 // They come at night, or when the sun goes out at totality and nobody's power works.
@@ -477,8 +492,15 @@ public final class CompanyOps {
     @SubscribeEvent
     public static void reach(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
         if (event.getLevel().isClientSide() || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
-                || !(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof CompanyAgentEntity a)
-                || !(of(a) instanceof Investigation inv) || inv.agent != a) return;
+                || !(event.getEntity() instanceof ServerPlayer p) || !(event.getTarget() instanceof CompanyAgentEntity a)) return;
+        // At your door, using him answers it (Canvass).
+        if (of(a) instanceof Canvass visit) {
+            if (!visit.answer(p)) return;
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            return;
+        }
+        if (!(of(a) instanceof Investigation inv) || inv.agent != a) return;
         inv.lift(p);
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
@@ -581,6 +603,10 @@ public final class CompanyOps {
     static Vec3 out(ServerLevel level, Vec3 from, double angle, double distance) {
         return ground(level, from.x + Math.cos(angle) * distance, from.z + Math.sin(angle) * distance, from.y);
     }
+
+    /** An agent's surname, the same every time for the same man: what he signs his file or log with. */
+    private static final String[] SURNAME = {"Halloran", "Mercer", "Dunleavy", "Okafor", "Price", "Lindqvist", "Varga", "Teague"};
+    static String surname(Entity agent) { return SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)]; }
 
     /** Facing (degrees) from {@code a} toward {@code b}. */
     static float yaw(Vec3 a, Vec3 b) { return (float) (Math.toDegrees(Math.atan2(b.z - a.z, b.x - a.x)) - 90); }

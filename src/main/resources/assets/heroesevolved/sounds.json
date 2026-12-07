@@ -1400,5 +1400,14 @@
         "stream": true
       }
     ]
+  },
+  "company_raid_music": {
+    "subtitle": "subtitles.heroesevolved.company_raid_music",
+    "sounds": [
+      {
+        "name": "heroesevolved:music/company_raid",
+        "stream": true
+      }
+    ]
   }
 }

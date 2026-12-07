@@ -1004,6 +1004,108 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
   `Travellers.clearAll`), foretold (Paint a meteor/fugitive/trouble, Due now; cancel = `Foretold.clear`). Commands:
   `/heroesevolved company salvage|camp [hurry]`, `/heroesevolved travel fugitive`, `/heroesevolved foretell ...`.
 
+## Reusable patterns from door knocks (December 2026)
+
+Two agents knock on a player's door by day and ask whether they've seen anyone doing anything odd (`company/Canvass`,
+kind `CANVASS`); what the Company has written down lives in `company/CompanyRecords` (overworld `SavedData`: doors,
+names given, people detained) and comes out as the lead's **Canvass Log** when he is killed. What the player sees:
+[company-notices.md](../company-notices.md), "At your door". Tests: `CanvassGameTests` (14, each in its own
+`company.canvass.*` batch, in a plank hut with an east door built by the test). Photographs:
+`tools/canvass-preview.init.gradle` (`uitest/CanvassPreview`, 13 shots, [previews.md](previews.md)).
+
+- **Who is asked is one question,** `Canvass.eligible`: anyone Noticed, anyone named to the Company, and anyone whose
+  bed is within `NEIGHBOURS` (96) of a site the Company watches (`CompanyAttention.watchedSites`) or of an online
+  Noticed player's home, power or not. Never Hunted (a raid comes instead). The admin row reads the same method.
+- **A visit is scheduled on the calendar, not ticks.** `File.knockDue` is a `Days.clock` time: planned a quarter to a
+  day and a half after a player first becomes eligible, then 5 to 8 days after each visit (2 to 3 after a threat, an
+  unanswered door or nobody home). `consider` resets a past due time to "unplanned" while a player is ineligible, so a
+  player who becomes Noticed after a month isn't knocked on that minute. Housemates within `SHARED_HOME` share a visit
+  and its next date.
+- **Words are capped below Watched.** What is said at a door (`TIP`, `THREAT`) goes through `CompanyAttention.hearsay`,
+  which never lifts anyone past `HEARSAY_CAP` (just under Watched): a rumour can bring a knock, never a raid. Deeds
+  (hurting or killing an agent, Company property found) use `raise` as before.
+- **Find the front door by the roof.** `Canvass.door` scans for door lower halves near the bed; a front door has one
+  side open to the sky (`Blackout.roofed`), and failing that the outside is the side farther from the bed. No door at
+  all (a bed in the open, a cave) and they walk up to the player instead. The outside cell must be standable.
+- **Knock with the door's own sound** (`getSoundType().getHitSound()`, three raps a cycle), so an iron or bamboo door
+  sounds like itself; answering is standing within `TALK` of the lead with a clear line, or using him.
+- **A choice is one method tests call.** Every answer goes through `Canvass.choose`; `decide(answer, target, story)`
+  lets a test pick without the dialogue screen, and `Dialogue.start`'s `onEnd` makes walking out of the box an answer
+  (`SILENT`). Claire and Sylar are `STORY_NAME`: neutral, no search, no credit.
+- **A search takes only Company property** (`Canvass.contraband`: Helixite, Nullifiers and Longshots, dampener rounds
+  via `PowerWeapons.isAmmo` and `TaczLink.ammoId`, books marked as Company paper). The searchers open a container's lid
+  for `LOOK_TICKS`, take into `evidence`, and drop all of it when killed; the player is told what went.
+- **Dress an agent before he is in the world** (`Op.spawn(role, at, yaw, dress)`). The door partner was created holding
+  his Glock, then given the Nullifier and holstered in the same tick: his hand was empty on the server, but a living
+  entity sends a hand only when it differs from the last tick's, and empty matched empty, so every client drew the Glock
+  held out in front of him for the whole visit (it looked like aiming). Found by photographing it, not by a test: the
+  preview now checks the hand the client sees.
+- **Who is in a raid is one question:** `CompanyOps.kind(p)` is the subject's own operation, or RAID for anyone else
+  `Raid.around(p)` finds within `REACH` of the home. The raid tells everyone within `GONE` every second and once more as
+  it finishes (`tellAround`; `CompanyAttention.sync` sends only changes), and the client's ring and the raid's music
+  (`client/sound/RaidMusic`, [audio.md](audio.md)) both follow it. Test players out of reach go straight up, not out to
+  the side, where they stand in a neighbouring test's arena (its raid counted one and brought a fourth agent).
+- **A notebook isn't a gun.** `CompanyAgentEntity.standDown` holstered whatever was in the main hand, so the lead's
+  writable book went to his hip; it now holsters only a TaCZ gun with the hip empty. `carryNullifier` puts a Nullifier
+  on an agent; `GunGoal` fires it first at the gifted (`CompanyAgentEntity.gifted`) until `Dampening.dampened`, then the
+  Glock. `menace` draws and aims without firing.
+- **Hurry for tests and admins:** `Canvass.hurry()` moves a visit to its next stage (walk → at the door; knocking →
+  the last knock), as `Salvage.hurry` does.
+- **Admin row:** company, button "Door knock" (`CompanyCommands.startFor("knock")`: at the bed if within 64, else where
+  the player stands) and a status line from `AdminEvents.doorKnock` (a visit's stage, or the next knock in days and
+  whether someone named them); cancel calls it off through `CompanyOps.callOffAll`. Command:
+  `/heroesevolved company knock [player]`.
+
+## Reusable patterns from the combat raid (December 2026)
+
+The Hunted raid comes in waves of kitted agents who fight from cover (`company/Raid`, `Squad`, `RaidTactics`, `Cover`,
+`FieldTech`, `RaidPylons`, `Breacher`, `Flashbang`; numbers in `CompanyGeometry`, "the combat raid"). What the player
+sees: [company-notices.md](../company-notices.md), "The raid".
+
+- **Waves are one raid, not four.** `Raid.WAVES` lists each wave's kits; `spawnWave(n)` brings one in from a quarter
+  turn round the house (`sideFor`), at the first wave's distance, so a test's or preview's raid started with its own way
+  in keeps every wave inside its arena. A wave down starts `lull`; `coming()` still checks dawn, the subject down and
+  leaving during it. `lastWave()` (tests, previews) and `nextWave()` (admin, `/heroesevolved company raid wave`) skip
+  ahead; tests that used to kill "every agent" call `lastWave()` first.
+- **A kit is not a role.** `Role` (GUARD, SUPPRESSOR) is synced and drawn; `CompanyAgentEntity.Kit` (RIFLEMAN,
+  NULLIFIER, BREACHER, FIELD_TECH) is server-only, saved, and set by `kit(...)` in `Op.spawn`'s dress step (before he
+  joins the world, or clients see the Glock). `reach()` and `burst()` follow the kit.
+- **Cover is pure geometry** (`Cover.find`/`holds`/`hidden`): a standable block whose crouched chest
+  (`CROUCH_CHEST`) the threat's eyes can't see, with a place to shoot from (the same block if his standing eyes clear
+  the wall, a neighbour otherwise). Candidates are scored cheaply first, then only the best 80 get clips. The crouching
+  box is `CROUCH_HEIGHT` tall (`getDefaultDimensions`), so cover really stops bullets; the renderer sets `crouching`
+  from the pose.
+- **Arrive by block, not distance.** A path stops about half a block short of a block's middle, so "within .45" was
+  never reached and the agent stood forever: `RaidTactics` counts him there when `blockPosition()` is the cover's
+  block, and walks the last step with `MoveControl.setWantedPosition` (`walk`).
+- **The squad shares one answer each:** `Squad.taken` (no two in one spot), `mayRun` (half at most), `flanker`, and
+  `unseen`/`still` (counted from `Raid.coming` every tick, reset only after `Squad.FOUND` ticks of sight, so the agent
+  who finds a hider has a second to throw before the count resets).
+- **The gun goal asks the tactics.** `GunGoal.tick` calls `RaidTactics.tick(...)`, which moves him and says whether
+  he may fire; `fired()` after a burst puts him back down; `struck()` from `hurt` drops him at once. Reloads finish
+  wherever he is. Agents without a squad keep the old stand-and-shoot.
+- **A job with its own reach picks its cover by that reach.** A field tech fighting from a rifleman's cover (about 11
+  blocks) never came inside `PYLON_REACH` (10) to kneel, so in the preview he set no pylon at all. `RaidTactics.open`
+  now gives a tech still carrying a pylon cover within `PYLON_REACH - 1` (best 7) and closes him in while strafing;
+  `aFieldTechFromAfarComesNearEnoughToSetHisPylon` holds it. Give any new job (a medic, a demolitions man) its range
+  the same way.
+- **A placed block a raid owns** (`RaidPylons`): registered by position, removed when the raid finishes, and the block
+  entity's `company` flag removes it on its own tick if no live raid owns it (a restart). Break, explosion and four
+  player hits (`PowerWeapons.hitBlock` for bullets, `ProjectileImpactEvent` for arrows, bullets skipped there) all
+  drain it first, so it always drops empty.
+- **A thrown thing on a fixed arc:** `Flashbang` moves a no-gravity `ItemEntity` along its own parabola for
+  `BANG_FLIGHT` ticks (exact for tests), then drops it; `Flashbang.clear` checks the same arc before a breacher throws.
+  The ring fills by `CompanyGeometry.bangRing`.
+- **Goals at priority 0 interrupt the gun goal** (`FieldTech`, `Breacher`); one at the same priority as a running goal
+  never would. A goal registered in `registerGoals` runs before the subclass's field initialisers: leave the field
+  holding it (`fieldTech`) without an initialiser.
+- **Wait a tick for the Suppressor's quiet.** `SuppressorField.update` runs in his `aiStep`, so a test checks
+  `suppresses` a tick or two after the wave that brings him.
+- **Test players near other tests add men:** a wave counts every other survival player within `REACH`, and other
+  tests' players can be that close in a full run. Check at least the base count.
+- **Admin row:** company, button "Next raid wave"; the status line adds `Raid.describe()` for a raid the player is in.
+- **Photographs:** `tools/raid-preview.init.gradle` (`uitest/RaidPreview`, flag `heroes.preview.raid`).
+
 ## Reusable patterns from keeping village troubles up to date with every power (Trello #147, December 2026)
 
 - **What each power does for a trouble lives in one table: `village/PowerAnswers`.** `row(path, trouble)` has a case

@@ -101,6 +101,7 @@ public final class AdminEvents {
                 + CompanyOps.all().stream().filter(op -> !op.over()).count() + " operation(s), "
                 + CompanyOps.all().stream().mapToInt(op -> op.drones().size()).sum() + " drone(s) up. "
                 + (player && CompanyOps.pending(target) ? "Investigation queued for this player. " : "")
+                + (player ? doorKnock(target) + homeRaid(target) : "")
                 + com.jayptucker.heroesevolved.company.Taken.all(server.overworld()).size() + " person(s) taken, "
                 + com.jayptucker.heroesevolved.company.Taken.assets().size() + " back as its assets (Bring the taken sends the first now). "
                 + "Cancel recalls agents and drones, releases prisoners and clears queued operations; the taken stay taken"
@@ -108,7 +109,7 @@ public final class AdminEvents {
                 !CompanyOps.all().isEmpty() || player && CompanyOps.pending(target)
                         || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
                         || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
-                "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp"));
+                "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp", "Door knock", "Next raid wave"));
         out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
                 com.jayptucker.heroesevolved.village.Towns.status(server), com.jayptucker.heroesevolved.village.Towns.any(server), true,
                 List.of("Merge now")));
@@ -197,6 +198,26 @@ public final class AdminEvents {
                 player && !com.jayptucker.heroesevolved.story.future.FutureWarning.active(target),
                 "Omen, then one day", "Warning now", "Reset encounter"));
         return List.copyOf(out);
+    }
+
+    /** The home raid this player is in, if any: its wave, who is standing, its pylons. */
+    private static String homeRaid(ServerPlayer target) {
+        var raid = com.jayptucker.heroesevolved.company.Raid.around(target);
+        return raid == null ? "" : "Home raid on " + raid.subject().getName().getString() + ": " + raid.describe()
+                + " (Next raid wave skips the quiet, or sends this wave home for the next). ";
+    }
+
+    /** {@code target}'s door: a visit under way, or when the Company next knocks and whether it has a reason to. */
+    private static String doorKnock(ServerPlayer target) {
+        if (CompanyOps.current(target) instanceof com.jayptucker.heroesevolved.company.Canvass visit)
+            return "Agents at their door: " + visit.describe() + ". ";
+        CompanyAttention.File f = CompanyAttention.file(target);
+        if (!com.jayptucker.heroesevolved.company.Canvass.eligible(target)) return "No reason to knock on their door (Door knock sends agents anyway). ";
+        if (f.knockDue() < 0) return "A door knock will be planned shortly. ";
+        float days = (f.knockDue() - com.jayptucker.heroesevolved.village.Days.clock(target.serverLevel()))
+                / (float) com.jayptucker.heroesevolved.village.Days.DAY;
+        return days <= 0 ? "A door knock is due (by day, while they are near their bed). "
+                : String.format(java.util.Locale.ROOT, "Next door knock in %.1f day(s)%s. ", days, f.namedBy() != null ? ", someone named them" : "");
     }
 
     /** The nearest renegade fight's phase, health and ward, for the status line ("" when none is near). */
@@ -306,10 +327,11 @@ public final class AdminEvents {
             case "foretold" -> variant == 3 ? com.jayptucker.heroesevolved.foretold.ForetoldCommands.dueNow(server)
                     : com.jayptucker.heroesevolved.foretold.ForetoldCommands.paintFor(target,
                     com.jayptucker.heroesevolved.foretold.Foretold.Kind.values()[variant], 1);
-            case "company" -> variant == 3 ? CompanyCommands.bringTakenFor(target)
+            case "company" -> variant == 7 ? CompanyCommands.nextWaveFor(target)
+                    : variant == 3 ? CompanyCommands.bringTakenFor(target)
                     : variant == 4 ? CompanyCommands.salvageFor(target)
                     : variant == 5 ? CompanyCommands.campFor(target)
-                    : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid"}[variant], target) != null
+                    : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid", "", "", "", "knock"}[variant], target) != null
                     ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
                     : "Company start refused: already busy, or no loaded village/prisoner available.";
             case "sylarstalk" -> switch (variant) {

@@ -164,7 +164,9 @@ public final class ModSounds {
             /** Exploring the bunker after waking, in the present (the user's own track; BunkerMusic). */
             STORY_EXPLORING = story("story_exploring"),
             /** Reaching the head of the bunker's stair and going out into the world, played once (the user's own track; BunkerMusic). */
-            STORY_EXIT = story("story_exit");
+            STORY_EXIT = story("story_exit"),
+            /** A Company raid, from its warning until it ends, looped (the user's own track; client/sound/RaidMusic). */
+            COMPANY_RAID_MUSIC = story("company_raid_music");
 
     /**
      * The Last Day (tools/generate-lastday-music.py): the ringing in your ears after the wave, and the crash of every

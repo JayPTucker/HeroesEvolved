@@ -295,6 +295,16 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   looped, dipped to 0.8 underground, faded out over 3 s for the film, Noah's scene or the pods.
 - **A dimension change stops every sound** (`Minecraft.setLevel` calls `soundManager.stop()`). A cue that must finish
   plays before a teleport across dimensions, not across it.
+- **The Company raid's track** (December 7, 2026: the user's `agents-raid.flac`, 81.6 s, arrived at -20.8 dBFS with a
+  0.66 peak) is `sounds/music/company_raid.ogg` (`COMPANY_RAID_MUSIC`), made with `wav-to-ogg.py --normalize --peak 0.9
+  --loop` (about -17 dBFS, 80.8 s). It ended with 0.8 s of ring-out after the music stops, which looped as-is drops out
+  for that long every turn; `--loop` finds where the music stops (the last 20 ms window within `LOOP_DROP`, 9 dB, of the
+  track's median level), ends the file there and adds the tail onto the start, the way a loop rendered here folds its
+  tail (nothing else changes). Check a loop by playing it twice end to end: the level across the join stayed at about
+  -20 dB and the step across it was smaller than a typical sample step. `client/sound/RaidMusic` plays it looped on the
+  music channel (in over 2 s, out over 3 s, vanilla's music held off with `SelectMusicEvent`) while `ClientCompany.op()`
+  is RAID, which the server says to the raided and to anyone within `Raid.REACH` of their home (`CompanyOps.kind`,
+  `Raid.around`); coming back while it fades brings it up where it is rather than from the top.
 
 ## Reusable patterns from Sylar's theme
 
