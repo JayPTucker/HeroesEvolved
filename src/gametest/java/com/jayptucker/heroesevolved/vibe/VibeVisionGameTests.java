@@ -202,7 +202,7 @@ public final class VibeVisionGameTests {
         Vec3 home = p.position();
         guarded(() -> {
             h.assertTrue(VibeVisions.trigger(p) && VibeVisions.kind(p) == VibeVisions.Kind.ALLY,
-                    "An ally below three hearts, more than 40 blocks off and within twelve chunks, is what the vision shows");
+                    "An ally below three hearts, more than 32 blocks off and within twelve chunks, is what the vision shows");
             h.assertFalse(VibeVisions.inside(p), "First the view only flickers");
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) != AbilityUseResult.SUCCESS,
                     "Powers don't answer while a vision takes hold");
@@ -291,16 +291,131 @@ public final class VibeVisionGameTests {
     public static void nothingTriggersAVisionWhenEveryoneIsSafeOrClose(GameTestHelper h) {
         VibeVisions.clear();
         ServerPlayer p = player(h, "vibe-calm", 15, 5, 1);
-        ServerPlayer near = player(h, "vibe-near", 0, 5, 36);
+        ServerPlayer near = player(h, "vibe-near", 0, 5, 28);
         ServerPlayer hurt = player(h, "vibe-hurt", 0, 5, 60);
         near.setHealth(2);
         hurt.setHealth(7);
         done(h, () -> {
             h.assertTrue(VibeVisions.find(p) == null,
-                    "An ally on one heart within 40 blocks, or one far off on three and a half hearts, brings no vision");
+                    "An ally on one heart within 32 blocks, or one far off on three and a half hearts, brings no vision");
             hurt.setHealth(5);
             h.assertTrue(VibeVisions.find(p) != null, "Below three hearts and far off, they do");
         }, p, near, hurt);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.fight", timeoutTicks = 40)
+    public static void anAllyThirtyFourBlocksOffBringsAVisionUnlessTheViberIsInTheSameFight(GameTestHelper h) {
+        VibeVisions.clear();
+        ServerPlayer p = player(h, "vibe-fighter", 15, 5, 1);
+        ServerPlayer ally = player(h, "vibe-fighting", 0, 5, 35);
+        ally.setHealth(4);
+        var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(h.getLevel());
+        zombie.setNoAi(true);
+        zombie.moveTo(ally.getX() + 2, ally.getY(), ally.getZ(), 0, 0);
+        h.getLevel().addFreshEntity(zombie);
+        try {
+            done(h, () -> {
+                h.assertTrue(VibeVisions.find(p) != null, "An ally 34 blocks off, below three hearts, is far enough for a vision");
+                zombie.setTarget(p);
+                h.assertTrue(VibeVisions.find(p) == null,
+                        "But not while what is hurting them is after the viber too: they are in the same fight");
+                zombie.setTarget(ally);
+                p.setLastHurtMob(zombie);
+                h.assertTrue(VibeVisions.find(p) == null, "nor once the viber has struck it");
+            }, p, ally);
+        } finally {
+            zombie.discard();
+        }
+    }
+
+    /** The voice chat's earshot, shrunk for a test so the two places are well out of each other's hearing. */
+    private static double earshot(double distance) {
+        try {
+            Field field = com.jayptucker.heroesevolved.telepathy.MindVoiceRoutes.class.getDeclaredField("voiceDistance");
+            field.setAccessible(true);
+            double was = field.getDouble(null);
+            field.setDouble(null, distance);
+            return was;
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.voice", timeoutTicks = 60)
+    public static void inAVisionTheViberSpeaksFromTheirBodyAndHearsBothPlaces(GameTestHelper h) {
+        VibeVisions.clear();
+        ServerPlayer p = player(h, "vibe-voice", 6, 5, 1);
+        ServerPlayer friend = player(h, "vibe-home", 0, 7, 1);
+        ServerPlayer ally = endangered(h);
+        double was = earshot(12);
+        Runnable restore = () -> earshot(was);
+        guarded(() -> h.assertTrue(VibeVisions.trigger(p), "A vision of the ally takes the viber"), p, friend, ally);
+        h.runAfterDelay(VibeVisions.FLICKER + 3, () -> {
+            try {
+                done(h, () -> {
+                    h.assertTrue(VibeVisions.inside(p), "The viber is out of their body");
+                    Vec3 body = VibeVisions.body(p).getEyePosition();
+                    var spoken = VibeVisions.carried(p.getUUID());
+                    h.assertTrue(spoken.stream().anyMatch(v -> v.listener().equals(friend.getUUID()) && v.position().distanceTo(body) < .01),
+                            "The friend by the body hears the viber from the body: " + spoken);
+                    h.assertTrue(spoken.stream().noneMatch(v -> v.listener().equals(ally.getUUID())),
+                            "and the ally in the vision doesn't hear them");
+                    var heard = VibeVisions.carried(friend.getUUID()).stream()
+                            .filter(v -> v.listener().equals(p.getUUID())).findFirst().orElse(null);
+                    Vec3 expected = p.getEyePosition().add(friend.getEyePosition().subtract(body));
+                    h.assertTrue(heard != null && heard.position().distanceTo(expected) < .01,
+                            "The viber hears the friend as if standing by their body: " + heard + " vs " + expected);
+                    var clear = VibeVisions.heardClearly(p.getUUID());
+                    h.assertTrue(clear != null && clear.contains(friend.getUUID()) && !clear.contains(ally.getUUID()),
+                            "The friend is heard clearly; the ally, heard in the vision, is not: " + clear);
+                    h.assertTrue(VibeVisions.heardClearly(friend.getUUID()) == null, "Nobody else is in a vision");
+                    VibeVisions.wake(p);
+                }, p, friend, ally);
+            } finally {
+                restore.run();
+            }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.far", timeoutTicks = 20)
+    public static void aBreachToAFarVisionWaitsForThePlaceToLoadBeforePaying(GameTestHelper h) {
+        ServerPlayer p = player(h, "vibe-far", 15, 5, 1);
+        done(h, () -> {
+            Vec3 distant = p.position().add(4096, 0, 0);
+            h.assertFalse(p.serverLevel().hasChunkAt(BlockPos.containing(distant)), "The village seen starts unloaded");
+            VibeVisions.spotForTests(p, new VibeFrequencies.Frequency("", "", p.serverLevel().dimension().location(), distant, 0));
+            double stamina = PlayerEnergyService.getStamina(p);
+            VibeFrequencies.press(p, VibeFrequencies.VISION);
+            h.assertTrue(VibeFrequencies.pending(p) && !VibeBreaches.isOpen(p) && PlayerEnergyService.getStamina(p) == stamina,
+                    "A held Breach loads the far place first (it used to refuse with \"no exit\"), and pays only once it opens");
+            h.assertTrue(VibeBreaches.close(p) && !VibeFrequencies.pending(p), "A press cancels it");
+        }, p);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.sound", timeoutTicks = 20)
+    public static void aVoiceInAVisionStaysClearButHangsInTheAir(GameTestHelper h) {
+        VisionVoice voice = new VisionVoice();
+        double in = 0, out = 0;
+        int peak = 0;
+        long now = 0;
+        for (int frame = 0; frame < 50; frame++, now += 20_000_000L) {
+            short[] pcm = new short[960];
+            for (int i = 0; i < pcm.length; i++) pcm[i] = (short) Math.round(9000 * Math.sin(2 * Math.PI * 440 * (frame * 960 + i) / 48_000.0));
+            for (short sample : pcm) in += sample * (double) sample;
+            voice.process(pcm, now);
+            for (short sample : pcm) { out += sample * (double) sample; peak = Math.max(peak, Math.abs(sample)); }
+        }
+        double ratio = Math.sqrt(out / in);
+        h.assertTrue(ratio > .6 && ratio < 1.6 && peak < 32767, "The words keep their level and never clip: " + ratio + ", peak " + peak);
+        short[] after = new short[960];
+        voice.process(after, now);
+        int tail = 0;
+        for (short sample : after) tail = Math.max(tail, Math.abs(sample));
+        h.assertTrue(tail > 300, "A faint hall hangs on after the words: " + tail);
+        short[] later = new short[960];
+        voice.process(later, now + 1_000_000_000L);
+        int quiet = 0;
+        for (short sample : later) quiet = Math.max(quiet, Math.abs(sample));
+        h.assertTrue(quiet == 0, "and a new sentence doesn't start in the last one's tail");
+        h.succeed();
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.vision.wait", timeoutTicks = 20)
