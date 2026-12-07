@@ -92,12 +92,14 @@ public record AdminStatePayload(
             /** Edits waiting for an offline player's login, in the order they will apply. */
             List<String> pending,
             /** What their last login applied, for an online player who had edits waiting. */
-            List<String> applied
+            List<String> applied,
+            /** Each skill tree they have, the power they hold first: its points and the nodes learned. */
+            List<Tree> trees
     ) {
         /** The same figures, read from a saved file, as an offline entry with its waiting edits. */
         public PlayerEntry offline(String name, String whereabouts, List<String> pending) {
             return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
-                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of());
+                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees);
         }
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES =
@@ -124,6 +126,7 @@ public record AdminStatePayload(
                             buffer.writeUtf(entry.build(), 256);
                             LINES.encode(buffer, entry.pending());
                             LINES.encode(buffer, entry.applied());
+                            Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.trees());
                         },
                         buffer -> new PlayerEntry(
                                 UUIDUtil.STREAM_CODEC.decode(buffer),
@@ -143,9 +146,40 @@ public record AdminStatePayload(
                                 buffer.readBoolean(),
                                 buffer.readUtf(256),
                                 LINES.decode(buffer),
-                                LINES.decode(buffer)
+                                LINES.decode(buffer),
+                                Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer)
                         )
                 );
+    }
+
+    /**
+     * One skill tree, for the console's reset controls and its live status. Points earned are {@code levels} (from the
+     * highest Power Level reached) + {@code training} + {@code notes} (story notes) - {@code taken} (by an operator); a
+     * reset gives back {@code spent} and leaves every one of those as it was.
+     */
+    public record Tree(String power, boolean held, String role, int levels, int training, int notes, int taken,
+                       int spent, int free, List<String> learned) {
+        public int earned() { return levels + training + notes - taken; }
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> NAMES =
+                ByteBufCodecs.stringUtf8(128).apply(ByteBufCodecs.list(64)).cast();
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, Tree> STREAM_CODEC = StreamCodec.of(
+                (buffer, tree) -> {
+                    buffer.writeUtf(tree.power(), 256);
+                    buffer.writeBoolean(tree.held());
+                    buffer.writeUtf(tree.role(), 64);
+                    buffer.writeVarInt(tree.levels());
+                    buffer.writeVarInt(tree.training());
+                    buffer.writeVarInt(tree.notes());
+                    buffer.writeVarInt(tree.taken());
+                    buffer.writeVarInt(tree.spent());
+                    buffer.writeVarInt(tree.free());
+                    NAMES.encode(buffer, tree.learned());
+                },
+                buffer -> new Tree(buffer.readUtf(256), buffer.readBoolean(), buffer.readUtf(64), buffer.readVarInt(),
+                        buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
+                        NAMES.decode(buffer)));
     }
 
     public static final Type<AdminStatePayload> TYPE =

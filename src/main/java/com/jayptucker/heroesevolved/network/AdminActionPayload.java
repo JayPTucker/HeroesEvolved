@@ -76,7 +76,12 @@ public record AdminActionPayload(
         ADD_TRAINING,
         RESET_RANKS,
         /** Takes {@code value} skill points away; a negative value gives taken points back. */
-        TAKE_SKILL_POINTS
+        TAKE_SKILL_POINTS,
+        /**
+         * A full respec: {@code argument} is a power id, "all" for every tree they have, or "" for the power they hold;
+         * {@code value} 1 clears the class too (0 keeps it). Points earned stay to be spent again.
+         */
+        RESET_SKILL_TREE
     }
 
     public static final Type<AdminActionPayload> TYPE =

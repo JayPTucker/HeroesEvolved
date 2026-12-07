@@ -186,11 +186,58 @@ public final class SkillTreeService {
             sync(player);
         });
     }
+    /** The Build page's RESPEC: every point back, the class kept; refused while hurt in the last ten seconds. */
     public static boolean respecialize(ServerPlayer player) {
         var assignment = PlayerAbilityService.getData(player).assignedPower();
         if (assignment.isEmpty() || !assignment.get().getValue().isUnlocked() || !PowerRules.canAct(player)
                 || player.getData(ModDataAttachments.PLAYER_COMBAT).wasDamagedWithin(player.level().getGameTime(), 200)) return false;
-        var power = assignment.get().getKey(); var b = build(player, power);
+        reset(player, assignment.get().getKey(), true);
+        return true;
+    }
+
+    /** What a reset gave back: nodes unlearned (the class counted if it went) and the points they had cost. */
+    public record Reset(int nodes, int points) {
+        public static final Reset NONE = new Reset(0, 0);
+        public Reset plus(Reset other) { return new Reset(nodes + other.nodes, points + other.points); }
+    }
+
+    /**
+     * The one respec, for the Build page and the admin console: every learned node of this power's tree comes off and
+     * its points come back, the keys go back to their defaults (so none keeps a skill they no longer have), and Power
+     * Level, training and story points are untouched, so the same total is there to spend again. The class stays
+     * unless {@code keepClass} is false. Held skills are released and their running state forgotten when it is the
+     * power they hold awake; another power's saved tree is only rewritten. No checks: callers decide who may.
+     */
+    public static Reset reset(ServerPlayer player, ResourceLocation power, boolean keepClass) {
+        var assignment = PlayerAbilityService.getData(player).assignedPower();
+        boolean live = assignment.isPresent() && assignment.get().getKey().equals(power) && assignment.get().getValue().isUnlocked();
+        var b = live ? build(player, power) : player.getData(ModDataAttachments.SKILL_TREES).build(power.toString());
+        if (live) forget(player, power);
+        Set<String> kept = keepClass ? SkillCatalog.chosenStyle(power.getPath(), b).map(n -> Set.of(n.id())).orElse(Set.of()) : Set.of();
+        var after = new SkillTreeData.Build(b.highestLevel(), kept, Map.of(), b.training());
+        int nodes = (int) b.learned().stream().filter(id -> !kept.contains(id)).count();
+        int points = SkillCatalog.spent(power.getPath(), b) - SkillCatalog.spent(power.getPath(), after);
+        if (!b.equals(after)) save(player, power, after);
+        if (live && !keepClass && SkillCatalog.chosenStyle(power.getPath(), b).isPresent())
+            com.jayptucker.heroesevolved.combat.SuperMeter.sync(player, true);
+        return new Reset(nodes, points);
+    }
+
+    /** Every tree the player has saved, and the power they hold: see {@link #reset(ServerPlayer, ResourceLocation, boolean)}. */
+    public static Reset resetAll(ServerPlayer player, boolean keepClass) {
+        Set<ResourceLocation> powers = new LinkedHashSet<>();
+        PlayerAbilityService.getData(player).assignedPower().ifPresent(e -> powers.add(e.getKey()));
+        for (String saved : player.getData(ModDataAttachments.SKILL_TREES).powers().keySet()) {
+            var id = ResourceLocation.tryParse(saved);
+            if (id != null) powers.add(id);
+        }
+        Reset total = Reset.NONE;
+        for (var power : powers) total = total.plus(reset(player, power, keepClass));
+        return total;
+    }
+
+    /** Lets go of everything a power's skills hold or keep running, before its tree is reset. */
+    private static void forget(ServerPlayer player, ResourceLocation power) {
         if (power.equals(ModAbilities.FLIGHT_ID)) {
             com.jayptucker.heroesevolved.flight.FlightDynamicsService.cancelSkyburst(player);
             com.jayptucker.heroesevolved.flight.FlightSkillService.forget(player);
@@ -211,10 +258,6 @@ public final class SkillTreeService {
             com.jayptucker.heroesevolved.flight.FlightSkillService.forget(player);
             com.jayptucker.heroesevolved.flight.FlightSkillPassives.forget(player);
         }
-        // The class is free, so a respec keeps it; every point comes back.
-        Set<String> kept = SkillCatalog.chosenStyle(power.getPath(), b).map(n -> Set.of(n.id())).orElse(Set.of());
-        save(player, power, new SkillTreeData.Build(b.highestLevel(), kept, Map.of(), b.training()));
-        return true;
     }
     public static void sync(ServerPlayer player) { SkillTreeStatePayload.send(player); PlayerPowerSyncService.sync(player); }
 }

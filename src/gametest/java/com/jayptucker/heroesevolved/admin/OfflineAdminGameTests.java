@@ -36,7 +36,7 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class OfflineAdminGameTests {
-    private static FakePlayer online(GameTestHelper helper, GameProfile profile) {
+    static FakePlayer online(GameTestHelper helper, GameProfile profile) {
         var player = new FakePlayer(helper.getLevel(), profile);
         player.setPos(helper.absolutePos(new BlockPos(3, 2, 3)).getCenter());
         helper.getLevel().addNewPlayer(player);
@@ -44,7 +44,7 @@ public final class OfflineAdminGameTests {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<UUID, ServerPlayer> index(MinecraftServer server) {
+    static Map<UUID, ServerPlayer> index(MinecraftServer server) {
         try {
             var field = net.minecraft.server.players.PlayerList.class.getDeclaredField("playersByUUID"); field.setAccessible(true);
             return (Map<UUID, ServerPlayer>) field.get(server.getPlayerList());
@@ -53,14 +53,14 @@ public final class OfflineAdminGameTests {
 
     /** The player list itself (its getter is read-only), so a test login is found by name like a real one. */
     @SuppressWarnings("unchecked")
-    private static java.util.List<ServerPlayer> listed(MinecraftServer server) {
+    static java.util.List<ServerPlayer> listed(MinecraftServer server) {
         try {
             var field = net.minecraft.server.players.PlayerList.class.getDeclaredField("players"); field.setAccessible(true);
             return (java.util.List<ServerPlayer>) field.get(server.getPlayerList());
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
     }
 
-    private static void remove(MinecraftServer server, ServerPlayer player) {
+    static void remove(MinecraftServer server, ServerPlayer player) {
         index(server).remove(player.getUUID());
         listed(server).remove(player);
         GodModeService.set(player, false);
@@ -85,7 +85,7 @@ public final class OfflineAdminGameTests {
     }
 
     /** What the server does when they join: their saved file loaded into their body, then the login handlers. */
-    private static ServerPlayer join(GameTestHelper helper, GameProfile profile) throws Exception {
+    static ServerPlayer join(GameTestHelper helper, GameProfile profile) throws Exception {
         MinecraftServer server = helper.getLevel().getServer();
         var player = online(helper, profile);
         player.load(NbtIo.readCompressed(OfflinePlayers.file(server, profile.getId()), NbtAccounter.unlimitedHeap()));
@@ -94,13 +94,13 @@ public final class OfflineAdminGameTests {
         return player;
     }
 
-    private static FakePlayer operator(GameTestHelper helper) {
+    static FakePlayer operator(GameTestHelper helper) {
         var admin = online(helper, new GameProfile(UUID.randomUUID(), "offline-op"));
         helper.getLevel().getServer().getPlayerList().getOps().add(new net.minecraft.server.players.ServerOpListEntry(admin.getGameProfile(), 4, false));
         return admin;
     }
 
-    private static void cleanUp(MinecraftServer server, GameProfile profile, ServerPlayer... players) {
+    static void cleanUp(MinecraftServer server, GameProfile profile, ServerPlayer... players) {
         OfflineEdits.get(server).cancel(profile.getId(), -1);
         try { Files.deleteIfExists(OfflinePlayers.file(server, profile.getId())); } catch (Exception ignored) { }
         OfflinePlayers.forget();
@@ -111,7 +111,7 @@ public final class OfflineAdminGameTests {
         }
     }
 
-    private static AdminStatePayload.PlayerEntry entry(ServerPlayer admin, UUID id) {
+    static AdminStatePayload.PlayerEntry entry(ServerPlayer admin, UUID id) {
         return AdminService.state(admin, false, id, "").players().stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
     }
 
@@ -269,7 +269,9 @@ public final class OfflineAdminGameTests {
     public static void offlineEntriesSurviveTheNetworkCodecAndTheSave(GameTestHelper helper) {
         var entry = new AdminStatePayload.PlayerEntry(UUID.randomUUID(), "Away", "heroesevolved:quake", true, 4, 900, 4800,
                 0, 0, false, false, "offline, saved 3 h ago", "", "", false, "Class Offense  |  2 skills, 1 point free",
-                java.util.List.of("Set Level 6  (op)", "/heroesevolved power give Away x"), java.util.List.of());
+                java.util.List.of("Set Level 6  (op)", "/heroesevolved power give Away x"), java.util.List.of(),
+                java.util.List.of(new AdminStatePayload.Tree("heroesevolved:quake", true, "Offense", 9, 2, 1, 0, 7, 5,
+                        java.util.List.of("Aftershock", "Fault Line"))));
         var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), helper.getLevel().registryAccess());
         try {
             AdminStatePayload.PlayerEntry.STREAM_CODEC.encode(buffer, entry);

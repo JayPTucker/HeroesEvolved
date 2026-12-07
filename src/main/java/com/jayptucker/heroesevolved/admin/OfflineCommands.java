@@ -30,6 +30,8 @@ import java.util.stream.Stream;
  * <ul>
  * <li>{@code /heroesevolved player <name|uuid> <action> [input]}: any player action of the menu, through
  * {@link AdminService#request}: at once for an online player, waiting for their login for an offline one.</li>
+ * <li>{@code /heroesevolved player <name> reset_skill_tree [all|<power>] [clear_class]}: the console's skill tree
+ * reset (a full respec; points earned stay; the class stays unless {@code clear_class}).</li>
  * <li>{@code /heroesevolved offline list|cancel|find}: what is waiting, and dropping it.</li>
  * <li>Every other {@code /heroesevolved} command that names one player ({@code power give Bob ...},
  * {@code power level Bob 10}, {@code ultimate super set Bob ...}) works with an offline name too: {@link #offline}
@@ -83,6 +85,14 @@ public final class OfflineCommands {
             case "add_mastery" -> List.of("100", "1000", "10000");
             case "set_attention" -> List.of("0", "25", "50", "100");
             case "take_skill_points" -> List.of("1", "5", "-1");
+            case "reset_skill_tree" -> {
+                List<String> scopes = new ArrayList<>(List.of("all", "all clear_class", "clear_class"));
+                for (var power : com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.keySet().stream().sorted().toList()) {
+                    scopes.add(power.getPath());
+                    scopes.add(power.getPath() + " clear_class");
+                }
+                yield scopes;
+            }
             default -> List.of();
         };
     }
@@ -135,6 +145,17 @@ public final class OfflineCommands {
                 case "off", "false" -> 2;
                 default -> 0;
             };
+            // reset_skill_tree [all|<power>] [clear_class]: no power means the one they hold.
+            case RESET_SKILL_TREE -> {
+                for (String word : text.split(" +")) {
+                    if (word.equals("clear_class") || word.equals("class")) value = 1;
+                    else if (!word.isEmpty() && !word.equals("keep_class")) argument = word;
+                }
+                if (AdminService.treeScope(argument) == null) {
+                    source.sendFailure(Component.literal("Unknown power: " + argument + ". Try all, a power such as pyrokinesis, and clear_class to clear the class too."));
+                    return 0;
+                }
+            }
             case SET_LEVEL, ADD_MASTERY, SET_ATTENTION, MELTDOWN_START, TAKE_SKILL_POINTS -> {
                 try { value = Integer.parseInt(text); }
                 catch (NumberFormatException e) { source.sendFailure(Component.literal(chatName(action) + " needs a number.")); return 0; }

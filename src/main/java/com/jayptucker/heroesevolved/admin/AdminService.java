@@ -122,7 +122,8 @@ public final class AdminService {
             AdminActionPayload.Action.SYLAR_TICKET, AdminActionPayload.Action.SYLAR_NEXT,
             AdminActionPayload.Action.SET_CLASS, AdminActionPayload.Action.RESPEC_SKILLS,
             AdminActionPayload.Action.RESET_LOADOUT, AdminActionPayload.Action.ADD_TRAINING,
-            AdminActionPayload.Action.RESET_RANKS, AdminActionPayload.Action.TAKE_SKILL_POINTS);
+            AdminActionPayload.Action.RESET_RANKS, AdminActionPayload.Action.TAKE_SKILL_POINTS,
+            AdminActionPayload.Action.RESET_SKILL_TREE);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
     private static String offline(MinecraftServer server, String by, AdminActionPayload request) {
@@ -149,6 +150,11 @@ public final class AdminService {
             }
             case SET_CLASS -> {
                 if (!com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES.contains(argument)) return "Unknown class: " + argument;
+            }
+            case RESET_SKILL_TREE -> {
+                argument = treeScope(argument);
+                if (argument == null) return "Unknown power: " + request.argument() + ". Name a power, or \"all\".";
+                value = value == 1 ? 1 : 0;
             }
             case SET_LEVEL -> value = Math.clamp(value, 1, PowerLevels.maxLevel());
             case ADD_MASTERY -> value = Math.clamp(value, 1, MAXIMUM_MASTERY_GRANT);
@@ -222,6 +228,9 @@ public final class AdminService {
             case SYLAR_NEXT -> "Advance Sylar's story";
             case SET_CLASS -> "Class: " + (argument.isEmpty() ? "?" : argument.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + argument.substring(1));
             case RESPEC_SKILLS -> "Respec skills";
+            case RESET_SKILL_TREE -> (argument.equals("all") ? "Reset every skill tree"
+                    : "Reset " + (argument.isEmpty() ? "their power's" : powerName(argument)) + " skill tree")
+                    + (value == 1 ? " and class" : ", keep class");
             case RESET_LOADOUT -> "Reset loadout";
             case ADD_TRAINING -> "+2 training points";
             case RESET_RANKS -> "Reset ranks";
@@ -411,11 +420,9 @@ public final class AdminService {
                 case NONE -> "No Last Day is playing. It starts when a new player joins.";
             };
             case SET_CLASS -> setClass(target, request.argument());
-            case RESPEC_SKILLS -> {
-                boolean done = com.jayptucker.heroesevolved.skills.SkillTreeService.respecialize(target);
-                com.jayptucker.heroesevolved.skills.SkillTreeService.sync(target);
-                yield done ? "Refunded " + name + "'s skills; their class stays." : name + " can't respec now: no awake power, or hurt in the last ten seconds.";
-            }
+            // The old Respec button (and its waiting edits) is a reset of the power they hold that keeps the class.
+            case RESPEC_SKILLS -> resetTree(target, "", false);
+            case RESET_SKILL_TREE -> resetTree(target, request.argument(), request.value() == 1);
             case RESET_LOADOUT -> {
                 boolean done = true;
                 for (int key = 1; key <= com.jayptucker.heroesevolved.skills.Loadout.KEYS; key++)
@@ -465,6 +472,45 @@ public final class AdminService {
         String state = dormant ? "dormant" : "awakened";
         return changed ? "Gave " + name + " " + powerId.getPath() + " (" + state + ")."
                 : name + " already has that power " + state + ".";
+    }
+
+    /**
+     * "all", "" (the power they hold) or a known power's id ("pyrokinesis" gets our namespace); null if unknown. One
+     * question for the menu, the command and a queued edit.
+     */
+    public static String treeScope(String argument) {
+        String text = argument == null ? "" : argument.trim().toLowerCase(java.util.Locale.ROOT);
+        if (text.isEmpty() || text.equals("all")) return text;
+        ResourceLocation id = ResourceLocation.tryParse(text.contains(":") ? text : HeroesEvolved.MOD_ID + ":" + text);
+        return id != null && AbilityRegistry.ABILITIES.containsKey(id) ? id.toString() : null;
+    }
+
+    /**
+     * The console's skill tree reset: {@link com.jayptucker.heroesevolved.skills.SkillTreeService#reset} on one tree
+     * or every one, with no combat wait (an operator decides). Earned points stay; the keys go back to their defaults.
+     */
+    private static String resetTree(ServerPlayer target, String scope, boolean clearClass) {
+        String name = target.getName().getString();
+        String which = treeScope(scope);
+        if (which == null) return "Unknown power: " + scope + ". Name a power, or \"all\".";
+        com.jayptucker.heroesevolved.skills.SkillTreeService.Reset done;
+        String what;
+        if (which.equals("all")) {
+            done = com.jayptucker.heroesevolved.skills.SkillTreeService.resetAll(target, !clearClass);
+            what = "skill trees, all of them";
+        } else {
+            ResourceLocation power = which.isEmpty()
+                    ? PlayerAbilityService.getData(target).assignedPower().map(Map.Entry::getKey).orElse(null)
+                    : ResourceLocation.parse(which);
+            if (power == null) return name + " has no power, so no skill tree to reset.";
+            done = com.jayptucker.heroesevolved.skills.SkillTreeService.reset(target, power, !clearClass);
+            what = powerName(power.toString()) + " skill tree";
+        }
+        com.jayptucker.heroesevolved.skills.SkillTreeService.sync(target);
+        if (done.nodes() == 0) return "Nothing to reset in " + name + "'s " + what + ": no skills learned" + (clearClass ? " and no class." : ".");
+        return "Reset " + name + "'s " + what + ": " + done.nodes() + " node" + (done.nodes() == 1 ? "" : "s") + " unlearned, "
+                + done.points() + " point" + (done.points() == 1 ? "" : "s") + " back to spend; keys back to defaults; class "
+                + (clearClass ? "cleared." : "kept.");
     }
 
     /** Chooses the class whose Super has this role, as the Build page's CHOOSE does (free; out of combat to switch). */
@@ -584,7 +630,7 @@ public final class AdminService {
                     + body.get().getBlockY() + ", " + body.get().getBlockZ(), pending);
         }
         return new AdminStatePayload.PlayerEntry(id, OfflinePlayers.name(server, id), "", false, 0, 0, 0, 0, 0,
-                false, false, seen, "", "", false, read ? "No saved data: edits apply at their first login." : "", pending, List.of());
+                false, false, seen, "", "", false, read ? "No saved data: edits apply at their first login." : "", pending, List.of(), List.of());
     }
 
     /** One line on each event, for the events tab. */
@@ -650,8 +696,44 @@ public final class AdminService {
                 online,
                 build(player, assignment),
                 List.of(),
-                online ? OfflineEdits.applied(player.getUUID()) : List.of()
+                online ? OfflineEdits.applied(player.getUUID()) : List.of(),
+                trees(player, assignment)
         );
+    }
+
+    /**
+     * Each skill tree they have: the power they hold first (awake or not), then any other power's saved tree with
+     * something learned. Read without rewriting another power's save, so describing never changes a build.
+     */
+    public static List<AdminStatePayload.Tree> trees(ServerPlayer player, Optional<Map.Entry<ResourceLocation, AbilityProgress>> assignment) {
+        var saved = player.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.SKILL_TREES);
+        var journey = player.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_JOURNEY);
+        List<AdminStatePayload.Tree> trees = new java.util.ArrayList<>();
+        ResourceLocation held = assignment.map(Map.Entry::getKey).orElse(null);
+        java.util.Set<String> powers = new java.util.LinkedHashSet<>();
+        if (held != null) powers.add(held.toString());
+        saved.powers().entrySet().stream().filter(e -> !e.getValue().learned().isEmpty()).map(Map.Entry::getKey).sorted().forEach(powers::add);
+        for (String id : powers) {
+            ResourceLocation power = ResourceLocation.tryParse(id);
+            if (power == null) continue;
+            boolean holds = power.equals(held);
+            var build = holds && assignment.get().getValue().isUnlocked()
+                    ? com.jayptucker.heroesevolved.skills.SkillTreeService.build(player, power) : saved.build(id);
+            String path = power.getPath();
+            String role = com.jayptucker.heroesevolved.skills.SkillCatalog.chosenStyle(path, build)
+                    .map(node -> node.role().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + node.role().substring(1)).orElse("");
+            List<String> learned = build.learned().stream().sorted()
+                    .map(node -> com.jayptucker.heroesevolved.skills.SkillCatalog.find(path, node).orElse(null))
+                    .filter(node -> node != null && !node.style() && !node.innate()).map(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::name)
+                    .limit(64).toList();
+            int levels = PowerLevels.points(build.highestLevel());
+            int training = Math.min(build.training(), com.jayptucker.heroesevolved.skills.SkillTreeData.Build.MAX_TRAINING);
+            int spent = com.jayptucker.heroesevolved.skills.SkillCatalog.spent(path, build);
+            int free = com.jayptucker.heroesevolved.skills.SkillCatalog.available(path, build,
+                    com.jayptucker.heroesevolved.skills.SkillTreeService.storyPoints(player));
+            trees.add(new AdminStatePayload.Tree(id, holds, role, levels, training, journey.storyPoints(), journey.taken(), spent, free, learned));
+        }
+        return trees;
     }
 
     /** Their class, skills and points, one line for the player panel. */

@@ -31,6 +31,10 @@ public final class AdminScreen extends Screen {
     private static UUID selectedPlayer;
     private static int powerIndex, playerScroll, eventScroll;
     private static String selectedEvent = "eclipse";
+    /** The skill tree reset: which tree (an index into {@link #resetScopes}), whether the class goes, and the confirm step. */
+    private static int resetIndex;
+    private static boolean resetClass, confirmingReset;
+    private static UUID resetFor;
     private final int[] scroll = new int[Tab.values().length];
     private String commandFilter = "";
     /** The player search, sent with every refresh: the server lists offline players matching it. */
@@ -169,20 +173,84 @@ public final class AdminScreen extends Screen {
             classes[i] = spec(title, Action.SET_CLASS, role, 0, awake && !p.build().startsWith("Class " + title), "Choose the " + title + " class: free, as on the Build page. Switching needs ten seconds out of combat.");
         }
         row(at, classes); at += 25;
-        row(at, spec("Respec", Action.RESPEC_SKILLS, awake, "Refund every learned skill; the class stays."), spec("Reset loadout", Action.RESET_LOADOUT, awake, "Put ability keys 1 to 8 back to their defaults."));
-        at += 25;
-        row(at, spec("+2 training", Action.ADD_TRAINING, !p.powerId().isEmpty(), "Two training points (skill points; at most four count)."), spec("Reset ranks", Action.RESET_RANKS, !p.powerId().isEmpty(), "Every move of their power back to Rank I."));
-        at += 25;
-        String keep = "\nLearned skills stay; Respec refunds against the new total.";
-        row(at, spec("Take 1 point", Action.TAKE_SKILL_POINTS, "", 1, true, "Take one skill point away from every build." + keep),
-                spec("Take 5", Action.TAKE_SKILL_POINTS, "", 5, true, "Take five skill points away." + keep),
-                spec("Give 1 back", Action.TAKE_SKILL_POINTS, "", -1, p.build().contains(" taken") || !p.online(), "Give back one point you took."));
+        row(at, spec("Reset loadout", Action.RESET_LOADOUT, awake, "Put ability keys 1 to 8 back to their defaults."),
+                spec("Reset ranks", Action.RESET_RANKS, !p.powerId().isEmpty(), "Every move of their power back to Rank I."));
         at += 32;
+        at = trees(p, at);
+        heading(at, "SKILL POINTS / GIVE & TAKE"); at += 16;
+        String keep = "\nLearned skills stay; a reset refunds against the new total.";
+        int training = com.jayptucker.heroesevolved.skills.SkillTreeData.Build.MAX_TRAINING;
+        row(at, spec("+2 training", Action.ADD_TRAINING, !p.powerId().isEmpty(), "Two training points for the power they hold (at most " + training + " count, so this gives nothing once they have them)."),
+                spec("Give 1 back", Action.TAKE_SKILL_POINTS, "", -1, p.build().contains(" taken") || !p.online(), "Give back one point you took. Only taken points can come back."));
+        at += 25;
+        row(at, spec("Take 1 point", Action.TAKE_SKILL_POINTS, "", 1, true, "Take one skill point away from every build." + keep),
+                spec("Take 5", Action.TAKE_SKILL_POINTS, "", 5, true, "Take five skill points away." + keep));
+        at += 32;
+        at = reset(p, at);
         heading(at, "RECOVERY & TRAVEL"); at += 16;
         row(at, spec("Refill stamina", Action.REFILL_ENERGY, true, "Fill stamina."), spec("Full heal", Action.FULL_HEAL, true, "Restore health and food; clear effects and fire.")); at += 25;
         boolean other = minecraft != null && minecraft.player != null && !minecraft.player.getUUID().equals(p.id());
         row(at, spec("Go to player", Action.TELEPORT_TO, other, "Teleport yourself to this player and dimension."), spec("Bring here", Action.BRING_HERE, other, "Teleport them to your position and dimension."));
         extent(at + 27);
+    }
+
+    /** Live status of each tree: points earned (and where from), spent and free, and the nodes learned. */
+    private int trees(PlayerEntry p, int at) {
+        if (p.trees().isEmpty()) return at;
+        heading(at, "SKILL TREES / LIVE"); at += 16;
+        for (var t : p.trees()) {
+            at = wrap(x(), at, w(), powerName(t.power()) + (t.held() ? "" : " (not held)") + (t.role().isEmpty() ? "" : "  |  " + t.role()), TEXT) + 1;
+            at = wrap(x(), at, w(), "Earned " + t.earned() + " = " + t.levels() + " from Level + " + t.training() + " training + " + t.notes()
+                    + " notes" + (t.taken() > 0 ? " - " + t.taken() + " taken" : "") + "  |  spent " + t.spent() + "  |  " + t.free() + " free", TEAL) + 1;
+            at = wrap(x(), at, w(), t.learned().isEmpty() ? "Nothing learned." : "Learned (" + t.learned().size() + "): " + String.join(", ", t.learned()), MUTED) + 5;
+        }
+        return at + 5;
+    }
+
+    /** What the reset can act on: each tree they have, then all of them. An empty id is the power they hold. */
+    private static List<String> resetScopes(PlayerEntry p) {
+        List<String> scopes = new ArrayList<>();
+        for (var t : p.trees()) scopes.add(t.power());
+        if (scopes.isEmpty() && !p.powerId().isEmpty()) scopes.add(p.powerId());
+        scopes.add("all");
+        return scopes;
+    }
+
+    /** A full respec, chosen in two clicks: pick the tree and the class, then confirm what it will do. */
+    private int reset(PlayerEntry p, int at) {
+        if (!p.id().equals(resetFor)) { resetFor = p.id(); resetIndex = 0; resetClass = false; confirmingReset = false; }
+        heading(at, "RESET SKILL TREE"); at += 16;
+        var scopes = resetScopes(p);
+        resetIndex = Math.floorMod(resetIndex, scopes.size());
+        String scope = scopes.get(resetIndex);
+        boolean all = scope.equals("all");
+        var tree = p.trees().stream().filter(t -> t.power().equals(scope)).findFirst().orElse(null);
+        int nodes = all ? p.trees().stream().mapToInt(t -> t.learned().size() + (resetClass && !t.role().isEmpty() ? 1 : 0)).sum()
+                : tree == null ? 0 : tree.learned().size() + (resetClass && !tree.role().isEmpty() ? 1 : 0);
+        int points = all ? p.trees().stream().mapToInt(AdminStatePayload.Tree::spent).sum() : tree == null ? 0 : tree.spent();
+        String what = all ? "every skill tree" : powerName(scope) + " tree";
+        boolean can = waits(Action.RESET_SKILL_TREE) && (!p.online() || nodes > 0);
+        if (!confirmingReset) {
+            int each = (w() - 8) / 3;
+            body((all ? "All trees" : powerName(scope)) + " ›", x(), at, each, () -> { resetIndex++; rebuildWidgets(); }, scopes.size() > 1,
+                    "Which tree to reset: " + String.join(", ", scopes.stream().map(s -> s.equals("all") ? "all of them" : powerName(s)).toList()) + ". Click to cycle.");
+            body(resetClass ? "Class: clear" : "Class: keep", x() + each + 4, at, each, () -> { resetClass = !resetClass; rebuildWidgets(); }, true,
+                    "Keep their class (the default) or clear it too, so they choose again on the Build page.");
+            body("Reset tree…", x() + 2 * (each + 4), at, each, () -> { confirmingReset = true; rebuildWidgets(); }, can,
+                    "Refund every learned node of " + what + ". Asks you to confirm first." + (p.online() ? "" : "\nOffline: waits for their login."));
+            at += 25;
+            return wrap(x(), at, w(), "A full respec: every node refunded, keys 1 to 8 back to their defaults, points from levels, training and notes kept.", MUTED) + 8;
+        }
+        at = wrap(x(), at, w(), "Reset " + p.name() + "'s " + what + "? " + (p.online() ? nodes + " node" + (nodes == 1 ? "" : "s") + " come off and "
+                + points + " point" + (points == 1 ? "" : "s") + " come back to spend. " : "It waits for their login. ")
+                + "Keys 1 to 8 go back to their defaults; points earned stay; the class is " + (resetClass ? "CLEARED." : "kept."), RED) + 4;
+        int each = (w() - 4) / 2;
+        body("Confirm reset", x(), at, each, () -> {
+            confirmingReset = false;
+            send(Action.RESET_SKILL_TREE, all ? "all" : scope, resetClass ? 1 : 0); rebuildWidgets();
+        }, can, "Reset " + what + " now" + (p.online() ? "." : ", or when they join."));
+        body("Back", x() + each + 4, at, each, () -> { confirmingReset = false; rebuildWidgets(); }, true, "Don't reset anything.");
+        return at + 33;
     }
 
     private void events(AdminStatePayload state) {
@@ -373,7 +441,8 @@ public final class AdminScreen extends Screen {
             if (selected) g.fill(getX(), getY(), getX() + 2, getY() + height, TEAL);
             var font = net.minecraft.client.Minecraft.getInstance().font; String text = getMessage().getString();
             if (font.width(text) > width - 8) text = font.plainSubstrByWidth(text, Math.max(1, width - 15)) + "…";
-            boolean cleanup = getMessage().getString().startsWith("Cancel") || getMessage().getString().equals("Remove") || getMessage().getString().equals("Reset progress");
+            boolean cleanup = getMessage().getString().startsWith("Cancel") || getMessage().getString().equals("Remove") || getMessage().getString().equals("Reset progress")
+                    || getMessage().getString().equals("Confirm reset");
             boolean away = getMessage().getString().startsWith("○ ");
             g.drawCenteredString(font, text, getX() + width / 2, getY() + 6, !active ? 0xFF61707C : selected ? TEAL : cleanup ? RED : away ? MUTED : TEXT);
         }

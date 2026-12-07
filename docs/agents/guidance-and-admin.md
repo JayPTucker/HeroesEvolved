@@ -191,9 +191,33 @@ The existing event cancellation rules remain in [village-events.md](village-even
     shows the saved figures, **Waiting for login** with a Cancel per edit, and after a join **Applied at their last
     login** (`OfflineEdits.applied`, kept in memory only).
 - **Class & skills on the Players page (December 2026).** `SET_CLASS` (argument: role) goes through
-  `SkillTreeService.purchase` on the class node, `RESPEC_SKILLS` through `respecialize`, `RESET_LOADOUT` through
+  `SkillTreeService.purchase` on the class node, `RESPEC_SKILLS` and `RESET_SKILL_TREE` through `reset` (below), `RESET_LOADOUT` through
   `bind(key, null)` for keys 1 to 8, `ADD_TRAINING` through `awardTraining`, `RESET_RANKS` through
   `PowerJourney.withoutUses`. Each then calls `SkillTreeService.sync`.
+- **Resetting a skill tree (December 2026).** Skill points became scarce (21 at most against 33 to 36-point trees), so
+  players on the user's server want respecs and admins grant them. `RESET_SKILL_TREE` (argument: a power id, `all`, or
+  "" for the power held; value 1 also clears the class) goes through `SkillTreeService.reset(player, power, keepClass)`,
+  **the one respec**: the Build page's RESPEC (`respecialize`) is its combat and canAct checks in front of the same call,
+  and the old `RESPEC_SKILLS` action is now `reset` of the held power keeping the class (its waiting edits still mean
+  the same). It forgets the held power's running skill state only when that power is held awake; another power's saved
+  tree is just rewritten. It keeps `highestLevel` and `training` in the build and never touches `PowerJourney`, so
+  points earned stay; `slots` become `Map.of()`, so every key is back on its default and none can name a lost skill.
+  `resetAll` covers every saved tree plus the held power. `AdminService.treeScope` is the one parse of the argument
+  (short names get our namespace; unknown is refused before anything queues), used by the menu, the offline queue
+  and `OfflineCommands` (`reset_skill_tree [all|<power>] [clear_class]`). Resets are not "setters": two waiting resets
+  both apply.
+  - **Live status rides on `PlayerEntry.trees`** (`AdminStatePayload.Tree`: power, held, class, points from levels,
+    training, notes, taken, spent, free, learned names), built by `AdminService.trees` without calling `build()` for a
+    power not held, so describing never rewrites a save. `VersionMismatch.NETWORK` went up with the codec.
+  - **The confirmation is the screen's.** `AdminScreen.reset` keeps the chosen tree, class choice and a
+    `confirmingReset` flag (cleared when another player is selected); **Reset tree…** only flips the flag and the red
+    line plus **Confirm reset** sends. Commands have no second step, as with every other command.
+  - **Giving points.** The console's only grants are **+2 training** (capped at `MAX_TRAINING`, so one press per
+    power and then nothing) and **Give 1 back** (only what was taken). Its point controls sit together under "Skill
+    points / give & take". A real grant beyond the earned caps would be a new rule (for instance letting `taken` go
+    negative); ask the user before adding one.
+  - Tests: `admin/SkillResetAdminGameTests` (online, offline at join, keys cleared, points kept, permission).
+    Photographed by `tools/admin-preview.init.gradle` (`admin-23` to `26`).
 - **Taking skill points away.** `TAKE_SKILL_POINTS` (value: points; negative gives taken ones back) moves
   `PowerJourney.taken` (saved as `taken_points`, 0 to 100). `SkillTreeService.storyPoints` subtracts it, so every
   spend, refund and display already counts it, and no second rule exists. The free total may go below zero: learned

@@ -230,7 +230,55 @@ public final class AdminPreview {
             }
             case 630 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
             case 640 -> shot("22-compact-offline");
-            case 645 -> PreviewQuiet.quit();
+            // The skill tree reset: the operator's own Superspeed tree (online) and Away_Hero's (offline, waits).
+            case 645 -> {
+                mc.options.guiScale().set(2); mc.resizeDisplay();
+                onServer(mc, p -> {
+                    PlayerProgressionService.setPowerLevel(p, 10);
+                    String power = ModAbilities.SUPERSPEED_ID.getPath();
+                    var support = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power).stream().filter(n -> n.role().equals("support")).findFirst().orElseThrow();
+                    boolean bought = com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, support.id());
+                    int learned = 0;
+                    for (var node : com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power))
+                        if (learned < 4 && com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, node.id())) learned++;
+                    bought &= learned == 4;
+                    com.jayptucker.heroesevolved.skills.SkillTreeService.sync(p);
+                    PreviewQuiet.report("ADMIN_TREE " + (bought ? "PASS" : "FAIL") + ": a class and four Superspeed skills learned to reset");
+                    AdminService.open(p);
+                });
+            }
+            case 655 -> click(mc, mc.player.getName().getString());
+            case 665 -> click(mc, "Reset tree…");
+            case 670 -> {
+                var me = mine(mc);
+                var tree = me == null || me.trees().isEmpty() ? null : me.trees().getFirst();
+                PreviewQuiet.report("ADMIN_TREE " + (tree != null && tree.learned().size() == 4 && tree.spent() > 0 && tree.role().equals("Support") ? "PASS" : "FAIL")
+                        + ": live status shows the tree before the reset: " + tree);
+                boolean confirm = reveal(mc, "Confirm reset");
+                PreviewQuiet.report("ADMIN_TREE " + (confirm ? "PASS" : "FAIL") + ": the reset asks to confirm before anything is sent");
+                shot("23-reset-confirm");
+            }
+            case 675 -> click(mc, "Confirm reset");
+            case 685 -> {
+                var me = mine(mc);
+                var tree = me == null || me.trees().isEmpty() ? null : me.trees().getFirst();
+                PreviewQuiet.report("ADMIN_TREE " + (tree != null && tree.learned().isEmpty() && tree.spent() == 0 && tree.role().equals("Support")
+                        && tree.free() == tree.earned() ? "PASS" : "FAIL") + ": refunded, class kept, every earned point free: " + tree);
+                shot("24-reset-done");
+            }
+            case 690 -> click(mc, "○ Away_Hero +3");
+            case 700 -> click(mc, "Class: keep");
+            case 705 -> click(mc, "Reset tree…");
+            case 710 -> shot("25-offline-reset-confirm");
+            case 715 -> click(mc, "Confirm reset");
+            case 725 -> {
+                var away = selected(mc);
+                boolean waits = away != null && away.pending().stream().anyMatch(line -> line.startsWith("Reset Quake skill tree and class"));
+                PreviewQuiet.report("ADMIN_TREE " + (waits ? "PASS" : "FAIL") + ": the offline reset waits for their login: " + (away == null ? "-" : away.pending()));
+                if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100);
+            }
+            case 728 -> shot("26-offline-reset-waiting");
+            case 735 -> PreviewQuiet.quit();
             default -> { }
         }
     }
@@ -259,6 +307,11 @@ public final class AdminPreview {
             Files.createDirectories(file.getParent());
             net.minecraft.nbt.NbtIo.writeCompressed(net.minecraft.nbt.NbtUtils.addCurrentDataVersion(body.saveWithoutId(new net.minecraft.nbt.CompoundTag())), file);
         } catch (Exception ex) { throw new RuntimeException(ex); }
+    }
+
+    private static com.jayptucker.heroesevolved.network.AdminStatePayload.PlayerEntry mine(Minecraft mc) {
+        return com.jayptucker.heroesevolved.network.ClientAdminState.get().players().stream()
+                .filter(p -> p.id().equals(mc.player.getUUID())).findFirst().orElse(null);
     }
 
     private static com.jayptucker.heroesevolved.network.AdminStatePayload.PlayerEntry selected(Minecraft mc) {
@@ -292,6 +345,17 @@ public final class AdminPreview {
             s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -1);
         }
         PreviewQuiet.report("ADMIN_INPUT FAIL: missing button " + label);
+    }
+
+    /** Scrolls the page until a button shows, without clicking it. */
+    private static boolean reveal(Minecraft mc, String label) {
+        if (!(mc.screen instanceof AdminScreen s)) return false;
+        for (int attempt = 0; attempt < 40; attempt++) {
+            if (s.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b
+                    && b.getMessage().getString().equals(label))) return true;
+            s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, -1);
+        }
+        return false;
     }
 
     private static void check(Minecraft mc, String id, boolean active) {

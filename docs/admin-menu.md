@@ -13,13 +13,17 @@ and larger GUI scales: scroll the main page, or use Page Up / Page Down, to reac
 ## Players
 
 The player card shows their current power and whether it is awake, Power Level, Mastery, stamina, dimension and position,
-and their class, skills learned and skill points free.
+and their class, skills learned and skill points free. Under **Skill trees / live** each tree they have (the power
+they hold first, then any other power's tree with skills in it) shows its class, the points earned and where they came
+from (Level, training, story notes, less any taken), the points spent and free, and every skill learned.
 
 | Section | Controls |
 | --- | --- |
 | Power assignment | Choose a power with the arrows. **Give awake** replaces their power already awakened; **Dormant** assigns it without a scene; **Remove** takes it away. Both grant options respect unique ownership. |
 | Progression | Adjust Power Level by one or jump to 1, 10, 15 or 20. Grant 100, 1,000 or 10,000 Mastery. **Awaken** starts a dormant power's scene. **Reset progress** returns them to Level 1 with zero Mastery. |
-| Class and skills | Choose **Offense**, **Defense** or **Support** (free, as on the Build page; switching needs ten seconds out of combat). **Respec** refunds every learned skill and keeps the class. **Reset loadout** puts ability keys 1 to 8 back to their defaults. **+2 training** gives two training points (at most four count). **Reset ranks** puts every move of their power back to Rank I. **Take 1 point** / **Take 5** remove skill points from their total (up to 100); **Give 1 back** returns a taken one. Skills already learned are kept, so their free points can show below zero until they earn more; a Respec refunds against the smaller total. |
+| Class and skills | Choose **Offense**, **Defense** or **Support** (free, as on the Build page; switching needs ten seconds out of combat). **Reset loadout** puts ability keys 1 to 8 back to their defaults. **Reset ranks** puts every move of their power back to Rank I. |
+| Skill points / give & take | **+2 training** gives two training points for the power they hold; only two training points ever count, so it gives nothing once they have them. **Give 1 back** returns a point you took (only taken points can come back). **Take 1 point** / **Take 5** remove skill points from their total (up to 100). Skills already learned are kept, so their free points can show below zero until they earn more; a reset refunds against the smaller total. There is no way to give points beyond what Levels, training and story notes earn. |
+| Reset skill tree | A full respec. Pick the tree with the first button (each tree they have, then **All trees**), then **Class: keep** or **Class: clear**, then **Reset tree…**. A red line says what will happen (how many skills come off and how many points come back) and asks for **Confirm reset** or **Back**. Every learned skill is refunded, ability keys 1 to 8 go back to their defaults (no key keeps a skill they lost), and every point earned from Levels, training and story notes stays, ready to spend again. The class stays unless you chose **Class: clear**. It ignores the ten-second combat wait the Build page's Respec has. For an offline player it waits for their login. |
 | Recovery and travel | Refill stamina, restore health and food, teleport to the player or bring them to you, including across dimensions. |
 
 ### Offline players
@@ -33,7 +37,7 @@ After they join, the Players page shows **Applied at their last login** with eac
 
 - **Waiting for login** lists each edit and who made it. **Cancel** drops one; **Cancel all waiting** drops them all.
   A newer Level, class, attention, God mode or free-stamina choice replaces an older one still waiting; Mastery grants
-  add up. **Reset progress** drops waiting Level and Mastery changes before it.
+  and skill tree resets add up (each applies in turn). **Reset progress** drops waiting Level and Mastery changes before it.
 - Anything that needs them in the world (travel, meltdowns and incidents near them, Sylar fights, raids) is greyed
   out while they are offline. **Remove from team** acts at once.
 - A click that arrives just after they join is applied live, never queued for a login that already happened.
@@ -101,7 +105,7 @@ Everything on the Players page also works from chat, for online and offline play
 
 | Command | Does |
 | --- | --- |
-| `/heroesevolved player <name or UUID> <action> [input]` | Any player action of the console, such as `set_level 10`, `add_mastery 1000`, `give_power quake`, `give_dormant_power heroesevolved:cryokinesis`, `set_class defense`, `respec_skills`, `reset_loadout`, `add_training`, `reset_ranks`, `take_skill_points 3` (a negative number gives taken points back), `toggle_god_mode on`, `toggle_unlimited_energy off`, `set_attention 50`. Applied at once, or waiting for an offline player's login. |
+| `/heroesevolved player <name or UUID> <action> [input]` | Any player action of the console, such as `set_level 10`, `add_mastery 1000`, `give_power quake`, `give_dormant_power heroesevolved:cryokinesis`, `set_class defense`, `reset_skill_tree` (the power they hold), `reset_skill_tree pyrokinesis`, `reset_skill_tree all clear_class` (every tree and the class), `respec_skills` (the same as `reset_skill_tree`), `reset_loadout`, `add_training`, `reset_ranks`, `take_skill_points 3` (a negative number gives taken points back), `toggle_god_mode on`, `toggle_unlimited_energy off`, `set_attention 50`. Applied at once, or waiting for an offline player's login. |
 | `/heroesevolved offline list [name]` | What is waiting, for everyone or one player, numbered. |
 | `/heroesevolved offline cancel <name> [number or all]` | Drops one waiting edit, or all of them. |
 | `/heroesevolved offline find <text>` | Online and offline players whose name or UUID contains the text, with when they were last saved. |
