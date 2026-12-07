@@ -1,0 +1,28 @@
+// The client photographs the Company's combat raid with uitest/RaidPreview: the first wave down behind cover, a rifleman
+// up to shoot, the raid bar and the quiet between waves, a field tech's pylon going up and its field, a flashbang's ring
+// and its flash, the last wave with the Suppressor, and the pylon gone with the raid, into build/raid-preview/screenshots/.
+// Never bundled.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('raidPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/raid-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.raid', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('raidPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

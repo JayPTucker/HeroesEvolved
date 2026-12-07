@@ -1,0 +1,27 @@
+// The client photographs a Company door knock with uitest/CanvassPreview: the walk up, the knock, the dialogue box
+// (greeting, calling card, the question, the names on offer), the threat with a Nullifier drawn, a search at the chest,
+// what they drop when killed and four pages of the Canvass Log, into build/canvass-preview/screenshots/. Never bundled.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('canvassPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/canvass-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.canvass', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('canvassPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

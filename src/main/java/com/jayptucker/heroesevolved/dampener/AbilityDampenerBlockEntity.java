@@ -36,6 +36,8 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
     private int spin;
     /** The game tick it last paid for a full field; the field is live only while this is current. */
     private long paidAt = Long.MIN_VALUE / 2;
+    /** A Company raid's pylon (company/FieldTech): it goes when no live raid owns it. */
+    private boolean company;
 
     public AbilityDampenerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.ABILITY_DAMPENER_ENTITY.get(), pos, state);
@@ -59,6 +61,17 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
     public boolean covers(Vec3 point) {
         return live() && point.distanceToSqr(Vec3.atCenterOf(worldPosition)) <= (double) radius * radius;
     }
+
+    /** Set down by a raid's field tech: on, at {@code radius}, holding {@code fe}, and the raid's (it goes when the raid does). */
+    public void deploy(int radius, int fe) {
+        this.radius = DampenerGeometry.valid(radius);
+        enabled = true;
+        company = true;
+        fill(fe);
+    }
+
+    /** Whether a Company raid set it down. */
+    public boolean company() { return company; }
 
     /** Fills the battery directly (tests, and the creative tab's full projector). */
     public void fill(int fe) {
@@ -90,6 +103,11 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, AbilityDampenerBlockEntity self) {
         if (!(level instanceof ServerLevel server)) return;
+        // A raid's pylon whose raid is over (or gone with a restart) goes too.
+        if (self.company && !com.jayptucker.heroesevolved.company.RaidPylons.owned(level, pos)) {
+            com.jayptucker.heroesevolved.company.RaidPylons.take(server, pos);
+            return;
+        }
         boolean wanted = self.enabled && !level.hasNeighborSignal(pos);
         int cost = DampenerGeometry.upkeep(self.radius);
         boolean paid = wanted && self.energy.burn(cost);
@@ -138,6 +156,7 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
         tag.putInt("energy", stored());
         tag.putInt("radius", radius);
         tag.putBoolean("enabled", enabled);
+        if (company) tag.putBoolean("company", true);
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -145,6 +164,7 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
         energy.set(Math.clamp(tag.getInt("energy"), 0, DampenerGeometry.CAPACITY));
         radius = DampenerGeometry.valid(tag.contains("radius") ? tag.getInt("radius") : DampenerGeometry.DEFAULT_RADIUS);
         enabled = !tag.contains("enabled") || tag.getBoolean("enabled");
+        company = tag.getBoolean("company");
     }
 
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {

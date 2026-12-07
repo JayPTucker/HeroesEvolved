@@ -18,11 +18,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -65,6 +67,12 @@ import java.util.UUID;
  */
 public class CompanyAgentEntity extends PathfinderMob {
     public enum Role { GUARD, SUPPRESSOR }
+    /**
+     * What a raid's guard carries ({@link Raid}): a Glock and taser as always ({@code STANDARD}); an M4A1 instead of the
+     * Glock ({@code RIFLEMAN}); a Nullifier besides ({@code NULLIFIER}); an MP5, flashbangs and a way through doors and
+     * glass ({@code BREACHER}); or a Dampener pylon to set down ({@code FIELD_TECH}).
+     */
+    public enum Kit { STANDARD, RIFLEMAN, NULLIFIER, BREACHER, FIELD_TECH }
 
     public static final String LOOSE_TAG = "heroesevolved_loose";
     public static final int AIM_TICKS = 16, SHOT_COOLDOWN = 40;
@@ -88,10 +96,18 @@ public class CompanyAgentEntity extends PathfinderMob {
     private final Map<UUID, Integer> shouted = new HashMap<>();
     /** An armed guard's two guns; whichever he isn't holding is on his belt. */
     private ItemStack pistol = ItemStack.EMPTY, taser = ItemStack.EMPTY;
+    /** A Nullifier, for an agent sent to people's doors ({@link #carryNullifier}): fired first at anyone with a power. */
+    private ItemStack nullifier = ItemStack.EMPTY;
     /** On an errand ({@code CompanyOps}): where he is walking (null: standing), how fast, and whom he faces. */
     private Vec3 walkTo;
     private double walkSpeed = 1;
     private Entity facing;
+    private Kit kit = Kit.STANDARD;
+    /** A raid's: his squad, how he moves in a fight, and what he still carries. */
+    private Squad squad;
+    private RaidTactics tactics;
+    private int pylons, bangs;
+    private FieldTech fieldTech;
 
     public CompanyAgentEntity(EntityType<? extends CompanyAgentEntity> type, Level level) {
         super(type, level);
@@ -165,6 +181,10 @@ public class CompanyAgentEntity extends PathfinderMob {
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        // A raid's field tech and breacher break off shooting to set a pylon or throw a flashbang.
+        fieldTech = new FieldTech(this);
+        goalSelector.addGoal(0, fieldTech);
+        goalSelector.addGoal(0, new Breacher(this));
         goalSelector.addGoal(1, new DartGoal());
         goalSelector.addGoal(1, new GunGoal());
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
@@ -214,7 +234,139 @@ public class CompanyAgentEntity extends PathfinderMob {
     public boolean armed() { return role() == Role.GUARD && !pistol.isEmpty() && !taser.isEmpty(); }
 
     public ItemStack pistol() { return pistol; }
+
+    // ------------------------------------------------------------------
+    // A raid's kit and squad
+    // ------------------------------------------------------------------
+
+    public Kit kit() { return kit; }
+
+    /**
+     * Kits an armed guard out for a raid (call before he joins the world, so clients see the gun with him): his main gun
+     * for the rifleman and breacher, a Nullifier, flashbangs or a pylon.
+     */
+    public void kit(Kit kit) {
+        this.kit = kit;
+        if (!armed()) return;
+        switch (kit) {
+            case RIFLEMAN -> primary(PowerWeapons.AGENT_RIFLE);
+            case BREACHER -> {
+                primary(PowerWeapons.AGENT_SMG);
+                bangs = CompanyGeometry.BANGS;
+                opensDoors();
+            }
+            case NULLIFIER -> carryNullifier();
+            case FIELD_TECH -> pylons = 1;
+            case STANDARD -> { }
+        }
+    }
+
+    private void primary(net.minecraft.resources.ResourceLocation id) {
+        ItemStack gun = PowerWeapons.gun(id);
+        if (gun.isEmpty()) return;
+        pistol = gun;
+        setItemSlot(EquipmentSlot.MAINHAND, gun);
+    }
+
+    /** How far he shoots: a rifle further than a pistol, an MP5 a little less. */
+    public double reach() {
+        return kit == Kit.RIFLEMAN && PowerWeapons.is(pistol, PowerWeapons.AGENT_RIFLE) ? 30
+                : kit == Kit.BREACHER && PowerWeapons.is(pistol, PowerWeapons.AGENT_SMG) ? 18 : PISTOL_RANGE;
+    }
+
+    /** Rounds in one burst of his main gun. */
+    int burst() { return kit == Kit.BREACHER && PowerWeapons.is(pistol, PowerWeapons.AGENT_SMG) ? 3 : BURST; }
+
+    public int pylons() { return pylons; }
+    void pylons(int n) { pylons = Math.max(0, n); }
+    public int bangs() { return bangs; }
+    void bangs(int n) { bangs = Math.max(0, n); }
+
+    /** Where he is setting a pylon down now (kneeling), or null. */
+    public BlockPos placing() { return fieldTech == null ? null : fieldTech.placing(); }
+
+    public Squad squad() { return squad; }
+
+    /** Joins a raid's squad: from now on he fights from cover ({@link RaidTactics}). */
+    void squad(Squad squad) {
+        this.squad = squad;
+        this.tactics = squad == null ? null : new RaidTactics(this, squad);
+    }
+
+    /** How he is moving in a raid's fight: in the open, running to cover, down behind it or up to shoot (null: not a raid's). */
+    public RaidTactics.Phase cover() { return tactics == null ? null : tactics.phase(); }
+
+    /** The cover he has, or null. */
+    public Cover.Spot coverSpot() { return tactics == null ? null : tactics.spot(); }
+
+    /** Gets down (or up): crouched, his box only {@link CompanyGeometry#CROUCH_HEIGHT} tall. */
+    public void crouch(boolean down) {
+        Pose want = down ? Pose.CROUCHING : Pose.STANDING;
+        if (getPose() != want && !outCold()) setPose(want);
+    }
+
+    @Override protected EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions standing = super.getDefaultDimensions(pose);
+        return pose == Pose.CROUCHING ? EntityDimensions.scalable(standing.width(), (float) CompanyGeometry.CROUCH_HEIGHT)
+                .withEyeHeight((float) CompanyGeometry.CROUCH_EYE) : standing;
+    }
     public ItemStack taser() { return taser; }
+    public ItemStack nullifier() { return nullifier; }
+
+    /**
+     * Gives an armed guard a Nullifier and wears it on his hip (his Glock and taser stay on his belt): the gun he shows
+     * at someone's door ({@link #menace}), and the one he fires first, in a fight, at anyone with a power who isn't
+     * dampened already. False if he isn't armed or TaCZ can't make it.
+     */
+    public boolean carryNullifier() {
+        if (!armed()) return false;
+        ItemStack gun = PowerWeapons.gun(PowerWeapons.DAMPENER_GUN);
+        if (gun.isEmpty()) return false;
+        nullifier = gun;
+        setItemSlot(EquipmentSlot.MAINHAND, gun);
+        holster();
+        return true;
+    }
+
+    /**
+     * Draws his gun on {@code target} and holds it there, the red line along the barrel, without firing: a threat. Call
+     * every tick it lasts; {@link #standDown} puts it away.
+     */
+    public void menace(LivingEntity target) {
+        if (!holstered().isEmpty()) draw();
+        entityData.set(AIMING, true);
+        getLookControl().setLookAt(target, 30, 30);
+        if (tickCount % 3 == 0 && level() instanceof ServerLevel level) sight(level, target);
+    }
+
+    /** Lowers a gun drawn in a threat and holsters it again. */
+    public void standDown() {
+        entityData.set(AIMING, false);
+        // Only a gun goes back on his hip (not the notebook in his hand), and only if the hip is empty.
+        if (getTarget() == null && holstered().isEmpty() && PowerWeapons.gunId(getMainHandItem()) != null) holster();
+    }
+
+    private boolean opensDoors;
+
+    /**
+     * Lets him open wooden doors on his way and shut them behind him (an errand that goes indoors: a search of someone's
+     * home). Only for errands: a guard at his post, or a raid, still stops at a closed door.
+     */
+    public void opensDoors() {
+        if (opensDoors) return;
+        opensDoors = true;
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) {
+            ground.setCanOpenDoors(true);
+            ground.setCanPassDoors(true);
+        }
+        goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+    }
+
+    /** Whether {@code target} has a power to switch off: a player with one, or a gifted mob. */
+    static boolean gifted(LivingEntity target) {
+        return target instanceof ServerPlayer p ? com.jayptucker.heroesevolved.combat.BossLocks.gifted(p)
+                : com.jayptucker.heroesevolved.gifted.GiftedMobs.isGifted(target);
+    }
 
     /** Where he stands watch; he won't chase anyone far from it. */
     public void guard(BlockPos post) {
@@ -274,6 +426,10 @@ public class CompanyAgentEntity extends PathfinderMob {
 
     @Override public boolean hurt(DamageSource source, float amount) {
         if (outCold()) return false;
+        if (amount > 0 && !level().isClientSide() && !isInvulnerableTo(source)) {
+            if (tactics != null) tactics.struck();
+            if (fieldTech != null) fieldTech.struck();
+        }
         if (nonLethal && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && amount >= getHealth() + getAbsorptionAmount()) {
             super.hurt(source, Math.max(0, getHealth() - 1));
             knockOut();
@@ -321,6 +477,7 @@ public class CompanyAgentEntity extends PathfinderMob {
             if (awake && tickCount % 10 == 0) quietRing(level);
         }
         shouted.values().removeIf(until -> until < tickCount);
+        if (kit == Kit.BREACHER && tickCount % 20 == 0 && isAlive() && !outCold()) Breacher.smash(this);
     }
 
     /** The edge of the quiet: a slow ring of grey motes on the floor at the field's radius. */
@@ -357,6 +514,8 @@ public class CompanyAgentEntity extends PathfinderMob {
         shouted.put(target.getUUID(), tickCount + SHOUT_EVERY);
         String line = target instanceof SylarEntity
                 ? (role() == Role.GUARD ? "Guard: Gray's out of his cell! Put him down!" : "The man in the gray suit turns to face Gray.")
+                // Out in the world (a raid, a convoy), not in the bunker's corridors.
+                : role() == Role.GUARD && onErrand() ? "Agent: Company! Hands where I can see them!"
                 : role() == Role.GUARD ? "Guard: Stop right there! Nobody's supposed to be down here!"
                 : "The man in the gray suit doesn't say anything. He just watches you come.";
         for (ServerPlayer player : level.players())
@@ -441,6 +600,8 @@ public class CompanyAgentEntity extends PathfinderMob {
      */
     final class GunGoal extends Goal {
         private int aim, cooldown, taserCooldown, drawing, reloading, fired;
+        /** The gun he is changing the magazine of. */
+        private ItemStack reloadingGun = ItemStack.EMPTY;
 
         GunGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
 
@@ -452,7 +613,7 @@ public class CompanyAgentEntity extends PathfinderMob {
             double d = distanceToSqr(target);
             // Taser spent and someone in his face: he puts the gun down and hits them.
             if (d <= CLOSE * CLOSE && taserCooldown > 0) return false;
-            return d <= (PISTOL_RANGE + 8) * (PISTOL_RANGE + 8);
+            return d <= (reach() + 8) * (reach() + 8);
         }
 
         @Override public boolean canUse() { return usable(); }
@@ -463,9 +624,21 @@ public class CompanyAgentEntity extends PathfinderMob {
             fired = 0;
             // A gun on his hip comes out first.
             if (!holstered().isEmpty()) entityData.set(HOLSTER, ItemStack.EMPTY);
-            holster(pistol);
+            LivingEntity target = getTarget();
+            holster(target != null && dampens(target) ? nullifier : pistol);
         }
-        @Override public void stop() { aim = 0; entityData.set(AIMING, false); }
+
+        /** The Nullifier first, at anyone with a power it can still switch off, within its reach. */
+        private boolean dampens(LivingEntity target) {
+            return !nullifier.isEmpty() && gifted(target) && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(target)
+                    && distanceToSqr(target) <= com.jayptucker.heroesevolved.dampener.DampenerGeometry.RANGE
+                    * com.jayptucker.heroesevolved.dampener.DampenerGeometry.RANGE;
+        }
+        @Override public void stop() {
+            aim = 0;
+            entityData.set(AIMING, false);
+            if (tactics != null) tactics.stop();
+        }
 
         /** Puts {@code gun} in his hand (the other goes on his belt) and starts the draw. */
         private void holster(ItemStack gun) {
@@ -482,21 +655,38 @@ public class CompanyAgentEntity extends PathfinderMob {
             if (cooldown > 0) cooldown--;
             getLookControl().setLookAt(target, 30, 30);
             if (Stun.held(CompanyAgentEntity.this)) { entityData.set(AIMING, false); aim = 0; return; }
-            double d = distanceToSqr(target);
+            double d = distanceToSqr(target), reach = reach();
             boolean sees = getSensing().hasLineOfSight(target);
-            if (!sees || d > PISTOL_RANGE * PISTOL_RANGE) {
-                aim = 0;
-                entityData.set(AIMING, false);
-                getNavigation().moveTo(target, 1.0);
-                return;
+            if (tactics != null) {
+                // A raid's man moves as his tactics say, and changes magazines wherever he is (best behind cover).
+                boolean may = tactics.tick(target, sees, d, reloading == 0 && drawing == 0 && cooldown == 0, reach);
+                if (reloading > 0) {
+                    if (--reloading == 0) PowerWeapons.reload(reloadingGun);
+                    entityData.set(AIMING, false);
+                    return;
+                }
+                if (!may) {
+                    if (drawing > 0) drawing--;
+                    aim = 0;
+                    fired = 0;
+                    entityData.set(AIMING, false);
+                    return;
+                }
+            } else {
+                if (!sees || d > reach * reach) {
+                    aim = 0;
+                    entityData.set(AIMING, false);
+                    getNavigation().moveTo(target, 1.0);
+                    return;
+                }
+                getNavigation().stop();
+                if (reloading > 0) {
+                    if (--reloading == 0) PowerWeapons.reload(reloadingGun);
+                    return;
+                }
             }
-            getNavigation().stop();
-            if (reloading > 0) {
-                if (--reloading == 0) PowerWeapons.reload(pistol);
-                return;
-            }
-            boolean close = d <= TASER_REACH * TASER_REACH && taserCooldown == 0;
-            ItemStack want = close ? taser : pistol;
+            boolean close = d <= TASER_REACH * TASER_REACH && taserCooldown == 0, dampen = !close && dampens(target);
+            ItemStack want = close ? taser : dampen ? nullifier : pistol;
             if (getMainHandItem() != want) { holster(want); return; }
             if (drawing > 0) { drawing--; return; }
             if (cooldown > 0) return;
@@ -517,19 +707,24 @@ public class CompanyAgentEntity extends PathfinderMob {
                 fired = 0;
                 cooldown = 10;
                 entityData.set(AIMING, false);
+                if (tactics != null) tactics.fired();
                 return;
             }
-            if ("NO_AMMO".equals(result) || PowerWeapons.rounds(pistol) <= 0) {
+            if ("NO_AMMO".equals(result) || PowerWeapons.rounds(want) <= 0) {
                 reloading = RELOAD_TICKS;
+                reloadingGun = want;
                 fired = 0;
                 entityData.set(AIMING, false);
                 level().playSound(null, getX(), getY(), getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.HOSTILE, 0.8F, 0.8F);
+                if (tactics != null) tactics.fired();
                 return;
             }
-            if ("SUCCESS".equals(result) && ++fired < BURST) return;
+            // The Glock and the rifle fire pairs, the MP5 threes; one Nullifier round is enough to switch a power off.
+            if ("SUCCESS".equals(result) && !dampen && ++fired < burst()) return;
             fired = 0;
             cooldown = PISTOL_COOLDOWN;
             entityData.set(AIMING, false);
+            if (tactics != null) tactics.fired();
         }
     }
 
@@ -572,6 +767,7 @@ public class CompanyAgentEntity extends PathfinderMob {
         if (post != null) tag.putLong("post", post.asLong());
         tag.putBoolean("non_lethal", nonLethal);
         tag.putBoolean("out_cold", outCold());
+        if (kit != Kit.STANDARD) tag.putString("kit", kit.name());
     }
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
@@ -583,5 +779,6 @@ public class CompanyAgentEntity extends PathfinderMob {
         nonLethal = tag.getBoolean("non_lethal");
         arm();
         if (tag.getBoolean("out_cold")) settle();
+        try { if (tag.contains("kit")) kit(Kit.valueOf(tag.getString("kit"))); } catch (IllegalArgumentException ignored) {}
     }
 }

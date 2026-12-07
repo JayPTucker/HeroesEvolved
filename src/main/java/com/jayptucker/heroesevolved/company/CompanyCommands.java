@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * {@code /heroesevolved company attention [player] [value]}, {@code company investigate|convoy|raid [player]},
+ * {@code /heroesevolved company attention [player] [value]}, {@code company investigate|convoy|raid|knock [player]}, {@code company raid wave},
  * {@code company salvage [hurry]}, {@code company camp [hurry]}, {@code company calm}.
  */
 public final class CompanyCommands {
@@ -34,7 +34,9 @@ public final class CompanyCommands {
                                         }))))
                 .then(operation("investigate"))
                 .then(operation("convoy"))
-                .then(operation("raid"))
+                .then(operation("raid")
+                        .then(Commands.literal("wave").executes(c -> say(c, nextWaveFor(c.getSource().getPlayerOrException())))))
+                .then(operation("knock"))
                 .then(Commands.literal("salvage")
                         .executes(c -> say(c, salvageFor(c.getSource().getPlayerOrException())))
                         .then(Commands.literal("hurry").executes(c -> {
@@ -76,6 +78,12 @@ public final class CompanyCommands {
         c.getSource().sendSuccess(() -> Component.literal("The Company has taken " + list + "; " + Taken.assets().size()
                 + " with it now as one of its own."), false);
         return people.size();
+    }
+
+    /** The home raid {@code p} is in brings its next wave now (the quiet cut short, or this wave sent home for it). */
+    public static String nextWaveFor(ServerPlayer p) {
+        Raid raid = Raid.around(p);
+        return raid == null ? "No home raid round " + p.getName().getString() + "." : raid.nextWave();
     }
 
     /** The first person the Company took comes for {@code p} now, as one of its own (no wait for a raid). */
@@ -165,6 +173,11 @@ public final class CompanyCommands {
                 BlockPos bell = CompanyOps.convoyVillage(p);
                 yield bell == null ? null : Convoy.start(level, p, bell, null);
             }
+            case "knock" -> {
+                // At their bed if they are near it, otherwise wherever they stand (no door: the agents walk up to them).
+                BlockPos home = CompanyOps.home(p);
+                yield Canvass.start(level, p, home != null && home.distSqr(at) <= 64L * 64 ? home : at, null);
+            }
             default -> {
                 BlockPos home = CompanyOps.home(p);
                 Raid r = Raid.start(level, p, home != null && home.distSqr(at) <= 64L * 64 ? home : at, null);
@@ -179,7 +192,7 @@ public final class CompanyCommands {
         CompanyOps.Op op = startFor(name, p);
         if (op == null) {
             c.getSource().sendFailure(Component.literal("The Company can't do that now (already busy with " + p.getName().getString()
-                    + ", or no village near enough with someone to take)."));
+                    + ", a visit already under way at that home, or no village near enough with someone to take)."));
             return 0;
         }
         c.getSource().sendSuccess(() -> Component.literal("Company " + name + " started for " + p.getName().getString() + "."), true);

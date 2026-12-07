@@ -26,6 +26,8 @@ public final class CompanyAgentRenderer extends HumanoidMobRenderer<CompanyAgent
                         : entity.role() == CompanyAgentEntity.Role.GUARD && !entity.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.ITEM
                         : HumanoidModel.ArmPose.EMPTY;
                 leftArmPose = HumanoidModel.ArmPose.EMPTY;
+                // Down behind cover, or kneeling to set a pylon (a raid's agent).
+                crouching = entity.isCrouching() && !entity.outCold();
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
                 if (entity.role() == CompanyAgentEntity.Role.SUPPRESSOR && !entity.outCold() && !entity.isAggressive()) {
                     // Hands folded in front of him: he isn't here to fight.

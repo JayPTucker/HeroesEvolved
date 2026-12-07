@@ -51,6 +51,9 @@ public final class PowerWeapons {
     public static final ResourceLocation DAMPENER_SNIPER = id("dampener_sniper");
     /** The Company's sidearm: TaCZ's own Glock 17. */
     public static final ResourceLocation AGENT_PISTOL = ResourceLocation.fromNamespaceAndPath("tacz", "glock_17");
+    /** A raid's riflemen carry TaCZ's M4A1 (7 a round), its breachers the MP5 (Raid). */
+    public static final ResourceLocation AGENT_RIFLE = ResourceLocation.fromNamespaceAndPath("tacz", "m4a1"),
+            AGENT_SMG = ResourceLocation.fromNamespaceAndPath("tacz", "hk_mp5a5");
 
     /** Burning time each heat round adds, and the most it can build to. */
     public static final int HEAT_TICKS = 20, HEAT_MAX = 100;
@@ -123,6 +126,9 @@ public final class PowerWeapons {
 
     public static ItemStack ammo(ResourceLocation id, int count) { return TaczLink.ammo(id, count); }
 
+    /** Whether {@code stack} is TaCZ ammo with the id {@code ammo} (a box of dampener rounds, say). */
+    public static boolean isAmmo(ItemStack stack, ResourceLocation ammo) { return ammo.equals(TaczLink.ammoId(stack)); }
+
     /** The TaCZ gun id of a stack, or null if it isn't a TaCZ gun. */
     public static @Nullable ResourceLocation gunId(ItemStack stack) { return TaczLink.gunId(stack); }
 
@@ -138,6 +144,7 @@ public final class PowerWeapons {
         if (id.equals(TASER)) return 1;
         if (id.equals(DAMPENER_GUN)) return com.jayptucker.heroesevolved.dampener.DampenerGeometry.MAGAZINE;
         if (id.equals(DAMPENER_SNIPER)) return com.jayptucker.heroesevolved.dampener.DampenerGeometry.SNIPER_MAGAZINE;
+        if (id.equals(AGENT_RIFLE) || id.equals(AGENT_SMG)) return 30;
         return 17;
     }
 
@@ -221,6 +228,8 @@ public final class PowerWeapons {
 
     /** A round struck a block or liquid. */
     static void hitBlock(ServerLevel level, BlockHitResult hit, @Nullable Entity owner, ResourceLocation gun) {
+        // A raid's pylon takes a player's rounds.
+        com.jayptucker.heroesevolved.company.RaidPylons.shot(level, hit.getBlockPos(), owner);
         if (!gun.equals(COLD_GUN)) return;
         SetPiecePayload.send(level, Piece.GUN_FROST, hit.getLocation(), hit.getLocation(), 1, null);
         TerrainFrost.freezeGun(level, hit, owner);

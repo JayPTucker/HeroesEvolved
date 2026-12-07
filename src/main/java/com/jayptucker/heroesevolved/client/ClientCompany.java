@@ -15,7 +15,8 @@ public final class ClientCompany {
     /** Shown from this much attention, or while an operation is under way. */
     public static final float SHOW = 5;
     private static final int GREY = 0xFF9AA3AE, STEEL = 0xFF7FA7D8, AMBER = 0xFFFFB43A, RED = 0xFFFF3B2E, PALE = 0xFFFFE6DC;
-    private static final String[] DOING = {"", "ASKING", "CONVOY", "RAID", "CHASE"};
+    /** What each operation (CompanyOps.Kind, by ordinal) says on the ring; empty: the band's own word. */
+    private static final String[] DOING = {"", "ASKING", "CONVOY", "RAID", "CHASE", "", "", "KNOCK"};
     private static float attention;
     private static int op;
 
@@ -39,7 +40,7 @@ public final class ClientCompany {
             case WATCHED -> AMBER;
             case HUNTED -> flash && op == 3 ? PALE : RED;
         };
-        String label = op > 0 && op < DOING.length ? DOING[op] : band.label;
+        String label = op > 0 && op < DOING.length && !DOING[op].isEmpty() ? DOING[op] : band.label;
         gauges.add(HudGauges.Gauge.ring(attention / CompanyAttention.MAX, color).middle(String.valueOf(Math.round(attention)))
                 .label(label, op == 3 && flash ? PALE : color)
                 .notches(CompanyAttention.NOTICED / CompanyAttention.MAX, CompanyAttention.WATCHED / CompanyAttention.MAX,

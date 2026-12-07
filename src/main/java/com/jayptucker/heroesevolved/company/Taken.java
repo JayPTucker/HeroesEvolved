@@ -98,6 +98,8 @@ public final class Taken extends SavedData {
         data.people.add(p);
         while (data.people.size() > MOST) data.people.removeFirst();
         data.setDirty();
+        // Its agents' logs remember everyone it ever took, not only who it holds now.
+        CompanyRecords.detained(level, name, p.village);
         HeroesEvolved.LOGGER.info("The Company took {} ({}) from {}", name, power, p.village);
         return p;
     }

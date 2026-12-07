@@ -42,8 +42,6 @@ public final class Investigation extends CompanyOps.Op {
     private static final String[] QUESTION = {"Did you see who did this?", "Anyone round here with... unusual talents?",
             "Take your time. What did you see?"};
     private static final String[] COVER = {"Never saw a thing, mister.", "Nothing happened here.", "Must've been the weather."};
-    /** An investigator's name, for the file he signs. */
-    private static final String[] SURNAME = {"Halloran", "Mercer", "Dunleavy", "Okafor", "Price", "Lindqvist", "Varga", "Teague"};
     /** Within this, a hand can reach his notebook. */
     public static final double REACH = 3.5;
 
@@ -363,7 +361,7 @@ public final class Investigation extends CompanyOps.Op {
      */
     public ItemStack file() {
         String name = subject.getName().getString(), power = seen();
-        String surname = SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)];
+        String surname = CompanyOps.surname(agent);
         long day = level.getDayTime() / 24_000 + 1;
         List<String> pages = new ArrayList<>();
         pages.add("PRIMATECH PAPER\nInternal. Not for distribution.\n\nSUBJECT: " + name + "\nSTATUS: "

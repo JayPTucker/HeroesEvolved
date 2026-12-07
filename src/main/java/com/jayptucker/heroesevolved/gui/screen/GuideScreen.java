@@ -28,7 +28,7 @@ import java.util.Locale;
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
  */
 public final class GuideScreen extends Screen {
-    /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 13 in December 2026. */
+    /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 15 in December 2026. */
     static final int MAX_LINES = 20;
     private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "trouble"};
     private static final String[] NUMERALS = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"};

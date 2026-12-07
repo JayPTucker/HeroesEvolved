@@ -2,13 +2,15 @@
 
 Use a big power where people can see it and word gets around. The Company keeps a file on everyone with a gift, and
 the more of yours that ordinary people see, the closer it watches you: first a man in a dark suit asks questions where
-you were, then it takes someone with a gift from a village near you, and in the end it comes to your door at night with
-a Suppressor. Every one of them sends up a drone to watch. Keep your power out of sight and it loses interest.
+you were (and now and then two of them knock on your door, and your neighbours'), then it takes someone with a gift
+from a village near you, and in the end it comes to your door at night with a Suppressor. Every one of them sends up a
+drone to watch. Keep your power out of sight and it loses interest.
 
 Code: `company/CompanyAttention` (the meter, what raises it, what lowers it), `company/CompanyOps` (when the Company acts,
-and whom its agents stop), `company/Investigation`, `company/Convoy`, `company/Raid`, `company/CompanyDrone` and
+and whom its agents stop), `company/Investigation`, `company/Canvass` (door knocks), `company/CompanyRecords` (what it
+writes down, and the agents' log), `company/Convoy`, `company/Raid`, `company/CompanyDrone` and
 `company/CompanyGeometry` (the drones; drawn by `client/effects/setpiece/CompanyArt`). Tests: `CompanyNoticeGameTests`,
-`CompanyDroneGameTests`. Photographs: `tools/company-preview.init.gradle`, `tools/company-drone-preview.init.gradle`.
+`CompanyDroneGameTests`, `CanvassGameTests`. Photographs: `tools/company-preview.init.gradle`, `tools/company-drone-preview.init.gradle`.
 
 ## Attention
 
@@ -17,12 +19,12 @@ Each player has a Company attention from 0 to 100, shown as a ring under the abi
 | Attention | The Company | The ring |
 | --- | --- | --- |
 | 0 to 24 | Has no file on you, or has forgotten it | grey, "COMPANY" |
-| 25 to 49 | **Noticed**: sends someone to ask questions where you were seen | steel blue, "NOTICED" |
+| 25 to 49 | **Noticed**: sends someone to ask questions where you were seen, and knocks on your door now and then | steel blue, "NOTICED" |
 | 50 to 79 | **Watched**: takes a gifted villager from a village near you | amber, "WATCHED" |
-| 80 to 100 | **Hunted**: raids your home at night with a Suppressor | red, "HUNTED" |
+| 80 to 100 | **Hunted**: raids your home at night, in four waves | red, "HUNTED" |
 
-While an operation is under way the ring says so ("ASKING", "CONVOY", "RAID", or "CHASE" while agents hunt refugees you
-met on the road: [Travellers](travellers.md)). Crossing into each band, and falling
+While an operation is under way the ring says so ("ASKING", "KNOCK" while agents are at your door, "CONVOY", "RAID",
+or "CHASE" while agents hunt refugees you met on the road: [Travellers](travellers.md)). Crossing into each band, and falling
 back below Noticed, gets one line in chat.
 
 ### What raises it
@@ -36,6 +38,11 @@ back below Noticed, gets one line in chat.
 | An investigator getting away with what he learnt | +10 (+5 if his drone was shot down: he has no photographs) |
 | Killing an investigator | +20 |
 | Freeing a convoy's prisoner | +10 (on top of ending the village's trouble) |
+| Another player giving the Company your name at their door | +15 (never past 49: [At your door](#at-your-door)) |
+| Saying nothing to agents at your door, or telling them to leave, when they warn you | +5 (never past 49) |
+| Company property found when they search your home | +5 |
+| Hurting an agent at your door | +10 |
+| Killing an agent at your door | +20 each |
 
 What your powers leave behind near a village is found later, even where nobody saw it: see [Power traces](power-traces.md).
 
@@ -53,6 +60,8 @@ held powers, flying and fighting-style blows never count: it is the big moves pe
   he leaves with nothing, -10.
 - **His notebook lifted.** Take the investigator's notebook without his seeing (below) and he leaves with empty
   pockets: -10.
+- **Giving the Company a name** at your door: -10.
+- **Named, and found to have no power:** the +15 it cost you comes off again after they call.
 - **The Company getting what it wanted.** A convoy that gets away: -15. Beating a raid sets it to 35; a raid you don't
   survive, to 50; one that runs until dawn, to 60.
 
@@ -81,6 +90,61 @@ their heads), makes notes at the spot, and walks away.
   what the Company means to do next. He goes on without noticing until he reaches for it to write; then he leaves
   patting his empty pockets (-10). To his face he keeps it ("I'll keep that, thank you."), and if you are the one he
   came for, he knows your face now: +10, and he leaves. Kill him instead and his notebook falls with him.
+
+## At your door
+
+Now and then, by day, two agents in dark suits walk up to someone's home and knock. The Company calls on:
+
+- anyone it has **Noticed** (attention 25 or more, but not Hunted: then it comes at night instead);
+- their **neighbours**: anyone whose bed is within 96 blocks of where it last saw someone it watches, with a power or
+  without one;
+- anyone **another player named** at their own door: they are visited next, wherever they live.
+
+Not often: the first knock comes a quarter of a day to a day and a half after you are of interest, then about once a
+week (five to eight days). They come between mid-morning and dusk, only while you are within 24 blocks of your bed (your
+respawn point), never while another Company operation is after you, and friends whose beds are within 96 blocks of each
+other share one visit. Code: `company/Canvass`.
+
+**The knock.** The one who talks walks to your front door (the door nearest your bed with open sky on one side and a
+roof on the other) and knocks: three raps in the door's own sound, every ten seconds, for a minute. "Three knocks at
+your door." His partner waits a few steps back, and a drone hangs over your roof. Each wears a **Nullifier** on his hip;
+the one who talks has his notebook out. A home with no door: they walk up to you.
+
+**Answering.** Open the door and step out to him (within 4.5 blocks and in his sight), or use him (right-click). It is
+a conversation in the dialogue box:
+
+| You say | What comes of it |
+| --- | --- |
+| "I might have a name for you." | Pick a name: up to three other players (at random, in the overworld), Claire Bennet, Sylar, or "...Forget it." |
+| A player's name | That player's file opens (+15, never past 49), the Company knocks on their door next, and they are told "Someone gave the Company your name." (not who). Your file is lighter (-10). If they have no power, the tip led nowhere: the Company comes back to you the next day, and that time it searches |
+| Claire Bennet or Sylar | "She's been on our list since before your grandparents were born." Nothing changes: no search, no credit |
+| "No. Nothing." | With a file on you (or a wasted tip, or your power's traces round your home): "Then you won't mind if we have a look round." A search. Otherwise they thank you and go |
+| (Say nothing.), or walking off | With a reason to: a search. Without: a threat |
+| "Get off my property." | A threat, and with a reason to, a search after it |
+
+- **A threat:** he draws his Nullifier and holds it on you, the red line along the barrel, without firing: "We know
+  where you sleep. Next time, we won't knock." +5 (never past 49), and they come back in two or three days, not a week.
+- **A search:** they open your door themselves (and wooden doors inside), go through up to six chests, barrels and
+  shulker boxes within 10 blocks of your bed (4 up or down), nearest first, and take back **Company property**: Helixite
+  (shards, ore, meteorite), Nullifiers and Longshots, dampener rounds, and the Company's own paper (an investigator's
+  file, an agent's log). Nothing else is touched. You are told what they took ("They took 5 Helixite Shard."), +5 if
+  they found any. They shut your front door behind them.
+- **Nobody answers:** with a reason to search, "The door opens. They let themselves in." Without: a calling card slides
+  under the door ("Sorry we missed you. We'll call again."), and they come back in two or three days. Not home at all
+  (64 blocks or more from your bed): the card, and the same.
+- **A power used where they or the drone can see it:** "There it is. That's all we needed." +10, and they go.
+- **Hurt one** and both turn on you (+10). In a fight each fires his **Nullifier first** at anyone with a power who isn't
+  dampened already (one round: their power is off for eight seconds), then his Glock, and the taser up close.
+- **Killed,** each drops his Nullifier, with part of its battery left, and whatever he took from your house; the one who
+  talked drops his **log** (+20 for each).
+
+**The log** ("Canvass Log", by Agent <surname>) is the Company's own record, kept across the world: everyone it is
+holding and everyone it ever took, a page of who is **still at large** (Claire Bennet, "on the list since Odessa", and
+Gabriel Gray, "Sylar", escaped Level 5), every door its agents knocked on and what each player said, and **who gave
+whom away**: the only place that says who named you. It is Company paper, so a search takes it back.
+
+Everything the agents write down is kept in `company/CompanyRecords` (saved with the world, the newest 32 of each kind)
+for later stories to use.
 
 ## The convoy (Watched)
 
@@ -187,13 +251,55 @@ attention.
 The first night you spend within 64 blocks of where you sleep (your bed or respawn point; where you stand, if you have
 none), the Company comes. **An Eclipse's totality counts as night**: with every power silent, they can come at noon
 ([The blackout](eclipse.md#the-blackout)). Thirty seconds before, a radio crackles somewhere out in the dark, and a calm voice says: "All teams,
-the house is lit. Suppressor goes in first." Then a Suppressor and three armed agents (one more for each other player
-there, up to five)
-come out of the dark 36 blocks away and close in. The Suppressor makes for you; his quiet goes with him.
+the house is lit. Suppressor goes in first." Then they come out of the dark 36 blocks away, **in four waves**, each from
+a new side a quarter turn round the house, with fifteen quiet seconds between them.
+
+| Wave | Who comes | What they carry |
+| --- | --- | --- |
+| 1 | Three riflemen | M4A1s (TaCZ), fired in pairs |
+| 2 | Two riflemen, a Nullifier gunner, a **field tech** | the tech has a Dampener pylon to set down |
+| 3 | Two riflemen, two Nullifier gunners, a **breacher** | an MP5 fired in threes, two flashbangs |
+| 4 | The **Suppressor**, a field tech, two riflemen, a Nullifier gunner, a breacher | the Suppressor's quiet goes with him |
+
+One more rifleman comes in every wave for each other player at home (up to two more). A Nullifier gunner fires at anyone
+with a power first. Whoever the Company took comes with the last wave, and Helixite it dug out of a crater adds one more
+Nullifier gunner to it.
+
+**The raid bar.** Everyone within 48 blocks of the house sees "Company Raid · Wave 2 of 4" and how much of that wave is
+left standing; between waves it reads "Wave 3 of 4 coming" and fills as the next wave nears.
+
+**They fight from cover.** Each agent looks for a block within 10 of him, 6 to 18 from you, where a wall hides him
+crouched: he runs to it, gets down (his body a block and a half tall), and after one to two seconds comes up (behind a
+wall about chest high: a fence, a cobblestone wall, a block and a slab) or steps out from its end (behind a taller wall)
+to fire, then gets back down. Hit while he is up, he drops at once. After three looks he moves up to cover nearer you.
+Never more than half of them run at once, so the rest keep shooting at you while one moves, and in a wave of three or
+more one rifleman goes round the side. Walk round a man's cover, or come within four blocks, and it is no good to him: he
+finds another. With no cover near, an agent fights like a skeleton, strafing side to side as he shoots, backing off if
+you come within 8 blocks.
+
+**Field techs and pylons.** A field tech near anyone with a power (within 10 blocks) kneels for two seconds with an
+Ability Dampener pylon, shouting "Setting the pylon!", while a violet ring the size of its field (12 blocks) fills on the
+ground round the spot. Hit him while he kneels and he stops, and tries again six seconds later. Let him finish and the
+pylon stands, and its field spins up over a second: inside its ring powers go quiet. Break it by hand, with an
+explosion, or with four of a player's bullets or arrows; whichever way it breaks, it drops an empty pylon (no charge).
+Every pylon still standing goes when the raid ends, and one left in the world after a restart takes itself away.
+
+**Breachers and flashbangs.** A breacher opens doors, and with mob griefing on smashes the glass between him and someone
+he can't see. When the one they're after has been out of every agent's sight for five seconds, or has sat in one place
+for ten, he winds up ("Flash out!") and lobs a flashbang over their cover to where they stood, if the arc is clear. It
+lands, hisses, and a white ring 6 blocks round it closes as its fuse burns (about a second and a half). Then it goes off:
+anyone inside the ring who can see it is blinded for three and a half seconds (five if they were looking at it) and
+slowed. It hurts nobody. Each breacher carries two.
+
+**Their guns.** One in ten riflemen or breachers a player puts down drops his gun.
+
+**The raid has its own music.** From the radio's warning until the raid is over, a looping track plays for you and for
+anyone else within 48 blocks of the house (their ring says "RAID" too). It fades in as the raid begins and fades out
+over three seconds when it ends, and the game's usual music stays away while it plays.
 
 | How it ends | Attention |
 | --- | --- |
-| Every agent down: "Out in the dark, an engine starts and drives away." The Suppressor's Dampener Gun is left behind | set to 35 |
+| The last wave down: "Out in the dark, an engine starts and drives away." The Suppressor's Dampener Gun is left behind | set to 35 |
 | You go down: they check you're out, and pull back into the dark | set to 50 |
 | Dawn (or the sun back, after a raid that came at totality): they pull back | set to 60 |
 | You leave (more than 160 blocks from home): they call it off for tonight | unchanged |
@@ -250,13 +356,19 @@ it: a high hum out to 40 blocks.
 
 - `/heroesevolved company attention [player]` says a player's attention, band and what the Company is doing about it.
 - `/heroesevolved company attention <player> <value>` sets it.
-- `/heroesevolved company investigate|convoy|raid [player]` starts that operation now, near that player.
+- `/heroesevolved company raid wave` brings the next wave of the raid you are in now (the quiet cut short, or this wave
+  sent home for the next); the admin console's Company row has it as **Next raid wave**, and shows the raid's wave,
+  who is standing and its pylons.
+- `/heroesevolved company investigate|convoy|raid|knock [player]` starts that operation now, near that player (a knock
+  goes to their bed if they are within 64 blocks of it, otherwise to where they stand, and ignores who is of interest
+  and the time of day).
 - `/heroesevolved company salvage` brings a recovery team now: to the crater of a team on its way within 256 blocks (no
   wait), or else to the ground ten blocks in front of you. `company salvage hurry` moves every team to its next step.
 - `/heroesevolved company camp` pitches a holding camp twenty blocks in front of you for the first person the Company
   took who isn't held yet. `company camp hurry` makes every camp strike in ten seconds.
 - `/heroesevolved company calm` calls every operation off, camps and recovery teams included; their drones fly home.
-- The admin console's Company row shows how many operations are running and how many drones are up, and has
-  **Salvage team** and **Holding camp** buttons doing the same as the commands.
+- The admin console's Company row shows how many operations are running and how many drones are up, whether agents
+  are at the chosen player's door (and what came of it), or when the next knock is due, and has **Salvage team**,
+  **Holding camp** and **Door knock** buttons doing the same as the commands. Cancel calls a door visit off too.
 
 Config (`company` in the common config): `notices` turns it all off; `attentionScale` multiplies every gain.

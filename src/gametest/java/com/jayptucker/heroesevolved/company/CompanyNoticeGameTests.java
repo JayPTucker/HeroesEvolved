@@ -391,24 +391,57 @@ public final class CompanyNoticeGameTests {
     // ------------------------------------------------------------------
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "company.raid")
-    public static void aRaidComesWithASuppressorAndBeatingItEasesOff(GameTestHelper h) {
+    public static void aRaidComesInWavesEndingWithTheSuppressorAndBeatingItEasesOff(GameTestHelper h) {
         ServerPlayer p = player(h, spot(h, 6, 6), "Wren", null);
         CompanyAttention.set(p, 90);
         Raid op = Raid.start(h.getLevel(), p, at(h, 6, 6), spot(h, 3, 3));
         h.assertTrue(op != null && op.stage() == Raid.Stage.WARNING, "A warning first");
         op.now();
         h.runAfterDelay(4, () -> {
-            h.assertTrue(op.stage() == Raid.Stage.COMING && op.suppressor() != null && op.guards().size() == Raid.GUARDS,
-                    "A Suppressor and three agents: " + op.stage() + ", " + op.guards().size());
+            h.assertTrue(op.stage() == Raid.Stage.COMING && op.wave() == 1 && op.suppressor() == null && op.guards().size() >= Raid.GUARDS,
+                    "Three agents first, no Suppressor yet: " + op.stage() + ", " + op.guards().size());
             h.assertTrue(CompanyOps.stops(op.guards().getFirst(), p), "They stop whoever is at home");
-            h.assertTrue(SuppressorField.suppresses(op.suppressor()), "His quiet comes with him");
             killAll(op.agents(), p);
         });
         h.runAfterDelay(6, () -> {
-            h.assertTrue(op.over() && op.stage() == Raid.Stage.BEATEN, "Every agent down: beaten (" + op.stage() + ")");
+            h.assertTrue(!op.over() && op.lull() > 0, "One wave down: a quiet, not the end");
+            op.lastWave();
+            h.assertTrue(op.suppressor() != null, "The last wave brings the Suppressor");
+        });
+        h.runAfterDelay(8, () -> {
+            h.assertTrue(SuppressorField.suppresses(op.suppressor()), "His quiet comes with him");
+            killAll(op.agents(), p);
+        });
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(op.over() && op.stage() == Raid.Stage.BEATEN, "The last wave down: beaten (" + op.stage() + ")");
             h.assertTrue(near(CompanyAttention.of(p), CompanyAttention.RAID_BEATEN), "They back off: " + CompanyAttention.of(p));
             h.succeed();
             cleanup(h, null, p);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "company.raidmusic")
+    public static void everyoneWithinARaidsReachIsInItAndIsToldWhenItEnds(GameTestHelper h) {
+        ServerPlayer p = player(h, spot(h, 6, 6), "Wren", null);
+        ServerPlayer friend = player(h, spot(h, 2, 2), "Sorrel", null);
+        // Out of reach straight up: one out to the side stood in a neighbouring test's arena, and its raid came with a
+        // fourth agent for him (game-test players aren't ticked, so he doesn't fall).
+        ServerPlayer far = player(h, spot(h, 6, 6).add(0, Raid.REACH + 12, 0), "Tamsin", null);
+        CompanyAttention.set(p, 90);
+        Raid op = Raid.start(h.getLevel(), p, at(h, 6, 6), spot(h, 3, 3));
+        h.assertTrue(op != null, "A raid");
+        int raid = CompanyOps.Kind.RAID.ordinal();
+        h.assertTrue(CompanyOps.kind(p) == CompanyOps.Kind.RAID && CompanyOps.kind(friend) == CompanyOps.Kind.RAID
+                && CompanyOps.kind(far) == CompanyOps.Kind.NONE, "The raided and whoever is at home with them, not someone out of reach");
+        h.runAfterDelay(3, () -> {
+            // Their clients are told (the ring says RAID and the raid's music plays: client/sound/RaidMusic).
+            h.assertTrue(CompanyAttention.file(friend).sentOp == raid && CompanyAttention.file(far).sentOp != raid,
+                    "Told: " + CompanyAttention.file(friend).sentOp + ", " + CompanyAttention.file(far).sentOp);
+            op.callOff();
+            h.assertTrue(CompanyOps.kind(friend) == CompanyOps.Kind.NONE && CompanyAttention.file(friend).sentOp == 0
+                    && CompanyAttention.file(p).sentOp == 0, "Over for everyone, and they are told at once");
+            cleanup(h, null, p, friend, far);
+            h.succeed();
         });
     }
 
@@ -596,7 +629,10 @@ public final class CompanyNoticeGameTests {
         h.assertTrue(op != null, "A raid on their home");
         h.assertTrue(CompanyOps.consider(b, 18_000) == null, "One raid at a shared home at a time");
         op.now();
-        h.runAfterDelay(3, () -> killAll(op.agents(), a));
+        h.runAfterDelay(3, () -> {
+            op.lastWave();
+            killAll(op.agents(), a);
+        });
         h.runAfterDelay(5, () -> {
             h.assertTrue(op.stage() == Raid.Stage.BEATEN, "Beaten (" + op.stage() + ")");
             h.assertTrue(near(CompanyAttention.of(a), CompanyAttention.RAID_BEATEN) && near(CompanyAttention.of(b), CompanyAttention.RAID_BEATEN),

@@ -24,6 +24,29 @@ rounds, waits two seconds, and changes magazines when he runs dry. Come within s
 one cartridge that locks you up for a second and a half, then back to the pistol while it recharges. Tased himself,
 he does nothing until it wears off. If TaCZ can't make the guns he falls back to the dart rifle.
 
+### At your door
+
+The two agents who knock on doors ([company-notices.md](company-notices.md), "At your door") carry a **Nullifier** as
+well as the Glock. Against anyone with a power the Nullifier comes first: one dampener round at a time, and once the
+target's power is off (or against anyone without one) they go back to the Glock. While they wait for an answer or warn
+you, the Nullifier is in their hand and pointed at you, not fired. The one who does the talking holds his notebook until
+the trouble starts. Each drops his Nullifier when killed, and the one who talked drops his **Canvass Log**.
+
+### In a raid
+
+A home raid's agents ([company-notices.md](company-notices.md), "The raid") come kitted for it and fight as a squad:
+
+| Kit | Carries | Does |
+| --- | --- | --- |
+| Rifleman | an M4A1 (reach 30), the taser | pairs from cover; one of a squad of three or more goes round the side |
+| Nullifier gunner | a Nullifier besides the Glock and taser | dampener rounds first at anyone with a power |
+| Field tech | a Glock, the taser and one Dampener pylon | kneels two seconds to set the pylon down (hit him to stop it) |
+| Breacher | an MP5 (reach 18), the taser, two flashbangs | opens doors, smashes glass in his way, flashbangs anyone who hides |
+
+They take cover (crouched behind a wall, a block and a half tall), come up or step out to fire, and get back down;
+never more than half of them run for cover at once. In the open they strafe like skeletons. Up close (within 7 blocks)
+they still switch to the taser.
+
 ### Holstered
 
 A scene's guards can stand easy with their gun in a **holster on the right hip** (barrel down along the thigh, the grip
