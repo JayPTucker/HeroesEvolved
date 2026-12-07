@@ -18,7 +18,8 @@ public record EclipseStatePayload(
         int approachTicks,
         int totalityTicks,
         int departureTicks,
-        int intervalDays
+        int intervalDays,
+        long anchorDay
 ) implements CustomPacketPayload {
     public static final Type<EclipseStatePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(
@@ -40,16 +41,19 @@ public record EclipseStatePayload(
             EclipseStatePayload::departureTicks,
             ByteBufCodecs.VAR_INT,
             EclipseStatePayload::intervalDays,
+            ByteBufCodecs.VAR_LONG,
+            EclipseStatePayload::anchorDay,
             EclipseStatePayload::new
     );
 
-    public static EclipseStatePayload of(EclipseTimeline timeline, int intervalDays) {
+    public static EclipseStatePayload of(EclipseTimeline timeline, int intervalDays, long anchorDay) {
         return new EclipseStatePayload(
                 timeline.startGameTime(),
                 timeline.approachTicks(),
                 timeline.totalityTicks(),
                 timeline.departureTicks(),
-                intervalDays
+                intervalDays,
+                anchorDay
         );
     }
 
@@ -66,6 +70,6 @@ public record EclipseStatePayload(
             EclipseStatePayload payload,
             IPayloadContext context
     ) {
-        context.enqueueWork(() -> ClientEclipseState.set(payload.timeline(), payload.intervalDays()));
+        context.enqueueWork(() -> ClientEclipseState.set(payload.timeline(), payload.intervalDays(), payload.anchorDay()));
     }
 }

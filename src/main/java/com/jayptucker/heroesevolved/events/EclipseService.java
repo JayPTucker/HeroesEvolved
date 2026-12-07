@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.data.EclipseTimeline;
 import com.jayptucker.heroesevolved.data.EclipseTimeline.Phase;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
+import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.EclipseVisualSyncService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
@@ -48,6 +49,7 @@ public final class EclipseService {
         ServerLevel level = server.overworld();
         EclipseSavedData eclipseData = EclipseSavedData.get(level);
         EclipseCalendar.setIntervalDays(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.get());
+        EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
         long gameTime = level.getGameTime();
 
         if (eclipseData.isActive()) {
@@ -77,6 +79,41 @@ public final class EclipseService {
         if (sinceFirstContact >= 0 && sinceFirstContact < planned.endGameTime()) {
             begin(server, configuredTimeline(gameTime - sinceFirstContact), day);
         }
+    }
+
+    /**
+     * The intro story is over for {@code player}: they have climbed out of the stasis bunker into the world. The first
+     * time anyone does, in a world that has never had an Eclipse, the calendar is anchored on the next day: the night
+     * they spend outside is the starfall night before it, and the first Eclipse (always Space-Time's) comes at the
+     * noon after. Later players, and worlds that have already seen an Eclipse, keep their calendar.
+     */
+    public static void storyEnded(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) return;
+        ServerLevel level = server.overworld();
+        if (anchorAfterStory(EclipseSavedData.get(level), level.getDayTime())) {
+            EclipseCalendar.setAnchorDay(EclipseSavedData.get(level).anchorDay());
+            EclipseVisualSyncService.syncToAll(server);
+            HeroesEvolved.LOGGER.info("The first walk out of the bunker set the first Eclipse for day {}.",
+                    EclipseSavedData.get(level).anchorDay() + 1);
+        }
+    }
+
+    /**
+     * Anchors {@code data}'s calendar so a whole night comes between {@code dayTime} and the first Eclipse: the next day,
+     * or the day after it when less than a quarter of tonight's starfall is left. Only if no Eclipse has happened and
+     * nothing anchored it yet.
+     */
+    public static boolean anchorAfterStory(EclipseSavedData data, long dayTime) {
+        if (!data.neverEclipsed() || data.anchorDay() != EclipseCalendar.UNANCHORED) return false;
+        data.anchor(firstEclipseDayAfterStory(dayTime));
+        return true;
+    }
+
+    /** The day of the first Eclipse for a story that ends at {@code dayTime}: after the next night with most of it left. */
+    public static long firstEclipseDayAfterStory(long dayTime) {
+        long lateNight = Starfall.DAWN - (Starfall.DAWN - Starfall.DUSK) / 4;
+        return EclipseCalendar.day(dayTime) + (EclipseCalendar.timeOfDay(dayTime) >= lateNight ? 2 : 1);
     }
 
     /** Starts a full Eclipse now, from first contact. */
@@ -164,8 +201,11 @@ public final class EclipseService {
                 long today = EclipseCalendar.day(level.getDayTime());
                 EclipseSavedData eclipseData = EclipseSavedData.get(level);
                 long next = EclipseCalendar.nextEclipseDay(eclipseData.lastEclipseDay() == today ? today + 1 : today);
+                String why = eclipseData.neverEclipsed() ? eclipseData.anchorDay() != EclipseCalendar.UNANCHORED
+                        ? " The world's first, set by the first walk out of the bunker."
+                        : " The world's first; it moves to the day after the first walk out of the bunker." : "";
                 yield Component.literal("No Eclipse is active. Next Eclipse: day " + (next + 1)
-                        + (next == today ? " (today, totality at noon)." : " (in " + (next - today) + " days, totality at noon)."));
+                        + (next == today ? " (today, totality at noon)." : " (in " + (next - today) + " days, totality at noon).") + why);
             }
         };
     }

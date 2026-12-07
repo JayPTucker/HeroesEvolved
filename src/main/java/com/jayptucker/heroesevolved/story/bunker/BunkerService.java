@@ -345,6 +345,8 @@ public final class BunkerService {
         cue(player, TimeIntroPayload.BUNKER_EXIT);
         AdvancementHolder advancement = server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "what_happened"));
         if (advancement != null) player.getAdvancements().award(advancement, "granted");
+        // The intro story is over: the first one out sets the world's first Eclipse for the noon after their first night.
+        com.jayptucker.heroesevolved.events.EclipseService.storyEnded(player);
     }
 
     /** The bunker's rooms with a little rock round them, and the column of the stairwell and Primatech's ruin over the vault. */

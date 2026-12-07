@@ -1,13 +1,23 @@
 # The Eclipse
 
 The Eclipse is how powers enter the world. It is a total solar eclipse that falls on every tenth
-Minecraft day (`eclipse.intervalDays`, default 10), with totality centred on noon.
+Minecraft day (`eclipse.intervalDays`, default 10), with totality centred on noon. The first comes
+the noon after the first night anyone spends out of the bunker.
 
 ## Calendar and moon
 
+**The first Eclipse follows the first night after the story.** The first time anyone climbs out of the
+stasis bunker into the world (and earns "What happened...?"), the calendar is set so that the night
+they spend outside is a starfall night and the world's first Eclipse, the one that always brings
+Space-Time, comes at the noon after it. If they come out with less than a quarter of the night left
+(or after dawn), a whole night still comes first: the Eclipse is the day after next. From then on an
+Eclipse falls every tenth day. Only the first player out sets it; nobody after moves it, and a world
+that has already had an Eclipse keeps its calendar. With the bunker switched off, or until someone
+comes out, Eclipse day is the tenth day of the world (days 10, 20, 30..., counting the first day as
+day 1).
+
 A solar eclipse can only happen at a new moon, so the Overworld's lunar month is stretched to the
-Eclipse interval. Eclipse day (days 10, 20, 30... counting the first day as day 1) is always a new
-moon. The moon waxes afterwards, is full halfway between Eclipses, and wanes back to new. The moon
+Eclipse interval. Eclipse day is always a new moon. The moon waxes afterwards, is full halfway between Eclipses, and wanes back to new. The moon
 phase drives moon rendering, slime spawning and moon brightness exactly as in vanilla, so every
 night between Eclipses shows its phase. Dimensions with a fixed time (the Nether, the End, the city)
 are unchanged.
@@ -50,6 +60,9 @@ gets one roll (`dormantAbilityChance`, default 40%) for a random unclaimed power
 power's owner never rolls again because they already have one. A player who joins during totality
 rolls on login. Each Eclipse allows one roll per player, even across reconnects. Each power still
 has exactly one owner. The chosen are told only that "something in your blood answers the dark."
+Their advancement gives nothing away either: **Feels different…** ("Your body tingles from the
+inside… Strange."), a plain hidden advancement with a glowstone-dust icon that only they see. It is
+never announced in chat, so nobody else learns who was chosen, and nothing in it names the power.
 
 ## Danger: when a dormant power wakes
 

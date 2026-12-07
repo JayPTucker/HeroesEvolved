@@ -62,6 +62,17 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   `DEPARTURE` it rolls a config chance and schedules the awakening for a random moment later. If no village is near
   a player, it retries every ten seconds, up to twelve times. Give every rare event an admin command too
   (`/heroesevolved eclipse meltdown [seconds]`).
+- **The calendar has an anchor; ask it, never do the arithmetic.** The first walk out of the bunker
+  (`BunkerService.music`, beside "What happened...?") calls `EclipseService.storyEnded`, which anchors the world's
+  first Eclipse on the noon after that player's first night (`EclipseSavedData.anchorDay`, once, and only while
+  `neverEclipsed`). Everything that schedules by Eclipse (Starfall's night, the moon, admin status) asks
+  `EclipseCalendar.isEclipseDay` / `nextEclipseDay` / `firstEclipseDay`; a test that assumes day 9 must clear the
+  anchor (`setAnchorDay(UNANCHORED)`) and restore it. The anchor rides in `EclipseStatePayload` so the client's moon
+  matches, and a test that walks a player out of the bunker puts the saved anchor back in the same tick
+  (`BunkerAndPowersGameTests.theWakingMusicPlaysUntilTheyLeaveTheBunker`), or every calendar suite after it shifts.
+- **A chosen player's advancement gives nothing away.** "Feels different…" (`something_feels_different`) is a hidden
+  task with no chat announcement and a neutral icon: a challenge frame, `announce_to_chat` or a clock icon told the
+  whole server who had been chosen, and for what. Keep any advancement awarded while a power is dormant the same way.
 - **Countdown UI.** A `ServerBossEvent` shown to players near the event is the countdown (`Meltdown 0:42  Safe 3/9`);
   the radio carries the words. A world marker that must be found from afar (the safe point) is a re-sent set
   piece: a tall column of light plus a ground ring.

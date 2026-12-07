@@ -22,8 +22,14 @@ public final class ClientEclipseState {
     }
 
     public static void set(EclipseTimeline value, int intervalDays) {
+        set(value, intervalDays, EclipseCalendar.anchorDay());
+    }
+
+    /** The server's timeline and calendar: its interval and the world's first Eclipse day, so the moon's phases match. */
+    public static void set(EclipseTimeline value, int intervalDays, long anchorDay) {
         timeline = value;
         EclipseCalendar.setIntervalDays(intervalDays);
+        EclipseCalendar.setAnchorDay(anchorDay);
     }
 
     public static void clear() {

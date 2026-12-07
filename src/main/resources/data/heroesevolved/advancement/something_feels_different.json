@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "minecraft:clock"
+      "id": "minecraft:glowstone_dust"
     },
     "title": {
       "translate": "advancement.heroesevolved.something_feels_different.title"
@@ -9,9 +9,9 @@
     "description": {
       "translate": "advancement.heroesevolved.something_feels_different.description"
     },
-    "frame": "challenge",
+    "frame": "task",
     "show_toast": true,
-    "announce_to_chat": true,
+    "announce_to_chat": false,
     "hidden": true
   },
   "criteria": {

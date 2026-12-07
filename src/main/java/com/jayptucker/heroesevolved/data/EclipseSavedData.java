@@ -16,6 +16,8 @@ public final class EclipseSavedData extends SavedData {
     private long lastEclipseDay = NONE;
     /** Last phase announced, so a restart mid-Eclipse does not repeat broadcasts or rolls. */
     private EclipseTimeline.Phase announced = EclipseTimeline.Phase.NONE;
+    /** The world's first Eclipse day, once the story has set it ({@link EclipseCalendar#anchorDay()}). */
+    private long anchorDay = EclipseCalendar.UNANCHORED;
 
     public static EclipseSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -43,6 +45,7 @@ public final class EclipseSavedData extends SavedData {
         data.lastEclipseDay = tag.contains("last_eclipse_day") ? tag.getLong("last_eclipse_day") : NONE;
         data.announced = EclipseTimeline.Phase.values()[Math.floorMod(
                 tag.getInt("announced_phase"), EclipseTimeline.Phase.values().length)];
+        data.anchorDay = tag.contains("anchor_day") ? tag.getLong("anchor_day") : EclipseCalendar.UNANCHORED;
         return data;
     }
 
@@ -60,7 +63,25 @@ public final class EclipseSavedData extends SavedData {
         }
         tag.putLong("last_eclipse_day", lastEclipseDay);
         tag.putInt("announced_phase", announced.ordinal());
+        tag.putLong("anchor_day", anchorDay);
         return tag;
+    }
+
+    public long anchorDay() {
+        return anchorDay;
+    }
+
+    /** True until any Eclipse has begun here, by the calendar or by hand. */
+    public boolean neverEclipsed() {
+        return eclipseId == 0;
+    }
+
+    /** Sets the world's first Eclipse day ({@link EclipseCalendar#UNANCHORED} puts the old calendar back). */
+    public void anchor(long day) {
+        if (anchorDay != day) {
+            anchorDay = day;
+            setDirty();
+        }
     }
 
     public boolean isActive() {
