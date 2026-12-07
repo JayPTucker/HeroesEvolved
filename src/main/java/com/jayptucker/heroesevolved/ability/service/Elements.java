@@ -128,11 +128,11 @@ public final class Elements {
     /** Rain falling on this point (a phoenix, a falling sun). */
     public static boolean raining(Level level, Vec3 at) { return level.isRainingAt(BlockPos.containing(at)); }
 
-    /** The power this player is working: their own awakened one, or the one an empath is channeling. */
+    /** The power this player is working: their own awakened one, or the one an empath channels or an absorber holds. */
     public static ResourceLocation power(ServerPlayer player) {
         var own = PlayerAbilityService.getData(player).assignedPower();
         if (own.isEmpty() || !own.get().getValue().isUnlocked()) return null;
-        if (MimicryService.isMimic(player)) return MimicryService.memory(player).current();
+        if (MimicryService.borrower(player)) return MimicryService.channel(player);
         return own.get().getKey();
     }
 

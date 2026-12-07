@@ -146,6 +146,11 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   Regrowth and an amplifier's Charge stay owner-only (`copies` false): the server never gives a copy them.
   Superspeed's Momentum copies since the borrowed run works (below). **A new resource gets a `Resource` row and both sides ask it; never write another "owns X" check for a
   ring.** Rings with several powers showing lay out by label width (`HudGauges.layout`), so none overlaps.
+- **Borrowed keys ask one question: `MimicryService.channel(player)` (December 2026).** Power Absorption performs a
+  taken power through the same Echo engine, so "which power is this player channeling" became one method that answers
+  for an empath (`memory(p).current()`) and an absorber (the power they hold). Never write `isMimic(p)` followed by
+  `memory(p).current()` again; ask `channel`, and `borrower` for "does this player borrow at all". `echo(path, slot,
+  unlock, refusal)` builds a borrowed key for any borrower. See [absorption.md](absorption.md).
   Tests: `mimicry/MimicGaugeGameTests`; photos and checks through the real server: `tools/mimic-gauge-preview.init.gradle`
   (`uitest/MimicGaugePreview`).
 - **A power's upkeep asks `MimicryService.isBorrowing(player, power)`, not only "is this the owner?" (December 2026,

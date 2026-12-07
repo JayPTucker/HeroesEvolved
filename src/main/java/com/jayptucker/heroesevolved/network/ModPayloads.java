@@ -48,6 +48,7 @@ public final class ModPayloads {
             .playToServer(SpeedSkidPayload.TYPE, SpeedSkidPayload.STREAM_CODEC, SpeedSkidPayload::handle)
             .playToServer(SpeedWallRunPayload.TYPE, SpeedWallRunPayload.STREAM_CODEC, SpeedWallRunPayload::handle)
             .playToClient(MimicMemoryPayload.TYPE, MimicMemoryPayload.STREAM_CODEC, MimicMemoryPayload::handle)
+            .playToClient(AbsorptionPayload.TYPE, AbsorptionPayload.STREAM_CODEC, AbsorptionPayload::handle)
             .playToClient(TimeVeilPayload.TYPE, TimeVeilPayload.STREAM_CODEC, TimeVeilPayload::handle)
             .playToClient(VibeVisionPayload.TYPE, VibeVisionPayload.STREAM_CODEC, VibeVisionPayload::handle)
             .playToClient(VibeHologramPayload.TYPE, VibeHologramPayload.STREAM_CODEC, VibeHologramPayload::handle)

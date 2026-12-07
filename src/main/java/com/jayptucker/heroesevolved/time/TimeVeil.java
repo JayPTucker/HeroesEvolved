@@ -287,8 +287,7 @@ public final class TimeVeil {
     public static boolean movesInTime(ServerPlayer viewer) {
         if (TemporalSharing.shared(viewer)) return true;
         if (SpeedService.awakened(viewer) || SpaceTimeService.awakened(viewer)) return true;
-        if (!MimicryService.isMimic(viewer)) return false;
-        ResourceLocation channel = MimicryService.memory(viewer).current();
+        ResourceLocation channel = MimicryService.channel(viewer);
         return ModAbilities.SUPERSPEED_ID.equals(channel) || ModAbilities.TIME_MANIPULATION_ID.equals(channel);
     }
 

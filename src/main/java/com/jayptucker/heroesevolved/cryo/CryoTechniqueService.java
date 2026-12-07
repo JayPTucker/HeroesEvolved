@@ -49,7 +49,7 @@ public final class CryoTechniqueService {
         Cocoon(ServerPlayer p,LivingEntity t,int tier) {
             owner=p;target=t;level=p.serverLevel();position=t.position();until=level.getGameTime()+(t instanceof ServerPlayer?60:120);
             capacity=12+Math.clamp(tier,1,5)*2;
-            borrowed=com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(p)&&CryoKitService.authorized(p);
+            borrowed=com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(p)&&CryoKitService.authorized(p);
         }
     }
     private static final class Stars {
@@ -168,9 +168,9 @@ public final class CryoTechniqueService {
     private static boolean ownerOfCocoonValid(Cocoon c) {
         // A valid Echo was proven before preservation locked actions. Its release still requires the
         // same remembered power; borrowed-session revocation explicitly forgets the technique.
-        boolean borrowed=c.borrowed&&com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(c.owner)
+        boolean borrowed=c.borrowed
                 &&com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID.equals(
-                        com.jayptucker.heroesevolved.mimicry.MimicryService.memory(c.owner).current());
+                        com.jayptucker.heroesevolved.mimicry.MimicryService.channel(c.owner));
         return c.owner.level()==c.level&&c.target.level()==c.level&&c.owner.isAlive()&&!c.owner.isRemoved()
                 &&c.target.isAlive()&&!c.target.isRemoved()&&(CryoKitService.authorized(c.owner)||borrowed)
                 &&PowerRules.canActWithoutPreservation(c.owner);

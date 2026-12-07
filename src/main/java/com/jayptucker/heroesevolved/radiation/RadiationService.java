@@ -749,7 +749,7 @@ public final class RadiationService {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (com.jayptucker.heroesevolved.ability.PowerResources.borrowed(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CORE)) {
                 if (!EclipseService.arePowersSuppressed(player)) tickPlayer(player, gameTime);
-            } else if (mass(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)
+            } else if (mass(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player)
                     && !com.jayptucker.heroesevolved.ability.PowerResources.holds(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CORE)) {
                 setMass(player, 0);
                 syncVisuals(player);

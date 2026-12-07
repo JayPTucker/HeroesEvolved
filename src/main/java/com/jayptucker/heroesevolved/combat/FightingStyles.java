@@ -81,10 +81,10 @@ public final class FightingStyles {
                 .isPresent() && !EclipseService.arePowersSuppressed(player);
     }
 
-    /** The power an empath is channeling right now, if they may use it. */
+    /** The power an empath is channeling (or an absorber holds) right now, if they may use it. */
     private static ResourceLocation borrowed(ServerPlayer player) {
-        if (!MimicryService.isMimic(player) || !PowerRules.canAct(player)) return null;
-        return MimicryService.memory(player).current();
+        if (!PowerRules.canAct(player)) return null;
+        return MimicryService.channel(player);
     }
 
     /**

@@ -95,7 +95,9 @@ public record AdminActionPayload(
         /** Cures a body of the Shanti strain, with the cure's protection after. */
         SHANTI_CURE,
         /** Moves a body's Shanti strain on to its next stage (silence, then loss). */
-        SHANTI_WORSEN
+        SHANTI_WORSEN,
+        /** Gives back a stolen power (absorption/AbsorptionService): what this player holds, or theirs from whoever holds it. */
+        ABSORPTION_RETURN
     }
 
     public static final Type<AdminActionPayload> TYPE =

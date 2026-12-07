@@ -834,6 +834,62 @@
     "note": "the copied move's own cost x1.2 (x1 with Peter's Burden, or within reach of whoever it came from with Kindred Echo), and its cooldown x1.5 (x1 overcharged with Twin Echo)"
   },
   {
+    "power": "power_absorption",
+    "action": "power_absorption_absorb",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 40,
+    "base_energy": 10,
+    "base_cooldown": 40,
+    "drain": 6,
+    "role": "skill",
+    "note": "a tap senses every power within 48 blocks; held on someone with a power, a 3 s draw (6 a second) takes it; Shift lets it go (free); 30 s before another can be taken"
+  },
+  {
+    "power": "power_absorption",
+    "action": "power_absorption_taken_1",
+    "unlock": 1,
+    "energy": -1,
+    "cooldown": -1,
+    "copy_energy": 1,
+    "copy_cooldown": 1,
+    "role": "basic",
+    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
+  },
+  {
+    "power": "power_absorption",
+    "action": "power_absorption_taken_2",
+    "unlock": 1,
+    "energy": -1,
+    "cooldown": -1,
+    "copy_energy": 1,
+    "copy_cooldown": 1,
+    "role": "basic",
+    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
+  },
+  {
+    "power": "power_absorption",
+    "action": "power_absorption_taken_3",
+    "unlock": 1,
+    "energy": -1,
+    "cooldown": -1,
+    "copy_energy": 1,
+    "copy_cooldown": 1,
+    "role": "basic",
+    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
+  },
+  {
+    "power": "power_absorption",
+    "action": "power_absorption_taken_4",
+    "unlock": 1,
+    "energy": -1,
+    "cooldown": -1,
+    "copy_energy": 1,
+    "copy_cooldown": 1,
+    "role": "basic",
+    "note": "the held power's own move: its owner's cost and cooldown, at your own level"
+  },
+  {
     "power": "radiation",
     "action": "radiation_radiant_touch",
     "unlock": 1,

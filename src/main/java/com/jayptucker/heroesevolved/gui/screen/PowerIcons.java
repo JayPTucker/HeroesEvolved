@@ -22,7 +22,8 @@ public final class PowerIcons {
             Map.entry("matter_assembly", Items.STONECUTTER),
             Map.entry("vibe", Items.ECHO_SHARD), Map.entry("shapeshifting", Items.ARMADILLO_SCUTE),
             Map.entry("hydrokinesis", Items.HEART_OF_THE_SEA),
-            Map.entry("power_amplification", Items.REDSTONE));
+            Map.entry("power_amplification", Items.REDSTONE),
+            Map.entry("power_absorption", Items.SCULK_CATALYST));
 
     public static ItemStack emblem(String power) { return new ItemStack(EMBLEMS.getOrDefault(power, Items.NETHER_STAR)); }
 }

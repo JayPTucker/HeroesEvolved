@@ -84,9 +84,11 @@ def value(dmg=0.0, n=1, ctrl=0.0, blocks=0.0, util=0.0, ult=False):
 A = {}
 
 
-def act(action, power, tier, role, note, fixed=None, cd=None, drain=None, per_block=None, passthrough=False, **effect):
+def act(action, power, tier, role, note, fixed=None, cd=None, drain=None, per_block=None, passthrough=False, copy=None,
+        **effect):
+    """{@code copy}: a passthrough row's (energy, cooldown) factors on the borrowed move; Mimicry's copy tax by default."""
     A[action] = dict(power=power, tier=tier, role=role, note=note, fixed=fixed, cd=cd, drain=drain,
-                     per_block=per_block, passthrough=passthrough, effect=effect)
+                     per_block=per_block, passthrough=passthrough, copy=copy, effect=effect)
 
 
 # --- Telepathy
@@ -199,6 +201,15 @@ ECHO_NOTE = (f"the copied move's own cost x{COPY_ENERGY:g} (x1 with Peter's Burd
              f"from with Kindred Echo), and its cooldown x{COPY_COOLDOWN:g} (x1 overcharged with Twin Echo)")
 for i in range(1, 6):
     act(f"mimicry_echo_{i}", "empathic_mimicry", i, "basic", ECHO_NOTE, passthrough=True)
+# --- Power Absorption (in development, December 2026). Absorb: a tap with nobody in reach senses every power near (the
+# press's cost); held on someone, a 3 s draw paid by the second takes their power; Shift lets it go (free). A taken move
+# is the whole power, not a copy: it pays exactly what its owner pays and waits as long.
+act("power_absorption_absorb", "power_absorption", 1, "skill",
+    "a tap senses every power within 48 blocks; held on someone with a power, a 3 s draw (6 a second) takes it; "
+    "Shift lets it go (free); 30 s before another can be taken", fixed=10, cd=2, drain=6)
+for i in range(1, 5):
+    act(f"power_absorption_taken_{i}", "power_absorption", 1, "basic",
+        "the held power's own move: its owner's cost and cooldown, at your own level", passthrough=True, copy=(1, 1))
 # --- Induced Radioactivity
 act("radiation_radiant_touch", "radiation", 1, "basic", "a cone of 3 + tier to up to six", dmg=4, n=3)
 act("radiation_pulse", "radiation", 2, "skill", "Fission Leap: a blast and a launch; the slam is free", dmg=6, n=2, blocks=8)
@@ -707,7 +718,8 @@ def core_table(dump):
         row = dict(power=a["power"], action=action, unlock=tier)
         if a["passthrough"]:
             # An Echo: the copied move's own balanced cost and cooldown, times the copy tax.
-            row.update(energy=-1, cooldown=-1, copy_energy=COPY_ENERGY, copy_cooldown=COPY_COOLDOWN)
+            copy_energy, copy_cooldown = a["copy"] or (COPY_ENERGY, COPY_COOLDOWN)
+            row.update(energy=-1, cooldown=-1, copy_energy=copy_energy, copy_cooldown=copy_cooldown)
         else:
             cost = cost_of(a, slot)
             cd = cooldown_of(a, cost)

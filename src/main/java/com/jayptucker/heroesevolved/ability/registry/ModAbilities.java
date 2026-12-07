@@ -170,11 +170,19 @@ public final class ModAbilities {
             ABILITIES.register(HYDROKINESIS_ID.getPath(), com.jayptucker.heroesevolved.ability.types.HydrokinesisAbility::new);
 
     /**
-     * Powers still being built (none now: Shapeshifting left the list when its tree and classes landed). Admins can give them, but the
+     * Power Absorption: Arthur Petrelli's hand on someone's heart. Hold the first key on a person or creature with a
+     * power and draw it out of them; its first four moves are yours until you let it go or they kill you for it.
+     */
+    public static final ResourceLocation ABSORPTION_ID = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "power_absorption");
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.AbsorptionAbility> ABSORPTION =
+            ABILITIES.register(ABSORPTION_ID.getPath(), com.jayptucker.heroesevolved.ability.types.AbsorptionAbility::new);
+
+    /**
+     * Powers still being built: Power Absorption (December 2026) waits for its tree, classes, finishers and awakening. Admins can give them, but the
      * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and the catalog tests that expect a
      * finished tree and classes skip them. Remove a power from here when its skill tree and classes land.
      */
-    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of();
+    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(ABSORPTION_ID);
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

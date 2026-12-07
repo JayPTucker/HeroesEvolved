@@ -120,10 +120,11 @@ public final class PowerSounds {
         String path = action.definition().id().getPath();
         int unlock = action.definition().unlockLevel();
         boolean silent = heard == mark;
-        if (powerId.equals("empathic_mimicry") && path.startsWith("mimicry_echo_")) {
-            // An Echo sounds like the power it borrows, under a faint chord of the empath's own.
+        if (powerId.equals("empathic_mimicry") && path.startsWith("mimicry_echo_")
+                || powerId.equals("power_absorption") && path.startsWith("power_absorption_taken_")) {
+            // An Echo (or a taken move) sounds like the power it borrows, under a faint chord of the borrower's own.
             AbilityActionDefinition copied = MimicryService.shown(player, action);
-            ResourceLocation channel = MimicryService.memory(player).current();
+            ResourceLocation channel = MimicryService.channel(player);
             if (copied != null && channel != null && !channel.getPath().equals(powerId)) {
                 play(player, powerId, PowerCue.CAST, 0.35F, false);
                 powerId = channel.getPath();
@@ -231,8 +232,8 @@ public final class PowerSounds {
     private static String powerOf(ServerPlayer player) {
         var assigned = PlayerAbilityService.getData(player).assignedPower()
                 .filter(entry -> entry.getValue().isUnlocked()).map(entry -> entry.getKey().getPath()).orElse(null);
-        if ("empathic_mimicry".equals(assigned)) {
-            ResourceLocation channel = MimicryService.memory(player).current();
+        if ("empathic_mimicry".equals(assigned) || "power_absorption".equals(assigned)) {
+            ResourceLocation channel = MimicryService.channel(player);
             if (channel != null) return channel.getPath();
         }
         return assigned;

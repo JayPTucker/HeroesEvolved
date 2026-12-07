@@ -158,8 +158,8 @@ public final class BossLocks {
         var own = PlayerAbilityService.getData(player).assignedPower();
         if (own.isEmpty() || !own.get().getValue().isUnlocked()) return List.of();
         ResourceLocation power = own.get().getKey();
-        if (MimicryService.isMimic(player)) {
-            ResourceLocation channel = MimicryService.memory(player).current();
+        if (MimicryService.borrower(player)) {
+            ResourceLocation channel = MimicryService.channel(player);
             if (channel != null && !channel.equals(power)) return List.of(power, channel);
         }
         return List.of(power);

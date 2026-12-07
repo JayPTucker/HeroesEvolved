@@ -51,7 +51,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FormulaGameTests {
-    static ServerPlayer player(GameTestHelper h, String name) {
+    public static ServerPlayer player(GameTestHelper h, String name) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
             @Override public boolean isInvulnerableTo(DamageSource damage) { return false; }
         };
@@ -302,7 +302,7 @@ public final class FormulaGameTests {
         }
     }
 
-    static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, double x) {
+    public static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, double x) {
         T mob = type.create(h.getLevel());
         if (mob == null) throw new AssertionError("No " + type);
         mob.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))).add(x, 0, 0));

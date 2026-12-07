@@ -37,11 +37,14 @@ public final class ClientPowerState {
         return latestSnapshot.abilities().stream().filter(a -> a.unlocked()).map(a -> a.abilityId()).collect(Collectors.toSet());
     }
 
-    /** The powers an empath carries sets of (near and kept), as the memory wheel shows them. */
+    /** The powers an empath carries sets of (near and kept), as the memory wheel shows them, or the one an absorber holds. */
     public static Set<ResourceLocation> carried() {
-        return ClientMimicMemory.get().slots().stream()
+        Set<ResourceLocation> carried = ClientMimicMemory.get().slots().stream()
                 .map(slot -> ResourceLocation.tryBuild(HeroesEvolved.MOD_ID, slot.power()))
                 .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
+        ResourceLocation held = ClientAbsorption.power().isEmpty() ? null : ResourceLocation.tryBuild(HeroesEvolved.MOD_ID, ClientAbsorption.power());
+        if (held != null) carried.add(held);
+        return carried;
     }
 
     /** The local player's Power Level as the snapshot gives it (their own power's entry), at least 1. */

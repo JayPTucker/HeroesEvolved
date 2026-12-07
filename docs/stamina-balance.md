@@ -363,6 +363,16 @@ Level 1; their Supers at Level 15.
 
 Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Light Heart), `mimicry_switch`; it never pauses recovery.
 
+### Power Absorption
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `power_absorption_absorb` | 1 | 10 + 6/s | 2s |  | a tap senses every power within 48 blocks; held on someone with a power, a 3 s draw (6 a second) takes it; Shift lets it go (free); 30 s before another can be taken |
+| 2 | `power_absorption_taken_1` | 1 | copied x1 | copied x1 |  | the held power's own move: its owner's cost and cooldown, at your own level |
+| 3 | `power_absorption_taken_2` | 1 | copied x1 | copied x1 |  | the held power's own move: its owner's cost and cooldown, at your own level |
+| 4 | `power_absorption_taken_3` | 1 | copied x1 | copied x1 |  | the held power's own move: its owner's cost and cooldown, at your own level |
+| 5 | `power_absorption_taken_4` | 1 | copied x1 | copied x1 |  | the held power's own move: its owner's cost and cooldown, at your own level |
+
 ### Radiation
 
 | Key | Move | Level | Stamina | Cooldown | Was | Pays for |

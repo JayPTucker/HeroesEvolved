@@ -227,7 +227,7 @@ public final class TimeFlow {
     /** A speedster, or a Mimic channeling one. */
     public static boolean speedster(ServerPlayer player) {
         if (SpeedService.awakened(player)) return true;
-        return MimicryService.isMimic(player) && ModAbilities.SUPERSPEED_ID.equals(MimicryService.memory(player).current());
+        return ModAbilities.SUPERSPEED_ID.equals(MimicryService.channel(player));
     }
 
     /** At speed: the run's stride is on, not a speedster standing about. */

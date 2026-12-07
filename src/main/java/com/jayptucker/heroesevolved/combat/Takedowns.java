@@ -314,8 +314,8 @@ public final class Takedowns {
     public static ResourceLocation powerOf(ServerPlayer player) {
         if (PlayerProgressionService.getPowerLevel(player) < UNLOCK_LEVEL) return null;
         // An empath channeling a power finishes with it; with nothing channeled, with their own.
-        if (MimicryService.isMimic(player) && PowerRules.canAct(player)) {
-            ResourceLocation channel = MimicryService.memory(player).current();
+        if (MimicryService.borrower(player) && PowerRules.canAct(player)) {
+            ResourceLocation channel = MimicryService.channel(player);
             if (channel != null && forPower(channel) != null) return channel;
         }
         for (Finisher f : FINISHERS) if (FightingStyles.hasPower(player, f.power())) return f.power();

@@ -224,7 +224,7 @@ public final class MimicSkills {
      * a thin thread of light rises off them. Only the empath sees whom they found (the glow and the rings); anyone near
      * sees the heartbeat go out. Everyone found glows for the empath for eight seconds.
      */
-    static boolean sense(ServerPlayer p) {
+    public static boolean sense(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
         Vec3 heart = MimicGeometry.heart(p, 1);
         ArmPosePayload.show(p, ArmPose.MIMIC_SENSE, 30);

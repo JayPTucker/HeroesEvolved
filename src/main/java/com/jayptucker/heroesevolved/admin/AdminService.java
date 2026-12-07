@@ -126,7 +126,8 @@ public final class AdminService {
             AdminActionPayload.Action.RESET_SKILL_TREE, AdminActionPayload.Action.MIMIC_SET_LEVEL,
             AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE,
             AdminActionPayload.Action.RESET_FORMULA, AdminActionPayload.Action.SHANTI_INFECT,
-            AdminActionPayload.Action.SHANTI_CURE, AdminActionPayload.Action.SHANTI_WORSEN);
+            AdminActionPayload.Action.SHANTI_CURE, AdminActionPayload.Action.SHANTI_WORSEN,
+            AdminActionPayload.Action.ABSORPTION_RETURN);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
     private static String offline(MinecraftServer server, String by, AdminActionPayload request) {
@@ -251,6 +252,7 @@ public final class AdminService {
             case SHANTI_INFECT -> "Give the Shanti strain";
             case SHANTI_CURE -> "Cure the Shanti strain";
             case SHANTI_WORSEN -> "Worsen the Shanti strain";
+            case ABSORPTION_RETURN -> "Give back a taken power";
             default -> action.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
         };
     }
@@ -488,6 +490,15 @@ public final class AdminService {
                 yield stage == com.jayptucker.heroesevolved.formula.ShantiService.Stage.NONE
                         ? "The strain ran its course in " + name + (PlayerAbilityService.getData(target).assignedPower().isEmpty() ? ": no power left in them." : ".")
                         : name + "'s strain is now at " + stage.name().toLowerCase(java.util.Locale.ROOT) + ".";
+            }
+            case ABSORPTION_RETURN -> {
+                var hold = com.jayptucker.heroesevolved.absorption.AbsorptionService.hold(target);
+                if (hold != null) {
+                    com.jayptucker.heroesevolved.absorption.AbsorptionService.letGo(target, "let_go");
+                    yield name + " let go of " + hold.power().getPath() + (hold.person() ? "; it went back to " + hold.name() + "." : "; a creature's gift has nowhere to go.");
+                }
+                yield com.jayptucker.heroesevolved.absorption.AbsorptionService.returnTo(target)
+                        ? name + "'s power came back to them." : name + " holds nothing, and nobody holds theirs.";
             }
             case OPEN, REFRESH, CANCEL_PENDING -> "";
         };
@@ -856,7 +867,13 @@ public final class AdminService {
         SylarData.Stalk s = data.stalkOrNull(player.getUUID());
         return "Sylar: " + stages[Math.clamp(data.stage(), 0, 3)] + (data.listed().containsKey(player.getUUID()) ? ", on his list" : "")
                 + (s == null ? "" : ", seen " + s.sightings + "x (spotted " + s.spotted + ")" + (s.duelWon ? ", duel won" : s.losses > 0 ? ", duel lost " + s.losses + "x" : ""))
-                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player) + shanti(player);
+                + (wins > 0 ? ", Collection won " + wins + "x" : "") + formula(player) + shanti(player) + absorption(player);
+    }
+
+    /** "; Absorption: holds pyrokinesis (from Alex)." or whose hand theirs is in, or nothing. */
+    static String absorption(ServerPlayer player) {
+        String line = com.jayptucker.heroesevolved.absorption.AbsorptionService.describe(player);
+        return line.endsWith("nothing held.") ? "" : "; " + line;
     }
 
     /** "; Shanti strain: fever, 2.0 min in (...)", or nothing for a body it has never touched. */

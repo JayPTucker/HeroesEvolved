@@ -96,6 +96,7 @@ sieges, turning villagers, meteors, Company operations, distress calls, radio co
 | Give tuned radio | Gives a walkie-talkie on 101.10 FM. |
 | Reset Formula | Clears their body's Formula history: no tolerance, no wait between doses, and their blood order starts again. Their Story line shows the history ([The Formula](formula.md)). |
 | Shanti: infect / worsen / cure | Gives them the Shanti strain, moves it on a stage (the last stage takes their power if the server allows it), or cures it with the cure's protection. Their Story line shows the stage ([The Shanti strain](formula.md#the-shanti-strain)). |
+| Give back taken power | Power Absorption: on an absorber, the power they hold goes back to whoever it came from (a creature's fades); on a victim, theirs comes back even if whoever holds it is offline. Their Story line says who holds what ([Power Absorption](power-absorption.md)). |
 | Company attention | Clear, Noticed, Watched or Hunted presets for the selected player. Cancel current operations separately under Events. |
 | God mode, free stamina, cooldowns, attention, tips, journal, radio | Wait for an offline player's login like the Players page's edits. God mode and free stamina wait as the state the button shows, so two clicks never cancel each other out. |
 | Cancel all events | Server-wide cleanup: world events, queued incidents, Company operations, vanilla raids (including villages with nobody nearby), active stories and awakenings. |

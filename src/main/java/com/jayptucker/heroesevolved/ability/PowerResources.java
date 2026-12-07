@@ -69,10 +69,11 @@ public final class PowerResources {
      */
     public static boolean usable(Resource resource, Collection<ResourceLocation> owned, Collection<ResourceLocation> carried) {
         if (owned.contains(resource.power)) return true;
-        return resource.copies && owned.contains(ModAbilities.MIMICRY_ID) && carried.contains(resource.power);
+        return resource.copies && (owned.contains(ModAbilities.MIMICRY_ID) || owned.contains(ModAbilities.ABSORPTION_ID))
+                && carried.contains(resource.power);
     }
 
-    /** Whether {@code player} can use {@code resource} now: their own power, or a set they carry as an empath. */
+    /** Whether {@code player} can use {@code resource} now: their own power, a set they carry as an empath, or one they hold. */
     public static boolean holds(ServerPlayer player, Resource resource) {
         Set<ResourceLocation> owned = owned(player);
         if (owned.contains(resource.power)) return true;

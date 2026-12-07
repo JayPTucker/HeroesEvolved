@@ -143,6 +143,9 @@ public final class AbilityUseService {
                             ? "Your power won't answer. The man in the gray suit is too close."
                             : com.jayptucker.heroesevolved.formula.ShantiService.silenced(player)
                             ? "The Shanti strain has silenced your power. Only the cure will bring it back."
+                            : com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(player)
+                            ? com.jayptucker.heroesevolved.absorption.AbsorptionService.takenBy(player)
+                                + " holds your power. It comes back if they let it go, or if you kill them for it."
                             : com.jayptucker.heroesevolved.dampener.Dampening.struck(player)
                             ? "A dampener round has smothered your power. It will come back."
                             : com.jayptucker.heroesevolved.dampener.Dampening.field(player) != null
@@ -217,8 +220,9 @@ public final class AbilityUseService {
         );
 
         // Water boils away in the Nether and rain puts fire out: a snuffed power fizzles, free, before anything runs.
-        // An empath's Echo is the borrowed power, so it fizzles where that power would.
-        ResourceLocation element = abilityAction.definition().id().getPath().startsWith("mimicry_echo_")
+        // An empath's Echo (or an absorber's taken move) is the borrowed power, so it fizzles where that power would.
+        String actionPath = abilityAction.definition().id().getPath();
+        ResourceLocation element = actionPath.startsWith("mimicry_echo_") || actionPath.startsWith("power_absorption_taken_")
                 ? Elements.power(player) : powerId;
         if (Elements.refuse(player, element)) return AbilityUseResult.CANNOT_USE;
 

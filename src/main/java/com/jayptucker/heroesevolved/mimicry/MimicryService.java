@@ -198,6 +198,21 @@ public final class MimicryService {
 
     public static Memory memory(ServerPlayer player) { return player.getData(ModDataAttachments.MIMIC_MEMORY); }
 
+    /**
+     * The one question every borrowed move asks: which power does this player perform through borrowed keys now? An
+     * empath's channeled set, or the power an absorber holds ({@link com.jayptucker.heroesevolved.absorption.AbsorptionService});
+     * null for anyone else, or with nothing channeled or held. Ask this, never {@code isMimic} plus {@code memory}.
+     */
+    public static ResourceLocation channel(ServerPlayer player) {
+        if (isMimic(player)) return memory(player).current();
+        return com.jayptucker.heroesevolved.absorption.AbsorptionService.held(player);
+    }
+
+    /** Whether this player performs other powers' moves through borrowed keys at all: an empath or an absorber. */
+    public static boolean borrower(ServerPlayer player) {
+        return isMimic(player) || com.jayptucker.heroesevolved.absorption.AbsorptionService.isAbsorber(player);
+    }
+
     private static void store(ServerPlayer player, Memory next) {
         memoryChanging(player, next.current());
         player.setData(ModDataAttachments.MIMIC_MEMORY, next);
@@ -243,7 +258,8 @@ public final class MimicryService {
     }
 
     private static boolean copyable(ResourceLocation power) {
-        return power != null && !power.equals(ModAbilities.MIMICRY_ID) && AbilityRegistry.ABILITIES.containsKey(power);
+        return power != null && !power.equals(ModAbilities.MIMICRY_ID) && !power.equals(ModAbilities.ABSORPTION_ID)
+                && AbilityRegistry.ABILITIES.containsKey(power);
     }
 
     public static Component name(ResourceLocation power) {
@@ -654,7 +670,7 @@ public final class MimicryService {
     /** The copied ability an Echo shows in menus (its name and icon), or null when nothing is channeled. */
     public static AbilityActionDefinition shown(ServerPlayer player, AbilityAction echo) {
         AbilitySlot slot = ECHO_SLOTS.get(echo.definition().id());
-        ResourceLocation power = slot == null ? null : memory(player).current();
+        ResourceLocation power = slot == null ? null : channel(player);
         Ability ability = power == null ? null : AbilityRegistry.ABILITIES.get(power);
         AbilityAction copied = ability == null ? null : ability.actions().get(slot);
         return copied == null ? null : copied.definition();
@@ -666,8 +682,8 @@ public final class MimicryService {
 
     /** Flight's native ownership gates also accept this narrowly scoped, transient borrowed session. */
     public static boolean isBorrowingFlight(ServerPlayer player) {
-        if (player.isRemoved() || !isMimic(player) || !PowerRules.canAct(player)
-                || !ModAbilities.FLIGHT_ID.equals(memory(player).current())) return false;
+        if (player.isRemoved() || !PowerRules.canAct(player)
+                || !ModAbilities.FLIGHT_ID.equals(channel(player))) return false;
         if (ModAbilities.FLIGHT_ID.equals(INVOKING.get(player.getUUID()))) return true;
         Borrowing state = BORROWING.get(player.getUUID());
         return state != null && state.player == player && state.level == player.serverLevel() && state.flight
@@ -677,8 +693,8 @@ public final class MimicryService {
 
     /** Authorizes fire channels only during an Echo call or its still-current borrowed session. */
     public static boolean isBorrowingPyrokinesis(ServerPlayer player) {
-        if (player.isRemoved() || !isMimic(player) || !PowerRules.canAct(player)
-                || !ModAbilities.PYROKINESIS_ID.equals(memory(player).current())) return false;
+        if (player.isRemoved() || !PowerRules.canAct(player)
+                || !ModAbilities.PYROKINESIS_ID.equals(channel(player))) return false;
         if (ModAbilities.PYROKINESIS_ID.equals(INVOKING.get(player.getUUID()))) return true;
         Borrowing state = BORROWING.get(player.getUUID());
         return state != null && state.player == player && state.level == player.serverLevel()
@@ -687,8 +703,8 @@ public final class MimicryService {
 
     /** Fade can be sustained by the real Echo session without claiming Invisibility ownership. */
     public static boolean isBorrowingInvisibility(ServerPlayer player) {
-        if (player.isRemoved() || !isMimic(player) || !PowerRules.canAct(player)
-                || !ModAbilities.INVISIBILITY_ID.equals(memory(player).current())) return false;
+        if (player.isRemoved() || !PowerRules.canAct(player)
+                || !ModAbilities.INVISIBILITY_ID.equals(channel(player))) return false;
         if (ModAbilities.INVISIBILITY_ID.equals(INVOKING.get(player.getUUID()))) return true;
         Borrowing state = BORROWING.get(player.getUUID());
         return state != null && state.player == player && state.level == player.serverLevel()
@@ -697,8 +713,8 @@ public final class MimicryService {
 
     /** Authorizes a Cryokinesis channel or ride only within its real borrowed Echo session. */
     public static boolean isBorrowingCryokinesis(ServerPlayer player) {
-        if (player.isRemoved() || !isMimic(player) || !PowerRules.canAct(player)
-                || !ModAbilities.CRYOKINESIS_ID.equals(memory(player).current())) return false;
+        if (player.isRemoved() || !PowerRules.canAct(player)
+                || !ModAbilities.CRYOKINESIS_ID.equals(channel(player))) return false;
         if (ModAbilities.CRYOKINESIS_ID.equals(INVOKING.get(player.getUUID()))) return true;
         Borrowing state = BORROWING.get(player.getUUID());
         return state != null && state.player == player && state.level == player.serverLevel()
@@ -739,16 +755,17 @@ public final class MimicryService {
      * record (Charge, Rewind's history) is kept for, so it is there when the set is channeled.
      */
     public static boolean carries(ServerPlayer player, ResourceLocation power) {
-        return isMimic(player) && memory(player).powers().contains(power);
+        if (isMimic(player)) return memory(player).powers().contains(power);
+        return power != null && power.equals(com.jayptucker.heroesevolved.absorption.AbsorptionService.held(player));
     }
 
     /** Only a real Echo invocation or its still-selected session authorizes these constructs. */
     private static boolean isBorrowingConstructPower(ServerPlayer player, ResourceLocation power) {
         // Stopped time doesn't end what is borrowed, as it doesn't end its owner's: an empath holding a borrowed field
         // when another traveller stops time over them once lost it on the spot (December 2026).
-        if (player.isRemoved() || !isMimic(player) || !PowerRules.canActHeldInTime(player)
+        if (player.isRemoved() || !PowerRules.canActHeldInTime(player)
                 || com.jayptucker.heroesevolved.expansion.ExpansionSkills.preserved(player)
-                || !power.equals(memory(player).current())) return false;
+                || !power.equals(channel(player))) return false;
         if (power.equals(INVOKING.get(player.getUUID()))) return true;
         Borrowing state = BORROWING.get(player.getUUID());
         return state != null && state.player == player && state.level == player.serverLevel()
@@ -763,9 +780,9 @@ public final class MimicryService {
     }
 
     private static EchoCast selected(AbilityUseContext c, AbilitySlot slot) {
-        if (c.player().isRemoved() || !isMimic(c.player()) || !PowerRules.canAct(c.player())) return null;
-        ResourceLocation power = memory(c.player()).current();
-        Ability ability = power == null || power.equals(ModAbilities.MIMICRY_ID) ? null : AbilityRegistry.ABILITIES.get(power);
+        if (c.player().isRemoved() || !PowerRules.canAct(c.player())) return null;
+        ResourceLocation power = channel(c.player());
+        Ability ability = !copyable(power) ? null : AbilityRegistry.ABILITIES.get(power);
         AbilityAction action = ability == null ? null : ability.actions().get(slot);
         if (action == null || echoLock(c.player(), power, action) > 0) return null;
         return cast(c, power, action);
@@ -776,6 +793,8 @@ public final class MimicryService {
      * overcharged, as the copied power's.
      */
     private static EchoCast cast(AbilityUseContext c, ResourceLocation power, AbilityAction action) {
+        if (!isMimic(c.player()))
+            return new EchoCast(action, new AbilityUseContext(c.player(), power, borrowTier(c.player(), power), c.modifierHeld()), true, false);
         int tier = MimicSets.tier(c.player(), power);
         boolean charged = OVERCHARGED.contains(c.player().getUUID()), full = fullStrength(c.player());
         return new EchoCast(action, new AbilityUseContext(c.player(), power, full ? tier : Math.max(1, tier - 1), c.modifierHeld()), full, charged);
@@ -787,17 +806,25 @@ public final class MimicryService {
      */
     public static int echoLock(ServerPlayer player, ResourceLocation power, AbilityAction copied) {
         int needs = copied.definition().unlockLevel();
-        int reach = MimicSets.tier(player, power) + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player);
+        int reach = borrowTier(player, power) + com.jayptucker.heroesevolved.amplify.Amplification.tierBonus(player);
         return needs <= reach ? 0 : PowerLevels.levelForTier(needs);
     }
 
     /** The Set Level an Echo's copied move waits for now, or 0 when it is open or nothing is channeled (menus). */
     public static int echoLock(ServerPlayer player, AbilityAction echo) {
         AbilitySlot slot = ECHO_SLOTS.get(echo.definition().id());
-        ResourceLocation power = slot == null ? null : memory(player).current();
+        ResourceLocation power = slot == null ? null : channel(player);
         Ability ability = power == null ? null : AbilityRegistry.ABILITIES.get(power);
         AbilityAction copied = ability == null ? null : ability.actions().get(slot);
         return copied == null ? 0 : echoLock(player, power, copied);
+    }
+
+    /**
+     * The tier a borrowed power's moves are measured against: an empath's Set Level for that set, or an absorber's own
+     * tier (they hold the whole power, not a copy of it).
+     */
+    public static int borrowTier(ServerPlayer player, ResourceLocation power) {
+        return isMimic(player) ? MimicSets.tier(player, power) : PlayerProgressionService.getLevel(player);
     }
 
     /**
@@ -813,6 +840,8 @@ public final class MimicryService {
      * does near whoever the channeled set came from. An Echo never costs less than its owner's move.
      */
     public static double copyTax(ServerPlayer player, ResourceLocation echo) {
+        // An absorber pays what the power's owner pays: it is not a copy.
+        if (!isMimic(player)) return 1;
         if (SkillTreeService.has(player, "empathic_mimicry_peters_burden") || kindred(player)) return 1;
         return com.jayptucker.heroesevolved.ability.PowerBalance.copyEnergy(echo);
     }
@@ -828,17 +857,28 @@ public final class MimicryService {
 
     /** Echo releases retain their original action, power and level even if Recall changes the memory. */
     public static AbilityAction echo(int index, AbilitySlot copied, int unlock) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "mimicry_echo_" + index);
+        return echo("mimicry_echo_" + index, copied, unlock, (c, power, lock) -> lock > 0
+                // A locked move stays a mystery: only the Set Level it opens at.
+                ? Component.translatable("mimicry.heroesevolved.echo_locked", lock, name(power), MimicSets.level(c.player(), power))
+                : Component.translatable("mimicry.heroesevolved.empty"));
+    }
+
+    /** What a borrowed key says when it finds nothing to perform: the power it would borrow (or null), and its lock. */
+    @FunctionalInterface public interface EchoRefusal { Component say(AbilityUseContext c, ResourceLocation power, int lock); }
+
+    /**
+     * A borrowed key named {@code path}: it performs the {@code copied} slot of whatever power {@link #channel} names
+     * (an empath's Echo, an absorber's Taken move), at that power's balanced cost and cooldown.
+     */
+    public static AbilityAction echo(String path, AbilitySlot copied, int unlock, EchoRefusal refusal) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path);
         ECHO_SLOTS.put(id, copied);
-        AbilityActionDefinition definition = new AbilityActionDefinition(id, "action.heroesevolved.mimicry_echo_" + index, unlock, 0, 0);
+        AbilityActionDefinition definition = new AbilityActionDefinition(id, "action.heroesevolved." + path, unlock, 0, 0);
         return borrowed(definition, c -> selected(c, copied), true, c -> {
-            ResourceLocation power = memory(c.player()).current();
-            Ability ability = power == null || power.equals(ModAbilities.MIMICRY_ID) ? null : AbilityRegistry.ABILITIES.get(power);
+            ResourceLocation power = channel(c.player());
+            Ability ability = !copyable(power) ? null : AbilityRegistry.ABILITIES.get(power);
             AbilityAction action = ability == null ? null : ability.actions().get(copied);
-            int lock = action == null ? 0 : echoLock(c.player(), power, action);
-            // A locked move stays a mystery: only the Set Level it opens at.
-            return lock > 0 ? Component.translatable("mimicry.heroesevolved.echo_locked", lock, name(power), MimicSets.level(c.player(), power))
-                    : Component.translatable("mimicry.heroesevolved.empty");
+            return refusal.say(c, ability == null ? null : power, action == null ? 0 : echoLock(c.player(), power, action));
         });
     }
 
@@ -937,7 +977,7 @@ public final class MimicryService {
                 if (cast == null) return 20;
                 // The copied move's balanced cooldown, times the table's copy_cooldown; an Echo the empath overcharged
                 // themself, with Twin Echo, waits only as long as its owner's move.
-                double scale = cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
+                double scale = !isMimic(c.player()) || cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
                         ? 1 : com.jayptucker.heroesevolved.ability.PowerBalance.copyCooldown(ECHO_TAX);
                 int ticks = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(cast.action.definition().id(),
                         cast.action.cooldownTicks(cast.context)) : cast.action.cooldownTicks(cast.context);
@@ -1006,11 +1046,11 @@ public final class MimicryService {
         Borrowing state = BORROWING.get(player.getUUID());
         if (state == null) return;
         if (state.player != player || player.isRemoved() || state.level != player.serverLevel()
-                || !isMimic(player) || !PowerRules.canAct(player)) {
+                || !borrower(player) || !PowerRules.canAct(player)) {
             forget(state.player);
             return;
         }
-        memoryChanging(player, memory(player).current());
+        memoryChanging(player, channel(player));
         if (!FlightService.hasActiveSession(player) && !DiveBombService.isDiving(player)
                 && !FlightDynamicsService.isCharging(player)) state.flight = false;
     }

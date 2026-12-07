@@ -77,6 +77,7 @@ public final class FirstPersonArmEvents {
         ClientArmPoseState.clear();
         HandMotion.clear();
         com.jayptucker.heroesevolved.network.ClientMimicMemory.clear();
+        com.jayptucker.heroesevolved.network.ClientAbsorption.clear();
     }
 
     private static void renderArm(

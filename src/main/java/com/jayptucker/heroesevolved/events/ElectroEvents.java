@@ -62,7 +62,7 @@ public final class ElectroEvents {
         // spend the same Charge). It builds, fades and bleeds into water for both; a copy let go takes its Charge with it.
         if (com.jayptucker.heroesevolved.ability.PowerResources.holds(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.CHARGE)) {
             if (!EclipseService.arePowersSuppressed(player)) ElectroService.playerTick(player);
-        } else if (ElectroService.charge(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)) {
+        } else if (ElectroService.charge(player) > 0 && com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player)) {
             ElectroService.drainCharge(player);
         }
     }
