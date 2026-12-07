@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.intro;
 
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.mixin.CreeperSwellAccess;
 import com.jayptucker.heroesevolved.styles.StyleOps;
 import net.minecraft.core.BlockPos;
@@ -200,7 +199,7 @@ public final class Danger {
     /** Allies an awakening answers: friendly players (teammates, or anyone while PvP is off) and the owner's pets. */
     public static boolean ally(ServerPlayer owner, LivingEntity other) {
         return other != owner && other.isAlive() && !other.isSpectator() && other.level() == owner.level()
-                && !(other instanceof TemporalEchoEntity) && StyleOps.isFriend(owner, other);
+                && StyleOps.isFriend(owner, other);
     }
 
     /**
@@ -333,7 +332,7 @@ public final class Danger {
         return ward.level().getEntitiesOfClass(LivingEntity.class, ward.getBoundingBox().inflate(radius),
                 entity -> entity != owner && entity != ward && entity.isAlive() && !entity.isSpectator()
                         && entity.position().distanceToSqr(center) <= radius * radius
-                        && !(entity instanceof TemporalEchoEntity) && !EntityCarryService.isBeingCarried(entity)
+                        && !EntityCarryService.isBeingCarried(entity)
                         && (entity == hurtWard || entity == hurtOwner
                         || !StyleOps.isFriend(owner, entity) && (entity instanceof Enemy
                         || entity instanceof Mob mob && (mob.getTarget() == ward || mob.getTarget() == owner))));

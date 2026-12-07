@@ -36,7 +36,7 @@ import java.util.UUID;
  */
 public final class TimeRewindBlocks {
     public static final double RECORDING_RADIUS = 64.0D;
-    private static final int RETENTION_TICKS = (TimeRewindService.REWIND_SECONDS + 1) * 20;
+    private static final int RETENTION_TICKS = (TimeRewindService.LONGEST_SECONDS + 1) * 20;
     /** The longest any journal keeps: a speedster outrunning the last minute needs a minute and a little more. */
     public static final int LONGEST_RETENTION_TICKS = 64 * 20;
     private static final int MAX_CHANGES = 524_288;

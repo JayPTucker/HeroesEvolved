@@ -303,4 +303,4 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Every class Ultimate, cast for real | `UltimateGameTests` (a `@GameTestGenerator`, one batch per Ultimate) |
 | One generated test per power from a table | `AmplificationGameTests.BOOSTED` (a `@GameTestGenerator`; see [powers/amplification.md](powers/amplification.md)) |
 | A real player that area searches can find | `AmplificationGameTests.findable` (`addNewPlayer`, then `removePlayerImmediately`) |
-| Something that needs a custom dimension | the game-test server loads only the vanilla dimensions, so `TemporalSnapshotService.beginSnapshot` refuses there. Plant a map entry instead (`WorldCloseGameTests`) |
+| Something that needs a custom dimension | the game-test server loads only the vanilla dimensions, so anything that has to open one of ours refuses there. Plant the state it would leave (a map entry, a saved-data record) and test what reads it |

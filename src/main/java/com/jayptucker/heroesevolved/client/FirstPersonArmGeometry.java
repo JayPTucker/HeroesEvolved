@@ -84,7 +84,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL -> true;
+                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL, TIME_SPLIT -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -456,6 +456,20 @@ public final class FirstPersonArmGeometry {
                 y = -.42F - .06F * lock + shake;
                 pitch = -80 + 10 * lock;
                 roll = 18 * in;
+            }
+            case TIME_SPLIT -> {
+                // The palm turned flat toward you at the bottom centre (pressed to the chest), trembling; then swept
+                // out past the edge of the view after the other self.
+                float in = Beats.move(age, 0, TimeMotion.PRESSED_IN, Ease.SMOOTH);
+                float torn = Beats.move(age, TimeMotion.SHUDDERED, TimeMotion.TORN, Ease.SNAP);
+                float home = Beats.move(age, TimeMotion.TORN_HELD, TimeMotion.SPLIT_DONE, Ease.SMOOTH);
+                float reach = torn * (1 - home), shake = Mth.sin(clock * 3.1F) * .01F * in * (1 - torn);
+                x = Mth.lerp(reach, .35F - .2F * in, .62F) + shake;
+                y = Mth.lerp(reach, -.39F - .08F * in, -.34F) + shake;
+                z -= .04F * reach;
+                pitch = Mth.lerp(reach, -86 + 26 * in, -70);
+                roll = Mth.lerp(reach, 60 * in, -35);
+                yaw = -20 * reach;
             }
             default -> { }
         }

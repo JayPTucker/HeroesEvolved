@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.NuclearCloudPayload;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -69,7 +68,7 @@ public final class NuclearFallout {
     }
     public static void begin(LivingEntity owner, boolean awakening) {
         if (!(owner.level() instanceof ServerLevel level)) return;
-        if (TimeIntroService.isCity(level) || TemporalSnapshotService.isTemporalDimension(level)) return;
+        if (TimeIntroService.isCity(level)) return;
         // Overlapping detonations refresh their own area rather than growing an unbounded list.
         BLASTS.removeIf(blast -> blast.owner.getUUID().equals(owner.getUUID()));
         if (BLASTS.size() >= 32) BLASTS.removeFirst();

@@ -325,30 +325,29 @@ public final class SuitPreview {
             case 186 -> server(mc, p -> com.jayptucker.heroesevolved.electro.ElectroGeometry.show(world(p),
                     com.jayptucker.heroesevolved.styles.Piece.ELECTRO_ARC_STEP, ANCHOR.add(0, 0, -2.8), ANCHOR, 1, p));
             case 190 -> capture = "03p-arc-step-facade.png";
+            // The Other You (time/SecondSelf): a second body that is the player, dressed on the client from them.
             case 192 -> server(mc, p -> {
-                var echo = new com.jayptucker.heroesevolved.entity.TemporalEchoEntity(
-                        com.jayptucker.heroesevolved.registry.ModEntities.TEMPORAL_ECHO.get(), world(p), p.getUUID(), p.getGameProfile().getName());
-                echo.moveTo(ANCHOR.x, ANCHOR.y, ANCHOR.z - 2.6, 0, 0);
-                echo.setYHeadRot(0);
-                echo.yBodyRot = 0;
-                for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
-                        EquipmentSlot.MAINHAND}) echo.dress(slot, p.getItemBySlot(slot));
-                world(p).addFreshEntity(echo);
-                PROPS.add(echo);
-                boolean bare = echo.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
-                log("echo dressed for drawing only " + (bare ? "PASS" : "FAIL") + " (server slots stay empty)");
-                if (!bare) failed("a temporal echo was given real equipment");
+                var other = com.jayptucker.heroesevolved.registry.ModEntities.SHAPE_DECOY.get().create(world(p));
+                other.moveTo(ANCHOR.x, ANCHOR.y, ANCHOR.z - 2.6, 0, 0);
+                other.setupSelf(p, (source, amount) -> false);
+                other.face(0);
+                world(p).addFreshEntity(other);
+                PROPS.add(other);
+                boolean bare = other.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+                log("other self dressed for drawing only " + (bare ? "PASS" : "FAIL") + " (server slots stay empty)");
+                if (!bare) failed("the other self was given real equipment");
             });
             case 202 -> {
                 boolean dressed = false;
                 for (var e : mc.level.entitiesForRendering())
-                    if (e instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity echo)
-                        dressed |= echo.getItemBySlot(EquipmentSlot.CHEST).is(SuitItems.VELOCITY_SUIT.get())
-                                && echo.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.DIAMOND_SWORD);
-                log("echo drawn in the suit with the sword " + (dressed ? "PASS" : "FAIL"));
-                if (!dressed) failed("the temporal echo is not drawn in its player's gear");
+                    if (e instanceof com.jayptucker.heroesevolved.shapeshift.ShapeDecoy other && other.secondSelf()
+                            && other.standIn instanceof net.minecraft.world.entity.LivingEntity body)
+                        dressed |= body.getItemBySlot(EquipmentSlot.CHEST).is(SuitItems.VELOCITY_SUIT.get())
+                                && body.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.DIAMOND_SWORD);
+                log("other self drawn in the suit with the sword " + (dressed ? "PASS" : "FAIL"));
+                if (!dressed) failed("the other self is not drawn in its player's gear");
             }
-            case 204 -> capture = "03q-echo.png";
+            case 204 -> capture = "03q-other-self.png";
             // The Vibe's replayed blow: ghosts of the player and of a zombie in iron with an iron sword (the live zombie
             // stands behind the camera), each in what it wears now.
             case 206 -> server(mc, p -> {

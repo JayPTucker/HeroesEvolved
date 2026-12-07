@@ -1,6 +1,6 @@
 # Space-Time Manipulation
 
-Inspired by [Hiro Nakamura's powers](https://heroes.fandom.com/wiki/Hiro_Nakamura#Powers): spatial travel, carrying someone by touch, relative time, stopped time, reversal, and travel into the past. This is a gameplay adaptation; it does not simulate every possible past or future.
+Inspired by [Hiro Nakamura's powers](https://heroes.fandom.com/wiki/Hiro_Nakamura#Powers): spatial travel, carrying someone by touch, relative time, stopped time, reversal, and being in two places at once. This is a gameplay adaptation; it does not simulate every possible past or future.
 
 Space-Time is always the first power a world sees: the first Eclipse gives it, dormant, to a random
 player online at totality (see [Who gets a power](eclipse.md#who-gets-a-power)).
@@ -23,14 +23,56 @@ These are the default keys; rebinding and the inventory skill tree still work.
 | 1 | G | Fold Space | Blink to a visible surface or into open air. Cancels falling momentum. It costs **4 stamina plus 0.3 for every block folded** (9 for a 16-block fold, 49 for the full 150, less up to 30% as you level past it), so a short hop is cheap and a long jump is a commitment. From Level 3, **Shift makes it a Group Teleport**: up to three companions fold with you, each landing where they stood beside you (or round you when that spot is blocked). Companions are friends within 3 blocks (any player while PvP is off; with PvP on, teammates or players crouching to be taken; your pets), friends first, and a creature you're touching that is no monster, such as a villager you're pulling out of danger. |
 | 1 | H | Between Seconds | Slows everything within 128 blocks of where you start it (see [Where a field reaches](#where-a-field-reaches)): creatures and shots, and other players' movement and attack recharge. The field stays on that spot while you move. Every screen inside it takes a faint amber cast. Everyone sees you move as a blur of amber afterimages (see [Faster than time](#faster-than-time) and [Bent time](#bent-time)). It lasts **as long as you pay for it**: 10 stamina to start, then 5 a second (4 at Level 15), and your stamina doesn't recover meanwhile. Press H again to end it. |
 | 3 | Z | Still World | Stops everything within 128 blocks of where you start it but you (and one companion): creatures, shots and other players, and anyone who walks in later. Every screen inside it turns drained and cold, and everyone it holds sees you frozen where they last saw you (see [Faster than time](#faster-than-time)). Your attacks accumulate and land when time resumes. It lasts **until you press Z again or your stamina runs out**: 20 stamina to start (about 21 at Level 10 and 15 once practice discounts it), then 12 a second at Level 6, 10 at Level 10 and 8 at Level 15, with no recovery while the world is still. A full bar holds time for about 8 seconds at Level 6, 11 at Level 10, 17 at Level 15 and 19 at Level 20. Shift while starting includes one companion touching you (anyone a Group Teleport would take); pressing Z again resumes time for free. |
-| 4 | X | Rewrite the Moment | Restore the recorded timeline from fifteen seconds ago, including changed blocks, containers, and recorded entities, everywhere you have been in those seconds. Anyone who died in reach lives again. Everyone it reaches is carried back through their own fifteen seconds (see [Going back](#going-back)), even across a portal, and lands where they were. You recover lost health. It costs **120 stamina** (hold Shift to overexert when you're short) and recovers in **4 minutes at Level 10, 2½ minutes at Level 15**. While it's ready, a faint ghost of you, ringed in violet and visible only to you, stands where it would take you. |
-| 5 | V | Walk the Past | Shift + V records an area; V visits the recorded past with nearby companions. Each recording can be entered once and is consumed on entry. The people you recorded are there as echoes, in the armour they wore and holding what they held (for the look only: an echo's gear can't be taken and doesn't change how it fights). V in the past returns without energy cost or an entry-cooldown delay. |
+| 4 | X | Rewrite the Moment | **Tap** to restore the recorded timeline from fifteen seconds ago, including changed blocks, containers, and recorded entities, everywhere you have been in those seconds. **Hold** to turn the dial instead (see [The Rewind dial](#the-rewind-dial)) and go back anywhere from 5 to 30 seconds. Anyone who died in reach lives again. Everyone it reaches is carried back through their own seconds (see [Going back](#going-back)), even across a portal, and lands where they were. You recover lost health. Fifteen seconds cost **120 stamina** (hold Shift as you press to overexert when you're short) and recover in **4 minutes at Level 10, 2½ minutes at Level 15**. While it's ready, a faint ghost of you, ringed in violet and visible only to you, stands where it would take you. |
+| 5 | V | The Other You | From Level 15. Tear a second you out of yourself for **a minute**: it steps out beside you, in your skin, armour and held items, and fights, mines and goes where you send it. **Press V again** to swap places with it; **Shift + V** gives it a job by what you look at. **If the body you are in dies, you wake in the other one.** It costs **70 stamina** and recovers in **2 minutes**; swaps and jobs are free. See [The Other You](#the-other-you). |
 
-If a creature or player captured in your recording later kills someone inside that recorded area,
-defeating that killer's echo in the past returns the victim's death drops. Each death pays back once;
-the original dropped stacks are removed, including stacks someone picked up or stored. The items wait
-for an offline or dead victim to return alive in the present. A full inventory leaves any overflow at
-their feet. Recording a new moment replaces the old recording and its unclaimed revenge opportunities.
+### The Rewind dial
+
+A tap of X folds back fifteen seconds, as it always has (or all you have, if you have been around for less). Hold X
+instead and the dial turns: after a moment it reads **5 seconds** and winds on, half a second of past every tick, up
+to **30 seconds** in about two and a half seconds of holding. The ghost of where you will land slides back along the
+way you came as it winds, a soft tick counts each second, and the action bar reads the dial. **Let go** to fold back
+that far. **Press Shift** while it turns to call it off and get your stamina back (if Shift was already down for an
+overexerted press, it isn't). A dial left at its furthest folds back by itself after two seconds.
+
+The further back, the dearer, in stamina and in how long Rewind takes to recover, both measured against the tap's:
+
+| Seconds back | Stamina (Level 4) | Recovery |
+| --- | --- | --- |
+| 5 | about 88 | about ¾ of the tap's |
+| 15 (a tap) | 120 | the tap's |
+| 30 | about 168 | 1.4 times the tap's |
+
+The dial never winds further than you have recorded, or than your stamina can pay for. An overexerted press stops at
+fifteen. A fold that fails (nothing recorded to go back to) gives back everything the press cost.
+
+### The Other You
+
+From Level 15, V tears a second you out of yourself. You press your palm to your chest and shudder; then your arm
+sweeps out and the other you slides out of you, seen through, and stands solid beside you a moment later, on your
+main-hand side (or the other side, ahead or behind, wherever there is room). It wears your skin, your armour and what
+you hold, and a small clock over its head (only you see it) burns down the minute it has, turning violet in its last
+seconds. It has your health as it was when it split off, and your armour protects it.
+
+- **Swap (V).** You and it trade places, and bodies: its health becomes yours and yours becomes its. What you carry
+  is always with you, in whichever body you are in.
+- **A job (Shift + V)**, by what you look at, up to 32 blocks away:
+
+| Look at | It does |
+| --- | --- |
+| A foe | Fights it, with your strength, until it falls; then guards where it stands. The foe turns on it. |
+| Ore, wood or any block the tool in your hand suits | Mines it and the rest of that vein (up to 32 blocks), at the pace your tool would, and keeps what drops. Your tool wears as if you swung it. |
+| Any other block, or a creature that is no foe | Goes there and guards the spot. |
+| Itself | Folds back into you now. |
+| Nothing | Follows you. |
+
+- **Guarding** (where it stands, or beside you when it follows), it goes for any foe within 8 blocks.
+- **When its minute is up** it folds back into you and hands you everything it mined (anything that doesn't fit is
+  set at your feet). You're warned at 10 and 3 seconds left.
+- **If the body you are in dies,** you wake in the other one instead, with its health, your fire and harmful effects
+  gone, and the split is over. A death nothing survives (the void, `/kill`) takes you both.
+- **If the other body dies,** it is gone, and what it mined falls where it fell.
+- It folds back if you cross into another world or log out, and while it stands it keeps its own chunk loaded.
 
 While **Between Seconds** or **Still World** is active, aim at a projectile affected by your field and
 right-click within 7 blocks to catch it for 2 stamina, including your own shots and friendly shots.
@@ -54,8 +96,9 @@ advance with their body ticks. Their client-side walking, swings, casting poses 
 same clock; stopped creatures and their bound effects freeze. Overlapping fields use the strongest rate. Your own
 animations and those of invited companions keep their normal pace.
 
-Start Between Seconds or Still World, then **right-click a player within normal interaction reach** to bring them
-into your time. They can move normally, see everyone moving in time, and speak with temporal perceivers. You can
+Start Between Seconds or Still World, then **right-click a player within normal interaction reach** (anyone your
+crosshair can touch) to bring them into your time. A stopped shot hanging behind them doesn't take the click; one in
+front of them, nearer you, is caught as usual. They can move normally, see everyone moving in time, and speak with temporal perceivers. You can
 bring several players in; each invitation lasts only for the current field. Ending it, exhausting your stamina,
 losing your power, dying, logging out or changing dimension releases them. Someone still invited by another active
 traveller keeps that invitation. The older Shift-at-activation companion control still works.
@@ -298,7 +341,7 @@ The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [T
 2. **No One Left Behind** — carry a companion through space or share stopped time by touch.
 3. **A Place to Return** — establish a spatial anchor.
 4. **The Butterfly Effect** — successfully rewrite fifteen seconds.
-5. **The Road Not Taken** — enter a recorded past.
+5. **The Road Not Taken** — there were two of you, and you took both roads: swap into your other self (or wake in it).
 
 Milestones can be earned out of order and survive death and relogging. Existing witnesses of the city receive its milestone on login. The bunker receiver offers directions to the Overworld relay ruins.
 
@@ -311,7 +354,12 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
   - **Between Seconds:** an amber clock face spreads under you and its hands crawl round, and it stays on that spot. A ring of amber light runs over the land round the field's edge, 128 blocks out, with a faint wall rising from it where you stand near it, and inside the field sand hangs in the air around you, barely falling.
   - **Still World:** the same clock in cold violet with its hands stopped at ten past ten, and the same ring and wall round its edge in violet; the amber wall sways slowly, the violet one doesn't move at all. Motes hang perfectly still around anyone inside. A blast set off inside hangs as a fireball (a white heart in a ball of fire rings, its flames frozen mid-reach, a thin violet ring round it); in Between Seconds a blast spreads as a cage of fire rings that grows from its heart, breaking blocks and striking creatures as it reaches them.
   - **Rewrite the Moment:** violet trails run backwards from now to then, and ghosts of you appear along the path, newest first. You arrive as rings collapse onto you and the hands spin backwards.
-  - **Remember This Moment:** a golden frame snaps out around you with a flash, like a photograph.
+  - **The Other You:** a small amber clock races over your heart while you press in, and a seam of light runs down
+    your middle. Then it tears sideways: the other you slides out of you seen through, a sheet of violet threads
+    stretched between you, and stands solid in a flash, with gold rings and clock faces stopped at ten past ten under
+    you both. A small gold clock over its head, seen only by you, burns down its minute and turns violet for the last
+    ten seconds. Every swap is a fold each way; a job sets a gold clock where you sent it, or a mark on the foe it fights.
+  - **The Rewind dial:** the ghost of where you will land slides back along your path as the dial winds.
 - The skill tree speaks the same grammar (drawn by `TimeArt`), and every skill has its own pose in third and first person:
   - **Selective Stasis:** you thrust a palm out, and a cold violet clock closes round the target: a face under it and a
     small one over its head, both stopped at ten past ten, three ice rings caging it that never turn, and motes hanging

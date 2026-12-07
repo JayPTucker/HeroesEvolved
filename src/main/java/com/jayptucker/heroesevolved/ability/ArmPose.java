@@ -335,5 +335,8 @@ public enum ArmPose {
     /** Superspeed's wall run (speed/WallRun, speed/SpeedMotion): leaning out from the wall with the feet on it, legs
      *  and fists pumping a blur up it; vaulting over the top, a hand planted on the lip and the legs swung through; and
      *  kicking off it in a backflip when the height is spent or the runner jumps. */
-    SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP
+    SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP,
+    /** Space-Time's The Other You (time/TimeMotion, time/SecondSelf): the hand pressed flat to the chest while the body
+     *  shudders, two in one; then torn open sideways, the arm flung out after the other self as it slides away. */
+    TIME_SPLIT
 }

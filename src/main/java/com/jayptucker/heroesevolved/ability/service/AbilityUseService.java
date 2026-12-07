@@ -245,7 +245,7 @@ public final class AbilityUseService {
             return AbilityUseResult.CANNOT_USE;
         }
 
-        int energyCost = AbilityRanks.energy(player, powerId, abilityAction, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId, com.jayptucker.heroesevolved.ability.PowerBalance.energy(abilityAction.definition().id(), abilityAction.energyCost(context)) + abilityAction.travelCost(context)));
+        int energyCost = chargedEnergy(player, powerId, abilityAction, context);
 
         boolean requiresOverexertion =
                 PlayerEnergyService.getEnergy(player) < energyCost;
@@ -291,7 +291,7 @@ public final class AbilityUseService {
         // actions earn more and nothing can be spammed for free progress.
         MasteryService.awardEnergySpent(player, energySpent);
 
-        int cooldownTicks = AbilityRanks.cooldown(player, powerId, abilityAction, com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, powerId, com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(abilityAction.definition().id(), abilityAction.cooldownTicks(context))));
+        int cooldownTicks = chargedCooldown(player, powerId, abilityAction, context);
         // Using an ability is how it ranks up.
         AbilityRanks.used(player, powerId, abilityAction);
 
@@ -319,5 +319,17 @@ public final class AbilityUseService {
         return requiresOverexertion
                 ? AbilityUseResult.OVEREXERTED_SUCCESS
                 : AbilityUseResult.SUCCESS;
+    }
+
+    /** The stamina a press of {@code action} charges: the table, then the skill and rank discounts, plus any travel. */
+    public static int chargedEnergy(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
+        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId,
+                com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context)));
+    }
+
+    /** The cooldown a press of {@code action} starts: the table, then the skill and rank discounts. */
+    public static int chargedCooldown(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
+        return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, powerId,
+                com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context))));
     }
 }

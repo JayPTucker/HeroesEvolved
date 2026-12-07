@@ -23,7 +23,6 @@ import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.jayptucker.heroesevolved.styles.Piece;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -303,8 +302,7 @@ public final class PyroService {
 
     /** Fire is never placed in story dimensions, which have their own mission-owned terrain. */
     public static boolean worldFireAllowed(ServerPlayer player, ServerLevel level) {
-        return COMMON.pyroWorldFire.get() && !PyroFlightService.isContainingFire(player) && !TimeIntroService.isCity(level)
-                && !TemporalSnapshotService.isTemporalDimension(level) && !level.dimension().equals(FacilityService.DIMENSION);
+        return COMMON.pyroWorldFire.get() && !PyroFlightService.isContainingFire(player) && !TimeIntroService.isCity(level) && !level.dimension().equals(FacilityService.DIMENSION);
     }
 
     /** Lights the open space at or above {@code pos}. Returns true if a fire block was placed. */

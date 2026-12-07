@@ -58,9 +58,6 @@ public final class AbilityEffects {
     /** Called only after an action succeeds, including actions with no previous VFX. */
     public static void onAction(ServerPlayer player, ResourceLocation power, String action) {
         switch (power.getPath()) {
-            case "time_manipulation" -> {
-                if (action.equals("temporal_snapshot")) at(player, Kind.TIME_SNAPSHOT, 4);
-            }
             case "regeneration" -> {
                 // Resurrection's key only reports readiness. Its real VFX run on revival.
                 if (!action.equals("regeneration_second_life")

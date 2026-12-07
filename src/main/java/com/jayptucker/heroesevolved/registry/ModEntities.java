@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.registry;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
 import com.jayptucker.heroesevolved.entity.QuakeDebrisEntity;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.entity.TemporalGhostBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -17,23 +16,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModEntities {
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, HeroesEvolved.MOD_ID);
-
-    public static final DeferredHolder<EntityType<?>, EntityType<TemporalEchoEntity>>
-            TEMPORAL_ECHO = ENTITY_TYPES.register("temporal_echo", id ->
-                    EntityType.Builder.<TemporalEchoEntity>of(
-                                    TemporalEchoEntity::new,
-                                    MobCategory.MISC
-                            )
-                            .sized(0.6F, 1.8F)
-                            .noSummon()
-                            .noSave()
-                            .clientTrackingRange(64)
-                            // Echoes replay movement continuously, so a
-                            // twenty-tick sync interval visibly stutters for
-                            // remote players. Send tracked updates each tick.
-                            .updateInterval(1)
-                            .build(id.toString())
-            );
 
     public static final DeferredHolder<EntityType<?>, EntityType<CarryAnchorEntity>>
             CARRY_ANCHOR = ENTITY_TYPES.register("carry_anchor", id ->
@@ -166,7 +148,6 @@ public final class ModEntities {
     }
 
     private static void registerAttributes(EntityAttributeCreationEvent event) {
-        event.put(TEMPORAL_ECHO.get(), TemporalEchoEntity.createAttributes().build());
         event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
         event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());

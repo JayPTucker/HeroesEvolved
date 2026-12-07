@@ -124,29 +124,4 @@ public final class TrelloRegressionGameTests {
             } finally { shot.discard(); boss.discard(); clean(shooter); }
         });
     }
-    @GameTest(template="cryo_rework_arena", batch="trello.revenge")
-    public static void avengingAKillersPastReturnsDeathLootOnceAndInvalidatesOriginals(GameTestHelper h) {
-        var p = player(h, ModAbilities.TIME_MANIPULATION_ID);
-        var killer = EntityType.ZOMBIE.create(h.getLevel());
-        killer.setPos(p.position().add(0,0,2));
-        var snapshot = new PlayerTemporalSnapshotData(true, true, p.level().dimension().location(),
-                p.blockPosition().getX()-16, p.blockPosition().getZ()-16, 0, 0, List.of(),
-                List.of(new TemporalEntityEchoData(killer.getUUID(), new net.minecraft.nbt.CompoundTag(), new int[0])));
-        var data = TemporalRevenge.get(p.getServer());
-        try {
-            data.recorded(p, snapshot);
-            var drop = new ItemEntity(h.getLevel(), p.getX(), p.getY(), p.getZ(), new ItemStack(Items.DIAMOND, 3));
-            TemporalRevenge.drops(new LivingDropsEvent(p, h.getLevel().damageSources().mobAttack(killer), List.of(drop), true));
-            ItemStack pickedUp = drop.getItem().copy();
-            p.getInventory().setItem(0, pickedUp);
-            data.entered(p.getUUID());
-            data.defeated(p.getServer(), p.getUUID(), killer.getUUID());
-            data.deliver(p);
-            h.assertTrue(pickedUp.isEmpty(), "The original loot is invalid, even after being picked up");
-            h.assertTrue(p.getInventory().countItem(Items.DIAMOND) == 3, "The remembered death loot returns to its owner");
-            data.defeated(p.getServer(), p.getUUID(), killer.getUUID()); data.deliver(p);
-            h.assertTrue(p.getInventory().countItem(Items.DIAMOND) == 3, "A second kill cannot pay the same death again");
-            h.succeed();
-        } finally { p.getInventory().clearContent(); killer.discard(); clean(p); }
-    }
 }

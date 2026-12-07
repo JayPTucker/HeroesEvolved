@@ -186,7 +186,7 @@
   "time_slow",
   "time_stop",
   "time_rewind",
-  "temporal_snapshot",
+  "time_second_self",
   "time_manipulation_0_0",
   "time_manipulation_0_1",
   "time_manipulation_0_2",

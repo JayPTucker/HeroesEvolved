@@ -7,7 +7,6 @@ import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
-import com.jayptucker.heroesevolved.entity.TemporalEchoEntity;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -105,7 +104,7 @@ public final class SpaceTimeSkills {
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     private static long now(MinecraftServer server) { return server.overworld().getGameTime(); }
     private static boolean hostile(ServerPlayer p, LivingEntity t) {
-        return ExpansionSkills.hostile(p, t) && !TemporalEntityEchoService.isReplaying(t);
+        return ExpansionSkills.hostile(p, t);
     }
 
     // ------------------------------------------------------------------
@@ -417,15 +416,14 @@ public final class SpaceTimeSkills {
     static boolean fastForward(ServerPlayer p, int tier) {
         ServerLevel level = p.serverLevel();
         LivingEntity aimed = Targeting.livingEntityInSight(p, TimeGeometry.FORWARD_RANGE,
-                t -> t != p && t.isAlive() && !(t instanceof TemporalEchoEntity) && !TemporalEntityEchoService.isReplaying(t));
+                t -> t != p && t.isAlive());
         ArmPosePayload.show(p, ArmPose.TIME_TURN, 14);
         level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.6F);
         level.playSound(null, p.blockPosition(), ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .5F, 1.6F);
         if (aimed == null) return grow(p);
         List<LivingEntity> reached = new ArrayList<>(List.of(aimed));
         if (has(p, WIDER_ERA)) reached.addAll(level.getEntitiesOfClass(LivingEntity.class, aimed.getBoundingBox().inflate(TimeGeometry.ERA_SPREAD),
-                t -> t != aimed && t != p && t.isAlive() && t.distanceToSqr(aimed) <= TimeGeometry.ERA_SPREAD * TimeGeometry.ERA_SPREAD
-                        && !(t instanceof TemporalEchoEntity)).stream().limit(12).toList());
+                t -> t != aimed && t != p && t.isAlive() && t.distanceToSqr(aimed) <= TimeGeometry.ERA_SPREAD * TimeGeometry.ERA_SPREAD).stream().limit(12).toList());
         int done = 0;
         for (LivingEntity t : reached) {
             if (hostile(p, t)) { forwardEnemy(p, t); done++; }
@@ -538,7 +536,6 @@ public final class SpaceTimeSkills {
     /** The three named techniques. */
     public static boolean technique(AbilityUseContext c, String mechanic) {
         ServerPlayer p = c.player();
-        if (TemporalSnapshotService.isTemporalDimension(p.serverLevel())) return false;
         boolean done = switch (mechanic) {
             case "stasis_seal" -> seal(p);
             case "shared_blink" -> edge(p, c.abilityLevel());

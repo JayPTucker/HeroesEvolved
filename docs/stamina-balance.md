@@ -386,8 +386,8 @@ each level after (21 at Level 15, 28 Evolved), plus training and story notes, ag
 | 1 | `time_blink` | 1 | 4 + 0.3/block | 1.5s | 25 / 6s, Level 1 | Fold Space: 4 to start, 0.3 for every block folded |
 | 2 | `time_slow` | 1 | 10 + 5/s | 2s | 56 / 27s, Level 1 | Between Seconds: held, 5 a second (recovery stops) |
 | 3 | `time_stop` | 6 | 20 + 12/s | 10s | 60 / 31.5s, Level 6 | Still World: held, 12/10/8 a second by tier (recovery stops) |
-| 4 | `time_rewind` | 10 | 120 | 240s | 130 / 240s, Level 10 | Rewrite the Moment: most of a tank, a long recovery |
-| 5 | `temporal_snapshot` | 15 | 35 | 30s | 40 / 30s, Level 15 | Walk the Past: travel 35, recording 18, return free |
+| 4 | `time_rewind` | 10 | 120 | 240s | 130 / 240s, Level 10 | Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200) |
+| 5 | `time_second_self` | 15 | 70 | 120s |  | The Other You: a second body for a minute that fights, mines and takes your place (swaps and orders are free; Trello #200, replacing Walk the Past) |
 
 ### Sonic Resonance
 

@@ -40,7 +40,6 @@ final class TimeEffects {
             case TIME_SLOW_PULSE -> dome(level, origin, size, detail, false);
             case TIME_STOP_PULSE -> dome(level, origin, size, detail, true);
             case TIME_REWIND_ARRIVE -> arrive(level, origin, size, detail);
-            case TIME_SNAPSHOT -> snapshot(level, origin, size, detail);
             case TIME_BLAST -> blast(level, origin, target, size);
             default -> { return false; }
         }
@@ -226,25 +225,6 @@ final class TimeEffects {
             Vec3 from = feet.add(0, 1, 0).add(jitter(level, 1).normalize().scale(1.8));
             vanilla(level, ParticleTypes.REVERSE_PORTAL, from, feet.add(0, 1, 0).subtract(from).scale(0.08));
         }
-    }
-
-    /** Remembering a moment: a golden frame snaps out around you and a flash, like a photograph being taken. */
-    private static void snapshot(ClientLevel level, Vec3 feet, float size, boolean detail) {
-        Vec3 floor = feet.add(0, 0.06, 0);
-        double r = Math.clamp(size, 1.5, 12);
-        for (int step = 0; step < 6; step++) {
-            final double half = r * (0.3 + 0.7 * step / 5.0);
-            final float a = 0.95F - step * 0.1F;
-            ElectroEffects.later(step, () -> {
-                List<Vec3> frame = List.of(floor.add(-half, 0, -half), floor.add(half, 0, -half), floor.add(half, 0, half),
-                        floor.add(-half, 0, half), floor.add(-half, 0, -half));
-                LightningRenderer.stroke(frame, 0.07F, 0.07F, GOLD, a, 3, 0);
-                LightningRenderer.stroke(frame, 0.2F, 0.2F, VIOLET, a * 0.3F, 3, 0);
-            });
-        }
-        LightningRenderer.star(feet.add(0, 1.2, 0), 1.6F, 0xFFFFFF, 1F, 4, 0);
-        clock(level, floor, r * 0.4, 16, 2, 0.6F, GOLD, VIOLET);
-        if (detail) for (int i = 0; i < 12; i++) vanilla(level, ParticleTypes.END_ROD, feet.add(0, 1, 0), jitter(level, 0.2));
     }
 
     // ------------------------------------------------------------------

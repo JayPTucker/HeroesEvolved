@@ -40,8 +40,10 @@ import java.util.UUID;
  */
 public final class TimeRewindService {
     private static final int SAMPLE_INTERVAL_TICKS = 5;
-    public static final int REWIND_SECONDS = 15;
-    private static final int REWIND_TICKS = 20 * REWIND_SECONDS;
+    /** A tap goes back this far; a held key dials anywhere from {@link #SHORTEST_SECONDS} to {@link #LONGEST_SECONDS}. */
+    public static final int REWIND_SECONDS = 15, SHORTEST_SECONDS = 5, LONGEST_SECONDS = 30;
+    /** A death stays rewindable this long; the history reaches back the dial's longest. */
+    private static final int REWIND_TICKS = 20 * REWIND_SECONDS, KEEP_TICKS = 20 * LONGEST_SECONDS;
     private static final Map<UUID, Deque<Sample>> HISTORY = new HashMap<>();
     /** A recent death that can still be rewound: when, where, and whether the death screen asked for it. */
     private static final class Death {
@@ -61,6 +63,7 @@ public final class TimeRewindService {
     public static void tick(MinecraftServer server) {
         long gameTime = server.overworld().getGameTime();
         RewindTravel.tick(server);
+        TimeRewindDial.tick(server, gameTime);
         TimeRewindPlayers.tick(server, gameTime);
         // The death screen's Rewind runs on the tick after the respawn it asked for.
         for (UUID id : List.copyOf(PENDING_DEATH_REWINDS)) {
@@ -95,15 +98,39 @@ public final class TimeRewindService {
         samples.addLast(new Sample(gameTime, player.level().dimension(), player.position(),
                 player.getYRot(), player.getXRot(), player.getHealth(), player.isOnFire(), blockRevision,
                 TimeRewindEntities.capture(player), TimeRewindContainers.capture(player)));
-        while (!samples.isEmpty() && samples.getFirst().gameTime < gameTime - REWIND_TICKS - 20) {
+        while (!samples.isEmpty() && samples.getFirst().gameTime < gameTime - KEEP_TICKS - 20) {
             samples.removeFirst();
         }
     }
 
-    public static boolean canRewind(ServerPlayer player) {
-        Sample target = target(player);
+    /** Can Rewind go back the tap's fifteen seconds right now? */
+    public static boolean canRewind(ServerPlayer player) { return canRewind(player, REWIND_SECONDS); }
+
+    /** Can Rewind go back {@code seconds} right now: is there a complete recording that far back? */
+    public static boolean canRewind(ServerPlayer player, int seconds) {
+        Sample target = target(player, seconds);
         return target != null && target.entities.complete() && target.containers.complete()
                 && TimeRewindBlocks.plan(player, target.blockRevision, target.dimension) != null;
+    }
+
+    /**
+     * How many whole seconds back the history reaches now, up to {@link #LONGEST_SECONDS} (0 when there is none). The
+     * dial never winds past it; the rewind itself still checks the recording is complete.
+     */
+    public static int reach(ServerPlayer player) {
+        Deque<Sample> samples = HISTORY.get(player.getUUID());
+        if (samples == null || samples.isEmpty()) return 0;
+        long now = player.getServer().overworld().getGameTime();
+        if (DEATHS.get(player.getUUID()) == null && samples.getLast().gameTime < now - SAMPLE_INTERVAL_TICKS) return 0;
+        return (int) Math.clamp((now - samples.getFirst().gameTime) / 20, 0, LONGEST_SECONDS);
+    }
+
+    /** Puts the private marker where a rewind of {@code seconds} would land. False if there is no such moment. */
+    static boolean mark(ServerPlayer player, int seconds) {
+        Sample target = target(player, seconds);
+        if (target == null) return false;
+        com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, target.position, target.yaw);
+        return true;
     }
 
     // ------------------------------------------------------------------
@@ -116,8 +143,9 @@ public final class TimeRewindService {
      */
     private static void showMarker(ServerPlayer player) {
         if (!player.isAlive() || com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player) < 4
-                || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)) return;
-        Sample target = findTarget(HISTORY.get(player.getUUID()), player.getServer().overworld().getGameTime(), player.level().dimension(), false);
+                || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
+                || TimeRewindDial.dialing(player)) return;
+        Sample target = findTarget(HISTORY.get(player.getUUID()), player.getServer().overworld().getGameTime(), player.level().dimension(), false, REWIND_TICKS);
         if (target == null || target.position.distanceToSqr(player.position()) < 4) return;
         com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, target.position, target.yaw);
     }
@@ -184,10 +212,18 @@ public final class TimeRewindService {
         return death != null && target.gameTime <= death.time;
     }
 
-    public static boolean rewind(ServerPlayer player) {
-        Sample target = target(player);
+    /** The tap's rewind (and the death screen's): fifteen seconds. */
+    public static boolean rewind(ServerPlayer player) { return rewind(player, REWIND_SECONDS); }
+
+    /** How long the trip back takes for a rewind of {@code seconds}: the tap's 1.5 seconds, a little more or less. */
+    static int travelTicks(int seconds) { return Math.max(20, RewindTravel.MOMENT_TICKS + seconds - REWIND_SECONDS); }
+
+    /** Rewinds {@code seconds} (the dial's choice, {@link #SHORTEST_SECONDS} to {@link #LONGEST_SECONDS}). */
+    public static boolean rewind(ServerPlayer player, int seconds) {
+        seconds = Math.clamp(seconds, SHORTEST_SECONDS, LONGEST_SECONDS);
+        Sample target = target(player, seconds);
         if (target == null) {
-            player.displayClientMessage(Component.literal("Record 15 seconds before rewinding."), true);
+            player.displayClientMessage(Component.literal("Record " + seconds + " seconds before rewinding."), true);
             return false;
         }
         boolean undoingDeath = acrossDeath(player, target);
@@ -200,19 +236,20 @@ public final class TimeRewindService {
         TimeRewindBlocks.Plan blocks = TimeRewindBlocks.plan(player, target.blockRevision, target.dimension);
         if (blocks == null) {
             player.displayClientMessage(Component.literal(
-                    "The recent timeline is still being recorded. Wait 15 seconds."), true);
+                    "The recent timeline is still being recorded. Wait " + seconds + " seconds."), true);
             return false;
         }
         AABB destinationBox = player.getBoundingBox().move(target.position.subtract(player.position()));
         if (!TimeRewindBlocks.canOccupy(player, destinationBox, blocks)) {
             player.displayClientMessage(Component.literal(
-                    "Your position from 15 seconds ago is now obstructed."), true);
+                    "Your position from " + seconds + " seconds ago is now obstructed."), true);
             return false;
         }
         Deque<Sample> samples = HISTORY.get(player.getUUID());
+        String back = "Time folds back " + seconds + " seconds.";
 
         // Foreknowledge: you remember who hurt you in the seconds you are about to undo.
-        SpaceTimeSkills.remember(player, REWIND_SECONDS * 20);
+        SpaceTimeSkills.remember(player, seconds * 20);
         TimeStopService.stop(player);
         TimeSlowService.stop(player);
         SpaceTimeService.forget(player);
@@ -220,7 +257,7 @@ public final class TimeRewindService {
         // and lands in it as they were. The one rewinding lands exactly where they stood.
         UUID caster = player.getUUID();
         Sample landingAt = target;
-        TimeRewindEntities.Landing landing = RewindTravel.landing(target.gameTime, RewindTravel.MOMENT_TICKS, current -> {
+        TimeRewindEntities.Landing landing = RewindTravel.landing(target.gameTime, travelTicks(seconds), current -> {
             if (!current.getUUID().equals(caster)) return;
             ServerLevel level = current.getServer().getLevel(landingAt.dimension);
             if (level != null) current.teleportTo(level, landingAt.position.x, landingAt.position.y, landingAt.position.z, landingAt.yaw, landingAt.pitch);
@@ -230,7 +267,7 @@ public final class TimeRewindService {
             // Coming back from the dead: a hardcore respawn would otherwise leave them spectating.
             if (undoingDeath && current.getServer().isHardcore() && current.isSpectator()) current.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             current.displayClientMessage(Component.literal(undoingDeath
-                    ? "Time folds back 15 seconds. Your death never happened." : "Time folds back 15 seconds.").withStyle(ChatFormatting.GOLD), true);
+                    ? back + " Your death never happened." : back).withStyle(ChatFormatting.GOLD), true);
         });
         TimeRewindBlocks.restore(player, blocks);
         TimeRewindContainers.restore(player, home, target.containers);
@@ -253,6 +290,7 @@ public final class TimeRewindService {
 
     public static void forget(ServerPlayer player) {
         if (crossingForRewind) return;
+        TimeRewindDial.cancel(player);
         DEATHS.remove(player.getUUID());
         PENDING_DEATH_REWINDS.remove(player.getUUID());
         HISTORY.remove(player.getUUID());
@@ -261,6 +299,7 @@ public final class TimeRewindService {
     }
 
     public static void clear() {
+        TimeRewindDial.clear();
         RewindTravel.clear();
         TimeRewindPlayers.clear();
         HISTORY.clear();
@@ -271,28 +310,28 @@ public final class TimeRewindService {
     }
 
     /** Use the same clock for recording and selecting history, in every dimension. */
-    private static Sample target(ServerPlayer player) {
+    private static Sample target(ServerPlayer player, int seconds) {
         long now = player.serverLevel().getServer().overworld().getGameTime();
         Deque<Sample> samples = HISTORY.get(player.getUUID());
         Death death = DEATHS.get(player.getUUID());
         if (death != null) {
             // After a death the history may have stopped (still dead) or moved on (respawned elsewhere):
-            // the target is still fifteen seconds ago, in whatever world that was.
-            Sample before = findTarget(samples, now, null, true);
+            // the target is still that many seconds ago, in whatever world that was.
+            Sample before = findTarget(samples, now, null, true, seconds * 20);
             if (before != null && before.gameTime <= death.time) return before;
         }
-        // Fifteen seconds ago may have been in another world: the rewind takes you back across.
-        return findTarget(samples, now, null, false);
+        // That moment may have been in another world: the rewind takes you back across.
+        return findTarget(samples, now, null, false, seconds * 20);
     }
 
-    /** The last recorded state at or before the full fifteen-second cutoff. */
-    private static Sample findTarget(Deque<Sample> samples, long gameTime, ResourceKey<Level> dimension, boolean allowStale) {
+    /** The last recorded state at or before the cutoff {@code ticks} ago. */
+    private static Sample findTarget(Deque<Sample> samples, long gameTime, ResourceKey<Level> dimension, boolean allowStale, int ticks) {
         if (samples == null || samples.isEmpty()
                 || !allowStale && samples.getLast().gameTime < gameTime - SAMPLE_INTERVAL_TICKS) {
             return null;
         }
 
-        long cutoff = gameTime - REWIND_TICKS;
+        long cutoff = gameTime - ticks;
         var newestFirst = samples.descendingIterator();
         while (newestFirst.hasNext()) {
             Sample sample = newestFirst.next();

@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.intro;
 
 import com.jayptucker.heroesevolved.entity.QuakeDebrisEntity;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -92,7 +91,7 @@ final class Crater {
     /** Breaks what the crater has reached by {@code tick} (from 1); true once it is all done. */
     boolean advance(ServerPlayer player, int tick) {
         ServerLevel level = player.serverLevel();
-        if (TimeIntroService.isCity(level) || TemporalSnapshotService.isTemporalDimension(level)
+        if (TimeIntroService.isCity(level)
                 || !player.mayBuild()) {
             cursor = offsets.size();
             return true;

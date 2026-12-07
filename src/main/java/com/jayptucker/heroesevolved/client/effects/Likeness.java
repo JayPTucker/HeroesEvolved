@@ -55,8 +55,8 @@ import java.util.WeakHashMap;
  *
  * <p>Copies: {@link SpeedAfterimages} (every speedster afterimage, the slowed-time blur and a vibrating body),
  * {@code SpeedCyclone}'s lap ghosts, {@link TimeGhosts}, {@link TimeVeilClient}'s stand-in, {@link VibeEchoes}' replayed
- * blows (in what the creature wears now), and Arc Step's facade ({@link ElectricalAfterimages}, through its field). A
- * temporal echo is a mob and is dressed for drawing by its own synced data ({@code TemporalEchoEntity}).</p>
+ * blows (in what the creature wears now), and Arc Step's facade ({@link ElectricalAfterimages}, through its field). The
+ * Other You is a {@code ShapeDecoy} dressed by its renderer from the player it copies.</p>
  */
 public final class Likeness {
     /**

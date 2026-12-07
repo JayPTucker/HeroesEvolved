@@ -528,7 +528,12 @@ public enum Piece {
     // Breaking the sound barrier (flight/SoundBarrier; FlightArt.barrier). Bound to the flyer, whose vapour cone flashes
     // for its first ticks; origin where it broke (the body's middle), target one block along the travel; scale the speed
     // in blocks a tick. The ring opens on the plane across the travel, where it broke.
-    FLIGHT_BARRIER(32);
+    FLIGHT_BARRIER(32),
+    // Space-Time's The Other You (time/SecondSelf; TimeArt, on SecondSelf's and TimeMotion's ticks). TIME_SPLIT: the seam
+    // down your middle while the hand presses in, torn open sideways as the other self slides out to where it stands
+    // (bound to you; origin your feet, target its feet). TIME_OTHER: the small clock over the other self's head, seen only
+    // by you, its gold running out (bound to it; scale the share of its minute left), re-sent every second.
+    TIME_SPLIT(30), TIME_OTHER(24);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

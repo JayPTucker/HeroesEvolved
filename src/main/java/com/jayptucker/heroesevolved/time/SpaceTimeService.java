@@ -60,12 +60,10 @@ public final class SpaceTimeService {
     }
     private static LivingEntity aimed(ServerPlayer p) {
         return Targeting.livingEntityInSight(p, 20, t -> !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
-                && !(t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity)
-                && !TemporalEntityEchoService.isReplaying(t)
                 && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other)));
     }
     public static boolean canUse(AbilityUseContext c, int branch) {
-        if (c.player().isPassenger() || TemporalSnapshotService.isTemporalDimension(c.player().serverLevel())) return false;
+        if (c.player().isPassenger()) return false;
         return switch (branch) {
             case 0 -> aimed(c.player()) != null;
             case 1 -> c.modifierHeld() || c.player().getData(ModDataAttachments.SPACE_TIME_ANCHOR).set();
@@ -156,9 +154,7 @@ public final class SpaceTimeService {
      * touching), so a friend standing beside you was left behind (Trello).
      */
     public static boolean takes(ServerPlayer p, LivingEntity t) {
-        if (t == p || !t.isAlive() || t.isSpectator() || t.isPassenger() || t.level() != p.level()
-                || t instanceof com.jayptucker.heroesevolved.entity.TemporalEchoEntity
-                || TemporalEntityEchoService.isReplaying(t) || isSuspended(t)) return false;
+        if (t == p || !t.isAlive() || t.isSpectator() || t.isPassenger() || t.level() != p.level() || isSuspended(t)) return false;
         if (friend(p, t)) return t.distanceToSqr(p) <= TimeGeometry.COMPANY_REACH * TimeGeometry.COMPANY_REACH;
         return !(t instanceof net.minecraft.world.entity.player.Player) && !(t instanceof net.minecraft.world.entity.monster.Enemy)
                 && t.getBoundingBox().intersects(p.getBoundingBox().inflate(TimeGeometry.COMPANY_TOUCH));
@@ -250,7 +246,7 @@ public final class SpaceTimeService {
     }
     /** Every player's last five seconds are kept (25 samples at most): Shared Hour can take a friend back through theirs. */
     public static void record(ServerPlayer p, long tick) {
-        if (!p.isAlive() || p.isSpectator() || TemporalSnapshotService.isTemporalDimension(p.serverLevel())
+        if (!p.isAlive() || p.isSpectator()
                 || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isVisiting(p)) { HISTORY.remove(p.getUUID()); return; }
         var history = HISTORY.computeIfAbsent(p.getUUID(), k -> new ArrayDeque<>());
         history.addLast(new Moment(tick, Anchor.capture(p), p.getHealth(), p.getRemainingFireTicks()));

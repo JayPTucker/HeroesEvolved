@@ -8,6 +8,7 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Set;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
@@ -48,6 +49,8 @@ final class TimeArt {
             case TIME_MARK -> mark(c, a, t);
             case TIME_FORWARD -> forward(c, a, t);
             case FINISH_LOOP -> loop(c, a, t);
+            case TIME_SPLIT -> split(c, a, t);
+            case TIME_OTHER -> other(c, a, t);
             default -> { }
         }
     }
@@ -456,6 +459,74 @@ final class TimeArt {
         float pulse = smooth(5, 16, t);
         if (pulse > 0 && pulse < 1) c.ring(a.origin().add(0, .05, 0), UP, 1.2F + 2.2F * pulse, .07F, 0, Mth.TWO_PI, AMBER, .7F * f * (1 - pulse));
         c.line(o, o.add(0, 1.6 * (1 - smooth(4, 14, t)), 0), .06F, GOLD, .7F * f, 0);
+    }
+
+    // ------------------------------------------------------------------
+    // The Other You (time/SecondSelf)
+    // ------------------------------------------------------------------
+
+    /**
+     * The split: while the hand presses in, a gold seam runs down your middle, flickering as the body shudders, a small
+     * clock over the heart racing forward. On the tear the seam opens sideways: one edge stays with you, the other slides
+     * out with the other self to where it stands, the space between them a thin violet sheet, and it snaps shut there
+     * with a flash and a ring on the ground under each of you, two faces held at ten past ten as it fades. Origin your
+     * feet, target its feet.
+     */
+    private static void split(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, f = fade(t, life, 1, 8);
+        Vec3 home = a.origin(), there = a.target();
+        Vec3 across = there.subtract(home).multiply(1, 0, 1);
+        if (across.lengthSqr() < 1e-4) across = new Vec3(1, 0, 0);
+        Vec3 way = across.normalize();
+        float torn = com.jayptucker.heroesevolved.time.SecondSelf.TORN, solid = com.jayptucker.heroesevolved.time.SecondSelf.SOLID;
+        float open = smooth(torn, solid, t), shut = smooth(solid, solid + 3, t);
+        Vec3 edge = home.lerp(there, 1 - (1 - open) * (1 - open));
+        float shudder = t < torn ? Mth.sin(t * 2.7F) * .03F : 0;
+        Vec3 jitter = way.scale(shudder);
+        float h = 1.9F;
+        // The seam down your middle (and, once torn, down the other self's).
+        float seam = f * (t < torn ? .55F + .45F * smooth(0, 3, t) : 1 - shut * .7F);
+        seam(c, home.add(jitter).add(0, .05, 0), home.add(jitter).add(0, h, 0), .05F, GOLD, seam);
+        if (t >= torn) {
+            seam(c, edge.add(0, .05, 0), edge.add(0, h, 0), .05F, GOLD, seam);
+            // The sheet of folded space between the two edges, thinning as it shuts.
+            if (c.glow() && shut < 1) {
+                for (int k = 0; k <= 4; k++) {
+                    float y = .1F + k * (h - .2F) / 4;
+                    c.line(home.add(0, y, 0), edge.add(0, y, 0), .03F, VIOLET, .45F * f * (1 - shut), .45F * f * (1 - shut));
+                }
+            }
+        }
+        // A small clock over the heart, racing while the hand presses in.
+        if (t < solid) {
+            Vec3 heart = home.add(jitter).add(0, 1.35, 0).add(way.scale(.32));
+            float run = t * t * .01F + t * .06F;
+            face(c, heart, way, .28F, run / 12F, run, AMBER, f * (1 - open));
+        }
+        if (t >= solid && c.glow()) {
+            float pulse = smooth(solid, solid + 9, t);
+            c.glow(there.add(0, 1, 0), 1.1F, PALE, (1 - smooth(solid, solid + 4, t)) * f);
+            for (Vec3 feet : List.of(home, there)) {
+                c.ring(feet.add(0, .05, 0), UP, .3F + 1.2F * pulse, .06F, 0, Mth.TWO_PI, GOLD, .7F * f * (1 - pulse));
+                face(c, feet.add(0, .05, 0), UP, .75F, STOP_HOUR, STOP_MINUTE, GOLD, .7F * f * (1 - pulse * .5F));
+            }
+        }
+    }
+
+    /**
+     * The other self's clock, seen only by you: a small gold face over its head, turned toward you, its rim burnt down to
+     * the share of the minute it has left (the piece's scale), the minute hand sweeping. Violet when ten seconds are left.
+     */
+    private static void other(Canvas c, Active a, float t) {
+        if (!c.glow() && !c.soft()) return;
+        float f = fade(t, a.piece().ticks, 2, 2);
+        Vec3 o = a.at(c), top = o.add(0, 2.35, 0);
+        Vec3 toward = new Vec3(c.cx - top.x, 0, c.cz - top.z);
+        toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
+        float share = Math.clamp(a.scale(), 0, 1);
+        float[] body = share < .17F ? VIOLET : GOLD;
+        face(c, top, toward, .26F, share, c.time() * .02F, body, .8F * f);
+        if (c.glow()) c.ring(top, toward, .34F, .035F, 0, Mth.TWO_PI * share, body, .85F * f);
     }
 
     // ------------------------------------------------------------------

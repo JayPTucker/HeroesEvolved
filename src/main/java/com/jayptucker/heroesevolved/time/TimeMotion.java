@@ -38,6 +38,11 @@ public final class TimeMotion {
     public static final float REACHED = 4, CLOSING_IN = 6, CRUSHED = 10;
     /** Still: drawn in, clenched and shaking until here, then locked dead still. */
     public static final float CLENCHED = 5, LOCKED = 8;
+    /**
+     * Split (The Other You): the hand pressed flat to the chest by here, the body shuddering with it until here, then
+     * torn open sideways (the other self slides out of you) by here; held until here, then square again by here.
+     */
+    public static final float PRESSED_IN = 2, SHUDDERED = 8, TORN = 10, TORN_HELD = 20, SPLIT_DONE = 26;
 
     /** Where every move comes back to: upright, square, the hands low. Nothing moves until the next gesture. */
     private static final BodyPose SQUARE = BodyPose.torso(2, 0, 0).stand(1.5, -3.5, 1.5, 3);
@@ -142,6 +147,18 @@ public final class TimeMotion {
             .from(SQUARE)
             .to(FRAMED, BodyPose.torso(4, 6, 6).stand(1.5, -4.5, 1.5, 3.5).head(-2, .8).aim(1, 1), Ease.SMOOTH);
 
+    /**
+     * The hand pressed flat to the chest, the body folding over it and the chin down, straining; then torn open
+     * sideways away from the main hand (the other self leaves on that side) and held, the head turned to watch it.
+     */
+    private static final Beats SPLIT = Beats
+            .from(SQUARE)
+            .to(PRESSED_IN, BodyPose.torso(12, -8, 0).hips(0, -.3).stand(2, -3.5, 2, 3).head(14, 0), Ease.SMOOTH)
+            .hold(SHUDDERED)
+            .to(TORN, BodyPose.torso(-4, 26, -8).hips(-.6, 0).stand(2.5, -4, 1.5, 4).head(-4, 1), Ease.SNAP)
+            .hold(TORN_HELD)
+            .to(SPLIT_DONE, SQUARE, Ease.SMOOTH);
+
     private TimeMotion() {}
 
     /** The body for one of these gestures at an age in ticks. */
@@ -166,6 +183,11 @@ public final class TimeMotion {
                 yield STILL.at(age).sway(Beats.wave(age, 1.7F, shake), 0, Beats.wave(age, 2.3F, shake * .6), 0, 0);
             }
             case TIME_FRAME -> FRAME.at(age);
+            case TIME_SPLIT -> {
+                // Shuddering while the hand presses in (two bodies in one), stopped dead the moment it tears.
+                double shake = 1.6 * Beats.between(age, 0, PRESSED_IN) * (1 - Beats.between(age, SHUDDERED, TORN));
+                yield SPLIT.at(age).sway(Beats.wave(age, 1.3F, shake), Beats.wave(age, 1.9F, shake * .8), Beats.wave(age, 2.1F, shake * .5), 0, 0);
+            }
             default -> BodyPose.NONE;
         };
     }

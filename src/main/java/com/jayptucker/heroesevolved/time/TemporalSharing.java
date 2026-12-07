@@ -60,7 +60,9 @@ public final class TemporalSharing {
         if ((!SpaceTimeService.awakened(owner) && !speed) || !active(owner) || !PowerRules.canAct(owner)
                 || !(player instanceof ServerPlayer) && !passive
                 || owner == player || !player.isAlive() || player.isSpectator() || owner.level() != player.level()
-                || owner.distanceToSqr(player) > owner.entityInteractionRange() * owner.entityInteractionRange()
+                // As far as the crosshair reaches (their hitbox, from your eye), with the slack vanilla gives a click:
+                // feet to feet fell short, and a click on someone three blocks off did nothing.
+                || !owner.canInteractWithEntity(player, 1)
                 || !owner.hasLineOfSight(player)) return false;
         welcome(owner, player, speed, false);
         return true;

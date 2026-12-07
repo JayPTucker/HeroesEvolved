@@ -4,7 +4,7 @@
       "id": "minecraft:clock"
     },
     "title": "The Road Not Taken",
-    "description": "Visit a recorded past with Walk the Past.",
+    "description": "Swap into your other self with The Other You.",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,

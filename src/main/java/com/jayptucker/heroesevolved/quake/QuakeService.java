@@ -15,8 +15,6 @@ import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.progression.MasteryService;
-import com.jayptucker.heroesevolved.time.TemporalEntityEchoService;
-import com.jayptucker.heroesevolved.time.TemporalSnapshotService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -249,9 +247,6 @@ public final class QuakeService {
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) continue;
             QuakeKinetics.disrupt(player, living, direction);
 
-            if (TemporalEntityEchoService.isReplaying(living)) {
-                TemporalEntityEchoService.disturb(living, player);
-            }
             // The blast loses some force over distance.
             double falloff = 1.0D - 0.4D * (along / (length + 0.5D));
             if (living.hurt(player.damageSources().playerAttack(player),
@@ -683,7 +678,7 @@ public final class QuakeService {
         ServerLevel level = player.serverLevel();
         Earthquake quake = new Earthquake(level, player.position(), radius,
                 durationTicks, damage, shatter);
-        if (shatter && !TemporalSnapshotService.isTemporalDimension(level)) {
+        if (shatter) {
             quake.fragileBlocks.addAll(findFragileBlocks(level,
                     BlockPos.containing(player.position()), (int) radius));
         }
@@ -1129,9 +1124,6 @@ public final class QuakeService {
             }
 
             wave.hit.add(entity.getUUID());
-            if (TemporalEntityEchoService.isReplaying(entity) && owner != null) {
-                TemporalEntityEchoService.disturb(entity, owner);
-            }
             Vec3 outward = horizontal < 0.01D
                     ? new Vec3(1.0D, 0.0D, 0.0D)
                     : new Vec3(offset.x / horizontal, 0.0D, offset.z / horizontal);
@@ -1183,8 +1175,7 @@ public final class QuakeService {
             BlockPos position,
             ServerPlayer player
     ) {
-        if (!HeroesEvolvedConfig.COMMON.quakeShattersFragileBlocks.get()
-                || TemporalSnapshotService.isTemporalDimension(level)) {
+        if (!HeroesEvolvedConfig.COMMON.quakeShattersFragileBlocks.get()) {
             return false;
         }
 
