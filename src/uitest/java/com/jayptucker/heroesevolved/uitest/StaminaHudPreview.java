@@ -150,14 +150,18 @@ public final class StaminaHudPreview {
             });
             case 434 -> capture = "stamina-7-held-cyclone.png";
             case 440 -> ModKeyMappings.ABILITY_4.setDown(false);
-            // The Super gauge at the end of the tiles: an Offense class at Rank III, filling, full and cast.
+            // The Super gauge at the end of the tiles: an Offense class at Super Level III (Level 20, 8 casts), filling,
+            // full and cast; then the Defense class at Super Level V.
             case 450 -> server(mc, p -> {
                 StaminaDrain.stop(p, "speed_cyclone");
                 boolean chosen = com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(p, "superspeed_lightning_flurry");
+                com.jayptucker.heroesevolved.combat.UltimateCommands.casts(p, 8);
                 com.jayptucker.heroesevolved.combat.SuperMeter.set(p, 63);
                 PlayerEnergyService.restore(p, 999);
                 PlayerEnergyService.sendNow(p);
                 PreviewQuiet.report("STAMINA_PREVIEW chose a class " + (chosen ? "PASS" : "FAIL"));
+                int level = com.jayptucker.heroesevolved.combat.SuperMeter.rank(p);
+                PreviewQuiet.report("STAMINA_PREVIEW Super Level III " + (level == 3 ? "PASS" : "FAIL " + level));
             });
             case 470 -> capture = "super-gauge-1-filling.png";
             case 474 -> server(mc, p -> com.jayptucker.heroesevolved.combat.SuperMeter.set(p, com.jayptucker.heroesevolved.combat.SuperMeter.FULL));
@@ -179,7 +183,17 @@ public final class StaminaHudPreview {
                 PreviewQuiet.report("STAMINA_PREVIEW Super key cast " + (cast ? "PASS" : "FAIL"));
             });
             case 534 -> capture = "super-gauge-5-cast.png";
-            case 545 -> PreviewQuiet.quit();
+            // 25 casts at Level 20: Super Level V, all five marks lit.
+            case 540 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.combat.UltimateCommands.casts(p, 25);
+                com.jayptucker.heroesevolved.combat.SuperMeter.set(p, 40);
+                int level = com.jayptucker.heroesevolved.combat.SuperMeter.rank(p);
+                PreviewQuiet.report("STAMINA_PREVIEW Super Level V " + (level == 5 ? "PASS" : "FAIL " + level));
+            });
+            case 552 -> capture = "super-gauge-6-level5.png";
+            case 556 -> { mc.options.guiScale().set(3); mc.resizeDisplay(); }
+            case 560 -> capture = "super-gauge-7-level5-scale3.png";
+            case 570 -> PreviewQuiet.quit();
             default -> { }
         }
     }

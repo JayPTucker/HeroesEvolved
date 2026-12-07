@@ -193,7 +193,7 @@ existing purchase IDs remain compatible with saved characters.
   itself. Long Winter extends the network to ten seconds; Shattered Sky's stronger fractures
   briefly refreeze prepared surviving mobs.
 
-Only one capstone may be learned at a time.
+Only one capstone may be learned at a time (two once Evolved), from Power Level 18.
 
 ### Signature: Absolute Zero
 

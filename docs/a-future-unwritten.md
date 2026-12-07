@@ -6,7 +6,7 @@ This expansion introduced deeper Quake, Cryokinesis and Electrokinesis trees, sh
 
 Existing node IDs, point history, and loadouts remain valid. Each expanded tree has eighteen nodes: the original nine plus three new techniques, three behavior upgrades, and three capstones. The named advanced technique in each branch requires its opening node, rather than requiring every old statistical upgrade.
 
-Only one capstone can be learned in a power's build. **Respecialize** refunds all purchases and restores the original actions, while retaining earned points and action cooldowns. Taking or dealing damage prevents immediate respecialization; wait ten seconds after combat. The screen shows the server's purchase result rather than assuming a click succeeded.
+Only one capstone can be learned in a power's build, and a second once the power has Evolved (Level 20); capstones open at Power Level 18. **Respecialize** refunds all purchases and restores the original actions, while retaining earned points and action cooldowns. Taking or dealing damage prevents immediate respecialization; wait ten seconds after combat. The screen shows the server's purchase result rather than assuming a click succeeded.
 
 Discovering each shared reaction for the first time grants two training points to the current power. Training is capped at two extra points per power (one discovery). Discovery flags persist across restart and replay, so repeating an operation or changing a build cannot farm the same reward.
 

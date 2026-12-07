@@ -748,6 +748,11 @@ SKILL_BANDS = {"early": (12, 26, 20), "late": (14, 32, 24), "signature": (45, 60
 # Ultimate's reviewed damage stands as it was.
 SUPER_WORTH = {"offense": 88, "defense": 74, "support": 79}
 LANE_LEVELS = [1, 2, 3, 3, 4, 5]
+# Tiers stop at 5 (Power Level 15), so a node that opens later carries its own Power Level ("power_level"); its tier
+# stays 5 for damage formulas and for the action it casts. 1.2 (December 2026): every tree stopped at 15, so the climb to
+# 20 earned nothing; capstones now wait for Level 18, and Evolving (20) lets a build take a second one
+# (SkillTreeService.capstones). The Super opens at 15 too (SuperMeter.UNLOCK) and grows through five Ultimate Levels.
+CAPSTONE_POWER_LEVEL = 18
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
 # no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
 # start, then 3 a second (2 with Long Perception, in AdvancedTechniques) while recovery waits, like Between Seconds'
@@ -828,6 +833,12 @@ def normalize_skills(trees):
                 nid = n.get("id", f"{power}_{b}_{tier}")
                 level = 1 if n.get("innate") else 4 if n.get("signature") else LANE_LEVELS[min(tier, 5)]
                 n["level"] = level
+                # A Power Level only where it is past the tier's own start (SkillCatalog.Node.opensAt reads it).
+                opens = CAPSTONE_POWER_LEVEL if n.get("capstone") else LEVELS[level]
+                if opens != LEVELS[level]:
+                    n["power_level"] = opens
+                else:
+                    n.pop("power_level", None)
                 active = n.get("active", tier == 1)
                 if not active:
                     continue
@@ -850,7 +861,7 @@ def normalize_skills(trees):
             s["design_energy"], s["design_cooldown"] = 0, 0
             s["energy"], s["cooldown"], s["cost"] = 0, 0, 0
             # Classes open when the power wakes (no skill can be learned before one is chosen); the Super itself waits
-            # for Power Level 6 (SuperMeter.UNLOCK).
+            # for Power Level 15 (SuperMeter.UNLOCK) and then grows through five Ultimate Levels.
             s["level"] = 1
             changes.append((power, s["id"], s["name"], "super:" + s["role"], 0, 0, 0, 0, s["level"]))
     return changes
@@ -966,8 +977,10 @@ def doc(rows, dump, skill_changes, reviews):
     w("(Free Flight, Accelerate, Fade, Shift) opens its second key at Level 1 too. Superspeed's Cyclone moved from")
     w("Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.")
     w("Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the")
-    w("capstones at Level 15; signature skills at Level 10. Skill points: 3 at Level 1, then 2 every three levels")
-    w("(12 at Level 15, 16 Evolved), plus up to 2 from training and 3 from story notes, against 33 to 36 for a whole tree.")
+    w(f"capstones at Level {CAPSTONE_POWER_LEVEL}; signature skills at Level 10. Evolving (Level 20) lets a build take a second")
+    w("capstone. Skill points: 3 at Level 1, then 2 every three levels (12 at Level 15, 15 at 19) and 2 for Evolving (17),")
+    w("plus up to 2 from training and 3 from story notes (22 at most), against 33 to 36 for a whole tree. Classes open at")
+    w("Level 1; their Supers at Level 15.")
     w("")
     w("## Damage that changed")
     w("")
@@ -1038,7 +1051,7 @@ def doc(rows, dump, skill_changes, reviews):
     w("")
     w("Every class ability is a Super: an Ultimate on the Super key that costs no stamina, has no cooldown and costs no")
     w("skill points to choose. A class is chosen when the power wakes, before any skill can be learned; its Super opens at")
-    w("Power Level 6 and then waits on its class's Super meter ([classes.md](classes.md)). In the damage review")
+    w("Power Level 15 and then waits on its class's Super meter ([classes.md](classes.md)). In the damage review")
     w(f"a full meter is worth Offense {SUPER_WORTH['offense']}, Defense {SUPER_WORTH['defense']} and Support")
     w(f"{SUPER_WORTH['support']} stamina of effect, and an Offense Super's hold on its foe is its control.")
     w("")
@@ -1060,6 +1073,7 @@ def doc(rows, dump, skill_changes, reviews):
     w(f"Checked {sum(not r['action'].startswith('style_') for r in reviews)} tree actives, signatures and Ultimates, "
       f"and {sum(r['action'].startswith('style_') for r in reviews)} fighting-style moves across all 20 powers.")
     w("Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.")
+    w("Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.")
     w("Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow")
     w("fan or small patch, and three for a broad area; a four-body Shell uses four. The per-move assumptions are below.")
     w("Damage is weighted before comparison: direct x1, repeated damage over time x0.6, flurries x0.85, telegraphed hits x0.75.")

@@ -12,23 +12,25 @@ and Build):
   its meter instead: it never goes on keys 1 to 8. See [Power Levels and keys](progression.md).
 - **Build**: your class and your skills on one page.
   - Along the top is your **class**: the small **square eclipse** from the title screen, whose rim
-    is your Super meter, your Super's name with its fill and rank (the Super opens at Level 6), and
-    the three classes as buttons, **Offense**, **Defense** and **Support**, each with its Super's
-    name. Click one to read it in the card, then **CHOOSE** (or **SWITCH**), or click it again. A
+    is your Super meter, your Super's name with its fill and Super Level (the Super opens at Level 15;
+    until then it shows as **???**), and the three classes as buttons, **Offense**, **Defense** and
+    **Support**, each with its Super's name (or "Super: Lv 15" before then). Click one to read it in the card, then **CHOOSE** (or **SWITCH**), or click it again. A
     class is free and opens when your power wakes, and **you must choose one before any skill can be
     learned** (until then the classes blink and each skill's button reads CLASS FIRST). See
     [Classes](classes.md).
   - Under it the three branches stand side by side as **columns**, each with its name and a bar of
     how much of it you have learned. Read a column top to bottom: the root, then each skill that
     builds on it, a fork's two paths side by side, with each name under its hex. Each **row** is
-    labelled on the left with the Level its skills open at (**Lv 1**, **Lv 3**, **Lv 6**...). Lines
-    light up as you learn.
+    labelled on the left with the Level its skills open at (**Lv 1** up to **Lv 18** for the capstones);
+    a row whose skills open at two Levels, such as capstones beside the Signature, shows both, one over
+    the other (**Lv 10** over **Lv 18**). Lines light up as you learn.
   - Click a hex to see it in the **card** down the right: what it is, its cost, the Level it opens
     at, the skill it needs first, its stamina and cooldown, and its whole description. Skills you can
     learn now pulse. Click **LEARN** (or click the selected hex again) to spend the points.
     **RESPEC** refunds your skills and keeps your class; it needs ten seconds out of combat.
   - Two marks sit on the hexes, in the same colours for every power: a **gold ✦** on a **capstone**
-    (the last skill of a branch; you can learn only one) and a **violet ★** on the power's
+    (the last skill of a branch: it opens at Level 18, and you can learn one, or two once your power
+    Evolves at Level 20) and a **violet ★** on the power's
     **Signature** skill (its showpiece move). Hover a hex, or select it, and the card says what
     each mark means.
 - **Locked is a mystery.** Anything you can't use yet shows only a **padlock** and **???**: no name,
@@ -102,9 +104,18 @@ and discovery points. Every original
 branch contains an opening passive, an optional active skill, and a mastery
 passive. Existing power skills keep their normal level unlocks.
 
+### Levels 15 to 20
+
+Every tree opens by row: Level 1, 3, 6 (two rows), 10 (and the Signature), and its three **capstones at Level 18**
+(they opened at 15 before version 1.2, when the trees stopped there). **Evolving (Level 20)** lets a build hold a
+**second capstone** and gives two skill points instead of one. A whole branch costs 10 or 11 points, so two capstones
+take about every point you can earn, with nothing left for the Signature: that is the choice. Your class's Super opens
+at 15 and climbs through its own five Super Levels from 15 to 20 ([Classes](classes.md#your-super)). A capstone you
+learned before 1.2 stays learned and keeps working below 18; if you RESPEC, it waits for 18 like any other.
+
 You receive **3 points at awakening**, then **2 every three Power Levels** (12 at Level 15, 15 at 19)
-and one for Evolving (16), plus up to 2 from training and 3 from story notes; see [progression](progression.md).
-That is 21 at most against 33 to 36 for a whole tree, so every build leaves branches unfinished. Purchases and assignments
+and two for Evolving (17), plus up to 2 from training and 3 from story notes; see [progression](progression.md).
+That is 22 at most against 33 to 36 for a whole tree, so every build leaves branches unfinished. Purchases and assignments
 survive death and relogging. The "level" requirements in the table below are tiers: tier 2 is
 Power Level 3, tier 4 is Level 10.
 

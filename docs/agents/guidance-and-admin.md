@@ -92,7 +92,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   rows" from three mockups (lanes with a side card; columns; rays round the eclipse). `PowersScreen.renderBuild` lays
   out three parts:
   - `renderClassHeader` over the tree: a small `SuperGauge.eclipse`/`rim` square the header's height, the chosen
-    Super's name, a bar and `meter()` ("63% · Rank II"), and the classes as buttons in `SkillCatalog.ROLES` order, each
+    Super's name, a bar and `meter()` ("63% · Level II"; ??? and "Unlocks at Power Level 15" before the Super opens), and the classes as buttons in `SkillCatalog.ROLES` order, each
     with its Super's name. A click shows a class in the card, a second click chooses it (as a hex learns); with no
     class yet they blink. The old corner boxes were too small to read once the eclipse shrank.
   - `renderColumns`: a column per branch (name and a learned bar on top, a stem into the root), depth as rows with the
@@ -194,7 +194,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   `SkillTreeService.purchase` on the class node, `RESPEC_SKILLS` and `RESET_SKILL_TREE` through `reset` (below), `RESET_LOADOUT` through
   `bind(key, null)` for keys 1 to 8, `ADD_TRAINING` through `awardTraining`, `RESET_RANKS` through
   `PowerJourney.withoutUses`. Each then calls `SkillTreeService.sync`.
-- **Resetting a skill tree (December 2026).** Skill points became scarce (21 at most against 33 to 36-point trees), so
+- **Resetting a skill tree (December 2026).** Skill points became scarce (21 at most against 33 to 36-point trees; 22 since Evolving gives 2), so
   players on the user's server want respecs and admins grant them. `RESET_SKILL_TREE` (argument: a power id, `all`, or
   "" for the power held; value 1 also clears the class) goes through `SkillTreeService.reset(player, power, keepClass)`,
   **the one respec**: the Build page's RESPEC (`respecialize`) is its combat and canAct checks in front of the same call,

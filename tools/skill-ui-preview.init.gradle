@@ -14,6 +14,8 @@ allprojects {
                     client {
                         gameDirectory = project.file('build/skill-ui-preview-world')
                         systemProperty('heroes.preview.skills', 'true')
+                        // -Plevels: only the climb from Level 14 to 20 (Build page, class card, Super).
+                        if (project.hasProperty('levels')) systemProperty('heroes.preview.levels', 'true')
                         programArguments.addAll('--width', '1100', '--height', '800')
                     }
                 }

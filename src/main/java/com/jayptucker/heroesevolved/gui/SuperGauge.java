@@ -111,15 +111,17 @@ public final class SuperGauge {
             g.drawCenteredString(font, middle, 0, 0, chosen ? PowerUiColors.TEXT : PowerUiColors.MUTED_TEXT);
             g.pose().popPose();
         }
-        // The rank: a dot each, under the eclipse.
+        // The Super Level: five dots under the eclipse, one lit for each level reached.
         if (chosen) {
-            int rank = ClientSuper.rank(), dots = rank * 3 - 1, dx = cx - dots / 2, dy = bottom - 2;
-            for (int r = 0; r < rank; r++) g.fill(dx + r * 3, dy, dx + r * 3 + 2, dy + 1, full ? roleColor : PowerUiColors.MUTED_TEXT);
+            int most = com.jayptucker.heroesevolved.combat.SuperMeter.TOP, rank = Math.clamp(ClientSuper.rank(), 0, most);
+            int dots = most * 3 - 1, dx = cx - dots / 2, dy = bottom - 2;
+            for (int r = 0; r < most; r++) g.fill(dx + r * 3, dy, dx + r * 3 + 2, dy + 1,
+                    r < rank ? full ? roleColor : PowerUiColors.TEXT : 0x55FFFFFF);
         }
         return true;
     }
 
-    /** Whether the HUD shows the gauge: once the Super opens at Power Level 6, as a dim "?" if no class is chosen. */
+    /** Whether the HUD shows the gauge: once the Super opens at Power Level 15, as a dim "?" if no class is chosen. */
     public static boolean visible(String power) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || power.isEmpty()) return false;

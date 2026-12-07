@@ -41,7 +41,7 @@ import java.util.function.Consumer;
 
 /**
  * The class Ultimates: every power's Offense, Defense and Support ability, each a showpiece: the class's Super, cast
- * with the Super key once its meter ({@link SuperMeter}) is full, and stronger at each rank ({@link #boost}).
+ * with the Super key once its meter ({@link SuperMeter}) is full, and stronger at each Super Level ({@link #boost}).
  *
  * <p>Every Ultimate is a {@link Run} on the shared {@link Signatures} runner (so it ticks on the server tick with its
  * {@code ServerPlayer} kept, and is cancelled quietly on death, logout, a change of dimension or a dampened power),
@@ -195,7 +195,7 @@ public final class Ultimates {
         /** Where the held foe is kept this tick. */
         protected Vec3 anchor;
         private boolean aiOff, held, glided, floating, hidden, foeHidden, closed, cinematic;
-        /** The Super's rank (1 to 3, from the caster's Power Level): its blows and heals grow a fifth a rank. */
+        /** The Super Level it was cast at (1 to 5, {@link SuperMeter#rank}): its blows and heals grow with it. */
         public int rank = 1;
 
         protected Run(ServerPlayer player, int tier, String power, String mechanic, LivingEntity foe) {

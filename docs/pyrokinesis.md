@@ -201,7 +201,7 @@ Each press of C plays one of three at random, never the one you used last. Drago
 ## Skill tree (18 nodes)
 
 The six active techniques use distinct gestures and interact with Heat and the base kit. The opening
-and mastery nodes now improve specific maneuvers. Only one capstone can be learned at a time.
+and mastery nodes now improve specific maneuvers. Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
 
 | Branch | Active skill | Technique → upgrade → capstone |
 | --- | --- | --- |

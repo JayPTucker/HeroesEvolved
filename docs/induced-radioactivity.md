@@ -94,7 +94,7 @@ The logic is in `radiation/NuclearShields`; the art in `client/effects/setpiece/
 
 Three branches of six, built around the kit: every node changes how a move plays or ties two moves
 together, and none is a flat stat bonus. Purchases from the older tree carry over (the node IDs are
-unchanged). Only one capstone can be learned at a time.
+unchanged). Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
 
 | Branch | Passive | Active | Passive | Technique | Upgrade | Capstone |
 | --- | --- | --- | --- | --- | --- | --- |

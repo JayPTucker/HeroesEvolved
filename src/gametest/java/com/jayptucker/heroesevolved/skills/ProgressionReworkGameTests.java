@@ -65,14 +65,15 @@ public final class ProgressionReworkGameTests {
         for (int level = 2; level <= 20; level++)
             h.assertTrue(PowerLevels.masteryFor(level) > PowerLevels.masteryFor(level - 1), "Every level must cost Mastery");
         h.assertTrue(PowerLevels.points(1) == 3 && PowerLevels.points(3) == 4 && PowerLevels.points(15) == 12
-                && PowerLevels.points(19) == 15 && PowerLevels.points(20) == 16, "Points: 3 at awakening, 12 at 15, 15 at 19, 16 Evolved");
-        // Everything a player can earn buys about three fifths of a tree, never all of it (December 2026: it bought all).
+                && PowerLevels.points(19) == 15 && PowerLevels.points(20) == 17, "Points: 3 at awakening, 12 at 15, 15 at 19, 17 Evolved");
+        // Everything a player can earn buys two thirds of a tree at most, never all of it (December 2026: it bought all).
+        // 1.2: Evolving gives 2, so two whole branches (a second capstone) fit in 22, with nothing else beside them.
         int most = PowerLevels.points(20) + com.jayptucker.heroesevolved.skills.SkillTreeData.Build.MAX_TRAINING
                 + com.jayptucker.heroesevolved.progression.PowerJourney.MAX_STORY_POINTS;
         for (String power : List.of("quake", "pyrokinesis", "hydrokinesis", "flight")) {
             int tree = com.jayptucker.heroesevolved.skills.SkillCatalog.all(power).stream().filter(n -> !n.innate())
                     .mapToInt(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::cost).sum();
-            h.assertTrue(most == 21 && most * 3 < tree * 2, "At most " + most + " points against " + power + "'s " + tree + "-point tree");
+            h.assertTrue(most == 22 && most * 3 <= tree * 2, "At most " + most + " points against " + power + "'s " + tree + "-point tree");
         }
         var saved = new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(15, java.util.Set.of(), java.util.Map.of(), 6);
         h.assertTrue(saved.earned() == PowerLevels.points(15) + 2, "A save holding 6 training points counts 2");
@@ -101,7 +102,7 @@ public final class ProgressionReworkGameTests {
         h.assertTrue(EvolutionTrials.progress(p, "quake") == goal - 1, "Another power's feat must not count");
         EvolutionTrials.advance(p, ModAbilities.QUAKE_ID);
         h.assertTrue(PlayerProgressionService.evolved(p) && PlayerProgressionService.getPowerLevel(p) == 20, "Trial plus Mastery Evolves");
-        h.assertTrue(SkillTreeService.build(p, ModAbilities.QUAKE_ID).earned() == PowerLevels.points(20), "Evolving gives its point");
+        h.assertTrue(SkillTreeService.build(p, ModAbilities.QUAKE_ID).earned() == PowerLevels.points(20), "Evolving gives its two points");
 
         // The other order: trial first, Mastery later.
         var q = player(h, ModAbilities.TIME_MANIPULATION_ID, 1);

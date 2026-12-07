@@ -57,7 +57,8 @@
           "level": 5,
           "cost": 3,
           "requires": "quake_short_fuse",
-          "mechanic": "undertow"
+          "mechanic": "undertow",
+          "power_level": 18
         },
         {
           "id": "quake_epicenter",
@@ -131,7 +132,8 @@
           "level": 5,
           "cost": 3,
           "requires": "quake_counter_balance",
-          "mechanic": "stolen_thunder"
+          "mechanic": "stolen_thunder",
+          "power_level": 18
         }
       ],
       [
@@ -189,7 +191,8 @@
           "level": 5,
           "cost": 3,
           "requires": "quake_seam_sight",
-          "mechanic": "surgical_silence"
+          "mechanic": "surgical_silence",
+          "power_level": 18
         }
       ]
     ],
@@ -308,7 +311,8 @@
           "cost": 3,
           "requires": "flight_safe_harbor",
           "mechanic": "last_second_save",
-          "icon": "minecraft:totem_of_undying"
+          "icon": "minecraft:totem_of_undying",
+          "power_level": 18
         }
       ],
       [
@@ -374,7 +378,8 @@
           "cost": 3,
           "requires": "flight_jetstream",
           "mechanic": "slipstream_echo",
-          "icon": "minecraft:echo_shard"
+          "icon": "minecraft:echo_shard",
+          "power_level": 18
         }
       ],
       [
@@ -439,7 +444,8 @@
           "cost": 3,
           "requires": "flight_wider_clap",
           "mechanic": "sonic_bloom",
-          "icon": "minecraft:sculk_sensor"
+          "icon": "minecraft:sculk_sensor",
+          "power_level": 18
         },
         {
           "id": "flight_microburst",
@@ -565,7 +571,8 @@
           "level": 5,
           "cost": 3,
           "requires": "cryokinesis_double_weave",
-          "mechanic": "suspension_stitch"
+          "mechanic": "suspension_stitch",
+          "power_level": 18
         }
       ],
       [
@@ -621,7 +628,8 @@
           "level": 5,
           "cost": 3,
           "requires": "cryokinesis_sterile_ice",
-          "mechanic": "second_spring"
+          "mechanic": "second_spring",
+          "power_level": 18
         }
       ],
       [
@@ -677,7 +685,8 @@
           "level": 5,
           "cost": 3,
           "requires": "cryokinesis_long_winter",
-          "mechanic": "shattered_sky"
+          "mechanic": "shattered_sky",
+          "power_level": 18
         },
         {
           "id": "cryokinesis_absolute_zero",
@@ -807,7 +816,8 @@
           "level": 5,
           "cost": 3,
           "requires": "electrokinesis_live_wire",
-          "mechanic": "copper_choir"
+          "mechanic": "copper_choir",
+          "power_level": 18
         }
       ],
       [
@@ -867,7 +877,8 @@
           "level": 5,
           "cost": 3,
           "requires": "electrokinesis_insulated_roots",
-          "mechanic": "faraday_garden"
+          "mechanic": "faraday_garden",
+          "power_level": 18
         },
         {
           "id": "electrokinesis_blackout",
@@ -943,7 +954,8 @@
           "level": 5,
           "cost": 3,
           "requires": "electrokinesis_closed_circuit",
-          "mechanic": "storm_geometry"
+          "mechanic": "storm_geometry",
+          "power_level": 18
         }
       ]
     ],
@@ -1053,7 +1065,8 @@
           "level": 5,
           "cost": 3,
           "requires": "telekinesis_long_reach",
-          "mechanic": "retrieve"
+          "mechanic": "retrieve",
+          "power_level": 18
         }
       ],
       [
@@ -1109,7 +1122,8 @@
           "level": 5,
           "cost": 3,
           "requires": "telekinesis_five_fragments",
-          "mechanic": "iron_rain"
+          "mechanic": "iron_rain",
+          "power_level": 18
         },
         {
           "id": "telekinesis_skyfall",
@@ -1181,7 +1195,8 @@
           "level": 5,
           "cost": 3,
           "requires": "telekinesis_wider_bubble",
-          "mechanic": "bastion"
+          "mechanic": "bastion",
+          "power_level": 18
         }
       ]
     ],
@@ -1293,7 +1308,8 @@
           "level": 5,
           "cost": 3,
           "requires": "telepathy_silver_tongue",
-          "mechanic": "edens_voice"
+          "mechanic": "edens_voice",
+          "power_level": 18
         },
         {
           "id": "telepathy_puppeteer",
@@ -1367,7 +1383,8 @@
           "level": 5,
           "cost": 3,
           "requires": "telepathy_deep_read",
-          "mechanic": "lost_in_thought"
+          "mechanic": "lost_in_thought",
+          "power_level": 18
         }
       ],
       [
@@ -1425,7 +1442,8 @@
           "level": 5,
           "cost": 3,
           "requires": "telepathy_shared_senses",
-          "mechanic": "mind_network"
+          "mechanic": "mind_network",
+          "power_level": 18
         }
       ]
     ],
@@ -1537,7 +1555,8 @@
           "level": 5,
           "cost": 3,
           "requires": "regeneration_martyrs_grace",
-          "mechanic": "martyr"
+          "mechanic": "martyr",
+          "power_level": 18
         }
       ],
       [
@@ -1595,7 +1614,8 @@
           "level": 5,
           "cost": 3,
           "requires": "regeneration_thick_skin",
-          "mechanic": "perfect_adaptation"
+          "mechanic": "perfect_adaptation",
+          "power_level": 18
         },
         {
           "id": "regeneration_last_one_standing",
@@ -1669,7 +1689,8 @@
           "level": 5,
           "cost": 3,
           "requires": "regeneration_field_medic",
-          "mechanic": "second_wind"
+          "mechanic": "second_wind",
+          "power_level": 18
         }
       ]
     ],
@@ -1781,7 +1802,8 @@
           "level": 5,
           "cost": 3,
           "requires": "time_manipulation_wider_seal",
-          "mechanic": "return_to_sender"
+          "mechanic": "return_to_sender",
+          "power_level": 18
         }
       ],
       [
@@ -1839,7 +1861,8 @@
           "level": 5,
           "cost": 3,
           "requires": "time_manipulation_far_fold",
-          "mechanic": "wayfinder"
+          "mechanic": "wayfinder",
+          "power_level": 18
         },
         {
           "id": "time_manipulation_singularity",
@@ -1913,7 +1936,8 @@
           "level": 5,
           "cost": 3,
           "requires": "time_manipulation_era_radius",
-          "mechanic": "eras_end"
+          "mechanic": "eras_end",
+          "power_level": 18
         }
       ]
     ],
@@ -2028,7 +2052,8 @@
           "level": 5,
           "cost": 3,
           "requires": "radiation_clean_vent",
-          "mechanic": "containment"
+          "mechanic": "containment",
+          "power_level": 18
         },
         {
           "id": "radiation_fission_star",
@@ -2105,7 +2130,8 @@
           "level": 5,
           "cost": 3,
           "requires": "radiation_power_transfer",
-          "mechanic": "reactor"
+          "mechanic": "reactor",
+          "power_level": 18
         }
       ],
       [
@@ -2166,7 +2192,8 @@
           "level": 5,
           "cost": 3,
           "requires": "radiation_wider_path",
-          "mechanic": "catastrophe"
+          "mechanic": "catastrophe",
+          "power_level": 18
         }
       ]
     ],
@@ -2278,7 +2305,8 @@
           "level": 5,
           "cost": 3,
           "requires": "sonic_resonance_wider_shatter",
-          "mechanic": "resonant_breaker"
+          "mechanic": "resonant_breaker",
+          "power_level": 18
         },
         {
           "id": "sonic_resonance_standing_wave",
@@ -2352,7 +2380,8 @@
           "level": 5,
           "cost": 3,
           "requires": "sonic_resonance_deep_echo",
-          "mechanic": "cartographer"
+          "mechanic": "cartographer",
+          "power_level": 18
         }
       ],
       [
@@ -2410,7 +2439,8 @@
           "level": 5,
           "cost": 3,
           "requires": "sonic_resonance_long_silence",
-          "mechanic": "harmonist"
+          "mechanic": "harmonist",
+          "power_level": 18
         }
       ]
     ],
@@ -2520,7 +2550,8 @@
           "level": 5,
           "cost": 3,
           "requires": "superspeed_lingering_mirage",
-          "mechanic": "time_remnant"
+          "mechanic": "time_remnant",
+          "power_level": 18
         }
       ],
       [
@@ -2576,7 +2607,8 @@
           "level": 5,
           "cost": 3,
           "requires": "superspeed_charged_throw",
-          "mechanic": "infinite_mass"
+          "mechanic": "infinite_mass",
+          "power_level": 18
         },
         {
           "id": "superspeed_lightning_round",
@@ -2648,7 +2680,8 @@
           "level": 5,
           "cost": 3,
           "requires": "superspeed_long_perception",
-          "mechanic": "flash_time"
+          "mechanic": "flash_time",
+          "power_level": 18
         }
       ]
     ],
@@ -2758,7 +2791,8 @@
           "level": 5,
           "cost": 3,
           "requires": "pyrokinesis_long_fuse",
-          "mechanic": "wildfire"
+          "mechanic": "wildfire",
+          "power_level": 18
         }
       ],
       [
@@ -2814,7 +2848,8 @@
           "level": 5,
           "cost": 3,
           "requires": "pyrokinesis_white_heat",
-          "mechanic": "flints_fury"
+          "mechanic": "flints_fury",
+          "power_level": 18
         }
       ],
       [
@@ -2870,7 +2905,8 @@
           "level": 5,
           "cost": 3,
           "requires": "pyrokinesis_thaw",
-          "mechanic": "pillar_of_flame"
+          "mechanic": "pillar_of_flame",
+          "power_level": 18
         },
         {
           "id": "pyrokinesis_phoenix",
@@ -3001,7 +3037,8 @@
           "level": 5,
           "cost": 3,
           "requires": "invisibility_lingering_mirage",
-          "mechanic": "assassin"
+          "mechanic": "assassin",
+          "power_level": 18
         }
       ],
       [
@@ -3062,7 +3099,8 @@
           "level": 5,
           "cost": 3,
           "requires": "invisibility_light_fingers",
-          "mechanic": "phantom"
+          "mechanic": "phantom",
+          "power_level": 18
         },
         {
           "id": "invisibility_bastion",
@@ -3139,7 +3177,8 @@
           "level": 5,
           "cost": 3,
           "requires": "invisibility_wider_cloak",
-          "mechanic": "claudes_lesson"
+          "mechanic": "claudes_lesson",
+          "power_level": 18
         }
       ]
     ],
@@ -3251,7 +3290,8 @@
           "level": 5,
           "cost": 3,
           "requires": "phasing_thicker_walls",
-          "mechanic": "metalbending"
+          "mechanic": "metalbending",
+          "power_level": 18
         }
       ],
       [
@@ -3309,7 +3349,8 @@
           "level": 5,
           "cost": 3,
           "requires": "phasing_long_lock",
-          "mechanic": "entombed"
+          "mechanic": "entombed",
+          "power_level": 18
         },
         {
           "id": "phasing_mountain_armor",
@@ -3383,7 +3424,8 @@
           "level": 5,
           "cost": 3,
           "requires": "phasing_deep_fall",
-          "mechanic": "wait_and_listen"
+          "mechanic": "wait_and_listen",
+          "power_level": 18
         }
       ]
     ],
@@ -3493,7 +3535,8 @@
           "level": 5,
           "cost": 3,
           "requires": "empathic_mimicry_quick_study",
-          "mechanic": "sylars_mirror"
+          "mechanic": "sylars_mirror",
+          "power_level": 18
         }
       ],
       [
@@ -3549,7 +3592,8 @@
           "level": 5,
           "cost": 3,
           "requires": "empathic_mimicry_twin_echo",
-          "mechanic": "peters_burden"
+          "mechanic": "peters_burden",
+          "power_level": 18
         },
         {
           "id": "empathic_mimicry_chorus",
@@ -3621,7 +3665,8 @@
           "level": 5,
           "cost": 3,
           "requires": "empathic_mimicry_shared_healing",
-          "mechanic": "empaths_calm"
+          "mechanic": "empaths_calm",
+          "power_level": 18
         }
       ]
     ],
@@ -3742,7 +3787,8 @@
           "active": false,
           "capstone": true,
           "level": 5,
-          "cost": 3
+          "cost": 3,
+          "power_level": 18
         }
       ],
       [
@@ -3804,7 +3850,8 @@
           "active": false,
           "capstone": true,
           "level": 5,
-          "cost": 3
+          "cost": 3,
+          "power_level": 18
         },
         {
           "id": "matter_assembly_ballista",
@@ -3882,7 +3929,8 @@
           "active": false,
           "capstone": true,
           "level": 5,
-          "cost": 3
+          "cost": 3,
+          "power_level": 18
         }
       ]
     ],
@@ -4001,7 +4049,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ],
       [
@@ -4066,7 +4115,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         },
         {
           "id": "vibe_rift_beast",
@@ -4147,7 +4197,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ]
     ],
@@ -4269,7 +4320,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ],
       [
@@ -4334,7 +4386,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         },
         {
           "id": "shapeshifting_apex_form",
@@ -4414,7 +4467,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ]
     ],
@@ -4536,7 +4590,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         },
         {
           "id": "hydrokinesis_leviathan",
@@ -4617,7 +4672,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ],
       [
@@ -4682,7 +4738,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ]
     ],
@@ -4804,7 +4861,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ],
       [
@@ -4869,7 +4927,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         },
         {
           "id": "power_amplification_overdrive",
@@ -4950,7 +5009,8 @@
           "level": 5,
           "cost": 3,
           "active": false,
-          "capstone": true
+          "capstone": true,
+          "power_level": 18
         }
       ]
     ],

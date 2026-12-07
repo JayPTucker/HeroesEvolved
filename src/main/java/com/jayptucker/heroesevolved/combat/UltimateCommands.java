@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -34,6 +35,8 @@ import java.util.stream.Collectors;
  *     <li>{@code ultimate stop [player]}: ends a player's Super now, without its payoff (a held foe is let go).</li>
  *     <li>{@code ultimate reset [player]}: fills their Super meter.</li>
  *     <li>{@code super fill|empty [player]} and {@code super set <percent> [player]}: sets their Super meter.</li>
+ *     <li>{@code super casts <count> [player]}: sets how often their class's Super has been cast, which with their Power
+ *     Level decides its Super Level (I to V).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -74,7 +77,13 @@ public final class UltimateCommands {
                                         FloatArgumentType.getFloat(c, "percent")), false))
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(c -> reply(c.getSource(), meter(EntityArgument.getPlayer(c, "target"),
-                                                FloatArgumentType.getFloat(c, "percent")), false)))))));
+                                                FloatArgumentType.getFloat(c, "percent")), false)))))
+                        .then(Commands.literal("casts").then(Commands.argument("count", IntegerArgumentType.integer(0, 1000))
+                                .executes(c -> reply(c.getSource(), casts(c.getSource().getPlayerOrException(),
+                                        IntegerArgumentType.getInteger(c, "count")), false))
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(c -> reply(c.getSource(), casts(EntityArgument.getPlayer(c, "target"),
+                                                IntegerArgumentType.getInteger(c, "count")), false)))))));
     }
 
     private static int reply(CommandSourceStack source, String text, boolean quiet) {
@@ -106,9 +115,12 @@ public final class UltimateCommands {
     }
 
     private static String waitText(ServerPlayer p, SkillCatalog.Node node) {
-        if (SuperMeter.rank(p) == 0) return ", Super opens at Power Level " + SuperMeter.UNLOCK + ".";
-        return SuperMeter.full(p) ? ", meter full, Rank " + SuperMeter.rank(p) + "."
-                : ", meter " + (int) SuperMeter.charge(p) + "%, Rank " + SuperMeter.rank(p) + ".";
+        int rank = SuperMeter.rank(p);
+        if (rank == 0) return ", Super opens at Power Level " + SuperMeter.UNLOCK + ".";
+        String next = SuperMeter.next(rank, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p), SuperMeter.casts(p));
+        return (SuperMeter.full(p) ? ", meter full" : ", meter " + (int) SuperMeter.charge(p) + "%")
+                + ", Super Level " + SuperMeter.roman(rank) + " (" + SuperMeter.casts(p) + " casts)"
+                + (next.isEmpty() ? ", the top." : "; next " + next + ".");
     }
 
     /** Casts a Super for {@code p} (their class's if {@code mechanic} is null) without spending their meter. */
@@ -149,6 +161,20 @@ public final class UltimateCommands {
         if (node.isEmpty()) return p.getGameProfile().getName() + " has no class.";
         SuperMeter.set(p, SuperMeter.FULL);
         return node.get().mechanic() + " is ready for " + p.getGameProfile().getName() + ": their Super meter is full.";
+    }
+
+    /** Sets how many times the player's class's Super has been cast; with their Power Level that decides its Super Level. */
+    public static String casts(ServerPlayer p, int count) {
+        var power = power(p);
+        var node = chosen(p);
+        String name = p.getGameProfile().getName();
+        if (power.isEmpty() || node.isEmpty()) return name + " has no class, so no Super to count.";
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_JOURNEY,
+                p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_JOURNEY).withUses(power.get().getPath(), node.get().id(), count));
+        SuperMeter.sync(p, true);
+        int rank = SuperMeter.rank(p);
+        return node.get().name() + " has been cast " + count + " times by " + name + ": "
+                + (rank == 0 ? "the Super opens at Power Level " + SuperMeter.UNLOCK + "." : "Super Level " + SuperMeter.roman(rank) + ".");
     }
 
     /** Sets the player's Super meter to {@code percent} (0 to 100). It fills only with a class chosen. */

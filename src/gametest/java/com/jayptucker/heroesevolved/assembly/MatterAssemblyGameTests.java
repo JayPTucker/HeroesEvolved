@@ -393,6 +393,8 @@ public final class MatterAssemblyGameTests {
     }
     private static void learnFoundation(GameTestHelper h, ServerPlayer p) {
         com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
+        // Second Foundation is a capstone: it opens at Power Level 18.
+        com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 18);
         for (String skill : List.of("threshold", "shelter", "clean_exit", "cradle", "pressure_valve", "second_foundation"))
             h.assertTrue(SkillTreeService.purchase(p, "matter_assembly_" + skill), "Refuge capstone prerequisite is purchased: " + skill);
     }

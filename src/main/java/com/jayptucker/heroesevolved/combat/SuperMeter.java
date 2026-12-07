@@ -51,10 +51,14 @@ import java.util.UUID;
  * fill a meter. Nothing fills while a Super is playing. The meter is kept through death and logout. One question
  * decides who is worth charging on: {@link #foe}.</p>
  *
- * <p>A class is chosen when the power wakes, but its Super opens only at Power Level {@link #UNLOCK}: before that the
- * meter stays empty and the Super key explains why ({@link #rank} is 0). Then it grows with the power: Rank I at
- * {@link #UNLOCK}, Rank II at Power Level {@link #RANK_TWO}, Rank III at Evolved. Each rank adds a fifth to what it deals and heals ({@link #boost}); a Defense Super also takes a
- * tenth less per rank above I ({@link #guard}). {@code Ultimates} applies both.</p>
+ * <p>A class is chosen when the power wakes, but its Super opens only at Power Level {@link #UNLOCK} (15 since 1.2; it
+ * was 6): before that the meter stays empty and the Super key explains why ({@link #rank} is 0). Then it has
+ * <b>Super Levels</b> of its own, 1 to {@link #TOP} (the field and method keep the old name, "rank"): each needs a Power
+ * Level ({@link #LEVEL_POWER}) and that many casts of the Ultimate itself ({@link #LEVEL_CASTS}), counted per Ultimate
+ * by {@code AbilityRanks.used} like any ability's uses, so the climb from 15 to 20 and using it both grow it. Each
+ * level multiplies what it deals and heals ({@link #boost}), what a Defense caster takes ({@link #guard}) and how fast
+ * the meter fills ({@link #fill}); at {@link #TOP} a cast keeps {@link #KEPT} of the meter. {@code Ultimates} applies
+ * boost and guard. The level shown is announced in chat when it rises ({@link #sync}).</p>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SuperMeter {
@@ -71,13 +75,26 @@ public final class SuperMeter {
     public static final double NEAR = 16;
     /** A single blow counts for at most this much (a void or /kill blow is not a fight). */
     private static final float BLOW_CAP = 30;
-    /** The Power Level a Super opens at (Rank I), and those at which it reaches Rank II and Rank III. */
-    public static final int UNLOCK = PowerLevels.levelForTier(3), RANK_TWO = 12, RANK_THREE = PowerLevels.EVOLVED;
+    /**
+     * Super Levels, 1 to {@link #TOP}: the Power Level each needs ({@link #UNLOCK} for the first, Evolved for the last)
+     * and the casts of that Ultimate it needs. 1.2 (December 2026): the Super opened at 6 with three ranks by Power Level
+     * (6, 12, 20); the user wanted it locked to 15 and growing with its own levels, as abilities rank up with use.
+     */
+    public static final int[] LEVEL_POWER = {0, 15, 16, 17, 18, PowerLevels.EVOLVED}, LEVEL_CASTS = {0, 0, 3, 8, 15, 25};
+    /** The Power Level a Super opens at (Super Level 1), and its highest level. */
+    public static final int UNLOCK = LEVEL_POWER[1], TOP = 5;
+    /** By Super Level: what it deals and heals, what a Defense caster takes, and how fast the meter fills. */
+    private static final float[] BOOST = {1, 1, 1.1F, 1.2F, 1.3F, 1.5F}, GUARD = {1, 1, .95F, .9F, .85F, .75F},
+            FILL = {1, 1, 1.1F, 1.2F, 1.3F, 1.4F};
+    /** What a cast leaves in the meter at {@link #TOP}. */
+    public static final float KEPT = 25;
     /** Fresh damage a foe has already paid into meters (it pays at most its maximum health). */
     private static final String PAID = "heroesevolved_super_paid";
 
     /** What each player's client was last told, so the meter is sent only when what it shows changes. */
     private static final Map<UUID, String> SENT = new HashMap<>();
+    /** The Ultimate and Super Level each player was last shown, so a rise is announced once (not on joining). */
+    private static final Map<UUID, String> LEVEL_SEEN = new HashMap<>();
 
     private SuperMeter() {}
 
@@ -97,34 +114,76 @@ public final class SuperMeter {
         sync(player, false);
     }
 
-    /** Adds charge, if the player has a class, their Super has opened ({@link #UNLOCK}) and none is playing. */
+    /**
+     * Adds charge, if the player has a class, their Super has opened ({@link #UNLOCK}) and none is playing. Higher Super
+     * Levels fill faster ({@link #fill}).
+     */
     public static void add(ServerPlayer player, float amount) {
-        if (amount <= 0 || role(player).isEmpty() || rank(player) == 0 || Ultimates.running(player)) return;
+        int rank = amount <= 0 || role(player).isEmpty() ? 0 : rank(player);
+        if (rank == 0 || Ultimates.running(player)) return;
         float before = charge(player);
         if (before >= FULL) return;
-        set(player, before + amount);
+        set(player, before + amount * fill(rank));
     }
 
-    /** The whole meter goes into a Super as it is cast. */
+    /** The whole meter goes into a Super as it is cast, but for {@link #KEPT} at the top Super Level. */
     public static void spend(ServerPlayer player) {
-        if (!PlayerEnergyService.hasUnlimitedEnergy(player)) set(player, 0);
+        if (!PlayerEnergyService.hasUnlimitedEnergy(player)) set(player, rank(player) >= TOP ? KEPT : 0);
     }
 
     /** The chosen class's role ("offense", "defense", "support"), or "" with none. */
     public static String role(ServerPlayer player) { return StyleRuntime.role(player); }
 
-    /** The Super's rank, 1 to 3, from the Power Level; 0 before it opens at {@link #UNLOCK}. */
-    public static int rank(ServerPlayer player) { return rank(PlayerProgressionService.getPowerLevel(player)); }
+    /** The chosen Super's level, 1 to {@link #TOP}, from Power Level and its casts; 0 before it opens at {@link #UNLOCK}. */
+    public static int rank(ServerPlayer player) { return rank(PlayerProgressionService.getPowerLevel(player), casts(player)); }
 
-    public static int rank(int powerLevel) {
-        return powerLevel >= RANK_THREE ? 3 : powerLevel >= RANK_TWO ? 2 : powerLevel >= UNLOCK ? 1 : 0;
+    /** The Super Level this Power Level and this many casts of the Ultimate reach: every earlier level's needs met too. */
+    public static int rank(int powerLevel, int casts) {
+        int level = 0;
+        for (int l = 1; l <= TOP && powerLevel >= LEVEL_POWER[l] && casts >= LEVEL_CASTS[l]; l++) level = l;
+        return level;
     }
 
-    /** What a Super of this rank multiplies its damage and healing by. */
-    public static float boost(int rank) { return 1 + .2F * (Math.clamp(rank, 1, 3) - 1); }
+    /** Casts of the chosen class's Ultimate with this power (its uses, as every ability counts them), or 0. */
+    public static int casts(ServerPlayer player) {
+        return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
+                .map(e -> SkillCatalog.chosenStyle(e.getKey().getPath(), SkillTreeService.build(player, e.getKey()))
+                        .map(n -> player.getData(ModDataAttachments.POWER_JOURNEY).uses(e.getKey().getPath(), n.id())).orElse(0))
+                .orElse(0);
+    }
 
-    /** What a Defense Super of this rank multiplies the blows its caster takes by. */
-    public static float guard(int rank) { return 1 - .1F * (Math.clamp(rank, 1, 3) - 1); }
+    /** What a Super of this level multiplies its damage and healing by (x1 to x1.5). */
+    public static float boost(int rank) { return BOOST[Math.clamp(rank, 0, TOP)]; }
+
+    /** What a Defense Super of this level multiplies the blows its caster takes by (x1 to x0.75). */
+    public static float guard(int rank) { return GUARD[Math.clamp(rank, 0, TOP)]; }
+
+    /** What the meter's filling is multiplied by at this Super Level (x1 to x1.4). */
+    public static float fill(int rank) { return FILL[Math.clamp(rank, 0, TOP)]; }
+
+    /**
+     * What the next Super Level needs, for chat, the admin console and the menus: "Power Level 18 and 15 casts (9 so
+     * far)", or "" at the top. The client builds the same words from the payload ({@code ClientSuper.next}).
+     */
+    public static String next(int rank, int powerLevel, int casts) {
+        if (rank >= TOP) return "";
+        int l = rank + 1;
+        boolean level = powerLevel < LEVEL_POWER[l], cast = casts < LEVEL_CASTS[l];
+        String needs = (level || !cast ? "Power Level " + LEVEL_POWER[l] + (LEVEL_POWER[l] == PowerLevels.EVOLVED ? " (Evolved)" : "") : "")
+                + (level && cast ? " and " : "") + (cast ? LEVEL_CASTS[l] + " casts (" + casts + " so far)" : "");
+        return "Super Level " + roman(l) + ": " + needs;
+    }
+
+    /** I to V. */
+    public static String roman(int n) { return switch (n) { case 1 -> "I"; case 2 -> "II"; case 3 -> "III"; case 4 -> "IV"; case 5 -> "V"; default -> String.valueOf(n); }; }
+
+    /** What each Super Level gives, for chat when it is reached. */
+    public static String gives(int rank) {
+        if (rank <= 1) return "fill its meter, then press the Super key.";
+        return "+" + Math.round((boost(rank) - 1) * 100) + "% damage and healing, Defense takes "
+                + Math.round((1 - guard(rank)) * 100) + "% less, the meter fills " + Math.round((fill(rank) - 1) * 100) + "% faster"
+                + (rank >= TOP ? ", and a cast keeps a quarter of the meter." : ".");
+    }
 
     /**
      * The Super key's gate, asked before the Ultimate's own: a meter that is not full explains itself. Runs only on a
@@ -133,7 +192,8 @@ public final class SuperMeter {
     public static boolean ready(AbilityUseContext c) {
         ServerPlayer player = c.player();
         if (rank(player) == 0) {
-            PowerFeedback.explain(player, Component.literal("Your Super opens at Power Level " + UNLOCK
+            // A locked Super stays a mystery, as every locked ability does: only the Level it opens at.
+            PowerFeedback.explain(player, Component.literal("Your Super unlocks at Power Level " + UNLOCK
                     + ". Until then your class's perk is all it gives."));
             return false;
         }
@@ -266,6 +326,7 @@ public final class SuperMeter {
     @SubscribeEvent
     public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         SENT.remove(event.getEntity().getUUID());
+        LEVEL_SEEN.remove(event.getEntity().getUUID());
     }
 
     // ------------------------------------------------------------------
@@ -279,21 +340,41 @@ public final class SuperMeter {
                 .map(SkillCatalog.Node::id).orElse("");
     }
 
-    /** Sends the meter if what the gauge shows has changed (whole percent, class, rank, playing), or always. */
+    /**
+     * Sends the meter if what the gauge shows has changed (whole percent, class, Super Level, casts, playing), or
+     * always; and says in chat when the same Ultimate reaches a new Super Level (a level-up or a cast can do it).
+     */
     public static void sync(ServerPlayer player, boolean always) {
         if (player.connection == null) return;
         boolean full = full(player);
         int shown = full ? (int) FULL : (int) charge(player);
         String action = action(player);
-        int rank = rank(player);
+        int casts = casts(player);
+        int rank = rank(PlayerProgressionService.getPowerLevel(player), casts);
+        announce(player, action, rank);
         boolean running = Ultimates.running(player);
-        String key = shown + "|" + action + "|" + rank + "|" + running + "|" + full;
+        String key = shown + "|" + action + "|" + rank + "|" + casts + "|" + running + "|" + full;
         if (!always && key.equals(SENT.get(player.getUUID()))) return;
         SENT.put(player.getUUID(), key);
         try {
-            PacketDistributor.sendToPlayer(player, new SuperMeterPayload(full ? FULL : charge(player), role(player), action, rank, running));
+            PacketDistributor.sendToPlayer(player, new SuperMeterPayload(full ? FULL : charge(player), role(player), action, rank, casts, running));
         } catch (RuntimeException ignored) {
             // Game-test players have no real connection.
         }
+    }
+
+    /** One chat line when the Ultimate a player holds reaches a higher Super Level than they were last shown. */
+    private static void announce(ServerPlayer player, String action, int rank) {
+        String now = action + "|" + rank, was = LEVEL_SEEN.put(player.getUUID(), now);
+        if (was == null || action.isEmpty() || rank == 0) return;
+        int bar = was.lastIndexOf('|');
+        if (!was.substring(0, bar).equals(action) || Integer.parseInt(was.substring(bar + 1)) >= rank) return;
+        String name = PlayerAbilityService.getData(player).assignedPower()
+                .flatMap(e -> SkillCatalog.find(e.getKey().getPath(), action)).map(SkillCatalog.Node::name).orElse("Your Super");
+        player.displayClientMessage(Component.literal(rank == 1 ? name + " unlocked: your Super. " + gives(1)
+                        : name + " reached Super Level " + roman(rank) + ": " + gives(rank))
+                .withStyle(net.minecraft.ChatFormatting.GOLD), false);
+        player.serverLevel().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.2F);
     }
 }

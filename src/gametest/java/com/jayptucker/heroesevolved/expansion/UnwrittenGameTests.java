@@ -66,10 +66,17 @@ public final class UnwrittenGameTests {
         try {
             com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
             h.assertTrue(!SkillTreeService.purchase(p, "quake_fault_script"), "Named action needs its explicit parent");
-            for (String id : List.of("quake_0_0", "quake_fault_script", "quake_short_fuse", "quake_undertow")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
+            for (String id : List.of("quake_0_0", "quake_fault_script", "quake_short_fuse")) h.assertTrue(SkillTreeService.purchase(p, id), "Advanced path purchase " + id);
+            // 1.2: capstones open at Power Level 18, past the tiers, and Evolving (20) opens a second.
+            h.assertTrue(!SkillTreeService.purchase(p, "quake_undertow"), "A capstone waits for Level 18 at Level 15");
+            PlayerProgressionService.setPowerLevel(p, 18);
+            h.assertTrue(PlayerProgressionService.getLevel(p) == 5 && SkillTreeService.purchase(p, "quake_undertow"), "At 18 (still tier 5) the capstone is bought");
             SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p); SkillTreeService.awardTraining(p);
             for (String id : List.of("quake_1_0", "quake_counterforce", "quake_counter_balance")) h.assertTrue(SkillTreeService.purchase(p, id), "Second branch purchase");
-            h.assertTrue(!SkillTreeService.purchase(p, "quake_stolen_thunder"), "Only one capstone can be learned");
+            h.assertTrue(!SkillTreeService.purchase(p, "quake_stolen_thunder"), "Only one capstone before Evolving");
+            PlayerProgressionService.setPowerLevel(p, 20);
+            h.assertTrue(SkillTreeService.purchase(p, "quake_stolen_thunder"), "Evolving opens a second capstone");
+            h.assertTrue(SkillCatalog.capstones(20) == 2 && SkillCatalog.capstones(19) == 1, "Two at most, Evolved");
             int earned = SkillTreeService.build(p, power).earned();
             h.assertTrue(SkillTreeService.respecialize(p) && SkillTreeService.build(p, power).earned() == earned && SkillTreeService.build(p, power).learned().stream().allMatch(id -> SkillCatalog.find("quake", id).map(SkillCatalog.Node::style).orElse(false)),
                     "Respecialization refunds purchases without minting points, and keeps only the class");

@@ -142,12 +142,54 @@ public final class SuperMeterGameTests {
 
     @GameTest(template = "rewind_empty", batch = "super.ranks")
     public static void theSuperGrowsWithThePower(GameTestHelper h) {
-        h.assertTrue(SuperMeter.rank(6) == 1 && SuperMeter.rank(11) == 1, "Rank I when the class opens");
-        h.assertTrue(SuperMeter.rank(12) == 2 && SuperMeter.rank(19) == 2, "Rank II from Level 12");
-        h.assertTrue(SuperMeter.rank(20) == 3, "Rank III at Evolved");
-        h.assertTrue(SuperMeter.boost(1) == 1 && Math.abs(SuperMeter.boost(2) - 1.2F) < 1e-6 && Math.abs(SuperMeter.boost(3) - 1.4F) < 1e-6,
-                "Each rank deals and heals a fifth more");
-        h.assertTrue(SuperMeter.guard(1) == 1 && Math.abs(SuperMeter.guard(3) - .8F) < 1e-6, "A Defense Super takes a tenth less a rank");
+        // 1.2: the Super opens at 15 and has five Super Levels, each needing a Power Level and casts of the Ultimate.
+        h.assertTrue(SuperMeter.UNLOCK == 15 && SuperMeter.rank(14, 100) == 0, "Locked until Power Level 15, however often cast");
+        h.assertTrue(SuperMeter.rank(15, 0) == 1 && SuperMeter.rank(19, 2) == 1, "Level I at 15; the next needs 3 casts");
+        h.assertTrue(SuperMeter.rank(16, 3) == 2 && SuperMeter.rank(16, 100) == 2, "Level II at 16 and 3 casts, no further at 16");
+        h.assertTrue(SuperMeter.rank(17, 8) == 3 && SuperMeter.rank(18, 15) == 4 && SuperMeter.rank(19, 100) == 4, "III at 17, IV at 18");
+        h.assertTrue(SuperMeter.rank(20, 24) == 4 && SuperMeter.rank(20, 25) == 5, "V needs Evolved and 25 casts");
+        h.assertTrue(SuperMeter.boost(1) == 1 && Math.abs(SuperMeter.boost(2) - 1.1F) < 1e-6 && Math.abs(SuperMeter.boost(5) - 1.5F) < 1e-6,
+                "Damage and healing grow to half again");
+        h.assertTrue(SuperMeter.guard(1) == 1 && Math.abs(SuperMeter.guard(5) - .75F) < 1e-6, "A Defense caster takes a quarter less at V");
+        h.assertTrue(SuperMeter.fill(1) == 1 && Math.abs(SuperMeter.fill(5) - 1.4F) < 1e-6, "The meter fills faster");
+        h.assertTrue(SuperMeter.next(4, 19, 20).contains("Power Level 20") && SuperMeter.next(1, 16, 1).contains("3 casts (1 so far)")
+                && SuperMeter.next(5, 20, 30).isEmpty(), "What the next level needs, in words");
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "super.levels", timeoutTicks = 400)
+    public static void theSuperWaitsForFifteenAndItsCastsRaiseItsLevel(GameTestHelper h) {
+        ServerPlayer p = player(h, ModAbilities.PYROKINESIS_ID);
+        h.assertTrue(SkillTreeService.purchase(p, "pyrokinesis_sunfall"), "Offense chosen");
+        PlayerProgressionService.setPowerLevel(p, 14);
+        h.assertTrue(SkillTreeService.build(p, ModAbilities.PYROKINESIS_ID).learned().contains("pyrokinesis_sunfall"), "The class is kept below 15");
+        SuperMeter.add(p, 30);
+        h.assertTrue(SuperMeter.rank(p) == 0 && SuperMeter.charge(p) == 0, "Below 15 the meter doesn't fill");
+        SuperMeter.set(p, SuperMeter.FULL);
+        h.assertFalse(AbilityUseService.activateKey(p, Loadout.SUPER, false) == AbilityUseResult.SUCCESS, "nor can it be cast, even full");
+        PlayerProgressionService.setPowerLevel(p, 20);
+        h.assertTrue(SuperMeter.rank(p) == 1, "Evolved with no casts is still Level I: casts count too");
+        Pillager foe = pillager(h, p, 3.5);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
+        try {
+            h.assertTrue(AbilityUseService.activateKey(p, Loadout.SUPER, false) == AbilityUseResult.SUCCESS, "At 15 and up it casts");
+            h.assertTrue(SuperMeter.casts(p) == 1 && Ultimates.run(p).rank == 1, "A real cast counts toward its level");
+        } finally {
+            Ultimates.stop(p);
+        }
+        var journey = p.getData(ModDataAttachments.POWER_JOURNEY);
+        for (int i = 1; i < 25; i++) journey = journey.used("pyrokinesis", "pyrokinesis_sunfall");
+        p.setData(ModDataAttachments.POWER_JOURNEY, journey);
+        h.assertTrue(SuperMeter.casts(p) == 25 && SuperMeter.rank(p) == SuperMeter.TOP, "Evolved and 25 casts: Level V");
+        SuperMeter.set(p, 0);
+        SuperMeter.add(p, 10);
+        h.assertTrue(Math.abs(SuperMeter.charge(p) - 10 * SuperMeter.fill(SuperMeter.TOP)) < 1e-3, "Level V fills faster: " + SuperMeter.charge(p));
+        SuperMeter.set(p, SuperMeter.FULL);
+        SuperMeter.spend(p);
+        h.assertTrue(SuperMeter.charge(p) == SuperMeter.KEPT, "and a cast keeps a quarter of the meter");
+        h.assertTrue(SkillTreeService.purchase(p, "pyrokinesis_hearthfire") && SuperMeter.rank(p) == 1,
+                "Each Ultimate has its own levels: the Support Super starts at I");
+        foe.discard();
         h.succeed();
     }
 
@@ -169,7 +211,7 @@ public final class SuperMeterGameTests {
 
     // ------------------------------------------------------------------
 
-    /** A test player who can be hurt, with the power awake at tier 5 (Power Level 15: a Rank II Super). */
+    /** A test player who can be hurt, with the power awake at tier 5 (Power Level 15: Super Level I). */
     static ServerPlayer player(GameTestHelper h, ResourceLocation power) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "super-" + UUID.randomUUID().toString().substring(0, 6))) {
             @Override public boolean isInvulnerableTo(DamageSource damage) { return false; }

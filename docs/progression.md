@@ -16,9 +16,24 @@ Your power grows from Level 1 to 20 in five stages, as it does in the show:
 | Evolved | 20 | needs the power's Evolved trial |
 
 Levels unlock the core kit. **Skill points** buy the 18-node trees: 3 at awakening, then 2 every
-three levels (4 at Level 3, 12 at 15, 15 at 19) and one for Evolving (16). Up to 2 more come from
-**training** (your first new reaction) and up to 3 from **story notes** (below): 21 at most, about three
-fifths of a tree, so every build leaves whole branches out. One capstone per build, and **RESPEC** still refunds everything.
+three levels (4 at Level 3, 12 at 15, 15 at 19) and two for Evolving (17). Up to 2 more come from
+**training** (your first new reaction) and up to 3 from **story notes** (below): 22 at most, about two
+thirds of a tree, so every build leaves whole branches out. One capstone per build (two once Evolved), and **RESPEC**
+still refunds everything.
+
+### What Levels 15 to 20 open
+
+| Level | Opens |
+| --- | --- |
+| 15 | your fifth core ability; your class's **Super** (Super Level I) |
+| 16 | a skill point; Super Level II (with 3 casts of it) |
+| 17 | Super Level III (with 8 casts) |
+| 18 | the **capstones** (the last skill of each branch); a skill point; Super Level IV (with 15 casts) |
+| 19 | a skill point |
+| 20 (Evolved) | two more skill points, a **second capstone**, Super Level V (with 25 casts) |
+
+Before version 1.2 the trees stopped at 15 (capstones opened there) and the Super opened at 6. A capstone you had
+already learned stays learned; a Super below Level 15 waits for 15, and its meter and class are kept.
 
 Since December 2026 points are scarcer (it was 3, then 4 every three levels for 28, with up to 6 from
 training and 8 from notes, enough to buy a whole tree; then 25 at most, still too many). Skills you had already learned stay learned;
@@ -135,5 +150,5 @@ as you recover.
 The top-left HUD shows the icon and current control for each bound ability. Locked abilities are
 dimmed, cooldowns count down over the icon, and an active marker appears on abilities such as
 Free Flight, Octopus Form and Still World. The controls use the current power's stamina color,
-and power meters sit below the icons. From Level 6, when your Super opens, a small square eclipse follows
+and power meters sit below the icons. From Level 15, when your Super opens, a small square eclipse follows
 the keys: your Super meter, with the Super key over it (see [Classes](classes.md#your-super)).

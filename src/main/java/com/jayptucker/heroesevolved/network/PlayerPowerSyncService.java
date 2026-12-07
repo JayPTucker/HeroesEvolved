@@ -133,7 +133,9 @@ public final class PlayerPowerSyncService {
         long alternateCooldownEnd = 0;
         return new LoadoutPayload.Entry(entry.key(), shown == null ? id.getPath() : shown.id().getPath(),
                 shown == null ? action.definition().displayNameKey() : shown.displayNameKey(), tier >= unlockTier,
-                com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(unlockTier), energy, recovery.ticks(),
+                // A learned node is usable from its tier; the Level shown is the one it can be learned from (18 for a capstone).
+                entry.node() != null ? entry.node().opensAt() : com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(unlockTier),
+                energy, recovery.ticks(),
                 recovery.until(),
                 com.jayptucker.heroesevolved.ability.service.AbilityRanks.rank(uses), uses, alternateCooldown, alternateCooldownEnd);
     }

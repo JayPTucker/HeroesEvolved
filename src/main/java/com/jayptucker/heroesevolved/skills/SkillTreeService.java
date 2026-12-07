@@ -36,10 +36,17 @@ public final class SkillTreeService {
             player.sendSystemMessage(Component.literal("Choose a class first: open Build and pick one of the three at the top. It's free."));
             return false;
         }
-        if (build.learned().contains(node.id()) || PlayerProgressionService.getLevel(player) < node.level()
+        int powerLevel = PlayerProgressionService.getPowerLevel(player);
+        // Buying asks the node's Power Level (capstones wait for 18); a node already learned stays learned and usable.
+        if (build.learned().contains(node.id()) || !node.opens(powerLevel)
                 || !SkillCatalog.satisfied(power.getPath(), build.learned(), node.prerequisite())
                 || SkillCatalog.available(power.getPath(), build, storyPoints(player)) < node.cost()) return false;
-        if (node.capstone() && SkillCatalog.nodes(power.getPath()).stream().anyMatch(n -> n.capstone() && build.learned().contains(n.id()))) return false;
+        if (node.capstone() && capstones(power.getPath(), build) >= SkillCatalog.capstones(powerLevel)) {
+            player.sendSystemMessage(Component.literal(powerLevel >= com.jayptucker.heroesevolved.progression.PowerLevels.EVOLVED
+                    ? "An Evolved build holds two capstones at most. RESPEC to choose others."
+                    : "A build holds one capstone until your power Evolves (Level 20), which opens a second."));
+            return false;
+        }
         Set<String> learned = new HashSet<>(build.learned()); learned.add(node.id());
         // A new active skill goes on the first empty key, so it can be cast at once; the Loadout page moves it.
         int key = 0;
@@ -58,7 +65,7 @@ public final class SkillTreeService {
      * is cast with the Super key, never keys 1 to 8; its meter carries over.
      */
     private static boolean chooseStyle(ServerPlayer player, ResourceLocation power, SkillCatalog.Node node, SkillTreeData.Build build) {
-        if (build.learned().contains(node.id()) || PlayerProgressionService.getLevel(player) < node.level()) return false;
+        if (build.learned().contains(node.id()) || !node.opens(PlayerProgressionService.getPowerLevel(player))) return false;
         var current = SkillCatalog.chosenStyle(power.getPath(), build).orElse(null);
         int refund = current == null ? 0 : current.cost();
         if (SkillCatalog.available(power.getPath(), build, storyPoints(player)) + refund < node.cost()) return false;
@@ -77,10 +84,17 @@ public final class SkillTreeService {
         learned.add(node.id());
         save(player, power, new SkillTreeData.Build(build.highestLevel(), learned, build.slots(), build.training()));
         String role = node.role().substring(0, 1).toUpperCase() + node.role().substring(1);
-        player.sendSystemMessage(Component.literal("Your class is now " + role + ". Your Super is " + node.name()
-                + ": fill its meter, then press the Super key."));
+        // Before Power Level 15 the Super is a mystery, as every locked ability is; the perk works at once.
+        player.sendSystemMessage(Component.literal("Your class is now " + role + ". " + (com.jayptucker.heroesevolved.combat.SuperMeter.rank(player) == 0
+                ? "Its perk works now; its Super unlocks at Power Level " + com.jayptucker.heroesevolved.combat.SuperMeter.UNLOCK + "."
+                : "Your Super is " + node.name() + ": fill its meter, then press the Super key.")));
         com.jayptucker.heroesevolved.combat.SuperMeter.sync(player, true);
         return true;
+    }
+
+    /** The capstones a build has learned (one, or two once Evolved: {@link SkillCatalog#capstones}). */
+    public static long capstones(String power, SkillTreeData.Build build) {
+        return SkillCatalog.nodes(power).stream().filter(n -> n.capstone() && build.learned().contains(n.id())).count();
     }
 
     /** Keys 1 to 5 by their slot: a skill id puts that skill on the key, "" restores the key's own ability. */

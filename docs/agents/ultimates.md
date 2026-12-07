@@ -30,21 +30,30 @@ grows with the power.
   class nodes, and `SkillCatalog.withoutSupersOnKeys` strips them from old saves' keys in
   `SkillTreeService.build`. `StyleSkills` gates the action with `SuperMeter.ready` (which explains the charge and how
   to fill it) and calls `SuperMeter.spend` only after `Ultimates.cast` succeeds, so a refused Offense keeps its meter.
-- **Ranks grow the Super without new numbers.** `SuperMeter.rank` is 0 below `SuperMeter.UNLOCK` (Level 6: the
-  meter doesn't fill, the HUD shows no gauge and `ready` explains when it opens), I from 6, II from 12, III at Evolved
-  (20). `Ultimates.cast` stores it on the `Run`; `Ultimates.acting(run, ...)` wraps `open` and every `beat`, so
-  `Ultimates.boost()` (1, 1.2, 1.4) is known while the run deals damage or heals. `Ultimates.incoming` scales the
-  acting run's blows by `boost` and a Defense caster's incoming blows by `SuperMeter.guard` (1, 0.9, 0.8);
-  `StyleOps.heal` multiplies by `boost`. A new Ultimate gets its rank for free if its damage goes through the run's
-  helpers and its healing through `StyleOps.heal`.
+- **Super Levels grow the Super without new numbers (1.2, December 2026).** The user found that nothing opened past
+  Level 15 and wanted the Ultimate locked to 15 and levelled like other abilities. `SuperMeter.UNLOCK` is 15 (it was
+  6). `SuperMeter.rank(player)` (the name kept from the old three ranks) is the **Super Level**, 0 to `TOP` (5):
+  `rank(powerLevel, casts)` takes the highest level whose `LEVEL_POWER` (15, 16, 17, 18, 20) and `LEVEL_CASTS` (0, 3,
+  8, 15, 25) are both met. Casts are that Ultimate's own uses (`SuperMeter.casts` reads `POWER_JOURNEY` by the chosen
+  class node's id, which `AbilityUseService` already counts through `AbilityRanks.used`), so each class's Super
+  levels separately and pre-1.2 casts count. Level 0: the meter doesn't fill, the HUD shows no gauge, `ready`
+  explains when it opens, and the Build page shows the Super as ??? (the class and its perk are chosen at Level 1).
+  `Ultimates.cast` stores the level on the `Run`; `Ultimates.acting(run, ...)` wraps `open` and every `beat`, so
+  `Ultimates.boost()` (1, 1.1, 1.2, 1.3, 1.5) is known while the run deals damage or heals. `Ultimates.incoming`
+  scales the acting run's blows by `boost` and a Defense caster's incoming blows by `SuperMeter.guard` (1, .95, .9,
+  .85, .75); `StyleOps.heal` multiplies by `boost`; `SuperMeter.add` multiplies by `fill` (1 to 1.4); at `TOP`
+  `spend` leaves `KEPT` (25). Radius and length never scale: each Ultimate's drawing is timed to its own constants. A
+  new Ultimate gets its level for free if its damage goes through the run's helpers and its healing through
+  `StyleOps.heal`. `SuperMeter.sync` announces a rise in chat (only for the same Ultimate, never on joining), and
+  `AbilityRanks.used` no longer announces ability Rank II/III for a class node (it meant nothing to a Super).
 - **Free classes.** `SkillTreeService.chooseStyle` charges nothing (an old save's points come back), keeps the
   ten-seconds-out-of-combat switch rule, never touches keys, and `respecialize` keeps the class.
 - **A class comes first (December 2026).** Classes open when the power wakes (`balance.py` sets every class node's
   level to 1) and `SkillTreeService.purchase` refuses any skill until one is chosen. `SkillCatalog.classChosen` is the
   one question; the Build page asks it too (a skill's button reads CLASS FIRST). The perk works at once; only the
-  Super waits for Level 6. Game tests that buy skills call `ClassTestSupport.chooseClass` first, which picks Support:
+  Super waits for Level 15. Game tests that buy skills call `ClassTestSupport.chooseClass` first, which picks Support:
   its perk acts only on and near allies, so a lone test player's damage numbers don't move.
-- **The client:** `SuperMeterPayload` (charge, role, action, rank, running) is sent by `SuperMeter.sync` only when what
+- **The client:** `SuperMeterPayload` (charge, role, action, rank, casts, running) is sent by `SuperMeter.sync` only when what
   the player would see changes; `network/ClientSuper` eases it. `gui/SuperGauge` draws the HUD gauge after the ability
   tiles (`AbilitySlotHudOverlay`) and the small eclipse in the Build page's class header
   (`PowersScreen.renderClassHeader`): the title's corona texture around a black square, the rim lit clockwise from the
@@ -104,7 +113,7 @@ grows with the power.
   That puts the held foe's damage at about 20 to 25 at Rank I, with a 4 to 9 splash on anyone near the finish (counted
   as two bystanders at 40%). Six were raised to reach it (Grand Design, Glacier Fall, Stratosphere, Everything at Once,
   Mindbreak, Ten Past Ten). Defense and Support are utility reviews; their retaliation and end bursts are conditional
-  riders. Ranks II and III multiply on top (above), outside the table.
+  riders. Super Levels II to V multiply on top (above), outside the table.
 
 ## Checking one
 
@@ -121,7 +130,9 @@ grows with the power.
   camera and from the side, and prints `ULTIMATE PASS/FAIL` lines into `build/ultimate-preview/`.
 - **Admin:** `/heroesevolved ultimate cast <player> <mechanic>` (leaves the meter alone), `stop <player>`, `reset
   <player>` (fills the meter) and `list`; `/heroesevolved super fill|empty [player]` and `super set <percent>
-  [player]` (`UltimateCommands`); and the console's "Class Supers" row (cast, fill, empty; cancel stops).
+  [player]`, `super casts <count> [player]` (sets the chosen Super's casts, so its Super Level) (`UltimateCommands`);
+  and the console's "Class Supers" row (cast, fill, empty; cancel stops; its status shows the Super Level and
+  what the next needs).
 - **Photographs:** the HUD gauge filling, flaring, full, at GUI scale 3 and cast with the real key:
   `tools/stamina-preview.init.gradle` (`super-gauge-*.png`). The Build page: `tools/skill-ui-preview.init.gradle`
   (`theme-<power>-build*.png`, `-full*`, `-noclass`, `-class`).
@@ -155,7 +166,8 @@ grows with the power.
   times them from `beat` (see [powers/superspeed.md](powers/superspeed.md)); its `tidy` removes them on any ending, and
   anything angry at one forgets it as it goes. A Defense whose promise is "they hunt something else" is listed in
   `UltimateGameTests.LOST`.
-- **A test that checks an exact blow or heal must use the run's rank (December 2026).** Test players are usually tier 5
-  (Power Level 15), which is Rank II: Between Heartbeats' "a 6-point blow lands as 3" took 2.7 once ranks came in.
-  Multiply by `SuperMeter.guard(run.rank)` for blows on a Defense caster and `SuperMeter.boost(run.rank)` for the run's
-  own damage and healing, or set the Power Level below `SuperMeter.RANK_TWO`.
+- **A test that checks an exact blow or heal must use the run's level (December 2026).** Test players are usually
+  tier 5 (Power Level 15), Super Level I since 1.2 (it was Rank II: Between Heartbeats' "a 6-point blow lands as 3"
+  took 2.7 once ranks came in). Multiply by `SuperMeter.guard(run.rank)` for blows on a Defense caster and
+  `SuperMeter.boost(run.rank)` for the run's own damage and healing, so a test still holds if the fixture's level or
+  casts change. A test of the Super below its unlock sets Power Level 14 (`SuperMeterGameTests`).

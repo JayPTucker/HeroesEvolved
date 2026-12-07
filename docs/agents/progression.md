@@ -39,13 +39,27 @@ wrong.
 - **Scarcer skill points without taking any away (December 2026).** Levels (28), training (6) and story notes (8)
   gave 42 points against a 33 to 36-point tree, so a player could buy everything, and the user found points far too
   easy. A first cut (3 every four levels, training 4, notes 4: 25) was still too many. Now `PowerLevels.points` is 3,
-  then 2 every three levels, plus 1 for Evolving (16), `SkillTreeData.Build.MAX_TRAINING` 2 (one discovery) and
-  `PowerJourney.MAX_STORY_POINTS` 3: 21 at most, about three fifths of a tree. Keep 3 at awakening: a first try
+  then 2 every three levels, plus `PowerLevels.EVOLVED_POINTS` for Evolving (1, then 2 since 1.2: 17),
+  `SkillTreeData.Build.MAX_TRAINING` 2 (one discovery) and `PowerJourney.MAX_STORY_POINTS` 3: 22 at most, two thirds of
+  a 33-point tree. Keep 3 at awakening: a first try
   with 2 meant a new player couldn't take a passive and its active (1 + 2) until Level 3, which
   `SkillTreeGameTests` expects at Level 2. Old saves need no migration: `earned()` counts at
   most `MAX_TRAINING` (the codec still reads 6), notes past the cap count nothing, and learned nodes are kept because nothing
   checks spent against earned (`SkillCatalog.available` stays at 0 until earned passes spent).
   `ProgressionReworkGameTests` checks the cap against real trees, so a new expensive tree can't slip past it.
+- **Unlocks past Level 15 without moving the tiers (1.2, December 2026).** Every tree opened by tier, and tier 5 is
+  Level 15, so all 20 trees stopped there and the climb to 20 earned nothing; the user wanted things locked to 18 and
+  20. Tiers stay what damage formulas and an action's own unlock read (`node.level()`); a node that opens later says
+  so with `"power_level"` in `skill_trees.json`, written by `balance.py` (`CAPSTONE_POWER_LEVEL` 18, only where it
+  differs from the tier's start), and `SkillCatalog.Node.opensAt()` / `opens(powerLevel)` is the one question for
+  buying it (`SkillTreeService.purchase`), every lock and label on the Build page, the Loadout entry's Level, and the
+  practice discount (`AbilityRanks.levelDiscount` counts from `opensAt`). Using a learned node still asks its tier, so a
+  capstone learned at 15 before 1.2 keeps working; only buying waits. Evolving lifts the capstone limit to two
+  (`SkillCatalog.capstones(powerLevel)`, asked by the purchase and the Build page) and gives `EVOLVED_POINTS` 2 so two
+  whole branches (10 or 11 points each) fit in 22. The Super's own climb from 15 to 20 is in
+  [ultimates.md](ultimates.md). Test players are tier 5 (Level 15): a test that buys a capstone sets
+  `setPowerLevel(p, 18)` first. Tests: `UnwrittenGameTests.namedPrerequisitesCapstonesAndRespecializationAreEnforced`,
+  `SuperMeterGameTests.theSuperWaitsForFifteenAndItsCastsRaiseItsLevel`.
 - **Slowing levels without taking any away (December 2026).** The user found levelling too fast and wants the climb to last.
   Each level now needs two and a half times the original Mastery (tiers 2 to 5 at 2,000 / 6,000 / 12,000 / 20,000;
   tries at half again, then twice, were still too quick), and what each source pays is unchanged, so

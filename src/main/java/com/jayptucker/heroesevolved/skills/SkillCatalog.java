@@ -12,9 +12,16 @@ public final class SkillCatalog {
     public record Node(String id, String power, int branch, int tier, String name, String description,
                        int energy, int cooldown, int cost, int level, boolean active, String prerequisite,
                        String mechanic, boolean capstone, String icon, boolean signature, String role, boolean style,
-                       boolean innate) {
+                       boolean innate, int opensAt) {
         /** Branch index of the class abilities, which sit beside the three branches. */
         public static final int STYLE_BRANCH = 3;
+        /**
+         * {@code level} is a tier (1 to 5): what the node's action casts at and what damage formulas read.
+         * {@code opensAt} is the Power Level it can be learned from, the one question for buying it and for every lock
+         * the menus draw: the tier's own start ({@code PowerLevels.levelForTier}), or later where the tree's
+         * {@code "power_level"} says so (capstones at 18 since 1.2, so the climb past 15 earns something).
+         */
+        public boolean opens(int powerLevel) { return powerLevel >= opensAt; }
         public ResourceLocation actionId() { return ResourceLocation.fromNamespaceAndPath("heroesevolved", id); }
         public AbilityAction action() {
             if (style) return com.jayptucker.heroesevolved.styles.StyleSkills.action(this);
@@ -92,7 +99,7 @@ public final class SkillCatalog {
                                 // A signature ability is a showpiece beyond the eighteen-node tree: always active, never a capstone.
                                 n.has("signature") && n.get("signature").getAsBoolean(),
                                 n.has("role") ? n.get("role").getAsString() : "", false,
-                                n.has("innate") && n.get("innate").getAsBoolean()));
+                                n.has("innate") && n.get("innate").getAsBoolean(), opensAt(n, tier)));
                         parent = id; tier++;
                     }
                     if (tier < 1 || tier > 12) throw new IllegalStateException("Invalid branch length");
@@ -108,7 +115,8 @@ public final class SkillCatalog {
                                 n.get("description").getAsString(), n.get("energy").getAsInt(), n.get("cooldown").getAsInt(),
                                 n.has("cost") ? n.get("cost").getAsInt() : 3, n.has("level") ? n.get("level").getAsInt() : 1, true, "",
                                 n.get("mechanic").getAsString(), false, n.has("icon") ? n.get("icon").getAsString() : "", false,
-                                n.get("role").getAsString(), true, false));
+                                n.get("role").getAsString(), true, false,
+                                com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.has("level") ? n.get("level").getAsInt() : 1)));
                     }
                 }
                 if (styles.stream().anyMatch(n -> !ROLES.contains(n.role)) || styles.stream().map(Node::role).distinct().count() != styles.size()
@@ -117,7 +125,8 @@ public final class SkillCatalog {
                 STYLES.put(power, List.copyOf(styles));
                 INNATE.put(power, nodes.stream().filter(Node::innate).map(Node::id).collect(java.util.stream.Collectors.toUnmodifiableSet()));
                 if (branch != 3 || nodes.stream().map(Node::id).distinct().count() != nodes.size()
-                        || nodes.stream().anyMatch(n -> n.cost < 1 || n.level < 1 || !n.prerequisite.isEmpty() && nodes.stream().noneMatch(parent -> parent.id.equals(n.prerequisite) && parent.tier < n.tier))
+                        || nodes.stream().anyMatch(n -> n.cost < 1 || n.level < 1 || n.opensAt < com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.level)
+                                || n.opensAt > com.jayptucker.heroesevolved.progression.PowerLevels.MAX || !n.prerequisite.isEmpty() && nodes.stream().noneMatch(parent -> parent.id.equals(n.prerequisite) && parent.tier < n.tier))
                         || nodes.stream().anyMatch(n -> n.signature && (!n.active || n.capstone))
                         || nodes.stream().anyMatch(n -> n.innate && (!n.active || n.capstone || n.signature))
                         || result.put(power, List.copyOf(nodes)) != null)
@@ -125,6 +134,20 @@ public final class SkillCatalog {
             }
             return Map.copyOf(result);
         } catch (IOException error) { throw new ExceptionInInitializerError(error); }
+    }
+    /** A tree node's Power Level: its {@code "power_level"}, else the start of its tier. Never before its tier. */
+    private static int opensAt(JsonObject n, int row) {
+        int tier = n.has("level") ? n.get("level").getAsInt() : row == 0 ? 1 : row == 1 ? 2 : 4;
+        int start = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(tier);
+        return n.has("power_level") ? Math.max(start, n.get("power_level").getAsInt()) : start;
+    }
+    /** How many capstones a build may hold at this Power Level: one, and a second once the power has Evolved. */
+    public static int capstones(int powerLevel) {
+        return powerLevel >= com.jayptucker.heroesevolved.progression.PowerLevels.EVOLVED ? 2 : 1;
+    }
+    /** The Power Level a skill action opens at, if it is one of this power's nodes (else empty: a core move or gift). */
+    public static OptionalInt opensAt(String power, String actionPath) {
+        return find(power, actionPath).map(n -> OptionalInt.of(n.opensAt)).orElse(OptionalInt.empty());
     }
     /** The eighteen-node tree (and any signature ability). */
     public static List<Node> nodes(String power) { return TREES.getOrDefault(power, List.of()); }

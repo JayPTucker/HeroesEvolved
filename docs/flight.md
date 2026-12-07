@@ -151,7 +151,7 @@ All eighteen nodes have been redesigned. Seventeen are bought; Barrel Roll is fr
 in the tree as innate. The five purchasable active techniques can replace any of your
 five ability keys. Purchases retain their saved IDs and point costs. Each branch has its own
 play loop; opening and mastery nodes no longer grant blanket cost, damage or cooldown bonuses.
-The normal one-capstone limit still applies.
+The normal capstone rules apply: capstones open at Power Level 18, and a build holds one (two once Evolved). The Level column below is the tier (1 to 5; see [progression](progression.md)).
 
 ### Sky Guard
 

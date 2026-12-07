@@ -39,9 +39,17 @@ public final class AbilityRanks {
      * Level 19, so new and big moves stay a commitment.
      */
     public static double levelDiscount(ServerPlayer player, AbilityAction action) {
-        int since = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player)
-                - com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(action.definition().unlockLevel());
+        int since = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player) - opensAt(player, action);
         return Math.clamp(since * DISCOUNT_PER_LEVEL, 0, DISCOUNT_CAP);
+    }
+
+    /** The Power Level an action opened at: a skill node's own (a capstone's 18), else the start of its tier. */
+    private static int opensAt(ServerPlayer player, AbilityAction action) {
+        int tierStart = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(action.definition().unlockLevel());
+        return com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower()
+                .map(e -> com.jayptucker.heroesevolved.skills.SkillCatalog.opensAt(e.getKey().getPath(), action.definition().id().getPath())
+                        .orElse(tierStart))
+                .orElse(tierStart);
     }
 
     /** An action's stamina after its level discount and Rank III's 10%, rounded up (never below 1). */
@@ -69,7 +77,10 @@ public final class AbilityRanks {
         player.setData(ModDataAttachments.POWER_JOURNEY,
                 player.getData(ModDataAttachments.POWER_JOURNEY).used(power.getPath(), action.definition().id().getPath()));
         int now = rank(before + 1);
-        if (now > rank(before)) {
+        // A Super has no stamina or cooldown for a rank to cut: its casts count toward its Super Level instead, which
+        // SuperMeter announces (they used to announce "Rank II: 10% faster recovery", which did nothing).
+        if (now > rank(before) && com.jayptucker.heroesevolved.skills.SkillCatalog.find(power.getPath(), action.definition().id().getPath())
+                .filter(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::style).isEmpty()) {
             player.displayClientMessage(Component.translatable(action.definition().displayNameKey())
                     .append(Component.literal(now == 3 ? " reached Rank III: 20% faster recovery, 10% less stamina."
                             : " reached Rank II: 10% faster recovery."))

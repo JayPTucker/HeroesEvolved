@@ -86,8 +86,10 @@ One new key at each stage: Power Level 1, 3, 6, 10 and 15 (tiers 1 to 5). A kit 
 (Free Flight, Accelerate, Fade, Shift) opens its second key at Level 1 too. Superspeed's Cyclone moved from
 Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.
 Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the
-capstones at Level 15; signature skills at Level 10. Skill points: 3 at Level 1, then 2 every three levels
-(12 at Level 15, 16 Evolved), plus up to 2 from training and 3 from story notes, against 33 to 36 for a whole tree.
+capstones at Level 18; signature skills at Level 10. Evolving (Level 20) lets a build take a second
+capstone. Skill points: 3 at Level 1, then 2 every three levels (12 at Level 15, 15 at 19) and 2 for Evolving (17),
+plus up to 2 from training and 3 from story notes (22 at most), against 33 to 36 for a whole tree. Classes open at
+Level 1; their Supers at Level 15.
 
 ## Damage that changed
 
@@ -445,7 +447,7 @@ stamina (25-45 s for a signature).
 
 Every class ability is a Super: an Ultimate on the Super key that costs no stamina, has no cooldown and costs no
 skill points to choose. A class is chosen when the power wakes, before any skill can be learned; its Super opens at
-Power Level 6 and then waits on its class's Super meter ([classes.md](classes.md)). In the damage review
+Power Level 15 and then waits on its class's Super meter ([classes.md](classes.md)). In the damage review
 a full meter is worth Offense 88, Defense 74 and Support
 79 stamina of effect, and an Offense Super's hold on its foe is its control.
 
@@ -659,6 +661,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 Checked 200 tree actives, signatures and Ultimates, and 77 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
+Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
 fan or small patch, and three for a broad area; a four-body Shell uses four. The per-move assumptions are below.
 Damage is weighted before comparison: direct x1, repeated damage over time x0.6, flurries x0.85, telegraphed hits x0.75.

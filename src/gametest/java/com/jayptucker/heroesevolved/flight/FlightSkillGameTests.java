@@ -156,6 +156,8 @@ public final class FlightSkillGameTests {
             ServerPlayer p = player(h);
             try {
                 com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
+                // A whole branch ends in its capstone, which opens at Power Level 18.
+                com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 18);
                 int slot = 0;
                 for (var node : nodes) {
                     if (node.branch() != branch) continue;

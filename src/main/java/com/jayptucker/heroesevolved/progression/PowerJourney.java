@@ -58,6 +58,13 @@ public record PowerJourney(Set<String> discoveries, Map<String, Integer> uses, M
         return new PowerJourney(discoveries, next, trials, evolved, taken);
     }
 
+    /** An action's use count set outright (an operator setting a Super's casts); 0 forgets it. */
+    public PowerJourney withUses(String power, String action, int count) {
+        Map<String, Integer> next = new HashMap<>(uses);
+        if (count <= 0) next.remove(power + "|" + action); else next.put(power + "|" + action, count);
+        return new PowerJourney(discoveries, next, trials, evolved, taken);
+    }
+
     /** Every action of a power back to Rank I (an operator's reset); other powers keep their ranks. */
     public PowerJourney withoutUses(String power) {
         Map<String, Integer> next = new HashMap<>(uses); next.keySet().removeIf(key -> key.startsWith(power + "|"));

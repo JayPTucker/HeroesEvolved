@@ -525,7 +525,7 @@ public final class AdminService {
         boolean done = com.jayptucker.heroesevolved.skills.SkillTreeService.purchase(target, node.id());
         com.jayptucker.heroesevolved.skills.SkillTreeService.sync(target);
         return done ? name + "'s class is now " + role + " (" + node.name() + ")."
-                : name + " can't take that class yet: Level " + node.level() + " and ten seconds out of combat are needed.";
+                : name + " can't take that class yet: Level " + node.opensAt() + " and ten seconds out of combat are needed.";
     }
 
     private static String awaken(ServerPlayer target) {

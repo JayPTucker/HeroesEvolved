@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -83,6 +84,7 @@ public final class SkillUiPreview {
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.GuideScreen)
                 && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen)) return;
         frames++;
+        if (Boolean.getBoolean("heroes.preview.levels")) { levels(mc); return; }
         if (frames == 5) capture(mc, "unwritten-paintings.png");
         // Nothing learned: the roots of all three branches are ready and pulse.
         if (frames == 6) abilities(mc, Set.of(), Map.of(), "pyrokinesis_0_0");
@@ -158,6 +160,89 @@ public final class SkillUiPreview {
             capture(mc, "theme-" + (shot[0].isEmpty() ? "none" : shot[0]) + "-" + shot[1] + ".png");
         }
         if (themed == THEMED.length * 5 + 2) PreviewQuiet.quit();
+    }
+
+    /** {Power Level, Super casts, page} for the levels shots (flag heroes.preview.levels): the climb from 14 to 20. */
+    private static final Object[][] LEVELS = {
+            {14, 0, "capstone"}, {14, 0, "class"},
+            {15, 0, "capstone"}, {15, 0, "class"},
+            {18, 15, "capstone"}, {18, 15, "class"},
+            {20, 25, "second"}, {20, 25, "class"}, {20, 25, "loadout"}};
+
+    /** Five frames a shot: set the state and page, then photograph it; quit after the last. */
+    private static void levels(Minecraft mc) {
+        int shot = (frames - 6) / 5, step = (frames - 6) % 5;
+        if (frames < 6) return;
+        if (shot >= LEVELS.length) { if (step == 2) PreviewQuiet.quit(); return; }
+        int level = (Integer) LEVELS[shot][0], casts = (Integer) LEVELS[shot][1];
+        String page = (String) LEVELS[shot][2];
+        if (step == 0) levelShot(mc, level, casts, page);
+        if (step == 4) capture(mc, "levels-" + level + "-" + page + ".png");
+    }
+
+    /**
+     * An Electrokinetic at {@code level} with the Offense class chosen, {@code casts} of its Super and the path to a
+     * capstone learned, on {@code page}: "capstone" selects that capstone, "second" learns it and selects another branch's
+     * (Evolved builds hold two), "class" the class card, "loadout" the Super's Loadout entry.
+     */
+    private static void levelShot(Minecraft mc, int level, int casts, String page) {
+        String power = "electrokinesis";
+        int tier = com.jayptucker.heroesevolved.progression.PowerLevels.tierFor(level);
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", power);
+        var ability = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(id);
+        var actions = new java.util.ArrayList<com.jayptucker.heroesevolved.network.AbilityActionSnapshot>();
+        var entries = new java.util.ArrayList<com.jayptucker.heroesevolved.network.LoadoutPayload.Entry>();
+        var keys = new java.util.ArrayList<String>();
+        for (var slot : com.jayptucker.heroesevolved.ability.AbilitySlot.values()) {
+            var action = ability.actions().get(slot);
+            if (action == null) continue;
+            int unlock = action.definition().unlockLevel();
+            actions.add(new com.jayptucker.heroesevolved.network.AbilityActionSnapshot(slot, action.definition().displayNameKey(), unlock <= tier, 0,
+                    unlock, action.energyCost(tier), action.cooldownTicks(tier)));
+            entries.add(new com.jayptucker.heroesevolved.network.LoadoutPayload.Entry("base:" + slot.name(), action.definition().id().getPath(),
+                    action.definition().displayNameKey(), unlock <= tier, com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(unlock),
+                    action.energyCost(tier), action.cooldownTicks(tier), 0, 1, 20));
+            if (unlock <= tier && keys.size() < 5) keys.add("base:" + slot.name());
+        }
+        var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power);
+        var styles = com.jayptucker.heroesevolved.skills.SkillCatalog.styles(power);
+        var capstones = nodes.stream().filter(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::capstone).toList();
+        Set<String> learned = new java.util.HashSet<>();
+        // The capstone shown: the first branch's, its whole path learned; "second" learns it and shows another branch's.
+        var shown = page.equals("second") && capstones.size() > 1 ? capstones.get(1) : capstones.getFirst();
+        for (var cap : page.equals("second") ? capstones.subList(0, Math.min(2, capstones.size())) : List.of(shown))
+            learnPath(nodes, cap, learned);
+        if (page.equals("second")) learned.add(capstones.getFirst().id());
+        learned.add(styles.getFirst().id());
+        int rank = com.jayptucker.heroesevolved.combat.SuperMeter.rank(level, casts);
+        com.jayptucker.heroesevolved.network.ClientSuper.preview(63, styles.getFirst().role(), styles.getFirst().id(), rank, casts, false);
+        for (var node : nodes)
+            if (node.active() && learned.contains(node.id()) && node.action() != null) {
+                entries.add(new com.jayptucker.heroesevolved.network.LoadoutPayload.Entry(node.id(), node.id(), node.action().definition().displayNameKey(),
+                        true, node.opensAt(), node.energy(), node.cooldown(), 0, 1, 3));
+                if (keys.size() < 7) keys.add(node.id());
+            }
+        while (keys.size() < 8) keys.add("");
+        com.jayptucker.heroesevolved.network.ClientPowerState.update(new com.jayptucker.heroesevolved.network.PlayerPowerSyncPayload(72, 140, 6,
+                java.util.List.of(new com.jayptucker.heroesevolved.network.AbilitySnapshot(id, true, tier, 5200, 4000, 7000, tier + 1)), actions));
+        ClientSkillTreeState.update(new SkillTreeStatePayload(power, true, tier, new SkillTreeData.Build(level, learned, Map.of(), 2)));
+        com.jayptucker.heroesevolved.network.ClientLoadout.update(new com.jayptucker.heroesevolved.network.LoadoutPayload(level, 640, 800,
+                level >= com.jayptucker.heroesevolved.progression.PowerLevels.EVOLVED, "", 0, 1, 2, entries, keys, power, java.util.List.of()));
+        mc.setScreen(new PowersScreen());
+        if (!(mc.screen instanceof PowersScreen screen)) return;
+        switch (page) {
+            case "class" -> screen.select(styles.getFirst().id());
+            case "loadout" -> screen.select("loadout:" + styles.getFirst().id());
+            default -> screen.select(shown.id());
+        }
+    }
+
+    /** Learns everything on the way to {@code node}, but not the node itself. */
+    private static void learnPath(List<com.jayptucker.heroesevolved.skills.SkillCatalog.Node> nodes,
+                                  com.jayptucker.heroesevolved.skills.SkillCatalog.Node node, Set<String> learned) {
+        String before = node.prerequisite();
+        if (before.isEmpty()) return;
+        nodes.stream().filter(n -> n.id().equals(before)).findFirst().ifPresent(n -> { learned.add(n.id()); learnPath(nodes, n, learned); });
     }
 
     /** {power, page} for the theme shots; an empty power is a player without one. */

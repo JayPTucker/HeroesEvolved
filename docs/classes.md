@@ -8,7 +8,7 @@ Every power can be played three ways. On the **Build** page of the hero menu (pr
 | **Defense** | You take 12% less damage. | take or block blows from foes |
 | **Support** | Friends within 12 blocks regenerate, and so do you while one is near. | heal friends who are hurt, or stand near friends while foes strike them |
 
-A class is **free** and opens as soon as your power wakes, and you **must choose one before you can learn any skill**: until then every skill reads **CLASS FIRST**. Its perk works at once; its **Super** opens at **Level 6**. You keep one class at a time; switching to another needs ten seconds out of combat. **RESPEC** gives back your skill points and keeps your class.
+A class is **free** and opens as soon as your power wakes, and you **must choose one before you can learn any skill**: until then every skill reads **CLASS FIRST**. Its perk works at once; its **Super** opens at **Level 15** (until then it is a mystery, like any locked ability: Build shows only that it unlocks at Power Level 15). You keep one class at a time; switching to another needs ten seconds out of combat. **RESPEC** gives back your skill points and keeps your class.
 
 "Friends" means you, your own pets, and players on your team (or, with PvP off, any player). Supers never break or place blocks.
 
@@ -21,15 +21,23 @@ Each class gives you its **Super** (also called its Ultimate), the biggest thing
 - When the rim is lit all the way round, the eclipse flares in your class's colour and the Super's picture shows in its face. Press the **Super key** to cast it. Casting empties the meter; nothing fills it while the Super plays.
 - The meter is kept when you die, log out, or switch class.
 - Your Super never goes on keys 1 to 8; Loadout lists it with its key and its meter.
-- Before Level 6 the meter stays empty and the HUD shows no eclipse; the Build page reads "Super opens at Level 6", and pressing the Super key says so.
+- Before Level 15 the meter stays empty and the HUD shows no eclipse; the Build page shows the Super as **???** with "Unlocks at Power Level 15", and pressing the Super key says so. A player under 15 who had their Super before version 1.2 (it opened at 6 then) keeps their class and its meter, and gets the Super back at 15.
 
-Your Super grows with your power:
+Your Super has **Super Levels** of its own, I to V, shown as dots under its eclipse. Each needs a Power Level **and**
+a number of casts of that Super, so it grows both as you climb from 15 to 20 and as you use it:
 
-| Rank | From | Offense and Support | Defense |
-| --- | --- | --- | --- |
-| **I** | Level 6 | as listed below | as listed below |
-| **II** | Level 12 | 20% stronger (damage, healing, shields) | you take 10% less while it plays |
-| **III** | Level 20 (Evolved) | 40% stronger | you take 20% less while it plays |
+| Super Level | Needs | Damage and healing | Defense: blows on you while it plays | Meter fills |
+| --- | --- | --- | --- | --- |
+| **I** | Power Level 15 | as listed below | as listed below | as listed below |
+| **II** | Level 16 and 3 casts | +10% | 5% less | 10% faster |
+| **III** | Level 17 and 8 casts | +20% | 10% less | 20% faster |
+| **IV** | Level 18 and 15 casts | +30% | 15% less | 30% faster |
+| **V** | Evolved (Level 20) and 25 casts | +50% | 25% less | 40% faster, and a cast keeps a quarter of the meter |
+
+Every Super counts its own casts (switching class starts the other one at its own count), and casts from before
+version 1.2 count. Chat says when your Super reaches a new level. The Build page's class card shows your Super Level and
+what the next one needs ("Lv 18 · 9/15 casts"); the admin console's Class Supers row says it in full for the player picked there. A Super's
+reach, length and size stay as they are at every level: only what it deals, heals and shrugs off grows.
 
 What each kind does:
 
@@ -45,7 +53,7 @@ You can turn the cinematic camera off under **Settings** in the hero menu (**Ult
 
 ## Every Super
 
-The damage below is Rank I.
+The damage below is Super Level I.
 
 | Power | Offense | Defense | Support |
 | --- | --- | --- | --- |

@@ -7,7 +7,7 @@ package com.jayptucker.heroesevolved.network;
 public final class ClientSuper {
     private static float charge, shown;
     private static String role = "", action = "";
-    private static int rank = 1;
+    private static int rank = 1, casts;
     private static boolean running, known;
     /** Client ticks since the meter last became full (for the flare), and since a Super was cast. */
     private static int sinceFull = 1000, sinceCast = 1000;
@@ -21,6 +21,7 @@ public final class ClientSuper {
         role = payload.role();
         action = payload.action();
         rank = payload.rank();
+        casts = payload.casts();
         running = payload.running();
         if (!known) { shown = charge; known = true; }
         if (full() && !wasFull) sinceFull = 0;
@@ -40,14 +41,23 @@ public final class ClientSuper {
     public static boolean full() { return charge >= 99.999F; }
     public static String role() { return role; }
     public static String action() { return action; }
+    /** The Super Level, 1 to 5, or 0 before the Super opens. */
     public static int rank() { return rank; }
+    public static int casts() { return casts; }
+    /** What the next Super Level needs, or "" at the top: the server's own words ({@code SuperMeter.next}). */
+    public static String next(int powerLevel) { return com.jayptucker.heroesevolved.combat.SuperMeter.next(rank, powerLevel, casts); }
     public static boolean running() { return running; }
     public static int sinceFull() { return sinceFull; }
     public static int sinceCast() { return sinceCast; }
 
     /** For previews: sets the meter as if the server had sent it. */
     public static void preview(float charge, String role, String action, int rank, boolean running) {
-        receive(new SuperMeterPayload(charge, role, action, rank, running));
+        preview(charge, role, action, rank, com.jayptucker.heroesevolved.combat.SuperMeter.LEVEL_CASTS[Math.clamp(rank, 0, 5)], running);
+    }
+
+    /** For previews: as above, with this many casts of the Ultimate. */
+    public static void preview(float charge, String role, String action, int rank, int casts, boolean running) {
+        receive(new SuperMeterPayload(charge, role, action, rank, casts, running));
         shown = ClientSuper.charge;
     }
 }
