@@ -12,7 +12,12 @@ weapon), so every sound has three layers:
 Everything is placed in a synthetic room (a decaying-noise impulse response) and written as 48 kHz
 mono Ogg Vorbis, the format positional sounds need.
 
-    python3 tools/generate-sonic-audio.py
+One more is not a voice at all: sonic_tinnitus, the ringing a cry leaves in the ears of whoever it hit (a seamless
+four-second loop of two thin high tones beating slowly against each other, quiet, with no room).
+
+    python3 tools/generate-sonic-audio.py [names...]
+
+Name sounds (sonic_cry, sonic_tinnitus...) to write only those.
 
 Requires numpy and soundfile (the repo keeps them in build/audio-tools).
 """
@@ -112,7 +117,12 @@ def room(signal, size=0.9, mix=0.28):
     return signal * (1 - mix) + wet * mix * 2.2
 
 
+ONLY = set(sys.argv[1:])
+
+
 def write(name, signal, fade=0.04):
+    if ONLY and name not in ONLY:
+        return
     fade_in = int(0.004 * RATE); fade_out = int(fade * RATE)
     signal[:fade_in] *= np.linspace(0, 1, fade_in)
     signal[-fade_out:] *= np.linspace(1, 0, fade_out)
@@ -165,3 +175,23 @@ scream = (strain * tremolo * envelope(t, 0.06, 5.5, 0.15) * 0.9
           + blast(t, 0.1) * 0.5
           + sparkle * 0.12)
 write('sonic_scream', room(scream, 1.1, 0.3), fade=0.2)
+
+
+# The ringing in the ears (client/SonicDazeClient plays it looped, as loud as the daze is deep). Tinnitus after a loud
+# blast is a pure, thin tone: two of them a few hertz apart, beating slowly, and a faint one an octave down. Every
+# frequency fits a whole number of cycles in the loop, so it repeats without a click; no fades and no room.
+def tinnitus():
+    if ONLY and 'sonic_tinnitus' not in ONLY:
+        return
+    length = 4.0
+    t = seconds(length)
+    beat = 1 + 0.25 * np.sin(2 * np.pi * 0.5 * t)
+    tone = (np.sin(2 * np.pi * 6200.0 * t) + 0.55 * np.sin(2 * np.pi * 6203.5 * t + 0.9)) * beat \
+        + 0.12 * np.sin(2 * np.pi * 3100.0 * t)
+    tone = tone / np.max(np.abs(tone)) * 0.32
+    path = OUT / 'sonic_tinnitus.ogg'
+    sf.write(path, tone.astype(np.float32), RATE, format='OGG', subtype='VORBIS')
+    print(f'{path.relative_to(ROOT)}: {length:.2f}s loop')
+
+
+tinnitus()

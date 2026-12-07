@@ -100,6 +100,9 @@ public final class ModSounds {
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "sonic_scream")));
     public static final Supplier<SoundEvent> SONIC_BURST = SOUND_EVENTS.register("sonic_burst", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "sonic_burst")));
+    /** The ringing in a player's ears after a sonic's cry hits them (a loop; {@code client/SonicDazeClient}). */
+    public static final Supplier<SoundEvent> SONIC_TINNITUS = SOUND_EVENTS.register("sonic_tinnitus", () ->
+            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "sonic_tinnitus")));
 
     public static final Supplier<SoundEvent> NUCLEAR_SIREN = SOUND_EVENTS.register("nuclear_siren", () ->
             SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "nuclear_siren")));

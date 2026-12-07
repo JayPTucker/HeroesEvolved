@@ -16,6 +16,14 @@ lips, arms crossed for a hum) are small and still. Every move still happens the 
 the cry leaves her mouth where it is drawn. While you run, jump or swim, your legs keep moving and the move
 plays from the waist up.
 
+**The voice is force (December 2026).** A cry is a wall of moving air, not a ribbon of colour: shock fronts leave the
+mouth one after another and grow as they fly, each a bright rim with a thick, pale body of air behind it, and the air
+inside them **bends what you see through it** like heat over a road, splitting at its edges into a thin prism of
+colour. A white flash bursts at the lips, speed lines stream past, the ground under the beam throws up dust in the
+colour of what it is made of, and where the voice strikes a wall or a foe it bursts in rings with chips and dust thrown
+off. The held scream is a river of fronts that never stops, and the screen shakes with it; Crescendo goes out as one
+huge front with a ring along the ground at your feet. The camera shakes for everyone near a cry.
+
 ## Sound Sight, Resonance and Ringing (always on)
 
 **Sound Sight.** Every sound the game plays near you (within 32 blocks) blooms where it was made, in a
@@ -44,6 +52,21 @@ step, an explosion most of all.
 **Ringing.** Focused Shriek, Shatter Note, a braced Cry (Braced Voice) and Deep Echo leave enemies
 **Ringing** for six seconds: two thin rings shiver round them like a struck bell. Your next sonic hit on a
 Ringing enemy shatters the ring for **6 more damage** and **10 Resonance**.
+
+**Ringing ears and dazed sight.** Every sonic hit, from you or anyone else with the power, leaves what it hits
+**dazed**: a little for being hit at all and more for a harder hit, so the longer it stays in your voice the worse it
+gets. A tapped Cry rings for two or three seconds; a full held scream leaves it reeling for ten or more. The daze holds
+for half a second after the last hit, then drains.
+
+| Who | What they see and hear |
+| --- | --- |
+| Everyone watching | The struck body **jolts** with each hit, then **reels**: it sways and wobbles on its feet, and two tilted rings of air shiver round its head with motes circling it, bending the light, for as long as it lasts. |
+| A dazed player | A **high whine** in the ears (louder and a touch higher the worse it is) while every other sound goes **muffled** under it; sight **doubles**, a rose ghost and a blue ghost of the world drifting apart from it; the view **rolls** gently; a hard hit **flashes** the screen white; badly dazed, the world **softens** a little (a light blur, never more). |
+
+Shields and armour stop the blow, not the sound. Creative and spectating players are never dazed. Vanilla's
+**Distortion Effects** slider turns down the bent air and the roll, and the hero menu's Settings tab (shake and
+flash) turns down the roll and the white flash. Under an Iris shader pack the bent air and the double vision are left
+out (the rest still plays).
 
 ## Abilities
 
@@ -108,6 +131,8 @@ and pinch to nothing at the still nodes, a note hanging at each node. **Every se
 ## Sound
 
 The cry, the burst and the held scream are original synthesized sounds; no recordings are used.
+The ringing in a dazed player's ears (`sonic_tinnitus`) is a seamless four-second loop of two close high tones
+that beat slowly against each other, over a faint octave below.
 Each layers a chorused, formant-shaped shriek (Canary) over a bowed cello-like drone (Emma), with a
 pressure blast at the onset and glassy partials ringing out after. Rebuild them with
 `python3 tools/generate-sonic-audio.py`.
@@ -127,6 +152,9 @@ pressure blast at the onset and glassy partials ringing out after. Rebuild them 
   drawing the moment its push starts (`SetPieceClient.superseded`).
 - The follow-ups use `SimpleAction.followUp`, so the second press is free and ignores the cooldown.
 - Sonic is on the no-stat-bonus list in `SkillTreeService.bonus`.
+- The daze is `sonic/SonicDaze` (server: the level, sent on each hit) and `client/SonicDazeClient` (the whine, muffle,
+  double vision, roll and body reel); the bent air is `client/effects/setpiece/Refraction`. Admin:
+  `/heroesevolved sonic daze status|set <level>|clear [targets]`.
 
 ## Finishers: Encore, Shatter Note, Silence
 
@@ -146,10 +174,12 @@ Each press of C plays one of three at random, never the one you used last. Encor
 `SonicGameTests` cover tap versus hold, recoil, the Note's lure, burst and harmonic, the Wall reflecting a
 shot, the landing shockwave, Crescendo's direction, damage, Resonance and auto-release, and the trial; and
 from the rework: a Cry breaking the Note for free, the scream feeding it, Shift moving it once, the shoved
-Wall, Sonic Dive, Ringing, Feedback Loop, Focused Shriek, the Quiet Zone and Crescendo breaking the Note.
+Wall, Sonic Dive, Ringing, Feedback Loop, Focused Shriek, the Quiet Zone and Crescendo breaking the Note; and the
+daze: a cry rings by its hit, a held scream rings far longer, a body beside the beam is spared, it holds then drains,
+and creative players are spared unless an admin sets it.
 
-To photograph every move, skill and style (behind, in front and first person) into
-`build/sonic-kit-preview/screenshots/`:
+To photograph every move, skill and style (behind, in front and first person), a foe held in the scream and
+reeling, and your own dazed view into `build/sonic-kit-preview/screenshots/`:
 
 ```
 gradlew runClient --init-script tools/sonic-kit-preview.init.gradle

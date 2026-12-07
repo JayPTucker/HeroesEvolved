@@ -121,6 +121,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive) share one runner, `expansion/Sign
 | A finisher | `Takedowns.Finisher` | [finishers.md](finishers.md) |
 | One power to change every other power's numbers | each power asks `Amplification.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | [powers/amplification.md](powers/amplification.md) |
 | A status every client can draw on someone else | its own payload, sent on change and on `StartTracking` (vanilla syncs only your own effects) | [powers/amplification.md](powers/amplification.md) (`SuperchargedPayload`) |
+| A status the struck body feels (ringing ears, swimming sight) that grows with exposure | the server counts a 0-1 level per body and sends it only when a hit raises it; every client drains it on the same rule; sound, sight and a body sway on the client | [powers/sonic.md](powers/sonic.md) (`SonicDaze`, `SonicDazeClient`) |
 
 ## Moving bodies
 
@@ -191,6 +192,7 @@ Read [animation-guide.md](../animation-guide.md) first; these are the code patte
 | A player drawn as something else | a client-only stand-in | [powers/shapeshifting.md](powers/shapeshifting.md) |
 | A changed skin | repaint a copy of the skin | [hazards-and-suits.md](hazards-and-suits.md) (`BurnClient`) |
 | A screen effect | a post chain | [powers/vibe.md](powers/vibe.md) |
+| Air, heat or space that bends what is behind it (shock waves, heat haze, warped space) | `Refraction.band`/`halo`/`streak` queued in SOFT, flushed through the `heroes_refract` shader between SOFT and GLOW; off under Iris, scaled by Distortion Effects | [powers/sonic.md](powers/sonic.md), "The voice as force" |
 | A camera that watches a big effect | `TempestCamera`; never `setCameraEntity` | [powers/flight.md](powers/flight.md) |
 | A soft glow texture (halo, corona, flare) in the world | draw it with `GameRenderer.getPositionTexShader` and tint it with `RenderSystem.setShaderColor` (reset after): vanilla's `position_tex_color` shader throws away every pixel under 0.1 alpha and cut the Eclipse's corona into hard-edged blobs | `render/EclipseSkyRenderer.sprite` |
 | Something in the sky that rides with the sun | draw at `AFTER_SKY` in the sun's frame (`YP -90`, then `XP` by `getTimeOfDay`); hide vanilla's moon while it stands in for it (`EclipseOneMoonMixin`), and turn clouds off in previews, which draw in front of the sky | `render/EclipseSkyRenderer`, `uitest/EclipsePreview` |

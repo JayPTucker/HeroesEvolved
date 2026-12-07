@@ -101,6 +101,7 @@
     "TitleIconButtonMixin",
     "IllagerCastPoseMixin",
     "SoundEngineDuckMixin",
+    "SonicDazeBodyMixin",
     "OnboardingDingMixin"
   ],
   "injectors": {

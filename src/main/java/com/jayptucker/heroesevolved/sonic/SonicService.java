@@ -191,6 +191,8 @@ public final class SonicService {
         }
         target.invulnerableTime = 0;
         target.hurt(owner.damageSources().playerAttack(owner), damage);
+        // Shields and armour stop the blow, not the sound: the ears ring either way.
+        SonicDaze.expose(target, SonicDaze.exposure(damage));
         return damage;
     }
 
@@ -258,10 +260,39 @@ public final class SonicService {
             SonicGeometry.show(level, Piece.SONIC_CRY, SonicGeometry.mouth(player, 1), origin.add(aim.scale(length)), amplified ? 1.5 : 1, player);
             voice(player, false);
             if (!focused) recoil(player, CRY_RECOIL);
+            com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(level, origin, 10, focused ? .08F : .14F, 6);
+            kickDust(level, origin, aim, length, 3);
+            if (clip.getType() == HitResult.Type.BLOCK || affected > 0)
+                sound(level, origin.add(aim.scale(length)), SoundEvents.WIND_CHARGE_BURST.value(), .9F, .65F);
+        } else {
+            kickDust(level, origin, aim, length, 2);
         }
         // Glass resonance has a small fixed work bound, rather than scanning the whole cone.
         int checks = Math.min(96, (int) Math.ceil(length * 2));
         for (int i = 1; i <= checks; i++) shatter(player, level, BlockPos.containing(origin.add(aim.scale(i * .5))), false);
+    }
+
+    /**
+     * Grit torn off the ground under a cry's path: wherever solid ground is within three blocks below it, a few of that
+     * ground's own block particles are thrown along the aim. The drawing's billows ({@code SonicArt.dust}) are the
+     * body of the dust; these are the real bits of the world in it.
+     */
+    static void kickDust(ServerLevel level, Vec3 origin, Vec3 aim, double length, int perStep) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (double d = 1.5; d < length; d += 1.5) {
+            Vec3 over = origin.add(aim.scale(d));
+            for (int drop = 0; drop <= 3; drop++) {
+                pos.set(net.minecraft.util.Mth.floor(over.x), net.minecraft.util.Mth.floor(over.y) - drop, net.minecraft.util.Mth.floor(over.z));
+                if (!level.hasChunkAt(pos)) break;
+                BlockState state = level.getBlockState(pos);
+                if (state.isAir() || state.getCollisionShape(level, pos).isEmpty()) continue;
+                // Inside a block: under the ground or in a wall, nothing to blow off.
+                if (drop == 0) break;
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                        over.x + aim.x * .5, pos.getY() + 1.15, over.z + aim.z * .5, perStep, .45, .12, .45, .18);
+                break;
+            }
+        }
     }
 
     /** Whether a point lies within {@code width} of the line from {@code origin} along {@code aim} for {@code length}. */
@@ -738,6 +769,7 @@ public final class SonicService {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
         }
+        kickDust(level, origin, aim, range, 6);
         int checks = Math.min(160, (int) Math.ceil(range * 2));
         for (int i = 2; i <= checks; i++) {
             BlockPos center = BlockPos.containing(origin.add(aim.scale(i * 0.5)));
@@ -828,6 +860,7 @@ public final class SonicService {
             } else {
                 if (now % 20 == 0) voiceState(p, true);
                 if (now % 10 == 0) ArmPosePayload.show(p, ArmPose.SONIC_SCREAM, 14);
+                if (now % 10 == 0) com.jayptucker.heroesevolved.network.CameraShakePayload.sendAround(p.serverLevel(), p.getEyePosition(), 8, .09F, 11);
                 if (now % 2 == 0) {
                     Vec3 eye = p.getEyePosition(), aim = p.getLookAngle();
                     var clip = p.level().clip(new ClipContext(eye, eye.add(aim.scale(40)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -857,6 +890,7 @@ public final class SonicService {
             if ((ring.until - now) % 10 == 0 && ring.target.level() instanceof ServerLevel level)
                 SonicGeometry.show(level, Piece.SONIC_RING, ring.target.position(), ring.target.position(), ring.target.getBbWidth(), ring.target);
         }
+        SonicDaze.tick();
         if (now % 200 == 0) STRUNG.clear();
         for (var entry : List.copyOf(METERS.entrySet())) {
             Meter m = entry.getValue();
@@ -871,6 +905,7 @@ public final class SonicService {
         for (var channel : List.copyOf(CHANNELS.values())) stop(channel.player);
         BRACE_HINTED.clear(); HOLDS.clear(); CUSHION.clear(); LANDED.clear(); NOTES.clear(); LURED.clear(); WALLS.clear();
         CRESCENDOS.clear(); DIVES.clear(); RINGING.clear(); STRUNG.clear(); METERS.clear();
+        SonicDaze.clear();
         SonicSkills.clear();
     }
 }

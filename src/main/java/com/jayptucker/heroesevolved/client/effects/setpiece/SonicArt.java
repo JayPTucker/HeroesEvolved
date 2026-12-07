@@ -1,14 +1,19 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.client.SonicDazeClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.sonic.SonicGeometry;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Set;
 
@@ -16,21 +21,33 @@ import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
 
 /**
- * Sound as Emma Coolidge sees it, for every Sonic Resonance move. One shape language from four primitives:
+ * Sound as Emma Coolidge sees it and as Black Canary throws it, for every Sonic Resonance move. One shape language:
  * <ul>
- *   <li>{@link #front}: a wavefront, a ring whose edge ripples with compression;</li>
+ *   <li>{@link #shock}: the voice as force, a shock front. A cup of air bent by the pressure ({@link Refraction}: what
+ *   is behind it really warps) leaning the way it travels, its leading edge white-hot, and Emma's five colours split
+ *   off behind it the way a prism parts light. Its light flashes and fades fast; the bent air rings on after it;</li>
+ *   <li>{@link #front}: a gentler wavefront, a ring whose edge ripples with compression, for the quiet and musical moves;</li>
  *   <li>{@link #trace}: a waveform drawn along a line, fading where it passes the camera;</li>
  *   <li>{@link #staff}: the five lines of a stave bent round an arc;</li>
  *   <li>{@link #glyph}: a note head with its stem.</li>
  * </ul>
+ * The loud moves throw the world about as they go: ground dust torn up and streamed along under the cry ({@link #dust}),
+ * the air at the mouth flashing as the voice leaves it ({@link #mouthFlash}), and a burst of bent air, light and chips
+ * where it lands ({@link #impact}). Whoever it hits jolts, reels and has a halo of sound shivering round the head while
+ * their ears ring ({@link #drawLive}, {@code client/SonicDazeClient}).
+ * <p>
  * The palette is chromesthesia, not neon: rose, amber, mint, azure and violet blended along each sound by
- * {@link #tone}, with a warm white core. Silence (Quiet Zone, Silence Dome) is the same shapes inverted: dull
- * slate rings that close inward instead of opening.
+ * {@link #tone}, with a warm white core, and a pale cool white for squeezed air where it can't be bent. Silence (Quiet
+ * Zone, Silence Dome) is the same shapes inverted: dull slate rings that close inward instead of opening.
  */
 final class SonicArt {
     private static final float[][] TONES = {rgb(0xFF6F91), rgb(0xFFB547), rgb(0x7BE6C4), rgb(0x5DA8FF), rgb(0xA97CFF)};
     private static final float[] CORE = rgb(0xFFF8EE), HUSH = rgb(0x2B2A3D), HUSH_EDGE = rgb(0x8C8AA8), GOLD = rgb(0xFFD27A);
+    /** Squeezed air: a faint haze where the shock front is, strongest when nothing can be bent. And grey dust. */
+    private static final float[] AIR = rgb(0xDCE8F4), DUST = rgb(0xA8A090);
     private static final Vec3 UP = new Vec3(0, 1, 0);
+    /** How fast a tapped Cry's head travels, in blocks a tick; a Crescendo's, and a Shriek's. */
+    private static final float CRY_SPEED = 6, CRESCENDO_SPEED = 4.5F, SHRIEK_SPEED = 14;
 
     private SonicArt() {}
 
@@ -50,8 +67,12 @@ final class SonicArt {
         float life = a.piece().ticks;
         float size = a.scale();
         switch (a.piece()) {
-            case SONIC_CRY -> cry(c, owner, at, end, t, size);
-            case SONIC_SCREAM -> scream(c, owner, at, end, t, clock);
+            case SONIC_CRY -> cry(c, owner, at, end, t, size, a.seed(), life);
+            case SONIC_SCREAM -> {
+                // Re-sent every two ticks: only the newest copy draws, so the torrent never doubles up.
+                if (bound != null && SetPieceClient.boundTo(Piece.SONIC_SCREAM, bound.getId()) != a) return;
+                scream(c, owner, at, end, t, clock, life);
+            }
             case SONIC_NOTE -> note(c, at, t, size, clock);
             case SONIC_NOTE_BURST -> noteBurst(c, at, t, size, a.seed());
             case SONIC_WALL -> {
@@ -67,14 +88,20 @@ final class SonicArt {
                     Vec3 behind = center.subtract(normal.scale(i * 0.9));
                     front(c, behind, normal, size * (0.95F - i * 0.12F), 0.05F, clock + i * 0.13F, alpha * (0.55F - i * 0.12F), 0.04F, clock * 6);
                 }
+                // The wall of air itself, bent like the front of a wave as it rolls.
+                Vec3 side = new Vec3(-normal.z, 0, normal.x).normalize().scale(size);
+                Refraction.streak(c, center.subtract(side), center.add(side), 1.7F, 1.7F, 0.8F, 0.6F, 0.4F, alpha * 0.8F);
             }
-            case SONIC_VAULT -> vault(c, owner, at, end, t);
+            case SONIC_VAULT -> vault(c, owner, at, end, t, a.seed());
             case SONIC_DIVE -> {
                 Vec3 feet = owner == null ? at : owner.getPosition(c.partial);
                 float alpha = fade(t, life, 1, 2) * 0.7F;
                 for (int i = 0; i < 4; i++) {
                     float k = frac(clock * 2.5F + i / 4F);
-                    front(c, feet.add(0, -0.3 - k * 2.4, 0), UP, 0.45F + k * 1.1F, 0.06F, clock + i * 0.2F, alpha * (1 - k), 0.05F, clock * 8);
+                    Vec3 below = feet.add(0, -0.3 - k * 2.4, 0);
+                    front(c, below, UP, 0.45F + k * 1.1F, 0.06F, clock + i * 0.2F, alpha * (1 - k), 0.05F, clock * 8);
+                    // The scream down drives a cone of bent air ahead of the fall.
+                    Refraction.band(c, below, new Vec3(0, -1, 0), 0.3F + k * 0.8F, 0.45F + k * 1.1F, 0.5F, 0.85F, 0.6F, 0.4F, alpha * (1 - k));
                 }
                 if (c.glow()) for (int i = 0; i < 3; i++) {
                     float ang = i * TWO_PI / 3 + clock * 3;
@@ -82,10 +109,10 @@ final class SonicArt {
                     trace(c, base, base.add(0, 2.6, 0), 0.08F, 0.02F, 3, clock * 20, 0.04F, clock + i * 0.3F, alpha * 0.8F, null);
                 }
             }
-            case SONIC_LANDING -> landing(c, at, t, size, life);
+            case SONIC_LANDING -> landing(c, at, t, size, life, a.seed());
             case SONIC_GATHER -> gather(c, owner == null ? at : owner.getPosition(c.partial), t, size, clock, life);
-            case SONIC_CRESCENDO -> crescendo(c, owner, at, end, t, size);
-            case SONIC_SHRIEK -> shriek(c, owner, at, end, t, clock);
+            case SONIC_CRESCENDO -> crescendo(c, owner, at, end, t, size, a.seed(), life);
+            case SONIC_SHRIEK -> shriek(c, owner, at, end, t, clock, a.seed(), life);
             case SONIC_RING -> {
                 if (bound == null) return;
                 Vec3 mid = bound.getPosition(c.partial).add(0, bound.getBbHeight() * 0.55, 0);
@@ -96,6 +123,8 @@ final class SonicArt {
                     Vec3 axis = new Vec3(sin(tilt) * cos(spin), cos(tilt), sin(tilt) * sin(spin));
                     front(c, mid, axis, r + shiver, 0.035F, 0.2F + i * 0.1F, alpha, 0.03F, clock * 30);
                 }
+                // The air round a ringing body shimmers like a struck bell's.
+                Refraction.halo(c, mid, r * 1.1F + shiver * 2, 0.18F, 0.45F, 0.5F, 0.2F, alpha * 0.8F);
                 if (c.glow()) c.glow(mid, 0.3F, TONES[1], alpha * 0.35F);
             }
             case SONIC_SHATTER -> shatter(c, owner, at, end, t, size, a.seed());
@@ -119,41 +148,73 @@ final class SonicArt {
     // The moves
     // ------------------------------------------------------------------
 
-    /** The Cry: wavefronts rolling out of the mouth down a narrow cone, two waveforms braided along it. */
-    private static void cry(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float size) {
+    /**
+     * The Cry, Black Canary's: the air at her mouth flashes, then a train of shock fronts tears down a narrow cone at six
+     * blocks a tick, each white-hot as the head of the cry passes it and splitting into colour behind, the air it bends
+     * still rippling for a second after the light has gone. A white line of squeezed air runs down the middle with two
+     * waveforms braided round it, dust is torn off the ground underneath and streamed along, and where it lands it
+     * bursts: bent air, a flash, a ring on the struck face and chips flung back.
+     */
+    private static void cry(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float size, int seed, float life) {
         Vec3 from = owner != null && t < 3 ? mouth(c, owner) : at;
-        float length = (float) from.distanceTo(end), reach = Math.min(length, t * 6);
-        float alpha = fade(t, 14, 0.5F, 6);
+        float length = (float) from.distanceTo(end), reach = Math.min(length, t * CRY_SPEED);
+        float all = fade(t, life, 0.3F, 8);
         Vec3 dir = end.subtract(from).normalize();
-        float slope = size > 1.2F ? 0.1F : 0.075F;
-        for (float d = 0.6F; d < reach; d += 1.1F) {
-            float age = (reach - d) / 6;
-            front(c, from.add(dir.scale(d)), dir, (0.3F + d * slope) * size, 0.08F * size, d * 0.04F + t * 0.02F,
-                    alpha * clamp(1 - age * 0.18F, 0, 1) * near(c, from.add(dir.scale(d))) * smooth(0.5F, 3, d), 0.04F, d * 2 + t);
+        // Drawn nearly as wide as the cone it hits (a quarter-turn each side), so it shows round her from behind.
+        float slope = size > 1.2F ? 0.21F : 0.17F;
+        mouthFlash(c, from, dir, t, size);
+        for (float d = 0.7F; d < reach; d += 1.05F) {
+            Vec3 p = from.add(dir.scale(d));
+            float since = t - d / CRY_SPEED;
+            float light = (float) Math.exp(-since * 0.32F) * all * near(c, p) * smooth(0.4F, 1.6F, d);
+            float air = (float) Math.exp(-since * 0.16F) * all * smooth(0.4F, 2.2F, d);
+            float radius = (0.28F + d * slope) * size * (1 + 0.18F * Math.min(since, 4) / 4);
+            shock(c, p, dir, radius, d * 0.045F + t * 0.02F, light, air, 0.035F, d * 2 + t * 3);
         }
         Vec3 tip = from.add(dir.scale(reach));
-        trace(c, from, tip, 0.08F, 0.2F + reach * slope * size, reach / 1.6F, t * 3, 0.06F * size, 0.1F, alpha * 0.85F, null);
-        trace(c, from, tip, 0.08F, 0.2F + reach * slope * size, reach / 1.6F, t * 3 + PI, 0.06F * size, 0.6F, alpha * 0.85F, null);
-        if (reach >= length - 0.1F && c.glow()) {
-            float hit = clamp((t - length / 6) / 4, 0, 1);
-            front(c, end, dir, (0.6F + 1.4F * hit) * size, 0.08F, 0.35F, alpha * (1 - hit), 0.1F, t);
-            c.glow(end, 0.5F * size, CORE, 0.45F * alpha * (1 - hit));
-        }
+        float braid = fade(t, life, 0.3F, 10) * 0.8F;
+        trace(c, from, tip, 0.06F, 0.18F + reach * slope * size * 0.35F, reach / 1.5F, t * 4, 0.05F * size, 0.1F, braid, null);
+        trace(c, from, tip, 0.06F, 0.18F + reach * slope * size * 0.35F, reach / 1.5F, t * 4 + PI, 0.05F * size, 0.6F, braid, null);
+        core(c, from, tip, 0.025F * size, 0.07F * size, braid * (float) Math.exp(-Math.max(0, t - length / CRY_SPEED) * 0.4F));
+        Refraction.streak(c, from, tip, 0.12F * size, (0.2F + reach * slope * 0.6F) * size, 0.6F, 0.5F, 0.3F, all * 0.6F);
+        dust(c, from, dir, reach, t, CRY_SPEED, seed, size * 0.9F, 0.4F + length * slope * 0.6F);
+        if (reach >= length - 0.1F) impact(c, end, dir, t - length / CRY_SPEED, size, seed, all);
     }
 
-    /** The held scream: a steady current of fronts flowing out along the cone, its waveforms crowded and shaking. */
-    private static void scream(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float clock) {
+    /**
+     * The held scream: a torrent. Shock fronts stream out of her mouth one after another, white at their heads, the
+     * air between them bent and shaking; speed lines rush along the cone, three waveforms crowd and shake round a white
+     * core, a river of dust is dragged along the ground, and where it lands the air keeps bursting. It follows her
+     * look every frame and is drawn from one copy at a time (it is re-sent every two ticks), its flow kept on the game
+     * clock so the copies hand over without a seam.
+     */
+    private static void scream(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float clock, float life) {
         Vec3 from = owner != null ? mouth(c, owner) : at;
         if (owner != null) end = from.add(owner.getViewVector(c.partial).scale(end.distanceTo(at)));
-        float length = (float) from.distanceTo(end), alpha = fade(t, 5, 1, 2) * 0.5F;
+        float length = (float) from.distanceTo(end), alpha = clamp((life - t) / 2.5F, 0, 1);
         Vec3 dir = end.subtract(from).normalize();
-        float flow = frac(clock * 6) * 1.1F;
-        for (float d = 0.6F + flow; d < length; d += 1.1F)
-            front(c, from.add(dir.scale(d)), dir, 0.25F + d * 0.05F, 0.06F, d * 0.05F + clock * 0.3F,
-                    alpha * clamp(1 - d / length, 0.25F, 1) * near(c, from.add(dir.scale(d))), 0.08F, clock * 40 + d);
+        float shake = sin(clock * 47) * 0.03F;
+        // Fronts every 1.2 blocks, flowing out at 24 blocks a second.
+        float flow = frac(clock * 20) * 1.2F;
+        for (float d = 0.6F + flow; d < length; d += 1.2F) {
+            Vec3 p = from.add(dir.scale(d));
+            float far = clamp(1 - d / length, 0.2F, 1);
+            float radius = 0.24F + d * 0.14F + shake;
+            shock(c, p, dir, radius, d * 0.05F + clock * 0.3F, alpha * 0.55F * far * near(c, p) * smooth(0.6F, 2, d),
+                    alpha * 0.8F * far * smooth(0.6F, 2.2F, d), 0.07F, clock * 40 + d);
+        }
         for (int i = 0; i < 3; i++)
-            trace(c, from, end, 0.06F, 0.15F + length * 0.05F, length / 1.1F, clock * 40 + i * TWO_PI / 3, 0.045F,
-                    clock * 0.2F + i * 0.33F, alpha * 0.6F, null);
+            trace(c, from, end, 0.05F, 0.14F + length * 0.04F, length / 1.0F, clock * 45 + i * TWO_PI / 3, 0.04F,
+                    clock * 0.2F + i * 0.33F, alpha * 0.55F, null);
+        core(c, from, end, 0.02F, 0.06F + length * 0.004F, alpha * 0.55F);
+        Refraction.streak(c, from, end, 0.12F, 0.2F + length * 0.09F, 0.7F, 0.55F, 0.35F, alpha * 0.7F);
+        speedLines(c, from, dir, length, clock, 0.13F, alpha);
+        dustRiver(c, from, dir, length, clock, 0.8F * alpha, 0.5F + length * 0.07F);
+        // Where it strikes something solid, the air keeps bursting there.
+        if (solidAt(c, end.add(dir.scale(0.3)))) {
+            float splash = frac(clock * 6.5F);
+            impact(c, end, dir, splash * 6, 0.7F, (int) (clock * 6.5F), alpha * 0.5F);
+        }
     }
 
     /** A Resonant Note playing: a note head that bobs to the phrase, a turning stave and a front on every beat. */
@@ -183,6 +244,8 @@ final class SonicArt {
             float alpha = (1 - p) * (0.85F - i * 0.12F), rr = r * open * (0.6F + i * 0.13F);
             for (int k = 0; k < 3; k++)
                 front(c, at.add(0, lat[k] * rr, 0), UP, rr * (k == 1 ? 1 : 0.87F), 0.07F, i * 0.18F + k * 0.25F, alpha, 0.03F, t * 2 + k);
+            // A sphere of bent air swelling out with each shell.
+            Refraction.halo(c, at, rr, 0.25F + rr * 0.12F, 0.8F, 0.7F, 0.4F, alpha);
         }
         if (harmonic) for (int i = 0; i < 3; i++) {
             float p = clamp((t - 2 - i * 2) / 14, 0, 1);
@@ -199,56 +262,98 @@ final class SonicArt {
         if (c.glow() && t < 6) c.glow(at, 1.1F + r * 0.2F, harmonic ? GOLD : CORE, 0.6F * (1 - t / 6));
     }
 
-    /** Sonic Vault: a short cry down and back at the ground, which throws the singer the other way. */
-    private static void vault(Canvas c, Player owner, Vec3 at, Vec3 end, float t) {
+    /** Sonic Vault: a short, hard cry down and back at the ground, which throws the singer the other way and blows the dust flat. */
+    private static void vault(Canvas c, Player owner, Vec3 at, Vec3 end, float t, int seed) {
         Vec3 from = owner != null && t < 4 ? mouth(c, owner) : at.add(0, 1.4, 0);
         float alpha = fade(t, 16, 0.5F, 7);
         Vec3 dir = end.subtract(from).normalize();
         float length = (float) from.distanceTo(end), reach = Math.min(length, t * 5);
-        for (float d = 0.5F; d < reach; d += 0.9F)
-            front(c, from.add(dir.scale(d)), dir, 0.2F + d * 0.12F, 0.05F, d * 0.07F, alpha * near(c, from.add(dir.scale(d))), 0.06F, d * 3);
-        if (reach >= length - 0.1F) for (int i = 0; i < 3; i++) {
-            float p = clamp((t - length / 5 - i * 1.5F) / 9, 0, 1);
-            front(c, end.add(0, 0.06, 0), UP, 0.4F + p * (2.6F - i * 0.4F), 0.08F, 0.15F + i * 0.2F, (1 - p) * alpha, 0.05F, t);
+        mouthFlash(c, from, dir, t, 0.8F);
+        for (float d = 0.5F; d < reach; d += 0.9F) {
+            Vec3 p = from.add(dir.scale(d));
+            float since = t - d / 5;
+            shock(c, p, dir, 0.2F + d * 0.12F, d * 0.07F, alpha * (float) Math.exp(-since * 0.5F) * near(c, p), alpha * (float) Math.exp(-since * 0.2F),
+                    0.06F, d * 3);
+        }
+        if (reach >= length - 0.1F) {
+            float s = t - length / 5;
+            groundShock(c, end, 2.8F, s, seed, alpha, 0.7F);
         }
     }
 
-    /** A landing on a shockwave: rings racing out across the ground. */
-    private static void landing(Canvas c, Vec3 at, float t, float radius, float life) {
+    /** A landing on a shockwave: a ring of bent air and light racing out across the ground, the dust blown out ahead of it. */
+    private static void landing(Canvas c, Vec3 at, float t, float radius, float life, int seed) {
         Vec3 ground = at.add(0, 0.07, 0);
         for (int i = 0; i < 4; i++) {
             float p = clamp((t - i * 2) / 14, 0, 1), open = 1 - (1 - p) * (1 - p) * (1 - p);
-            front(c, ground, UP, radius * open, 0.09F, 0.05F + i * 0.18F, (1 - p) * 0.8F, 0.06F, t * 2 + i);
+            front(c, ground, UP, radius * open, 0.09F, 0.05F + i * 0.18F, (1 - p) * 0.6F, 0.06F, t * 2 + i);
         }
+        groundShock(c, at, radius, t, seed, fade(t, life, 0, 8), 1);
         if (c.soft() && t < 10) c.disc(ground, UP, radius * 0.5F, TONES[3], 0.12F * (1 - t / 10), 0);
     }
 
-    /** Crescendo building: fronts closing in on the chest from every side, a stave climbing round the body. */
+    /**
+     * Crescendo building: the air is drawn in. Fronts close on the chest from every side, rings of bent air shrink onto
+     * her, dust on the ground round her feet is dragged inward, and a stave climbs round the body. The more is built,
+     * the harder all of it pulls.
+     */
     private static void gather(Canvas c, Vec3 feet, float t, float built, float clock, float life) {
         float alpha = fade(t, life, 1, 2) * 0.55F;
         Vec3 chest = feet.add(0, 1.2, 0);
         for (int i = 0; i < 3; i++) {
             float k = 1 - frac(clock * 1.2F + i / 3F);
-            front(c, chest, new Vec3(sin(i * 2.1F) * 0.3F, 1, cos(i * 2.1F) * 0.3F), 0.4F + k * (1.2F + built * 0.8F), 0.06F,
-                    clock * 0.3F + i * 0.33F, alpha * (1 - k) * 1.4F, 0.015F + built * 0.02F, clock * 12);
+            Vec3 axis = new Vec3(sin(i * 2.1F) * 0.3F, 1, cos(i * 2.1F) * 0.3F);
+            float r = 0.4F + k * (1.2F + built * 0.8F);
+            front(c, chest, axis, r, 0.06F, clock * 0.3F + i * 0.33F, alpha * (1 - k) * 1.4F, 0.015F + built * 0.02F, clock * 12);
+            Refraction.band(c, chest, axis, r - 0.25F, r + 0.25F, 0, 0.5F + 0.4F * built, 0.6F, 0.3F, alpha * (1 - k) * 1.6F);
+        }
+        // A sphere of bent air shrinking onto her, faster as it builds.
+        float squeeze = 1 - frac(clock * (0.8F + built * 1.6F));
+        Refraction.halo(c, chest, 0.5F + squeeze * (2 + built * 1.5F), 0.3F, 0.4F + 0.5F * built, 0.6F, 0.3F, alpha * squeeze * 1.6F);
+        // Dust on the ground round her, pulled in toward her feet.
+        if (c.soft()) {
+            Double floor = groundBelow(c, feet.add(0, 0.5, 0), 2);
+            if (floor != null) {
+                float[] tint = dustColour(c, feet);
+                int billows = minimal() ? 3 : 7;
+                for (int i = 0; i < billows; i++) {
+                    float k = frac(clock * (0.5F + built * 0.6F) + i / (float) billows), ang = i * 2.39996F + clock * 0.3F;
+                    float r = (1 - k) * (2.6F + built * 1.4F) + 0.4F;
+                    Vec3 at = new Vec3(feet.x + cos(ang) * r, floor + 0.15 + k * 0.35, feet.z + sin(ang) * r);
+                    float size = 0.25F + 0.3F * built;
+                    c.cloud(at, size, size * 0.55F, size, i, ang + clock, alpha * sin(k * PI) * (0.4F + 0.6F * built), Shades.smoke(c, tint, 0));
+                }
+            }
         }
         float turn = clock * (1 + built * 3);
         staff(c, feet.add(0, 0.2 + built * 1.3, 0), 1.0F + built * 0.25F, turn, turn + PI * (0.8F + built), clock * 0.15F, alpha * 1.3F);
         if (c.glow()) c.glow(chest, 0.25F + built * 0.45F, CORE, alpha * (0.4F + built * 0.6F));
     }
 
-    /** Crescendo: a wide cone of every colour, fronts packed close, four waveforms spiralling round it. */
-    private static void crescendo(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float size) {
+    /**
+     * Crescendo: everything she built, in one wave. A ring of bent air bursts off her and the ground at her feet, then a
+     * wide cone of shock fronts rolls out at 4.5 blocks a tick, packed close and huge, every colour split off their
+     * white edges, four waveforms spiralling round them; dust is torn up in a fan across the ground, and where it ends
+     * the air bursts in a sphere.
+     */
+    private static void crescendo(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float size, int seed, float life) {
         Vec3 from = owner != null && t < 3 ? mouth(c, owner) : at;
-        float length = (float) from.distanceTo(end), reach = Math.min(length, t * 4.5F);
-        float alpha = fade(t, 30, 0.5F, 12);
+        float length = (float) from.distanceTo(end), reach = Math.min(length, t * CRESCENDO_SPEED);
+        float alpha = fade(t, life, 0.5F, 14);
         Vec3 dir = end.subtract(from).normalize();
         Vec3[] b = basis(dir);
         float slope = 0.2F + 0.06F * size;
+        mouthFlash(c, from, dir, t, 1.4F + 0.3F * size);
+        // The blast off her own body: a sphere of bent air and a ring across the ground at her feet.
+        float burst = smooth(0, 10, t);
+        Refraction.halo(c, from, 0.5F + burst * (3 + size), 0.6F + burst, 0.9F, 0.8F, 0.5F, (1 - burst) * alpha);
+        if (owner != null) groundShock(c, owner.getPosition(c.partial), 3 + size * 1.5F, t, seed + 7, alpha * 0.8F, 0.8F);
         for (float d = 0.8F; d < reach; d += 1.0F) {
-            float age = (reach - d) / 4.5F;
-            front(c, from.add(dir.scale(d)), dir, 0.3F + d * slope, 0.06F + d * 0.004F, d * 0.06F,
-                    alpha * clamp(1 - age * 0.25F, 0, 1) * near(c, from.add(dir.scale(d))), 0.07F, d * 1.5F + t * 2);
+            Vec3 p = from.add(dir.scale(d));
+            float since = t - d / CRESCENDO_SPEED;
+            float light = (float) Math.exp(-since * 0.35F) * alpha * near(c, p);
+            float air = (float) Math.exp(-since * 0.12F) * alpha;
+            shock(c, p, dir, 0.3F + d * slope, d * 0.06F + t * 0.01F, light, air, 0.07F, d * 1.5F + t * 2);
         }
         int strands = minimal() ? 2 : 4;
         for (int s = 0; s < strands; s++) {
@@ -262,30 +367,41 @@ final class SonicArt {
             }
             if (c.glow()) c.ribbon(spiral, w, tone(s / (float) strands + t * 0.01F), al);
         }
-        if (reach >= length - 0.1F && c.glow()) {
-            float hit = clamp((t - length / 4.5F) / 8, 0, 1);
-            c.glow(end, (1.5F + length * slope * 0.6F) * (0.4F + hit), CORE, 0.35F * (1 - hit) * alpha);
-        }
+        core(c, from, from.add(dir.scale(reach)), 0.04F, 0.12F + reach * 0.01F, alpha * 0.8F * (float) Math.exp(-Math.max(0, t - length / CRESCENDO_SPEED) * 0.3F));
+        dust(c, from, dir, reach, t, CRESCENDO_SPEED, seed, 1.6F + size * 0.3F, 1.5F + length * slope * 0.5F);
+        if (reach >= length - 0.1F) impact(c, end, dir, t - length / CRESCENDO_SPEED, 1.5F + length * slope * 0.3F, seed, alpha);
     }
 
-    /** Focused Shriek: one needle of sound, fine and fast, that rings its target like a struck bell. */
-    private static void shriek(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float clock) {
+    /**
+     * Focused Shriek: one needle of sound, fine and fast: a white-hot lance with a tight spectrum corkscrewing round it,
+     * a thin seam of hard-bent air, small sharp fronts ticking along it. It rings its target like a struck bell: rings of
+     * light and of bent air pulse on the body.
+     */
+    private static void shriek(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float clock, int seed, float life) {
         Vec3 from = owner != null && t < 3 ? mouth(c, owner) : at;
-        float length = (float) from.distanceTo(end), reach = Math.min(length, t * 14);
-        float alpha = fade(t, 14, 0.5F, 6);
+        float length = (float) from.distanceTo(end), reach = Math.min(length, t * SHRIEK_SPEED);
+        float alpha = fade(t, life, 0.5F, 7);
         Vec3 dir = end.subtract(from).normalize();
         Vec3 tip = from.add(dir.scale(reach));
+        mouthFlash(c, from, dir, t, 0.6F);
         trace(c, from, tip, 0.02F, 0.05F, reach * 2.2F, t * 6, 0.03F, 0.05F, alpha, null);
-        if (c.glow()) {
-            float[] al = {0, alpha * 0.9F};
-            c.ribbon(new Vec3[] {from, tip}, new float[] {0.015F, 0.03F}, CORE, new float[] {al[0], al[1] * near(c, tip)});
+        trace(c, from, tip, 0.02F, 0.05F, reach * 2.2F, t * 6 + PI, 0.025F, 0.55F, alpha * 0.8F, null);
+        core(c, from, tip, 0.015F, 0.035F, alpha);
+        Refraction.streak(c, from, tip, 0.06F, 0.12F, 1, 0.9F, 0.5F, alpha);
+        for (float d = 1; d < reach; d += 0.8F) {
+            Vec3 p = from.add(dir.scale(d));
+            shock(c, p, dir, 0.1F, d * 0.03F, alpha * 0.6F * near(c, p), 0, 0, 0);
         }
-        for (float d = 1; d < reach; d += 0.8F)
-            front(c, from.add(dir.scale(d)), dir, 0.09F, 0.025F, d * 0.03F, alpha * 0.5F * near(c, from.add(dir.scale(d))), 0, 0);
         if (reach >= length - 0.1F) {
-            float hit = clamp((t - length / 14) / 6, 0, 1);
+            float s = t - length / SHRIEK_SPEED, hit = clamp(s / 8, 0, 1);
             for (int i = 0; i < 2; i++)
                 front(c, end, i == 0 ? dir : UP, 0.3F + 1.2F * hit, 0.05F, 0.2F + i * 0.1F, alpha * (1 - hit), 0.1F, clock * 30);
+            // The bell: three rings of bent air pulsing out of the body.
+            for (int i = 0; i < 3; i++) {
+                float k = clamp((s - i * 2.5F) / 6, 0, 1);
+                Refraction.halo(c, end, 0.3F + 1.4F * k, 0.2F, 0.9F, 0.9F, 0.5F, alpha * (1 - k) * (k > 0 ? 1 : 0));
+            }
+            impact(c, end, dir, s, 0.55F, seed, alpha);
         }
     }
 
@@ -300,6 +416,7 @@ final class SonicArt {
         float open = 1 - (float) Math.pow(1 - clamp(s / 8, 0, 1), 3);
         float r = (half + 0.8F) * open, fadeOut = 1 - clamp(s / 15, 0, 1);
         front(c, end, UP, r, 0.06F, 0.45F, alpha * fadeOut, 0.12F, s);
+        Refraction.halo(c, end, r, 0.3F, 0.9F, 1, 0.4F, alpha * fadeOut);
         front(c, end, new Vec3(1, 0, 0), r * 0.85F, 0.05F, 0.55F, alpha * fadeOut, 0.12F, s + 1);
         front(c, end, new Vec3(0, 0, 1), r * 0.85F, 0.05F, 0.65F, alpha * fadeOut, 0.12F, s + 2);
         if (c.glow()) {
@@ -324,6 +441,8 @@ final class SonicArt {
                 float p = clamp((t - i * 2.2F - set) / 12, 0, 1), open = 1 - (1 - p) * (1 - p);
                 front(c, center, UP, radius * open, 0.07F, set == 0 ? 0.02F : 0.6F, alpha * (1 - p) * 0.75F,
                         0.12F + 0.05F * sin(t * 3), t * (set == 0 ? 4 : -4));
+                // Two sets of bent air crossing: the colours tear further apart where they clash.
+                Refraction.band(c, center.add(0, 0.6, 0), UP, radius * open - 0.35F, radius * open + 0.35F, 1.2F, 0.7F, 1, 0.3F, alpha * (1 - p));
             }
         }
         float beat = abs(sin(t * 1.3F));
@@ -427,6 +546,270 @@ final class SonicArt {
     // ------------------------------------------------------------------
     // Primitives
     // ------------------------------------------------------------------
+
+    /**
+     * A shock front travelling along {@code dir}: a cup of bent air from 72% of {@code radius} behind to all of it in
+     * front ({@link Refraction#band}), a faint haze of squeezed air (stronger where nothing can be bent), and in light a
+     * white-hot leading edge with tone {@code k} split off just behind it and the next tone further in, over a wide faint
+     * bloom. {@code light} and {@code air} fade separately: the flash goes fast, the bent air rings on.
+     */
+    static void shock(Canvas c, Vec3 at, Vec3 dir, float radius, float k, float light, float air, float ripple, float phase) {
+        if (radius < 0.04F || light < 0.01F && air < 0.01F) return;
+        Vec3 n = dir.normalize();
+        float depth = 0.2F + radius * 0.3F;
+        Vec3 lead = at.add(n.scale(depth * 0.5F));
+        if (c.soft() && air > 0.01F) {
+            Refraction.band(c, at, n, radius * 0.72F, radius, depth, 0.9F, 0.8F, 0.55F, air);
+            loop(c, lead, n, radius, 0.06F + radius * 0.14F, AIR, air * (Refraction.on() ? 0.14F : 0.3F), ripple, phase);
+        }
+        if (c.glow() && light > 0.01F) {
+            loop(c, lead, n, radius, 0.14F + radius * 0.06F, tone(k), light * 0.16F, ripple, phase);
+            loop(c, lead.subtract(n.scale(0.1F + radius * 0.04F)), n, radius * 0.95F, 0.035F + radius * 0.01F, tone(k), light * 0.8F, ripple, phase);
+            loop(c, lead.subtract(n.scale(0.2F + radius * 0.08F)), n, radius * 0.88F, 0.03F + radius * 0.008F, tone(k + 0.45F), light * 0.5F, ripple, phase + 1);
+            loop(c, lead, n, radius, 0.018F + radius * 0.006F, CORE, light, ripple, phase);
+        }
+    }
+
+    /** A closed ribbon round {@code axis} at {@code radius}, its edge rippling by {@code ripple} seven times round. */
+    private static void loop(Canvas c, Vec3 at, Vec3 axis, float radius, float width, float[] col, float alpha, float ripple, float phase) {
+        if (alpha < 0.01F || radius < 0.03F) return;
+        Vec3[] b = basis(axis);
+        int n = Math.max(24, Math.min(96, (int) (radius * 24)));
+        Vec3[] pts = new Vec3[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float ang = i * TWO_PI / n, rr = radius * (1 + ripple * sin(7 * ang + phase));
+            pts[i] = at.add(b[0].scale(cos(ang) * rr)).add(b[1].scale(sin(ang) * rr));
+        }
+        c.ribbon(pts, width, col, alpha, alpha);
+    }
+
+    /** The squeezed air down the middle of a cry: a white line in three layers, thin at the mouth and wider at the head. */
+    private static void core(Canvas c, Vec3 from, Vec3 to, float w0, float w1, float alpha) {
+        if (!c.glow() || alpha < 0.01F || from.distanceToSqr(to) < 0.04) return;
+        int n = 12;
+        Vec3[] pts = new Vec3[n + 1];
+        float[] wide = new float[n + 1], body = new float[n + 1], thin = new float[n + 1], al = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float u = i / (float) n;
+            pts[i] = from.lerp(to, u);
+            float w = lerp(u, w0, w1);
+            wide[i] = w * 3.5F; body[i] = w; thin[i] = w * 0.35F;
+            al[i] = alpha * near(c, pts[i]) * (i == n ? 0.3F : 1);
+        }
+        c.ribbon(pts, wide, TONES[3], scaled(al, 0.12F));
+        c.ribbon(pts, body, AIR, scaled(al, 0.55F));
+        c.ribbon(pts, thin, CORE, al);
+    }
+
+    /**
+     * The air at the mouth as the voice leaves it: a white flash, a small front snapping out across the aim, and a
+     * sphere of bent air swelling off the face, all gone in five ticks.
+     */
+    private static void mouthFlash(Canvas c, Vec3 mouth, Vec3 dir, float t, float size) {
+        if (t > 6) return;
+        float k = 1 - t / 6, open = 1 - k * k;
+        if (c.glow()) {
+            c.glow(mouth, (0.12F + 0.3F * k) * size, CORE, k * 0.9F * near(c, mouth));
+            c.glow(mouth, (0.4F + 0.5F * open) * size, TONES[0], k * 0.25F * near(c, mouth));
+        }
+        shock(c, mouth.add(dir.scale(0.15 + open * 0.4)), dir, (0.18F + open * 0.55F) * size, 0, k * near(c, mouth), k * 0.8F, 0.05F, t * 4);
+        Refraction.halo(c, mouth, (0.3F + open * 1.1F) * size, 0.25F * size, 0.8F, 0.6F, 0.4F, k * 0.9F);
+    }
+
+    /** Lines of air rushing along the cone's skin, from the mouth out, each in its own lane (the held scream's speed). */
+    private static void speedLines(Canvas c, Vec3 from, Vec3 dir, float length, float clock, float slope, float alpha) {
+        if (!c.glow() || alpha < 0.01F) return;
+        Vec3[] b = basis(dir);
+        int lanes = minimal() ? 6 : 16;
+        for (int i = 0; i < lanes; i++) {
+            float ang = hash(77, i) * TWO_PI, rf = 0.35F + 0.65F * hash(78, i);
+            float k = frac(clock * (2.4F + hash(79, i) * 1.6F) + hash(80, i));
+            float d0 = 0.8F + k * length, d1 = Math.min(length, d0 + 1.5F + 2.5F * hash(81, i));
+            if (d0 >= length) continue;
+            Vec3 off0 = b[0].scale(cos(ang)).add(b[1].scale(sin(ang))).scale((0.2F + d0 * slope) * rf);
+            Vec3 off1 = b[0].scale(cos(ang)).add(b[1].scale(sin(ang))).scale((0.2F + d1 * slope) * rf);
+            Vec3 a = from.add(dir.scale(d0)).add(off0), e = from.add(dir.scale(d1)).add(off1);
+            float fade = alpha * sin(k * PI) * near(c, a);
+            c.line(a, e, 0.018F, i % 3 == 0 ? CORE : tone(i * 0.2F), 0, fade * 0.8F);
+        }
+    }
+
+    /**
+     * A one-shot cry's dust: wherever the ground is within three blocks under its path, billows of that ground's own dust
+     * are torn up as the head of the cry passes ({@code speed} blocks a tick) and streamed along after it, thinning out.
+     */
+    private static void dust(Canvas c, Vec3 from, Vec3 dir, float reach, float t, float speed, int seed, float amount, float spread) {
+        if (!c.soft() || amount < 0.01F) return;
+        Vec3 side = horizontalSide(dir);
+        float step = minimal() ? 3.6F : 1.4F;
+        int i = 0;
+        for (float d = 1.2F; d < reach; d += step, i++) {
+            Vec3 over = from.add(dir.scale(d));
+            Double floor = groundBelow(c, over, 3.2);
+            if (floor == null) continue;
+            float close = 1 - (float) (over.y - floor) / 3.4F;
+            float since = t - d / speed;
+            if (since < 0) continue;
+            float p = clamp(since / 18, 0, 1), rise = 1 - (1 - p) * (1 - p);
+            float h1 = hash(seed, i), h2 = hash(seed, i + 50);
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 at = new Vec3(over.x, floor + 0.2 + rise * (0.5 + close * 0.9), over.z)
+                        .add(dir.scale(rise * (1.2 + 2 * amount)))
+                        .add(side.scale(s * (0.3 + h1 * 0.4) * spread * (0.6 + rise)));
+                float r = (0.28F + 0.55F * rise) * (0.7F + 0.5F * h2) * (0.6F + 0.4F * amount);
+                c.cloud(at, r, r * 0.6F, r, i * 2 + (s + 1) / 2, h1 * 6 + since * 0.05F,
+                        clamp(close, 0, 1) * Math.min(1, amount) * (1 - p) * 0.6F, Shades.smoke(c, dustColour(c, over.subtract(0, over.y - floor + 0.5, 0)), 0));
+            }
+        }
+    }
+
+    /** The held scream's dust: a river of billows dragged along the ground under it, each spot throwing up a new one every second. */
+    private static void dustRiver(Canvas c, Vec3 from, Vec3 dir, float length, float clock, float amount, float spread) {
+        if (!c.soft() || amount < 0.01F) return;
+        Vec3 side = horizontalSide(dir);
+        float step = minimal() ? 4 : 1.6F;
+        int i = 0;
+        for (float d = 1.2F; d < length; d += step, i++) {
+            Vec3 over = from.add(dir.scale(d));
+            Double floor = groundBelow(c, over, 3.2);
+            if (floor == null) continue;
+            float close = clamp(1 - (float) (over.y - floor) / 3.4F, 0, 1);
+            float p = frac(clock * (0.9F + 0.3F * hash(55, i)) + hash(56, i)), rise = 1 - (1 - p) * (1 - p);
+            float s = hash(57, i) < 0.5F ? -1 : 1;
+            Vec3 at = new Vec3(over.x, floor + 0.2 + rise * (0.4 + close * 0.8), over.z)
+                    .add(dir.scale(rise * 2.4)).add(side.scale(s * (0.2 + 0.5 * hash(58, i)) * spread * (0.6 + rise)));
+            float r = (0.3F + 0.5F * rise) * (0.7F + 0.5F * hash(59, i));
+            c.cloud(at, r, r * 0.6F, r, i, clock * 0.4F + i, close * amount * sin(p * PI) * 0.55F,
+                    Shades.smoke(c, dustColour(c, over.subtract(0, over.y - floor + 0.5, 0)), 0));
+        }
+    }
+
+    /**
+     * Where a cry lands, {@code s} ticks after: a sphere of bent air bursting out, a white flash, a ring on the face it
+     * struck spreading across it, and bright chips thrown back toward the singer and out to the sides.
+     */
+    private static void impact(Canvas c, Vec3 at, Vec3 dir, float s, float size, int seed, float alpha) {
+        if (s < 0 || s > 14 || alpha < 0.01F) return;
+        float p = clamp(s / 12, 0, 1), open = 1 - (1 - p) * (1 - p) * (1 - p);
+        Refraction.halo(c, at, (0.3F + 2.2F * open) * size, (0.25F + 0.3F * open) * size, 1, 0.9F, 0.6F, alpha * (1 - p));
+        shock(c, at, dir.reverse(), (0.4F + 1.8F * open) * size, 0.3F, alpha * (1 - p), alpha * (1 - p) * 0.6F, 0.12F, s * 2);
+        if (!c.glow()) return;
+        if (s < 4) c.glow(at, (0.6F + 0.4F * s / 4) * size, CORE, alpha * (1 - s / 4) * near(c, at));
+        Vec3[] b = basis(dir);
+        int chips = minimal() ? 5 : 11;
+        for (int i = 0; i < chips; i++) {
+            float ang = hash(seed, i + 200) * TWO_PI, back = 0.3F + 0.9F * hash(seed, i + 220);
+            Vec3 out = dir.scale(-back).add(b[0].scale(cos(ang))).add(b[1].scale(sin(ang))).normalize();
+            float go = (1 - (1 - p) * (1 - p)) * (0.8F + 1.6F * hash(seed, i + 240)) * size;
+            Vec3 p0 = at.add(out.scale(go)).add(0, -0.4 * p * p, 0), p1 = p0.add(out.scale(0.25 * size));
+            c.line(p0, p1, 0.022F, i % 3 == 0 ? CORE : tone(i * 0.2F), alpha * (1 - p), alpha * (1 - p) * 0.3F);
+        }
+    }
+
+    /**
+     * A shockwave racing out across the ground from {@code at}: a flat ring of bent air and a white ring over it, and the
+     * ground's own dust blown outward ahead of the ring in a circle of billows.
+     */
+    private static void groundShock(Canvas c, Vec3 at, float radius, float s, int seed, float alpha, float amount) {
+        if (s < 0 || alpha < 0.01F) return;
+        Double floor = groundBelow(c, at.add(0, 0.6, 0), 2.5);
+        Vec3 ground = new Vec3(at.x, floor == null ? at.y : floor, at.z).add(0, 0.08, 0);
+        float p = clamp(s / 14, 0, 1), open = 1 - (1 - p) * (1 - p) * (1 - p), r = radius * open + 0.3F;
+        Refraction.band(c, ground.add(0, 0.25, 0), UP, r - 0.6F, r + 0.25F, 0.5F, 1, 0.8F, 0.5F, alpha * (1 - p));
+        shock(c, ground, UP, r, 0.6F, alpha * (1 - p) * 0.9F, 0, 0.05F, s * 2);
+        if (!c.soft() || floor == null) return;
+        float[] tint = dustColour(c, ground.subtract(0, 0.5, 0));
+        int billows = minimal() ? 6 : 14;
+        for (int i = 0; i < billows; i++) {
+            float ang = i * TWO_PI / billows + hash(seed, i) * 0.4F;
+            float rr = r * (0.85F + 0.25F * hash(seed, i + 30)) + 0.3F;
+            Vec3 b = ground.add(cos(ang) * rr, 0.15 + p * 0.6 * amount, sin(ang) * rr);
+            float size = (0.3F + 0.5F * open) * (0.6F + 0.6F * hash(seed, i + 60)) * amount;
+            c.cloud(b, size, size * 0.55F, size, i, ang, alpha * (1 - p) * 0.55F * amount, Shades.smoke(c, tint, 0));
+        }
+    }
+
+    /** The top of the first solid ground within {@code drop} blocks under {@code at}, or null (none, or not loaded). */
+    private static Double groundBelow(Canvas c, Vec3 at, double drop) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int top = floor(at.y), bottom = floor(at.y - drop);
+        for (int y = top; y >= bottom; y--) {
+            pos.set(floor(at.x), y, floor(at.z));
+            if (!c.level.hasChunkAt(pos)) return null;
+            BlockState state = c.level.getBlockState(pos);
+            if (state.isAir()) continue;
+            VoxelShape shape = state.getCollisionShape(c.level, pos);
+            if (shape.isEmpty()) continue;
+            if (y == top && shape.max(net.minecraft.core.Direction.Axis.Y) + y > at.y) return null;
+            return y + shape.max(net.minecraft.core.Direction.Axis.Y);
+        }
+        return null;
+    }
+
+    /** Whether there is something solid at {@code at}. */
+    private static boolean solidAt(Canvas c, Vec3 at) {
+        BlockPos pos = BlockPos.containing(at);
+        return c.level.hasChunkAt(pos) && !c.level.getBlockState(pos).getCollisionShape(c.level, pos).isEmpty();
+    }
+
+    /** The colour of the dust a block throws up: its map colour, greyed toward plain dust. */
+    private static float[] dustColour(Canvas c, Vec3 at) {
+        BlockPos pos = BlockPos.containing(at);
+        if (!c.level.hasChunkAt(pos)) return DUST;
+        BlockState state = c.level.getBlockState(pos);
+        int col = state.getMapColor(c.level, pos).col;
+        return col == 0 ? DUST : mix(rgb(col), DUST, 0.45F);
+    }
+
+    private static Vec3 horizontalSide(Vec3 dir) {
+        Vec3 s = new Vec3(-dir.z, 0, dir.x);
+        return s.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : s.normalize();
+    }
+
+    // ------------------------------------------------------------------
+    // Ringing ears (client/SonicDazeClient), drawn live
+    // ------------------------------------------------------------------
+
+    /** Whether anyone's ears are ringing. */
+    static boolean live() { return SonicDazeClient.any(); }
+
+    /**
+     * Every dazed body (not your own head in first person): a halo of sound shivering round its head, two thin tilted
+     * rings wobbling in Emma's colours over a ring of bent air, with three motes of light circling like birds round a
+     * stunned head, brighter the deeper the daze; and a flash of bent air off the body as each hit lands.
+     */
+    static void drawLive(Canvas c) {
+        if (c.solid() || !SonicDazeClient.any()) return;
+        Minecraft mc = Minecraft.getInstance();
+        float clock = (c.level.getGameTime() % 2400 + c.partial) / 20F;
+        for (int id : SonicDazeClient.dazed()) {
+            if (!(c.level.getEntity(id) instanceof LivingEntity body)) continue;
+            if (body == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
+            if (body.distanceToSqr(c.cx, c.cy, c.cz) > 64 * 64) continue;
+            float level = SonicDazeClient.level(body, c.partial), jolt = SonicDazeClient.jolt(body, c.partial);
+            if (level <= 0 && jolt <= 0) continue;
+            float k = clamp(level * 1.4F, 0, 1), w = Math.max(0.35F, body.getBbWidth() * 0.6F);
+            Vec3 head = body.getPosition(c.partial).add(0, body.getBbHeight() + 0.18, 0);
+            float shiver = sin(clock * 60 + id) * 0.025F;
+            for (int i = 0; i < 2; i++) {
+                float tilt = 0.25F + 0.2F * sin(clock * 3 + i * 2), spin = clock * (3 + i) + i * PI + id;
+                Vec3 axis = new Vec3(sin(tilt) * cos(spin), cos(tilt), sin(tilt) * sin(spin));
+                front(c, head.add(0, i * 0.08, 0), axis, w * (0.8F + 0.15F * i) + shiver, 0.03F, clock * 0.4F + i * 0.35F, k * 0.8F, 0.05F, clock * 40);
+            }
+            Refraction.halo(c, head, w * 0.9F, 0.15F, 0.5F, 0.7F, 0.2F, k * 0.7F);
+            if (c.glow()) for (int i = 0; i < 3; i++) {
+                float ang = clock * 4.5F + i * TWO_PI / 3 + id;
+                Vec3 mote = head.add(cos(ang) * w, 0.1 + 0.06 * sin(ang * 2), sin(ang) * w);
+                c.glow(mote, 0.07F, tone(i * 0.33F + clock * 0.2F), k * 0.9F);
+                c.glow(mote, 0.03F, CORE, k);
+            }
+            if (jolt > 0) {
+                Vec3 mid = body.getPosition(c.partial).add(0, body.getBbHeight() * 0.55, 0);
+                float j = 1 - jolt;
+                Refraction.halo(c, mid, 0.3F + body.getBbHeight() * 0.6F * j, 0.25F, 0.8F, 0.8F, 0.4F, jolt);
+            }
+        }
+    }
 
     /** A wavefront: a ring across {@code axis} whose edge ripples with compression, in tone {@code k}, with a pale core. */
     static void front(Canvas c, Vec3 at, Vec3 axis, float radius, float width, float k, float alpha, float ripple, float phase) {

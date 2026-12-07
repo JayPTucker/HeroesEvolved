@@ -155,7 +155,7 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
    | Empathic Mimicry | `6B4422` halo (soft pass), `E8C27A` gold thread, `FFF6E0` core, plus the colour of whatever power or sickness is involved, used only for the ring, bead, mote or bloom that names it: a borrowed power's tint from `mimicry/MimicColors` (shared with the server), a lifted effect's own `getColor` (Calm, Absorb Pain) (all in `MimicArt`) |
    | Power Amplification | `2A0A10` shadow, `8E1424` deep, `E0263A` red (bodies in the SOFT pass so they stay red at noon), `FF6A5A` hot rim, `FFE6DE` core; `5588FF` blue and `BFEFFF` ice only where a boosted cold or electric power braids in (all in `AmpArt`) |
    | Shapeshifting | `1F2A3D` shadow, `3E6F86` slate-teal (plate faces), `8FCFC6` sheen, `C29A5E` brass (undersides and seams), `F1ECE2` highlight (all in `ShapeArt`; `ShapeTrickArt` and `ShapeInstinctArt` borrow the same constants) |
-   | Sonic Resonance | five tones blended along each sound by `SonicArt.tone`: `FF6F91` rose, `FFB547` amber, `7BE6C4` mint, `5DA8FF` azure, `A97CFF` violet; `FFF8EE` warm core, `FFD27A` gold accent; silence is `2B2A3D` hush with `8C8AA8` hush edge, rings closing inward (all in `SonicArt`) |
+   | Sonic Resonance | five tones blended along each sound by `SonicArt.tone`: `FF6F91` rose, `FFB547` amber, `7BE6C4` mint, `5DA8FF` azure, `A97CFF` violet; `FFF8EE` warm core, `FFD27A` gold accent; silence is `2B2A3D` hush with `8C8AA8` hush edge, rings closing inward; the voice as force is `DCE8F4` air (the pale body of a shock front) and `A8A090` dust mixed with the ground's own colour, with prism rims from the refraction pass (all in `SonicArt`) |
    | Telepathy | `241638` shadow, `7A4BD6` violet, `B794FF` lilac, `E6D8FF` pale, `FFF7FF` core; `FF8FC0` rose for a mind won over, `D23A5C` fear for one hurt or in danger (all in `TelepathyArt`) |
 
    Flight is also a good model of a whole power built from one shape language: every Flight set piece is drawn
@@ -207,6 +207,8 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
 | The player's body (design it with the [animation skill](../.claude/skills/minecraft-animation/SKILL.md)) | `ArmPose` + `PowerArmPoses` (third person) + `FirstPersonArmGeometry` (first person), sent with `ArmPosePayload.show` | Wind Arms, Flight's coil, brace, roll, clap and cast, Quake strain, cryo lance |
 | The player seen elsewhere | A stand-in or afterimage rendering the real player model | Cyclone runner, afterimages, `TimeGhosts` |
 | The view | A camera mixin (`TornadoCameraMixin` + `TempestCamera`) | the pulled-back view for every Cyclone run and Tempest, gliding out and home |
+| Air, heat or space that bends what is behind it | `Refraction.band` / `halo` / `streak` queued in the SOFT pass; `SetPieceClient` flushes them through the `heroes_refract` shader between SOFT and GLOW | Sonic's shock fronts, its dive and Crescendo gather, the ring of air round a dazed head |
+| A status the struck player feels (sound, sight) | A client mirror fed on each hit, drained locally on the server's rule; a tickable sound on MASTER under `DazeView.duck`, the scene copy (`SceneCopy`) drawn over the HUD, a `ComputeCameraAngles` roll; a TAIL mixin on `setupRotations` to sway the body | Sonic's daze (`SonicDazeClient`) |
 
 ### LightningRenderer (short strokes)
 
