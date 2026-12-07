@@ -17,7 +17,8 @@ Pyrokinesis gained a fighting style in November 2026 (`pyro/PyroCombat`, numbers
   payload, client settings, evasion, fall cushions and cleanup on death, logout and dimension change come for free.
   Copy `PyroCombat`, `electro/ElectroCombat` or `hydro/HydroCombat` for the shape of one.
 - **Moves without keys.** An empty-handed left click (`InputEvent.InteractionKeyMappingTriggered`, cancelled when the
-  crosshair isn't on a block) and a triple-tapped A, D or S (edges read in `ClientTickEvent`) send
+  crosshair isn't on a block) and the Movement key (Left Alt, `ModKeyMappings.MOVEMENT`) held with A, D or S (`client/KeyChord`, read in
+  `ClientTickEvent`; it fires as the two come together, in either order) send
   `FightingStylePayload`. The server routes it through `PossessionService.actionActor` to the actor's style, which picks
   the move, pays for it and times it. Both can be switched off in `ClientVisualSettings` (`fightingStyleStrikes`,
   `fightingStyleDodges`).
@@ -140,9 +141,9 @@ player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
   iterating it and crashed the server when a preview player joined the Last Day; it now walks `List.copyOf(WAITING)`.
 - **Photographs:** `tools/fighting-preview.init.gradle` (flag `heroes.preview.fighting`; `-Ponly=telekinesis,quake` to
   shoot some) runs every style through the same scene into `build/fighting-preview/screenshots/`. Add `-Pinput` for the
-  input check: it presses the real attack key three times at a pillager and triple-taps right and back for all ten
+  input check: it presses the real attack key three times at a pillager and Movement + right, then back + Movement, for all ten
   styles, and prints `INPUT <power> ... PASS/FAIL` and `INPUT_RESULT`. Game tests call `strike`/`dodge` directly, so only
-  this catches a broken click or triple-tap on the client. Each preview driver
+  this catches a broken click or dodge key on the client. Each preview driver
   needs its own flag: two drivers on one flag (`heroes.preview.styles` once belonged to an older class-ability
   preview) started two worlds and photographed the dark. The preview's actors have no AI, so shoves don't move them; check
   knockback in game tests.
@@ -151,7 +152,7 @@ player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
   and `braced` halves the blow and calls `counter` for the first one (tracked in the fighter's `banked`, reset on each
   slide). Its `onCounter` raises a pillar under the attacker at once (Neutral Jing) before the loaded claw. Use this for
   any style whose defence is standing firm.
-- **A dash is a move, not a crash: hold ragdoll mods off it.** With Ragdoll Reactions installed, every triple-tap
+- **A dash is a move, not a crash: hold ragdoll mods off it.** With Ragdoll Reactions installed, every
   dodge threw the player into a physics ragdoll (Barry, December 2026): its Impact trigger ragdolls anyone whose speed
   jumps or drops sharply within three ticks, and a dash goes from standing to over a block a tick at once, then stops
   dead. `StyleMotion.start` (every `dash` and `skid`, dodges and lunges alike) calls `compat/ragdoll/RagdollLink.ownMove`

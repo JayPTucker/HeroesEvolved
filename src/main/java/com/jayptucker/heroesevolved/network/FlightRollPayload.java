@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** A double-tapped strafe key while flying, intent only: {@code side} -1 is left, 1 is right. The server decides. */
+/** Movement with a strafe key while flying, intent only: {@code side} -1 is left, 1 is right, 0 (Back) a backflip. The server decides. */
 public record FlightRollPayload(int side) implements CustomPacketPayload {
     public static final Type<FlightRollPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "flight_roll"));

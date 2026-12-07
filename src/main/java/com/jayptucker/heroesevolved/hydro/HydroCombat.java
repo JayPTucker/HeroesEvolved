@@ -40,7 +40,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  *
  * <p>An empty-handed left click throws the next strike of a combo: a lash of water flicked from the lead hand, a
  * backhand lash from the rear, then (from level 2) Ice Daggers, the carried water frozen into five blades thrown in a
- * fan. Crouching turns the click into a Water Wheel, a ring of water whirled round the body. Triple-tapping left or
+ * fan. Crouching turns the click into a Water Wheel, a ring of water whirled round the body. Movement (Left Alt) with left or
  * right is a Flow Step, a skate sideways on a sheet of water; back (level 2) is a Geyser Vault, a column bursting up
  * where you stood that throws you up and back and launches whoever was in front. A blow evaded during a dodge turns the
  * tide: the next lash snares the attacker and hauls them in.</p>
@@ -257,7 +257,7 @@ public final class HydroCombat {
     // Dodges
     // ------------------------------------------------------------------
 
-    /** A triple-tapped direction: a Flow Step to the side, or (from level 2) a Geyser Vault back. */
+    /** Movement with a direction: a Flow Step to the side, or (from level 2) a Geyser Vault back. */
     public static boolean dodge(ServerPlayer player, Dodge dodge) {
         if (!canFight(player) || player.isPassenger() || player.isFallFlying() || StyleMotion.dashing(player)) return false;
         Fighter fighter = fighter(player);

@@ -558,8 +558,13 @@ public final class HydroPreview {
                 ACTORS.clear();
             });
             case 50 -> server(mc, p -> inputFrom = p.position());
-            case 52, 55, 58 -> mc.options.keyRight.setDown(true);
-            case 53, 56, 59 -> mc.options.keyRight.setDown(false);
+            // Movement (Left Alt) held, then Strafe Right: the dodge (triple taps until December 2026).
+            case 51 -> com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT.setDown(true);
+            case 52 -> mc.options.keyRight.setDown(true);
+            case 54 -> {
+                mc.options.keyRight.setDown(false);
+                com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT.setDown(false);
+            }
             case 64 -> server(mc, p -> {
                 double moved = p.position().x - inputFrom.x;
                 // Facing south (yaw 0), right is west: x goes down.
@@ -572,8 +577,13 @@ public final class HydroPreview {
                 PlayerEnergyService.restore(p, 999);
             });
             case 68 -> server(mc, p -> inputFrom = p.position());
-            case 70, 73, 76 -> mc.options.keyDown.setDown(true);
-            case 71, 74, 77 -> mc.options.keyDown.setDown(false);
+            // Back first this time, then Movement: either order dodges.
+            case 70 -> mc.options.keyDown.setDown(true);
+            case 71 -> com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT.setDown(true);
+            case 73 -> {
+                mc.options.keyDown.setDown(false);
+                com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT.setDown(false);
+            }
             case 86 -> server(mc, p -> {
                 double moved = p.position().z - inputFrom.z;
                 boolean ok = braces(p, power) || moved < -1.5;

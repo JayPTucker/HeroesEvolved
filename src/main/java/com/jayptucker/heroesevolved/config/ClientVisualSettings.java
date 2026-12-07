@@ -17,7 +17,7 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue SHAKE, FLASH, FOG;
     public static final ModConfigSpec.BooleanValue REDUCE_FLASHING, SEVERED_LIMBS;
-    /** Pyrokinesis controls: empty-handed left clicks throw fire, and triple-tapping left, right or back dodges. */
+    /** Pyrokinesis controls: empty-handed left clicks throw fire, and Movement (Left Alt) with left, right or back dodges. */
     public static final ModConfigSpec.BooleanValue STYLE_STRIKES, STYLE_DODGES;
     /** Finishers: the gold glisten on foes low enough to finish, and the camera that pulls back to frame the move. */
     public static final ModConfigSpec.BooleanValue FINISHER_GLISTEN, FINISHER_CAMERA;
@@ -48,7 +48,7 @@ public final class ClientVisualSettings {
         STYLE_STRIKES = b.comment("Fighting styles (Pyrokinesis, Electrokinesis, Hydrokinesis): left-click with no weapon or tool in",
                         "hand to strike with your power (fire, lightning or water) instead of punching.")
                 .define("fightingStyleStrikes", true);
-        STYLE_DODGES = b.comment("Fighting styles: triple-tap left, right or back to dodge (a jet of flame, a flash of lightning,",
+        STYLE_DODGES = b.comment("Fighting styles: hold Movement (Left Alt) and press left, right or back to dodge (a jet of flame, a flash of lightning,",
                         "a slide on water).")
                 .define("fightingStyleDodges", true);
         FINISHER_GLISTEN = b.comment("Finishers: a gold shimmer and a rising glint on foes low enough to finish. Off: only the",

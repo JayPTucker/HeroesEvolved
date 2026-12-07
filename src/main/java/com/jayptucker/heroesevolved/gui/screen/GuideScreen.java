@@ -83,7 +83,8 @@ public final class GuideScreen extends Screen {
 
     /**
      * Resolve bindings when drawing, so rebinding never leaves stale instructions. %2$s was the ability wheel's key
-     * before the wheel was removed; it is now ability key 1, so the other numbers keep their places.
+     * before the wheel was removed; it is now ability key 1, so the other numbers keep their places. %14$s is the Movement
+     * key (December 2026); configured values follow it from %15$s.
      */
     public static Component text(String translationKey) {
         Minecraft mc = Minecraft.getInstance();
@@ -92,7 +93,8 @@ public final class GuideScreen extends Screen {
         return com.jayptucker.heroesevolved.ability.ConfiguredText.translatable(translationKey, powers, key(ModKeyMappings.ABILITY_1),
                 journal, key(mc.options.keyShift), key(ModKeyMappings.FINISHER),
                 key(mc.options.keyAttack), key(mc.options.keyLeft), key(mc.options.keyRight), key(mc.options.keyDown),
-                key(mc.options.keyJump), key(mc.options.keySprint), key(ModKeyMappings.MEMORY_WHEEL), key(ModKeyMappings.SUPER));
+                key(mc.options.keyJump), key(mc.options.keySprint), key(ModKeyMappings.MEMORY_WHEEL), key(ModKeyMappings.SUPER),
+                key(ModKeyMappings.MOVEMENT));
     }
 
     @Override public void onClose() { minecraft.setScreen(parent); }

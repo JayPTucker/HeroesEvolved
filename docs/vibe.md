@@ -199,7 +199,7 @@ Every passive ties two moves together.
 
 ## Breach Boxing (fighting style)
 
-With no weapon or tool in hand, a click throws the next strike and a triple-tapped direction dodges, as in every fighting style
+With no weapon or tool in hand, a click throws the next strike and Movement (Left Alt) with a direction dodges, as in every fighting style
 (see [fighting-styles.md](fighting-styles.md)). Cisco fights through the seams between places:
 
 | Move | What happens |

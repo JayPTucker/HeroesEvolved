@@ -34,8 +34,8 @@ import java.util.regex.Pattern;
  * its own config file; until the server's arrive (and in single player) the local config gives the same answer.</p>
  *
  * <p>{@link #ARGS} says which values each translation key (or skill node, whose text is in {@code skill_trees.json})
- * takes, in order, as {@code %s}. A Guide entry already takes the 13 key names as {@code %1$s..%13$s}, so its
- * configured values start at {@code %14$s}. {@code tools/configured-text.py --check} fails on any text that types out
+ * takes, in order, as {@code %s}. A Guide entry already takes the 14 key names as {@code %1$s..%14$s}, so its
+ * configured values start at {@code %15$s}. {@code tools/configured-text.py --check} fails on any text that types out
  * a configured number, and reads the {@code value("config key", ...)} and {@code fill(...)} lines below to know which
  * texts are filled from which option.</p>
  */

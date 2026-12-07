@@ -21,10 +21,10 @@ How it finds them:
 It reads en_us.json and the skill tree descriptions in skill_trees.json.
 
 It also checks ConfiguredText's table: every filled key exists and has as many placeholders as values (a Guide entry's
-start at %14$s, after the 13 key names GuideScreen.text passes).
+start at %15$s, after the 14 key names GuideScreen.text passes).
 
 A flagged phrase that is not that option (another radius that happens to be 128 too) goes into ALLOWED with the reason.
-Otherwise fill it: put %s (%14$s in a Guide entry) in the text, add a value("<config key>", ...) to ConfiguredText if
+Otherwise fill it: put %s (%15$s in a Guide entry) in the text, add a value("<config key>", ...) to ConfiguredText if
 there is none, and list it under the key in its fill(...) lines.
 """
 
@@ -39,7 +39,7 @@ LANG = ROOT / "src/main/resources/assets/heroesevolved/lang/en_us.json"
 TREES = ROOT / "src/main/resources/data/heroesevolved/skill_trees.json"
 BALANCE = ROOT / "src/main/resources/data/heroesevolved/power_balance.json"
 ARGS = ROOT / "src/main/java/com/jayptucker/heroesevolved/ability/ConfiguredText.java"
-GUIDE_KEYS = 13  # GuideScreen.text's key names, %1$s..%13$s
+GUIDE_KEYS = 14  # GuideScreen.text's key names, %1$s..%14$s
 
 # Extra words that show a text is about an option, beyond its section and the words of its name.
 SUBJECTS = {

@@ -49,7 +49,7 @@ import java.util.UUID;
 
 /** Six distinct purchasable Flight techniques and their bounded, transient fields. */
 public final class FlightSkillService {
-    /** Barrel Roll: every flyer's passive, on a double-tapped strafe key. Its id is the old skill node's. */
+    /** Barrel Roll: every flyer's passive, on Movement (Left Alt) with a strafe key. Its id is the old skill node's. */
     public static final String ROLL = "flight_1_1";
     private static final int TARGET_LIMIT = 64;
     private static final int ROLL_TICKS = 12;
@@ -75,7 +75,7 @@ public final class FlightSkillService {
     }
 
     /**
-     * A double-tapped strafe key: {@code side} -1 rolls left, 1 rolls right; a triple-tapped Back key sends 0, a
+     * Movement with a strafe key: {@code side} -1 rolls left, 1 rolls right; Movement with Back sends 0, a
      * backflip (Trello, November 2026). The flip is the same innate move, with the same cost and the same evasion. The
      * client only asks; this decides. A tap
      * that can't roll (not flying, mid-maneuver, still cooling down) does nothing and says nothing, because it is

@@ -150,10 +150,23 @@ public final class ModKeyMappings {
             "key.categories.heroesevolved"
     );
 
+    /**
+     * Movement: held with Strafe Left, Strafe Right or Back (whatever they are bound to), a fighting style dodges that
+     * way and Flight rolls or backflips ({@code client/KeyChord}). Left Alt is unbound in vanilla and sits beside the
+     * movement keys; these replaced triple and double taps (December 2026).
+     */
+    public static final KeyMapping MOVEMENT = new KeyMapping(
+            "key.heroesevolved.movement",
+            PLAY,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT_ALT,
+            "key.categories.heroesevolved"
+    );
+
     /** Every key we register, for the clash check ({@link KeyConflicts}). */
     public static KeyMapping[] all() {
         return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
-                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, FINISHER, SUPER};
+                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, FINISHER, SUPER, MOVEMENT};
     }
 
     private ModKeyMappings() {
@@ -180,5 +193,6 @@ public final class ModKeyMappings {
         event.register(MEMORY_WHEEL);
         event.register(FINISHER);
         event.register(SUPER);
+        event.register(MOVEMENT);
     }
 }

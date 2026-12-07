@@ -40,6 +40,10 @@ public final class GuidanceGameTests {
         var classes = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(classes) == GuidanceData.Hint.SUPER, "Once a class can be chosen, the note explains it and the Super key");
         h.assertTrue(data.mark(GuidanceData.Hint.SUPER).next(classes) == null, "Once");
+        var mover = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, true);
+        h.assertTrue(data.next(mover) == GuidanceData.Hint.MOVEMENT,
+                "A flyer or fighter, even one who read the style note before, learns Movement + a direction");
+        h.assertTrue(data.mark(GuidanceData.Hint.MOVEMENT).next(mover) == null, "Once");
         h.assertTrue(data.enabled(false).next(portal) == null, "The off switch suppresses contextual notes too");
         h.succeed();
     }

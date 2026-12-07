@@ -46,8 +46,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Presses the real strafe keys (flag {@code heroes.preview.flightroll}) through the game's own key handling, because game
- * tests never touch input. A level-one flyer with no skills runs each case below and the server reports whether a roll
+ * Presses the real Movement and strafe keys (flag {@code heroes.preview.flightroll}) through the game's own key handling,
+ * because game tests never touch input: Movement (Left Alt) with Strafe Left or Right rolls, with Back backflips. A level-one flyer with no skills runs each case below and the server reports whether a roll
  * started and which way, then the HUD's ROLL ring is read and photographed ready, recharging and low. Results print as {@code ROLL_INPUT ... PASS/FAIL}; shots go to
  * {@code build/flight-roll-preview/screenshots/}.
  */
@@ -55,22 +55,31 @@ import java.util.function.Consumer;
 public final class FlightRollPreview {
     private static final int STAGE = 150, HEIGHT = -40, CASE_TICKS = 44, FIRST_CASE = 240;
     private static final InputConstants.Key A = InputConstants.getKey("key.keyboard.a"),
-            D = InputConstants.getKey("key.keyboard.d"), J = InputConstants.getKey("key.keyboard.j");
+            D = InputConstants.getKey("key.keyboard.d"), S = InputConstants.getKey("key.keyboard.s"),
+            J = InputConstants.getKey("key.keyboard.j"), ALT = InputConstants.getKey("key.keyboard.left.alt");
+    /** No Movement key in a case. */
+    private static final int NONE = -1;
 
-    /** {@code taps}: the keys, in order. {@code gap}: ticks from one press to the next. {@code expected}: -1, 1 or 0 for no roll. */
-    private record Case(String name, List<InputConstants.Key> taps, int gap, int expected, Setup setup) {}
+    /**
+     * {@code taps}: the keys, in order, the first pressed at tick 14. {@code gap}: ticks from one press to the next.
+     * {@code hold}: ticks each is held. {@code alt}: the tick Movement (Left Alt) goes down, held to tick 36, or
+     * {@link #NONE}. {@code expected}: -1 left, 1 right, 2 a backflip, 0 nothing.
+     */
+    private record Case(String name, List<InputConstants.Key> taps, int gap, int hold, int alt, int expected, Setup setup) {}
     private enum Setup { FLYING, CHAT, LANDED, REBOUND }
 
     private static final List<Case> CASES = List.of(
-            new Case("double-tap A rolls left", List.of(A, A), 3, -1, Setup.FLYING),
-            new Case("double-tap D rolls right", List.of(D, D), 3, 1, Setup.FLYING),
-            new Case("a single tap does nothing", List.of(D), 3, 0, Setup.FLYING),
-            new Case("A then D does nothing", List.of(A, D), 3, 0, Setup.FLYING),
-            new Case("two slow taps do nothing", List.of(A, A), 10, 0, Setup.FLYING),
-            new Case("typing in chat does nothing", List.of(A, A), 3, 0, Setup.CHAT),
-            new Case("on the ground does nothing", List.of(D, D), 3, 0, Setup.LANDED),
-            new Case("rebound Strafe Left to J rolls left", List.of(J, J), 3, -1, Setup.REBOUND),
-            new Case("after rebinding, A does nothing", List.of(A, A), 3, 0, Setup.REBOUND));
+            new Case("Alt + A rolls left", List.of(A), 3, 1, 12, -1, Setup.FLYING),
+            new Case("Alt + D rolls right", List.of(D), 3, 1, 12, 1, Setup.FLYING),
+            new Case("Alt + S backflips", List.of(S), 3, 1, 12, 2, Setup.FLYING),
+            new Case("D held, then Alt, rolls right", List.of(D), 3, 5, 16, 1, Setup.FLYING),
+            new Case("D alone does nothing", List.of(D), 3, 1, NONE, 0, Setup.FLYING),
+            new Case("the old double-tap D does nothing", List.of(D, D), 3, 1, NONE, 0, Setup.FLYING),
+            new Case("Alt alone does nothing", List.of(), 3, 1, 12, 0, Setup.FLYING),
+            new Case("typing in chat does nothing", List.of(A), 3, 1, 12, 0, Setup.CHAT),
+            new Case("on the ground does nothing", List.of(D), 3, 1, 12, 0, Setup.LANDED),
+            new Case("rebound Strafe Left to J rolls left", List.of(J), 3, 1, 12, -1, Setup.REBOUND),
+            new Case("after rebinding, Alt + A does nothing", List.of(A), 3, 1, 12, 0, Setup.REBOUND));
 
     private static boolean started;
     private static int startup, age, failures;
@@ -168,14 +177,17 @@ public final class FlightRollPreview {
         }
         if (t == 8 && c.setup == Setup.CHAT) mc.setScreen(new ChatScreen(""));
         if (t >= 14 && t < 36) server(mc, p -> {
-            if (FlightSkillService.isRolling(p)) seen = FlightSkillService.rollDirection(p);
+            if (FlightSkillService.isRolling(p)) seen = FlightSkillService.isFlipping(p) ? 2 : FlightSkillService.rollDirection(p);
         });
         for (int i = 0; i < c.taps.size(); i++) {
             int press = 14 + i * c.gap;
             if (t == press) KeyMapping.set(c.taps.get(i), true);
-            if (t == press + 1) KeyMapping.set(c.taps.get(i), false);
+            if (t == press + c.hold) KeyMapping.set(c.taps.get(i), false);
         }
-        if (index == 1 && t == 14 + c.gap + 5) capture = "roll-right.png";
+        if (c.alt != NONE && t == c.alt) KeyMapping.set(ALT, true);
+        if (c.alt != NONE && t == 36) KeyMapping.set(ALT, false);
+        if (index == 1 && t == 19) capture = "roll-right.png";
+        if (index == 2 && t == 22) capture = "backflip.png";
         if (t == 38 && c.setup == Setup.CHAT) mc.setScreen(null);
         if (t == 40) {
             boolean ok = seen == c.expected;
@@ -197,9 +209,15 @@ public final class FlightRollPreview {
         if (t == 30) capture = "tree-barrel-roll.png";
         if (t == 40) mc.setScreen(null);
         if (t == 50) hud("ready", FlightRollClient.RollStatus.READY, "hud-ready.png");
-        if (t == 54 || t == 57) KeyMapping.set(D, true);
-        if (t == 55 || t == 58) KeyMapping.set(D, false);
-        if (t == 70) hud("recharging", FlightRollClient.RollStatus.COOLING, "hud-recharging.png");
+        if (t == 53) KeyMapping.set(ALT, true);
+        if (t == 54) KeyMapping.set(D, true);
+        if (t == 55) {
+            KeyMapping.set(D, false);
+            KeyMapping.set(ALT, false);
+        }
+        // The roll has had no cooldown since November 2026 (balance.py SKILL_FIXED: 4 stamina, 0 ticks): once it ends
+        // the ring is ready again at once.
+        if (t == 70) hud("ready again right after a roll", FlightRollClient.RollStatus.READY, "hud-after-roll.png");
         if (t == 74) server(mc, p -> {
             CooldownService.clearAll(p);
             PlayerPowerSyncService.sync(p);

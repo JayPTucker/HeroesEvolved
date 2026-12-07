@@ -66,12 +66,12 @@ item fights the ordinary way.
   hydrokinetic, takes half again as much.
 - Out of stamina, the click lands as a plain punch on whatever you were aiming at.
 
-### Dodges (triple-tap a direction)
+### Dodges (Movement + a direction)
 
 | Dodge | Level | What happens | Stamina |
 | --- | --- | --- | --- |
-| **Arc Step** | 1 | **Triple-tap left or right.** You flash about 5 blocks sideways as a bolt. A full-size electrical facade of your body hangs where you stood for a moment, joined to you by a flickering arc. | 8 |
-| **Flashback** | 2 | **Triple-tap back.** You snap 6 blocks backward and leave a charge of static where you stood: your charged electrical facade crackles harder as a warning ring closes in on it, then bursts 0.6 s later, jolting and freezing anyone standing in it. At level 1, back is a plain Arc Step. | 11 |
+| **Arc Step** | 1 | **Hold Movement (Left Alt) and press left or right.** You flash about 5 blocks sideways as a bolt. A full-size electrical facade of your body hangs where you stood for a moment, joined to you by a flickering arc. | 8 |
+| **Flashback** | 2 | **Hold Movement and press back.** You snap 6 blocks backward and leave a charge of static where you stood: your charged electrical facade crackles harder as a warning ring closes in on it, then bursts 0.6 s later, jolting and freezing anyone standing in it. At level 1, back is a plain Arc Step. | 11 |
 
 - **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you. Your landing is
   cushioned for a moment after.

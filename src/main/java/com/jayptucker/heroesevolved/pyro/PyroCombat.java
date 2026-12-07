@@ -39,7 +39,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  *
  * <p>An empty-handed left click throws the next strike of a combo: a jab from the lead fist, a cross from the rear
  * fist, then (from level 2) a roundhouse whose kick throws a crescent of fire. Crouching turns the click into a
- * spinning sweep kick. Triple-tapping left or right is a Jet Step; back is a backflip whose feet kick an arc of fire
+ * spinning sweep kick. Movement (Left Alt) with left or right is a Jet Step; back is a backflip whose feet kick an arc of fire
  * up in front (level 2; a back step before that). A blow that lands during a dodge's first ticks is evaded, and the
  * first one each dodge is a Counterflame: Heat, and a loaded rear fist whose next cross is a fireball.</p>
  *
@@ -262,7 +262,7 @@ public final class PyroCombat {
     // Dodges
     // ------------------------------------------------------------------
 
-    /** A triple-tapped direction: a jet step to the side, or a back step that becomes a flip kick from level 2. */
+    /** Movement with a direction: a jet step to the side, or a back step that becomes a flip kick from level 2. */
     public static boolean dodge(ServerPlayer player, Dodge dodge) {
         if (!canFight(player) || player.isPassenger() || player.isFallFlying() || StyleMotion.dashing(player)) return false;
         Fighter fighter = fighter(player);

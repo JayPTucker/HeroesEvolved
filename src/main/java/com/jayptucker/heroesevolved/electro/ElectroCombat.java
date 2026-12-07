@@ -45,7 +45,7 @@ import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
  * <p>An empty-handed left click throws the next strike of a combo: a spark jab from the lead fist and a spark cross from
  * the rear, each an arc that seeks the nearest body near the aim; then (from level 2) a Thunderclap, both palms slammed
  * together to throw a fan of lightning across everything in front. Crouching turns the click into a Grounding Strike, a
- * palm driven into the floor that sends a ring of current out along the ground. Triple-tapping left or right is an Arc
+ * palm driven into the floor that sends a ring of current out along the ground. Movement (Left Alt) with left or right is an Arc
  * Step, a flash sideways as a bolt; back (level 2) is a Flashback, a snap backward that leaves a charge of static where
  * you stood, which bursts a moment later. A blow evaded during a dodge is a Ground Out: Charge, and the next spark arcs
  * through the attacker and on to the foes beside them.</p>
@@ -309,7 +309,7 @@ public final class ElectroCombat {
     // Dodges
     // ------------------------------------------------------------------
 
-    /** A triple-tapped direction: an Arc Step to the side, or (from level 2) a Flashback that leaves static behind. */
+    /** Movement with a direction: an Arc Step to the side, or (from level 2) a Flashback that leaves static behind. */
     public static boolean dodge(ServerPlayer player, Dodge dodge) {
         if (!canFight(player) || player.isPassenger() || player.isFallFlying() || StyleMotion.dashing(player)) return false;
         Fighter fighter = fighter(player);

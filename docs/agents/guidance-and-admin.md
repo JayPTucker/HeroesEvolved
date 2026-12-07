@@ -14,7 +14,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
 - **Text never types out a number the server can change** (December 2026, a tester: Between Seconds' card said 128
   blocks on a server set to 32). A description, Guide entry, tooltip or skill node that names a configured number
   (`HeroesEvolvedConfig`) or a held power's stamina a second (the balance table times `staminaCostScale`) takes it as a
-  translation argument: `%s`, or `%14$s` onward in a Guide entry (after `GuideScreen.text`'s 13 key names). The value is
+  translation argument: `%s`, or `%15$s` onward in a Guide entry (after `GuideScreen.text`'s 14 key names; `%14$s` is the Movement key). The value is
   a `value("<config key>", ...)` in `ability/ConfiguredText`, worked out on the server exactly as the game uses it,
   and listed under the text's key in its `fill(...)` lines; the server sends them all (`ConfiguredTextPayload`) at
   login, on a config file reload and when the console's time-field or mob-scaling settings change, because COMMON is
@@ -136,6 +136,11 @@ The existing event cancellation rules remain in [village-events.md](village-even
   awakening and comes **before** the skills note in `GuidanceData.next`, because no skill can be learned until a
   class is chosen (the id stays 10; only the order changed). The Guide's controls page lists the Super key after keys
   1 to 8 (`super_key`). `GuideScreen.text` passes the Super key as `%13$s`.
+- **The Movement note** (`Hint.MOVEMENT`, id 11, December 2026): dodges, Flight's Barrel Roll and its backflip moved
+  from triple and double taps to the Movement key (Left Alt, `ModKeyMappings.MOVEMENT`, passed as `%14$s`) held with a
+  direction. Its own note (`Context.mover`: a fighting style or Flight) comes after the style note, so it reaches
+  flyers, who never get that one, and players who read the style note when it still said triple-tap. When a control
+  changes for players who already read its note, add a new note like this one rather than only rewording the old.
 - **Locked is a mystery (December 2026).** The user wants what a player hasn't unlocked kept secret until it is
   earned. Every surface that shows a locked core ability, gift, Super, skill or class draws `AbilityIcons.locked`
   (the padlock, `gui/sprites/padlock.png` from `tools/generate-hex-icons.py`) instead of its glyph, "???" for its name,

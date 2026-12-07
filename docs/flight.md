@@ -4,7 +4,7 @@ Flight is an aerial momentum kit. Build airspeed in cruise, brake and redirect i
 Skyburst, catch someone with Skyhook, or spend your speed on a Meteor Drop or Tempest.
 Double-tap Jump toggles Flight and the mouse wheel sets cruise speed. The highest setting
 cruises at 3.2 blocks a tick by default (64 blocks a second): half as fast again as the 2.2 it really flew before December 2026, when air friction quietly held every setting to three quarters of its number. The pilot banks into turns, and releasing Forward
-brakes toward a hover. Double-tap Strafe Left or Right in the air to **Barrel Roll** that way, or triple-tap Back to
+brakes toward a hover. Hold **Movement** (Left Alt) and press Strafe Left or Right in the air to **Barrel Roll** that way, or Back to
 **backflip**. Tempest slows your incoming motion gradually, then your laps form its funnel before it ever pulls. Its twin condensation trails follow your boots through the turn.
 
 Unlocking Flight grants fall-damage immunity, even with flying toggled off or during an Eclipse.
@@ -13,8 +13,10 @@ Unlocking Flight grants fall-damage immunity, even with flying toggled off or du
 
 Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no key.
 
-- **How to do it:** while flying, double-tap **Strafe Left** (A) to roll left or **Strafe Right** (D) to roll right.
-  **Triple-tap Back** (S) to backflip. It follows your Controls settings, so rebound keys work too.
+- **How to do it:** while flying, hold **Movement** (Left Alt) and press **Strafe Left** (A) to roll left or
+  **Strafe Right** (D) to roll right, or **Back** (S) to backflip. Either key can go down first. It follows your
+  Controls settings (Movement is in the Heroes Evolved section), so rebound keys work too. While you fly, these
+  keys roll rather than dodge in a fighting style.
 - **What it does:** a roll is a 0.6-second corkscrew that carries your entry speed. A backflip loops you back over the
   top, about ten blocks behind you and three up at its highest, and sets you down at the height you started, still
   facing the same way. Both evade alike: the first hostile projectile you deflect banks 15 Momentum. Solid walls stop
@@ -169,7 +171,7 @@ The normal capstone rules apply: capstones open at Power Level 18, and a build h
 | Skill | Type | Level / points | Effect |
 | --- | --- | --- | --- |
 | **Ram Air** | Passive | 1 / 1 | Build Momentum 30% faster during real forward flight at a faster wheel setting. |
-| **Barrel Roll** | Innate | 1 / free | Every flyer has it: double-tap Strafe Left or Right while flying. See [Barrel Roll](#barrel-roll). |
+| **Barrel Roll** | Innate | 1 / free | Every flyer has it: Movement (Left Alt) + Strafe Left or Right while flying, or + Back to backflip. See [Barrel Roll](#barrel-roll). |
 | **Vector Control** | Passive | 3 / 2 | Needs Ram Air. Skyburst fully coils in 0.9 seconds instead of 1.5, letting you redirect your airspeed sooner. |
 | **Jetstream** | Active | 2 / 2 | Lay a 12-block wind lane for 8 seconds. Friends gain Speed II, Jump Boost and Slow Falling; enemies are carried along it. Solid terrain clips its reach. Shift + key dismisses it. |
 | **Draft Rider** | Passive | 3 / 1 | Jetstream reaches 20 blocks. While you are flying, the first friend other than you to ride a current banks 20 Momentum for you, once per cast. |

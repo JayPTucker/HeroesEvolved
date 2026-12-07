@@ -251,7 +251,7 @@ act("quake_fault_line", "quake", 3, "skill", "a racing crack: (4 + tier) and a l
 act("quake_blast", "quake", 4, "basic", "held beam; it drains per second", fixed=10, cd=0)
 act("quake_earthquake", "quake", 5, "ultimate", "seconds of shaking, then an aftershock", dmg=12, n=4, ctrl=2, ult=True)
 
-# Fighting styles (empty-handed clicks and double-taps): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
+# Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
                 "regeneration", "invisibility", "telekinesis", "vibe"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11)}

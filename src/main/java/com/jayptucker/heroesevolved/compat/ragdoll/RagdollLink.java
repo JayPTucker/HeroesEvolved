@@ -19,7 +19,7 @@ import java.util.UUID;
  * Why we ask: its "Impact" trigger samples each player's horizontal speed every tick and ragdolls anyone whose speed
  * jumps or drops by more than a few blocks a second within three ticks (a crash, a launch), once the client's own
  * report agrees. A fighting-style dodge is exactly that on purpose: standing to over a block a tick in one tick, then
- * stopped dead at the end or at a wall. So a triple tap threw the player on the ground (Barry, December 2026). The mod
+ * stopped dead at the end or at a wall. So a dodge threw the player on the ground (Barry, December 2026). The mod
  * already lets riptide, elytra and creative flight be, and offers {@code ReactionSuppressions.suppress(player,
  * gameTime, ticks)} for the rest; we call it for each move of ours, which also clears its motion samples, so the dash
  * is never measured.

@@ -20,21 +20,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 /**
- * Flight's Barrel Roll: double-tap Strafe Left or Right (whatever they are bound to) while flying, or triple-tap Back
- * for a backflip. This only asks;
+ * Flight's Barrel Roll: hold the Movement key (Left Alt unless rebound) and press Strafe Left or Right (whatever they
+ * are bound to) while flying, or Back for a backflip ({@link KeyChord}; double and triple taps until December 2026).
+ * This only asks;
  * the server checks the flight, pays for the roll and performs it. Any open screen, chat included, stops it. The roll
  * has no key tile, so a small ROLL ring beside the Flight ring says whether it is ready.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class FlightRollClient {
-    /** The same window as a fighting style's dodge. */
-    private static final int DOUBLE_TAP = 6;
-    private static final KeyTaps TAPS = new KeyTaps(2, 2, DOUBLE_TAP);
-    /** A triple-tapped Back key backflips (Trello, November 2026). */
-    private static final KeyTaps FLIP_TAPS = new KeyTaps(1, 3, DOUBLE_TAP);
+    /** Left and right roll; Back backflips (Trello, November 2026). */
+    private static final KeyChord ROLLS = new KeyChord(3);
     private static final int READY_COLOR = 0xFF8EDAF0, RECHARGE_COLOR = 0xFF4F7F8C, PALE = 0xFFCBEFF8, LOW_COLOR = 0xFFFF6A6A;
 
-    /** What a double-tap would do right now. */
+    /** What Movement + a direction would do right now. */
     public enum RollStatus { READY, COOLING, BUSY, LOW }
 
     private FlightRollClient() {}
@@ -69,7 +67,7 @@ public final class FlightRollClient {
         return RollStatus.READY;
     }
 
-    /** OK when a double-tap would roll, a countdown while it recharges, LOW without the stamina, a dash mid-maneuver. */
+    /** OK when Movement + a direction would roll, a countdown while it recharges, LOW without the stamina, a dash mid-maneuver. */
     public static void gauges(List<HudGauges.Gauge> gauges) {
         RollStatus status = status();
         if (status == null) return;
@@ -90,14 +88,11 @@ public final class FlightRollClient {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (!flying(mc)) {
-            TAPS.reset();
-            FLIP_TAPS.reset();
+            ROLLS.reset();
             return;
         }
-        KeyMapping[] keys = {mc.options.keyLeft, mc.options.keyRight};
-        TAPS.poll(keys, mc.level.getGameTime(),
-                i -> PacketDistributor.sendToServer(new FlightRollPayload(i == 0 ? -1 : 1)));
-        FLIP_TAPS.poll(new KeyMapping[]{mc.options.keyDown}, mc.level.getGameTime(),
-                i -> PacketDistributor.sendToServer(new FlightRollPayload(0)));
+        KeyMapping[] keys = {mc.options.keyLeft, mc.options.keyRight, mc.options.keyDown};
+        ROLLS.poll(com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT, keys,
+                i -> PacketDistributor.sendToServer(new FlightRollPayload(i == 0 ? -1 : i == 1 ? 1 : 0)));
     }
 }

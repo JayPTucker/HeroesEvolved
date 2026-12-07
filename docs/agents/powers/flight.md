@@ -97,21 +97,23 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   - **Old saves heal in `SkillTreeService.build`** through `SkillCatalog.withoutInnate`: the purchase comes off (refunding
     its points), and keys go back to their default or empty if that default moved (`Loadout.without`).
   - `balance.py` sets an innate node's unlock level to 1. It is still `active` there, so its cost stays in the table.
-- **The input** is `client/FlightRollClient`, on the shared `client/KeyTaps` (two presses here; fighting-style dodges take three). It
-  reads `keyLeft` and `keyRight`, so rebinding works, and sends only `FlightRollPayload(side)`.
+- **The input** is `client/FlightRollClient`, on the shared `client/KeyChord`: the Movement key
+  (`ModKeyMappings.MOVEMENT`, Left Alt) held with `keyLeft`, `keyRight` or `keyDown`, so rebinding works, and it sends
+  only `FlightRollPayload(side)`. Double and triple taps (until December 2026) went off while players strafed. While
+  the ROLL ring shows (`status() != null`), `FightingStyleClient` stands down so one chord never rolls and dodges.
 - **`FlightSkillService.requestRoll` decides.** It pays through `AbilityUseService.activateInnate`, so stamina, cooldown,
   ranks, sounds and suppression match any other action. It checks `canUse` and the cooldown first and returns quietly,
-  because a double-tapped strafe is often just steering and a "still recovering" message on it would be a nag.
+  because a press while steering is common and a "still recovering" message on it would be a nag.
 - **The HUD ring.** An innate node has no key tile, so `LoadoutPayload.innate` carries its live cost and cooldown
   (`PlayerPowerSyncService.innate`), and `FlightRollClient.gauges` adds a ROLL ring. `status()` checks in the server's
-  order so OK means a tap would roll. Any later innate node gets the payload entry for free.
+  order so OK means Movement + a direction would roll. Any later innate node gets the payload entry for free.
 - The roll needs a live flight session. The old key-bound version started one if you were merely airborne; on a movement
   key that would turn a jump plus a strafe into a takeoff.
 
 - **Dodges are cheap and uncapped** (Trello, November 2026). Barrel Roll costs 4 with no cooldown (`SKILL_FIXED`
   in `balance.py`, which prices nodes outside the skill bands). Only a roll under way blocks the next one. Its twin
-  the backflip is the same innate action with `side` 0 (`FlightRollPayload(0)` from a triple-tapped Back key on
-  `KeyTaps`), so cost, evasion and refusals are shared. `tickRoll` loops it back and over (`forward·−.9 + up·.9·cos`),
+  the backflip is the same innate action with `side` 0 (`FlightRollPayload(0)` from Movement + Back on
+  `KeyChord`), so cost, evasion and refusals are shared. `tickRoll` loops it back and over (`forward·−.9 + up·.9·cos`),
   ending at the start height. The pose turns the frame's pitch −360° (the telemetry's `FLIP` bit) instead of rolling
   about the body.
 - **Flying costs the table's drain** (`FlightService.drainPerSecond`). Forward flight pays `flight_toggle`'s drain

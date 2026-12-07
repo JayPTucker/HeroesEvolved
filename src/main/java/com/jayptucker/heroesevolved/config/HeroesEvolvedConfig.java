@@ -1047,7 +1047,7 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("strikeEnergyCost", 2, 0, 100);
                 electroClapEnergyCost = builder.comment("Stamina for a Thunderclap or a Grounding Strike.")
                         .defineInRange("clapEnergyCost", 5, 0, 100);
-                electroDodgeEnergyCost = builder.comment("Stamina for an Arc Step or Flashback (triple-tap left, right or back).")
+                electroDodgeEnergyCost = builder.comment("Stamina for an Arc Step or Flashback (Movement + left, right or back).")
                         .defineInRange("dodgeEnergyCost", 8, 0, 100);
                 electroDodgeCooldownTicks = builder.comment("Ticks between two dodges.")
                         .defineInRange("dodgeCooldownTicks", 18, 0, 20 * 60);
@@ -1068,7 +1068,7 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("strikeEnergyCost", 2, 0, 100);
                 hydroFlourishEnergyCost = builder.comment("Stamina for Ice Daggers or a Water Wheel.")
                         .defineInRange("flourishEnergyCost", 5, 0, 100);
-                hydroDodgeEnergyCost = builder.comment("Stamina for a Flow Step or Geyser Vault (triple-tap left, right or back).")
+                hydroDodgeEnergyCost = builder.comment("Stamina for a Flow Step or Geyser Vault (Movement + left, right or back).")
                         .defineInRange("dodgeEnergyCost", 8, 0, 100);
                 hydroDodgeCooldownTicks = builder.comment("Ticks between two dodges.")
                         .defineInRange("dodgeCooldownTicks", 18, 0, 20 * 60);
@@ -1088,7 +1088,7 @@ public final class HeroesEvolvedConfig {
                 builder.pop();
 
                 builder.comment("The fighting styles of Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility",
-                        "and Telekinesis (left-click with an empty hand; triple-tap a direction to dodge).").push("fightingStyles");
+                        "and Telekinesis (left-click with an empty hand; Movement (Left Alt) + a direction to dodge).").push("fightingStyles");
                 styleStrikeEnergyCost = builder.comment("Stamina for one lead or rear strike.")
                         .defineInRange("strikeEnergyCost", 2, 0, 100);
                 styleFlourishEnergyCost = builder.comment("Stamina for a finisher or a crouching low move.")
@@ -1178,7 +1178,7 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("strikeEnergyCost", 2, 0, 100);
                 pyroKickEnergyCost = builder.comment("Stamina for a roundhouse, sweep kick or flip kick.")
                         .defineInRange("kickEnergyCost", 5, 0, 100);
-                pyroDodgeEnergyCost = builder.comment("Stamina for a jet step or backflip (triple-tap left, right or back).")
+                pyroDodgeEnergyCost = builder.comment("Stamina for a jet step or backflip (Movement + left, right or back).")
                         .defineInRange("dodgeEnergyCost", 8, 0, 100);
                 pyroDodgeCooldownTicks = builder.comment("Ticks between two dodges.")
                         .defineInRange("dodgeCooldownTicks", 18, 0, 20 * 60);

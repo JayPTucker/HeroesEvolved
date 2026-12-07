@@ -64,6 +64,8 @@ Only a menu, the hidden HUD, a scene or the note that changed time holds you (to
 its time waits until it is back. Notes do not pause the game.
 There are thirty quiet seconds between notes.
 Low-stamina advice waits until you can safely read it.
+If you fight with a style or fly, a note explains the **Movement** key: hold it (Left Alt unless you rebind it) and
+press Strafe Left, Strafe Right or Back to dodge, Barrel Roll or backflip. These used to be triple and double taps.
 
 Use **Tips: On/Off** on the book's left page to switch them off. The preference and the notes already shown survive death,
 reconnecting and server restarts. The book reads the same with tips off; enabling tips again does not repeat

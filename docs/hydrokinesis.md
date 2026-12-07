@@ -69,12 +69,12 @@ fights the ordinary way. Each strike takes a little water; with none, the water 
 | **Ice Daggers** | 2 | The third click of a combo. Both hands draw back and thrust out, freezing the water into five daggers thrown in a fan, 40 blocks: 0.35 + 0.08 × level each, and they slow. (Three daggers when pulled from the air.) | 5 |
 | **Water Wheel** | 2 | **Crouch and click.** A ring of water whirled round your waist in one full turn, 4 blocks: everyone in reach is knocked away and soaked, and nearby fires go out. | 5 |
 
-### Dodges (triple-tap a direction)
+### Dodges (Movement + a direction)
 
 | Dodge | Level | What happens | Stamina |
 | --- | --- | --- | --- |
-| **Flow Step** | 1 | **Triple-tap left or right.** You skate about 5 blocks sideways on a sheet of water, low and fast, throwing a fan of spray. | 8 |
-| **Geyser Vault** | 2 | **Triple-tap back.** A geyser bursts up where you stand and throws you up and over backward. Anyone on it or just in front is launched with the column (1.5 + 0.25 × level). At level 1, back is a plain Flow Step. | 11 |
+| **Flow Step** | 1 | **Hold Movement (Left Alt) and press left or right.** You skate about 5 blocks sideways on a sheet of water, low and fast, throwing a fan of spray. | 8 |
+| **Geyser Vault** | 2 | **Hold Movement and press back.** A geyser bursts up where you stand and throws you up and over backward. Anyone on it or just in front is launched with the column (1.5 + 0.25 × level). At level 1, back is a plain Flow Step. | 11 |
 
 - **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you. Your landing is
   cushioned for two seconds.
