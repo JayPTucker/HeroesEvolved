@@ -78,7 +78,8 @@ def load_version(install, name):
         return data
     parent = load_version(install, data["inheritsFrom"])
     merged = dict(parent)
-    merged.update({k: v for k, v in data.items() if k not in ("libraries", "arguments")})
+    # A null in the child (NeoForge 21.1.268 writes "assetIndex": null) keeps the parent's value, as the launcher does.
+    merged.update({k: v for k, v in data.items() if k not in ("libraries", "arguments") and v is not None})
     # The child's libraries come first and win over the parent's copy of the same artifact.
     seen, libraries = set(), []
     for lib in data.get("libraries", []) + parent.get("libraries", []):

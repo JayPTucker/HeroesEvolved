@@ -198,6 +198,15 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
 - **What triggered it:** every fighting-style dash (`combat/StyleMotion`); see
   [fighting-styles.md](fighting-styles.md). Read a jar like this with `javap -p -c` in a scratch folder: the trigger's
   checks, its config defaults and its public hooks are all in the bytecode.
+- **Checking it in production:** game tests can't load it (Sable is a physics engine), so the modpack check does it.
+  When `RagdollLink.present()`, `uitest/ClientModsCheck.ragdollCheck` (after the menus) has the Pyrokinesis player
+  dodge left, right and back, failing if Sable Player Ragdoll's `RagdollAPI.isRagdolled` turns true, then shoves them
+  1.5 blocks a tick with nothing holding the mod off and fails unless that ragdolls (the control: without it, a quiet
+  first half proves nothing). Dodges go first because the mod won't ragdoll the same player again for `cooldownTicks`
+  (60 in the tester's pack). Run `py -3 tools/modpack-check.py "<HeroesEvolved_Pack1.0 instance>" --no-drill`.
+  Its first run there (December 2026) loaded the pack and then never reached the title screen: something the pack shows
+  first stood in front of it, and nothing said what. The check now logs the screen it is waiting behind every 30 s;
+  teach it to pass that screen (as it does the accessibility one) before trusting a result from this pack.
 
 ## Other mods' mixins
 

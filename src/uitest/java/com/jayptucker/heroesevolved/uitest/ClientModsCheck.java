@@ -52,6 +52,9 @@ import java.util.function.Consumer;
  * jar), {@code heroes.check.world=normal} makes the world with the pack's own
  * world generation, and {@code heroes.check.everypower} then fires every base action of every power at three still
  * zombies ({@link EveryPowerDrill}), photographing each power's first action, and ends with an Eclipse.
+ * <p>
+ * With Ragdoll Reactions in the pack (compat/ragdoll/RagdollLink), it also checks that three fighting-style dodges never
+ * ragdoll the player, and that a raw shove of the same speed still does, so the mod's trigger was live.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ClientModsCheck {
@@ -61,6 +64,10 @@ public final class ClientModsCheck {
     private static boolean worldMade, drillStarted;
     private static volatile boolean drillDone;
     private static volatile String capture;
+    /** The ragdoll check's span after the menus (when Ragdoll Reactions is present), and what it saw. */
+    private static final int RAGDOLL_AT = 382, RAGDOLL_TICKS = 150;
+    private static volatile boolean dodgeRagdolled, shoveRagdolled;
+    private static java.lang.reflect.Method isRagdolled;
 
     private ClientModsCheck() {
     }
@@ -91,6 +98,10 @@ public final class ClientModsCheck {
         if (mc.getOverlay() != null) return;
         if (!worldMade) {
             if (!(mc.screen instanceof TitleScreen)) {
+                // A pack's own first screen can stand in front of the title for good: say which, so a stalled check is
+                // understood from the log (a run in a fresh pack once sat seven minutes with nothing logged).
+                if (clock % 600 == 0) PreviewQuiet.report("CLIENT_MODS_CHECK waiting for the title screen, showing "
+                        + (mc.screen == null ? "no screen" : mc.screen.getClass().getName()));
                 // A fresh game folder opens the first-launch accessibility screen; go on to the title screen.
                 if (clock > 60 && titleAt < 0 && mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
                     mc.options.onboardAccessibility = false;
@@ -189,6 +200,12 @@ public final class ClientModsCheck {
             case 340 -> mc.setScreen(new PowersScreen());
             case 370 -> capture = "6-powers-screen.png";
             case 380 -> mc.setScreen(null);
+            default -> {
+            }
+        }
+        boolean ragdolls = com.jayptucker.heroesevolved.compat.ragdoll.RagdollLink.present();
+        if (ragdolls && age >= RAGDOLL_AT && age < RAGDOLL_AT + RAGDOLL_TICKS) ragdollCheck(mc, age - RAGDOLL_AT);
+        switch (age - (ragdolls ? RAGDOLL_TICKS : 0)) {
             case 400 -> {
                 if (everyPower()) {
                     mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -205,6 +222,42 @@ public final class ClientModsCheck {
             drillDone = false;
             PreviewQuiet.report("CLIENT_MODS_CHECK finished");
             PreviewQuiet.quit();
+        }
+    }
+
+    /**
+     * Barry, December 2026: a triple-tap dodge threw the player into a Ragdoll Reactions ragdoll. Three dodges (left,
+     * right, back) must leave the player standing; then a raw shove of 1.5 blocks a tick, which nothing holds off, must
+     * ragdoll them, or the trigger wasn't live and the first half proved nothing.
+     */
+    private static void ragdollCheck(Minecraft mc, int t) {
+        if (t == 0) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        if (t == 12) capture = "7-dodge.png";
+        if (t == 118) capture = "8-raw-shove-ragdolls.png";
+        server(mc, p -> {
+            boolean down = ragdolled(p);
+            if (t < 100 && down) dodgeRagdolled = true;
+            if (t > 100 && down) shoveRagdolled = true;
+            if (t == 5 || t == 35 || t == 65) {
+                var dodge = com.jayptucker.heroesevolved.combat.FightingStyles.Dodge.values()[(t - 5) / 30];
+                PlayerEnergyService.restore(p, 999);
+                boolean dodged = com.jayptucker.heroesevolved.combat.FightingStyles.dodge(p, dodge);
+                PreviewQuiet.check("CLIENT_MODS_CHECK", dodged, "Pyrokinesis dodges " + dodge);
+            }
+            if (t == 99) PreviewQuiet.check("CLIENT_MODS_CHECK", !dodgeRagdolled, "Ragdoll Reactions: three dodges never ragdoll the player");
+            if (t == 100) com.jayptucker.heroesevolved.combat.StyleMotion.push(p, new net.minecraft.world.phys.Vec3(1.5, 0, 0));
+            if (t == 140) PreviewQuiet.check("CLIENT_MODS_CHECK", shoveRagdolled,
+                    "Ragdoll Reactions: a raw shove of the same speed still ragdolls (its trigger was live)");
+        });
+    }
+
+    private static boolean ragdolled(ServerPlayer p) {
+        try {
+            if (isRagdolled == null) isRagdolled = Class.forName("dev.leo.sableplayerragdoll.api.RagdollAPI").getMethod("isRagdolled", ServerPlayer.class);
+            return (boolean) isRagdolled.invoke(null, p);
+        } catch (ReflectiveOperationException e) {
+            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL cannot ask Sable Player Ragdoll: " + e);
+            return false;
         }
     }
 
