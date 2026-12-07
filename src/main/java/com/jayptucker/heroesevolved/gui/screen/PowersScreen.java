@@ -183,7 +183,7 @@ public final class PowersScreen extends HeroScreen {
             LoadoutPayload.Entry entry = ClientLoadout.entry(key);
             String id = entry == null ? action.definition().id().getPath() : entry.path();
             String nameKey = entry == null ? action.definition().displayNameKey() : entry.nameKey();
-            Component description = Component.translatable(nameKey + ".desc");
+            Component description = com.jayptucker.heroesevolved.ability.ConfiguredText.translatable(nameKey + ".desc");
             list.add(new Ability(key, Component.translatable(nameKey), description,
                     roleOf("", description.getString()), "Core ability", entry != null ? entry.unlocked() : awake && power.level() >= action.definition().unlockLevel(),
                     entry != null ? entry.unlockLevel() : PowerLevels.levelForTier(action.definition().unlockLevel()),
@@ -195,7 +195,7 @@ public final class PowersScreen extends HeroScreen {
             String key = gift.definition().id().getPath();
             LoadoutPayload.Entry entry = ClientLoadout.entry(key);
             String nameKey = gift.definition().displayNameKey();
-            Component description = Component.translatable(nameKey + ".desc");
+            Component description = com.jayptucker.heroesevolved.ability.ConfiguredText.translatable(nameKey + ".desc");
             list.add(new Ability(key, Component.translatable(nameKey), description, roleOf("", description.getString()), "Gift (always yours)",
                     entry != null ? entry.unlocked() : awake && power.level() >= gift.definition().unlockLevel(),
                     entry != null ? entry.unlockLevel() : PowerLevels.levelForTier(gift.definition().unlockLevel()),

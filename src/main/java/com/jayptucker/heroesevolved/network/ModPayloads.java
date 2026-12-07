@@ -21,6 +21,7 @@ public final class ModPayloads {
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
             .playToClient(FutureLookPayload.TYPE, FutureLookPayload.STREAM_CODEC, FutureLookPayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
+            .playToClient(ConfiguredTextPayload.TYPE, ConfiguredTextPayload.STREAM_CODEC, ConfiguredTextPayload::handle)
             .playToServer(GuidanceActionPayload.TYPE, GuidanceActionPayload.STREAM_CODEC, GuidanceActionPayload::handle)
             .playToClient(TeamStatePayload.TYPE, TeamStatePayload.STREAM_CODEC, TeamStatePayload::handle)
             .playToServer(TeamActionPayload.TYPE, TeamActionPayload.STREAM_CODEC, TeamActionPayload::handle)

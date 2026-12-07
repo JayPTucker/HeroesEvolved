@@ -77,6 +77,6 @@ public final class ShantiCureItem extends Item {
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.heroesevolved.shanti_cure.tooltip").withStyle(ChatFormatting.GRAY));
+        tooltip.add(com.jayptucker.heroesevolved.ability.ConfiguredText.translatable("item.heroesevolved.shanti_cure.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

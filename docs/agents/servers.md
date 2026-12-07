@@ -44,6 +44,9 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
   `flightTrailIntervalTicks` in `FlightVaporClient`, is cosmetic. Tables both sides need (`power_balance.json`,
   `skill_trees.json`, blueprints, the End rituals) are read from the jar with `getResourceAsStream`, not from a data
   pack, so a remote client has them too.
+  Numbers players read in text (a field's radius, a held drain under `staminaCostScale`) are worked out on the
+  server and sent as text by `ability/ConfiguredText` (`ConfiguredTextPayload`), which the card header's drain
+  (`PowerBalance.describe`) reads too ([guidance-and-admin.md](guidance-and-admin.md)).
 - **A dedicated server has no colour maps.** `GrassColor` and `FoliageColor` read a table that only the client fills
   (from `colormap/*.png`, with its resources). On a server they start as zeros, so `Biome.getGrassColor` and
   `getFoliageColor` return 0 there (black), while colours a biome sets outright (sky, fog, water) are right. The game

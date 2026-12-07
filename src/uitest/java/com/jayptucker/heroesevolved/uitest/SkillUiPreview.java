@@ -249,7 +249,7 @@ public final class SkillUiPreview {
     private static final String[][] THEMED = {
             {"cryokinesis", "loadout"}, {"cryokinesis", "build"}, {"cryokinesis", "settings"},
             {"power_amplification", "loadout"}, {"power_amplification", "build"},
-            {"time_manipulation", "loadout"}, {"time_manipulation", "class"},
+            {"time_manipulation", "loadout"}, {"time_manipulation", "class"}, {"time_manipulation", "radius32"},
             {"electrokinesis", "loadout"}, {"electrokinesis", "signature"}, {"cryokinesis", "capstone"}, {"electrokinesis", "guide"}, {"electrokinesis", "journal"},
             {"flight", "loadout"}, {"flight", "build"}, {"flight", "build3"},
             {"hydrokinesis", "loadout"}, {"telepathy", "full"}, {"radiation", "build"}, {"regeneration", "noclass"},
@@ -331,6 +331,17 @@ public final class SkillUiPreview {
             case "guide" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.GuideScreen(null));
             case "journal" -> { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(3); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
             case "settings" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen(null));
+            case "radius32" -> {
+                // A server whose time fields reach 32 blocks: its numbers arrive (ConfiguredText), and Between
+                // Seconds' card names 32, not the 128 typed into en_us.json.
+                var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
+                double radius = config.timeFieldRadius.get();
+                config.timeFieldRadius.set(32D);
+                com.jayptucker.heroesevolved.ability.ConfiguredText.receive(com.jayptucker.heroesevolved.ability.ConfiguredText.compute());
+                config.timeFieldRadius.set(radius);
+                mc.setScreen(new PowersScreen());
+                if (mc.screen instanceof PowersScreen screen) screen.select("core:SECONDARY");
+            }
             default -> { mc.setScreen(new PowersScreen()); if (mc.screen instanceof PowersScreen screen) screen.select("core:PRIMARY"); }
         }
     }

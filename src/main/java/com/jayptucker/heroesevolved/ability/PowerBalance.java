@@ -141,7 +141,9 @@ public final class PowerBalance {
      */
     public static String describe(String action, int energy) {
         Tuning tuning = ACTIONS.get(action);
-        double drain = tuning == null ? 0 : tuning.drain * costScale(), perBlock = tuning == null ? 0 : tuning.perBlock * costScale();
+        // The server's scale, not this client's own config file (COMMON is not synced).
+        double scale = ConfiguredText.number(ConfiguredText.COST_SCALE, costScale());
+        double drain = tuning == null ? 0 : tuning.drain * scale, perBlock = tuning == null ? 0 : tuning.perBlock * scale;
         if (energy <= 0 && drain <= 0 && perBlock <= 0) return "free";
         String base = String.valueOf(Math.max(0, energy));
         if (drain > 0) return base + " + " + trim(drain) + "/s stamina";

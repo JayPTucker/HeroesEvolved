@@ -162,7 +162,7 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
   helper lists), runs the named ones, prints only the verdict (failures with file:line), re-runs failures alone once and
   never hangs at shutdown; `--summary <log>` reads any log, CI's too. GitHub runs
   `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`. More: [testing.md](docs/agents/testing.md).
-- **Checks:** `py -3 tools/checks.py`: blueprints and skill content (GitHub runs both), `balance.py --check` and
+- **Checks:** `py -3 tools/checks.py`: blueprints, skill content and `configured-text.py --check` (no text types out a number a server can change; GitHub runs these three), `balance.py --check` and
   `pose-audit.py --check`; `--build` adds the build.
 - **Previews:** `./gradlew runClient --init-script tools/<name>-preview.init.gradle`; screenshots land in
   `build/<name>-preview/screenshots/`. A new preview script applies `tools/preview-result.gradle` so it passes or fails

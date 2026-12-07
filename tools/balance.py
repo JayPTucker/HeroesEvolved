@@ -803,9 +803,9 @@ DESCRIPTION_DETAILS = {
     "amp_doorbuster": "The blast deals 1.5 damage.",
 }
 CORE_DESCRIPTION_DETAILS = {
-    "speed_cyclone": "Cyclone and Wind Arms drain 4 stamina per second from the start; an anchored tornado keeps charging until it ends. Exhaustion ends the wind.",
-    "flight_cyclone": "Tempest drains 12 stamina per second, including its windup, and ends if stamina runs out.",
-    "hydro_maelstrom": "Maelstrom drains 12 stamina per second, including its windup, and ends if stamina runs out.",
+    "speed_cyclone": "Cyclone and Wind Arms drain %s stamina per second from the start; an anchored tornado keeps charging until it ends. Exhaustion ends the wind.",
+    "flight_cyclone": "Tempest drains %s stamina per second, including its windup, and ends if stamina runs out.",
+    "hydro_maelstrom": "Maelstrom drains %s stamina per second, including its windup, and ends if stamina runs out.",
 }
 
 

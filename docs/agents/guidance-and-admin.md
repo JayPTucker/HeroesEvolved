@@ -11,6 +11,21 @@ The existing event cancellation rules remain in [village-events.md](village-even
   Claire's and Guynorman's notes and the Last Day's "slept" mark had the same flaw. `LifelongFlags` still reads the
   old spot, and `EvolutionBookGameTests.dyingDoesNotHandOutAnotherCopy` checks a death with `restoreFrom`.
   A mark meant to last one life only (a hover, a held song) can stay where it was.
+- **Text never types out a number the server can change** (December 2026, a tester: Between Seconds' card said 128
+  blocks on a server set to 32). A description, Guide entry, tooltip or skill node that names a configured number
+  (`HeroesEvolvedConfig`) or a held power's stamina a second (the balance table times `staminaCostScale`) takes it as a
+  translation argument: `%s`, or `%14$s` onward in a Guide entry (after `GuideScreen.text`'s 13 key names). The value is
+  a `value("<config key>", ...)` in `ability/ConfiguredText`, worked out on the server exactly as the game uses it,
+  and listed under the text's key in its `fill(...)` lines; the server sends them all (`ConfiguredTextPayload`) at
+  login, on a config file reload and when the console's time-field or mob-scaling settings change, because COMMON is
+  not synced. Render the text through `ConfiguredText.translatable(key, leading...)` (cards, `GuideScreen.text`, the
+  Shanti cure's tooltip do); a skill node's `description()` fills itself. JEI builds its info pages once while joining,
+  before the server's numbers arrive, so a JEI page names no configured number (it points to the tooltip or the
+  Guide). `tools/configured-text.py --check` (in `checks.py` and CI) finds such numbers from each option's name and
+  default, and checks each filled text's placeholder count; a number that only looks like an option goes in its
+  `ALLOWED` with the reason. `ConfiguredTextGameTests` sets the radius to 32 and reads 32. Numbers that are constants
+  in code stay typed out; an action's own cost and cooldown belong to the card's header (live from `LoadoutPayload`),
+  not its description.
 - Update the relevant `guide.heroesevolved.<topic>.*` text in `en_us.json` when adding or changing player-facing
   behaviour. The Guide is a book now (see below): `gui/screen/GuideScreen` is *Activating Evolution* open in your
   hands. Its chapters point toward Loadout descriptions, key bindings, journals, JEI/Jade, signs and conversations.

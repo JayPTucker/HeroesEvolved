@@ -131,6 +131,7 @@ public final class MobScalingSettings {
         } catch (RuntimeException error) {
             HeroesEvolved.LOGGER.warn("Couldn't write the mob scaling setting to the config file: {}", error.toString());
         }
+        com.jayptucker.heroesevolved.ability.ConfiguredText.sendAll();
     }
 
     @SubscribeEvent

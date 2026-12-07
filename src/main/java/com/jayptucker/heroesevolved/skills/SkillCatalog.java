@@ -15,6 +15,11 @@ public final class SkillCatalog {
                        boolean innate, int opensAt) {
         /** Branch index of the class abilities, which sit beside the three branches. */
         public static final int STYLE_BRANCH = 3;
+
+        /** What the node does, with any number the server configures put in ({@code ConfiguredText}). */
+        @Override public String description() {
+            return com.jayptucker.heroesevolved.ability.ConfiguredText.node(id, description);
+        }
         /**
          * {@code level} is a tier (1 to 5): what the node's action casts at and what damage formulas read.
          * {@code opensAt} is the Power Level it can be learned from, the one question for buying it and for every lock

@@ -148,5 +148,6 @@ public final class TimeFieldSettings {
             HeroesEvolved.LOGGER.warn("Couldn't write the time field setting to the config file: {}", error.toString());
         }
         TimeFlow.regather();
+        com.jayptucker.heroesevolved.ability.ConfiguredText.sendAll();
     }
 }
