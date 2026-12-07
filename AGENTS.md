@@ -232,8 +232,8 @@ Every cost, cooldown, per-second drain and unlock tier is set in one place. The 
   the unlock tier, +40% per extra target, 3 per second of control, 0.35 per block, a band per key) and every core
   action's inputs. It writes `data/heroesevolved/power_balance.json`, the skill and class numbers in `skill_trees.json`
   (designed values kept as `design_energy`/`design_cooldown`), and the doc. `py -3 tools/balance.py --check` fails if
-  any is stale. It reads each action's own cost from `build/rewind-gametest-world/build/balance/actions.json`, which
-  `BalanceDumpGameTests` writes on every game-test run.
+  any is stale. It reads each action's cost from `build/balance/actions.json`, which `BalanceDumpGameTests` writes in
+  each game-test world (the newest wins).
 - **The table is absolute, scaled from each action's own base.** `PowerBalance.energy(id, configured)` returns the
   table's stamina times `configured / base_energy`, so another tier, mode or server config scales in proportion, and
   zero stays zero (free follow-ups, free returns). An entry with `energy: -1` passes the code's value through (Mimicry's
@@ -282,7 +282,7 @@ Every cost, cooldown, per-second drain and unlock tier is set in one place. The 
   permission checks and cancellation/reset paths. Extend `AdminEvents` / `AdminService` / `AdminScreen`, rather than
   leaving a command-only feature behind. Test the server checks and click/photograph the actual menu controls.
 - **Photograph it** if anyone will see it ([previews.md](docs/agents/previews.md)), look at every shot, and show the
-  user. Run the focused tests, then the whole suite before calling it done.
+  user. Run focused tests (`tools/test.py`), then the whole suite (`--all`) before calling it done.
 - **Make it show right in JEI and Jade.** Anything new a player can hold, place, meet or craft (an item, block,
   entity, mob, machine, recipe) or that changes how something looks (a disguise, hiding, a stand-in body) goes through
   the checklist at the top of [compat.md](docs/agents/compat.md) in the same change: names, the creative tab, hiding
