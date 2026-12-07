@@ -108,8 +108,8 @@ as are TaCZ, Simple Voice Chat and Simple Radio. Essential, JEI and Jade are opt
     if other mods failed too, it leaves NeoForge's table and folds our rows into one. From an older server it names the
     server's build when NeoForge's reason gives it, and says "doesn't run Heroes Evolved" when the core channels
     (power sync, stamina) are all missing there. Other mods' rows are never changed.
-- **What a version is.** `mod_version` in `gradle.properties` is 1.2 (from December 7, 2026), so the version shown is
-  `1.2 build 190`, with the registrar build. Bump `mod_version` with each release so players can tell copies apart.
+- **What a version is.** `mod_version` in `gradle.properties` is 1.3 (from December 7, 2026), so the version shown is
+  `1.3 build 191`, with the registrar build. Bump `mod_version` with each release so players can tell copies apart.
 - **Not covered:** a vanilla (non-NeoForge) client (NeoForge's own message), and the server list: NeoForge 21.1's ping
   carries no mod list, so the mods.toml `displayTest` doesn't mark an entry, and nothing can warn before joining.
 - **The check:** game tests `network/VersionMismatchGameTests` run NeoForge's real negotiator on channel lists like a
