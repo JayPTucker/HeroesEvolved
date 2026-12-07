@@ -28,6 +28,8 @@ import java.util.Comparator;
  *   <li>{@code /heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]}: a gifted illager here (only villagers and illagers carry powers);</li>
  *   <li>{@code /heroesevolved gifted cleanse}: the nearest gifted mob loses its power;</li>
  *   <li>{@code /heroesevolved gifted cast <move>}: the nearest gifted mob winds up a move at you;</li>
+ *   <li>{@code /heroesevolved gifted renegade [status|phase|ward]}: the nearest renegade's fight: its phase, health and
+ *   ward, its next phase forced, or its ward broken;</li>
  *   <li>{@code /heroesevolved village turn|guardian|wake}: the nearest grown villager's gift wakes evil, good, or by roll;</li>
  *   <li>{@code /heroesevolved village incident [awakening|renegade|guardian|meltdown]}: an incident in a village up to
  *   {@code villageIncidentRange} blocks away, which calls for help;</li>
@@ -56,6 +58,11 @@ public final class GiftedCommands {
                                                         "illusioner", "evoker"}, b))
                                                 .executes(c -> summon(c, rarity(c), StringArgumentType.getString(c, "mob")))))))
                 .then(Commands.literal("cleanse").executes(GiftedCommands::cleanse))
+                .then(Commands.literal("renegade")
+                        .executes(c -> renegade(c, "status"))
+                        .then(Commands.literal("status").executes(c -> renegade(c, "status")))
+                        .then(Commands.literal("phase").executes(c -> renegade(c, "phase")))
+                        .then(Commands.literal("ward").executes(c -> renegade(c, "ward"))))
                 .then(Commands.literal("cast")
                         .then(Commands.argument("move", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(MobMoves.ALL.stream().map(MobMoves.Move::id), b))
@@ -215,6 +222,15 @@ public final class GiftedCommands {
         GiftedMobs.announce(mob);
         c.getSource().sendSuccess(() -> Component.literal("Summoned " + g.gift().name() + "."), true);
         return 1;
+    }
+
+    /** The nearest renegade's fight: its status, its next phase, or its ward broken (RenegadeFight.admin). */
+    private static int renegade(CommandContext<CommandSourceStack> c, String what) {
+        String line = RenegadeFight.admin(c.getSource().getLevel(), c.getSource().getPosition(), what);
+        boolean found = RenegadeFight.nearest(c.getSource().getLevel(), c.getSource().getPosition(), 64) != null;
+        if (found) c.getSource().sendSuccess(() -> Component.literal(line), true);
+        else c.getSource().sendFailure(Component.literal(line));
+        return found ? 1 : 0;
     }
 
     private static int cleanse(CommandContext<CommandSourceStack> c) {

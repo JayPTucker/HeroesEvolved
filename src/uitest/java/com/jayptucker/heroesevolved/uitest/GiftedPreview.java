@@ -319,7 +319,37 @@ public final class GiftedPreview {
             case 720 -> server(mc, p -> { p.teleportTo(world(p), CRATER_X - 70.5, CRATER_TOP + 60, CRATER_Z - 70.5, -45, 36); hover(p); });
             case 724 -> { mc.player.setYRot(-45); mc.player.setXRot(36); }
             case 760 -> shot("7-crater");
-            case 780 -> PreviewQuiet.quit();
+            // ---- A renegade's fight (RenegadeFight): its ward, an area ring, dampened, breaking ----
+            case 780 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> {
+                    reset(p);
+                    p.teleportTo(world(p), anchor.x + 1.5, anchor.y, anchor.z + 1, 0, 0);
+                    lead = actor(p, EntityType.PILLAGER, 0, 6);
+                    GiftedMobs.bestow(lead, ModAbilities.QUAKE_ID, Rarity.EPIC, true, Gift.Origin.RENEGADE, BlockPos.containing(anchor), "Hollis the Ashen");
+                    Renegades.disarm(lead);
+                    GiftedMobs.of(lead).fight().advance();
+                    log("renegade " + GiftedMobs.of(lead).fight().describe() + " holding " + lead.getMainHandItem());
+                });
+            }
+            case 784 -> side(6.5, 2.2, 3.5, 0, 1.3, 6);
+            case 800 -> shot("8-renegade-ward");
+            case 802 -> cast(mc, "ground_pound");
+            case 812 -> shot("8-renegade-area-ring");
+            case 840 -> server(mc, p -> {
+                com.jayptucker.heroesevolved.dampener.Dampening.strike(p, lead, lead.getBoundingBox().getCenter());
+                log("dampened " + GiftedMobs.of(lead).fight().describe());
+            });
+            case 850 -> { shot("8-renegade-dampened"); server(mc, p -> log("holding now " + lead.getMainHandItem())); }
+            case 852 -> server(mc, p -> {
+                lead.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.DAMPENED);
+                GiftedMobs.of(lead).fight().advance();
+                log("breaking " + GiftedMobs.of(lead).fight().describe());
+            });
+            case 880 -> shot("8-renegade-breaking");
+            case 882 -> cast(mc, "shockwave");
+            case 890 -> shot("8-renegade-windup");
+            case 900 -> PreviewQuiet.quit();
             default -> { }
         }
     }

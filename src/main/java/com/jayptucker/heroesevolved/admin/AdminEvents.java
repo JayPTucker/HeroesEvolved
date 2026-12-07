@@ -75,9 +75,10 @@ public final class AdminEvents {
                 + " siege(s), " + Renegades.turningCount() + " turning; queued starts: "
                 + (gifts - Renegades.all().size() - Renegades.turningCount()) + "; "
                 + com.jayptucker.heroesevolved.village.CallAnswers.answering() + " guardian(s) answering other villages' calls."
-                + " Mark closes the nearest renegade's ring now; Bring back reaches the nearest renegade or Company asset."
+                + " Mark closes the nearest renegade's ring now; Bring back reaches the nearest renegade or Company asset;"
+                + " Next phase and Break ward act on the nearest renegade's fight." + renegadeStatus(target, player)
                 + " Cancel stops sieges, queued awakenings and answering guardians; existing guardians and hostile mobs remain.",
-                gifts > 0, player, "Random gift", "Renegade", "Guardian", "Mark now", "Bring back"));
+                gifts > 0, player, "Random gift", "Renegade", "Guardian", "Mark now", "Bring back", "Next phase", "Break ward"));
         out.add(entry("overload", "Overload storms", false, near + " / cancel: server", Overloads.describe()
                 + " Queued: " + VillageIncidents.pending(Kind.OVERLOAD) + ".", !Overloads.all().isEmpty()
                 || VillageIncidents.pending(Kind.OVERLOAD) > 0, player, "Wildfire", "Supercell", "Blizzard", "Find village"));
@@ -198,6 +199,13 @@ public final class AdminEvents {
         return List.copyOf(out);
     }
 
+    /** The nearest renegade fight's phase, health and ward, for the status line ("" when none is near). */
+    private static String renegadeStatus(ServerPlayer target, boolean player) {
+        if (!player) return "";
+        var f = com.jayptucker.heroesevolved.gifted.RenegadeFight.nearest(target.serverLevel(), target.position(), 64);
+        return f == null ? "" : " Nearest fight: " + f.describe() + ".";
+    }
+
     /** The nearest siege to {@code target} (within 96 blocks) marks its nearest villager, the ring already closed. */
     private static String markNow(ServerPlayer target) {
         Renegades.Terror best = null;
@@ -247,6 +255,8 @@ public final class AdminEvents {
                     : VillagerMeltdown.startNear(target.serverLevel(), target.position(), (variant == 0 ? 60 : 20) * 20) != null
                     ? "Started a meltdown near " + target.getName().getString() + "." : "No eligible grown villager within 64 blocks.";
             case "gifts" -> variant == 3 ? markNow(target) : variant == 4 ? bringBack(target)
+                    : variant == 5 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "phase")
+                    : variant == 6 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "ward")
                     : incident(target, new Kind[]{Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN}[variant]);
             case "blackout" -> switch (variant) {
                 case 0 -> {

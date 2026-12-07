@@ -294,7 +294,7 @@ public final class MobMoves {
                     }),
 
             // ---- Superspeed: a blitz of blows, a thrown bolt, a whirlwind ----
-            m("blitz", SPEED, 6, 150, 4, 20, true, Pose.NONE,
+            m("blitz", SPEED, 8, 150, 4, 20, true, Pose.NONE,
                     (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8F, 1.6F),
                     NOTHING,
                     (g, l, t, p) -> {
@@ -314,14 +314,19 @@ public final class MobMoves {
                         t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1));
                         sound(l, t.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, .5F, 2);
                     }),
-            sig("whirlwind", SPEED, 20, 380, 0, 10, false, Pose.NONE,
-                    (g, l, t, p) -> AbilityEffects.send(l, Kind.SPEED_VORTEX, g.mob.position(), g.mob.position().add(0, 1, 0), 2),
+            // The cyclone's spot is fixed where its target stood as it starts to spin, and ringed until it lands.
+            sig("whirlwind", SPEED, Piece.GIFT_LANDING_MARK.ticks, 380, 0, 10, false, Pose.NONE,
+                    (g, l, t, p) -> {
+                        g.mark(t.position());
+                        landingMark(l, g.mark(), GiftGeometry.WHIRLWIND, SPEED);
+                        AbilityEffects.send(l, Kind.SPEED_VORTEX, g.mob.position(), g.mob.position().add(0, 1, 0), 2);
+                    },
                     (g, l, t, p) -> AbilityEffects.send(l, Kind.SPEED_VORTEX, g.mob.position(), g.mob.position().add(0, 1, 0), 3),
                     (g, l, t, p) -> {
-                        Vec3 at = t.position();
+                        Vec3 at = g.mark();
                         AbilityEffects.send(l, Kind.SPEED_CYCLONE, at, at.add(0, 1, 0), 5);
                         for (int i = 0; i < 3; i++) g.later(i * 4, () -> {
-                            for (LivingEntity e : foes(g, at, 7)) {
+                            for (LivingEntity e : foes(g, at, GiftGeometry.WHIRLWIND)) {
                                 push(e, at.subtract(e.position()).multiply(1, 0, 1).scale(.25).add(0, .25, 0));
                                 hurt(g, e, 3 * p);
                             }
@@ -569,15 +574,16 @@ public final class MobMoves {
             sig("pillar_ambush", DENSITY, 20, 380, 2, 18, false, Pose.SLAM,
                     // The ground cracks in a ring under its target, fixed where it stood, while a jade arc fills: get off it.
                     (g, l, t, p) -> {
-                        com.jayptucker.heroesevolved.phasing.EarthGeometry.show(l, Piece.EARTH_MOUNTAIN_MARK, g.mark(), g.mark().add(0, 1, 0), 1.6F, null, null);
+                        g.mark(t.position());
+                        com.jayptucker.heroesevolved.phasing.EarthGeometry.show(l, Piece.EARTH_MOUNTAIN_MARK, g.mark(), g.mark().add(0, 1, 0), (float) GiftGeometry.PILLAR, null, null);
                         sound(l, g.mark(), SoundEvents.WARDEN_DIG, .9F, .8F);
                     },
                     NOTHING,
                     (g, l, t, p) -> {
                         Vec3 at = g.mark();
                         com.jayptucker.heroesevolved.phasing.EarthGeometry.show(l, Piece.EARTH_PILLAR, at, at.add(0, 3, 0), 3, null, null);
-                        for (LivingEntity hit : l.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(1.6, 2, 1.6),
-                                e -> e != g.mob && e.isAlive() && e.position().distanceToSqr(at) < 1.6 * 1.6)) {
+                        for (LivingEntity hit : l.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(GiftGeometry.PILLAR, 2, GiftGeometry.PILLAR),
+                                e -> e != g.mob && e.isAlive() && e.position().distanceToSqr(at) < GiftGeometry.PILLAR * GiftGeometry.PILLAR)) {
                             if (hit == t || hit instanceof ServerPlayer) {
                                 hurt(g, hit, 9 * p);
                                 push(hit, new Vec3(0, 1.2, 0));
@@ -676,17 +682,22 @@ public final class MobMoves {
                         push(t, flat(g.mob.position().subtract(t.position())).scale(.9).add(0, .3, 0));
                         sound(l, t.position(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1, 1);
                     }),
-            m("drench", HYDRO, 14, 160, 2, 16, true, Pose.CAST,
-                    (g, l, t, p) -> sound(l, g.mob.position(), SoundEvents.GENERIC_SPLASH, 1, .7F),
+            m("drench", HYDRO, Piece.GIFT_LANDING_MARK.ticks, 160, 2, 16, true, Pose.CAST,
+                    (g, l, t, p) -> {
+                        g.mark(t.position());
+                        landingMark(l, g.mark(), GiftGeometry.DRENCH, HYDRO);
+                        sound(l, g.mob.position(), SoundEvents.GENERIC_SPLASH, 1, .7F);
+                    },
                     NOTHING,
                     (g, l, t, p) -> {
-                        SetPiecePayload.send(l, Piece.HYDRO_SPLASH, t.position(), t.position().add(0, 1, 0), 2.2F, null);
-                        for (LivingEntity e : foes(g, t.position(), 3)) {
+                        Vec3 at = g.mark();
+                        SetPiecePayload.send(l, Piece.HYDRO_SPLASH, at, at.add(0, 1, 0), 2.2F, null);
+                        for (LivingEntity e : foes(g, at, GiftGeometry.DRENCH)) {
                             hurt(g, e, 4 * p);
                             com.jayptucker.heroesevolved.hydro.HydroService.soak(e, 300);
                             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
                         }
-                        sound(l, t.position(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.2F, .8F);
+                        sound(l, at, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.2F, .8F);
                     }),
             sig("geyser", HYDRO, 24, 360, 3, 20, true, Pose.SLAM,
                     (g, l, t, p) -> {
@@ -866,7 +877,19 @@ public final class MobMoves {
 
     static boolean hurt(GiftedMob g, LivingEntity target, float amount) {
         target.invulnerableTime = 0;
+        // A renegade's blows partly pass armour (RenegadeGeometry.PIERCE), so full diamond doesn't make it harmless.
+        if (g.fight != null && amount > 0) {
+            boolean landed = target.hurt(g.mob.damageSources().mobAttack(g.mob), amount * (1 - RenegadeGeometry.PIERCE));
+            if (landed && target.isAlive()) { target.invulnerableTime = 0; target.hurt(g.mob.damageSources().indirectMagic(g.mob, g.mob), amount * RenegadeGeometry.PIERCE); }
+            return landed;
+        }
         return target.hurt(g.mob.damageSources().mobAttack(g.mob), amount);
+    }
+
+    /** A ring on the ground at {@code at} that fills until the move lands ({@link GiftGeometry#LANDING_MARK} ticks). */
+    static void landingMark(ServerLevel l, Vec3 at, double radius, ResourceLocation power) {
+        SetPiecePayload.sendSeeded(l, Piece.GIFT_LANDING_MARK, at, at, (float) radius, null, 0,
+                com.jayptucker.heroesevolved.mimicry.MimicColors.index(power.getPath()));
     }
 
     /** Damage that passes armour (a mind, a hand inside you). */

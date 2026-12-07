@@ -206,6 +206,8 @@ public final class BossLocks {
         Vec3 aimPoint();
         /** {@code player}'s aimed power use, whose {@code key} answers this lock, reached it. */
         void answered(ServerPlayer player, Key key);
+        /** The body the target stands in (itself, for a lock entity; the mob, for a renegade's ward). */
+        default Entity body() { return (Entity) this; }
     }
 
     /**
@@ -222,8 +224,13 @@ public final class BossLocks {
         // An aimed answer: the lock target best in line with the look, in sight.
         Lockable best = null;
         double bestAngle = AIM_ANGLE;
-        for (Entity e : level.getEntities((Entity) null, new AABB(eye, eye).inflate(AIM_RANGE), e -> e instanceof Lockable)) {
-            Lockable target = (Lockable) e;
+        AABB around = new AABB(eye, eye).inflate(AIM_RANGE);
+        List<Lockable> targets = new ArrayList<>();
+        for (Entity e : level.getEntities((Entity) null, around, e -> e instanceof Lockable)) targets.add((Lockable) e);
+        // A renegade's ward stands on a vanilla illager, which can't be a Lockable itself.
+        targets.addAll(com.jayptucker.heroesevolved.gifted.RenegadeFight.lockables(level, around));
+        for (Lockable target : targets) {
+            Entity e = target.body();
             Lock lock = target.lock();
             if (lock == null) continue;
             Key key = key(player, lock);
@@ -234,7 +241,7 @@ public final class BossLocks {
             if (angle < bestAngle && seen(level, eye, target.aimPoint(), e)) { best = target; bestAngle = angle; }
         }
         if (best != null) {
-            String id = player.getUUID() + "/" + ((Entity) best).getUUID();
+            String id = player.getUUID() + "/" + best.body().getUUID();
             Long last = LAST_AIMED.get(id);
             if (last == null || now - last >= AIM_COOLDOWN) {
                 LAST_AIMED.put(id, now);

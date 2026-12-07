@@ -119,6 +119,9 @@ public final class Dampening {
             ScreenTintPayload.send(player, 0x55303A44, 30, ScreenTintPayload.Style.EDGE);
             if (fresh) player.displayClientMessage(Component.translatable("dampener.heroesevolved.struck").withStyle(ChatFormatting.GRAY), true);
         }
+        // The shooter hears that it worked on a gifted mob: its sigil greys and stills too (GiftArt), and a renegade's ward falls.
+        if (attacker instanceof ServerPlayer shooter && fresh && com.jayptucker.heroesevolved.gifted.GiftedMobs.of(target) != null)
+            shooter.displayClientMessage(Component.translatable("dampener.heroesevolved.silenced", target.getDisplayName()).withStyle(ChatFormatting.AQUA), true);
         return ticks;
     }
 

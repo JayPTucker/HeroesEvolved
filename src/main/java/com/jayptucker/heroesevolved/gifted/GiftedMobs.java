@@ -200,7 +200,8 @@ public final class GiftedMobs {
             // A gift saved on a mob that may no longer carry one (a zombie gifted before the rule): it goes.
             if (!mayCarry(mob)) { cleanse(mob); return; }
             ACTIVE.computeIfAbsent(mob.getUUID(), id -> new GiftedMob(mob, gift));
-            if (gift.origin() == Gift.Origin.RENEGADE) Renegades.disarm(mob);
+            // A renegade or a taken asset fights only with its gift; its goals are rebuilt on every load.
+            if (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET && gift.evil()) Renegades.disarm(mob);
             return;
         }
         var data = mob.getPersistentData();
@@ -329,6 +330,11 @@ public final class GiftedMobs {
         if ((g.gift.rarity().boss() || g.gift.origin() == Gift.Origin.RENEGADE) && g.evil() && !byPlayer(source)
                 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
             amount = Math.min(amount, 3);
+        // A renegade's fight: its ward takes the blow first, then falloff and the caps (RenegadeFight).
+        if (g.fight != null) {
+            amount = g.fight.incoming(source, amount);
+            if (amount <= 0) { event.setCanceled(true); return; }
+        }
         event.setAmount(amount);
     }
 
@@ -388,6 +394,8 @@ public final class GiftedMobs {
                     .withStyle(r.color).withStyle(s -> s.withItalic(false)));
             mob.spawnAtLocation(weapon);
         }
+        // A renegade's fight is worth more (RenegadeLoot): shards by rarity, difficulty and phase, more the first time.
+        RenegadeLoot.award(g, source.getEntity() instanceof Player p ? p : null, false);
         if (source.getEntity() instanceof ServerPlayer killer) {
             com.jayptucker.heroesevolved.progression.MasteryService.awardHostileMobKill(killer, mob);
             killer.sendSystemMessage(Component.literal("You defeated ").withStyle(ChatFormatting.GRAY)

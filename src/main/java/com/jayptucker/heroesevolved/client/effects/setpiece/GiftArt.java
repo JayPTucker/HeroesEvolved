@@ -40,7 +40,7 @@ import static net.minecraft.util.Mth.sin;
  */
 final class GiftArt {
     private static final float[] GOLD = rgb(0xFFE7A0), CRIMSON = rgb(0xD6283A), DEEP = rgb(0x8E1020), CORE = rgb(0xFFF8EC),
-            SHADOW = rgb(0x1A0A10), HALO = rgb(0xD9A93A);
+            SHADOW = rgb(0x1A0A10), HALO = rgb(0xD9A93A), QUIET = rgb(0x8C96A0), QUIET_DARK = rgb(0x3A4048);
     /** How far off a sigil is still drawn. */
     private static final double RANGE = 48;
 
@@ -68,12 +68,16 @@ final class GiftArt {
             if (feet.distanceToSqr(c.cx, c.cy, c.cz) > RANGE * RANGE) continue;
             ClientGifted.State s = e.getValue();
             clock = (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(entity.getId(), 0, c.partial) % 24000;
-            float[] p = power(s.power());
-            float dim = s.spent() ? .4F : 1;
+            // Dampened (a Nullifier round, a field): the crown greys and stops turning, and its flames go out.
+            boolean quiet = s.dampened();
+            float[] p = quiet ? QUIET : power(s.power());
+            float dim = (s.spent() ? .4F : 1) * (quiet ? .55F : 1);
+            float spinClock = quiet ? 0 : clock;
             // Sylar wears no crown: what he holds is his, and his own art shows it.
-            if (!(body instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)) sigil(c, body, feet, s, p, clock, dim, minimal);
+            if (!(body instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)) sigil(c, body, feet, s, p, spinClock, dim, minimal);
             if (s.casting()) cast(c, body, feet, s, p, s.castProgress(now, c.partial), clock, minimal);
-            if (s.unbound() && !minimal) flames(c, body, feet, s, p, clock, dim);
+            if (s.unbound() && !minimal && !quiet) flames(c, body, feet, s, s.breaking() ? CRIMSON : p, clock, dim * (s.breaking() ? 1.4F : 1));
+            if (s.warded()) ward(c, body, feet, s, p, clock, minimal);
         }
     }
 
@@ -84,6 +88,8 @@ final class GiftArt {
      */
     private static void sigil(Canvas c, LivingEntity body, Vec3 feet, ClientGifted.State s, float[] p, float clock, float dim, boolean minimal) {
         boolean evil = s.evil();
+        // Dampened, the whole crown goes grey, thorns and all, not only its power's colour.
+        float[] deep = s.dampened() ? QUIET_DARK : DEEP, crimson = s.dampened() ? QUIET : CRIMSON;
         Vec3 head = feet.add(0, body.getBbHeight() + (evil ? .08 : .32), 0);
         // Staggered, the sigil wobbles.
         Vec3 axis = s.staggered() ? new Vec3(sin(clock * .9F) * .45, 1, cos(clock * .7F) * .45) : UP;
@@ -91,11 +97,11 @@ final class GiftArt {
         int thorns = 5 + s.rarity() * 2;
         if (c.soft()) {
             if (evil) {
-                c.ring(head, axis, r, .05F, 0, TWO_PI, DEEP, .9F * dim);
+                c.ring(head, axis, r, .05F, 0, TWO_PI, deep, .9F * dim);
                 if (!minimal)
                     for (int i = 0; i < thorns; i++) {
                         Vec3[] thorn = thorn(head, r, spin, i, thorns, body.getId());
-                        c.line(thorn[0], thorn[1], .05F, DEEP, .95F * dim, .6F * dim);
+                        c.line(thorn[0], thorn[1], .05F, deep, .95F * dim, .6F * dim);
                     }
             } else c.ring(head, axis, r, .05F, 0, TWO_PI, HALO, .75F * dim);
             if (s.spent())
@@ -107,7 +113,7 @@ final class GiftArt {
         }
         if (!c.glow()) return;
         c.ring(head, axis, r, .13F, 0, TWO_PI, p, .22F * dim);
-        c.ring(head, axis, r, .03F, 0, TWO_PI, evil ? CRIMSON : GOLD, .7F * dim);
+        c.ring(head, axis, r, .03F, 0, TWO_PI, evil ? crimson : GOLD, .7F * dim);
         c.ring(head, axis, r, .012F, 0, TWO_PI, CORE, .8F * dim);
         int beads = s.rarity() + 1;
         for (int i = 0; i < beads; i++) {
@@ -119,7 +125,7 @@ final class GiftArt {
             // White-hot tips, a breath of the power's colour round each.
             for (int i = 0; i < thorns; i++) {
                 Vec3[] thorn = thorn(head, r, spin, i, thorns, body.getId());
-                c.line(thorn[0], thorn[1], .014F, CRIMSON, .5F * dim, .7F * dim);
+                c.line(thorn[0], thorn[1], .014F, crimson, .5F * dim, .7F * dim);
                 c.glow(thorn[1], .08F, p, .35F * dim);
                 c.glow(thorn[1], .04F, CORE, .7F * dim);
             }
@@ -145,6 +151,13 @@ final class GiftArt {
         c.ring(ground, UP, r, .07F, start, start + TWO_PI * k, p, .75F);
         c.ring(ground, UP, r, .02F, start, start + TWO_PI * k, CORE, .9F);
         for (int i = 0; i < 4; i++) c.spoke(ground, UP, start + i * Mth.HALF_PI, r - .18F, r + .18F, .03F, p, .5F + .4F * k);
+        // A move that hits all round it shows exactly how far (GiftGeometry, the radius the server uses): get outside it.
+        if (s.area() > 0) {
+            float a = s.area();
+            c.ring(ground, UP, a, .06F, 0, TWO_PI, p, .25F + .2F * k);
+            c.ring(ground, UP, a, .09F, start, start + TWO_PI * k, CRIMSON, .65F);
+            c.ring(ground, UP, a * k, .03F, 0, TWO_PI, p, .35F);
+        }
         if (!minimal)
             for (int i = 0; i < 3; i++) {
                 float a = hash(body.getId(), i) * TWO_PI + clock * .03F, rise = ((clock * .05F + i / 3F) % 1);
@@ -165,6 +178,27 @@ final class GiftArt {
             case SLAM -> c.glow(feet.add(0, h + .25, 0).add(forward.scale(.2)), glow * 1.3F, p, alpha);
             default -> c.glow(feet.add(0, h * .6, 0).add(forward.scale(.35)), glow, p, alpha);
         }
+    }
+
+    /**
+     * A renegade's ward ({@code gifted/RenegadeFight}): three rings of its power's colour turning round the body like a
+     * cage, each drawn only as far round as the ward has left, so a cracking ward opens gaps you can see; a faint shell
+     * glows inside them.
+     */
+    private static void ward(Canvas c, LivingEntity body, Vec3 feet, ClientGifted.State s, float[] p, float clock, boolean minimal) {
+        if (!c.glow()) return;
+        float left = s.wardLeft(), h = body.getBbHeight();
+        Vec3 centre = feet.add(0, h * .5, 0);
+        float r = Math.max(body.getBbWidth(), h) * .62F;
+        int rings = minimal ? 1 : 3;
+        for (int i = 0; i < rings; i++) {
+            float tilt = .5F + i * 1.05F, turn = clock * (.03F + .01F * i) + i * 2.1F;
+            Vec3 axis = new Vec3(sin(tilt) * cos(turn), cos(tilt), sin(tilt) * sin(turn)).normalize();
+            float arc = TWO_PI * left, from = clock * .02F + i * 1.3F;
+            c.ring(centre, axis, r, .05F, from, from + arc, p, .45F);
+            c.ring(centre, axis, r, .015F, from, from + arc, CORE, .7F);
+        }
+        c.glow(centre, r * 1.1F, p, .08F + .08F * left);
     }
 
     /** Unbound: two strands of flame climb it, its power's colour and crimson (or gold, for a guardian). */

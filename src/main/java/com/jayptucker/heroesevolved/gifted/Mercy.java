@@ -203,6 +203,8 @@ public final class Mercy {
         Renegades.reaching(mob);
         GiftedMob g = GiftedMobs.of(mob);
         if (g != null) g.falter(SiegeGeometry.RETURN_TICKS + 10);
+        // Saving them is worth what ending it would have been (RenegadeLoot), never less.
+        RenegadeLoot.award(g, by, true);
         mob.setTarget(null);
         Gift gift = Gift.read(mob);
         int colour = gift != null ? MimicColors.index(gift.power().getPath()) : 0;

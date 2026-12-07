@@ -279,6 +279,39 @@ public final class DampenerGameTests {
         });
     }
 
+    /**
+     * A real Nullifier shot at a gifted mob (a renegade with a power) switches its power off: it is struck, it can't
+     * start a move, and a windup under way breaks (Trello, December 2026: Nullifiers did nothing to powered mobs).
+     */
+    @GameTest(template = "rewind_empty", batch = "dampener.gifted", timeoutTicks = 200)
+    public static void aRealNullifierShotSilencesAGiftedMob(GameTestHelper h) {
+        net.minecraft.world.entity.monster.Pillager mob = h.spawn(EntityType.PILLAGER, new BlockPos(7, 2, 3));
+        mob.getPersistentData().putBoolean(com.jayptucker.heroesevolved.gifted.GiftedMobs.ROLLED, true);
+        mob.setNoAi(true);
+        com.jayptucker.heroesevolved.gifted.GiftedMob g = com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(mob, ModAbilities.QUAKE_ID,
+                com.jayptucker.heroesevolved.gifted.Rarity.RARE, true, com.jayptucker.heroesevolved.gifted.Gift.Origin.ADMIN, null, "Test Renegade");
+        ArmorStand stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(2, 2, 3));
+        stand.setItemSlot(EquipmentSlot.MAINHAND, PowerWeapons.gun(PowerWeapons.DAMPENER_GUN));
+        PowerWeapons.draw(stand);
+        h.onEachTick(() -> {
+            long wait = 50 - (System.currentTimeMillis() - lastTick);
+            if (wait > 0 && wait <= 50) try { Thread.sleep(wait); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            lastTick = System.currentTimeMillis();
+            if (stand.tickCount > 12 && stand.tickCount % 5 == 0 && !Dampening.struck(mob)) {
+                if (PowerWeapons.rounds(stand.getMainHandItem()) <= 1) PowerWeapons.reload(stand.getMainHandItem());
+                PowerWeapons.fire(stand, mob.getBoundingBox().getCenter());
+            }
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(mob.isAlive(), "The mob lives");
+            h.assertTrue(Dampening.struck(mob), "A Nullifier round reaches a gifted mob");
+            h.assertTrue(Dampening.dampened(mob) && !g.ready(), "and its power is off: it can't start a move");
+            com.jayptucker.heroesevolved.gifted.GiftedMobs.cleanse(mob);
+            stand.discard();
+            mob.discard();
+        });
+    }
+
     // ------------------------------------------------------------------
     // The Longshot (Trello #206): the Nullifier as a sniper rifle
     // ------------------------------------------------------------------

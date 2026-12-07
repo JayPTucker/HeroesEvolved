@@ -61,6 +61,13 @@ for the Company's guards (`weapons/`, art in `client/effects/setpiece/WeaponArt`
 
 ## Reusable patterns from the Ability Dampener
 
+- **A dampened gifted mob must look and act dampened** (December 2026, "Nullifiers were not working on powered mobs":
+  the round landed, but nothing showed it and a gifted evoker kept summoning). `GiftedMob` syncs a `DAMPENED` flag the
+  moment it changes (`GiftArt` greys and stills the crown, `IllagerCastPoseMixin` hangs the arms), `Dampening.strike`
+  tells the shooter, `mixin/SpellcasterDampenMixin` stops a gifted spellcaster's vanilla spells, and a renegade's ward
+  falls. A real-shot test: `DampenerGameTests.aRealNullifierShotSilencesAGiftedMob`.
+- **A mixin for server logic goes in the `mixins` list of `heroesevolved.mixins.json`, not `client`.** The client list is
+  skipped on the game-test server (and any dedicated one), so the mixin silently never runs there.
 The Ability Dampener (an RF-powered field where no power works) and the Nullifier (a TaCZ pistol charged with RF that
 fires dampener rounds) were added in November 2026 (`dampener/`, art in `client/effects/setpiece/DampenerArt`). What the
 player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).

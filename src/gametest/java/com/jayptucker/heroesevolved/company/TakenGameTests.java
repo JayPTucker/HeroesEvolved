@@ -122,8 +122,10 @@ public final class TakenGameTests {
         Mob asset = Taken.bring(level, null, person, spot(h, 3, 3), p);
         try {
             h.assertTrue(asset != null && Taken.asset(asset), "Brought as one of the Company's own");
+            // A renegade fight caps any one blow (RenegadeFight), so it is worn down first.
+            asset.setHealth(1);
+            asset.invulnerableTime = 0;
             asset.hurt(p.damageSources().playerAttack(p), 10_000);
-            if (asset.isAlive()) asset.hurt(p.damageSources().playerAttack(p), 10_000);
             h.assertTrue(!asset.isAlive() && Taken.all(level).stream().noneMatch(t -> t.id().equals(person.id())), "Killed, they are gone for good");
             h.succeed();
         } finally { cleanup(h, person, p, asset); }

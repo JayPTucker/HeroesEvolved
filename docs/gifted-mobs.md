@@ -166,13 +166,53 @@ they will land (a ring of fire, a telegraph bolt, a geyser's mark, a frequency r
 - **Dampen it.** An Ability Dampener's field or a Nullifier round switches a gifted mob's power off, as it does a
   player's: all of it at once. A windup breaks and it staggers, whoever it pins or holds is let go, a flurry of blows
   stops, a move still landing in steps lands no more, and a Regeneration gift stops healing. A renegade stands quiet
-  until it wears off (10 seconds), so it is the moment to close in.
+  until it wears off (10 seconds), so it is the moment to close in; its ward falls at once. A dampened evoker or
+  illusioner can't cast its own spells either (fangs, vexes, mirror images, blindness).
 - **Freeze it or stop its time.** It can't cast while frozen solid or held in stopped time.
 
 **Unbound.** At half health an Epic or Mythic mob stops holding back: rings burst along the ground, a pillar of light
 flares, its crown throws bolts, a raid horn sounds and everyone near is told it is unbound. It clears its effects, takes
 less damage for three seconds, casts faster and hits harder, an Epic one gains its signature, and its followers (a
 vindicator, then a pillager) answer the call.
+
+## Fighting a renegade
+
+A renegade (a turned villager) or one of the Company's taken people is a mini-boss with someone still inside. It
+carries the whole of its gift: **twice the health** of a gifted mob of its rarity, and a fight in three phases.
+
+| Phase | When | What changes |
+| --- | --- | --- |
+| I | from the start | its ordinary moves, **in turn** (the one it has gone longest without comes next), so you can learn them |
+| II, unbound | at **65%** health | a shove clears the ground round it, a pillar of light, a raid horn; it gains its signature, casts faster and hits harder, raises a **ward**, and its moves come in **pairs** (a pin, then a throw; chain lightning, then a thunderstrike). After a pair it **slumps**, open, for over a second |
+| III, breaking | when its falter at **30%** passes and nobody reached the person inside | a heartbeat, crimson flames, its bar turns red; its ward forms again at half, its moves come faster and its pairs closer |
+
+**The ward** is a cage of turning rings in its power's colour, drawn only as far round as it has left, so a cracking
+ward shows gaps. While it stands **nothing reaches the body**. It breaks fastest to powers: a plain sword or arrow does
+half, a power's blow does it fully, and a power that answers shields (see [the bosses' locks](skill-trees.md)) does
+more; an aimed power use from range (a lance, a beam, a thrown stone) knocks a quarter or more off at once. **A
+Nullifier round tears it away outright.** Broken, it reels open for two and a half seconds and takes a quarter more
+damage. The bar shows what is left: `UNBOUND  Ward 60%`.
+
+**Its warnings.** Every move gives at least 8 ticks of warning, and one that hits all round it at least 12, with a
+**crimson ring on the ground exactly as wide as the hit** that fills as it lands: step outside it. A move that lands on a
+spot (a whirlwind, a drench, a pillar) marks that spot as it starts; moving beats it. Against weaker fighters its
+windups run up to 15% longer.
+
+**It can't be cheesed.**
+
+- No single blow takes more than **7%** of its health (6 at least), and no second more than **12%**.
+- Blows from **more than 24 blocks** away weaken, and from 40 do nothing.
+- Its blows partly **pass armour** (30%).
+- It never strays more than **56 blocks** from its bell (a taken asset: from where the Company set it down); past that
+  it drops you and walks home, and left alone far from home for ten seconds it steps there through its gift.
+- Leave the fight and it heals, but **never back past the line of the phase it is in**, and its ward grows back.
+- Stand on a pillar it can't reach for two seconds and it **drags you down** after a short grip (a line from its hand to
+  you; break its sight to slip it). It is a reposition, not a blow: no fall damage.
+
+**Party scaling.** It grows with the fighters within 32 blocks: each gifted fighter counts as one at the Power Level its
+rarity is tuned for (Uncommon 2, Rare 5, Epic 9, Mythic 13), a little more above it, less below, half without a power.
+Its health scales with the party's total (up to three times), its blows a little with the party's average, and it
+never shrinks mid-fight.
 
 ## What you get
 
@@ -182,6 +222,11 @@ Like Apotheosis's bosses, a beaten gift always drops something worth having:
   to 34 for Mythic), if it carried one (a renegade fights bare-handed, so it has none);
 - **emeralds** (2 to 13 by rarity) and **experience** (30, 60, 140 or 300);
 - **Mastery** for whoever struck the last blow (10, 20, 40 or 80), and a line in chat naming what they beat.
+
+A renegade's fight is worth more, **whether you end it or bring the person back** (saving them is never the poorer
+choice): **Helixite shards**, 2 for an Uncommon and 2 more a rarity, one more on Hard and one more if it reached its
+breaking. **The first renegade of each power** you stop or save drops half as many again and a burst of experience (120),
+and you're told so. A renegade made by an admin gives nothing extra.
 
 Guardians are mourned, not looted.
 
@@ -194,7 +239,12 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 - **Beads** on the sigil count its rarity; a mini-boss has a second ring turning the other way.
 - Winding up: **a ring fills at its feet** and its hands glow.
 - Unbound: **flames climb it**, two strands, its power's colour and crimson.
-- Spent: the sigil dims and cracks. Staggered: it wobbles.
+- Spent: the sigil dims and cracks. Staggered: it wobbles, and an illager's arms hang loose.
+- **Dampened** (a Nullifier round, a field): the crown **greys and stops turning**, its flames go out, an illager's arms
+  hang and its head drops. Whoever fired is told: "Hollis the Ashen's power goes quiet."
+- A renegade's **ward**: turning rings round its body, opening gaps as it cracks. **Breaking**: crimson flames.
+- Its body: an illager gathers into a move over the first half of its windup, trembles harder as it nears landing,
+  plants its feet, and snaps through the strike before settling.
 - Hostile gifts announce themselves: "**Vesna Stormcaller** (Rare Electrokinesis) leads a patrol nearby." to players
   within 140 blocks (wild ones only from Rare up), and glow for a minute so you can find them.
 
@@ -204,4 +254,7 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 - `/heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]`. Only villagers and illagers can be given a power; `give` picks the nearest one.
 - `/heroesevolved gifted cleanse`: the nearest gifted mob loses its power.
 - `/heroesevolved gifted cast <move>`: the nearest gifted mob winds a move up at you.
+- `/heroesevolved gifted renegade [status|phase|ward]`: the nearest renegade's phase, health, ward and party weight; its
+  next phase forced; or its ward broken. The admin console's **Village awakenings** row shows the same status and has
+  **Next phase** and **Break ward** buttons.
 - `/heroesevolved village turn|guardian|wake|incident|calm`: see [the emergency band](emergency-band.md#admin-commands).

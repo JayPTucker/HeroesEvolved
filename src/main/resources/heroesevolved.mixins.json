@@ -5,6 +5,7 @@
   "plugin": "com.jayptucker.heroesevolved.mixin.HeroesMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SpellcasterDampenMixin",
     "NegotiationFailureMixin",
     "LevelBlockRewindMixin",
     "EmpSignalMixin",

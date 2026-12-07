@@ -99,3 +99,35 @@ hundreds of blocks from a player (`village/VillageIncidents`). Built in November
   reach and the reach slipped away under the crouching player (CI failed `afalteringrenegadeisbroughtback` on it).
   `GiftedMob.passives` now heals nothing while it is staggered or anyone is reaching it (`Mercy.reach > 0`). Any new
   window keyed to health needs the same guard.
+
+## The renegade fight (December 2026, 1.2)
+
+A renegade (`Origin.RENEGADE`) or a taken asset (`Origin.ASSET`), the gifts `Mercy.reachable` says have a person
+inside, fights as a mini-boss: `gifted/RenegadeFight`, one per `GiftedMob` (`g.fight`, null for every other gift), with
+every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` share in `GiftGeometry`. Player page:
+[gifted-mobs.md](../../../../docs/gifted-mobs.md), "Fighting a renegade". Tests: `RenegadeFightGameTests`.
+
+- **Phases ride the systems already there.** Phase II at 65% calls `GiftedMob.unbind` (burst, horn, followers,
+  signature) for any rarity and raises the ward; phase III starts when `Mercy`'s falter ends unreached (`Mercy.faltered`,
+  not staggered, reach 0). The phase is saved on the mob (`_renegade_phase`) so an unload doesn't reset it. The old
+  "unbound at half" rule is skipped for a fight (`fight == null &&` in `tickInTime`).
+- **The ward is a `BossLocks.Lock.SHIELD` on a vanilla illager.** An illager can't implement `Lockable`, so
+  `RenegadeFight` does and `BossLocks.used` asks `RenegadeFight.lockables` beside the `instanceof Lockable` scan;
+  `Lockable.body()` (default `this`) names the entity for sight and the aim cooldown. Hits go through
+  `BossLocks.hitFactor`; a dampener breaks it in the fight's tick, so every dampening source answers it.
+- **Caps live in the fight's `incoming`,** after `GiftedMobs.incoming`'s multipliers and non-player cap: falloff by the
+  attacker's distance, then the ward (a blow it takes is cancelled, so `LivingDamageEvent.Post` never fires for it),
+  then the per-blow cap and the per-second ring (`EndDamage`'s pattern, slots cleared by tick).
+- **Party scaling is `combat/BossScaling`, not `GiftedMob.party`** (which only counted players): a renegade's baseline
+  level comes from its rarity (`RenegadeGeometry.baseline`). Blows scale by `blowScale` through `strength()`, windups
+  by `windupScale` through `GiftedMob.windupOf`, which also applies the floors (8 ticks, 12 for an area move) and leaves
+  `GiftGeometry.FIXED` moves alone (their marks are drawn on a fixed clock: `Piece.GIFT_LANDING_MARK`).
+- **Rotation, not dice:** `GiftedMob.rotation` picks the move longest unused; `GiftGeometry.FOLLOW` pairs moves in
+  phase II and up, and the pair ends in a slump (`spent(SLUMP)`), which also opens `Mercy`'s reach.
+- **Every move that lands on a spot fixes it at windup start** with `g.mark(...)` and draws it (`MobMoves.landingMark`).
+  `pillar_ambush` once read `g.mark()` without setting it (it fell on whatever an earlier move left there).
+- **Leash to the right place:** an asset is tied to where the Company set it down (`_renegade_anchor`), not its home
+  village. A test that moves a mob far from the test's chunks stops it ticking (`isPositionEntityTicking`): move its
+  anchor far instead.
+- **Loot that never rewards killing over saving:** `RenegadeLoot.award` runs from both `GiftedMobs.reward` and
+  `Mercy.bringBack`. Firsts per power are kept in the player's persisted tag.
