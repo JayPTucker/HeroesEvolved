@@ -278,7 +278,20 @@ public final class AdminPreview {
                 if (mc.screen instanceof AdminScreen s) s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100);
             }
             case 728 -> shot("26-offline-reset-waiting");
-            case 735 -> PreviewQuiet.quit();
+            case 735 -> onServer(mc, p -> {
+                // A village with two bells eight blocks apart, made into two towns the way versions before 1.2 did.
+                var level = p.serverLevel();
+                for (BlockPos bell : new BlockPos[]{new BlockPos(1540, -60, 0), new BlockPos(1548, -60, 0)}) {
+                    level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR));
+                    com.jayptucker.heroesevolved.village.VillageMemory.rememberApart(level, bell);
+                }
+            });
+            case 740 -> { AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS); onServer(mc, AdminService::open); }
+            case 755 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS, true); shot("27-duplicate-towns"); }
+            case 760 -> click(mc, "Merge now");
+            case 775 -> { onServer(mc, AdminService::open); }
+            case 790 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS, false); shot("28-towns-merged"); }
+            case 800 -> PreviewQuiet.quit();
             default -> { }
         }
     }

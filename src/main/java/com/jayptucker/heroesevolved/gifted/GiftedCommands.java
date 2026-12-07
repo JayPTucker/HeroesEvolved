@@ -108,6 +108,20 @@ public final class GiftedCommands {
                     c.getSource().sendSuccess(() -> Component.literal(v.name() + " will build you a home."), true);
                     return 1;
                 }))
+                .then(Commands.literal("towns")
+                        .executes(c -> {
+                            var lines = com.jayptucker.heroesevolved.village.Towns.describe(c.getSource().getLevel());
+                            if (lines.isEmpty()) c.getSource().sendSuccess(() -> Component.literal("No village here has been made into two towns."), false);
+                            for (String line : lines) c.getSource().sendSuccess(() -> Component.literal(line), false);
+                            return lines.size();
+                        })
+                        .then(Commands.literal("merge").executes(c -> {
+                            int n = com.jayptucker.heroesevolved.village.Towns.mergeAll(c.getSource().getLevel());
+                            int left = com.jayptucker.heroesevolved.village.Towns.duplicates(c.getSource().getLevel()).size();
+                            c.getSource().sendSuccess(() -> Component.literal("Folded " + n + " town(s) into the village they belong to"
+                                    + (left > 0 ? "; " + left + " still waiting (see /heroesevolved village towns)." : ".")), true);
+                            return n;
+                        })))
                 .then(Commands.literal("forget").executes(c -> {
                     boolean done = com.jayptucker.heroesevolved.village.VillageMemory.forget(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(c.getSource().getPosition()));
                     c.getSource().sendSuccess(() -> Component.literal(done ? "The village has forgotten." : "No remembered village near here."), true);

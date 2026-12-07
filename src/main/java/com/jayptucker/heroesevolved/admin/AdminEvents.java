@@ -44,8 +44,14 @@ public final class AdminEvents {
     /** The row of mob scaling's settings (on or off, strength), a settings row like {@link #SETTINGS}. */
     public static final String MOB_SCALING = "mobscaling";
 
+    /** The row that finds villages made into two towns and folds them into one (village/Towns): a tool, not an event. */
+    public static final String TOWNS = "towns";
+
     /** Whether {@code id} is a row of settings rather than an event. */
     public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id); }
+
+    /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
+    public static boolean tool(String id) { return TOWNS.equals(id); }
 
     public static List<EventEntry> describe(MinecraftServer server, ServerPlayer target) {
         boolean player = target != null;
@@ -102,6 +108,9 @@ public final class AdminEvents {
                         || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
                         || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
                 "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp"));
+        out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
+                com.jayptucker.heroesevolved.village.Towns.status(server), com.jayptucker.heroesevolved.village.Towns.any(server), true,
+                List.of("Merge now")));
         out.add(entry("travellers", "Travellers on the road", false, near + " / cancel: every party on the server",
                 com.jayptucker.heroesevolved.travel.Travellers.describe()
                         + " Each start sets a party on a road near the player, headed for the nearest village (refugees and a"
@@ -337,6 +346,7 @@ public final class AdminEvents {
                     : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
+            case TOWNS -> com.jayptucker.heroesevolved.village.Towns.mergeNow(server);
             default -> "Unknown event.";
         };
     }
@@ -409,6 +419,7 @@ public final class AdminEvents {
                     : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
+            case TOWNS -> "Nothing to cancel: folding towns together happens at once and can't be undone.";
             default -> "Unknown event.";
         };
     }

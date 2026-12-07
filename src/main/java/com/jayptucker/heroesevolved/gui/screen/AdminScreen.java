@@ -308,18 +308,21 @@ public final class AdminScreen extends Screen {
         at = wrap(dx, at, dw, event.title(), GOLD) + 5;
         // A row of settings (AdminEvents.SETTINGS) reads as settings: changed or not, buttons that change them, a reset.
         boolean settings = com.jayptucker.heroesevolved.admin.AdminEvents.setting(event.id());
+        // A row of upkeep tools (AdminEvents.tool) has nothing running to cancel: it reads as found or all clear.
+        boolean tool = com.jayptucker.heroesevolved.admin.AdminEvents.tool(event.id());
         at = wrap(dx, at, dw, settings ? event.active() ? "CHANGED FROM DEFAULTS" : "DEFAULTS"
+                : tool ? event.active() ? "FOUND" : "ALL CLEAR"
                 : event.active() ? "ACTIVE / QUEUED" : "IDLE", event.active() ? TEAL : MUTED) + 8;
         at = wrap(dx, at, dw, event.scope(), MUTED) + 10;
         at = wrap(dx, at, dw, event.status(), TEXT) + 12;
         for (int i = 0; i < event.starts().size(); i++) {
             int variant = i;
             body(event.starts().get(i), dx, at, dw, () -> send(Action.EVENT_START, event.id(), variant), event.canStart(),
-                    (settings ? "Change " : "Start ") + event.starts().get(i) + ". " + event.scope()); at += 25;
+                    (settings ? "Change " : tool ? "" : "Start ") + event.starts().get(i) + ". " + event.scope()); at += 25;
         }
         if (settings) body("Reset to defaults", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), event.active(),
                 "Put every setting here back to the mod's own. " + event.scope());
-        else body("Cancel event", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), true, "Cancel this event and its queued starts. " + event.scope());
+        else if (!tool) body("Cancel event", dx, at + 5, dw, () -> send(Action.EVENT_CANCEL, event.id(), 0), true, "Cancel this event and its queued starts. " + event.scope());
         at += 35;
         if (event.id().equals("sylar")) {
             body("Advance story", dx, at, dw, () -> send(Action.SYLAR_NEXT), target() != null, "Advance the story one step: wake him, let him out, then this player's next sighting."); at += 25;

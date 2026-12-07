@@ -143,6 +143,8 @@ public final class VillageMemory extends SavedData {
     }
 
     private final Map<Long, Village> villages = new LinkedHashMap<>();
+    /** Bells of towns folded into another (village/Towns): each answers to the kept town's bell. */
+    private final Map<Long, BlockPos> absorbed = new HashMap<>();
 
     public static VillageMemory get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new Factory<>(VillageMemory::new, VillageMemory::load), NAME);
@@ -167,18 +169,49 @@ public final class VillageMemory extends SavedData {
         return first + last;
     }
 
-    /** The village round {@code bell} as remembered, made (and named) if this is the first anyone heard of it. */
+    /**
+     * The village round {@code bell} as remembered, made (and named) if this is the first anyone heard of it. A second bell
+     * of a village already remembered (two in one meeting place, one in a tower) is that village, never a town of its own
+     * ({@link Towns#same}).
+     */
     public static Village of(ServerLevel level, BlockPos bell) {
+        Village v = find(level, bell);
+        return v != null ? v : rememberApart(level, bell);
+    }
+
+    /**
+     * Remembers a town at exactly {@code bell}. Only {@link #of} should call it for a new village; previews and tests call
+     * it to make a town twice, as versions before 1.2 did for a village with two bells ({@link Towns}).
+     */
+    public static Village rememberApart(ServerLevel level, BlockPos bell) {
         VillageMemory data = get(level);
         Village v = data.villages.get(bell.asLong());
-        if (v == null) {
-            v = new Village(bell.immutable());
-            v.name = nameFor(bell);
-            v.firstDay = level.getDayTime() / 24_000 + 1;
-            data.villages.put(bell.asLong(), v);
-            data.setDirty();
-        }
+        if (v != null) return v;
+        v = new Village(bell.immutable());
+        v.name = nameFor(bell);
+        v.firstDay = level.getDayTime() / 24_000 + 1;
+        data.villages.put(bell.asLong(), v);
+        data.setDirty();
         return v;
+    }
+
+    /** The remembered village {@code bell} belongs to (its own, a town it was folded into, or another bell's), or null. */
+    public static Village find(ServerLevel level, BlockPos bell) {
+        VillageMemory data = get(level);
+        Village v = data.villages.get(bell.asLong());
+        if (v != null) return v;
+        BlockPos to = data.absorbed.get(bell.asLong());
+        if (to != null && (v = data.villages.get(to.asLong())) != null) return v;
+        return Towns.sibling(level, data.villages.values(), bell);
+    }
+
+    /** {@code fold} was folded into {@code keep} (village/Towns): it is forgotten, and its bell answers to {@code keep}. */
+    void absorb(Village fold, Village keep) {
+        villages.remove(fold.bell.asLong());
+        absorbed.replaceAll((from, to) -> to.equals(fold.bell) ? keep.bell : to);
+        absorbed.put(fold.bell.asLong(), keep.bell);
+        absorbed.remove(keep.bell.asLong());
+        setDirty();
     }
 
     /** Every village remembered in {@code level}. */
@@ -574,6 +607,7 @@ public final class VillageMemory extends SavedData {
         Village v = near(level, at);
         if (v == null) return false;
         get(level).villages.remove(v.bell.asLong());
+        get(level).absorbed.values().removeIf(to -> to.equals(v.bell));
         get(level).setDirty();
         Projects.forgotten(v.bell);
         Repairs.forgotten(v.bell);
@@ -660,6 +694,14 @@ public final class VillageMemory extends SavedData {
             list.add(t);
         }
         tag.put("villages", list);
+        ListTag folded = new ListTag();
+        absorbed.forEach((from, to) -> {
+            CompoundTag t = new CompoundTag();
+            t.putLong("from", from);
+            t.putLong("to", to.asLong());
+            folded.add(t);
+        });
+        tag.put("absorbed", folded);
         return tag;
     }
 
@@ -717,6 +759,8 @@ public final class VillageMemory extends SavedData {
             v.baselined = t.getBoolean("baselined");
             data.villages.put(v.bell.asLong(), v);
         }
+        for (Tag raw : tag.getList("absorbed", Tag.TAG_COMPOUND))
+            data.absorbed.put(((CompoundTag) raw).getLong("from"), BlockPos.of(((CompoundTag) raw).getLong("to")));
         return data;
     }
 

@@ -744,6 +744,29 @@ Villages doing well or badly (`village/Growth`), building with `Rebuild`. Built 
   `VillageUpgradeGameTests.theTownHouseTemplatesMatchTheirBlueprints` fails if an export is stale.
 - **Villages are remembered when players come near** (`Growth.discover`, a bell POI within 64 blocks with villagers),
   not only when something happens there, or a peaceful village would never get a board.
+- **A village is not a bell: one village, one town** (`village/Towns`, December 2026). The user's pack world had one
+  plains village with three bells (`plains_meeting_point_3` holds two, 8 blocks apart; Iron's Spellbooks'
+  `priest_house` adds one in its tower), and each became a town with its own board, two side by side. MCA was blamed but
+  had nothing to do with it (it registers no POI and places no bells): read the save first
+  (`data/heroesevolved_village_memory.dat`, the `poi/` region's `minecraft:meeting` records, the chunk's structure
+  starts). The one question is `Towns.same(level, a, b)`: the same village structure start
+  (`getStructureWithPieceAt(bell, StructureTags.VILLAGE)`, only where the chunk is loaded), different starts are
+  different villages, and otherwise bells within `Towns.NEAR` (24) blocks across the ground. `VillageMemory.of` goes
+  through `find` (its own bell, a folded bell in `absorbed`, then `Towns.sibling`) before naming a town, and discovery
+  asks `find`, so a second bell joins the town already there. Every caller that hands `of` a raw bell gets this for free.
+- **Repairing towns made twice:** `Towns.duplicates` pairs each town with the larger one of its village (`Towns.BIGGER`:
+  board, tier, built and residents, project progress), and `merge` folds it in: history, standing, homes, orders,
+  owned homes; its active project becomes the kept one's if that has none, else waits in `paused`, else its gathered
+  materials are credited; one still building swaps in and the kept one's waits. It waits (`Towns.waiting`) while
+  either bell is unloaded or both are building. Its board comes down from the top (chest first, its things moved into
+  the kept chest with `HopperBlockEntity.addItem`; leftovers drop), never a `PlayerBuilt` block, with no neighbour
+  updates. `Rebuild.rekey` hands its sites to the kept bell, and `VillageMemory.absorbed` (saved) makes its bell answer
+  to the kept town forever, so a site, a Company record or a stray `of` never brings it back. Growth's pass runs
+  `Towns.tick` every minute; the console row "Duplicate towns" and `/heroesevolved village towns [merge]` run it now.
+- **The `NEAR` rule is off on the game-test server** except inside a box a test opens with `Towns.trial`: every test's
+  bell is a few blocks from the next test's, and `VillageProjectGameTests` puts a "neighbouring" bell ten blocks away on
+  purpose. `TownMergeGameTests` makes the old duplicates before opening its trial, then proves both prevention and the
+  merge.
 - **New houses are the village's own vanilla templates** (`minecraft:village/<kind>/houses/<kind>_small_house_N`, the
   kind from the biome's `HAS_VILLAGE_*` tag), read through `StructureTemplate.palettes` by reflection and
   `processBlockInfos(..., template)` with `JigsawReplacementProcessor`, then built over two days by a growth

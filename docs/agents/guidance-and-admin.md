@@ -156,6 +156,9 @@ The existing event cancellation rules remain in [village-events.md](village-even
   since other tests run beside it, and turns the file write off (`TimeFieldSettings.writes`): NeoForge reloads a
   saved config file a moment later, and that reload once put 128 blocks back over the test server's 50 and failed a
   neighbouring time test.
+- **An upkeep job is a tool row.** The "Duplicate towns" row (`AdminEvents.TOWNS`, `village/Towns`) has nothing running
+  to cancel: `AdminEvents.tool` makes `AdminScreen` draw it as FOUND / ALL CLEAR with its buttons ("Merge now") and no
+  Cancel, and "Cancel all events" skips it. Its status is the live list the command prints (`village towns`).
 - **Offline players wait in a queue; their files are never written (December 2026).** The user runs a server and asked
   to edit players who are offline. Of the two safe ways (load the `.dat`, apply, save; or a pending store applied at
   login) we chose the store, because writing someone's file races their login and every service would need a body to

@@ -132,6 +132,7 @@ public final class Growth {
         // floor. Tests call Projects.consider themselves.
         boolean projects = !(server instanceof net.minecraft.gametest.framework.GameTestServer);
         if (projects) discover(level);
+        Towns.tick(level);   // one village, one town: fold in any town a village was made into twice
         for (VillageMemory.Village v : VillageMemory.all(level)) {
             if (v.fallen || !level.isPositionEntityTicking(v.bell)) continue;
             if (EmergencyBand.troubled(level, v.bell)) {
@@ -148,7 +149,7 @@ public final class Growth {
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || !Villages.hasBell(level, p.blockPosition())) continue;
             BlockPos bell = Villages.bell(level, p.blockPosition());
-            if (VillageMemory.remembers(level, bell) || !level.isPositionEntityTicking(bell) || Villages.members(level, bell).isEmpty()) continue;
+            if (VillageMemory.find(level, bell) != null || !level.isPositionEntityTicking(bell) || Villages.members(level, bell).isEmpty()) continue;
             VillageMemory.of(level, bell);
         }
     }

@@ -60,6 +60,15 @@ The first time you come within 10 blocks of a board during a project, you're tol
 the village is gathering for a new house. Leave what it needs in the chest below the signs." The signs are waxed, so
 nobody can write over them. A board that's broken is mended once a day, wherever nothing else stands in the way.
 
+**One village, one board.** Some villages have more than one bell: two in a large meeting place, or one in a modded
+tower such as a priest's house. They are all the same village, with one name and one board. Worlds from before 1.2
+could give such a village two towns with two boards side by side. When you come near, the two are put back together.
+The larger town keeps its name, tier, projects and homes. The other town's history, the players it owes, its orders and
+its project carry over, and what was gathered for that project still counts. Its board comes down; anything left in
+its chest moves to the remaining board's chest. Blocks a player put on the old board are left in place. Players
+nearby are told: "Bramton was always part of Redwick: its notice board has come down, and everything given to it counts
+for Redwick."
+
 ### Filling the chest
 
 Put materials in the chest and close it. The village takes what it still needs, leaves anything else in the chest, the
@@ -273,6 +282,9 @@ favours, give it a guardian) and it recovers: its score climbs, and it stops dec
 ## Admin
 
 - `/heroesevolved village memory` shows a village's score, mood and project.
+- `/heroesevolved village towns` lists villages that were made into two towns (and why one may still be waiting);
+  `village towns merge` puts every ready one back together now. The admin console's **Duplicate towns** row (Events)
+  shows the same list and has a **Merge now** button. Growth also does this by itself once both bells are loaded.
 - `/heroesevolved village project board` puts up the nearest village's board now; `project fill` brings everything its
   project needs; `project next` posts a new project; `project rebuild` posts rebuilding one of its homes bigger (a village
   or town with a home that has room).

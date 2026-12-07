@@ -87,6 +87,12 @@ pose, a gift turning someone renegade and a shapeshifter becoming a vanilla vill
   replaces the bent entry (`PoseBracket.bent`) with a plain move to just above the carried head, and the render's Post
   writes it back. Any new bend of a whole body that can have a name needs the same.
 
+## Not MCA's doing
+
+- **Two notice boards side by side** on an MCA world (December 2026) came from one village having several bells, not
+  from MCA: MCA registers no point-of-interest type and places no bells. See "A village is not a bell" in
+  [village-events.md](village-events.md). Check what the save says before blaming the other mod.
+
 ## Testing
 
 - `py -3 tools/test.py compat TravellerBodiesGameTests -- -Pmca` runs the compat tests with the real MCA. Without `-Pmca` the same tests check plain vanilla spawning.

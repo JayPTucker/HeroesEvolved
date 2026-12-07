@@ -43,7 +43,8 @@ public final class Rebuild extends SavedData {
 
     /** One site: the village's bell, where it was hit, what stood there (lowest first), how far along, when it may start. */
     public static final class Site {
-        final BlockPos bell, center;
+        BlockPos bell;
+        final BlockPos center;
         int radius;
         final List<BlockPos> positions = new ArrayList<>();
         final List<BlockState> states = new ArrayList<>();
@@ -84,6 +85,12 @@ public final class Rebuild extends SavedData {
     }
 
     public static List<Site> all(ServerLevel level) { return List.copyOf(get(level).sites); }
+
+    /** A town was folded into another (village/Towns): its sites carry on for the kept town. */
+    static void rekey(ServerLevel level, BlockPos from, BlockPos to) {
+        Rebuild data = get(level);
+        for (Site s : data.sites) if (s.bell.equals(from)) { s.bell = to.immutable(); data.setDirty(); }
+    }
 
     /**
      * Notes what stands within {@code radius} of {@code center} (everything that isn't air), before it is broken. The

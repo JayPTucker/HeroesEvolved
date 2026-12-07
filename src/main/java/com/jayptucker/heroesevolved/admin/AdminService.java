@@ -278,7 +278,7 @@ public final class AdminService {
             case EVENT_CANCEL -> AdminEvents.cancel(server, target, request.argument());
             case CANCEL_ALL_EVENTS -> {
                 for (var event : AdminEvents.describe(server, target))
-                    if (!event.id().equals("prologue") && !event.id().equals("raid") && !AdminEvents.setting(event.id()))
+                    if (!event.id().equals("prologue") && !event.id().equals("raid") && !AdminEvents.setting(event.id()) && !AdminEvents.tool(event.id()))
                         AdminEvents.cancel(server, target, event.id());
                 for (var player : List.copyOf(server.getPlayerList().getPlayers())) {
                     com.jayptucker.heroesevolved.expansion.FacilityService.leave(player);
