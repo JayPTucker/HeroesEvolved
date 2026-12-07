@@ -1,0 +1,27 @@
+// The client photographs a group conversation in the dialogue box with uitest/DialogueGroupPreview: the leader's box (a line,
+// a question, the names to hand the lead to), another player's once it is handed over, the notice when someone leaves,
+// and the chat line when the leader walks out, into build/dialogue-group-preview/screenshots/.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('dialogueGroupPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/dialogue-group-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.dialoguegroup', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('dialogueGroupPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

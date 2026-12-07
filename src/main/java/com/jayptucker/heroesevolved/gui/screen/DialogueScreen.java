@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.network.DialogueGroupPayload;
+import com.jayptucker.heroesevolved.network.DialogueLeadPayload;
 import com.jayptucker.heroesevolved.network.DialoguePayload;
 import com.jayptucker.heroesevolved.network.DialogueReplyPayload;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
@@ -33,13 +35,18 @@ import java.util.Set;
  * Enter or the inventory key goes on (or finishes the typing first). A question lists its replies under it: click one,
  * press its number, or move with the arrows and press Enter. Escape leaves the conversation. The game keeps running
  * behind it; it never pauses.
+ * <p>
+ * In a group conversation a row along the bottom of the box says who leads it: the leader alone goes on and picks the
+ * replies, and sees everyone else's names there to hand the lead to with a click; the others see who leads and that
+ * only they can go on, with the replies greyed out. Escape ends it for everyone if you lead, or leaves just you if you
+ * don't. Who left or took the lead shows over the box for a few seconds (chat is hidden behind it).
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public final class DialogueScreen extends Screen {
     /** The box: a dark frame round warm parchment, ink-brown text. */
     private static final int FRAME = 0xFF201A16, BEVEL = 0xFF7A6650, PAPER = 0xFFF1E8D4, PAPER_SHADE = 0xFFE4D7BC,
             INK = 0xFF2C241D, SHOUT = 0xFF8E1F1A, NARRATION = 0xFF5D5045, ACCENT = 0xFF9A5B26, WELL = 0xFFD8CAAD,
-            WELL_TOP = 0xFFC9D6DA, PLATE = 0xFF2A2320, HOVER = 0xFFE2D1AE;
+            WELL_TOP = 0xFFC9D6DA, PLATE = 0xFF2A2320, HOVER = 0xFFE2D1AE, MUTED = 0xFF9C8F7E;
     private static final int LINE = 12, ROW = 14, PORTRAIT = 72, PAD = 10;
     /** Poses an actor stands upright in, for a bust; any other shows their face. */
     private static final Set<StoryActorEntity.Pose> UPRIGHT = EnumSet.of(StoryActorEntity.Pose.IDLE, StoryActorEntity.Pose.WAVE,
@@ -52,6 +59,17 @@ public final class DialogueScreen extends Screen {
      */
     public static final java.util.Map<Integer, java.util.function.Supplier<Entity>> STAND_INS = new java.util.HashMap<>();
 
+    /** Who is in the group conversation and who leads it (the last the server sent), and what just happened in it. */
+    private static DialogueGroupPayload party;
+    private static Component notice = Component.empty();
+    private static long noticeAt = -1;
+    /** Which conversation the notice is about: a new one never shows an old one's. */
+    private static int noticeTalk = -1;
+    /** How long a notice stays over the box, and how long it takes to fade, in milliseconds. */
+    private static final long NOTICE_MS = 5000, FADE_MS = 1000;
+    /** The footer row's height in a group conversation. */
+    private static final int FOOT = 16;
+
     private DialoguePayload page;
     private String text = "";
     /** Ticks since the page arrived (fractions come from the frame's partial tick). */
@@ -61,6 +79,10 @@ public final class DialogueScreen extends Screen {
     private float shake;
     /** What was last drawn, for the mouse. */
     private int optionsX, optionsY, optionsW;
+    /** The hand-over names last drawn: x, y, width, height, and whose. */
+    private final List<int[]> chips = new ArrayList<>();
+    private final List<java.util.UUID> chipIds = new ArrayList<>();
+    private int hoveredChip = -1;
 
     private DialogueScreen(DialoguePayload page) {
         super(Component.translatable("dialogue.heroesevolved.title"));
@@ -71,6 +93,7 @@ public final class DialogueScreen extends Screen {
     public static void receive(DialoguePayload payload) {
         Minecraft mc = Minecraft.getInstance();
         if ((payload.flags() & DialoguePayload.CLOSE) != 0) {
+            if (party != null && party.talk() == payload.talk()) party = null;
             if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) {
                 box.closedByServer = true;
                 mc.setScreen(null);
@@ -80,6 +103,27 @@ public final class DialogueScreen extends Screen {
         if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) { box.show(payload); return; }
         if (mc.screen instanceof DialogueScreen box) box.closedByServer = true;
         mc.setScreen(new DialogueScreen(payload));
+    }
+
+    /** Who is in a group conversation and who leads it, from the server: the box updates at once. */
+    public static void group(DialogueGroupPayload payload) {
+        party = payload;
+        if (!payload.notice().getString().isEmpty()) {
+            notice = payload.notice();
+            noticeAt = net.minecraft.Util.getMillis();
+            noticeTalk = payload.talk();
+        }
+    }
+
+    /** The group this box's conversation is with, or null when it's one player's (or down to one). */
+    private DialogueGroupPayload party() {
+        return party != null && page != null && party.talk() == page.talk() && party.ids().size() > 1 ? party : null;
+    }
+
+    /** Whether this player may go on and answer: alone, always; together, only the leader. */
+    private boolean leading() {
+        DialogueGroupPayload g = party();
+        return g == null || minecraft == null || minecraft.player == null || g.leader().equals(minecraft.player.getUUID());
     }
 
     /** Whether a conversation's box is up (the HUD and previews ask). */
@@ -164,10 +208,11 @@ public final class DialogueScreen extends Screen {
     // Input
     // ------------------------------------------------------------------
 
-    /** The main button: finish typing, else pick the highlighted reply, else go on. */
+    /** The main button: finish typing, else pick the highlighted reply, else go on (only the leader goes on). */
     private void act() {
         if (waiting) return;
         if (!typedOut) { finishTyping(); return; }
+        if (!leading()) return;
         if (!page.options().isEmpty()) { choose(selected); return; }
         if ((page.flags() & DialoguePayload.HELD) != 0) return;
         send(Dialogue.CONTINUE);
@@ -179,7 +224,7 @@ public final class DialogueScreen extends Screen {
     }
 
     private void choose(int k) {
-        if (waiting || !typedOut || k < 0 || k >= page.options().size()) return;
+        if (waiting || !typedOut || !leading() || k < 0 || k >= page.options().size()) return;
         selected = k;
         send(k);
     }
@@ -194,7 +239,7 @@ public final class DialogueScreen extends Screen {
         if (key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER
                 || minecraft != null && minecraft.options.keyInventory.matches(key, scan)) { act(); return true; }
         int n = page.options().size();
-        if (n > 0 && typedOut) {
+        if (n > 0 && typedOut && leading()) {
             if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_W) { selected = (selected + n - 1) % n; return true; }
             if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_S) { selected = (selected + 1) % n; return true; }
             if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + n) { choose(key - GLFW.GLFW_KEY_1); return true; }
@@ -203,6 +248,8 @@ public final class DialogueScreen extends Screen {
     }
 
     @Override public boolean mouseClicked(double x, double y, int button) {
+        int chip = chip(x, y);
+        if (chip >= 0) { handOver(chipIds.get(chip)); return true; }
         int hovered = hovered(x, y);
         if (hovered >= 0) choose(hovered);
         else act();
@@ -210,17 +257,32 @@ public final class DialogueScreen extends Screen {
     }
 
     @Override public void mouseMoved(double x, double y) {
+        hoveredChip = chip(x, y);
         int hovered = hovered(x, y);
         if (hovered >= 0) selected = hovered;
     }
 
     private int hovered(double x, double y) {
-        if (!typedOut || page.options().isEmpty() || x < optionsX || x >= optionsX + optionsW || y < optionsY) return -1;
+        if (!typedOut || !leading() || page.options().isEmpty() || x < optionsX || x >= optionsX + optionsW || y < optionsY) return -1;
         int k = (int) ((y - optionsY) / ROW);
         return k < page.options().size() ? k : -1;
     }
 
-    /** Escape: leave the conversation. */
+    /** Which hand-over name is under the mouse, or -1. */
+    private int chip(double x, double y) {
+        for (int k = 0; k < chips.size(); k++) {
+            int[] c = chips.get(k);
+            if (x >= c[0] && x < c[0] + c[2] && y >= c[1] && y < c[1] + c[3]) return k;
+        }
+        return -1;
+    }
+
+    /** The leader hands the lead to {@code to}: the server says so to everyone, and every box changes. */
+    private void handOver(java.util.UUID to) {
+        if (leading() && party() != null) PacketDistributor.sendToServer(new DialogueLeadPayload(page.talk(), to));
+    }
+
+    /** Escape: leave the conversation (if you lead a group, it ends for everyone). */
     @Override public void onClose() {
         if (!closedByServer) PacketDistributor.sendToServer(new DialogueReplyPayload(page.talk(), page.page(), Dialogue.SKIP));
         closedByServer = true;
@@ -259,7 +321,10 @@ public final class DialogueScreen extends Screen {
         for (FormattedText line : font.getSplitter().splitLines(text, textW, style)) lines.add(line.getString());
         List<Component> options = page.options();
         int optionsH = typedOut && !options.isEmpty() ? 6 + options.size() * ROW : 0;
-        int boxH = Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16);
+        DialogueGroupPayload group = party();
+        boolean leads = leading();
+        int foot = group != null ? FOOT : 0;
+        int boxH = Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
         float jolt = shake * 5;
         int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
         int boxY = height - 8 - boxH + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
@@ -292,23 +357,83 @@ public final class DialogueScreen extends Screen {
         if (typedOut && !options.isEmpty()) {
             for (int k = 0; k < options.size(); k++) {
                 int ry = optionsY + k * ROW;
-                boolean on = k == selected;
+                // Only the leader picks: everyone else sees the replies greyed out, with nothing to choose.
+                boolean on = leads && k == selected;
                 if (on) g.fill(tx - 4, ry - 2, tx + textW, ry + ROW - 3, HOVER);
                 g.drawString(font, (k + 1) + ".", tx + 10, ry, on ? ACCENT : NARRATION, false);
                 if (on) arrowRight(g, tx, ry + 1);
-                g.drawString(font, options.get(k), tx + 24, ry, INK, false);
+                g.drawString(font, options.get(k), tx + 24, ry, leads ? INK : MUTED, false);
             }
-        } else if (typedOut && !waiting && (page.flags() & DialoguePayload.HELD) == 0) {
+        } else if (typedOut && !waiting && leads && (page.flags() & DialoguePayload.HELD) == 0) {
             // Go on: a small arrow bobbing in the corner.
             int bob = Math.round((float) Math.sin((age + partial) * 0.35) * 1.5F);
-            arrowDown(g, boxX + boxW - panel - PAD - 8, boxY + boxH - 12 + bob);
+            arrowDown(g, boxX + boxW - panel - PAD - 8, boxY + boxH - 12 - foot + bob);
         }
+
+        // Together: who leads, along the bottom of the text.
+        chips.clear();
+        chipIds.clear();
+        if (group != null) footer(g, group, leads, tx, boxY + boxH - FOOT - 1, textW, mouseX, mouseY);
 
         if (portrait) portrait(g, speaker, boxX + boxW - PAD - PORTRAIT, boxY + 9, partial);
 
         // How to use it, just above the box.
-        String help = !options.isEmpty() && typedOut ? I18n("dialogue.heroesevolved.help_choose") : I18n("dialogue.heroesevolved.help");
+        boolean choosing = !options.isEmpty() && typedOut;
+        String help = group == null ? I18n(choosing ? "dialogue.heroesevolved.help_choose" : "dialogue.heroesevolved.help")
+                : leads ? I18n(choosing ? "dialogue.heroesevolved.help_lead_choose" : "dialogue.heroesevolved.help_lead")
+                : I18n("dialogue.heroesevolved.help_follow");
         g.drawString(font, help, boxX + boxW - font.width(help), boxY - 14, 0xFFE9E0CF, true);
+
+        // Who just left or took the lead, for a few seconds over the box: chat is hidden behind it.
+        long since = net.minecraft.Util.getMillis() - noticeAt;
+        if (noticeAt >= 0 && noticeTalk == page.talk() && since < NOTICE_MS && !notice.getString().isEmpty()) {
+            int alpha = since < NOTICE_MS - FADE_MS ? 255 : (int) (255 * (NOTICE_MS - since) / FADE_MS);
+            if (alpha > 8) g.drawString(font, Component.literal(notice.getString()).withStyle(Style.EMPTY.withItalic(true)), boxX, boxY - 26, (alpha << 24) | 0xE9E0CF, true);
+        }
+    }
+
+    /**
+     * The group row: "You're leading", then everyone else's name to hand the lead to with a click; or, for everyone
+     * else, who is leading and that only they can go on.
+     */
+    private void footer(GuiGraphics g, DialogueGroupPayload group, boolean leads, int x, int y, int w, int mouseX, int mouseY) {
+        g.fill(x - 2, y - 3, x + w, y - 2, PAPER_SHADE);
+        g.fill(x - 2, y - 2, x + w, y - 1, 0xFFFBF5E8);
+        int ty = y + 3;
+        if (!leads) {
+            crown(g, x, ty, NARRATION);
+            g.drawString(font, Component.translatable("dialogue.heroesevolved.leads", group.leaderName()), x + 14, ty, NARRATION, false);
+            return;
+        }
+        crown(g, x, ty, ACCENT);
+        Component you = Component.translatable("dialogue.heroesevolved.you_lead").withStyle(Style.EMPTY.withBold(true));
+        g.drawString(font, you, x + 14, ty, ACCENT, false);
+        int cx = x + 14 + font.width(you) + 8;
+        String hand = I18n("dialogue.heroesevolved.hand_over");
+        g.drawString(font, hand, cx, ty, NARRATION, false);
+        cx += font.width(hand) + 5;
+        java.util.UUID me = minecraft != null && minecraft.player != null ? minecraft.player.getUUID() : null;
+        for (int k = 0; k < group.ids().size() && k < group.names().size(); k++) {
+            if (group.ids().get(k).equals(me)) continue;
+            String name = group.names().get(k);
+            int cw = font.width(name) + 8;
+            if (cx + cw > x + w) break;
+            boolean over = mouseX >= cx && mouseX < cx + cw && mouseY >= ty - 2 && mouseY < ty + 10;
+            g.fill(cx, ty - 2, cx + cw, ty + 10, over ? ACCENT : BEVEL);
+            g.fill(cx + 1, ty - 1, cx + cw - 1, ty + 9, over ? HOVER : WELL);
+            g.drawString(font, name, cx + 4, ty, INK, false);
+            chips.add(new int[] {cx, ty - 2, cw, 12});
+            chipIds.add(group.ids().get(k));
+            cx += cw + 4;
+        }
+    }
+
+    /** A little crown: who leads. */
+    private static void crown(GuiGraphics g, int x, int y, int color) {
+        g.fill(x, y + 2, x + 1, y + 7, color);
+        g.fill(x + 4, y, x + 5, y + 7, color);
+        g.fill(x + 8, y + 2, x + 9, y + 7, color);
+        g.fill(x, y + 5, x + 9, y + 8, color);
     }
 
     private static String I18n(String key) { return Component.translatable(key).getString(); }
@@ -416,4 +541,11 @@ public final class DialogueScreen extends Screen {
     public static boolean typed() { return Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut; }
     public static void press() { if (Minecraft.getInstance().screen instanceof DialogueScreen box) box.act(); }
     public static void pick(int k) { if (Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut) box.selected = k; }
+    /** For previews: whether this player leads the conversation showing, and a click on the first name to hand it to. */
+    public static boolean leads() { return Minecraft.getInstance().screen instanceof DialogueScreen box && box.leading(); }
+    public static boolean handOverFirst() {
+        if (!(Minecraft.getInstance().screen instanceof DialogueScreen box) || box.chipIds.isEmpty()) return false;
+        box.handOver(box.chipIds.getFirst());
+        return true;
+    }
 }

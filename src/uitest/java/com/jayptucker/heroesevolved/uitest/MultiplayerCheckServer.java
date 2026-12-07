@@ -87,11 +87,11 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
-        // -PcheckOnly=breach: the Vibe breach step alone, for work on breaches (no drill, no meteors).
+        // -PcheckOnly=breach or dialogue: that step alone (no drill of every power, no meteors). Test what a change touches.
         String only = System.getProperty("heroes.check.only");
-        if (only != null) {
+        if (only != null && !only.equals("dialogue")) {
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (only breach)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach or dialogue)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -102,18 +102,27 @@ public final class MultiplayerCheckServer {
         int t = 40;
         at(t, "stage the player", () -> stage(p));
         t += 40;
-        t = EveryPowerDrill.schedule(p, t, FOES, MultiplayerCheckServer::at, (power, slot, what, result) -> {
-            fired++;
-            line("MULTIPLAYER_CHECK " + what + " -> " + result);
-        }, MultiplayerCheckServer::fail);
-        at(t, "eclipse start", () -> EveryPowerDrill.command(p, "heroesevolved eclipse start"));
-        t += 100;
-        at(t, "eclipse stop", () -> EveryPowerDrill.command(p, "heroesevolved eclipse stop"));
+        if (only == null) {
+            t = EveryPowerDrill.schedule(p, t, FOES, MultiplayerCheckServer::at, (power, slot, what, result) -> {
+                fired++;
+                line("MULTIPLAYER_CHECK " + what + " -> " + result);
+            }, MultiplayerCheckServer::fail);
+            at(t, "eclipse start", () -> EveryPowerDrill.command(p, "heroesevolved eclipse start"));
+            t += 100;
+            at(t, "eclipse stop", () -> EveryPowerDrill.command(p, "heroesevolved eclipse stop"));
+        } else {
+            // After the client's own screens (the Guide and Team pages, up to its tick 200): opening one replaces the
+            // box, which is leaving the conversation, and with the drill skipped the talk would start under them.
+            t = Math.max(t, 300);
+        }
         // Back on the stage before the checks that need the zombies close: a power in the drill can carry the player
         // far off (Space-Time's left it about 127 blocks away), and the dialogue's speaker and Puppet's zombies stayed put.
         at(t + 20, "back on the stage", () -> stage(p));
-        // A conversation in the dialogue box: its pages go out and the client's button presses come back.
+        // A conversation in the dialogue box: its pages go out and the client's button presses come back. It is a group
+        // conversation with a stand-in beside the player, so who leads it goes out too (DialogueGroupPayload); the client
+        // hands the lead to the stand-in (DialogueLeadPayload), and once that has come back the lead is handed home.
         int[] chose = {-1};
+        net.neoforged.neoforge.common.util.FakePlayer[] standIn = {null};
         at(t + 60, "dialogue", () -> {
             Mob speaker = FOES.isEmpty() ? null : FOES.get(0);
             if (speaker == null) { fail("nobody to talk with"); return; }
@@ -123,18 +132,29 @@ public final class MultiplayerCheckServer {
                     .ask("Which reply comes back?", null,
                             Dialogue.option("The first one.", b -> b.say("Heard: the first one.").then(() -> chose[0] = 0)),
                             Dialogue.option("The second one.", b -> b.say("Heard: the second one.").then(() -> chose[0] = 1)));
-            Dialogue.start(p, speaker, Component.literal("Check"), 100, script,
+            standIn[0] = new net.neoforged.neoforge.common.util.FakePlayer(p.serverLevel(),
+                    new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("check-stand-in".getBytes()), "StandIn"));
+            standIn[0].setPos(p.position());
+            Dialogue.group(p, java.util.List.of(p, standIn[0]), speaker, Component.literal("Check"), 100, script,
                     () -> line("MULTIPLAYER_CHECK dialogue over, reply " + chose[0] + " (speaker removed=" + speaker.isRemoved()
                             + " alive=" + speaker.isAlive() + " distance=" + String.format("%.1f", Math.sqrt(p.distanceToSqr(speaker)))
                             + " vehicle=" + p.getVehicle() + " pose=" + p.getForcedPose() + " sleeping=" + p.isSleeping() + ")"));
         });
-        at(t + 420, "dialogue answered", () -> {
+        at(t + 200, "dialogue lead", () -> {
+            Dialogue.Talk talk = Dialogue.of(p);
+            if (talk == null) { fail("the group conversation ended before its lead was handed over"); return; }
+            if (talk.player != standIn[0]) fail("the box's hand-over never came back over the network");
+            else line("MULTIPLAYER_CHECK dialogue lead handed to the stand-in");
+            Dialogue.handOff(standIn[0], p);
+        });
+        at(t + 480, "dialogue answered", () -> {
             if (chose[0] < 0) fail("the dialogue box's replies never came back over the network");
         });
-        at(t + 460, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
-        puppet(p, t + 480);
-        fists(p, t + 680);
-        breach(p, t + 720);
+        at(t + 520, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
+        if (only != null) return;
+        puppet(p, t + 540);
+        fists(p, t + 740);
+        breach(p, t + 780);
     }
 
     /**

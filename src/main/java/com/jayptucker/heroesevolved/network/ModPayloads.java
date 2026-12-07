@@ -26,6 +26,8 @@ public final class ModPayloads {
             .playToServer(TeamActionPayload.TYPE, TeamActionPayload.STREAM_CODEC, TeamActionPayload::handle)
             .playToClient(DialoguePayload.TYPE, DialoguePayload.STREAM_CODEC, DialoguePayload::handle)
             .playToServer(DialogueReplyPayload.TYPE, DialogueReplyPayload.STREAM_CODEC, DialogueReplyPayload::handle)
+            .playToClient(DialogueGroupPayload.TYPE, DialogueGroupPayload.STREAM_CODEC, DialogueGroupPayload::handle)
+            .playToServer(DialogueLeadPayload.TYPE, DialogueLeadPayload.STREAM_CODEC, DialogueLeadPayload::handle)
             .playToClient(EndBattlePayload.TYPE, EndBattlePayload.STREAM_CODEC, EndBattlePayload::handle)
             .playToClient(GodModePayload.TYPE, GodModePayload.STREAM_CODEC, GodModePayload::handle)
             .playToClient(MobTimePayload.TYPE, MobTimePayload.STREAM_CODEC, MobTimePayload::handle)

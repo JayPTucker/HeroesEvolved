@@ -476,7 +476,7 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
   then -> then.say(...)), ...).shout(...).narrate(Component).then(action)`; `Dialogue.start(player, speaker, name,
   voice, script, others, onEnd)`. A reply's pages play before the rest; `onShow` is where a pose or a turn of the head
   goes; `onEnd` runs however it ended (finished, Escape, drifting apart, knocked flat), so put what must happen there
-  (Lily is lifted in hers). One partner per conversation, and nothing of it goes to chat; chat is hidden while the box is
+  (Lily is lifted in hers). One partner per conversation, and nothing of it goes to chat (except who left a group one); chat is hidden while the box is
   up (`DialogueScreen.hideChat`), or old lines peek out over its top edge.
 - **The server and the box share the typing speed** (`DialogueTiming`, about 30 letters a second with a breath at each
   full stop). A beat can land as a line finishes typing: the fireworks line is a `hold` page (can't be clicked past) and
@@ -490,6 +490,42 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
 - **Reading time is not lost time.** After the wave, `Run.grace` counts the ticks any member spends in a box (up to 90
   seconds) and the darts wait that much longer; `runTicks()` includes it, so tests that skip to the deadline still
   land on it.
+- **Together, one player leads the conversation** (December 2026, the user: "That assigned player is the only one that
+  can go through the dialogue ... If the leader of the dialogue exits ... it exits for everyone and they'd have to
+  restart the interaction"). It extends the old "lead picks" rule; there is still one `Talk` per conversation, and its
+  leader is `Talk.player`.
+  - *Only the leader drives it.* `Dialogue.reply`, `advance` and `choose` refuse anyone else; `finish(player)` clicks
+    through as whoever leads the talk `player` is in (tests and previews). The leader hands over with
+    `Dialogue.handOff(leader, to)` (from the box: `DialogueLeadPayload`, by UUID). Who leads goes to every viewer in
+    `DialogueGroupPayload` at the start, on a hand-off and when someone leaves; the box keeps it in a static keyed by talk
+    id, so it must arrive **before** the first page (packets keep their order). A one-player talk never sends it, so a
+    solo box is exactly as before.
+  - *Leaving.* A non-leader leaving (`Dialogue.quit`, Escape, logout, death, drifting off, carried, knocked flat) is
+    `leave`: their box shuts, the rest go on, and one grey italic chat line (`dialogue.heroesevolved.left`) goes to all
+    of them. Chat is hidden behind the box, so the same line rides in the group payload as a notice drawn over the box
+    for five seconds. The leader leaving is `abandon`: `end` for everyone (`onEnd` still runs), `Talk.abandoned()` is
+    true, then `Talk.again`'s reset runs and one chat line says it's over (with "talk to them again" only if the reset
+    returned true). Alone, leaving is the old quiet `end`.
+  - *Everyone at once is the scene, not a walk-out.* The tick gathers everyone who must leave before acting; if that is
+    all of them (the wave knocks the group flat), it ends quietly, with no chat lines and not abandoned. Otherwise the
+    others leave first and the leader last, so a leader who goes with them ends it for whoever is left.
+  - *Make a conversation startable again with `again`, never by changing `onEnd`.* `onEnd` keeps its contract (runs
+    however it ended); `talk.again(() -> {...})` runs after it and undoes what the start and `onEnd` set (Guynorman's
+    hello clears `talked`, `asked`, `choice`, `greetedAt`; the plea clears `pleaded`/`begged`; asking after Theresa
+    clears `told`/`mourned`, so Peter isn't sent for), and returns false once the story has moved on (`flinched`,
+    `freed`). Conversations that start by standing near the speaker would snap straight back open under the group, so
+    the reset also holds that off: Guynorman's `clickToTalk` (only a right-click restarts it; cleared at the light) with
+    the evening's call-over waiting `RESUME` = 300 ticks; the vision's Peter and Ted wait `TimeIntroService.TALK_AGAIN`
+    (60 ticks) and then talk to whoever comes up (Ted's reset also takes back the reach cue). A talk on the story's
+    clock (the fireworks line, Peter's rescue talk, Sylar's) has no `again`: the scene goes on without it.
+  - Tests: `story/dialogue/DialogueGameTests` (leader-only, hand-off, a non-leader leaving by Escape/death/logout,
+    the leader leaving by Escape/logout/death, everyone taken at once, alone); `PrologueGameTests` walks out of
+    Guynorman's hello and right-clicks him to start it over. Its players are `FakePlayer`s that keep their chat lines
+    (override both `sendSystemMessage`s); check lines by translation key and argument, since the server's language has
+    no mod strings. Photographs: `tools/dialogue-group-preview.init.gradle` (`uitest/DialogueGroupPreview`, two
+    `FakePlayer` stand-ins beside the real player): the leader's line and question, the box after handing over, the
+    leave notice, the chat line. The multiplayer check's dialogue is a group with a stand-in, so both payloads cross a
+    real network.
 - **Tests and previews click through on the server.** `Dialogue.advance`, `choose` and `finish` work for game-test
   players, which have no screen; `DialogueScreen.press` and `pick` are the preview's buttons (the box shows in
   screenshots even with `hideGui`). A thenExecute that fails a guarded assertion ends the day (the guard's cleanup) and

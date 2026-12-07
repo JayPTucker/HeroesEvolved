@@ -1,0 +1,294 @@
+package com.jayptucker.heroesevolved.story.dialogue;
+
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Conversations in the dialogue box with several players: only the leader goes on and answers; the lead can be handed
+ * over; anyone else can leave on their own (a chat line says so, and the rest go on); the leader leaving ends it for
+ * everyone, so it can be started again. Alone, leaving just ends it, as it always has.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class DialogueGameTests {
+    /** A test player who keeps the chat lines they're sent. */
+    private static final class Listener extends FakePlayer {
+        final List<Component> heard = new ArrayList<>();
+
+        Listener(ServerLevel level, String name) { super(level, new GameProfile(UUID.randomUUID(), name)); }
+
+        @Override public void sendSystemMessage(Component message) { heard.add(message); }
+        @Override public void sendSystemMessage(Component message, boolean overlay) { if (!overlay) heard.add(message); }
+
+        /** Whether they were sent a line with this key that names {@code who}. */
+        boolean heard(String key, String who) {
+            for (Component c : heard)
+                if (c.getContents() instanceof TranslatableContents t && t.getKey().equals(key))
+                    for (Object arg : t.getArgs()) if (arg instanceof Component a && a.getString().equals(who) || who.equals(arg)) return true;
+            return false;
+        }
+
+        boolean heardAny() { return !heard.isEmpty(); }
+    }
+
+    private static Listener player(GameTestHelper h, double x, String name) {
+        Listener p = new Listener(h.getLevel(), name);
+        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2))).add(x, 0, 0));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
+        h.getLevel().addNewPlayer(p);
+        return p;
+    }
+
+    private static Entity speaker(GameTestHelper h) {
+        ArmorStand stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(4, 2, 4));
+        stand.setNoGravity(true);
+        return stand;
+    }
+
+    /** Three lines, a question with two replies, and a last line. */
+    private static Dialogue.Script script() {
+        return new Dialogue.Script()
+                .say("One.")
+                .say("Two.")
+                .ask("Which?", null, Dialogue.option("This one.", s -> s.say("Good.")), Dialogue.option("That one.", s -> s.say("Fine.")))
+                .say("The end.");
+    }
+
+    private static void cleanup(GameTestHelper h, Entity speaker, ServerPlayer... players) {
+        for (ServerPlayer p : players) {
+            Dialogue.Talk talk = Dialogue.of(p);
+            if (talk != null) Dialogue.end(talk);
+            if (!p.isRemoved()) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        }
+        if (speaker != null && !speaker.isRemoved()) speaker.discard();
+    }
+
+    private static void guarded(GameTestHelper h, Entity speaker, ServerPlayer[] players, Runnable body) {
+        try {
+            body.run();
+        } catch (RuntimeException | AssertionError e) {
+            cleanup(h, speaker, players);
+            throw e;
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead")
+    public static void onlyTheLeaderGoesOnAndAnswers(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben"), c = player(h, 2, "Cal");
+        ServerPlayer[] all = {a, b, c};
+        guarded(h, s, all, () -> {
+            Dialogue.Talk talk = Dialogue.group(a, List.of(a, b, c), s, Component.literal("Speaker"), 0, script(), null);
+            h.assertTrue(Dialogue.of(b) == talk && Dialogue.of(c) == talk && talk.player == a, "All three see one box, and Ana leads it");
+            String first = talk.line();
+            h.assertTrue(!Dialogue.advance(b) && !Dialogue.advance(c) && talk.line().equals(first), "Nobody else can go on");
+            Dialogue.reply(b, talk.id, talk.page, Dialogue.CONTINUE);
+            h.assertTrue(talk.line().equals(first), "...not from the box either");
+            h.assertTrue(Dialogue.advance(a) && talk.line().equals("Two."), "The leader goes on: " + talk.line());
+            h.assertTrue(Dialogue.advance(a) && talk.asking(), "...to the question");
+            h.assertTrue(!Dialogue.choose(b, 1), "Only the leader picks a reply");
+            Dialogue.reply(c, talk.id, talk.page, 1);
+            h.assertTrue(talk.asking(), "...not from the box either");
+            h.assertTrue(Dialogue.choose(a, 0) && talk.line().equals("Good."), "The leader's pick is answered: " + talk.line());
+            h.assertTrue(!a.heardAny() && !b.heardAny() && !c.heardAny(), "Going on says nothing in chat");
+            Dialogue.finish(b);
+            h.assertTrue(talk.over() && !talk.abandoned() && Dialogue.of(a) == null && Dialogue.of(b) == null, "Clicked to the end, it shuts for all");
+        });
+        cleanup(h, s, all);
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead")
+    public static void theLeaderHandsTheLeadOver(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben"), c = player(h, 2, "Cal"), outsider = player(h, 3, "Dee");
+        ServerPlayer[] all = {a, b, c, outsider};
+        guarded(h, s, all, () -> {
+            Dialogue.Talk talk = Dialogue.group(a, List.of(b, c), s, Component.literal("Speaker"), 0, script(), null);
+            h.assertTrue(!Dialogue.handOff(b, c), "Only the leader can hand the lead over");
+            h.assertTrue(!Dialogue.handOff(a, outsider), "...and only to someone in the conversation");
+            h.assertTrue(!Dialogue.handOff(a, a), "...who isn't them");
+            h.assertTrue(Dialogue.handOff(a, b) && talk.player == b, "Ana hands the lead to Ben");
+            h.assertTrue(!Dialogue.advance(a), "Ana can't go on any more");
+            h.assertTrue(Dialogue.advance(b) && talk.line().equals("Two."), "Ben can");
+            // From the box: by id, for the conversation it's in.
+            Dialogue.handOff(b, talk.id + 1, c.getUUID());
+            h.assertTrue(talk.player == b, "A hand-over for another conversation is ignored");
+            Dialogue.handOff(b, talk.id, c.getUUID());
+            h.assertTrue(talk.player == c, "Ben hands it on to Cal from the box");
+            Dialogue.advance(c);
+            h.assertTrue(!Dialogue.choose(a, 0) && !Dialogue.choose(b, 0) && Dialogue.choose(c, 1), "Cal picks the reply now");
+            h.assertTrue(talk.line().equals("Fine."), "...and it's answered: " + talk.line());
+        });
+        cleanup(h, s, all);
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead", timeoutTicks = 40)
+    public static void othersLeaveOnTheirOwnAndTheRestGoOn(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben"), c = player(h, 2, "Cal"), d = player(h, 3, "Dee");
+        ServerPlayer[] all = {a, b, c, d};
+        AtomicInteger ended = new AtomicInteger(), again = new AtomicInteger();
+        Dialogue.Talk[] talk = new Dialogue.Talk[1];
+        guarded(h, s, all, () -> {
+            talk[0] = Dialogue.group(a, List.of(b, c, d), s, Component.literal("Speaker"), 0, script(), ended::incrementAndGet)
+                    .again(() -> { again.incrementAndGet(); return true; });
+            // Escape.
+            h.assertTrue(Dialogue.quit(b), "Ben leaves the conversation");
+            h.assertTrue(Dialogue.of(b) == null && !talk[0].viewers.contains(b), "...his box shuts");
+            h.assertTrue(!talk[0].over() && Dialogue.of(a) == talk[0] && Dialogue.of(c) == talk[0], "...and the others go on");
+            h.assertTrue(a.heard("dialogue.heroesevolved.left", "Ben") && c.heard("dialogue.heroesevolved.left", "Ben")
+                    && d.heard("dialogue.heroesevolved.left", "Ben"), "A chat line tells everyone Ben left: " + a.heard);
+            h.assertTrue(talk[0].notice() != null, "...the same line the box shows");
+            h.assertTrue(Dialogue.advance(a), "Ana still leads it");
+            // Dying.
+            c.setHealth(0);
+            // Logging out.
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(d));
+            h.assertTrue(Dialogue.of(d) == null && a.heard("dialogue.heroesevolved.left", "Dee"), "Dee logs out: the same line");
+        });
+        h.runAfterDelay(3, () -> guarded(h, s, all, () -> {
+            h.assertTrue(Dialogue.of(c) == null && a.heard("dialogue.heroesevolved.left", "Cal"), "Cal dies: out of it, with the same line");
+            h.assertTrue(!talk[0].over() && Dialogue.of(a) == talk[0] && talk[0].viewers.size() == 1, "Ana is left in it, alone");
+            h.assertTrue(ended.get() == 0 && again.get() == 0, "Nothing ended it");
+            h.assertTrue(Dialogue.advance(a), "...and goes on with it");
+            Dialogue.quit(a);
+            h.assertTrue(talk[0].over() && !talk[0].abandoned() && ended.get() == 1 && again.get() == 0,
+                    "Leaving alone just ends it: nobody's left to walk out on");
+        }));
+        h.runAfterDelay(4, () -> {
+            cleanup(h, s, all);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead")
+    public static void theLeaderLeavingEndsItForEveryoneAndItStartsAgain(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben"), c = player(h, 2, "Cal");
+        ServerPlayer[] all = {a, b, c};
+        guarded(h, s, all, () -> {
+            AtomicInteger ended = new AtomicInteger(), again = new AtomicInteger();
+            boolean[] started = {false};
+            Dialogue.Script script = new Dialogue.Script().then(() -> started[0] = true).say("One.").say("Two.");
+            Dialogue.Talk talk = Dialogue.group(a, List.of(b, c), s, Component.literal("Speaker"), 0, script, ended::incrementAndGet)
+                    .again(() -> {
+                        // The story puts it back.
+                        again.incrementAndGet();
+                        started[0] = false;
+                        return true;
+                    });
+            Dialogue.advance(a);
+            h.assertTrue(Dialogue.quit(a), "Ana, leading, leaves");
+            h.assertTrue(talk.over() && talk.abandoned(), "It's over, walked out on");
+            for (ServerPlayer p : all) h.assertTrue(Dialogue.of(p) == null, p.getGameProfile().getName() + "'s box shuts too");
+            h.assertTrue(Dialogue.with(s) == null, "The speaker is free to talk again");
+            h.assertTrue(ended.get() == 1 && again.get() == 1 && !started[0], "Its end ran, then the story put it back");
+            for (Listener p : List.of(a, b, c))
+                h.assertTrue(p.heard("dialogue.heroesevolved.ended_again", "Ana"), "One chat line tells everyone, and how to start over: " + p.heard);
+            h.assertTrue(!b.heard("dialogue.heroesevolved.left", "Ana"), "...not a line about leaving as well");
+
+            // Started again, by Ben this time: from the top.
+            Dialogue.Talk second = Dialogue.group(b, List.of(a, c), s, Component.literal("Speaker"), 0,
+                    new Dialogue.Script().then(() -> started[0] = true).say("One.").say("Two."), null);
+            h.assertTrue(!second.over() && Dialogue.with(s) == second && second.player == b && started[0] && second.line().equals("One."),
+                    "The group starts it again, from the beginning");
+
+            // The new leader logging out ends it the same way, without promising a restart nobody set up.
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(b));
+            h.assertTrue(second.over() && second.abandoned() && Dialogue.of(a) == null && Dialogue.of(c) == null,
+                    "The leader logging out ends it for everyone");
+            h.assertTrue(c.heard("dialogue.heroesevolved.ended", "Ben"), "...and the chat says so: " + c.heard);
+        });
+        cleanup(h, s, all);
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead", timeoutTicks = 40)
+    public static void theLeaderDyingEndsItForEveryone(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben");
+        ServerPlayer[] all = {a, b};
+        AtomicInteger again = new AtomicInteger();
+        Dialogue.Talk[] talk = new Dialogue.Talk[1];
+        guarded(h, s, all, () -> {
+            talk[0] = Dialogue.group(a, List.of(b), s, Component.literal("Speaker"), 0, script(), null)
+                    .again(() -> { again.incrementAndGet(); return true; });
+            a.setHealth(0);
+        });
+        h.runAfterDelay(3, () -> guarded(h, s, all, () -> {
+            h.assertTrue(talk[0].over() && talk[0].abandoned() && Dialogue.of(b) == null && again.get() == 1,
+                    "The leader dies: it's over for everyone, to be started again");
+            h.assertTrue(b.heard("dialogue.heroesevolved.ended_again", "Ana"), "...and the chat says so");
+        }));
+        h.runAfterDelay(4, () -> {
+            cleanup(h, s, all);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead", timeoutTicks = 40)
+    public static void aSceneThatTakesEveryoneEndsItQuietly(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben");
+        ServerPlayer[] all = {a, b};
+        AtomicInteger again = new AtomicInteger();
+        Dialogue.Talk[] talk = new Dialogue.Talk[1];
+        guarded(h, s, all, () -> {
+            talk[0] = Dialogue.group(a, List.of(b), s, Component.literal("Speaker"), 0, script(), null)
+                    .again(() -> { again.incrementAndGet(); return true; });
+            // Both thrown far off at once (the wave knocks everyone flat the same way).
+            for (ServerPlayer p : all) p.setPos(p.position().add(0, 0, 30));
+        });
+        h.runAfterDelay(3, () -> guarded(h, s, all, () -> {
+            h.assertTrue(talk[0].over() && !talk[0].abandoned() && again.get() == 0, "The scene ended it: nobody walked out");
+            h.assertTrue(!a.heardAny() && !b.heardAny(), "...and nothing is said in chat");
+        }));
+        h.runAfterDelay(4, () -> {
+            cleanup(h, s, all);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.lead")
+    public static void aloneLeavingJustEndsIt(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana");
+        ServerPlayer[] all = {a};
+        guarded(h, s, all, () -> {
+            AtomicInteger ended = new AtomicInteger(), again = new AtomicInteger();
+            Dialogue.Talk talk = Dialogue.start(a, s, Component.literal("Speaker"), 0, script(), ended::incrementAndGet)
+                    .again(() -> { again.incrementAndGet(); return true; });
+            h.assertTrue(talk.player == a && Dialogue.advance(a), "Alone, you lead it");
+            Dialogue.quit(a);
+            h.assertTrue(talk.over() && !talk.abandoned() && ended.get() == 1 && again.get() == 0, "Escape ends it, as it always has");
+            h.assertTrue(!a.heardAny(), "...without a word in chat");
+        });
+        cleanup(h, s, all);
+        h.succeed();
+    }
+}

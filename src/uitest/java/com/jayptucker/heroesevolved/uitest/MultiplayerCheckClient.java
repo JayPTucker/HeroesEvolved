@@ -145,6 +145,9 @@ public final class MultiplayerCheckClient {
         if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
             if (age == boxAt + 50) capture = "multiplayer-dialogue.png";
+            // A group conversation: hand the lead to the stand-in once (the server hands it back), then press on.
+            else if (age == boxAt + 52 && !com.jayptucker.heroesevolved.gui.screen.DialogueScreen.handOverFirst())
+                end("MULTIPLAYER_CHECK FAIL the dialogue box had nobody to hand the lead to");
             else if (age > boxAt + 54 && age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
         if (age > CHECK_TIMEOUT) end("MULTIPLAYER_CHECK FAIL the server never finished the check");

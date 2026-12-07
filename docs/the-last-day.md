@@ -52,9 +52,20 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      counter.
    - **Talking together.** When the first of you reaches him, **everyone in the group within about 40 blocks of him
      (the market and its street) is brought to the same spot in front of him, facing him**, and you hear him out
-     together. Anyone further off (still in the Arms, say) isn't pulled in and carries on. Anyone can click to go on,
-     but only the one who reached him first picks the replies. While the box is up you don't see the others (you all
-     stand on that one spot); they're back the moment it closes.
+     together. Anyone further off (still in the Arms, say) isn't pulled in and carries on. **One of you leads the
+     conversation**: whoever reached him first, at the start. Only the leader goes on and picks the replies; everyone
+     else sees the same box with *"Sam is leading. Only Sam can go on."* along its bottom and the replies greyed out. The
+     leader sees **You're leading** there with the others' names after **Hand over:**, and clicking a name hands them
+     the lead (every box changes at once). While the box is up you don't see the others (you all stand on that one
+     spot); they're back the moment it closes.
+   - **Leaving a conversation together.** Anyone but the leader can press **Escape** to step out on their own: the others
+     carry on, and one line in chat (and over the box for a few seconds) says who left. If the **leader** leaves
+     (Escape, logging out, dying, being knocked down or dragged away), the conversation is **over for everyone**: chat
+     says so, and nothing in it counts as said. Right-click Guynorman to start it over from the beginning (he won't
+     start it again just because you're standing there; in the evening, if nobody does, he calls you over again after
+     fifteen seconds). The same goes for his plea under the stone and for asking after Theresa. If the story moves on
+     while it's broken off (the light comes), it doesn't come back. If something takes all of you at once (the wave
+     knocking everyone flat), the conversation just ends, with nothing said in chat.
    - **Doors.** Wooden doors (and gates) all over the city open and shut by hand, as anywhere else: right-click them. The
      day puts every one back as it was when it ends. Only the Arms' street doors stay shut until everyone is ready.
    - **Then it happens.** Once all of you have your groceries, Guynorman comes over (*"Oranges! Good call."*) and starts
@@ -458,7 +469,8 @@ Commands:
     ticks, and the amber screen cast while the camera is within reach). Actors kneel on real knees: `ActorMotion`'s
     `knees` and `StoryActorRenderer`'s `Knee`, a leg drawn as thigh and shin.
   - `story/dialogue/Dialogue`: face-to-face conversations (pages, replies and what they lead to, held lines, group
-    talks where only the lead picks replies); `DialogueTiming` is the typing speed, shared with the box
+    talks with one leader who goes on and picks replies and can hand the lead over; a non-leader leaving is a chat line,
+    the leader leaving ends it for all and `Talk.again` puts the story back); `DialogueTiming` is the typing speed, shared with the box
     (`gui/screen/DialogueScreen`, which also hides the other players while it's up).
   - `story/actor/ActorMotion`: how the actors' whole bodies move in each pose, on the shared animation rig.
   - `render/LastDayGrimeLayer`: the dust and blood, from `IntroScene.lastDayDust`.

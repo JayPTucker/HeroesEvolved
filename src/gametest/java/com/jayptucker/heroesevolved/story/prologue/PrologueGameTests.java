@@ -194,8 +194,21 @@ public final class PrologueGameTests {
                 .thenExecute(() -> guard(cleanup, () -> {
                     LastDayFamily family = PrologueService.family();
                     helper.assertTrue(family.greetedAt >= 0, "Guynorman talks with whoever comes up to him");
+                    Dialogue.Talk first = Dialogue.with(family.guy);
+                    helper.assertTrue(first != null && first.viewers.size() == players.length, "...face to face, everyone in one box");
+                    // Together, one of them leads it; if they walk out, it's over for everyone, to be had again.
+                    ServerPlayer follower = first.viewers.get(1);
+                    helper.assertTrue(!Dialogue.advance(follower), "Only the leader goes on");
+                    ServerPlayer leader = first.player;
+                    Dialogue.quit(leader);
+                    helper.assertTrue(first.over() && first.abandoned() && Dialogue.with(family.guy) == null, "The leader walks out: it's over");
+                    for (ServerPlayer p : players) helper.assertTrue(Dialogue.of(p) == null, "...for everyone");
+                    helper.assertTrue(!family.talked && !family.asked && family.greetedAt < 0 && family.clickToTalk,
+                            "...as if it never began, until someone right-clicks him");
+                    helper.assertTrue(PrologueService.talk(follower, family.guy), "A right-click on him starts it over");
                     Dialogue.Talk talk = Dialogue.with(family.guy);
-                    helper.assertTrue(talk != null, "...face to face, in the dialogue box");
+                    helper.assertTrue(talk != null && talk != first && talk.player == follower && !family.clickToTalk
+                            && talk.viewers.size() == players.length, "...for all of them, led by whoever clicked");
                     helper.assertTrue(PrologueService.lightIn() < 0, "The light waits for his story");
                     // Clicked through to his question.
                     for (int i = 0; i < 4 && !family.asked; i++) Dialogue.advance(talk.player);

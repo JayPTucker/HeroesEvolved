@@ -45,7 +45,7 @@ goes through it together. Follow the gold » lines in chat; when a gold prompt s
 | What you see | What you do |
 | --- | --- |
 | Thrown back to minutes before the light: up the avenue north of Kirby Plaza, facing south toward Ted Sprague, glowing steady in the plaza. Chat: *Minutes earlier.* and » *Approach the glowing man.* Peter and Sylar fight high over the avenue; Peter throws Sylar into a tower and lands beside Ted. The people of Odessa are on the streets north of the plaza, going about their evening. | Walk down to the plaza. |
-| Within eight blocks of Peter, he talks to you in the dialogue box: *"Get back! Get away from him, he's going to blow!"* then *"Wait... who are you?"* | Reply: *"Did you save the guy down the street yet?"* |
+| Within eight blocks of Peter, he talks to you in the dialogue box: *"Get back! Get away from him, he's going to blow!"* then *"Wait... who are you?"* (together, whoever came up first leads the conversation and picks the replies; if the leader leaves, it ends for everyone, and Peter or Ted talks again to whoever comes up after a few seconds) | Reply: *"Did you save the guy down the street yet?"* |
 | Peter is lost: *"What? What guy?"* | Reply: *"The man pinned under the rubble by the market. Go save him. I'll take care of Ted."* |
 | *"...Okay. Okay! Keep him talking. I'll be right back!"* He flies off south toward the market (this is the man he saves on the Last Day). The sirens start and the street runs. | |
 | Once he's gone, a thought of your own: *There's got to be a way to fix all of this.* Ted talks to you as best he can, holding it in: he asks whether you have abilities. | Reply: *"Time travel. Or... something like that."* |

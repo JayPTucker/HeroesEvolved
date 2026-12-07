@@ -1,7 +1,9 @@
 package com.jayptucker.heroesevolved.story.dialogue;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.network.DialogueGroupPayload;
 import com.jayptucker.heroesevolved.network.DialoguePayload;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -33,6 +35,13 @@ import java.util.function.Consumer;
  * things that happen as a page is shown (a pose, a turn of the head). The box only shows the page it is sent and says
  * which button was pressed. A conversation breaks off if the two drift apart, either is gone, or the player is knocked
  * flat or carried; Escape leaves it. Words said on the move (a cry across the street, a child on your hip) stay in chat.
+ * <p>
+ * <b>Together, one player leads</b> (the user, December 2026). Everyone in a group conversation sees the same box, but
+ * only its leader ({@link Talk#player}) goes on and picks the replies; the box says who leads, and the leader can hand
+ * the lead to anyone else in it ({@link #handOff}). Anyone else may leave on their own (Escape, logging out, dying,
+ * being carried off): the others go on, and one chat line says who left. If the leader leaves, it ends for everyone
+ * ({@link Talk#abandoned()}): one chat line says so, and the story puts the conversation back to be started again
+ * ({@link Talk#again}). Alone, leaving just ends it, as it always has.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class Dialogue {
@@ -114,15 +123,23 @@ public final class Dialogue {
 
     /**
      * A conversation going on between {@link #speaker} and {@link #player}, and anyone else listening in
-     * ({@link #viewers}: the whole group, for a scene everyone stands in on). Every viewer sees the same box; whoever
-     * clicks or answers first moves it on for all of them.
+     * ({@link #viewers}: the whole group, for a scene everyone stands in on). Every viewer sees the same box; only the
+     * leader ({@link #player}) moves it on or answers.
      */
     public static final class Talk {
         public final int id;
-        /** Who it began with (another viewer takes over if they leave). */
+        /** Its leader: the only one who goes on or picks a reply. Who it began with, until they hand it over. */
         public ServerPlayer player;
-        /** Everyone seeing the box, {@link #player} first. */
+        /** Everyone seeing the box, {@link #player} first at the start. */
         public final List<ServerPlayer> viewers = new ArrayList<>();
+        /** Whether more than one player was in it: the box shows who leads, and leaving says so in chat. */
+        boolean grouped;
+        /** Ended because its leader left while others were still in it. */
+        boolean abandoned;
+        /** Puts the story back so the conversation can be started again, once abandoned; false if it has moved on. */
+        java.util.function.BooleanSupplier again;
+        /** The last chat line about who left or ended it (tests read it). */
+        Component notice;
         public final Entity speaker;
         /** Whose face the box shows: the speaker's entity id, or a client stand-in's (negative). */
         final int portrait;
@@ -148,6 +165,23 @@ public final class Dialogue {
         public String line() { return current == null || current.text == null ? "" : current.text.getString(); }
 
         public boolean over() { return over; }
+
+        /** Whether it ended because its leader left the group (see {@link #again}). */
+        public boolean abandoned() { return abandoned; }
+
+        /** The last chat line about someone leaving it, or null. */
+        public Component notice() { return notice; }
+
+        /**
+         * If the leader walks out of it with others still in it, it ends for everyone, and then (after {@code onEnd})
+         * {@code reset} puts the story back so the group can start it again: clear the flags its start set, and keep it
+         * from opening again by itself straight away. It returns false if the story has moved on and there is nothing to
+         * start again; the chat line then doesn't promise it.
+         */
+        public Talk again(java.util.function.BooleanSupplier reset) {
+            this.again = reset;
+            return this;
+        }
     }
 
     /**
@@ -169,8 +203,9 @@ public final class Dialogue {
     }
 
     /**
-     * {@code speaker} talks to {@code player} with {@code group} listening in: all of them see the box and any of them
-     * can move it on, but only {@code player} picks a reply. Anyone already in another conversation leaves it first.
+     * {@code speaker} talks to {@code player} with {@code group} listening in: all of them see the box, and
+     * {@code player} leads it (goes on, picks the replies) until they hand it over. Anyone already in another
+     * conversation leaves it first.
      */
     public static Talk group(ServerPlayer player, Collection<ServerPlayer> group, Entity speaker, Component name, int voice, Script script,
                              Runnable onEnd) {
@@ -186,19 +221,91 @@ public final class Dialogue {
             if (old != null) leave(old, viewer);
             TALKS.put(viewer.getUUID(), talk);
         }
+        talk.grouped = talk.viewers.size() > 1;
+        // Who leads goes out before the first page, so the box knows from its first frame.
+        sync(talk, null);
         talk.queue.addAll(script.pages);
         next(talk);
         return talk;
     }
 
-    /** {@code viewer} leaves the conversation (Escape, or they drifted off): their box shuts; it ends once nobody is left. */
+    /**
+     * {@code viewer} leaves the conversation (Escape, logging out, dying, drifting off): their box shuts. Alone, that
+     * ends it. Anyone but the leader leaves on their own, the others go on, and a chat line tells them all; the leader
+     * leaving ends it for everyone ({@link #abandon}).
+     */
     private static void leave(Talk talk, ServerPlayer viewer) {
-        if (talk.over) return;
+        if (talk.over || !talk.viewers.contains(viewer)) return;
         if (talk.viewers.size() <= 1) { end(talk); return; }
+        if (viewer == talk.player) { abandon(talk); return; }
         talk.viewers.remove(viewer);
         TALKS.remove(viewer.getUUID(), talk);
         PacketDistributor.sendToPlayer(viewer, DialoguePayload.close(talk.id));
-        if (talk.player == viewer) talk.player = talk.viewers.getFirst();
+        Component line = Component.translatable("dialogue.heroesevolved.left", who(viewer), talk.name.copy())
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+        talk.notice = line;
+        viewer.sendSystemMessage(line);
+        for (ServerPlayer other : talk.viewers) other.sendSystemMessage(line);
+        // Chat is hidden behind the box: the box says it too.
+        sync(talk, line);
+    }
+
+    /**
+     * The leader walked out of a group conversation: it ends for everyone, the story puts it back to be started again
+     * ({@link Talk#again}), and one chat line tells them all.
+     */
+    private static void abandon(Talk talk) {
+        ServerPlayer leader = talk.player;
+        List<ServerPlayer> told = List.copyOf(talk.viewers);
+        talk.abandoned = true;
+        end(talk);
+        boolean again = talk.again != null && talk.again.getAsBoolean();
+        Component line = (again
+                ? Component.translatable("dialogue.heroesevolved.ended_again", who(leader), talk.name.copy())
+                : Component.translatable("dialogue.heroesevolved.ended", who(leader), talk.name.copy()))
+                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+        talk.notice = line;
+        for (ServerPlayer p : told) p.sendSystemMessage(line);
+    }
+
+    private static Component who(ServerPlayer player) { return Component.literal(player.getGameProfile().getName()); }
+
+    /**
+     * Hands the lead of the conversation {@code leader} is leading to {@code to}, who must be in it too. True if it
+     * changed hands; the box changes for everyone.
+     */
+    public static boolean handOff(ServerPlayer leader, ServerPlayer to) {
+        Talk talk = of(leader);
+        if (talk == null || talk.over || talk.player != leader || to == leader || !talk.viewers.contains(to)) return false;
+        talk.player = to;
+        sync(talk, Component.translatable("dialogue.heroesevolved.handed", who(leader), who(to)));
+        return true;
+    }
+
+    /** From the box: hand the lead of conversation {@code talkId} to the player with {@code to}'s id. */
+    public static void handOff(ServerPlayer leader, int talkId, UUID to) {
+        Talk talk = of(leader);
+        if (talk == null || talk.id != talkId) return;
+        for (ServerPlayer p : talk.viewers) if (p.getUUID().equals(to)) { handOff(leader, p); return; }
+    }
+
+    /** {@code player} leaves the conversation they're in, as Escape does. True if they were in one. */
+    public static boolean quit(ServerPlayer player) {
+        Talk talk = of(player);
+        if (talk == null) return false;
+        leave(talk, player);
+        return true;
+    }
+
+    /** Tells everyone in a group conversation who leads it and who's in it, with {@code notice} (may be null) to show. */
+    private static void sync(Talk talk, Component notice) {
+        if (!talk.grouped || talk.over) return;
+        List<UUID> ids = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        for (ServerPlayer p : talk.viewers) { ids.add(p.getUUID()); names.add(p.getGameProfile().getName()); }
+        for (ServerPlayer p : talk.viewers)
+            PacketDistributor.sendToPlayer(p, new DialogueGroupPayload(talk.id, talk.player.getUUID(), ids, names,
+                    notice == null ? Component.empty() : notice));
     }
 
     /** The story moves on mid-conversation: whatever was left is dropped, and {@code script} plays now. */
@@ -235,8 +342,8 @@ public final class Dialogue {
         if (talk == null || talk.id != talkId || talk.over) return;
         if (choice == SKIP) { leave(talk, player); return; }
         if (talk.page != page) return;
-        // Anyone in it may go on; only the one it's with picks the replies.
-        if (choice >= 0 && player != talk.player) return;
+        // Only its leader goes on or picks a reply.
+        if (player != talk.player) return;
         answer(talk, choice);
     }
 
@@ -292,13 +399,19 @@ public final class Dialogue {
         for (Talk talk : new java.util.LinkedHashSet<>(TALKS.values())) {
             Entity s = talk.speaker;
             if (s.isRemoved()) { end(talk); continue; }
-            for (ServerPlayer p : List.copyOf(talk.viewers)) {
+            List<ServerPlayer> gone = new ArrayList<>();
+            for (ServerPlayer p : talk.viewers) {
                 boolean apart = p.isRemoved() || p.hasDisconnected() || !p.isAlive() || s.level() != p.level()
                         || p.distanceToSqr(s) > REACH * REACH;
                 // Knocked flat (the wave), darted, or picked up: they're out of it.
                 boolean down = p.getForcedPose() == Pose.SLEEPING || p.isSleeping() || p.getVehicle() != null && p.getVehicle() != s;
-                if (apart || down) leave(talk, p);
+                if (apart || down) gone.add(p);
             }
+            // Everyone out of it at once (the wave knocks them all flat): the scene ended it, nobody walked out.
+            if (!gone.isEmpty() && gone.size() >= talk.viewers.size()) { end(talk); continue; }
+            // The others first, so a leader who goes with them ends it for whoever is left.
+            for (ServerPlayer p : gone) if (p != talk.player) leave(talk, p);
+            if (gone.contains(talk.player)) leave(talk, talk.player);
             if (talk.over) continue;
             Page c = talk.current;
             if (c != null && c.auto > 0 && now - talk.shownAt >= c.auto) next(talk);
@@ -315,10 +428,10 @@ public final class Dialogue {
     // For tests, previews and the reply command
     // ------------------------------------------------------------------
 
-    /** Clicks past the page {@code player} is reading. True if it moved on. */
+    /** {@code player} clicks past the page they're reading (only its leader can). True if it moved on. */
     public static boolean advance(ServerPlayer player) {
         Talk talk = of(player);
-        if (talk == null || talk.asking()) return false;
+        if (talk == null || talk.asking() || player != talk.player) return false;
         int page = talk.page;
         answer(talk, CONTINUE);
         return talk.over || talk.page != page;
@@ -332,13 +445,15 @@ public final class Dialogue {
         return true;
     }
 
-    /** Clicks through to the end, picking the first reply to every question. */
+    /** Clicks the conversation {@code player} is in through to the end as its leader, picking the first reply to each question. */
     public static void finish(ServerPlayer player) {
+        Talk first = of(player);
         for (int guard = 0; guard < 64; guard++) {
             Talk talk = of(player);
-            if (talk == null) return;
-            if (talk.asking()) choose(player, 0);
-            else if (!advance(player)) { end(talk); return; }
+            if (talk == null || talk != first) return;
+            ServerPlayer lead = talk.player;
+            if (talk.asking()) choose(lead, 0);
+            else if (!advance(lead)) { end(talk); return; }
         }
     }
 }

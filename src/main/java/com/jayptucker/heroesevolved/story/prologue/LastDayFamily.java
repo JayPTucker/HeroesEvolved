@@ -79,6 +79,8 @@ final class LastDayFamily {
      * Theresa reaches only whoever is with him ({@link #CALL_REACH}); the others carry on.
      */
     static final double GATHER = 40;
+    /** After a group walks out on his hello, how long before he calls them back over himself (ticks of the evening). */
+    static final int RESUME = 300;
     /** How far in front of him everyone stands to talk with him. */
     static final double STAGE = 3.2;
     /** Up the avenue, where Theresa is and the light is. */
@@ -120,6 +122,13 @@ final class LastDayFamily {
     boolean mourned;
     /** He has begun the story the light cuts off: the evening is nearly over, and nobody new joins it. */
     boolean telling;
+    /**
+     * A group's leader walked out of a talk with him (it ended for everyone): he doesn't start it again by himself when
+     * someone stands near; a right-click on him does. In the evening he calls them over again only from
+     * {@link #resumeAt} on.
+     */
+    boolean clickToTalk;
+    int resumeAt = -1;
     int calls, nextCall = -1, nextPlea = -1, nextMourn = -1, guyPod = -1, now;
     /** Whoever has him in their arms. */
     UUID carrier;
@@ -338,12 +347,12 @@ final class LastDayFamily {
         boolean all = !members.isEmpty() && members.stream().allMatch(shopped);
         if (all && shoppedAt < 0) shoppedAt = clock;
         if (!talked) {
-            ServerPlayer close = free(members, stage(), 1.6);
-            if (close == null) close = free(members, g.position(), TALK_REACH);
+            ServerPlayer close = clickToTalk ? null : free(members, stage(), 1.6);
+            if (close == null && !clickToTalk) close = free(members, g.position(), TALK_REACH);
             if (close != null) { greet(close, members); return; }
             if (coming != null && clock % 10 == 0) g.face(coming.getEyePosition());
             // Everyone has their groceries and still nobody has come over: he calls them to him.
-            if (all && clock - shoppedAt >= 60 && coming != null) greet(coming, members);
+            if (all && clock - shoppedAt >= 60 && clock >= resumeAt && coming != null) greet(coming, members);
             return;
         }
         if (!all || firesAt >= 0) return;
@@ -367,6 +376,7 @@ final class LastDayFamily {
         StoryActorEntity g = guy;
         greetedAt = clock;
         called = true;
+        clickToTalk = false;
         g.getNavigation().stop();
         String name = p.getGameProfile().getName();
         Dialogue.Script s = new Dialogue.Script()
@@ -398,13 +408,29 @@ final class LastDayFamily {
             if (flinched) alarmHeard = true;
             if (choice < 0) choice = 3;
             if (!g.isRemoved() && !flinched) { g.pose(Pose.IDLE); browse(g); }
+        }).again(() -> {
+            // Their leader walked out on his hello: it's as if it never began, until someone right-clicks him.
+            if (flinched || g.isRemoved()) return false;
+            talked = asked = false;
+            choice = -1;
+            chooser = null;
+            greetedAt = -1;
+            waitForClick();
+            return true;
         });
     }
 
-    /** {@code p} answered "Doing all right?" with reply {@code k}. */
+    /** After a walk-out, a talk starts again on a right-click, and in the evening he calls them over only later. */
+    private void waitForClick() {
+        clickToTalk = true;
+        resumeAt = clock + RESUME;
+    }
+
+    /** {@code p} (or whoever leads the talk by now) answered "Doing all right?" with reply {@code k}. */
     private void answered(ServerPlayer p, int k) {
         choice = k;
-        chooser = p.getGameProfile().getName();
+        Dialogue.Talk talk = guy == null ? null : Dialogue.with(guy);
+        chooser = (talk != null ? talk.player : p).getGameProfile().getName();
     }
 
     /** Back to the shelves. */
@@ -464,6 +490,8 @@ final class LastDayFamily {
     /** The light has come: Theresa appears where she stands up the avenue, staring at it. */
     void light(ServerLevel city, String tag) {
         if (guy != null) guy.getNavigation().stop();
+        // A hello walked out on is behind them now: under the slab he talks to whoever comes, as ever.
+        clickToTalk = false;
         theresa = StoryActorEntity.spawn(city, Role.THERESA, mother, 180, tag);
     }
 
@@ -641,7 +669,7 @@ final class LastDayFamily {
         for (ServerPlayer p : members) if (!down.test(p) && p.getY() > CityGrid.STREET_Y - 3) up.add(p);
         if (up.isEmpty()) return;
         if (!pleaded) {
-            ServerPlayer close = free(up, g.position(), TALK_REACH);
+            ServerPlayer close = clickToTalk ? null : free(up, g.position(), TALK_REACH);
             if (close != null && !EntityCarryService.isCarrying(close)) { plead(close, members, down); return; }
             if (nextCall < 0) { nextCall = t + 20; return; }
             if (t >= nextCall) {
@@ -653,7 +681,7 @@ final class LastDayFamily {
         }
         // Back from Theresa: he asks.
         if (theresaSeen && !told) {
-            ServerPlayer close = free(up, g.position(), TALK_REACH);
+            ServerPlayer close = clickToTalk ? null : free(up, g.position(), TALK_REACH);
             if (close != null && !EntityCarryService.isCarrying(close)) { mourn(close, members, down); return; }
         }
         // Still standing over him before they've looked for her: go!
@@ -671,6 +699,7 @@ final class LastDayFamily {
     /** Face to face under the slab: find her. */
     private void plead(ServerPlayer p, List<ServerPlayer> members, Predicate<ServerPlayer> down) {
         pleaded = true;
+        clickToTalk = false;
         Dialogue.Script s = new Dialogue.Script()
                 .shout("Don't— don't try to lift it. You can't. I already tried.", null)
                 .say("I can't feel my legs. It's okay. It doesn't matter. Listen to me.")
@@ -687,12 +716,20 @@ final class LastDayFamily {
         talkWith(p, members, down, pleaStage(), GATHER, s, () -> {
             begged = true;
             nextPlea = now + 300;
+        }).again(() -> {
+            // Walked out on: he still calls for help, and pleads again when someone right-clicks him.
+            if (freed) return false;
+            pleaded = begged = false;
+            nextCall = now + 120;
+            waitForClick();
+            return true;
         });
     }
 
     /** Back at the slab from Theresa: he asks, and he knows. */
     private void mourn(ServerPlayer p, List<ServerPlayer> members, Predicate<ServerPlayer> down) {
         told = true;
+        clickToTalk = false;
         Dialogue.Script s = new Dialogue.Script()
                 .say("You're back. Did you... did you find her?")
                 .ask("Is she okay? Tell me she's okay.", null,
@@ -703,7 +740,13 @@ final class LastDayFamily {
                         Dialogue.option("Let's get you out of here first.", b -> b
                                 .say("...She's gone. Isn't she.")
                                 .say("I can see it on your face. Oh, God. Theresa...")));
-        talkWith(p, members, down, pleaStage(), CALL_REACH, s, () -> { mourned = true; nextMourn = now + 300; });
+        talkWith(p, members, down, pleaStage(), CALL_REACH, s, () -> { mourned = true; nextMourn = now + 300; }).again(() -> {
+            // Walked out on before he knew: Peter isn't sent for yet; a right-click on him asks again.
+            if (freed) return false;
+            told = mourned = false;
+            waitForClick();
+            return true;
+        });
     }
 
     /**

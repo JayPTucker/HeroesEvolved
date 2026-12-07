@@ -144,6 +144,11 @@ public final class TimeIntroService {
         /** How long Ted's last words take: the wave goes out when they're said, whoever is still listening. */
         int lastTicks;
         Dialogue.Talk talk;
+        /**
+         * A group's leader walked out of Peter's or Ted's talk (it ended for everyone): neither starts it again before
+         * this tick, so the box doesn't snap back open under them; then whoever comes up to him starts it over.
+         */
+        int talkAgainAt = -1000;
         Scene(UUID owner) { this.owner = owner; }
     }
 
@@ -457,14 +462,14 @@ public final class TimeIntroService {
         switch (current.beat) {
             case FIGHT -> {
                 StoryActorEntity peter = fight.peter();
-                if (!fight.landed(f) || peter == null) return;
+                if (!fight.landed(f) || peter == null || current.ticks < current.talkAgainAt) return;
                 ServerPlayer lead = nearest(watching, peter.position(), VisionGeometry.PETER_TALK);
                 if (lead != null) talkToPeter(server, current, lead);
             }
             case PETER_GOES -> {
                 StoryActorEntity ted = fight.ted();
                 // Ted speaks once Peter is out of sight down the avenue.
-                if (since < VisionFight.PETER_FLIES + 4 || ted == null) return;
+                if (since < VisionFight.PETER_FLIES + 4 || ted == null || current.ticks < current.talkAgainAt) return;
                 ServerPlayer lead = nearest(watching, ted.position(), VisionGeometry.TED_REACH + 3);
                 if (lead != null) talkToTed(server, current, lead);
             }
@@ -515,7 +520,16 @@ public final class TimeIntroService {
                         if (p != null) p.pose(StoryActorEntity.Pose.IDLE);
                     }
                 });
+        // Their leader walked out on him: he waits beside Ted (above), and talks again to whoever comes up.
+        current.talk.again(() -> {
+            if (scene != current || current.beat != Beat.FIGHT) return false;
+            current.talkAgainAt = current.ticks + TALK_AGAIN;
+            return true;
+        });
     }
+
+    /** After a group's leader walks out of Peter's or Ted's talk, how long before it can start again (ticks). */
+    static final int TALK_AGAIN = 60;
 
     /** Peter goes for the market; the sirens start and the street runs. */
     private static void peterGoes(MinecraftServer server, Scene current) {
@@ -542,6 +556,16 @@ public final class TimeIntroService {
                     if (t != null) forEachVisitor(server, p -> PacketDistributor.sendToPlayer(p,
                             new TimeIntroPayload(TimeIntroPayload.VISION_REACH, List.of(t.getId()))));
                 });
+        // Their leader walked out on him: nobody was asked to try, so it's back to before he spoke, and he speaks again
+        // to whoever comes up once TALK_AGAIN has passed.
+        current.talk.again(() -> {
+            if (scene != current || current.phase != Phase.TED || current.beat != Beat.REACH) return false;
+            current.beat = Beat.PETER_GOES;
+            current.beatAt = current.ticks - (VisionFight.PETER_FLIES + 4);
+            current.talkAgainAt = current.ticks + TALK_AGAIN;
+            forEachVisitor(server, p -> cue(p, TimeIntroPayload.VISION_REACH_END));
+            return true;
+        });
     }
 
     /**
