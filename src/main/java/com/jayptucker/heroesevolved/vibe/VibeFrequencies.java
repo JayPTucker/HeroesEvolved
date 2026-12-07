@@ -142,6 +142,7 @@ public final class VibeFrequencies {
     /** The frequency in {@code slot}, or where the player last died for {@link #DEATH}; null if none. */
     public static @Nullable Frequency get(ServerPlayer player, int slot) {
         if (slot == DEATH) return WayBack.frequency(player);
+        if (slot == VISION) return VibeVisions.spot(player);
         return slot < 0 || slot >= MOST ? null : all(player)[slot];
     }
 
@@ -294,7 +295,7 @@ public final class VibeFrequencies {
             if (!WayBack.unlocked(player)) return VibeBreaches.fail(player, "slot_locked");
             String refused = WayBack.refusal(player);
             if ("way_back.none".equals(refused)) return VibeBreaches.fail(player, refused);
-        } else if (slot != -1 && get(player, slot) == null) {
+        } else if (slot < -1 || slot != -1 && get(player, slot) == null) {
             return VibeBreaches.fail(player, "no_frequency");
         }
         remember(player, slot);

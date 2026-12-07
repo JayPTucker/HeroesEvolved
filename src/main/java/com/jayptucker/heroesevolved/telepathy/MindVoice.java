@@ -59,7 +59,7 @@ import java.util.Arrays;
 @ForgeVoicechatPlugin
 public final class MindVoice implements VoicechatPlugin {
     static final String CATEGORY = "telepathy";
-    private static final String BREACH_CATEGORY = "breach", HOLOGRAM_CATEGORY = "vibe_hologram";
+    private static final String BREACH_CATEGORY = "breach", HOLOGRAM_CATEGORY = "vibe_hologram", VISION_CATEGORY = "vibe_vision";
     private static volatile boolean broken;
     private static volatile boolean breachBroken;
     private static final Map<UUID, UUID> FAR_CHANNELS = new ConcurrentHashMap<>(), HEAD_CHANNELS = new ConcurrentHashMap<>();
@@ -67,6 +67,29 @@ public final class MindVoice implements VoicechatPlugin {
     private static final Map<UUID, UUID> PUPPET_CHANNELS = new ConcurrentHashMap<>();
     private static volatile boolean puppetBroken;
     private static volatile boolean hologramBroken;
+    /** A viber's voice from their body, home voices carried to them, and voices heard in the vision, each per speaker. */
+    private static final Map<UUID, UUID> VISION_CHANNELS = new ConcurrentHashMap<>(), SEEN_CHANNELS = new ConcurrentHashMap<>();
+    private static volatile boolean visionBroken;
+    private static volatile VoicechatServerApi visionApi;
+    private record Pair(UUID speaker, UUID listener) {}
+    /** One codec pair and one {@code VisionVoice} for each voice a viber hears in a vision, and when it was last used. */
+    private static final Map<Pair, Seen> SEEN = new ConcurrentHashMap<>();
+    private static final class Seen {
+        final OpusDecoder decoder;
+        final OpusEncoder encoder;
+        final com.jayptucker.heroesevolved.vibe.VisionVoice voice = new com.jayptucker.heroesevolved.vibe.VisionVoice();
+        volatile long used;
+
+        Seen(VoicechatServerApi api) {
+            decoder = api.createDecoder();
+            encoder = api.createEncoder(OpusEncoderMode.VOIP);
+        }
+
+        synchronized void close() {
+            if (!decoder.isClosed()) decoder.close();
+            if (!encoder.isClosed()) encoder.close();
+        }
+    }
     /** Each speaker's codecs and distortion, kept while they speak into minds. */
     private static final Map<UUID, Head> HEADS = new ConcurrentHashMap<>();
     private static final TemporalAudio TEMPORAL = new TemporalAudio();
@@ -94,6 +117,9 @@ public final class MindVoice implements VoicechatPlugin {
             MindVoiceRoutes.clear();
             BreachVoiceRoutes.clear();
             BREACH_CHANNELS.clear();
+            visionApi = null;
+            SEEN.values().forEach(Seen::close);
+            SEEN.clear();
             HEADS.values().forEach(Head::close);
             HEADS.clear();
         });
@@ -106,6 +132,14 @@ public final class MindVoice implements VoicechatPlugin {
             BREACH_CHANNELS.remove(event.getPlayerUuid());
             HOLOGRAM_CHANNELS.remove(event.getPlayerUuid());
             PUPPET_CHANNELS.remove(event.getPlayerUuid());
+            VISION_CHANNELS.remove(event.getPlayerUuid());
+            SEEN_CHANNELS.remove(event.getPlayerUuid());
+            UUID gone = event.getPlayerUuid();
+            SEEN.entrySet().removeIf(entry -> {
+                boolean drop = entry.getKey().speaker().equals(gone) || entry.getKey().listener().equals(gone);
+                if (drop) entry.getValue().close();
+                return drop;
+            });
         });
         // Last of all, and never cancelling: the last minute of a consenting player's own clear words, in memory only,
         // for Sylar to speak with while he wears their face (story/sylar/SylarMimicry). After every gate (stopped time,
@@ -126,7 +160,11 @@ public final class MindVoice implements VoicechatPlugin {
         registration.registerEvent(MicrophonePacketEvent.class, this::microphone);
         registration.registerEvent(MicrophonePacketEvent.class, this::puppet);
         registration.registerEvent(MicrophonePacketEvent.class, this::hologram);
+        registration.registerEvent(MicrophonePacketEvent.class, this::vision);
         // These are separate concrete events in SVC, not a polymorphic SoundPacketEvent subscription.
+        // Before the time gate, which records what was really delivered: a voice a viber hears in a vision is swapped
+        // for the same words as a vision hears them.
+        registration.registerEvent(EntitySoundPacketEvent.class, this::seen, -500);
         registration.registerEvent(EntitySoundPacketEvent.class, TEMPORAL::outgoing, -1000);
         registration.registerEvent(LocationalSoundPacketEvent.class, TEMPORAL::outgoing, -1000);
         registration.registerEvent(StaticSoundPacketEvent.class, TEMPORAL::outgoing, -1000);
@@ -158,6 +196,15 @@ public final class MindVoice implements VoicechatPlugin {
                     .setDescription("Proximity voices through an open breach").build());
         } catch (Throwable t) {
             failBreach(t);
+        }
+        try {
+            VoicechatServerApi api = event.getVoicechat();
+            visionBroken = false;
+            visionApi = api;
+            api.registerVolumeCategory(api.volumeCategoryBuilder().setId(VISION_CATEGORY).setName("Vibe Vision")
+                    .setDescription("A viber's voice from their body during a vision, and the voices they hear in it").build());
+        } catch (Throwable t) {
+            failVision(t);
         }
         try {
             VoicechatServerApi api = event.getVoicechat();
@@ -240,6 +287,97 @@ public final class MindVoice implements VoicechatPlugin {
             if (!puppetBroken) HeroesEvolved.LOGGER.warn("Simple Voice Chat is unable to carry a puppeteer's voice", t);
             puppetBroken = true;
         }
+    }
+
+    /**
+     * A viber in a vision is in two places ({@code vibe/VibeVisions#carried}): they speak from their body, to the
+     * players by it, and those players' voices are carried to them, placed round them as round the double. Closed
+     * groups stay private, nobody already in the same group hears it twice, and whispers carry half as far.
+     */
+    private void vision(MicrophonePacketEvent event) {
+        if (visionBroken || event.isCancelled()) return;
+        try {
+            VoicechatConnection sender = event.getSenderConnection();
+            if (sender == null || sender.getPlayer() == null) return;
+            UUID speaker = sender.getPlayer().getUuid();
+            if (MindVoiceRoutes.inner(speaker)) return;
+            var routes = com.jayptucker.heroesevolved.vibe.VibeVisions.carried(speaker);
+            if (routes.isEmpty()) return;
+            Group group = sender.getGroup();
+            if (group != null && group.getType() != Group.Type.OPEN) return;
+            VoicechatServerApi voice = event.getVoicechat();
+            MicrophonePacket packet = event.getPacket();
+            for (var route : routes) {
+                if (TemporalVoiceState.blocks(speaker, route.listener())) continue;
+                VoicechatConnection to = voice.getConnectionOf(route.listener());
+                if (to == null || !to.isConnected() || to.isDisabled()) continue;
+                Group theirs = to.getGroup();
+                if (theirs != null && (theirs.getType() == Group.Type.ISOLATED || group != null && theirs.getId().equals(group.getId()))) continue;
+                var at = route.position();
+                voice.sendLocationalSoundPacketTo(to, packet.locationalSoundPacketBuilder()
+                        .channelId(channel(VISION_CHANNELS, speaker, VISION_CATEGORY))
+                        .position(voice.createPosition(at.x, at.y, at.z))
+                        .distance((float) (packet.isWhispering() ? route.range() / 2 : route.range()))
+                        .category(VISION_CATEGORY).build());
+            }
+        } catch (Throwable t) {
+            failVision(t);
+        }
+    }
+
+    /**
+     * A voice the voice chat delivers to a viber in a vision, from someone who isn't by their body: someone they are
+     * watching. The same words, from the same mouth, but as a vision hears them ({@code vibe/VisionVoice}): the
+     * delivery is swapped for one run through the effect. If the codecs fail, it goes through as it was.
+     */
+    private void seen(EntitySoundPacketEvent event) {
+        if (visionBroken || event.isCancelled()) return;
+        try {
+            EntitySoundPacket packet = event.getPacket();
+            if (VISION_CATEGORY.equals(packet.getCategory()) || !SoundPacketEvent.SOURCE_PROXIMITY.equals(event.getSource())) return;
+            VoicechatConnection receiver = event.getReceiverConnection();
+            if (receiver == null || receiver.getPlayer() == null) return;
+            UUID listener = receiver.getPlayer().getUuid(), speaker = packet.getSender();
+            var clear = com.jayptucker.heroesevolved.vibe.VibeVisions.heardClearly(listener);
+            if (clear == null || speaker == null || speaker.equals(listener) || clear.contains(speaker)) return;
+            VoicechatServerApi voice = visionApi;
+            byte[] opus = packet.getOpusEncodedData();
+            if (voice == null || opus == null || opus.length == 0) return;
+            byte[] heard = dream(voice, speaker, listener, opus);
+            if (heard == null) return;
+            event.cancel();
+            voice.sendEntitySoundPacketTo(receiver, packet.entitySoundPacketBuilder().opusEncodedData(heard)
+                    .channelId(channel(SEEN_CHANNELS, speaker, "vibe_seen")).category(VISION_CATEGORY).build());
+        } catch (Throwable t) {
+            failVision(t);
+        }
+    }
+
+    /** The frame as a vision hears it, with this speaker and listener's own codecs; null if they can't be made. */
+    private static byte[] dream(VoicechatServerApi voice, UUID speaker, UUID listener, byte[] opus) {
+        long now = System.nanoTime();
+        if (SEEN.size() > 8) {
+            SEEN.entrySet().removeIf(entry -> {
+                boolean stale = now - entry.getValue().used > 30_000_000_000L;
+                if (stale) entry.getValue().close();
+                return stale;
+            });
+        }
+        Seen seen = SEEN.computeIfAbsent(new Pair(speaker, listener), pair -> new Seen(voice));
+        synchronized (seen) {
+            seen.used = now;
+            if (seen.decoder.isClosed() || seen.encoder.isClosed()) return null;
+            short[] pcm = seen.decoder.decode(opus);
+            if (pcm == null || pcm.length == 0) return null;
+            seen.voice.process(pcm, now);
+            byte[] out = seen.encoder.encode(pcm);
+            return out == null || out.length == 0 ? null : out;
+        }
+    }
+
+    private static void failVision(Throwable failure) {
+        if (!visionBroken) HeroesEvolved.LOGGER.warn("Simple Voice Chat is unable to carry voices across a Vibe vision", failure);
+        visionBroken = true;
     }
 
     private static void failHologram(Throwable failure) {

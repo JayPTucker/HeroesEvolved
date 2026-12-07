@@ -188,10 +188,28 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   somewhere for the player should go through it. Testing: a game-test arena's barrier walls and lid block that line,
   so `VibeVisionGameTests.aVisionNeverPutsTheWatcherInsideTheGround` uses `skyAccess = true` and builds its hill
   inside the walls (and only clears what it built).
-- **Who triggers a vision.** An ally (`Danger.ally`) more than `ALLY_NEAREST` (40) blocks off and under
-  `DANGER_HEALTH` (three hearts) always does; village trouble rolls `CHANCE`. The wait between visions is saved in the
+- **Who triggers a vision.** An ally (`Danger.ally`) more than `ALLY_NEAREST` (32) blocks off and under
+  `DANGER_HEALTH` (three hearts) always does, unless `VibeVisions.sameFight` (one of `Danger.threats` round the ally
+  targets the viber, hit them, or was hit by them in the last ten seconds): a viber fighting beside a friend was pulled
+  out of the fight (the user, December 2026: only allies relatively far, about 32 blocks). Village trouble rolls `CHANCE`. The wait between visions is saved in the
   player's persisted data (`VibeVisions.next`/`rest`), so relogging can't reset it. `trigger` skips the wait and the
   roll, for tests and previews.
+- **A breach to what a vision showed loads it first (December 2026).** Testers could breach to friends they saw but
+  never to villagers: `openToVision` refused with `no_exit` whenever the spot wasn't loaded, and an ally keeps their own
+  chunks loaded while a village 150 blocks off unloads as soon as the viber is back in their body. It now goes through
+  `VibeFrequencies.prepare` like a far frequency (`get(player, VISION)` is the spot, so `Pending` checks it is still the
+  same), and pays when the place has loaded. `select` refuses `VISION` from the wheel, which never offers it.
+- **A vision is heard in two places; the voice stays with the body (December 2026).** `VibeVisions.publish` works out,
+  once a tick: `carried` (the viber's voice from the double's eyes to the players within voice range of it, when not
+  projecting; each of those players' voices to the viber, at the viber's eye plus their offset from the double, unless
+  they are already in earshot of where the viber watches from) and `heardClearly` (per viber, those players).
+  `MindVoice.vision` relays `carried` like the hologram (own channel, `vibe_vision` category, closed groups private).
+  `MindVoice.seen`, an `EntitySoundPacketEvent` listener at -500 (before the time gate records the delivery), swaps any
+  proximity voice delivered to a viber in a vision from someone not in `heardClearly` for the same packet run through
+  `VisionVoice` (softened, a faint hall, a slow swell; per speaker and listener codecs, pruned after 30 s idle), and
+  skips its own category so the resend isn't caught again. A spectator viber isn't heard by ordinary players, so the
+  people in the vision never hear them. Test with `MindVoiceRoutes.voiceDistance` shrunk (reflection from `vibe`), or
+  the two places fall within one earshot.
 - **Things that remember who placed them.** Vanilla doesn't record a block's placer, so `BlockEvent.EntityPlaceEvent`
   stamps the player's UUID into the block entity's persistent data (`VibeVisions.placed`, `PLACED_BY`) for personal
   blocks only (beds, both halves; chests, barrels, ender chests, furnaces, smokers, shulker boxes). It saves with the

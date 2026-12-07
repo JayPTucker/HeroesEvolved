@@ -88,9 +88,10 @@ needed). It is part of Breach: no skill point, no key of its own.
 Like Cisco, a viber gets visions they can't control: there is no key for them and no way to refuse one. The world
 flickers and blurs around them when, within twelve chunks (192 blocks):
 
-- **an ally is in danger:** a friendly player or their own pet more than 40 blocks away drops below three hearts. This
-  always brings a vision (closer than 40 blocks, you're near enough to help, so it never does). The one nearest to
-  death comes first.
+- **an ally is in danger:** a friendly player or their own pet more than 32 blocks away drops below three hearts. This
+  always brings a vision (closer than 32 blocks, you're near enough to help, so it never does). Nor does it while you
+  are already in their fight: when whatever is hurting them is after you too, or you have just hit it or been hit by
+  it. The one nearest to death comes first.
 - **a village is in trouble:** a villager melting down, a renegade turning on its village, or a raid. These bring a
   vision about half the times they could.
 - **a village is about to be:** a village being prepared for an incident (an awakening, a renegade, a meltdown) shows
@@ -121,8 +122,17 @@ afterwards). These blocks remember who placed them from now on; ones placed befo
 offline, in another world or a spectator, the touch spends the read and shows nobody. A vision by touch doesn't use the
 ten-minute wait, but you can have only one every thirty seconds. Touching your own things reads the scene as usual.
 
+**Voice chat in a vision.** With Simple Voice Chat, a viber in a vision is in two places at once. They speak from
+their body: the people standing by the double hear them there, as if they had never left, and nobody in the vision
+hears them (until they appear as a hologram, when their voice comes from the hologram instead). They hear both places:
+the people by their body clearly, placed round them as those people stand round the double, and the people in the
+vision with the same words, unchanged, but softened and hanging in the air, as a voice in a vision sounds. These have
+their own **Vibe Vision** volume slider. Closed groups stay private.
+
 When the vision ends the viber is back in their body. For the next thirty seconds, holding Breach opens a breach
-straight to what they saw.
+straight to what they saw: a friend, a villager in trouble, a raid or a village about to be. A place far off, which
+unloads once you are back in your body, is loaded first (the bar says so), and the breach opens and is paid for once it
+is there.
 
 ## Power traces: yours alone to sense
 
@@ -218,9 +228,10 @@ picks Where You Fell and holds Breach for them.
   `VibeKitGameTests` covers every active
   skill, the Ultimates, the passives that link two moves, the speedster rule and both outcomes of the awakening;
   `VibeVisionGameTests` covers the held breach (the slow channel, following the look, letting go early, the last
-  pick and picking where you look) and visions (an ally below three hearts more than 40 blocks off, touching another player's
+  pick and picking where you look) and visions (an ally below three hearts more than 32 blocks off and not in the viber's own fight, touching another player's
   chest or tamed wolf, the double and being torn back, the hologram and its voice, only
-  watching below Level 12, seeing a village's trouble before it starts, and waking in your body after a crash).
+  watching below Level 12, speaking from the body and hearing both places with the vision's voices softened, a breach to a far
+  village waiting for it to load, seeing a village's trouble before it starts, and waking in your body after a crash).
   `VibeGameTests` also covers the held blast (it stops at cover, hits on, drains and ends on release), reading a scene
   after the fighters are gone, and Rift Fall (the warning, the drop, the slam, a ravager slammed in place). Run
   them with the rest of the suite: `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`, or

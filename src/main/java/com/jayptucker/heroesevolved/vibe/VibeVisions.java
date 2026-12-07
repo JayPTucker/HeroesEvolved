@@ -75,7 +75,7 @@ public final class VibeVisions {
      * An ally only comes to a viber in a vision from farther than this, and only once they are below
      * {@link #DANGER_HEALTH} health (three hearts). Closer than this, you are close enough to help.
      */
-    public static final int ALLY_NEAREST = 40;
+    public static final int ALLY_NEAREST = 32;
     public static final float DANGER_HEALTH = 6;
     public static final int FLICKER = 16, LENGTH = 200, LEASH = 24, SPOT_TICKS = 600, CHECK = 40;
     /** The Power Level from which a viber can appear to the people in a vision. */
@@ -132,6 +132,10 @@ public final class VibeVisions {
     private static final Map<UUID, Spot> SPOTS = new HashMap<>();
     private static final List<Foreseen> FORESEEN = new ArrayList<>();
     private static volatile Map<UUID, List<Voice>> voices = Map.of();
+    /** During a vision: the viber's voice from their body, and home voices carried to the viber (see {@link #carried}). */
+    private static volatile Map<UUID, List<Voice>> carried = Map.of();
+    /** Each viber in a vision, and the speakers by their body whom they hear clearly (anyone else heard is in the vision). */
+    private static volatile Map<UUID, Set<UUID>> watchers = Map.of();
     /** True while a double is being added, before the vision holds it. */
     private static boolean spawning;
 
@@ -162,7 +166,7 @@ public final class VibeVisions {
         for (LivingEntity other : people) {
             if (!Danger.ally(player, other) || far(me, other.position())
                     || me.distanceToSqr(other.position()) < (double) ALLY_NEAREST * ALLY_NEAREST) continue;
-            if (other.getHealth() >= lowest) continue;
+            if (other.getHealth() >= lowest || sameFight(player, other)) continue;
             worst = other;
             lowest = other.getHealth();
         }
@@ -199,6 +203,19 @@ public final class VibeVisions {
                     Component.translatable("vibe.heroesevolved.vision.future." + what, bearing(me, center)));
         }
         return null;
+    }
+
+    /**
+     * Whether the viber is already in the fight that has this ally in danger: one of the ally's threats is after the
+     * viber, or the viber has hit it or been hit by it. Then a vision would only pull them out of the fight.
+     */
+    static boolean sameFight(ServerPlayer player, LivingEntity ally) {
+        for (LivingEntity threat : Danger.threats(player, ally, 16)) {
+            if (threat == player.getLastHurtByMob()
+                    || threat == player.getLastHurtMob() && player.tickCount - player.getLastHurtMobTimestamp() < 200
+                    || threat instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player) return true;
+        }
+        return false;
     }
 
     private static boolean far(Vec3 me, Vec3 at) { return me.distanceToSqr(at) > (double) RANGE * RANGE; }
@@ -531,29 +548,80 @@ public final class VibeVisions {
         vision.seers.addAll(now);
     }
 
-    /** Voice paths for Simple Voice Chat's thread: each projecting viber to the players near their hologram. */
+    /**
+     * Voice paths for Simple Voice Chat's thread, worked out once a tick. A projecting viber speaks from their hologram to
+     * the players near it. Every viber in a vision is in two places at once: the vision, and their body.
+     * <ul>
+     * <li>They speak from their body (when not projecting): the players by the double hear them there, as if they had
+     * never left. Nobody in the vision hears them (a spectator isn't heard by ordinary players).
+     * <li>They hear the players by their body clearly, placed round them as those players stand round the double.
+     * <li>Whoever they hear where the vision is, the voice chat delivers as usual, and {@code MindVoice} gives it the
+     * sound of a vision ({@link VisionVoice}): everyone not in {@link #heardClearly}.
+     * </ul>
+     */
     private static void publish() {
         if (VISIONS.isEmpty()) {
             if (!voices.isEmpty()) voices = Map.of();
+            if (!carried.isEmpty()) carried = Map.of();
+            if (!watchers.isEmpty()) watchers = Map.of();
             return;
         }
         double range = MindVoiceRoutes.voiceDistance();
-        Map<UUID, List<Voice>> next = new HashMap<>();
+        Map<UUID, List<Voice>> next = new HashMap<>(), carry = new HashMap<>();
+        Map<UUID, Set<UUID>> watching = new HashMap<>();
         for (Vision vision : VISIONS.values()) {
-            if (!vision.inside || !vision.hologram) continue;
+            if (!vision.inside) continue;
             ServerPlayer player = vision.player;
-            Vec3 mouth = player.getEyePosition();
-            List<Voice> routes = new ArrayList<>();
-            for (ServerPlayer listener : vision.sight.level().players())
-                if (listener != player && !listener.isSpectator() && listener.getEyePosition().distanceToSqr(mouth) < range * range)
-                    routes.add(new Voice(listener.getUUID(), mouth, range));
-            if (!routes.isEmpty()) next.put(player.getUUID(), List.copyOf(routes));
+            if (vision.hologram) {
+                Vec3 mouth = player.getEyePosition();
+                List<Voice> routes = new ArrayList<>();
+                for (ServerPlayer listener : vision.sight.level().players())
+                    if (listener != player && !listener.isSpectator() && listener.getEyePosition().distanceToSqr(mouth) < range * range)
+                        routes.add(new Voice(listener.getUUID(), mouth, range));
+                if (!routes.isEmpty()) next.put(player.getUUID(), List.copyOf(routes));
+            }
+            Vec3 body = bodyEye(vision);
+            Set<UUID> clear = new HashSet<>();
+            List<Voice> spoken = new ArrayList<>();
+            for (ServerPlayer other : vision.home.players()) {
+                if (other == player || other.isSpectator() || other.getEyePosition().distanceToSqr(body) >= range * range) continue;
+                if (!vision.hologram) spoken.add(new Voice(other.getUUID(), body, range));
+                clear.add(other.getUUID());
+                // Already within earshot of where the viber watches from: the voice chat delivers it itself.
+                if (player.level() == vision.home && other.getEyePosition().distanceToSqr(player.getEyePosition()) < range * range) continue;
+                Vec3 heard = player.getEyePosition().add(other.getEyePosition().subtract(body));
+                carry.computeIfAbsent(other.getUUID(), id -> new ArrayList<>()).add(new Voice(player.getUUID(), heard, range));
+            }
+            if (!spoken.isEmpty()) carry.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).addAll(spoken);
+            watching.put(player.getUUID(), Set.copyOf(clear));
         }
+        Map<UUID, List<Voice>> carriedNow = new HashMap<>();
+        carry.forEach((speaker, routes) -> carriedNow.put(speaker, List.copyOf(routes)));
         voices = next.isEmpty() ? Map.of() : Map.copyOf(next);
+        carried = carriedNow.isEmpty() ? Map.of() : Map.copyOf(carriedNow);
+        watchers = Map.copyOf(watching);
+    }
+
+    /** Where a viber's mouth is while they are away: the double's eyes, or where they stood if it is gone. */
+    private static Vec3 bodyEye(Vision vision) {
+        if (vision.body != null && !vision.body.isRemoved()) return vision.body.getEyePosition();
+        return vision.at.add(0, vision.player.getEyeHeight(net.minecraft.world.entity.Pose.STANDING), 0);
     }
 
     /** Who hears this speaker through their hologram (read on the voice thread). */
     public static List<Voice> voices(UUID speaker) { return voices.getOrDefault(speaker, List.of()); }
+
+    /**
+     * Voices carried across a vision (read on the voice thread): a viber's own, to the players by their body; and a
+     * player's by a viber's body, to that viber, placed round them as round the double.
+     */
+    public static List<Voice> carried(UUID speaker) { return carried.getOrDefault(speaker, List.of()); }
+
+    /**
+     * Null unless {@code listener} is a viber in a vision; then the speakers they hear clearly, by their body. Any other
+     * voice reaching them is from the vision (read on the voice thread).
+     */
+    public static @Nullable Set<UUID> heardClearly(UUID listener) { return watchers.get(listener); }
 
     // --- Afterwards ---
 
@@ -637,6 +705,8 @@ public final class VibeVisions {
         TOUCHED.clear();
         FORESEEN.clear();
         voices = Map.of();
+        carried = Map.of();
+        watchers = Map.of();
     }
 
     // --- For tests ---
@@ -659,6 +729,11 @@ public final class VibeVisions {
     static boolean projecting(ServerPlayer player) {
         Vision vision = VISIONS.get(player.getUUID());
         return vision != null && vision.hologram;
+    }
+
+    /** Tests: as if a vision had just shown {@code frequency}. */
+    static void spotForTests(ServerPlayer player, VibeFrequencies.Frequency frequency) {
+        SPOTS.put(player.getUUID(), new Spot(frequency, player.serverLevel().getGameTime() + SPOT_TICKS));
     }
 
     /** Ends a vision now (tests), as if its time were up. */

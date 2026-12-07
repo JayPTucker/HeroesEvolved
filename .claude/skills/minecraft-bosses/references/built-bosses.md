@@ -343,8 +343,15 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   which must still kill. Copy `CollectionArena.knockOut` and `SylarDuel`'s `down`. Down means flat: the server forces
   `Pose.SLEEPING` every tick while down and sends the Wither's `DazePayload` (its client lays the body down too), and
   every way out (getting up, the yield, closing time, a cancel, a server stop) stands them up again
-  (`SylarDuel.standEveryoneUp`). Vanilla doesn't sync a forced pose, so onlookers still see the body standing: a shared
-  "laid flat" sync for every player would fix this here, at the Wither and in the Last Day's wave.
+  (`SylarDuel.standEveryoneUp`). Vanilla doesn't sync a forced pose, and other clients work a remote player's pose
+  out again (or take it only from the server, which never sends a forced one), so onlookers saw the body standing.
+  `motion/LaidFlat` fixes it for every caller at once: it watches each player's forced pose on their tick and tells
+  those tracking them (`LaidFlatPayload`), and `client/LaidFlatClient` puts both the forced pose and the pose back each
+  tick. Just force `Pose.SLEEPING` as before. A fake player has no player tick: whatever drives it calls
+  `LaidFlat.check` (`SylarStalkPreview` does for Mara, and checks the onlooker sees her flat, then standing).
+- **A line he speaks in a friend's name uses their display name** (`worn.getDisplayName()`), not a plain literal:
+  hero teams are mirrored onto coloured scoreboard teams (`team/HeroTeams.COLORS`, cyan first), so an ally's name
+  shows in their team colour, only the name, exactly as their real chat does. A blue whole line was wrong.
 - **Find fighters through the party, not the player list.** The duel kept its downed and reeled players by UUID and
   looked them up with `getPlayerList().getPlayer`; a fake player (a preview's stand-in, another mod's) isn't in that
   list, so its knockdown dropped the tick after it began and it stood up in the ring. `SylarDuel.member` checks the

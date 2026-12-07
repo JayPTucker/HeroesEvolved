@@ -590,7 +590,12 @@ public final class VibeBreaches {
         ServerLevel target = VibeFrequencies.world(player, spot);
         if (target == null || target != player.serverLevel()) return fail(player, "restricted");
         if (spot.feet().distanceToSqr(player.position()) < 25) return fail(player, "at_frequency");
-        if (!VibeFrequencies.loaded(target, spot)) return fail(player, "no_exit");
+        if (!VibeFrequencies.loaded(target, spot)) {
+            // A village seen far off unloads once the viber is back in their body (an ally keeps their own chunks
+            // loaded): load it first, as a far frequency does, and open (and pay) once it is there.
+            VibeFrequencies.prepare(player, target, spot, VibeFrequencies.VISION, false);
+            return false;
+        }
         Mouth entry = upright(player, FREQUENCY_TILT);
         if (!entryFits(player, entry)) return fail(player, "blocked");
         Mouth exit = frequencyExit(player, target, spot);
