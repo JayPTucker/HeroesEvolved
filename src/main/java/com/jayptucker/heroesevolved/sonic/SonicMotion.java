@@ -20,8 +20,8 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
 public final class SonicMotion {
     /** A cry: out until here, thrown back by her own voice by here, steady by here. */
     public static final float VOICE = 1.2F, THROWN = 3, STEADY = 7;
-    /** A held scream rides a pulse this many ticks long. */
-    public static final float PULSE = 5;
+    /** A held scream rides a pulse this many ticks long, and the body trembles this fast under it. */
+    public static final float PULSE = 5, TREMOR = 1.3F;
     /** The Crescendo builds for this long, then everything goes out. */
     public static final float BUILT = SonicService.CRESCENDO_TICKS, OUT = 1.5F;
     /** A hand-led move: the hand arrives here. */
@@ -165,9 +165,13 @@ public final class SonicMotion {
     public static BodyPose body(ArmPose pose, float age) {
         return switch (pose) {
             case SONIC_CRY -> CRY.at(age);
-            // Leaning into it, riding each pulse of the voice.
-            case SONIC_SCREAM -> SCREAM.at(age).sway(Beats.wave(age, PULSE, 1.5) * Beats.settled(age, 2), 0, 0, 0,
-                    Beats.wave(age, PULSE, .3) * Beats.settled(age, 2));
+            // Leaning into it, riding each pulse of the voice, the whole body trembling with the force going out of it.
+            case SONIC_SCREAM -> {
+                float held = Beats.settled(age, 2);
+                yield SCREAM.at(age).sway((Beats.wave(age, PULSE, 1.5) + Beats.wave(age, TREMOR, .9)) * held,
+                        Beats.wave(age, TREMOR * 1.3F, .7) * held, Beats.wave(age, TREMOR * .85F, .6) * held, 0,
+                        Beats.wave(age, PULSE, .3) * held);
+            }
             case SONIC_HOWL -> HOWL.at(age).sway(Beats.wave(age, 3, 1.5) * Beats.settled(age, 1), 0, Beats.wave(age, 7, 1.5), 0, 0);
             case SONIC_GATHER -> {
                 // The longer she holds it, the more it shakes her.

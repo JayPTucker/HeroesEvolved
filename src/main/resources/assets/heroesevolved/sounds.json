@@ -191,6 +191,14 @@
       }
     ]
   },
+  "sonic_tinnitus": {
+    "subtitle": "subtitles.heroesevolved.sonic_tinnitus",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/sonic_tinnitus"
+      }
+    ]
+  },
   "vibe_pulse": {
     "subtitle": "subtitles.heroesevolved.vibe_pulse",
     "sounds": [

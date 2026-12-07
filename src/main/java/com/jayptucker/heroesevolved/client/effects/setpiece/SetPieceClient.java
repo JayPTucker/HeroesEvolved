@@ -188,7 +188,7 @@ public final class SetPieceClient {
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !TakedownArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live()
-                && !SlowTimeArt.live() && !AmpArt.live()) return;
+                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -210,6 +210,9 @@ public final class SetPieceClient {
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
                 pass(c, Canvas.Pass.SOFT);
+                // Air that bends, under the light drawn next.
+                Refraction.flush();
+                RenderSystem.enableBlend();
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 pass(c, Canvas.Pass.GLOW);
             }
@@ -299,6 +302,7 @@ public final class SetPieceClient {
             TemporalProjectileArt.draw(c);
             SlowTimeArt.drawLive(c);
             AmpArt.drawLive(c);
+            SonicArt.drawLive(c);
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.warn("Live power effects failed to draw", broken);
         }

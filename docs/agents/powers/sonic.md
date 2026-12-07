@@ -64,3 +64,54 @@ interactions (`sonic/SonicSkills`). What the player sees is in [docs/sonic-reson
   to `SkillTreeService.bonus`'s list.
 - **Photographs:** `tools/sonic-kit-preview.init.gradle` (`uitest/SonicKitPreview`) shoots every move, skill and
   style into `build/sonic-kit-preview/screenshots/`.
+
+## The voice as force (December 2026, Trello #180 "more like Black Canary")
+
+The user asked for the cries to be higher quality and more intense, like Black Canary's, and for anyone hit to have
+ringing ears and slightly dazed sight that depends on how long they were in the blast.
+
+- **Air is drawn as shock fronts, not rings of colour.** `SonicArt.shock(c, at, dir, radius, k, light, air, ripple,
+  phase)` is one front: a bright rim (three-layer glow), a thick pale body of air (`AIR`) behind it and a prism edge.
+  A move is a train of them leaving the mouth at the move's speed (`CRY_SPEED`, `CRESCENDO_SPEED`, `SHRIEK_SPEED`
+  blocks a tick), light fading fast (`exp(-since*.55)`) and air slowly (`exp(-since*.16)`), so the head of the train
+  is a flash and its tail is a pressure wave. `mouthFlash`, `core`, `speedLines`, `impact` (rings on the struck
+  plane, chips, dust) and `groundShock` finish every move; `dust`/`dustRiver` colour the dust from the block under
+  the beam (`dustColour`: its map colour mixed 45% toward `DUST`), found by `groundBelow` on the client.
+- **Bent air is a real refraction pass, `client/effects/setpiece/Refraction`.** Shapes are queued in SOFT
+  (`band`: a frustum cup round an axis; `halo`: a camera-facing ring; `streak`: a camera-facing ribbon), and
+  `SetPieceClient.render` calls `Refraction.flush()` between SOFT and GLOW. The flush copies the main target
+  (`SceneCopy.take()`: `glBlitFramebuffer` into a `TextureTarget`, the draw binding restored in `finally`) and draws
+  the shapes with the core shader `heroes_refract` (POSITION_TEX_COLOR). `u` runs −1 to 1 across a shape; the
+  fragment shader pushes the sample along the screen-space gradient of `u` (`dFdx`/`dFdy`) by `sin(u·π)` and samples
+  red, green and blue at three different pushes for a prism split. The colour carries the knobs: red = bend,
+  green = split, blue = catches (a sliver of light on the squeezed side), alpha = amount. **Any power can use it** for
+  heat haze, shock waves or warped space: queue a shape in SOFT. It is off under an Iris pack (`IrisLink`, one guarded
+  reflective class) and scales with vanilla's Distortion Effects (`screenEffectScale`).
+- **A status the server counts and every client drains.** `sonic/SonicDaze` keeps a level 0 to 1 per body:
+  `SonicService.hit` (and `StandingWave`'s two hits, which don't go through it) adds `exposure(damage)` =
+  0.04 + 0.025 per point. It holds `HOLD` ticks after the last hit and drains `DRAIN` a tick, and `decayed(level, ticks)`
+  is the one rule: the server sends `SonicDazePayload(entity, level, kick)` only when a hit raises it (to the body
+  and everyone tracking it) and to anyone who starts tracking a body still reeling (`SonicDaze.tracking`, no jolt), and every
+  client runs `decayed` from the moment it heard. Nothing is sent while it fades.
+- **What the daze looks like is the client's (`client/SonicDazeClient`).** The whine is an
+  `AbstractTickableSoundInstance` on the MASTER source, so `DazeView.duck()` (which now takes the lower of the Last
+  Day's duck and `SonicDazeClient.duck()`) muffles every other sound without muffling the whine. Double vision draws
+  the scene copy twice in `RenderGuiEvent.Pre` (priority HIGH, `receiveCanceled`), tinted rose and azure and drifting
+  apart; blur borrows `processBlurEffect` with the menu blur option; the roll is `ViewportEvent.ComputeCameraAngles`
+  times `VisualComfort.shakeScale()`, skipped while `DazeView` runs; a hard hit flashes white through
+  `VisualComfort.flashAlpha`.
+- **A body bent by a status: a TAIL mixin on `LivingEntityRenderer.setupRotations`** (`mixin/SonicDazeBodyMixin`).
+  It runs inside the renderer's own push/pop, so the sway and jolt can never unbalance the pose stack the way a
+  `RenderLivingEvent` push without its pop would. The halo round a dazed head is `SonicArt.drawLive` (skipped for your
+  own head in first person and past 64 blocks).
+- **A re-sent piece draws once.** The scream is re-sent every two ticks with a long life; `SonicArt` draws only the
+  copy `SetPieceClient.boundTo(Piece.SONIC_SCREAM, owner)` returns, or the overlapping copies stack into a glare.
+- **Server feel.** Every cry shakes the camera of everyone within 10 blocks (`CameraShakePayload.sendAround`), a held
+  scream every half second, and kicks block dust off the ground under the beam (`SonicService.kickDust`, which checks
+  `hasChunkAt`); a cry that lands plays a wind-charge burst where it hits.
+- **Admin:** `sonic/SonicCommands`: `/heroesevolved sonic daze status|set <level>|clear [targets]`. `set` reaches
+  creative players (a hit never does), so you can see and hear it while building. Tests:
+  `SonicGameTests.aCryRingsTheEarsAndAHeldScreamLeavesThemReelingLonger`,
+  `theRingingHoldsThenDrainsAndSparesCreativePlayers`. The preview's `d1`..`d4` shots photograph a foe in the scream,
+  reeling, and your own dazed view, and check `Refraction.framesBent()`.
+

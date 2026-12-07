@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.sonic.SonicDaze;
 import com.jayptucker.heroesevolved.sonic.SonicService;
 import com.jayptucker.heroesevolved.sonic.SonicSkills;
 import net.minecraft.client.CameraType;
@@ -40,6 +41,7 @@ public final class SonicKitPreview {
     private static boolean started, cleanHud;
     private static int ticks, worldTicks;
     private static String pending;
+    private static Mob dazed;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -204,7 +206,61 @@ public final class SonicKitPreview {
             case 910 -> { camera(mc, CameraType.THIRD_PERSON_FRONT); onServer(mc, p -> { place(p, 1700, 0, 0, 5); check(SonicSkills.technique(p, "quiet_zone"), "quiet zone"); }); }
             case 916 -> pending = "k6-quiet-hush.png";
             case 930 -> { camera(mc, CameraType.THIRD_PERSON_BACK); pending = "k6-quiet-zone.png"; }
-            case 960 -> PreviewQuiet.quit();
+            // ---------------- The daze: a foe held in the scream, then your own ringing ears ----------------
+            case 960 -> { camera(mc, CameraType.THIRD_PERSON_BACK); onServer(mc, p -> {
+                place(p, 1720, 0, 0, 3);
+                Mob foe = mob(p, EntityType.PILLAGER, 1720, 7);
+                // Vulnerable, so the real hits ring it; tough, so it lives through the scream.
+                foe.setInvulnerable(false);
+                foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+                foe.setHealth(1000);
+                dazed = foe;
+                SonicService.press(p, 5);
+            }); }
+            case 972 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1729.5, -57.6, 6), new Vec3(1720.5, -58.6, 6));
+            case 990 -> pending = "d1-scream-dazing.png";
+            case 1020 -> onServer(mc, p -> {
+                SonicService.release(p);
+                check(SonicDaze.level(dazed) > .5F, "a held scream dazes the foe (" + SonicDaze.level(dazed) + ")");
+                place(p, 1716, 7, -90, 6);
+            });
+            case 1022 -> {
+                var foe = dazed == null ? null : mc.level.getEntity(dazed.getId());
+                if (foe != null) com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(foe.position().add(2.6, 1.6, -2.4), foe.position().add(0, 1.3, 0));
+            }
+            case 1026 -> pending = "d2-foe-reeling-a.png";
+            case 1034 -> pending = "d2-foe-reeling-b.png";
+            case 1038 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+            case 1040 -> { camera(mc, CameraType.FIRST_PERSON); onServer(mc, p -> { place(p, 1716, 7, -90, 4); SonicDaze.set(p, .95F); }); }
+            case 1046 -> pending = "d3-dazed-self-a.png";
+            case 1055 -> pending = "d3-dazed-self-b.png";
+            case 1060 -> onServer(mc, p -> SonicDaze.set(p, .35F));
+            case 1066 -> pending = "d3-dazed-self-light.png";
+            case 1070 -> { camera(mc, CameraType.THIRD_PERSON_FRONT); onServer(mc, p -> { place(p, 1716, 7, 90, 4); SonicDaze.set(p, .9F); }); }
+            case 1076 -> pending = "d4-dazed-player-front.png";
+            case 1080 -> {
+                check(com.jayptucker.heroesevolved.client.SonicDazeClient.level(mc.player, 1) > .5F, "the player's own client heard the daze");
+                check(com.jayptucker.heroesevolved.client.effects.setpiece.Refraction.framesBent() > 0, "the air bent (refraction drew)");
+                onServer(mc, p -> { SonicDaze.clear(p); if (dazed != null) dazed.discard(); });
+            }
+            // ---------------- From the side: the voice along its whole length ----------------
+            case 1100 -> { camera(mc, CameraType.THIRD_PERSON_BACK); onServer(mc, p -> { place(p, 1760, 0, 0, 3); mob(p, EntityType.PILLAGER, 1760, 12); });
+                com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(1769.5, -57.6, 7), new Vec3(1760.5, -58.6, 7)); }
+            case 1104 -> onServer(mc, p -> SonicService.cry(p, 5, false));
+            case 1106 -> pending = "s1-cry-side-a.png";
+            case 1108 -> pending = "s1-cry-side-b.png";
+            case 1113 -> pending = "s1-cry-side-c.png";
+            case 1125 -> onServer(mc, p -> { place(p, 1760, 0, 0, 3); SonicService.press(p, 5); });
+            case 1145 -> pending = "s2-scream-side-a.png";
+            case 1152 -> pending = "s2-scream-side-b.png";
+            case 1156 -> onServer(mc, SonicService::release);
+            case 1170 -> onServer(mc, p -> { place(p, 1760, 0, 0, 3); SonicService.fireCrescendo(p, 5, 1); });
+            case 1173 -> pending = "s3-crescendo-side-a.png";
+            case 1178 -> pending = "s3-crescendo-side-b.png";
+            case 1195 -> onServer(mc, p -> { place(p, 1760, 0, 0, 2); SonicSkills.skill(context(p), 0); });
+            case 1197 -> pending = "s4-shriek-side.png";
+            case 1205 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+            case 1215 -> PreviewQuiet.quit();
             default -> { }
         }
     }

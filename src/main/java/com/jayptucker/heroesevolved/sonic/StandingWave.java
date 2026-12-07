@@ -81,6 +81,7 @@ public final class StandingWave {
             for (LivingEntity foe : Signatures.foes(player, base.add(0, HEIGHT / 2, 0), RADIUS + HEIGHT, false)) {
                 if (!inside(foe)) continue;
                 Signatures.hit(foe, player.damageSources().indirectMagic(player, player), damage);
+                SonicDaze.expose(foe, SonicDaze.exposure(damage));
                 Vec3 in = base.subtract(foe.position()).multiply(1, 0, 1);
                 if (in.lengthSqr() > .5) Signatures.fling(foe, foe.getDeltaMovement().scale(.3).add(in.normalize().scale(.3 + .06 * beat)));
             }
@@ -96,6 +97,7 @@ public final class StandingWave {
             for (LivingEntity foe : Signatures.foes(player, base.add(0, HEIGHT / 2, 0), RADIUS + HEIGHT, false)) {
                 if (!inside(foe)) continue;
                 Signatures.hit(foe, player.damageSources().indirectMagic(player, player), damage);
+                SonicDaze.expose(foe, SonicDaze.exposure(damage));
                 Vec3 out = foe.position().subtract(base).multiply(1, 0, 1);
                 Signatures.fling(foe, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.1).add(0, .45, 0));
             }

@@ -77,6 +77,49 @@ public final class SonicGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", batch = "sonic.daze", timeoutTicks = 90)
+    public static void aCryRingsTheEarsAndAHeldScreamLeavesThemReelingLonger(GameTestHelper h) {
+        var p = singer(h, 1);
+        var t = mob(h, EntityType.PILLAGER, p, 0, 4, false);
+        var u = mob(h, EntityType.PILLAGER, p, 3.5, 4, false);
+        SonicService.press(p, 1);
+        SonicService.release(p);
+        float cry = SonicDaze.level(t);
+        float expected = SonicDaze.exposure(100 - t.getHealth());
+        h.assertTrue(Math.abs(cry - expected) < .001F, "A tapped cry rings the ears by its hit (" + expected + "), got " + cry);
+        SonicDaze.clear(t);
+        t.setHealth(100);
+        h.assertTrue(SonicDaze.level(t) == 0, "Clearing stops the ringing");
+        SonicService.press(p, 1);
+        h.runAfterDelay(60, () -> {
+            try {
+                SonicService.release(p);
+                float scream = SonicDaze.level(t);
+                h.assertTrue(scream > cry * 2, "Three seconds in the scream ring far longer than one cry (" + cry + "), got " + scream);
+                h.assertTrue(SonicDaze.level(u) == 0, "A body beside the beam is left alone");
+                h.succeed();
+            } finally { t.discard(); u.discard(); SonicService.forget(p); SonicDaze.clear(); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "sonic.daze")
+    public static void theRingingHoldsThenDrainsAndSparesCreativePlayers(GameTestHelper h) {
+        h.assertTrue(SonicDaze.decayed(.5F, SonicDaze.HOLD) == .5F, "It holds for a moment after the last hit");
+        h.assertTrue(SonicDaze.decayed(.5F, SonicDaze.HOLD + 50) < .5F, "Then drains");
+        h.assertTrue(SonicDaze.decayed(.5F, SonicDaze.lasts(.5F)) == 0, "And is gone when it says it will be");
+        h.assertTrue(SonicDaze.lasts(1) >= 200, "A full daze lasts ten seconds or more, got " + SonicDaze.lasts(1) + " ticks");
+        h.assertTrue(SonicDaze.exposure(12) > SonicDaze.exposure(4), "A harder hit rings harder");
+        var builder = singer(h, 1);
+        try {
+            builder.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            h.assertTrue(SonicDaze.expose(builder, .5F) == 0 && SonicDaze.level(builder) == 0, "Creative players are never dazed");
+            h.assertTrue(SonicDaze.set(builder, .6F) && Math.abs(SonicDaze.level(builder) - .6F) < .001F,
+                    "But the admin command can daze them, to see and hear it");
+            SonicDaze.clear(builder);
+            h.succeed();
+        } finally { SonicService.forget(builder); SonicDaze.clear(); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "sonic.recoil")
     public static void yourOwnCryPushesYouBackUnlessYouCrouch(GameTestHelper h) {
         var p = singer(h, 1);

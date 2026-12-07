@@ -121,6 +121,11 @@ public final class DazeView {
      * back as you get up, clear a few seconds after.
      */
     public static float duck() {
+        return Math.min(lastDay(), SonicDazeClient.duck());
+    }
+
+    /** The Last Day's ringing alone. */
+    private static float lastDay() {
         if (!ringing || world == null || Minecraft.getInstance().level != world) return 1;
         float since = world.getGameTime() - began;
         float back = smooth(length * 0.55F, length + 90, since);
