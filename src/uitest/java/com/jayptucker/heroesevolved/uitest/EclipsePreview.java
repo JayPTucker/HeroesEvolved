@@ -61,8 +61,15 @@ public final class EclipsePreview {
             int phase = EclipseCalendar.moonPhase(day * EclipseCalendar.TICKS_PER_DAY);
             shots.add(new Shot(day, MIDNIGHT, NO_ECLIPSE, -90, -90, 30, "moon-phase-" + phase + "-day-" + day + ".png"));
         }
+        // Last, as the wall would stand in the dusk shots: totality behind a wall further off than the sky's 100 blocks,
+        // its edge through the middle of the view. Half the moon must be hidden, with shaders on as without.
+        shots.add(new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -42, 70, "eclipse-behind-far-wall-wide.png"));
+        shots.add(new Shot(0, MORNING, APPROACH + TOTALITY / 2, -90, -42, 30, "eclipse-behind-far-wall.png"));
         SHOTS = shots.toArray(Shot[]::new);
     }
+
+    /** The far wall: this many blocks east of the camera, from its line of sight southward. */
+    static final int WALL_DISTANCE = 160, WALL_WIDTH = 160;
 
     static int ticks, world;
     static boolean started;
@@ -108,6 +115,8 @@ public final class EclipsePreview {
             mc.options.hideGui = true;
             // Vanilla's clouds draw in front of the sky and kept covering the bead in these fixed shots.
             mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+            // Far enough to load the far wall (WALL_DISTANCE).
+            mc.options.renderDistance().set(16);
             mc.gui.getChat().clearMessages(true);
             mc.getToasts().clear();
         }
@@ -118,6 +127,7 @@ public final class EclipsePreview {
             mc.player.setXRot(s.pitch());
             mc.player.yRotO = s.yaw();
             mc.player.xRotO = s.pitch();
+            if (step == 0 && s.name().equals("eclipse-behind-far-wall-wide.png")) server.execute(() -> farWall(server.overworld()));
             if (step == 0) {
                 mc.options.fov().set(s.fov());
                 long dayTime = s.day() * EclipseCalendar.TICKS_PER_DAY + s.time();
@@ -141,6 +151,17 @@ public final class EclipsePreview {
             judge();
             PreviewQuiet.quit();
         }
+    }
+
+    /**
+     * Sea lanterns (bright under any light) from the ground to well above the moon, {@link #WALL_DISTANCE} blocks east of
+     * the camera (200.5, 200.5), covering everything south of its line of sight, so the wall's edge splits the view.
+     */
+    static void farWall(net.minecraft.server.level.ServerLevel level) {
+        var lantern = net.minecraft.world.level.block.Blocks.SEA_LANTERN.defaultBlockState();
+        int x = 200 + WALL_DISTANCE;
+        for (int z = 200; z < 200 + WALL_WIDTH; z++)
+            for (int y = -60; y < 240; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), lantern, 2);
     }
 
     /** The photographs agree with the story: one moon at dusk during an Eclipse, and the month waxes and wanes. */

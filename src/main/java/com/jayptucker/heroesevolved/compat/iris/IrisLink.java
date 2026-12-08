@@ -25,6 +25,7 @@ import java.lang.invoke.MethodType;
  *   the shadow's matrices; an effect that draws at those events must skip it, or it is drawn into the shadow map.</li>
  *   <li>{@link #sunPathRotation()}: how far the pack tilts the sun's path, so the Eclipse's moon covers the sun the
  *   pack draws ({@code render/EclipseSkyRenderer}).</li>
+ *   <li>{@link #roundSun()}: whether that sun is a disc, so the Eclipse's moon is one too.</li>
  * </ul>
  */
 public final class IrisLink {
@@ -34,6 +35,11 @@ public final class IrisLink {
     private static MethodHandle packInUse, shadow;
     /** Only in newer Iris (API revision 2 on); without it the pack's sun is taken to follow vanilla's path. */
     private static MethodHandle sunPath;
+
+    /** {@link #roundSun}'s last answer, and when it was read (it is read again every few seconds, so a change shows). */
+    private static boolean round = true;
+    private static long roundReadAt = -1000_000;
+    private static final long REREAD_MS = 5000;
 
     private IrisLink() {}
 
@@ -74,6 +80,43 @@ public final class IrisLink {
             fail("ask for the sun's path", t);
             return 0;
         }
+    }
+
+    /**
+     * Whether the pack draws a round sun, so the Eclipse's moon is round to cover it (false without a pack: vanilla's
+     * sun is square). Most packs draw their own round sun. Complementary chooses by its "Sun/Moon Style": Reimagined
+     * keeps vanilla's square sun, Unbound and Unbound - Smaller draw a disc, and "Set by Style" follows the edition (the
+     * Reimagined pack is square, Unbound round). Iris's API doesn't give a pack's options, so this reads what Iris
+     * keeps on disk: the pack's name in {@code config/iris.properties} and the player's changes to its options in
+     * {@code shaderpacks/<pack>.txt}. Anything it can't read leaves the sun round.
+     */
+    public static boolean roundSun() {
+        if (!shadersOn()) return false;
+        long now = System.currentTimeMillis();
+        if (now - roundReadAt < REREAD_MS) return round;
+        roundReadAt = now;
+        try {
+            java.nio.file.Path game = net.neoforged.fml.loading.FMLPaths.GAMEDIR.get();
+            String pack = properties(game.resolve("config").resolve("iris.properties")).getProperty("shaderPack", "");
+            String name = pack.toLowerCase(java.util.Locale.ROOT);
+            if (!name.contains("complementary")) return round = true;
+            String style = properties(game.resolve("shaderpacks").resolve(pack + ".txt"))
+                    .getProperty("SUN_MOON_STYLE_DEFINE", "-1").trim();
+            round = switch (style) {
+                case "1" -> false;
+                case "2", "3" -> true;
+                default -> !name.contains("reimagined");
+            };
+        } catch (Exception e) {
+            round = true;
+        }
+        return round;
+    }
+
+    private static java.util.Properties properties(java.nio.file.Path file) throws java.io.IOException {
+        java.util.Properties p = new java.util.Properties();
+        if (java.nio.file.Files.isRegularFile(file)) try (var in = java.nio.file.Files.newBufferedReader(file)) { p.load(in); }
+        return p;
     }
 
     private static boolean link() {

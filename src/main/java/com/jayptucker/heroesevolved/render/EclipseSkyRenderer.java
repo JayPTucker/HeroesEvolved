@@ -26,6 +26,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Matrix4f;
 
+import static org.lwjgl.opengl.GL11.GL_LEQUAL;
+
 /**
  * Draws the new moon crossing the vanilla Overworld sun, in the title screen's look: a square of deep blue-black with a
  * thin pale rim that warms towards the last light, the title's own soft corona and aurora halo around it, and the
@@ -60,6 +62,8 @@ public final class EclipseSkyRenderer {
     private static final float NIGHT_RED = 2 / 255.0F, NIGHT_GREEN = 6 / 255.0F, NIGHT_BLUE = 11 / 255.0F;
     private static final float FOG_AT_TOTALITY = 0.12F;
     private static final ResourceLocation CORONA = titleTexture("corona");
+    /** The same light round a disc, for a round moon ({@code tools/generate-eclipse-corona-round.py}). */
+    private static final ResourceLocation CORONA_ROUND = titleTexture("corona_round");
     private static final ResourceLocation HALO = titleTexture("eclipse_halo");
     private static final ResourceLocation FIRST_LIGHT = titleTexture("first_light");
     /** Corners of a square of half-size 1, counter-clockwise from the lower left. */
@@ -78,7 +82,8 @@ public final class EclipseSkyRenderer {
 
         // Under a shader pack, what is drawn at AFTER_SKY is repainted by the pack's sky programs (washed grey, behind
         // its clouds), and the pack draws its own sun on a tilted path. So the Eclipse is drawn after the scene instead,
-        // on the pack's path, with full-bright shaders (EffectShaders); terrain still hides it by depth.
+        // on the pack's path, with full-bright shaders (EffectShaders), and pushed out past every block (beyondTerrain)
+        // so the depth test lets everything in front of it cover it.
         boolean pack = com.jayptucker.heroesevolved.client.effects.EffectShaders.pack();
         RenderLevelStageEvent.Stage stage = pack ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_SKY;
         if (event.getStage() != stage || minecraft.level == null) {
@@ -104,6 +109,10 @@ public final class EclipseSkyRenderer {
         poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
         if (pack) poseStack.mulPose(Axis.ZP.rotationDegrees(com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation()));
         poseStack.mulPose(Axis.XP.rotationDegrees(minecraft.level.getTimeOfDay(partialTick) * 360.0F));
+        if (pack) {
+            float scale = beyondTerrain(minecraft) / SKY_DISTANCE;
+            poseStack.scale(scale, scale, scale);
+        }
         Matrix4f matrix = poseStack.last().pose();
 
         float travel = timeline.moonTravel(now) * CONTACT_DISTANCE;
@@ -115,9 +124,16 @@ public final class EclipseSkyRenderer {
         // The light belongs to the side the sun is leaving through, then to the side it returns on.
         float leaving = Mth.clamp(0.5F - moonX / (2.0F * TOTALITY_SWING), 0.0F, 1.0F);
 
+        // A pack that draws a round sun (Complementary Unbound) gets a round moon, rim and corona to cover it.
+        boolean round = pack && com.jayptucker.heroesevolved.compat.iris.IrisLink.roundSun();
+        ResourceLocation coronaTexture = round ? CORONA_ROUND : CORONA;
+
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
+        // Under a pack it is drawn over a finished scene: only the depth test keeps it behind the hills and walls.
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL_LEQUAL);
 
         // The corona only shows once the sun is nearly gone, as on the title once the sun slips behind the square.
         float corona = (totality ? 1.0F : (float) Math.pow(coverage, 16) * 0.5F) * visibility;
@@ -127,14 +143,21 @@ public final class EclipseSkyRenderer {
             sprite(matrix, HALO, moonX, moonZ, TITLE_LIGHT_HALF * 1.35F, TITLE_LIGHT_HALF * 1.35F,
                     0.16F * Mth.sin(seconds * 0.34F), 1, 1, 1, halo);
             // The corona's hot corner is baked at the texture's upper right; turned half a turn for the far side.
-            sprite(matrix, CORONA, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, 0, 1, 1, 1, corona * leaving);
-            sprite(matrix, CORONA, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, Mth.PI, 1, 1, 1,
+            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, 0, 1, 1, 1, corona * leaving);
+            sprite(matrix, coronaTexture, moonX, moonZ, TITLE_LIGHT_HALF, TITLE_LIGHT_HALF, Mth.PI, 1, 1, 1,
                     corona * (1 - leaving));
         }
 
+        // Its beads sit on the round edge where the moon's path leaves and meets it.
         float leavingBeadX = moonX + MOON_HALF_SIZE, returningBeadX = moonX - MOON_HALF_SIZE;
         float leavingBeadZ = Mth.clamp(SUN_CORE_HALF_SIZE, moonZ - MOON_HALF_SIZE, moonZ + MOON_HALF_SIZE);
         float returningBeadZ = Mth.clamp(-SUN_CORE_HALF_SIZE, moonZ - MOON_HALF_SIZE, moonZ + MOON_HALF_SIZE);
+        if (round) {
+            leavingBeadX = moonX + MOON_HALF_SIZE * PATH_X;
+            leavingBeadZ = moonZ + MOON_HALF_SIZE * PATH_Z;
+            returningBeadX = moonX - MOON_HALF_SIZE * PATH_X;
+            returningBeadZ = moonZ - MOON_HALF_SIZE * PATH_Z;
+        }
         // The first light: a held glow on the hot corner all through totality, blazing as the sun goes and returns.
         // It shines from behind the moon, so its streak and haze go down before the moon's face covers them.
         float near = totality ? timeline.diamondRing(now) : smooth((coverage - 0.9F) / 0.1F);
@@ -150,13 +173,14 @@ public final class EclipseSkyRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         float shade = 1.0F - coverage;
-        square(matrix, moonX, moonZ, MOON_HALF_SIZE,
+        Face face = round ? EclipseSkyRenderer::disc : EclipseSkyRenderer::square;
+        face.draw(matrix, moonX, moonZ, MOON_HALF_SIZE,
                 Mth.lerp(shade, NIGHT_RED, 0.1F), Mth.lerp(shade, NIGHT_GREEN, 0.12F),
                 Mth.lerp(shade, NIGHT_BLUE, 0.16F), visibility);
 
         if (corona > 0.01F) {
             additive();
-            rim(matrix, moonX, moonZ, leavingBeadX, leavingBeadZ, returningBeadX, returningBeadZ, leaving,
+            rim(matrix, round, moonX, moonZ, leavingBeadX, leavingBeadZ, returningBeadX, returningBeadZ, leaving,
                     corona * (0.2F + 0.8F * (totality ? 1.0F : coverage)));
         }
 
@@ -171,6 +195,17 @@ public final class EclipseSkyRenderer {
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
+    }
+
+    /**
+     * How far out the sky's drawing sits when it is drawn after the scene (under a pack). At vanilla's 100 blocks,
+     * every block further away than that (a hillside across a valley, the far horizon) was behind it, so the moon
+     * showed through them (December 2026). Scaled out together, it keeps its size on screen; twice the render distance
+     * is past the farthest corner of the loaded world and well inside the far plane (four times it). It writes no
+     * depth, so the pack still reads the sky there and lays no fog on it.
+     */
+    static float beyondTerrain(Minecraft minecraft) {
+        return Math.max(SKY_DISTANCE, minecraft.gameRenderer.getRenderDistance() * 2.0F);
     }
 
     /** Fog fades with the sky so the horizon does not glow while the stars are out. */
@@ -200,6 +235,28 @@ public final class EclipseSkyRenderer {
     private static float smooth(float value) {
         float t = Mth.clamp(value, 0.0F, 1.0F);
         return t * t * (3 - 2 * t);
+    }
+
+    /** The moon's face: a square, or a disc under a pack with a round sun. */
+    private interface Face {
+        void draw(Matrix4f matrix, float x, float z, float halfSize, float red, float green, float blue, float alpha);
+    }
+
+    /** Points round a round moon's edge: enough that its outline reads as a circle even close up. */
+    private static final int ROUND_STEPS = 64;
+
+    /** A flat disc of radius {@code radius}, as triangles from its centre. */
+    private static void disc(Matrix4f matrix, float x, float z, float radius,
+                             float red, float green, float blue, float alpha) {
+        BufferBuilder buffer = Tesselator.getInstance().begin(
+                VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < ROUND_STEPS; i++) {
+            float a = Mth.TWO_PI * i / ROUND_STEPS, b = Mth.TWO_PI * (i + 1) / ROUND_STEPS;
+            buffer.addVertex(matrix, x, SKY_DISTANCE, z).setColor(red, green, blue, alpha);
+            buffer.addVertex(matrix, x + Mth.cos(a) * radius, SKY_DISTANCE, z + Mth.sin(a) * radius).setColor(red, green, blue, alpha);
+            buffer.addVertex(matrix, x + Mth.cos(b) * radius, SKY_DISTANCE, z + Mth.sin(b) * radius).setColor(red, green, blue, alpha);
+        }
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
     /** A flat square, axis-aligned with the sun's own square. */
@@ -242,15 +299,24 @@ public final class EclipseSkyRenderer {
      * The title's rim (TitleEclipse.drawRim): a thin pale band hugging the square's edge in three steps, cool teal
      * away from the light and warm cream beside it.
      */
-    private static void rim(Matrix4f matrix, float x, float z, float leavingX, float leavingZ,
+    private static void rim(Matrix4f matrix, boolean round, float x, float z, float leavingX, float leavingZ,
                             float returningX, float returningZ, float leaving, float strength) {
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         BufferBuilder buffer = Tesselator.getInstance().begin(
                 VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         float[][] bands = {{1.19F, 0.0F}, {1.04F, 0.30F}, {1.04F, 0.30F}, {0.995F, 1.0F}};
-        for (int side = 0; side < CORNERS.length; side++) {
-            float[] first = CORNERS[side];
-            float[] next = CORNERS[(side + 1) % CORNERS.length];
+        // A square's rim runs corner to corner; a round one steps round the circle (points on it, not corners).
+        float[][] edge = CORNERS;
+        if (round) {
+            edge = new float[ROUND_STEPS][];
+            for (int i = 0; i < ROUND_STEPS; i++) {
+                float a = Mth.TWO_PI * i / ROUND_STEPS;
+                edge[i] = new float[] {Mth.cos(a), Mth.sin(a)};
+            }
+        }
+        for (int side = 0; side < edge.length; side++) {
+            float[] first = edge[side];
+            float[] next = edge[(side + 1) % edge.length];
             for (int band = 0; band < bands.length; band += 2) {
                 float[] outer = bands[band], inner = bands[band + 1];
                 rimVertex(buffer, matrix, x, z, first, outer, leavingX, leavingZ, returningX, returningZ, leaving, strength);

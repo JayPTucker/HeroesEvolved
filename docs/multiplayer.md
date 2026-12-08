@@ -76,7 +76,9 @@ through the opening, lit by the pack. With the pack off nothing looks different 
 
 One thing reads differently: during the Eclipse the sky is the pack's. The new moon still crosses the pack's sun and
 covers it at totality, but its corona is fainter, the sky dims only part of the way, and the pack's own moon can rise at
-dusk beside it.
+dusk beside it. Hills, trees and buildings pass in front of it as they should. With a pack whose sun is round
+(Complementary Unbound, or Complementary set to an Unbound sun style) the new moon is round too; with a square sun
+(Complementary Reimagined) it stays square.
 
 ## Ragdoll mods (Ragdoll Reactions)
 
