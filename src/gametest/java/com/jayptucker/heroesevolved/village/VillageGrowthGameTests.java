@@ -73,6 +73,19 @@ public final class VillageGrowthGameTests {
         // An open meadow in the sky, nothing above it: room for a house the way a real village has.
         BlockPos center = h.absolutePos(new BlockPos(6, 0, 6)).atY(300);
         int r = 40;
+        // Held loaded, as a village is around the players watching it: the meadow reaches past the test's own chunks,
+        // and a newcomer who walks into a chunk nobody holds isn't found (in the full suite it sometimes wasn't).
+        List<net.minecraft.world.level.ChunkPos> held = new ArrayList<>();
+        for (int cx = (center.getX() - r - 16) >> 4; cx <= (center.getX() + r + 16) >> 4; cx++)
+            for (int cz = (center.getZ() - r - 16) >> 4; cz <= (center.getZ() + r + 16) >> 4; cz++) {
+                if (level.setChunkForced(cx, cz, true)) held.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+            }
+        // A forced chunk's entities are reachable once the ticket has been processed, a tick or two on.
+        h.runAfterDelay(5, () -> buildOneHouse(h, center, r, held));
+    }
+
+    private static void buildOneHouse(GameTestHelper h, BlockPos center, int r, List<net.minecraft.world.level.ChunkPos> held) {
+        var level = h.getLevel();
         for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) level.setBlock(center.offset(dx, 0, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         BlockPos bell = bell(h, center.above());
         List<Villager> people = new ArrayList<>();
@@ -89,13 +102,17 @@ public final class VillageGrowthGameTests {
                 if (level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.BedBlock) bed = true;
             h.assertTrue(bed, "A house with a bed in it, so the village can grow on its own");
             people.addAll(level.getEntitiesOfClass(Villager.class, new AABB(center).inflate(r, 20, r)));
-            h.assertTrue(people.size() == before + 1, "And a newcomer moves in: " + before + " -> " + people.size());
+            h.assertTrue(people.size() == before + 1, "And a newcomer moves in: " + before + " -> " + people.size()
+                    + " (project " + v.project() + ", villagers within 200 at any height "
+                    + level.getEntitiesOfClass(Villager.class, new AABB(center).inflate(200, 400, 200)).stream()
+                        .map(x -> x.blockPosition().subtract(center).toShortString()).toList() + ")");
             h.succeed();
         } finally {
             for (Villager p : people) p.discard();
             for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, 0, -r), center.offset(r, 14, r)))
                 if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
             VillageMemory.forget(level, bell);
+            for (var c : held) level.setChunkForced(c.x, c.z, false);
         }
     }
 

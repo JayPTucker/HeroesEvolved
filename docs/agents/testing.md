@@ -256,6 +256,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   Photographs: `tools/veil-preview.init.gradle` (`uitest/TimeVeilPreview`, flag `heroes.preview.veil`), with a second
   player staged as in `ContainmentPreview`.
 
+- **A test that reaches past its own structure holds the chunks it uses.** Test spots are far out and only partly
+  loaded, so an entity spawned a few chunks away may not be found by `getEntitiesOfClass`. Force them
+  (`setChunkForced`, releasing only those it forced), wait a few ticks for the ticket, then act:
+  `VillageGrowthGameTests.aThrivingVillageBuildsOneOfItsOwnHouses` lost its newcomer now and then in the full suite.
+
 ## Test players
 
 <!-- from rescue awakenings -->
@@ -316,8 +321,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   (Octopus Form, Wave Rider, Maelstrom, `StaminaDrain`). Keep the owner, not its UUID: test players aren't in the
   player list unless the fixture adds them.
 - **A `FakePlayer` ignores `openMenu`,** so tests build a menu directly (Mind's Eye).
-- **PvP is always off on the game-test server** (`setPvpAllowed(true)` is ignored), so player-on-player damage never
-  lands. Test the rule itself, as the shield test calls `NuclearShields.brace` and Vibe's tests call `desync`.
+- **PvP is off on the game-test server**, so player-on-player damage never lands. Test the rule itself, as the shield
+  test calls `NuclearShields.brace` and Vibe's tests call `desync`. `setPvpAllowed(true)` does flip what
+  `isPvpAllowed` answers, though, and **must be put back** (read it first, restore it in every clean-up path): with
+  PvP off every other player is a friend (`StyleOps.isFriend`), so `AbsorptionGameTests` leaving it on once failed 21
+  ally tests (Amplification, Vibe visions, rescues, perils) that only ran after it in the full suite.
 - **Tests that check a charged cost** must work it out with `AbilityRanks.energy`, not read the balance table
   ([kit-design.md](kit-design.md), "Stamina: how it is built"). `PlayerProgressionService.getLevel` is the power's tier (1 to 5);
   the unlock check uses `getPowerLevel`, and tests set it with `setPowerLevel`.

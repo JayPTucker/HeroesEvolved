@@ -80,7 +80,24 @@ public final class AbsorptionGameTests {
         return p;
     }
 
+    /** The server's PvP before {@link #pvpOn} turned it on; {@link #cleanUp} puts it back. Each test is its own batch. */
+    private static Boolean pvpBefore;
+
+    /**
+     * Turns the server's PvP on for one test. It must go back: with PvP off every other player is a friend
+     * ({@code StyleOps.isFriend}), and the ally tests that run later count on that.
+     */
+    private static void pvpOn(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        if (pvpBefore == null) pvpBefore = server.isPvpAllowed();
+        server.setPvpAllowed(true);
+    }
+
     private static void cleanUp(ServerPlayer... players) {
+        if (pvpBefore != null && players.length > 0 && players[0].getServer() != null) {
+            players[0].getServer().setPvpAllowed(pvpBefore);
+            pvpBefore = null;
+        }
         for (ServerPlayer p : players) {
             AbsorptionService.letGo(p, "let_go");
             AbsorptionService.release(p);
@@ -104,7 +121,7 @@ public final class AbsorptionGameTests {
     public static void holdingTheKeyDrawsAPowerOutAndLettingGoGivesItBack(GameTestHelper h) {
         ServerPlayer absorber = hero(h, "absorb-drawer", ModAbilities.ABSORPTION_ID, 6, 0);
         ServerPlayer victim = hero(h, "absorb-victim", ModAbilities.PYROKINESIS_ID, 6, 2);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             h.assertTrue(AbsorptionService.isAbsorber(absorber) && AbsorptionService.held(absorber) == null, "An absorber, holding nothing yet");
             h.assertTrue(AbsorptionService.begin(absorber, victim) && AbsorptionService.drawing(absorber),
@@ -146,7 +163,7 @@ public final class AbsorptionGameTests {
     public static void aBlowOrAStepAwayBreaksTheDraw(GameTestHelper h) {
         ServerPlayer absorber = hero(h, "absorb-struck", ModAbilities.ABSORPTION_ID, 6, 0);
         ServerPlayer victim = hero(h, "absorb-fighter", ModAbilities.VIBE_ID, 6, 2);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             h.assertTrue(AbsorptionService.begin(absorber, victim), "The draw starts");
             absorber.hurt(h.getLevel().damageSources().playerAttack(victim), 1);
@@ -177,7 +194,7 @@ public final class AbsorptionGameTests {
         ServerPlayer absorber = hero(h, "absorb-killed", ModAbilities.ABSORPTION_ID, 6, 0);
         ServerPlayer victim = hero(h, "absorb-avenger", ModAbilities.TELEKINESIS_ID, 6, 2);
         ServerPlayer stranger = hero(h, "absorb-stranger", ModAbilities.QUAKE_ID, 6, 3);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             h.assertTrue(AbsorptionService.takeAtOnce(absorber, victim) && AbsorptionService.taken(victim), "Taken: " + why(absorber, victim));
             AbsorptionService.death(new LivingDeathEvent(absorber, h.getLevel().damageSources().playerAttack(stranger)));
@@ -198,7 +215,7 @@ public final class AbsorptionGameTests {
         ServerPlayer victim = hero(h, "absorb-first", ModAbilities.SONIC_RESONANCE_ID, 6, 2);
         Villager healer = FormulaGameTests.mob(h, EntityType.VILLAGER, 2);
         Pillager renegade = FormulaGameTests.mob(h, EntityType.PILLAGER, 4);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             GiftedVillagers.give(healer, ModAbilities.REGENERATION_ID);
             GiftedMobs.bestow(renegade, ModAbilities.CRYOKINESIS_ID, Rarity.RARE, false, Gift.Origin.GUARDIAN, null, null);
@@ -255,7 +272,7 @@ public final class AbsorptionGameTests {
     public static void theTakenKeysUseTheHeldPowerAtTheAbsorbersOwnLevel(GameTestHelper h) {
         ServerPlayer absorber = hero(h, "absorb-user", ModAbilities.ABSORPTION_ID, 1, 0);
         ServerPlayer victim = hero(h, "absorb-pyro", ModAbilities.PYROKINESIS_ID, 20, 2);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             var keys = AbilityRegistry.ABILITIES.get(ModAbilities.ABSORPTION_ID).actions();
             var pyro = AbilityRegistry.ABILITIES.get(ModAbilities.PYROKINESIS_ID).actions();
