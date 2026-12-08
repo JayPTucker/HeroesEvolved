@@ -1,7 +1,8 @@
 # Carrying mobs and players
 
 Sneak and right-click a nearby entity to pick it up. Sneak and right-click a clear block face to set
-it down. A carried player can press Sneak to get free. Flight's Skyhook uses the same system for
+it down. An animal is picked up with an empty hand even when another mod (Carry On, or a mod that adds animals)
+also answers that click; with something in your hand, that item's own use on the animal comes first. A carried player can press Sneak to get free. Flight's Skyhook uses the same system for
 grabs, gentle releases and throws, and to carry a foe 48 blocks up before spinning and throwing them.
 
 You can open and cross a Vibe breach with a mob or player in your arms. They stay in your arms
@@ -64,13 +65,14 @@ can attach cargo as soon as both entities are in view. A carried player keeps th
 ./gradlew runClient --init-script tools/flight-carry-preview.init.gradle
 ```
 
-Fourteen carry gametests use real server players. They cover:
+Fifteen carry gametests use real server players. They cover:
 
 - Ownership in both directions.
 - Movement and turning without repeated player teleports, and view clearance.
 - Placement, and external dismounts and mounts.
 - Lifecycle cleanup, restoring the original state, and recovering saved state.
 - The size limits (a pig in your arms, a horse overhead with Skyhook) and iron golems refused even by Skyhook.
+- Pickup of animals still working when another mod cancels the same sneak-click first.
 - The bridal hold, with the carried player's head in front of your left shoulder.
 
 The preview captures both viewpoints, plus third-person shots of the bridal and chest holds, under

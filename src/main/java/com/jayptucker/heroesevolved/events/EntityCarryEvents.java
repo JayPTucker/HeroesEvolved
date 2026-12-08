@@ -7,7 +7,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import com.jayptucker.heroesevolved.regeneration.BodyService;
+import com.jayptucker.heroesevolved.time.TemporalSharing;
+import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -21,6 +28,47 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class EntityCarryEvents {
     private EntityCarryEvents() {
+    }
+
+    /**
+     * Sneak + use with an empty hand on an animal is a carry, taken before any other mod sees the click. Animal mods
+     * (Carry On among them, at HIGH) cancel that same click on their own creatures, so a NORMAL handler never ran and
+     * nothing could be picked up. The plain-use packet may never come at all when the client's own {@code interactAt}
+     * answered (a mod's creature or its client handler), so the positioned use is claimed too; the second packet of
+     * the same click then finds the animal already in your arms and is swallowed rather than passed to the mob.
+     * People and held items keep the ordinary handler below, after our own scenes and items have had their say.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onAnimalInteract(PlayerInteractEvent.EntityInteract event) {
+        if (claimsAnimal(event, event.getTarget())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onAnimalInteractAt(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (claimsAnimal(event, event.getTarget())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
+    /** Whether this click lifts (or already lifted) {@code target}, an animal, into the player's arms. */
+    public static boolean claimsAnimal(PlayerInteractEvent event, Entity target) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND
+                || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !animal(target)) return false;
+        if (EntityCarryService.carrierOf(target) == player) return true;
+        // Ours that come first: the Last Day's city decides every use there, a stopped-time field's touch invites
+        // the creature in, and a missing arm can't lift anything.
+        if (TimeIntroService.isCity(player.level()) || TemporalSharing.active(player)
+                || !BodyService.canUseHand(player, InteractionHand.MAIN_HAND)) return false;
+        return EntityCarryService.pickUp(player, target, EntityCarryService.ORDINARY_REACH);
+    }
+
+    /** Animals in the game's sense, which every animal mod's creatures extend: farm, water and ambient ones. */
+    private static boolean animal(Entity target) {
+        return target instanceof Animal || target instanceof WaterAnimal || target instanceof AmbientCreature;
     }
 
     @SubscribeEvent

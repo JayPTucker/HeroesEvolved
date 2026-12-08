@@ -54,7 +54,8 @@ public final class TemporalSharing {
 
     private TemporalSharing() {}
 
-    private static boolean active(ServerPlayer owner) {
+    /** Whether {@code owner} holds a field a touch would invite someone into (the touch then belongs to it, not to a carry). */
+    public static boolean active(ServerPlayer owner) {
         return TimeStopService.hasActiveField(owner) || TimeSlowService.hasActiveField(owner)
                 || AdvancedTechniques.perceiving(owner);
     }

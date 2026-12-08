@@ -304,6 +304,13 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   well as the flyer; do not overwrite the flight body's yaw with the upright carry yaw. Camera offsets rotate the eyes
   before subtracting eye height, so a carried player's view stays with the drawn head. First-person carriers keep the
   low cargo frame. `tools/flight-carry-preview.init.gradle` photographs villagers and pigs accelerating and turning.
+- **Claim animal clicks before other mods.** Pickup ran at NORMAL priority, so a mod that takes sneak-clicks on
+  animals (Carry On, at HIGH) cancelled them first and nothing could be lifted. `EntityCarryEvents.claimsAnimal` now
+  runs at HIGHEST on both `EntityInteract` and `EntityInteractSpecific` (a client whose `interactAt` answered never
+  sends the plain use), for an empty hand on an `Animal`, `WaterAnimal` or `AmbientCreature` only. The second packet
+  of the same click finds the animal already held and is swallowed. It defers to our own earlier claims (the Last
+  Day's city, `TemporalSharing.active`, a missing arm); people and held items keep the NORMAL handler, which our
+  scenes and items (prologue, syringes, favours) still pre-empt. Test: `anotherModTakingAnimalClicksCannotStopYouPickingThemUp`.
 - **Size is not weight.** `CarryGeometry.liftable` rejects iron golems before checking hold dimensions, including
   Skyhook's larger hold. Keep weight exceptions here so normal pickup and Flight use the same rule.
 

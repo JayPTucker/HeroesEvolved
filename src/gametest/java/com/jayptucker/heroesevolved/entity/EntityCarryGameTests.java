@@ -23,6 +23,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -440,5 +447,47 @@ public final class EntityCarryGameTests {
             h.assertTrue(!held.isPickable(), "And they don't catch your crosshair");
             h.succeed();
         } finally { cleanup(p, held); }
+    }
+
+    /**
+     * Another mod that takes sneak-clicks on animals (Carry On does, at HIGH) cancelled the click before our carry
+     * saw it, so no animal could be picked up. The carry claims it first now, whichever packet the client sent.
+     */
+    @GameTest(template = "rewind_empty", batch = "carry.foreign")
+    public static void anotherModTakingAnimalClicksCannotStopYouPickingThemUp(GameTestHelper h) {
+        ServerPlayer p = player(h, origin(h));
+        p.setShiftKeyDown(true);
+        Mob pig = EntityType.PIG.create(h.getLevel());
+        pig.setPersistenceRequired(); pig.setPos(p.position().add(0, 0, 2)); h.getLevel().addFreshEntity(pig);
+        Mob cow = EntityType.COW.create(h.getLevel());
+        cow.setPersistenceRequired(); cow.setPos(p.position().add(1, 0, 2)); h.getLevel().addFreshEntity(cow);
+        Mob villager = mob(h, p.position().add(-1, 0, 2));
+        java.util.function.Consumer<PlayerInteractEvent.EntityInteract> foreign = e -> {
+            if (e.getEntity() == p && e.getEntity().isShiftKeyDown()) { e.setCanceled(true); e.setCancellationResult(InteractionResult.SUCCESS); }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, PlayerInteractEvent.EntityInteract.class, foreign);
+        try {
+            NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, pig));
+            h.assertTrue(EntityCarryService.carrierOf(pig) == p, "The pig is in your arms despite the other mod");
+            EntityCarryService.release(p);
+
+            // A client whose interactAt answered sends only the positioned use; one that didn't sends both.
+            var at = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteractSpecific(p, InteractionHand.MAIN_HAND, cow, Vec3.ZERO));
+            h.assertTrue(at.isCanceled() && EntityCarryService.carrierOf(cow) == p, "The positioned use alone lifts the cow");
+            var plain = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, cow));
+            h.assertTrue(plain.isCanceled() && EntityCarryService.carrierOf(cow) == p,
+                    "The same click's plain use is swallowed, not handed to the cow");
+            EntityCarryService.release(p);
+
+            h.assertTrue(!EntityCarryEvents.claimsAnimal(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, villager), villager),
+                    "People keep the ordinary handler, after our own scenes have had their say");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+            h.assertTrue(!EntityCarryEvents.claimsAnimal(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, pig), pig),
+                    "Something in hand leaves the click to whatever uses that item");
+            h.succeed();
+        } finally {
+            NeoForge.EVENT_BUS.unregister(foreign);
+            cleanup(p, pig, cow, villager);
+        }
     }
 }
