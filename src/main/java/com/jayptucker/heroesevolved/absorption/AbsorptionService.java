@@ -71,8 +71,8 @@ import java.util.UUID;
 public final class AbsorptionService {
     /** How near the person must stand, in blocks; a draw breaks a little further out. */
     public static final double REACH = 5, BREAK_REACH = 6.5;
-    /** How long the key is held on someone before their power is yours. */
-    public static final int DRAW_TICKS = 60;
+    /** How long the key is held on someone before their power is yours (Steady Hand's is shorter: {@link #drawTicks}). */
+    public static final int DRAW_TICKS = AbsorbGeometry.DRAW_TICKS;
     /** How long after taking one before another can be taken. */
     public static final int STEAL_COOLDOWN = 600;
     /** Stamina a second while drawing (the table's {@code drain} for the Absorb key wins). */
@@ -136,6 +136,21 @@ public final class AbsorptionService {
     /** Whether {@code player} is drawing someone's power out now. */
     public static boolean drawing(ServerPlayer player) { return DRAWS.containsKey(player.getUUID()); }
 
+    /**
+     * How long {@code player}'s draw takes: two seconds with Steady Hand, three without; half that while Surged, and a
+     * single tick while Overcharged (Power Amplification's "Take it all").
+     */
+    public static int drawTicks(ServerPlayer player) {
+        if (com.jayptucker.heroesevolved.amplify.Amplification.overcharged(player)) return 1;
+        int ticks = AbsorptionSkills.has(player, AbsorptionSkills.STEADY_HAND) ? AbsorbGeometry.STEADY_DRAW_TICKS : AbsorbGeometry.DRAW_TICKS;
+        return com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? ticks / 2 : ticks;
+    }
+
+    /** How far the one drawn from can get before the draw breaks: further with Firm Hold. */
+    public static double breakReach(ServerPlayer player) {
+        return AbsorptionSkills.has(player, AbsorptionSkills.FIRM_HOLD) ? AbsorbGeometry.FIRM_BREAK_REACH : BREAK_REACH;
+    }
+
     // ------------------------------------------------------------------
     // Choosing someone
     // ------------------------------------------------------------------
@@ -168,7 +183,8 @@ public final class AbsorptionService {
                     && (e.getKey().equals(ModAbilities.MIMICRY_ID) || e.getKey().equals(ModAbilities.ABSORPTION_ID))).isPresent())
                 return Component.translatable("absorption.heroesevolved.slips", other.getDisplayName());
         }
-        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(target))
+        // A power quiet for any reason but the absorber's own Nullify or Lingering Grip can't be drawn.
+        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(target, player))
             return Component.translatable("absorption.heroesevolved.quiet", target.getDisplayName());
         MimicryService.Imprint imprint = imprint(player, target);
         if (imprint == null) return Component.translatable("absorption.heroesevolved.nothing", target.getDisplayName());
@@ -203,8 +219,8 @@ public final class AbsorptionService {
         }
         MimicryService.Imprint imprint = imprint(player, target);
         DRAWS.put(player.getUUID(), new Draw(player, target, imprint, player.serverLevel().getGameTime()));
-        ArmPosePayload.show(player, ArmPose.MIMIC_ABSORB, 14);
-        thread(player, target, imprint.power());
+        ArmPosePayload.show(player, ArmPose.ABSORB_DRAW, 14);
+        thread(player, target, imprint.power(), 0);
         sound(player, target.position(), SoundEvents.SCULK_CATALYST_BLOOM, 1F, .6F);
         sound(player, player.position(), SoundEvents.WARDEN_HEARTBEAT, .8F, .8F);
         if (target instanceof ServerPlayer victim)
@@ -232,14 +248,14 @@ public final class AbsorptionService {
     /** The key let go: a draw not yet finished stops. */
     public static void release(ServerPlayer player) {
         if (DRAWS.remove(player.getUUID()) != null) {
-            ArmPosePayload.clearIf(player, ArmPose.MIMIC_ABSORB);
+            ArmPosePayload.clearIf(player, ArmPose.ABSORB_DRAW);
             player.displayClientMessage(Component.translatable("absorption.heroesevolved.let_slip"), true);
         }
     }
 
     private static void broken(Draw draw, String why) {
         DRAWS.remove(draw.owner.getUUID());
-        ArmPosePayload.clearIf(draw.owner, ArmPose.MIMIC_ABSORB);
+        ArmPosePayload.clearIf(draw.owner, ArmPose.ABSORB_DRAW);
         draw.owner.displayClientMessage(Component.translatable("absorption.heroesevolved." + why, draw.target.getDisplayName()), true);
         sound(draw.owner, draw.owner.position(), SoundEvents.SCULK_SHRIEKER_BREAK, .8F, 1.4F);
         if (draw.target instanceof ServerPlayer victim)
@@ -255,39 +271,41 @@ public final class AbsorptionService {
         LivingEntity target = draw.target;
         if (owner.isRemoved() || !owner.isAlive() || !isAbsorber(owner) || !PowerRules.canAct(owner)) {
             DRAWS.remove(owner.getUUID());
-            ArmPosePayload.clearIf(owner, ArmPose.MIMIC_ABSORB);
+            ArmPosePayload.clearIf(owner, ArmPose.ABSORB_DRAW);
             return;
         }
         if (target.isRemoved() || !target.isAlive() || target.level() != owner.level()) { broken(draw, "slipped"); return; }
-        if (target.distanceTo(owner) > BREAK_REACH || !owner.hasLineOfSight(target)) { broken(draw, "slipped"); return; }
-        if (imprint(owner, target) == null || com.jayptucker.heroesevolved.dampener.Dampening.dampened(target)) { broken(draw, "slipped"); return; }
+        if (target.distanceTo(owner) > breakReach(owner) || !owner.hasLineOfSight(target)) { broken(draw, "slipped"); return; }
+        if (imprint(owner, target) == null || com.jayptucker.heroesevolved.dampener.Dampening.dampened(target, owner)) { broken(draw, "slipped"); return; }
         if (!com.jayptucker.heroesevolved.energy.OverexertionService.drain(owner, PowerBalance.scaledDrain(ABSORB.getPath(), DRAW_DRAIN) / 20D)) {
             PlayerEnergyService.refused(owner);
             broken(draw, "spent");
             return;
         }
         long age = owner.serverLevel().getGameTime() - draw.start;
-        // Held in place by the pull: slow enough that walking away takes a while, never rooted.
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 1, false, false, true));
-        if (age % 10 == 0) ArmPosePayload.show(owner, ArmPose.MIMIC_ABSORB, 14);
+        int ticks = drawTicks(owner);
+        // Held in place by the pull: slow enough that walking away takes a while (a crawl with Firm Hold), never rooted.
+        int slow = AbsorptionSkills.has(owner, AbsorptionSkills.FIRM_HOLD) ? AbsorbGeometry.FIRM_SLOW : 1;
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, slow, false, false, true));
+        if (age % 10 == 0) ArmPosePayload.show(owner, ArmPose.ABSORB_DRAW, 14);
         if (age > 0 && age % 20 == 0) {
-            thread(owner, target, draw.imprint.power());
+            thread(owner, target, draw.imprint.power(), age / (float) ticks);
             sound(owner, target.position(), SoundEvents.SCULK_CATALYST_BLOOM, .8F, .6F + age / 120F);
         }
-        if (age >= DRAW_TICKS) take(draw);
+        if (age >= ticks) take(draw);
     }
 
-    /** A blow landing on the absorber tears the thread loose. */
+    /** A blow landing on the absorber tears the thread loose (not with Iron Will). */
     @SubscribeEvent public static void hurt(LivingDamageEvent.Post event) {
         if (event.getNewDamage() <= 0 || !(event.getEntity() instanceof ServerPlayer player)) return;
         Draw draw = DRAWS.get(player.getUUID());
-        if (draw != null) broken(draw, "torn");
+        if (draw != null && !AbsorptionSkills.has(player, AbsorptionSkills.IRON_WILL)) broken(draw, "torn");
     }
 
-    /** The power coming out of their chest into the absorber's heart, in its own colour. */
-    private static void thread(ServerPlayer owner, LivingEntity target, ResourceLocation power) {
-        SetPiecePayload.sendSeeded(owner.serverLevel(), Piece.MIMIC_ABSORB, MimicGeometry.chest(target, 1), MimicGeometry.heart(owner, 1),
-                1, owner, 0, MimicColors.color(power.getPath()));
+    /** The power coming out of their chest into the absorber's heart, in its own colour; {@code progress} 0 to 1. */
+    private static void thread(ServerPlayer owner, LivingEntity target, ResourceLocation power, float progress) {
+        SetPiecePayload.sendSeeded(owner.serverLevel(), Piece.ABSORB_THREAD, MimicGeometry.chest(target, 1), MimicGeometry.heart(owner, 1),
+                Math.clamp(progress, 0, 1), owner, 0, MimicColors.color(power.getPath()) & 0xFFFFFF);
     }
 
     // ------------------------------------------------------------------
@@ -320,9 +338,11 @@ public final class AbsorptionService {
         }
         MimicryService.forget(owner);
         CooldownService.startCooldown(owner, STEAL, STEAL_COOLDOWN);
-        ArmPosePayload.show(owner, ArmPose.MIMIC_SHIFT, 14);
+        ArmPosePayload.show(owner, ArmPose.ABSORB_TAKE, (int) AbsorbMotion.SETTLED);
         Vec3 heart = MimicGeometry.heart(owner, 1);
-        SetPiecePayload.sendSeeded(owner.serverLevel(), Piece.MIMIC_OVERCHARGE, heart, heart, MimicColors.index(power.getPath()), owner, 0, 0);
+        SetPiecePayload.sendSeeded(owner.serverLevel(), Piece.ABSORB_TAKEN, heart, heart, 1, owner, 0, MimicColors.color(power.getPath()) & 0xFFFFFF);
+        AbsorptionSkills.overflow(owner);
+        com.jayptucker.heroesevolved.progression.EvolutionTrials.advance(owner, ModAbilities.ABSORPTION_ID);
         sound(owner, owner.position(), SoundEvents.BEACON_POWER_SELECT, 1F, .7F);
         sound(owner, owner.position(), SoundEvents.SCULK_SHRIEKER_SHRIEK, .35F, 1.6F);
         owner.sendSystemMessage(Component.translatable("absorption.heroesevolved.took", MimicryService.name(power), draw.imprint.name())
@@ -356,10 +376,15 @@ public final class AbsorptionService {
         } else {
             owner.sendSystemMessage(Component.translatable("absorption.heroesevolved.faded", power).withStyle(ChatFormatting.GRAY));
         }
+        // It flies home: to whoever it came from when they're near, or away along the look.
         Vec3 heart = MimicGeometry.heart(owner, 1);
-        SetPiecePayload.sendSeeded(owner.serverLevel(), Piece.MIMIC_ABSORB, heart, heart.add(owner.getLookAngle().scale(4)), 1, owner, 0,
-                MimicColors.color(hold.power().getPath()));
+        ServerPlayer home = hold.person() ? server.getPlayerList().getPlayer(hold.from()) : null;
+        Vec3 to = home != null && home.level() == owner.level() && home.distanceToSqr(owner) < 48 * 48
+                ? MimicGeometry.chest(home, 1) : heart.add(owner.getLookAngle().scale(5));
+        SetPiecePayload.sendSeeded(owner.serverLevel(), Piece.ABSORB_RETURN, heart, to, 1, owner, 0,
+                MimicColors.color(hold.power().getPath()) & 0xFFFFFF);
         sound(owner, owner.position(), SoundEvents.BEACON_DEACTIVATE, .8F, 1.3F);
+        AbsorptionSkills.cleanBreak(owner, why);
         sync(owner);
         return true;
     }

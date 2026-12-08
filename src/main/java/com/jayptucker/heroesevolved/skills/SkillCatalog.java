@@ -41,6 +41,7 @@ public final class SkillCatalog {
             if (power.equals("shapeshifting")) return com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.action(this);
             if (power.equals("flight")) return com.jayptucker.heroesevolved.flight.FlightSkillService.action(this);
             if (power.equals("telekinesis")) return com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.action(this);
+            if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
             if (power.equals("matter_assembly")) return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                     .canUse(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.canUse(c, mechanic.isEmpty() ? id : mechanic))
                     .activate(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.activate(c, mechanic.isEmpty() ? id : mechanic)).build();
@@ -158,6 +159,8 @@ public final class SkillCatalog {
     }
     /** The eighteen-node tree (and any signature ability). */
     public static List<Node> nodes(String power) { return TREES.getOrDefault(power, List.of()); }
+    /** Every power with a tree. */
+    public static Set<String> powers() { return java.util.Collections.unmodifiableSet(TREES.keySet()); }
     /** The class abilities, in role order: Offense, Defense, Support. A build keeps one at a time. */
     public static List<Node> styles(String power) { return STYLES.getOrDefault(power, List.of()); }
     /** Everything that can be learned: the tree, then the class abilities. */

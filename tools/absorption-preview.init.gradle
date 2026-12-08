@@ -1,0 +1,27 @@
+// Power Absorption staged with real foes and photographed from the side (uitest/AbsorptionPreview). -Ponly=a,b runs just
+// those scenes. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('absorptionPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/absorption-preview')
+                        programArguments.addAll('--width', '1200', '--height', '800')
+                        systemProperty('heroes.preview.absorption', 'true')
+                        if (project.hasProperty('only')) systemProperty('heroes.preview.absorption.only', project.property('only'))
+                        if (project.hasProperty('sound')) systemProperty('heroes.preview.sound', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('absorptionPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

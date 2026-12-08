@@ -354,8 +354,11 @@ public final class ElectroService {
             if (hit.getType() == HitResult.Type.BLOCK) {
                 show(level, Piece.ELECTRO_PULSE, hit.getLocation(), hit.getLocation(), 1.2, null, 2);
                 // Shift: a device or machine answers first (Remote Hand, Kill Switch); bare metal hauls you (Counterweight).
-                if (!ElectroMachines.struck(player, hit, off) && !(off && ElectroMachines.counterweight(player)))
+                if (!ElectroMachines.struck(player, hit, off) && !(off && ElectroMachines.counterweight(player))) {
                     energize(level, hit.getBlockPos(), player, COMMON.gridLightningCharge.get());
+                    // A bolt ending on metal runs on through it to whoever touches it (Trello #233).
+                    Conduction.intoBlock(player, level, hit.getBlockPos(), hit.getLocation(), (4.0F + powerLevel * 1.5F) * (over ? 1.4F : 1.0F));
+                }
             } else if (off) ElectroMachines.counterweight(player); // a lattice anchor in the open
             flashLight(level, hit.getLocation(), 3);
         } else {
@@ -446,7 +449,12 @@ public final class ElectroService {
         } else if (hit.getType() == HitResult.Type.BLOCK) {
             // Held on a machine, Live Current is a charger: half a bolt's worth on every pulse, five a second.
             GridDisruption.charge(player, level, hit.getBlockPos(), COMMON.gridLightningCharge.get() / 2);
-            if (level.getGameTime() % 10 == 0) energize(level, hit.getBlockPos(), player, 0);
+            if (level.getGameTime() % 10 == 0) {
+                energize(level, hit.getBlockPos(), player, 0);
+                // Held on metal, the stream pours into everything that touches it, a pulse at a time.
+                Conduction.intoBlock(player, level, hit.getBlockPos(), hit.getLocation(),
+                        (1.5F + hold.level * .3F) * (hold.empowered ? 1.25F : 1) * 2);
+            }
         }
         flashLight(level, end, 3);
         level.playSound(null, end.x, end.y, end.z, ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS,
@@ -606,6 +614,8 @@ public final class ElectroService {
         for (BlockPos machine : GridDisruption.chargeArea(owner, level, BlockPos.containing(at), (int) Math.ceil(radius),
                 COMMON.gridLightningCharge.get() * 2, 4))
             drawArc(level, at, Vec3.atCenterOf(machine), level.getRandom());
+        // Popping against metal, it pours into the metal too.
+        Conduction.intoBlock(owner, level, BlockPos.containing(at), at, 5.0F + orb.powerLevel + (empowered ? 3.0F : 0.0F));
         show(level, Piece.ELECTRO_PULSE, at, at, radius, null);
         flashLight(level, at, 4);
         level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
@@ -711,6 +721,8 @@ public final class ElectroService {
         }
         // A real strike is a lot of current: ten bolts' worth into whatever it lands on.
         energize(level, BlockPos.containing(impact.subtract(0, 0.1, 0)), owner, COMMON.gridLightningCharge.get() * 10);
+        // Landing on metal (a rail, an iron floor, a cage), the strike runs on through all of it.
+        Conduction.intoBlock(owner, level, BlockPos.containing(impact.subtract(0, 0.1, 0)), impact, damage);
         flashLight(level, impact.add(0, 1, 0), 5);
         CameraShakePayload.sendAround(level, impact, 24.0D, 1.4F, 10);
         ScreenTintPayload.sendAround(level, impact, 24.0D, 0x40FFFFFF, 5, ScreenTintPayload.Style.FLASH);
@@ -1129,6 +1141,8 @@ public final class ElectroService {
         }
         // Dead Trigger: the current fries the gun in their hand.
         ElectroMachines.jolted(player, target);
+        // Standing on or touching metal, they pass it on: it surges through the metal to everyone else touching it.
+        Conduction.fromHit(player, target, amount, continuous);
         addCharge(player, continuous ? 2 : 3);
         if (target.level() instanceof ServerLevel level) {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(),

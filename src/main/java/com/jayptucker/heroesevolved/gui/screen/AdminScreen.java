@@ -204,7 +204,7 @@ public final class AdminScreen extends Screen {
         for (var t : p.trees()) {
             at = wrap(x(), at, w(), powerName(t.power()) + (t.held() ? "" : " (not held)") + (t.role().isEmpty() ? "" : "  |  " + t.role()), TEXT) + 1;
             at = wrap(x(), at, w(), "Earned " + t.earned() + " = " + t.levels() + " from Level + " + t.training() + " training + " + t.notes()
-                    + " notes" + (t.taken() > 0 ? " - " + t.taken() + " taken" : "") + "  |  spent " + t.spent() + "  |  " + t.free() + " free", TEAL) + 1;
+                    + " notes + " + t.bosses() + " bosses" + (t.taken() > 0 ? " - " + t.taken() + " taken" : "") + "  |  spent " + t.spent() + "  |  " + t.free() + " free", TEAL) + 1;
             at = wrap(x(), at, w(), t.learned().isEmpty() ? "Nothing learned." : "Learned (" + t.learned().size() + "): " + String.join(", ", t.learned()), MUTED) + 5;
         }
         return at + 5;

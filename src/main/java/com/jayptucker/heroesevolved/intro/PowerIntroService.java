@@ -97,7 +97,8 @@ public final class PowerIntroService {
             Map.entry("vibe", new Spec(com.jayptucker.heroesevolved.vibe.VibeMotion.AWAKENED, 25, 0x46BDFF, ArmPose.VIBE_AWAKEN, null, null)),
             Map.entry("shapeshifting", new Spec(com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED, 25, 0x8FCFC6, ArmPose.SHIFT_AWAKEN, null, null)),
             Map.entry("hydrokinesis", new Spec(com.jayptucker.heroesevolved.hydro.HydroMotion.AWAKENED, 30, 0x3CC2D6, ArmPose.WATER_AWAKEN, null, null)),
-            Map.entry("power_amplification", new Spec(com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED, 25, 0xE0263A, ArmPose.AMP_AWAKEN, null, null)));
+            Map.entry("power_amplification", new Spec(com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED, 25, 0xE0263A, ArmPose.AMP_AWAKEN, null, null)),
+            Map.entry("power_absorption", new Spec(com.jayptucker.heroesevolved.absorption.AbsorbMotion.AWAKENED, 30, 0x9E1B32, ArmPose.ABSORB_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */
@@ -373,6 +374,7 @@ public final class PowerIntroService {
             case "vibe" -> SoundEvents.AMETHYST_BLOCK_RESONATE;
             case "hydrokinesis" -> SoundEvents.CONDUIT_ACTIVATE;
             case "power_amplification" -> SoundEvents.BEACON_ACTIVATE;
+            case "power_absorption" -> SoundEvents.WARDEN_HEARTBEAT;
             case "shapeshifting" -> SoundEvents.ILLUSIONER_MIRROR_MOVE;
             case "matter_assembly" -> SoundEvents.DEEPSLATE_PLACE;
             default -> SoundEvents.WIND_CHARGE_BURST.value();
@@ -599,6 +601,10 @@ public final class PowerIntroService {
             case "power_amplification" -> {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.amplify.AmpService.awaken(player, saved, Danger.threats(player, saved, 10));
+            }
+            case "power_absorption" -> {
+                LivingEntity saved = ward ? session.ward : player;
+                com.jayptucker.heroesevolved.absorption.AbsorptionSkills.awaken(player, saved, Danger.threats(player, saved, 10));
             }
             default -> { }
         }

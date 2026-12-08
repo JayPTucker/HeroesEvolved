@@ -551,7 +551,13 @@ public final class AmplificationGameTests {
             boosted(ModAbilities.SHAPESHIFTING_ID, NONE,
                     (h, a, f, b) -> h.assertTrue(a.getScale() > 1.5F, "Apex now: the shapeshifter grows, scale " + a.getScale()),
                     both((h, a, f, b) -> h.assertTrue(a.getScale() < 1.05F, "Apex ends with the Overcharge, scale " + a.getScale()),
-                            locked(ModAbilities.SHAPESHIFTING_ID, "Shapeshifting won't answer"))));
+                            locked(ModAbilities.SHAPESHIFTING_ID, "Shapeshifting won't answer"))),
+            boosted(ModAbilities.ABSORPTION_ID,
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.absorption.AbsorptionService.drawTicks(a)
+                            == com.jayptucker.heroesevolved.absorption.AbsorbGeometry.DRAW_TICKS / 2, "A surged draw takes half as long"),
+                    (h, a, f, b) -> h.assertTrue(com.jayptucker.heroesevolved.absorption.AbsorptionService.drawTicks(a) == 1,
+                            "Take it all: an overcharged draw is over in a heartbeat"),
+                    locked(ModAbilities.ABSORPTION_ID, "your hand won't close")));
 
     /** Surge an ally with this power, then Overcharge them, and check what every power gets and what this one does. */
     private static void boost(GameTestHelper h, Boosted power) {

@@ -72,7 +72,8 @@ public final class Signatures {
             Map.entry("chorus", new Route(com.jayptucker.heroesevolved.mimicry.Chorus::canUse, com.jayptucker.heroesevolved.mimicry.Chorus::activate)),
             Map.entry("ballista", new Route(com.jayptucker.heroesevolved.assembly.Ballista::canUse, com.jayptucker.heroesevolved.assembly.Ballista::activate)),
             Map.entry("leviathan", new Route(com.jayptucker.heroesevolved.hydro.Leviathan::canUse, com.jayptucker.heroesevolved.hydro.Leviathan::activate)),
-            Map.entry("overdrive", new Route(com.jayptucker.heroesevolved.amplify.Overdrive::canUse, com.jayptucker.heroesevolved.amplify.Overdrive::activate)));
+            Map.entry("overdrive", new Route(com.jayptucker.heroesevolved.amplify.Overdrive::canUse, com.jayptucker.heroesevolved.amplify.Overdrive::activate)),
+            Map.entry("heartstrings", new Route(com.jayptucker.heroesevolved.absorption.Heartstrings::canUse, com.jayptucker.heroesevolved.absorption.Heartstrings::activate)));
 
     private record Key(String mechanic, UUID player) {}
     private static final Map<Key, Run> RUNS = new LinkedHashMap<>();

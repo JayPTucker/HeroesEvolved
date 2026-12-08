@@ -31,8 +31,8 @@ import java.util.Set;
  *   <li>Its curve is {@link #SHARE} of the owner's (1,000 / 3,000 / 6,000 / 10,000 Mastery at Set Levels 3 / 6 / 10 /
  *   15 on the default curve), and it never passes the empath's own Power Level.</li>
  *   <li>Its Echoes open at the copied move's own Level against the Set Level ({@code MimicryService.echoLock}).</li>
- *   <li>It has its own tree with half the owner's points ({@link #points}: 1 / 2 / 3 / 4 / 6 / 7 at Set Levels 1 / 3 /
- *   6 / 10 / 15 / 18, never more than {@link #MOST_POINTS}), no training or story points, so no capstone; and its own
+ *   <li>It has its own tree with half the owner's points ({@link #points}: 1 / 2 / 4 / 6 / 7 at Set Levels 1 / 3 /
+ *   6 / 10 / 12, never more than {@link #MOST_POINTS}), no training, story or boss points, so no capstone; and its own
  *   free class, whose perk works while it is channeled and whose Super the Super key casts from Set Level 15.</li>
  *   <li>Progress is kept per power for good: letting a set go and copying it again finds it where it was.</li>
  * </ul>

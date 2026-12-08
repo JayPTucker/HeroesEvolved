@@ -319,7 +319,7 @@ public final class SuitPreview {
             case 180 -> {
                 for (int k = 1; k <= 3; k++)
                     com.jayptucker.heroesevolved.client.effects.TimeGhosts.receive(new com.jayptucker.heroesevolved.network.TimeGhostPayload(
-                            mc.player.getId(), ANCHOR.add(0, 0, -1.3 * k), 0, com.jayptucker.heroesevolved.network.TimeGhostPayload.ECHO, 40, 0));
+                            mc.player.getId(), ANCHOR.add(0, 0, -1.3 * k), 0, com.jayptucker.heroesevolved.network.TimeGhostPayload.ECHO, 40, 0, 0));
             }
             case 184 -> capture = "03o-time-ghosts.png";
             case 186 -> server(mc, p -> com.jayptucker.heroesevolved.electro.ElectroGeometry.show(world(p),

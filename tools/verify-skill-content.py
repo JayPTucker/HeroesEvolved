@@ -12,7 +12,7 @@ sounds = json.loads((assets / "sounds.json").read_text(encoding="utf-8"))
 expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
             "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification"}
+            "power_amplification", "power_absorption"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0

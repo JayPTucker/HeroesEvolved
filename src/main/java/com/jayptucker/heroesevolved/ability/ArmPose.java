@@ -338,5 +338,14 @@ public enum ArmPose {
     SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP,
     /** Space-Time's The Other You (time/TimeMotion, time/SecondSelf): the hand pressed flat to the chest while the body
      *  shudders, two in one; then torn open sideways, the arm flung out after the other self as it slides away. */
-    TIME_SPLIT
+    TIME_SPLIT,
+    /** Power Absorption (absorption/AbsorbMotion, client/AbsorbPoses). Sense: a hand flat on the heart, head bowed,
+     *  listening. Draw: the lead hand out, fingers hooked round something in the other's chest, leaning back against it,
+     *  the other hand on the heart (held). Take: that hand torn back to the chest and the body rocked back by what comes
+     *  in. Grip: a hand thrust at a far foe, its fingers closing into a fist and twisting (Heart Grip). Hurl: the held
+     *  power gathered at the heart and thrown palm first (Unleash). Shed: arms crossed tight over the chest, then flung
+     *  wide (Cast Off). Breath: arms open and low, palms up, chest lifted, drawing in (Stolen Breath). Press: a palm driven
+     *  flat onto a foe's chest and held there (Nullify). Awaken: doubled over a hand clutching the heart while every power
+     *  near pulls at it, then both arms thrown open, drawing it all in. */
+    ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS, ABSORB_AWAKEN
 }

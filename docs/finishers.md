@@ -37,6 +37,7 @@ key ends them with a short, showy move that belongs to your power alone.
   | Matter Assembly | Monument | Hammer, Shard Orbit | `assembly/AssemblyFinishers` |
   | Empathic Mimicry | Take It In (or the channeled power's three) | Echo, Borrowed Strength | `mimicry/MimicFinishers` |
   | Shapeshifting | Unmade | Apex Bite, Its Own Face | `shapeshift/ShapeFinishers` |
+  | Power Absorption | Heart Rip | Drawn Out, Hollow | `absorption/AbsorbFinishers` |
 
   What each looks like is in its power's own doc, under "Finishers".
 - **The pick** (`Takedowns.choose`): the power's finishers that reach the foe and are available (Borrowed Strength
@@ -162,6 +163,8 @@ renamed "combo ender" in its docs and tooltips so players never confuse the two.
 - Peter uses the finisher of whichever power he is channelling (`FightingStyles.of` already resolves this). With
   nothing channelled he has his own (below).
 - A shapeshifter's finisher changes with the shape worn (below).
+- An absorber holding a power finishes with that power's finishers (`MimicryService.channel` names it). With nothing
+  held they have their own three, and each one ends the wait before taking another power and heals 4.
 
 ### Choosing a finisher
 

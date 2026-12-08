@@ -8,18 +8,32 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Where it stands
 
-**Still in development** (`ModAbilities.IN_DEVELOPMENT`): an admin can give it, but the Eclipse, the Formula, gifted
-villagers and retired-power swaps never roll it, and the catalog tests that expect a finished tree and classes skip it.
-What it has now: the Absorb key (sense, draw, let go), Taken I to IV, the world record of who holds whose power, the
-victim's dampening, the reclaim on death, admin controls, a Guide line (`guide.heroesevolved.combat.9`), balance rows
-and tests (`absorption/AbsorptionGameTests`). **Phase 3b, still to build, in the kit-design checklist's order:** its skill
-tree in `skill_trees.json` (with `SkillCatalog` routing and Evolution trial), three classes with Ultimates
-(`AbsorptionUltimates`, `combat/UltimateTable`), three finishers (`Takedowns.FINISHERS`, `FINISHER_POWERS` in
-`balance.py`), `PowerSounds` rows, an awakening `Spec` in `PowerIntroService` (the two `intro.heroesevolved.power_absorption`
-lines are written), its own gestures on the rig (`absorption/AbsorbMotion`, `ABSORB_*`; it borrows `MIMIC_ABSORB`,
-`MIMIC_SHIFT` and `MIMIC_SENSE` now), its own art (`client/effects/setpiece/AbsorbArt`; it borrows Mimicry's Absorb
-Pain thread and Overcharge flare now, tinted by `MimicColors`), a HUD tile for the held power, and a preview. Then take
-it out of `IN_DEVELOPMENT` and add it to `SkillTreeGameTests.POWERS`.
+**Built and rollable** (finished December 8, 2026, Trello #239; `ModAbilities.IN_DEVELOPMENT` is empty). It has the
+Absorb key (sense, draw, let go), Taken I to IV, the world record of who holds whose power, the victim's dampening,
+the reclaim on death, admin controls, a Guide line (`guide.heroesevolved.combat.9`), and:
+
+- **The tree** (`skill_trees.json`, three branches of six: The Hand, The Taken, The Heart, and the Signature
+  **Heartstrings** under Deep Breath, `absorption/Heartstrings` on `expansion/Signatures`), routed through
+  `SkillCatalog` to `AbsorptionSkills.action`. Its six actives (Heart Grip, Siphon, Unleash, Cast Off, Stolen Breath,
+  Nullify) and twelve passives live in `AbsorptionSkills`; every timing is in `AbsorbGeometry`, which the art reads too.
+- **Three classes** (`AbsorptionUltimates`: Hollow Out, Take Everything, Transfusion) in `combat/UltimateTable`.
+- **Three finishers** (`AbsorbFinishers`: Heart Rip, Drawn Out, Hollow) in `Takedowns.FINISHERS`, `FINISHER_POWERS`
+  in `balance.py`. Holding a power, `Takedowns.powerOf` gives that power's finishers instead.
+- **Its own gestures** (`AbsorbMotion`, `ArmPose.ABSORB_*`, first person in `client/AbsorbPoses`) and **its own art**
+  (`client/effects/setpiece/AbsorbArt`, every `ABSORB_*` piece plus the three finishers, routed in `PieceArt`).
+- **An awakening** (`PowerIntroService` `Spec`, `AbsorptionSkills.awaken`), an Evolution trial (draw 15 powers),
+  `PowerSounds` rows and its own OGGs (`tools/generate-power-audio.py`, `power_absorption()`), an Amplification row
+  (`AmpTuned`: a surge halves the draw, an overcharge takes it at once, then the hand is locked), and balance rows.
+- **Tests:** `absorption/AbsorptionGameTests` (the steal) and `absorption/AbsorptionSkillGameTests` (one per active and
+  the passives' numbers); Heartstrings in `expansion/SignatureSetGameTests`. It is in `SkillTreeGameTests.POWERS`, `UltimateGameTests`, `UnlockOrderGameTests` and
+  `tools/verify-skill-content.py`.
+
+**Photographs:** `./gradlew runClient --init-script tools/absorption-preview.init.gradle` (`-Ponly=heartstrings`
+for one scene) stages the draw, every active, Heartstrings and Hollow Out from the side; shots in
+`build/absorption-preview/screenshots/`.
+
+The Taken keys' tiles show the held power's moves (names and icons through `MimicryService.shown`), so there is no
+separate HUD tile for the held power.
 
 ## How it is built
 
@@ -65,3 +79,18 @@ it out of `IN_DEVELOPMENT` and add it to `SkillTreeGameTests.POWERS`.
   Blood Gift's tap-versus-hold wait (`RegenSkills.pressGift`) when the two uses differ by what is in front of you.
 - **Test hooks that skip a wait go through the same refusals** (`takeAtOnce`): a test that wrote the record directly
   would pass with the PvP and cooldown checks broken.
+- **A silence you can still undo yourself: `Dampening.quiet(attacker, target, ticks)` and
+  `Dampening.dampened(entity, except)`.** Nullify and Lingering Grip quiet a power by touch, as a dampener round does,
+  and the draw asks `dampened(target, absorber)`, so the absorber's own quiet doesn't stop them drawing it out, while a
+  dampener field or someone else's round still does. Add the next "quiet that its maker ignores" the same way, not as
+  a second effect.
+- **Blows that land as the drawing arrives: `AbsorptionSkills.later(owner, ticks, run)`.** Heart Grip's close, Unleash's
+  arrival, Siphon's beads coming home and Cast Off's ring filling are each one scheduled run at the tick `AbsorbGeometry`
+  names, ticked on the server tick with the `ServerPlayer` (dropped if the owner is gone). It keeps the art's numbers
+  and the server's in one class, as the rules ask; game tests wait those ticks with `runAfterDelay`.
+- **Gesture beats must strictly increase.** `Beats.to(THRUST, …).hold(CLOSING)` with both at 3 threw "Beat at 3.0 is
+  not after 3.0" in `AbsorbMotion`'s static init, which failed every move that used the class, not just Heart Grip.
+  Derive one beat from the next (`THRUST = GRIP_SHAPED - 1`) instead of giving two of them the same number.
+- **A piece the server re-sends fades into its next copy.** The draw's thread is sent again while it holds; `AbsorbArt`
+  fades each copy out over its last ticks (`fade(t, 22, 3, 3)`) and stops at 22, so the copies overlap without a
+  flicker or a double-bright frame.

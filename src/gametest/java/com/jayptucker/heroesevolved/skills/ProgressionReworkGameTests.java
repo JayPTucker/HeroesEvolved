@@ -64,16 +64,19 @@ public final class ProgressionReworkGameTests {
         }
         for (int level = 2; level <= 20; level++)
             h.assertTrue(PowerLevels.masteryFor(level) > PowerLevels.masteryFor(level - 1), "Every level must cost Mastery");
-        h.assertTrue(PowerLevels.points(1) == 3 && PowerLevels.points(3) == 4 && PowerLevels.points(15) == 12
-                && PowerLevels.points(19) == 15 && PowerLevels.points(20) == 17, "Points: 3 at awakening, 12 at 15, 15 at 19, 17 Evolved");
-        // Everything a player can earn buys two thirds of a tree at most, never all of it (December 2026: it bought all).
-        // 1.2: Evolving gives 2, so two whole branches (a second capstone) fit in 22, with nothing else beside them.
+        h.assertTrue(PowerLevels.points(1) == 3 && PowerLevels.points(3) == 5 && PowerLevels.points(15) == 17
+                && PowerLevels.points(19) == 21 && PowerLevels.points(20) == 23, "Points: 3 at awakening, 17 at 15, 21 at 19, 23 Evolved");
+        // Trello #234: every level gives at least one point.
+        for (int level = 2; level <= 20; level++)
+            h.assertTrue(PowerLevels.points(level) > PowerLevels.points(level - 1), "Level " + level + " must give a skill point");
+        // Everything a player can earn (levels, training, notes, bosses) never buys a whole tree (December 2026: it bought all).
         int most = PowerLevels.points(20) + com.jayptucker.heroesevolved.skills.SkillTreeData.Build.MAX_TRAINING
-                + com.jayptucker.heroesevolved.progression.PowerJourney.MAX_STORY_POINTS;
-        for (String power : List.of("quake", "pyrokinesis", "hydrokinesis", "flight")) {
-            int tree = com.jayptucker.heroesevolved.skills.SkillCatalog.all(power).stream().filter(n -> !n.innate())
+                + com.jayptucker.heroesevolved.progression.PowerJourney.MAX_STORY_POINTS
+                + com.jayptucker.heroesevolved.progression.PowerJourney.MAX_BOSS_POINTS;
+        for (String power : com.jayptucker.heroesevolved.skills.SkillCatalog.powers()) {
+            int tree = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(power).stream().filter(n -> !n.innate())
                     .mapToInt(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::cost).sum();
-            h.assertTrue(most == 22 && most * 3 <= tree * 2, "At most " + most + " points against " + power + "'s " + tree + "-point tree");
+            h.assertTrue(most == 32 && most < tree, "At most " + most + " points against " + power + "'s " + tree + "-point tree");
         }
         var saved = new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(15, java.util.Set.of(), java.util.Map.of(), 6);
         h.assertTrue(saved.earned() == PowerLevels.points(15) + 2, "A save holding 6 training points counts 2");
@@ -86,6 +89,48 @@ public final class ProgressionReworkGameTests {
         h.assertTrue(PlayerProgressionService.getLevel(p) == 3 && PlayerProgressionService.getPowerLevel(p) == 9, "Level 9 is tier 3");
         h.assertTrue(SkillTreeService.build(p, ModAbilities.QUAKE_ID).earned() == PowerLevels.points(15),
                 "Points earned never shrink: the build remembers the highest level reached");
+        h.succeed();
+    }
+
+    /** Trello #234: the first defeat of each kind of boss, ours or another mod's, is a skill point, up to four. */
+    @GameTest(template = "rewind_empty", batch = "progress.bosses")
+    public static void eachNewKindOfBossGivesASkillPoint(GameTestHelper h) {
+        var p = player(h, ModAbilities.QUAKE_ID, 1);
+        int before = SkillTreeService.storyPoints(p);
+        var zombie = h.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(5, 2, 5));
+        h.assertTrue(com.jayptucker.heroesevolved.progression.BossVictories.kind(zombie) == null, "A zombie is no boss");
+        zombie.getPersistentData().putBoolean("apoth.boss", true);
+        zombie.getPersistentData().putString("apoth.boss.rarity", "apotheosis:epic");
+        h.assertTrue(com.jayptucker.heroesevolved.progression.BossVictories.kind(zombie) == null,
+                "An Apotheosis invader below the top rarity earns nothing");
+        zombie.getPersistentData().putString("apoth.boss.rarity", "apotheosis:mythic");
+        h.assertTrue("apotheosis:mythic_invader".equals(com.jayptucker.heroesevolved.progression.BossVictories.kind(zombie)),
+                "A Mythic Apotheosis invader counts");
+        h.assertTrue(net.minecraft.world.entity.EntityType.WITHER.is(com.jayptucker.heroesevolved.progression.BossVictories.COUNTED)
+                        && net.minecraft.world.entity.EntityType.ENDER_DRAGON.is(com.jayptucker.heroesevolved.progression.BossVictories.COUNTED)
+                        && com.jayptucker.heroesevolved.registry.ModEntities.SYLAR.get().is(com.jayptucker.heroesevolved.progression.BossVictories.COUNTED)
+                        && com.jayptucker.heroesevolved.registry.ModEntities.METEOR.get().is(com.jayptucker.heroesevolved.progression.BossVictories.NOT_COUNTED),
+                "Every mod's #c:bosses counts, a great meteor does not");
+
+        // A real fight: the Warden, hurt by one player and finished by them.
+        var warden = h.spawn(net.minecraft.world.entity.EntityType.WARDEN, new BlockPos(1, 2, 1));
+        h.assertTrue("minecraft:warden".equals(com.jayptucker.heroesevolved.progression.BossVictories.kind(warden)), "The Warden counts");
+        warden.hurt(p.damageSources().playerAttack(p), 4);
+        h.assertTrue(warden.getPersistentData().getList(com.jayptucker.heroesevolved.progression.BossVictories.FIGHTERS,
+                net.minecraft.nbt.Tag.TAG_INT_ARRAY).size() == 1, "The boss remembers who fought it");
+        warden.hurt(p.damageSources().playerAttack(p), 10_000);
+        h.assertTrue(!warden.isAlive() && SkillTreeService.storyPoints(p) == before + 1, "Defeating the Warden gives a skill point");
+        h.assertTrue(!com.jayptucker.heroesevolved.progression.BossVictories.defeated(p, "minecraft:warden", Component.literal("Warden")),
+                "The same kind again gives nothing");
+        for (String kind : List.of("test:a", "test:b", "test:c", "test:d"))
+            com.jayptucker.heroesevolved.progression.BossVictories.defeated(p, kind, Component.literal(kind));
+        h.assertTrue(SkillTreeService.storyPoints(p) == before + com.jayptucker.heroesevolved.progression.PowerJourney.MAX_BOSS_POINTS
+                && p.getData(ModDataAttachments.POWER_JOURNEY).bosses().size() == 5, "Bosses give four points at most, and every kind is remembered");
+        var saved = com.jayptucker.heroesevolved.progression.PowerJourney.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,
+                p.getData(ModDataAttachments.POWER_JOURNEY)).getOrThrow();
+        h.assertTrue(com.jayptucker.heroesevolved.progression.PowerJourney.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow()
+                .bosses().contains("minecraft:warden"), "Bosses defeated survive the save");
+        zombie.discard();
         h.succeed();
     }
 

@@ -21,7 +21,8 @@ cue to ``sounds.json`` and a subtitle per cue to ``en_us.json`` (leaving every o
     py -3 tools/generate-power-audio.py            # everything
     py -3 tools/generate-power-audio.py pyrokinesis cryokinesis
 
-Requires numpy, scipy and soundfile (kept in build/audio-tools: ``pip install --target build/audio-tools``).
+Requires numpy, scipy and soundfile (kept in build/audio-tools: ``pip install --target build/audio-tools``). Without
+scipy or soundfile it runs on numpy alone and encodes with ffmpeg (``tools/audio_fallback.py``: the same filters).
 """
 from pathlib import Path
 import json
@@ -32,8 +33,13 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "build" / "audio-tools"))
 import numpy as np
-import soundfile as sf
-from scipy.signal import butter, sosfilt, stft, istft, fftconvolve
+try:
+    import soundfile as sf
+    from scipy.signal import butter, sosfilt, stft, istft, fftconvolve
+except ImportError:
+    # No scipy or soundfile here: numpy and ffmpeg stand in (the same Butterworth filters, run exactly).
+    sys.path.insert(0, str(ROOT / "tools"))
+    from audio_fallback import sf, butter, sosfilt, stft, istft, fftconvolve
 
 RATE = 48000
 ASSETS = ROOT / "src/main/resources/assets/heroesevolved"
@@ -1144,8 +1150,62 @@ def power_amplification():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end)
 
 
+def power_absorption():
+    """Power Absorption: something pulled out of a chest. Its material is suction: noise that swells toward you and
+    cuts off as if swallowed (a reverse swell), under a low hum of voices sliding down into the body; a grip closing is
+    a muffled thump with a short wet catch; letting go breathes out and rises. No chimes (Mimicry's echoes) and no
+    plain heartbeat (Regeneration's): the thumps here only land as something is taken. Made from scratch."""
+
+    def drawn(t, f_from, f_to, at, width=.65):
+        """Noise swept down from f_from to f_to over [0, at], swelling until it is swallowed at `at`."""
+        n = len(t)
+        return sweep(pink(n), path(t, [(0, f_from), (at, f_to), (t[-1] + 1e-3, f_to * .8)]), width)             * swell(t, at, at + .06, 2.4)
+
+    def voices(t, freq, cents=10):
+        return chorus(t, freq, voices=4, cents=cents, vibrato=(4.2, .003), partials=(1, .45, .2, .08))
+
+    def cast(k):
+        t = T(.75)
+        suck = drawn(t, 3400 * k, 380 * k, .46)
+        hum = voices(t, path(t, [(0, 150 * k), (.5, 72 * k), (.75, 66 * k)])) * swell(t, .42, .75) * .45
+        catch = thump(t, 120 * k, 52 * k, .11, start=.47, knock=.3) * .9
+        return reverb(suck * 1.1 + hum + catch, .45, .3, 6000)
+
+    def heavy(k):
+        t = T(2.6)
+        pull = drawn(t, 5200 * k, 240 * k, 1.58, .75) * 1.2
+        hum = voices(t, path(t, [(0, 210 * k), (1.6, 58 * k), (2.6, 52 * k)]), 14) * swell(t, 1.25, 2.6) * .55
+        beats = sum(g * thump(t, 95 * k, 44 * k, .1, start=s, knock=.2) for s, g in ((.3, .35), (.75, .5), (1.12, .65), (1.42, .8)))
+        tear = burst(t, .16, 260, 5200, start=1.6) * 1.2
+        boom = thump(t, 88 * k, 31 * k, .95, start=1.6, glide=.08, knock=.5) * 1.4
+        return reverb(pull + hum + beats + tear + boom, 1.2, .38, 5500)
+
+    def charge(k):
+        t = T(1.4)
+        up = ramp(t, 0, 1.35, 1.4)
+        pulse = .55 + .45 * np.cos(phase(path(t, [(0, 1.4), (1.4, 5.2)]))) ** 6
+        hum = voices(t, path(t, [(0, 64 * k), (1.4, 118 * k)])) * (.25 + .75 * up) * pulse
+        breath = sweep(pink(len(t)), path(t, [(0, 520 * k), (1.4, 2600 * k)]), .8) * up ** 1.5 * .7
+        return reverb(hum + breath, .4, .3, 6500)
+
+    def impact(k):
+        t = T(.5)
+        grip = thump(t, 150 * k, 58 * k, .085, knock=.5)
+        catch = bp(white(len(t)), 500 * k, 3600 * k) * env(t, .002, .035) * .55
+        sinew = ring(t, 240 * k, .09, .004) * .18 + ring(t, 361 * k, .05, .004) * .1
+        return reverb(grip * 1.2 + catch + sinew, .3, .25, 6500)
+
+    def end(k):
+        t = T(.9)
+        out = sweep(pink(len(t)), path(t, [(0, 360 * k), (.8, 3800 * k)]), .7) * env(t, .012, .26)
+        hum = voices(t, path(t, [(0, 70 * k), (.8, 175 * k)])) * env(t, .02, .22) * .45
+        return reverb(out + hum, .5, .35, 7000)
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end)
+
+
 POWERS = dict(
-    power_amplification=power_amplification,
+    power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
     invisibility=invisibility, matter_assembly=matter_assembly, empathic_mimicry=empathic_mimicry, phasing=phasing,
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
@@ -1157,6 +1217,7 @@ PITCH = (1.0, 0.94, 1.065)
 
 SUBTITLES = {
     "power_amplification": ("Power surges", "Red lightning booms", "Power builds", "Red spark snaps", "Power drains away", None, None),
+    "power_absorption": ("Power is drawn in", "Everything is torn out", "A pull builds", "A grip closes", "Taken power breathes out", None, None),
     "cryokinesis": ("Frost hisses", "Ice groans and shatters", "Frost gathers", "Ice cracks", "Ice melts away", "Ice swishes", "Skates carve"),
     "electrokinesis": ("Electricity zaps", "Thunder cracks", "Charge builds", "Shock lands", "Current fades", "Spark snaps", "Lightning flashes"),
     "flight": ("Wind gusts", "Air booms", "Wind gathers", "Air slams", "Wind settles", None, None),
@@ -1214,25 +1275,40 @@ def every_cue():
 
 def update_sounds_json():
     file = ASSETS / "sounds.json"
-    sounds = json.loads(file.read_text(encoding="utf-8"))
-    for key in [k for k in sounds if k.startswith("power.")]:
-        del sounds[key]
-    for (power, cue), names in every_cue().items():
-        entry = {"subtitle": f"subtitles.heroesevolved.power.{power}.{cue}",
-                 "sounds": [f"heroesevolved:power/{power}/{n}" for n in names]}
-        sounds[f"power.{power}.{cue}"] = entry
+    old = json.loads(file.read_text(encoding="utf-8"))
+    entries = {f"power.{power}.{cue}": {"subtitle": f"subtitles.heroesevolved.power.{power}.{cue}",
+                                        "sounds": [f"heroesevolved:power/{power}/{n}" for n in names]}
+               for (power, cue), names in every_cue().items()}
+    # The power cues go where they already were, so a run changes only the entries it adds.
+    sounds, placed = {}, False
+    for key, value in old.items():
+        if key.startswith("power."):
+            if not placed:
+                sounds.update(entries)
+                placed = True
+            continue
+        sounds[key] = value
+    if not placed:
+        sounds.update(entries)
     file.write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")
 
 
 def update_lang():
     file = ASSETS / "lang/en_us.json"
     text = file.read_text(encoding="utf-8")
-    text = re.sub(r'\n\s*"subtitles\.heroesevolved\.power\.[^"]+": "[^"]*",?', "", text)
     lines = []
     for power in POWERS:
         for cue, subtitle in zip(CUES, SUBTITLES[power]):
             if subtitle is not None:
                 lines.append(f'  "subtitles.heroesevolved.power.{power}.{cue}": "{subtitle}"')
+    pattern = r'\n\s*"subtitles\.heroesevolved\.power\.[^"]+": "[^"]*",?'
+    old = list(re.finditer(pattern, text))
+    if old and all(a.end() == b.start() for a, b in zip(old, old[1:])) and old[-1].group().endswith(","):
+        # Rewrite the block where it already is (anywhere but last), so a run changes only the lines it adds.
+        block = "\n" + ",\n".join(lines) + ","
+        file.write_text(text[:old[0].start()] + block + text[old[-1].end():], encoding="utf-8")
+        return
+    text = re.sub(pattern, "", text)
     body = text.rstrip()
     assert body.endswith("}")
     body = body[:-1].rstrip()

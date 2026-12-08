@@ -115,8 +115,8 @@ One new key at each stage: Power Level 1, 3, 6, 10 and 15 (tiers 1 to 5). A kit 
 Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.
 Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the
 capstones at Level 18; signature skills at Level 10. Evolving (Level 20) lets a build take a second
-capstone. Skill points: 3 at Level 1, then 2 every three levels (12 at Level 15, 15 at 19) and 2 for Evolving (17),
-plus up to 2 from training and 3 from story notes (22 at most), against 33 to 36 for a whole tree. Classes open at
+capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 at 19) and 2 for Evolving (23),
+plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
 A skill never opens before the move it changes or needs (1.3): `unlock_order` reads each description, and a node
@@ -169,6 +169,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **matter_assembly_ballista**: six bolts of 2+tier/2, one a second, at the nearest foe within 18. Weighted damage at unlock: 0 -> 24; budget 26 from 52 stamina. Code: `assembly/Ballista#tick`.
 - **hydrokinesis_leviathan**: three telegraphed bites of 4+tier/2 at the nearest foe within 10 of the pool. Weighted damage at unlock: 0 -> 16.2; budget 17.1 from 52 stamina. Code: `hydro/Leviathan#bite`.
 - **power_amplification_overdrive**: 4+tier per fork, one fork per linked body (3 alone). Weighted damage at unlock: 0 -> 8; budget 8.89 from 52 stamina. Code: `amplify/Overdrive#discharge`.
+- **power_absorption_heartstrings**: five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Weighted damage at unlock: 0 -> 13.5; budget 11.4 from 55 stamina. Code: `absorption/Heartstrings#beads,tearAll`.
 - **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
 - **electrokinesis_ground_sink**: 2+min(16,charge) -> 4+.5*min(16,charge). Weighted damage at unlock: 2 -> 4; budget 5.56 from 40 stamina. Code: `expansion/ExpansionSkills#activate`.
 - **telekinesis_0_1**: Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. Weighted damage at unlock: 10 -> 6; budget 7 from 23 stamina. Code: `telekinesis/TelekinesisSkillService#land`.
@@ -206,6 +207,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **telepathy_psychic_storm**: three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. Weighted damage at unlock: 0 -> 27.4; budget 35.8 from 88 stamina. Code: `combat/Ultimates; TelepathyUltimates.Mindbreak`.
 - **time_manipulation_hour_hand**: eight cuts in stopped time, all landing at once for 22; 6 within 4. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; TimeUltimates.TenPastTen`.
 - **vibe_crosswave**: five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. Weighted damage at unlock: 0 -> 31; budget 35.8 from 88 stamina. Code: `combat/Ultimates; VibeUltimates.DimensionDrop`.
+- **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
@@ -488,7 +490,7 @@ recovery, so a long exchange of blows is paid for.
 ## Finishers
 
 Every finisher costs 8 stamina and shares one 3 s cooldown across all powers; a finished
-foe gives 10 stamina back. Entries: `finisher_pyrokinesis`, `finisher_time_manipulation`, `finisher_telepathy`, `finisher_electrokinesis`, `finisher_hydrokinesis`, `finisher_cryokinesis`, `finisher_quake`, `finisher_sonic_resonance`, `finisher_radiation`, `finisher_superspeed`, `finisher_flight`, `finisher_telekinesis`, `finisher_phasing`, `finisher_invisibility`, `finisher_regeneration`, `finisher_vibe`, `finisher_matter_assembly`, `finisher_empathic_mimicry`, `finisher_shapeshifting`, `finisher_power_amplification`.
+foe gives 10 stamina back. Entries: `finisher_pyrokinesis`, `finisher_time_manipulation`, `finisher_telepathy`, `finisher_electrokinesis`, `finisher_hydrokinesis`, `finisher_cryokinesis`, `finisher_quake`, `finisher_sonic_resonance`, `finisher_radiation`, `finisher_superspeed`, `finisher_flight`, `finisher_telekinesis`, `finisher_phasing`, `finisher_invisibility`, `finisher_regeneration`, `finisher_vibe`, `finisher_matter_assembly`, `finisher_empathic_mimicry`, `finisher_shapeshifting`, `finisher_power_amplification`, `finisher_power_absorption`.
 
 ## Coats and conjured armour
 
@@ -722,10 +724,20 @@ power's Offense Super deals less than its Signature or any of its skills.
 | power_amplification | Feedback Loop | super:offense | free | a full Super meter |
 | power_amplification | Red Armour | super:defense | free | a full Super meter |
 | power_amplification | Everyone, Now | super:support | free | a full Super meter |
+| power_absorption | Heart Grip | skill | 20 | 8s |
+| power_absorption | Siphon | skill | 24 | 15s |
+| power_absorption | Unleash | skill | 21 (was 22) | 7s |
+| power_absorption | Cast Off | skill | 28 (was 30) | 12s |
+| power_absorption | Stolen Breath | skill | 20 | 12s |
+| power_absorption | Nullify | skill | 24 | 18s |
+| power_absorption | Heartstrings | skill | 55 (was 56) | 35s |
+| power_absorption | Hollow Out | super:offense | free | a full Super meter |
+| power_absorption | Take Everything | super:defense | free | a full Super meter |
+| power_absorption | Transfusion | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 200 tree actives, signatures and Ultimates, and 77 fighting-style moves across all 20 powers.
+Checked 210 tree actives, signatures and Ultimates, and 77 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -771,6 +783,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `matter_assembly_ballista` | 4 | 52 | 1 | 0 | 0 / 0 blocks | 24 / 26 | changed | six bolts of 2+tier/2, one a second, at the nearest foe within 18. Also spends 6 Matter, all returned when it folds. (`assembly/Ballista#tick`) |
 | `hydrokinesis_leviathan` | 4 | 52 | 2 | 1 | 0 / 0 blocks | 16.2 / 17.1 | changed | three telegraphed bites of 4+tier/2 at the nearest foe within 10 of the pool (`hydro/Leviathan#bite`) |
 | `power_amplification_overdrive` | 4 | 52 | 3 | 0 | 20 / 0 blocks | 8 / 8.89 | changed | 4+tier per fork, one fork per linked body (3 alone). Eight seconds of Surge and 4 stamina a second for every linked friend is the utility. (`amplify/Overdrive#discharge`) |
+| `power_absorption_heartstrings` | 4 | 55 | 3 | 1.5 | 6 / 0 blocks | 13.5 / 11.4 | changed | five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility. (`absorption/Heartstrings#beads,tearAll`) |
 | `cryokinesis_absolute_zero` | 4 | 52 | 4 | 3 | 0 / 0 blocks | 8 / 7.32 | changed | 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do. (`cryo/AbsoluteZero#release`) |
 | `electrokinesis_0_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | 13.2 / 13 | within 30% | 8+tier on primary, two hops of 4. Two weaker hops count at +40% each: 2*4*.4. Slow is soft control, not a root. (`skills/SkillActionService#activate`) |
 | `electrokinesis_circuit_thread` | 3 | 23 | 2 | 0 | 0 / 0 blocks | 8 / 8.21 | within 30% | 5+tier, one hit per UUID across all conductors (`expansion/ExpansionSkills#activate`) |
@@ -877,6 +890,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `amp_hold_hands` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: shares a separately paid Surge (`amplify/AmpSkills`) |
 | `amp_overcharge_enemy` | 4 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: makes the next enemy power misfire; damage depends on that power (`amplify/AmpSkills`) |
 | `amp_2_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Burnout disables a power or projector (`amplify/AmpSkills`) |
+| `power_absorption_0_1` | 2 | 20 | 1 | 1 | 0 / 0 blocks | 8 / 8.5 | within 30% | 6+tier as the hand closes (AbsorbGeometry.GRIP_LAND); slowed hard for 2 s (`absorption/AbsorptionSkills#grip`) |
+| `power_absorption_siphon` | 4 | 24 | 1 | 0 | 8 / 0 blocks | 7.2 / 8 | within 30% | six bites of 1.5 over 3 s to the nearest foe in sight, each healed back. The heal returns what is bitten; a foe out of sight or reach skips a bite. (`absorption/AbsorptionSkills#tickSiphon`) |
+| `power_absorption_1_1` | 2 | 21 | 1 | 0.5 | 0 / 0 blocks | 9 / 9.75 | within 30% | 7+tier where the thrown power lands, with its own touch (fire, frost, a shove...). Needs a held power, which it keeps. (`absorption/AbsorptionSkills#unleash`) |
+| `power_absorption_cast_off` | 4 | 28 | 3 | 0.5 | 0 / 0 blocks | 7.5 / 7.03 | within 30% | 6+tier within 5 after the ring fills (AbsorbGeometry.CAST_OFF_LAND); thrown back. Telegraphed by its ring; it spends the held power, which goes home. (`absorption/AbsorptionSkills#castOff`) |
+| `power_absorption_nullify` | 4 | 24 | 1 | 2 | 3 / 0 blocks | 8 / 7.5 | within 30% | 4+tier as the palm lands; a powered foe quieted for 6 s (`absorption/AbsorptionSkills#nullify`) |
+| `power_absorption_2_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stolen Breath weakens and slows foes within 8 for 4 s and heals 2 each (8 at most) (`absorption/AbsorptionSkills`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -897,6 +916,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `telepathy_psychic_storm` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 27.4 / 35.8 | changed | three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TelepathyUltimates.Mindbreak`) |
 | `time_manipulation_hour_hand` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
 | `vibe_crosswave` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
+| `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
+| `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `amp_got_your_back` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everyone, Now: 12 s Surge for every friend within 14 (`combat/Ultimates (Defense and Support)`) |
 | `matter_assembly_bulwark_lattice` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shell of Twelve: each panel stops shots from its side; halves blows once whole (`combat/Ultimates (Defense and Support)`) |

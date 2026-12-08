@@ -3,7 +3,6 @@ package com.jayptucker.heroesevolved.ability.types;
 import com.jayptucker.heroesevolved.ability.*;
 import com.jayptucker.heroesevolved.ability.service.PowerFeedback;
 import com.jayptucker.heroesevolved.absorption.AbsorptionService;
-import com.jayptucker.heroesevolved.mimicry.MimicSkills;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +36,7 @@ public final class AbsorptionAbility implements Ability {
         @Override public AbilityActivationResult activate(AbilityUseContext c) {
             LivingEntity target = AbsorptionService.target(c.player());
             if (target != null) return AbsorptionService.begin(c.player(), target) ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
-            return MimicSkills.sense(c.player()) ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
+            return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.sense(c.player()) ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
         }
 
         /** Shift and the key: the held power goes back where it came from. Free, as ending a held thing always is. */

@@ -55,7 +55,8 @@ A machine inside an active pulse takes no charge: the field eats the current.
   down for five seconds, then it wakes as it was. An Ability Dampener's projector is a machine too: kill it from outside
   its field and the field drops until it wakes.
 - **Remote Hand** works the controls a machine room is built from: tap Chain Lightning at a lever, button, door,
-  trapdoor, gate or copper bulb, or at a conductor to reach every control it touches.
+  trapdoor, gate or copper bulb, or at a conductor (any metal that carries current, see
+  [Electrokinesis](electrokinesis.md)) to reach every control it touches.
 
 ## Protection and limits
 

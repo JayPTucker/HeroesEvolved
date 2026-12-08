@@ -219,6 +219,10 @@ final class PieceArt {
             case MIMIC_ULT_VOICES -> { }
             case MIMIC_ULT_GIFT -> MimicArt.gift(c, a, t);
             case MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE, MIMIC_OVERCHARGE -> MimicArt.skill(c, a, t);
+            case ABSORB_THREAD, ABSORB_TAKEN, ABSORB_RETURN, ABSORB_SENSE, ABSORB_GRIP, ABSORB_SIPHON, ABSORB_HURL,
+                    ABSORB_SHED, ABSORB_BREATH, ABSORB_WISP, ABSORB_PRESS, ABSORB_AWAKEN, ABSORB_STRINGS, ABSORB_TEAR, ABSORB_ULT_HOLLOW,
+                    ABSORB_ULT_DRINK, ABSORB_ULT_BURST, ABSORB_ULT_TRANSFUSION,
+                    FINISH_HEART_RIP, FINISH_DRAWN_OUT, FINISH_HOLLOW -> AbsorbArt.draw(c, a, t);
             case TELE_ULT_MIND -> TelepathyArt.mind(c, a, t);
             case TELE_ULT_FEARS, TELE_ULT_DOUBLES, TIME_ULT_COPIES -> { }
             case TELE_ULT_POP -> TelepathyArt.pop(c, a, t);

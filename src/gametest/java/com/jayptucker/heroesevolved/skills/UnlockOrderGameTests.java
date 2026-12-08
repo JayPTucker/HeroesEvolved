@@ -54,7 +54,7 @@ public final class UnlockOrderGameTests {
     private static final List<String> POWERS = List.of("quake", "flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification");
+            "power_amplification", "power_absorption");
 
     private static ServerPlayer hero(GameTestHelper h, ResourceLocation power, int powerLevel, String name, String... nodes) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {

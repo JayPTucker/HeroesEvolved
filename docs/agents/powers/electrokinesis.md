@@ -54,6 +54,32 @@ weather thunder that `thunder()` layers under a called-down strike (a vanilla re
 - **Keep our files' pitch between about 0.85 and 1.15.** The old calls pitched vanilla lightning to 2.0, which is what
   made them sound like toys; the new files have the right pitch already, and their variants give the variety.
 
+## Current runs through metal (Trello #233, December 2026)
+
+The card asked for every Electrokinesis ability to "surge through iron, copper, etc like how normal electricity would".
+`electro/Conduction` does it for all of them at once, through two shared hooks, not per move:
+
+- **Every hit on a body** goes through `ElectroService.shock` (about 56 callers: strikes, finishers, Chain Lightning's
+  leaps, Live Current, orbs, Storm Surge, Ride the Lightning, Static Touch). It calls `Conduction.fromHit`, which asks
+  `Conduction.touching(body)` (the body's box, or its minecart's, inflated 0.12 against real block shapes) and surges
+  from there. **Every end on a block** (Chain Lightning with no target, Live Current held on a block every 10 ticks,
+  Ball Lightning's burst, Thunderstrike's landing) calls `Conduction.intoBlock`, which also takes metal within 1.5
+  blocks of the impact. A new electro move gets surging for free if it hits through `shock`; if it ends on a block,
+  add one `intoBlock` beside its `energize`.
+- **What conducts is one question,** `Conduction.conductive`: the block tag `#heroesevolved:conductive` (vanilla metal,
+  rails, bars, chains, cauldrons, plus optional `#c:storage_blocks/<metal>` for other mods) or any block named copper.
+  Remote Hand, Circuit Thread (`ExpansionSkills.conductorNetwork`, which now delegates), Counterweight and `magnetic`
+  ask it; there used to be two hand-written lists that disagreed.
+- **The server keeps the drawing's schedule.** `ElectroGeometry.surgeArrives(depth)` (3 blocks a tick, after a 3-tick
+  crawl into the entry) is both when each `ELECTRO_THREAD` link is drawn (its delay) and when the pending shock lands
+  (`Conduction.tick`). Damage is `ElectroGeometry.surgeDamage`. Tests check the far body is not hurt before the crawl
+  arrives and is after.
+- **No storms of recursion.** A shock a surge delivers runs with `surging > 0`, so it never surges again (otherwise two
+  foes on one floor shock each other forever). Each body is surged at most every `SURGE_GAP` ticks, a held stream
+  surges at most that often per caster (`STREAM`), and a surge reaches at most `SURGE_MOST_HITS` bodies, nearest first.
+- Friends are spared by asking `ElectroService.hostile` (the one ally question), the caster and the body that took the
+  original hit are excluded. Tests: `electro/ConductionGameTests`.
+
 ## Reusable patterns from the Electrokinesis rework
 
 Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is Elle Bishop's current: Charge,

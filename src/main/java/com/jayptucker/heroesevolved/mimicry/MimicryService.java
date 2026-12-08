@@ -273,8 +273,9 @@ public final class MimicryService {
     /** What {@code mimic} could borrow from {@code source}, or null if they have nothing to give. */
     public static Imprint imprintOf(ServerPlayer mimic, LivingEntity source) {
         if (source == mimic || !source.isAlive() || source.isSpectator()) return null;
-        // A dampened power has nothing to copy.
-        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(source)) return null;
+        // A dampened power has nothing to copy (but an absorber can still draw out one they quieted themself).
+        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(source,
+                com.jayptucker.heroesevolved.absorption.AbsorptionService.isAbsorber(mimic) ? mimic : null)) return null;
         if (source instanceof ServerPlayer other) {
             ResourceLocation power = power(other);
             return copyable(power) ? new Imprint(power, other.getGameProfile().getName(), Optional.of(other.getUUID()), "player") : null;
@@ -841,8 +842,8 @@ public final class MimicryService {
      * than its owner's move.
      */
     public static double copyTax(ServerPlayer player, ResourceLocation echo) {
-        // An absorber pays what the power's owner pays: it is not a copy.
-        if (!isMimic(player)) return 1;
+        // An absorber pays what the power's owner pays: it is not a copy (less with Mastered Theft).
+        if (!isMimic(player)) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.theftShare(player);
         if (SkillTreeService.has(player, "empathic_mimicry_peters_burden") || kindred(player)) return 1;
         double tax = com.jayptucker.heroesevolved.ability.PowerBalance.copyEnergy(echo);
         return SkillTreeService.has(player, MimicSkills.LIGHT_HEART) ? 1 + (tax - 1) * LIGHT_HEART_SHARE : tax;
@@ -979,7 +980,8 @@ public final class MimicryService {
                 if (cast == null) return 20;
                 // The copied move's balanced cooldown, times the table's copy_cooldown; an Echo the empath overcharged
                 // themself, with Twin Echo, waits only as long as its owner's move.
-                double scale = !isMimic(c.player()) || cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
+                double scale = !isMimic(c.player()) ? com.jayptucker.heroesevolved.absorption.AbsorptionSkills.theftShare(c.player())
+                        : cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
                         ? 1 : com.jayptucker.heroesevolved.ability.PowerBalance.copyCooldown(ECHO_TAX);
                 int ticks = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(cast.action.definition().id(),
                         cast.action.cooldownTicks(cast.context)) : cast.action.cooldownTicks(cast.context);

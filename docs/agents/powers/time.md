@@ -465,3 +465,26 @@ no migration (there were no worlds to keep): `TemporalSnapshot*`, `TemporalEcho*
   (`SecondSelfCommands`) both run `AdminEvents`; `SecondSelf.status()` is the live line.
 - Tests: `SecondSelfGameTests` (the tear, swap, death switch, the other dying, mining and handing over, a fight order,
   stopping) and `RewindDialGameTests` (tap, depth, cost and cooldown scaling, refunds).
+
+## Rewind's ghosts play back a pose tape (Trello #231, December 2026)
+
+The user found the ghost of where Rewind lands "too jittery" and that it "doesn't record movements properly". Three
+causes: the server re-sent the marker every 5 ticks at its last whole `Sample` (so it hopped four times a second, up to
+a block at a sprint), the client drew it standing stiff with arms down, and it turned by the look yaw, not the body.
+
+- **The client keeps a tape** (`client/effects/PoseTape`): every client tick, for the local player and up to 24 others
+  within 96 blocks, the position, body and head yaw, pitch, stride (`walkAnimation`), swing, swim, glide, crouch and
+  riding, keyed by the world's game time (which the server keeps in step, so "N ticks ago" means the same moment on
+  both), half a minute long. `PoseTape.ago(entity, back, partial)` interpolates between ticks; a gap of more than three
+  ticks is a cut and returns null. `PoseTape.pose` and `orient` pose a `PlayerModel` and turn the body (crouch drop,
+  swim and glide tip) as the player renderer does.
+- **`TimeGhostPayload` carries `back`** (ticks ago; network 192). The marker replays the tape at `back` every frame,
+  easing toward a new depth (`TimeGhosts.EASE`) so the dial's ghost slides along the path, and refuses a frame more than
+  3 blocks from the server's spot; without a tape (just logged in) it glides between the server's spots. Rewind's echoes
+  along the trip (`RewindTravel.Stop.time`) are posed from the tape at their own moment. Echoes with `back` 0 (Fold
+  Space, The Other You) keep the current pose.
+- **The landing is the exact tick** (`TimeRewindService.spot`): `TimeRewindPlayers.pointAt` interpolates the 2-tick path
+  at `now - ticks`, used when it falls inside the target sample's 5 ticks, in its world and within 4 blocks of it;
+  otherwise (across a death, a portal, a teleport) the sample's own spot. The world still goes back to the sample.
+  The marker, the dial's marks, the obstruction check and the teleport all use the same `spot`, so the ghost stands
+  where you land. Test: `RewindTravelGameTests.aRewindLandsOnTheExactTickItsGhostShows`.

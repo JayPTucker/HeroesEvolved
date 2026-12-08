@@ -47,6 +47,19 @@ wrong.
   most `MAX_TRAINING` (the codec still reads 6), notes past the cap count nothing, and learned nodes are kept because nothing
   checks spent against earned (`SkillCatalog.available` stays at 0 until earned passes spent).
   `ProgressionReworkGameTests` checks the cap against real trees, so a new expensive tree can't slip past it.
+- **A point every level, and for bosses (Trello #234, December 2026).** With 2 every three levels, two levels in three
+  gave nothing; the user wanted at least one each, and a point for beating a boss from any mod we work with. Now
+  `PowerLevels.points` is 3 at awakening, then one a level (23 Evolved), and `progression/BossVictories` gives one for the
+  first defeat of each kind of boss, up to `PowerJourney.MAX_BOSS_POINTS` (4; the kinds are saved in `PowerJourney.bosses`
+  and counted with story notes by `SkillTreeService.storyPoints`, so the Build page and the server agree with no new
+  sync). The most anyone earns is 32, under every tree (33 to 36); the test now checks every power's tree, not four.
+  `BossVictories.kind` is the one question: `#heroesevolved:skill_point_bosses` (every mod's `#c:bosses`, the Warden,
+  optional entries for mods that don't tag), less `#heroesevolved:no_skill_point` (our boss-tagged parts and events:
+  meteor, Seal Knot, Hunger Heart). **Apotheosis invaders are vanilla mob types**, so no tag can find them: they carry
+  `apoth.boss` and `apoth.boss.rarity` (`apotheosis:common` to `apotheosis:mythic`, read from its jar) in persistent
+  data, and only the top rarity counts, as does a Mythic gifted mob. Credit goes to everyone who hurt the boss (UUIDs
+  kept on the boss in persistent data, so a chunk unload keeps them) plus the killer; spawn eggs and commands never pay.
+  Mimicry sets are still half their owner's points (`MimicSets.points`), so they reach their cap of 7 at Set Level 12.
 - **Unlocks past Level 15 without moving the tiers (1.2, December 2026).** Every tree opened by tier, and tier 5 is
   Level 15, so all 20 trees stopped there and the climb to 20 earned nothing; the user wanted things locked to 18 and
   20. Tiers stay what damage formulas and an action's own unlock read (`node.level()`); a node that opens later says

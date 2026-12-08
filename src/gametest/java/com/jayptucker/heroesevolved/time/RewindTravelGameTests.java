@@ -58,4 +58,33 @@ public final class RewindTravelGameTests {
         h.assertTrue(still.size() > 10, "Standing still still feels like going back");
         h.succeed();
     }
+
+    /**
+     * Trello #231: the ghost of where a rewind lands is played back tick by tick, so the landing must be that exact tick,
+     * not the last whole sample before it (up to five ticks earlier, which made the ghost hop four times a second).
+     */
+    @GameTest(template = "rewind_empty", batch = "rewind.travel.exact")
+    public static void aRewindLandsOnTheExactTickItsGhostShows(GameTestHelper h) {
+        var p = new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "rewind-exact"));
+        Vec3 start = Vec3.atBottomCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1)));
+        // Walking a tenth of a block a tick, recorded every other tick as the path always is.
+        for (long t = 1000; t <= 1010; t += 2) {
+            p.setPos(start.add((t - 1000) * 0.1, 0, 0));
+            p.setYRot((t - 1000) * 3);
+            TimeRewindPlayers.step(p, t);
+        }
+        TimeRewindPlayers.Point odd = TimeRewindPlayers.pointAt(p.getUUID(), 1003);
+        h.assertTrue(odd != null && Math.abs(odd.at().x - (start.x + 0.3)) < 1e-6 && Math.abs(odd.yaw() - 9) < 1e-3,
+                "Between two path points it is exactly where they were that tick: " + odd);
+        TimeRewindPlayers.Point even = TimeRewindPlayers.pointAt(p.getUUID(), 1006);
+        h.assertTrue(even != null && Math.abs(even.at().x - (start.x + 0.6)) < 1e-6, "On a path point it is that point");
+        h.assertTrue(TimeRewindPlayers.pointAt(p.getUUID(), 990) == null, "Before the path there is nothing");
+        // A cut in the path (a teleport) is never smoothed over.
+        p.setPos(start.add(40, 0, 0));
+        TimeRewindPlayers.step(p, 1012);
+        h.assertTrue(TimeRewindPlayers.pointAt(p.getUUID(), 1011) == null, "A teleport between two points is no place to land");
+        TimeRewindPlayers.forget(p.getUUID());
+        h.succeed();
+    }
 }

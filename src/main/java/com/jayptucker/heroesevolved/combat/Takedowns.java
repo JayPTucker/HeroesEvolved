@@ -200,6 +200,7 @@ public final class Takedowns {
             com.jayptucker.heroesevolved.assembly.Monument.FINISHER,
             com.jayptucker.heroesevolved.mimicry.TakeItIn.FINISHER,
             com.jayptucker.heroesevolved.shapeshift.Unmade.FINISHER,
+            com.jayptucker.heroesevolved.absorption.AbsorbFinishers.HEART_RIP,
             // The alternates.
             com.jayptucker.heroesevolved.pyro.PyroFinishers.PHOENIX_KICK,
             com.jayptucker.heroesevolved.pyro.PyroFinishers.HEARTH,
@@ -242,7 +243,10 @@ public final class Takedowns {
             // Power Amplification: its signature, then its alternates.
             com.jayptucker.heroesevolved.amplify.AmpFinishers.SIDEKICK_JUICE,
             com.jayptucker.heroesevolved.amplify.AmpFinishers.RED_WAVE,
-            com.jayptucker.heroesevolved.amplify.AmpFinishers.REVERSE);
+            com.jayptucker.heroesevolved.amplify.AmpFinishers.REVERSE,
+            // Power Absorption's alternates.
+            com.jayptucker.heroesevolved.absorption.AbsorbFinishers.DRAWN_OUT,
+            com.jayptucker.heroesevolved.absorption.AbsorbFinishers.HOLLOW);
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();

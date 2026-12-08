@@ -103,7 +103,7 @@ public final class MimicSetGameTests {
             h.assertTrue(MimicSets.level(p, ModAbilities.QUAKE_ID) == 6, "A set never passes its empath's own Power Level");
             h.assertTrue(MimicSets.data(p).entry(ModAbilities.QUAKE_ID).mastery() < MimicSets.threshold(7),
                     "Held at the empath's Level, it waits just short of the next (" + before + ")");
-            h.assertTrue(MimicSets.points(1) == 1 && MimicSets.points(6) == 3 && MimicSets.points(15) == 6
+            h.assertTrue(MimicSets.points(1) == 1 && MimicSets.points(6) == 4 && MimicSets.points(15) == 7
                     && MimicSets.points(18) == 7 && MimicSets.points(20) == 7, "A set's tree has half the points, at most 7");
             h.succeed();
         } finally { MimicryService.forget(p); }

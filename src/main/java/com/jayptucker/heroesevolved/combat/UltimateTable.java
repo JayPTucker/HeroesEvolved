@@ -90,6 +90,10 @@ final class UltimateTable {
         m.put("phase_eruption", com.jayptucker.heroesevolved.phasing.DensityUltimates.OFFENSE);
         m.put("dense_bulwark", com.jayptucker.heroesevolved.phasing.DensityUltimates.DEFENSE);
         m.put("phase_field", com.jayptucker.heroesevolved.phasing.DensityUltimates.SUPPORT);
+        // Power Absorption
+        m.put("absorb_hollow", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.OFFENSE);
+        m.put("absorb_drink", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.DEFENSE);
+        m.put("absorb_transfusion", com.jayptucker.heroesevolved.absorption.AbsorptionUltimates.SUPPORT);
         // Induced Radioactivity
         m.put("ground_zero", com.jayptucker.heroesevolved.radiation.RadiationUltimates.OFFENSE);
         m.put("containment_dome", com.jayptucker.heroesevolved.radiation.RadiationUltimates.DEFENSE);

@@ -1751,6 +1751,15 @@
     "role": "finisher"
   },
   {
+    "power": "power_absorption",
+    "action": "finisher_power_absorption",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 60,
+    "base_cooldown": 60,
+    "role": "finisher"
+  },
+  {
     "power": "empathic_mimicry",
     "action": "mimicry_switch",
     "energy": 5,

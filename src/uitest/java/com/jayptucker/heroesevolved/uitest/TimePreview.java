@@ -33,6 +33,8 @@ public final class TimePreview {
     private static boolean started;
     private static int ticks, worldTicks;
     private static String pending;
+    /** Where the walk in a circle went, to aim the camera at its middle. */
+    private static double walkX, walkZ; private static int walkSteps;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -69,8 +71,14 @@ public final class TimePreview {
         if (mc.player == null || mc.level == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         int w = ++worldTicks;
-        // Walk east two blocks a second from 400 on, so a Rewind has a path to unwind.
-        if (w >= 400 && w < 700 && w % 20 == 0) onServer(mc, p -> place(p, 300 + (w - 400) / 32.0, 0, -90, 8));
+        // Really walk from 400 on (keys held, turning all the while, so a small circle), crouched for the first second
+        // and a half and swinging now and then, so the Rewind ghost (Trello #231) has strides, a crouch and swings to
+        // play back fifteen seconds later.
+        if (w >= 400 && w < 700) {
+            mc.player.setYRot(mc.player.getYRot() + 4);
+            if (w == 402 || w == 411 || w == 440 || w == 452) mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            walkX += mc.player.getX(); walkZ += mc.player.getZ(); walkSteps++;
+        }
         switch (w) {
             case 200 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); onServer(mc, p -> {
                 p.serverLevel().setDayTime(12600);
@@ -102,24 +110,35 @@ public final class TimePreview {
             case 322 -> pending = "time-3-stop-clock.png";
             case 350 -> pending = "time-3-stop-dome.png";
             case 360 -> cast(mc, AbilitySlot.TERTIARY, true);
-            // The Rewind marker, seen from the front: the ghost of where you were fifteen seconds ago.
-            // Turn around and look back down the path: your ghost is standing where you were.
-            case 700 -> { mc.options.setCameraType(CameraType.FIRST_PERSON); onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 90, 12)); }
+            // The Rewind marker from the side: the ghost of you fifteen seconds ago, walking the circle you walked,
+            // crouched and swinging where you were (it plays back from the client's PoseTape, smooth between ticks).
+            case 700 -> {
+                Vec3 middle = new Vec3(walkX / Math.max(1, walkSteps), mc.player.getY(), walkZ / Math.max(1, walkSteps));
+                camera(middle.add(0.5, 3.2, 8.5), middle.add(0, 0.6, 0));
+                System.out.println("TIME_TAPE " + com.jayptucker.heroesevolved.client.effects.PoseTape.length(mc.player.getId()));
+                // Step out of the shot, behind the camera: the circle is small, and the marker only shows when where
+                // Rewind would land is more than two blocks from where you stand.
+                Vec3 away = middle.add(0, 0, 14);
+                onServer(mc, p -> p.teleportTo(p.serverLevel(), away.x, away.y, away.z, 180, 0));
+            }
+            case 703 -> pending = "time-5-rewind-marker-a-crouched.png";
             case 708 -> System.out.println("TIME_MARKERS " + com.jayptucker.heroesevolved.client.effects.TimeGhosts.markers());
-            case 712 -> pending = "time-5-rewind-marker.png";
+            case 711 -> pending = "time-5-rewind-marker-b-swing.png";
+            case 742 -> pending = "time-5-rewind-marker-c-stride.png";
+            case 746 -> pending = "time-5-rewind-marker-d-stride.png";
             // Rewind, from behind.
-            case 716 -> onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -90, 8));
+            case 750 -> { camera(null, null); onServer(mc, p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -90, 8)); }
             // A tap: pressed and let go at once (held, the dial would wind instead).
-            case 720 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); onServer(mc, p -> {
+            case 754 -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); onServer(mc, p -> {
                 PlayerEnergyService.restore(p, 999);
                 System.out.println("TIME_CAST rewind -> " + AbilityUseService.activateAssignedAction(p, AbilitySlot.QUATERNARY, false));
                 AbilityUseService.releaseAssignedAction(p, AbilitySlot.QUATERNARY);
             }); }
-            case 722 -> pending = "time-6-rewind-a.png";
-            case 726 -> pending = "time-6-rewind-b.png";
+            case 756 -> pending = "time-6-rewind-a.png";
+            case 760 -> pending = "time-6-rewind-b.png";
             // The Other You, from the front with foes behind: the tear, the other you sliding out, standing, then sent
             // to fight, and a swap.
-            case 770 -> onServer(mc, p -> {
+            case 810 -> onServer(mc, p -> {
                 place(p, 300, 0, -90, 4);
                 for (double[] at : new double[][] {{295, 2}, {294, -1}}) {
                     var mob = EntityType.PILLAGER.create(p.serverLevel());
@@ -129,25 +148,33 @@ public final class TimePreview {
                 }
                 p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
             });
-            case 772 -> camera(new Vec3(304.6, -58.4, -1.4), new Vec3(300.6, -59.0, 1.3));
-            case 776 -> cast(mc, AbilitySlot.QUINARY, false);
-            case 780 -> pending = "time-7-split-a-pressed.png";
-            case 786 -> pending = "time-7-split-b-torn.png";
-            case 790 -> pending = "time-7-split-c-sliding.png";
-            case 800 -> pending = "time-7-split-d-standing.png";
-            case 812 -> onServer(mc, p -> {
+            case 812 -> camera(new Vec3(304.6, -58.4, -1.4), new Vec3(300.6, -59.0, 1.3));
+            case 816 -> cast(mc, AbilitySlot.QUINARY, false);
+            case 820 -> pending = "time-7-split-a-pressed.png";
+            case 826 -> pending = "time-7-split-b-torn.png";
+            case 830 -> pending = "time-7-split-c-sliding.png";
+            case 840 -> pending = "time-7-split-d-standing.png";
+            case 852 -> onServer(mc, p -> {
                 p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, new Vec3(294.5, -58.4, -0.5));
                 System.out.println("TIME_ORDER fight -> " + com.jayptucker.heroesevolved.time.SecondSelf.order(p)
                         + " " + com.jayptucker.heroesevolved.time.SecondSelf.job(p));
             });
-            case 814 -> camera(new Vec3(299.0, -57.6, -6.5), new Vec3(296.0, -59.2, 0.8));
-            case 840 -> pending = "time-7-split-e-fighting.png";
-            case 850 -> { camera(new Vec3(304.6, -58.4, -1.4), new Vec3(298.6, -59.0, 0.8)); cast(mc, AbilitySlot.QUINARY, false); }
-            case 852 -> pending = "time-7-split-f-swap.png";
-            case 870 -> { onServer(mc, com.jayptucker.heroesevolved.time.SecondSelf::stop); camera(null, null); }
-            case 880 -> PreviewQuiet.quit();
+            case 854 -> camera(new Vec3(299.0, -57.6, -6.5), new Vec3(296.0, -59.2, 0.8));
+            case 880 -> pending = "time-7-split-e-fighting.png";
+            case 890 -> { camera(new Vec3(304.6, -58.4, -1.4), new Vec3(298.6, -59.0, 0.8)); cast(mc, AbilitySlot.QUINARY, false); }
+            case 892 -> pending = "time-7-split-f-swap.png";
+            case 910 -> { onServer(mc, com.jayptucker.heroesevolved.time.SecondSelf::stop); camera(null, null); }
+            case 920 -> PreviewQuiet.quit();
             default -> { }
         }
+    }
+
+    /** The walk: forward the whole time, crouched for its first second and a half. */
+    @SubscribeEvent public static void walk(MovementInputUpdateEvent e) {
+        if (!Boolean.getBoolean("heroes.preview.time") || worldTicks < 400 || worldTicks >= 700) return;
+        var input = e.getInput();
+        boolean crouch = worldTicks < 430;
+        input.up = true; input.forwardImpulse = crouch ? .3F : 1; input.shiftKeyDown = crouch;
     }
 
     private static void camera(Vec3 at, Vec3 look) {

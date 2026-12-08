@@ -26,7 +26,7 @@ Discovering each shared reaction for the first time grants two training points t
 
 ### Electrokinesis
 
-- **Circuit Thread:** trace a bounded network of connected copper, iron blocks/bars, chains, and lightning rods. Touching enemies are struck once per cast. Live Wire widens the contact radius. Copper Choir bridges one air block between aligned conductors. Each cast visits at most forty-eight conductors, with a bounded search.
+- **Circuit Thread:** trace a bounded network of connected metal (anything that conducts for [Electrokinesis](electrokinesis.md): iron, gold, copper and other metal blocks, bars, chains, rails, lightning rods and the rest). Touching enemies are struck once per cast. Live Wire widens the contact radius. Copper Choir bridges one air block between aligned conductors. Each cast visits at most sixty-four conductors, with a bounded search.
 - **Ground Sink:** establish a field for eight seconds. Visible combat effects identify it. Nearby friendly targets shed 40% of incoming projectile damage into stored charge. Cast again to discharge it. Insulated Roots extends the field to twelve seconds; Faraday Garden increases absorption to 65%. The charge has a fixed limit.
 - **Arc Lattice:** place up to three aimed anchors and connect them with electrical tripwires. Each crossing enemy is hit once per placement. Anchors must be within twenty-four blocks of the previous one. Closed Circuit extends their lifetime. Storm Geometry joins the third anchor back to the first, closing the triangle and strengthening the crossing hit.
 

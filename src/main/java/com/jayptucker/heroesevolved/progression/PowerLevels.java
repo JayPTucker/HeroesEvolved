@@ -117,18 +117,19 @@ public final class PowerLevels {
     public static final int EVOLVED_POINTS = 2;
 
     /**
-     * Skill points from levels alone: 3 at awakening (a first passive and its active by Level 2), then 2 every 3 levels
-     * (4 at Level 3, 12 at 15, 15 at 19), and {@link #EVOLVED_POINTS} more for Evolving (17). With training and story
-     * notes the most anyone earns is 22, about three fifths of a tree, so builds differ.
+     * Skill points from levels alone: 3 at awakening (a first passive and its active by Level 2), then one every level
+     * (5 at Level 3, 17 at 15, 21 at 19), and {@link #EVOLVED_POINTS} for Evolving (23). With training (2), story notes
+     * (3) and bosses (4) the most anyone earns is 32, still short of every tree (33 to 36), so builds differ.
+     * Trello #234 (December 2026): every level gives at least one point. It was 2 every three levels (17 at 20), so two
+     * levels in three gave nothing; the user wanted each level to pay, and bosses too ({@code BossVictories}).
      * 1.2 (December 2026): Evolving lets a build take a second capstone (capstones open at Level 18), and a full branch
-     * costs 10 or 11, so Evolving gives 2 instead of 1: two whole branches then fit in 22, with no Signature beside them.
+     * costs 10 or 11, so Evolving gives 2 instead of 1.
      * December 2026: it was 3 and then 4 every 3 levels (28), and with training and notes (42) a player could buy every
-     * node of a 36-point tree; the user found points far too easy. A first cut to 3 every 4 levels (25 at most) was
-     * still too many. Nodes already bought are kept (nothing checks spent against earned; {@code SkillCatalog.available}
-     * just stays at 0 until the player has earned past them).
+     * node of a 36-point tree; the user found points far too easy. Nodes already bought are kept (nothing checks spent
+     * against earned; {@code SkillCatalog.available} just stays at 0 until the player has earned past them).
      */
     public static int points(int level) {
         int clamped = Math.clamp(level, 1, MAX);
-        return 3 + 2 * (Math.min(clamped, EVOLVED - 1) - 1) / 3 + (clamped >= EVOLVED ? EVOLVED_POINTS : 0);
+        return 3 + (Math.min(clamped, EVOLVED - 1) - 1) + (clamped >= EVOLVED ? EVOLVED_POINTS : 0);
     }
 }

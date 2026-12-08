@@ -202,7 +202,7 @@ ECHO_NOTE = (f"the copied move's own cost x{COPY_ENERGY:g} (x1 with Peter's Burd
              f"from with Kindred Echo), and its cooldown x{COPY_COOLDOWN:g} (x1 overcharged with Twin Echo)")
 for i in range(1, 6):
     act(f"mimicry_echo_{i}", "empathic_mimicry", i, "basic", ECHO_NOTE, passthrough=True)
-# --- Power Absorption (in development, December 2026). Absorb: a tap with nobody in reach senses every power near (the
+# --- Power Absorption (December 2026). Absorb: a tap with nobody in reach senses every power near (the
 # press's cost); held on someone, a 3 s draw paid by the second takes their power; Shift lets it go (free). A taken move
 # is the whole power, not a copy: it pays exactly what its owner pays and waits as long.
 act("power_absorption_absorb", "power_absorption", 1, "skill",
@@ -269,7 +269,7 @@ STYLE_DODGE_COOLDOWN_OVERRIDES = {"superspeed": 14}
 FINISHER_POWERS = ["pyrokinesis", "time_manipulation", "telepathy", "electrokinesis", "hydrokinesis", "cryokinesis", "quake",
                    "sonic_resonance", "radiation", "superspeed", "flight", "telekinesis", "phasing", "invisibility",
                    "regeneration", "vibe", "matter_assembly", "empathic_mimicry", "shapeshifting",
-                   "power_amplification"]
+                   "power_amplification", "power_absorption"]
 FINISHER = (8, 60)  # stamina, cooldown in ticks
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
 
@@ -355,6 +355,8 @@ reviewed("matter_assembly_ballista", "assembly/Ballista#tick", "six bolts of 2+t
 reviewed("hydrokinesis_leviathan", "hydro/Leviathan#bite", "three telegraphed bites of 4+tier/2 at the nearest foe within 10 of the pool", 0, 18, n=2, ctrl=1, factor=.9)
 reviewed("power_amplification_overdrive", "amplify/Overdrive#discharge", "4+tier per fork, one fork per linked body (3 alone)", 0, 8, n=3, util=20,
          note="Eight seconds of Surge and 4 stamina a second for every linked friend is the utility.")
+reviewed("power_absorption_heartstrings", "absorption/Heartstrings#beads,tearAll", "five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes", 0, 18,
+         n=3, factor=.75, ctrl=1.5, util=6, note="Only a foe that stays strung takes every bead (16 blocks or a wall snaps it); slowed and quieted while strung is soft control, and up to 15 healing over the hold is the utility.")
 reviewed("cryokinesis_absolute_zero", "cryo/AbsoluteZero#release", "4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze", 0, 8,
          n=4, ctrl=3, note="Returns 4 stamina per foe drained (capped 24); a frozen foe shatters for more when struck, as Crystal Prison's do.")
 reviewed("electrokinesis_0_1", "skills/SkillActionService#activate", "8+tier on primary, two hops of 4", 10, n=1, extra=3.2, util=0,
@@ -454,6 +456,16 @@ reviewed("amp_1_1", "amplify/AmpSkills#vanFull", "6+tier+spent/10 -> spent/30; e
 reviewed("amp_doorbuster", "amplify/AmpSkills#doorbuster", "3 -> 1.5 around the broken door; three-second stun", 3, 1.5, n=1, ctrl=3, util=6)
 utility_reviews("amplify/AmpSkills", [("amp_0_1", "Partner bonds an ally"), ("amp_hold_hands", "shares a separately paid Surge"),
     ("amp_overcharge_enemy", "makes the next enemy power misfire; damage depends on that power"), ("amp_2_1", "Burnout disables a power or projector")])
+reviewed("power_absorption_0_1", "absorption/AbsorptionSkills#grip", "6+tier as the hand closes (AbsorbGeometry.GRIP_LAND); slowed hard for 2 s", 8, ctrl=1)
+reviewed("power_absorption_siphon", "absorption/AbsorptionSkills#tickSiphon", "six bites of 1.5 over 3 s to the nearest foe in sight, each healed back", 9,
+         factor=.8, util=8, note="The heal returns what is bitten; a foe out of sight or reach skips a bite.")
+reviewed("power_absorption_1_1", "absorption/AbsorptionSkills#unleash", "7+tier where the thrown power lands, with its own touch (fire, frost, a shove...)", 9,
+         ctrl=.5, note="Needs a held power, which it keeps.")
+reviewed("power_absorption_cast_off", "absorption/AbsorptionSkills#castOff", "6+tier within 5 after the ring fills (AbsorbGeometry.CAST_OFF_LAND); thrown back", 10,
+         n=3, factor=.75, ctrl=.5, note="Telegraphed by its ring; it spends the held power, which goes home.")
+reviewed("power_absorption_nullify", "absorption/AbsorptionSkills#nullify", "4+tier as the palm lands; a powered foe quieted for 6 s", 8,
+         ctrl=2, util=3)
+utility_reviews("absorption/AbsorptionSkills", [("power_absorption_2_1", "Stolen Breath weakens and slows foes within 8 for 4 s and heals 2 each (8 at most)")])
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
@@ -480,11 +492,14 @@ for action, held, splash, ctrl, formula in [
     ("telepathy_psychic_storm", 22, 4, 5.5, "three fears of 2, 16 from the spike, then a stun; 4 to minds near, which turn on one another (TelepathyUltimates.Mindbreak)"),
     ("time_manipulation_hour_hand", 22, 6, 5, "eight cuts in stopped time, all landing at once for 22; 6 within 4 (TimeUltimates.TenPastTen)"),
     ("vibe_crosswave", 24.5, 5, 5.5, "five blasts of 2.5 between breaches, 12 from the fall; 5 within 4 (VibeUltimates.DimensionDrop)"),
+    ("absorb_hollow", 24, 4, 5.5, "five pulls of 2, 14 from the last tear; 4 within 4 (AbsorptionUltimates.HollowOut)"),
 ]:
     reviewed(action, "combat/Ultimates; " + formula[formula.rindex("(") + 1:-1], formula[:formula.rindex(" (")], 0, held,
              factor=1.1, extra=splash * .8, old_extra=0, ctrl=ctrl,
              note="An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%.")
 utility_reviews("combat/Ultimates (Defense and Support)", [
+    ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
+    ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
     ("amp_got_your_back", "Everyone, Now: 12 s Surge for every friend within 14"),
     ("matter_assembly_bulwark_lattice", "Shell of Twelve: each panel stops shots from its side; halves blows once whole"),
@@ -1217,8 +1232,8 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("Level 10 to 6, and Flight's Meteor Drop and Skyhook from 6 and 10 to 3 and 6, so neither kit skips a stage.")
     w("Skill trees open by row: row 1 at Level 1, row 2 at Level 3, rows 3 and 4 at Level 6, row 5 at Level 10 and the")
     w(f"capstones at Level {CAPSTONE_POWER_LEVEL}; signature skills at Level 10. Evolving (Level 20) lets a build take a second")
-    w("capstone. Skill points: 3 at Level 1, then 2 every three levels (12 at Level 15, 15 at 19) and 2 for Evolving (17),")
-    w("plus up to 2 from training and 3 from story notes (22 at most), against 33 to 36 for a whole tree. Classes open at")
+    w("capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 at 19) and 2 for Evolving (23),")
+    w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
     w("A skill never opens before the move it changes or needs (1.3): `unlock_order` reads each description, and a node")

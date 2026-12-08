@@ -90,9 +90,10 @@ Mark a node `"signature": true` in `skill_trees.json` (it must be active). Every
 [Mountain Armor](geokinesis.md#signature-mountain-armor) (Geokinesis, Mountain),
 [Chorus](empathic-mimicry.md#signature-chorus) (Empathic Mimicry, Resonance),
 [Ballista](matter-assembly.md#signature-ballista) (Matter Assembly, Ballistics),
-[Leviathan](hydrokinesis.md#signature-leviathan) (Hydrokinesis, Tides) and
-[Overdrive](power-amplification.md#signature-overdrive) (Power Amplification, Red Lightning).
-Most have a free second press that ends them early on your terms. The last twelve are photographed together by
+[Leviathan](hydrokinesis.md#signature-leviathan) (Hydrokinesis, Tides),
+[Overdrive](power-amplification.md#signature-overdrive) (Power Amplification, Red Lightning) and
+[Heartstrings](power-absorption.md#signature-heartstrings) (Power Absorption, The Heart).
+Most have a free second press that ends them early on your terms. The last thirteen are photographed together by
 `./gradlew runClient --init-script tools/sigset-preview.init.gradle` (into `build/sigset-preview/screenshots/`) and
 checked by `SignatureSetGameTests`. To see the first three's effects (and the machine
 short-out, charge and siphon effects) at night from a fixed camera, run
@@ -108,14 +109,15 @@ passive. Existing power skills keep their normal level unlocks.
 
 Every tree opens by row: Level 1, 3, 6 (two rows), 10 (and the Signature), and its three **capstones at Level 18**
 (they opened at 15 before version 1.2, when the trees stopped there). **A skill never opens before the move it changes** (1.3): a passive that improves a move you get at Level 6 waits for 6, and whatever sits under it waits with it, so a few branches open at 3 instead of 1, and a few skills lower down wait for 6 or 10. Every branch has something to learn by Level 3. Each power's page says which, and the full list is in [stamina and balance](stamina-balance.md#unlock-levels). **Evolving (Level 20)** lets a build hold a
-**second capstone** and gives two skill points instead of one. A whole branch costs 10 or 11 points, so two capstones
-take about every point you can earn, with nothing left for the Signature: that is the choice. Your class's Super opens
+**second capstone** and gives two skill points. A whole branch costs 10 or 11 points, so two capstones take two
+thirds of what you can earn. Your class's Super opens
 at 15 and climbs through its own five Super Levels from 15 to 20 ([Classes](classes.md#your-super)). A capstone you
 learned before 1.2 stays learned and keeps working below 18; if you RESPEC, it waits for 18 like any other.
 
-You receive **3 points at awakening**, then **2 every three Power Levels** (12 at Level 15, 15 at 19)
-and two for Evolving (17), plus up to 2 from training and 3 from story notes; see [progression](progression.md).
-That is 22 at most against 33 to 36 for a whole tree, so every build leaves branches unfinished. Purchases and assignments
+You receive **3 points at awakening**, then **one every Power Level** (17 at Level 15, 21 at 19)
+and two for Evolving (23), plus up to 2 from training, 3 from story notes and 4 from bosses (the first defeat of
+each kind); see [progression](progression.md). That is 32 at most against 33 to 36 for a whole tree, so no build has
+everything. Purchases and assignments
 survive death and relogging. The "level" requirements in the table below are tiers: tier 2 is
 Power Level 3, tier 4 is Level 10.
 

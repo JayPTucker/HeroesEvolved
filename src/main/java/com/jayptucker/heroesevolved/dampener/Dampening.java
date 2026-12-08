@@ -59,8 +59,15 @@ public final class Dampening {
     // ------------------------------------------------------------------
 
     /** True if {@code entity}'s power is dampened: by a field, a round, a Suppressor, the Shanti strain, an absorber's hand or the Haitian's necklace. Server side for fields. */
-    public static boolean dampened(Entity entity) {
-        if (entity instanceof LivingEntity living && living.hasEffect(ModItems.DAMPENED)) return true;
+    public static boolean dampened(Entity entity) { return dampened(entity, null); }
+
+    /**
+     * The same, except that a quiet {@code except} laid on it themself (a round they fired, an absorber's Nullify or
+     * Lingering Grip) doesn't count for them: an absorber can still draw out a power they silenced.
+     */
+    public static boolean dampened(Entity entity, @Nullable Entity except) {
+        if (entity instanceof LivingEntity living && living.hasEffect(ModItems.DAMPENED)
+                && (except == null || STRUCK_BY.get(living) != except)) return true;
         // A Suppressor's quiet is a dampening field that walks (a convoy's prisoner, a gifted mob near a raid).
         if (com.jayptucker.heroesevolved.company.SuppressorField.suppresses(entity)) return true;
         // The Shanti strain at its worst: the power won't answer until the cure.
@@ -113,14 +120,24 @@ public final class Dampening {
     public static int strike(@Nullable LivingEntity attacker, LivingEntity target, Vec3 at) {
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) return 0;
         int ticks = target instanceof ServerPlayer ? DampenerGeometry.ROUND_PLAYER_TICKS : DampenerGeometry.ROUND_MOB_TICKS;
+        SetPiecePayload.send(level, Piece.DAMPENER_HIT, at, target.getBoundingBox().getCenter(), target.getBbHeight(), target);
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.9F, 1.7F);
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+        return quiet(attacker, target, ticks);
+    }
+
+    /**
+     * {@code target}'s power goes quiet for {@code ticks}, as a dampener round leaves it (a round calls this; so do the
+     * moves that silence by touch: Power Absorption's Nullify and Lingering Grip). A second quiet refreshes the time; it
+     * doesn't add to it. Draws the dampened mark, but no hit of its own: the caller draws that. Returns the ticks.
+     */
+    public static int quiet(@Nullable LivingEntity attacker, LivingEntity target, int ticks) {
+        if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || ticks <= 0) return 0;
         boolean fresh = !struck(target);
         target.addEffect(new MobEffectInstance(ModItems.DAMPENED, ticks, 0, false, false, true), attacker);
         MARKED.add(target);
         if (attacker != null) STRUCK_BY.put(target, attacker); else STRUCK_BY.remove(target);
-        SetPiecePayload.send(level, Piece.DAMPENER_HIT, at, target.getBoundingBox().getCenter(), target.getBbHeight(), target);
         mark(level, target);
-        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.9F, 1.7F);
-        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
         if (target instanceof ServerPlayer player) {
             ScreenTintPayload.send(player, 0x55303A44, 30, ScreenTintPayload.Style.EDGE);
             if (fresh) player.displayClientMessage(Component.translatable("dampener.heroesevolved.struck").withStyle(ChatFormatting.GRAY), true);

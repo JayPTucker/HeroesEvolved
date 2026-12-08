@@ -831,7 +831,8 @@ public final class AdminService {
             int spent = com.jayptucker.heroesevolved.skills.SkillCatalog.spent(path, build);
             int free = com.jayptucker.heroesevolved.skills.SkillCatalog.available(path, build,
                     com.jayptucker.heroesevolved.skills.SkillTreeService.storyPoints(player));
-            trees.add(new AdminStatePayload.Tree(id, holds, role, levels, training, journey.storyPoints(), journey.taken(), spent, free, learned));
+            trees.add(new AdminStatePayload.Tree(id, holds, role, levels, training, journey.storyPoints(), journey.bossPoints(), journey.taken(),
+                    spent, free, learned));
         }
         return trees;
     }

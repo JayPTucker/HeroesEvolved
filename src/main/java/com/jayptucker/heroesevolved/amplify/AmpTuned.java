@@ -194,7 +194,7 @@ final class AmpTuned {
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadiationService.addMass(p, Math.round(40 * scale));
             case "matter_assembly" -> p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 6 * ticks, 0));
             case "empathic_mimicry" -> Amplification.lock(p, b.power, 8 * ticks);
-            case "shapeshifting" -> Amplification.lock(p, b.power, 6 * ticks);
+            case "shapeshifting", "power_absorption" -> Amplification.lock(p, b.power, 6 * ticks);
             default -> { return; }
         }
         Amplification.show(b, Piece.AMP_BACKLASH, 1);

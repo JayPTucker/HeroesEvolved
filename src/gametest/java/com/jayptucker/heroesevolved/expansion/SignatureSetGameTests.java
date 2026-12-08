@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
+import com.jayptucker.heroesevolved.absorption.Heartstrings;
 import com.jayptucker.heroesevolved.amplify.AmpService;
 import com.jayptucker.heroesevolved.amplify.Overdrive;
 import com.jayptucker.heroesevolved.assembly.Ballista;
@@ -53,7 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The twelve signatures run by {@link Signatures}: each one cast through its key (so the tree node, the routing and the
+ * The signatures run by {@link Signatures}: each one cast through its key (so the tree node, the routing and the
  * cost all work), then checked at the ticks its own class names.
  */
 @GameTestHolder("heroesevolved")
@@ -319,6 +320,60 @@ public final class SignatureSetGameTests {
             h.assertTrue(cast(p), "A second press discharges it");
             h.assertTrue(target.getHealth() < 100, "The forks find the foe");
             h.assertTrue(Overdrive.linkedOf(p).isEmpty(), "And it ends");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "signatures.heartstrings", timeoutTicks = 180)
+    public static void heartstringsBitesEverySecondHealsAsTheBeadsArriveAndTears(GameTestHelper h) {
+        ServerPlayer p = caster(h, ModAbilities.ABSORPTION_ID, "power_absorption_heartstrings", 0);
+        List<Mob> foes = new ArrayList<>();
+        Mob near = foe(h, foes, p.position().add(0, 0, 5)), runner = foe(h, foes, p.position().add(4, 0, 3));
+        Mob far = foe(h, foes, p.position().add(-14, 0, -1));
+        // The runner has a power (a gifted body is sturdier, so its health is read after the gift).
+        com.jayptucker.heroesevolved.gifted.GiftedMobs.bestow(runner, ModAbilities.CRYOKINESIS_ID, com.jayptucker.heroesevolved.gifted.Rarity.RARE, false, com.jayptucker.heroesevolved.gifted.Gift.Origin.GUARDIAN, null, null);
+        float runnerFull = runner.getHealth();
+        p.setHealth(8);
+        h.assertTrue(cast(p), "It casts");
+        h.assertTrue(Heartstrings.strungOf(p).size() == 2 && !Heartstrings.strungOf(p).contains(far), "It strings the two foes in reach, not the far one");
+        float[] seen = new float[2];
+        at(h, Heartstrings.PULSE - 2, p, foes, false, () -> h.assertTrue(near.getHealth() == 100, "Nothing bites before the first pulse"));
+        at(h, Heartstrings.PULSE + 2, p, foes, false, () -> {
+            h.assertTrue(near.getHealth() < 100 && runner.getHealth() < runnerFull, "The first bead bites every strung foe");
+            h.assertTrue(near.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "A strung foe is slowed");
+            h.assertTrue(com.jayptucker.heroesevolved.dampener.Dampening.dampened(runner), "A strung foe with a power has it quieted");
+            h.assertFalse(com.jayptucker.heroesevolved.dampener.Dampening.dampened(runner, p), "But not to the absorber, who could still draw it");
+            h.assertFalse(com.jayptucker.heroesevolved.dampener.Dampening.dampened(near), "A foe with no power has nothing to quiet");
+            seen[0] = p.getHealth();
+        });
+        at(h, Heartstrings.PULSE + com.jayptucker.heroesevolved.absorption.AbsorbGeometry.BEAD_TRAVEL + 2, p, foes, false, () -> {
+            h.assertTrue(p.getHealth() > seen[0], "The beads heal as they reach the heart: " + seen[0] + " -> " + p.getHealth());
+            // The runner gets away: past 16 blocks its string snaps.
+            runner.teleportTo(runner.getX() + 20, runner.getY(), runner.getZ());
+        });
+        at(h, Heartstrings.PULSE + com.jayptucker.heroesevolved.absorption.AbsorbGeometry.BEAD_TRAVEL + 5, p, foes, false, () ->
+                h.assertTrue(Heartstrings.strungOf(p).equals(List.of(near)), "Getting away snaps the string: " + Heartstrings.strungOf(p).size()));
+        at(h, Heartstrings.HOLD - 2, p, foes, false, () -> {
+            h.assertTrue(Heartstrings.pulses(p) == Heartstrings.PULSES, "Five beads by the end: " + Heartstrings.pulses(p));
+            seen[1] = near.getHealth();
+        });
+        at(h, Heartstrings.HOLD + 2, p, foes, true, () -> {
+            h.assertTrue(Heartstrings.strungOf(p).isEmpty(), "Then the strings are torn out and it ends");
+            h.assertTrue(seen[1] - near.getHealth() >= Heartstrings.tear(1) - .01F, "The tear lands: " + seen[1] + " -> " + near.getHealth());
+            h.assertTrue(far.getHealth() == 100, "The far foe was never strung");
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "signatures.heartstrings.early", timeoutTicks = 80)
+    public static void heartstringsTearsEarlyOnASecondPressAndRefusesWithNobodyNear(GameTestHelper h) {
+        ServerPlayer p = caster(h, ModAbilities.ABSORPTION_ID, "power_absorption_heartstrings", 0);
+        List<Mob> foes = new ArrayList<>();
+        h.assertFalse(cast(p), "With nobody in reach it refuses");
+        Mob foe = foe(h, foes, p.position().add(0, 0, 6));
+        PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+        h.assertTrue(cast(p), "With a foe near it casts");
+        at(h, Heartstrings.STRUNG + 4, p, foes, true, () -> {
+            h.assertTrue(cast(p), "A second press tears the strings early");
+            h.assertTrue(foe.getHealth() <= 100 - Heartstrings.tear(1) + .01F && Heartstrings.strungOf(p).isEmpty(), "The tear lands and it ends");
         });
     }
 }

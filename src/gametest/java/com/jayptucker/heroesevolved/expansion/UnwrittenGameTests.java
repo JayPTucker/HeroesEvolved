@@ -89,10 +89,12 @@ public final class UnwrittenGameTests {
         BlockPos start = h.absolutePos(new BlockPos(1, 2, 1));
         for (int i = 0; i < 6; i++) h.getLevel().setBlock(start.east(i), Blocks.COPPER_BLOCK.defaultBlockState(), 2);
         h.getLevel().setBlock(start.east(7), Blocks.COPPER_BLOCK.defaultBlockState(), 2);
-        h.assertTrue(ExpansionSkills.conductorNetwork(h.getLevel(), start).size() == 6, "Ordinary circuit cannot cross an air gap");
-        h.assertTrue(ExpansionSkills.conductorNetwork(h.getLevel(), start.below()).isEmpty(), "Non-conductive ground is not a circuit");
+        h.assertTrue(com.jayptucker.heroesevolved.electro.Conduction.network(h.getLevel(), start).blocks().size() == 6, "Ordinary circuit cannot cross an air gap");
+        h.assertTrue(com.jayptucker.heroesevolved.electro.Conduction.network(h.getLevel(), start, true).blocks().size() == 7, "Copper Choir's circuit leaps one air block");
+        h.assertTrue(com.jayptucker.heroesevolved.electro.Conduction.network(h.getLevel(), start.below()).blocks().isEmpty(), "Non-conductive ground is not a circuit");
         for (int x = 0; x < 20; x++) for (int z = 0; z < 10; z++) h.getLevel().setBlock(start.offset(x, 0, z), Blocks.COPPER_BLOCK.defaultBlockState(), 2);
-        h.assertTrue(ExpansionSkills.conductorNetwork(h.getLevel(), start).size() == 48, "A large connected network stops at its 48-conductor budget"); h.succeed();
+        h.assertTrue(com.jayptucker.heroesevolved.electro.Conduction.network(h.getLevel(), start).blocks().size() == com.jayptucker.heroesevolved.electro.ElectroGeometry.SURGE_MOST_BLOCKS,
+                "A large connected network stops at its conductor budget"); h.succeed();
     }
     @GameTest(template="rewind_empty", batch="unwritten.reactions")
     public static void frozenReactionsConsumeTheSetupAndCannotRepeat(GameTestHelper h) {

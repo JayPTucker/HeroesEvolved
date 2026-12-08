@@ -71,10 +71,10 @@ left it.
 | --- | --- | --- | --- |
 | 1 | 0 | 1 | Echo I; choose the set's class |
 | 3 | 1,000 | 2 | Echo II |
-| 6 | 3,000 | 3 | Echo III; can be recalled at Level 15 |
-| 10 | 6,000 | 4 | Echo IV |
-| 15 | 10,000 | 6 | Echo V; the set's Super |
-| 18 | 13,600 | 7 (the most) | |
+| 6 | 3,000 | 4 | Echo III; can be recalled at Level 15 |
+| 10 | 6,000 | 6 | Echo IV |
+| 12 | 7,600 | 7 (the most) | |
+| 15 | 10,000 | 7 | Echo V; the set's Super |
 
 **Its own tree.** In **Build**, arrows at the top step from your own tree through each set you carry. A set's page
 shows its Set Level and a bar of its Mastery, and its tree is that power's own: its own **class** (free; switch only

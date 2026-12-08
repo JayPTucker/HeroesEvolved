@@ -46,8 +46,8 @@ public final class RewindTravel {
     /** A step between two recorded points longer than this was a teleport. */
     private static final double JUMP = 24;
 
-    /** Where a trip is at one tick. */
-    public record Stop(ResourceKey<Level> dimension, Vec3 at, float yaw, float pitch) {}
+    /** Where a trip is at one tick, and the moment of the past it shows ({@code time}, game time). */
+    public record Stop(ResourceKey<Level> dimension, Vec3 at, float yaw, float pitch, long time) {}
 
     private static final class Trip {
         final UUID player;
@@ -86,15 +86,16 @@ public final class RewindTravel {
             // Jumps (no length) are crossed as soon as the trip reaches them; the first stop is always now.
             while (k > 0 && j < n - 1 && cumulative[j + 1] <= s) j++;
             TimeRewindPlayers.Point a = path.get(j);
-            if (j >= n - 1) { stops.add(new Stop(a.dimension(), a.at(), a.yaw(), a.pitch())); continue; }
+            if (j >= n - 1) { stops.add(new Stop(a.dimension(), a.at(), a.yaw(), a.pitch(), a.time())); continue; }
             TimeRewindPlayers.Point b = path.get(j + 1);
             double length = cumulative[j + 1] - cumulative[j];
             float f = length <= 1e-6 ? 0 : (float) ((s - cumulative[j]) / length);
-            stops.add(new Stop(a.dimension(), a.at().lerp(b.at(), f), Mth.rotLerp(f, a.yaw(), b.yaw()), Mth.lerp(f, a.pitch(), b.pitch())));
+            stops.add(new Stop(a.dimension(), a.at().lerp(b.at(), f), Mth.rotLerp(f, a.yaw(), b.yaw()), Mth.lerp(f, a.pitch(), b.pitch()),
+                    a.time() + Math.round((b.time() - a.time()) * (double) f)));
         }
         // Whatever the trip did not have time to show is crossed in one cut: it always ends where the path does.
         TimeRewindPlayers.Point last = path.get(n - 1);
-        stops.set(stops.size() - 1, new Stop(last.dimension(), last.at(), last.yaw(), last.pitch()));
+        stops.set(stops.size() - 1, new Stop(last.dimension(), last.at(), last.yaw(), last.pitch(), last.time()));
         return stops;
     }
 
@@ -137,12 +138,13 @@ public final class RewindTravel {
         level.playSound(null, from.x, from.y, from.z, ModSounds.TIME_SLOW.get(), SoundSource.PLAYERS, 0.9F, 0.7F);
         ScreenTintPayload.send(player, 0x806A48E0, stops.size() + 4, ScreenTintPayload.Style.EDGE);
         show(trip, player);
-        // Echoes of them along the way, newest first, as Rewrite the Moment has always shown: you watch yourself go back.
+        // Echoes of them along the way, newest first, as Rewrite the Moment has always shown: you watch yourself go back,
+        // each one posed as you really were at that moment (the client's PoseTape, from how long ago it was).
         int echoes = Math.min(6, stops.size() / 4);
         for (int i = 1; i <= echoes; i++) {
             Stop stop = stops.get(i * (stops.size() - 1) / (echoes + 1));
             if (stop.dimension.equals(level.dimension()) && stop.at.distanceToSqr(from) > 1)
-                TimeGhostPayload.echo(player, stop.at, stop.yaw, 18, i * 3);
+                TimeGhostPayload.echo(player, stop.at, stop.yaw, 18, i * 3, (int) Math.max(0, now - stop.time));
         }
     }
 

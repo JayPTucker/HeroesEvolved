@@ -314,6 +314,42 @@
       "heroesevolved:power/power_amplification/end_2"
     ]
   },
+  "power.power_absorption.cast": {
+    "subtitle": "subtitles.heroesevolved.power.power_absorption.cast",
+    "sounds": [
+      "heroesevolved:power/power_absorption/cast_1",
+      "heroesevolved:power/power_absorption/cast_2",
+      "heroesevolved:power/power_absorption/cast_3"
+    ]
+  },
+  "power.power_absorption.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.power_absorption.heavy",
+    "sounds": [
+      "heroesevolved:power/power_absorption/heavy_1",
+      "heroesevolved:power/power_absorption/heavy_2"
+    ]
+  },
+  "power.power_absorption.charge": {
+    "subtitle": "subtitles.heroesevolved.power.power_absorption.charge",
+    "sounds": [
+      "heroesevolved:power/power_absorption/charge_1"
+    ]
+  },
+  "power.power_absorption.impact": {
+    "subtitle": "subtitles.heroesevolved.power.power_absorption.impact",
+    "sounds": [
+      "heroesevolved:power/power_absorption/impact_1",
+      "heroesevolved:power/power_absorption/impact_2",
+      "heroesevolved:power/power_absorption/impact_3"
+    ]
+  },
+  "power.power_absorption.end": {
+    "subtitle": "subtitles.heroesevolved.power.power_absorption.end",
+    "sounds": [
+      "heroesevolved:power/power_absorption/end_1",
+      "heroesevolved:power/power_absorption/end_2"
+    ]
+  },
   "power.cryokinesis.cast": {
     "subtitle": "subtitles.heroesevolved.power.cryokinesis.cast",
     "sounds": [

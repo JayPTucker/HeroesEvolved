@@ -544,7 +544,39 @@ public enum Piece {
     // down your middle while the hand presses in, torn open sideways as the other self slides out to where it stands
     // (bound to you; origin your feet, target its feet). TIME_OTHER: the small clock over the other self's head, seen only
     // by you, its gold running out (bound to it; scale the share of its minute left), re-sent every second.
-    TIME_SPLIT(30), TIME_OTHER(24);
+    TIME_SPLIT(30), TIME_OTHER(24),
+    // Power Absorption (absorption/; AbsorbArt, on AbsorbGeometry's ticks). Colours: the seed's low 24 bits are the
+    // taken power's colour (MimicColors.color), or -1 for none (the absorber's own crimson). ABSORB_THREAD: the draw, a
+    // hand of light closed round something in their chest and a braided thread to your heart (origin their chest,
+    // target your heart, bound to you; scale how far the draw has gone, 0 to 1; re-sent each second). ABSORB_TAKEN: the
+    // power arriving in your heart, rings closing, a bloom and veins (bound to you; origin your heart). ABSORB_RETURN: a
+    // held power leaving your heart for home (bound to you; origin the heart, target where it flies). ABSORB_SENSE: the
+    // tap's heartbeat going out (bound to you; origin the heart, target the feet, scale the reach, seed 0) and, sent
+    // only to you, a person found (bound to them; origin your feet, target their chest, FOUND | their colour).
+    // ABSORB_GRIP: Heart Grip, a hand shaped round the foe's heart that closes on GRIP_LAND (bound to the foe; origin its
+    // chest, target your hand). ABSORB_SIPHON: one bead from a foe to your heart over BEAD_TRAVEL (bound to you; origin
+    // its chest). ABSORB_HURL: Unleash, the held power thrown (origin the hand, target the foe's chest, bound to the foe;
+    // scale the ticks it flies). ABSORB_SHED: Cast Off's ring filling, then the burst (bound to you; origin the feet;
+    // scale the reach). ABSORB_BREATH: Stolen Breath round you (bound to you; origin the feet; scale the reach).
+    // ABSORB_WISP: a breath leaving a foe for your mouth over BREATH_ARRIVE (bound to you; origin its chest).
+    // ABSORB_PRESS: Nullify's palm on the foe's chest and the ring closing on its power (bound to the foe; origin its
+    // chest, target your hand). ABSORB_AWAKEN: a thread torn from a threat into the heart as the power wakes (bound to you;
+    // origin its chest). ABSORB_STRINGS: Heartstrings, one string from your heart into a foe (bound to you, the foe's id
+    // in the seed; origin its chest, target your heart; re-sent every Heartstrings.RESEND ticks; scale 2 the first time,
+    // when it shoots out, 1 when a bead comes home along it, .5 otherwise). ABSORB_TEAR: that string torn out (scale 1)
+    // or snapped (scale .5), bound and seeded the same.
+    ABSORB_THREAD(30), ABSORB_TAKEN(24), ABSORB_RETURN(28), ABSORB_SENSE(44), ABSORB_GRIP(18), ABSORB_SIPHON(14),
+    ABSORB_HURL(40), ABSORB_SHED(24), ABSORB_BREATH(26), ABSORB_WISP(16), ABSORB_PRESS(24), ABSORB_AWAKEN(32),
+    ABSORB_STRINGS(12), ABSORB_TEAR(20),
+    // Power Absorption's Ultimates (absorption/AbsorptionUltimates) and finishers (absorption/AbsorbFinishers).
+    // ABSORB_ULT_HOLLOW: Hollow Out (bound to you, the foe's id in the seed, scale its height). ABSORB_ULT_DRINK: Take
+    // Everything's dark corona (bound to you; re-sent each second; scale how full it is, 0 to 1). ABSORB_ULT_BURST: what
+    // it drank let out (bound to you; origin the feet; scale the reach). ABSORB_ULT_TRANSFUSION: a friend's ills drawn out
+    // and warmth sent back (bound to the friend; origin your heart, target their chest). FINISH_HEART_RIP,
+    // FINISH_DRAWN_OUT, FINISH_HOLLOW: bound to the foe, origin its feet, target yours; scale its height; your id in the
+    // seed.
+    ABSORB_ULT_HOLLOW(120), ABSORB_ULT_DRINK(24), ABSORB_ULT_BURST(22), ABSORB_ULT_TRANSFUSION(40),
+    FINISH_HEART_RIP(30), FINISH_DRAWN_OUT(38), FINISH_HOLLOW(34);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

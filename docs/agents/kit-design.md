@@ -61,8 +61,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ### Signatures that play out
 
-Twelve signatures (Epicenter, Microburst, Puppeteer, Fission Star, Standing Wave, Lightning Round, Bastion, Mountain
-Armor, Chorus, Ballista, Leviathan, Overdrive) share one runner, `expansion/Signatures`. Copy it for the next one:
+Thirteen signatures (Epicenter, Microburst, Puppeteer, Fission Star, Standing Wave, Lightning Round, Bastion, Mountain
+Armor, Chorus, Ballista, Leviathan, Overdrive, Heartstrings) share one runner, `expansion/Signatures`. Copy it for the next one:
 
 - **One class per signature in its power's package** (`quake/Epicenter`, `hydro/Leviathan`): public timing constants that
   the art reads (`HEAVE`, `SLAM`, `Ballista.lands(part)`, `Leviathan.strikeAt(i)`), `canUse`, `activate`, and a nested

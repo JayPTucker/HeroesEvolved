@@ -211,7 +211,7 @@ public final class TakedownGameTests {
      * Every finisher, one after another, each by a fresh player of its power on a fresh low pillager: the key starts it
      * and it kills. Whatever a finisher moves or spawns (the player, a double, gravity) is tidied before the next.
      */
-    @GameTest(template = "rewind_empty", batch = "finishers.all", timeoutTicks = 2700)
+    @GameTest(template = "rewind_empty", batch = "finishers.all", timeoutTicks = 3200)
     public static void everyFinisherFinishesALowPillager(GameTestHelper h) {
         var all = Takedowns.all();
         int step = 40;

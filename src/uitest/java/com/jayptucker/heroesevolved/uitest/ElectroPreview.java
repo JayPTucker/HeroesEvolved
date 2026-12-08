@@ -66,6 +66,8 @@ public final class ElectroPreview {
 
     /** -PelectroMachines: photograph only the machine nodes. */
     private static final boolean MACHINES_ONLY = Boolean.getBoolean("heroes.preview.electro.machines");
+    /** -PelectroSurge: photograph only current surging through metal (Trello #233). */
+    private static final boolean SURGE_ONLY = Boolean.getBoolean("heroes.preview.electro.surge");
 
     /** Turns the player to look at {@code point}. */
     private static void aim(ServerPlayer p, Vec3 point) {
@@ -107,6 +109,7 @@ public final class ElectroPreview {
         // -PelectroMachines: only the machine nodes, straight after the setup.
         int t = ++worldTicks;
         if (MACHINES_ONLY && t > 200) t += 350;
+        if (SURGE_ONLY && t > 200) t += 695;
         switch (t) {
             case 200 -> {
                 cleanHud = true;
@@ -347,9 +350,42 @@ public final class ElectroPreview {
             }
             case 885 -> pending = "electro-16-winchline-a.png";
             case 891 -> pending = "electro-16-winchline-b.png";
-            case 910 -> PreviewQuiet.quit();
+            // Current surging through metal (Trello #233): a bolt ends on an iron floor and crawls along it, block by
+            // block, shocking each foe standing on it as it gets there; the one on the grass beside it is left alone.
+            // From the side first, then from behind.
+            // Built forty ticks before the first shot, so the floor and the foes have reached the client.
+            case 900 -> onServer(mc, ElectroPreview::surgeStage);
+            case 930 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 934 -> camera(new Vec3(1244.5, -56.6, 1215.2), new Vec3(1244.5, -60.4, 1225.5));
+            case 936 -> onServer(mc, p -> aim(p, new Vec3(1238.5, -61.0, 1225.5)));
+            case 938 -> onServer(mc, p -> { PlayerEnergyService.restore(p, 999); ElectroService.press(p, 5, false); });
+            case 940 -> onServer(mc, ElectroService::release);
+            case 942 -> onServer(mc, p -> System.out.println("ELECTRO_SURGE pending " + com.jayptucker.heroesevolved.electro.Conduction.pending()));
+            case 941 -> pending = "electro-17-surge-a-enters.png";
+            case 944 -> pending = "electro-17-surge-b-crawls.png";
+            case 946 -> pending = "electro-17-surge-c-arrives.png";
+            case 949 -> pending = "electro-17-surge-d-far-end.png";
+            case 970 -> { camera(null, null); onServer(mc, p -> { place(p, 1235, 1225, -90, 30); aim(p, new Vec3(1238.5, -61.0, 1225.5)); }); }
+            case 974 -> onServer(mc, p -> { PlayerEnergyService.restore(p, 999); ElectroService.press(p, 5, false); });
+            case 976 -> onServer(mc, ElectroService::release);
+            case 978 -> pending = "electro-17-surge-e-behind.png";
+            case 981 -> pending = "electro-17-surge-f-behind.png";
+            case 1000 -> PreviewQuiet.quit();
             default -> { }
         }
+    }
+
+    /** An iron floor with three foes on it and one on the grass beside it; you on the grass at its near end. */
+    private static void surgeStage(ServerPlayer p) {
+        var level = p.serverLevel();
+        for (int x = 1238; x <= 1252; x++) for (int z = 1224; z <= 1226; z++)
+            level.setBlock(new BlockPos(x, -61, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
+        place(p, 1235, 1225, -90, 30);
+        for (double[] at : new double[][] {{1243, 1225}, {1246, 1224}, {1250, 1226}, {1247, 1229}}) target(p, at[0], at[1]);
+    }
+
+    private static void camera(Vec3 at, Vec3 look) {
+        com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(at, look);
     }
 
     @SubscribeEvent public static void hud(RenderGuiEvent.Pre event) {

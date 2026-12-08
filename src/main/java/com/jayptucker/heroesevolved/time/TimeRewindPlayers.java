@@ -81,6 +81,30 @@ public final class TimeRewindPlayers {
         path.addLast(new Point(now, player.level().dimension(), player.position(), player.getYRot(), player.getXRot()));
     }
 
+    /**
+     * Exactly where this player was at {@code time}, between the two path points around it, or null if the path has a
+     * gap there (they were dead, travelling back, or teleported) or doesn't reach it. A rewind lands here rather than at
+     * its last whole sample, so the ghost of where it will take you (played back tick by tick) is where you land.
+     */
+    public static Point pointAt(UUID player, long time) {
+        Deque<Point> path = PATHS.get(player);
+        if (path == null) return null;
+        Point later = null;
+        for (Iterator<Point> it = path.descendingIterator(); it.hasNext(); ) {
+            Point point = it.next();
+            if (point.time <= time) {
+                if (point.time == time) return point;
+                if (later == null || later.time - point.time > 2 * STEP_TICKS || !later.dimension.equals(point.dimension)
+                        || later.at.distanceToSqr(point.at) > 64) return null;
+                float f = (float) (time - point.time) / (later.time - point.time);
+                return new Point(time, point.dimension, point.at.lerp(later.at, f), net.minecraft.util.Mth.rotLerp(f, point.yaw, later.yaw),
+                        net.minecraft.util.Mth.lerp(f, point.pitch, later.pitch));
+            }
+            later = point;
+        }
+        return null;
+    }
+
     /** The path this player took since {@code cutoff}, newest first, ending at the last point at or before it. */
     public static List<Point> path(UUID player, long cutoff) {
         List<Point> result = new ArrayList<>();

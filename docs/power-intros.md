@@ -194,6 +194,7 @@ across to an ally ward (`intro/WardRelease`):
 | Vibe | A breach opens flat in the ground under them, and they drop through it and out of another overhead, beside the owner. Whatever was hunting them loses them. |
 | Shapeshifting | Doesn't wake for an ally. |
 | Power Amplification | A hand on their shoulder: their own power overcharges with no backlash, and the owner's charge fills. |
+| Power Absorption | A thread is torn from each of their attackers into the owner's heart (4, weakened and slowed for four seconds); the owner heals 2 for each (8 at most). |
 | Telekinesis | Their attackers are flung away and the ward is lifted out and brought to the owner. |
 | Regeneration | The ward is healed in full and cleansed. |
 | Matter Assembly | Attackers are shoved back, then a copper lattice rises round the ward for eight seconds. |
@@ -222,6 +223,7 @@ across to an ally ward (`intro/WardRelease`):
 | Hydrokinesis | A second and a half of a whirlpool opening at the feet (only with water within 48 blocks). | Three columns of water spiral up round them and break outward as one wave to ten blocks: everything it reaches is thrown back and soaked, and anything under the kill line drowns. |
 | Vibe | A little over a second of two breaches tearing open either side of them. | A breach opens flat in the ground under them; they drop through it and out of another overhead, at the first safe spot 16 to 28 blocks away from the threats, which lose them. |
 | Shapeshifting | A little over a second of the skin refusing to sit still (alone only). | They ripple into the nearest threat's shape; every threat loses them and turns on the nearest of its own kind for five seconds, or stands confused if it has none. |
+| Power Absorption | A second and a half bent over the heart while every power near pulls at it (a heartbeat). | The owner pulls back: a thread is torn from every threat within ten blocks into their heart, 4 damage, weakened and slowed for four seconds, and the owner heals 2 for each (8 at most). |
 | Power Amplification | A little over a second of red sparks building in both hands. | Red sparks burst out of both hands: every threat within ten blocks is shoved, stunned for two seconds and takes 4; the owner's charge is filled. |
 
 Each new composition has its own charge and release particle kinds. Primary

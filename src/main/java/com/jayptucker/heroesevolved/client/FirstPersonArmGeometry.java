@@ -75,6 +75,10 @@ public final class FirstPersonArmGeometry {
             RadiationPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (AbsorbPoses.owns(pose)) {
+            AbsorbPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (switch (pose) {
             case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN -> true;
             default -> false;

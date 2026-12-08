@@ -230,23 +230,9 @@ public final class ExpansionSkills {
         return l == null || l.level != p.level() || l.until <= now(p) ? List.of() : l.anchors;
     }
     public static int activeFields() { return FAULTS.size() + SINKS.size() + LATTICES.size() + CryoTechniqueService.activeFields(); }
-    public static List<BlockPos> conductorNetwork(ServerLevel level, BlockPos start) {
-        return conductorNetwork(level, start, false);
-    }
+    /** The conductors connected to {@code start}: {@code electro/Conduction} is the one question (Trello #233). */
     private static List<BlockPos> conductorNetwork(ServerLevel level, BlockPos start, boolean gaps) {
-        List<BlockPos> result = new ArrayList<>(); Set<BlockPos> seen = new HashSet<>(); ArrayDeque<BlockPos> queue = new ArrayDeque<>(); queue.add(start.immutable());
-        while (!queue.isEmpty() && seen.size() < 192 && result.size() < 48) {
-            BlockPos pos = queue.removeFirst(); if (!seen.add(pos) || !level.hasChunkAt(pos) || pos.distSqr(start) > 24 * 24) continue;
-            var block = level.getBlockState(pos).getBlock();
-            if (block != Blocks.IRON_BLOCK && block != Blocks.IRON_BARS && block != Blocks.CHAIN && block != Blocks.LIGHTNING_ROD
-                    && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath().contains("copper")) continue;
-            result.add(pos);
-            for (Direction d : Direction.values()) {
-                queue.addLast(pos.relative(d));
-                if (gaps && level.hasChunkAt(pos.relative(d, 2)) && level.getBlockState(pos.relative(d)).isAir()) queue.addLast(pos.relative(d, 2));
-            }
-        }
-        return result;
+        return com.jayptucker.heroesevolved.electro.Conduction.network(level, start, gaps).blocks();
     }
     /**
      * A Shockwave thrown while braced lets the stored force out through the palm instead: the brace ends and its stored

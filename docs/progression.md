@@ -15,11 +15,11 @@ Your power grows from Level 1 to 20 in five stages, as it does in the show:
 | Mastered | 15 to 19 | fifth at 15 |
 | Evolved | 20 | needs the power's Evolved trial |
 
-Levels unlock the core kit. **Skill points** buy the 18-node trees: 3 at awakening, then 2 every
-three levels (4 at Level 3, 12 at 15, 15 at 19) and two for Evolving (17). Up to 2 more come from
-**training** (your first new reaction) and up to 3 from **story notes** (below): 22 at most, about two
-thirds of a tree, so every build leaves whole branches out. One capstone per build (two once Evolved), and **RESPEC**
-still refunds everything.
+Levels unlock the core kit. **Skill points** buy the 18-node trees: 3 at awakening, then **one every
+level** (5 at Level 3, 17 at 15, 21 at 19) and two for Evolving (23). Up to 2 more come from
+**training** (your first new reaction), up to 3 from **story notes** (below) and up to 4 from **bosses** (below):
+32 at most, still short of any whole tree (33 to 36), so no build has everything. One capstone per build (two once
+Evolved), and **RESPEC** still refunds everything.
 
 ### What Levels 15 to 20 open
 
@@ -27,7 +27,7 @@ still refunds everything.
 | --- | --- |
 | 15 | your fifth core ability; your class's **Super** (Super Level I) |
 | 16 | a skill point; Super Level II (with 3 casts of it) |
-| 17 | Super Level III (with 8 casts) |
+| 17 | a skill point; Super Level III (with 8 casts) |
 | 18 | the **capstones** (the last skill of each branch); a skill point; Super Level IV (with 15 casts) |
 | 19 | a skill point |
 | 20 (Evolved) | two more skill points, a **second capstone**, Super Level V (with 25 casts) |
@@ -35,9 +35,10 @@ still refunds everything.
 Before version 1.2 the trees stopped at 15 (capstones opened there) and the Super opened at 6. A capstone you had
 already learned stays learned; a Super below Level 15 waits for 15, and its meter and class are kept.
 
-Since December 2026 points are scarcer (it was 3, then 4 every three levels for 28, with up to 6 from
-training and 8 from notes, enough to buy a whole tree; then 25 at most, still too many). Skills you had already learned stay learned;
-if they cost more than you now earn, you earn no new points until your level catches up.
+Since December 2026 every level gives a skill point (it was 2 every three levels, so two levels in three gave
+none), and bosses give them too. Before that, points had been cut (from 3, then 4 every three levels for 28, with up
+to 6 from training and 8 from notes, enough to buy a whole tree). Skills you had already learned stay learned; if they
+cost more than you now earn, you earn no new points until your level catches up.
 
 ### How much Mastery a level needs
 
@@ -165,7 +166,25 @@ moment you reach the Mastery.
 
 The logs, letters and notes hidden in the world's structures (the bunker, the Bennet house, Isaac's
 studio, the ruins) count the first time you pick one up or read it on a lectern: a skill point (up
-to 4) and 40 Mastery. A book you signed yourself never counts.
+to 3) and 40 Mastery. A book you signed yourself never counts.
+
+## Bosses
+
+The **first time you defeat each kind of boss** you get a skill point, up to **4** in all, and chat names the boss.
+Everyone who hurt it during the fight shares the victory, not only whoever struck last. What counts:
+
+- **Any mod's bosses**: everything tagged as a boss (`#c:bosses`): the Ender Dragon, the Wither, Sylar and Containment
+  Failure here, and the bosses of L_Ender's Cataclysm, Twilight Forest, the Aether, Iron's Spells 'n Spellbooks, Ars
+  Nouveau, the Undergarden and any other mod that tags its own. The Warden counts too, and Mowzie's Mobs' and
+  Bosses'Rise's big bosses, which aren't tagged.
+- **Apotheosis** bosses only at its very top tier: a **Mythic** invader (or Ancient, where a pack adds it) counts once;
+  common to Epic ones, and its elites, don't.
+- **Gifted mobs** the same way: a **Mythic** gifted mob counts once.
+- **Never**: the same kind twice, a boss from a spawn egg, dispenser or command, or the boss-tagged things that are no
+  boss of their own (a great meteor, a Seal Knot, a Hunger Heart).
+
+Server owners and packs can add a type with the entity tag `#heroesevolved:skill_point_bosses`, or leave one out with
+`#heroesevolved:no_skill_point`. The admin console's skill tree panel shows the points each player has from bosses.
 
 ## Keys
 

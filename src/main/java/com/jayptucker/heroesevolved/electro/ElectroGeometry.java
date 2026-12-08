@@ -27,6 +27,27 @@ public final class ElectroGeometry {
     /** How far toward full a Charge is, 0 to 1. */
     public static float chargeShare(float charge) { return Math.clamp(charge / MAX_CHARGE, 0, 1); }
 
+    // ------------------------------------------------------------------
+    // Surges through metal (Trello #233): the server's hits and the drawn crawl run on these
+    // ------------------------------------------------------------------
+
+    /** How many blocks of metal the surge crosses a tick, and how long a link's crawl takes to reach its block. */
+    public static final int SURGE_BLOCKS_PER_TICK = 3, SURGE_CRAWL = 3;
+    /** The most metal one surge runs through, and how far from where it entered. */
+    public static final int SURGE_MOST_BLOCKS = 64, SURGE_REACH = 24;
+    /** A surge carries this share of the hit's damage, losing SURGE_LOSS a block of metal, never under SURGE_FLOOR of it. */
+    public static final float SURGE_SHARE = .6F, SURGE_LOSS = .02F, SURGE_FLOOR = .5F;
+    /** The most bodies one surge shocks, and how long before the same body can be shocked by a surge again. */
+    public static final int SURGE_MOST_HITS = 10, SURGE_GAP = 10;
+
+    /** The tick a surge reaches the metal {@code depth} blocks from where it entered (0: the block it entered). */
+    public static int surgeArrives(int depth) { return depth / SURGE_BLOCKS_PER_TICK + SURGE_CRAWL; }
+
+    /** The surge's damage {@code depth} blocks along the metal, from a hit of {@code damage}. */
+    public static float surgeDamage(float damage, int depth) {
+        return damage * SURGE_SHARE * Math.max(SURGE_FLOOR, 1 - SURGE_LOSS * depth);
+    }
+
     private ElectroGeometry() {}
 
     public static Vec3 hand(Player player, float partial, double reach) {

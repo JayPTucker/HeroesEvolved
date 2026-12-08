@@ -95,6 +95,7 @@ switches it all off, as it does every power.
 | Matter Assembly | Every Shard Lance volley fires one more shard. | **Shard orbit:** a shard flies at the nearest foe every half second. *Backlash:* you're worn out (weakness). |
 | Empathic Mimicry | Attunement is instant. | **Full strength:** every Echo runs at your own level, as Overcharge's does (with the same quarter off stamina and cooldowns as any power). Until December 2026 Echoes were free with no cooldown, which let a borrowed Ultimate be cast again and again. *Backlash:* they go quiet for eight seconds. |
 | Shapeshifting | Suspicion builds half as fast. | **Apex now:** you grow half again in size and hit half again as hard. *Backlash:* Shapeshifting won't answer for six seconds. |
+| Power Absorption | Drawing a power out takes half as long. | **Take it all:** a draw is over in a single heartbeat. *Backlash:* your hand won't close for six seconds (Power Absorption won't answer). |
 
 ## Skill tree
 

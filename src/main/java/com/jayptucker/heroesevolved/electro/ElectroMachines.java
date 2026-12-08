@@ -125,11 +125,8 @@ public final class ElectroMachines {
         BlockState s = level.getBlockState(pos);
         return s.getBlock() instanceof DoorBlock && s.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos.immutable();
     }
-    private static boolean conductor(BlockState s) {
-        Block b = s.getBlock();
-        return b == Blocks.IRON_BLOCK || b == Blocks.IRON_BARS || b == Blocks.CHAIN || b == Blocks.LIGHTNING_ROD
-                || BuiltInRegistries.BLOCK.getKey(b).getPath().contains("copper");
-    }
+    /** Current runs through it: the one question is {@link Conduction#conductive}. */
+    private static boolean conductor(BlockState s) { return Conduction.conductive(s); }
 
     /**
      * Chain Lightning's bolt ended on a block. Remote Hand works a control, or every control the struck conductor's
@@ -154,7 +151,7 @@ public final class ElectroMachines {
         }
         if (!conductor(state)) return false;
         // Current runs through the conductor to every control it touches: ON / OPEN, or OFF / CLOSED with Shift.
-        List<BlockPos> network = ExpansionSkills.conductorNetwork(level, pos);
+        List<BlockPos> network = Conduction.network(level, pos).blocks();
         Set<BlockPos> controls = new LinkedHashSet<>();
         for (BlockPos node : network) for (Direction d : Direction.values()) {
             BlockPos near = node.relative(d);

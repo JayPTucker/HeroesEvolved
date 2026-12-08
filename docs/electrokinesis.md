@@ -33,6 +33,23 @@ current is the look; her weakness to water is the drawback. Numbers are configur
   storing **Forge Energy** (a Mekanism cube, a Thermal cell, any FE/RF machine) charges it: Chain Lightning
   4,000 FE, Live Current 10,000 FE a second, Thunderstrike 40,000 FE, and Storm Surge arcs 20,000 FE into
   every machine around you. See [Powers and machines](machines.md).
+- **Current runs through metal.** Every Electrokinesis hit carries on through metal the way real electricity
+  does. Shock a foe who is standing on or touching metal (an iron floor, rails, a cage of bars, a chain, a
+  copper roof, a cauldron), or end a bolt, a held stream, a Ball Lightning burst or a Thunderstrike on metal, and
+  the current crawls along every connected block, drawn as a bright thread running block to block, and shocks each
+  other foe touching that metal **as the thread reaches them** (a mob riding a minecart counts as touching the
+  rails). You and your friends are never shocked by it.
+
+  | | |
+  | --- | --- |
+  | What conducts | iron, gold, copper (every kind, waxed or weathered) and netherite blocks; other mods' metal blocks (tin, steel, bronze, aluminium...); iron bars, doors and trapdoors; chains, rails, anvils, cauldrons, hoppers, lanterns, bells, lightning rods and weighted pressure plates |
+  | How far | up to 64 connected blocks, within 24 blocks of where it went in |
+  | How fast | three blocks a tick, so a long run takes a moment to reach the far end |
+  | How hard | 60% of the hit, losing 2% a block (never below half of that) |
+  | How often | each foe at most once every half second; a held Live Current surges every half second; a shock the metal gives never starts another |
+
+  A lightning rod in the metal gives off its pulse and a copper bulb in it toggles, as a real strike would.
+  Builders can add blocks to the `heroesevolved:conductive` block tag.
 
 ## Actions
 

@@ -30,7 +30,7 @@ public final class SkillTreeGameTests {
     private static final List<String> POWERS = List.of("quake", "flight", "cryokinesis", "electrokinesis", "telekinesis",
             "telepathy", "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification");
+            "power_amplification", "power_absorption");
     private static ResourceLocation id(String power) { return ResourceLocation.fromNamespaceAndPath("heroesevolved", power); }
     private static ServerPlayer player(GameTestHelper h, String power, int level) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "skill-test"));
@@ -89,9 +89,9 @@ public final class SkillTreeGameTests {
             PlayerProgressionService.setLevel(p, 2);
             h.assertTrue(SkillTreeService.purchase(p, "sonic_resonance_0_1"), "Level two can learn the child");
             var build = SkillTreeService.build(p, id("sonic_resonance"));
-            h.assertTrue(build.earned() == 4 && SkillCatalog.available("sonic_resonance", build) == 1, "Points must be spent exactly once (tier 2 is Power Level 3: 4 points)");
+            h.assertTrue(build.earned() == 5 && SkillCatalog.available("sonic_resonance", build) == 2, "Points must be spent exactly once (tier 2 is Power Level 3: 5 points, one a level since Trello #234)");
             PlayerProgressionService.setLevel(p, 1); PlayerProgressionService.setLevel(p, 2);
-            h.assertTrue(SkillTreeService.build(p, id("sonic_resonance")).earned() == 4, "Level changes cannot re-award points");
+            h.assertTrue(SkillTreeService.build(p, id("sonic_resonance")).earned() == 5, "Level changes cannot re-award points");
             h.succeed();
         } finally { cleanup(p); }
     }
@@ -188,7 +188,7 @@ public final class SkillTreeGameTests {
         for (String power : POWERS) {
             // These physical/stateful kits have dedicated travel, field and lifecycle tests.
             // Geokinesis's actives throw a glove that lands later and tunnel into earth the arena may not have.
-            if (Set.of("flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing").contains(power)) continue;
+            if (Set.of("flight", "telekinesis", "telepathy", "cryokinesis", "matter_assembly", "invisibility", "vibe", "shapeshifting", "hydrokinesis", "power_amplification", "phasing", "power_absorption").contains(power)) continue;
             var p = player(h, power, 5);
             try {
                 for (int branch = 0; branch < 3; branch++) {

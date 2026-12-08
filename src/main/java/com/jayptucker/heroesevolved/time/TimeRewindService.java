@@ -132,8 +132,28 @@ public final class TimeRewindService {
     static boolean mark(ServerPlayer player, int seconds) {
         Sample target = target(player, seconds);
         if (target == null) return false;
-        com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, target.position, target.yaw);
+        Spot spot = spot(player, target, seconds * 20);
+        com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, spot.at, spot.yaw, seconds * 20);
         return true;
+    }
+
+    /** Where a rewind lands: a spot, and which way you face there. */
+    record Spot(Vec3 at, float yaw, float pitch) {}
+
+    /**
+     * Where a rewind of {@code ticks} lands: exactly where you were that many ticks ago (Trello #231), not at the last
+     * whole sample before it, which is up to {@link #SAMPLE_INTERVAL_TICKS} earlier and made the ghost of where you
+     * would land hop four times a second. The world itself still goes back to {@code target}'s sample, at most a few
+     * ticks before. The sample's own spot when the path has nothing there (across a death, a portal, a gap).
+     */
+    static Spot spot(ServerPlayer player, Sample target, int ticks) {
+        long moment = player.getServer().overworld().getGameTime() - ticks;
+        if (moment >= target.gameTime && moment - target.gameTime < SAMPLE_INTERVAL_TICKS) {
+            TimeRewindPlayers.Point exact = TimeRewindPlayers.pointAt(player.getUUID(), moment);
+            if (exact != null && exact.dimension().equals(target.dimension) && exact.at().distanceToSqr(target.position) < 16)
+                return new Spot(exact.at(), exact.yaw(), exact.pitch());
+        }
+        return new Spot(target.position, target.yaw, target.pitch);
     }
 
     // ------------------------------------------------------------------
@@ -149,8 +169,10 @@ public final class TimeRewindService {
                 || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
                 || TimeRewindDial.dialing(player)) return;
         Sample target = findTarget(HISTORY.get(player.getUUID()), player.getServer().overworld().getGameTime(), player.level().dimension(), false, REWIND_TICKS);
-        if (target == null || target.position.distanceToSqr(player.position()) < 4) return;
-        com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, target.position, target.yaw);
+        if (target == null) return;
+        Spot spot = spot(player, target, REWIND_TICKS);
+        if (spot.at.distanceToSqr(player.position()) < 4) return;
+        com.jayptucker.heroesevolved.network.TimeGhostPayload.marker(player, spot.at, spot.yaw, REWIND_TICKS);
     }
 
     /** Before skill-tree and balance adjustments: four minutes at Level 4, two and a half from Level 5. */
@@ -242,7 +264,8 @@ public final class TimeRewindService {
                     "The recent timeline is still being recorded. Wait " + seconds + " seconds."), true);
             return false;
         }
-        AABB destinationBox = player.getBoundingBox().move(target.position.subtract(player.position()));
+        Spot spot = spot(player, target, seconds * 20);
+        AABB destinationBox = player.getBoundingBox().move(spot.at.subtract(player.position()));
         if (!TimeRewindBlocks.canOccupy(player, destinationBox, blocks)) {
             player.displayClientMessage(Component.literal(
                     "Your position from " + seconds + " seconds ago is now obstructed."), true);
@@ -263,7 +286,7 @@ public final class TimeRewindService {
         TimeRewindEntities.Landing landing = RewindTravel.landing(target.gameTime, travelTicks(seconds), current -> {
             if (!current.getUUID().equals(caster)) return;
             ServerLevel level = current.getServer().getLevel(landingAt.dimension);
-            if (level != null) current.teleportTo(level, landingAt.position.x, landingAt.position.y, landingAt.position.z, landingAt.yaw, landingAt.pitch);
+            if (level != null) current.teleportTo(level, spot.at.x, spot.at.y, spot.at.z, spot.yaw, spot.pitch);
             current.resetFallDistance();
             if (landingAt.health > current.getHealth()) current.setHealth(Math.min(current.getMaxHealth(), landingAt.health));
             if (!landingAt.onFire) current.clearFire();

@@ -5087,5 +5087,273 @@
         "design_cooldown": 0
       }
     ]
+  },
+  {
+    "power": "power_absorption",
+    "branches": [
+      [
+        {
+          "id": "power_absorption_0_0",
+          "name": "Steady Hand",
+          "description": "Drawing a power out of someone takes two seconds instead of three.",
+          "icon": "minecraft:compass",
+          "level": 1,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_0_1",
+          "name": "Heart Grip",
+          "description": "A hand of light shapes itself round the heart of the foe in your crosshair, up to 16 blocks away, and closes: 6 + level damage, and it is slowed hard for two seconds.",
+          "icon": "minecraft:heart_of_the_sea",
+          "level": 2,
+          "cost": 2,
+          "active": true,
+          "energy": 20,
+          "cooldown": 160,
+          "design_energy": 20,
+          "design_cooldown": 160
+        },
+        {
+          "id": "power_absorption_0_2",
+          "name": "Lingering Grip",
+          "description": "A foe with a power that Heart Grip closes on has its power quieted for five seconds. A power you quieted can still be drawn out.",
+          "icon": "minecraft:echo_shard",
+          "level": 3,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_firm_hold",
+          "name": "Firm Hold",
+          "description": "Someone you are drawing from has to get 9 blocks away to break the thread, not 6.5, and can barely walk while it holds.",
+          "icon": "minecraft:chain",
+          "level": 3,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_siphon",
+          "name": "Siphon",
+          "description": "For three seconds, every half second the nearest foe in sight within 10 blocks gives up a bead of its life: 1.5 damage, healed back to you as the bead reaches your heart.",
+          "icon": "minecraft:glass_bottle",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "energy": 24,
+          "cooldown": 300,
+          "design_energy": 24,
+          "design_cooldown": 300
+        },
+        {
+          "id": "power_absorption_iron_will",
+          "name": "Iron Will",
+          "description": "A blow no longer tears loose a power you are drawing out, and Siphon runs six seconds and reaches 14 blocks.",
+          "icon": "minecraft:iron_ingot",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "power_absorption_1_0",
+          "name": "Overflow",
+          "description": "Taking a power heals you 6 and gives you back 20 stamina.",
+          "icon": "minecraft:honey_bottle",
+          "level": 1,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_1_1",
+          "name": "Unleash",
+          "description": "Throw the power you hold at the foe in your crosshair, up to 24 blocks away: 7 + level damage, and it lands as itself (fire burns, ice freezes, lightning locks, a push shoves). You keep holding it.",
+          "icon": "minecraft:fire_charge",
+          "level": 2,
+          "cost": 2,
+          "active": true,
+          "energy": 21,
+          "cooldown": 140,
+          "design_energy": 22,
+          "design_cooldown": 140
+        },
+        {
+          "id": "power_absorption_1_2",
+          "name": "Ricochet",
+          "description": "Unleash leaps on from the foe it hits to the nearest other foe within 6 blocks, for half.",
+          "icon": "minecraft:snowball",
+          "level": 3,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_clean_break",
+          "name": "Clean Break",
+          "description": "Letting a held power go, however you do it, clears the wait before you can take another.",
+          "icon": "minecraft:shears",
+          "level": 3,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_cast_off",
+          "name": "Cast Off",
+          "description": "Cross your arms over the power you hold while a ring of its colour fills round you, then let all of it go at once: 6 + level damage to every foe within 5 blocks, thrown back. The power goes home.",
+          "icon": "minecraft:wind_charge",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "energy": 28,
+          "cooldown": 240,
+          "design_energy": 30,
+          "design_cooldown": 240
+        },
+        {
+          "id": "power_absorption_mastered_theft",
+          "name": "Mastered Theft",
+          "description": "Moves of a power you hold cost three quarters of their owner's stamina and wait three quarters as long.",
+          "icon": "minecraft:ender_eye",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "power_absorption_2_0",
+          "name": "Dread",
+          "description": "While you hold a power, blows from foes within 6 blocks land 15% lighter.",
+          "icon": "minecraft:wither_rose",
+          "level": 1,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_2_1",
+          "name": "Stolen Breath",
+          "description": "Draw a breath out of every foe within 8 blocks: each is weakened and slowed for four seconds, and you heal 2 for each (8 at most) as the breaths reach you.",
+          "icon": "minecraft:phantom_membrane",
+          "level": 2,
+          "cost": 2,
+          "active": true,
+          "energy": 20,
+          "cooldown": 240,
+          "design_energy": 20,
+          "design_cooldown": 240
+        },
+        {
+          "id": "power_absorption_2_2",
+          "name": "Deep Breath",
+          "description": "Stolen Breath also gives you 4 stamina for each foe.",
+          "icon": "minecraft:turtle_scute",
+          "level": 3,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_last_breath",
+          "name": "Last Breath",
+          "description": "A foe that dies while short of the breath Stolen Breath took gives you its last one: 4 health and 10 stamina.",
+          "icon": "minecraft:ghast_tear",
+          "level": 3,
+          "cost": 1,
+          "active": false
+        },
+        {
+          "id": "power_absorption_nullify",
+          "name": "Nullify",
+          "description": "Drive a palm flat onto the chest of a foe within 5 blocks: 4 + level damage, and a foe with a power has it quieted for six seconds (a gifted creature's gift, a player's keys).",
+          "icon": "minecraft:sculk",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "energy": 24,
+          "cooldown": 360,
+          "design_energy": 24,
+          "design_cooldown": 360
+        },
+        {
+          "id": "power_absorption_spare_heart",
+          "name": "Spare Heart",
+          "description": "Once a minute, a blow that would kill you while you hold a power leaves you on 4 health instead, and the power goes home.",
+          "icon": "minecraft:totem_of_undying",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "capstone": true,
+          "power_level": 18
+        },
+        {
+          "id": "power_absorption_heartstrings",
+          "name": "Heartstrings",
+          "description": "Run a string of light from your heart into every foe in sight within 12 blocks (six at most). For five seconds each strung foe is slowed and its power quieted, and every second it gives up a bead of its life: 1 + tier/4, and you heal 1 for each (3 at most) as the beads reach you. Then every string is torn out, or press again to tear them early: 4 + tier each, pulled off its feet toward you. A foe that gets 16 blocks away or behind a wall snaps its string.",
+          "active": true,
+          "signature": true,
+          "icon": "minecraft:lead",
+          "level": 4,
+          "cost": 3,
+          "requires": "power_absorption_2_2",
+          "mechanic": "heartstrings",
+          "energy": 55,
+          "cooldown": 700,
+          "design_energy": 56,
+          "design_cooldown": 700
+        }
+      ]
+    ],
+    "branch_names": [
+      "The Hand",
+      "The Taken",
+      "The Heart"
+    ],
+    "styles": [
+      {
+        "id": "absorb_hollow",
+        "role": "offense",
+        "name": "Hollow Out",
+        "description": "Offense Ultimate. A hand of light closes round the heart of the foe in front of you and lifts it off its feet. Five times you pull, 2 damage each, and a bead of what it is comes down the thread into you; then one last tear rips out everything left for 14. Foes within 4 of it take 4. The foe is held the whole time and can't hurt you.",
+        "energy": 0,
+        "cooldown": 0,
+        "cost": 0,
+        "level": 1,
+        "mechanic": "absorb_hollow",
+        "icon": "minecraft:sculk_catalyst",
+        "design_energy": 0,
+        "design_cooldown": 0
+      },
+      {
+        "id": "absorb_drink",
+        "role": "defense",
+        "name": "Take Everything",
+        "description": "Defense Ultimate. For ten seconds you drink what is thrown at you: every blow lands a third as hard, and what it would have done is kept. When it ends, everything kept bursts out of you into every foe within 6 blocks (10 at most each).",
+        "energy": 0,
+        "cooldown": 0,
+        "cost": 0,
+        "level": 1,
+        "mechanic": "absorb_drink",
+        "icon": "minecraft:sponge",
+        "design_energy": 0,
+        "design_cooldown": 0
+      },
+      {
+        "id": "absorb_transfusion",
+        "role": "support",
+        "name": "Transfusion",
+        "description": "Support Ultimate. Threads run from your heart to every friend within 14 blocks. What ails them is drawn out into you and burned away, and your warmth runs back: each is cleansed, healed 6 + level, and gets twelve seconds of Resistance and Regeneration. You too.",
+        "energy": 0,
+        "cooldown": 0,
+        "cost": 0,
+        "level": 1,
+        "mechanic": "absorb_transfusion",
+        "icon": "minecraft:glistering_melon_slice",
+        "design_energy": 0,
+        "design_cooldown": 0
+      }
+    ]
   }
 ]

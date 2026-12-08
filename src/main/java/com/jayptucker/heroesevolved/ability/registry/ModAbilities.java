@@ -182,7 +182,7 @@ public final class ModAbilities {
      * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and the catalog tests that expect a
      * finished tree and classes skip them. Remove a power from here when its skill tree and classes land.
      */
-    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(ABSORPTION_ID);
+    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of();
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

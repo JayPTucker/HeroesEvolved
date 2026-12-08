@@ -168,9 +168,9 @@ public record AdminStatePayload(
      * highest Power Level reached) + {@code training} + {@code notes} (story notes) - {@code taken} (by an operator); a
      * reset gives back {@code spent} and leaves every one of those as it was.
      */
-    public record Tree(String power, boolean held, String role, int levels, int training, int notes, int taken,
+    public record Tree(String power, boolean held, String role, int levels, int training, int notes, int bosses, int taken,
                        int spent, int free, List<String> learned) {
-        public int earned() { return levels + training + notes - taken; }
+        public int earned() { return levels + training + notes + bosses - taken; }
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> NAMES =
                 ByteBufCodecs.stringUtf8(128).apply(ByteBufCodecs.list(64)).cast();
@@ -183,6 +183,7 @@ public record AdminStatePayload(
                     buffer.writeVarInt(tree.levels());
                     buffer.writeVarInt(tree.training());
                     buffer.writeVarInt(tree.notes());
+                    buffer.writeVarInt(tree.bosses());
                     buffer.writeVarInt(tree.taken());
                     buffer.writeVarInt(tree.spent());
                     buffer.writeVarInt(tree.free());
@@ -190,7 +191,7 @@ public record AdminStatePayload(
                 },
                 buffer -> new Tree(buffer.readUtf(256), buffer.readBoolean(), buffer.readUtf(64), buffer.readVarInt(),
                         buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
-                        NAMES.decode(buffer)));
+                        buffer.readVarInt(), NAMES.decode(buffer)));
     }
 
     /**
