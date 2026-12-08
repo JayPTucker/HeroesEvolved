@@ -115,16 +115,6 @@
       }
     ]
   },
-  "time_freeze_loop": {
-    "subtitle": "subtitles.heroesevolved.time_freeze_loop",
-    "sounds": [
-      {
-        "name": "heroesevolved:ability/time_freeze_loop",
-        "volume": 0.6,
-        "stream": true
-      }
-    ]
-  },
   "time_slow_start": {
     "subtitle": "subtitles.heroesevolved.time_slow_start",
     "sounds": [

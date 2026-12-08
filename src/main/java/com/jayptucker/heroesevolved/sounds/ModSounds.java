@@ -72,17 +72,6 @@ public final class ModSounds {
                             )
                     )
             );
-
-    /** Heard while you move through stopped time (client/sound/TimeFreezeLoop): the user's recording, looped. */
-    public static final Supplier<SoundEvent> TIME_FREEZE_LOOP =
-            SOUND_EVENTS.register("time_freeze_loop", () ->
-                    SoundEvent.createVariableRangeEvent(
-                            ResourceLocation.fromNamespaceAndPath(
-                                    HeroesEvolved.MOD_ID,
-                                    "time_freeze_loop"
-                            )
-                    )
-            );
         
         public static final Supplier<SoundEvent> FLIGHT_LAUNCH =
             SOUND_EVENTS.register("flight_launch", () ->

@@ -315,15 +315,6 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   music channel (in over 2 s, out over 3 s, vanilla's music held off with `SelectMusicEvent`) while `ClientCompany.op()`
   is RAID, which the server says to the raided and to anyone within `Raid.REACH` of their home (`CompanyOps.kind`,
   `Raid.around`); coming back while it fades brings it up where it is rather than from the top.
-- **A breath in a recording is sustained hiss over the bed; take it out by gain, not by cutting.** The user's
-  stopped-time recording (`tools/prepare-time-freeze-loop.py`) had a drone, ticks on a 125 ms grid and breaths. Cutting
-  the breaths would have broken the tick grid. Instead: find spans where the 1 to 16 kHz level (smoothed 150 ms, so
-  single ticks don't count) stands 5 dB over its own 6 s running median for 0.1 s or more, then pull each STFT bin there
-  down to its quiet bed (the bin's median over clean frames) with a gain read from the bin smoothed over 60 ms, so the
-  drone's steady partials keep gain 1. Detecting over 300 Hz found four breaths of fourteen (the drone hid them); one
-  pass leaves quieter ones that stand out once the median drops, so it runs three times. Loop on whole bars of the grid
-  (find the beat's phase from the onsets) with the continuation crossfaded over the head. Look at the spectrogram
-  before and after: a breath is a soft vertical smear across the top bands, a tick a thin line.
 
 ## Reusable patterns from Sylar's theme
 
