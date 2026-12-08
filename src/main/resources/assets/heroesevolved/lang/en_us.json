@@ -855,6 +855,7 @@
   "subtitles.heroesevolved.time_slow_start": "Time slows",
   "subtitles.heroesevolved.time_slow_loop": "Slowed time hums",
   "subtitles.heroesevolved.time_slow_end": "Time runs on",
+  "subtitles.heroesevolved.time_stop": "Time stands still",
   "time.heroesevolved.anchor_ground": "Stand on safe ground to remember this destination.",
   "time.heroesevolved.anchor_set": "Destination remembered. Press without Shift to return here (up to 512 blocks).",
   "time.heroesevolved.anchor_dimension": "Remember a destination in this dimension first: Shift + skill key.",

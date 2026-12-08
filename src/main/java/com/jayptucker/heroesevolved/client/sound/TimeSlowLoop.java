@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * slows, {@code time_slow_loop} faded in under it and looped for as long as time stays slowed, and {@code time_slow_end}
  * once it runs at pace again, the loop fading away under it. It follows {@link ClientTimeFlow#slowed}, so it is the same
  * for Between Seconds and a speedster's Perception, for whoever holds the field, whoever it catches, and the whole server
- * when time's reach is server-wide. Stopped time has its own loop.
+ * when time's reach is server-wide. Stopped time has its own sound ({@link TimeStopSound}).
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class TimeSlowLoop {

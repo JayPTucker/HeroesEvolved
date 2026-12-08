@@ -145,6 +145,16 @@
       }
     ]
   },
+  "time_stop": {
+    "subtitle": "subtitles.heroesevolved.time_stop",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/time_stop",
+        "volume": 1.0,
+        "stream": true
+      }
+    ]
+  },
   "flight_launch": {
     "subtitle": "subtitles.heroesevolved.flight_launch",
     "sounds": [

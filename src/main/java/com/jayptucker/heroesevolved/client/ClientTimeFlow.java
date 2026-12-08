@@ -115,6 +115,19 @@ public final class ClientTimeFlow {
         return false;
     }
 
+    /**
+     * Whether {@code entity} is in stopped time: a stopped field reaches where it stands (or the whole server), or it holds
+     * one, wherever it has walked. Held or moving through it alike. {@code client/sound/TimeStopSound} asks it.
+     */
+    public static boolean stopped(Entity entity) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || entity == null) return false;
+        for (TimeFlowPayload.Field field : fields)
+            if (field.interval() <= 0 && (field.owner() == entity.getId() || everywhere || inside(level, field, entity.getX(), entity.getZ())))
+                return true;
+        return false;
+    }
+
     /** The world's rate at a point: 1 normal, 1/n slowed, 0 stopped. */
     public static float rate(double x, double y, double z) {
         float rate = sceneRate(x, y, z);

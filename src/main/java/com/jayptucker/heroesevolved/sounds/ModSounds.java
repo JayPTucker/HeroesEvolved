@@ -72,6 +72,17 @@ public final class ModSounds {
                             )
                     )
             );
+
+    /** Stopped time as everyone in it hears it (client/sound/TimeStopSound): the user's own recording, played once. */
+    public static final Supplier<SoundEvent> TIME_STOP =
+            SOUND_EVENTS.register("time_stop", () ->
+                    SoundEvent.createVariableRangeEvent(
+                            ResourceLocation.fromNamespaceAndPath(
+                                    HeroesEvolved.MOD_ID,
+                                    "time_stop"
+                            )
+                    )
+            );
         
         public static final Supplier<SoundEvent> FLIGHT_LAUNCH =
             SOUND_EVENTS.register("flight_launch", () ->

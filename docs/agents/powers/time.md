@@ -127,6 +127,14 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   `level.playSound(player, ...)`. A field's own cue must still reach everyone: play it inside `TimeVeil.aloud(...)`,
   as `TimeStopService.playTemporalCue` and `TimeSlowService`'s start and end cues do, or the victims hear time stop in
   silence.
+- **Stopped time has a sound of its own, for everyone in it (`client/sound/TimeStopSound`).** The user's
+  `sfx_time_stop.flac` (December 7, 2026; `sounds/ability/time_stop.ogg`, 83.6 s, made with `wav-to-ogg.py --normalize
+  --peak 0.9`, about -20 dBFS) plays once on each client from the tick `ClientTimeFlow.stopped(player)` turns true: the
+  field reaches where they stand (or time's reach is server-wide), or they hold it. Holder, guests, joiners and the
+  frozen all hear it; the server's `time_slow_stop` cue still plays at both ends. It outlasts any freeze a full bar
+  pays for (about 19 s at Level 20); if time runs again first it fades out over 1 s under the cue, and a new stop
+  starts it from the top. No server code: the time-flow picture already says where time stands still. (The user's
+  first idea, a looped `time-freeze-loop.m4a` with its breaths taken out, was dropped for this the same day.)
 - **Told when time holds you (`time/TimeHeld`).** `PlayerTimeSlow.update` asks `TimeHeld.update` every tick: stopped
   (`TimeStopService.isStopped`), slowed (interval above 1 and full drag, so a wading speedster is free) or free, sent
   as a `TimeHeldPayload` only on change. `client/TimeHeldClient` draws the note top-centre below the boss bars
