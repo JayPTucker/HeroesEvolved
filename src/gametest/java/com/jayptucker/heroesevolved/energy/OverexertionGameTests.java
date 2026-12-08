@@ -98,6 +98,44 @@ public final class OverexertionGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "overexert.heal")
+    public static void nothingElseCanKeepTheBodyFromPaying(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        // Another mod that cancels every blow to this player, and a golden apple's hearts.
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent> shield =
+                e -> { if (e.getEntity() == p) e.setCanceled(true); };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(shield);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.ABSORPTION, 2400, 0));
+        h.assertTrue(p.getAbsorptionAmount() == 4, "Two absorption hearts to start");
+        emptyBar(p);
+        StaminaDrain.start(p, ID, 10, false, () -> {});
+        h.runAfterDelay(10, () -> {
+            float before = p.getHealth();
+            p.heal(6);
+            h.assertTrue(p.getHealth() == before, "No heal lands while straining, got " + p.getHealth());
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - 1,
+                    "A cancelled blow still costs the half heart, got " + p.getHealth());
+            h.assertTrue(p.getAbsorptionAmount() == 4, "Absorption hearts don't soak it");
+            p.setHealth(p.getMaxHealth());
+        });
+        h.runAfterDelay(42, () -> h.assertTrue(p.getHealth() == p.getMaxHealth() - 1,
+                "Health set straight back up is held down, got " + p.getHealth()));
+        h.runAfterDelay(44, () -> StaminaDrain.stop(p, ID));
+        h.runAfterDelay(44 + OverexertionService.GRACE + 4, () -> {
+            try {
+                h.assertTrue(!OverexertionService.straining(p), "Let go");
+                p.heal(1);
+                h.assertTrue(p.getHealth() == p.getMaxHealth(), "Once the strain is over, healing works again");
+                h.succeed();
+            } finally {
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(shield);
+                cleanup(p);
+            }
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 160, batch = "overexert.release")
     public static void lettingGoEndsTheStrain(GameTestHelper h) {
         ServerPlayer p = player(h);

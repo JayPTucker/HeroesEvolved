@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.gui;
 
+import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
+import com.jayptucker.heroesevolved.ability.registry.RetiredPowers;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -31,8 +33,10 @@ public final class MenuThemeGameTests {
             h.assertTrue(MenuTheme.brightness(theme.muted()) - backdrop > .35F, power + ": muted text too close to the backdrop");
             accents.add(theme.accent());
         }
-        h.assertTrue(powers == 20, "expected 20 powers, found " + powers);
-        h.assertTrue(accents.size() >= 18, "powers should look different from each other; only " + accents.size() + " accents");
+        // Every power in the game has a theme (a new power that MimicColors misses would fall back to the gold book).
+        long registered = AbilityRegistry.ABILITIES.keySet().stream().filter(id -> !RetiredPowers.retired(id)).count();
+        h.assertTrue(powers == registered, "expected " + registered + " powers, found " + powers);
+        h.assertTrue(accents.size() >= powers - 2, "powers should look different from each other; only " + accents.size() + " accents");
         h.assertTrue(MenuTheme.of(null) == MenuTheme.CLASSIC && MenuTheme.of("") == MenuTheme.CLASSIC,
                 "a player without a power keeps the gold book");
         h.succeed();

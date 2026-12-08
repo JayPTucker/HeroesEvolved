@@ -35,8 +35,10 @@ Pushing a power past an empty stamina bar costs your body instead (December 2026
   keeps running when the bar is empty. Your body pays instead.
 - **Half a heart at a time, faster and faster.** The first half-heart goes a second and a half after the bar empties,
   then the gaps shrink each time (1.3 s, 1.1 s, 0.9 s and so on, never under 0.4 s). A power that pays once a second,
-  like Flight, costs at most half a heart a second. From full health that is roughly ten seconds of pushing. Armour
-  and Resistance don't help.
+  like Flight, costs at most half a heart a second. From full health that is roughly ten seconds of pushing. Armour,
+  Resistance and absorption hearts don't help.
+- **Nothing heals you while you strain.** Natural regeneration, Regeneration potions, a healer's touch, the
+  Regeneration power and other mods' healing all wait until you let go, so pushing too long always ends low.
 - **Stamina doesn't recover while you strain.** Let go of the power, or press its key again, and the strain stops at
   once; recovery starts again a second later.
 - **What you see.** Your nose bleeds (everyone near sees it), and a red edge pulses at the edges of your sight. The

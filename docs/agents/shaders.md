@@ -71,13 +71,13 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | Clouds, sections | `mixin/CloudShaderMixin.java`, `mixin/CameraSectionsMixin.java` | left out under Sodium (`HeroesMixinPlugin.REPLACED_BY`); Iris replaces the cloud shader before ours runs | fine |
 | HUD, screens, title | `client/Title*.java`, gauges | drawn after the world | fine |
 | Breach views | `client/effects/BreachViewClient.java:223,410-575` | the far side's terrain drawn with the chunk-layer shaders inside a stencil at `AFTER_ENTITIES` | fine: the terrain programs bind the pack's own buffers, which share the main depth-stencil texture (Iris attaches it as depth and stencil), so the stencil holds and the pack lights the far side. fixed: the opening's sky fill went through `position_color`, the pack's `gbuffers_basic`, which lit it like a sunlit wall: a flat white wash (December 2026). It draws through `EffectShaders` now, the far biome's own sky colour as without a pack |
-| Eclipse sky | `render/EclipseSkyRenderer.java:82,149,224,245`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | drawn at `AFTER_SKY`, where the pack's sky programs repainted the moon grey behind its clouds, on vanilla's sun path while the pack draws its own sun on a tilted one | fixed: under a pack it draws at `AFTER_PARTICLES` on the pack's path (`IrisLink.sunPathRotation`), the moon and rim through `EffectShaders`; see "Known limits" |
+| Eclipse sky | `render/EclipseSkyRenderer.java:82,149,224,245`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | drawn at `AFTER_SKY`, where the pack's sky programs repainted the moon grey behind its clouds, on vanilla's sun path while the pack draws its own sun on a tilted one | fixed: under a pack it draws at `AFTER_PARTICLES` on the pack's path (`IrisLink.sunPathRotation`), the moon and rim through `EffectShaders`; see "Known limits". fixed: drawn there 100 blocks out, it showed through every block further away than that (hills, the horizon; December 2026): under a pack it is scaled out to twice the render distance (`EclipseSkyRenderer.beyondTerrain`) and depth-tested (the preview's far wall, `eclipse-behind-far-wall*.png`, checks it). Round under a pack with a round sun (`IrisLink.roundSun`): moon, rim and corona (`corona_round.png`) |
 
 ## Known limits
 
 - **The Eclipse's sky** is the pack's: it dims only as far as the pack reads vanilla's sky and fog colours (the Eclipse
   darkens both), the pack's sun glare stays round our moon (it reads as the diamond ring), the corona and rim are
-  fainter, the moon's square turns with the pack's tilted path, and the pack's own moon still rises at dusk during an
+  fainter, the moon's square turns with the pack's tilted path (under a pack with a round sun it is round: see below), and the pack's own moon still rises at dusk during an
   Eclipse (`EclipseOneMoonMixin` hides only vanilla's; the Eclipse preview skips that check under a pack). The
   preview's close shots aim at vanilla's sun, so under a pack the moon sits off-centre in them. The blackout itself
   (villages, meltdowns) is unchanged.
@@ -95,7 +95,18 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   sky Y -90, then Z by the tilt, then X by the time of day). Something that must show in the sky draws at
   `AFTER_PARTICLES` under a pack, through `EffectShaders`, turned the same way (`EclipseSkyRenderer`). There it leaves
   out the event's model-view matrix: after the sky, vanilla has already put the camera's turn in the render system's
-  model-view, and multiplying by it again drew the Eclipse's moon nowhere on screen.
+  model-view, and multiplying by it again drew the Eclipse's moon nowhere on screen. **Push it out past the terrain:**
+  drawn after the scene at the sky's usual 100 blocks, anything further than that is behind it in depth, so the
+  Eclipse showed through hills and the horizon. Scale the whole drawing out to twice the render distance (it keeps its
+  size on screen, and stays inside the far plane at four times), turn the depth test on, and write no depth, so the
+  pack still reads sky there and fogs nothing.
+- **Match the pack's sun, don't guess it.** `IrisLink.roundSun()` says whether the pack draws a disc: Iris's API gives
+  no pack options, so it reads what Iris keeps on disk (the pack's name in `config/iris.properties`, the player's option
+  changes in `shaderpacks/<pack>.txt`), every few seconds. Complementary's `SUN_MOON_STYLE_DEFINE`: 1 (Reimagined)
+  keeps vanilla's square, 2 and 3 (Unbound) are round, -1 follows the edition (Reimagined square, Unbound round). Any
+  other pack is taken as round. The round moon's light needs its own texture: the title's `corona.png` has the square
+  moon and its cream edge painted in, and showed as a square outline round the disc
+  (`tools/generate-eclipse-corona-round.py` makes `corona_round.png`).
 - **Vertex-coloured world effects draw through `EffectShaders`:** `RenderSystem.setShader(EffectShaders::positionColor)`
   instead of `GameRenderer::getPositionColorShader`, and `EffectShaders.debugQuads()` instead of
   `RenderType.debugQuads()`. Without a pack they are vanilla's own; with one, the lightning shader, whose pack program

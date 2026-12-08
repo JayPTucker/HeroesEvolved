@@ -25,6 +25,12 @@ public final class StaminaEvents {
         if (event.getEntity() instanceof ServerPlayer player && OverexertionService.collapsed(player)) event.setCanceled(true);
     }
 
+    /** No healing of any kind while over-exertion is paying, so nothing can keep its price from showing. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void heal(net.neoforged.neoforge.event.entity.living.LivingHealEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && OverexertionService.refuseHeal(player)) event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {

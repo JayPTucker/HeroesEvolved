@@ -214,6 +214,11 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   - **Its damage type is its own** (`heroesevolved:overexertion`): armour, effects, resistance, enchantments and
     knockback don't touch it, and it is in `#minecraft:bypasses_cooldown`, or a hit inside the hurt cooldown (or any
     hit on an unticked test player after the first) is swallowed.
+  - **Nothing else may hide the price** (the user: other mods' regen must never keep a straining player from getting
+    very low). While `straining` (collapse included) `StaminaEvents.heal` cancels every `LivingHealEvent` at LOWEST,
+    and the strain's `ceiling` (health only falls) puts back health anything raised with `setHealth`; `harm` sets
+    health to its target after `hurt` if another mod cut or cancelled the hit, and gives back absorption it soaked.
+    Only `abilities.invulnerable` (creative, spectator) is spared. Test: `nothingElseCanKeepTheBodyFromPaying`.
   - **Recovery holds while straining** (`PlayerEnergyService.currentRegeneration`), so the bar stays empty and the
     strain doesn't flicker on and off as recovery trickles in.
   - **Upkeep that isn't a power being pushed passes `overexerts` false** to `StaminaDrain.start` (conjured coats and

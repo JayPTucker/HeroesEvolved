@@ -80,12 +80,15 @@ public final class OverexertionService {
         /** When the body gave out ({@code -1000} while it hasn't), and when it lies still until once landed. */
         long collapsedAt = -1000, downUntil = -1;
         Vec3 downAt;
+        /** The most health the body may have while this lasts: it only ever goes down ({@link #holdDown}). */
+        float ceiling;
 
         Strain(ServerPlayer player, long now) {
             this.player = player;
             this.since = now;
             this.lastPaid = now;
             this.nextHit = now + gap(0);
+            this.ceiling = player.getHealth();
         }
 
         boolean collapsed() { return collapsedAt >= 0; }
@@ -169,6 +172,7 @@ public final class OverexertionService {
                 if (s.collapsed()) getUp(player);
                 continue;
             }
+            holdDown(s);
             long now = now(player);
             if (s.collapsed()) {
                 down(s, now);
@@ -185,14 +189,40 @@ public final class OverexertionService {
     }
 
     /**
+     * No healing while the body is paying, from anything: vanilla's food regeneration and the Regeneration effect,
+     * our own healers, or another mod's. Those that heal through {@code heal} are refused by {@link #refuseHeal}; this
+     * catches the ones that set health directly. Health that falls (a blow, a lower maximum) lowers the ceiling.
+     */
+    private static void holdDown(Strain s) {
+        float health = s.player.getHealth();
+        if (health > s.ceiling + 1e-3F) s.player.setHealth(s.ceiling);
+        else s.ceiling = health;
+    }
+
+    /** A heal while straining or collapsed is refused, whoever sends it (wired in {@code StaminaEvents.heal}). */
+    public static boolean refuseHeal(ServerPlayer player) {
+        return straining(player);
+    }
+
+    /**
      * Health over-exertion costs, never below {@link #FLOOR}: what would take it lower makes the body give out
-     * instead. True while the player is still on their feet.
+     * instead. True while the player is still on their feet. The price is paid in full whatever else is running:
+     * another mod that cuts or cancels the hit, or absorption hearts that would soak it, still leave health where the
+     * price puts it. Only a player who can't be hurt at all (creative, spectator) is spared.
      */
     private static boolean harm(ServerPlayer player, float amount) {
-        float room = player.getHealth() - FLOOR;
-        if (room > 1e-3F && amount > 0) {
-            player.hurt(source(player), Math.min(amount, room));
+        float target = Math.max(FLOOR, player.getHealth() - amount);
+        if (amount > 0 && player.getHealth() - target > 1e-3F) {
+            float absorption = player.getAbsorptionAmount();
+            player.hurt(source(player), player.getHealth() - target);
+            if (player.isAlive() && !player.getAbilities().invulnerable) {
+                // The body pays, not a golden apple's hearts: give back what they soaked and take it from health.
+                if (player.getAbsorptionAmount() < absorption) player.setAbsorptionAmount(absorption);
+                if (player.getHealth() > target) player.setHealth(target);
+            }
         }
+        Strain s = STRAINS.get(player.getUUID());
+        if (s != null) s.ceiling = Math.min(s.ceiling, player.getHealth());
         if (player.isAlive() && player.getHealth() <= FLOOR + 1e-3F && amount > 0) {
             collapse(player);
             return false;
