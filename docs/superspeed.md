@@ -68,7 +68,9 @@ Lightspeed spends all your Momentum.
   Projectiles, including your own arrows and TaCZ rounds, slow down once fired and keep moving even with Flash Time.
   Starting it sends a pulse of lightning off your body: a flash at your chest, bolts racing out along the ground and
   gold rings opening after them. Your hands stay free (punch, catch and use items as usual), and Accelerate stays on
-  at its full pace. Perception has gold clock rings, hanging sparks and a slow heartbeat.
+  at its full pace. Perception has gold clock rings, hanging sparks and a slow heartbeat. It sounds as Between Seconds
+  does, for everyone it reaches: a rush as time slows, a hum looping while it holds, and time snapping back as it ends
+  (see "How slowed time sounds" in [Space-Time Manipulation](space-time-manipulation.md)).
   It bends the world the way Between Seconds does: dust rises and hangs, rain slows, particles drift, fuses burn
   slowly and shots drag rings through the air (see [Bent time](space-time-manipulation.md#bent-time)).
     - **Running in thick air.** In someone else's slowed time (another speedster's Perception or anyone's Between

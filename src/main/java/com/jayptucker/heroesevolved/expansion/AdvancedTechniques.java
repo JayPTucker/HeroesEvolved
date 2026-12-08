@@ -297,8 +297,7 @@ public final class AdvancedTechniques {
         // A pulse of lightning bursts off the body as time drops away. No pose: the hands stay free to punch, catch
         // and use items, and Accelerate keeps running at full pace (Trello, November 2026).
         AbilityEffects.send(level, Kind.SPEED_PULSE, p.position(), p.getEyePosition(), (float) field.radius);
-        level.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1F, 0.5F);
-        level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.4F, 2F);
+        // Its sound (start, loop, end) is slowed time's own, played by each client it reaches: client/sound/TimeSlowLoop.
         ScreenTintPayload.send(p, 0x40FFC23A, 10, ScreenTintPayload.Style.FLASH);
     }
 
@@ -308,11 +307,10 @@ public final class AdvancedTechniques {
                 has(p, "superspeed_long_perception") ? LONG_PERCEPTION_DRAIN : PERCEPTION_DRAIN);
     }
 
-    /** Ends a running Perception with its closing sound (the key pressed again, Shift and the key, an empty bar). */
+    /** Ends a running Perception (the key pressed again, Shift and the key, an empty bar); clients play time running on. */
     public static boolean stopPerception(ServerPlayer p) {
         if (!perceiving(p)) return false;
         endPerception(p);
-        if (p.isAlive() && !p.isRemoved()) p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.6F);
         return true;
     }
 

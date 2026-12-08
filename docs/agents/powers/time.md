@@ -151,6 +151,11 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
 
 ## Reusable patterns from slowed time (bent time as thick air)
 
+- **Slowed time's sound is client-side and state-based** (`client/sound/TimeSlowLoop`, asking
+  `ClientTimeFlow.slowed`): start, a looped hum and an end, heard by the holder and everyone a slowed field reaches,
+  for Between Seconds and Perception alike. A new slowing field gets it for free through `TimeFlow`; never add a server
+  start or end cue for one, or it plays twice ([audio.md](../audio.md), "Slowed time's three sounds").
+
 Slowed and stopped time were reworked in November 2026 so the whole world shows it, not only the creatures in it
 (`time/TimeFlow`, `client/ClientTimeFlow`, `client/effects/SlowTimeEffects`, rings in `setpiece/SlowTimeArt`). One idea:
 **bent time makes the air as thick as water, and everything fast leaves a mark in it.** What the player sees is in

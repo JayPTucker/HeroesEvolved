@@ -146,6 +146,12 @@ Speedsters join the same way with Perception, and an empath with an Echo of Betw
 (or a copied Perception from a speedster's set). A field an empath holds through a borrowed Space-Time set can be
 joined like anyone's, and their field lasts while another traveller's stopped time freezes them, as yours does.
 
+**How slowed time sounds:** everyone slowed time reaches (whoever holds the field, wherever they walk, and everyone
+inside it; the whole server when time's reach is server-wide) hears it the same way, whether it is Between Seconds or a
+speedster's Perception: a rush as time slows, then a low hum that fades in under it and keeps looping for as long as
+time stays slowed, however long that is. When time runs at its own pace again, the hum fades away under the sound of
+time snapping back. Someone who walks into a field hears it start; someone who walks out hears it end.
+
 **Voice chat:** when time stops, voices already being heard drag down in pitch and trail into three seconds of
 reverb, followed by silence. New speech from players frozen in stopped time is cut off, even if they keep their
 microphone open. **Slowed time doesn't silence anyone:** a player caught in Between Seconds keeps talking, and

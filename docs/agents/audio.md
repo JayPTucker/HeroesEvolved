@@ -293,6 +293,16 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   a ceiling of 0.95 overshoots to 1.03 after Vorbis encoding, so 0.9)
   is `client/sound/StoryTrack.AFTER_BLAST`: started once at `WAVE + DAZE` (on your feet) by `IntroDirector`, taking over
   looped, dipped to 0.8 underground, faded out over 3 s for the film, Noah's scene or the pods.
+- **Slowed time's three sounds are the user's own** (December 7, 2026: `sfx_ablty_timeslow_strt/loop/stop_01.wav`
+  from `OneDrive\Desktop\Music-HeroesEvolved`, their own folder, not the reference library) as
+  `ability/time_slow_start`, `time_slow_loop` (9.94 s, joins without a seam as delivered: the step across the join
+  was under the 99th-percentile step inside it) and `time_slow_end`, each through `wav-to-ogg.py --peak 0.9` and
+  nothing else. `client/sound/TimeSlowLoop` plays them on each client from `ClientTimeFlow.slowed(player)` (a field
+  slower than 1 and not stopped reaches the player, or they hold it), so one rule covers Between Seconds, Perception,
+  the holder, those caught and server-wide reach: start once as it turns true, the loop eased in over 2 s under it and
+  looped (`looping`, not streamed), and as it turns false the loop out over 0.75 s under the end. The server's old
+  slowed-time cues (`TIME_SLOW_STOP` at start and end, Perception's beacon and warden sounds) were removed so nothing
+  doubles; stopped time keeps `TIME_SLOW_STOP` and its own loop.
 - **A dimension change stops every sound** (`Minecraft.setLevel` calls `soundManager.stop()`). A cue that must finish
   plays before a teleport across dimensions, not across it.
 - **The Company raid's track** (December 7, 2026: the user's `agents-raid.flac`, 81.6 s, arrived at -20.8 dBFS with a

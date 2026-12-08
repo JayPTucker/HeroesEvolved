@@ -125,6 +125,36 @@
       }
     ]
   },
+  "time_slow_start": {
+    "subtitle": "subtitles.heroesevolved.time_slow_start",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/time_slow_start",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "time_slow_loop": {
+    "subtitle": "subtitles.heroesevolved.time_slow_loop",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/time_slow_loop",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "time_slow_end": {
+    "subtitle": "subtitles.heroesevolved.time_slow_end",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/time_slow_end",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
   "flight_launch": {
     "subtitle": "subtitles.heroesevolved.flight_launch",
     "sounds": [

@@ -101,6 +101,20 @@ public final class ClientTimeFlow {
     /** Is time bent anywhere this client knows of? */
     public static boolean active() { return !fields.isEmpty() || !scenes().isEmpty(); }
 
+    /**
+     * Whether {@code entity} is in slowed (not stopped) time: a server field running slower than the world reaches where
+     * it stands (or the whole server), or it holds one, wherever it has walked. Scenes are left out (their films have their
+     * own sound). {@code client/sound/TimeSlowLoop} asks it.
+     */
+    public static boolean slowed(Entity entity) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || entity == null) return false;
+        for (TimeFlowPayload.Field field : fields)
+            if (field.interval() > 1 && (field.owner() == entity.getId() || everywhere || inside(level, field, entity.getX(), entity.getZ())))
+                return true;
+        return false;
+    }
+
     /** The world's rate at a point: 1 normal, 1/n slowed, 0 stopped. */
     public static float rate(double x, double y, double z) {
         float rate = sceneRate(x, y, z);

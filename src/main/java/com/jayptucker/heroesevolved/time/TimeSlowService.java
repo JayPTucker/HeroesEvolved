@@ -2,12 +2,10 @@ package com.jayptucker.heroesevolved.time;
 
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.events.EclipseService;
-import com.jayptucker.heroesevolved.sounds.ModSounds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -106,7 +104,6 @@ public final class TimeSlowService {
         TimeFlow.regather();
 
         if (field != null) {
-            playEndSound(player.serverLevel(), field, player);
             ProjectileTimeService.releaseInactive();
             TimeVeil.end(player, TimeVeil.SLOW);
             TemporalVoiceState.publish(player.getServer());
@@ -123,18 +120,8 @@ public final class TimeSlowService {
         TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.SLOW);
         int tickInterval = getTickIntervalForLevel(powerLevel);
 
-        // Starting here, instead of inside the keybind action, keeps the
-        // activation sound consistent for manual use and forced awakening.
-        TimeVeil.aloud(() -> level.playSound(
-                null,
-                player.getX(),
-                player.getY(),
-                player.getZ(),
-                ModSounds.TIME_SLOW_STOP.get(),
-                SoundSource.PLAYERS,
-                0.90F,
-                1.0F
-        ));
+        // No sound from here: everyone the field reaches hears slowed time start, hum and end on their own client
+        // (client/sound/TimeSlowLoop), for manual use and forced awakening alike.
 
         com.jayptucker.heroesevolved.effects.AbilityEffects.at(player, com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, TimeFlow.radius());
         TimeFlow.regather();
@@ -178,9 +165,6 @@ public final class TimeSlowService {
                 iterator.remove();
                 OWNERS.remove(field.ownerId());
 
-                if (level != null && owner != null) {
-                    playEndSound(level, field, owner);
-                }
                 if (owner != null) {
                     TimeVeil.end(owner, TimeVeil.SLOW);
                     com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner, DRAIN);
@@ -268,33 +252,6 @@ public final class TimeSlowService {
         }
 
         return strongestField;
-    }
-
-    private static void playEndSound(
-            ServerLevel level,
-            TimeSlowField field,
-            ServerPlayer owner
-    ) {
-        // The owner receives a direct sound packet, which prevents the end
-        // cue from being lost if they have moved away from the field center.
-        owner.playNotifySound(
-                ModSounds.TIME_SLOW_STOP.get(),
-                SoundSource.PLAYERS,
-                0.90F,
-                1.0F
-        );
-
-        // Everyone else close to the field still hears the same cue once, even those it slowed.
-        TimeVeil.aloud(() -> level.playSound(
-                owner,
-                field.center().x,
-                field.center().y,
-                field.center().z,
-                ModSounds.TIME_SLOW_STOP.get(),
-                SoundSource.PLAYERS,
-                0.90F,
-                1.0F
-        ));
     }
 
     private static int getTickIntervalForLevel(int powerLevel) {

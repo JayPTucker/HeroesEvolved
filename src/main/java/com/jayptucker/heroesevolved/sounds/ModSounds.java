@@ -54,6 +54,14 @@ public final class ModSounds {
                     )
             );
 
+    /** Slowed time (Between Seconds, Perception), heard by everyone it reaches: start, held loop, and the end as time runs on. */
+    public static final Supplier<SoundEvent> TIME_SLOW_START = SOUND_EVENTS.register("time_slow_start", () ->
+            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "time_slow_start")));
+    public static final Supplier<SoundEvent> TIME_SLOW_LOOP = SOUND_EVENTS.register("time_slow_loop", () ->
+            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "time_slow_loop")));
+    public static final Supplier<SoundEvent> TIME_SLOW_END = SOUND_EVENTS.register("time_slow_end", () ->
+            SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "time_slow_end")));
+
     /** Shared cue for activating or releasing local Time Slow/Time Stop. */
     public static final Supplier<SoundEvent> TIME_SLOW_STOP =
             SOUND_EVENTS.register("time_slow_stop", () ->
