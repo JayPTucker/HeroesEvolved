@@ -163,6 +163,14 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   `ClientTimeFlow.slowed`): start, a looped hum and an end, heard by the holder and everyone a slowed field reaches,
   for Between Seconds and Perception alike. A new slowing field gets it for free through `TimeFlow`; never add a server
   start or end cue for one, or it plays twice ([audio.md](../audio.md), "Slowed time's three sounds").
+- **Every sound in slowed time is bent on the client** (December 2026, "make sure all sounds slow down: mobs,
+  jukeboxes"): `mixin/SoundEngineTimeMixin` multiplies `calculatePitch` by `client/sound/SlowedSounds.factor` and, at
+  the tail of `tickNonPaused`, sets every non-ticking channel's pitch again, so a streamed record or a loop already
+  playing bends too (a ticking sound is repitched by vanilla's own loop through the same `calculatePitch`). The factor
+  is `ClientTimeFlow.fieldRate` at the sound (the camera for relative or unattenuated ones; scenes left out so a film
+  keeps its score), floored at `TemporalVoice.Drag.FLOOR` .45, eased 20% a tick, and 1 for MASTER, `heroesevolved:time_*`
+  and anything within 2.5 blocks of a mover (`ClientTimeFlow.moverNear`). The channel's pitch is set directly, past
+  vanilla's 0.5 clamp. Stopped time isn't touched here: the server keeps those sounds from those caught (`TimeVeil.unheard`).
 
 Slowed and stopped time were reworked in November 2026 so the whole world shows it, not only the creatures in it
 (`time/TimeFlow`, `client/ClientTimeFlow`, `client/effects/SlowTimeEffects`, rings in `setpiece/SlowTimeArt`). One idea:

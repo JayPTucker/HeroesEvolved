@@ -152,6 +152,12 @@ speedster's Perception: a rush as time slows, then a low hum that fades in under
 time stays slowed, however long that is. When time runs at its own pace again, the hum fades away under the sound of
 time snapping back. Someone who walks into a field hears it start; someone who walks out hears it end.
 
+**Everything in slowed time sounds slowed:** mobs, footsteps, blasts, a jukebox's record, the music: inside a field every
+sound plays slower and deeper, like a tape run slow (at the field's rate, but never below about half speed, the same as
+dragged voices). A record already playing bends down as the field reaches it and comes back up to speed when it ends.
+Sounds made by whoever is moving faster than time (a traveller, a speedster at speed) keep their pace. Menus and the
+sounds of time itself are left alone.
+
 **Voice chat:** when time stops, voices already being heard drag down in pitch and trail into three seconds of
 reverb, followed by silence. New speech from players frozen in stopped time is cut off, even if they keep their
 microphone open. **Slowed time doesn't silence anyone:** a player caught in Between Seconds keeps talking, and

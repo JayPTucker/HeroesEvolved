@@ -109,6 +109,7 @@
     "TitleIconButtonMixin",
     "IllagerCastPoseMixin",
     "SoundEngineDuckMixin",
+    "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",
     "OnboardingDingMixin"
   ],

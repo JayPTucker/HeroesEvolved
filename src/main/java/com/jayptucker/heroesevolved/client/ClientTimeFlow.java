@@ -128,6 +128,30 @@ public final class ClientTimeFlow {
         return false;
     }
 
+    /**
+     * The rate the server's fields alone give a point (1, 1/n, or 0 stopped), leaving out scenes: a film's slowed time
+     * keeps its own score. {@code client/sound/SlowedSounds} asks it.
+     */
+    public static float fieldRate(double x, double y, double z) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || fields.isEmpty()) return 1;
+        float rate = 1;
+        for (TimeFlowPayload.Field field : fields)
+            if (everywhere || inside(level, field, x, z)) rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
+        return rate;
+    }
+
+    /** Whether someone moving faster than bent time stands within {@code reach} of a point (their own sounds keep pace). */
+    public static boolean moverNear(double x, double y, double z, double reach) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || MOVERS.isEmpty()) return false;
+        for (int id : MOVERS.keySet()) {
+            Entity mover = level.getEntity(id);
+            if (mover != null && mover.distanceToSqr(x, y, z) <= reach * reach) return true;
+        }
+        return false;
+    }
+
     /** The world's rate at a point: 1 normal, 1/n slowed, 0 stopped. */
     public static float rate(double x, double y, double z) {
         float rate = sceneRate(x, y, z);
