@@ -113,6 +113,9 @@ public final class VillageMemory extends SavedData {
         final java.util.Set<Long> unbuilt = new java.util.HashSet<>();
         boolean baselined;
         long marketHeld = -1, marketNews = -1;
+        /** Who lives there, its beds and who is on the road to it (village/Settlers). */
+        final Settlers.State people = new Settlers.State();
+        public Settlers.State people() { return people; }
         public Markets.Market market() { return market; }
         public Map<UUID, Homes.Owned> owned() { return Map.copyOf(owned); }
         public List<UUID> orders() { return List.copyOf(orders); }
@@ -293,7 +296,7 @@ public final class VillageMemory extends SavedData {
         return v;
     }
 
-    private static void thank(Village v, ServerPlayer p, int by) {
+    static void thank(Village v, ServerPlayer p, int by) {
         v.standing.merge(p.getUUID(), by, Integer::sum);
         v.names.put(p.getUUID(), p.getName().getString());
     }
@@ -691,6 +694,7 @@ public final class VillageMemory extends SavedData {
             t.putLong("market_news", v.marketNews);
             t.putLongArray("unbuilt", v.unbuilt.stream().mapToLong(Long::longValue).toArray());
             t.putBoolean("baselined", v.baselined);
+            t.put("people", v.people.save());
             list.add(t);
         }
         tag.put("villages", list);
@@ -757,6 +761,7 @@ public final class VillageMemory extends SavedData {
             v.marketNews = t.contains("market_news") ? t.getLong("market_news") : -1;
             for (long u : t.getLongArray("unbuilt")) v.unbuilt.add(u);
             v.baselined = t.getBoolean("baselined");
+            v.people.load(t.getCompound("people"));
             data.villages.put(v.bell.asLong(), v);
         }
         for (Tag raw : tag.getList("absorbed", Tag.TAG_COMPOUND))

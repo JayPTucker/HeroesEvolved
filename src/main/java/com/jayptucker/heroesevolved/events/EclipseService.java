@@ -187,6 +187,15 @@ public final class EclipseService {
         return server != null && isTotality(server);
     }
 
+    /** Days until the next Eclipse: 0 on Eclipse day before it begins, -1 while one is on (a wanderer's hint, travel/Wanderer). */
+    public static long daysToNext(MinecraftServer server) {
+        if (isActive(server)) return -1;
+        ServerLevel level = server.overworld();
+        long today = EclipseCalendar.day(level.getDayTime());
+        EclipseSavedData eclipseData = EclipseSavedData.get(level);
+        return EclipseCalendar.nextEclipseDay(eclipseData.lastEclipseDay() == today ? today + 1 : today) - today;
+    }
+
     /** A one-line status for admins: the current phase, or when the next Eclipse falls. */
     public static Component describe(MinecraftServer server) {
         ServerLevel level = server.overworld();

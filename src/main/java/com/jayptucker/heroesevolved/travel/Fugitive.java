@@ -300,6 +300,7 @@ public final class Fugitive extends Party {
         runner.removeTag(Pursuit.HIDING);
         runner.removeTag(Pursuit.RESISTS);
         Travellers.release(runner, false);
+        com.jayptucker.heroesevolved.village.Settlers.takeIn(level, bell, runner);
         Renegades.guard(runner, gift, bell, Rarity.roll(runner.getRandom(), Rarity.UNCOMMON), fullName, false);
         if (pursuit != null) pursuit.reached();
         Growth.sheltered(level, bell);

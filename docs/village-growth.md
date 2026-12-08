@@ -38,14 +38,18 @@ Each village keeps a score from what it remembers ([Lasting consequences](lastin
 
 ## The notice board
 
-Every village puts up a notice board near its bell, facing it: two posts with lanterns, six signs and a chest at its foot
-(named "For Ashford's builders"). A village is remembered, and gets its board, as soon as a player comes near it. The board
+Every village puts up a notice board near its bell, facing it: two posts with lanterns, six signs, a sign on each post
+and a chest at its foot (named "For Ashford's builders"). A village is remembered, and gets its board, as soon as a player comes near it. The board
 says what the village is gathering for and how far along it is:
 
 | Sign | Says |
 | --- | --- |
 | Top left | The village's name, the project ("A new house"), its tier ("- Village -", when the project's name fits on one line), and how much is in ("40% gathered", "Starts at dawn", "Building: 45%", "Finished!") |
 | The other five | Each material and how much: "Planks" / "64 / 114", or "Done (114)" once it's all in |
+| Left post | **Population**: how many live there ("14 people", "Nobody lives here", "Fallen"), its beds and how many are free ("16 beds, 2 free"), and what it needs ("Room for 2 more", "Needs more homes", "Bring people here", "1 on the way") |
+| Right post | **Neighbours**: the three nearest towns within the radio's reach, how many live in each and which way ("Wilbrook 9 NE", "Ashby empty W", "Thornstead fallen S") |
+
+Boards put up before the post signs existed get them the next time the village mends its board.
 
 Walk round the board for its **build schedule**: six more signs on the reverse face show the current build and its
 status, the village's paths, any project set aside for repairs, homes people have ordered, and the village's next
@@ -272,6 +276,39 @@ for your goods where it thrives and a quarter less where it struggles. A friend 
 15% off on top. Stalls go only on open, level ground, never on or over anything a player put down, and come down when
 the market packs up for the evening, when nobody has been near for two minutes, or in a hurry if trouble comes.
 
+## How many live there
+
+A town counts its people and its beds while it is loaded (the board's Population sign, the radio and the admin console
+say them). Anyone passing through isn't counted: travellers, the Company's prisoners, anyone in a scene, sleepers in
+pods. Everyone living there when a town is first counted is its own.
+
+**People move in.** Anyone from elsewhere who stays within 48 blocks of a town's bell for half a minute moves in:
+
+- a villager you carry there (sneak and use), bring by boat or cart, or lead in;
+- a [wanderer](travellers.md#a-wanderer) you ask along, the moment you walk them into a town, or one bound for a town
+  with room when they get there;
+- refugees and a fugitive you bring safe, as soon as they arrive.
+
+"From elsewhere" means someone of another town, or someone whose bed (or work) was more than 128 blocks away. They give
+up the bed, job and meeting place they had, and take a free bed here if there is one ("A farmer has moved into Ashford
+from Wilbrook."; with none free they stay anyway and wait for one). Whoever brought them, within 24 blocks, is
+thanked a little: it counts as a kindness to the town. The radio hears of it.
+
+**A town lives again.** A fallen town, or one whose last count found nobody, comes back the moment someone moves in:
+"Thornstead lives again. Hale has made a home among the ruins. Others may follow, if it has beds for them." It stops
+being fallen, starts growing again (its notice board and projects come back, new homes among them), and the radio
+says somebody's living there again. Bring people to an empty town and it fills back up.
+
+**Towns help each other.** Once a day, a town with someone living in it, a free bed and nobody already on the way has
+an even chance that a busier town near it (within 512 blocks, loaded, not in trouble, with 7 or more people and at
+least 3 more than it) sends someone down the road to help it grow. Each town gives and takes at most once every two
+days. They choose someone grown, without a gift and without a job if they can; never someone a player named, someone
+being carried, or someone a player is within 32 blocks of: nobody leaves while you watch. The radio says who is on the
+way. They walk at about a block a second (never less than two minutes), off the world; when they get there, and the
+town is loaded and not in trouble, they come up the road from the side they set out from, walk in and move in: "A
+farmer has come from Ashford to help Wilbrook grow." They are themselves still: name, job, trades and look (with
+Minecraft Comes Alive, the same person).
+
 ## Struggling
 
 A struggling village shows it: a few panes gone from its windows, cobwebs in doorways, moss on its stone (only where
@@ -290,3 +327,8 @@ favours, give it a guardian) and it recovers: its score climbs, and it stops dec
   or town with a home that has room).
 - `/heroesevolved village home` has the nearest village build you a home, free.
 - `/heroesevolved village market` opens the nearest village's market now (any day); `village market end` packs it up.
+- `/heroesevolved village population` shows the nearest town's people, beds, newcomers and anyone on the road to it;
+  `population settle` moves in everyone from elsewhere near its bell now; `population migrate` sets someone from the
+  busiest town near it on the road to it, due at once; `population arrive` brings everyone on the road into their town
+  wherever it is loaded; `population turnback` sends everyone on the road back to the town they left. The admin
+  console's **Town population** row (Events) has the same status and buttons, and its cancel turns everyone back.

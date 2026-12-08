@@ -118,7 +118,16 @@ public final class AdminEvents {
                         + " Each start sets a party on a road near the player, headed for the nearest village (refugees and a"
                         + " fugitive prefer a haven). Cancel sends every party on its way.",
                 !com.jayptucker.heroesevolved.travel.Travellers.all().isEmpty(), player,
-                "Pedlar", "Healer", "Caravan", "Refugees", "Fugitive"));
+                "Pedlar", "Healer", "Caravan", "Refugees", "Fugitive", "Wanderer"));
+        var overworld = server.overworld();
+        out.add(entry("population", "Town population", false, near + " / cancel: everyone on the road between towns",
+                (player && target.level() == overworld ? com.jayptucker.heroesevolved.village.Settlers.describe(overworld, target.blockPosition())
+                        : com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) + " on the road between towns.")
+                        + " Settle newcomers moves anyone from elsewhere near the town's bell in now; Send a migrant sets someone from"
+                        + " the busiest town near it on the road to it, due at once; Arrive now brings everyone on the road into their"
+                        + " town wherever it is loaded. Cancel turns everyone on the road back to the town they left.",
+                com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) > 0, player && target.level() == overworld,
+                "Settle newcomers", "Send a migrant", "Arrive now"));
         out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
                 com.jayptucker.heroesevolved.foretold.ForetoldCommands.status(server)
                         + " Paint gives the player a canvas of something tomorrow in view of where they stand; Due now makes"
@@ -324,6 +333,11 @@ public final class AdminEvents {
                         : "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " party is on the road to the village at "
                         + party.bell().toShortString() + ".";
             }
+            case "population" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.village.Settlers.settleNow(server.overworld(), target.blockPosition());
+                case 1 -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(server.overworld(), target.blockPosition());
+                default -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(server.overworld());
+            };
             case "foretold" -> variant == 3 ? com.jayptucker.heroesevolved.foretold.ForetoldCommands.dueNow(server)
                     : com.jayptucker.heroesevolved.foretold.ForetoldCommands.paintFor(target,
                     com.jayptucker.heroesevolved.foretold.Foretold.Kind.values()[variant], 1);
@@ -414,6 +428,8 @@ public final class AdminEvents {
             case "clouds" -> "Filled every hole in the clouds for " + com.jayptucker.heroesevolved.sky.CloudHoles.clear(server) + " player(s).";
             case "company" -> "Called off " + CompanyOps.callOffAll() + " Company operation(s), camps and recovery teams, and cleared queued operations.";
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
+            case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
+                    + " on the road; they go home to the town they left.";
             case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())
                     + " painting(s) still waiting; their canvases will never come true.";
             case "ultimate" -> target != null ? com.jayptucker.heroesevolved.combat.UltimateCommands.stop(target)

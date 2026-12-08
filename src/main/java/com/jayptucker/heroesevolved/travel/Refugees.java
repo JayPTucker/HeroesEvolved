@@ -100,6 +100,7 @@ public final class Refugees extends Party {
             if (!v.isAlive() || v.isRemoved()) continue;
             alive++;
             Travellers.release(v, false);
+            com.jayptucker.heroesevolved.village.Settlers.takeIn(level, bell, v);
             if (GiftedVillagers.gift(v) != null) Renegades.guard(v, gift, bell);
         }
         if (pursuit != null) pursuit.reached();

@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Renegades;
 import com.jayptucker.heroesevolved.village.Favours;
 import com.jayptucker.heroesevolved.village.GiftedWork;
+import com.jayptucker.heroesevolved.village.Settlers;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -69,8 +70,8 @@ public final class BandChatter {
     /** Something that happened, for the villages to talk about until {@code until}. */
     public record News(ServerLevel level, BlockPos at, String line, long until) {}
 
-    /** A line going out on the band, and who says it. */
-    public record Said(BlockPos bell, String place, String line) {}
+    /** A line going out on the band, who says it, and where it is about (the speaker's own bell, or what they saw). */
+    public record Said(BlockPos bell, String place, String line, BlockPos where) {}
 
     private static final List<News> NEWS = new ArrayList<>();
     private static final Deque<String> RECENTLY = new ArrayDeque<>();
@@ -134,8 +135,10 @@ public final class BandChatter {
             if (said == null) continue;
             out.add(said);
             remember(said.line);
+            // Where it is, so anyone can go (Trello #236): the place it is about, after the line.
             Component c = Component.literal("📻 " + EmergencyBand.FREQUENCY + " FM  " + said.place + ": ").withStyle(ChatFormatting.DARK_AQUA)
-                    .append(Component.literal(said.line).withStyle(ChatFormatting.WHITE));
+                    .append(Component.literal(said.line).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal("  (" + EmergencyBand.coords(said.where) + ")").withStyle(ChatFormatting.GRAY));
             for (ServerPlayer q : listeners)
                 if (!served.contains(q.getUUID()) && q.level() == level && hears(q, said.bell)) {
                     served.add(q.getUUID());
@@ -160,7 +163,7 @@ public final class BandChatter {
     // What gets said
     // ------------------------------------------------------------------
 
-    record Option(BlockPos bell, String place, String line, int weight) {}
+    record Option(BlockPos bell, String place, String line, int weight, BlockPos where) {}
 
     /** Villages within reach of {@code p}: every remembered one, and the nearest bell to them. */
     static List<BlockPos> villages(ServerLevel level, ServerPlayer p) {
@@ -184,7 +187,7 @@ public final class BandChatter {
         int roll = level.random.nextInt(total);
         for (Option o : options) {
             roll -= o.weight;
-            if (roll < 0) return new Said(o.bell, o.place, o.line);
+            if (roll < 0) return new Said(o.bell, o.place, o.line, o.where);
         }
         return null;
     }
@@ -207,13 +210,13 @@ public final class BandChatter {
                 if (v.bell().distSqr(call.at()) > (long) KNOWS * KNOWS) continue;
                 String caller = call.place() == null ? "them" : call.place();
                 add(all, v, pick(r, "Anyone near " + caller + "? They need help over there!",
-                        "We can see " + caller + "'s flare from here. Somebody go!"), 8);
+                        "We can see " + caller + "'s flare from here. Somebody go!"), 8, call.at());
             }
         }
         // Posted news: said by the village nearest where it happened.
         for (News n : NEWS) {
             VillageMemory.Village speaker = nearest(standing, n.at);
-            if (speaker != null && speaker.bell().distSqr(n.at) <= (long) KNOWS * KNOWS) add(all, speaker, n.line, 6);
+            if (speaker != null && speaker.bell().distSqr(n.at) <= (long) KNOWS * KNOWS) add(all, speaker, n.line, 6, n.at);
         }
         for (VillageMemory.Village v : standing) {
             // Their own history, while it's fresh; and their neighbours' heroes.
@@ -222,7 +225,7 @@ public final class BandChatter {
                 add(all, v, memory(r, v, e), 4);
                 VillageMemory.Village other = other(standing, v);
                 if (other != null && e.hero() != null && e.outcome() == VillageMemory.Outcome.SAVED)
-                    add(all, other, "Heard " + e.hero() + " saved " + v.name() + " from " + e.what() + ".", 2);
+                    add(all, other, "Heard " + e.hero() + " saved " + v.name() + " from " + e.what() + ".", 2, v.bell());
             }
             // Gifted neighbours at work, and the favours they want.
             for (Villager g : level.getEntitiesOfClass(Villager.class, new AABB(v.bell()).inflate(64), GiftedMobs::isGood)) {
@@ -238,7 +241,7 @@ public final class BandChatter {
                 var who = t.renegade();
                 if (who == null || who.level() != level || who.blockPosition().distSqr(v.bell()) > 256L * 256) continue;
                 add(all, v, "Someone saw " + who.getName().getString() + " " + compass(v.bell(), who.blockPosition()) + " of "
-                        + v.name() + ". Keep away.", 3);
+                        + v.name() + ". Keep away.", 3, who.blockPosition());
             }
             // The weather and the sky.
             if (level.isThundering()) add(all, v, "Storm overhead. Stay off the hills and out from under the trees.", 2);
@@ -252,6 +255,15 @@ public final class BandChatter {
             long t = level.getDayTime() % 24_000;
             if (t >= 12_500 && t < 23_000) add(all, v, pick(r, "Doors locked, everyone. Things walk at night.",
                     "Lanterns lit. Nobody go out past the fields till morning."), 1);
+            // Who lives there (village/Settlers): a town with room asks for people; an empty one is missed.
+            Settlers.State s = v.people();
+            if (s.people() == 0) {
+                VillageMemory.Village o = other(standing, v);
+                if (o != null) add(all, o, "Nobody's living in " + v.name() + " these days. Good houses, going empty.", 1, v.bell());
+            } else if (s.free() > 0 && s.people() > 0 && s.people() < Settlers.GIVES_FROM) {
+                add(all, v, pick(r, v.name() + " has beds standing empty. Anyone on the road looking for a home, come by.",
+                        "We could use a few more hands at " + v.name() + ". There's room."), 1);
+            }
             // Small talk.
             add(all, v, SMALL_TALK[r.nextInt(SMALL_TALK.length)], 1);
         }
@@ -261,29 +273,29 @@ public final class BandChatter {
             switch (op) {
                 case Investigation i -> {
                     VillageMemory.Village v = nearest(standing, i.site());
-                    if (v != null) add(all, v, "A man in a suit is asking questions here. Polite. Too polite.", 5);
+                    if (v != null) add(all, v, "A man in a suit is asking questions here. Polite. Too polite.", 5, i.site());
                 }
                 case Convoy c -> {
                     VillageMemory.Village v = other(standing, VillageMemory.of(level, c.bell()));
                     if (v != null) add(all, v, "Men in suits walking someone down the road out of " + VillageMemory.of(level, c.bell()).name()
-                            + ". Anyone near?", 5);
+                            + ". Anyone near?", 5, c.bell());
                 }
                 case Raid raid -> {
                     VillageMemory.Village v = nearest(standing, raid.home());
                     if (v != null && raid.stage() != Raid.Stage.WARNING)
-                        add(all, v, "Lights and gunfire out at " + raid.subject().getName().getString() + "'s place. Stay indoors.", 5);
+                        add(all, v, "Lights and gunfire out at " + raid.subject().getName().getString() + "'s place. Stay indoors.", 5, raid.home());
                 }
                 case com.jayptucker.heroesevolved.company.Camp camp -> {
                     VillageMemory.Village v = nearest(standing, camp.center());
                     if (v != null && camp.prisoner() != null)
                         add(all, v, "Floodlights out " + com.jayptucker.heroesevolved.company.Camp.direction(
                                 net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), net.minecraft.world.phys.Vec3.atCenterOf(camp.center()))
-                                + " of here, past the fields. They say the Company's holding " + camp.person().first() + " out there.", 5);
+                                + " of here, past the fields. They say the Company's holding " + camp.person().first() + " out there.", 5, camp.center());
                 }
                 case com.jayptucker.heroesevolved.company.Salvage dig -> {
                     VillageMemory.Village v = nearest(standing, BlockPos.containing(dig.site()));
                     if (v != null) add(all, v, "Men in suits digging where that rock came down, " + com.jayptucker.heroesevolved.company.Camp.direction(
-                            net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), dig.site()) + " of here. Anyone near?", 5);
+                            net.minecraft.world.phys.Vec3.atCenterOf(v.bell()), dig.site()) + " of here. Anyone near?", 5, BlockPos.containing(dig.site()));
                 }
                 default -> { }
             }
@@ -292,14 +304,19 @@ public final class BandChatter {
         for (VillageMemory.Village f : fallen) {
             VillageMemory.Village v = other(standing, f);
             VillageMemory.Entry last = f.history().isEmpty() ? null : f.history().getLast();
-            if (v != null) add(all, v, "Still nothing from " + f.name() + (last == null ? "." : ". Not since " + last.what() + "."), 1);
+            if (v != null) add(all, v, "Still nothing from " + f.name() + (last == null ? "." : ". Not since " + last.what() + "."), 1, f.bell());
+            // Someone could live there again (village/Settlers): it lives again when anyone moves in.
+            if (v != null) add(all, v, "Somebody ought to move into " + f.name() + ". The houses are still standing, mostly.", 1, f.bell());
         }
         all.removeIf(o -> RECENTLY.contains(o.line));
         return all;
     }
 
-    private static void add(List<Option> all, VillageMemory.Village v, String line, int weight) {
-        if (line != null) all.add(new Option(v.bell(), v.name(), line, weight));
+    private static void add(List<Option> all, VillageMemory.Village v, String line, int weight) { add(all, v, line, weight, v.bell()); }
+
+    /** {@code v} says {@code line}, about what is at {@code where} (its coordinates follow the line in chat). */
+    private static void add(List<Option> all, VillageMemory.Village v, String line, int weight, BlockPos where) {
+        if (line != null) all.add(new Option(v.bell(), v.name(), line, weight, where == null ? v.bell() : where.immutable()));
     }
 
     /** What a village says about something that happened to it. */

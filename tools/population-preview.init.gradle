@@ -1,0 +1,27 @@
+// The client photographs who lives in a town with uitest/PopulationPreview: the notice board with its Population and
+// Neighbours signs on the posts (whole, then close on each), and a wanderer's dialogue box (hello, the questions, a story
+// of the old days, the news with where it happened), into build/population-preview/screenshots/.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('populationPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/population-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.population', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('populationPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

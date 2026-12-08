@@ -1143,3 +1143,56 @@ sees: [company-notices.md](../company-notices.md), "The raid".
   (`slowedTimeSlowsHisCountdown`, `aShieldCoversHisNeighboursFromTheBlast`), `OverloadGameTests`
   (`waterCalmsAWildfireTwiceAsFastAndSoakingSlowsIt`, `slowedTimeSlowsAStormsCountdown`). The meltdown tests borrow
   `radiation/MeltdownFieldGameTests.suit`, so a focused run with the structure script must include that file.
+
+## Reusable patterns from town population (Trello #236, December 2026)
+
+Code: `village/Settlers` (counting, moving in, a town coming back, people walking between towns), `travel/Wanderer`, the
+post signs in `village/Projects` (`Board.postSign`, `posts`), coordinates and far-call time in `radio/EmergencyBand`
+(`coords`, `grace`) and `radio/BandChatter` (every `Option` and `Said` carries a `where`). Player docs:
+[village-growth.md](../village-growth.md#how-many-live-there), [travellers.md](../travellers.md#a-wanderer),
+[emergency-band.md](../emergency-band.md#time-to-get-there), [living-radio.md](../living-radio.md). Tests:
+`PopulationGameTests`.
+
+- **Who lives where is a mark on the villager, in persistent data** (`Settlers.TOWN`, the bell's `asLong`), never a
+  scoreboard tag: `Villagers.staysAsIs` reads every `heroesevolved_` tag as "a scene holds them", and MCA's swap would
+  stop. Persistent data survives a save and load (walking between towns) and MCA's NBT swap. `VillageMemory.find`
+  follows absorbed bells, so a mark from a town that was folded into another still finds the kept one.
+- **"From elsewhere" is asked once, in `Settlers.consider`:** a mark naming another town (unless their bed is inside
+  this one, `bedHere`), or no mark and a bed or job more than `ELSEWHERE` blocks off (`fromAfar`). Natives are whoever
+  is unmarked at a town's first count (`State.censused`). Two traps: re-marking anyone who walks near another bell
+  (a neighbour's villager who strolled over would change towns), and a dwell timer that never resets (someone who
+  left and came back an hour later moved in at once). `stayed` keeps a last-seen tick and restarts after two missed
+  passes.
+- **Taking a bed is `PoiManager.take`, as vanilla's own `AcquirePoi` does,** then `HOME` set in the brain. Letting go
+  is `Villager.releasePoi(type)` per memory (`releaseAllPois` is private), then `eraseMemory`. Check `hasMemoryValue`
+  first: MCA's brain has the modules but the memory may be empty.
+- **Someone between towns is saved whole off the world** (`Settlers.travel`: `Entity.save` into a `Migrant` on the
+  destination's `State.incoming`, then discard) and made again with `EntityType.create(tag, level)` when the town is
+  next loaded. Bring them in through `Villagers.returning`, never `addFreshEntity` alone: a plain villager must go
+  through `enter` (MCA swaps it), and an MCA person is added as is. Clear `HOME`/`JOB_SITE`/`MEETING_POINT` from the
+  saved brain before adding them, or they walk back to a bed in a town they left. If their old UUID is somehow still
+  in the world, give them a new one. An entity already removed by unloading is saved but not discarded again.
+- **Every party kind is appended to `Party.Kind`,** because the admin's Travellers buttons map to it by ordinal
+  (`ForetoldGameTests` checks the count matches). A party a player leads (`Party.led`) skips the road, staying and
+  leaving altogether, and moves its own `center` in `business`, or the unseen check (which measures from `center`)
+  sends it away while the player is right beside it.
+- **A dialogue menu that comes back to itself** is a method that adds an `ask` whose options each say their answer
+  and then call the method again on `then` (`Wanderer.menu`). Options are built lazily, so the recursion only runs as
+  far as the player goes; keep a set of what was asked to drop answered questions. The box shows at most 8 replies.
+- **Grace for far calls is one function, `EmergencyBand.grace(level, at)`,** added to each countdown where it starts
+  (meltdown and overload fuses, a renegade's first kill, a great meteor's fall). It measures to the nearest
+  non-spectator player and gives nothing past the band's range (nobody would hear it).
+- **Game tests never run the automatic passes** (`Settlers.tick` returns on `GameTestServer`): every test's bell is a
+  few blocks from the next, and people would move between them. Tests call `Settlers.consider`, `send` and `arrivals`.
+
+- **A town further out than the test's own ground waits for its chunks with wall-clock time.** The migration test's
+  towns 35 blocks either side passed alone after a fixed 20-tick wait and failed under the full suite ("Both towns are
+  loaded and ticking"): a game-test server can run many ticks before the chunk workers catch up. Force the chunks, then
+  pump chunk work in `managedBlock` until every town is entity-ticking (`PopulationGameTests.ticking`, after
+  `ProjectileRangeGameTests.ready`).
+- **A party member in a dialogue box is turned toward the player every tick** (`Wanderer.business`: stop the
+  navigation, `setLookAt`, set the body and head yaw). Setting it once when the talk starts isn't enough: the villager
+  brain turned the wanderer's back to the reader within a few seconds, which the preview caught.
+- **Dialogue screenshots wait for the line to finish typing** (`PopulationPreview.shotWhenTyped`, polling
+  `DialogueScreen.typed()` with a cap) rather than a fixed tick: the hello and the old-days story were caught half
+  typed.

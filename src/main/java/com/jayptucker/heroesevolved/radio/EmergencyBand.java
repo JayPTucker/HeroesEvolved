@@ -269,8 +269,34 @@ public final class EmergencyBand {
         if (!told.add(p.getUUID())) return;
         p.displayClientMessage(Component.literal("📻 " + FREQUENCY + " FM  " + (c.place == null ? "" : c.place + ": ")).withStyle(ChatFormatting.DARK_AQUA)
                 .append(c.words.copy().withStyle(ChatFormatting.WHITE))
-                .append(Component.literal("  (" + where(p, c) + ")").withStyle(ChatFormatting.GRAY)), true);
+                .append(Component.literal("  (" + where(p, c) + " · " + coords(c.at) + ")").withStyle(ChatFormatting.GRAY)), true);
     }
+
+    /**
+     * Where something is, as the band says it: "X 1203, Z -884" (Trello #236, December 2026: radio talk gives
+     * coordinates, so a call or a rumour can be followed without the flare). Every line on the band that names a place
+     * uses this.
+     */
+    public static String coords(BlockPos at) { return "X " + at.getX() + ", Z " + at.getZ(); }
+
+    /**
+     * Extra time for trouble far from anyone (Trello #236: "if they are very far away, players are given a bit more
+     * time"): how many ticks a countdown is lengthened when it starts, from the nearest player's distance to {@code at}.
+     * Nobody within {@link #GRACE_FROM} blocks of it gets the walk at {@link #GRACE_PACE} blocks a second, at most
+     * {@link #GRACE_MOST} ticks; nobody in the call's reach at all means nobody is coming, and nothing is added. Meltdowns,
+     * overloads, a renegade's first take and a great meteor's fall ask it.
+     */
+    public static int grace(ServerLevel level, BlockPos at) {
+        double nearest = Double.MAX_VALUE;
+        for (ServerPlayer p : level.players())
+            if (!p.isSpectator()) nearest = Math.min(nearest, Math.sqrt(p.position().subtract(Vec3.atCenterOf(at)).horizontalDistanceSqr()));
+        if (nearest > range()) return 0;
+        return (int) Mth.clamp((nearest - GRACE_FROM) / GRACE_PACE * 20, 0, GRACE_MOST);
+    }
+
+    /** Within this, a countdown is as it always was; past it, {@link #grace} adds the walk at this pace, up to this. */
+    public static final int GRACE_FROM = 128, GRACE_MOST = 2400;
+    public static final double GRACE_PACE = 6;
 
     /** "north-east, 212 blocks" from {@code p} to the call. */
     static String where(ServerPlayer p, Call c) {
@@ -360,6 +386,7 @@ public final class EmergencyBand {
             if (!c.told.add(p.getUUID())) continue;
             p.sendSystemMessage(Component.literal("📻 Distress call" + (c.place == null ? "" : " from " + c.place) + ": ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
                     .append(c.words.copy().withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal("  Send help to " + coords(c.at) + ".").withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal("  (" + where(p, c) + "). Follow the flare, or tune a radio to " + FREQUENCY + " FM.")
                             .withStyle(ChatFormatting.GRAY)));
             Vec3 toward = Vec3.atCenterOf(c.at).subtract(p.position());
@@ -375,7 +402,7 @@ public final class EmergencyBand {
         for (ServerPlayer p : inRange(c))
             if (!radios.contains(p.getUUID()) && p.blockPosition().distSqr(c.at) > (long) NEAR * NEAR)
                 p.displayClientMessage(Component.literal("Distress call: ").withStyle(ChatFormatting.RED)
-                        .append(Component.literal(where(p, c)).withStyle(ChatFormatting.WHITE)), true);
+                        .append(Component.literal(where(p, c) + " · " + coords(c.at)).withStyle(ChatFormatting.WHITE)), true);
     }
 
     /** The flare over the call, for everyone in reach with a radio (and its end for everyone in the world). */

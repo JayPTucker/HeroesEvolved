@@ -279,6 +279,8 @@ public final class Projects {
         public BlockPos sign(int i) { return at(i % 3 - 1, i < 3 ? 2 : 1, 1); }
         /** Reverse face, numbered from that reader's left: current work and future builds. */
         public BlockPos statusSign(int i) { return at(1 - i % 3, i < 3 ? 2 : 1, -1); }
+        /** On the posts, facing the reader: 0 the Population sign (left post), 1 the Neighbours sign (right post). */
+        public BlockPos postSign(int i) { return at(i == 0 ? -2 : 2, 1, 1); }
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
@@ -306,7 +308,8 @@ public final class Projects {
 
     /**
      * What the board is made of, in the order it goes up (so each thing is put down after what holds it): two posts, a
-     * backboard two high, a slab roof with a lantern on each post, six signs on its face, and the chest at its foot.
+     * backboard two high, a slab roof with a lantern on each post, six signs on its face (and six on its back), one on
+     * each post (village/Settlers: who lives there, and the towns near it), and the chest at its foot.
      */
     static List<Cell> layout(Board b, Wood w) {
         List<Cell> cells = new ArrayList<>();
@@ -319,6 +322,7 @@ public final class Projects {
         cells.add(new Cell(b.at(2, 3, 0), lantern));
         for (int i = 0; i < 6; i++) cells.add(new Cell(b.sign(i), w.sign().defaultBlockState().setValue(WallSignBlock.FACING, b.facing)));
         for (int i = 0; i < 6; i++) cells.add(new Cell(b.statusSign(i), w.sign().defaultBlockState().setValue(WallSignBlock.FACING, b.facing.getOpposite())));
+        for (int i = 0; i < 2; i++) cells.add(new Cell(b.postSign(i), w.sign().defaultBlockState().setValue(WallSignBlock.FACING, b.facing)));
         cells.add(new Cell(b.chest(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, b.facing)));
         return cells;
     }
@@ -1055,14 +1059,15 @@ public final class Projects {
     // The signs
     // ------------------------------------------------------------------
 
-    /** Writes the board's six signs, where they've changed. */
+    /** Writes the board's signs (six on its face, six on its back, one on each post), where they've changed. */
     public static void signs(ServerLevel level, VillageMemory.Village v) {
         if (v.board == null) return;
         Component[][] text = text(level, v);
         Component[][] schedule = schedule(level, v);
-        for (int i = 0; i < 12; i++) {
-            BlockPos at = i < 6 ? v.board.sign(i) : v.board.statusSign(i - 6);
-            Component[] lines = i < 6 ? text[i] : schedule[i - 6];
+        Component[][] posts = posts(level, v);
+        for (int i = 0; i < 14; i++) {
+            BlockPos at = i < 6 ? v.board.sign(i) : i < 12 ? v.board.statusSign(i - 6) : v.board.postSign(i - 12);
+            Component[] lines = i < 6 ? text[i] : i < 12 ? schedule[i - 6] : posts[i - 12];
             if (!level.hasChunkAt(at) || !(level.getBlockEntity(at) instanceof SignBlockEntity sign)) continue;
             if (PlayerBuilt.is(level, at)) continue;
             SignText now = sign.getFrontText();
@@ -1074,6 +1079,16 @@ public final class Projects {
             sign.setText(t, true);
             sign.setWaxed(true);
         }
+    }
+
+    /** What the post signs say: how many live there and its beds; the towns near it (village/Settlers). */
+    public static Component[][] posts(ServerLevel level, VillageMemory.Village v) {
+        String[][] words = {Settlers.populationSign(v), Settlers.neighboursSign(level, v)};
+        Component[][] lines = new Component[2][4];
+        for (int i = 0; i < 2; i++)
+            for (int j = 0; j < 4; j++)
+                lines[i][j] = j == 0 ? Component.literal(words[i][j]).withStyle(ChatFormatting.BOLD) : Component.literal(words[i][j]);
+        return lines;
     }
 
     /** What the six signs say: the village, the project and how far along it is; then two lines for each material. */

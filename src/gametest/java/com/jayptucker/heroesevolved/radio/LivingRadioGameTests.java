@@ -149,6 +149,7 @@ public final class LivingRadioGameTests {
                     "A village speaks in its own name: " + said);
             h.assertTrue(BandChatter.villages(h.getLevel(), p).contains(VillageMemory.of(h.getLevel(), bell).bell()), "Ours is among those in reach");
             h.assertTrue(p.toString().contains("101.10 FM  " + name + ": " + said.getFirst().line()), "In chat, to the listener: " + p);
+            h.assertTrue(p.toString().contains("(" + EmergencyBand.coords(said.getFirst().where()) + ")"), "with where it's about: " + p);
             h.assertTrue(BandChatter.beat(h.getLevel(), List.of()).isEmpty(), "Nobody with a radio: nothing said");
             h.succeed();
         } finally { cleanup(h, bell, p); }
@@ -164,7 +165,10 @@ public final class LivingRadioGameTests {
             var options = BandChatter.options(h.getLevel(), List.of(bell));
             int news = 0, memory = 0, small = 0;
             for (var o : options) {
-                if (o.line().equals("A test of the news.")) news = o.weight();
+                if (o.line().equals("A test of the news.")) {
+                    news = o.weight();
+                    h.assertTrue(o.where().equals(at(h, 4, 4)), "News says where it happened: " + o.where());
+                }
                 if (o.line().contains("the wildfire") && o.line().contains("Wren")) memory = o.weight();
                 if (o.weight() == 1) small++;
             }
@@ -182,7 +186,8 @@ public final class LivingRadioGameTests {
             // The calling village is the bell at "ours"; the one talking about it is a different village.
             var other = BandChatter.options(h.getLevel(), List.of(theirs));
             String caller = call.place();
-            boolean reacts = other.stream().anyMatch(o -> o.place().equals(name) && (o.line().contains("Anyone near " + caller) || o.line().contains(caller + "'s flare")));
+            boolean reacts = other.stream().anyMatch(o -> o.place().equals(name) && (o.line().contains("Anyone near " + caller) || o.line().contains(caller + "'s flare"))
+                    && o.where().equals(call.at()));
             h.assertTrue(reacts, "Another village asks for someone to help " + caller);
             h.succeed();
         } finally {

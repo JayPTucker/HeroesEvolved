@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /**
  * Travellers on the road: now and then, near each group of players, a party sets out for a village within
- * {@link #DESTINATION} blocks: a pedlar, a travelling healer, a caravan or refugees. Parties aren't saved; their people
+ * {@link #DESTINATION} blocks: a pedlar, a travelling healer, a caravan, a wanderer, refugees or a fugitive. Parties aren't saved; their people
  * carry {@link #TAG}, and one that loads again later (a chunk, a restart) and isn't part of a live party is turned away.
  * What the player sees: {@code docs/travellers.md}.
  */
@@ -83,8 +83,8 @@ public final class Travellers {
             if (busy(group) || level.random.nextDouble() >= HeroesEvolvedConfig.COMMON.travellerChance.get()) continue;
             ServerPlayer p = group.get(level.random.nextInt(group.size()));
             double roll = level.random.nextDouble();
-            Party.Kind kind = roll < 0.32 ? Party.Kind.PEDLAR : roll < 0.55 ? Party.Kind.HEALER : roll < 0.77 ? Party.Kind.CARAVAN
-                    : roll < 0.90 ? Party.Kind.REFUGEES : Party.Kind.FUGITIVE;
+            Party.Kind kind = roll < 0.27 ? Party.Kind.PEDLAR : roll < 0.47 ? Party.Kind.HEALER : roll < 0.66 ? Party.Kind.CARAVAN
+                    : roll < 0.81 ? Party.Kind.WANDERER : roll < 0.92 ? Party.Kind.REFUGEES : Party.Kind.FUGITIVE;
             start(p, kind);
         }
     }
@@ -102,6 +102,11 @@ public final class Travellers {
         if (level != level.getServer().overworld()) return null;
         // Refugees make for a haven if there is one; anyone else for the nearest village.
         BlockPos bell = kind == Party.Kind.REFUGEES || kind == Party.Kind.FUGITIVE ? Growth.haven(level, p.blockPosition(), DESTINATION) : null;
+        // A wanderer makes for a town that needs people (village/Settlers), if one is near.
+        if (kind == Party.Kind.WANDERER) {
+            var room = com.jayptucker.heroesevolved.village.Settlers.wanting(level, p.blockPosition(), DESTINATION);
+            if (!room.isEmpty()) bell = room.getFirst().bell();
+        }
         if (bell == null) bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), p.blockPosition(), DESTINATION,
                 PoiManager.Occupancy.ANY).orElse(null);
         if (bell == null) return null;
@@ -118,6 +123,7 @@ public final class Travellers {
             case CARAVAN -> Caravan.start(level, at, bell);
             case REFUGEES -> Refugees.start(level, at, bell);
             case FUGITIVE -> Fugitive.start(level, at, bell);
+            case WANDERER -> Wanderer.start(level, at, bell);
         };
         if (party == null) return null;
         PARTIES.add(party);

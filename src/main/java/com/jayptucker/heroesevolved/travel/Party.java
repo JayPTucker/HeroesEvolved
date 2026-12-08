@@ -23,11 +23,13 @@ import java.util.UUID;
  * A party on the road: who is in it, where it is going, and how far along. It moves as one point along a straight line
  * from where it set out to its village, at a walking pace, waiting for its leader; each member walks to its place round
  * the point. Arrived, it stays a while, then goes on its way. Nobody near for {@link #UNSEEN} ticks and it is gone (it
- * reached its village unseen). The kinds ({@link Pedlar}, {@link Healer}, {@link Caravan}, {@link Refugees}, {@link Fugitive}) say who it
+ * reached its village unseen). The kinds ({@link Pedlar}, {@link Healer}, {@link Caravan}, {@link Refugees}, {@link Fugitive},
+ * {@link Wanderer}) say who it
  * is and what it does. What the player sees: {@code docs/travellers.md}.
  */
 public abstract class Party {
-    public enum Kind { PEDLAR, HEALER, CARAVAN, REFUGEES, FUGITIVE }
+    /** Appended only: the admin's buttons are these, in order. */
+    public enum Kind { PEDLAR, HEALER, CARAVAN, REFUGEES, FUGITIVE, WANDERER }
     public enum Stage { ROAD, STAYING, LEAVING, OVER }
     /** Its pace (blocks a tick), how near its bell it has arrived, how long it stays, how far it is told of. */
     public static final double PACE = 0.05, ARRIVED = 12, TOLD = 24, SEEN = 160;
@@ -100,7 +102,7 @@ public abstract class Party {
         unseenFor = anyone ? 0 : unseenFor + 1;
         if (unseenFor >= UNSEEN) { gone(); return; }
         business();
-        if (stage == Stage.OVER) return;
+        if (stage == Stage.OVER || led()) return;
         switch (stage) {
             case ROAD -> {
                 Mob lead = lead();
@@ -120,6 +122,12 @@ public abstract class Party {
             case OVER -> { }
         }
     }
+
+    /**
+     * Whether a player is leading it off its road (a wanderer asked to come along): it neither walks its road nor stays
+     * nor leaves, and its {@link #business} moves its point with it.
+     */
+    boolean led() { return false; }
 
     /** How far its point moves each tick on the road (a fugitive runs; one stopped to talk or hide doesn't move). */
     double pace() { return PACE; }

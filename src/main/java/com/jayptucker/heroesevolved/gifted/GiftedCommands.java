@@ -69,6 +69,22 @@ public final class GiftedCommands {
                                 .executes(GiftedCommands::cast)));
     }
 
+    /** Who lives in the town nearest the source, and moving people in and between towns (village/Settlers). */
+    private static int population(CommandSourceStack source, String what) {
+        var level = source.getServer().overworld();
+        if (source.getLevel() != level) { source.sendFailure(Component.literal("Towns are counted in the Overworld.")); return 0; }
+        var at = net.minecraft.core.BlockPos.containing(source.getPosition());
+        String said = switch (what) {
+            case "settle" -> com.jayptucker.heroesevolved.village.Settlers.settleNow(level, at);
+            case "migrate" -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(level, at);
+            case "arrive" -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(level);
+            case "turnback" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(level) + " on the road.";
+            default -> com.jayptucker.heroesevolved.village.Settlers.describe(level, at);
+        };
+        source.sendSuccess(() -> Component.literal(said), !what.equals("status"));
+        return 1;
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> village() {
         return Commands.literal("village")
                 .then(Commands.literal("turn").executes(c -> awaken(c, Boolean.TRUE)))
@@ -115,6 +131,12 @@ public final class GiftedCommands {
                     c.getSource().sendSuccess(() -> Component.literal(v.name() + " will build you a home."), true);
                     return 1;
                 }))
+                .then(Commands.literal("population")
+                        .executes(c -> population(c.getSource(), "status"))
+                        .then(Commands.literal("settle").executes(c -> population(c.getSource(), "settle")))
+                        .then(Commands.literal("migrate").executes(c -> population(c.getSource(), "migrate")))
+                        .then(Commands.literal("arrive").executes(c -> population(c.getSource(), "arrive")))
+                        .then(Commands.literal("turnback").executes(c -> population(c.getSource(), "turnback"))))
                 .then(Commands.literal("towns")
                         .executes(c -> {
                             var lines = com.jayptucker.heroesevolved.village.Towns.describe(c.getSource().getLevel());

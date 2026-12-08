@@ -171,7 +171,10 @@ public final class Overloads {
                 || ACTIVE.containsKey(villager.getUUID()) || GiftedMobs.isGifted(villager)
                 || com.jayptucker.heroesevolved.village.VillagerMeltdown.critical(villager)) return null;
         GiftedVillagers.give(villager, storm.power);
-        Overload o = new Overload(villager, level, storm, Villages.bell(level, villager.blockPosition()), Math.max(1, fuse), Math.max(1, fuse));
+        BlockPos bell = Villages.bell(level, villager.blockPosition());
+        // Far from anyone, there is time to get there (EmergencyBand.grace).
+        fuse = Math.max(1, fuse) + EmergencyBand.grace(level, bell);
+        Overload o = new Overload(villager, level, storm, bell, fuse, fuse);
         o.stageAt = level.getGameTime();
         begin(o, true);
         save(o);

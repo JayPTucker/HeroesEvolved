@@ -270,6 +270,8 @@ public final class VillagerMeltdown {
         BlockPos bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), villager.blockPosition(),
                 VILLAGE_RADIUS, PoiManager.Occupancy.ANY).orElse(villager.blockPosition());
         Vec3 safe = safePoint(level, bell, villager.position());
+        // Far from anyone, there is time to get there (EmergencyBand.grace).
+        fuse += EmergencyBand.grace(level, bell);
         Meltdown m = new Meltdown(villager, level, bell, safe, fuse, fuse);
         save(m);
         begin(m, true);

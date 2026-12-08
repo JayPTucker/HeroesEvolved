@@ -46,6 +46,7 @@ public final class HeroesEvolvedCommands {
                                 .then(travel("caravan", com.jayptucker.heroesevolved.travel.Party.Kind.CARAVAN))
                                 .then(travel("refugees", com.jayptucker.heroesevolved.travel.Party.Kind.REFUGEES))
                                 .then(travel("fugitive", com.jayptucker.heroesevolved.travel.Party.Kind.FUGITIVE))
+                                .then(travel("wanderer", com.jayptucker.heroesevolved.travel.Party.Kind.WANDERER))
                                 .then(net.minecraft.commands.Commands.literal("clear").executes(c -> {
                                     int n = com.jayptucker.heroesevolved.travel.Travellers.clearAll();
                                     c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(n + " party(ies) sent on their way."), true);

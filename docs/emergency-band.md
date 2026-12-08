@@ -37,16 +37,16 @@ standing within 8 blocks of a radio tuned to 101.10 FM.
 
 **Any radio.** Everyone with a radio within 768 blocks (`villages.distressRange`) of a village that starts calling:
 
-- gets a line in chat, naming the village: `📻 Distress call from Ashford: Help! Hollis the Ashen has turned on us! 7 of 9
-  still alive. (north-east, 412 blocks). Follow the flare, or tune a radio to 101.10 FM.`, and hears a bell toll faintly
-  from that direction;
+- gets a line in chat, naming the village and where it is: `📻 Distress call from Ashford: Help! Hollis the Ashen has
+  turned on us! 7 of 9 still alive.  Send help to X 412, Z -96.  (north-east, 412 blocks). Follow the flare, or tune a
+  radio to 101.10 FM.`, and hears a bell toll faintly from that direction;
 - sees a **flare** over the village: a tall column of light, wide enough to pick out from hundreds of blocks, with a
   flare shell climbing it every two seconds and bursting into a ring at the top. Its colour says what the trouble is:
   amber for a meltdown, crimson for a renegade, violet for a raid. It stays visible however far off it is (past about
   320 blocks it is drawn nearer the camera and smaller in proportion, so it covers the same part of the sky and the far
   plane never clips it), and thins out once you are in the village (an overload's flare is ember orange for a wildfire,
   slate green for a supercell and ice blue for a blizzard);
-- is reminded every thirty seconds, above the hotbar, which way and how far it is.
+- is reminded every thirty seconds, above the hotbar, which way and how far it is, and its coordinates.
 
 Players who ride into range, or pick up a radio, after a call started are told then.
 
@@ -54,8 +54,8 @@ Players who ride into range, or pick up a radio, after a call started are told t
 hear every call in the same world, however far:
 
 - **On the radio:** soft static that drifts in and out, with a quiet SOS tone keyed through it.
-- **As a subtitle** above the hotbar every three seconds: what the village is saying, plus which way it is and how far,
-  for example `101.10 FM  Mayday! … 3:42  (north-east, 212 blocks)`.
+- **As a subtitle** above the hotbar every three seconds: what the village is saying, plus which way it is, how far
+  and its coordinates, for example `101.10 FM  Mayday! … 3:42  (north-east, 212 blocks · X 212, Z 40)`.
 
 Between calls the villages talk on 101.10 too: news, weather, favours, small talk ([The living radio](living-radio.md)).
 The bunker's Records chest holds tuned walkie-talkies, one for every two players who wake there.
@@ -73,6 +73,12 @@ the bell, `village/VillageTickets`), so it is still in trouble when help arrives
 - a renegade takes one of its village every **45 seconds** (`villages.renegadeKillSeconds`), so a village of ten lasts
   several minutes;
 - a raid lasts as long as raids do.
+
+**A call from far off waits longer.** When trouble starts further than 128 blocks from the nearest player, its clock
+gets a second more for every six blocks beyond that, up to **two more minutes**: a meltdown's or an overload's fuse, a
+renegade's first victim and a great meteor's fall. Someone 500 blocks away gets about a minute more; someone already
+there gets nothing extra. Countdowns show the longer time. A great meteor's call says, in the villagers'
+words, "I see something in the sky! It's coming right for us! Please, send help!", then where.
 
 ## How a call ends
 

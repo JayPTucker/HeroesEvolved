@@ -29,7 +29,9 @@ Anyone holding a radio tuned to 101.10 FM (or standing within 8 blocks of a radi
 villages within 768 blocks (`villages.distressRange`) talk, about every fifteen minutes (anywhere from eleven to
 nineteen):
 
-- a line in chat: `📻 101.10 FM  Ashford: Storm's coming in from the west. Get the sheep in.`
+- a line in chat: `📻 101.10 FM  Ashford: Storm's coming in from the west. Get the sheep in.  (X 412, Z -96)`. Every
+  line ends with the coordinates of the place it is about: the village speaking, or where the thing it saw happened
+  (another village's trouble, a renegade, a camp's floodlights, a dig);
 - and on the radio itself, a burst of static and a distant voice saying it (a murmur, never words), kept well under
   the loudness of a distress call, so a call for help always stands out.
 
@@ -55,6 +57,7 @@ The newest news first: something that happened in the last few days is more like
 | Travellers and the road | "A caravan's on the road to Ashford." / "The caravan to Ashford never arrived. Renegades, they say." / "Ashford took in a family off the road. Nobody's saying who from." ([Travellers](travellers.md)) |
 | Marks nobody explained | "Scorch marks out past Ashford again. Nobody saw who." ([Power traces](power-traces.md)) |
 | How the village is doing | "Ashford is gathering for a library. The list's up on the board by the bell." / "Ashford's a proper town now. Who'd have thought it." / "Market day in Ashford tomorrow. Bring your emeralds." / "Ashford needs help mending what was broken. The list's up on the board by the bell." / "Ashford's building a house for Alex. Someone's settling down." / "Ashford has rebuilt a home by the east road, bigger than it was." / "Ashford's got a new house up by the east road. Welcome the Hallorans." / "Times are hard in Thornstead." ([Villages that grow](village-growth.md)) |
+| Who lives where | "Ashford has beds standing empty. Anyone on the road looking for a home, come by." / "Nobody's living in Thornstead these days. Good houses, going empty." / "Somebody ought to move into Thornstead." / "Somebody's living in Thornstead again. Lights in the windows for the first time since the renegade." / "A farmer is off down the road from Ashford to Wilbrook. They say Wilbrook could use the hands." / "Wilbrook has a new neighbour: Hale, off the road." ([How many live there](village-growth.md#how-many-live-there)) |
 | Small talk | prices, lost animals, gossip, the harvest |
 
 A village only talks about what it would know: its own news, its neighbours' within the radio's reach, and things that

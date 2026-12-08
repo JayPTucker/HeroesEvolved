@@ -7,8 +7,11 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
 
 - **MCA's people are villagers to every power and event.** They can carry a gift, wake as guardians or turn renegade,
   melt down, overload, be carried to safety, be questioned by the Company, and be counted and remembered by their village.
-- **People the mod brings in arrive as MCA's people.** Caravan drovers, travelling healers, refugee families and the
-  newcomers who move into a village's new houses get an MCA face, clothes and name, and keep any gift they carry.
+- **People the mod brings in arrive as MCA's people.** Caravan drovers, travelling healers, refugee families, wanderers
+  and the newcomers who move into a village's new houses get an MCA face, clothes and name, and keep any gift they carry.
+  On the road, using a wanderer opens their dialogue box in place of MCA's menu; once they settle, MCA's menu is back.
+  Someone who walks from
+  one town to another ([How many live there](village-growth.md#how-many-live-there)) arrives as the same person.
 - **Story scenes keep their own cast.** The people of Odessa (the Last Day, the Avenue, the vision, the bunker's
   sleepers, the Last Signal) aren't villagers at all: they are the mod's own civilians in everyday clothes, and MCA
   never touches them. The facility's captives stay ordinary villagers, so every scene plays as written; they look like

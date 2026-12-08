@@ -120,6 +120,16 @@ public final class Villagers {
     }
 
     /**
+     * Puts someone saved and loaded again back in the world (a villager moving between towns, village/Settlers): one of
+     * MCA's people comes back as they are (the other mod takes only plain villagers, and dressing them again would give
+     * them a new face), a plain villager goes through {@link #enter}. Returns whoever is in the level, or null.
+     */
+    public static Villager returning(ServerLevel level, Villager villager) {
+        if (villager.getClass() != Villager.class) return level.addFreshEntity(villager) ? villager : null;
+        return enter(level, villager);
+    }
+
+    /**
      * How this person looks, when no two of their kind look alike (Minecraft Comes Alive's people): the other mod's own
      * saved face, skin, clothes and hair. Null for anyone else, whose kind is look enough. A shapeshifter's form keeps it
      * ({@code ShapeshiftService.formOf}), so the disguise is that person and not a blank body.

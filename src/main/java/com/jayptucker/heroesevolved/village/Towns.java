@@ -201,6 +201,7 @@ public final class Towns {
         keep.replaced.addAll(fold.replaced);
         keep.unbuilt.addAll(fold.unbuilt);
         keep.baselined |= fold.baselined;
+        keep.people.fold(fold.people);
         for (Projects.Home h : fold.homes)
             if (keep.homes.stream().noneMatch(k -> k.origin().equals(h.origin()))) keep.homes.add(h);
         // Its residents: homes players own, homes on order, owners still to be told.

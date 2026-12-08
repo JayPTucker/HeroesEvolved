@@ -125,6 +125,8 @@ public final class Meteors {
     }
 
     private static Meteor launch(ServerLevel level, Vec3 start, Vec3 land, boolean great, int fall, BlockPos bell) {
+        // A great one far from anyone falls slower, so help can get there (EmergencyBand.grace).
+        if (great) fall += EmergencyBand.grace(level, bell != null ? bell : BlockPos.containing(land));
         Meteor m = new Meteor(++sequence, level, great, start, land, fall, bell);
         if (great) {
             // A great meteor is raised for whoever can reach it, as a boss is for its party (BossScaling).
@@ -699,7 +701,7 @@ public final class Meteors {
 
     private static Component words(Meteor m) {
         int seconds = (m.left() + 19) / 20;
-        String said = m.bell != null ? "Something's falling on us from the sky! Help! "
+        String said = m.bell != null ? "I see something in the sky! It's coming right for us! Please, send help! "
                 : wet(m.level, m.land) ? "Something huge is coming down in the water! Get off the shore! "
                 : "Something huge is coming down out here in the open! Stay clear! ";
         return Component.literal(said + seconds / 60 + ":" + String.format("%02d", seconds % 60));

@@ -385,7 +385,8 @@ public final class Renegades {
 
     private static Terror begin(Mob renegade, ServerLevel level, BlockPos bell, boolean fresh) {
         long now = level.getGameTime();
-        Terror t = new Terror(renegade, level, bell, now, now + killInterval());
+        // Far from anyone, the first take waits for help to get there (EmergencyBand.grace).
+        Terror t = new Terror(renegade, level, bell, now, now + killInterval() + (fresh ? EmergencyBand.grace(level, bell) : 0));
         if (!fresh) load(t);
         TERRORS.put(renegade.getUUID(), t);
         gather(t);

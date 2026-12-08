@@ -16,14 +16,16 @@ heading for Ashford."
 
 | Who | How often | |
 | --- | --- | --- |
-| A pedlar | 32% | trades what villagers don't |
-| A travelling healer | 23% | mends anyone hurt they pass |
-| A caravan | 22% | may be ambushed; protect it for a reward |
-| Refugees | 13% | the Company is after them |
-| A fugitive | 10% | alone, running from the Company; asks you what to do |
+| A pedlar | 27% | trades what villagers don't |
+| A travelling healer | 20% | mends anyone hurt they pass |
+| A caravan | 19% | may be ambushed; protect it for a reward |
+| A wanderer | 15% | alone with all they own; talks, and may settle |
+| Refugees | 11% | the Company is after them |
+| A fugitive | 8% | alone, running from the Company; asks you what to do |
 
 They walk the road to their village at a walking pace. Once there, a pedlar and a healer stay about half a day, then go
-on their way; a caravan unloads and leaves; refugees settle.
+on their way; a caravan unloads and leaves; refugees settle. A wanderer makes for a town that needs people if one is
+within 256 blocks, and moves in there.
 
 Travellers only travel where players are. A party that nobody is within 160 blocks of for two minutes reaches its village
 unseen (it is gone). A party isn't saved: one on the road when the server stops is gone when the world loads.
@@ -108,9 +110,36 @@ Walking away from the conversation counts as "keep running".
 - **Taken** by a fight lost, they join the taken the same way.
 - Agents never go for a player who helped them; only whoever fights them.
 
+## A wanderer
+
+Someone alone on the road with everything they own on their back: "Hale, a wanderer, is walking the road toward
+Wilbrook with everything they own on their back. They wave you over to talk." With Minecraft Comes Alive they are one of
+its people.
+
+**Use them** (sneak and use carries them instead) and they stop and talk, face to face in a dialogue box. Ask as much as
+you like; each answer comes back to the question "Anything else?":
+
+| You ask | They say |
+| --- | --- |
+| Tell me about the old days. | A story of the time before, as people tell it now: the glass cities and the flash over Odessa, sleepers under the hills, the men in suits, a painter who drew what hadn't happened yet, towers still calling on the radio. |
+| Seen anything strange in the sky? | When the sun next goes dark ("in 4 days, if my count's right"; today; tomorrow; or "you're standing under it"), that the moon thins to nothing first, that at its darkest nobody's gift works, and that the stars fall the night before (leaving a strange stone in their craters) and some folk wake up different in the dark. |
+| Any news from the road? | The freshest things the villages are saying near them, each with the coordinates of where it happened, and the towns that need people: where they are, how many live there and how many beds are spare. |
+| Where are you headed? | Their town, which way, its coordinates, how many live there, and whether they mean to stay. |
+| Come with me. I know a town with room. | (When there's a town near you.) They follow you. |
+| Safe travels. | Goodbye. |
+
+**Bound for a town with room** (a fallen or empty town, or one with free beds and fewer than seven people) they move in
+when they get there. Anywhere else they stay half a day and go on.
+
+**Asked along**, they follow you (walking, a few steps behind) into the next remembered town you walk them within 32
+blocks of, and move in at once; you are thanked as for anyone you bring ([How many live there](village-growth.md#how-many-live-there)).
+Get more than 48 blocks ahead of them and they go on alone to the town you had in mind (the one with room nearest you
+when you asked), off the road, and arrive when it is next loaded. One heading for a town with room who walks out of
+everyone's sight gets there the same way.
+
 ## Admin
 
-- `/heroesevolved travel pedlar|healer|caravan|refugees|fugitive` sends that party onto the road near you.
+- `/heroesevolved travel pedlar|healer|caravan|refugees|fugitive|wanderer` sends that party onto the road near you.
 - `/heroesevolved travel clear` sends every party on its way and calls off their refugee pursuits.
 - The admin console's **Travellers on the road** row starts each kind near the selected player, shows every party out
   (a fugitive's choice and whether they are pursued) and cancels them all.
