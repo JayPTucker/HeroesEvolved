@@ -19,32 +19,50 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Breach held open as Cisco does it (a channel from the palm that tears open slowly, follows the look, collapses if let
  * go, and goes back to the last frequency), and Vibe's visions: who triggers one, leaving the body for a still double,
- * the hologram and its voice, being torn back by a blow, seeing a village's trouble before it starts, and recovering
- * from a crash mid-vision.
+ * the hologram and its voice, being torn back by a blow, seeing a village's trouble before it starts, recovering
+ * from a crash mid-vision, and a vision offering only the breach a hold could really open (a cramped viber is told to
+ * step out, a crowded place is reached from the nearest ground with room, and nowhere at all means going on foot).
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class VibeVisionGameTests {
+    /** What each test viber was last told: on the action bar, and in chat. */
+    private static final Map<UUID, Component> BAR = new ConcurrentHashMap<>(), CHAT = new ConcurrentHashMap<>();
+
+    /** The lang key of what the viber was last told there (or the text, if it wasn't translated). */
+    private static String told(Map<UUID, Component> where, ServerPlayer player) {
+        Component said = where.get(player.getUUID());
+        return said != null && said.getContents() instanceof TranslatableContents key ? key.getKey() : String.valueOf(said);
+    }
+
     private static ServerPlayer player(GameTestHelper h, String name, int powerLevel, double x, double z) {
         ServerPlayer player = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
             @Override public boolean teleportTo(ServerLevel world, double x, double y, double z,
@@ -52,6 +70,14 @@ public final class VibeVisionGameTests {
                 if (world != serverLevel()) return false;
                 absMoveTo(x, y, z, yaw, pitch);
                 return true;
+            }
+
+            @Override public void displayClientMessage(Component message, boolean bar) {
+                (bar ? BAR : CHAT).put(getUUID(), message);
+            }
+
+            @Override public void sendSystemMessage(Component message, boolean bypassHiddenChat) {
+                CHAT.put(getUUID(), message);
             }
         };
         try {
@@ -203,6 +229,8 @@ public final class VibeVisionGameTests {
         guarded(() -> {
             h.assertTrue(VibeVisions.trigger(p) && VibeVisions.kind(p) == VibeVisions.Kind.ALLY,
                     "An ally below three hearts, more than 32 blocks off and within twelve chunks, is what the vision shows");
+            h.assertTrue(VibeVisions.next(p) > h.getLevel().getServer().overworld().getGameTime(),
+                    "A vision brought on by hand starts the wait too, so the next check cannot bring it straight back");
             h.assertFalse(VibeVisions.inside(p), "First the view only flickers");
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) != AbilityUseResult.SUCCESS,
                     "Powers don't answer while a vision takes hold");
@@ -388,6 +416,98 @@ public final class VibeVisionGameTests {
                     "A held Breach loads the far place first (it used to refuse with \"no exit\"), and pays only once it opens");
             h.assertTrue(VibeBreaches.close(p) && !VibeFrequencies.pending(p), "A press cancels it");
         }, p);
+    }
+
+    /**
+     * Trello #232: a vision told the viber to hold Breach when no breach could open, because there was no room where they
+     * stood, or none where the vision sent them (only three blocks round one spot beside what it showed were tried). A
+     * viber walled into a nook has a vision of a friend in a cave room behind solid rock: the vision's last line must not
+     * offer a breach from the nook, a hold there must say to step into the open (and cost nothing), and with room at
+     * their side the breach turns to it and comes out in the cave room beside the friend.
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.cramped", timeoutTicks = 40)
+    public static void aVisionFromACrampedSpotNeverAsksForABreachThatCannotOpen(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer p = player(h, "vibe-cramped", 15, 1, 1);
+        List<BlockPos> built = new ArrayList<>();
+        try {
+            // The nook: stone round the viber's two blocks, and over them.
+            for (int x = 0; x <= 2; x++) for (int y = 2; y <= 4; y++) for (int z = 0; z <= 2; z++)
+                if (!(x == 1 && z == 1 && y < 4)) built.add(new BlockPos(x, y, z));
+            // A hill of rock up to the lid, with a cave room carved in its far end, where the friend stands.
+            for (int x = 0; x <= 11; x++) for (int y = 2; y <= 5; y++) for (int z = 3; z <= 11; z++)
+                if (!(x >= 3 && x <= 8 && y <= 3 && z >= 9)) built.add(new BlockPos(x, y, z));
+            for (BlockPos at : built) h.setBlock(at, Blocks.STONE);
+            Vec3 seen = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 10)));
+            Vec3 toward = p.position().subtract(seen).multiply(1, 0, 1).normalize();
+            Vec3 beside = seen.add(toward.scale(3));
+            var guess = new VibeFrequencies.Frequency("", "", level.dimension().location(),
+                    com.jayptucker.heroesevolved.styles.StyleOps.ground(level, beside.add(0, 1.5, 0)), VibeGeometry.yaw(toward.reverse()));
+            h.assertTrue(VibeBreaches.frequencyExit(p, level, guess) == null,
+                    "Three blocks round the spot beside the friend, all the old search tried, nothing has room: it is rock");
+
+            double stamina = PlayerEnergyService.getStamina(p);
+            h.assertTrue(VibeVisions.afterward(p, level, seen, toward) == VibeVisions.After.STEP_OUT,
+                    "Walled in, the vision's last line doesn't offer a breach from here");
+            h.assertTrue("vibe.heroesevolved.vision.after_cramped".equals(told(CHAT, p)), "It says to step into the open: " + told(CHAT, p));
+            var spot = VibeVisions.spot(p);
+            h.assertTrue(spot != null && spot.feet().distanceTo(seen) < 3
+                            && BreachGround.standable(level, BlockPos.containing(spot.feet())),
+                    "The breach will come out on open ground in the cave room beside the friend: " + (spot == null ? null : spot.feet()));
+            h.assertTrue(VibeFrequencies.holdTarget(p) == VibeFrequencies.VISION, "and a hold still goes there for thirty seconds");
+
+            VibeFrequencies.press(p, VibeFrequencies.VISION);
+            h.assertTrue(!VibeBreaches.isOpen(p) && !VibeFrequencies.pending(p) && PlayerEnergyService.getStamina(p) == stamina,
+                    "Holding Breach in the nook is refused, for free");
+            h.assertTrue("vibe.heroesevolved.vision_no_room".equals(told(BAR, p)), "and says to step into the open: " + told(BAR, p));
+
+            // A way out at their side: the viber still faces the nook's wall.
+            h.setBlock(new BlockPos(2, 2, 1), Blocks.AIR);
+            h.setBlock(new BlockPos(2, 3, 1), Blocks.AIR);
+            VibeFrequencies.press(p, VibeFrequencies.VISION);
+            h.assertTrue(VibeBreaches.isOpen(p) && VibeBreaches.kind(p) == VibeBreaches.Kind.FREQUENCY,
+                    "With room at their side, a hold opens the breach to what they saw" + " (told: " + told(BAR, p) + ")");
+            Vec3 facing = VibeBreaches.facing(p);
+            h.assertTrue(facing.x > .5 && facing.z < .5, "Its near mouth turns to the open side, not the wall ahead: " + facing);
+            h.assertTrue(VibeBreaches.exitOf(p).feet().distanceToSqr(spot.feet()) < 1e-4,
+                    "and its far mouth stands where the vision found room: " + VibeBreaches.exitOf(p).feet());
+            h.assertTrue(PlayerEnergyService.getStamina(p) < stamina, "That one is paid for");
+            h.succeed();
+        } finally {
+            clean(p);
+            for (BlockPos at : built) h.setBlock(at, Blocks.AIR);
+        }
+    }
+
+    /**
+     * The other half of Trello #232: when nothing near what a vision showed has room for a breach to come out (here a
+     * friend flying high over the Nether's roof, where there is no ground for sixty blocks and the roof hides the sky),
+     * the last line says to go on foot and which way, and no spot is kept, so a hold goes where it would anyway.
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.on_foot", timeoutTicks = 100)
+    public static void aVisionWithNowhereToComeOutSaysToGoOnFoot(GameTestHelper h) {
+        ServerLevel nether = h.getLevel().getServer().getLevel(Level.NETHER);
+        h.assertTrue(nether != null, "Test requires a Nether");
+        BlockPos sky = new BlockPos(-232, 200, 296);
+        ChunkPos chunk = new ChunkPos(sky);
+        boolean wasForced = nether.getForcedChunks().contains(chunk.toLong());
+        nether.setChunkForced(chunk.x, chunk.z, true);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) nether.getChunk(chunk.x + x, chunk.z + z);
+        ServerPlayer p = player(h, "vibe-on-foot", 15, 5, 1);
+        try {
+            Vec3 seen = Vec3.atBottomCenterOf(sky);
+            h.assertTrue(BreachGround.loaded(nether, seen), "The place seen is loaded, so its ground can be judged");
+            h.assertTrue(VibeVisions.afterward(p, nether, seen, new Vec3(0, 0, 1)) == VibeVisions.After.ON_FOOT,
+                    "Nothing near it has ground for a breach to come out on");
+            h.assertTrue("vibe.heroesevolved.vision.after_on_foot".equals(told(CHAT, p)),
+                    "The last line says to get there yourself, and which way: " + told(CHAT, p));
+            h.assertTrue(VibeVisions.spot(p) == null && VibeFrequencies.holdTarget(p) != VibeFrequencies.VISION,
+                    "No breach to it is offered: a hold goes where it would have anyway");
+            h.succeed();
+        } finally {
+            clean(p);
+            if (!wasForced) nether.setChunkForced(chunk.x, chunk.z, false);
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.vision.sound", timeoutTicks = 20)

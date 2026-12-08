@@ -105,6 +105,8 @@ public final class VibeVisions {
         final Vec3 at;
         final float yaw, pitch;
         final GameType mode;
+        /** Standing on the ground when it began: they are put back as they stood, so a breach can open at their feet. */
+        final boolean grounded;
         final Set<ServerPlayer> seers = new HashSet<>();
         StoryActorEntity body;
         boolean inside, hologram;
@@ -118,12 +120,29 @@ public final class VibeVisions {
             yaw = player.getYRot();
             pitch = player.getXRot();
             mode = player.gameMode.getGameModeForPlayer();
+            grounded = player.onGround();
         }
 
         long age() { return home.getGameTime() - started; }
     }
 
-    private record Spot(VibeFrequencies.Frequency frequency, long until) {}
+    /**
+     * Where a held Breach goes after a vision: {@code frequency} is where its far mouth stands (or, for a place that
+     * wasn't loaded, the old guess beside what was seen); {@code seen} is what the vision showed and {@code beside} the
+     * spot toward the viber from it that the exit is looked for round.
+     */
+    private record Spot(VibeFrequencies.Frequency frequency, Vec3 seen, Vec3 beside, long until) {}
+
+    /** What a vision's closing line offers, from what a held Breach would do then (Trello #232). */
+    enum After {
+        /** A breach can open from where the viber stands to beside what they saw. */
+        BREACH,
+        /** There is room beside what they saw, but none round the viber: step into the open first. */
+        STEP_OUT,
+        /** Nowhere near what they saw has room for a breach to come out: they must go on foot. */
+        ON_FOOT
+    }
+
     private record Foreseen(ServerLevel level, BlockPos at, VillageIncidents.Kind kind, long until) {}
     /** A voice the hologram carries: to {@code listener}, as if from {@code position}. */
     public record Voice(UUID listener, Vec3 position, double range) {}
@@ -222,7 +241,7 @@ public final class VibeVisions {
     private static boolean near(Vec3 me, Vec3 at) { return me.distanceToSqr(at) < (double) NEAREST * NEAREST; }
 
     /** "140 blocks north-east". */
-    private static Component bearing(Vec3 from, Vec3 to) {
+    static Component bearing(Vec3 from, Vec3 to) {
         Vec3 d = to.subtract(from);
         String[] names = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
         int octant = Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(-d.x, d.z)) / 45F), 8);
@@ -354,12 +373,17 @@ public final class VibeVisions {
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
     }
 
-    /** Tests and previews: has the vision this viber would have now, ignoring the chance and the wait. */
+    /**
+     * Tests, previews and the admin command: has the vision this viber would have now, ignoring the chance and the wait.
+     * The wait then starts as it would after a vision that came by itself, or the next check brings the same vision back
+     * the moment this one ends and takes away the breach it left.
+     */
     public static boolean trigger(ServerPlayer player) {
         if (!eligible(player)) return false;
         Sight sight = find(player);
         if (sight == null) return false;
         begin(player, sight);
+        rest(player, player.server.overworld().getGameTime() + Math.max(0, HeroesEvolvedConfig.COMMON.vibeVisionMinutes.get()) * 1200L);
         return true;
     }
 
@@ -488,19 +512,109 @@ public final class VibeVisions {
             player.absMoveTo(vision.at.x, vision.at.y, vision.at.z, vision.yaw, vision.pitch);
             player.resetFallDistance();
             player.setDeltaMovement(Vec3.ZERO);
+            // A spectator's last word on the ground was "no": they stand as they stood (the next move packet agrees).
+            player.setOnGround(vision.grounded);
             if (vision.body != null) vision.body.discard();
             clearSave(player);
-            Vec3 center = vision.sight.center();
-            Vec3 toward = vision.at.subtract(center).multiply(1, 0, 1);
-            toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-            Vec3 feet = StyleOps.ground(vision.sight.level(), center.add(toward.scale(3)).add(0, 1.5, 0));
-            SPOTS.put(player.getUUID(), new Spot(new VibeFrequencies.Frequency("", "", vision.sight.level().dimension().location(),
-                    feet, VibeGeometry.yaw(toward.reverse())), player.serverLevel().getGameTime() + SPOT_TICKS));
             StyleOps.sound(vision.home, player.getEyePosition(), ModSounds.VIBE_SHUT.get(), .7F, .7F);
-            if (PlayerProgressionService.getLevel(player) >= 2 && player.isAlive())
-                player.sendSystemMessage(Component.translatable("vibe.heroesevolved.vision.after").withStyle(ChatFormatting.GRAY));
+            if (player.isAlive() && !player.hasDisconnected()) {
+                Vec3 center = vision.sight.center();
+                Vec3 toward = vision.at.subtract(center).multiply(1, 0, 1);
+                afterward(player, vision.sight.level(), center, toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize());
+            }
         }
         if (!player.hasDisconnected()) PacketDistributor.sendToPlayer(player, VibeVisionPayload.end());
+    }
+
+    /**
+     * Back in the body, the vision's last line: what a held Breach in the next {@link #SPOT_TICKS} would do, worked out
+     * now while the place is still loaded (Trello #232). The far mouth goes on the nearest ground with room beside what
+     * was seen ({@link #exit}). A breach is offered only if one could open from where the viber stands; if no near mouth
+     * fits, they are told to step into the open first; if nothing near what they saw has room, to go on foot (and no
+     * spot is kept, so a hold goes where it would have anyway). Package-visible for tests.
+     */
+    static After afterward(ServerPlayer player, ServerLevel level, Vec3 seen, Vec3 toward) {
+        SPOTS.remove(player.getUUID());
+        Vec3 beside = seen.add(toward.scale(3));
+        VibeBreaches.Mouth exit = exit(player, level, seen, beside);
+        VibeFrequencies.Frequency spot;
+        if (exit != null) {
+            spot = new VibeFrequencies.Frequency("", "", level.dimension().location(), exit.feet(), exit.yaw());
+        } else if (BreachGround.loaded(level, seen)) {
+            tell(player, Component.translatable("vibe.heroesevolved.vision.after_on_foot", bearing(player.position(), seen)));
+            return After.ON_FOOT;
+        } else {
+            // Not loaded (a spectator who loads no chunks): guess as before, and a hold loads it and looks properly.
+            spot = new VibeFrequencies.Frequency("", "", level.dimension().location(),
+                    StyleOps.ground(level, beside.add(0, 1.5, 0)), VibeGeometry.yaw(toward.reverse()));
+        }
+        SPOTS.put(player.getUUID(), new Spot(spot, seen, beside, player.serverLevel().getGameTime() + SPOT_TICKS));
+        boolean room = VibeBreaches.roomHere(player);
+        tell(player, Component.translatable(room ? "vibe.heroesevolved.vision.after" : "vibe.heroesevolved.vision.after_cramped"));
+        return room ? After.BREACH : After.STEP_OUT;
+    }
+
+    /** A grey closing line, for a viber who has Breach. */
+    private static void tell(ServerPlayer player, Component line) {
+        if (PlayerProgressionService.getLevel(player) >= 2) player.sendSystemMessage(line.copy().withStyle(ChatFormatting.GRAY));
+    }
+
+    /**
+     * Where a breach to what a vision showed at {@code seen} comes out: the nearest ground with room round
+     * {@code beside} (three blocks toward the viber from it), spots that can see it first, each facing it. It used to be
+     * three blocks round that one spot, or nothing (Trello #232).
+     */
+    static @Nullable VibeBreaches.Mouth exit(ServerPlayer player, ServerLevel level, Vec3 seen, Vec3 beside) {
+        float away = VibeGeometry.yaw(seen.subtract(beside).multiply(1, 0, 1));
+        return BreachGround.nearest(player, level, beside, spot -> {
+            Vec3 ahead = seen.subtract(spot).multiply(1, 0, 1);
+            return ahead.lengthSqr() < .25 ? away : VibeGeometry.yaw(ahead);
+        }, seen.add(0, 1, 0));
+    }
+
+    /** The far mouth for the last vision, looked for again now (the ground may have changed), or null. */
+    static @Nullable VibeBreaches.Mouth exitNow(ServerPlayer player, ServerLevel level) {
+        Spot spot = SPOTS.get(player.getUUID());
+        return spot == null ? null : exit(player, level, spot.seen(), spot.beside());
+    }
+
+    /** For the admin console: what the last vision left, and what a held Breach would do from where the viber is now. */
+    static Component status(ServerPlayer player) {
+        Vision vision = VISIONS.get(player.getUUID());
+        if (vision != null) return Component.literal("in a vision now (" + vision.sight.kind().name().toLowerCase(java.util.Locale.ROOT)
+                + ", " + (vision.age() / 20) + " s in).");
+        Spot spot = SPOTS.get(player.getUUID());
+        long now = player.serverLevel().getGameTime();
+        if (spot == null || spot.until() < now)
+            return Component.literal("no vision in the last " + SPOT_TICKS / 20 + " s; a held Breach goes where it would anyway.");
+        String left = (spot.until() - now + 19) / 20 + " s left";
+        String seen = BlockPos.containing(spot.seen()).toShortString(), at = BlockPos.containing(spot.frequency().feet()).toShortString();
+        String room = VibeBreaches.roomHere(player) ? "there is room round them to open it."
+                : "there is no room round them: a hold tells them to step into the open.";
+        return Component.literal("the last vision showed " + seen + "; a held Breach comes out at " + at
+                + String.format(" (%.1f blocks from it), %s; ", spot.frequency().feet().distanceTo(spot.seen()), left) + room);
+    }
+
+    /** The viber is already within five blocks of what the last vision showed: there is nowhere to breach to. */
+    static boolean reached(ServerPlayer player) {
+        Spot spot = SPOTS.get(player.getUUID());
+        return spot != null && spot.seen().distanceToSqr(player.position()) < 25;
+    }
+
+    /** A held Breach to the last vision found no room round the viber: where to go, and how long is left. False. */
+    static boolean noRoom(ServerPlayer player) {
+        Spot spot = SPOTS.get(player.getUUID());
+        long left = spot == null ? 0 : Math.max(1, (spot.until() - player.serverLevel().getGameTime() + 19) / 20);
+        player.displayClientMessage(Component.translatable("vibe.heroesevolved.vision_no_room", left), true);
+        return false;
+    }
+
+    /** A held Breach to the last vision found nowhere near what it showed with room: go on foot, this way. False. */
+    static boolean onFoot(ServerPlayer player) {
+        Spot spot = SPOTS.get(player.getUUID());
+        Vec3 seen = spot == null ? player.position() : spot.seen();
+        player.displayClientMessage(Component.translatable("vibe.heroesevolved.vision_no_exit", bearing(player.position(), seen)), true);
+        return false;
     }
 
     // --- The hologram ---
@@ -733,7 +847,7 @@ public final class VibeVisions {
 
     /** Tests: as if a vision had just shown {@code frequency}. */
     static void spotForTests(ServerPlayer player, VibeFrequencies.Frequency frequency) {
-        SPOTS.put(player.getUUID(), new Spot(frequency, player.serverLevel().getGameTime() + SPOT_TICKS));
+        SPOTS.put(player.getUUID(), new Spot(frequency, frequency.feet(), frequency.feet(), player.serverLevel().getGameTime() + SPOT_TICKS));
     }
 
     /** Ends a vision now (tests), as if its time were up. */

@@ -50,6 +50,8 @@ import java.util.function.Consumer;
  * and turning with the look), a vision from inside it, a hologram as the endangered ally sees it, the marker a tap
  * leaves and a hold opening to it, and the way back (Where You Fell on the wheel, the breach opening from the side,
  * someone stepping through and coming out beside the lava they died in). {@code -Pwayback} shoots only the last two.
+ * {@code -Pcramped} shoots only a vision from a nook (Trello #232): what its last line says there, a hold refused, and
+ * the breach turning to the open side and coming out in a cave room beside the friend.
  * Flag {@code heroes.preview.vibevision}; shots in {@code build/vibe-vision-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -171,6 +173,7 @@ public final class VibeVisionPreview {
         ++age;
         if (age == 112 && Boolean.getBoolean("heroes.preview.wayback")) age = 579;
         if (age == 112 && Boolean.getBoolean("heroes.preview.angles")) age = 799;
+        if (age == 112 && Boolean.getBoolean("heroes.preview.cramped")) age = 999;
         // The angle scenes stop here.
         if (age == 750 && Boolean.getBoolean("heroes.preview.angles")) age = 999;
         // The viber walks into the near mouth (a fake player's connection ignores teleports, so it could not cross).
@@ -178,7 +181,8 @@ public final class VibeVisionPreview {
         // The bunker's wake-up tint and chat are not part of these shots.
         if (age >= 580) {
             com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
-            mc.gui.getChat().clearMessages(false);
+            // The cramped scene's shots are of what the vision says in chat.
+            if (age < 1000) mc.gui.getChat().clearMessages(false);
         }
         // Keep the bunker's wake-up tint off the shots (the vision draws its own, separately).
         if (age % 10 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
@@ -548,6 +552,84 @@ public final class VibeVisionPreview {
             }
             case 964 -> capture = "97-breach-in-a-corridor.png";
             case 970 -> PreviewQuiet.quit();
+            // ---------------------------------------------------------- a vision from a cramped nook (-Pcramped)
+            // Trello #232: the vision said to hold Breach where no breach could open. The viber is walled into a nook;
+            // Claire is cornered in a cave room behind a hill of rock, where three blocks round the spot beside her
+            // (all a breach used to try) is solid.
+            case 1000 -> server(mc, p -> {
+                reset(p, 455, 0, 6000);
+                var level = p.serverLevel();
+                var brick = net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+                var rock = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+                var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                for (int x = 454; x <= 456; x++)
+                    for (int y = -60; y <= -58; y++)
+                        for (int z = -1; z <= 1; z++)
+                            if (!(x == 455 && z == 0 && y < -58)) level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, z),
+                                    x == 455 && z == 0 ? net.minecraft.world.level.block.Blocks.GLOWSTONE.defaultBlockState() : brick);
+                for (int x = 449; x <= 461; x++)
+                    for (int y = -60; y <= -55; y++)
+                        for (int z = 36; z <= 52; z++)
+                            level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, y, z),
+                                    x >= 452 && x <= 458 && y <= -58 && z >= 45 && z <= 48 ? air : rock);
+                for (int[] glow : new int[][]{{453, 46}, {457, 47}, {455, 45}})
+                    level.setBlockAndUpdate(new net.minecraft.core.BlockPos(glow[0], -57, glow[1]),
+                            net.minecraft.world.level.block.Blocks.GLOWSTONE.defaultBlockState());
+                other = stranger(p, "Claire", new Vec3(455.5, -60, 46.5), 180);
+                zombies(other, -2.2, 1.0, 2.6, -.4, -1.0, 1.8);
+                p.setOnGround(true);
+            });
+            case 1004 -> {
+                TempestCamera.fix(null, null);
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.gui.getChat().clearMessages(false);
+                server(mc, p -> {
+                    other.setHealth(4);
+                    System.out.println("VIBE_VISION_PREVIEW cramped vision " + VibeVisions.trigger(p));
+                });
+            }
+            case 1034 -> capture = "98-vision-friend-in-a-cave.png";
+            // The world's own prologue talks while the vision runs; clear it so the vision's last line stands alone.
+            case 1180 -> mc.gui.getChat().clearMessages(false);
+            // The vision ends on its own (16 + 200 ticks): back in the nook, its last line says to step out first.
+            case 1234 -> {
+                capture = "99-vision-ends-in-a-nook.png";
+                server(mc, p -> PreviewQuiet.report((VibeVisions.spot(p) != null && !VibeVisions.watching(p) ? "PASS" : "FAIL")
+                        + " cramped: back in the nook, a breach to what the vision showed is still kept for a hold"));
+            }
+            case 1238 -> {
+                mc.gui.getChat().clearMessages(false); // so the refusal on the action bar reads on its own
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 1248 -> {
+                capture = "99a-hold-in-the-nook-refused.png";
+                server(mc, p -> PreviewQuiet.report((!com.jayptucker.heroesevolved.vibe.VibeBreaches.isOpen(p) && !VibeVisions.watching(p)
+                        && VibeVisions.spot(p) != null ? "PASS" : "FAIL")
+                        + " cramped: holding Breach in the nook is refused for free, keeping what was seen (and says to step into the open)"));
+            }
+            // A way out at the viber's side; they still face the nook's wall.
+            case 1250 -> server(mc, p -> {
+                AbilityUseService.releaseAssignedAction(p, AbilitySlot.SECONDARY);
+                for (int y = -60; y <= -59; y++)
+                    p.serverLevel().setBlockAndUpdate(new net.minecraft.core.BlockPos(456, y, 0),
+                            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            });
+            case 1253 -> {
+                mc.options.hideGui = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                TempestCamera.fix(new Vec3(461.5, -57.6, 4.8), new Vec3(456.8, -59.2, .5));
+                server(mc, VibeVisionPreview::hold);
+            }
+            case 1272 -> capture = "100-breach-turns-to-the-open-side.png";
+            case 1290 -> {
+                capture = "100a-breach-open-at-the-side.png";
+                server(mc, p -> PreviewQuiet.report((com.jayptucker.heroesevolved.vibe.VibeBreaches.isOpen(p) ? "PASS" : "FAIL")
+                        + " cramped: with room at the side, the held Breach opens, turned to it"));
+            }
+            case 1292 -> TempestCamera.fix(new Vec3(457.8, -58.4, 48.6), new Vec3(455.6, -59.1, 45.6));
+            case 1298 -> capture = "101-breach-comes-out-beside-claire.png";
+            case 1302 -> PreviewQuiet.quit();
             default -> { }
         }
     }

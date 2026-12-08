@@ -341,9 +341,12 @@ public final class VibeFrequencies {
         return level.hasChunksAt(base.offset(-5, -2, -5), base.offset(5, 4, 5));
     }
 
-    /** As {@link #loaded(ServerLevel, Frequency)}, with the wider search round where the viber fell for {@link #DEATH}. */
+    /**
+     * As {@link #loaded(ServerLevel, Frequency)}, with the wider search ({@link BreachGround}) round where the viber fell
+     * for {@link #DEATH} and round what a vision showed for {@link #VISION}.
+     */
     static boolean loaded(ServerLevel level, Frequency frequency, int slot) {
-        return slot == DEATH ? WayBack.loaded(level, frequency) : loaded(level, frequency);
+        return slot == DEATH || slot == VISION ? BreachGround.loaded(level, frequency.feet()) : loaded(level, frequency);
     }
 
     /**

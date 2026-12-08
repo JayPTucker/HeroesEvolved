@@ -272,7 +272,7 @@ public final class VibeWayBackGameTests {
             fell(p, level.dimension(), underWorld);
             exit = WayBack.exit(p, level, WayBack.frequency(p));
             h.assertTrue(exit != null && exit.feet().y > level.getMinBuildHeight()
-                            && WayBack.standable(level, BlockPos.containing(exit.feet())),
+                            && BreachGround.standable(level, BlockPos.containing(exit.feet())),
                     "A death in the void still opens on solid ground: " + (exit == null ? null : exit.feet()));
 
             // Died in lava: a pool where the floor was.
@@ -304,7 +304,7 @@ public final class VibeWayBackGameTests {
     private static void check(GameTestHelper h, ServerPlayer p, VibeBreaches.Mouth exit, BlockPos died, String what) {
         ServerLevel level = exit.level();
         BlockPos feet = BlockPos.containing(exit.feet());
-        h.assertTrue(WayBack.standable(level, feet), "The exit stands on safe ground beside " + what + ": " + feet);
+        h.assertTrue(BreachGround.standable(level, feet), "The exit stands on safe ground beside " + what + ": " + feet);
         h.assertTrue(level.getFluidState(feet).isEmpty() && level.getFluidState(feet.below()).isEmpty()
                 && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty(), "never in it: " + feet);
         h.assertTrue(VibeBreaches.exitFits(p, exit), "and it passes the exit test every breach does");

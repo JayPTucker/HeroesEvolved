@@ -32,7 +32,7 @@ Where a hold goes, first to last:
 | What is set | Where the hold opens |
 | --- | --- |
 | A marker (a tap in the last 15 seconds) | At the marker |
-| A vision in the last 30 seconds | Beside what the vision showed (see below) |
+| A vision in the last 30 seconds | On the nearest open ground beside what the vision showed (see below) |
 | A pick on the wheel | That frequency, where you look (the centre), or where you fell |
 | Nothing | Where you look |
 
@@ -138,6 +138,22 @@ straight to what they saw: a friend, a villager in trouble, a raid or a village 
 unloads once you are back in your body, is loaded first (the bar says so), and the breach opens and is paid for once it
 is there.
 
+The far mouth opens on the nearest open ground beside what you saw, preferring a spot that can see it, facing it, so
+you step out toward your friend. When the ground right beside them is crowded (a cave, a packed room, a cliff edge),
+it opens a little farther off, up to 16 blocks away and 12 up or down, or on the surface below a friend high in the
+air. The vision works this out as it ends, while the place is still loaded, and its last line in chat only offers what
+a hold can really do:
+
+| The vision's last line | What it means |
+| --- | --- |
+| Hold Breach in the next thirty seconds | A breach can open from where you stand to beside what you saw. |
+| There is no room round you for a breach to open | You are somewhere too cramped (a nook, a one-block shaft). Step out into the open, where there is room to walk two steps, within thirty seconds, then hold Breach. |
+| Nowhere near what you saw has room for a breach to come out | There is no ground there a breach can come out on. It says how far and which way, so you can go on foot. A hold then goes where it would anyway. |
+
+If you hold Breach somewhere cramped, it is refused for free and the bar says to step into the open and how many
+seconds are left. A breach to what you saw never needs you to face a particular way: if the way you look is blocked,
+the near mouth turns to whichever side has room.
+
 ## Power traces: yours alone to sense
 
 Where anyone used a power hard, the place keeps a mark for days (a scorch, frost, static, a hum). Only a Vibe user
@@ -181,8 +197,10 @@ nobody falls straight back. Blasts don't pass through floor breaches.
 
 A breach needs room for a body to pass, not for its whole rim: it opens in a corridor one block wide and two high,
 under a low ceiling or beside a block. When something is in the way, the near mouth slides to the closest spot that
-fits (a little nearer or further, up or down, or to one side) instead of refusing; only when nothing near you fits is
-the cast refused, for free. You never come out inside blocks, in fluid you would be stuck in, past the world border
+fits (a little nearer or further, up or down, or to one side) instead of refusing. A breach whose far end doesn't depend
+on where you look (to a frequency, a glimpse, Where You Fell or what a vision showed) also turns, level, to whichever
+side of you has room, so facing the wall of a corridor doesn't stop it. Only when nothing near you fits is the cast
+refused, for free. You never come out inside blocks, in fluid you would be stuck in, past the world border
 or in unloaded land.
 
 Breach travel requires room for the opening and the traveler. You come out on the side you were heading for,
@@ -231,7 +249,10 @@ The awakening opens two flickering tears around the caster, then a breach opens 
 Test the power with `/heroesevolved power give @s vibe` on a player without an assigned power. `/heroesevolved vibe
 wayback status` says where a player last died and whether, and where, the way back would open;
 `wayback death <pos>` sets their last death in your world, `wayback forget` clears it, and `wayback open [players]`
-picks Where You Fell and holds Breach for them.
+picks Where You Fell and holds Breach for them. `/heroesevolved vibe vision trigger [players]` gives each the vision
+they would have now, skipping the wait and the chance (the wait then starts, as after any vision), and
+`vision status [players]` says what their last vision left: where a held Breach would come out, how many seconds are
+left, and whether there is room round them to open it.
 
 - **Game tests:** `VibeGameTests` covers the five core moves and a breach to a Nether frequency; `VibeFrequencyGameTests`
   covers frequency slots, tuning, renaming, the wheel's free press, breaches and glimpses to a frequency, the terrain
@@ -245,7 +266,9 @@ picks Where You Fell and holds Breach for them.
   pick and picking where you look) and visions (an ally below three hearts more than 32 blocks off and not in the viber's own fight, touching another player's
   chest or tamed wolf, the double and being torn back, the hologram and its voice, only
   watching below Level 12, speaking from the body and hearing both places with the vision's voices softened, a breach to a far
-  village waiting for it to load, seeing a village's trouble before it starts, and waking in your body after a crash).
+  village waiting for it to load, seeing a village's trouble before it starts, waking in your body after a crash, a
+  vision from a cramped nook that says to step out and then turns the breach to the open side and into a cave room
+  beside the friend, and a vision with nowhere to come out that says to go on foot).
   `VibeGameTests` also covers the held blast (it stops at cover, hits on, drains and ends on release), reading a scene
   after the fighters are gone, and Rift Fall (the warning, the drop, the slam, a ravager slammed in place). Run
   them with the rest of the suite: `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle`, or
@@ -259,7 +282,8 @@ picks Where You Fell and holds Breach for them.
   beds and chests standing behind a breach (which must not show through it), the marker a tap leaves and a hold
   opening to it, the wheel with Where You Fell, and the way back opening from the side and in front, someone stepping
   through and coming out beside the lava they died in, into `build/vibe-vision-preview/screenshots/` (`-Pwayback`
-  shoots only the marker and the way back).
+  shoots only the marker and the way back; `-Pcramped` only a vision from a walled-in nook: its last line, a hold
+  refused there, and the breach turning to the open side and coming out in a cave room beside the friend).
 
 ## Finishers: Off Frequency, Breach Drop, Point Blank
 

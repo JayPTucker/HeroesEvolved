@@ -453,11 +453,16 @@ public final class VibeBreaches {
      * nothing fits, the first spot is returned, and {@link #entryFits} refuses it.
      */
     private static Mouth upright(ServerPlayer player, float tilt) {
+        return upright(player, tilt, player.getYRot(), player.getXRot());
+    }
+
+    /** As {@link #upright(ServerPlayer, float)}, facing {@code yaw} and {@code pitch} instead of the look. */
+    private static Mouth upright(ServerPlayer player, float tilt, float yaw, float pitch) {
         Mouth first = null;
-        float[] tilts = tilt > FREQUENCY_TILT ? new float[]{tilt, FREQUENCY_TILT, 0} : new float[]{tilt, 0};
+        float[] tilts = tilt > FREQUENCY_TILT ? new float[]{tilt, FREQUENCY_TILT, 0} : tilt > 0 ? new float[]{tilt, 0} : new float[]{0};
         for (float limit : tilts) {
-            Vec3 normal = Vec3.directionFromRotation(Mth.clamp(player.getXRot(), -limit, limit), player.getYRot());
-            Vec3 forward = Vec3.directionFromRotation(0, player.getYRot()), side = new Vec3(-forward.z, 0, forward.x);
+            Vec3 normal = Vec3.directionFromRotation(Mth.clamp(pitch, -limit, limit), yaw);
+            Vec3 forward = Vec3.directionFromRotation(0, yaw), side = new Vec3(-forward.z, 0, forward.x);
             for (double reach : REACHES) {
                 for (double aside : ASIDE) {
                     if (player.onGround() && normal.y <= .15) {
@@ -465,15 +470,15 @@ public final class VibeBreaches {
                         Vec3 floor = Math.abs(aside) < 1e-6 && reach == 2 ? foot : ground(player, foot.add(0, 1.2, 0));
                         if (floor != null && Math.abs(floor.y - player.getY()) <= 1.25) {
                             // Standing on the ground it stays one you can walk into, whatever the pitch.
-                            Vec3 walkable = Vec3.directionFromRotation(Mth.clamp(player.getXRot(), -FREQUENCY_TILT, FREQUENCY_TILT), player.getYRot());
-                            Mouth grounded = Mouth.grounded(player.serverLevel(), floor, walkable, player.getYRot());
+                            Vec3 walkable = Vec3.directionFromRotation(Mth.clamp(pitch, -FREQUENCY_TILT, FREQUENCY_TILT), yaw);
+                            Mouth grounded = Mouth.grounded(player.serverLevel(), floor, walkable, yaw);
                             if (first == null) first = grounded;
                             if (entryFits(player, grounded) && safe(player, grounded, grounded.arrival(player, 1))) return grounded;
                         }
                     }
                     for (double lift : LIFTS) {
                         Vec3 center = player.getEyePosition().add(normal.scale(reach)).add(side.scale(aside)).add(0, lift, 0);
-                        Mouth floating = Mouth.floating(player, center, normal);
+                        Mouth floating = new Mouth(player.serverLevel(), center, normal, false, true, yaw);
                         if (first == null) first = floating;
                         if (entryFits(player, floating)) return floating;
                     }
@@ -481,6 +486,30 @@ public final class VibeBreaches {
             }
         }
         return first;
+    }
+
+    /** Headings a near mouth may turn to, nearest the look first, when the look has no room (December 2026). */
+    private static final int[] TURNS = {45, -45, 90, -90, 135, -135, 180};
+
+    /**
+     * The near mouth of a breach whose far end doesn't hang on the look (a frequency, a glimpse, the way back, a vision):
+     * along the look as usual, else turned to the nearest heading with room, level. A viber facing the wall of a
+     * corridor or a nook was refused though there was room at their side, and a vision had just told them to hold
+     * Breach (Trello #232). If nothing fits, the look's mouth is returned, and {@link #entryFits} refuses it.
+     */
+    static Mouth nearMouth(ServerPlayer player) {
+        Mouth ahead = upright(player, 89.99F);
+        if (entryFits(player, ahead)) return ahead;
+        for (int turn : TURNS) {
+            Mouth turned = upright(player, 0, player.getYRot() + turn, 0);
+            if (entryFits(player, turned)) return turned;
+        }
+        return ahead;
+    }
+
+    /** Whether a breach to a fixed place could open from where the viber stands now, facing any way. */
+    static boolean roomHere(ServerPlayer player) {
+        return entryFits(player, nearMouth(player));
     }
 
     /** A near mouth can be walked (or jumped, or fallen) into: a body fits at its plane and the viber can see it. */
@@ -511,7 +540,7 @@ public final class VibeBreaches {
         var frequency = VibeFrequencies.get(player, slot);
         String refused = back ? WayBack.refusal(player) : VibeFrequencies.refusal(player, frequency);
         if (refused != null) return fail(player, refused);
-        Mouth entry = upright(player, 89.99F);
+        Mouth entry = nearMouth(player);
         if (!entryFits(player, entry)) return fail(player, "blocked");
         ServerLevel target = back ? WayBack.world(player, frequency) : VibeFrequencies.world(player, frequency);
         if (target == null) return fail(player, "restricted");
@@ -610,28 +639,39 @@ public final class VibeBreaches {
         return begin(player, gate);
     }
 
-    /** A breach to the place a vision just showed ({@link VibeVisions#spot}): beside the ally, or into the village. */
+    /**
+     * A breach to the place a vision just showed ({@link VibeVisions#spot}): on the nearest open ground beside the ally,
+     * or in the village. Its two refusals say what to do instead, as the vision's closing line did (Trello #232): no room
+     * round the viber (step into the open, while what was seen is still in reach), or none near what was seen (go on
+     * foot, and which way).
+     */
     private static boolean openToVision(ServerPlayer player) {
         if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
         var spot = VibeVisions.spot(player);
         if (spot == null) return fail(player, "no_frequency");
         ServerLevel target = VibeFrequencies.world(player, spot);
         if (target == null || target != player.serverLevel()) return fail(player, "restricted");
-        if (spot.feet().distanceToSqr(player.position()) < 25) return fail(player, "at_frequency");
-        if (!VibeFrequencies.loaded(target, spot)) {
+        if (VibeVisions.reached(player)) return fail(player, "at_frequency");
+        Mouth entry = nearMouth(player);
+        if (!entryFits(player, entry)) return VibeVisions.noRoom(player);
+        if (!VibeFrequencies.loaded(target, spot, VibeFrequencies.VISION)) {
             // A village seen far off unloads once the viber is back in their body (an ally keeps their own chunks
             // loaded): load it first, as a far frequency does, and open (and pay) once it is there.
             VibeFrequencies.prepare(player, target, spot, VibeFrequencies.VISION, false);
             return false;
         }
-        Mouth entry = upright(player, 89.99F);
-        if (!entryFits(player, entry)) return fail(player, "blocked");
+        // Where the vision found room when it ended; else the nearest that has room now.
         Mouth exit = frequencyExit(player, target, spot);
-        if (exit == null) return fail(player, "no_exit");
+        if (exit == null) exit = VibeVisions.exitNow(player, target);
+        if (exit == null) return VibeVisions.onFoot(player);
         return begin(player, new Gate(player, entry, exit, Kind.FREQUENCY));
     }
 
-    private static Mouth frequencyExit(ServerPlayer player, ServerLevel level, VibeFrequencies.Frequency frequency) {
+    /**
+     * A far mouth at a frequency (or, overcharged, past it): on the ground within three blocks of its spot, facing its
+     * saved way first. Package-visible for tests.
+     */
+    static Mouth frequencyExit(ServerPlayer player, ServerLevel level, VibeFrequencies.Frequency frequency) {
         // An overcharged breach overshoots (Power Amplification), unless nothing fits out there.
         Vec3 aimed = com.jayptucker.heroesevolved.amplify.Amplification.overshoot(player, frequency.feet());
         if (aimed != frequency.feet()) {

@@ -43,6 +43,9 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   near fits. Aimed exits that hit a face try `surfaceExit` (flush on the face, facing out); hitting a ceiling tries it
   first so the exit opens under the roof, not on top. Grounded entries clamp their tilt to `FREQUENCY_TILT` so a mob
   can still walk in when the viber looks steeply down at a frequency. Tests: `VibeBreachAngleGameTests`.
+  A breach whose far end doesn't hang on the look (frequency, glimpse, way back, vision) takes `nearMouth`: the look's
+  `upright`, else `upright(player, 0, yaw + turn, 0)` round `TURNS` (45° steps, nearest first), so facing a corridor's
+  wall no longer refuses it (Trello #232). `roomHere` asks the same; aimed breaches and markers still follow the look.
 - **One crossing test for every opening.** `VibeGeometry.crossing(from, to, center, normal, width, height)` checks a
   segment against the same ellipse the viewer sees. Breaches use it on each traveler's last two body centres; the guard
   uses it on each shot's step. Reuse it for any doorway, rift or window.
@@ -103,12 +106,13 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   `VISION` and -1 as before), a pick the wheel shows from `WayBack.LEVEL` (10) in Breach mode. `WayBack.frequency` makes
   a `Frequency` from the player's own vanilla `getLastDeathLocation()` (dimension and block), so grave mods are never
   touched and nothing new is saved. `WayBack.refusal` answers what can be known before loading (not unlocked, no death,
-  lost world, `travelWorld` false = sealed, world border, standing on it); `WayBack.loaded` waits for ±24 blocks
-  (`VibeFrequencies.loaded(level, frequency, slot)` asks it for `DEATH`), then `WayBack.exit` searches a disc of 16
-  across and 12 up/down for `standable` feet (solid harmless floor, two dry open blocks), nearest in 3D first, skipping
-  spots under 4 blocks from the viber, and returns the first upright mouth `exitFits` accepts at four turns; in the
-  open (no ceiling) it then tries the heightmap surface within 24, nearest across. A void death clamps the search
-  height into the world first. `WayBack.protectedAt` asks `WorldMutationPolicy.mayAffect` at the exit and the landing.
+  lost world, `travelWorld` false = sealed, world border, standing on it); `BreachGround.loaded` waits for ±24 blocks
+  (`VibeFrequencies.loaded(level, frequency, slot)` asks it for `DEATH` and `VISION`), then `WayBack.exit` asks
+  `BreachGround.nearest`: a disc of 16 across and 12 up/down for `standable` feet (solid harmless floor, two dry open
+  blocks), nearest in 3D first, skipping spots under 4 blocks from the viber, and the first upright mouth `exitFits`
+  accepts at four turns; in the open (no ceiling) it then tries the heightmap surface within 24, nearest across. A
+  void death clamps the search height into the world first. `WayBack.protectedAt` asks `WorldMutationPolicy.mayAffect`
+  at the exit and the landing.
   The gate is `Kind.WAY_BACK` (open `WayBack.LIFETIME`, 600 ticks); its channel art adds `VibeGeometry.WAY_BACK_FLAG` to
   the scale so `VibeArt` draws the dashed outline and the violet rings. Cross-world without World Frequency: only
   `VibeFrequencies.refusal` asks for World Frequency, and the way back skips it. Story worlds stay sealed: the
@@ -206,12 +210,30 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   targets the viber, hit them, or was hit by them in the last ten seconds): a viber fighting beside a friend was pulled
   out of the fight (the user, December 2026: only allies relatively far, about 32 blocks). Village trouble rolls `CHANCE`. The wait between visions is saved in the
   player's persisted data (`VibeVisions.next`/`rest`), so relogging can't reset it. `trigger` skips the wait and the
-  roll, for tests and previews.
+  roll, for tests, previews and the admin command, then starts the wait like a vision that came by itself: without it,
+  the next `CHECK` brought the same vision straight back as the first ended (the friend was still hurt), taking the
+  breach it had left (the `-Pcramped` preview caught it; `anAllyInDangerPullsTheViberIntoAVisionAndAHologram` checks).
 - **A breach to what a vision showed loads it first (December 2026).** Testers could breach to friends they saw but
   never to villagers: `openToVision` refused with `no_exit` whenever the spot wasn't loaded, and an ally keeps their own
   chunks loaded while a village 150 blocks off unloads as soon as the viber is back in their body. It now goes through
   `VibeFrequencies.prepare` like a far frequency (`get(player, VISION)` is the spot, so `Pending` checks it is still the
   same), and pays when the place has loaded. `select` refuses `VISION` from the wheel, which never offers it.
+- **A prompt offers only what the key would do: work it out with the code the key runs (Trello #232, December 2026).**
+  A vision always ended with "hold Breach to open a breach to what you saw", but the spot was taken blind (three blocks
+  toward the viber from what it showed, dropped to the ground) and the hold looked only three blocks round it, so a
+  friend in a cave or a packed room was unreachable (`no_exit`), and a viber back in a nook was refused (`blocked`).
+  Now `VibeVisions.afterward` runs when the vision ends, while the place is still loaded: the far mouth is
+  `VibeVisions.exit` (`BreachGround.nearest` round that spot, spots with a `VISUAL` line to what was seen first, each
+  facing it), and the near side is `VibeBreaches.roomHere`, the same `nearMouth` the hold uses. The closing line is
+  `After.BREACH`, `STEP_OUT` (step into the open; the spot is kept) or `ON_FOOT` (no spot kept, bearing given). The
+  hold's own refusals say the same (`VibeVisions.noRoom` with the seconds left, `onFoot`), and it tries the saved
+  exit (`frequencyExit`) before searching again (`exitNow`). A place not loaded at the end keeps the old guess; the
+  hold loads it and searches then. `Spot` keeps `seen` and `beside` for that, and "already there" is measured to
+  `seen`. Also: `end` puts back the body's `onGround` (a spectator's is false), or a grounded near mouth never fits.
+  Test: `VibeVisionGameTests.aVisionFromACrampedSpotNeverAsksForABreachThatCannotOpen` (a nook, a cave room behind
+  rock, with the old search asserted to fail there) and `aVisionWithNowhereToComeOutSaysToGoOnFoot` (over the
+  Nether's roof). Admin: `/heroesevolved vibe vision status|trigger`. Any other prompt that names a key ("press X to
+  ...") should ask the action's own checks the same way.
 - **A vision is heard in two places; the voice stays with the body (December 2026).** `VibeVisions.publish` works out,
   once a tick: `carried` (the viber's voice from the double's eyes to the players within voice range of it, when not
   projecting; each of those players' voices to the viber, at the viber's eye plus their offset from the double, unless
@@ -265,5 +287,6 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   Put it back a hair behind the plane (`DEPTH_BACK`, toward the far side), not in it: the iris's rim is drawn in the
   plane, and two surfaces at one depth z-fight, which flickered as jagged shards round the edge.
 - **Photographs:** `tools/vibe-vision-preview.init.gradle` (`uitest/VibeVisionPreview`, flag
-  `heroes.preview.vibevision`). A player just released from the bunker has a darkness effect for a few seconds: clear
+  `heroes.preview.vibevision`; `-Pcramped` jumps to the vision from a nook, from age 1000, and keeps chat on screen
+  for its last line). A player just released from the bunker has a darkness effect for a few seconds: clear
   effects before the first shot. Tests: `py -3 tools/test.py vibe grid` runs only the Vibe (and grid) tests.

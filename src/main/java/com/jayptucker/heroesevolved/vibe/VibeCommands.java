@@ -24,7 +24,9 @@ import java.util.Optional;
  * they stand (the exit it would find, or why it can't); {@code vibe wayback death <pos> [targets]} sets their last
  * death to a spot in the source's world, to test from; {@code vibe wayback forget [targets]} clears it (as if they had
  * never died); {@code vibe wayback open [targets]} picks Where You Fell on their wheel and holds Breach for them, paid
- * and cooled down as their own hold would be.
+ * and cooled down as their own hold would be. For visions: {@code vibe vision trigger [targets]} gives each the vision
+ * they would have now (skipping the wait and the chance), and {@code vibe vision status [targets]} says what their last
+ * one left: where a held Breach would come out, for how long, and whether there's room round them to open one.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class VibeCommands {
@@ -50,7 +52,38 @@ public final class VibeCommands {
                         .then(Commands.literal("open")
                                 .executes(c -> open(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("targets", EntityArgument.players())
-                                        .executes(c -> open(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))));
+                                        .executes(c -> open(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
+                        .then(Commands.literal("vision")
+                                .then(Commands.literal("status")
+                                        .executes(c -> visionStatus(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                                        .then(Commands.argument("targets", EntityArgument.players())
+                                                .executes(c -> visionStatus(c.getSource(), EntityArgument.getPlayers(c, "targets")))))
+                                .then(Commands.literal("trigger")
+                                        .executes(c -> visionTrigger(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                                        .then(Commands.argument("targets", EntityArgument.players())
+                                                .executes(c -> visionTrigger(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))));
+    }
+
+    /** What each player's last vision left: where a held Breach would open, for how long, and if there's room to. */
+    private static int visionStatus(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        for (ServerPlayer player : targets) {
+            Component line = Component.literal(name(player) + ": ").append(VibeVisions.status(player));
+            source.sendSuccess(() -> line, false);
+        }
+        return targets.size();
+    }
+
+    /** Each player has the vision they would have now, skipping the wait and the chance (only if there is one to have). */
+    private static int visionTrigger(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        int had = 0;
+        for (ServerPlayer player : targets) {
+            if (VibeVisions.trigger(player)) had++;
+            else source.sendFailure(Component.literal(name(player) + " has no vision to have now (a native viber, with an ally "
+                    + VibeVisions.ALLY_NEAREST + "+ blocks off below three hearts, or a village in trouble or about to be)."));
+        }
+        int done = had;
+        if (done > 0) source.sendSuccess(() -> Component.literal("A vision takes " + done + " player" + (done == 1 ? "." : "s.")), true);
+        return had;
     }
 
     private static String name(ServerPlayer player) { return player.getGameProfile().getName(); }
@@ -68,7 +101,7 @@ public final class VibeCommands {
                 verdict = Component.translatable("vibe.heroesevolved." + refused);
             } else {
                 ServerLevel world = WayBack.world(player, death);
-                if (!WayBack.loaded(world, death)) {
+                if (!BreachGround.loaded(world, death.feet())) {
                     verdict = Component.literal("That place isn't loaded; a hold would load it first.");
                 } else {
                     VibeBreaches.Mouth exit = WayBack.exit(player, world, death);

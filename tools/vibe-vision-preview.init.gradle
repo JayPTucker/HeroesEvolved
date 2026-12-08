@@ -18,6 +18,8 @@ allprojects {
                         if (project.hasProperty('wayback')) systemProperty('heroes.preview.wayback', 'true')
                         // -Pangles: only breaches straight up, slanted, under a ceiling and in a tight corridor.
                         if (project.hasProperty('angles')) systemProperty('heroes.preview.angles', 'true')
+                        // -Pcramped: only a vision from a nook, its last line, and the breach turning to the open side.
+                        if (project.hasProperty('cramped')) systemProperty('heroes.preview.cramped', 'true')
                     }
                 }
             }
