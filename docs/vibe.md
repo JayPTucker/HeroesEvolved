@@ -16,6 +16,9 @@ Cisco Ramon's power from *The Flash* uses dimensional vibrations for concussive 
 
 ## Opening a breach
 
+An open breach hums: a low, crackling drone comes from each mouth while it stays open, heard about 16 blocks off, and
+fades as the tear shuts.
+
 A breach from the Breach key is channelled, the way it looks on the show. Hold the key for a quarter of a second and
 your arm locks out toward where you look: a blue blast crackles from your palm and, a couple of steps ahead, a tear
 opens from a spark into a full iris, its rim spitting little arcs. It takes 30 ticks (1.5 seconds) at tier 1, three

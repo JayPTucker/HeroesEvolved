@@ -169,6 +169,16 @@ public final class BreachViewClient {
         grassShown = getter.getBlockTint(BlockPos.containing(far), BiomeColors.GRASS_COLOR_RESOLVER);
         view.building = CompletableFuture.supplyAsync(() -> build(payload, getter), Util.backgroundExecutor());
         VIEWS.put(payload.id(), view);
+        com.jayptucker.heroesevolved.client.sound.BreachHum.start(payload.id(), payload.center());
+    }
+
+    /** Where mouth {@code id} stands while it is open, or null once it shuts (its view's last ticks) or is gone. */
+    public static @Nullable Vec3 openMouth(int id) {
+        View view = VIEWS.get(id);
+        Minecraft mc = Minecraft.getInstance();
+        if (view == null || mc.level == null || mc.level != world
+                || mc.level.getGameTime() - view.born > view.info.ticks() - VibeGeometry.VIEW_LINGER_TICKS) return null;
+        return view.info.center();
     }
 
     /** True while the mouth at {@code center} shows the far side (the art then leaves its middle clear). */

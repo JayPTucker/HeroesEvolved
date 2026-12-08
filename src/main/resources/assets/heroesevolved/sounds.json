@@ -115,6 +115,16 @@
       }
     ]
   },
+  "time_freeze_loop": {
+    "subtitle": "subtitles.heroesevolved.time_freeze_loop",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/time_freeze_loop",
+        "volume": 0.6,
+        "stream": true
+      }
+    ]
+  },
   "flight_launch": {
     "subtitle": "subtitles.heroesevolved.flight_launch",
     "sounds": [
@@ -215,6 +225,15 @@
     "subtitle": "subtitles.heroesevolved.vibe_shut",
     "sounds": [
       "heroesevolved:ability/vibe_shut"
+    ]
+  },
+  "vibe_breach_loop": {
+    "subtitle": "subtitles.heroesevolved.vibe_breach_loop",
+    "sounds": [
+      {
+        "name": "heroesevolved:ability/breach_loop",
+        "stream": true
+      }
     ]
   },
   "vibe_echo": {

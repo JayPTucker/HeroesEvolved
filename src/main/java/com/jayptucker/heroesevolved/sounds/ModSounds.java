@@ -64,6 +64,17 @@ public final class ModSounds {
                             )
                     )
             );
+
+    /** Heard while you move through stopped time (client/sound/TimeFreezeLoop): the user's recording, looped. */
+    public static final Supplier<SoundEvent> TIME_FREEZE_LOOP =
+            SOUND_EVENTS.register("time_freeze_loop", () ->
+                    SoundEvent.createVariableRangeEvent(
+                            ResourceLocation.fromNamespaceAndPath(
+                                    HeroesEvolved.MOD_ID,
+                                    "time_freeze_loop"
+                            )
+                    )
+            );
         
         public static final Supplier<SoundEvent> FLIGHT_LAUNCH =
             SOUND_EVENTS.register("flight_launch", () ->
@@ -129,6 +140,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> VIBE_PULSE = vibeSound("vibe_pulse");
     public static final Supplier<SoundEvent> VIBE_BREACH = vibeSound("vibe_breach");
     public static final Supplier<SoundEvent> VIBE_SHUT = vibeSound("vibe_shut");
+    /** The hum heard from an open breach's mouths (client/sound/BreachHum; tools/prepare-breach-loop.py). */
+    public static final Supplier<SoundEvent> VIBE_BREACH_LOOP = vibeSound("vibe_breach_loop");
     public static final Supplier<SoundEvent> VIBE_ECHO = vibeSound("vibe_echo");
     public static final Supplier<SoundEvent> VIBE_COLLAPSE = vibeSound("vibe_collapse");
 
