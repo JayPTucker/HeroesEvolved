@@ -1,23 +1,32 @@
 """Electrokinesis's sounds, modelled on how electricity really makes sound (December 2026).
 
-The first palette (November 2026) was a band-passed saw wave with soft noise crackle: a smooth, pitched synth buzz
-that the user heard as low quality, and the moves topped it up with vanilla beacons, respawn anchors and lightning
-pitched up to 2x. Real electricity is not a waveform. Everything here is built from three physical models:
+History, so nobody walks back into either hole:
 
-* **Discharges.** A spark is a near-instant pressure jump (a tiny N-wave, under 0.4 ms) that rings the air's spark
-  formants and a 10 ms falling chirp (Andy Farnell, *Designing Sound*, Practical 16: formants at 1.8 x 4600, 7200,
-  480 and 720 Hz, a snap whose sine falls from 7 kHz in 10 ms). Every crackle, zap and buzz is a train of these.
-* **Arcs.** A held arc (a Tesla coil, a stun gun, a Jacob's ladder) is a nearly periodic train of discharges: its rate
-  is the pitch you hear (120 Hz for mains, 150 to 400 for a stun gun or coil), but each pulse is jittered, some are
-  missing, some restrike within a millisecond, and the loudness wanders slowly (Farnell's noise, low-passed and
-  squared). That jitter is what makes a real arc rasp instead of hum. A faint dense "fry" of tiny clicks is the plasma.
-* **Lightning.** Thunder is the sum of N-shaped shock wavelets from every few metres of a crooked channel (Ribner and
-  Roy's thunder model). Each wavelet is louder the nearer and the more side-on its piece of channel is (80% of the
-  energy leaves within 30 degrees of the perpendicular), longer the farther it has travelled, and duller, because air
-  eats the highs. The nearest piece arrives first as the crack, the rest tear and roll after it.
+* **November 2026:** a band-passed saw wave with soft crackle, plus vanilla beacons, respawn anchors and lightning
+  pitched to 2.0 in the moves. Heard as "low quality and bad": a synth tone, not electricity.
+* **First rebuild (December 2026):** periodic discharge trains at 38 to 300 Hz, each spark with a low-mid "body".
+  Heard as "a fart", and rightly: a periodic pulse train at 30 to 300 Hz with its energy at 80 to 1000 Hz *is* how a
+  fart is synthesised. It measured 18 to 62% of its energy at 80 Hz to 1 kHz with that band's envelope repeating at
+  0.5 to 0.86 (autocorrelation at 30 to 400 Hz lags); the charge even swept 38 to 330 Hz and the release fell 240 to
+  22 Hz.
 
-A mains hum (two detuned saws clipped, through a 20 ms comb, Farnell again) and a capacitor's charging whine are used
-sparingly, under the discharges, never as the sound itself.
+What real electricity is, and what this file now builds (measured by ``FART`` targets in ``check()``):
+
+* **A spark has no body.** It is two to six breakdowns inside about a millisecond, each a jump under 0.2 ms, ringing
+  the spark formants (Farnell, *Designing Sound*, Practical 16: about 4.3, 8.3 and 13 kHz, with 1.7 and 2.6 kHz
+  added for the crack; his 480 and 720 Hz formants are left out on purpose, they were the fart), all above 900 Hz.
+  Weight comes from loudness and brightness, never from low end.
+* **Crackle is random and bursty, never in step.** Clusters of one to a dozen snaps inside 2 to 25 ms, the clusters
+  at random times (``crackle``). Real arcs, stun guns and short circuits crackle like this.
+* **A buzz is bright noise, modulated.** An AC arc (a Jacob's ladder, a welder, a coil) is plasma hiss whose
+  intensity pulses with the current, 100 or 120 times a second or faster: ``sizzle`` is noise above 1.1 kHz, with
+  a harsh presence near 3.4 kHz, amplitude-modulated by a sharpened rectified sine with a jittered phase. The pitch you
+  hear is the modulation; nothing below 1 kHz pulses.
+* **A close strike rips.** Thousands of snaps a second for a quarter second, thinning and dulling as the farther
+  channel arrives (``tear``), then the thunder roll: N-shaped wavelets from a crooked channel (``lightning``, after
+  Ribner and Roy), and only then a low boom.
+* **Machines hum smoothly.** A transformer is sines at 120, 240 and 360 Hz (``transformer``), never a clipped saw,
+  and only quietly under a power-up or power-down; a capacitor charging is a thin high whine (``whine``).
 
 This file makes the Electrokinesis cue palette for ``generate-power-audio.py`` (which imports ``cues()``) and the
 power's own events (``electro.zap``, ``electro.bolt``, ``electro.thunder``, ``electro.power_up``,
@@ -25,6 +34,7 @@ power's own events (``electro.zap``, ``electro.bolt``, ``electro.thunder``, ``el
 
     py -3 tools/generate-power-audio.py electrokinesis   # the cue palette (sounds/power/electrokinesis)
     py -3 tools/generate-electro-audio.py                # the events (sounds/electro), sounds.json, subtitles
+    py -3 tools/generate-electro-audio.py --check        # measure every file against the targets, write nothing
 
 The first command also re-sorts sounds.json and en_us.json; when no cue was added or renamed, restore those two files
 (git checkout) and let the second command add its own keys, so the diff holds only what changed.
@@ -67,148 +77,149 @@ def R():
     return pa.rng
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# Discharges
-# ---------------------------------------------------------------------------------------------------------------
-
-
 def resonance(x, centre, q):
     half = centre / (2 * q)
     return bp(x, max(centre - half, 20), min(centre + half, RATE * 0.49), 1)
 
 
-def spark_kernel(bright=1.0, body=1.0, k=1.0):
-    """One discharge: an N-shaped jump under 0.4 ms, the spark formants ringing a few milliseconds, a falling chirp."""
-    r = R()
-    n = int(0.03 * RATE)
-    u = np.arange(n) / RATE
-    out = np.zeros(n)
-    width = max(2, int(r.uniform(0.00006, 0.0003) * RATE))
-    out[:width] = np.linspace(1.0, -0.75, width)
-    thick = int(r.uniform(0.0007, 0.0016) * RATE)  # the air pushed aside: a longer, weaker N-wave gives the snap weight
-    out[:thick] += .45 * body * np.linspace(1.0, -1.0, thick)
-    noise = r.standard_normal(n)
-    for centre, q, gain, decay in ((8280, 5, 1.0, .0014), (12960, 5, .7 * bright, .0009), (4300, 2, .8, .0018),
-                                   (1296, 8, .55 * body, .0035), (864, 7, .45 * body, .005)):
-        ring = resonance(noise, centre * k * r.uniform(.88, 1.12), q) * np.exp(-u / decay)
-        out += gain * ring / (np.max(np.abs(ring)) + 1e-9) * .6
-    chirp_env = np.exp(-u / .01)
-    out += .22 * np.sin(2 * np.pi * np.cumsum(chirp_env * 7000 * k + 20) / RATE) * chirp_env
-    return out / (np.max(np.abs(out)) + 1e-9)
-
-
-def place(length, times, amps, bright=1.0, body=1.0, k=1.0, bank=12):
-    """Discharges at the given times (seconds) and strengths, each drawn from a bank of slightly different sparks."""
-    if len(times) == 0:
-        return np.zeros(length)
-    r = R()
-    kernels = [spark_kernel(bright, body, k) for _ in range(bank)]
-    which = r.integers(0, bank, len(times))
-    out = np.zeros(length)
-    for b in range(bank):
-        impulses = np.zeros(length)
-        for at, amp in zip(np.asarray(times)[which == b], np.asarray(amps)[which == b]):
-            i = int(at * RATE)
-            if 0 <= i < length:
-                impulses[i] += amp
-        if impulses.any():
-            out += fftconvolve(impulses, kernels[b])[:length]
-    return out
-
-
 def wander(t, rate, depth):
-    """The arc's slowly wandering strength: low-passed noise, squared (Farnell), around 1."""
+    """A slowly wandering strength: low-passed noise around 1, squared (Farnell)."""
     raw = lp(R().standard_normal(len(t)), rate, 2)
     raw /= np.std(raw) + 1e-9
     return np.clip(1 + depth * raw, 0.05, None) ** 2
 
 
-def arc_times(t, rate, start=0.0, end=None, jitter=0.15, drop=0.1):
-    """Discharge times of an arc: nearly periodic at `rate` Hz (a number or one per sample), jittered, some missing."""
-    r = R()
-    end = t[-1] if end is None else end
-    rate = np.broadcast_to(np.asarray(rate, dtype=float), t.shape)
-    count = np.cumsum(rate) / RATE
-    ticks = np.nonzero(np.diff(np.floor(count)) > 0)[0] + 1
-    times = t[ticks]
-    local = rate[ticks]
-    jitter = np.interp(times, t, np.broadcast_to(np.asarray(jitter, dtype=float), t.shape))
-    times = times + r.normal(0, 1, len(times)) * jitter / np.maximum(local, 1)
-    drop = np.broadcast_to(np.asarray(drop, dtype=float), t.shape)
-    keep = r.random(len(times)) >= np.interp(times, t, drop)
-    times = times[keep]
-    return np.sort(times[(times >= start) & (times <= end)])
+def level_at(t, level):
+    return np.broadcast_to(np.asarray(level, dtype=float), t.shape)
 
 
-def arc(t, rate, level, start=0.0, end=None, jitter=0.15, drop=0.1, restrike=0.25, bright=1.0, body=1.0, k=1.0,
-        fry=0.12):
-    """A held arc: the discharge train, its restrikes, its wandering strength, and the plasma's fry under it."""
+# ---------------------------------------------------------------------------------------------------------------
+# Sparks and crackle
+# ---------------------------------------------------------------------------------------------------------------
+
+
+def snap_kernel(bright=1.0, k=1.0):
+    """One spark: two to six breakdowns inside ~1.3 ms, each an N-jump under 0.2 ms, a breath of hiss, the spark
+    formants ringing a millisecond or two, a short chirp falling from 9 to 1.5 kHz. High-passed at 900 Hz."""
     r = R()
-    times = arc_times(t, rate, start, end, jitter, drop)
-    strength = wander(t, 14, .45)
-    level = np.broadcast_to(np.asarray(level, dtype=float), t.shape)
-    amps = np.interp(times, t, level * strength) * r.lognormal(0, .45, len(times))
-    extra_t, extra_a = [], []
-    for at, amp in zip(times, amps):
-        if r.random() < restrike:
-            for j in range(r.integers(1, 4)):
-                extra_t.append(at + r.uniform(.0002, .0022) * (j + 1))
-                extra_a.append(amp * r.uniform(.2, .6))
-    times = np.concatenate([times, extra_t])
-    amps = np.concatenate([amps, extra_a])
-    out = place(len(t), times, amps, bright, body, k)
-    if fry:
-        window = (t >= start) & (t <= (t[-1] if end is None else end))
-        out += fry * plasma(t, 3500, np.where(window, level, 0) * strength)
+    n = int(.014 * RATE)
+    u = np.arange(n) / RATE
+    out = np.zeros(n)
+    for j in range(int(r.integers(2, 7))):
+        at = 0 if j == 0 else int(r.uniform(.00005, .0013) * RATE)
+        width = max(2, int(r.uniform(.00004, .00016) * RATE))
+        seg = np.linspace(1.0, -.7, width)[:n - at]
+        out[at:at + len(seg)] += seg * (1.0 if j == 0 else r.uniform(.2, .8) * r.choice((-1.0, 1.0)))
+    out += .5 * bp(r.standard_normal(n), 1400, 7000, 2) * np.exp(-u / r.uniform(.0005, .0016))
+    noise = r.standard_normal(n)
+    for centre, q, gain, decay in ((8280, 5, .35, .0010), (12960, 5, .2 * bright, .0007), (4300, 2.5, .8, .0018),
+                                   (2600, 3, .7, .0016), (1700, 3, .55, .0014)):
+        ring = resonance(noise, centre * k * r.uniform(.88, 1.12), q) * np.exp(-u / decay)
+        out += gain * .5 * ring / (np.max(np.abs(ring)) + 1e-9)
+    chirp = np.exp(-u / .004)
+    out += .1 * np.sin(2 * np.pi * np.cumsum(1500 + 7500 * chirp) / RATE) * chirp
+    out = hp(out, 900, 2)
+    return out / (np.max(np.abs(out)) + 1e-9)
+
+
+def place(length, times, amps, bright=1.0, k=1.0, bank=16):
+    """Sparks at the given times (seconds) and strengths, each drawn from a bank of slightly different ones."""
+    times = np.asarray(times, dtype=float)
+    amps = np.asarray(amps, dtype=float)
+    if len(times) == 0:
+        return np.zeros(length)
+    r = R()
+    kernels = [snap_kernel(bright, k) for _ in range(bank)]
+    which = r.integers(0, bank, len(times))
+    out = np.zeros(length)
+    for b in range(bank):
+        impulses = np.zeros(length)
+        idx = (times[which == b] * RATE).astype(int)
+        ok = (idx >= 0) & (idx < length)
+        np.add.at(impulses, idx[ok], amps[which == b][ok])
+        if impulses.any():
+            out += fftconvolve(impulses, kernels[b])[:length]
     return out
 
 
-def plasma(t, rate, level):
-    """The fry of a live arc or a sizzling burn: a dense rain of tiny clicks, high-passed."""
-    level = np.broadcast_to(np.asarray(level, dtype=float), t.shape)
-    times = pa.poisson(t, rate)
-    amps = np.interp(times, t, level) * R().exponential(1.0, len(times))
-    impulses = np.zeros(len(t))
-    idx = (times * RATE).astype(int)
-    np.add.at(impulses, idx[idx < len(t)], amps[idx < len(t)])
-    m = 24
-    kernel = R().standard_normal(m) * np.exp(-np.arange(m) / 5)
-    return hp(fftconvolve(impulses, kernel)[:len(t)], 2600, 2)
-
-
-def snaps(t, count, start, end, strength=1.0, decay=None):
-    """A few loose sparks scattered between start and end, weaker as they go (decay seconds) or level."""
+def cluster(start, strength, spark_count=(2, 4), spread=.004):
+    """The opening of a discharge: a few sparks in a few milliseconds, the first the loudest."""
     r = R()
-    times = np.sort(r.uniform(start, end, count))
-    amps = strength * r.uniform(.35, 1.0, count)
-    if decay:
-        amps *= np.exp(-(times - start) / decay)
+    m = int(r.integers(spark_count[0], spark_count[1] + 1))
+    times = start + np.concatenate([[0.0], np.sort(r.uniform(.0006, spread, m - 1))])
+    amps = strength * np.concatenate([[1.0], r.uniform(.35, .75, m - 1)])
     return times, amps
 
 
+def crackle(t, rate, level=1.0, start=0.0, end=None, size=(1, 9), spread=(.002, .025), bright=1.0, k=1.0):
+    """Crackle as it really comes: clusters of 1 to `size` snaps inside 2 to 25 ms, the clusters at random times
+    (`rate` clusters a second, a number or one per sample), never in step."""
+    r = R()
+    level = level_at(t, level)
+    seeds = pa.poisson(t, rate, start, end)
+    times, amps = [], []
+    for s in seeds:
+        m = int(r.integers(size[0], size[1] + 1))
+        width = r.uniform(*spread)
+        offsets = np.sort(np.minimum(r.exponential(width / 3, m), width))
+        offsets[0] = 0.0
+        loud = np.interp(s, t, level) * r.lognormal(0, .5)
+        times.extend(s + offsets)
+        amps.extend(loud * np.concatenate([[1.0], r.uniform(.2, .8, m - 1)]))
+    return place(len(t), times, amps, bright, k)
+
+
+def tear(t, start, length=.25, rate=5000.0, level=1.0, k=1.0, dull=2500.0):
+    """A close strike's rip: thousands of sparks a second, thinning over `length`, and duller as they go (the
+    farther channel's sound arrives later and through more air): tearing canvas, very loud."""
+    r = R()
+    u = np.maximum(t - start, 0)
+    density = rate * np.exp(-u / (length / 3)) * (t >= start)
+    times = pa.poisson(t, density, start, start + length * 2)
+    amps = level * np.exp(-(times - start) / (length / 2.5)) * r.lognormal(0, .5, len(times))
+    x = place(len(t), times, amps, 1.2, k)
+    late = ramp(t, start, start + length, 1)
+    return x * (1 - late) + lp(x, dull, 2) * late
+
+
 # ---------------------------------------------------------------------------------------------------------------
-# Hum and whine, kept under the discharges
+# Sizzle, hum and whine
 # ---------------------------------------------------------------------------------------------------------------
 
 
-def hum(t, freq=120.0, level=1.0):
-    """Mains hum (Farnell): two saws a fraction of a hertz apart, clipped, through a ~20 ms comb, slowly wandering."""
-    freq = np.broadcast_to(np.asarray(freq, dtype=float), t.shape)
-    a = np.clip(pa.saw(freq * 1.002, 40) * 2.2, -.5, .5)
-    b = np.clip(pa.saw(freq * 0.998, 40) * 2.2, -.5, .5)
-    x = (a + b) * wander(t, 2, .25)
-    delay = int(.02 * RATE)
-    y = x.copy()
-    for _ in range(3):
-        y[delay:] = x[delay:] + .2 * lp(y[:-delay], 3000, 1)
-    return hp(y, 90, 2) * level
+def sizzle(t, level, mod=120.0, depth=.55, sharp=3.0, opening=1.0):
+    """An arc's plasma: noise above 1.1 kHz with a harsh presence near 3.4 kHz, its intensity pulsing `mod` times a
+    second (a sharpened rectified sine, phase jittered), flickering. `opening` (0 to 1) brightens it from a 2.2 to
+    6 kHz band to a 1.1 to 14 kHz one, as an arc stretches and heats."""
+    r = R()
+    n = len(t)
+    dull = bp(r.standard_normal(n), 1300, 6000, 2)
+    bright = lp(bp(r.standard_normal(n), 1100, 14000, 2), 9000, 2)
+    presence = resonance(r.standard_normal(n), 3400, 1.2)
+    dull /= np.std(dull) + 1e-9
+    bright /= np.std(bright) + 1e-9
+    presence /= np.std(presence) + 1e-9
+    o = level_at(t, opening)
+    x = dull * (1 - o) + bright * o + .8 * presence
+    mod = level_at(t, mod)
+    jitter = lp(r.standard_normal(n), 30, 1)
+    jitter *= .35 / (np.std(jitter) + 1e-9)
+    am = (1 - depth) + depth * np.abs(np.sin(pa.phase(mod / 2) + jitter)) ** sharp
+    return x * am * wander(t, 30, .3) * level_at(t, level) / 1.6
+
+
+def transformer(t, freq, level):
+    """A transformer's hum: smooth sines at the mains harmonics, never a clipped saw. Strong upper harmonics make its
+    envelope pulse 120 times a second, which the fart check catches (power_up_2 did): keep them faint and offset."""
+    ph = pa.phase(level_at(t, freq))
+    x = np.sin(ph) + .3 * np.sin(2 * ph + .7) + .08 * np.sin(3 * ph + 1.9)
+    return hp(x, 100, 2) * wander(t, 3, .12) * level_at(t, level)
 
 
 def whine(t, freq, level):
     """A capacitor charging (a flash gun's rising whine): a thin sine with a little second harmonic and tremble."""
-    freq = np.broadcast_to(np.asarray(freq, dtype=float), t.shape)
-    ph = pa.phase(freq * (1 + .002 * np.sin(2 * np.pi * 31 * t)))
-    return (np.sin(ph) + .18 * np.sin(2 * ph) + .06 * np.sin(3 * ph)) * level
+    ph = pa.phase(level_at(t, freq) * (1 + .002 * np.sin(2 * np.pi * 31 * t)))
+    return (np.sin(ph) + .18 * np.sin(2 * ph) + .06 * np.sin(3 * ph)) * level_at(t, level)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -222,21 +233,20 @@ def nwave(width):
 
 
 def lightning(t, start=0.0, distance=12.0, height=260.0, width=0.004, step=1.5, bends=0.28, clap=1.0, fall=1.0,
-              tear=1.0, floor=0.06):
-    """The crack, tear and roll of a bolt `distance` metres away whose channel climbs `height` metres.
+              front=1.0, floor=0.06):
+    """The roll of a bolt `distance` metres away whose channel climbs `height` metres.
 
     The channel is a random walk of `step`-metre pieces. Each piece sends an N-wave toward the listener: its strength
-    falls with distance and with how far off side-on the piece is, its length grows with the fourth root of the
-    distance, and the air dulls it (a low-pass per distance band). The first arrival is moved to `start`.
-    Each wavelet's front is a shock, steeper than any line can draw: a bright click rides on it, strongest on the
-    nearest pieces, which is the tearing-canvas sound of a close strike. `fall` above 1 lets far pieces fade faster
-    (rain and air), so a long channel's roll dies away.
+    falls with distance (`fall`) and with how far off side-on the piece is (80% of the energy leaves within 30 degrees
+    of the perpendicular; `floor` keeps a little of the rest), its length grows with the fourth root of the distance,
+    and the air dulls it (a low-pass per distance band). Each wavelet's front carries a bright click (`front`),
+    strongest on the nearest pieces. The first arrival is moved to `start`.
     """
     r = R()
     pieces = int(height / step)
     direction = np.array([0.0, 0.0, 1.0])
     points = [np.zeros(3)]
-    for i in range(pieces):
+    for _ in range(pieces):
         turn = r.normal(0, bends, 3)
         if r.random() < .04:
             turn *= 4  # a macro bend: a long side-on stretch gives a clap
@@ -257,9 +267,8 @@ def lightning(t, start=0.0, distance=12.0, height=260.0, width=0.004, step=1.5, 
     arrival -= arrival.min()
     out = np.zeros(len(t))
     m = int(.003 * RATE)
-    front = r.standard_normal(m) * np.exp(-np.arange(m) / (.0007 * RATE))
-    front = hp(front, 1200, 2)
-    front /= np.max(np.abs(front)) + 1e-9
+    click = hp(r.standard_normal(m) * np.exp(-np.arange(m) / (.0007 * RATE)), 1200, 2)
+    click /= np.max(np.abs(click)) + 1e-9
     edges = np.geomspace(reach.min() * .999, reach.max() * 1.001, 13)
     for lo, hi in zip(edges[:-1], edges[1:]):
         band = (reach >= lo) & (reach < hi)
@@ -273,7 +282,7 @@ def lightning(t, start=0.0, distance=12.0, height=260.0, width=0.004, step=1.5, 
         if not impulses.any():
             continue
         wave = fftconvolve(impulses, nwave(width * (mid / 10) ** .25))[:len(t)]
-        wave += tear * 1.5 * min(1.0, (12 / mid) ** .6) * fftconvolve(impulses, front)[:len(t)]
+        wave += front * 1.5 * min(1.0, (12 / mid) ** .6) * fftconvolve(impulses, click)[:len(t)]
         cutoff = 19000 * (10 / mid) ** .85
         out += lp(wave, cutoff, 2) if cutoff < 19000 else wave
     return out / (np.max(np.abs(out)) + 1e-9)
@@ -293,70 +302,91 @@ def outdoors(x, decay=1.2, mix=.35):
     return pa.echoes(x, ((.37, .12), (.81, .07)))
 
 
+def close(x, decay=.15, mix=.12):
+    """A little air round a spark: short, bright, nothing that smears the snaps."""
+    return pa.reverb(x, decay, mix, 12000, .004)
+
+
+def stutter(t, rate_from, rate_to, until, keep=-.2):
+    """A failing current's on-off gate, slowing from `rate_from` to `rate_to` flickers a second."""
+    gate = np.sin(pa.phase(path(t, [(0, rate_from), (until, rate_to)])))
+    return (gate > keep).astype(float)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The cue palette (generate-power-audio.py's electrokinesis)
 # ---------------------------------------------------------------------------------------------------------------
 
 
+def _zap(t, k, length, strength=1.4):
+    """A spark jumping from the hand: an opening cluster, a short pulsing sizzle, crackle that thins out."""
+    r = R()
+    lead_t, lead_a = cluster(0.0, strength)
+    lead = place(len(t), lead_t, lead_a, k=k)
+    buzz = sizzle(t, env(t, .002, length * .5) * (t < length * 1.6), r.uniform(180, 300) * k, .5, 3, .9) * .7
+    crack = crackle(t, 140 * np.exp(-t / (length * 1.2)), np.exp(-t / .12), 0, .4, k=k)
+    return lead + buzz + crack
+
+
 def cues():
     def cast(k):
         t = T(.55)
-        lead = place(len(t), [0.0], [1.0], k=k) * 1.6
-        burst = arc(t, path(t, [(0, 230 * k), (.16, 150 * k)]), env(t, .003, .06), .004, .17, .18, .12, k=k)
-        tail_t, tail_a = snaps(t, 5, .12, .42, .5, .12)
-        tail = place(len(t), tail_t, tail_a, .8, .7, k)
-        return pa.reverb(lead + burst + tail, .18, .14, 12000)
+        return close(_zap(t, k, .1))
 
-    def heavy(k):
-        t = T(2.4)
-        leader = arc(t, path(t, [(0, 260 * k), (.05, 520 * k)]), ramp(t, 0, .05, 2) * .35, 0, .055, .3, .1, k=k)
-        crack = lightning(t, .055, 9, 230, .004 * k) * 2.2
-        rumble = boom(t, .06, .75, .16)
-        after_t, after_a = snaps(t, 14, .1, .7, .5, .25)
-        after = place(len(t), after_t, after_a, k=k)
-        return outdoors(leader + crack + rumble + after, 1.0, .3)
+    def strike(k):
+        t = T(.28)
+        hit = _zap(t, k, .035, 1.5)
+        air = pa.sweep(pa.white(len(t)), path(t, [(0, 1600 * k), (.15, 6000 * k)]), .5) * swell(t, .04, .2) * .22
+        return hit + air
+
+    def impact(k):
+        t = T(.45)
+        lead_t, lead_a = cluster(0.0, 1.7, (3, 5), .006)
+        lead = place(len(t), lead_t, lead_a, k=k)
+        rip = tear(t, 0, .07, 3500, .7, k)
+        buzz = sizzle(t, env(t, .002, .05), 300 * k, .45) * .5
+        burn = sizzle(t, env(t, .01, .14), 0, 0, opening=1) * .25
+        return close(lead + rip + buzz + burn, .16, .14)
+
+    def dodge(k):
+        t = T(.38)
+        r = R()
+        a_t, a_a = cluster(0.0, 1.3)
+        b_t, b_a = cluster(.23 + r.uniform(0, .04), .9)
+        ends_ = place(len(t), np.concatenate([a_t, b_t]), np.concatenate([a_a, b_a]), k=k)
+        streak = sizzle(t, swell(t, .12, .3) * .6, 420 * k, .35, opening=swell(t, .12, .3))
+        rush = pa.sweep(pa.white(len(t)), path(t, [(0, 2200 * k), (.14, 9500 * k), (.36, 5500 * k)]), .45)
+        crack = crackle(t, 70 * swell(t, .12, .3), 1, 0, .3, k=k)
+        return ends_ + streak + crack + rush * swell(t, .1, .34) * .22
 
     def charge(k):
         t = T(1.35)
         up = ramp(t, 0, 1.3, 1.4)
-        press = place(len(t), [0.0], [1.0], k=k)
-        held = press + arc(t, path(t, [(0, 38 * k), (1.35, 330 * k)]), .35 + .65 * up, 0, None, .3 - .2 * up, .6 - .55 * up,
-                   k=k, fry=.2)
-        pops_t = pa.poisson(t, 2 + 14 * up, .1)
-        pops = place(len(t), pops_t, R().uniform(.6, 1.2, len(pops_t)), k=k)
-        sing = whine(t, path(t, [(0, 900 * k), (1.35, 4200 * k)]), up ** 1.5 * .045)
-        under = hum(t, 120 * k, .12 * up)
-        return pa.reverb(held + pops + sing + under, .3, .2, 10000)
-
-    def impact(k):
-        t = T(.45)
-        lead = place(len(t), [0.0], [1.0], k=k) * 2.0
-        burst = arc(t, 270 * k, env(t, .002, .035), .002, .09, .12, .08, .4, k=k)
-        sizzle = plasma(t, 5000, env(t, .004, .1)) * .35
-        knock = pa.thump(t, 150 * k, 70 * k, .05, knock=.35) * .45
-        return pa.reverb(lead + burst + sizzle + knock, .16, .14, 11000)
+        press_t, press_a = cluster(0.0, 1.0)
+        press = place(len(t), press_t, press_a, k=k)
+        buzz = sizzle(t, .25 + .75 * up, path(t, [(0, 50 * k), (1.35, 240 * k)]), .7 - .3 * up, 3, up) * .7
+        crack = crackle(t, 6 + 60 * up, .4 + .6 * up, k=k)
+        sing = whine(t, path(t, [(0, 1800 * k), (1.35, 7500 * k)]), up ** 1.5 * .05)
+        return close(press + buzz + crack + sing, .3, .2)
 
     def end(k):
         t = T(.85)
-        fade = arc(t, path(t, [(0, 240 * k), (.7, 22 * k)]), env(t, .005, .3), 0, .72, .25, path(t, [(0, .05), (.7, .7)]),
-                   k=k)
-        sag = hum(t, path(t, [(0, 120 * k), (.7, 60 * k)]), .1) * env(t, .01, .2)
-        last = place(len(t), [.55 + R().uniform(0, .12)], [.8], k=k)
-        return pa.reverb(fade + sag + last, .3, .2, 9000)
+        r = R()
+        fading = env(t, .005, .3) * stutter(t, 30, 7, .7)
+        buzz = sizzle(t, fading, path(t, [(0, 240 * k), (.7, 60 * k)]), .6) * .7
+        crack = crackle(t, 50 * np.exp(-t / .2), 1, 0, .7, k=k)
+        sing = whine(t, path(t, [(0, 6500 * k), (.7, 1600 * k)]), .035 * env(t, .005, .3))
+        last_t, last_a = cluster(.5 + r.uniform(0, .12), .8)
+        return close(buzz + crack + sing + place(len(t), last_t, last_a, k=k), .3, .2)
 
-    def strike(k):
-        t = T(.28)
-        lead = place(len(t), [0.0], [1.0], k=k) * 1.5
-        burst = arc(t, 300 * k, env(t, .002, .025), .002, .06, .12, .08, k=k)
-        air = pa.sweep(pa.white(len(t)), path(t, [(0, 1400 * k), (.15, 5200 * k)]), .5) * pa.swell(t, .04, .2) * .25
-        return lead + burst + air
-
-    def dodge(k):
-        t = T(.38)
-        ends_ = place(len(t), [0.0, .23 + R().uniform(0, .04)], [1.0, .8], k=k) * 1.3
-        streak = arc(t, 420 * k, swell(t, .12, .3) * .45, 0, .3, .2, .15, k=k, fry=.3)
-        rush = pa.sweep(pa.white(len(t)), path(t, [(0, 2000 * k), (.14, 9000 * k), (.36, 5000 * k)]), .45)
-        return ends_ + streak + rush * swell(t, .1, .34) * .2
+    def heavy(k):
+        t = T(2.4)
+        leader = sizzle(t, ramp(t, 0, .05, 2) * (t < .06) * .5, 600, .3) + crackle(t, 400 * (t < .055), .6, k=k)
+        rip = tear(t, .055, .3, 6000, 1.0, k) * 1.3
+        roll = lightning(t, .055, 9, 230, .004 * k) * 2.4
+        rumble = boom(t, .06, .75, .7)
+        after = crackle(t, 25 * np.exp(-np.maximum(t - .1, 0) / .4) * (t > .1), .5, k=k)
+        return outdoors(leader + rip + roll + rumble + after, 1.0, .3)
 
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
@@ -367,86 +397,90 @@ def cues():
 
 
 def zap(k):
-    """A spark jumping: one snap and a short ragged arc (was lightning_bolt.impact pitched to 1.6 to 2.0)."""
-    r = R()
+    """A spark jumping: an opening cluster, a short pulsing sizzle, crackle (was lightning_bolt.impact at 1.6 to 2)."""
     t = T(.4)
-    length = r.uniform(.035, .09)
-    lead = place(len(t), [0.0], [1.0], k=k) * 1.5
-    burst = arc(t, r.uniform(170, 280) * k, env(t, .002, length * .6), .003, length, .18, .12, k=k)
-    tail_t, tail_a = snaps(t, int(r.integers(2, 5)), length, .3, .45, .1)
-    return pa.reverb(lead + burst + place(len(t), tail_t, tail_a, k=k), .15, .12, 12000)
+    return close(_zap(t, k, R().uniform(.04, .1)))
 
 
 def bolt(k):
-    """A bolt striking close: leader sizzle, the crack, a short tear and roll (was lightning_bolt.impact near 1)."""
+    """A bolt striking close: the leader's sizzle, the rip, the roll (was lightning_bolt.impact near pitch 1)."""
     t = T(1.7)
-    leader = arc(t, path(t, [(0, 300 * k), (.04, 600 * k)]), ramp(t, 0, .04, 2) * .3, 0, .045, .3, .1, k=k)
-    crack = lightning(t, .045, 7 * k, 150, .0035, tear=1.6) * 2.2
-    rumble = boom(t, .05, .45, .12)
-    after_t, after_a = snaps(t, 10, .08, .5, .45, .2)
-    return outdoors(leader + crack + rumble + place(len(t), after_t, after_a), .8, .28)
+    leader = sizzle(t, ramp(t, 0, .04, 2) * (t < .05) * .5, 700, .3) + crackle(t, 500 * (t < .045), .6, k=k)
+    rip = tear(t, .045, .22, 7000, 1.0, k) * 1.3
+    roll = lightning(t, .045, 7 * k, 150, .0035) * 2.4
+    rumble = boom(t, .05, .45, .6)
+    after = crackle(t, 20 * np.exp(-np.maximum(t - .08, 0) / .3) * (t > .08), .45, k=k)
+    return outdoors(leader + rip + roll + rumble + after, .8, .28)
 
 
 def thunder(k):
     """A big strike and its thunder rolling away (was lightning_bolt.thunder and trident.thunder)."""
     t = T(4.6)
-    crack = lightning(t, .02, 18 * k, 1500, .005, 2.0, .6, 1.5, .7, 1.0, .2) * 2.0
-    rumble = boom(t, .1, 1.1, .12)
-    return outdoors(crack + rumble, 1.6, .4)
+    rip = lp(tear(t, .02, .35, 4000, .9, k, 1800), 4500, 2) * .8
+    roll = lightning(t, .02, 18 * k, 1500, .005, 2.0, .6, 1.5, .7, 1.0, .2) * 1.6
+    rumble = boom(t, .1, 1.1, .3)
+    return outdoors(rip + roll + rumble, 1.6, .4)
 
 
 def power_up(k):
-    """Power coming on: a contactor clunk, the hum swelling, a charging whine and sparks (was beacon.activate,
-    beacon.power_select and respawn_anchor.charge)."""
+    """Power coming on: a contactor's clack with its spark, a transformer's hum swelling under a charging whine,
+    the arc sizzling up, and a bright snap as it is ready (was beacon.activate, beacon.power_select and
+    respawn_anchor.charge)."""
     t = T(1.25)
     up = ramp(t, 0, 1.0, 1.3)
-    clunk = pa.thump(t, 110 * k, 60 * k, .06, knock=.5) * .7 + place(len(t), [0.0], [.7], .6, 1.3, k)
-    mains = hum(t, 120 * k, .35 * up) * (1 - ramp(t, 1.05, 1.25))
-    sing = whine(t, path(t, [(0, 600 * k), (1.1, 3800 * k)]), .05 * up ** 1.4) * (1 - ramp(t, 1.1, 1.25))
-    held = arc(t, path(t, [(0, 60 * k), (1.1, 260 * k)]), .1 + .5 * up, .05, 1.12, .3, path(t, [(0, .8), (1.1, .2)]), k=k)
-    ready = place(len(t), [1.1], [1.4], k=k)
-    return pa.reverb(clunk + mains + sing + held + ready, .35, .2, 9000)
+    on = 1 - ramp(t, 1.05, 1.2)
+    clack = pa.clicks(t, [0.0, .004], [2300 * k, 3100 * k], .008, [1.0, .6]) * .5
+    contact = place(len(t), [.001], [.6], k=k)
+    hum = transformer(t, 120 * k, .06 * up) * on
+    sing = whine(t, path(t, [(0, 900 * k), (1.1, 6500 * k)]), .05 * up ** 1.4) * on
+    buzz = sizzle(t, (.1 + .6 * up) * (t < 1.12), 120 * k, .6, 3, up) * .6
+    crack = crackle(t, 4 + 40 * up, .5 + .5 * up, 0, 1.1, k=k)
+    ready_t, ready_a = cluster(1.1, 1.3)
+    return close(clack + contact + hum + sing + buzz + crack + place(len(t), ready_t, ready_a, k=k), .35, .2)
 
 
 def power_down(k):
-    """Power dying: the hum and whine sag away, the current sputters, a last pop and the clicks of cooling metal
+    """Power dying: the hum sags, the whine falls, the current stutters out, a last pop and the ticks of cooling metal
     (was beacon.deactivate and conduit.deactivate)."""
     r = R()
     t = T(1.5)
     down = env(t, .005, .45)
-    mains = hum(t, path(t, [(0, 120 * k), (1.0, 45 * k)]), .35) * down
-    gate = (np.sin(pa.phase(path(t, [(0, 22), (1.0, 5)]))) > -.2).astype(float)
-    sing = whine(t, path(t, [(0, 3600 * k), (.9, 180 * k)]), .045) * down * (.4 + .6 * gate)
-    sputter = arc(t, path(t, [(0, 200 * k), (.9, 15 * k)]), down * gate, 0, .95, .3, path(t, [(0, .1), (.9, .75)]), k=k)
-    last = place(len(t), [.95 + r.uniform(0, .1)], [1.1], k=k)
+    gate = stutter(t, 22, 5, 1.0)
+    hum = transformer(t, path(t, [(0, 120 * k), (1.0, 50 * k)]), .06) * down
+    sing = whine(t, path(t, [(0, 6500 * k), (.9, 700 * k)]), .045) * down * (.4 + .6 * gate)
+    buzz = sizzle(t, down * gate * .6, path(t, [(0, 120 * k), (1.0, 40 * k)]), .7)
+    crack = crackle(t, 40 * down, down, 0, 1.0, k=k)
+    last_t, last_a = cluster(.95 + r.uniform(0, .1), 1.0)
     tick_t = np.sort(r.uniform(1.1, 1.45, 3))
     ticks = pa.clicks(t, tick_t, r.uniform(2400, 3600, 3) * k, .006, [.12, .08, .06])
-    return pa.reverb(mains + sing + sputter + last + ticks, .35, .2, 8000)
+    return close(hum + sing + buzz + crack + place(len(t), last_t, last_a, k=k) + ticks, .35, .2)
 
 
 def arc_event(k):
-    """A live arc held for a moment, a Jacob's ladder: mains-rate discharges, the hum, the fry, then the arc breaks
-    with a pop (was guardian.attack and breeze.shoot as a drawn current)."""
+    """A live arc held a moment, a Jacob's ladder: plasma sizzle pulsing 120 times a second and brightening as it
+    climbs, crackle on top, a faint transformer hum, then the arc breaks with a pop (was guardian.attack and
+    respawn_anchor.charge as a drawn current)."""
     r = R()
     t = T(.7)
     held = swell(t, .06, .58, 1.0) * (t < .58)
-    burn = arc(t, 120 * k * (1 + .04 * np.sin(2 * np.pi * r.uniform(3, 6) * t)), held, 0, .58, .08, .03, .5, .9, 1.2,
-               k, fry=.3)
-    mains = hum(t, 120 * k, .18) * held
-    pop = place(len(t), [.58], [1.2], k=k)
-    return pa.reverb(burn + mains + pop, .2, .16, 11000)
+    buzz = sizzle(t, held, 120 * k * (1 + .03 * np.sin(2 * np.pi * r.uniform(3, 6) * t)), .7, 4, ramp(t, 0, .5)) * .8
+    crack = crackle(t, 30 * held, held, 0, .58, k=k)
+    hum = transformer(t, 120 * k, .05) * held
+    pop_t, pop_a = cluster(.58, 1.2)
+    return close(buzz + crack + hum + place(len(t), pop_t, pop_a, k=k), .2, .16)
 
 
 def fry(k):
-    """A circuit frying: a hard pop, a sizzle that dies, a few late crackles and a breath of smoke (was
+    """A circuit frying: a hard pop and a rip, a sizzle that dies, a few late crackles and a breath of smoke (was
     redstone_torch.burnout and fire.extinguish)."""
-    r = R()
     t = T(.6)
-    pop = place(len(t), [0.0, .003], [1.0, .6], .8, 1.4, k) * 2.0 + pa.thump(t, 130 * k, 55 * k, .04, knock=.6) * .9
-    sizzle = plasma(t, 6000, env(t, .003, .16)) * .3
-    late_t, late_a = snaps(t, 6, .05, .45, .5, .15)
+    pop_t, pop_a = cluster(0.0, 2.0, (3, 5), .005)
+    pop = place(len(t), pop_t, pop_a, k=k)
+    rip = tear(t, 0, .05, 3000, .7, k)
+    burn = sizzle(t, env(t, .003, .16), 0, 0, opening=1) * .45
+    late = crackle(t, 30 * np.exp(-t / .15), 1, .04, .5, k=k)
     smoke = pa.sweep(pa.white(len(t)), np.full(len(t), 5200.0), .9) * env(t, .08, .18, .1) * .05
-    return pa.reverb(pop + sizzle + place(len(t), late_t, late_a, k=k) + smoke, .2, .16, 10000)
+    return close(pop + rip + burn + late + smoke, .2, .16)
 
 
 EVENTS = {
@@ -460,6 +494,60 @@ EVENTS = {
     "fry": (fry, 3, .18, "Circuit fries", None),
 }
 PITCH = (1.0, .94, 1.065, .97)
+
+# The fart check: share of energy at 80 Hz to 1 kHz, and how strongly that band's envelope repeats at 30 to 400
+# pulses a second. Lightning may be low (its boom and roll are low), but never pulsing like a buzz.
+FART = {"default": (8.0, .35), "lightning": (60.0, .45)}  # a roll is clustered N-waves
+# Not hiss either: a spark's harshness sits at 2 to 6 kHz. The first rebuild of this rebuild measured 9 kHz centroids
+# with half the energy above 8 kHz (a spray, not a zap); real stun guns and coils peak near 3 to 5 kHz.
+CENTROID = {"default": (2500, 6500), "lightning": (700, 4500)}
+LIGHTNING = {"heavy", "bolt", "thunder"}
+
+
+def fartiness(x):
+    """Share of energy at 80 Hz to 1 kHz, and how periodic that band's envelope is at 30 to 400 pulses a second (the
+    rise of its autocorrelation after a dip: a smooth or random envelope never rises again, a buzz does)."""
+    from scipy.signal import butter, sosfilt
+    spec = np.abs(np.fft.rfft(x)) ** 2
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    low = spec[(f >= 80) & (f < 1000)].sum() / (spec.sum() + 1e-12) * 100
+    band = sosfilt(butter(4, [80, 1000], "bandpass", fs=RATE, output="sos"), x)
+    e = sosfilt(butter(2, 600, fs=RATE, output="sos"), np.abs(band))[:RATE]
+    e = e - np.mean(e)
+    spectrum = np.fft.rfft(e, 2 * len(e))
+    ac = np.fft.irfft(spectrum * np.conj(spectrum))[:len(e)]
+    ac /= ac[0] + 1e-12
+    lo, hi = RATE // 400, RATE // 30
+    seg = ac[lo // 2:hi]
+    rise = seg - np.minimum.accumulate(seg)
+    return low, float(np.max(rise[lo - lo // 2:]))
+
+
+def centroid(x):
+    spec = np.abs(np.fft.rfft(x)) ** 2
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    return float((spec * f).sum() / (spec.sum() + 1e-12))
+
+
+def check():
+    """Measure every file: not a fart (little 80 Hz to 1 kHz, and that band never pulsing like a buzz when it holds
+    anything), not a hiss (a centroid where real electricity's harshness is), and no clipping after encoding."""
+    failed = 0
+    files = sorted((ASSETS / "sounds/power/electrokinesis").glob("*.ogg")) + sorted(OUT.glob("*.ogg"))
+    for file in files:
+        x, _ = pa.sf.read(file)
+        low, pulse = fartiness(x)
+        name = file.stem.rsplit("_", 1)[0]
+        kind = "lightning" if name in LIGHTNING else "default"
+        limit_low, limit_pulse = FART[kind]
+        lo, hi = CENTROID[kind]
+        c = centroid(x)
+        peak = float(np.max(np.abs(x)))
+        bad = low > limit_low or (low > 5 and pulse > limit_pulse) or not lo <= c <= hi or peak > .97
+        failed += bad
+        print(f"{'FAIL' if bad else 'ok  '} {file.parent.name:15s} {file.stem:14s} 80-1k {low:5.1f}% (<{limit_low:.0f})"
+              f"  pulse {pulse:4.2f} (<{limit_pulse} if over 5%)  centroid {c:5.0f} ({lo}-{hi})  peak {peak:4.2f}")
+    return failed
 
 
 def build():
@@ -502,6 +590,9 @@ def update_lang():
 
 
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        sys.exit(1 if check() else 0)
     build()
     update_sounds_json()
     update_lang()
+    sys.exit(1 if check() else 0)

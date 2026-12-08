@@ -396,32 +396,37 @@ Every power got a palette of original synthesized cues in November 2026 (`sounds
 
 ## Reusable patterns from Electrokinesis's sounds
 
-The first Electrokinesis palette (November 2026) was a band-passed saw wave with soft noise crackle, and the moves
-layered vanilla beacons, respawn anchors and lightning pitched up to 2.0 over it. The user heard it as "really low
-quality and bad" (December 2026). `tools/generate-electro-audio.py` rebuilt it from how electricity really makes sound;
-`generate-power-audio.py`'s `electrokinesis()` imports its `cues()`.
+The first Electrokinesis palette (November 2026) was a band-passed saw wave with soft crackle, and the moves layered
+vanilla beacons, respawn anchors and lightning pitched up to 2.0 over it: "really low quality and bad". The first
+rebuild (December 2026) made arcs of periodic discharge trains at 38 to 300 Hz, each spark with a low-mid body: "less
+like a fart, please". The second rebuild is `tools/generate-electro-audio.py` as it stands; `generate-power-audio.py`'s
+`electrokinesis()` imports its `cues()`. Its docstring has the models; `--check` measures every file.
 
-- **A spark is an impulse, not a tone.** The old cues showed flat horizontal harmonic lines on a spectrogram (a saw at
-  90 to 230 Hz, centroid 650 to 2,300 Hz, spectral flatness 0.35 to 0.45): a synth. A real discharge is a sub-0.4 ms
-  N-shaped jump that rings the spark formants (Farnell, *Designing Sound*, Practical 16: 1.8 x 4600, 7200, 480 and
-  720 Hz) and a 10 ms chirp falling from 7 kHz, plus a longer, weaker 0.7 to 1.6 ms N-wave for weight. The new cues
-  measure centroids of 4 to 6 kHz with flatness 0.5 and vertical click lines on the spectrogram.
-- **An arc's pitch is its pulse rate, and its rasp is jitter.** `arc()` places discharges nearly periodically (120 Hz
-  for mains, 150 to 400 for a stun gun or coil), each jittered by 8 to 30% of a period, 3 to 75% dropped, a quarter
-  re-striking within 2 ms, the strength wandering as squared low-passed noise. Without the jitter it is a buzzer again.
-- **Thunder is N-wavelets from a crooked channel** (Ribner and Roy): `lightning()` walks the channel in 1.5 to 2 m
-  pieces; each sends an N-wave whose strength is `(side_on^8 + floor) / distance^fall`, whose length grows with the
-  fourth root of distance, low-passed per distance band (cutoff `19000 * (10 / d)^0.85`). Two lessons from measuring:
-  the N-waves alone are a dull thump (head centroid 150 to 640 Hz) until each front carries a bright click (`tear`),
-  strongest on the nearest pieces, which brought a close bolt's first 150 ms to 1 to 1.8 kHz; and a straight channel
-  falls silent half a second after the crack, so the big thunder wanders more (`bends` 0.6), counts side-on-ness with a
-  floor of 0.2 and falls as `distance^0.7`, which makes it swell and roll for about 2.7 s.
-- **Farnell's deep boom (noise low-passed at 80 Hz and clipped) swamps the crack** above about 0.15 of the crack's
-  peak: at 0.7 it made the bolt 97% sub-bass. It sits at 0.12 to 0.16 now.
-- **Measure the head and the envelope, not just the whole file.** A long roll hides a dull crack in whole-file
-  numbers; print 50 ms RMS steps and the first 150 ms's centroid for each sound before wiring it in.
-- **The power generator re-sorts `sounds.json` and `en_us.json`** when it runs. When the cue names do not change,
-  restore both files and run only `generate-electro-audio.py`'s updates, so the diff is the new keys alone.
+- **A periodic pulse train at 30 to 300 Hz with energy at 80 Hz to 1 kHz is a fart.** That is how flatulence is
+  synthesised, and it is what the first rebuild was: 18 to 62% of its energy in that band (the old saw: 60 to 87%), a
+  charge sweeping 38 to 330 Hz, a release falling 240 to 22 Hz. Electricity puts almost nothing there: the rebuild
+  measures 0.6 to 2.7% (strikes 6 to 9%, thunder 18 to 19%, both from a smooth boom, not a pulse).
+- **A buzz is bright noise, modulated; it is never a low pulse.** An AC arc's pitch is plasma hiss (above 1.1 kHz, a
+  harsh presence near 3.4 kHz) whose intensity pulses at 120 Hz or faster (`sizzle`). A spark is two to six
+  breakdowns in a millisecond, formants at 1.7 to 13 kHz, high-passed at 900 Hz (`snap_kernel`); Farnell's 480 and
+  720 Hz formants were the fart and are gone. Crackle is clusters of snaps at random times (`crackle`), never in step.
+- **Then not a hiss.** Pushed only bright, the cues measured 9 kHz centroids with half their energy above 8 kHz: a
+  spray. Real stun guns and coils are harshest at 2 to 6 kHz; the cues now measure 4.5 to 5.8 kHz centroids with 62
+  to 76% at 2 to 8 kHz (`CENTROID` in the check).
+- **A close strike is a rip over a boom.** `tear` is thousands of sparks a second thinning and dulling over a quarter
+  second (head centroid about 5 kHz), the N-wave roll (`lightning`, Ribner and Roy) and Farnell's boom carry the
+  weight (28 to 40% under 250 Hz). Without the boom the strikes were thin (2%); with it at 0.7 and no rip they were
+  97% sub-bass.
+- **Hums are sines, faint.** A transformer with strong upper harmonics pulsed 120 times a second and failed the
+  check (`power_up_2`); `transformer` keeps them faint and offset in phase.
+- **Measure what the complaint was.** `fartiness` = the 80 Hz to 1 kHz share plus how strongly that band's envelope
+  rises again at a 30 to 400 Hz lag (a smooth envelope never rises again, a buzz does). Plain autocorrelation scored
+  every smooth low sound as periodic; the jitter in the first rebuild also hid its periodicity, so the band share is
+  the main test and periodicity counts only over 5%.
+- **Vorbis overshoots on sparks.** A sub-millisecond jump mastered to 0.8 decoded at 1.05; `write_ogg` re-encodes
+  until the decoded peak is under 0.95.
+- **The power generator re-sorts `sounds.json` and `en_us.json`** when it runs. When no cue is added or renamed,
+  restore both files and run only `generate-electro-audio.py`, so the diff is the new keys alone.
 
 ## Reusable patterns from the Wither's theme
 
