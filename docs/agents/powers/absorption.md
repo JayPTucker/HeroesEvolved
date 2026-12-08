@@ -93,4 +93,14 @@ separate HUD tile for the held power.
   Derive one beat from the next (`THRUST = GRIP_SHAPED - 1`) instead of giving two of them the same number.
 - **A piece the server re-sends fades into its next copy.** The draw's thread is sent again while it holds; `AbsorbArt`
   fades each copy out over its last ticks (`fade(t, 22, 3, 3)`) and stops at 22, so the copies overlap without a
-  flicker or a double-bright frame.
+  flicker or a double-bright frame. **Never re-send it on the tick it ends:** a thread sent on the take's own tick kept
+  beads running into the heart for a second after the power had landed (`age < ticks` in `AbsorptionService.tick`).
+- **A held piece stops when its ending starts.** Heartstrings' taut string is re-sent every half second and lives 12
+  ticks, so the copy sent just before the tear went on drawing over the hook whipping home. `AbsorbArt.ended` asks
+  `SetPieceClient.running(ABSORB_TEAR)` for a tear with the same seed (the foe) and owner that started at or after this
+  copy, and the string stops. Use the same check for any re-sent piece that has its own ending piece.
+- **Preview shots are queued, not one field.** `AbsorptionPreview` first kept one `pending` name, so two shots asked
+  for before the next frame kept only the last, and "all photographs" failed with the scenes fine. Keep a list and
+  write every name from the next frame. When a shot looks empty, print the server's own age at the checks (`draw age at
+  25 = 24`) before blaming the art: client and server ticks drift by a few between runs, so a shot two ticks after a
+  short piece can miss it in one run and catch it in the next.

@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.absorption.AbsorptionSkills;
 import com.jayptucker.heroesevolved.absorption.AbsorptionUltimates;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.mimicry.MimicGeometry;
+import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.Entity;
@@ -367,7 +368,7 @@ final class AbsorbArt {
      * copy lives two ticks past the next sending and crossfades into it.
      */
     private static void strings(Canvas c, Active a, float t) {
-        if (t > a.piece().ticks) return;
+        if (t > a.piece().ticks || ended(a)) return;
         Entity owner = a.bound(c), foe = c.level.getEntity(a.seed());
         Vec3 heart = heart(c, owner, a.target());
         Vec3 chest = foe instanceof LivingEntity l ? MimicGeometry.chest(l, c.partial) : a.origin();
@@ -381,12 +382,12 @@ final class AbsorbArt {
             float k = smooth(0, strung, t);
             Vec3 tip = heart.lerp(chest, k);
             if (c.glow()) c.line(heart, chest, .012F, BLOOD, .35F * f, .35F * f);
-            braid(c, heart, tip, BLOOD, f * near(c, tip), c.time() * .25F, .03F, .09F * (1 - k));
+            braid(c, heart, tip, BLOOD, f * near(c, tip), c.time() * .25F, .04F, .1F * (1 - k) + .03F);
             hand(c, tip.add(fwd.scale(.3)), fwd.scale(-1), UP, .55F, smooth(strung - 2, strung, t) * .8F, BLOOD, f, false);
             return;
         }
         // Taut now: less sag, a slow twist, the hook closed in their chest.
-        braid(c, chest, heart, BLOOD, f * .85F * near(c, heart), c.time() * .12F, .028F, .05F);
+        braid(c, chest, heart, BLOOD, f * .9F * near(c, heart), c.time() * .12F, .04F, .085F);
         hand(c, chest.add(fwd.scale(.38)), fwd.scale(-1), UP, .5F, .85F, BLOOD, f * .9F, false);
         if (c.glow()) c.glow(chest, .3F, BLOOD, f * .3F * near(c, chest));
         if (first) answer(c, chest, fwd, t - strung, BLOOD, a.seed() ^ 41, .45F);
@@ -402,6 +403,13 @@ final class AbsorbArt {
             float k = smooth(travel, a.piece().ticks, t);
             ring(c, heart, fwd, .1F + .3F * k, .03F, BLOOD, (1 - k) * Math.max(near(c, heart), .4F));
         }
+    }
+
+    /** True once this foe's string has been torn or snapped after {@code a} was sent, so the taut copy stops drawing. */
+    private static boolean ended(Active a) {
+        for (Active end : SetPieceClient.running(Piece.ABSORB_TEAR))
+            if (end.seed() == a.seed() && end.entity() == a.entity() && end.start() >= a.start()) return true;
+        return false;
     }
 
     /**

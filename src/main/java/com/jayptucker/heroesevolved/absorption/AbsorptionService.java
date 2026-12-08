@@ -288,7 +288,8 @@ public final class AbsorptionService {
         int slow = AbsorptionSkills.has(owner, AbsorptionSkills.FIRM_HOLD) ? AbsorbGeometry.FIRM_SLOW : 1;
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, slow, false, false, true));
         if (age % 10 == 0) ArmPosePayload.show(owner, ArmPose.ABSORB_DRAW, 14);
-        if (age > 0 && age % 20 == 0) {
+        // Not on the tick it is taken: the last copy fades out as the power lands, instead of beads running on after it.
+        if (age > 0 && age % 20 == 0 && age < ticks) {
             thread(owner, target, draw.imprint.power(), age / (float) ticks);
             sound(owner, target.position(), SoundEvents.SCULK_CATALYST_BLOOM, .8F, .6F + age / 120F);
         }

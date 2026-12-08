@@ -61,7 +61,10 @@ public final class AbsorptionPreview {
     private static final String FLAG = "heroes.preview.absorption", POWER = "power_absorption";
     private static boolean started, cleanHud;
     private static int ticks, world, photos, expected;
-    private static String pending;
+    /** Shots asked for since the last frame; a slow frame takes all of them, so none is lost. */
+    private static final List<String> PENDING = new ArrayList<>();
+    private static Mob victim;
+    private static long begun;
     private static final double X = 3000.5, Y = -60, Z = .5;
     private static final List<Mob> ACTORS = new ArrayList<>();
     private static final Map<Integer, Runnable> EVENTS = new java.util.HashMap<>();
@@ -81,7 +84,7 @@ public final class AbsorptionPreview {
         });
     }
     private static void check(String name, boolean ok) { PreviewQuiet.report("ABSORB_PREVIEW " + (ok ? "PASS " : "FAIL ") + name); }
-    private static void photo(String name) { pending = "absorption-" + name + ".png"; expected++; }
+    private static void photo(String name) { PENDING.add("absorption-" + name + ".png"); expected++; }
     private static Vec3 at(double dx, double dy, double dz) { return new Vec3(X + dx, Y + dy, Z + dz); }
 
     private static void place(ServerPlayer p, double dx, double dz) {
@@ -140,8 +143,21 @@ public final class AbsorptionPreview {
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
     }
 
-    /** One staged moment: how it is set up, where the camera stands, when its shots are taken, and an optional second press. */
-    private record Scene(String name, Consumer<ServerPlayer> stage, Vec3 eye, Vec3 look, int[] shots, int press, Consumer<ServerPlayer> second) {}
+    /** One staged moment: how it is set up, where the camera stands, when its shots are taken, an optional second press, and checks along the way. */
+    private record Scene(String name, Consumer<ServerPlayer> stage, Vec3 eye, Vec3 look, int[] shots, int press, Consumer<ServerPlayer> second,
+                         Map<Integer, Consumer<ServerPlayer>> checks) {
+        Scene(String name, Consumer<ServerPlayer> stage, Vec3 eye, Vec3 look, int[] shots, int press, Consumer<ServerPlayer> second) {
+            this(name, stage, eye, look, shots, press, second, Map.of());
+        }
+    }
+
+    /** Whether the draw still holds, and if not what would refuse it now. */
+    private static void drawing(ServerPlayer p, String when) {
+        boolean on = AbsorptionService.drawing(p);
+        PreviewQuiet.report("ABSORB_PREVIEW draw age " + when + " = " + (p.serverLevel().getGameTime() - begun));
+        check("draw holds " + when + (on ? "" : " (refusal now: " + (victim == null ? "no victim" : AbsorptionService.refusal(p, victim))
+                + ", stamina " + PlayerEnergyService.getEnergy(p) + ")"), on);
+    }
 
     private static List<Scene> scenes() {
         List<Scene> s = new ArrayList<>();
@@ -150,10 +166,13 @@ public final class AbsorptionPreview {
         final double d0 = 30 * i++;
         s.add(new Scene("draw", p -> {
             place(p, d0, 0);
-            Mob victim = gifted(p, ModAbilities.PYROKINESIS_ID, d0, 4);
+            victim = gifted(p, ModAbilities.PYROKINESIS_ID, d0, 4);
             aim(p, victim.getBoundingBox().getCenter());
+            begun = p.serverLevel().getGameTime();
             check("draw begins", AbsorptionService.begin(p, victim));
-        }, at(d0 + 5, 2.2, 1.5), at(d0, 1.3, 2), new int[] {8, 34, AbsorbGeometry.DRAW_TICKS + 3, AbsorbGeometry.DRAW_TICKS + 9}, -1, null));
+        }, at(d0 + 5, 2.2, 1.5), at(d0, 1.3, 2), new int[] {8, 34, AbsorbGeometry.DRAW_TICKS + 3, AbsorbGeometry.DRAW_TICKS + 9}, -1, null,
+                Map.of(3, p -> drawing(p, "at 3"), 25, p -> drawing(p, "at 25"), AbsorbGeometry.DRAW_TICKS + 6,
+                        p -> check("the fire is taken", ModAbilities.PYROKINESIS_ID.equals(AbsorptionService.held(p))))));
         // Heart Grip: the outline round the far foe's heart, the hand closing, the answer.
         final double d1 = 30 * i++;
         s.add(new Scene("heart-grip", p -> {
@@ -242,6 +261,8 @@ public final class AbsorptionPreview {
                 EVENTS.merge(t0 + shot, () -> photo(file), (a, b) -> () -> { a.run(); b.run(); });
             }
             if (sc.press() >= 0) EVENTS.merge(t0 + sc.press(), () -> server(mc, sc.second()), (a, b) -> () -> { a.run(); b.run(); });
+            for (var e : sc.checks().entrySet())
+                EVENTS.merge(t0 + e.getKey(), () -> server(mc, e.getValue()), (a, b) -> () -> { a.run(); b.run(); });
         }
         EVENTS.put(START + list.size() * SPAN, () -> server(mc, AbsorptionPreview::reset));
         EVENTS.put(START + list.size() * SPAN + 10, () -> { TempestCamera.fix(null, null); check("all photographs", photos == expected); PreviewQuiet.quit(); });
@@ -286,13 +307,15 @@ public final class AbsorptionPreview {
     }
 
     @SubscribeEvent public static void render(RenderFrameEvent.Post event) {
-        if (pending == null) return;
+        if (PENDING.isEmpty()) return;
         var mc = Minecraft.getInstance();
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
-            var path = mc.gameDirectory.toPath().resolve("screenshots").resolve(pending);
-            Files.createDirectories(path.getParent()); image.writeToFile(path); photos++;
-            System.out.println("ABSORB_PREVIEW_CAPTURE " + pending);
+            for (String name : PENDING) {
+                var path = mc.gameDirectory.toPath().resolve("screenshots").resolve(name);
+                Files.createDirectories(path.getParent()); image.writeToFile(path); photos++;
+                System.out.println("ABSORB_PREVIEW_CAPTURE " + name);
+            }
         } catch (Exception ex) { PreviewQuiet.report("ABSORB_PREVIEW FAIL screenshot " + ex); }
-        pending = null;
+        PENDING.clear();
     }
 }
