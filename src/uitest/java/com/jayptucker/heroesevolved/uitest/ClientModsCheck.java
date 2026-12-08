@@ -66,6 +66,15 @@ public final class ClientModsCheck {
     private static volatile String capture;
     /** The ragdoll check's span after the menus (when Ragdoll Reactions is present), and what it saw. */
     private static final int RAGDOLL_AT = 382, RAGDOLL_TICKS = 150;
+    /**
+     * The ragdoll hung in stopped and then slowed time (compat/ragdoll/RagdollTime; --ragdoll-time), where it hangs, the
+     * slowed field's interval, and what was measured: heights, then falling speeds in blocks a tick.
+     */
+    private static Object timedRagdoll;
+    private static net.minecraft.server.level.ServerLevel ragdollLevel;
+    private static net.minecraft.world.phys.Vec3 ragdollAt;
+    private static int slowInterval;
+    private static final double[] heights = new double[3], speeds = new double[4];
     private static volatile boolean dodgeRagdolled, shoveRagdolled;
     private static java.lang.reflect.Method isRagdolled;
 
@@ -78,6 +87,11 @@ public final class ClientModsCheck {
 
     private static boolean everyPower() {
         return Boolean.getBoolean("heroes.check.everypower");
+    }
+
+    /** tools/modpack-check.py --ragdoll-time: a superflat world, a Space-Time player, and only the ragdoll-in-time steps. */
+    private static boolean ragdollTimeOnly() {
+        return Boolean.getBoolean("heroes.check.ragdolltime");
     }
 
     private static boolean normalWorld() {
@@ -162,7 +176,21 @@ public final class ClientModsCheck {
                 || mc.screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen) return;
         age++;
         if (age < 300 && mc.screen instanceof PauseScreen) mc.setScreen(null);
-        ResourceLocation power = ModAbilities.PYROKINESIS_ID;
+        ResourceLocation power = ragdollTimeOnly() ? ModAbilities.TIME_MANIPULATION_ID : ModAbilities.PYROKINESIS_ID;
+        if (ragdollTimeOnly() && age > 100) {
+            if (age == 110) mc.options.setCameraType(CameraType.FIRST_PERSON);
+            if (age >= 120 && age <= 120 + RAGDOLL_TIME_END) {
+                int t = age - 120;
+                server(mc, p -> ragdollTime(p, t));
+            }
+            if (age == 142) capture = "9-ragdoll-in-stopped-time.png";
+            if (age == 176) capture = "10-ragdoll-in-slowed-time.png";
+            if (age == 120 + RAGDOLL_TIME_END + 10) {
+                PreviewQuiet.report("CLIENT_MODS_CHECK finished");
+                PreviewQuiet.quit();
+            }
+            return;
+        }
         switch (age) {
             case 100 -> server(mc, p -> {
                 PrologueService.skip(p);
@@ -248,7 +276,119 @@ public final class ClientModsCheck {
             if (t == 100) com.jayptucker.heroesevolved.combat.StyleMotion.push(p, new net.minecraft.world.phys.Vec3(1.5, 0, 0));
             if (t == 140) PreviewQuiet.check("CLIENT_MODS_CHECK", shoveRagdolled,
                     "Ragdoll Reactions: a raw shove of the same speed still ragdolls (its trigger was live)");
+            if (t == 140) PreviewQuiet.check("CLIENT_MODS_CHECK", com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.linked(),
+                    "Sable Ragdolls: the time link found Sable's physics steps (the ragdolls themselves: --ragdoll-time)");
         });
+    }
+
+    /** The last tick of {@link #ragdollTime}. */
+    private static final int RAGDOLL_TIME_END = 85;
+
+    /**
+     * Discord, December 2026: ragdolls ignored slowed time. Run on a superflat world by a Space-Time player
+     * (tools/modpack-check.py --ragdoll-time). A ragdoll hung nine blocks up must hang still in Still World; in Between
+     * Seconds (twenty times slower) it must fall with 1/400 of its free acceleration (it moves at 1/20 of its own speed
+     * and its own clock runs 1/20 as fast), and once time runs again it falls freely: the control, since a ragdoll stuck
+     * for any other reason passes the first two. Speeds are the torso's, from Sable; its height alone misleads while the
+     * body slowly turns about its centre (it "rose" 0.17 blocks while falling, December 2026).
+     */
+    private static void ragdollTime(ServerPlayer p, int t) {
+        if (t == 0) {
+            PreviewQuiet.check("CLIENT_MODS_CHECK", com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.linked(),
+                    "Sable Ragdolls: the time link found Sable's physics steps");
+            PlayerEnergyService.restore(p, 999);
+            // Facing south and looking up at where the ragdoll hangs, so the photographs show it.
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0, -30);
+            com.jayptucker.heroesevolved.time.TimeStopService.start(p, 20);
+            try {
+                Class<?> api = Class.forName("dev.leo.sableplayerragdoll.api.RagdollAPI");
+                Class<?> rule = Class.forName("dev.leo.sableplayerragdoll.api.PlayerlessDespawnRule");
+                ragdollLevel = p.serverLevel();
+                ragdollAt = p.position().add(0, 9, 12);
+                timedRagdoll = api.getMethod("spawnPlayerless", net.minecraft.server.level.ServerLevel.class,
+                                net.minecraft.world.phys.Vec3.class, double.class, net.minecraft.world.phys.Vec3.class, rule)
+                        .invoke(null, ragdollLevel, ragdollAt, 180.0, net.minecraft.world.phys.Vec3.ZERO, rule.getMethod("never").invoke(null));
+            } catch (ReflectiveOperationException e) {
+                PreviewQuiet.report("CLIENT_MODS_CHECK FAIL cannot spawn a playerless ragdoll: " + e);
+            }
+        }
+        if (timedRagdoll == null) return;
+        // A field that ends at once leaves the rest proving nothing: say why it ended.
+        if (t == 2 && !com.jayptucker.heroesevolved.time.TimeStopService.hasActiveField(p))
+            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL Still World ended at once: wields="
+                    + com.jayptucker.heroesevolved.time.SpaceTimeService.wields(p)
+                    + " totality=" + com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(p)
+                    + " frozen=" + com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(p));
+        switch (t) {
+            case 4 -> heights[0] = height();
+            case 24 -> {
+                heights[1] = height();
+                PreviewQuiet.check("CLIENT_MODS_CHECK", Math.abs(heights[0] - heights[1]) < 0.05,
+                        "Sable Ragdolls: a ragdoll hangs still in stopped time (" + heights[0] + " then " + heights[1] + ")");
+                com.jayptucker.heroesevolved.time.TimeStopService.stop(p);
+                PlayerEnergyService.restore(p, 999);
+                com.jayptucker.heroesevolved.time.TimeSlowService.start(p, 20);
+            }
+            case 28 -> {
+                heights[2] = height();
+                slowInterval = com.jayptucker.heroesevolved.time.TimeFlow.interval(ragdollLevel, ragdollAt.x, ragdollAt.z);
+            }
+            case 34 -> speeds[0] = fallSpeed();
+            case 54 -> speeds[1] = fallSpeed();
+            case 58 -> {
+                double fell = heights[2] - height();
+                PreviewQuiet.check("CLIENT_MODS_CHECK", slowInterval > 1 && fell < 1.0,
+                        "Sable Ragdolls: a ragdoll hangs on in slowed time (1 in " + slowInterval + "; " + fell
+                                + " blocks in 1.5 s, where free it lands in 1 s)");
+                com.jayptucker.heroesevolved.time.TimeSlowService.stop(p);
+            }
+            case 64 -> speeds[2] = fallSpeed();
+            case 76 -> {
+                speeds[3] = fallSpeed();
+                double slowed = (speeds[1] - speeds[0]) / 20, free = (speeds[3] - speeds[2]) / 12;
+                PreviewQuiet.check("CLIENT_MODS_CHECK", free > 0.015,
+                        "Sable Ragdolls: ...and falls freely once time runs again (" + free + " blocks a tick, each tick)");
+                double ratio = slowed / free, expected = 1.0 / ((double) slowInterval * slowInterval);
+                PreviewQuiet.check("CLIENT_MODS_CHECK", ratio > expected / 2 && ratio < expected * 2,
+                        "Sable Ragdolls: in slowed time it falls with " + String.format("1/%.0f", 1 / ratio)
+                                + " of its free acceleration (1/" + slowInterval * slowInterval + " expected)");
+            }
+            case RAGDOLL_TIME_END -> {
+                try {
+                    timedRagdoll.getClass().getMethod("release").invoke(timedRagdoll);
+                } catch (ReflectiveOperationException ignored) {
+                }
+                timedRagdoll = null;
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** The playerless ragdoll's torso height, asked of Sable by the session's sub-level id. */
+    private static double height() {
+        try {
+            var id = (java.util.UUID) Class.forName("dev.leo.sableplayerragdoll.api.PlayerlessRagdollSession").getMethod("id").invoke(timedRagdoll);
+            Class<?> containers = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer");
+            Object container = containers.getMethod("getContainer", net.minecraft.server.level.ServerLevel.class).invoke(null, ragdollLevel);
+            Object part = container.getClass().getMethod("getSubLevel", java.util.UUID.class).invoke(container, id);
+            Object pose = Class.forName("dev.ryanhcode.sable.sublevel.SubLevel").getMethod("logicalPose").invoke(part);
+            return ((org.joml.Vector3d) pose.getClass().getMethod("position").invoke(pose)).y;
+        } catch (ReflectiveOperationException | NullPointerException e) {
+            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL cannot find the ragdoll's height: " + e);
+            return Double.NaN;
+        }
+    }
+
+    /** How fast the ragdoll's torso is falling, in blocks a tick (Sable's velocity; down is positive). */
+    private static double fallSpeed() {
+        try {
+            return -((net.minecraft.world.phys.Vec3) Class.forName("dev.leo.sableplayerragdoll.api.PlayerlessRagdollSession")
+                    .getMethod("currentVelocity").invoke(timedRagdoll)).y;
+        } catch (ReflectiveOperationException e) {
+            PreviewQuiet.report("CLIENT_MODS_CHECK FAIL cannot read the ragdoll's speed: " + e);
+            return Double.NaN;
+        }
     }
 
     private static boolean ragdolled(ServerPlayer p) {

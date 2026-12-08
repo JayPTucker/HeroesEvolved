@@ -122,7 +122,15 @@ public final class TimeFlowGameTests {
                     "Their own Perception never drags at them: Accelerate keeps its full pace");
             speedster.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SpeedService.STRIDE);
             h.assertTrue(near(PlayerTimeSlow.movementScale(update(speedster)), 1), "but walking in it, they are never slowed");
+            // A speedster's slowmo slows the walker as Between Seconds does, so their voice drags too, for as long as it
+            // lasts; it was silenced after a three-second fall until December 2026 (Discord).
+            h.assertTrue(PlayerTimeSlow.rate(update(walker)) < 1, "Perception slows the walker");
+            TemporalVoiceState.publish(h.getLevel().getServer());
+            h.assertTrue(!TemporalVoiceState.frozen(walker.getUUID()) && TemporalVoiceState.slowed(walker.getUUID())
+                    && TemporalVoiceState.dragged(walker.getUUID(), speedster.getUUID()),
+                    "In Perception the walker speaks on, heard dragged out by the speedster");
             AdvancedTechniques.endPerception(speedster);
+            update(walker);
 
             TimeStopService.start(traveller, 5);
             run(speedster);
@@ -194,6 +202,59 @@ public final class TimeFlowGameTests {
                 "A field somewhere else is");
         h.assertTrue(!TimeFlowPayload.of(true, List.of(slow), runner).sameAs(TimeFlowPayload.of(true, List.of(slow), List.of())),
                 "So is a change in who moves through it");
+        h.succeed();
+    }
+
+    /**
+     * A ragdoll is a set of Sable rigid bodies that Sable steps itself, so slowed time never reached it (Discord,
+     * December 2026). {@code RagdollTime.Pace} keeps a body at a field's pace before each substep; here a body is stepped
+     * the way Sable steps it (gravity, then motion) and must follow the same throw in its own, slower time, hang where
+     * it is while time stops, and pick up the motion it had when time runs again.
+     */
+    @GameTest(template = "rewind_empty", batch = "time.flow_ragdoll")
+    public static void aRagdollKeepsTheFieldsPace(GameTestHelper h) {
+        var pace = new com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.Pace("minecraft:overworld");
+        var g = new org.joml.Vector3d(0, -9.81, 0);
+        var x = new org.joml.Vector3d(10, 70, 10);
+        var v = new org.joml.Vector3d(2, 4, 0);
+        var w = new org.joml.Vector3d(0, 3, 0);
+        var dv = new org.joml.Vector3d();
+        var dw = new org.joml.Vector3d();
+        var turn = new org.joml.Quaterniond();
+        double dt = 0.05 / 4, r = com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.Pace.rate(4);
+        // Thrown in Between Seconds (one tick in four) for twenty ticks of four substeps.
+        for (int i = 0; i < 80; i++) {
+            h.assertFalse(pace.step(r, v, w, g, dt, x, turn, dv, dw), "Slowed time never holds a body");
+            v.add(dv);
+            w.add(dw);
+            v.fma(dt, g);
+            x.fma(dt, v);
+        }
+        // The same throw in its own time: five ticks' worth.
+        var tx = new org.joml.Vector3d(10, 70, 10);
+        var tv = new org.joml.Vector3d(2, 4, 0);
+        for (int i = 0; i < 80; i++) {
+            tv.fma(dt * r, g);
+            tx.fma(dt * r, tv);
+        }
+        h.assertTrue(x.distance(tx) < 1e-6, "Twenty slowed ticks carry it as far as five free ones: " + x + " against " + tx);
+        h.assertTrue(v.distance(new org.joml.Vector3d(tv).mul(r)) < 1e-6 && Math.abs(w.y - 3 * r) < 1e-9,
+                "It moves and spins at a quarter of its own speed: " + v + ", " + w.y);
+        // Time stops: it is held where it is, whatever it was doing.
+        var held = new org.joml.Vector3d(x);
+        for (int i = 0; i < 40; i++) {
+            h.assertTrue(pace.step(0, v, w, g, dt, x, turn, dv, dw), "Stopped time holds the body");
+            x.set(held);
+            v.zero();
+            w.zero();
+        }
+        h.assertTrue(pace.pace() == 0 && !pace.free(), "...and keeps it");
+        // Time runs again: it picks up the motion it had, at full speed.
+        h.assertFalse(pace.step(1, v, w, g, dt, x, turn, dv, dw), "Free time lets it go");
+        v.add(dv);
+        w.add(dw);
+        h.assertTrue(v.distance(tv) < 1e-6 && Math.abs(w.y - 3) < 1e-9, "It flies on as it was flying when time stopped: " + v);
+        h.assertTrue(pace.free(), "...and is no longer kept");
         h.succeed();
     }
 

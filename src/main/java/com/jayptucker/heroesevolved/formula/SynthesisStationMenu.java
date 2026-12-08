@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Brewing stand layout: three bottles, the ingredient on top, glowstone on the left. */
+/** Three vials on a manifold, the reagent on top, glowstone on the left (client/screen/LabScreens draws it). */
 public final class SynthesisStationMenu extends LabMenu {
     private final Container container;
     private final ContainerData data;
@@ -25,17 +25,18 @@ public final class SynthesisStationMenu extends LabMenu {
         checkContainerSize(container, 5);
         this.container = container;
         this.data = data;
-        int[][] bottles = {{56, 51}, {79, 58}, {102, 51}};
+        // The same places as tools/generate-lab-screens.py draws them.
+        int[][] bottles = {{56, 50}, {80, 50}, {104, 50}};
         for (int slot = 0; slot < 3; slot++) {
             addSlot(new Slot(container, slot, bottles[slot][0], bottles[slot][1]) {
                 @Override public boolean mayPlace(ItemStack stack) { return SynthesisStationBlockEntity.isBottle(stack); }
                 @Override public int getMaxStackSize() { return 1; }
             });
         }
-        addSlot(new Slot(container, SynthesisStationBlockEntity.INGREDIENT, 79, 17) {
+        addSlot(new Slot(container, SynthesisStationBlockEntity.INGREDIENT, 80, 19) {
             @Override public boolean mayPlace(ItemStack stack) { return SynthesisStationBlockEntity.isIngredient(stack); }
         });
-        addSlot(new Slot(container, SynthesisStationBlockEntity.FUEL, 17, 17) {
+        addSlot(new Slot(container, SynthesisStationBlockEntity.FUEL, 20, 22) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.GLOWSTONE_DUST); }
         });
         addPlayerInventory(inventory);

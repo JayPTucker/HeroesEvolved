@@ -115,7 +115,7 @@ final class JeiCategories {
         }
     }
 
-    /** The Centrifuge, laid out like a furnace: the sample on top, redstone below, the catalyst out. */
+    /** The Centrifuge: the sample on top, redstone below, the catalyst out. */
     static final class Centrifuge extends Base<Spin> {
         Centrifuge(IGuiHelper gui) {
             super(gui, CENTRIFUGE, "centrifuge", new ItemStack(ModItems.CENTRIFUGE.get()), 96, 56);
@@ -138,7 +138,7 @@ final class JeiCategories {
         }
     }
 
-    /** The Synthesis Station, laid out like a brewing stand: glowstone and the ingredient above, bottle in, bottle out. */
+    /** The Synthesis Station: glowstone and the ingredient above, bottle in, bottle out. */
     static final class Synthesis extends Base<Brew> {
         Synthesis(IGuiHelper gui) {
             super(gui, SYNTHESIS, "synthesis", new ItemStack(ModItems.SYNTHESIS_STATION.get()), 110, 54);

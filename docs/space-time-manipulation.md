@@ -163,7 +163,10 @@ reverb, followed by silence. New speech from players frozen in stopped time is c
 microphone open. **Slowed time doesn't silence anyone:** a player caught in Between Seconds keeps talking, and
 everyone outside it hears them dragged out, slower and deeper (at the field's rate, but never below about half speed,
 so the words still carry), with a little reverb, playing on a moment after they stop. Players slowed together hear
-each other plainly. Players caught in slowed time still don't hear anyone outside it. Players with Superspeed or Space-Time, Mimics channeling either, and invited companions can hear one another;
+each other plainly. Players caught in slowed time still don't hear anyone outside it. A speedster's **Perception** slows the world the same way, so it drags voices too rather than silencing them. Someone
+who talks right through a long slowmo is heard all the way through: nothing is cut, however long they talk (up to half
+a minute of speech can wait to be heard), and when time runs again whatever is still waiting fades out quickly.
+Players with Superspeed or Space-Time, Mimics channeling either, and invited companions can hear one another;
 ordinary frozen listeners cannot overhear them. Normal voice ranges, whispering, closed groups and telepathy's
 privacy rules still apply. This covers Simple Voice Chat proximity and groups, telepathic relays, Vibe breaches and
 Simple Radio input/output. The **Fading voices** slider controls the dying voice fragments and the dragged-out voices. Speech resumes normally
@@ -239,6 +242,9 @@ everything fast leaves a mark in it:
 - **The place keeps the field's time.** Flowing water and lava, redstone, crops, saplings, fire spreading, furnaces,
   hoppers and other machines run one tick in n where time is slowed and wait where it is stopped. When time runs again,
   everything that was waiting carries on. Outside the field nothing changes.
+- **Ragdolls keep the field's time.** With Sable Ragdolls installed, a body knocked into a ragdoll inside a field flies
+  and falls at the field's pace, the same arc stretched out, and in stopped time it hangs where it was. When time runs
+  again it carries on as it was moving.
 - **Fuses burn slowly.** A creeper caught mid-swell, or lit TNT, burns at least six times slower in slowed time (more in
   a slower field), so there is time to get clear, carry it off or answer it. Stopped, it doesn't burn at all.
 - **Shots leave rings.** A slowed arrow, bullet or thrown thing drags a corkscrew of thin pale rings behind it through
@@ -358,7 +364,7 @@ feels them all at once.
 | Skill | Kind | What it does |
 | --- | --- | --- |
 | **Behind You** | Passive | Fold Space aimed at an enemy lands you just behind it, facing it (round its side if its back is to a wall). Your next hit on it within two seconds lands 50% harder, or twice as hard if it is held in stopped time. |
-| **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three companions beside you (the same ones Fold Space's Group Teleport takes), each in the same place beside you. The destination survives relogging and death, and works however far off it is within the 512 blocks, loaded or not; it must be clear. |
+| **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks, bringing up to three companions beside you (the same ones Fold Space's Group Teleport takes), each in the same place beside you. **Each world keeps its own anchor:** one in the Overworld stays set while you are in the Nether or the End, and planting one there doesn't replace it. Pressed in a world with no anchor, it tells you which world yours is in. The destination survives relogging and death, and works however far off it is within the 512 blocks, loaded or not; it must be clear. |
 | **Snap Shut** | Passive | The hole Fold Space leaves behind snaps shut: enemies within 3 blocks of where you stood are dragged into it, take 3 damage and are slowed. The **Singularity** hangs from this node. |
 | **Moment's Edge** | Technique (27 stamina, 12 s) | Time stops for a heartbeat. You fold from enemy to enemy, up to three within 12 blocks (nearest first, then nearest to that one), cutting each for 2 + level and landing behind the last. They feel every cut at once when time resumes. |
 | **Long Edge** | Upgrade | Moment's Edge reaches 20 blocks and five enemies. |
@@ -445,7 +451,8 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 - Geometry is bounded and uses the shared detail setting/particle budget. No new audio files: imported Blink, Slow/Stop, and cinematic recordings are preserved.
 - Time Stop and selective stasis also block movement and interaction packets. Frozen players cannot attack, use items, drop/swap items, or click inventory slots to bypass the effect. Spectators are excluded.
 - Fields stop on death, logout, dimension change, suppression, or power removal. Frozen projectile velocity/gravity are restored; no permanent AI flags are written.
-- Blink and anchor travel reject obstructed, fluid-filled or out-of-bounds destinations; Blink also rejects unloaded
+- Blink and anchor travel reject obstructed, burning, lava-filled (any fluid but water) or out-of-bounds destinations, so
+  Fold Space works underwater; Blink also rejects unloaded
   ones. The anchor loads its own chunks from disk first (they exist: someone stood there), so a far anchor works. Blink avoids generating chunks along its aimed path. Personal history is at most 25 samples per traveller.
 - Fifteen-second rewinds retain the existing local recording limits and completeness checks. They do not promise recovery of unrecorded distant chunks. Large existing block-rewind transactions remain a separate performance concern.
 

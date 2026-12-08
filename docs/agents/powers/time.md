@@ -27,6 +27,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns from the Space-Time rework
 
+- **A saved place is kept per world.** Spatial Anchor once held one place, so planting one in the Nether threw away
+  the Overworld's and a recall refused in any other world (Discord, December 2026). `SpaceTimeService.Anchors` maps a
+  dimension to its `Anchor` (the attachment `SPACE_TIME_ANCHOR`, id unchanged); read with `SpaceTimeService.anchor(p)`
+  (this world's) and write with `keep(p, anchor)`, never `setData` with a single `Anchor`. Its codec takes the old
+  single-anchor save as an alternative (`Codec.withAlternative`), so existing worlds load. Recall elsewhere names the
+  world the anchor is in (`anchor_elsewhere`). Test: `SpaceTimeGameTests.eachWorldKeepsItsOwnAnchor`.
+- **Safe ground may be underwater.** `SpaceTimeService.safe` refused any fluid, so Fold Space did nothing underwater
+  (Discord, December 2026). It refuses fire and any fluid but water; every arrival (Blink, the anchor, companions, the
+  second chance, SecondSelf) asks it. Test: `SpaceTimeGameTests.foldSpaceWorksUnderwater`.
 - **A far destination loads its own chunks first.** `SpaceTimeService.safe` reads an unloaded block as blocked (right
   for Blink, which must never generate along its path), so Spatial Anchor's 512 blocks only worked within view
   distance until December 2026. `SpaceTimeService.warm` loads the anchor's chunks from disk (someone stood there, so
@@ -159,6 +168,13 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
 
 ## Reusable patterns from slowed time (bent time as thick air)
 
+- **Physics another mod steps itself needs its own pace.** Ragdolls (Sable Ragdolls) are Sable rigid bodies stepped
+  a few substeps a tick by Sable, not ticked entities, so no field reached them (Discord, December 2026).
+  `compat/ragdoll/RagdollTime` listens to `ForgeSablePrePhysicsTickEvent` by name and keeps each ragdoll part at
+  `TimeFlow.interval`'s pace: velocity scaled to rate, gravity taken back to rate squared each substep, stopped bodies
+  teleported back to the pose they had with their motion remembered. The arithmetic is `RagdollTime.Pace` (tested
+  without Sable: `TimeFlowGameTests.aRagdollKeepsTheFieldsPace`); the real mods are checked by the modpack check
+  ([servers.md](../servers.md), "Ragdoll Reactions"). `TimeFlow.anyField` is the cheap "is any field live" question.
 - **Slowed time's sound is client-side and state-based** (`client/sound/TimeSlowLoop`, asking
   `ClientTimeFlow.slowed`): start, a looped hum and an end, heard by the holder and everyone a slowed field reaches,
   for Between Seconds and Perception alike. A new slowing field gets it for free through `TimeFlow`; never add a server

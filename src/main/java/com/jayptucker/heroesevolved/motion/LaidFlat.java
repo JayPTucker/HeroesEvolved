@@ -59,12 +59,32 @@ public final class LaidFlat {
     }
 
     @SubscribeEvent
-    public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) { FLAT.remove(event.getEntity().getUUID()); }
+    public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) { forget(event.getEntity()); }
 
-    /** A respawn or a change of dimension makes a new body: it is told again on its next tick if it is still flat. */
+    /**
+     * A respawn or a change of dimension makes a new body: it is told again on its next tick if it is still flat. Those
+     * who saw it lying are told it is up first: a respawned body keeps its entity id, and a client still holding that id
+     * flat drew the new body lying down until its owner logged out and back in (December 2026).
+     */
     @SubscribeEvent
-    public static void respawned(PlayerEvent.PlayerRespawnEvent event) { FLAT.remove(event.getEntity().getUUID()); }
+    public static void respawned(PlayerEvent.PlayerRespawnEvent event) { forget(event.getEntity()); }
 
     @SubscribeEvent
-    public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { FLAT.remove(event.getEntity().getUUID()); }
+    public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) { forget(event.getEntity()); }
+
+    private static void forget(net.minecraft.world.entity.player.Player p) {
+        if (FLAT.remove(p.getUUID()) && p instanceof ServerPlayer player && player.getServer() != null)
+            PacketDistributor.sendToAllPlayers(new LaidFlatPayload(p.getId(), false));
+    }
+
+    /**
+     * Gets a body up that nothing holds down any more: the server's forced pose is cleared and everyone watching is
+     * told on the next tick ({@link #check}). For a waking that owns the body outright (the bunker's pod opening), where
+     * a pose left over from before (the Last Day's knockout) would keep them lying on the floor.
+     */
+    public static void getUp(ServerPlayer p) {
+        if (p.getForcedPose() == Pose.SLEEPING && !p.isSleeping()
+                && !com.jayptucker.heroesevolved.regeneration.BodyService.isDowned(p)) p.setForcedPose(null);
+        check(p);
+    }
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Furnace layout: sample above, redstone below, catalyst on the right. */
+/** The sample above, the redstone that charges it below, the catalyst on the right (client/screen/LabScreens draws it). */
 public final class CentrifugeMenu extends LabMenu {
     private final Container container;
     private final ContainerData data;
@@ -26,13 +26,13 @@ public final class CentrifugeMenu extends LabMenu {
         checkContainerSize(container, 3);
         this.container = container;
         this.data = data;
-        addSlot(new Slot(container, CentrifugeBlockEntity.INPUT, 56, 17) {
+        addSlot(new Slot(container, CentrifugeBlockEntity.INPUT, 26, 20) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(ModItems.BLOOD_SAMPLE.get()); }
         });
-        addSlot(new Slot(container, CentrifugeBlockEntity.FUEL, 56, 53) {
+        addSlot(new Slot(container, CentrifugeBlockEntity.FUEL, 26, 48) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.REDSTONE); }
         });
-        addSlot(new Slot(container, CentrifugeBlockEntity.OUTPUT, 116, 35) {
+        addSlot(new Slot(container, CentrifugeBlockEntity.OUTPUT, 134, 34) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
         addPlayerInventory(inventory);

@@ -91,7 +91,9 @@ public final class DazeView {
     }
 
     public static void clear() {
-        if (owner != null && owner.getForcedPose() == Pose.SLEEPING) owner.setForcedPose(beforePose);
+        // Never back to lying down: whatever laid the body down before (the Last Day's knockout, a downed body) lays it
+        // down again each tick while it still holds, and a lie put back here outlived it.
+        if (owner != null && owner.getForcedPose() == Pose.SLEEPING) owner.setForcedPose(beforePose == Pose.SLEEPING ? null : beforePose);
         if (before != null) Minecraft.getInstance().options.setCameraType(before);
         before = null;
         beforePose = null;

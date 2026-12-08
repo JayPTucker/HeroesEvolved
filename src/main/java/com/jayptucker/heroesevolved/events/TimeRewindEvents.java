@@ -100,6 +100,7 @@ public final class TimeRewindEvents {
     @SubscribeEvent
     public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         com.jayptucker.heroesevolved.time.RewindTravel.finishAll(event.getServer());
+        com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.clear();
     }
 
     @SubscribeEvent

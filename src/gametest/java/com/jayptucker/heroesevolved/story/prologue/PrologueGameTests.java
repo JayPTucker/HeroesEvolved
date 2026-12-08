@@ -682,7 +682,14 @@ public final class PrologueGameTests {
                     helper.assertTrue(!PrologueService.running(), "The day is over");
                     helper.assertTrue(players[0].level() == server.overworld() && BunkerService.isAwakening(players[0]),
                             "103 years later, the usual waking in the bunker");
+                    helper.assertTrue(players[0].getForcedPose() == null, "Standing in the pod, not lying where the blast left them");
+                    // A knockout's pose left over from the day (Discord, December 2026: a player lay on the bunker floor
+                    // after leaving the pod until they logged back in).
+                    players[0].setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
                 }))
+                .thenIdle(110)
+                .thenExecute(() -> guard(cleanup, () -> helper.assertTrue(players[0].getForcedPose() == null,
+                        "The pod opens and they are on their feet: " + players[0].getForcedPose())))
                 .thenExecute(cleanup)
                 .thenSucceed();
     }

@@ -96,11 +96,11 @@ Lightspeed spends all your Momentum.
       thin white-hot core, with bright heads racing around it. Only temporal perceivers see it. Several players can
       join; the invitations end on power loss, death, logout or dimension change too. Passive guests think, move and animate
       at your pace until Perception ends; right-clicking a villager to share takes priority over opening trades.
-    - **Voices fall still.** Already audible speech slows in pitch and reverberates for three seconds, then goes
-      silent. Caught players cannot keep speaking into proximity chat, groups, telepathy, breaches or radios.
-      Superspeed and Space-Time users, Mimics channeling either, and invited players hear each other under the usual
-      range and privacy rules. Normal speech returns when time does; the voice chat's Fading voices slider controls
-      the transition. See [shared time and voice chat](space-time-manipulation.md#faster-than-time).
+    - **Voices drag.** Anyone caught in your Perception keeps talking, and is heard slower and deeper for as long as
+      it lasts, as in Between Seconds; nothing they say is cut off. Superspeed and Space-Time users, Mimics channeling
+      either, and invited players hear each other plainly under the usual range and privacy rules. When Perception
+      ends, any dragged speech still waiting fades out quickly; the voice chat's Fading voices slider controls how
+      dragged voices sound. See [shared time and voice chat](space-time-manipulation.md#faster-than-time).
   - **Nobody sees you move.** Everyone else sees you standing perfectly still where you started, and your real
     body, name and shadow are hidden from them, along with any lightning or trail near you. Only players with
     Superspeed or Space-Time (or a Mimic channeling either) see you as you are. You see a faint copy of yourself

@@ -88,15 +88,19 @@ That spends it, though.
 
 ## The lab
 
-**Centrifuge** (uses the furnace layout):
+**Centrifuge:** the blood sample goes in the top-left slot (a test-tube outline marks it), **redstone dust** in the
+slot below it (a dust outline).
 
-- Put the sample on top and **redstone dust** below.
-- One redstone powers one 20-second spin. The rotor glows teal while spinning.
+- One redstone powers one 20-second spin. The lamp beside the redstone lights when it's charged, the rotor in the
+  middle of the screen turns while it spins, and the pipe out to the catalyst fills as the spin goes on. The block's
+  own rotor glows teal while spinning.
 - Out comes an **Isolated Catalyst** that remembers whose blood it is and how it was taken.
 
-**Synthesis Station** (uses the brewing stand layout):
+**Synthesis Station:** **glowstone dust** at the top left (a glowstone outline; the gauge under it shows how many
+stages it has left), the reagent at the top (a crystal outline), and three vials on the manifold below.
 
-- Three bottle slots, an ingredient slot and **glowstone dust** fuel. One glowstone powers 8 stages.
+- One glowstone powers 8 stages. While a stage brews, the pipes glow and the reaction column on the right fills and
+  bubbles; it is full when the stage is done.
 - Each stage takes 20 seconds and converts up to three bottles with one ingredient:
   1. Water Bottle + **Bone Meal** = Buffered Saline
   2. Buffered Saline + **Helixite Shard** = Unstable Compound
@@ -236,6 +240,5 @@ Section `shanti`:
 
 ## Not yet included
 
-- The two lab blocks reuse the vanilla furnace and brewing stand screen art. They don't have custom GUI artwork yet.
-
-Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`.
+Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`, and the two lab
+screens with `py -3 tools/generate-lab-screens.py`.

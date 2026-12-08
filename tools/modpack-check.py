@@ -17,7 +17,8 @@ exception that names our package, and exits 1 if the game crashed or the check r
 downloaded: every library must already be in the CurseForge install, which it is once the pack has been played.
 
 Options: --install <CurseForge minecraft/Install folder>, --game-dir <folder>, --xmx <size> (default 10G),
---no-drill (title, world, one power and the menus only), --timeout <minutes> (default 45).
+--no-drill (title, world, one power and the menus only), --ragdoll-time (a superflat world, a Space-Time player and only
+the ragdoll-in-stopped-and-slowed-time steps: minutes, not a normal world's generation), --timeout <minutes> (default 45).
 """
 import argparse
 import json
@@ -159,7 +160,9 @@ def prepare(instance, game, extra):
         sync(item, game / item.name)
     mods = game / "mods"
     mods.mkdir(exist_ok=True)
-    wanted = {jar.name: jar for jar in sorted((instance / "mods").glob("*.jar"))}
+    # The pack's own release of our mod stays out: with two copies of one mod id the game loads the pack's (a 1.3 jar
+    # in the tester's pack, December 2026), and the check's code never ran. Only this folder's link goes.
+    wanted = {jar.name: jar for jar in sorted((instance / "mods").glob("*.jar")) if "heroesevolved" not in mod_ids(jar)}
     wanted.update({jar.name: jar for jar in extra})
     for old in mods.glob("*.jar"):
         if old.name not in wanted:
@@ -177,6 +180,7 @@ def main():
     parser.add_argument("--game-dir", type=pathlib.Path, default=ROOT / "build/modpack-check")
     parser.add_argument("--xmx", default="10G")
     parser.add_argument("--no-drill", action="store_true")
+    parser.add_argument("--ragdoll-time", action="store_true")
     parser.add_argument("--timeout", type=float, default=45)
     args = parser.parse_args()
 
@@ -230,8 +234,9 @@ def main():
     java = next(java.glob("*/bin/java.exe"), None) if java.is_dir() else None
     if java is None:
         java = pathlib.Path(os.environ.get("JAVA_HOME", r"C:\Program Files\Java\jdk-21")) / "bin" / "java.exe"
-    flags = {"heroes.preview.clientmods": "true", "heroes.check.world": "normal",
-             "heroes.check.everypower": "false" if args.no_drill else "true",
+    flags = {"heroes.preview.clientmods": "true", "heroes.check.world": "flat" if args.ragdoll_time else "normal",
+             "heroes.check.everypower": "false" if args.no_drill or args.ragdoll_time else "true",
+             "heroes.check.ragdolltime": "true" if args.ragdoll_time else "false",
              "heroes.check.mods": "heroesevolved,voicechat,simpleradio,lexiconfig,tacz"}
     command = ([str(java), f"-Xmx{args.xmx}", f"-Xms{args.xmx}"]
                + [f"-D{k}={v}" for k, v in flags.items()]

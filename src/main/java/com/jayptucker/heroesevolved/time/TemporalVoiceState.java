@@ -10,8 +10,8 @@ import java.util.UUID;
 /** Immutable server-tick snapshot. Voice callbacks never inspect entities or the mutable time-field maps. */
 public final class TemporalVoiceState {
     /**
-     * {@code slowed}: caught in slowed time only (not stopped, suspended or outrun by Perception), at {@code rate}, the
-     * share of each tick that passes for them ({@link PlayerTimeSlow#rate}).
+     * {@code slowed}: caught in slowed time only (Between Seconds or a speedster's Perception; not stopped or suspended),
+     * at {@code rate}, the share of each tick that passes for them ({@link PlayerTimeSlow#rate}).
      */
     public record Listener(boolean affected, boolean perceives, boolean slowed, double rate) {}
     private static volatile Map<UUID, Listener> players = Map.of();
@@ -21,12 +21,14 @@ public final class TemporalVoiceState {
     public static void publish(MinecraftServer server) {
         Map<UUID, Listener> next = new HashMap<>();
         for (var player : server.getPlayerList().getPlayers()) {
-            boolean held = TimeStopService.reaches(player) || AdvancedTechniques.perceptionReaches(player)
-                    || SpaceTimeService.isSuspended(player);
+            // Perception slows those it catches as Between Seconds does (PlayerTimeSlow takes its interval), so their
+            // voices drag too. It was counted with the stops until December 2026, so a speedster's slowmo cut voices
+            // after their three-second dying fall while everything else in it ran on slowed (Discord).
+            boolean held = TimeStopService.reaches(player) || SpaceTimeService.isSuspended(player);
             boolean perceives = player.isAlive() && !player.isSpectator() && TimeVeil.movesInTime(player);
             double rate = PlayerTimeSlow.rate(player);
-            next.put(player.getUUID(), new Listener(held || TimeSlowService.reaches(player), perceives,
-                    !held && !perceives && rate > 0 && rate < 1, rate));
+            next.put(player.getUUID(), new Listener(held || TimeSlowService.reaches(player) || AdvancedTechniques.perceptionReaches(player),
+                    perceives, !held && !perceives && rate > 0 && rate < 1, rate));
         }
         players = Map.copyOf(next);
     }
@@ -63,6 +65,12 @@ public final class TemporalVoiceState {
     public static boolean dragged(UUID speaker, UUID listener) {
         Listener from = players.get(speaker), to = players.get(listener);
         return from != null && from.slowed && (to == null || !to.slowed && (!to.affected || to.perceives));
+    }
+
+    /** Whether {@code speaker} is caught in slowed time now (their voice is dragged for those outside it). */
+    public static boolean slowed(UUID speaker) {
+        Listener from = players.get(speaker);
+        return from != null && from.slowed;
     }
 
     /** How fast {@code speaker}'s dragged voice plays: their own rate, no slower than {@link TemporalVoice.Drag#FLOOR}. */

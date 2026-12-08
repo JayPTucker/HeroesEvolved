@@ -696,6 +696,14 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   `LastDayBreach.KNOCKED_DOWN` (forced SLEEPING pose, still) so the view sinks as they slide down the wall, and the pods
   no longer move them into a pod while out (`CryoChamberService.enter` was dropped from `seal`): the user saw the pod
   before "103 years later". `LastDayWave` lets a player up only once (`up`), or it would undo the later knockout.
+- **Whoever lays a body down stands it up, on every way out.** A tester lay on the ground after leaving the cryopod
+  until they relogged (Discord, December 2026). The server's forced SLEEPING pose and `LaidFlat`'s copy on other
+  clients must both clear: the bunker stands the sleeper up when the pod opens (`BunkerService`, at `RELEASE`) and on
+  stepping out (`LaidFlat.getUp`, which leaves a real sleeper or a downed body alone); `LaidFlat` forgets a body that
+  respawns, logs out or changes world, telling every client (a respawned player keeps their entity id, so a stale
+  client entry laid the new body flat); `LaidFlatClient` drops an entity that leaves the level; the Last Day's client
+  knockout pose (`LastDayCinematic.lying`) only applies inside the city; and `DazeView` never restores SLEEPING. Test:
+  `PrologueGameTests.skipToCryopodSealsEveryoneAndPlaysOn` (a pod sleeper is standing 110 ticks on).
 - **One blackout from the wall to the pod, held by the client.** The user saw the knockout blur, then the game's
   screen pop back (standing, hotbar visible), then the teleport, then the view at once. Three causes: the film hides
   every HUD layer, the screen tints included, so its eye-closing tints never showed; its clock stopping at `LENGTH`

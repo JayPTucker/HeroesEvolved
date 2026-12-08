@@ -31,9 +31,9 @@ public final class ModDataAttachments {
                 .build()
         );
 
-    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.SpaceTimeService.Anchor>> SPACE_TIME_ANCHOR =
-            ATTACHMENTS.register("space_time_anchor", () -> AttachmentType.builder(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchor::empty)
-                    .serialize(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchor.CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.SpaceTimeService.Anchors>> SPACE_TIME_ANCHOR =
+            ATTACHMENTS.register("space_time_anchor", () -> AttachmentType.builder(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchors::empty)
+                    .serialize(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchors.CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<Integer>> TEMPORAL_STORY =
             ATTACHMENTS.register("temporal_story", () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
 
