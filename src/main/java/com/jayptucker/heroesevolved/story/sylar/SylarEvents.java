@@ -142,6 +142,7 @@ public final class SylarEvents {
         CollectionArena.reset(event.getServer());
         SylarStory.reset();
         SylarVoice.clear();
+        SylarDrain.clear();
         SylarMimicry.clear();
         SWINGS.clear();
     }

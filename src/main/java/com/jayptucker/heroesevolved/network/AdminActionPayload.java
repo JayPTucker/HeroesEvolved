@@ -99,7 +99,9 @@ public record AdminActionPayload(
         /** Gives back a stolen power (absorption/AbsorptionService): what this player holds, or theirs from whoever holds it. */
         ABSORPTION_RETURN,
         /** Lets the one-of-a-kind relics (item/Relics: Hiro's sword, the Haitian's necklace) be found again. */
-        RESET_RELICS
+        RESET_RELICS,
+        // Today's everyday Mastery counts in full again (progression/MasteryService.freshDay).
+        FRESH_DAY
     }
 
     public static final Type<AdminActionPayload> TYPE =

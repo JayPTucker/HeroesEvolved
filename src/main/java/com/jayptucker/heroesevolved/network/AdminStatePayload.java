@@ -96,8 +96,18 @@ public record AdminStatePayload(
             /** Each skill tree they have, the power they hold first: its points and the nodes learned. */
             List<Tree> trees,
             /** An empath's copied sets: each one's Set Level, Mastery, points and class. */
-            List<MimicSet> sets
+            List<MimicSet> sets,
+            /** Today's everyday Mastery: how much still counts in full ({@code MasteryService.todayStatus}); empty offline. */
+            String today
     ) {
+        public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
+                           int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
+                           String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees,
+                           List<MimicSet> sets) {
+            this(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy, unlimitedEnergy, godMode,
+                    whereabouts, story, team, online, build, pending, applied, trees, sets, "");
+        }
+
         public PlayerEntry(UUID id, String name, String powerId, boolean awakened, int level, long mastery, long masteryForNextLevel,
                            int energy, int maximumEnergy, boolean unlimitedEnergy, boolean godMode, String whereabouts, String story,
                            String team, boolean online, String build, List<String> pending, List<String> applied, List<Tree> trees) {
@@ -108,7 +118,7 @@ public record AdminStatePayload(
         /** The same figures, read from a saved file, as an offline entry with its waiting edits. */
         public PlayerEntry offline(String name, String whereabouts, List<String> pending) {
             return new PlayerEntry(id, name, powerId, awakened, level, mastery, masteryForNextLevel, energy, maximumEnergy,
-                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees, sets);
+                    unlimitedEnergy, godMode, whereabouts, story, team, false, build, pending, List.of(), trees, sets, "");
         }
 
         private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> LINES =
@@ -137,6 +147,7 @@ public record AdminStatePayload(
                             LINES.encode(buffer, entry.applied());
                             Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.trees());
                             MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).encode(buffer, entry.sets());
+                            buffer.writeUtf(entry.today(), 128);
                         },
                         buffer -> new PlayerEntry(
                                 UUIDUtil.STREAM_CODEC.decode(buffer),
@@ -158,7 +169,8 @@ public record AdminStatePayload(
                                 LINES.decode(buffer),
                                 LINES.decode(buffer),
                                 Tree.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
-                                MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer)
+                                MimicSet.STREAM_CODEC.apply(ByteBufCodecs.list(64)).decode(buffer),
+                                buffer.readUtf(128)
                         )
                 );
     }

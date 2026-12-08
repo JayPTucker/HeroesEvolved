@@ -182,6 +182,16 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() || com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
                 player && !com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() && !com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
                 "Next sighting", "Start duel", "Forget record"));
+        out.add(entry("sylardrain", "Sylar: too fast", true, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: the drain running (whole server)",
+                (player ? com.jayptucker.heroesevolved.story.sylar.SylarDrain.status(target) + " " : "")
+                        + "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarDrain.describe() + ". Drain now brings him to this"
+                        + " player at once (they must be above Power Level " + com.jayptucker.heroesevolved.story.sylar.SylarDrain.to()
+                        + "), alone or not; Due now makes them due, and he still waits until they are alone; Forget record lets"
+                        + " him come again. Cancel lets go before anything is taken.",
+                com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
+                player && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
+                "Drain now", "Due now", "Forget record"));
         out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
                 CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
         out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
@@ -353,6 +363,14 @@ public final class AdminEvents {
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
                 default -> { com.jayptucker.heroesevolved.story.sylar.SylarStalk.reset(target); yield "Forgot " + target.getName().getString() + "'s sightings; they start again from the first."; }
             };
+            case "sylardrain" -> switch (variant) {
+                case 0 -> {
+                    String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(target, true);
+                    yield refused.isEmpty() ? "He has come for " + target.getName().getString() + "." : refused;
+                }
+                case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarDrain.dueNow(target);
+                default -> { com.jayptucker.heroesevolved.story.sylar.SylarDrain.forget(target); yield "Forgot " + target.getName().getString() + "'s drain; he may come again once they pass the Level."; }
+            };
             case "sylar" -> {
                 var refused = CollectionArena.operatorRefusal(target);
                 yield refused != null ? refused.getString() : CollectionArena.open(target, true) != null
@@ -440,6 +458,10 @@ public final class AdminEvents {
                 raid.stop(); yield "Cancelled the village raid. Surviving raiders remain.";
             }
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
+            case "sylardrain" -> {
+                String was = com.jayptucker.heroesevolved.story.sylar.SylarDrain.cancel(server);
+                yield was == null ? "He isn't draining anyone." : "Called off " + was + "; nothing was taken.";
+            }
             case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
             case "prologue" -> {
                 if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";

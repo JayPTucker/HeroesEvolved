@@ -87,9 +87,14 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
-        // -PcheckOnly=breach, dialogue, admin or charge: that step alone (no drill of every power, no meteors). Test what a change
-        // touches.
+        // -PcheckOnly=breach, dialogue, admin, charge or drain: that step alone (no drill of every power, no meteors). Test
+        // what a change touches.
         String only = System.getProperty("heroes.check.only");
+        if ("drain".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            drain(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -103,7 +108,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin or charge)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge or drain)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -234,6 +239,35 @@ public final class MultiplayerCheckServer {
             int held = com.jayptucker.heroesevolved.electro.ElectroService.charge(p);
             if (sent != held || sent >= com.jayptucker.heroesevolved.electro.ElectroGeometry.MAX_CHARGE) fail("the emptied Charge never went out (sent " + sent + ", held " + held + ")");
             else line("MULTIPLAYER_CHECK charge sent 40, a refusal, 100 and " + sent + " to the client");
+        });
+    }
+
+    /**
+     * Sylar's "too fast" over the network: he comes, lifts the player (the grip's payload, the held view), talks in the
+     * box, and drains them back to Level 6 (the drain's set piece and the level's sync).
+     */
+    private static void drain(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        at(t, "drain grant", () -> {
+            // Quake's awakening seen already (as the breach step does for Vibe): its scene would end his talk.
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 9");
+        });
+        at(t + 10, "drain begin", () -> {
+            String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(p, true);
+            if (!refused.isEmpty()) fail("he couldn't come: " + refused);
+        });
+        at(t + 80, "drain talk", () -> {
+            if (Dialogue.of(p) == null) fail("his talk never opened");
+            else Dialogue.finish(p);
+        });
+        at(t + 80 + com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN + 10, "drain done", () -> {
+            int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
+            if (level != 6) fail("the drain left them at Level " + level);
+            else line("MULTIPLAYER_CHECK drain: held, talked to and drained to Level 6 over the network");
         });
     }
 

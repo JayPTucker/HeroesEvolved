@@ -110,6 +110,10 @@ public final class ConfiguredText {
     public static final Value COST_SCALE = value("energy.staminaCostScale", () -> plain(config().staminaCostScale.get()));
     public static final Value STRAIN_WEAKNESS = value("overexertion.weaknessIISeconds", () -> duration(config().overexertionWeaknessDurationSeconds.get()));
     public static final Value AWAY_AFTER = value("events.afkMinutes", () -> duration(config().afkMinutes.get() * 60L));
+    public static final Value DAILY_FULL = value("progression.fullMasteryEachDay",
+            () -> String.format(java.util.Locale.ROOT, "%,d", config().fullMasteryEachDay.get()));
+    public static final Value DAILY_PAST = value("progression.percentPastDailyMastery",
+            com.jayptucker.heroesevolved.progression.MasteryService::pastDaily);
 
     static {
         fill("action.heroesevolved.time_slow.desc", FIELD_REACH, TIME_SLOW_DRAIN);
@@ -134,6 +138,7 @@ public final class ConfiguredText {
         fill("guide.heroesevolved.growth.9", MOB_HEALTH_10, MOB_DAMAGE_10, MOB_HEALTH_20, MOB_DAMAGE_20);
         fill("guide.heroesevolved.growth.10", STRAIN_WEAKNESS);
         fill("guide.heroesevolved.world.2", AWAY_AFTER);
+        fill("guide.heroesevolved.growth.11", DAILY_FULL, DAILY_PAST);
     }
 
     private ConfiguredText() {}

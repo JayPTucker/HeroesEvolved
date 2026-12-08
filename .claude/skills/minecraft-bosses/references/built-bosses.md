@@ -250,6 +250,7 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 | `SylarStory` | How you meet him: waking at the configured Power Level, the watch list (old names, three gifted villagers named lazily, the listed players), the prisoner's paced talk, the stiff release lever, his cell opening on its own after `daysInCell`, and a name crossed out at nightfall for each sighting owed |
 | `SylarStalk` | Once he is out: when each listed player is next watched (Power Level gate, days apart, quiet, one at a time server-wide), which kind of sighting by act, the record per player (`SylarData.Stalk`), the duel's turn, the End's head start, studied page and emptied pages, and moving old worlds on (`migrate`) |
 | `SylarSightings` | The sightings themselves: one at a time, him as an actor who can't be hurt, every way to catch him (a long look, a blow, a touch, a telekinetic hold, a read, a Dampener round), and the two outcomes, spotted or studied |
+| `SylarDrain`, `SylarGrip`, `network/SylarGripPayload`, `client/SylarGripView` | "Too fast": once per player, after their Power Level first passes `sylar.drainToLevel`, a time in their active play, then the first moment they are alone and quiet; the lift by the throat, the talk (naming who he has drained, who is next, who isn't there yet), the drain back to the Level, the release. `SylarGrip` holds the shared timing and the held body's path; `SylarGripView` drives `DazeView` (held, eyes on him, choke) from it; `SylarArt.drain` draws the rings coming apart |
 | `SylarDuel` | The duel on open ground: finding dry land near the player, the brass ring, the talk, his kit from `GiftedMobs.bestow` steered by `GiftedMob.direct`, knockdowns instead of deaths, the yield at half health, the rematch |
 | `SylarMimicry`, `telepathy/MindVoice`, `network/VoiceConsentPayload` | A friend's real voice while he wears their face: opt-in twice (server switch and the speaker's own consent), the last minute kept in memory only, played to one listener with a metallic ring |
 | `LevelFive` | Where he was kept: a pocket dimension built once from `level_five`, the hatch in Cell 3, the lift, the glass, the list's signs, the prisoner, protection |
@@ -382,7 +383,8 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   (`VoiceConsentPayload`, default no); the last minute of their encoded frames lives in `MindVoice`'s memory only and
   is dropped on logout, on a no, or with the switch. `SylarMimicry` publishes a snapshot once a second because the
   voice thread reads it. Played to one listener only, with a tell (a metallic ring).
-- **Hooks for tests and previews:** `SylarStalk.show(player, kind)` starts a chosen sighting, `SylarSightings.hurry`
+- **Hooks for tests and previews:** `SylarDrain.begin(player, true)` brings the drain now (`dueNow`, `forget`,
+  `cancel` too), `SylarStalk.show(player, kind)` starts a chosen sighting, `SylarSightings.hurry`
   ends one either way, `SylarDuel.skipTalk` and `woundTo(fraction)` jump the duel. The preview
   (`tools/sylar-stalk-preview.init.gradle`) uses a `FakePlayer` stand-in as the friend (`ContainmentPreview.standIn`).
 - **An off switch stops every stage, not only the start.** `sylar.enabled` once stopped only his waking and the
@@ -390,6 +392,24 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   `SylarStory.enabled()` (nights, visits, a visit already on its way is called off, the lever, the operator's Next),
   and the admin status says he is switched off. A boss or event with a config switch asks one such question in every
   tick and trigger, and a test switches it off mid-story (`SylarCollectionGameTests`).
+- **A story beat that holds a player in the air (December 2026, "too fast").** The Last Day's snatch taught it: the
+  client moves its own body along the path (`client/SylarGripView` sets `DazeView.held`/`heldAt` every tick from
+  `SylarGrip.held`, the same function the server uses), and the server only puts the body back if it drifts more than a
+  block off it (`teleportTo` with relative rotation, so the view never snaps), zeroes its motion and fall distance, and
+  marks `Airborne.moved` each tick so the floating kick lets them be. Whatever else drives `DazeView` must clear only
+  what it set: `LastDayArt` used to clear the grip fields every tick outside the Last Day, so it now remembers whether
+  it was the one gripping. While held: no damage (`LivingIncomingDamageEvent`), no powers (`PowerRules` asks
+  `SylarDrain.held`).
+- **A one-time visit waits on the player's own play, then on a moment.** `SylarData.Drain.due` is in the Mastery
+  ledger's active ticks, not game time, so a player away from the keys never brings him closer; once due, he tries
+  every second for a moment that is right (`SylarDrain.ready`: quiet, on the ground, nobody within
+  `drainAloneBlocks`), and a moment that isn't sets a short `TRY_AT` instead of spending the visit. `done` is saved for
+  good and `resetStory` leaves the drains alone: only an operator's Forget lets him come again. A talk that waits on
+  the player gets a patience limit (`PATIENCE`, then `Dialogue.interrupt` to the ending) and the whole scene a hard
+  limit (`LONGEST`), and walking out of the box only skips to the drain.
+- **Lowering a Level is safe because points follow the highest one.** `SkillTreeData.Build.highestLevel` keeps the
+  points earned, so a drop never strands spent points, and the climb back can't pay them twice. Learned nodes are
+  never stripped; abilities above the new tier simply lock until it is reached again.
 - **Move saved stories on once.** `SylarData.VERSION` and `SylarStalk.migrate`: a world whose cell was open starts its
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.

@@ -160,8 +160,19 @@ public final class MultiplayerCheckClient {
                     "the far side's grass is drawn #" + String.format("%06X", grass & 0xFFFFFF));
             viewFacts();
         }
+        // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
+        // his box up, then the drain once it has gone.
+        if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
+            if (boxAt < 0 && age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) boxAt = age;
+            if (boxAt >= 0 && age == boxAt + 12) capture = "multiplayer-drain-talk.png";
+            if (boxAt >= 0 && age == boxAt + 62) capture = "multiplayer-drain.png";
+            // And from behind them, the rings coming apart and the teeth flying to his hand.
+            if (boxAt >= 0 && age == boxAt + 64) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            if (boxAt >= 0 && age == boxAt + 80) capture = "multiplayer-drain-behind.png";
+            if (boxAt >= 0 && age == boxAt + 84) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
         // The server's conversation: photograph the box once, then press through it as a player would.
-        if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
+        else if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
             if (age == boxAt + 50) capture = "multiplayer-dialogue.png";
             // A group conversation: hand the lead to the stand-in once (the server hands it back), then press on.

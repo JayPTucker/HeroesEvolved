@@ -103,10 +103,39 @@ public final class SylarData extends SavedData {
         }
     }
 
+    /**
+     * One player's side of "too fast" ({@link SylarDrain}): when he comes for them (in their own active play, the Mastery
+     * ledger's {@code activeTicks}; -1 until they first pass the Level), whether he has ({@code done}, once for good),
+     * the Power Level he took them from, the game time he did, and the name he calls them by to the others.
+     */
+    public static final class Drain {
+        public String name = "";
+        public long due = -1, at = -1;
+        public boolean done;
+        public int from;
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            t.putString("name", name); t.putLong("due", due); t.putLong("at", at); t.putBoolean("done", done); t.putInt("from", from);
+            return t;
+        }
+
+        static Drain load(CompoundTag t) {
+            Drain d = new Drain();
+            d.name = t.getString("name");
+            d.due = t.contains("due") ? t.getLong("due") : -1;
+            d.at = t.contains("at") ? t.getLong("at") : -1;
+            d.done = t.getBoolean("done");
+            d.from = t.getInt("from");
+            return d;
+        }
+    }
+
     /** The shape of this save: 0 before he stalked (the nightly list and the snatch), {@link #VERSION} since. */
     public static final int VERSION = 2;
 
     private final Map<UUID, Stalk> stalks = new HashMap<>();
+    private final Map<UUID, Drain> drains = new LinkedHashMap<>();
     private int version = VERSION, owed;
     private long outAt = -1;
     private boolean giftsBack;
@@ -175,6 +204,14 @@ public final class SylarData extends SavedData {
     public Stalk stalkOrNull(UUID player) { return stalks.get(player); }
     public Map<UUID, Stalk> stalks() { return Collections.unmodifiableMap(stalks); }
     public void forgetStalk(UUID player) { if (stalks.remove(player) != null) setDirty(); }
+    /**
+     * One player's "too fast" record (made on first ask). Kept through {@link #resetStory}: taking someone's levels is
+     * not story to replay, so only {@link #forgetDrain} (an operator, for that player) lets him come again.
+     */
+    public Drain drain(UUID player) { return drains.computeIfAbsent(player, k -> new Drain()); }
+    public Drain drainOrNull(UUID player) { return drains.get(player); }
+    public Map<UUID, Drain> drains() { return Collections.unmodifiableMap(drains); }
+    public void forgetDrain(UUID player) { if (drains.remove(player) != null) setDirty(); }
     /** Names owed to the list: one crossed out at the next nightfall for each sighting since. */
     public int owed() { return owed; }
     public void owed(int owed) { this.owed = Math.max(0, owed); setDirty(); }
@@ -226,6 +263,10 @@ public final class SylarData extends SavedData {
         for (Tag t : tag.getList("stalks", Tag.TAG_COMPOUND)) {
             CompoundTag e = (CompoundTag) t;
             if (e.hasUUID("p")) data.stalks.put(e.getUUID("p"), Stalk.load(e.getCompound("s")));
+        }
+        for (Tag t : tag.getList("drains", Tag.TAG_COMPOUND)) {
+            CompoundTag e = (CompoundTag) t;
+            if (e.hasUUID("p")) data.drains.put(e.getUUID("p"), Drain.load(e.getCompound("d")));
         }
         data.defeats = Math.max(0, tag.getInt("defeats"));
         data.stage = Math.clamp(tag.getInt("stage"), DORMANT, BEATEN);
@@ -282,6 +323,9 @@ public final class SylarData extends SavedData {
         ListTag stalkList = new ListTag();
         stalks.forEach((id, st) -> { CompoundTag e = new CompoundTag(); e.putUUID("p", id); e.put("s", st.save()); stalkList.add(e); });
         tag.put("stalks", stalkList);
+        ListTag drainList = new ListTag();
+        drains.forEach((id, d) -> { CompoundTag e = new CompoundTag(); e.putUUID("p", id); e.put("d", d.save()); drainList.add(e); });
+        tag.put("drains", drainList);
         tag.putInt("defeats", defeats);
         tag.putInt("stage", stage);
         tag.putLong("last_cross_day", lastCrossDay);

@@ -179,10 +179,13 @@ public abstract class HeroScreen extends Screen {
             LoadoutPayload loadout = ClientLoadout.get();
             float progress = loadout.evolved() || loadout.masteryNeeded() <= 0 ? 1 : Mth.clamp(loadout.masteryInto() / (float) loadout.masteryNeeded(), 0, 1);
             g.fill(x, y, x + half, y + 3, 0xFF2A2A2A);
-            g.fill(x, y, x + (int) (half * progress), y + 3, loadout.evolved() ? 0xFFC77DFF : 0xFF5FA8C8);
+            // The day's full-rate Mastery spent (MasteryService.everyday): a duller bar, and the line says so.
+            boolean tired = loadout.fullLeftToday() == 0;
+            g.fill(x, y, x + (int) (half * progress), y + 3, loadout.evolved() ? 0xFFC77DFF : tired ? 0xFF3C6A7E : 0xFF5FA8C8);
             String mastery = loadout.evolved() ? "Evolved"
                     : loadout.level() >= PowerLevels.EVOLVED - 1 && progress >= 1 ? "Evolve: " + loadout.trial() + " " + loadout.trialProgress() + "/" + loadout.trialGoal()
-                    : "Mastery " + loadout.masteryInto() + " / " + loadout.masteryNeeded() + " to Level " + (loadout.level() + 1);
+                    : "Mastery " + loadout.masteryInto() + " / " + loadout.masteryNeeded() + " to Level " + (loadout.level() + 1)
+                            + (tired ? "  " + net.minecraft.network.chat.Component.translatable("screen.heroesevolved.hero.tired").getString() : "");
             g.drawString(font, font.plainSubstrByWidth(mastery, half), x, y + 6, theme.muted(), false);
         }
         boolean live = com.jayptucker.heroesevolved.network.ClientStamina.known();

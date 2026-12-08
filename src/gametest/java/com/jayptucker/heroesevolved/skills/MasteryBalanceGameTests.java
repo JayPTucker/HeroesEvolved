@@ -45,39 +45,77 @@ public final class MasteryBalanceGameTests {
     }
 
     /**
-     * December 2026: levels came too fast. Each now needs three times the Mastery it first did (Trello #245), so the climb lasts, and a save from an old curve
-     * moves to the same level and the same share of the way to the next, so nobody loses a level, ability or point.
+     * December 2026: levels came too fast, and kept coming too fast at three times the Mastery (Trello #245). The curve
+     * now climbs steeper toward the top (3,000 / 11,000 / 24,000 / 42,000 for tiers 2 to 5), and a save from any older
+     * curve moves to the same level and the same share of the way to the next, so nobody loses a level, ability or point.
      */
     @GameTest(template = "rewind_empty", batch = "mastery.curve")
-    public static void levelsNeedThreeTimesTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
-        var levels = new int[] {3, 6, 10, 15, 16, 19};
-        var needs = new long[] {2400, 7200, 14400, 24000, 26880, 35520};
+    public static void levelsClimbSteeplyAndOldSavesKeepTheirPlace(GameTestHelper h) {
+        var levels = new int[] {3, 6, 7, 10, 15, 16, 19, 20};
+        var needs = new long[] {3000, 11000, 14250, 24000, 42000, 47400, 63600, 69000};
         for (int i = 0; i < levels.length; i++)
-            h.assertTrue(com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]) == needs[i],
-                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (three times the old "
-                            + needs[i] / 3 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
-        long[][] moves = {{0, 0}, {800, 2400}, {1000, 3000}, {2400, 7200}, {4800, 14400}, {8000, 24000}, {8960, 26880}};
-        for (long[] move : moves) {
+            h.assertTrue(PowerLevels.masteryFor(levels[i]) == needs[i],
+                    "Level " + levels[i] + " needs " + needs[i] + " Mastery: " + PowerLevels.masteryFor(levels[i]));
+        // Each curve's saves: {Mastery saved, where it lands now}. Curve 1 is the original (no "curve" saved).
+        long[][][] curves = {
+                {{0, 0}, {800, 3000}, {1000, 4000}, {2400, 11000}, {4800, 24000}, {8000, 42000}, {8960, 47400}},
+                {{1600, 3000}, {2000, 4000}, {4800, 11000}, {16000, 42000}, {17920, 47400}},
+                {{2000, 3000}, {2500, 4000}, {6000, 11000}, {20000, 42000}, {22400, 47400}},
+                {{2400, 3000}, {7200, 11000}, {9000, 14250}, {24000, 42000}, {26880, 47400}}};
+        for (int c = 0; c < curves.length; c++) for (long[] move : curves[c]) {
             JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]);
+            if (c > 0) old.addProperty("curve", c + 1);
             long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
-            h.assertTrue(moved == move[1], "Old " + move[0] + " Mastery moves to " + move[1] + ", the same level and share: " + moved);
+            h.assertTrue(moved == move[1], "Curve-" + (c + 1) + " " + move[0] + " Mastery moves to " + move[1] + ", the same level and share: " + moved);
         }
-        // Saves from the twice-as-slow curve (curve 2) keep their place too.
-        long[][] twice = {{1600, 2400}, {2000, 3000}, {4800, 7200}, {16000, 24000}, {17920, 26880}};
-        for (long[] move : twice) {
-            JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]); old.addProperty("curve", 2);
-            long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
-            h.assertTrue(moved == move[1], "Curve-2 " + move[0] + " Mastery moves to " + move[1] + ": " + moved);
-        }
-        // And from two and a half times (curve 3), the curve before Trello #245.
-        long[][] twoAndAHalf = {{2000, 2400}, {2500, 3000}, {6000, 7200}, {20000, 24000}, {22400, 26880}};
-        for (long[] move : twoAndAHalf) {
-            JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]); old.addProperty("curve", 3);
-            long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
-            h.assertTrue(moved == move[1], "Curve-3 " + move[0] + " Mastery moves to " + move[1] + ": " + moved);
-        }
+        h.assertTrue(PlayerProgressionData.CURVE == 5, "A new curve needs a new CURVE number, or older saves stop moving");
         h.assertTrue(roundTrip(new PlayerProgressionData(1000)).mastery() == 1000, "Mastery saved on the new curve is never moved again");
+        // An empath's copied sets move too, on their half curve: Set Level 6 on curves 3 and 4 is Set Level 6 now.
+        h.assertTrue(com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(3, 3000) == 5500
+                        && com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(4, 3600) == 5500,
+                "A copied set keeps its Set Level: " + com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(3, 3000)
+                        + ", " + com.jayptucker.heroesevolved.mimicry.MimicSets.fromCurve(4, 3600));
         h.succeed();
+    }
+
+    /**
+     * December 2026 ("people are leveling way too fast"): a day's everyday Mastery counts in full up to
+     * progression.fullMasteryEachDay, then half; milestones never count against it, and a new day starts it over.
+     */
+    @GameTest(template = "rewind_empty", batch = "mastery.daily")
+    public static void aDaysEverydayMasteryCountsInFullThenHalf(GameTestHelper h) {
+        var p = player(h);
+        var clock = MasteryService.today;
+        long allowance = HeroesEvolvedConfig.COMMON.fullMasteryEachDay.get();
+        int percent = HeroesEvolvedConfig.COMMON.percentPastDailyMastery.get();
+        try {
+            h.assertTrue(allowance == 2000 && percent == 50, "The defaults: 2,000 in full, then half");
+            long[] day = {100};
+            MasteryService.today = () -> day[0];
+            h.assertTrue(MasteryService.fullLeftToday(p) == allowance, "A fresh day has the whole allowance");
+            h.assertTrue(MasteryService.everyday(p, 1500) == 1500, "Under the limit, everything counts");
+            h.assertTrue(MasteryService.everyday(p, 1000) == 500 + 250, "Crossing it: the rest counts half");
+            h.assertTrue(MasteryService.fullLeftToday(p) == 0, "Tired until tomorrow");
+            h.assertTrue(MasteryService.everyday(p, 1) == 0 && MasteryService.everyday(p, 1) == 1,
+                    "Single points past the limit still add up, half each");
+            // A save and reload keeps the day: relogging never resets it.
+            p.setData(ModDataAttachments.PLAYER_PROGRESSION, roundTrip(PlayerProgressionService.getData(p)));
+            h.assertTrue(MasteryService.fullLeftToday(p) == 0, "The day's count is saved with the ledger");
+            long before = PlayerProgressionService.getData(p).mastery();
+            MasteryService.awardWorldEvent(p, 120);
+            h.assertTrue(PlayerProgressionService.getData(p).mastery() == before + 120, "Milestones always count in full");
+            day[0] = 101;
+            h.assertTrue(MasteryService.fullLeftToday(p) == allowance && MasteryService.everyday(p, 300) == 300, "A new day starts over");
+            day[0] = 100;
+            MasteryService.everyday(p, 5000);
+            MasteryService.freshDay(p);
+            h.assertTrue(MasteryService.fullLeftToday(p) == allowance, "An operator's fresh day gives the whole allowance back");
+            h.assertTrue(MasteryService.pastDaily().equals("half"), "Chat and the Guide say it in words: " + MasteryService.pastDaily());
+            h.succeed();
+        } finally {
+            MasteryService.today = clock;
+            MasteryService.forgetPlayer(p.getUUID());
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "mastery.ledger")

@@ -65,6 +65,36 @@ public final class SylarCommands {
                             context.getSource().sendSuccess(() -> Component.literal("Called off " + was + "."), true);
                             return 1;
                         })))
+                // "Too fast": his one visit to drain a player back down to sylar.drainToLevel (SylarDrain).
+                .then(Commands.literal("drain")
+                        .then(Commands.literal("status").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            String said = SylarDrain.status(EntityArgument.getPlayer(context, "player")) + " Now: " + SylarDrain.describe() + ".";
+                            context.getSource().sendSuccess(() -> Component.literal(said), false);
+                            return 1;
+                        })))
+                        .then(Commands.literal("now").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            var player = EntityArgument.getPlayer(context, "player");
+                            String refused = SylarDrain.begin(player, true);
+                            if (!refused.isEmpty()) { context.getSource().sendFailure(Component.literal(refused)); return 0; }
+                            context.getSource().sendSuccess(() -> Component.literal("He has come for " + player.getName().getString() + "."), true);
+                            return 1;
+                        })))
+                        .then(Commands.literal("due").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            String said = SylarDrain.dueNow(EntityArgument.getPlayer(context, "player"));
+                            context.getSource().sendSuccess(() -> Component.literal(said), true);
+                            return 1;
+                        })))
+                        .then(Commands.literal("forget").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            var player = EntityArgument.getPlayer(context, "player");
+                            SylarDrain.forget(player);
+                            context.getSource().sendSuccess(() -> Component.literal("Forgot " + player.getName().getString() + "'s drain; he may come again."), true);
+                            return 1;
+                        })))
+                        .then(Commands.literal("calloff").executes(context -> {
+                            String was = SylarDrain.cancel(context.getSource().getServer());
+                            context.getSource().sendSuccess(() -> Component.literal(was == null ? "He isn't draining anyone." : "Called off " + was + "."), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("reset").executes(context -> {
                     var server = context.getSource().getServer();
                     SylarStory.reset();

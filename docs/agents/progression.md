@@ -103,8 +103,9 @@ wrong.
   Each level now needs three times the original Mastery (tiers 2 to 5 at 2,400 / 7,200 / 14,400 / 24,000;
   tries at half again, twice and two and a half times were still too quick: Trello #245 asked for "a smidge" more), and what each source pays is unchanged, so
   the many tests that check a source's exact amount still hold. Three parts, all needed:
-  - **Rename the config keys** (now `masteryToTierTwo`, `masteryAddedEachTier`; before them `tierTwoMastery` and
-    `tierMasteryIncrease`, and before those `masteryForTierTwo`, `masteryIncreaseEachTier`): a changed default never reaches an existing `heroesevolved-common.toml` (the tester's
+  - **Rename the config keys** (now `masteryNeededForTierTwo`, `masteryMoreEachTier`; before them `masteryToTierTwo`,
+    `masteryAddedEachTier`, then `tierTwoMastery` and `tierMasteryIncrease`, and before those `masteryForTierTwo`,
+    `masteryIncreaseEachTier`): a changed default never reaches an existing `heroesevolved-common.toml` (the tester's
     pack still had 800), only a new key does. The step to twice changed only the defaults, so files written at half
     again kept 1,200; don't skip this.
   - **Move old saves, don't scale them.** A level is worked out from Mastery every time (`PowerLevels.levelFor`), so a
@@ -112,9 +113,27 @@ wrong.
     version (absent = 1); a save from an older curve goes through `PowerLevels.fromCurve(curve, mastery)` as it loads,
     which finds its level and share on that curve (`OLD_CURVES`: 1 is the original, 2 is twice it) and puts it at the
     same level and share on whatever the server's curve is now. A plain multiplier would be wrong on a server with its
-    own curve. `CURVE` is 4 now (curve 3 was two and a half times).
+    own curve. `CURVE` is 5 now (curve 3 was two and a half times, 4 three times).
   - **Bump `CURVE` and keep the old tiers** the next time the curve changes, so saves from every older curve still move.
-  Test: `MasteryBalanceGameTests.levelsNeedThreeTimesTheMasteryAndOldSavesKeepTheirPlace`.
+  - **Move an empath's copied sets too.** `MimicSets` keeps each set's Mastery on a half curve and was not moved the
+    first times, so every set dropped levels. Its saved data now carries `curve` (absent = 3) and `MimicSets.fromCurve`
+    moves each set the same way, through the half curve.
+  Test: `MasteryBalanceGameTests.levelsClimbSteeplyAndOldSavesKeepTheirPlace` and `aDaysEverydayMasteryCountsInFullThenHalf`.
+- **Even three times was too fast (December 2026): a back-loaded curve and a daily limit.** The user asked for "even
+  harder" and for more factors. Tripling everything had kept the early levels slow too, so the curve now grows its
+  step (base 3,000, +5,000 a stage: L3 3,000, L6 11,000, L10 24,000, L15 42,000, L20 69,000): the first levels come
+  about as fast as before, the later ones much slower. The extra factor is **a daily allowance** that only bites
+  marathon sessions: `MasteryService.everyday` lets the first `progression.fullMasteryEachDay` (2,000) of a day's
+  *everyday* Mastery count in full, then `percentPastDailyMastery` (50) of the rest (the fractions kept in a remainder
+  map so 1-point awards still add up). Everyday is active time, exploring, practice, rescues and ordinary kills
+  (`awardEveryday`); milestones (bosses, `awardWorldEvent`, `grantMastery`: story notes, village troubles, meteors) go
+  straight to `awardMastery` and never count against it. The day is the server's calendar day (`MasteryService.today`,
+  a `LongSupplier` tests replace), saved in the ledger (`PlayerProgressionData.day`/`today`), so a relog never resets
+  it. One grey chat line when the limit is reached (never an action-bar nag); the hero menu's bar turns slate and says
+  "tired" (`LoadoutPayload.fullLeftToday`, -1 when there is no limit). Admin: **Fresh day** (`FRESH_DAY`,
+  `MasteryService.freshDay`) and a "Today:" line (`AdminStatePayload.PlayerEntry.today`). The story's answer to the
+  same problem is Sylar's one-time drain back to Level 6 ("too fast", `story/sylar/SylarDrain`; the bosses skill's
+  built-bosses notes). Dropping a Level is safe because a build's points follow `highestLevel`, never the current one.
 - **Anything a body can do for hours without playing pays on a slow clock.** Exploration paid 30 for a new region
   once per active minute, so a straight flight or boat ride out-earned real play two and a half times over, for as
   long as anyone kept going. It now waits three active minutes (`MasteryService.exploring`, a flag in the ledger's

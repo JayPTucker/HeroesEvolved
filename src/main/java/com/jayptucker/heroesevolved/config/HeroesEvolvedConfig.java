@@ -42,9 +42,14 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue sylarNoticePowerLevel, sylarDuelPowerLevel, sylarSightingsBeforeDuel, sylarFightMinutes;
         public final ModConfigSpec.IntValue sylarMinDaysBetweenSightings, sylarMaxDaysBetweenSightings, sylarDaysInCell, sylarRematchDays;
         public final ModConfigSpec.BooleanValue sylarVoiceMimicry;
+        /** Sylar's visit to anyone climbing too fast (story/sylar/SylarDrain): the Level he takes them back to, and when. */
+        public final ModConfigSpec.IntValue sylarDrainToLevel, sylarDrainMinMinutes, sylarDrainMaxMinutes, sylarDrainAloneBlocks;
         public final ModConfigSpec.IntValue maximumLevel;
         public final ModConfigSpec.LongValue baseMasteryPerLevel;
         public final ModConfigSpec.LongValue masteryIncreasePerLevel;
+        /** Everyday Mastery counted in full each day, and what the rest of the day's counts for (MasteryService.everyday). */
+        public final ModConfigSpec.LongValue fullMasteryEachDay;
+        public final ModConfigSpec.IntValue percentPastDailyMastery;
         public final ModConfigSpec.IntValue activeMasteryIntervalTicks;
         public final ModConfigSpec.IntValue activeMasteryAmount;
         public final ModConfigSpec.IntValue mobKillMasteryPerTenHealth;
@@ -334,6 +339,15 @@ public final class HeroesEvolvedConfig {
                     .define("voiceMimicry", false);
             sylarFightMinutes = builder.comment("How long a re-fight in the Collection may run before he closes up.")
                     .defineInRange("fightMinutes", 10, 2, 60);
+            sylarDrainToLevel = builder.comment("Too fast: once a player's Power Level passes this, he finds them alone one day, holds them by the",
+                    "throat and drains them back down to it. Once per player. 0: he never does.")
+                    .defineInRange("drainToLevel", 6, 0, 19);
+            sylarDrainMinMinutes = builder.comment("The fewest minutes of active play after a player first passes drainToLevel before he comes for them.")
+                    .defineInRange("drainMinMinutes", 60, 0, 6000);
+            sylarDrainMaxMinutes = builder.comment("The most minutes of active play before he comes (when they are next alone).")
+                    .defineInRange("drainMaxMinutes", 150, 0, 6000);
+            sylarDrainAloneBlocks = builder.comment("He comes only when no other player is within this many blocks.")
+                    .defineInRange("drainAloneBlocks", 64, 0, 512);
             builder.pop();
             builder.push("progression");
 
@@ -342,28 +356,38 @@ public final class HeroesEvolvedConfig {
                     .defineInRange("maximumLevel", 5, 1, 1_000);
 
             // Key names change whenever the curve does (the energy-based rebalance, then December 2026's slower
-            // levels, twice, two and a half and then three times the old curve: Trello #245), so existing config files
-            // pick up the new defaults instead of an old curve. Saved Mastery from before is moved to the same level on the new curve
-            // (PowerLevels.fromCurve).
+            // levels, twice, two and a half and three times the old curve (Trello #245), then a curve that climbs
+            // steeper to the top), so existing config files pick up the new defaults instead of an old curve. Saved
+            // Mastery from before is moved to the same level on the new curve (PowerLevels.fromCurve).
             baseMasteryPerLevel = builder
                     .comment("Mastery required to reach power tier 2 (Power Level 3). "
-                            + "With the defaults the curve is 2400 / 7200 / 14400 / 24000 "
-                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 2880 a level to 19. Progress combines active time, exploration and encounters.")
+                            + "With the defaults the curve is 3000 / 11000 / 24000 / 42000 "
+                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 5400 a level to 19. Progress combines active time, exploration and encounters.")
                     .defineInRange(
-                            "masteryToTierTwo",
-                            2400L,
+                            "masteryNeededForTierTwo",
+                            3000L,
                             1L,
                             Long.MAX_VALUE
                     );
 
             masteryIncreasePerLevel = builder
-                    .comment("Additional Mastery required for each later tier.")
+                    .comment("How much more each later tier costs than the one before it (tier 3 costs tier 2's Mastery plus this).")
                     .defineInRange(
-                            "masteryAddedEachTier",
-                            2400L,
+                            "masteryMoreEachTier",
+                            5000L,
                             0L,
                             Long.MAX_VALUE
                     );
+
+            fullMasteryEachDay = builder
+                    .comment("Everyday Mastery (active play, exploring, practice, ordinary defeats, rescues) counted in full each day,",
+                            "by the server's clock. Past it, the rest of the day counts percentPastDailyMastery percent. Bosses, ended village",
+                            "troubles, meteors and story notes always count in full. 0: no daily limit.")
+                    .defineInRange("fullMasteryEachDay", 2000L, 0L, Long.MAX_VALUE);
+
+            percentPastDailyMastery = builder
+                    .comment("What everyday Mastery counts for, in percent, once a day's fullMasteryEachDay has been earned.")
+                    .defineInRange("percentPastDailyMastery", 50, 0, 100);
 
             masteryPerEnergySpent = builder
                     .comment("Mastery earned per point of energy spent on powers. Using a power "

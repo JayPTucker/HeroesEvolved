@@ -131,6 +131,38 @@ win is not a Collection win: the Repair Ticket still waits for the End. The **fi
 
 Someone wearing the Haitian's necklace is hidden from him: no sighting comes for them while it is on.
 
+## Too fast
+
+Once in each player's life, **after their Power Level first passes 6** (`sylar.drainToLevel`), Sylar comes to take it
+back. Not at once: passing the Level sets a time **one to two and a half hours of active play** later
+(`drainMinMinutes`, `drainMaxMinutes`; time away from the keys doesn't count), and from then on he waits until they are
+**alone**, with nobody else within 64 blocks (`drainAloneBlocks`), and quiet (in the Overworld, not fighting, not in a
+scene or conversation, on their feet). So a player who reached 7 may well be 8 by the time he finds them.
+
+1. **He folds in** a few steps away (the brass watch face opening), raises a hand, and they **rise off their feet by
+   the throat**, a little over a block, held there with their eyes drawn to his. Red closes in at the edges of their
+   sight, three brass gear rings turn round them, full of their power's colour, and a violet line runs from his hand.
+   Nothing can hurt them while he holds them, and their powers won't answer.
+2. **He talks**, face to face in the dialogue box: *you're learning too fast*. He names their Power Level and **the
+   others with powers**: who he has already slowed down, who has passed the Level and is next ("I'll find them alone,
+   the way I found you"), and who isn't there yet ("When they climb this far, they'll get the same lesson"); just them if
+   nobody else. He asks one question, and either answer gets its own reply.
+3. ***This should slow you down.*** The grip tightens, the rings come apart from the feet up, a tooth at a time, and
+   each tooth flies to his hand with a tail of their colour, where a small brass watch face assembles, a tick for every
+   three. When the last one seats there is a gilt flash and **their Power Level drops to 6**. He lets go (they drift
+   down slowly), they are winded for a little while (slowness and weakness), and he folds away.
+
+Walking out of the box (Escape) only skips to the drain. Logging out, dying or leaving the Overworld before it lands
+calls it off: nothing is taken, and he comes again a little later. **What stays:** every skill learned, the class, the
+keys and the points (points follow the highest Level ever reached), so the abilities and skills above Level 6 simply
+wait behind their padlocks until the player climbs back, and the climb back pays no points twice.
+
+**Once only.** He never drains the same player twice, however high they climb again. He comes whether he is still in
+his cell or out of it (the list is crossed out every night either way), but not once he is beaten, the End is won, or
+his story is switched off; and, as with the sightings, never to someone wearing the Haitian's necklace (he finds them
+when they take it off). One player at a time across the server, and never while a sighting, the duel or his Collection
+is under way.
+
 ## The voice
 
 **In chat**, he speaks as *Sylar:* in red, one paced queue per player, at least eight seconds apart; warnings you must
@@ -381,6 +413,9 @@ The common configuration's `sylar` section:
 | `voiceMimicry` | false | Let him speak in a friend's real voice (each friend must also agree on their own client) |
 | `canStealPowers` | true | In a Collection re-fight, Appraisal puts your power in a case (off: it lifts you, but takes nothing) |
 | `fightMinutes` | 10 | The Collection's time limit |
+| `drainToLevel` | 6 | Too fast: the Power Level he takes players back down to, once, after they first pass it (0: never) |
+| `drainMinMinutes`, `drainMaxMinutes` | 60, 150 | Minutes of active play after passing it before he comes (then he waits until they are alone) |
+| `drainAloneBlocks` | 64 | He comes only when no other player is within this many blocks |
 
 Each player's own client setting (Effects settings): *Let Sylar copy my voice*, off by default.
 
@@ -393,6 +428,11 @@ Each player's own client setting (Effects settings): *Let Sylar copy my voice*, 
 /heroesevolved sylar stalk status <player>    seen, caught, studied, the last page, the duel, and what comes next and when
 /heroesevolved sylar stalk forget <player>    forget their sightings: they start again from the first
 /heroesevolved sylar stalk calloff            call off the sighting or duel under way (everyone home, nothing counts)
+/heroesevolved sylar drain status <player>    too fast: when he comes for them (or that he has, and from which Level)
+/heroesevolved sylar drain now <player>       he comes for them now, alone or not (they must be above drainToLevel)
+/heroesevolved sylar drain due <player>       make them due now; he still waits until they are alone and quiet
+/heroesevolved sylar drain forget <player>    forget their drain: he may come again once they pass the Level
+/heroesevolved sylar drain calloff            let go before the drain lands (nothing taken; he comes again later)
 /heroesevolved sylar ticket <player>          a Repair Ticket in their pocket
 /heroesevolved sylar fight <player>           open the Collection for them and everyone near them now (before the End too)
 /heroesevolved sylar end                      close the Collection; everyone goes home
@@ -402,7 +442,8 @@ Each player's own client setting (Effects settings): *Let Sylar copy my voice*, 
 
 The admin screen's Events tab has **Sylar: the stalker** (the selected player's record and what is running now; Next
 sighting, Start duel, Forget record, and Cancel) and **Sylar's Collection** (Start fight, Advance story, Give Repair
-Ticket, Cancel).
+Ticket, Cancel), and **Sylar: too fast** (the selected player's drain record and what is running; Drain now, Due now,
+Forget record, and Cancel).
 
 **Old worlds.** A world saved before the stalker moves over once, on load: if his cell was open, everyone on his list
 picks up three sightings in, a day later; if he had been beaten in his Collection before the End, he is out again,
