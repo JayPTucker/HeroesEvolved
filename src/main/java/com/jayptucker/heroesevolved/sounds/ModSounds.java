@@ -195,6 +195,16 @@ public final class ModSounds {
      */
     public static final Supplier<SoundEvent> LASTDAY_RINGING = story("lastday_ringing"), LASTDAY_SHATTER = story("lastday_shatter");
 
+    /** Electrokinesis's own sounds (tools/generate-electro-audio.py), in place of the vanilla beacons, anchors and
+     * pitched-up lightning its moves used to borrow. */
+    public static final Supplier<SoundEvent> ELECTRO_ZAP = story("electro.zap");
+    public static final Supplier<SoundEvent> ELECTRO_BOLT = story("electro.bolt");
+    public static final Supplier<SoundEvent> ELECTRO_THUNDER = story("electro.thunder");
+    public static final Supplier<SoundEvent> ELECTRO_POWER_UP = story("electro.power_up");
+    public static final Supplier<SoundEvent> ELECTRO_POWER_DOWN = story("electro.power_down");
+    public static final Supplier<SoundEvent> ELECTRO_ARC = story("electro.arc");
+    public static final Supplier<SoundEvent> ELECTRO_FRY = story("electro.fry");
+
     private static Supplier<SoundEvent> story(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name)));
     }

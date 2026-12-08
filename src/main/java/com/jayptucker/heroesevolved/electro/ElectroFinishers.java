@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.StyleHits;
@@ -45,13 +46,13 @@ public final class ElectroFinishers {
             ServerPlayer p = run.player;
             Takedowns.show(run.level(), Piece.FINISH_ROD, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()), run.target, p.getId());
             ArmPosePayload.show(p, ArmPose.ELECTRO_CALL, ROD_LAND - 2);
-            Takedowns.sound(run, run.anchor, SoundEvents.BEACON_ACTIVATE, .6F, 1.6F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_POWER_UP.get(), .6F, 1.15F);
         }
 
         @Override public void tick(Run run) {
             int age = run.age();
             if (age == 6 || age == 11) Takedowns.flinch(run.target);
-            if (age == 10) Takedowns.sound(run, run.anchor.add(0, 8, 0), SoundEvents.LIGHTNING_BOLT_THUNDER, .5F, 1.6F);
+            if (age == 10) Takedowns.sound(run, run.anchor.add(0, 8, 0), ModSounds.ELECTRO_THUNDER.get(), .5F, 1.15F);
             if (age == ROD_LAND - 2) ArmPosePayload.show(run.player, ArmPose.ELECTRO_GROUND, 10);
         }
 
@@ -60,8 +61,8 @@ public final class ElectroFinishers {
             LivingEntity foe = run.target;
             Takedowns.strike(run, damage -> ElectroService.shock(p, foe, damage));
             Takedowns.spill(run, (other, amount) -> ElectroService.shock(p, other, amount));
-            Takedowns.sound(run, run.anchor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.1F, 1F);
-            Takedowns.sound(run, run.anchor, SoundEvents.LIGHTNING_BOLT_THUNDER, .6F, 1.3F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_BOLT.get(), 1.1F, 1F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_THUNDER.get(), .6F, 1.05F);
             CameraShakePayload.sendAround(run.level(), run.anchor, 24, .25F, 6);
         }
 
@@ -78,14 +79,14 @@ public final class ElectroFinishers {
             ServerPlayer p = run.player;
             Takedowns.show(run.level(), Piece.FINISH_OVERLOAD, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()), run.target, p.getId());
             ArmPosePayload.show(p, ArmPose.ELECTRO_TOUCH, OVERLOAD_LAND - 2);
-            Takedowns.sound(run, run.anchor, SoundEvents.BEACON_POWER_SELECT, .7F, 1.8F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_POWER_UP.get(), .6F, 1.2F);
         }
 
         @Override public void tick(Run run) {
             int age = run.age();
             for (int i = 0; i < OVERLOAD_JOLTS.length; i++) if (age == OVERLOAD_JOLTS[i]) {
                 Takedowns.flinch(run.target);
-                Takedowns.sound(run, run.anchor, SoundEvents.FIRECHARGE_USE, .3F + i * .06F, 1.4F + i * .08F);
+                Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_ARC.get(), .35F + i * .06F, 1.0F + i * .05F);
             }
             if (age == OVERLOAD_LAND - 2) ArmPosePayload.show(run.player, ArmPose.ELECTRO_OVERCHARGE, 10);
         }
@@ -98,7 +99,7 @@ public final class ElectroFinishers {
                 ElectroService.shock(p, other, amount);
                 StyleHits.away(other, run.anchor, StyleHits.level(p), .5, .25);
             });
-            Takedowns.sound(run, run.anchor, SoundEvents.LIGHTNING_BOLT_IMPACT, .9F, 1.6F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_BOLT.get(), .9F, 1.1F);
             Takedowns.sound(run, run.anchor, SoundEvents.GENERIC_EXPLODE.value(), .4F, 1.8F);
             CameraShakePayload.sendAround(run.level(), run.anchor, 16, .18F, 5);
         }

@@ -11,7 +11,7 @@ Each power gets one small palette of cues, played by ``sounds/PowerSounds`` when
 * ``dodge``   a fighting-style dodge (only powers with a style)
 
 Every power has its own material (fire is filtered noise with crackle, ice is crystalline partials over hiss,
-lightning is buzz and crackle, water is bubbles and spray, and so on), and the cues of one power share it, so a
+lightning is discharge trains and N-wave thunder (generate-electro-audio.py), water is bubbles and spray, and so on), and the cues of one power share it, so a
 fighter can be told by ear. Sonic Resonance, Vibe and Space-Time follow the themes of their existing hand-made cues
 (cello and glass; chirp and grit; clockwork), which these never replace.
 
@@ -312,6 +312,17 @@ def master(x, target):
     return x.astype(np.float32)
 
 
+def write_ogg(path, samples, ceiling=0.95):
+    """Vorbis overshoots on sharp transients: a spark's sub-millisecond jump, mastered to a 0.8 peak, decoded at 1.05
+    and clipped. Encode, decode, and scale down until the decoded peak fits under `ceiling`."""
+    for _ in range(4):
+        sf.write(path, samples, RATE, format="OGG", subtype="VORBIS")
+        peak = float(np.max(np.abs(sf.read(path, dtype="float32")[0])))
+        if peak <= ceiling:
+            return
+        samples = (samples * (ceiling * 0.98 / peak)).astype(np.float32)
+
+
 LOUDNESS = {"cast": 0.21, "heavy": 0.25, "charge": 0.2, "impact": 0.22, "end": 0.17, "strike": 0.17, "dodge": 0.16}
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -369,55 +380,17 @@ def cryokinesis():
 
 
 def electrokinesis():
-    def buzz(t, freq):
-        return bp(saw(freq * (1 + .01 * rng.standard_normal(len(t)).cumsum() / np.sqrt(len(t)))), 180, 6000)
-
-    def cast(k):
-        t = T(.55)
-        zap = buzz(t, path(t, [(0, 140 * k), (.5, 90 * k)])) * env(t, .004, .1)
-        spark = crackle(t, 900 * np.exp(-t / .12), .0003, 2000, 11000) * .4
-        snap = hp(white(len(t)), 3000) * env(t, .0005, .008) * .55
-        return reverb(zap * 1.3 + spark + snap, .25, .2, 10000)
-
-    def heavy(k):
-        t = T(2.3)
-        crack = white(len(t)) * env(t, .0005, .018) * 2 + bp(white(len(t)), 900, 9000) * env(t, .001, .06)
-        roll = lp(brown(len(t)), 320) * env(t, .04, .8) * flutter(t, 6, .7) * 1.4
-        spark = crackle(t, 1400 * np.exp(-t / .25), .0004, 1500, 13000) * .7
-        zap = buzz(t, 70 * k) * env(t, .003, .3) * .5
-        return reverb(crack + roll + spark + zap, 1.1, .4, 7000)
-
-    def charge(k):
-        t = T(1.35)
-        rise = ramp(t, 0, 1.3, 1.4)
-        freq = path(t, [(0, 52 * k), (1.35, 230 * k)])
-        hum = buzz(t, freq) * (1 + .5 * np.sin(phase(path(t, [(0, 7), (1.35, 32)])))) * rise
-        return reverb(hum + crackle(t, 40 + 900 * rise, .0003, 2000, 13000) * .6 * rise, .35, .25, 9000)
-
-    def impact(k):
-        t = T(.42)
-        zap = buzz(t, 170 * k * (1 + .3 * np.sin(2 * np.pi * 37 * t))) * env(t, .002, .06)
-        snap = hp(white(len(t)), 2500) * env(t, .0005, .01) * .5
-        return reverb(zap * 1.3 + snap + crackle(t, 1500 * np.exp(-t / .06), .0003, 2000, 11000) * .4, .25, .2, 10000)
-
-    def end(k):
-        t = T(.8)
-        down = buzz(t, path(t, [(0, 230 * k), (.75, 34 * k)])) * env(t, .01, .28)
-        return reverb(down + crackle(t, 300 * np.exp(-t / .2), .0003, 2000, 12000) * .4, .35, .25, 8000)
-
-    def strike(k):
-        t = T(.26)
-        snap = hp(white(len(t)), 2500) * env(t, .0005, .01) * .45
-        zip_ = sweep(white(len(t)), path(t, [(0, 1600 * k), (.15, 6000 * k)]), .5) * swell(t, .05, .2) * .6
-        jab = buzz(t, np.full(len(t), 190 * k)) * env(t, .002, .05)
-        return snap + zip_ + jab + crackle(t, 1100 * np.exp(-t / .05), .0003, 2500, 11000) * .35
-
-    def dodge(k):
-        t = T(.36)
-        flash = sweep(white(len(t)), path(t, [(0, 1000 * k), (.12, 9500 * k), (.35, 6000 * k)]), .45) * swell(t, .06, .34)
-        return flash + crackle(t, 700 * np.exp(-t / .1), .0003, 2500, 13000) * .5 + buzz(t, 200 * k) * env(t, .003, .05) * .3
-
-    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+    """Real electricity's discharges, arcs and lightning (December 2026): built in generate-electro-audio.py, which
+    also makes the power's own events. Its first palette here was a band-passed saw buzz the user heard as cheap."""
+    import importlib.util
+    sys.modules.setdefault("power_audio", sys.modules[__name__])
+    module = sys.modules.get("electro_audio")
+    if module is None:
+        spec = importlib.util.spec_from_file_location("electro_audio", ROOT / "tools/generate-electro-audio.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["electro_audio"] = module
+        spec.loader.exec_module(module)
+    return module.cues()
 
 
 def flight():
@@ -1223,7 +1196,7 @@ def build(selected):
                 rng = np.random.default_rng(seed(power, cue, str(v)))
                 samples = master(make(PITCH[v]), LOUDNESS[cue])
                 name = f"{cue}_{v + 1}"
-                sf.write(OUT / power / f"{name}.ogg", samples, RATE, format="OGG", subtype="VORBIS")
+                write_ogg(OUT / power / f"{name}.ogg", samples)
                 names.append(name)
             written[(power, cue)] = names
             print(f"{power:18s} {cue:7s} {len(names)}")

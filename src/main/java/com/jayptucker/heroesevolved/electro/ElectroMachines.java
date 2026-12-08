@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -173,8 +174,8 @@ public final class ElectroMachines {
     private static boolean killSwitch(ServerPlayer p, ServerLevel level, BlockPos pos) {
         if (!permitted(p, level, pos) || !GridDisruption.stall(p, level, pos, KILL_TICKS)) return false;
         device(level, pos, true);
-        level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, .8F, 1.7F);
-        level.playSound(null, pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, .6F, 1.2F);
+        level.playSound(null, pos, ModSounds.ELECTRO_POWER_DOWN.get(), SoundSource.BLOCKS, .8F, 1.1F);
+        level.playSound(null, pos, ModSounds.ELECTRO_FRY.get(), SoundSource.BLOCKS, .5F, 1.1F);
         return true;
     }
 
@@ -237,8 +238,7 @@ public final class ElectroMachines {
         JAMS.put(target, target.level().getGameTime() + JAM_TICKS);
         if (fresh && target.level() instanceof ServerLevel level) {
             ElectroGeometry.show(level, Piece.ELECTRO_JAM, target.position(), target.position(), 1, target);
-            level.playSound(null, target.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, .5F, 1.9F);
-            level.playSound(null, target.blockPosition(), SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.PLAYERS, .7F, 1.4F);
+            level.playSound(null, target.blockPosition(), ModSounds.ELECTRO_FRY.get(), SoundSource.PLAYERS, .7F, 1.1F);
         }
     }
 
@@ -344,7 +344,7 @@ public final class ElectroMachines {
         ArmPosePayload.show(p, ArmPose.ELECTRO_HAUL, 12);
         ElectroGeometry.show(p.serverLevel(), Piece.ELECTRO_HAUL, anchor, anchor, 1, p);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, .9F, 1.6F);
-        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, .5F, 1.8F);
+        p.serverLevel().playSound(null, p.blockPosition(), ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, .5F, 1.1F);
         return true;
     }
 

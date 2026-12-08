@@ -19,7 +19,7 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Power | Sounds like |
 | --- | --- |
 | Cryokinesis | frost hiss, crystalline tinkles, cracking and shattering ice, skate carves |
-| Electrokinesis | buzzing zaps, crackle, thunder rolls, a current winding down |
+| Electrokinesis | real electricity: spark snaps, ragged arcs, a tearing lightning crack and its roll, a current sputtering out (its moves' own sounds are in [electrokinesis.md](electrokinesis.md#look-and-sound)) |
 | Flight | gusts, pressure booms, swirling wind gathering |
 | Hydrokinesis | swishes, bubbles, splashes, a crashing wave, a whip's wet crack |
 | Invisibility | a beating glass chord, force-field thuds and booms |
@@ -54,7 +54,8 @@ Each power has its own material, so you can tell who is fighting by ear:
 
 - The sounds are made by `tools/generate-power-audio.py` (numpy, scipy and soundfile in `build/audio-tools`); it
   writes `assets/heroesevolved/sounds/power/<power>/<cue>_<n>.ogg` and the `sounds.json` and `en_us.json` entries.
-  Re-run it after changing a recipe; it never touches other sounds.
+  Re-run it after changing a recipe; it never touches other sounds. Electrokinesis's recipes live in
+  `tools/generate-electro-audio.py`, which also writes the power's own `electro.*` events.
 - `sounds/PowerCue` lists the powers and cues; `ModSounds.POWER_CUES` registers them as `heroesevolved:power.<power>.<cue>`.
 - `sounds/PowerSounds` picks and plays them. `AbilityUseService` calls it for every press, follow-up, dismissal and
   release; `FightingStyles` for strikes and dodges; a `LivingDamageEvent.Post` hook for blows.

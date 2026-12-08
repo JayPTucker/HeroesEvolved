@@ -32,6 +32,28 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   (the lint ignored specks under 3% then; it now flags any that last two ticks); they now go out under the bottom
   edge and apart, as Cryokinesis's do.
 
+## How it sounds (December 2026)
+
+Every Electrokinesis sound is made by `tools/generate-electro-audio.py` from physical models of electricity (how,
+and what failed before, is in [audio.md](../audio.md), "Reusable patterns from Electrokinesis's sounds"). The move code
+plays the power's own events, `ModSounds.ELECTRO_*`, never a vanilla stand-in:
+
+| Event | Plays for | Replaced |
+| --- | --- | --- |
+| `electro.zap` | jabs, forks, orb sparks, a stream's far end, Flash, Ground Out, small Ultimate hits | `lightning_bolt.impact` at pitch 1.6 to 2.0, `firecharge.use`, `beacon.power_select` |
+| `electro.bolt` | Thunderstrike, the slam and clap, Ride the Lightning, decoy bursts, Grid Lightning, finishers | `lightning_bolt.impact` near pitch 1 |
+| `electro.thunder` | an overcharged clap or Thunderstrike, Storm Surge, the Ultimates, the Lightning Rod finisher | `lightning_bolt.thunder`, `trident.thunder` |
+| `electro.power_up` | Overcharge, Storm Surge, Thunderstrike's warning, Ground Out, finisher wind-ups, the Blackout's wind-up | `beacon.activate`, `beacon.power_select`, `respawn_anchor.charge` |
+| `electro.power_down` | ending a stream or a surge, burning out, Kill Switch, the Blackout | `beacon.deactivate`, `conduit.deactivate` |
+| `electro.arc` | Live Current, relays, the surge's held hum, Winchline, the siphon, Overload's jolts, Short Circuit's crawl | `guardian.attack`, `respawn_anchor.charge`, `beacon.activate` |
+| `electro.fry` | a backfire, Short Circuit, jamming a gun, Kill Switch | `redstone_torch.burnout`, `fire.extinguish`, `lightning_bolt.impact` |
+
+Vanilla stays where it is the real thing: copper bulbs toggling, chains, the trident's pull, the heartbeat, the far
+weather thunder that `thunder()` layers under a called-down strike (a vanilla recording that reaches 128 blocks).
+
+- **Keep our files' pitch between about 0.85 and 1.15.** The old calls pitched vanilla lightning to 2.0, which is what
+  made them sound like toys; the new files have the right pitch already, and their variants give the variety.
+
 ## Reusable patterns from the Electrokinesis rework
 
 Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is Elle Bishop's current: Charge,

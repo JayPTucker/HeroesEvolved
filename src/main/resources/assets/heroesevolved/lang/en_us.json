@@ -2543,5 +2543,12 @@
   "conjure.heroesevolved.imbue.no_tool": "Hold a tool or weapon to coat it.",
   "conjure.heroesevolved.imbue.wet": "Fire won't take underwater.",
   "conjure.heroesevolved.imbue.doused": "The water puts your Flame Edge out.",
-  "conjure.heroesevolved.armor.covered": "You're already wearing armour on every slot: take a piece off to make room."
+  "conjure.heroesevolved.armor.covered": "You're already wearing armour on every slot: take a piece off to make room.",
+  "subtitles.heroesevolved.electro.zap": "Spark snaps",
+  "subtitles.heroesevolved.electro.bolt": "Lightning cracks",
+  "subtitles.heroesevolved.electro.thunder": "Thunder rolls",
+  "subtitles.heroesevolved.electro.power_up": "Power hums up",
+  "subtitles.heroesevolved.electro.power_down": "Power dies",
+  "subtitles.heroesevolved.electro.arc": "Electric arc buzzes",
+  "subtitles.heroesevolved.electro.fry": "Circuit fries"
 }

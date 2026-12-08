@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.StyleHits;
@@ -43,13 +44,13 @@ public final class ShortCircuit {
             Takedowns.show(run.level(), Piece.FINISH_SHORT, run.anchor, p.position(), Math.max(.6F, run.target.getBbHeight()) + (trap ? TRAP : 0),
                     run.target, p.getId());
             ArmPosePayload.show(p, ArmPose.ELECTRO_POINT, BLOW);
-            Takedowns.sound(run, run.anchor, SoundEvents.FIRECHARGE_USE, .5F, 2F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_ZAP.get(), .5F, 1.1F);
         }
 
         @Override public void tick(Run run) {
             int age = run.age();
             if (age == TAP || age == 8 || age == 11) Takedowns.flinch(run.target);
-            if (age == CRAWL) Takedowns.sound(run, run.anchor, SoundEvents.BEACON_ACTIVATE, .8F, 1.9F);
+            if (age == CRAWL) Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_ARC.get(), .7F, 1.1F);
             if (age == BLOW) {
                 ArmPosePayload.show(run.player, ArmPose.ELECTRO_CUP, 8);
                 Takedowns.sound(run, run.player.position(), SoundEvents.BREEZE_WHIRL, .6F, 1.6F);
@@ -61,7 +62,7 @@ public final class ShortCircuit {
             LivingEntity foe = run.target;
             Takedowns.strike(run, damage -> ElectroService.shock(p, foe, damage));
             Takedowns.spill(run, (other, amount) -> ElectroService.shock(p, other, amount));
-            Takedowns.sound(run, run.anchor, SoundEvents.LIGHTNING_BOLT_IMPACT, .7F, 1.4F);
+            Takedowns.sound(run, run.anchor, ModSounds.ELECTRO_FRY.get(), .8F, 1.0F);
             if (run.state instanceof Boolean trap && trap) {
                 Vec3 at = run.anchor;
                 float damage = Math.max(4, run.damage() * .6F);
@@ -89,7 +90,7 @@ public final class ShortCircuit {
             SPRUNG.add(at);
             ElectroService.shock(p, foe, damage);
             Takedowns.show(p.serverLevel(), Piece.FINISH_SHORT, at, foe.position(), BURST, null, p.getId());
-            p.serverLevel().playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, net.minecraft.sounds.SoundSource.PLAYERS, .8F, 1.7F);
+            p.serverLevel().playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_FRY.get(), net.minecraft.sounds.SoundSource.PLAYERS, .8F, 1.05F);
             return;
         }
     }

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -69,8 +70,7 @@ public final class BlackoutService {
         SIPHONS.put(player.getUUID(), new Siphon(player, level, level.getGameTime() + WIND_UP, powerLevel, sources));
         ArmPosePayload.show(player, ArmPose.ELECTRO_COIL, WIND_UP + 2);
         show(level, Piece.ELECTRO_COIL, player.position(), player.position(), .2, player);
-        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, 0.5F);
-        level.playSound(null, player.blockPosition(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 1.0F, 0.6F);
+        level.playSound(null, player.blockPosition(), ModSounds.ELECTRO_POWER_UP.get(), SoundSource.PLAYERS, 1.2F, 0.85F);
         player.displayClientMessage(Component.literal(sources.isEmpty() ? "You pull at the dark. There is nothing here to drink."
                 : "You pull the current out of everything around you...").withStyle(ChatFormatting.AQUA), true);
         return true;
@@ -119,8 +119,8 @@ public final class BlackoutService {
                     }
                     show(siphon.level, Piece.ELECTRO_COIL, player.position(), player.position(), .25 + age / (double) WIND_UP, player);
                 }
-                if (left % 5 == 0) siphon.level.playSound(null, player.blockPosition(), SoundEvents.GUARDIAN_ATTACK, SoundSource.PLAYERS,
-                        0.5F, 0.6F + (WIND_UP - left) / (float) WIND_UP);
+                if (left % 5 == 0) siphon.level.playSound(null, player.blockPosition(), ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS,
+                        0.5F, 0.85F + .3F * (WIND_UP - left) / (float) WIND_UP);
                 continue;
             }
             SIPHONS.remove(player.getUUID());
@@ -159,9 +159,8 @@ public final class BlackoutService {
         // The lights go out: everyone caught in it sees the edges of the world close in.
         ScreenTintPayload.sendAround(level, chest, RADIUS, 0xC0000008, 50, ScreenTintPayload.Style.VIGNETTE);
         ScreenTintPayload.send(player, 0x70BFE6FF, 6, ScreenTintPayload.Style.FLASH);
-        level.playSound(null, player.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 0.5F);
-        level.playSound(null, player.blockPosition(), SoundEvents.CONDUIT_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
-        level.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.4F, 0.5F);
+        level.playSound(null, player.blockPosition(), ModSounds.ELECTRO_POWER_DOWN.get(), SoundSource.PLAYERS, 2.0F, 0.85F);
+        level.playSound(null, player.blockPosition(), ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, 1.4F, 0.9F);
         ArmPosePayload.show(player, ArmPose.ELECTRO_RELEASE, 14);
 
         List<String> parts = new ArrayList<>();

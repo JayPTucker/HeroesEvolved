@@ -1458,5 +1458,102 @@
         "stream": true
       }
     ]
+  },
+  "electro.zap": {
+    "subtitle": "subtitles.heroesevolved.electro.zap",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/zap_1"
+      },
+      {
+        "name": "heroesevolved:electro/zap_2"
+      },
+      {
+        "name": "heroesevolved:electro/zap_3"
+      },
+      {
+        "name": "heroesevolved:electro/zap_4"
+      }
+    ]
+  },
+  "electro.bolt": {
+    "subtitle": "subtitles.heroesevolved.electro.bolt",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/bolt_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "heroesevolved:electro/bolt_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "heroesevolved:electro/bolt_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "electro.thunder": {
+    "subtitle": "subtitles.heroesevolved.electro.thunder",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/thunder_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "heroesevolved:electro/thunder_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "electro.power_up": {
+    "subtitle": "subtitles.heroesevolved.electro.power_up",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/power_up_1"
+      },
+      {
+        "name": "heroesevolved:electro/power_up_2"
+      }
+    ]
+  },
+  "electro.power_down": {
+    "subtitle": "subtitles.heroesevolved.electro.power_down",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/power_down_1"
+      },
+      {
+        "name": "heroesevolved:electro/power_down_2"
+      }
+    ]
+  },
+  "electro.arc": {
+    "subtitle": "subtitles.heroesevolved.electro.arc",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/arc_1"
+      },
+      {
+        "name": "heroesevolved:electro/arc_2"
+      },
+      {
+        "name": "heroesevolved:electro/arc_3"
+      }
+    ]
+  },
+  "electro.fry": {
+    "subtitle": "subtitles.heroesevolved.electro.fry",
+    "sounds": [
+      {
+        "name": "heroesevolved:electro/fry_1"
+      },
+      {
+        "name": "heroesevolved:electro/fry_2"
+      },
+      {
+        "name": "heroesevolved:electro/fry_3"
+      }
+    ]
   }
 }

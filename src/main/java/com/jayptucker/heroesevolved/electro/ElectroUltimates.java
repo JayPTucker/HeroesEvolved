@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.Takedowns;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
@@ -67,7 +68,7 @@ public final class ElectroUltimates {
             cue();
             pose(ArmPose.ELECTRO_HAUL, 10);
             piece(Piece.ELECTRO_ULT_STORM, origin, base, 1);
-            sound(player.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, .6F, 1.6F);
+            sound(player.position(), ModSounds.ELECTRO_THUNDER.get(), .6F, 1.15F);
             cinema(cam()
                     .key(0, -2.6, 2.4, 1.8, 2.5, 0, 1.2)
                     .key(UPPER, -1.5, 4.2, 1, 1.8, 0, 2.5)
@@ -92,7 +93,7 @@ public final class ElectroUltimates {
                 ElectroService.shock(player, foe, 2);
                 Takedowns.flinch(foe);
                 hover(true);
-                sound(foeCentre(), SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2F, 1.3F);
+                sound(foeCentre(), ModSounds.ELECTRO_BOLT.get(), 1.2F, 1.0F);
             }
             if (age >= UPPER && age < SLAM + 1) place(new Vec3(spot.x, Math.max(base.y, spot.y) + height(age), spot.z));
             if (age > UPPER && age <= CLOUD) {
@@ -103,12 +104,12 @@ public final class ElectroUltimates {
             if (age >= STRIKES && age < STRIKES + BOLTS * EVERY && (age - STRIKES) % EVERY == 0) {
                 ElectroService.shock(player, foe, 2);
                 Takedowns.flinch(foe);
-                sound(foeCentre(), SoundEvents.LIGHTNING_BOLT_IMPACT, 1.4F, .9F + (age - STRIKES) * .01F);
-                sound(foeCentre(), SoundEvents.LIGHTNING_BOLT_THUNDER, .5F, 1.4F);
+                sound(foeCentre(), ModSounds.ELECTRO_BOLT.get(), 1.4F, .92F + (age - STRIKES) * .01F);
+                sound(foeCentre(), ModSounds.ELECTRO_THUNDER.get(), .45F, 1.1F);
             }
             if (age == RIDE) {
                 pose(ArmPose.ELECTRO_RIDE, SLAM - RIDE + 4);
-                sound(foeCentre(), SoundEvents.LIGHTNING_BOLT_THUNDER, 2, .6F);
+                sound(foeCentre(), ModSounds.ELECTRO_THUNDER.get(), 2, .9F);
             }
             if (age > RIDE && age <= SLAM) {
                 float k0 = (age - 1 - RIDE) / (float) (SLAM - RIDE), k1 = (age - RIDE) / (float) (SLAM - RIDE);
@@ -127,7 +128,7 @@ public final class ElectroUltimates {
                     Jamming.jam(t, 60, player);
                     piece(Piece.ELECTRO_ULT_ARC, spot.add(0, .2, 0), t.getBoundingBox().getCenter(), 1, null, i);
                 }
-                sound(spot, SoundEvents.LIGHTNING_BOLT_IMPACT, 2, .6F);
+                sound(spot, ModSounds.ELECTRO_BOLT.get(), 2, .9F);
                 sound(spot, SoundEvents.GENERIC_EXPLODE.value(), 1, 1.2F);
                 shake(spot, 28, .6F, 12);
                 release();
@@ -163,8 +164,8 @@ public final class ElectroUltimates {
             pose(ArmPose.ELECTRO_CALL, 20);
             heroShot(INTRO, .5);
             piece(Piece.ELECTRO_ULT_SHELL, player.position(), player.position(), (float) RADIUS, player, 0);
-            sound(player.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, .8F, 1.5F);
-            sound(player.position(), SoundEvents.BEACON_ACTIVATE, 1, 1.8F);
+            sound(player.position(), ModSounds.ELECTRO_THUNDER.get(), .7F, 1.15F);
+            sound(player.position(), ModSounds.ELECTRO_POWER_UP.get(), 1, 1.1F);
         }
 
         @Override protected void beat(int age) {
@@ -174,7 +175,7 @@ public final class ElectroUltimates {
                 piece(Piece.ELECTRO_ULT_ARC, body, shot.position(), .6F, null, age);
                 shot.discard();
                 charge = Math.min(MAX_CHARGE, charge + 1);
-                sound(shot.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, .4F, 2);
+                sound(shot.position(), ModSounds.ELECTRO_ZAP.get(), .45F, 1.1F);
             }
         }
 
@@ -191,7 +192,7 @@ public final class ElectroUltimates {
             shove(attacker, player.position(), 1.2, .4);
             charge = Math.min(MAX_CHARGE, charge + 2);
             piece(Piece.ELECTRO_ULT_ARC, player.getBoundingBox().getCenter(), attacker.getBoundingBox().getCenter(), 1, null, age);
-            sound(attacker.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, .8F, 1.6F);
+            sound(attacker.position(), ModSounds.ELECTRO_ZAP.get(), .8F, .95F);
         }
 
         @Override protected void finish() {
@@ -203,7 +204,7 @@ public final class ElectroUltimates {
                 piece(Piece.ELECTRO_ULT_ARC, body, t.getBoundingBox().getCenter(), 1.4F, null, i);
             }
             piece(Piece.ELECTRO_ULT_SHELL, player.position(), player.position(), (float) RADIUS, player, -1);
-            sound(player.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2F, 1.2F);
+            sound(player.position(), ModSounds.ELECTRO_THUNDER.get(), 1.2F, 1.0F);
             shake(player.position(), 14, .3F, 8);
         }
 
@@ -237,7 +238,7 @@ public final class ElectroUltimates {
                 LivingEntity f = linked.get(i);
                 piece(Piece.ELECTRO_ULT_PULSE, player.position(), f.position(), f.getBbHeight(), f, i);
             }
-            sound(player.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 1, 1.8F);
+            sound(player.position(), ModSounds.ELECTRO_ZAP.get(), 1, 1.0F);
         }
 
         @Override protected void beat(int age) {
@@ -245,7 +246,7 @@ public final class ElectroUltimates {
             int n = (age - BEAT) / EVERY;
             if (n >= BEATS) return;
             sound(player.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4F, 1.2F);
-            sound(player.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, .5F + n * .25F, 1.8F - n * .2F);
+            sound(player.position(), ModSounds.ELECTRO_ZAP.get(), .5F + n * .25F, 1.1F - n * .06F);
             if (n < BEATS - 1) return;
             for (LivingEntity f : linked) {
                 if (!f.isAlive() || f.level() != level) continue;

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.combat.FightingStyles;
@@ -194,7 +195,7 @@ public final class ElectroCombat {
                 (target == null ? .7 : 1) + (loaded != null ? ElectroGeometry.CHAINED : 0), player);
         ArmPosePayload.show(player, rear ? ArmPose.ELECTRO_CROSS : ArmPose.ELECTRO_JAB, 9);
         player.swing(InteractionHand.MAIN_HAND, false);
-        sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, loaded != null ? .55F : .3F, loaded != null ? 1.6F : rear ? 1.85F : 2.0F);
+        sound(player, ModSounds.ELECTRO_ZAP.get(), loaded != null ? .55F : .35F, loaded != null ? .95F : rear ? 1.04F : 1.1F);
         if (target != null) sound(player, SoundEvents.COPPER_BULB_TURN_ON, .4F, 1.9F);
         ElectroService.addCharge(player, 1);
     }
@@ -273,8 +274,8 @@ public final class ElectroCombat {
         }
         ElectroGeometry.show(world, Piece.ELECTRO_CLAP, palms, palms.add(forward.scale(reach)), reach, player);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CLAP, 12);
-        sound(player, SoundEvents.LIGHTNING_BOLT_THUNDER, overcharged ? .9F : .45F, overcharged ? 1.3F : 1.75F);
-        sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, .8F, 1.2F);
+        if (overcharged) sound(player, ModSounds.ELECTRO_THUNDER.get(), .8F, 1.1F);
+        sound(player, ModSounds.ELECTRO_BOLT.get(), .8F, overcharged ? 1.0F : 1.08F);
         CameraShakePayload.sendAround(world, palms, 12, overcharged ? .3F : .14F, 5);
     }
 
@@ -300,7 +301,7 @@ public final class ElectroCombat {
         ElectroGeometry.show(world, Piece.ELECTRO_GROUND_ARC, feet, feet.add(ElectroGeometry.level(player.getLookAngle(),
                 player.getYRot())), radius, player);
         ArmPosePayload.show(player, ArmPose.ELECTRO_SLAM, 14);
-        sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, .9F, .9F);
+        sound(player, ModSounds.ELECTRO_BOLT.get(), .9F, .95F);
         sound(player, SoundEvents.COPPER_BULB_TURN_OFF, 1, .6F);
         CameraShakePayload.sendAround(world, feet, 10, .12F, 4);
     }
@@ -349,8 +350,7 @@ public final class ElectroCombat {
             ElectroGeometry.show(world, Piece.ELECTRO_DECOY, from, from.add(forward), ElectroGeometry.FLASHBACK_RADIUS, player);
         }
         ArmPosePayload.show(player, flashback ? ArmPose.ELECTRO_FLASH : ArmPose.ELECTRO_STEP, 10);
-        sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, .55F, 1.7F);
-        sound(player, SoundEvents.BEACON_DEACTIVATE, .4F, 2F);
+        sound(player, ModSounds.ELECTRO_ZAP.get(), .55F, 1.05F);
         ElectroService.addCharge(player, 2);
         return true;
     }
@@ -367,8 +367,8 @@ public final class ElectroCombat {
         fighter.readyAt = Math.min(fighter.readyAt, now);
         ElectroService.addCharge(player, GROUND_OUT_CHARGE);
         ElectroGeometry.show(player.serverLevel(), Piece.ELECTRO_GROUND_OUT, player.position(), player.position(), 1, player);
-        sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, .7F, 1.95F);
-        sound(player, SoundEvents.BEACON_POWER_SELECT, .5F, 1.9F);
+        sound(player, ModSounds.ELECTRO_ZAP.get(), .7F, 1.0F);
+        sound(player, ModSounds.ELECTRO_POWER_UP.get(), .4F, 1.2F);
         player.displayClientMessage(Component.translatable("electro.heroesevolved.ground_out").withStyle(ChatFormatting.AQUA), true);
     }
 
@@ -416,7 +416,7 @@ public final class ElectroCombat {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 4));
             StyleMotion.push(target, target.position().subtract(at).multiply(1, 0, 1).normalize().scale(.35).add(0, .3, 0));
         }
-        decoy.level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, .9F, 1.4F);
+        decoy.level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, .8F, 1.1F);
     }
 
     private static void sound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {

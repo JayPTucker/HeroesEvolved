@@ -76,6 +76,34 @@ public final class PowerSoundsGameTests {
         h.succeed();
     }
 
+    /** Electrokinesis's own events (zap, bolt, thunder, power up and down, arc, fry) replaced vanilla stand-ins in
+     * December 2026: each is registered, listed with a subtitle, and ships every file it names. */
+    @GameTest(template = "rewind_empty", batch = "power.sounds")
+    public static void electroEventsAreRegisteredAndShipped(GameTestHelper h) {
+        JsonObject sounds;
+        try (InputStream in = PowerSoundsGameTests.class.getResourceAsStream("/assets/heroesevolved/sounds.json")) {
+            sounds = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        var events = java.util.List.of(ModSounds.ELECTRO_ZAP, ModSounds.ELECTRO_BOLT, ModSounds.ELECTRO_THUNDER,
+                ModSounds.ELECTRO_POWER_UP, ModSounds.ELECTRO_POWER_DOWN, ModSounds.ELECTRO_ARC, ModSounds.ELECTRO_FRY);
+        for (var event : events) {
+            String path = event.get().getLocation().getPath();
+            h.assertTrue(sounds.has(path), "sounds.json lists " + path);
+            var entry = sounds.getAsJsonObject(path);
+            h.assertTrue(entry.has("subtitle"), path + " has a subtitle");
+            var files = entry.getAsJsonArray("sounds");
+            h.assertTrue(files.size() >= 2, path + " has variants");
+            for (var file : files) {
+                String name = file.getAsJsonObject().get("name").getAsString().substring("heroesevolved:".length());
+                h.assertTrue(PowerSoundsGameTests.class.getResource("/assets/heroesevolved/sounds/" + name + ".ogg") != null,
+                        "Shipped: " + name);
+            }
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "power.sounds")
     public static void theServersSoundsAreCounted(GameTestHelper h) {
         var p = user(h, null);

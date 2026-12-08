@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 import com.jayptucker.heroesevolved.ability.AbilityRanges;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -238,7 +239,7 @@ public final class ElectroService {
         if (tier == 2) {
             player.displayClientMessage(Component.literal("OVERCHARGED: your next power is empowered.")
                     .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD), true);
-            sound(player, SoundEvents.BEACON_POWER_SELECT, 0.8F, 1.8F);
+            sound(player, ModSounds.ELECTRO_POWER_UP.get(), 0.7F, 1.15F);
         } else {
             player.displayClientMessage(Component.literal("Charged: your lightning leaps farther.")
                     .withStyle(ChatFormatting.AQUA), true);
@@ -271,7 +272,7 @@ public final class ElectroService {
         }
         show(level, Piece.ELECTRO_PULSE, player.position(), player.position(), 4, null);
         player.hurt(backfire(player), 1 + spent / 25F);
-        sound(player, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.9F, 1.2F);
+        sound(player, ModSounds.ELECTRO_FRY.get(), 0.9F, 1.0F);
         player.displayClientMessage(Component.literal("Your charge bleeds out into the water, and through you!")
                 .withStyle(ChatFormatting.RED), true);
     }
@@ -319,7 +320,7 @@ public final class ElectroService {
 
     private static void endStream(ServerPlayer player) {
         ArmPosePayload.clear(player);
-        sound(player, SoundEvents.BEACON_DEACTIVATE, 0.5F, 2.0F);
+        sound(player, ModSounds.ELECTRO_POWER_DOWN.get(), 0.45F, 1.15F);
     }
 
     /** A forked bolt from the fingertips that leaps between foes. Charged adds a leap; Overcharged adds two and hits harder. */
@@ -347,7 +348,7 @@ public final class ElectroService {
             show(level, Piece.ELECTRO_ARC, hand, relay.position, over ? 1.7 : 1.25, player);
             show(level, Piece.ELECTRO_PRIME, relay.position, relay.position, .81, null);
             level.playSound(null, relay.position.x, relay.position.y, relay.position.z,
-                    SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, .8F, 1.65F);
+                    ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, .8F, 1.1F);
         } else if (target == null) {
             show(level, Piece.ELECTRO_ARC, hand, hit.getLocation(), 1, player);
             if (hit.getType() == HitResult.Type.BLOCK) {
@@ -376,7 +377,7 @@ public final class ElectroService {
             flashLight(level, target.getBoundingBox().getCenter(), 3);
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.6F, over ? 1.2F : 1.7F);
+                over ? ModSounds.ELECTRO_BOLT.get() : ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS, over ? 0.7F : 0.6F, 1.0F);
         sound(player, SoundEvents.COPPER_BULB_TURN_ON, 0.7F, 1.6F);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CAST, 12);
         backfireIfWet(player, powerLevel);
@@ -397,7 +398,7 @@ public final class ElectroService {
             hold.streaming = true;
             if (!player.isInWaterOrBubble()) hold.empowered = spendOvercharge(player);
             ArmPosePayload.show(player, ArmPose.ELECTRO_STREAM, STREAM_TICKS + 10);
-            sound(player, SoundEvents.GUARDIAN_ATTACK, 0.7F, 1.6F);
+            sound(player, ModSounds.ELECTRO_ARC.get(), 0.7F, 1.0F);
         }
         if (held > STREAM_TICKS + TAP_TICKS || player.isInWaterOrBubble()) {
             if (player.isInWaterOrBubble()) backfireIfWet(player, hold.level);
@@ -448,8 +449,8 @@ public final class ElectroService {
             if (level.getGameTime() % 10 == 0) energize(level, hit.getBlockPos(), player, 0);
         }
         flashLight(level, end, 3);
-        level.playSound(null, end.x, end.y, end.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS,
-                0.3F, 1.6F + level.getRandom().nextFloat() * 0.4F);
+        level.playSound(null, end.x, end.y, end.z, ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS,
+                0.3F, 0.95F + level.getRandom().nextFloat() * 0.15F);
     }
 
     // ------------------------------------------------------------------
@@ -468,7 +469,7 @@ public final class ElectroService {
         drawArc(level, handPosition(player), target.getBoundingBox().getCenter(), level.getRandom());
         show(level, Piece.ELECTRO_PULSE, target.position(), target.position(), .8, null);
         level.playSound(null, target.getX(), target.getY(), target.getZ(),
-                SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.4F, 2.0F);
+                ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS, 0.45F, 1.1F);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3));
         addCharge(player, 3);
         float bonus = 3.0F + powerLevel + (charge(player) >= CHARGED ? 2.0F : 0.0F);
@@ -495,7 +496,7 @@ public final class ElectroService {
         show(orb.level, Piece.ELECTRO_ORB, start, start.add(orb.velocity), over ? .68 : .47, null);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CUP, 16);
         sound(player, SoundEvents.BREEZE_SHOOT, 0.8F, 1.8F);
-        sound(player, SoundEvents.BEACON_POWER_SELECT, 0.4F, 2.0F);
+        sound(player, ModSounds.ELECTRO_ZAP.get(), 0.5F, 0.95F);
         backfireIfWet(player, powerLevel);
         MasteryService.markPowerUse(player, ModAbilities.ELECTROKINESIS_ID);
         return true;
@@ -587,7 +588,7 @@ public final class ElectroService {
             if (!nearest.isEmpty()) flashLight(level, next, 2);
         }
         if (orb.ageTicks % 10 == 0)
-            level.playSound(null, next.x, next.y, next.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.3F, 2.0F);
+            level.playSound(null, next.x, next.y, next.z, ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS, 0.3F, 1.1F);
         return false;
     }
 
@@ -607,8 +608,8 @@ public final class ElectroService {
             drawArc(level, at, Vec3.atCenterOf(machine), level.getRandom());
         show(level, Piece.ELECTRO_PULSE, at, at, radius, null);
         flashLight(level, at, 4);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.9F, 1.3F);
-        if (empowered) level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 0.8F, 1.6F);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+        if (empowered) level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_THUNDER.get(), SoundSource.PLAYERS, 0.7F, 1.12F);
     }
 
     private static final class Orb {
@@ -670,7 +671,7 @@ public final class ElectroService {
                 show(level, Piece.ELECTRO_WARN, at, at, STRIKE_RADIUS, null, i * 6);
             }
         }
-        level.playSound(null, impact.x, impact.y, impact.z, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 1.0F, 1.4F);
+        level.playSound(null, impact.x, impact.y, impact.z, ModSounds.ELECTRO_POWER_UP.get(), SoundSource.PLAYERS, 1.0F, 1.1F);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CALL, STRIKE_DELAY + 6);
         MasteryService.markPowerUse(player, ModAbilities.ELECTROKINESIS_ID);
         return true;
@@ -791,7 +792,7 @@ public final class ElectroService {
         ArmPosePayload.show(player, ArmPose.ELECTRO_RIDE, 12);
         player.teleportTo(end.x, end.y, end.z);
         player.resetFallDistance();
-        level.playSound(null, end.x, end.y, end.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8F, 1.4F);
+        level.playSound(null, end.x, end.y, end.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, 0.7F, 1.1F);
         ScreenTintPayload.send(player, 0x40AACCFF, 6, ScreenTintPayload.Style.FLASH);
         flashLight(level, end.add(0, 1, 0), 4);
         SCARS.add(new Scar(player.getUUID(), level, scar, bounds(scar), level.getGameTime() + SCAR_TICKS, powerLevel, struck));
@@ -882,7 +883,7 @@ public final class ElectroService {
         ArmPosePayload.show(player, ArmPose.ELECTRO_COIL, SURGE_TICKS + 2);
         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SURGE_TICKS + 30, 0, false, false));
         setVelocity(player, player.getDeltaMovement().add(0, 0.42, 0));
-        sound(player, SoundEvents.BEACON_ACTIVATE, 1.0F, 1.5F);
+        sound(player, ModSounds.ELECTRO_POWER_UP.get(), 1.0F, 1.0F);
         ScreenTintPayload.send(player, ELECTRIC_TINT, SURGE_TICKS, ScreenTintPayload.Style.VIGNETTE);
         return true;
     }
@@ -891,7 +892,7 @@ public final class ElectroService {
         if (SURGES.remove(player.getUUID()) == null) return false;
         ArmPosePayload.clear(player);
         player.removeEffect(MobEffects.SLOW_FALLING);
-        sound(player, SoundEvents.BEACON_DEACTIVATE, 0.8F, 1.4F);
+        sound(player, ModSounds.ELECTRO_POWER_DOWN.get(), 0.8F, 1.0F);
         return true;
     }
 
@@ -941,8 +942,8 @@ public final class ElectroService {
                 COMMON.gridLightningCharge.get() * 5, 16))
             show(level, Piece.ELECTRO_ARC, center, Vec3.atCenterOf(machine), 1.2, null);
         flashLight(level, center, 6);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 2.0F, 1.0F);
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 2.0F, 1.2F);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ELECTRO_THUNDER.get(), SoundSource.PLAYERS, 2.0F, 1.0F);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ELECTRO_BOLT.get(), SoundSource.PLAYERS, 1.6F, 1.0F);
         CameraShakePayload.sendAround(level, center, radius * 2.0D, 2.0F, 16);
         ScreenTintPayload.sendAround(level, center, radius * 1.5D, 0x49BBD6FF, 7, ScreenTintPayload.Style.FLASH);
         if (player.isInWaterOrBubble()) {
@@ -969,7 +970,7 @@ public final class ElectroService {
         }
         if (remaining % 4 == 0) show(player.serverLevel(), Piece.ELECTRO_COIL, player.position(), player.position(),
                 1 - remaining / (double) SURGE_TICKS, player);
-        if (remaining % 8 == 0) sound(player, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.9F, 1.0F + (SURGE_TICKS - remaining) / 30F);
+        if (remaining % 8 == 0) sound(player, ModSounds.ELECTRO_ARC.get(), 0.6F, 0.95F + (SURGE_TICKS - remaining) / 120F);
         addCharge(player, 1);
     }
 
@@ -1011,7 +1012,7 @@ public final class ElectroService {
         show(level, Piece.ELECTRO_PULSE, player.position(), player.position(), 5, null);
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1));
         player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 200, 1));
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 0.6F);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ELECTRO_POWER_DOWN.get(), SoundSource.PLAYERS, 1.0F, 0.88F);
         player.sendSystemMessage(Component.literal("You lose control of the current!").withStyle(ChatFormatting.RED));
     }
 
@@ -1229,7 +1230,7 @@ public final class ElectroService {
     private static void thunder(ServerLevel level, Vec3 at, float volume) {
         RandomSource random = level.getRandom();
         level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 8.0F * volume, 0.8F + random.nextFloat() * 0.2F);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 2.0F * volume, 0.5F + random.nextFloat() * 0.2F);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.ELECTRO_BOLT.get(), SoundSource.WEATHER, 2.0F * volume, 0.88F + random.nextFloat() * 0.1F);
     }
 
     private static void skyBolt(ServerPlayer owner, Vec3 impact, double height, double size, int delay) {

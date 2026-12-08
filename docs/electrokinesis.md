@@ -120,8 +120,21 @@ rotating arcs around its core. Rising streamers converge at each Thunderstrike m
 bolt drops. Ride the Lightning leaves a dim ground trace that flickers until it cools. Storm Surge
 coils around your chest as you rise, then a pulse spreads out under successive thunderbolts.
 
-Strikes and bursts briefly light nearby blocks. Wind-ups use an anchor hum, Live Current has a sharp
-electrical buzz, and impacts use a lightning crack with distant thunder on larger strikes.
+Strikes and bursts briefly light nearby blocks. Every sound is real electricity's own (December 2026), not
+borrowed beacons or lightning pitched up:
+
+| Sound | What it is | Where you hear it |
+| --- | --- | --- |
+| **Zap** | one hard snap and a short ragged arc | jabs, forks, Ball Lightning's sparks, the far end of Live Current, a Flash |
+| **Bolt** | the leader's sizzle, then a close strike's tearing crack and a short roll | Thunderstrike, the slam, Ride the Lightning's landing, big finishers |
+| **Thunder** | a big crack that rolls away, swelling as farther stretches of the bolt are heard | an overcharged clap, Storm Surge, the Ultimates |
+| **Power up** | a contactor's clunk, a hum swelling under a charging whine, sparks | Overcharge, Storm Surge starting, Thunderstrike's warning |
+| **Power down** | the hum and whine sagging, the current sputtering out, a last pop, metal ticking as it cools | letting go of Live Current, Storm Surge ending, the Kill Switch, a Blackout |
+| **Arc** | a live arc held a moment, buzzing at mains rate, then breaking with a pop | Live Current, relays, Winchline, the Blackout's siphon |
+| **Fry** | a short circuit: a pop, a dying sizzle, a breath of smoke | a backfire, Short Circuit, jamming a gun |
+
+Your own power's cues (a press, a charge, a blow landing, a strike, a dodge) are made the same way: trains of real
+discharges, never a buzzing tone.
 
 Each base power has its own arm pose. Chain Lightning draws the hand back and snaps it forward, Live Current
 holds it out trembling, Thunderstrike raises it to the sky, and Storm Surge coils the arms in, then flings them wide.
