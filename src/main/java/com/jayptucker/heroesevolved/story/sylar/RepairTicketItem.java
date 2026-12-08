@@ -21,8 +21,8 @@ import java.util.List;
 /**
  * A Repair Ticket from Gray &amp; Sons: "Ready for collection." The way into Sylar's Collection. Read it (hold use for two
  * seconds while the ticking gets louder) and the world folds: you, and everyone within sixteen blocks, are standing in
- * his hall. The first one is left in your pocket by the story; after that they are made from the brass movement his
- * fights leave. The ticket comes back to your pocket if the fight is lost, and is torn when he falls.
+ * his hall. It is the re-fight only (Trello #243 asked whether it was left over: it isn't): it opens once he is beaten
+ * at the End ({@link CollectionArena#refusal}), and is made from the Brass Movement his fights leave. The ticket comes back to your pocket if the fight is lost, and is torn when he falls.
  */
 public final class RepairTicketItem extends Item {
     /** How long reading the ticket takes. */

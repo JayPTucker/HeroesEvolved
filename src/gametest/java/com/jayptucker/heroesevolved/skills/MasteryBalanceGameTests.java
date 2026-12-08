@@ -45,29 +45,36 @@ public final class MasteryBalanceGameTests {
     }
 
     /**
-     * December 2026: levels came too fast. Each now needs two and a half times the Mastery it did, so the climb lasts, and a save from an old curve
+     * December 2026: levels came too fast. Each now needs three times the Mastery it first did (Trello #245), so the climb lasts, and a save from an old curve
      * moves to the same level and the same share of the way to the next, so nobody loses a level, ability or point.
      */
     @GameTest(template = "rewind_empty", batch = "mastery.curve")
-    public static void levelsNeedTwoAndAHalfTimesTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
+    public static void levelsNeedThreeTimesTheMasteryAndOldSavesKeepTheirPlace(GameTestHelper h) {
         var levels = new int[] {3, 6, 10, 15, 16, 19};
-        var needs = new long[] {2000, 6000, 12000, 20000, 22400, 29600};
+        var needs = new long[] {2400, 7200, 14400, 24000, 26880, 35520};
         for (int i = 0; i < levels.length; i++)
             h.assertTrue(com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]) == needs[i],
-                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (two and a half times the old "
-                            + needs[i] * 2 / 5 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
-        long[][] moves = {{0, 0}, {800, 2000}, {1000, 2500}, {2400, 6000}, {4800, 12000}, {8000, 20000}, {8960, 22400}};
+                    "Level " + levels[i] + " needs " + needs[i] + " Mastery (three times the old "
+                            + needs[i] / 3 + "): " + com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(levels[i]));
+        long[][] moves = {{0, 0}, {800, 2400}, {1000, 3000}, {2400, 7200}, {4800, 14400}, {8000, 24000}, {8960, 26880}};
         for (long[] move : moves) {
             JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]);
             long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
             h.assertTrue(moved == move[1], "Old " + move[0] + " Mastery moves to " + move[1] + ", the same level and share: " + moved);
         }
         // Saves from the twice-as-slow curve (curve 2) keep their place too.
-        long[][] twice = {{1600, 2000}, {2000, 2500}, {4800, 6000}, {16000, 20000}, {17920, 22400}};
+        long[][] twice = {{1600, 2400}, {2000, 3000}, {4800, 7200}, {16000, 24000}, {17920, 26880}};
         for (long[] move : twice) {
             JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]); old.addProperty("curve", 2);
             long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
             h.assertTrue(moved == move[1], "Curve-2 " + move[0] + " Mastery moves to " + move[1] + ": " + moved);
+        }
+        // And from two and a half times (curve 3), the curve before Trello #245.
+        long[][] twoAndAHalf = {{2000, 2400}, {2500, 3000}, {6000, 7200}, {20000, 24000}, {22400, 26880}};
+        for (long[] move : twoAndAHalf) {
+            JsonObject old = new JsonObject(); old.addProperty("mastery", move[0]); old.addProperty("curve", 3);
+            long moved = PlayerProgressionData.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().mastery();
+            h.assertTrue(moved == move[1], "Curve-3 " + move[0] + " Mastery moves to " + move[1] + ": " + moved);
         }
         h.assertTrue(roundTrip(new PlayerProgressionData(1000)).mastery() == 1000, "Mastery saved on the new curve is never moved again");
         h.succeed();
@@ -205,8 +212,17 @@ public final class MasteryBalanceGameTests {
                 long expected = 6 + MasteryService.EXPLORATION_MASTERY + HeroesEvolvedConfig.COMMON.activeMasteryAmount.get();
                 h.assertTrue(data.mastery() == expected && data.explored().size() == 1, "Active time and first exploration are separate rewards");
                 p.setPos(base.add(256, 0, 0)); p.setYRot(p.getYRot() + 45); MasteryService.tickActiveTime(p);
+                h.assertTrue(PlayerProgressionService.getData(p).mastery() == expected && PlayerProgressionService.getData(p).explored().size() == 1,
+                        "A new region pays nothing after only one active minute (Trello #245: no farming by flying in a line)");
+                int minute = HeroesEvolvedConfig.COMMON.activeMasteryIntervalTicks.get();
+                h.assertTrue(MasteryService.EXPLORE_EVERY_MINUTES == 3 && !MasteryService.exploring(0, minute * 2L, minute)
+                        && MasteryService.exploring(minute * 2L, minute, minute) && !MasteryService.exploring(minute * 3L, minute, minute),
+                        "Exploration pays again once every three active minutes");
+                // Three active minutes in: the allowance is back, and the new region pays.
+                p.setData(ModDataAttachments.PLAYER_PROGRESSION, PlayerProgressionService.getData(p).active(minute * 2L, false, true));
+                p.setPos(base.add(258, 0, 0)); p.setYRot(p.getYRot() + 45); MasteryService.tickActiveTime(p);
                 h.assertTrue(PlayerProgressionService.getData(p).mastery() == expected + MasteryService.EXPLORATION_MASTERY,
-                        "A new region earns another exploration reward after an active minute");
+                        "A new region earns another exploration reward after three active minutes");
                 p.setPos(base); p.setYRot(p.getYRot() + 45); MasteryService.tickActiveTime(p);
                 h.assertTrue(PlayerProgressionService.getData(p).explored().size() == 2, "Revisiting an old region never pays twice");
                 h.succeed();

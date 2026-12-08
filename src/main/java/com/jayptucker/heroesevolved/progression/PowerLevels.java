@@ -18,13 +18,14 @@ public final class PowerLevels {
     private static final int[] TIER_START = {0, 1, 3, 6, 10, 15};
     /**
      * The curves saves were earned on, by {@code PlayerProgressionData}'s {@code curve}: 1, before December 2026 (800 /
-     * 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast; 2, twice that (December 2026). The
-     * defaults now ask two and a half times curve 1. Saves on an older curve are moved off it by {@link #fromCurve}.
+     * 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast; 2, twice that (December 2026); 3, two
+     * and a half times it. The defaults now ask three times curve 1 (Trello #245: "a smidge more difficult"). Saves on an older curve are moved off it by {@link #fromCurve}.
      */
     private static final long[][] OLD_CURVES = {
             {0, 0, 800, 2400, 4800, 8000},
             {0, 0, 800, 2400, 4800, 8000},
-            {0, 0, 1600, 4800, 9600, 16000}};
+            {0, 0, 1600, 4800, 9600, 16000},
+            {0, 0, 2000, 6000, 12000, 20000}};
 
     private PowerLevels() {}
 
@@ -92,7 +93,7 @@ public final class PowerLevels {
      */
     public static long fromOldCurve(long mastery) { return fromCurve(1, mastery); }
 
-    /** Mastery saved on curve {@code curve} (1 or 2), moved the same way. */
+    /** Mastery saved on curve {@code curve} (1 to 3), moved the same way. */
     public static long fromCurve(int curve, long mastery) {
         long[] tiers = OLD_CURVES[Math.clamp(curve, 1, OLD_CURVES.length - 1)];
         IntToLongFunction old = tier -> tiers[Math.clamp(tier, 1, 5)];

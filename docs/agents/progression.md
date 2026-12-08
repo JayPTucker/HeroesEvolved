@@ -11,7 +11,8 @@ wrong.
   can't reset a limit by relogging. Only timestamps and fractions (`MasteryService`'s maps) are per session.
 - **Four sources, each bounded.** Active play: 12 a minute of observed active ticks, never wall-clock time. Practice:
   hits and stamina spent share 6 a minute, refilled only by an active minute. Exploration: 30 for a new 128-block
-  region, at most one per active minute. Kills: 3 per 10 maximum health, full for the first six of a type in an
+  region, at most one every three active minutes (`MasteryService.EXPLORE_EVERY_MINUTES`; it was one, and a straight
+  flight paid 30 a minute, Trello #245). Kills: 3 per 10 maximum health, full for the first six of a type in an
   encounter region, half for the next six, then nothing; bosses at least 120 and four times the toughness reward.
 - **World events pay for their own work.** `MasteryService.awardWorldEvent(player, amount)` (only for an awakened power,
   and it counts as activity) is how an event rewards what a player did in it: a great meteor pays everyone who struck it
@@ -99,11 +100,11 @@ wrong.
   nodes are never stripped, and using one asks its tier, never `opensAt`). A new opening passive should improve
   something the power has at Level 1, or 3 at most; when it improves a later move, give it an early hook as well.
 - **Slowing levels without taking any away (December 2026).** The user found levelling too fast and wants the climb to last.
-  Each level now needs two and a half times the original Mastery (tiers 2 to 5 at 2,000 / 6,000 / 12,000 / 20,000;
-  tries at half again, then twice, were still too quick), and what each source pays is unchanged, so
+  Each level now needs three times the original Mastery (tiers 2 to 5 at 2,400 / 7,200 / 14,400 / 24,000;
+  tries at half again, twice and two and a half times were still too quick: Trello #245 asked for "a smidge" more), and what each source pays is unchanged, so
   the many tests that check a source's exact amount still hold. Three parts, all needed:
-  - **Rename the config keys** (now `tierTwoMastery`, `tierMasteryIncrease`; before them `masteryForTierTwo`,
-    `masteryIncreaseEachTier`): a changed default never reaches an existing `heroesevolved-common.toml` (the tester's
+  - **Rename the config keys** (now `masteryToTierTwo`, `masteryAddedEachTier`; before them `tierTwoMastery` and
+    `tierMasteryIncrease`, and before those `masteryForTierTwo`, `masteryIncreaseEachTier`): a changed default never reaches an existing `heroesevolved-common.toml` (the tester's
     pack still had 800), only a new key does. The step to twice changed only the defaults, so files written at half
     again kept 1,200; don't skip this.
   - **Move old saves, don't scale them.** A level is worked out from Mastery every time (`PowerLevels.levelFor`), so a
@@ -111,9 +112,13 @@ wrong.
     version (absent = 1); a save from an older curve goes through `PowerLevels.fromCurve(curve, mastery)` as it loads,
     which finds its level and share on that curve (`OLD_CURVES`: 1 is the original, 2 is twice it) and puts it at the
     same level and share on whatever the server's curve is now. A plain multiplier would be wrong on a server with its
-    own curve. `CURVE` is 3 now.
+    own curve. `CURVE` is 4 now (curve 3 was two and a half times).
   - **Bump `CURVE` and keep the old tiers** the next time the curve changes, so saves from every older curve still move.
-  Test: `MasteryBalanceGameTests.levelsNeedTwoAndAHalfTimesTheMasteryAndOldSavesKeepTheirPlace`.
+  Test: `MasteryBalanceGameTests.levelsNeedThreeTimesTheMasteryAndOldSavesKeepTheirPlace`.
+- **Anything a body can do for hours without playing pays on a slow clock.** Exploration paid 30 for a new region
+  once per active minute, so a straight flight or boat ride out-earned real play two and a half times over, for as
+  long as anyone kept going. It now waits three active minutes (`MasteryService.exploring`, a flag in the ledger's
+  `active(ticks, interval, exploring)`); active time, practice and kills already had their own caps.
 - **Monsters keep pace with Power Levels (1.2, December 2026, Trello #229).** What the player sees is in
   [progression.md](../progression.md#monsters-keep-pace). `combat/MobScaling` is the one rule and holds every number
   (beside `BossScaling`, which bosses use; ordinary mobs never read it):

@@ -350,7 +350,7 @@ public final class VibeVisions {
         int minutes = HeroesEvolvedConfig.COMMON.vibeVisionMinutes.get();
         if (minutes <= 0 || now % CHECK != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (next(player) > now || !eligible(player)) continue;
+            if (next(player) > now || !eligible(player) || com.jayptucker.heroesevolved.events.Afk.away(player)) continue;
             Sight sight = find(player);
             if (sight == null || sight.kind() != Kind.ALLY && player.getRandom().nextFloat() > CHANCE) continue;
             begin(player, sight);

@@ -83,6 +83,13 @@ public final class Meteors {
 
     public static List<Meteor> all() { return List.copyOf(ACTIVE.values()); }
 
+    /** The bodies of every meteor in the sky over {@code level}: what aimed power uses look for ({@code BossLocks.used}). */
+    public static List<MeteorEntity> bodies(ServerLevel level) {
+        List<MeteorEntity> out = new ArrayList<>();
+        for (Meteor m : ACTIVE.values()) if (m.level == level && m.body != null && !m.body.isRemoved()) out.add(m.body);
+        return out;
+    }
+
     public static Meteor get(int id) { return ACTIVE.get(id); }
 
     // ------------------------------------------------------------------
@@ -475,7 +482,7 @@ public final class Meteors {
         if (key == null || key.role() == BossLocks.Role.BRING_DOWN && FightingStyles.hasPower(p, ModAbilities.TELEPATHY_ID)
                 && !FightingStyles.hasPower(p, ModAbilities.MIMICRY_ID))
             return time ? hold.substring(1) : null;
-        if (FightingStyles.hasPower(p, ModAbilities.TELEKINESIS_ID))
+        if (FightingStyles.wields(p, ModAbilities.TELEKINESIS_ID))
             return "Grip it (in your sights, up to " + (int) MeteorGeometry.GRIP_REACH + " blocks) to slow its fall and steer where it lands "
                     + "with your aim; Grip again flings it on. Every other move aimed at it breaks a piece off." + hold;
         if (key.channel() == BossLocks.Channel.AIMED)

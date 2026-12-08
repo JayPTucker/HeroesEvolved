@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   Nausea.</li>
  *   <li><b>A held power with nothing left</b> ({@link #drain}): every held power pays its upkeep through here. While
  *   stamina lasts it is an ordinary {@link PlayerEnergyService#drain}; once the bar is empty the power keeps running
- *   and the body pays half a heart at a time, the hits coming faster the longer it is held ({@link #gap}). Letting go
+ *   and the body pays a heart and a half at a time, the hits coming faster the longer it is held ({@link #gap}). Letting go
  *   ends it.</li>
  * </ul>
  *
@@ -52,8 +52,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * closing in on the player's own view the lower their health is ({@link OverexertionEffectPayload}).</p>
  */
 public final class OverexertionService {
-    /** Half a heart: what each strain of a held power costs. */
-    public static final float HIT = 1.0F;
+    /** A heart and a half: what each strain of a held power costs (Trello #240). */
+    public static final float HIT = 3.0F;
+    /** Weakness II: what straining leaves behind, for {@code weaknessIISeconds} (30 by default). */
+    public static final int WEAKNESS_LEVEL = 1;
     /** One heart: over-exertion never takes health below this; reaching it, the body gives out. */
     public static final float FLOOR = 2.0F;
     /** Ticks with no payment before a strain is over. The slowest held power pays once a second. */
@@ -159,6 +161,7 @@ public final class OverexertionService {
         s.hits++;
         s.nextHit = now + gap(s.hits);
         if (!harm(player, HIT)) return false;
+        weaken(player);
         bleed(player, Piece.OVEREXERTION.ticks, 2);
         return true;
     }
@@ -291,9 +294,14 @@ public final class OverexertionService {
         Strain s = STRAINS.remove(player.getUUID());
         if (s == null || !s.collapsed()) return;
         getUp(player);
-        int weakness = HeroesEvolvedConfig.COMMON.overexertionWeaknessDurationSeconds.get() * 20;
-        if (weakness > 0) player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weakness, 0));
+        weaken(player);
         bleed(player, BLEED_AFTER, 2);
+    }
+
+    /** Weakness II for the configured time (30 seconds by default), started fresh by every strain. */
+    private static void weaken(ServerPlayer player) {
+        int weakness = HeroesEvolvedConfig.COMMON.overexertionWeaknessDurationSeconds.get() * 20;
+        if (weakness > 0) player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, weakness, WEAKNESS_LEVEL));
     }
 
     private static void getUp(ServerPlayer player) {
@@ -376,14 +384,7 @@ public final class OverexertionService {
             .withStyle(ChatFormatting.DARK_RED)
         );
 
-        // Amplifier 0 means Weakness I.
-        player.addEffect(new MobEffectInstance(
-            MobEffects.WEAKNESS,
-            HeroesEvolvedConfig.COMMON
-                .overexertionWeaknessDurationSeconds
-                .get() * 20,
-            0
-        ));
+        weaken(player);
 
         // CONFUSION is Minecraft's internal name for Nausea.
         // Amplifier 0 means Nausea I.

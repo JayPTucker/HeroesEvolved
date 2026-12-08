@@ -771,8 +771,8 @@ public final class VillagerMeltdown {
         ServerLevel level = server.overworld();
         List<ServerPlayer> players = new ArrayList<>(level.players());
         java.util.Collections.shuffle(players, new java.util.Random(level.random.nextLong()));
-        for (Player p : players) {
-            if (p.isSpectator()) continue;
+        for (ServerPlayer p : players) {
+            if (p.isSpectator() || com.jayptucker.heroesevolved.events.Afk.away(p)) continue;
             List<Villager> near = level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(96),
                     v -> v.isAlive() && !v.isBaby() && !critical(v) && !Villagers.inStasis(v) && level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING),
                             v.blockPosition(), VILLAGE_RADIUS, PoiManager.Occupancy.ANY).isPresent());

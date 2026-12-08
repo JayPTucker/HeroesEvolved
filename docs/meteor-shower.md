@@ -25,9 +25,10 @@ great landing in a forest hamlet, into `build/meteor-impact-preview/screenshots/
 - **Starfall night** is the night before each Eclipse day (the new moon): from dusk to dawn of the day before it. With a
   ten-day Eclipse cycle that is once every ten nights (`meteors.showers` turns it off).
 - **The sky:** streaks of teal-white light cross the sky all night, everywhere in the Overworld.
-- **Falling stars near you:** about once every minute and a half on average (`meteors.meteorSeconds`, 90), one comes down somewhere
+- **Falling stars near you:** about once every three minutes on average (`meteors.secondsApart`, 180; it was 90 until
+  December 2026, when Helixite was too easy to come by), one comes down somewhere
   between 24 and 96 blocks from each player, on whatever is there: ground, a roof, a lake or the sea. The night has a
-  shape: few at dusk (about one every three and three-quarter minutes), most around midnight (about one every 70 seconds),
+  shape: few at dusk (about one every seven and a half minutes), most around midnight (about one every 140 seconds),
   thinning toward dawn, about as many over the night as an even shower. A shower started by hand falls evenly.
 - **A great one:** on one starfall night in four (`meteors.greatChance`, 25%), between two and a half and five minutes
   after dusk, a great meteor comes down near a random player, wherever the roll puts it (December 2026: "random
@@ -152,7 +153,7 @@ anyone can carry the villagers out. The Guide's *Following leads* page says the 
 | What strikes it | How much counts |
 | --- | --- |
 | A power's blow, beam or bolt | All of it; two and a half times for powers that reach what is out of reach (Pyrokinesis, Electrokinesis, Hydrokinesis, Superspeed, Flight, Sonic Resonance, Induced Radioactivity, Matter Assembly), one and three quarter times for Shapeshifting and Vibe |
-| A power aimed at it (any move of 8 stamina or more used while it is in your sights, within 32 blocks) | A piece at once: 8% of a great meteor (Telekinesis, Cryokinesis, Geokinesis, Invisibility) or 5% (Quake, Space-Time); half a falling star, or a third. Once every one and a half seconds each. A telepath's aim finds no mind in a rock |
+| A power aimed at it (any move of 8 stamina or more used while it is in your sights, within 128 blocks) | A piece at once: 8% of a great meteor (Telekinesis, Cryokinesis, Geokinesis, Invisibility) or 5% (Quake, Space-Time); half a falling star, or a third. Once every one and a half seconds each. A telepath's aim finds no mind in a rock |
 | An explosion | All of it, whoever set it off |
 | A sword, an axe, or anyone without a power | A quarter |
 | A bullet (not an explosive round) | A tenth |
@@ -186,7 +187,7 @@ bar reaches you, chat tells you yours.
 
 | Power | What it does |
 | --- | --- |
-| **Telekinesis** | **Grip** it (in your sights, up to 48 blocks off) and your far hand holds it back: a great meteor falls at 40% of its pace for one hand on it, 16% for two; a falling star hangs still. While you hold it, where it lands slides toward where you aim (2 blocks a second for a great one, 5 for a falling star), never more than 48 blocks (32) from where it was going. **Grip again** flings the landing 8 blocks (16) on toward your aim and lets go; **Shift + Grip** lets go. Holding costs stamina every second (6 for a whole great meteor, down to 2.4 as it is broken; 3 for a falling star), and the hand slips when your bar runs dry, you can't use your power, or it gets more than 60 blocks away. A hand of force catches it from your side, palm to the rock and fingers curled over it, tethered back to your own hand, so everyone sees who is holding it. |
+| **Telekinesis** | **Grip** it (in your sights, up to 128 blocks off; an empath channeling Telekinesis can too) and your far hand holds it back: a great meteor falls at 40% of its pace for one hand on it, 16% for two; a falling star hangs still. While you hold it, where it lands slides toward where you aim (2 blocks a second for a great one, 5 for a falling star), never more than 48 blocks (32) from where it was going. **Grip again** flings the landing 8 blocks (16) on toward your aim and lets go; **Shift + Grip** lets go. Holding costs stamina every second (6 for a whole great meteor, down to 2.4 as it is broken; 3 for a falling star), and the hand slips when your bar runs dry, you can't use your power, or it gets more than 160 blocks away. A hand of force catches it from your side, palm to the rock and fingers curled over it, tethered back to your own hand, so everyone sees who is holding it. |
 | **Sonic Resonance** | Your power's blows set it **ringing** for four seconds (rings of sound shake round it). While it rings, everyone's blows take half as much again, and the caps rise with them. |
 | **Pyrokinesis** + **Cryokinesis** | A firebender's power leaves it **white-hot** for five seconds (the black rock turns molten orange and its trail burns gold instead of teal). A cryokinetic's power reaching it then **shatters** 12% of a great meteor off at once (a falling star outright), past every cap, in a flash of frost, with steam jetting out of its cracks. Both are thanked for it. |
 | **Quake** | **Brace the ground:** use your power inside its ring in the second and a half before it lands. In its last moments stone plates lock along the ground from you to the landing and ring it, and it lands on them: its harm and shove are halved, fire burns out sooner, and the crater is 70% as big. |

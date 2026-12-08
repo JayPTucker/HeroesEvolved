@@ -27,6 +27,10 @@ shows instead, with Heroes Evolved as one line in it.
 - **Gameplay settings belong to the server:** `config/heroesevolved-common.toml` in the server's folder (or the host's
   game folder for a hosted world) decides costs, durations, events and everything else that changes play. A player's
   own copy of that file has no effect on someone else's server.
+- **Away from the keys:** a player who hasn't moved, looked round, clicked or typed for five minutes is left out of
+  story and world events (Sylar, the Company, village calls, storms, meteors, travellers, visions, Isaac's paintings).
+  Nothing new starts for them, though what is already under way carries on. Servers can change the time or switch
+  it off (`events.afkMinutes`, 0 for off).
 - **Comfort settings belong to each player:** camera shake, flashes, cold fog, severed limbs, the fighting-style mouse
   and dodge inputs, and the finisher and Ultimate cameras (`config/heroesevolved-client.toml`, also in game under Mods →
   Heroes Evolved → Config, or the Powers screen).

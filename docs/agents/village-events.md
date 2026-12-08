@@ -223,7 +223,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
   (`MeteorGeometry.mastery`, a boss's 120 from a quarter of the rock up) through `MasteryService.awardWorldEvent`; half
   if it lands. Test: `stoppingOnePaysItsHeartAndMasteryToThoseWhoStruckIt`.
 - **A night's shape is a rate.** `MeteorGeometry.intensity(progress)` (0.4 at dusk, 1.3 at midnight, averaging about 1)
-  divides the mean interval, so the configured `meteorSeconds` stays the night's average; a forced shower uses 1.
+  divides the mean interval, so the configured `meteorSeconds` (config key `secondsApart`, 180 since Trello #253) stays the night's average; a forced shower uses 1.
 - **Draw far things nearer.** Past 300 blocks a meteor is drawn toward the camera, smaller in proportion (as distress
   flares are), and never smaller than a share of its distance, so it reads as a bright point however far.
 - **A set piece reaches players near its origin or its target** (`SetPiecePayload`, 128 blocks plus its scale). A
@@ -603,6 +603,16 @@ where each lives:
 ## Reusable patterns for multiplayer and singleplayer
 
 Every world event was checked for collisions, multiplayer scaling and sleep in November 2026.
+
+- **Nothing starts for a player away from the keys (Trello #237).** `events/Afk.away(player)` is the one question:
+  vanilla's `getLastActionTime` (the clock behind `player-idle-timeout`, reset by any move, turn, click or chat) older
+  than `events.afkMinutes` (5; 0 turns it off); a `FakePlayer` is never away, so game tests and machines are unchanged.
+  It is asked where an event *picks* a player, never mid-event: `PlayerGroups.of` leaves the away out (so village
+  incidents, Eclipse awakenings and travellers never roll for them), `CompanyOps.consider` and the pending
+  investigator, `SylarStalk.quiet` (sightings and the duel), Starfall's falling stars and its great meteor's pick,
+  `VillagerMeltdown.awaken`, `FutureWarning.eligible`/`deliver`, `VibeVisions` and `Foretold.witnessed` (a painting
+  waits for someone at the keys). A new event that targets a player asks it too. The admin console's player row says
+  "(away: no events start for them)". Test: `events/AfkGameTests`.
 
 - **One trouble at a time, asked in one place.** `EmergencyBand.troubled(level, at)` (a live distress call within a
   village's reach) is whether a village is already in trouble; every event that can start in a village asks it: village

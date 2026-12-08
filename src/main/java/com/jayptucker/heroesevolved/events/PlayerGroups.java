@@ -12,7 +12,8 @@ import java.util.List;
  * Players who are together, for world events that roll by place rather than by player: anyone within {@code radius} of
  * someone in a group is in it (so a line of friends is one group). A server of players spread over the map gets one roll
  * per group, each as often as a player on their own would; friends standing together share theirs, so playing together
- * doesn't multiply what falls on them. Spectators are left out.
+ * doesn't multiply what falls on them. Spectators are left out, and so is anyone away from the keys ({@link Afk}):
+ * nothing rolls for them.
  */
 public final class PlayerGroups {
     private PlayerGroups() {}
@@ -21,7 +22,7 @@ public final class PlayerGroups {
 
     public static List<List<ServerPlayer>> of(List<ServerPlayer> players, double radius) {
         List<ServerPlayer> left = new ArrayList<>();
-        for (ServerPlayer p : players) if (!p.isSpectator() && p.isAlive()) left.add(p);
+        for (ServerPlayer p : players) if (!p.isSpectator() && p.isAlive() && Afk.here(p)) left.add(p);
         List<List<ServerPlayer>> groups = new ArrayList<>();
         double r2 = radius * radius;
         while (!left.isEmpty()) {

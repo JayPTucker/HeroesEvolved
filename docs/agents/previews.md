@@ -443,6 +443,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `finisher-preview.init.gradle` | the glisten, the prompt and every finisher | `-Ponly=telepathy` or `-Ponly=hearth,phoenix_kick` |
 | `projectile-preview.init.gradle` | projectile ranges | |
 | `weapons-preview.init.gradle`, `dampener-preview.init.gradle` | the TaCZ guns and EMP grenade; the Ability Dampener and Nullifier, ending with a Nullifier round cooling a villager in a meltdown (`dampener-13` to `15`; it checks he cooled) | |
+| `ore-preview.init.gradle` | Helixite and lead ores, stone and deepslate, set in a superflat wall among vanilla iron, coal and diamond ores (`uitest/OrePreview`): face on, at an angle, close, at night, and held with the hotbar showing | prints `ORE_PREVIEW_RESULT PASS/FAIL` |
 | `freeze-gun-preview.init.gradle` | The Freeze Gun model and continuous blast: first person, side/front, freeze, release, terrain, night, Minimal particles and JEI workbench recipe | Holds TaCZ's real trigger in survival; checks charge use and release; eleven photographs |
 | **Bosses, mobs and events** | | |
 | `sylar-preview.init.gradle` | Sylar's Collection: the ticket, the hall, every telegraph assembling and landing, each phase, the backfire, Appraisal, the light, Claire's case, his death | |

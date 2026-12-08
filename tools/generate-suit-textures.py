@@ -64,38 +64,21 @@ def mix(a, b, k):
 GALENA = [(58, 62, 70), (100, 108, 120), (150, 158, 172), (196, 204, 214), (232, 236, 242)]
 
 
-def host(seed, base, spread, streaks):
-    rng = random.Random(seed)
-    rows = canvas(16, 16)
-    for y in range(16):
-        for x in range(16):
-            s = base + rng.randint(-spread, spread)
-            if streaks and (y % 5 == 0 or (y + x // 6) % 7 == 0):
-                s -= 8
-            rows[y][x] = [s, s, s + 2, 255]
-    return rows
-
-
-def galena(px, seed):
-    """Cubic galena crystals: little squares with a lit top-left and a dark bottom-right edge."""
-    rng = random.Random(seed)
-    for cx, cy, size in ((3, 3, 3), (10, 2, 2), (8, 8, 3), (2, 11, 2), (12, 12, 2), (5, 7, 1)):
-        for y in range(size):
-            for x in range(size):
-                tone = 2 + (1 if x == 0 or y == 0 else 0) - (1 if x == size - 1 or y == size - 1 else 0)
-                if rng.random() < 0.15:
-                    tone = 4
-                px[cy + y][cx + x] = rgba(GALENA[max(0, min(4, tone))])
-        px[cy + size - 1][cx + size - 1] = rgba(GALENA[0])
-
-
 def lead_ores():
-    stone = host(7, 120, 9, False)
-    galena(stone, 1)
-    png(tex / "block/lead_ore.png", stone)
-    deep = host(11, 70, 7, True)
-    galena(deep, 2)
-    png(tex / "block/deepslate_lead_ore.png", deep)
+    """Overlays drawn over vanilla stone and deepslate by the block models (tools/ore_overlay.py, Trello #246): blocky
+    galena lumps, blue-grey and bright where lit."""
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from ore_overlay import overlay
+    ore = [GALENA[0], GALENA[2], GALENA[3], GALENA[4]]
+    png(tex / "block/lead_ore_overlay.png", overlay(
+        [(2, 2, "pair"), (9, 1, "bar"), (6, 6, "chunk"), (12, 7, "pair"), (2, 11, "blob"), (9, 12, "bar"), (13, 13, "dot")],
+        ore, "stone", 1))
+    png(tex / "block/deepslate_lead_ore_overlay.png", overlay(
+        [(1, 1, "bar"), (10, 2, "pair"), (5, 6, "blob"), (12, 8, "tick"), (1, 11, "pair"), (8, 11, "chunk"), (13, 13, "dot")],
+        ore, "deepslate", 2))
+    for old in ("lead_ore.png", "deepslate_lead_ore.png"):
+        (tex / "block" / old).unlink(missing_ok=True)
 
 
 def leaded_glass():

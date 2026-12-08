@@ -44,16 +44,18 @@ cost more than you now earn, you earn no new points until your level catches up.
 
 | Power Level | Total Mastery |
 | --- | --- |
-| 3 (tier 2) | 2,000 |
-| 6 (tier 3) | 6,000 |
-| 10 (tier 4) | 12,000 |
-| 15 (tier 5) | 20,000 |
-| 16 to 19 | 2,400 more each (29,600 at 19) |
-| 20 | 32,000, and the Evolved trial |
+| 3 (tier 2) | 2,400 |
+| 6 (tier 3) | 7,200 |
+| 10 (tier 4) | 14,400 |
+| 15 (tier 5) | 24,000 |
+| 16 to 19 | 2,880 more each (35,520 at 19) |
+| 20 | 38,400, and the Evolved trial |
 
-Levels between those climb evenly. Since December 2026 every level needs two and a half times the Mastery it did
-(Level 15 was 8,000), because players levelled too fast and the climb should last; what each activity pays is
-unchanged. Server owners can set the curve in the common config (`tierTwoMastery`, `tierMasteryIncrease`).
+Levels between those climb evenly. Since December 2026 every level needs three times the Mastery it first did
+(Level 15 was 8,000, then 20,000), because players levelled too fast and the climb should last; what each activity pays
+is unchanged, except exploration (below). Nobody loses a level when the curve changes: saved Mastery moves to the same
+level and the same share of the way to the next. Server owners can set the curve in the common config
+(`masteryToTierTwo`, `masteryAddedEachTier`).
 
 ### What "Level N" means in older docs
 
@@ -77,7 +79,7 @@ Mastery combines active playtime, exploration and real encounters. Existing Mast
 | Source | Default reward and limit |
 | --- | --- |
 | Active playtime | 12 Mastery per active minute. Moving, fighting, building and interacting count; standing still and casting into empty air do not keep the clock active. Movement and building only count when you also turn your view, so being carried round a water loop or a minecart track, or an autoclicker at a cobblestone generator, earns nothing. Offline time gives nothing. |
-| Exploration | 30 Mastery for a new 128-block region, at most one per active minute. Returning to the same region gives nothing. Each dimension has its own regions. |
+| Exploration | 30 Mastery for a new 128-block region, at most one every three active minutes (so flying or sailing in a straight line for hours is no faster than playing). Returning to the same region gives nothing. Each dimension has its own regions. |
 | Enemy defeats | 3 Mastery per 10 maximum health, with 50% more after recent power use. For each mob type in a 256-block region, the first six kills pay fully, the next six pay half, then kills and hit practice there give nothing. These limits survive death and relogging. |
 | Boss defeats | At least 120 Mastery before the recent-power bonus, or four times the toughness reward if higher. Gifted bosses also include their rarity reward. The local encounter limit still applies. |
 | Power practice | Hits and stamina spent share a budget of 6 Mastery per active minute. Hits earn one per two fresh damage; healing a captive cannot create fresh damage. Stamina earns half a point per point actually spent. |

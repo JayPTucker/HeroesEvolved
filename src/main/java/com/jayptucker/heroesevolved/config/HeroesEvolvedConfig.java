@@ -106,6 +106,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue renegadeKillSeconds;
         public final ModConfigSpec.DoubleValue overloadChance;
         public final ModConfigSpec.IntValue overloadTicks;
+        public final ModConfigSpec.IntValue afkMinutes;
         public final ModConfigSpec.BooleanValue meteorShowers;
         public final ModConfigSpec.IntValue meteorSeconds;
         public final ModConfigSpec.DoubleValue meteorGreatChance;
@@ -301,6 +302,12 @@ public final class HeroesEvolvedConfig {
                             "Never shorter than the fight, the wave and a minute and ten seconds after it (about 129 seconds).")
                     .defineInRange("prologueRunSeconds", 150, 20, 600);
             builder.pop();
+            builder.push("events");
+            afkMinutes = builder.comment("A player who has not moved, looked round, clicked or typed for this many minutes is away from the keys:",
+                            "no story or world event starts for them (Sylar, the Company, village calls, storms, meteors, travellers,",
+                            "renegades, visions, paintings). Events already under way carry on. 0 turns the check off.")
+                    .defineInRange("afkMinutes", 5, 0, 120);
+            builder.pop();
             builder.push("sylar");
             sylarEnabled = builder.comment("Sylar's story: waking in Level 5, watching (sightings), the duel on open ground, and the",
                     "re-fight in his Collection. Off: he does nothing at all, wherever his story stands (a sighting or a duel under way",
@@ -335,16 +342,16 @@ public final class HeroesEvolvedConfig {
                     .defineInRange("maximumLevel", 5, 1, 1_000);
 
             // Key names change whenever the curve does (the energy-based rebalance, then December 2026's slower
-            // levels, twice and then two and a half times the old curve), so existing config files pick up the new
-            // defaults instead of an old curve. Saved Mastery from before is moved to the same level on the new curve
+            // levels, twice, two and a half and then three times the old curve: Trello #245), so existing config files
+            // pick up the new defaults instead of an old curve. Saved Mastery from before is moved to the same level on the new curve
             // (PowerLevels.fromCurve).
             baseMasteryPerLevel = builder
                     .comment("Mastery required to reach power tier 2 (Power Level 3). "
-                            + "With the defaults the curve is 2000 / 6000 / 12000 / 20000 "
-                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 2400 a level to 19. Progress combines active time, exploration and encounters.")
+                            + "With the defaults the curve is 2400 / 7200 / 14400 / 24000 "
+                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 2880 a level to 19. Progress combines active time, exploration and encounters.")
                     .defineInRange(
-                            "tierTwoMastery",
-                            2000L,
+                            "masteryToTierTwo",
+                            2400L,
                             1L,
                             Long.MAX_VALUE
                     );
@@ -352,8 +359,8 @@ public final class HeroesEvolvedConfig {
             masteryIncreasePerLevel = builder
                     .comment("Additional Mastery required for each later tier.")
                     .defineInRange(
-                            "tierMasteryIncrease",
-                            2000L,
+                            "masteryAddedEachTier",
+                            2400L,
                             0L,
                             Long.MAX_VALUE
                     );
@@ -490,9 +497,10 @@ public final class HeroesEvolvedConfig {
 
                 // Base damage is measured in Minecraft health points.
                 // Two health points equals one heart.
+                // Keys renamed when Trello #240 raised the defaults, so existing configs pick up the new numbers.
                 overexertionBaseDamage = builder
-                        .comment("Base health damage caused by overexertion.")
-                        .defineInRange("baseDamage", 2.0D, 0.0D, 20.0D);
+                        .comment("Base health damage caused by overexertion (3 = a heart and a half).")
+                        .defineInRange("strainDamage", 3.0D, 0.0D, 20.0D);
 
                 // The more energy an ability is short by, the more damage it causes.
                 overexertionDamagePerMissingEnergy = builder
@@ -500,8 +508,8 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("damagePerMissingEnergy", 0.25D, 0.0D, 10.0D);
 
                 overexertionWeaknessDurationSeconds = builder
-                        .comment("Duration of Weakness I after overexertion.")
-                        .defineInRange("weaknessDurationSeconds", 15, 0, 300);
+                        .comment("Duration of Weakness II after overexertion.")
+                        .defineInRange("weaknessIISeconds", 30, 0, 300);
 
                 // Ten seconds is the requested default Nausea duration.
                 overexertionNauseaDurationSeconds = builder
@@ -613,9 +621,11 @@ public final class HeroesEvolvedConfig {
                         .comment("Starfall: on the night before every Eclipse, meteors fall. Falling stars come down near players, each marked on the ground for twenty seconds, and leave craters with Helixite Meteorite (or splash down in water); now and then a great one comes down somewhere near a player.")
                         .define("showers", true);
 
+                // Doubled from 90 to 180 for Trello #253 (Helixite was too common); the key was renamed with it so
+                // existing configs take the new default.
                 meteorSeconds = builder
                         .comment("On a starfall night, about how many seconds apart falling stars come down near each player, on average: fewer at dusk and dawn, more around midnight.")
-                        .defineInRange("meteorSeconds", 90, 10, 3_600);
+                        .defineInRange("secondsApart", 180, 10, 3_600);
 
                 meteorGreatChance = builder
                         .comment("Chance, each starfall night, that a great meteor comes down near a player: on a village half the time, in the open three times in ten, into the sea one time in five.")

@@ -204,6 +204,8 @@ public final class BossLocks {
         Lock lock();
         /** Where an aimed use must point. */
         Vec3 aimPoint();
+        /** How far off an aimed use reaches it ({@link #AIM_RANGE}; a meteor in the sky, more). */
+        default double aimReach() { return AIM_RANGE; }
         /** {@code player}'s aimed power use, whose {@code key} answers this lock, reached it. */
         void answered(ServerPlayer player, Key key);
         /** The body the target stands in (itself, for a lock entity; the mob, for a renegade's ward). */
@@ -225,8 +227,10 @@ public final class BossLocks {
         Lockable best = null;
         double bestAngle = AIM_ANGLE;
         AABB around = new AABB(eye, eye).inflate(AIM_RANGE);
-        List<Lockable> targets = new ArrayList<>();
+        Set<Lockable> targets = new LinkedHashSet<>();
         for (Entity e : level.getEntities((Entity) null, around, e -> e instanceof Lockable)) targets.add((Lockable) e);
+        // Meteors in the sky reach further than the box (MeteorGeometry.AIM_REACH): they are few, so ask for them directly.
+        targets.addAll(com.jayptucker.heroesevolved.meteor.Meteors.bodies(level));
         // A renegade's ward stands on a vanilla illager, which can't be a Lockable itself.
         targets.addAll(com.jayptucker.heroesevolved.gifted.RenegadeFight.lockables(level, around));
         for (Lockable target : targets) {
@@ -236,7 +240,7 @@ public final class BossLocks {
             Key key = key(player, lock);
             if (key == null || key.channel() != Channel.AIMED) continue;
             Vec3 to = target.aimPoint().subtract(eye);
-            if (to.length() > AIM_RANGE || to.lengthSqr() < 1e-4) continue;
+            if (to.length() > target.aimReach() || to.lengthSqr() < 1e-4) continue;
             double angle = Math.acos(Math.clamp(to.normalize().dot(look), -1, 1));
             if (angle < bestAngle && seen(level, eye, target.aimPoint(), e)) { best = target; bestAngle = angle; }
         }

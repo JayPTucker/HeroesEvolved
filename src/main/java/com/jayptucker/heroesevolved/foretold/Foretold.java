@@ -169,11 +169,11 @@ public final class Foretold extends SavedData {
         setDirty();
     }
 
-    /** Whether someone is near enough to see it (and the place is loaded and ticking). */
+    /** Whether someone at the keys ({@code events/Afk}) is near enough to see it (and the place is loaded and ticking). */
     static boolean witnessed(ServerLevel level, Prophecy p) {
         if (!level.isPositionEntityTicking(p.at)) return false;
         for (ServerPlayer pl : level.players())
-            if (!pl.isSpectator() && pl.position().distanceToSqr(Vec3.atCenterOf(p.at)) <= WITNESS * WITNESS) return true;
+            if (!pl.isSpectator() && com.jayptucker.heroesevolved.events.Afk.here(pl) && pl.position().distanceToSqr(Vec3.atCenterOf(p.at)) <= WITNESS * WITNESS) return true;
         return false;
     }
 

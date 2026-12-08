@@ -1,4 +1,4 @@
-"""Generate the original 16x16 Helixite ore and shard textures (standard library only).
+"""Generate the original 16x16 Helixite ore overlays, meteorite and shard textures (standard library only).
 
 Run: python tools/generate-helixite-textures.py
 Output is deterministic, so regenerating does not change committed files.
@@ -28,36 +28,6 @@ def png(path, pixels):
                      + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def host(seed, base, spread, streaks):
-    rng = random.Random(seed)
-    rows = []
-    for y in range(16):
-        row = []
-        for x in range(16):
-            shade = base + rng.randint(-spread, spread)
-            if streaks and (y % 5 == 0 or (y + x // 6) % 7 == 0):
-                shade -= 9
-            row.append([shade, shade, shade + 2, 255])
-        rows.append(row)
-    return rows
-
-
-def crystals(pixels, seed):
-    # Three small clusters, each a diagonal prism with a bright tip.
-    rng = random.Random(seed)
-    for cx, cy in ((4, 4), (11, 7), (6, 12)):
-        for step in range(4):
-            x, y = cx + step - 1, cy - step + 1
-            for dx, dy, tone in ((0, 0, 2), (1, 0, 1), (0, 1, 0), (-1, 0, 1)):
-                px, py = x + dx, y + dy
-                if 0 <= px < 16 and 0 <= py < 16:
-                    color = CRYSTAL[min(3, tone + (step == 3))]
-                    if rng.random() < 0.18:
-                        color = VIOLET
-                    pixels[py][px] = [*color, 255]
-        pixels[cy - 2][cx + 2] = [*CRYSTAL[3], 255]
-
-
 def shard():
     pixels = [[[0, 0, 0, 0] for _ in range(16)] for _ in range(16)]
     # A long faceted shard from the lower left to the upper right, with a violet core.
@@ -77,13 +47,19 @@ def shard():
     return pixels
 
 
-stone = host(11, 124, 10, False)
-crystals(stone, 5)
-png(textures / "block/helixite_ore.png", stone)
+# The ores are overlays drawn over vanilla stone and deepslate by their block models (tools/ore_overlay.py), so they
+# blend with the rock round them (Trello #246). Teal lumps lit from the top left, a violet heart in some.
+from ore_overlay import overlay
 
-deepslate = host(29, 74, 8, True)
-crystals(deepslate, 17)
-png(textures / "block/deepslate_helixite_ore.png", deepslate)
+ORE = [CRYSTAL[0], CRYSTAL[1], CRYSTAL[2], CRYSTAL[3]]
+png(textures / "block/helixite_ore_overlay.png", overlay(
+    [(1, 1, "slant"), (9, 2, "blob"), (5, 7, "chunk"), (12, 9, "tick"), (1, 11, "bar"), (9, 12, "cross"), (6, 2, "dot")],
+    ORE, "stone", 5, VIOLET, 0.3))
+png(textures / "block/deepslate_helixite_ore_overlay.png", overlay(
+    [(2, 2, "blob"), (10, 1, "slant"), (7, 6, "wide"), (1, 9, "chunk"), (11, 11, "blob"), (6, 13, "tick"), (13, 6, "dot")],
+    ORE, "deepslate", 17, VIOLET, 0.3))
+for old in ("helixite_ore.png", "deepslate_helixite_ore.png"):
+    (textures / "block" / old).unlink(missing_ok=True)
 
 def meteorite():
     # Helixite fallen from the sky: a fused black crust, glassy where it melted, split by glowing teal veins with a
@@ -122,4 +98,4 @@ def meteorite():
 
 png(textures / "item/helixite_shard.png", shard())
 png(textures / "block/helixite_meteorite.png", meteorite())
-print("PASS: wrote helixite_ore, deepslate_helixite_ore, helixite_meteorite and helixite_shard textures")
+print("PASS: wrote the helixite ore overlays, helixite_meteorite and helixite_shard textures")

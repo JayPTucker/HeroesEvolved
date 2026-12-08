@@ -24,7 +24,7 @@ import java.util.Map;
 /**
  * A telekinetic's far hand on a meteor (December 2026, the user: "someone with Telekinesis having to hold it back somehow
  * or move it to go a different direction"). Grip with a meteor in the crosshair, up to {@link MeteorGeometry#GRIP_REACH}
- * off, takes hold of it. While it is held a great one falls at {@link MeteorGeometry#GRIP_PACE} of its pace for each hand
+ * off, takes hold of it (an empath channeling Telekinesis too: {@link FightingStyles#wields}). While it is held a great one falls at {@link MeteorGeometry#GRIP_PACE} of its pace for each hand
  * on it (a falling star hangs still), and its landing spot slides toward where the telekinetic aims, no further than
  * {@link MeteorGeometry#steerMost} from where it was going. The hold pays the Grip's table drain every second (a great
  * one more for more rock left), and lets go when the bar runs dry, when the holder can't act or goes out of reach, or on
@@ -69,7 +69,7 @@ public final class MeteorGrips {
 
     /** What Grip would take: a meteor in the crosshair, if this player is a telekinetic who can act. */
     public static Meteor target(ServerPlayer p) {
-        if (!FightingStyles.hasPower(p, ModAbilities.TELEKINESIS_ID) || !PowerRules.canAct(p) || holding(p)) return null;
+        if (!FightingStyles.wields(p, ModAbilities.TELEKINESIS_ID) || !PowerRules.canAct(p) || holding(p)) return null;
         return inSights(p, MeteorGeometry.GRIP_REACH);
     }
 
@@ -143,7 +143,7 @@ public final class MeteorGrips {
 
     private static boolean holds(ServerPlayer p, Meteor m) {
         if (p.isRemoved() || !p.isAlive() || p.isSpectator() || p.level() != m.level || HELD.get(p) != m) return false;
-        if (!PowerRules.canAct(p) || !FightingStyles.hasPower(p, ModAbilities.TELEKINESIS_ID)) return false;
+        if (!PowerRules.canAct(p) || !FightingStyles.wields(p, ModAbilities.TELEKINESIS_ID)) return false;
         Vec3 middle = m.body != null && !m.body.isRemoved() ? m.body.getBoundingBox().getCenter() : m.sky();
         return p.getEyePosition().distanceTo(middle) <= MeteorGeometry.GRIP_REACH * 1.25;
     }

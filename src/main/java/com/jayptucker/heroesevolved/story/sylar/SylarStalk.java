@@ -140,10 +140,12 @@ public final class SylarStalk {
 
     /**
      * Whether {@code player} is somewhere he would come to them: the Overworld, alive and playing, awake, out of the
-     * bunker and Level 5, in no scene or conversation, and nobody has struck or been struck by them for ten seconds.
+     * bunker and Level 5, at the keys ({@code events/Afk}), in no scene or conversation, and nobody has struck or been struck by them for ten seconds.
      */
     public static boolean quiet(ServerPlayer player) {
         if (!SylarEntity.counts(player) || player.isSleeping() || player.level().dimension() != Level.OVERWORLD) return false;
+        // Never to someone away from the keys (Trello #237).
+        if (com.jayptucker.heroesevolved.events.Afk.away(player)) return false;
         if (player.tickCount - player.getLastHurtByMobTimestamp() < CALM_TICKS
                 || player.tickCount - player.getLastHurtMobTimestamp() < CALM_TICKS) return false;
         if (com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(player) != null) return false;

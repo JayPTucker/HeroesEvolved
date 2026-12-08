@@ -57,6 +57,12 @@ public final class MasteryService {
     private static final long HIT_INTERVAL_TICKS = 10L;
     private static final int KILL_POWER_BONUS_PERCENT = 50;
     public static final int EXPLORATION_MASTERY = 30, EXPLORATION_SIZE = 128, ENCOUNTER_SIZE = 256;
+    /**
+     * Active minutes between exploration rewards. It was one, so flying or boating in a straight line paid 30 a minute,
+     * two and a half times playing, for as long as anyone kept it up (Trello #245: "removing any way to farm it
+     * easily. We have people that will play for hours on end").
+     */
+    public static final int EXPLORE_EVERY_MINUTES = 3;
     private static final String KILL_REWARDED = "heroesevolved_mastery_rewarded";
     private static final String HIT_REWARDED = "heroesevolved_mastery_hit_damage";
 
@@ -105,7 +111,8 @@ public final class MasteryService {
         if (gameTime - tracker.lastActivityGameTime() <= ACTIVE_WINDOW_TICKS && elapsed > 0) {
             PlayerProgressionData data = PlayerProgressionService.getData(player);
             boolean interval = data.activeTicks() / intervalTicks != (data.activeTicks() + elapsed) / intervalTicks;
-            player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.active(elapsed, interval));
+            player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.active(elapsed, interval,
+                    exploring(data.activeTicks(), elapsed, intervalTicks)));
             if (interval) awardMastery(player, HeroesEvolvedConfig.COMMON.activeMasteryAmount.get());
         }
         tracker = tracker.withAward(gameTime);
@@ -207,6 +214,12 @@ public final class MasteryService {
     private static String region(LivingEntity entity, int size) {
         return entity.level().dimension().location() + "|" + Math.floorDiv(entity.getBlockX(), size)
                 + "|" + Math.floorDiv(entity.getBlockZ(), size);
+    }
+
+    /** Whether {@code elapsed} more active ticks from {@code before} complete an exploration stretch ({@link #EXPLORE_EVERY_MINUTES}). */
+    public static boolean exploring(long before, long elapsed, int intervalTicks) {
+        long stretch = (long) intervalTicks * EXPLORE_EVERY_MINUTES;
+        return before / stretch != (before + elapsed) / stretch;
     }
 
     /** Claims the current region only when active movement and a fresh exploration allowance meet. */

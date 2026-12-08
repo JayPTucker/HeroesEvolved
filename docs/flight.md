@@ -213,7 +213,7 @@ and a Tempest puts out fire round its foot.
 Maneuvers cannot overwrite each other. The landing cushion from a dive expires after the maneuver.
 A canceled wind-up keeps its original stamina cost and cooldown; releasing
 Skyburst never charges a second activation cost. Past an empty stamina bar sustained flight [over-exertion](stamina-balance.md#over-exertion): it keeps you up on your health,
-half a heart at a time, until you land or your body gives out, when it ends and you fall (the fall doesn't hurt).
+a heart and a half at a time, until you land or your body gives out, when it ends and you fall (the fall doesn't hurt).
 
 New config defaults: Skyburst costs 18 stamina with a 3-second cooldown. Flying forward costs the balance table's
 `flight_toggle` drain, 4 stamina a second (it was 9), and hovering that times `energyDrainPerSecond /

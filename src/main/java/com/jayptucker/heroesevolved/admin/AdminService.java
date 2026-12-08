@@ -789,7 +789,9 @@ public final class AdminService {
                 PlayerEnergyService.hasUnlimitedEnergy(player),
                 GodModeService.enabled(player),
                 player.level().dimension().location().getPath().replace('_', ' ') + "  "
-                        + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ(),
+                        + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ()
+                        // Away from the keys: no story or world event starts for them (events/Afk, Trello #237).
+                        + (com.jayptucker.heroesevolved.events.Afk.away(player) ? "  (away: no events start for them)" : ""),
                 story(player),
                 team(player),
                 online,

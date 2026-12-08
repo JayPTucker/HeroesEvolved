@@ -33,10 +33,10 @@ Pushing a power past an empty stamina bar costs your body instead (December 2026
   Meltdown Beam, the lightning stream, the palm flame, Quake's blast, the sonic channel, the cold stream, the ice ride,
   Fade and a reactor bubble, Read Mind and Puppet, the Vibe stream, a large or boss form, and an absorber's draw)
   keeps running when the bar is empty. Your body pays instead.
-- **Half a heart at a time, faster and faster.** The first half-heart goes a second and a half after the bar empties,
+- **A heart and a half at a time, faster and faster.** The first goes a second and a half after the bar empties,
   then the gaps shrink each time (1.3 s, 1.1 s, 0.9 s and so on, never under 0.4 s). A power that pays once a second,
-  like Flight, costs at most half a heart a second. From full health that is roughly ten seconds of pushing. Armour,
-  Resistance and absorption hearts don't help.
+  like Flight, costs at most a heart and a half a second. From full health that is about six strains, a few seconds
+  of pushing. Each strain also leaves Weakness II for 30 seconds. Armour, Resistance and absorption hearts don't help.
 - **Nothing heals you while you strain.** Natural regeneration, Regeneration potions, a healer's touch, the
   Regeneration power and other mods' healing all wait until you let go, so pushing too long always ends low.
 - **Stamina doesn't recover while you strain.** Let go of the power, or press its key again, and the strain stops at
@@ -45,7 +45,7 @@ Pushing a power past an empty stamina bar costs your body instead (December 2026
   lower your health, the further it closes in and the faster it beats.
 - **It never kills.** Over-exertion never takes you below one heart. At one heart your body gives out: every held
   power ends, you drop to the ground (the fall doesn't hurt you), blind and unable to move, lie there about four
-  seconds, then blink awake with Weakness. Anything else can still hurt you while you are down.
+  seconds, then blink awake with Weakness II. Anything else can still hurt you while you are down.
 - **A move you can't afford** (hold Shift) costs health, Weakness and Nausea as before. It never takes you below one
   heart either: a price that would knocks you out the same way.
 - **Upkeep that isn't a power being pushed** still simply ends at an empty bar: a conjured coat or armour, the End

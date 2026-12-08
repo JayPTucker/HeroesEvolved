@@ -14,10 +14,10 @@ public record PlayerProgressionData(long mastery, long activeTicks, int practice
     public static final int PRACTICE_PER_MINUTE = 6, MAX_PLACES = 8192;
     /**
      * Which level curve the saved Mastery was earned on: 1 (absent) before December 2026, 2 for twice that, 3 for two
-     * and a half times. A save from an older curve is moved to the same level on the new one as it loads
-     * ({@link PowerLevels#fromCurve}).
+     * and a half times, 4 for three times (Trello #245). A save from an older curve is moved to the same level on the
+     * new one as it loads ({@link PowerLevels#fromCurve}).
      */
-    public static final int CURVE = 3;
+    public static final int CURVE = 4;
     public static final Codec<PlayerProgressionData> CODEC =
         RecordCodecBuilder.create(instance ->
             instance.group(
@@ -49,10 +49,17 @@ public record PlayerProgressionData(long mastery, long activeTicks, int practice
         return new PlayerProgressionData(value, activeTicks, practiceLeft, explorationReady, explored, encounters);
     }
 
-    public PlayerProgressionData active(long ticks, boolean interval) {
+    /**
+     * {@code ticks} more of active play. {@code interval}: an active minute was completed (practice refills);
+     * {@code exploring}: an exploration stretch was (a new region may pay again).
+     */
+    public PlayerProgressionData active(long ticks, boolean interval, boolean exploring) {
         return new PlayerProgressionData(mastery, activeTicks + ticks, interval ? PRACTICE_PER_MINUTE : practiceLeft,
-                interval || explorationReady, explored, encounters);
+                exploring || explorationReady, explored, encounters);
     }
+
+    /** As {@link #active(long, boolean, boolean)}, with the exploration allowance left as it is. */
+    public PlayerProgressionData active(long ticks, boolean interval) { return active(ticks, interval, false); }
 
     public PlayerProgressionData practice(int amount) {
         return new PlayerProgressionData(mastery, activeTicks, practiceLeft - amount, explorationReady, explored, encounters);
