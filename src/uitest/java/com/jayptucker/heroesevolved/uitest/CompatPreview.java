@@ -8,6 +8,7 @@ import com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity;
 import com.jayptucker.heroesevolved.dampener.DampenerGeometry;
 import com.jayptucker.heroesevolved.entity.BlockDebris;
 import com.jayptucker.heroesevolved.formula.CentrifugeBlockEntity;
+import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
@@ -121,6 +122,17 @@ public final class CompatPreview {
         check("Jade on " + scene + " shows " + expected + " (" + target + ")", target.startsWith(expected));
     }
 
+    /** Sets a machine's private counter, to photograph it part of the way through. */
+    private static void poke(Object machine, String field, int value) {
+        try {
+            var f = machine.getClass().getDeclaredField(field);
+            f.setAccessible(true);
+            f.setInt(machine, value);
+        } catch (ReflectiveOperationException e) {
+            check("the preview can set " + field, false);
+        }
+    }
+
     private static BlockPos spot(int dx) { return new BlockPos(X + dx, Y, Z + 5); }
 
     private static void stage(ServerPlayer p) {
@@ -139,9 +151,20 @@ public final class CompatPreview {
         level.setBlockAndUpdate(spot(4), ModBlocks.CENTRIFUGE.get().defaultBlockState());
         if (level.getBlockEntity(spot(4)) instanceof CentrifugeBlockEntity centrifuge) {
             centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.BLOOD_SAMPLE.get()));
-            centrifuge.setItem(CentrifugeBlockEntity.FUEL, new ItemStack(Items.REDSTONE, 4));
+            centrifuge.setItem(CentrifugeBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+            centrifuge.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE.capacity());
         }
         level.setBlockAndUpdate(spot(28), SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
+        // The Synthesis Station, brewing saline in three water bottles.
+        level.setBlockAndUpdate(spot(32), ModBlocks.SYNTHESIS_STATION.get().defaultBlockState());
+        if (level.getBlockEntity(spot(32)) instanceof SynthesisStationBlockEntity station) {
+            for (int i = 0; i < 3; i++)
+                station.setItem(i, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,
+                        net.minecraft.world.item.alchemy.Potions.WATER));
+            station.setItem(SynthesisStationBlockEntity.INGREDIENT, new ItemStack(Items.BONE_MEAL, 3));
+            station.setItem(SynthesisStationBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+            station.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS.capacity());
+        }
         // A gifted pillager.
         gifted = EntityType.PILLAGER.create(level);
         gifted.moveTo(X + 8.5, Y, Z + 5.5, 180, 0);
@@ -262,7 +285,7 @@ public final class CompatPreview {
                 MorphClient.update(faced.getId(), null, false);
                 UnseenClient.update(hidden.getId(), false, false);
                 checkKeys(mc);
-                if (!jei()) { System.out.println("COMPAT_JEI skipped: JEI is not loaded"); worldTicks = 700; return; }
+                if (!jei()) { System.out.println("COMPAT_JEI skipped: JEI is not loaded"); worldTicks = 655; return; }
                 if (!CompatPreviewJei.ready()) check("JEI's runtime is up", false);
                 mc.setScreen(new InventoryScreen(mc.player));
                 CompatPreviewJei.filterOurs();
@@ -284,8 +307,52 @@ public final class CompatPreview {
                         ContainerLevelAccess.create(p.level(), spot(28))), Component.translatable("block.heroesevolved.suit_fabricator"))));
             }
             case 650 -> shot("jei-7-fabricator-screen");
-            case 660 -> { CompatPreviewJei.clearFilter(); mc.setScreen(null); }
-            case 720 -> {
+            // The lab machines' own screens, each part of the way through its work (a machine's menu closes at once
+            // from more than eight blocks off, so the player stands at each first).
+            case 654 -> { mc.setScreen(null); face(mc, spot(4), 2.5, 0.5); }
+            case 660 -> {
+                onServer(mc, p -> {
+                    if (!(p.level().getBlockEntity(spot(4)) instanceof CentrifugeBlockEntity centrifuge)) return;
+                    centrifuge.setItem(CentrifugeBlockEntity.OUTPUT, ItemStack.EMPTY);
+                    centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.BLOOD_SAMPLE.get()));
+                    centrifuge.setItem(CentrifugeBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+                    centrifuge.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE.capacity());
+                    poke(centrifuge, "charge", 1);
+                    poke(centrifuge, "progress", 250);
+                    p.openMenu(centrifuge);
+                });
+            }
+            case 680 -> shot("lab-1-centrifuge-screen");
+            case 682 -> { mc.setScreen(null); face(mc, spot(32), 2.5, 0.5); }
+            case 686 -> {
+                onServer(mc, p -> {
+                    if (!(p.level().getBlockEntity(spot(32)) instanceof SynthesisStationBlockEntity station)) return;
+                    // Its first brew finished long ago (saline takes no more bone meal): fresh water, part way through.
+                    for (int i = 0; i < 3; i++)
+                        station.setItem(i, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,
+                                net.minecraft.world.item.alchemy.Potions.WATER));
+                    station.setItem(SynthesisStationBlockEntity.INGREDIENT, new ItemStack(Items.BONE_MEAL, 3));
+                    poke(station, "brewTime", 150);
+                    poke(station, "fuel", 5);
+                    p.openMenu(station);
+                });
+            }
+            case 704 -> {
+                shot("lab-2-synthesis-screen");
+                onServer(mc, p -> check("the Synthesis Station is brewing", p.level().getBlockEntity(spot(32))
+                        instanceof SynthesisStationBlockEntity station && station.brewed() > 0));
+            }
+            // An empty station: each slot shows an outline of what goes there (glowstone, not blaze powder).
+            case 710 -> {
+                mc.setScreen(null);
+                onServer(mc, p -> {
+                    p.serverLevel().setBlockAndUpdate(spot(34), ModBlocks.SYNTHESIS_STATION.get().defaultBlockState());
+                    if (p.level().getBlockEntity(spot(34)) instanceof SynthesisStationBlockEntity empty) p.openMenu(empty);
+                });
+            }
+            case 728 -> shot("lab-3-empty-slots");
+            case 734 -> { if (jei()) CompatPreviewJei.clearFilter(); mc.setScreen(null); }
+            case 780 -> {
                 PreviewQuiet.report("COMPAT_PREVIEW_RESULT " + (failed == 0 ? "PASS" : "FAIL") + ": " + passed + " checks passed, "
                         + failed + " failed, " + photos + " photos, jei=" + jei() + " jade=" + jade());
                 PreviewQuiet.quit();

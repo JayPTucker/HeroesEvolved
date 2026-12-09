@@ -87,9 +87,14 @@ public final class MultiplayerCheckServer {
     }
 
     private static void plan(ServerPlayer p) {
-        // -PcheckOnly=breach, dialogue, admin or charge: that step alone (no drill of every power, no meteors). Test what a change
-        // touches.
+        // -PcheckOnly=breach, dialogue, admin, charge or drain: that step alone (no drill of every power, no meteors). Test
+        // what a change touches.
         String only = System.getProperty("heroes.check.only");
+        if ("drain".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            drain(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -103,7 +108,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin or charge)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge or drain)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -235,6 +240,77 @@ public final class MultiplayerCheckServer {
             if (sent != held || sent >= com.jayptucker.heroesevolved.electro.ElectroGeometry.MAX_CHARGE) fail("the emptied Charge never went out (sent " + sent + ", held " + held + ")");
             else line("MULTIPLAYER_CHECK charge sent 40, a refusal, 100 and " + sent + " to the client");
         });
+    }
+
+    /**
+     * Sylar's "too fast" over the network: he walks up as a Company agent (the borrowed shape's payload), talks in the
+     * box, drops the act (the morph plates, the box's new name), lifts the player (the grip's payload, the held view),
+     * and drains them back to Level 6 (the drain's set piece and the level's sync).
+     */
+    private static void drain(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        at(t, "drain grant", () -> {
+            // Quake's awakening seen already (as the breach step does for Vibe): its scene would end his talk.
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 9");
+        });
+        at(t + 10, "drain begin", () -> {
+            String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(p, true);
+            if (!refused.isEmpty()) fail("he couldn't come: " + refused);
+        });
+        // He walks up as an agent, so the rest follows the scene, not the clock: checked every five ticks.
+        int[] stage = {0};
+        long[] since = {0};
+        for (int k = t + 15; k <= t + 1200; k += 5) {
+            int now = k;
+            at(k, "drain scene", () -> drainStep(p, stage, since, now));
+        }
+        at(t + 1205, "drain deadline", () -> {
+            if (stage[0] < 4) fail("the visit stalled at stage " + stage[0] + ": "
+                    + com.jayptucker.heroesevolved.story.sylar.SylarDrain.describe());
+        });
+    }
+
+    /**
+     * One look at the visit: the agent's talk opens (the client photographs it), the server answers his question, his
+     * face comes apart and his hand comes up, the server clicks through the rest, and the Level drops.
+     */
+    private static void drainStep(ServerPlayer p, int[] stage, long[] since, int now) {
+        switch (stage[0]) {
+            case 0 -> {
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.talking()) return;
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.disguised()) { fail("he came without his disguise"); stage[0] = 9; return; }
+                stage[0] = 1; since[0] = now;
+            }
+            case 1 -> {
+                // Give the client two seconds of the agent's box for its photograph, then answer him.
+                if (now < since[0] + 40) return;
+                Dialogue.Talk talk = Dialogue.of(p);
+                if (talk == null) { fail("the agent's talk never opened"); stage[0] = 9; return; }
+                for (int i = 0; i < 8 && !talk.asking(); i++) Dialogue.advance(p);
+                if (!Dialogue.choose(p, 0) || com.jayptucker.heroesevolved.story.sylar.SylarDrain.disguised()) {
+                    fail("answering the agent didn't drop the act: " + talk.line()); stage[0] = 9; return;
+                }
+                stage[0] = 2; since[0] = now;
+            }
+            case 2 -> {
+                if (now < since[0] + com.jayptucker.heroesevolved.story.sylar.SylarDrain.REVEAL + 60) return;
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.held(p)) { fail("his hand never came up"); stage[0] = 9; return; }
+                Dialogue.finish(p);
+                stage[0] = 3; since[0] = now;
+            }
+            case 3 -> {
+                if (now < since[0] + com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN + 10) return;
+                int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
+                if (level != 6) fail("the drain left them at Level " + level);
+                else line("MULTIPLAYER_CHECK drain: an agent at the door, unmasked mid-talk, held and drained to Level 6 over the network");
+                stage[0] = 4;
+            }
+            default -> { }
+        }
     }
 
     /**

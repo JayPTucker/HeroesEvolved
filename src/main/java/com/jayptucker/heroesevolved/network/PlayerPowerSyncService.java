@@ -102,7 +102,7 @@ public final class PlayerPowerSyncService {
         return new LoadoutPayload(level, Math.max(0, Math.min(mastery, next) - here), Math.max(0, next - here), evolved, trial.description(),
                 Math.min(trial.goal(), com.jayptucker.heroesevolved.progression.EvolutionTrials.progress(player, power.getPath())), trial.goal(),
                 com.jayptucker.heroesevolved.skills.SkillTreeService.storyPoints(player), List.copyOf(entries), List.copyOf(keys),
-                power.getPath(), innate(player, power));
+                power.getPath(), innate(player, power), com.jayptucker.heroesevolved.progression.MasteryService.fullLeftToday(player));
     }
 
     /** Skills this power has with no key (Flight's Barrel Roll), with their live cost and cooldown for the HUD. */

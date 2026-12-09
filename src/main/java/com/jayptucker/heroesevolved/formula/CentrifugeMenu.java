@@ -10,15 +10,16 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.MachinePower;
 
-/** Furnace layout: sample above, redstone below, catalyst on the right. */
+/** The sample above, the Corona Cell below it, the catalyst on the right (client/screen/LabScreens draws it). */
 public final class CentrifugeMenu extends LabMenu {
     private final Container container;
     private final ContainerData data;
 
     public CentrifugeMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(3), new SimpleContainerData(3));
+        this(id, inventory, new SimpleContainer(3), new SimpleContainerData(5));
     }
 
     public CentrifugeMenu(int id, Inventory inventory, Container container, ContainerData data) {
@@ -26,13 +27,14 @@ public final class CentrifugeMenu extends LabMenu {
         checkContainerSize(container, 3);
         this.container = container;
         this.data = data;
-        addSlot(new Slot(container, CentrifugeBlockEntity.INPUT, 56, 17) {
+        addSlot(new Slot(container, CentrifugeBlockEntity.INPUT, 26, 20) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(ModItems.BLOOD_SAMPLE.get()); }
         });
-        addSlot(new Slot(container, CentrifugeBlockEntity.FUEL, 56, 53) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.is(Items.REDSTONE); }
+        addSlot(new Slot(container, CentrifugeBlockEntity.CELL, 26, 48) {
+            @Override public boolean mayPlace(ItemStack stack) { return CoronaCellItem.is(stack); }
+            @Override public int getMaxStackSize() { return 1; }
         });
-        addSlot(new Slot(container, CentrifugeBlockEntity.OUTPUT, 116, 35) {
+        addSlot(new Slot(container, CentrifugeBlockEntity.OUTPUT, 134, 34) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
         addPlayerInventory(inventory);
@@ -41,7 +43,12 @@ public final class CentrifugeMenu extends LabMenu {
 
     public int progress() { return data.get(0); }
     public int total() { return Math.max(1, data.get(1)); }
+    /** Whether this spin's Corona is paid (the lamp is lit). */
     public boolean charged() { return data.get(2) > 0; }
+    /** The battery, 0 to 1000. */
+    public int energy() { return data.get(3); }
+    /** Why it stands idle, or null. */
+    public String waiting() { return MachinePower.reason(data.get(4)); }
 
     @Override public boolean stillValid(Player player) { return container.stillValid(player); }
 

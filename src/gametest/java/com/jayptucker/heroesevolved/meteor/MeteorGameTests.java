@@ -853,6 +853,49 @@ public final class MeteorGameTests {
         });
     }
 
+    /**
+     * From far outside its ring (Trello #251): a telekinetic 90 blocks off the rock still breaks a piece off it with an
+     * aimed move and takes it in the far hand, and so does an empath channeling Telekinesis; 140 off is out of reach.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "meteor.grip_far")
+    public static void aTelekineticReachesItFromFarOutsideItsRing(GameTestHelper helper) {
+        Meteor m = low(helper, floor(helper, 0, 0), false, 400, 0.8F);
+        ServerPlayer mover = hero(helper, floor(helper, -6, 0).add(0, 1, 0), ModAbilities.TELEKINESIS_ID);
+        ServerPlayer empath = hero(helper, floor(helper, -6, 3).add(0, 1, 0), ModAbilities.MIMICRY_ID);
+        Entity[] all = {mover, empath};
+        withBody(helper, m, all, body -> {
+            try {
+                Vec3 middle = body.getBoundingBox().getCenter();
+                face(mover, middle, new Vec3(-140, 0, 0));
+                helper.assertTrue(MeteorGrips.target(mover) == null, "140 blocks off is out of the far hand's reach");
+                face(mover, middle, new Vec3(-90, 0, 0));
+                float whole = m.health();
+                com.jayptucker.heroesevolved.combat.BossLocks.used(mover, ModAbilities.TELEKINESIS_ID, "test", 20);
+                helper.assertTrue(m.health() < whole, "An aimed move 90 blocks off breaks a piece off: " + whole + " -> " + m.health());
+                helper.assertTrue(MeteorGrips.target(mover) == m && MeteorGrips.take(mover), "and the far hand closes on it from 90 blocks off");
+                helper.assertTrue(MeteorGrips.release(mover), "Let go");
+                face(empath, middle, new Vec3(-90, 0, 3));
+                helper.assertTrue(MeteorGrips.target(empath) == null, "An empath with nothing channeled has no far hand");
+                com.jayptucker.heroesevolved.mimicry.MimicryService.remember(empath, ModAbilities.TELEKINESIS_ID, 5);
+                helper.assertTrue(MeteorGrips.target(empath) == m && MeteorGrips.take(empath), "Channeling Telekinesis, an empath grips it too");
+                helper.runAfterDelay(3, () -> {
+                    try {
+                        helper.assertTrue(MeteorGrips.holding(empath) && m.held(), "and holds it there");
+                        MeteorGrips.release(empath);
+                        helper.succeed();
+                    } finally {
+                        com.jayptucker.heroesevolved.mimicry.MimicryService.forget(empath);
+                        cleanup(m, all);
+                    }
+                });
+            } catch (RuntimeException | AssertionError e) {
+                com.jayptucker.heroesevolved.mimicry.MimicryService.forget(empath);
+                cleanup(m, all);
+                throw e;
+            }
+        });
+    }
+
     /** Sonic sets it ringing: while it rings every blow cracks deeper, and more comes off it at once. */
     @GameTest(template = "rewind_empty", timeoutTicks = 110, batch = "meteor.ring")
     public static void aSonicBlowSetsItRingingAndEveryBlowCracksDeeper(GameTestHelper helper) {

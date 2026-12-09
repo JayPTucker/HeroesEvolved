@@ -41,6 +41,15 @@ Meteorite in their craters, and now and then a great one comes down on a village
 | Totality | 3.5 min (`totalityTicks`) | The umbra sweeps over everyone outside, the sky goes near-night and the stars come out. The black square looks as it does on the title screen: a thin pale rim, warm on the side the light left, a soft blue-white corona and faint green and violet light around it, and a held glow on the hot corner that moves to the opposite corner, where the sun will return. **Dormant powers are handed out, and every power is suppressed.** |
 | Departure | 3 min (`departureTicks`) | The first light flares on the moon's lower corner, the moon slides off the other side and daylight returns. Powers work again. |
 
+**Looking at it.** In the partial phases (Approach and Departure), staring at the sun from under open sky for more than
+a second and a half burns a spot in your eyes: blind a few seconds and reeling. **Eclipse Glasses** (worn on the head)
+let you watch the whole thing; totality itself is safe to look at.
+
+**Charging Helixite.** A Block of Helixite under open sky within 32 blocks of a player soaks the corona through
+totality, under a column of light, and after 30 seconds of it becomes **Eclipsed Helixite**, the only way to make it
+(what Corona Cells and Overcharged Coils are made from; see [helixite.md](helixite.md)). The Company watches the sky:
+each block that turns near you draws a little of its attention.
+
 The shadow works through the lightmap: anything lit by the sky darkens, while torch-lit
 interiors keep their light. Players with open sky above them also get a screen-space shadow
 whose edge visibly sweeps across the view as totality arrives and leaves. Fog dims with the sky

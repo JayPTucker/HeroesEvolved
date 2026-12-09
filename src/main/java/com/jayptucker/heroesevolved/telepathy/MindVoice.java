@@ -734,8 +734,11 @@ public final class MindVoice implements VoicechatPlugin {
                 var dragging = drags.entrySet().iterator();
                 while (dragging.hasNext()) {
                     var entry = dragging.next(); UUID speaker = entry.getKey().speaker; DragStream drag = entry.getValue();
-                    drag.listeners.keySet().removeIf(listener -> !TemporalVoiceState.dragged(speaker, listener));
-                    if (drag.listeners.isEmpty() || !drag.voice.playing() && now - drag.heard > 2_000_000_000L) {
+                    // Time runs again for the speaker: what still waits fades out to those who heard it (their own voice
+                    // is back), instead of stopping dead mid-word.
+                    if (!TemporalVoiceState.slowed(speaker)) drag.voice.release();
+                    else drag.listeners.keySet().removeIf(listener -> !TemporalVoiceState.dragged(speaker, listener));
+                    if (drag.listeners.isEmpty() || !drag.voice.playing() && (now - drag.heard > 2_000_000_000L || !TemporalVoiceState.slowed(speaker))) {
                         drag.close(); dragging.remove(); continue;
                     }
                     short[] pcm = drag.voice.frame(TemporalVoiceState.dragSpeed(speaker));

@@ -366,7 +366,8 @@ public final class CompanyOps {
 
     /** {@link #consider(ServerPlayer)} at {@code timeOfDay} (0 to 23999; tests). */
     public static Op consider(ServerPlayer p, long timeOfDay) {
-        if (!CompanyAttention.noticeable(p) || current(p) != null || p.isDeadOrDying()) return null;
+        // Nothing comes for a player away from the keys (Trello #237).
+        if (!CompanyAttention.noticeable(p) || current(p) != null || p.isDeadOrDying() || com.jayptucker.heroesevolved.events.Afk.away(p)) return null;
         ServerLevel level = p.serverLevel();
         if (level.getServer().overworld().getGameTime() < CompanyAttention.file(p).nextOp) return null;
         // A knock at the door, now and then: anyone it has noticed, their neighbours, and anyone named to it (Canvass).
@@ -424,7 +425,7 @@ public final class CompanyOps {
         PENDING.removeIf(q -> {
             if (q.subject.isRemoved() || now > q.due + 48_000) return true;
             // He waits while the village has trouble of its own.
-            if (now < q.due || !day(q.level) || current(q.subject) != null
+            if (now < q.due || !day(q.level) || current(q.subject) != null || com.jayptucker.heroesevolved.events.Afk.away(q.subject)
                     || com.jayptucker.heroesevolved.radio.EmergencyBand.troubled(q.level, q.site)) return false;
             // The village it happened in may be a long way from anyone now: load it first, then send him.
             if (!prepare(q.level, q.site, q.subject)) return false;
@@ -600,14 +601,14 @@ public final class CompanyOps {
     }
 
     /** A point {@code distance} from {@code from} along {@code yaw} (radians), on the ground there. */
-    static Vec3 out(ServerLevel level, Vec3 from, double angle, double distance) {
+    public static Vec3 out(ServerLevel level, Vec3 from, double angle, double distance) {
         return ground(level, from.x + Math.cos(angle) * distance, from.z + Math.sin(angle) * distance, from.y);
     }
 
     /** An agent's surname, the same every time for the same man: what he signs his file or log with. */
     private static final String[] SURNAME = {"Halloran", "Mercer", "Dunleavy", "Okafor", "Price", "Lindqvist", "Varga", "Teague"};
-    static String surname(Entity agent) { return SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)]; }
+    public static String surname(Entity agent) { return SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)]; }
 
     /** Facing (degrees) from {@code a} toward {@code b}. */
-    static float yaw(Vec3 a, Vec3 b) { return (float) (Math.toDegrees(Math.atan2(b.z - a.z, b.x - a.x)) - 90); }
+    public static float yaw(Vec3 a, Vec3 b) { return (float) (Math.toDegrees(Math.atan2(b.z - a.z, b.x - a.x)) - 90); }
 }

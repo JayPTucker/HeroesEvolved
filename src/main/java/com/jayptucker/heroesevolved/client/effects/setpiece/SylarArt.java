@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Activ
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import com.jayptucker.heroesevolved.story.sylar.SylarGeometry;
+import com.jayptucker.heroesevolved.story.sylar.SylarGrip;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -72,6 +73,7 @@ final class SylarArt {
             case SYLAR_LIGHT -> light(c, a, t);
             case SYLAR_FIZZLE -> fizzle(c, a, t);
             case SYLAR_HOLD -> hold(c, a, t);
+            case SYLAR_DRAIN -> drain(c, a, t);
             case SYLAR_TAKE, SYLAR_RELEASE -> stream(c, a, t);
             case SYLAR_YOURS -> yours(c, a, t);
             case SYLAR_BACKFIRE -> backfire(c, a, t);
@@ -776,6 +778,94 @@ final class SylarArt {
         beam(c, a.target(), body.add(0, 1, 0), 0.06F, TK_DEEP, TK, TK_CORE, f * 0.8F);
         if (fought > 0) c.ring(body.add(0, 1.2, 0), UP, 1.15F, 0.08F, PI, PI - fought * TWO_PI, GILT, f);
         c.glow(body.add(0, 1, 0), 1.0F, col, f * 0.3F * progress);
+    }
+
+    /**
+     * "Too fast" ({@code story/sylar/SylarDrain}): the three gear rings round the held body (the same rings as
+     * {@link #hold}, which stops as this starts) come apart from the feet up, a tooth at a time on {@link SylarGrip}'s
+     * schedule. A tooth about to go shivers and heats to the power's colour; then it flies an arc to his hand with a
+     * tail of that colour, and a brass watch face assembles at his palm, a tick lit for every three teeth home, its dial
+     * filling. Each ring's colour drains as it empties. One gilt flash as the last tooth seats (the Level drops then).
+     */
+    private static void drain(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, f = fade(t, life, 1, 3), now = clock(c, t);
+        Entity e = a.bound(c);
+        Vec3 body = e != null ? e.getPosition(c.partial) : a.origin().subtract(0, 0.9, 0), hand = a.target();
+        float[] col = colour(a.seed());
+        int teeth = SylarGrip.TEETH, total = SylarGrip.RINGS * teeth, home = SylarGrip.arrived(t);
+        float last = SylarGrip.leaves(SylarGrip.RINGS - 1, teeth - 1) + SylarGrip.FLIGHT;
+        Vec3 eye = c.camera();
+        for (int r = 0; r < SylarGrip.RINGS; r++) {
+            Vec3 at = body.add(0, 0.4 + r * 0.6, 0);
+            float rad = 0.8F + 0.15F * r, spin = now * (r % 2 == 0 ? 0.08F : -0.08F);
+            // Seen from inside (the held player in first person), a ring at eye height is a flat line across the view:
+            // rings fade as the eye nears their middle, and so do teeth near the eye.
+            float g = f * near(eye, at, 0.7F, 1.5F);
+            int left = 0;
+            for (int i = 0; i < teeth; i++) if (t < SylarGrip.leaves(r, i)) left++;
+            float full = left / (float) teeth;
+            if (c.glow()) {
+                c.ring(at, UP, rad, rad * 0.1F, 0, TWO_PI, BRASS, g * (0.3F + 0.55F * full));
+                c.ring(at, UP, rad * 0.3F, rad * 0.06F, 0, TWO_PI, GILT, g * 0.6F * full);
+                if (full > 0) c.ring(at, UP, rad * 0.7F, rad * 0.5F, PI, PI - full * TWO_PI, col, g * 0.35F);
+            }
+            for (int i = 0; i < teeth; i++) {
+                float leave = SylarGrip.leaves(r, i), ang = spin + i * TWO_PI / teeth;
+                if (t < leave) {
+                    if (!c.glow()) continue;
+                    float heat = smooth(leave - 8, leave, t), shiver = heat * 0.06F * Mth.sin(t * 2.7F + i * 1.3F);
+                    c.spoke(at, UP, ang + shiver, rad, rad * 1.14F, rad * 0.09F, Canvas.mix(BRASS, col, heat), g);
+                    if (heat > 0.5F) c.spoke(at, UP, ang + shiver, rad * 1.02F, rad * 1.12F, rad * 0.04F, WHITE, g * (heat - 0.5F) * 2);
+                    continue;
+                }
+                float k = (t - leave) / SylarGrip.FLIGHT;
+                if (k >= 1) continue;
+                Vec3 seat = at.add(Mth.sin(ang) * rad * 1.07, 0, Mth.cos(ang) * rad * 1.07);
+                Vec3 p = toothPath(seat, hand, r * teeth + i, k);
+                float seen = f * near(eye, p, 0.9F, 2.2F);
+                if (seen < 0.02F) continue;
+                if (c.soft()) c.box(p, 0.07F, 0.05F, 0.12F, ang * Mth.RAD_TO_DEG + t * 40, t * 25, 0, BRASS, seen * 0.95F);
+                if (c.glow()) {
+                    int n = minimal() ? 4 : 8;
+                    Vec3[] tail = new Vec3[n + 1];
+                    for (int s = 0; s <= n; s++) tail[s] = toothPath(seat, hand, r * teeth + i, Math.max(0, k - 0.4F * (n - s) / n));
+                    c.ribbon(tail, 0.07F, col, 0, seen * 0.9F);
+                    c.glow(p, 0.22F, col, seen * 0.6F);
+                }
+            }
+        }
+        if (!c.glow()) return;
+        Vec3 axis = body.add(0, 1, 0).subtract(hand);
+        if (axis.lengthSqr() < 1e-6) axis = UP;
+        float filled = home / (float) total, seat = smooth(0, 10, t);
+        beam(c, hand, body.add(0, 1, 0), 0.05F, TK_DEEP, TK, TK_CORE, f * 0.7F * (1 - smooth(last, life, t)));
+        c.ring(hand, axis, 0.34F * seat, 0.035F, 0, TWO_PI, BRASS, f);
+        c.ring(hand, axis, 0.28F * seat, 0.02F, 0, TWO_PI, DEEP, f * 0.8F);
+        if (filled > 0) c.ring(hand, axis, 0.16F, 0.12F, PI, PI - filled * TWO_PI, col, f * 0.55F);
+        for (int h = 0; h < 12; h++) {
+            boolean lit = home >= (h + 1) * total / 12;
+            c.spoke(hand, axis, h * TWO_PI / 12, 0.27F * seat, 0.34F * seat, 0.025F, lit ? GILT : DEEP, f * (lit ? 1 : 0.5F));
+        }
+        c.spoke(hand, axis, filled * TWO_PI, 0, 0.26F * seat, 0.03F, GILT, f);
+        c.glow(hand, 0.3F + 0.25F * filled, col, f * (0.25F + 0.35F * filled));
+        if (t >= last) {
+            float flash = 1 - smooth(last, last + 7, t);
+            c.glow(hand, 1.6F, GILT, flash * 0.9F);
+            c.ring(hand, axis, 0.4F + 1.2F * (1 - flash), 0.06F, 0, TWO_PI, GILT, flash);
+        }
+    }
+
+    /** 0 within {@code from} blocks of the eye, 1 beyond {@code to}: what is drawn round the viewer's own body fades. */
+    private static float near(Vec3 eye, Vec3 at, float from, float to) { return smooth(from, to, (float) eye.distanceTo(at)); }
+
+    /** A drained tooth's way from its seat on the ring to his hand: rising on a side-swung arc, quickening as it goes. */
+    private static Vec3 toothPath(Vec3 seat, Vec3 hand, int seed, float k) {
+        float u = k * k * (3 - 2 * k);
+        Vec3 d = hand.subtract(seat), side = d.cross(UP);
+        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
+        double swing = (hash(seed, 7) - 0.5) * 1.6, lift = 0.6 + hash(seed, 11) * 0.8;
+        Vec3 bend = side.scale(swing).add(0, lift, 0).scale(4 * u * (1 - u));
+        return seat.add(d.scale(u)).add(bend);
     }
 
     /** A power travelling: out of you into a case (taken), or out of a broken case back into you (released). */

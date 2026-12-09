@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "heroesevolved:block/meteor_deflector"
+    },
+    "active=true": {
+      "model": "heroesevolved:block/meteor_deflector_on"
+    }
+  }
+}

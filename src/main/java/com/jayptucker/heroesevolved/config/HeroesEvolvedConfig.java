@@ -42,9 +42,14 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue sylarNoticePowerLevel, sylarDuelPowerLevel, sylarSightingsBeforeDuel, sylarFightMinutes;
         public final ModConfigSpec.IntValue sylarMinDaysBetweenSightings, sylarMaxDaysBetweenSightings, sylarDaysInCell, sylarRematchDays;
         public final ModConfigSpec.BooleanValue sylarVoiceMimicry;
+        /** Sylar's visit to anyone climbing too fast (story/sylar/SylarDrain): the Level he takes them back to, and when. */
+        public final ModConfigSpec.IntValue sylarDrainToLevel, sylarDrainMinMinutes, sylarDrainMaxMinutes, sylarDrainAloneBlocks;
         public final ModConfigSpec.IntValue maximumLevel;
         public final ModConfigSpec.LongValue baseMasteryPerLevel;
         public final ModConfigSpec.LongValue masteryIncreasePerLevel;
+        /** Everyday Mastery counted in full each day, and what the rest of the day's counts for (MasteryService.everyday). */
+        public final ModConfigSpec.LongValue fullMasteryEachDay;
+        public final ModConfigSpec.IntValue percentPastDailyMastery;
         public final ModConfigSpec.IntValue activeMasteryIntervalTicks;
         public final ModConfigSpec.IntValue activeMasteryAmount;
         public final ModConfigSpec.IntValue mobKillMasteryPerTenHealth;
@@ -106,6 +111,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue renegadeKillSeconds;
         public final ModConfigSpec.DoubleValue overloadChance;
         public final ModConfigSpec.IntValue overloadTicks;
+        public final ModConfigSpec.IntValue afkMinutes;
         public final ModConfigSpec.BooleanValue meteorShowers;
         public final ModConfigSpec.IntValue meteorSeconds;
         public final ModConfigSpec.DoubleValue meteorGreatChance;
@@ -301,6 +307,12 @@ public final class HeroesEvolvedConfig {
                             "Never shorter than the fight, the wave and a minute and ten seconds after it (about 129 seconds).")
                     .defineInRange("prologueRunSeconds", 150, 20, 600);
             builder.pop();
+            builder.push("events");
+            afkMinutes = builder.comment("A player who has not moved, looked round, clicked or typed for this many minutes is away from the keys:",
+                            "no story or world event starts for them (Sylar, the Company, village calls, storms, meteors, travellers,",
+                            "renegades, visions, paintings). Events already under way carry on. 0 turns the check off.")
+                    .defineInRange("afkMinutes", 5, 0, 120);
+            builder.pop();
             builder.push("sylar");
             sylarEnabled = builder.comment("Sylar's story: waking in Level 5, watching (sightings), the duel on open ground, and the",
                     "re-fight in his Collection. Off: he does nothing at all, wherever his story stands (a sighting or a duel under way",
@@ -327,6 +339,15 @@ public final class HeroesEvolvedConfig {
                     .define("voiceMimicry", false);
             sylarFightMinutes = builder.comment("How long a re-fight in the Collection may run before he closes up.")
                     .defineInRange("fightMinutes", 10, 2, 60);
+            sylarDrainToLevel = builder.comment("Too fast: once a player's Power Level passes this, he finds them alone one day, holds them by the",
+                    "throat and drains them back down to it. Once per player. 0: he never does.")
+                    .defineInRange("drainToLevel", 6, 0, 19);
+            sylarDrainMinMinutes = builder.comment("The fewest minutes of active play after a player first passes drainToLevel before he comes for them.")
+                    .defineInRange("drainMinMinutes", 60, 0, 6000);
+            sylarDrainMaxMinutes = builder.comment("The most minutes of active play before he comes (when they are next alone).")
+                    .defineInRange("drainMaxMinutes", 150, 0, 6000);
+            sylarDrainAloneBlocks = builder.comment("He comes only when no other player is within this many blocks.")
+                    .defineInRange("drainAloneBlocks", 64, 0, 512);
             builder.pop();
             builder.push("progression");
 
@@ -335,28 +356,38 @@ public final class HeroesEvolvedConfig {
                     .defineInRange("maximumLevel", 5, 1, 1_000);
 
             // Key names change whenever the curve does (the energy-based rebalance, then December 2026's slower
-            // levels, twice and then two and a half times the old curve), so existing config files pick up the new
-            // defaults instead of an old curve. Saved Mastery from before is moved to the same level on the new curve
-            // (PowerLevels.fromCurve).
+            // levels, twice, two and a half and three times the old curve (Trello #245), then a curve that climbs
+            // steeper to the top), so existing config files pick up the new defaults instead of an old curve. Saved
+            // Mastery from before is moved to the same level on the new curve (PowerLevels.fromCurve).
             baseMasteryPerLevel = builder
                     .comment("Mastery required to reach power tier 2 (Power Level 3). "
-                            + "With the defaults the curve is 2000 / 6000 / 12000 / 20000 "
-                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 2400 a level to 19. Progress combines active time, exploration and encounters.")
+                            + "With the defaults the curve is 3000 / 11000 / 24000 / 42000 "
+                            + "total for tiers 2-5 (Power Levels 3/6/10/15), then 5400 a level to 19. Progress combines active time, exploration and encounters.")
                     .defineInRange(
-                            "tierTwoMastery",
-                            2000L,
+                            "masteryNeededForTierTwo",
+                            3000L,
                             1L,
                             Long.MAX_VALUE
                     );
 
             masteryIncreasePerLevel = builder
-                    .comment("Additional Mastery required for each later tier.")
+                    .comment("How much more each later tier costs than the one before it (tier 3 costs tier 2's Mastery plus this).")
                     .defineInRange(
-                            "tierMasteryIncrease",
-                            2000L,
+                            "masteryMoreEachTier",
+                            5000L,
                             0L,
                             Long.MAX_VALUE
                     );
+
+            fullMasteryEachDay = builder
+                    .comment("Everyday Mastery (active play, exploring, practice, ordinary defeats, rescues) counted in full each day,",
+                            "by the server's clock. Past it, the rest of the day counts percentPastDailyMastery percent. Bosses, ended village",
+                            "troubles, meteors and story notes always count in full. 0: no daily limit.")
+                    .defineInRange("fullMasteryEachDay", 2000L, 0L, Long.MAX_VALUE);
+
+            percentPastDailyMastery = builder
+                    .comment("What everyday Mastery counts for, in percent, once a day's fullMasteryEachDay has been earned.")
+                    .defineInRange("percentPastDailyMastery", 50, 0, 100);
 
             masteryPerEnergySpent = builder
                     .comment("Mastery earned per point of energy spent on powers. Using a power "
@@ -490,9 +521,10 @@ public final class HeroesEvolvedConfig {
 
                 // Base damage is measured in Minecraft health points.
                 // Two health points equals one heart.
+                // Keys renamed when Trello #240 raised the defaults, so existing configs pick up the new numbers.
                 overexertionBaseDamage = builder
-                        .comment("Base health damage caused by overexertion.")
-                        .defineInRange("baseDamage", 2.0D, 0.0D, 20.0D);
+                        .comment("Base health damage caused by overexertion (3 = a heart and a half).")
+                        .defineInRange("strainDamage", 3.0D, 0.0D, 20.0D);
 
                 // The more energy an ability is short by, the more damage it causes.
                 overexertionDamagePerMissingEnergy = builder
@@ -500,8 +532,8 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("damagePerMissingEnergy", 0.25D, 0.0D, 10.0D);
 
                 overexertionWeaknessDurationSeconds = builder
-                        .comment("Duration of Weakness I after overexertion.")
-                        .defineInRange("weaknessDurationSeconds", 15, 0, 300);
+                        .comment("Duration of Weakness II after overexertion.")
+                        .defineInRange("weaknessIISeconds", 30, 0, 300);
 
                 // Ten seconds is the requested default Nausea duration.
                 overexertionNauseaDurationSeconds = builder
@@ -613,9 +645,11 @@ public final class HeroesEvolvedConfig {
                         .comment("Starfall: on the night before every Eclipse, meteors fall. Falling stars come down near players, each marked on the ground for twenty seconds, and leave craters with Helixite Meteorite (or splash down in water); now and then a great one comes down somewhere near a player.")
                         .define("showers", true);
 
+                // Doubled from 90 to 180 for Trello #253 (Helixite was too common); the key was renamed with it so
+                // existing configs take the new default.
                 meteorSeconds = builder
                         .comment("On a starfall night, about how many seconds apart falling stars come down near each player, on average: fewer at dusk and dawn, more around midnight.")
-                        .defineInRange("meteorSeconds", 90, 10, 3_600);
+                        .defineInRange("secondsApart", 180, 10, 3_600);
 
                 meteorGreatChance = builder
                         .comment("Chance, each starfall night, that a great meteor comes down near a player: on a village half the time, in the open three times in ten, into the sea one time in five.")

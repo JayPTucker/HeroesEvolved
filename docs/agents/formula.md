@@ -36,6 +36,14 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   that bursts through `ShantiService.splash` (PvP-checked for other players, the thrower included). `ShantiCureItem`
   drinks, or gives through `give`, which a villager reaches by `PlayerInteractEvent.EntityInteract` (as `GiftedBlood`).
   Brews are rows in `SynthesisStationBlockEntity.result`, so JEI's Synthesis page shows them from the rule.
+- **The lab screens are ours, never a vanilla container's.** The Centrifuge and Synthesis Station once drew the
+  furnace and brewing stand, so the slot that takes glowstone wore the brewing stand's blaze-powder outline (Discord,
+  December 2026). `tools/generate-lab-screens.py` draws each machine's 256 x 256 sheet: the screen (a steel frame, a
+  dark instrument face, an outline in each empty slot of what goes there) and its moving parts beside it (rotor
+  frames, the charge lamp and wire, the catalyst pipe; the fuel gauge, the reaction column, bubbles, the lit pipes).
+  `client/screen/LabScreens` lays them over it with `blit`, blending on; the generator's numbers (named alike) and the
+  menus' slot positions must agree, and JEI's click areas read the screens' constants. A new machine gets its own
+  sheet from the same generator. Photographs: the compat preview's `lab-*.png` shots.
 - **Its view.** `client/ShantiView`: `corrupt` and `jitter` are called by `EnergyHudOverlay` after the notches;
   `eyes` (on `RenderGuiEvent.Pre`, like `SonicDazeClient.eyes`) reuses `SonicDazeClient.ghost` and
   `ScreenTintOverlay.drawVignette`. Photographs: the stamina preview's `shanti-*.png` shots.

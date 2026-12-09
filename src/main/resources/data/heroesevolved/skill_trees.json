@@ -1829,7 +1829,7 @@
         },
         {
           "name": "Spatial Anchor",
-          "description": "Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks in the same world, bringing up to three friends beside you (any player while PvP is off, otherwise teammates or anyone crouching; your pets, and a creature you're touching). The destination must be loaded and clear.",
+          "description": "Shift + key plants a gold clock on safe ground (water counts). Press normally to return to it within 512 blocks, bringing up to three friends beside you (any player while PvP is off, otherwise teammates or anyone crouching; your pets, and a creature you're touching). Each world keeps its own anchor, so one in the Overworld is still there after a trip to the Nether. The destination must be clear.",
           "energy": 16,
           "cooldown": 65,
           "level": 2,

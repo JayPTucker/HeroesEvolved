@@ -9,6 +9,8 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
@@ -34,7 +36,8 @@ public final class VibeArt {
     private VibeArt() {}
 
     static void draw(Canvas c, SetPieceClient.Active a, float t) {
-        if (c.solid()) return;
+        // Only a block's echo has anything solid: the block itself, drawn with its own model.
+        if (c.solid() && !(a.piece() == Piece.VIBE_ECHO && a.seed() < 0)) return;
         switch (a.piece()) {
             case VIBE_GATHER -> gather(c, a, t);
             case VIBE_WAVE, VIBE_CROSSWAVE -> wave(c, a, t);
@@ -606,7 +609,8 @@ public final class VibeArt {
     private static void seed(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 direction = facing(a);
         float alpha = fade(t, 14, 1, 4), p = smooth(0, VibeGeometry.BREACH_OPEN_TICKS, t);
-        if (c.glow()) {
+        // Punched open (scale 2, VibeBreaches.punch): no thread from the hands, only the crack where the fist landed.
+        if (c.glow() && a.scale() < 1.5F) {
             for (boolean off : new boolean[]{false, true}) {
                 Vec3 from = hand(c, a, off);
                 filament(c, from, from.lerp(a.target(), p), .10F, t + (off ? 2 : 0), alpha, BLUE);
@@ -764,6 +768,10 @@ public final class VibeArt {
     private static void echo(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 from = a.origin(), to = a.target();
         float alpha = fade(t, 29, 2, 10);
+        if (a.seed() < 0) {
+            blockEcho(c, a, t, alpha);
+            return;
+        }
         if (a.scale() >= com.jayptucker.heroesevolved.vibe.VibeSight.USE_SCALE - .5F) {
             // A power used: a thread in its colour runs out from the hand along the aim, and a glow where the hand was.
             if (!c.glow()) return;
@@ -793,6 +801,55 @@ public final class VibeArt {
         normal = normal.lengthSqr() < 1e-4 ? VibeGeometry.UP : normal.normalize().reverse();
         front(c, from, normal, .25F + .55F * hit, .3F + .5F * hit, t * .2F, alpha * (1 - hit), .3F);
         fragments(c, a, from, normal, t - 8, 10, .8F);
+    }
+
+    /**
+     * A block's echo (vibe/BlockMemory; {@code VibeSight.blockSeed}): the plan first, a thin cold outline of the block,
+     * then the block itself. Broken or blown up (scale 0 or 2): the block as it was flickers in the outline and shatters
+     * into chips, a ring for a blast. Placed (scale 1): it grows into the outline and seats with a bright seam.
+     */
+    private static void blockEcho(Canvas c, SetPieceClient.Active a, float t, float alpha) {
+        BlockState state = Block.stateById(-a.seed() - 1);
+        Vec3 at = a.origin();
+        int kind = Math.round(a.scale());
+        boolean placed = kind == 1;
+        float plan = smooth(0, 6, t);
+        float gone = placed ? 0 : smooth(15, 17, t);
+        float grow = placed ? smooth(8, 14, t) : 1 - gone;
+        if (c.solid()) {
+            // A memory, not a block: it flickers like a bad signal while it is there.
+            float flicker = hash(a.seed(), (int) t) < .12F ? .9F : 1;
+            float size = .47F * grow * flicker * (t >= 4 ? 1 : smooth(2, 4, t));
+            c.block(state, at, size, size, size, 0, 0, 0);
+            return;
+        }
+        if (!c.glow()) return;
+        float[] tint = placed ? ICE : GHOST;
+        cubeOutline(c, at, .5F + .03F * (1 - plan), alpha * plan * (1 - .6F * gone), tint);
+        if (placed && t >= 13 && t < 20) {
+            float seam = 1 - smooth(14, 20, t);
+            cubeOutline(c, at, .505F, alpha * seam, WHITE);
+            c.glow(at, .55F * seam, WHITE, alpha * .6F * seam);
+        }
+        if (!placed && t >= 15) {
+            float burst = 1 - smooth(16, 24, t);
+            c.glow(at, .5F * burst, kind == 2 ? WHITE : ICE, alpha * .7F * burst);
+            fragments(c, a, at, VibeGeometry.UP, t - 15, 12, .7F);
+            fragments(c, a, at, VibeGeometry.UP.reverse(), t - 15, 12, .5F);
+            if (kind == 2) c.ring(at, VibeGeometry.UP, .4F + 1.4F * smooth(15, 24, t), .06F, 0, Mth.TWO_PI, ICE, alpha * burst);
+        }
+    }
+
+    /** The twelve edges of a cube of half size {@code r} round {@code at}. */
+    private static void cubeOutline(Canvas c, Vec3 at, float r, float alpha, float[] tint) {
+        if (alpha <= .005F) return;
+        for (int axis = 0; axis < 3; axis++)
+            for (int i = 0; i < 4; i++) {
+                float u = (i & 1) == 0 ? -r : r, v = (i & 2) == 0 ? -r : r;
+                Vec3 a = switch (axis) { case 0 -> new Vec3(-r, u, v); case 1 -> new Vec3(u, -r, v); default -> new Vec3(u, v, -r); };
+                Vec3 b = switch (axis) { case 0 -> new Vec3(r, u, v); case 1 -> new Vec3(u, r, v); default -> new Vec3(u, v, r); };
+                c.line(at.add(a), at.add(b), .022F, tint, alpha, alpha);
+            }
     }
 
     private static void lock(Canvas c, SetPieceClient.Active a, float t, boolean released) {

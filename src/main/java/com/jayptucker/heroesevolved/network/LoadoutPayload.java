@@ -14,13 +14,20 @@ import java.util.List;
 /**
  * The player's own power at a glance: Power Level and its progress, the Evolved trial, story points,
  * every ability they can cast and the key bindings. {@code innate} holds skills every holder has with no key
- * (Flight's Barrel Roll), so the HUD can still show their cooldown.
+ * (Flight's Barrel Roll), so the HUD can still show their cooldown. {@code fullLeftToday}: everyday Mastery that still
+ * counts in full today ({@code MasteryService.fullLeftToday}), -1 when the server sets no daily limit.
  */
 public record LoadoutPayload(int level, long masteryInto, long masteryNeeded, boolean evolved, String trial, int trialProgress,
                              int trialGoal, int storyPoints, List<Entry> entries, List<String> keys,
-                             String power, List<Entry> innate) implements CustomPacketPayload {
+                             String power, List<Entry> innate, long fullLeftToday) implements CustomPacketPayload {
     public static final LoadoutPayload EMPTY = new LoadoutPayload(1, 0, 1, false, "", 0, 1, 0,
-            List.of(), List.of(), "", List.of());
+            List.of(), List.of(), "", List.of(), -1);
+
+    /** Without a daily limit to show (previews build these by hand). */
+    public LoadoutPayload(int level, long masteryInto, long masteryNeeded, boolean evolved, String trial, int trialProgress,
+                          int trialGoal, int storyPoints, List<Entry> entries, List<String> keys, String power, List<Entry> innate) {
+        this(level, masteryInto, masteryNeeded, evolved, trial, trialProgress, trialGoal, storyPoints, entries, keys, power, innate, -1);
+    }
     /**
      * One castable ability. {@code actionKey} is how it is cast and bound; {@code path} its action id;
      * {@code unlockLevel} the Power Level it unlocks at; {@code cooldownEnd} in game time.
@@ -44,6 +51,7 @@ public record LoadoutPayload(int level, long masteryInto, long masteryNeeded, bo
                 for (String key : v.keys) b.writeUtf(key, 96);
                 b.writeUtf(v.power, 96);
                 writeEntries(b, v.innate);
+                b.writeVarLong(v.fullLeftToday + 1);
             },
             b -> {
                 int level = b.readVarInt(); long into = b.readVarLong(), needed = b.readVarLong(); boolean evolved = b.readBoolean();
@@ -53,8 +61,9 @@ public record LoadoutPayload(int level, long masteryInto, long masteryNeeded, bo
                 List<String> bound = new ArrayList<>();
                 for (int i = 0; i < keys; i++) bound.add(b.readUtf(96));
                 String power = b.readUtf(96);
+                List<Entry> innate = readEntries(b);
                 return new LoadoutPayload(level, into, needed, evolved, trial, progress, goal, story,
-                        entries, List.copyOf(bound), power, readEntries(b));
+                        entries, List.copyOf(bound), power, innate, b.readVarLong() - 1);
             });
 
     private static void writeEntries(RegistryFriendlyByteBuf b, List<Entry> entries) {

@@ -1,0 +1,116 @@
+package com.jayptucker.heroesevolved.helix;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.company.CompanyAttention;
+import com.jayptucker.heroesevolved.events.EclipseService;
+import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * A Block of Helixite left under the open sky through an Eclipse's totality drinks the corona and becomes Eclipsed
+ * Helixite (Trello #248). Only the top block of a column soaks (nothing above it), within {@link #RADIUS} blocks of a
+ * player in the overworld; it takes {@link #SECONDS} seconds of totality, so a whole totality (3½ minutes by default)
+ * is plenty, and a block carried indoors half way keeps what it soaked until the light ends.
+ *
+ * <p>The light shows: a column pours down into every soaking block, seen from far off in the dark. The Company watches
+ * the sky at every Eclipse: each block that turns near a player raises their attention by {@link #ATTENTION}, up to
+ * {@link #MOST_ATTENTION} an Eclipse, so a field of them is noticed and one or two barely are.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class EclipseCharging {
+    /** Columns round each overworld player that are looked at, each way. */
+    public static final int RADIUS = 32;
+    /** Seconds of totality a block must soak to turn. */
+    public static final int SECONDS = 30;
+    /** Attention for each block turned near a player, and the most one Eclipse can add. */
+    public static final float ATTENTION = 1.5F, MOST_ATTENTION = 12;
+
+    private static final Map<BlockPos, Integer> SOAKED = new HashMap<>();
+    private static final Map<UUID, Float> NOTICED = new HashMap<>();
+
+    private EclipseCharging() {}
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 20 != 0) return;
+        if (!EclipseService.isTotality(server)) {
+            SOAKED.clear();
+            NOTICED.clear();
+            return;
+        }
+        soak(server.overworld());
+    }
+
+    /** One second of totality: every open-sky Block of Helixite near a player soaks a second more. */
+    public static int soak(ServerLevel level) {
+        Set<BlockPos> open = new HashSet<>();
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator()) continue;
+            BlockPos at = player.blockPosition();
+            for (int dx = -RADIUS; dx <= RADIUS; dx++)
+                for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+                    int x = at.getX() + dx, z = at.getZ() + dz;
+                    if (!level.hasChunkAt(new BlockPos(x, at.getY(), z))) continue;
+                    BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
+                    if (level.getBlockState(top).is(HelixItems.HELIXITE_BLOCK.get())) open.add(top);
+                }
+        }
+        int turned = 0;
+        for (BlockPos pos : open) {
+            int seconds = SOAKED.merge(pos, 1, Integer::sum);
+            Vec3 face = Vec3.atBottomCenterOf(pos.above());
+            if (seconds >= SECONDS) {
+                SOAKED.remove(pos);
+                level.setBlock(pos, HelixItems.ECLIPSED_HELIXITE.get().defaultBlockState(), Block.UPDATE_ALL);
+                SetPiecePayload.send(level, Piece.HELIX_ECLIPSED, face, face, 1, null);
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.4F, 0.6F);
+                level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8F, 1.5F);
+                notice(level, pos);
+                turned++;
+            } else {
+                SetPiecePayload.send(level, Piece.HELIX_CORONA, face, face, seconds / (float) SECONDS, null);
+                if (seconds % 5 == 1) level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 0.5F + seconds / (float) SECONDS);
+            }
+        }
+        return turned;
+    }
+
+    /** The Company saw the light come down: the nearest player within reach takes the attention. */
+    private static void notice(ServerLevel level, BlockPos pos) {
+        if (!CompanyAttention.enabled()) return;
+        ServerPlayer nearest = null;
+        double best = (double) RADIUS * RADIUS * 2;
+        for (ServerPlayer p : level.players()) {
+            double d = p.blockPosition().distSqr(pos);
+            if (!p.isSpectator() && d <= best) { best = d; nearest = p; }
+        }
+        if (nearest == null) return;
+        float so = NOTICED.getOrDefault(nearest.getUUID(), 0F);
+        float by = Math.min(ATTENTION, MOST_ATTENTION - so);
+        if (by <= 0) return;
+        NOTICED.put(nearest.getUUID(), so + by);
+        CompanyAttention.raise(nearest, by, pos, "eclipse_charge");
+    }
+
+    /** For the admin console and tests: how many blocks are soaking right now. */
+    public static int soaking() { return SOAKED.size(); }
+}

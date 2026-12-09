@@ -4,7 +4,7 @@
   "pattern": [
     "LSL",
     "WCW",
-    "III"
+    "IKI"
   ],
   "key": {
     "L": {
@@ -21,6 +21,9 @@
     },
     "I": {
       "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "heroesevolved:helix_coil"
     }
   },
   "result": {

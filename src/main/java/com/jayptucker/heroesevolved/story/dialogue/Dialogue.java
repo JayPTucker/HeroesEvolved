@@ -143,8 +143,8 @@ public final class Dialogue {
         public final Entity speaker;
         /** Whose face the box shows: the speaker's entity id, or a client stand-in's (negative). */
         final int portrait;
-        final Component name;
-        final int voice;
+        Component name;
+        int voice;
         final Runnable onEnd;
         final Deque<Page> queue = new ArrayDeque<>();
         Page current;
@@ -314,6 +314,17 @@ public final class Dialogue {
         talk.queue.clear();
         talk.queue.addAll(script.pages);
         next(talk);
+    }
+
+    /**
+     * From the next page on, the speaker goes by {@code name} with {@code voice}: a disguise dropped mid-conversation
+     * (Sylar as a Company agent, story/sylar/SylarDrain). The portrait follows the entity, so it shows whatever it looks
+     * like now.
+     */
+    public static void rename(Talk talk, Component name, int voice) {
+        if (talk == null) return;
+        talk.name = name;
+        talk.voice = voice;
     }
 
     /** The conversation {@code player} is in, or null. */

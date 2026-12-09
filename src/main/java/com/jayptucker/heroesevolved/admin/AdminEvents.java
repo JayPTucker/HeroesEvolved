@@ -110,6 +110,14 @@ public final class AdminEvents {
                         || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
                         || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
                 "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp", "Door knock", "Next raid wave"));
+        out.add(entry("capture", "Capture (downed, cuffs, held)", false, near + " / cancel: every player online",
+                (player ? com.jayptucker.heroesevolved.capture.CaptureCommands.status(target) + " " : "")
+                        + com.jayptucker.heroesevolved.company.Camp.all().stream().filter(c -> c.captive() != null).count()
+                        + " player(s) held in camps. Down acts as a Company agent's killing blow (the nearest agent comes to cuff);"
+                        + " Camp pitches a holding camp 20 blocks ahead and locks the player in; Treat sends the doctor now."
+                        + " Cancel frees everyone: up, uncuffed, camps packed up, gear given back.",
+                com.jayptucker.heroesevolved.capture.CaptureCommands.active(server), player,
+                "Down", "Cuff", "Camp", "Treat now", "Release"));
         out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
                 com.jayptucker.heroesevolved.village.Towns.status(server), com.jayptucker.heroesevolved.village.Towns.any(server), true,
                 List.of("Merge now")));
@@ -192,6 +200,16 @@ public final class AdminEvents {
                         + " Cancel leaves the village as it was, and nothing counts.",
                 com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running(), player,
                 "Clockwork", "Hostage", "Lie", "Run out the clock", "Undo it"));
+        out.add(entry("sylardrain", "Sylar: too fast", true, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: the drain running (whole server)",
+                (player ? com.jayptucker.heroesevolved.story.sylar.SylarDrain.status(target) + " " : "")
+                        + "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarDrain.describe() + ". Drain now brings him to this"
+                        + " player at once (they must be above Power Level " + com.jayptucker.heroesevolved.story.sylar.SylarDrain.to()
+                        + "), alone or not; Due now makes them due, and he still waits until they are alone; Forget record lets"
+                        + " him come again. Cancel lets go before anything is taken.",
+                com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
+                player && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.running(),
+                "Drain now", "Due now", "Forget record"));
         out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
                 CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
         out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
@@ -358,6 +376,13 @@ public final class AdminEvents {
                     : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid", "", "", "", "knock"}[variant], target) != null
                     ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
                     : "Company start refused: already busy, or no loaded village/prisoner available.";
+            case "capture" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.capture.CaptureCommands.downFor(target);
+                case 1 -> com.jayptucker.heroesevolved.capture.CaptureCommands.cuffFor(target);
+                case 2 -> com.jayptucker.heroesevolved.capture.CaptureCommands.campFor(target);
+                case 3 -> com.jayptucker.heroesevolved.capture.CaptureCommands.treatFor(target);
+                default -> com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target);
+            };
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
@@ -373,6 +398,14 @@ public final class AdminEvents {
                 case 3 -> com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.expire() ? "The clock runs out now." : "No Ultimatum is counting down.";
                 default -> com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.defuse(target)
                         ? "Undone, as if " + target.getName().getString() + " took it apart." : "Nothing to undo (none counting down, or it was a lie).";
+            };
+            case "sylardrain" -> switch (variant) {
+                case 0 -> {
+                    String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(target, true);
+                    yield refused.isEmpty() ? "He has come for " + target.getName().getString() + "." : refused;
+                }
+                case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarDrain.dueNow(target);
+                default -> { com.jayptucker.heroesevolved.story.sylar.SylarDrain.forget(target); yield "Forgot " + target.getName().getString() + "'s drain; he may come again once they pass the Level."; }
             };
             case "sylar" -> {
                 var refused = CollectionArena.operatorRefusal(target);
@@ -448,6 +481,8 @@ public final class AdminEvents {
             case "meteors" -> "Cancelled " + (VillageIncidents.cancel(Kind.METEOR) + Meteors.cancelAll()) + " meteor(s) / queued starts. The shower schedule is unchanged.";
             case "clouds" -> "Filled every hole in the clouds for " + com.jayptucker.heroesevolved.sky.CloudHoles.clear(server) + " player(s).";
             case "company" -> "Called off " + CompanyOps.callOffAll() + " Company operation(s), camps and recovery teams, and cleared queued operations.";
+            case "capture" -> target != null ? com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target)
+                    : com.jayptucker.heroesevolved.capture.CaptureCommands.releaseAll(server);
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
             case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
                     + " on the road; they go home to the town they left.";
@@ -465,6 +500,10 @@ public final class AdminEvents {
                 String was = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe();
                 com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.cancel(server);
                 yield "Called off the Ultimatum (" + was + "); the village is left as it was and nothing counted.";
+            }
+            case "sylardrain" -> {
+                String was = com.jayptucker.heroesevolved.story.sylar.SylarDrain.cancel(server);
+                yield was == null ? "He isn't draining anyone." : "Called off " + was + "; nothing was taken.";
             }
             case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
             case "prologue" -> {

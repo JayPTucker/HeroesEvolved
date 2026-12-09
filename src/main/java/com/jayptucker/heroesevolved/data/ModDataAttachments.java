@@ -23,6 +23,11 @@ public final class ModDataAttachments {
             ATTACHMENTS.register("guidance", () -> AttachmentType.builder(com.jayptucker.heroesevolved.guidance.GuidanceData::empty)
                     .serialize(com.jayptucker.heroesevolved.guidance.GuidanceData.CODEC).copyOnDeath().build());
 
+    /** A chunk's memory of what players did to its blocks, for Read the Vibe (vibe/BlockMemory). Server only. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.vibe.BlockMemory.Memory>> BLOCK_MEMORY =
+            ATTACHMENTS.register("block_memory", () -> AttachmentType.builder(com.jayptucker.heroesevolved.vibe.BlockMemory.Memory::empty)
+                    .serialize(com.jayptucker.heroesevolved.vibe.BlockMemory.Memory.CODEC, memory -> !memory.changes().isEmpty()).build());
+
     public static final Supplier<AttachmentType<PlayerAbilityData>> PLAYER_ABILITIES =
         ATTACHMENTS.register("player_abilities", () ->
             AttachmentType.<PlayerAbilityData>builder(PlayerAbilityData::empty)
@@ -31,9 +36,9 @@ public final class ModDataAttachments {
                 .build()
         );
 
-    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.SpaceTimeService.Anchor>> SPACE_TIME_ANCHOR =
-            ATTACHMENTS.register("space_time_anchor", () -> AttachmentType.builder(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchor::empty)
-                    .serialize(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchor.CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.SpaceTimeService.Anchors>> SPACE_TIME_ANCHOR =
+            ATTACHMENTS.register("space_time_anchor", () -> AttachmentType.builder(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchors::empty)
+                    .serialize(com.jayptucker.heroesevolved.time.SpaceTimeService.Anchors.CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<Integer>> TEMPORAL_STORY =
             ATTACHMENTS.register("temporal_story", () -> AttachmentType.<Integer>builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
 

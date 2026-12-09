@@ -193,6 +193,8 @@ public final class Blueprint {
                     level.setBlock(pos, state.rotate(rotation), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     written.add(pos.immutable());
                     if (!state.isAir()) placed.add(pos.immutable());
+                    if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof com.jayptucker.heroesevolved.helix.MachinePower.Stocked machine)
+                        machine.stock();
                     String marker = markers.get(key);
                     if (marker == null) continue;
                     marked.computeIfAbsent(marker, k -> new ArrayList<>()).add(pos.immutable());

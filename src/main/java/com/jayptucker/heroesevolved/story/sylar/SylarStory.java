@@ -319,7 +319,9 @@ public final class SylarStory {
         data.giftsBack(true);
         data.owed(0);
         SylarSightings.cancel(server);
+        SylarUltimatum.cancel(server);
         if (SylarDuel.running()) SylarDuel.cancel(server, "story.heroesevolved.sylar.duel.cancelled");
+        SylarDrain.cancel(server);
         ServerLevel overworld = server.overworld();
         boolean anyone = false;
         for (SylarData.Entry entry : data.list()) {

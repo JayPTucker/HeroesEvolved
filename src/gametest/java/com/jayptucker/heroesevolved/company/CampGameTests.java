@@ -41,13 +41,13 @@ public final class CampGameTests {
     /** The platform's height: open sky above it, and room under the build limit for the drones. */
     private static final int HIGH = 280;
 
-    private static BlockPos ground(GameTestHelper h) {
+    static BlockPos ground(GameTestHelper h) {
         BlockPos mid = h.absolutePos(new BlockPos(6, 2, 6));
         return new BlockPos(mid.getX(), HIGH + 1, mid.getZ());
     }
 
     /** Grass on two of dirt {@code Camp.FREE + 3} each way round the middle, its top one below {@code ground}. */
-    private static void platform(GameTestHelper h, BlockPos ground, boolean on) {
+    static void platform(GameTestHelper h, BlockPos ground, boolean on) {
         int r = (int) Camp.FREE + 3;
         for (BlockPos b : BlockPos.betweenClosed(ground.offset(-r, -3, -r), ground.offset(r, 4, r)))
             h.getLevel().setBlockAndUpdate(b, !on || b.getY() >= ground.getY() ? Blocks.AIR.defaultBlockState()

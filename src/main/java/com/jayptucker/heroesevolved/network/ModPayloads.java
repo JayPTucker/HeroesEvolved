@@ -111,6 +111,9 @@ public final class ModPayloads {
             .playToServer(ActionInputPayload.TYPE, ActionInputPayload.STREAM_CODEC, ActionInputPayload::handle)
             .playToServer(BindKeyPayload.TYPE, BindKeyPayload.STREAM_CODEC, BindKeyPayload::handle)
             .playToServer(GiveUpPayload.TYPE, GiveUpPayload.STREAM_CODEC, GiveUpPayload::handle)
+            .playToClient(CuffsPayload.TYPE, CuffsPayload.STREAM_CODEC, CuffsPayload::handle)
+            .playToServer(StrugglePayload.TYPE, StrugglePayload.STREAM_CODEC, StrugglePayload::handle)
+            .playToClient(DownedPayload.TYPE, DownedPayload.STREAM_CODEC, DownedPayload::handle)
             .playBidirectional(DeathRewindPayload.TYPE, DeathRewindPayload.STREAM_CODEC, new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(DeathRewindPayload::handleClient, DeathRewindPayload::handleServer))
             .playToServer(SkillTreeActionPayload.TYPE, SkillTreeActionPayload.STREAM_CODEC, SkillTreeActionPayload::handle)
             .playToClient(SkillTreeStatePayload.TYPE, SkillTreeStatePayload.STREAM_CODEC, SkillTreeStatePayload::handle)
@@ -162,6 +165,7 @@ public final class ModPayloads {
                 CameraShakePayload::handle
             )
             .playToClient(SetPiecePayload.TYPE, SetPiecePayload.STREAM_CODEC, SetPiecePayload::handle)
+            .playToClient(SylarGripPayload.TYPE, SylarGripPayload.STREAM_CODEC, SylarGripPayload::handle)
             .playToClient(SpeedCyclonePayload.TYPE, SpeedCyclonePayload.STREAM_CODEC, SpeedCyclonePayload::handle)
             .playToClient(OverrunPayload.TYPE, OverrunPayload.STREAM_CODEC, OverrunPayload::handle)
             .playToClient(OverrunStatusPayload.TYPE, OverrunStatusPayload.STREAM_CODEC, OverrunStatusPayload::handle)

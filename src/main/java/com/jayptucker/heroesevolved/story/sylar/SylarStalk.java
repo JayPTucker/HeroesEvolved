@@ -116,6 +116,7 @@ public final class SylarStalk {
         long now = now(server);
         SylarSightings.tick(server);
         SylarDuel.serverTick(server);
+        SylarDrain.tick(server);
         if (now % 20 != 0) return;
         SylarMimicry.publish();
         SylarData data = SylarData.get(server);
@@ -123,12 +124,14 @@ public final class SylarStalk {
             if (SylarSightings.running()) SylarSightings.cancel(server);
             if (SylarUltimatum.running()) SylarUltimatum.cancel(server);
             if (SylarDuel.running()) SylarDuel.cancel(server, "story.heroesevolved.sylar.duel.off");
+            SylarDrain.cancel(server);
             return;
         }
         migrate(server, data);
+        SylarDrain.schedule(server, data);
         witnesses(server, data, now);
         if (data.stage() != SylarData.OUT || EndData.get(server).completed) return;
-        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running() || CollectionArena.open()) return;
+        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running() || SylarDrain.running() || CollectionArena.open()) return;
         for (ServerPlayer p : server.overworld().players()) {
             if (!data.listed().containsKey(p.getUUID())) continue;
             SylarData.Stalk s = data.stalk(p.getUUID());
@@ -141,10 +144,12 @@ public final class SylarStalk {
 
     /**
      * Whether {@code player} is somewhere he would come to them: the Overworld, alive and playing, awake, out of the
-     * bunker and Level 5, in no scene or conversation, and nobody has struck or been struck by them for ten seconds.
+     * bunker and Level 5, at the keys ({@code events/Afk}), in no scene or conversation, and nobody has struck or been struck by them for ten seconds.
      */
     public static boolean quiet(ServerPlayer player) {
         if (!SylarEntity.counts(player) || player.isSleeping() || player.level().dimension() != Level.OVERWORLD) return false;
+        // Never to someone away from the keys (Trello #237).
+        if (com.jayptucker.heroesevolved.events.Afk.away(player)) return false;
         if (player.tickCount - player.getLastHurtByMobTimestamp() < CALM_TICKS
                 || player.tickCount - player.getLastHurtMobTimestamp() < CALM_TICKS) return false;
         if (com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(player) != null) return false;
@@ -166,7 +171,7 @@ public final class SylarStalk {
         long now = now(server);
         int level = PlayerProgressionService.getPowerLevel(player);
         int before = before(), n = s.sightings + 1;
-        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running()) return null;
+        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running() || SylarDrain.running()) return null;
         // He can't find someone wearing the Haitian's necklace: he looks again in half a day.
         if (!forced && com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(player)) { s.next = now + DAY / 2; data.changed(); return null; }
         if (n > before) {
@@ -432,6 +437,7 @@ public final class SylarStalk {
         if (data.stage() != SylarData.OUT) return "He isn't out of his cell yet.";
         if (SylarSightings.running()) return "A sighting is already under way (" + SylarSightings.describe() + ").";
         if (SylarDuel.running()) return "The duel is under way.";
+        if (SylarDrain.running()) return "He is busy (" + SylarDrain.describe() + ").";
         data.list(player.getUUID(), player.getGameProfile().getName());
         String started = begin(player, true);
         return started == null ? "Nothing could start for " + player.getGameProfile().getName() + " here (no open ground or line of sight nearby?)."
@@ -444,7 +450,7 @@ public final class SylarStalk {
      */
     public static String show(ServerPlayer player, Kind kind) {
         if (!SylarStory.enabled()) return "Sylar is switched off (sylar.enabled = false).";
-        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running()) return "He is busy (" + running() + ").";
+        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running() || SylarDrain.running()) return "He is busy (" + running() + ").";
         if (player.level().dimension() != Level.OVERWORLD) return "He only walks the Overworld.";
         SylarData.get(player.getServer()).list(player.getUUID(), player.getGameProfile().getName());
         if (kind == Kind.FOLLOW) return duel(player);
@@ -458,7 +464,7 @@ public final class SylarStalk {
     /** The duel now, whatever their sightings (admin). */
     public static String duel(ServerPlayer player) {
         if (!SylarStory.enabled()) return "Sylar is switched off (sylar.enabled = false).";
-        if (SylarSightings.running() || SylarDuel.running()) return "He is busy.";
+        if (SylarSightings.running() || SylarDuel.running() || SylarDrain.running()) return "He is busy (" + running() + ").";
         SylarData data = SylarData.get(player.getServer());
         if (data.stage() == SylarData.DORMANT || data.stage() == SylarData.AWAKE) SylarStory.out(player.getServer());
         data.list(player.getUUID(), player.getGameProfile().getName());
@@ -466,11 +472,12 @@ public final class SylarStalk {
                 : "No open ground for the duel near " + player.getGameProfile().getName() + ".";
     }
 
-    /** What is running right now, server-wide (one sighting or one duel at a time), for the admin console. */
+    /** What is running right now, server-wide (one sighting, duel or drain at a time), for the admin console. */
     public static String running() {
         return SylarSightings.running() ? "sighting: " + SylarSightings.describe()
                 : SylarUltimatum.running() ? "ultimatum: " + SylarUltimatum.describe()
-                : SylarDuel.running() ? "duel: " + SylarDuel.describe() : "nothing running";
+                : SylarDuel.running() ? "duel: " + SylarDuel.describe()
+                : SylarDrain.running() ? SylarDrain.describe() : "nothing running";
     }
 
     /** Calls off whatever is running (no harm done, nothing counts), for operators. Returns what it stopped. */
@@ -479,6 +486,7 @@ public final class SylarStalk {
         SylarSightings.cancel(server);
         SylarUltimatum.cancel(server);
         SylarDuel.cancel(server, "story.heroesevolved.sylar.duel.cancelled");
+        SylarDrain.cancel(server);
         return was;
     }
 

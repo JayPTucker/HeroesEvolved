@@ -135,8 +135,14 @@ public final class MeteorGeometry {
     // and an Offense Super has a version for it).
     // ------------------------------------------------------------------
 
-    /** A telekinetic's grip reaches a meteor this far: it is big enough to take hold of farther off than a creature. */
-    public static final double GRIP_REACH = 48;
+    /**
+     * A telekinetic's grip reaches a meteor this far, and an aimed power use ({@code BossLocks.used}) reaches one this far
+     * too: it is big enough to take hold of farther off than a creature. It was 48 (grip) and 32 (aimed), measured to a
+     * rock that starts {@link #FAR} out and {@link #HIGH} up, so only someone standing under it could reach it before it
+     * landed (Trello #251: "make sure you do not have to be within the circle ... at least 48-64 blocks away works").
+     * At 128, someone 64 blocks from the ring on its far side still reaches the rock for the last third of its fall.
+     */
+    public static final double GRIP_REACH = 128, AIM_REACH = 128;
     /** A great meteor gripped falls at this share of its pace for each hand on it; a falling star is held still. */
     public static final float GRIP_PACE = 0.4F;
     /** A grip slides the landing spot toward the telekinetic's aim this many blocks a tick, at most this far from where it was going. */

@@ -58,7 +58,7 @@ public final class FutureWarning {
                 && p.onGround() && !p.isInWaterOrBubble() && !p.isInLava() && !p.isOnFire()
                 && p.hurtTime == 0 && (p.getLastHurtByMob() == null || p.tickCount - p.getLastHurtByMobTimestamp() > 200)
                 && !CryoChamberService.isInside(p) && !PrologueService.isMember(p) && !PrologueService.isWaiting(p)
-                && !PowerIntroService.isActive(p);
+                && !PowerIntroService.isActive(p) && com.jayptucker.heroesevolved.events.Afk.here(p);
     }
 
     /** Finds a clear, visible space behind the player, including room for the double's retreat into the tear. */
@@ -179,7 +179,7 @@ public final class FutureWarning {
         var data = FutureWarningData.get(server);
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             var due = data.due(p.getUUID());
-            if (due == null || active(p)) continue;
+            if (due == null || active(p) || com.jayptucker.heroesevolved.events.Afk.away(p)) continue;
             if (!recipient(p)) data.reset(p.getUUID());
             else if (due.ready(Days.clock(level), level.getGameTime())) start(p, true);
         }

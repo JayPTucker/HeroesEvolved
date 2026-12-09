@@ -28,7 +28,7 @@ import java.util.Set;
  * <ul>
  *   <li>While a set is channeled it earns the same Mastery the empath earns (mirrored, not split:
  *   {@link #mirror}, from {@code PlayerProgressionService.awardMastery}).</li>
- *   <li>Its curve is {@link #SHARE} of the owner's (1,000 / 3,000 / 6,000 / 10,000 Mastery at Set Levels 3 / 6 / 10 /
+ *   <li>Its curve is {@link #SHARE} of the owner's (1,500 / 5,500 / 12,000 / 21,000 Mastery at Set Levels 3 / 6 / 10 /
  *   15 on the default curve), and it never passes the empath's own Power Level.</li>
  *   <li>Its Echoes open at the copied move's own Level against the Set Level ({@code MimicryService.echoLock}).</li>
  *   <li>It has its own tree with half the owner's points ({@link #points}: 1 / 2 / 4 / 6 / 7 at Set Levels 1 / 3 /
@@ -66,13 +66,28 @@ public final class MimicSets {
         public Entry withBuild(SkillTreeData.Build next) { return new Entry(mastery, next); }
     }
 
-    /** Every copied power's progress by its id, the in-game day of the last recall, and the save version. */
+    /**
+     * Every copied power's progress by its id, the in-game day of the last recall, and the save version. Saved with the
+     * level curve its Mastery was earned on ({@code curve}, absent: 3, the curve 1.3 shipped with); a set from an older
+     * curve keeps its Set Level and its share of the way to the next as it loads ({@link #fromCurve}), as its owner's
+     * own Mastery does.
+     */
     public record Data(Map<String, Entry> sets, long recalled, int version) {
+        /** The curve a save with no {@code curve} was earned on: sets came with 1.3, on curve 3. */
+        static final int UNMARKED_CURVE = 3;
         public static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.unboundedMap(Codec.STRING, Entry.CODEC).optionalFieldOf("sets", Map.of()).forGetter(Data::sets),
                 Codec.LONG.optionalFieldOf("recalled", -1000L).forGetter(Data::recalled),
-                Codec.INT.optionalFieldOf("version", 0).forGetter(Data::version)
-        ).apply(i, Data::new));
+                Codec.INT.optionalFieldOf("version", 0).forGetter(Data::version),
+                Codec.INT.optionalFieldOf("curve", UNMARKED_CURVE).forGetter(d -> com.jayptucker.heroesevolved.progression.PlayerProgressionData.CURVE)
+        ).apply(i, (sets, recalled, version, curve) -> new Data(
+                curve < com.jayptucker.heroesevolved.progression.PlayerProgressionData.CURVE ? moved(sets, curve) : sets, recalled, version)));
+
+        private static Map<String, Entry> moved(Map<String, Entry> sets, int curve) {
+            Map<String, Entry> out = new LinkedHashMap<>();
+            sets.forEach((power, entry) -> out.put(power, entry.withMastery(fromCurve(curve, entry.mastery()))));
+            return out;
+        }
         public Data { sets = Map.copyOf(sets); }
         public static Data empty() { return new Data(Map.of(), -1000, 0); }
         public Optional<Entry> find(ResourceLocation power) { return Optional.ofNullable(sets.get(power.toString())); }
@@ -105,6 +120,17 @@ public final class MimicSets {
     /** The Mastery a set needs to stand at Set Level {@code level}: {@link #SHARE} of what its owner needs. */
     public static long threshold(int level) {
         return level <= 1 ? 0 : (long) Math.ceil(PowerLevels.masteryFor(level) * SHARE);
+    }
+
+    /**
+     * A set's Mastery earned on level curve {@code curve}, moved to the same Set Level and share of the way to the next
+     * on today's curve. A set's curve is {@link #SHARE} of its owner's, so it goes through the owner's move at full scale
+     * and back; rounding up keeps a set that stood exactly on a threshold on it.
+     */
+    public static long fromCurve(int curve, long mastery) {
+        if (mastery <= 0) return 0;
+        long owner = PowerLevels.fromCurve(curve, (long) Math.ceil(mastery / SHARE));
+        return owner >= Long.MAX_VALUE / 2 ? owner : (long) Math.ceil(owner * SHARE);
     }
 
     /** The Set Level this much Mastery reaches, never past {@code cap} (the empath's own Power Level). */

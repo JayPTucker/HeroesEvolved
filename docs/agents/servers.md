@@ -248,6 +248,24 @@ classpath. The tester's pack `HeroesEvolved_Pack1.0` has it.
   1.5 blocks a tick with nothing holding the mod off and fails unless that ragdolls (the control: without it, a quiet
   first half proves nothing). Dodges go first because the mod won't ragdoll the same player again for `cooldownTicks`
   (60 in the tester's pack). Run `py -3 tools/modpack-check.py "<HeroesEvolved_Pack1.0 instance>" --no-drill`.
+- **Ragdolls in slowed time: `compat/ragdoll/RagdollTime`,** the one guarded class for Sable and Sable Ragdolls
+  (`RagdollLink` stays Ragdoll Reactions'). `HeroesEvolved`'s constructor calls `RagdollTime.init`, which finds
+  `ForgeSablePrePhysicsTickEvent` by name and adds a listener with `NeoForge.EVENT_BUS.addListener(priority, false,
+  Class, Consumer)` (a class we can't name at compile time), plus method handles for the sub-level container, poses,
+  `RigidBodyHandle` (`getLinearVelocity`, `addLinearAndAngularVelocity`, `teleport`) and
+  `RagdollAPI.isRagdollSubLevel(UUID)`; mob ragdolls keep their parts in `MobRagdollAssembly.isRagdollPart`, asked
+  separately and dropped alone if it changes. Sable posts the event before every substep (`substepsPerTick`, dt
+  0.05 / n) on the server thread; the listener checks that and returns at once with no field live. The full modpack
+  check only asks that the link loaded; `py -3 tools/modpack-check.py "<instance>" --ragdoll-time` checks the ragdolls
+  themselves on a superflat world with a Space-Time player and nothing else (about two minutes, against a normal
+  world's generation; the user asked for it, December 2026). It hangs a playerless ragdoll
+  (`RagdollAPI.spawnPlayerless`) nine blocks up and fails unless it holds still in Still World, falls in Between
+  Seconds with 1/interval² of its free acceleration (1/411 measured against 1/400 at 1 in 20), and falls freely after
+  (`ClientModsCheck.ragdollTime`). Measure the torso's speed (`currentVelocity`, blocks a tick), not its height: the
+  body turns slowly about its centre, and the torso "rose" 0.17 blocks while the ragdoll fell. Two traps from its
+  first runs: switching the check's Pyrokinesis player to Space-Time started the Space-Time awakening, which took the
+  player away and ended the field (mark the intro seen first, or start as Space-Time), and a field read at the
+  player's place missed the ragdoll once they had moved (read it where the ragdoll hangs).
   Its first run there (December 2026) loaded the pack and then never reached the title screen: something the pack shows
   first stood in front of it, and nothing said what. The check now logs the screen it is waiting behind every 30 s;
   teach it to pass that screen (as it does the accessibility one) before trusting a result from this pack.
@@ -325,7 +343,7 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
 | Command | What it proves |
 | --- | --- |
 | `./gradlew runGameTestServer --init-script tools/rewind-gametest.init.gradle` | every test, plus no client class loaded on the server (the tracer) |
-| `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse, a group dialogue with a stand-in (the client hands the lead over and back, then presses through), Puppet (the client walks a held zombie and a shove sent to it must come back as its steps) and a Vibe breach (the client photographs it and checks its far side's grass is green, not black); every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots`. Working on breaches, add `-PcheckOnly=breach` to the server run: the breach step alone, about a minute instead of the whole drill (no meteors); on the dialogue box, `-PcheckOnly=dialogue`; on Electrokinesis's Charge sync, `-PcheckOnly=charge` (give it to the client run too, so it doesn't wait for a breach). Test what a change touches |
+| `./gradlew runServer --init-script tools/multiplayer-check.init.gradle`, then (once it logs `Done`) `./gradlew runClient --init-script tools/multiplayer-check.init.gradle` | a real dedicated server and a real client: the server (`uitest/MultiplayerCheckServer`) gives the joined player every power in turn and fires each base action at three still zombies, then runs an Eclipse, a group dialogue with a stand-in (the client hands the lead over and back, then presses through), Puppet (the client walks a held zombie and a shove sent to it must come back as its steps) and a Vibe breach (the client photographs it and checks its far side's grass is green, not black); every packet crosses the network. Fails on any disconnect, a step that throws, or a client class on the server. Report: `build/multiplayer-check/server/multiplayer-check-server.txt`; photographs: `build/multiplayer-check/client/screenshots`. Working on breaches, add `-PcheckOnly=breach` to the server run: the breach step alone, about a minute instead of the whole drill (no meteors); on the dialogue box, `-PcheckOnly=dialogue`; on Electrokinesis's Charge sync, `-PcheckOnly=charge` (give it to the client run too, so it doesn't wait for a breach); on Sylar's grip and drain, `-PcheckOnly=drain` (both runs too). Test what a change touches |
 | `./gradlew runClient --init-script tools/client-mods-check.init.gradle -PclientMods=... -PcheckMods=...` | the mod next to client mods you supply (Essential, FancyMenu); `-PclientConfigs=<folders>` brings their configs, such as a modpack's FancyMenu layout |
 | `./gradlew modpackCheckJar --init-script tools/modpack-check.init.gradle`, then `py -3 tools/modpack-check.py "<instance>"` | a real modpack (ATM10A) launched as its launcher would, with our mod as a jar: it loads, makes a normal world, fires every power and runs an Eclipse ("Modpacks" above). Photographs: `build/modpack-check/screenshots` |
 | `py -3 tools/find-mixin-clashes.py "<instance>/mods"` | no other mod `@Overwrite`s a method we inject into without our priority or `HeroesMixinPlugin` answering it |

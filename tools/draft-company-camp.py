@@ -15,6 +15,9 @@ Cells code reads (markers; CampGameTests compares the lamps with CampLayout):
   @suppressor      where the Suppressor stands, in front of the cell
   @drone           the two drone pads' middles (drones lift off above them)
   @lamp            the four floodlights (the night beams start here)
+  @locker          the field office's locker: a captured player's gear (capture/Capture)
+  @code            the note on the desk with the locker's code, written per camp
+  @doctor          where the Company doctor waits, on the field office's front step (an iron door: he could never leave from inside)
 """
 import os
 import random
@@ -309,6 +312,7 @@ for x in range(CX0, CX1 + 1):
 put(DOOR, 2, CZ1, "iron_door[facing=north,half=lower,hinge=left]")
 put(DOOR, 3, CZ1, "iron_door[facing=north,half=upper,hinge=left]")
 put(DOOR + 1, 2, CZ1 + 1, "polished_blackstone_button[face=wall,facing=south]")
+put(DOOR - 1, 2, CZ1 + 1, "air @doctor")
 put(DOOR, 4, CZ1 + 1, "birch_wall_sign[facing=south] @sign:post")
 put(DOOR - 2, 4, CZ1 + 1, "lantern[hanging=true]")
 put(DOOR + 2, 4, CZ1 + 1, "lantern[hanging=true]")
@@ -327,9 +331,11 @@ for x in (CX0 + 1, CX0 + 2, CX0 + 3):
 put(CX0 + 1, 3, CZ0 + 1, "lantern")
 put(CX0 + 3, 3, CZ0 + 1, "note_block[instrument=basedrum]")
 put(CX0 + 2, 2, CZ0 + 2, "polished_andesite_stairs[facing=south]")
+# the locker's code on a note propped on the desk (written per camp)
+put(CX0 + 2, 3, CZ0 + 1, "birch_sign[rotation=8] @code")
 put(CX1 - 2, 2, CZ0 + 1, "cartography_table")
 put(CX1 - 1, 2, CZ0 + 1, "barrel[facing=up]")
-put(CX1 - 1, 2, CZ0 + 2, "barrel[facing=up]")
+put(CX1 - 1, 2, CZ0 + 2, "barrel[facing=up] @locker")
 put(CX1 - 1, 3, CZ0 + 1, "barrel[facing=up]")
 put(CX0 + 1, 2, CZ1 - 1, "gray_carpet")
 put(CX0 + 2, 2, CZ1 - 1, "gray_carpet")
@@ -460,7 +466,7 @@ g.write(out, "company_camp", anchor=(0 - X0, 1, 0 - Z0),
         notes=["The Company's holding camp (company/Camp). Drafted by tools/draft-company-camp.py: change the script, "
                "not this file.",
                "Layer 1 stands on the camp's middle; layer 0 is the ground it changes. Markers: @prisoner, @cell:gate, "
-               "@cell:bar, @patrol, @guard, @suppressor, @drone, @lamp."],
+               "@cell:bar, @patrol, @guard, @suppressor, @drone, @lamp, @locker, @code, @doctor."],
         layer_notes={0: "the ground: roads, pads, footings", 1: "where people stand"},
         signs=signs,
         prefer={GRAVEL: "g", DIRT: "c", PATH: "p", FOOT: "f", POST: "W", BARS: "H", CANVAS: "w", PANEL: "L",

@@ -127,7 +127,8 @@ public final class VibeEchoes {
         Vec3 camera = event.getCamera().getPosition();
         for (var a : echoes) {
             float t = a.age(partial);
-            if (t < 0 || t > Piece.VIBE_ECHO.ticks) continue;
+            // A block's echo (a seed below zero) is drawn by VibeArt, not as a creature.
+            if (t < 0 || t > Piece.VIBE_ECHO.ticks || a.seed() < 0) continue;
             LivingEntity stand = stand(mc.level, a);
             if (stand == null) continue;
             try {

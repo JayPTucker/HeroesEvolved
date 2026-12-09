@@ -14,19 +14,19 @@
     },
     {
       "item": {
-        "item": "heroesevolved:helixite_shard"
-      },
-      "count": 4
-    },
-    {
-      "item": {
         "item": "minecraft:amethyst_shard"
       },
       "count": 6
     },
     {
       "item": {
-        "item": "minecraft:redstone_block"
+        "item": "heroesevolved:helixite_block"
+      },
+      "count": 1
+    },
+    {
+      "item": {
+        "item": "heroesevolved:helix_coil"
       },
       "count": 1
     }

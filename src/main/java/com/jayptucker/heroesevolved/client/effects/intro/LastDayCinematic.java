@@ -244,7 +244,10 @@ public final class LastDayCinematic {
      * player it belongs to (the server's alone left them standing against the wall, as DazeView found for the wave).
      */
     private static void lying(Minecraft mc) {
-        if (!out || comingTo || mc.player == null) return;
+        // Only in the city, where they fell: never in the bunker they wake in, if the waking's word came first or was
+        // missed (a player lay on the bunker floor after leaving the pod until they logged back in, December 2026).
+        if (!out || comingTo || mc.player == null || mc.level == null
+                || !com.jayptucker.heroesevolved.time.intro.TimeIntroService.isCity(mc.level)) return;
         if (mc.player.getForcedPose() != net.minecraft.world.entity.Pose.SLEEPING) mc.player.setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
         Vec3 v = mc.player.getDeltaMovement();
         mc.player.setDeltaMovement(0, Math.min(0, v.y), 0);

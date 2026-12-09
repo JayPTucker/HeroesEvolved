@@ -91,7 +91,8 @@ public final class Starfall {
         float rate = forced ? 1 : MeteorGeometry.intensity(progress(level.getDayTime()));
         int mean = Math.max(20, Math.round(HeroesEvolvedConfig.COMMON.meteorSeconds.get() * 20 / rate));
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator()) continue;
+            // Nothing falls for someone away from the keys (Trello #237); friends at the keys near them still share theirs.
+            if (p.isSpectator() || com.jayptucker.heroesevolved.events.Afk.away(p)) continue;
             long next = NEXT.computeIfAbsent(p.getUUID(), id -> now + (long) (mean * (0.3 + level.random.nextDouble() * 0.7)));
             if (now < next) continue;
             long again = now + (long) (mean * (0.5 + level.random.nextDouble()));
@@ -117,6 +118,11 @@ public final class Starfall {
         }
     }
 
+    /** Ticks until tonight's great meteor sets out, or -1 if none is due (a Meteor Radar hears it coming). */
+    public static long greatIn(MinecraftServer server) {
+        return greatAt < 0 ? -1 : Math.max(0, greatAt - server.overworld().getGameTime());
+    }
+
     /** How far through its night {@code dayTime} is: 0 at dusk, 1 at dawn. */
     public static float progress(long dayTime) {
         return (float) (EclipseCalendar.timeOfDay(dayTime) - DUSK) / (DAWN - DUSK);
@@ -129,13 +135,13 @@ public final class Starfall {
     }
 
     /**
-     * Brings a great meteor down at {@code target} near a random player. A village with nobody near enough, or a sea with
+     * Brings a great meteor down at {@code target} near a random player at the keys ({@code events/Afk}). A village with nobody near enough, or a sea with
      * none in reach, falls back to the open. Says where (for admins and the log); null if there was nowhere at all.
      */
     public static String great(MinecraftServer server, Target target) {
         ServerLevel level = server.overworld();
         if (target == Target.VILLAGE && VillageIncidents.request(server, VillageIncidents.Kind.METEOR)) return "a village near a player";
-        List<ServerPlayer> players = new ArrayList<>(level.players().stream().filter(p -> !p.isSpectator()).toList());
+        List<ServerPlayer> players = new ArrayList<>(level.players().stream().filter(p -> !p.isSpectator() && com.jayptucker.heroesevolved.events.Afk.here(p)).toList());
         Collections.shuffle(players, new java.util.Random(level.random.nextLong()));
         int ticks = HeroesEvolvedConfig.COMMON.meteorGreatTicks.get();
         if (target == Target.SEA) for (ServerPlayer p : players) {

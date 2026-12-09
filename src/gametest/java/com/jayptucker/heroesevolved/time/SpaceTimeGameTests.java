@@ -54,8 +54,8 @@ public final class SpaceTimeGameTests {
             Vec3 home = p.position();
             h.assertTrue(SpaceTimeService.remember(p), "Safe grounded destination should be remembered");
             var anchor = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR);
-            var decoded = SpaceTimeService.Anchor.CODEC.parse(JsonOps.INSTANCE, SpaceTimeService.Anchor.CODEC.encodeStart(JsonOps.INSTANCE, anchor).getOrThrow()).getOrThrow();
-            h.assertTrue(anchor.equals(decoded), "Anchor must survive serialization with dimension and orientation");
+            var decoded = SpaceTimeService.Anchors.CODEC.parse(JsonOps.INSTANCE, SpaceTimeService.Anchors.CODEC.encodeStart(JsonOps.INSTANCE, anchor).getOrThrow()).getOrThrow();
+            h.assertTrue(anchor.equals(decoded) && SpaceTimeService.anchor(p).set(), "Anchor must survive serialization with dimension and orientation");
             p.setPos(home.add(3, 0, 0));
             h.getLevel().setBlockAndUpdate(BlockPos.containing(home), Blocks.STONE.defaultBlockState());
             h.assertTrue(!SpaceTimeService.recall(p) && p.position().distanceToSqr(home) > 1, "Must not teleport into a block");
@@ -63,6 +63,67 @@ public final class SpaceTimeGameTests {
             h.assertTrue(SpaceTimeService.recall(p) && p.position().distanceToSqr(home) < .01, "Clear anchor must teleport back");
             h.succeed();
         } finally { clear(p); }
+    }
+    /**
+     * A tester's anchor was "removed when travelling between dimensions" (Discord, December 2026): there was one anchor,
+     * so planting one in the Nether replaced the Overworld's. Each world keeps its own now, and a save holding the old
+     * single anchor is read as that world's.
+     */
+    @GameTest(template="rewind_empty", batch="time.redesign.anchorworlds")
+    public static void eachWorldKeepsItsOwnAnchor(GameTestHelper h) {
+        var p = player(h);
+        try {
+            Vec3 home = p.position();
+            String here = h.getLevel().dimension().location().toString();
+            h.assertTrue(SpaceTimeService.remember(p), "An anchor is planted here");
+            // Away through a portal, another is planted there.
+            SpaceTimeService.keep(p, new SpaceTimeService.Anchor(true, "minecraft:the_nether", 8.5, 70, 8.5, 0, 0));
+            var all = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR);
+            h.assertTrue(all.in("minecraft:the_nether").set() && all.in(here).set(), "Both worlds keep an anchor: " + all.worlds().keySet());
+            h.assertTrue(SpaceTimeService.anchor(p).position().distanceToSqr(home) < .01, "The anchor here is the one planted here");
+            p.setPos(home.add(3, 0, 0));
+            h.assertTrue(SpaceTimeService.recall(p) && p.position().distanceToSqr(home) < .01, "Back in this world, it still calls you home");
+            // Only the other world's: nothing here, and nothing lost there.
+            p.setData(ModDataAttachments.SPACE_TIME_ANCHOR, SpaceTimeService.Anchors.empty());
+            SpaceTimeService.keep(p, new SpaceTimeService.Anchor(true, "minecraft:the_nether", 8.5, 70, 8.5, 0, 0));
+            p.setPos(home.add(3, 0, 0));
+            h.assertTrue(!SpaceTimeService.recall(p) && p.position().distanceToSqr(home.add(3, 0, 0)) < .01, "No anchor here: you stay");
+            h.assertTrue(p.getData(ModDataAttachments.SPACE_TIME_ANCHOR).in("minecraft:the_nether").set(), "The Nether's anchor is still there");
+            // A save from before: one anchor on its own.
+            var old = new SpaceTimeService.Anchor(true, here, home.x, home.y, home.z, 90, 0);
+            var read = SpaceTimeService.Anchors.CODEC.parse(JsonOps.INSTANCE, SpaceTimeService.Anchor.CODEC.encodeStart(JsonOps.INSTANCE, old).getOrThrow()).getOrThrow();
+            h.assertTrue(read.in(here).equals(old) && read.worlds().size() == 1, "An old single anchor is read as its world's: " + read);
+            h.succeed();
+        } finally { clear(p); }
+    }
+    /** "Teleporting (fold space) doesn't work underwater. Intentional?" (Discord, December 2026): it wasn't. */
+    @GameTest(template="rewind_empty", batch="time.redesign.underwater")
+    public static void foldSpaceWorksUnderwater(GameTestHelper h) {
+        var p = player(h);
+        var level = h.getLevel();
+        try {
+            // A flooded room with a low ledge ahead: the fold lands on top of it, under the water.
+            for (int x = 1; x <= 5; x++) for (int y = 2; y <= 6; y++) for (int z = 1; z <= 8; z++)
+                level.setBlockAndUpdate(h.absolutePos(new BlockPos(x, y, z)), Blocks.WATER.defaultBlockState());
+            for (int y = 2; y <= 3; y++) level.setBlockAndUpdate(h.absolutePos(new BlockPos(3, y, 7)), Blocks.STONE.defaultBlockState());
+            p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 2))));
+            p.setYRot(0); p.setXRot(0); p.setYHeadRot(0);
+            Vec3 ledge = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 4, 7)));
+            h.assertTrue(SpaceTimeService.safe(p, ledge), "Water is somewhere a traveller can arrive");
+            var fold = ModAbilities.TIME_MANIPULATION.get().actions().get(AbilitySlot.PRIMARY);
+            var result = fold.activate(new AbilityUseContext(p, ModAbilities.TIME_MANIPULATION_ID, 1, false));
+            h.assertTrue(result == AbilityActivationResult.SUCCESS && p.position().distanceToSqr(ledge) < .01,
+                    "Fold Space works under the water: " + result + " at " + p.position() + ", wanted " + ledge);
+            // Lava is still refused.
+            BlockPos hot = h.absolutePos(new BlockPos(1, 4, 1));
+            level.setBlockAndUpdate(hot, Blocks.LAVA.defaultBlockState());
+            h.assertTrue(!SpaceTimeService.safe(p, Vec3.atBottomCenterOf(hot)), "Lava is never somewhere to arrive");
+            h.succeed();
+        } finally {
+            clear(p);
+            for (int x = 1; x <= 5; x++) for (int y = 2; y <= 6; y++) for (int z = 1; z <= 8; z++)
+                level.setBlockAndUpdate(h.absolutePos(new BlockPos(x, y, z)), Blocks.AIR.defaultBlockState());
+        }
     }
     /** A tester's anchor 512 blocks off only worked when its chunk happened to be loaded (December 2026). */
     @GameTest(template="rewind_empty", batch="time.redesign.anchorfar", timeoutTicks = 220)
@@ -75,7 +136,7 @@ public final class SpaceTimeGameTests {
             var chunk = new net.minecraft.world.level.ChunkPos(BlockPos.containing(far));
             // The anchor's ground was stood on once, so its chunk exists on disk: make it, then let it unload.
             level.getChunk(chunk.x, chunk.z);
-            p.setData(ModDataAttachments.SPACE_TIME_ANCHOR, new SpaceTimeService.Anchor(true,
+            SpaceTimeService.keep(p, new SpaceTimeService.Anchor(true,
                     level.dimension().location().toString(), far.x, far.y, far.z, 0, 0));
             int[] waited = {0};
             h.succeedWhen(() -> {

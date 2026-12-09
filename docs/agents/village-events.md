@@ -223,7 +223,7 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
   (`MeteorGeometry.mastery`, a boss's 120 from a quarter of the rock up) through `MasteryService.awardWorldEvent`; half
   if it lands. Test: `stoppingOnePaysItsHeartAndMasteryToThoseWhoStruckIt`.
 - **A night's shape is a rate.** `MeteorGeometry.intensity(progress)` (0.4 at dusk, 1.3 at midnight, averaging about 1)
-  divides the mean interval, so the configured `meteorSeconds` stays the night's average; a forced shower uses 1.
+  divides the mean interval, so the configured `meteorSeconds` (config key `secondsApart`, 180 since Trello #253) stays the night's average; a forced shower uses 1.
 - **Draw far things nearer.** Past 300 blocks a meteor is drawn toward the camera, smaller in proportion (as distress
   flares are), and never smaller than a share of its distance, so it reads as a bright point however far.
 - **A set piece reaches players near its origin or its target** (`SetPiecePayload`, 128 blocks plus its scale). A
@@ -603,6 +603,16 @@ where each lives:
 ## Reusable patterns for multiplayer and singleplayer
 
 Every world event was checked for collisions, multiplayer scaling and sleep in November 2026.
+
+- **Nothing starts for a player away from the keys (Trello #237).** `events/Afk.away(player)` is the one question:
+  vanilla's `getLastActionTime` (the clock behind `player-idle-timeout`, reset by any move, turn, click or chat) older
+  than `events.afkMinutes` (5; 0 turns it off); a `FakePlayer` is never away, so game tests and machines are unchanged.
+  It is asked where an event *picks* a player, never mid-event: `PlayerGroups.of` leaves the away out (so village
+  incidents, Eclipse awakenings and travellers never roll for them), `CompanyOps.consider` and the pending
+  investigator, `SylarStalk.quiet` (sightings and the duel), Starfall's falling stars and its great meteor's pick,
+  `VillagerMeltdown.awaken`, `FutureWarning.eligible`/`deliver`, `VibeVisions` and `Foretold.witnessed` (a painting
+  waits for someone at the keys). A new event that targets a player asks it too. The admin console's player row says
+  "(away: no events start for them)". Test: `events/AfkGameTests`.
 
 - **One trouble at a time, asked in one place.** `EmergencyBand.troubled(level, at)` (a live distress call within a
   village's reach) is whether a village is already in trouble; every event that can start in a village asks it: village
@@ -1200,3 +1210,29 @@ post signs in `village/Projects` (`Board.postSign`, `posts`), coordinates and fa
 - **Dialogue screenshots wait for the line to finish typing** (`PopulationPreview.shotWhenTyped`, polling
   `DialogueScreen.typed()` with a cap) rather than a fixed tick: the hello and the old-days story were caught half
   typed.
+
+## Reusable patterns from capture: downed, cuffs and a player held in a camp (December 2026)
+
+Players: [company-notices.md](../company-notices.md), "Downed and captured". Code: `capture/` (`Downed`, `Cuffs`,
+`Capture`, `CaptureCommands`), the captive mode of `company/Camp` and `company/CampDoctor`, `compat/worn/WornGear`.
+
+- **One question each:** `Downed.downed` and `Cuffs.cuffed`, answered on both sides (the client from `DownedPayload` /
+  `CuffsPayload`) so a client never shows a block it didn't place. `Dampening.dampened` and `Jamming.jammed` each gained
+  a branch for them; never check cuffs anywhere else.
+- **Test players for death and harm must be real `ServerPlayer`s:** a `FakePlayer` is invulnerable, its `die` skips the
+  death event and it can't harm players. Copy `CaptureGameTests.player` (a real player with a packet-dropping
+  connection and no spawn grace). Real test players aren't ticked by the level, so `Downed` ticks on the server tick
+  and keeps each `ServerPlayer`.
+- **An agent's `walkTo` only works on an errand** (`onErrand()`: the operation's tag); steer a lone agent with
+  `getNavigation().moveTo` (`Capture.tick`).
+- **The Company spares the downed:** `LivingIncomingDamageEvent` and `LivingChangeTargetEvent` are cancelled for agents
+  and drones, or the agent who came to cuff them kills them first.
+- **A captive's gear lives under `Player.PERSISTED_NBT_TAG`**, so it survives death, and it comes back whenever no camp
+  holds them (login, respawn, the camp striking). Never write over gear already held.
+- **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack
+  by reflection, each with a `broken` flag). Boxes are listed in a fixed order (by slot name) so a slot index finds the
+  same box when the gear goes back; anything that can't go back is given loose.
+- **Iron bars stop a ray, not an eye.** A guard seeing into the cell asks only distance and facing (`Camp.seesIntoCell`);
+  `hasLineOfSight` through bars fails.
+- **A puzzle needs a readable window:** the Suppressor paces away from the cell (`Camp.pace`) so the captive can struggle
+  while his back is turned.

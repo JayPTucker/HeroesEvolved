@@ -127,7 +127,7 @@ public final class AdminService {
             AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE,
             AdminActionPayload.Action.RESET_FORMULA, AdminActionPayload.Action.SHANTI_INFECT,
             AdminActionPayload.Action.SHANTI_CURE, AdminActionPayload.Action.SHANTI_WORSEN,
-            AdminActionPayload.Action.ABSORPTION_RETURN);
+            AdminActionPayload.Action.ABSORPTION_RETURN, AdminActionPayload.Action.FRESH_DAY);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
     private static String offline(MinecraftServer server, String by, AdminActionPayload request) {
@@ -223,6 +223,7 @@ public final class AdminService {
             case AWAKEN -> "Awaken";
             case SET_LEVEL -> "Set Level " + value;
             case ADD_MASTERY -> "+" + value + " Mastery";
+            case FRESH_DAY -> "Fresh day of Mastery";
             case RESET_PROGRESS -> "Reset progress";
             case REFILL_ENERGY -> "Refill stamina";
             case TOGGLE_UNLIMITED_ENERGY -> "Free stamina " + (value == 1 ? "on" : value == 2 ? "off" : "toggle");
@@ -353,6 +354,10 @@ public final class AdminService {
                 int amount = Math.clamp(request.value(), 1, MAXIMUM_MASTERY_GRANT);
                 MasteryService.grantMastery(target, amount);
                 yield "Gave " + name + " " + amount + " Mastery.";
+            }
+            case FRESH_DAY -> {
+                MasteryService.freshDay(target);
+                yield "Gave " + name + " a fresh day: " + MasteryService.todayStatus(target) + ".";
             }
             case RESET_PROGRESS -> {
                 target.setData(
@@ -789,7 +794,9 @@ public final class AdminService {
                 PlayerEnergyService.hasUnlimitedEnergy(player),
                 GodModeService.enabled(player),
                 player.level().dimension().location().getPath().replace('_', ' ') + "  "
-                        + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ(),
+                        + player.getBlockX() + ", " + player.getBlockY() + ", " + player.getBlockZ()
+                        // Away from the keys: no story or world event starts for them (events/Afk, Trello #237).
+                        + (com.jayptucker.heroesevolved.events.Afk.away(player) ? "  (away: no events start for them)" : ""),
                 story(player),
                 team(player),
                 online,
@@ -797,7 +804,8 @@ public final class AdminService {
                 List.of(),
                 online ? OfflineEdits.applied(player.getUUID()) : List.of(),
                 trees(player, assignment),
-                mimicSets(player)
+                mimicSets(player),
+                MasteryService.todayStatus(player)
         );
     }
 

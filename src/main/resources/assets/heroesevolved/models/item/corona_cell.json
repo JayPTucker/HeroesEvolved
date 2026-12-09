@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "heroesevolved:item/corona_cell"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "heroesevolved:spent": 1
+      },
+      "model": "heroesevolved:item/corona_cell_spent"
+    }
+  ]
+}

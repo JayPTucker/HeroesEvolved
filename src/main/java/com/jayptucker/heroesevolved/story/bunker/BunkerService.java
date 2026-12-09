@@ -238,6 +238,8 @@ public final class BunkerService {
         if (age == 60) caption(player, "bunker_2");
         if (age == RELEASE) {
             CryoChamberService.release(player);
+            // On their feet as the lid opens: nothing from the Last Day still lays them down here.
+            com.jayptucker.heroesevolved.motion.LaidFlat.getUp(player);
             player.setData(ModDataAttachments.BUNKER_AWOKEN, true);
             caption(player, "bunker_3");
             award(player);
@@ -273,6 +275,7 @@ public final class BunkerService {
      */
     private static void stepOut(ServerPlayer player) {
         STEPPED_OUT.add(player.getUUID());
+        com.jayptucker.heroesevolved.motion.LaidFlat.getUp(player);
         // The waking's music, until they find their way out (music()); it begins once the alarm is over.
         player.getPersistentData().putBoolean(MUSIC, true);
         HEARING.add(player.getUUID());

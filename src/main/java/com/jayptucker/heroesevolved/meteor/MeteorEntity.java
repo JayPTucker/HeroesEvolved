@@ -183,6 +183,8 @@ public final class MeteorEntity extends Mob implements BossLocks.Lockable {
      */
     @Override public BossLocks.Lock lock() { return meteor == null ? null : BossLocks.Lock.OUT_OF_REACH; }
     @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
+    /** A burning rock in the sky is seen and reached from much farther off than a creature (Trello #251). */
+    @Override public double aimReach() { return MeteorGeometry.AIM_REACH; }
     @Override public void answered(ServerPlayer player, BossLocks.Key key) {
         if (meteor == null || key == null) return;
         if (key.role() == BossLocks.Role.BRING_DOWN && FightingStyles.hasPower(player, ModAbilities.TELEPATHY_ID)

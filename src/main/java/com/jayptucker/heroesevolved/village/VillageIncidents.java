@@ -71,15 +71,15 @@ public final class VillageIncidents {
     private VillageIncidents() {}
 
     /**
-     * Starts an incident of {@code kind} in a village near a random player (within the configured range). False if
-     * there is no player or no village to be found; the incident itself begins once the village has loaded.
+     * Starts an incident of {@code kind} in a village near a random player at the keys (within the configured range;
+     * {@code events/Afk}). False if there is no player or no village to be found; the incident itself begins once the village has loaded.
      */
     public static boolean request(MinecraftServer server, Kind kind) { return request(server, server.overworld().players(), kind); }
 
     /** As {@link #request(MinecraftServer, Kind)}, near one of {@code among} (a group of players). */
     public static boolean request(MinecraftServer server, List<ServerPlayer> among, Kind kind) {
         ServerLevel level = server.overworld();
-        List<ServerPlayer> players = new ArrayList<>(among.stream().filter(p -> !p.isSpectator() && p.level() == level).toList());
+        List<ServerPlayer> players = new ArrayList<>(among.stream().filter(p -> !p.isSpectator() && p.level() == level && com.jayptucker.heroesevolved.events.Afk.here(p)).toList());
         if (players.isEmpty()) return false;
         Collections.shuffle(players, new java.util.Random(level.random.nextLong()));
         for (ServerPlayer p : players) {

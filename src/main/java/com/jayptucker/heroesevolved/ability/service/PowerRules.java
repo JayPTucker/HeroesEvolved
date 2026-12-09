@@ -41,6 +41,7 @@ public final class PowerRules {
                 && !com.jayptucker.heroesevolved.company.SuppressorField.suppresses(player)
                 && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(player)
                 && !com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player)
+                && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.held(player)
                 && !com.jayptucker.heroesevolved.regeneration.BodyService.isDowned(player)
                 && !com.jayptucker.heroesevolved.energy.OverexertionService.collapsed(player);
     }

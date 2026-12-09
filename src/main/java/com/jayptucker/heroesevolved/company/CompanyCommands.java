@@ -15,7 +15,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /heroesevolved company attention [player] [value]}, {@code company investigate|convoy|raid|knock [player]}, {@code company raid wave},
- * {@code company salvage [hurry]}, {@code company camp [hurry]}, {@code company calm}.
+ * {@code company salvage [hurry]}, {@code company camp [hurry]}, {@code company calm}, and {@code company capture ...}
+ * (capture/CaptureCommands).
  */
 public final class CompanyCommands {
     private CompanyCommands() {}
@@ -63,6 +64,7 @@ public final class CompanyCommands {
                             c.getSource().sendSuccess(() -> Component.literal("Released " + n + " person(s) the Company took."), true);
                             return n;
                         })))
+                .then(com.jayptucker.heroesevolved.capture.CaptureCommands.capture())
                 .then(Commands.literal("calm").executes(c -> {
                     int n = CompanyOps.callOffAll();
                     c.getSource().sendSuccess(() -> Component.literal(n + " Company operation(s) called off."), true);

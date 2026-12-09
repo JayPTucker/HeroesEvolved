@@ -62,9 +62,9 @@ public final class BunkerLogs {
 
     public static ItemStack helixite() {
         return book("Assay: Helixite", "Pinehearst liaison",
-                "The donated sample in this lab is labeled with the donor's consent. Spin it in the centrifuge with redstone dust to isolate the catalyst.",
-                "Supply glowstone dust to the synthesis station. Start with water bottles, then add bone meal, a Helixite shard, and the catalyst, one ingredient at a time.",
-                "Inject the finished Formula with an empty syringe. A dose may be rejected. A successful dose awakens a dormant or unclaimed power.");
+                "The donated sample in this lab is labeled with the donor's consent. Spin it in the centrifuge to isolate the catalyst. The lab's machines were left charged; when a Corona Cell runs dry, it needs Helixite that has drunk an eclipse.",
+                "The synthesis station runs on its Corona Cell and RF too. Start with water bottles, then add bone meal, a Helixite shard, and the catalyst, one ingredient at a time.",
+                "Draw the finished Formula up into an empty syringe (one in each hand) and inject it. A dose may be rejected. A successful dose awakens a dormant or unclaimed power.");
     }
 
     /**

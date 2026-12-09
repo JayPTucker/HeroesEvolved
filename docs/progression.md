@@ -44,16 +44,41 @@ cost more than you now earn, you earn no new points until your level catches up.
 
 | Power Level | Total Mastery |
 | --- | --- |
-| 3 (tier 2) | 2,000 |
-| 6 (tier 3) | 6,000 |
-| 10 (tier 4) | 12,000 |
-| 15 (tier 5) | 20,000 |
-| 16 to 19 | 2,400 more each (29,600 at 19) |
-| 20 | 32,000, and the Evolved trial |
+| 3 (tier 2) | 3,000 |
+| 6 (tier 3) | 11,000 |
+| 10 (tier 4) | 24,000 |
+| 15 (tier 5) | 42,000 |
+| 16 to 19 | 5,400 more each (63,600 at 19) |
+| 20 | 69,000, and the Evolved trial |
 
-Levels between those climb evenly. Since December 2026 every level needs two and a half times the Mastery it did
-(Level 15 was 8,000), because players levelled too fast and the climb should last; what each activity pays is
-unchanged. Server owners can set the curve in the common config (`tierTwoMastery`, `tierMasteryIncrease`).
+Levels between those climb evenly. The early levels come about as fast as before; the later ones take much longer
+(each stage past the first costs 5,000 more than the one before it). Players were still levelling far too fast after
+the curve was tripled (Level 15 was 8,000, then 20,000, then 24,000), so in December 2026 the top was pulled out further
+again, and a day's everyday Mastery now counts in full only up to a limit (below). Nobody loses a level when the curve
+changes: saved Mastery moves to the same level and the same share of the way to the next. Server owners can set the
+curve in the common config (`masteryNeededForTierTwo`, `masteryMoreEachTier`).
+
+### A day's Mastery
+
+Each day (the server's own calendar day), the first **2,000** Mastery a player earns from **everyday play** counts in
+full: active time, exploring, ordinary kills, rescues and power practice. Past that, everyday Mastery counts **half**
+until the next day. One grey line in chat says when you reach it, and the Mastery bar in the hero menu turns slate blue
+and reads "(tired until tomorrow)".
+
+**Milestones always count in full**: bosses, ending a village's trouble, meteors, story notes and other world events.
+So a long session still grows you, but a marathon can't race far ahead of friends who play an evening at a time.
+
+Server owners set both in the common config (section `progression`): `fullMasteryEachDay` (2,000; 0 means no daily
+limit) and `percentPastDailyMastery` (50; 0 makes everyday Mastery stop for the day, 100 means it never slows).
+Operators can give someone a fresh day from the admin console (Players → **Fresh day**), which also shows how much of
+today still counts in full.
+
+### Too fast
+
+Once in a player's life, after their Power Level first passes **6**, Sylar comes for them at home, alone, dressed
+as a Company agent, and takes them back down to 6 ([Sylar](sylar.md#too-fast)). What they learned stays learned and their points stay theirs (points follow the
+highest Level ever reached): the abilities and skills above Level 6 wait behind their padlocks until they climb back,
+and the climb back never pays the same points twice.
 
 ### What "Level N" means in older docs
 
@@ -63,21 +88,24 @@ use the tier, so a formula's numbers at old "Level 5" are what you get from Powe
 
 ### Existing worlds
 
-Nothing needs to be done. When levels slowed down (December 2026), every player's saved Mastery was moved to the same
-level and the same share of the way to the next on the new curve, so nobody lost a level, an ability or a skill point;
-the next level simply takes longer. Saves from the five-level days come forward the same way: each tier starts at the
+Nothing needs to be done. Each time levels slowed down (December 2026), every player's saved Mastery was moved to the
+same level and the same share of the way to the next on the new curve, so nobody lost a level, an ability or a skill
+point to the change; the next level simply takes longer. (A copied set of an empath's moves the same way, on its own
+half curve.) Players already past Level 6 will meet Sylar once, as above. Saves from the five-level days come forward the same way: each tier starts at the
 level that needs that tier's Mastery, so an old Level 5 player loads in at **Level 15** with every ability,
 every skill they bought, and their key setup. They get the larger point total (21 instead of 11) to
 spend on top.
 
 ## Mastery
 
-Mastery combines active playtime, exploration and real encounters. Existing Mastery and levels are kept when a world updates.
+Mastery combines active playtime, exploration and real encounters. Existing Mastery and levels are kept when a world
+updates. Everything in this table but boss defeats, story notes and village troubles is **everyday** Mastery: past a day's limit it
+counts half ([A day's Mastery](#a-days-mastery)).
 
 | Source | Default reward and limit |
 | --- | --- |
 | Active playtime | 12 Mastery per active minute. Moving, fighting, building and interacting count; standing still and casting into empty air do not keep the clock active. Movement and building only count when you also turn your view, so being carried round a water loop or a minecart track, or an autoclicker at a cobblestone generator, earns nothing. Offline time gives nothing. |
-| Exploration | 30 Mastery for a new 128-block region, at most one per active minute. Returning to the same region gives nothing. Each dimension has its own regions. |
+| Exploration | 30 Mastery for a new 128-block region, at most one every three active minutes (so flying or sailing in a straight line for hours is no faster than playing). Returning to the same region gives nothing. Each dimension has its own regions. |
 | Enemy defeats | 3 Mastery per 10 maximum health, with 50% more after recent power use. For each mob type in a 256-block region, the first six kills pay fully, the next six pay half, then kills and hit practice there give nothing. These limits survive death and relogging. |
 | Boss defeats | At least 120 Mastery before the recent-power bonus, or four times the toughness reward if higher. Gifted bosses also include their rarity reward. The local encounter limit still applies. |
 | Power practice | Hits and stamina spent share a budget of 6 Mastery per active minute. Hits earn one per two fresh damage; healing a captive cannot create fresh damage. Stamina earns half a point per point actually spent. |

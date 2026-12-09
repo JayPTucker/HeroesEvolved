@@ -20,6 +20,10 @@ change. Players see JEI and Jade before they read any doc, so a gap here shows o
   `data/c/tags/item/hidden_from_recipe_viewers.json`. A block with no item needs nothing: no viewer can list it.
 - [ ] Found rather than crafted (an ore, a boss drop, something a power or a scene gives)? Add an info page in
   `HeroesJeiPlugin.registerRecipes` (`info(...)`) and its `jei.heroesevolved.info.*` line.
+- [ ] A new ore? Draw only the lumps (`tools/ore_overlay.py`: lit top-left, shadowed bottom-right, a crevice grey
+  for its host) and let the block model lay them over vanilla's own `minecraft:block/stone` or `deepslate`
+  (`render_type` cutout, two cube elements; copy `lead_ore.json`). Full textures with a host we drew ourselves read
+  as foreign next to vanilla ores and ignore resource packs (Trello #246). Photograph with `ore-preview.init.gradle`.
 - [ ] Several stacks of one item that mean different things (a component that changes what it is, not just a charge)?
   Register a subtype interpreter, or JEI shows only the first.
 

@@ -186,4 +186,65 @@ public final class VibeBreachAngleGameTests {
                 .thenExecuteAfter(2, () -> done(h, p, List.of(), () -> h.assertTrue(p.position().distanceTo(arrive[0]) < 1.5,
                         "Passing through the slanted mouth brings the body out of the far one: " + p.position() + " vs " + arrive[0])));
     }
+
+    // --- Faster with level: the beam, then the punch (Trello #262) ---
+
+    @GameTest(template = "rewind_empty", batch = "vibe.punch.curve", timeoutTicks = 20)
+    public static void openingABreachNeverGetsSlowerAsAViberLevelsUp(GameTestHelper h) {
+        int last = Integer.MAX_VALUE;
+        for (int level = 1; level <= 20; level++) {
+            int ticks = VibeGeometry.punches(level) ? VibeGeometry.punchTicks(level) : VibeGeometry.channelTicks(level);
+            h.assertTrue(ticks <= last, "Level " + level + " opens in " + ticks + " ticks, slower than the Level before (" + last + ")");
+            last = ticks;
+        }
+        h.assertTrue(VibeGeometry.channelTicks(1) == 30 && VibeGeometry.channelTicks(5) == 18 && VibeGeometry.channelTicks(9) == 14,
+                "The beam: 30 ticks at Level 1, 18 at 5, 14 at 9");
+        h.assertTrue(!VibeGeometry.punches(9) && VibeGeometry.punches(VibeGeometry.PUNCH_LEVEL)
+                && VibeGeometry.punchTicks(10) == 8 && VibeGeometry.punchTicks(20) == 3,
+                "From Level 10 a punch cracks it open: 8 ticks, down to 3 at Level 20");
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.punch.open", timeoutTicks = 40, skyAccess = true)
+    public static void aPractisedViberPunchesABreachOpenAndNeedNotKeepHolding(GameTestHelper h) {
+        ServerPlayer p = viber(h, 5.5, 1.5, 0, 0);
+        int ticks = VibeGeometry.punchTicks(PlayerProgressionService.getPowerLevel(p));
+        try {
+            h.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
+                    com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false)
+                    == com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS, "The Breach key goes down" + said(p));
+            VibeBreaches.holdNow(p);
+            h.assertTrue(VibeBreaches.isOpen(p) && VibeBreaches.punched(p) && VibeBreaches.opening(p) < 1,
+                    "Held, a Level 15 viber punches the breach open, no beam" + said(p));
+            VibeBreaches.letGo(p);
+            h.assertTrue(VibeBreaches.isOpen(p), "Letting go at once doesn't pinch it shut: the punch already cracked it");
+        } catch (RuntimeException | AssertionError failure) {
+            clean(p);
+            throw failure;
+        }
+        h.runAfterDelay(ticks + 2, () -> done(h, p, List.of(), () ->
+                h.assertTrue(VibeBreaches.opening(p) >= 1, "It is open " + ticks + " ticks later: " + VibeBreaches.opening(p))));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.punch.run", timeoutTicks = 40, skyAccess = true)
+    public static void aRunnersBreachOpensAheadOfWhereTheyWillBe(GameTestHelper h) {
+        ServerPlayer still = viber(h, 3.5, 1.5, 0, 0), runner = viber(h, 8.5, 1.5, 0, 0);
+        done(h, runner, List.of(), () -> {
+            try {
+                for (ServerPlayer p : List.of(still, runner)) {
+                    if (p == runner) p.setDeltaMovement(0, 0, .3);
+                    com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
+                            com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false);
+                    VibeBreaches.holdNow(p);
+                    h.assertTrue(VibeBreaches.isOpen(p), "A breach opens" + said(p));
+                }
+                double standing = VibeBreaches.entryOf(still).feet().z - still.getZ();
+                double running = VibeBreaches.entryOf(runner).feet().z - runner.getZ();
+                h.assertTrue(running > standing + 1.5,
+                        "Running, the mouth opens farther ahead (" + running + ") than standing (" + standing + "), so they run into it");
+            } finally {
+                clean(still);
+            }
+        });
+    }
 }

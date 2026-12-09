@@ -39,6 +39,12 @@ public final class ModItems {
             COMPONENTS.registerComponentType("stored_energy", builder -> builder
                     .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** The first player an unstackable item belonged to, for a viber's Shift + Read the Vibe. See vibe/Belongings. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.jayptucker.heroesevolved.vibe.Belongings.Owner>> FIRST_OWNER =
+            COMPONENTS.registerComponentType("first_owner", builder -> builder
+                    .persistent(com.jayptucker.heroesevolved.vibe.Belongings.Owner.CODEC)
+                    .networkSynchronized(com.jayptucker.heroesevolved.vibe.Belongings.Owner.STREAM_CODEC));
+
     /** A dampener round's hold: no power answers until it wears off. See dampener/Dampening. */
     public static final DeferredHolder<MobEffect, MobEffect> DAMPENED = EFFECTS.register("dampened",
             com.jayptucker.heroesevolved.dampener.Dampening.Effect::new);
@@ -99,6 +105,9 @@ public final class ModItems {
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<FormulaVialItem> FORMULA_VIAL = ITEMS.register("formula_vial",
             () -> new FormulaVialItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    /** The Formula drawn up into a syringe: the only way it is injected (Trello #254). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.formula.FormulaSyringeItem> FORMULA_SYRINGE = ITEMS.register("formula_syringe",
+            () -> new com.jayptucker.heroesevolved.formula.FormulaSyringeItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     /** A thrown vial of the Shanti strain (formula/ShantiService): it sickens powers, spreads, and can take one for good. */
     public static final DeferredItem<com.jayptucker.heroesevolved.formula.ShantiVialItem> SHANTI_STRAIN = ITEMS.register("shanti_strain",
             () -> new com.jayptucker.heroesevolved.formula.ShantiVialItem(new Item.Properties().stacksTo(8).rarity(Rarity.UNCOMMON)));
@@ -165,6 +174,9 @@ public final class ModItems {
                         output.accept(HELIXITE_ORE.get());
                         output.accept(DEEPSLATE_HELIXITE_ORE.get());
                         output.accept(HELIXITE_METEORITE.get());
+                        com.jayptucker.heroesevolved.helix.HelixItems.tab(output);
+                        com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);
+                        com.jayptucker.heroesevolved.capture.CaptureItems.tab(output);
                         output.accept(CENTRIFUGE.get());
                         output.accept(SYNTHESIS_STATION.get());
                         output.accept(CRYOCHAMBER.get());
@@ -201,7 +213,7 @@ public final class ModItems {
                         if (!longshot.isEmpty()) output.accept(longshot);
                         for (boolean donated : new boolean[] {true, false}) {
                             BloodPurity purity = new BloodPurity(donated, 3, "Creative");
-                            for (Item item : new Item[] {BLOOD_SAMPLE.get(), ISOLATED_CATALYST.get(), FORMULA_VIAL.get()}) {
+                            for (Item item : new Item[] {BLOOD_SAMPLE.get(), ISOLATED_CATALYST.get(), FORMULA_VIAL.get(), FORMULA_SYRINGE.get()}) {
                                 ItemStack stack = new ItemStack(item);
                                 stack.set(BLOOD_PURITY.get(), purity);
                                 output.accept(stack);
@@ -231,6 +243,9 @@ public final class ModItems {
         EFFECTS.register(modEventBus);
         ITEMS.register(modEventBus);
         com.jayptucker.heroesevolved.hazard.SuitItems.register(modEventBus);
+        com.jayptucker.heroesevolved.helix.HelixItems.register(modEventBus);
+        com.jayptucker.heroesevolved.helix.HelixMachines.register(modEventBus);
+        com.jayptucker.heroesevolved.capture.CaptureItems.register(modEventBus);
         TABS.register(modEventBus);
         ModMenus.register(modEventBus);
     }

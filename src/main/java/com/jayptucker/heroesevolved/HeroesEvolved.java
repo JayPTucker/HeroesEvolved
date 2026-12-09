@@ -40,6 +40,8 @@ public final class HeroesEvolved {
         com.jayptucker.heroesevolved.time.PlayerTimeSlow.register(modEventBus);
         modEventBus.addListener(com.jayptucker.heroesevolved.time.TaczAmmoRecovery::setup);
         com.jayptucker.heroesevolved.weapons.PowerWeapons.init();
+        // Sable Ragdolls (optional): ragdolls slow and stop with time fields.
+        com.jayptucker.heroesevolved.compat.ragdoll.RagdollTime.init();
 
         LOGGER.info("Heroes Evolved initialized.");
     }

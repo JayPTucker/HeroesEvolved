@@ -434,6 +434,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         super.customServerAiStep();
         if(inheritance()){getNavigation().stop();setDeltaMovement(Vec3.ZERO);fallDistance=0;return;}
         if (dueling && level() instanceof ServerLevel duelLevel) { SylarDuel.tick(this, duelLevel); return; }
+        // Come for someone's Levels (SylarDrain): the scene walks him, so his actor's stillness doesn't hold him.
+        if (SylarDrain.actor() == this) return;
         if (stalking() && level() instanceof ServerLevel stalkLevel) { SylarSightings.tickActor(this, stalkLevel); return; }
         if (level() instanceof ServerLevel actorLevel && actor()) { tickActor(actorLevel); return; }
         if (!(level() instanceof ServerLevel level) || !fighting()) return;
@@ -773,6 +775,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         if (!level().isClientSide && dueling) return SylarDuel.hurt(this, source, amount);
         if (!level().isClientSide && (stalking() || decoy()) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             SylarSightings.struck(this, source);
+            return false;
+        }
+        if (!level().isClientSide && SylarDrain.actor() == this && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            // Come for someone's Levels: whatever is thrown at him goes back where it came from.
+            SylarDrain.struck(this, source, amount);
             return false;
         }
         if (!level().isClientSide && actor() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {

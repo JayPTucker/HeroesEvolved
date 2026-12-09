@@ -62,9 +62,16 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, SuitItems.RAW_LEAD.get(), "lead", SuitItems.LEAD_ORE_ITEM.get(), SuitItems.DEEPSLATE_LEAD_ORE_ITEM.get());
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
+            info(registration, ModItems.REPAIR_TICKET.get(), "repair_ticket", ModItems.BRASS_MOVEMENT.get());
             info(registration, ModItems.HAITIAN_NECKLACE.get(), "haitian_necklace");
             info(registration, ModItems.ACTIVATING_EVOLUTION.get(), "activating_evolution");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
+            info(registration, ModItems.FORMULA_SYRINGE.get(), "formula_syringe");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.TRACE_SCANNER.get(), "trace_scanner");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_RADAR_ITEM.get(), "meteor_radar");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_DEFLECTOR_ITEM.get(), "meteor_deflector");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GLASSES.get(), "eclipse_glasses");
+            info(registration, com.jayptucker.heroesevolved.capture.CaptureItems.DAMPENER_CUFFS.get(), "dampener_cuffs");
             info(registration, ModItems.SHANTI_STRAIN.get(), "shanti_strain");
             info(registration, ModItems.SHANTI_CURE.get(), "shanti_cure");
             info(registration, ModItems.SYLARS_WATCH.get(), "sylars_watch");
@@ -100,8 +107,13 @@ public final class HeroesJeiPlugin implements IModPlugin {
         // Each machine's arrow opens its recipes. Our screens draw inside their own bounds, so JEI's list never covers them.
         guard("click areas", () -> {
             registration.addRecipeClickArea(SuitFabricatorScreen.class, 90, SuitFabricatorMenu.RESULT_Y + 2, 32, 12, JeiCategories.FABRICATOR);
-            registration.addRecipeClickArea(LabScreens.CentrifugeScreen.class, 78, 34, 26, 17, JeiCategories.CENTRIFUGE);
-            registration.addRecipeClickArea(LabScreens.SynthesisStationScreen.class, 96, 16, 11, 28, JeiCategories.SYNTHESIS);
+            // The centrifuge's rotor and the pipe out of it; the station's reaction column.
+            registration.addRecipeClickArea(LabScreens.CentrifugeScreen.class, LabScreens.CentrifugeScreen.ROTOR_X,
+                    LabScreens.CentrifugeScreen.ROTOR_Y, LabScreens.CentrifugeScreen.PIPE_X + LabScreens.CentrifugeScreen.PIPE_W
+                            - LabScreens.CentrifugeScreen.ROTOR_X, LabScreens.CentrifugeScreen.ROTOR_SIZE, JeiCategories.CENTRIFUGE);
+            registration.addRecipeClickArea(LabScreens.SynthesisStationScreen.class, LabScreens.SynthesisStationScreen.COLUMN_X - 3,
+                    LabScreens.SynthesisStationScreen.COLUMN_Y - 3, LabScreens.SynthesisStationScreen.COLUMN_W + 6,
+                    LabScreens.SynthesisStationScreen.COLUMN_H + 6, JeiCategories.SYNTHESIS);
         });
     }
 

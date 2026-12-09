@@ -1,0 +1,60 @@
+# Helixite, the Eclipse and Corona Cells
+
+Helixite is the teal crystal from the ore deep in the stone (and from meteorites). On its own it is a few shards. Pressed,
+wound and charged under an Eclipse, it becomes what every Heroes Evolved machine runs on.
+
+## The ladder
+
+| Step | How it's made | What it's for |
+| --- | --- | --- |
+| **Helixite Shard** | Mined from Helixite ore; split back out of a block (one block → nine shards) | Everything below; Helixite Glass and Lamps |
+| **Block of Helixite** | 9 shards | A faint glow, a beacon base, and the block the Eclipse charges |
+| **Helix Coil** | A Block of Helixite in the middle, 6 copper ingots round it, redstone above and below | The part every machine and the cuffs are built round |
+| **Eclipsed Helixite** | A Block of Helixite left **under open sky** through **30 seconds of an Eclipse's totality**, within 32 blocks of a player. Made no other way | Corona Cells and Overcharged Coils |
+| **Corona Cell** | Eclipsed Helixite in the middle, lead ingots either side, leaded glass above and below, copper in the corners | What every machine burns beside its RF. Holds 100 Corona |
+| **Corona Cell (refill)** | An empty or part-used cell + Eclipsed Helixite | A full cell again |
+| **Overcharged Coil** | Eclipsed Helixite between two Helix Coils, gold above and below | The best machines' part (the Meteor Deflector) |
+
+Only the **top block of a column** soaks: nothing may sit on it. A column of light pours down into every soaking block,
+and you can see it from far off in the dark. The Company watches the sky at every Eclipse: each block that turns near you
+draws a little of its attention, so a field of them is noticed and one or two barely are. A block you carry indoors half
+way keeps what it soaked until the light ends.
+
+## What machines need
+
+Every machine needs **both**:
+
+- **RF (Forge Energy)** from another mod's cables, generators or batteries, or from an electrokinetic's lightning. The
+  mod makes no power of its own.
+- **A charged Corona Cell** in its cell slot (the slot with the cell outline). A job pays its Corona when it starts, so
+  pulling the cell half way never strands it; RF is paid every tick it runs, and out of RF it waits where it is.
+
+A machine that can't run says why (no cell, cell empty, no power) on its screen and in Jade. Machines built into the
+world (the bunker's lab) come stocked with a full battery and a full cell.
+
+| Machine | RF | Corona |
+| --- | --- | --- |
+| Centrifuge | 40 RF/t for a 20 s spin (16,000 RF) | 5 a spin |
+| Synthesis Station | 30 RF/t for a 20 s brew (12,000 RF) | 5 a brew |
+| Suit Fabricator | 12,000 RF a piece (3 s of pressing) | 3 a piece |
+| Ability Dampener | its field's own upkeep (see [ability-dampener.md](ability-dampener.md)) | 1 a minute it holds |
+| Meteor Radar | 20 RF/t while it sweeps | 1 every ten minutes of sweeping |
+| Meteor Deflector | 12,000 RF a falling-star shot, 40,000 a great-meteor shot | 4 a star shot, 10 a great shot |
+
+Every machine has a **live animation** while it works: the centrifuge's rotor spins, the station's column bubbles, the
+fabricator's press comes down, the dampener's emitter pulses, the radar's dish turns and the deflector's lens glows.
+
+## Helixite tools and blocks
+
+| Item | Recipe | What it does |
+| --- | --- | --- |
+| **Helixite Glass** | 8 glass round a shard (makes 8) | Teal-tinted glass with a little light of its own |
+| **Helixite Lamp** | Glowstone with a shard on each side | A caged lamp whose light slowly breathes |
+| **Eclipse Glasses** | Paper, Helixite Glass, paper over two tinted glass | Worn on the head. Staring at the Sun in an Eclipse's partial phases burns a spot in your eyes (blind a few seconds); with the glasses on you can watch the whole thing. Totality itself is safe to look at |
+| **Trace Scanner** | Amethyst over lead, a Helix Coil and lead, over iron | Use it to hear the nearest power trace within 24 blocks: what kind, how far, which way and roughly how old, never whose. Each sweep burns 1 Corona from a cell you carry. See [power-traces.md](power-traces.md) |
+| **Meteor Radar** | Iron, a spyglass, iron / coil, a compass, coil / iron, a block of redstone, iron | While stars fall it sweeps 160 blocks round it: it sounds a siren when one sets out, tells everyone within 96 blocks where and when it lands, gives a redstone signal while one is coming, and hears a great meteor a minute before it appears |
+| **Meteor Deflector** | Helixite Glass, an Overcharged Coil, Helixite Glass / lightning rods round a Block of Helixite / 3 iron blocks | Shoots falling stars that would land within 48 blocks while they are still high enough to burn up (no crater, no meteorite). Fires at a great meteor coming down within 96 blocks every 3 seconds it can pay for: each shot is one capped blow, so it helps a party but never stops a great one alone |
+| **Dampener Cuffs** | Chain, gap, chain / iron, a Helix Coil, iron | Bind a player's hands and switch off their power. See [company-notices.md](company-notices.md), "Captured" |
+
+The Formula is drawn into a syringe before it goes in: hold the vial in one hand and an Empty Syringe in the other, and
+use either ([formula.md](formula.md)).

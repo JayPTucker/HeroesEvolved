@@ -136,14 +136,21 @@ public final class LastDayArt {
     // Every tick: the beats, and the sounds arriving
     // ------------------------------------------------------------------
 
+    /** Whether the snatch has been driving DazeView's grip; out of the Last Day it clears only what it set (Sylar's drain drives it too). */
+    private static boolean gripping;
+
     static void tick() {
         if (!live()) {
-            com.jayptucker.heroesevolved.client.DazeView.strangled = 0;
-            com.jayptucker.heroesevolved.client.DazeView.held = false;
-            com.jayptucker.heroesevolved.client.DazeView.heldAt = null;
-            com.jayptucker.heroesevolved.client.DazeView.lookAt = null;
+            if (gripping) {
+                gripping = false;
+                com.jayptucker.heroesevolved.client.DazeView.strangled = 0;
+                com.jayptucker.heroesevolved.client.DazeView.held = false;
+                com.jayptucker.heroesevolved.client.DazeView.heldAt = null;
+                com.jayptucker.heroesevolved.client.DazeView.lookAt = null;
+            }
             return;
         }
+        gripping = true;
         Minecraft mc = Minecraft.getInstance();
         if (playedFor != IntroScene.light) lightCame();
         float t = since(0), ft = fight(t);

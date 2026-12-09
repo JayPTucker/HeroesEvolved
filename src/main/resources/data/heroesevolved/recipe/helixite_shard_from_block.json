@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "heroesevolved:helixite_block"
+    }
+  ],
+  "result": {
+    "id": "heroesevolved:helixite_shard",
+    "count": 9
+  }
+}

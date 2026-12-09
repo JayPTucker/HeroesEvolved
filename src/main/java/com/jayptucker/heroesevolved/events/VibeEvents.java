@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.vibe.Belongings;
+import com.jayptucker.heroesevolved.vibe.BlockMemory;
 import com.jayptucker.heroesevolved.vibe.BreachProjectiles;
 import com.jayptucker.heroesevolved.vibe.VibeService;
 import com.jayptucker.heroesevolved.vibe.VibeSight;
@@ -78,8 +80,47 @@ public final class VibeEvents {
             com.jayptucker.heroesevolved.vibe.VibeVisions.placed(level, event.getPos(), player.getUUID());
     }
 
+    // --- What players do to blocks, and whose things are whose (vibe/BlockMemory, vibe/Belongings) ---
+
+    /** Last, so only a break nothing cancelled is remembered. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void broken(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level)
+            BlockMemory.note(level, event.getPos(), event.getState(), BlockMemory.Kind.BROKE, event.getPlayer());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void builtHere(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.player.Player player && event.getLevel() instanceof ServerLevel level)
+            BlockMemory.note(level, event.getPos(), event.getPlacedBlock(), BlockMemory.Kind.PLACED, player);
+    }
+
+    /** A blast a player set off (TNT they lit, a power's explosion): every block it takes, merged per chunk. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void blasted(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !(event.getExplosion().getIndirectSourceEntity() instanceof net.minecraft.world.entity.player.Player player)) return;
+        for (net.minecraft.core.BlockPos pos : event.getAffectedBlocks())
+            if (level.hasChunkAt(pos)) BlockMemory.note(level, pos, level.getBlockState(pos), BlockMemory.Kind.BLASTED, player);
+    }
+
+    @SubscribeEvent public static void pickedUp(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post event) {
+        if (event.getPlayer() instanceof ServerPlayer player) Belongings.claimAll(player);
+    }
+
+    @SubscribeEvent public static void crafted(PlayerEvent.ItemCraftedEvent event) { Belongings.claim(event.getCrafting(), event.getEntity()); }
+    @SubscribeEvent public static void smelted(PlayerEvent.ItemSmeltedEvent event) { Belongings.claim(event.getSmelting(), event.getEntity()); }
+
+    /** What was taken from a chest (or a villager, or an anvil) is the carrier's if it was nobody's. */
+    @SubscribeEvent public static void closed(net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) Belongings.claimAll(player);
+    }
+
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) com.jayptucker.heroesevolved.vibe.VibeVisions.login(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            com.jayptucker.heroesevolved.vibe.VibeVisions.login(player);
+            Belongings.claimAll(player);
+        }
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {

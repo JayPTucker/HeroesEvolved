@@ -576,7 +576,16 @@ public enum Piece {
     // FINISH_DRAWN_OUT, FINISH_HOLLOW: bound to the foe, origin its feet, target yours; scale its height; your id in the
     // seed.
     ABSORB_ULT_HOLLOW(120), ABSORB_ULT_DRINK(24), ABSORB_ULT_BURST(22), ABSORB_ULT_TRANSFUSION(40),
-    FINISH_HEART_RIP(30), FINISH_DRAWN_OUT(38), FINISH_HOLLOW(34);
+    FINISH_HEART_RIP(30), FINISH_DRAWN_OUT(38), FINISH_HOLLOW(34),
+    // "Too fast" (story/sylar/SylarDrain): the gear rings round the held player coming apart, tooth by tooth, and flying
+    // to his hand on SylarGrip's schedule (bound to the held player; origin their chest, target his hand; seed the
+    // power's colour). Its life is SylarGrip.DRAIN, so the drop lands as the last tooth seats.
+    SYLAR_DRAIN(com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN),
+    // Helixite and the Eclipse (helix/EclipseCharging), drawn by HelixArt. HELIX_CORONA: the corona pouring down a column
+    // into a Block of Helixite under the open sky (re-sent each second while it soaks; origin the block's top, scale
+    // how far it has soaked, 0 to 1). HELIX_ECLIPSED: the moment it turns, its seams snapping white-gold.
+    // HELIX_BEAM: the Meteor Deflector's shot, origin the lens, target the meteor (scale 1.5 for a great meteor).
+    HELIX_CORONA(24), HELIX_ECLIPSED(30), HELIX_BEAM(14);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

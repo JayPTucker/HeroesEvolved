@@ -275,10 +275,29 @@ public final class TemporalSharingGameTests {
         for (int i = 24_000; i < 28_800; i++) loud += Math.abs(out[i]);
         h.assertTrue(loud / 4_800 > 2_000, "The words are still clearly heard");
         h.assertTrue(out[length - 1] == 0 && !drag.playing(), "It ends in silence");
+        // Talking on through a long slowmo: every word is kept, in order, and none is thrown away (a two-second cap
+        // once dropped two frames in three after the first few seconds).
+        var talk = new TemporalVoice.Drag();
+        int said = 15 * 50, kept = 0, played = 0;
+        for (int i = 0; i < said; i++) {
+            short[] word = new short[TemporalVoice.FRAME];
+            for (int k = 0; k < word.length; k++) word[k] = (short) (8_000 * Math.sin((i * TemporalVoice.FRAME + k) * 2 * Math.PI * 300 / 48_000));
+            if (talk.feed(word)) kept++;
+            if (talk.frame(TemporalVoice.Drag.FLOOR) != null) played++;
+        }
+        h.assertTrue(kept == said && played == said, "Fifteen seconds said in slowed time are all kept and play on unbroken: " + kept + " kept, " + played + " played");
+        h.assertTrue(talk.queued() > 48_000 * 7, "...still slowed, well behind what was said: " + talk.queued());
+        // Time runs again: what still waits fades out in a few frames, and nothing more is taken in.
+        talk.release();
+        int fade = 0;
+        while (talk.frame(TemporalVoice.Drag.FLOOR) != null && fade < 100) fade++;
+        h.assertTrue(fade * TemporalVoice.FRAME >= TemporalVoice.Drag.FADE && fade <= 4 && !talk.playing(),
+                "Let go, it fades out at once: " + fade + " frames");
+        h.assertTrue(!talk.feed(new short[TemporalVoice.FRAME]), "...and takes in nothing more");
         var full = new TemporalVoice.Drag();
-        int kept = 0;
-        for (int i = 0; i < 200; i++) if (full.feed(new short[TemporalVoice.FRAME])) kept++;
-        h.assertTrue(kept * TemporalVoice.FRAME <= TemporalVoice.Drag.BACKLOG && kept < 200,
+        int held = 0, flood = TemporalVoice.Drag.BACKLOG / TemporalVoice.FRAME + 100;
+        for (int i = 0; i < flood; i++) if (full.feed(new short[TemporalVoice.FRAME])) held++;
+        h.assertTrue(held * TemporalVoice.FRAME <= TemporalVoice.Drag.BACKLOG && held < flood,
                 "Speech that keeps coming faster than it plays is capped, not queued forever");
         h.succeed();
     }

@@ -162,6 +162,8 @@ public final class VibeBreaches {
         boolean keyed;
         /** Held open by the key: letting go before it opens collapses it (and gives the stamina back). */
         boolean held;
+        /** Punched open (from {@link VibeGeometry#PUNCH_LEVEL}): no beam, no need to hold, and it opens ahead of a runner. */
+        boolean punch;
         double paid;
         /** Where the viber looked when it began: a keyed aimed breach re-aims its exit only if that changed. */
         Vec3 look = Vec3.ZERO;
@@ -218,12 +220,18 @@ public final class VibeBreaches {
         /** The press already did something (closed a breach): its release does nothing. */
         final boolean handled;
         boolean fired;
+        /**
+         * Where the viber was last tick, and how far they moved since: a player's server-side motion is not their
+         * running (the client moves them), so a punched breach leads a runner by this.
+         */
+        Vec3 was, pace = Vec3.ZERO;
 
         Press(ServerPlayer player, long at, boolean shift, boolean handled) {
             this.player = player;
             this.at = at;
             this.shift = shift;
             this.handled = handled;
+            was = player.position();
         }
     }
 
@@ -427,6 +435,12 @@ public final class VibeBreaches {
     }
 
     public static boolean isOpen(ServerPlayer player) { return GATES.containsKey(player.getUUID()); }
+
+    /** Package-visible for tests: whether this player's breach was punched open rather than channelled. */
+    static boolean punched(ServerPlayer player) {
+        Gate gate = GATES.get(player.getUUID());
+        return gate != null && gate.punch;
+    }
 
     static boolean hasGates() { return !GATES.isEmpty(); }
 
@@ -713,6 +727,10 @@ public final class VibeBreaches {
         if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
         if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
         Mouth entry = entry(player);
+        // No angle is refused while there is room anywhere round the viber (Trello #262): no floor to open underfoot
+        // tries the upright mouth along the look, and no room along the look tries the nearest heading that has it.
+        if (!entryFits(player, entry) && entry.flat()) entry = upright(player, 89.99F);
+        if (!entryFits(player, entry)) entry = nearMouth(player);
         if (!entryFits(player, entry)) return fail(player, "blocked");
         if (entry.flat()) return dropAhead(player, entry);
         Mouth exit = aimedExit(player, entry);
@@ -800,13 +818,23 @@ public final class VibeBreaches {
         VibeFrequencies.cancelPending(player);
         GATES.put(player.getUUID(), gate);
         gate.ticket(true);
+        if (keyed && !HURRIED.contains(player.getUUID()) && VibeGeometry.punches(PlayerProgressionService.getPowerLevel(player))) {
+            // A practised viber doesn't stand and channel: one quick punch cracks the air open, and it opens ahead of
+            // where they are running, so they can keep going straight into it.
+            gate.keyed = gate.punch = true;
+            gate.look = player.getLookAngle();
+            gate.channel = VibeGeometry.punchTicks(PlayerProgressionService.getPowerLevel(player));
+            lead(gate);
+            punch(gate);
+            return true;
+        }
         if (keyed) {
             // Cisco's way: a vibe blast leaves the palm and tears the breach open slowly where he looks.
             gate.keyed = true;
             gate.held = holding(player);
             gate.look = player.getLookAngle();
             gate.channel = HURRIED.contains(player.getUUID()) ? VibeGeometry.BREACH_OPEN_TICKS
-                    : VibeGeometry.channelTicks(PlayerProgressionService.getLevel(player));
+                    : VibeGeometry.channelTicks(PlayerProgressionService.getPowerLevel(player));
             ArmPosePayload.show(player, ArmPose.VIBE_CHANNEL, 6);
             channel(gate, gate.started);
             StyleOps.sound(gate.entry.level(), gate.entry.center(), ModSounds.VIBE_BREACH.get(), .85F,
@@ -821,6 +849,51 @@ public final class VibeBreaches {
                 gate.kind == Kind.GLIMPSE ? 1.7F : 1.42F);
         return true;
     }
+
+    /**
+     * The punch that cracks a breach open: the fist thrown at the spot, a flash and a ring on the mouth's plane with chips
+     * thrown off it, and the seed of the tear, which opens in {@link Gate#channel} ticks.
+     */
+    private static void punch(Gate gate) {
+        ServerPlayer player = gate.owner;
+        Mouth mouth = gate.entry;
+        ArmPosePayload.show(player, ArmPose.VIBE_PALM, 10);
+        SetPiecePayload.send(mouth.level(), Piece.VIBE_HIT, mouth.center(), mouth.center().add(mouth.direction()), 1.3F, null);
+        SetPiecePayload.send(mouth.level(), Piece.VIBE_BREACH_SEED, mouth.center().subtract(mouth.direction()), mouth.center(), 2, player);
+        StyleOps.sound(mouth.level(), mouth.center(), SoundEvents.AMETHYST_CLUSTER_BREAK, .9F, .8F);
+        StyleOps.sound(mouth.level(), mouth.center(), ModSounds.VIBE_BREACH.get(), .85F,
+                gate.kind == Kind.GLIMPSE ? 1.7F : 1.42F);
+    }
+
+    /**
+     * A punched near mouth opens where a moving viber will be, plus its usual two steps: their ground speed times the
+     * time it takes to open (at most {@link #LEAD_MAX} blocks), if a body fits there; else where it was.
+     */
+    private static void lead(Gate gate) {
+        ServerPlayer player = gate.owner;
+        Mouth mouth = gate.entry;
+        Press press = PRESSES.get(player.getUUID());
+        Vec3 velocity = (press != null && press.pace.horizontalDistanceSqr() > 1e-6 ? press.pace : player.getDeltaMovement())
+                .multiply(1, 0, 1);
+        if (velocity.lengthSqr() > 4) return;
+        if (mouth.flat() || velocity.lengthSqr() < .0025) return;
+        Vec3 shift = velocity.scale(gate.channel + 2);
+        if (shift.length() > LEAD_MAX) shift = shift.normalize().scale(LEAD_MAX);
+        Mouth ahead;
+        if (mouth.airborne()) ahead = new Mouth(mouth.level(), mouth.feet().add(shift), mouth.direction(), false, true, mouth.yaw());
+        else {
+            Vec3 floor = ground(player, mouth.feet().add(shift).add(0, 1.2, 0));
+            if (floor == null || Math.abs(floor.y - mouth.feet().y) > 1.25) return;
+            ahead = Mouth.grounded(mouth.level(), floor, mouth.direction(), mouth.yaw());
+        }
+        if (!entryFits(player, ahead)) return;
+        gate.entry = ahead;
+        gate.views = gate.views();
+        gate.hold(ahead);
+    }
+
+    /** The farthest a punched mouth is moved ahead of a runner. */
+    static final double LEAD_MAX = 6;
 
     /**
      * One beat of a channelled opening: the blast from the palm and the tear growing at the end of it. Re-sent every two
@@ -1025,6 +1098,8 @@ public final class VibeBreaches {
                 PRESSES.remove(entry.getKey());
                 continue;
             }
+            press.pace = player.position().subtract(press.was);
+            press.was = player.position();
             if (player.serverLevel().getGameTime() - press.at >= HOLD_TICKS) fire(player, press);
         }
         for (Gate gate : List.copyOf(GATES.values())) {
@@ -1037,7 +1112,12 @@ public final class VibeBreaches {
                 continue;
             }
             if (gate.opened < 0) {
-                if (gate.keyed && now - gate.started <= gate.channel) {
+                if (gate.punch && now - gate.started < gate.channel) {
+                    // Punched: it cracks open on its own, where it was struck; the viber is free to move.
+                    if (!canOpen(gate.owner)) close(gate.owner);
+                    continue;
+                }
+                if (gate.keyed && !gate.punch && now - gate.started <= gate.channel) {
                     // Channelling: the viber has to keep at it, and the tear turns with their look.
                     if (!canOpen(gate.owner) || gate.owner.level() != gate.entry.level()) {
                         close(gate.owner);
@@ -1059,7 +1139,7 @@ public final class VibeBreaches {
                     close(gate.owner);
                     continue;
                 }
-                if (gate.keyed && gate.kind == Kind.AIMED && !gate.marked && !gate.flat()
+                if (gate.keyed && !gate.punch && gate.kind == Kind.AIMED && !gate.marked && !gate.flat()
                         && gate.owner.getLookAngle().dot(gate.look) < .999) {
                     // The tear turned as it opened: the far mouth goes where the viber looks now.
                     Mouth exit = aimedExit(gate.owner, gate.entry);
@@ -1082,10 +1162,10 @@ public final class VibeBreaches {
                 // Each mouth shows the terrain round the other one. A channelled mouth is already open: it only flares.
                 for (Mouth mouth : List.of(gate.entry, gate.exit)) {
                     SetPiecePayload.send(mouth.level(), Piece.VIBE_BREACH_ARRIVE, mouth.center(), mouth.center().add(mouth.direction()),
-                            gate.keyed && mouth == gate.entry ? 2 : 1, null);
+                            gate.keyed && !gate.punch && mouth == gate.entry ? 2 : 1, null);
                     StyleOps.sound(mouth.level(), mouth.center(), SoundEvents.AMETHYST_BLOCK_CHIME, .44F, 1.65F);
                 }
-                if (gate.keyed) ArmPosePayload.show(gate.owner, ArmPose.VIBE_OPEN, 12);
+                if (gate.keyed && !gate.punch) ArmPosePayload.show(gate.owner, ArmPose.VIBE_OPEN, 12);
             }
             if ((now - gate.opened) % 10 == 0) {
                 boolean obstructed = gate.flat()

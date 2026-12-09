@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "pattern": [
-    "IHI",
+    "IKI",
     "ARA",
     "IBI"
   ],
@@ -10,8 +10,8 @@
     "I": {
       "tag": "c:ingots/iron"
     },
-    "H": {
-      "item": "heroesevolved:helixite_shard"
+    "K": {
+      "item": "heroesevolved:helix_coil"
     },
     "A": {
       "item": "minecraft:amethyst_shard"

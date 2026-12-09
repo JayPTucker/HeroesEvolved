@@ -56,6 +56,16 @@ public final class LaidFlatClient {
         for (int id : FLAT) apply(mc, id);
     }
 
+    /**
+     * A body that leaves this world is forgotten: a respawned player comes back with the same entity id, and was drawn
+     * lying down while standing until they logged out and in. If it comes back into sight still flat, the server says
+     * so again ({@code LaidFlat.tracking}).
+     */
+    @SubscribeEvent
+    public static void left(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() && !FLAT.isEmpty()) FLAT.remove(event.getEntity().getId());
+    }
+
     @SubscribeEvent
     public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) { FLAT.clear(); world = null; }
 }

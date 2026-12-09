@@ -91,6 +91,10 @@ public final class ModBlocks {
             BLOCK_ENTITIES.register("ability_dampener", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.dampener.AbilityDampenerBlockEntity::new, ABILITY_DAMPENER.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity>> SUIT_FABRICATOR_ENTITY =
+            BLOCK_ENTITIES.register("suit_fabricator", () -> BlockEntityType.Builder.of(
+                    com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity::new, com.jayptucker.heroesevolved.hazard.SuitItems.SUIT_FABRICATOR.get()).build(null));
+
     private ModBlocks() {}
 
     public static void register(IEventBus modEventBus) {
@@ -103,6 +107,10 @@ public final class ModBlocks {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CENTRIFUGE_ENTITY.get(), SidedInvWrapper::new);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SYNTHESIS_STATION_ENTITY.get(), SidedInvWrapper::new);
+        // The lab machines take RF from any side and give none back (helix/MachinePower).
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CENTRIFUGE_ENTITY.get(), (entity, side) -> entity.energy());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SYNTHESIS_STATION_ENTITY.get(), (entity, side) -> entity.energy());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SUIT_FABRICATOR_ENTITY.get(), (entity, side) -> entity.energy());
         // The Ability Dampener takes Forge Energy from any side, and gives it to a Nullifier (or an EMP).
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ABILITY_DAMPENER_ENTITY.get(), (entity, side) -> entity.energy());
         com.jayptucker.heroesevolved.dampener.Nullifier.capabilities(event);

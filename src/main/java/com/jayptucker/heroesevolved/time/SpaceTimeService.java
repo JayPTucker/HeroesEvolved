@@ -37,6 +37,41 @@ public final class SpaceTimeService {
         public Vec3 position() { return new Vec3(x, y, z); }
         public static Anchor capture(ServerPlayer p) { return new Anchor(true, p.level().dimension().location().toString(), p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()); }
     }
+
+    /**
+     * Every Spatial Anchor a traveller has planted, one per world (keyed by the world's id). There was one anchor until
+     * December 2026: planting one in the Nether replaced the Overworld's, and the recall refused any other world, so going
+     * through a portal read as the destination being wiped (Discord). A save from then holds a single anchor; it is read
+     * as that one world's.
+     */
+    public record Anchors(Map<String, Anchor> worlds) {
+        private static final Codec<Anchors> LISTED = RecordCodecBuilder.create(i -> i.group(
+                Codec.unboundedMap(Codec.STRING, Anchor.CODEC).fieldOf("worlds").forGetter(Anchors::worlds)).apply(i, Anchors::new));
+        public static final Codec<Anchors> CODEC = Codec.withAlternative(LISTED, Anchor.CODEC.xmap(Anchors::of,
+                anchors -> anchors.worlds.values().stream().findFirst().orElse(Anchor.empty())));
+        public Anchors { worlds = Map.copyOf(worlds); }
+        public static Anchors empty() { return new Anchors(Map.of()); }
+        static Anchors of(Anchor anchor) { return anchor.set() ? new Anchors(Map.of(anchor.dimension(), anchor)) : empty(); }
+        /** The anchor planted in {@code world}, or an empty one. */
+        public Anchor in(String world) { return worlds.getOrDefault(world, Anchor.empty()); }
+        /** These anchors with {@code anchor} planted in its own world, replacing only the one there. */
+        public Anchors with(Anchor anchor) {
+            Map<String, Anchor> next = new HashMap<>(worlds);
+            next.put(anchor.dimension(), anchor);
+            return new Anchors(next);
+        }
+        public boolean any() { return worlds.values().stream().anyMatch(Anchor::set); }
+    }
+
+    /** The anchor this player planted in the world they stand in now (empty if none). */
+    public static Anchor anchor(ServerPlayer p) {
+        return p.getData(ModDataAttachments.SPACE_TIME_ANCHOR).in(p.level().dimension().location().toString());
+    }
+
+    /** Keeps {@code anchor} as this player's in its own world; the anchors they planted in other worlds stay. */
+    public static void keep(ServerPlayer p, Anchor anchor) {
+        p.setData(ModDataAttachments.SPACE_TIME_ANCHOR, p.getData(ModDataAttachments.SPACE_TIME_ANCHOR).with(anchor));
+    }
     private record Moment(long tick, Anchor place, float health, int fire) {}
     private record Stasis(ServerPlayer owner, LivingEntity target, Vec3 position, long until) {}
     private static final Map<UUID, Deque<Moment>> HISTORY = new HashMap<>();
@@ -74,7 +109,7 @@ public final class SpaceTimeService {
         if (c.player().isPassenger()) return false;
         return switch (branch) {
             case 0 -> aimed(c.player()) != null;
-            case 1 -> c.modifierHeld() || c.player().getData(ModDataAttachments.SPACE_TIME_ANCHOR).set();
+            case 1 -> c.modifierHeld() || c.player().getData(ModDataAttachments.SPACE_TIME_ANCHOR).any();
             case 2 -> personalTarget(c.player()) != null;
             default -> false;
         };
@@ -131,7 +166,7 @@ public final class SpaceTimeService {
     }
     public static boolean remember(ServerPlayer p) {
         if (!safe(p, p.position()) || !p.onGround()) return message(p, "anchor_ground");
-        p.setData(ModDataAttachments.SPACE_TIME_ANCHOR, Anchor.capture(p));
+        keep(p, Anchor.capture(p));
         // A palm pressed to the ground plants a gold clock face there, its hands set to the hour.
         plant(p, p.position());
         com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.TIME_PLANT, 16);
@@ -140,8 +175,14 @@ public final class SpaceTimeService {
         return true;
     }
     public static boolean recall(ServerPlayer p) {
-        Anchor a = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR);
-        if (!a.set() || !a.dimension.equals(p.level().dimension().location().toString())) return message(p, "anchor_dimension");
+        Anchor a = anchor(p);
+        if (!a.set()) {
+            // Planted in another world: it is still there, waiting for them to come back to that world.
+            Anchor elsewhere = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR).worlds().values().stream().filter(Anchor::set).findFirst().orElse(null);
+            if (elsewhere == null) return message(p, "anchor_dimension");
+            p.displayClientMessage(Component.translatable("time.heroesevolved.anchor_elsewhere", worldName(elsewhere.dimension())), true);
+            return false;
+        }
         // Fixed budget: no chunk generation and no tickets retained by travel.
         if (p.position().distanceToSqr(a.position()) > 512 * 512) return message(p, "anchor_blocked");
         warm(p.serverLevel(), a.position());
@@ -237,12 +278,19 @@ public final class SpaceTimeService {
         float hour = (p.serverLevel().getDayTime() + 6000) % 24000 / 1000F;
         TimeGeometry.show(p.serverLevel(), com.jayptucker.heroesevolved.styles.Piece.TIME_ANCHOR, at, at.add(0, 1, 0), 1 + hour, null);
     }
+    /**
+     * Whether a body can arrive at {@code position}: loaded, inside the world and its border, clear of blocks, and in air
+     * or water. Lava, any other fluid and fire are refused. Water was refused too until December 2026, so Fold Space did
+     * nothing under the sea, where every spot along the aim is water (Discord: "intentional?"); a swimmer folds through it.
+     */
     public static boolean safe(Entity entity, Vec3 position) {
         if (!(entity.level() instanceof ServerLevel level) || !Double.isFinite(position.lengthSqr())) return false;
         var box = entity.getBoundingBox().move(position.subtract(entity.position()));
         if (box.minY < level.getMinBuildHeight() || box.maxY >= level.getMaxBuildHeight() || !level.getWorldBorder().isWithinBounds(box)) return false;
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
-            if (!level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty() || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.FIRE)) return false;
+            if (!level.hasChunkAt(pos) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.FIRE)) return false;
+            var fluid = level.getFluidState(pos);
+            if (!fluid.isEmpty() && !fluid.is(net.minecraft.tags.FluidTags.WATER)) return false;
         }
         return level.noCollision(entity, box);
     }
@@ -358,5 +406,14 @@ public final class SpaceTimeService {
     public static void clear() { HISTORY.clear(); STASIS.clear(); SpaceTimeSkills.clear(); }
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     private static void cue(ServerPlayer p) { p.serverLevel().playSound(null, p.blockPosition(), ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .7F, 1); }
+    /** A world's name for a message: the three vanilla ones by name, any other by its id's path. */
+    static Component worldName(String id) {
+        return switch (id) {
+            case "minecraft:overworld" -> Component.translatable("time.heroesevolved.world.overworld");
+            case "minecraft:the_nether" -> Component.translatable("time.heroesevolved.world.nether");
+            case "minecraft:the_end" -> Component.translatable("time.heroesevolved.world.end");
+            default -> Component.literal(id.substring(id.indexOf(':') + 1).replace('_', ' '));
+        };
+    }
     private static boolean message(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable("time.heroesevolved." + key), true); return false; }
 }

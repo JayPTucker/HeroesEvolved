@@ -9,22 +9,26 @@ import java.util.function.IntToLongFunction;
  * (10-14), Mastered (15-19) and Evolved (20, after the power's trial).
  *
  * <p>Ability code still works in <b>tiers</b> 1 to 5 (an action's unlock level, a skill node's level,
- * every damage formula). A tier is reached at Power Level 1, 3, 6, 10 and 15. The Mastery curve is
- * built so each of those levels needs exactly the Mastery the old five-level curve needed for that
- * tier, so existing players keep every ability they had: old Level 5 is now Level 15.</p>
+ * every damage formula). A tier is reached at Power Level 1, 3, 6, 10 and 15. Each of those levels needs
+ * the Mastery the config's curve sets for that tier; saves from an older curve move to the same level and
+ * share ({@link #fromCurve}), so nobody loses a level when it changes: old Level 5 is now Level 15.</p>
  */
 public final class PowerLevels {
     public static final int MAX = 20, EVOLVED = 20;
     private static final int[] TIER_START = {0, 1, 3, 6, 10, 15};
     /**
      * The curves saves were earned on, by {@code PlayerProgressionData}'s {@code curve}: 1, before December 2026 (800 /
-     * 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast; 2, twice that (December 2026). The
-     * defaults now ask two and a half times curve 1. Saves on an older curve are moved off it by {@link #fromCurve}.
+     * 2400 / 4800 / 8000 Mastery for tiers 2 to 5), when levels came too fast; 2, twice that (December 2026); 3, two
+     * and a half times it; 4, three times it (Trello #245: "a smidge more difficult"). The defaults now climb steeper
+     * toward the top (3000 / 11000 / 24000 / 42000; the user, December 8, 2026: "people are leveling way too fast").
+     * Saves on an older curve are moved off it by {@link #fromCurve}.
      */
     private static final long[][] OLD_CURVES = {
             {0, 0, 800, 2400, 4800, 8000},
             {0, 0, 800, 2400, 4800, 8000},
-            {0, 0, 1600, 4800, 9600, 16000}};
+            {0, 0, 1600, 4800, 9600, 16000},
+            {0, 0, 2000, 6000, 12000, 20000},
+            {0, 0, 2400, 7200, 14400, 24000}};
 
     private PowerLevels() {}
 
@@ -92,7 +96,7 @@ public final class PowerLevels {
      */
     public static long fromOldCurve(long mastery) { return fromCurve(1, mastery); }
 
-    /** Mastery saved on curve {@code curve} (1 or 2), moved the same way. */
+    /** Mastery saved on curve {@code curve} (1 to CURVE - 1), moved the same way. */
     public static long fromCurve(int curve, long mastery) {
         long[] tiers = OLD_CURVES[Math.clamp(curve, 1, OLD_CURVES.length - 1)];
         IntToLongFunction old = tier -> tiers[Math.clamp(tier, 1, 5)];

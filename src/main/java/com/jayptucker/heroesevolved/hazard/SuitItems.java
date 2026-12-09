@@ -44,7 +44,8 @@ public final class SuitItems {
     public static final DeferredBlock<TransparentBlock> LEADED_GLASS = BLOCKS.register("leaded_glass",
             () -> new TransparentBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(0.6F, 3F)));
     public static final DeferredBlock<SuitFabricatorBlock> SUIT_FABRICATOR = BLOCKS.register("suit_fabricator",
-            () -> new SuitFabricatorBlock(BlockBehaviour.Properties.of().strength(3F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+            () -> new SuitFabricatorBlock(BlockBehaviour.Properties.of().strength(3F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(SuitFabricatorBlock.ACTIVE) ? 7 : 0)));
 
     public static final DeferredItem<BlockItem> LEAD_ORE_ITEM = ITEMS.registerSimpleBlockItem(LEAD_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_LEAD_ORE_ITEM = ITEMS.registerSimpleBlockItem(DEEPSLATE_LEAD_ORE);

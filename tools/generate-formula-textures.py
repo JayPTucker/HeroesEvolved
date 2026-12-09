@@ -4,6 +4,7 @@ Run: python3 tools/generate-formula-textures.py
 Deterministic output: items (the Shanti strain and its cure too), the Centrifuge and Synthesis Station faces, and the
 Drained, Radiation Sickness and Shanti Strain effect icons.
 """
+import math
 import pathlib
 import struct
 import zlib
@@ -25,6 +26,21 @@ def png(path, pixels):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
                      + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+def png_strip(path, frames, frametime):
+    """An animated block texture: frames stacked top to bottom, and its .mcmeta (the machines' live animations)."""
+    rows = [row for frame in frames for row in frame]
+    raw = b"".join(b"\x00" + bytes(channel for pixel in row for channel in pixel) for row in rows)
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, len(rows), 8, 6, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    with open(str(path) + ".mcmeta", "w", encoding="utf-8", newline="\n") as meta:
+        meta.write('{\n  "animation": {\n    "frametime": %d\n  }\n}\n' % frametime)
+
 
 CLEAR = (0, 0, 0, 0)
 GLASS, GLASS_EDGE, STEEL, STEEL_DARK = (200, 230, 240, 150), (150, 190, 205, 255), (168, 176, 184, 255), (96, 104, 112, 255)
@@ -121,7 +137,7 @@ def catalyst():
     return pixels
 
 
-def machine_face(base, accent, front=None, lit=False):
+def machine_face(base, accent, front=None, lit=False, frame=0):
     pixels = blank()
     for y in range(16):
         for x in range(16):
@@ -130,16 +146,27 @@ def machine_face(base, accent, front=None, lit=False):
             shade = base[0] - 18 if border else base[0] + ((x * 7 + y * 3) % 5) - 2
             put(pixels, x, y, STEEL_DARK if rivet else (shade, base[1] - (18 if border else 0), base[2] - (18 if border else 0), 255))
     if front == "centrifuge":
-        # A round porthole with a blood-red rotor, glowing teal while spinning.
+        # A round porthole with a blood-red rotor, glowing teal while spinning: lit, the rotor's four arms turn a
+        # thirty-second of a turn a frame and the core breathes, so a running centrifuge is seen to spin.
+        glow = 0.5 + 0.5 * math.cos(frame / 8 * 2 * math.pi)
         for y in range(16):
             for x in range(16):
                 d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
                 if d < 5.5:
-                    put(pixels, x, y, CRYSTAL[3] if lit and d < 2 else (CRYSTAL[1] if lit else (40, 46, 52)))
+                    put(pixels, x, y, (CRYSTAL[3] if d < 1.4 + glow else CRYSTAL[1]) if lit else (40, 46, 52))
                 elif d < 6.5:
                     put(pixels, x, y, STEEL)
-        for x, y in ((7, 4), (8, 4), (11, 7), (11, 8), (7, 11), (8, 11), (4, 7), (4, 8)):
-            put(pixels, x, y, BLOOD if not lit else FORMULA_GLOW)
+        if not lit:
+            for x, y in ((7, 4), (8, 4), (11, 7), (11, 8), (7, 11), (8, 11), (4, 7), (4, 8)):
+                put(pixels, x, y, BLOOD)
+        else:
+            for arm in range(4):
+                a = (arm / 4 + frame / 32) * 2 * math.pi
+                for r in (2.6, 3.4, 4.2):
+                    put(pixels, round(7.5 + r * math.cos(a)), round(7.5 + r * math.sin(a)), FORMULA_GLOW if r > 3 else FORMULA)
+                # a faint trail behind each arm
+                t = a - 0.45
+                put(pixels, round(7.5 + 3.8 * math.cos(t)), round(7.5 + 3.8 * math.sin(t)), CRYSTAL[2])
     elif front == "station":
         # A glass cabinet with three flasks and a burner strip.
         for y in range(3, 12):
@@ -148,8 +175,18 @@ def machine_face(base, accent, front=None, lit=False):
         for i, liquid in enumerate((SALINE, COMPOUND, FORMULA)):
             for y in range(6, 11):
                 put(pixels, 4 + i * 3, y, liquid); put(pixels, 5 + i * 3, y, liquid)
+            if lit:
+                # Bubbles rising through each flask, three frames apart from its neighbour's, and a wisp above it.
+                rise = (frame + i * 3) % 8
+                if rise < 5:
+                    put(pixels, 4 + i * 3 + (rise + i) % 2, 10 - rise, (255, 255, 255, 220))
+                if rise in (5, 6):
+                    put(pixels, 4 + i * 3 + (i % 2), 5 - (rise - 5), (220, 236, 240, 150))
         for x in range(3, 13):
-            put(pixels, x, 13, FORMULA_GLOW if lit else (90, 60, 30, 255))
+            flame = (x * 5 + frame * 3) % 7
+            put(pixels, x, 13, (FORMULA_GLOW if flame < 4 else FORMULA) if lit else (90, 60, 30, 255))
+            if lit and flame == 0:
+                put(pixels, x, 12, (255, 170, 60, 255))
     elif front == "top":
         for y in range(4, 12):
             for x in range(4, 12):
@@ -193,6 +230,7 @@ def radiation():
 items = textures / "item"
 png(items / "empty_syringe.png", syringe())
 png(items / "regenerative_blood_sample.png", syringe(BLOOD))
+png(items / "formula_syringe.png", syringe(FORMULA))
 png(items / "isolated_catalyst.png", catalyst())
 png(items / "buffered_saline.png", vial(SALINE))
 png(items / "unstable_compound.png", vial(COMPOUND, CRYSTAL[3]))
@@ -205,11 +243,11 @@ steel, copper = (150, 158, 166), (184, 110, 78)
 png(blocks / "centrifuge_side.png", machine_face(steel, steel))
 png(blocks / "centrifuge_top.png", machine_face(steel, (120, 128, 136, 255), "top"))
 png(blocks / "centrifuge_front.png", machine_face(steel, steel, "centrifuge"))
-png(blocks / "centrifuge_front_on.png", machine_face(steel, steel, "centrifuge", True))
+png_strip(blocks / "centrifuge_front_on.png", [machine_face(steel, steel, "centrifuge", True, f) for f in range(8)], 2)
 png(blocks / "synthesis_station_side.png", machine_face(copper, copper))
 png(blocks / "synthesis_station_top.png", machine_face(copper, (150, 86, 60, 255), "top"))
 png(blocks / "synthesis_station_front.png", machine_face(copper, copper, "station"))
-png(blocks / "synthesis_station_front_on.png", machine_face(copper, copper, "station", True))
+png_strip(blocks / "synthesis_station_front_on.png", [machine_face(copper, copper, "station", True, f) for f in range(8)], 3)
 
 png(textures / "mob_effect/drained.png", drained())
 png(textures / "mob_effect/radiation_sickness.png", radiation())

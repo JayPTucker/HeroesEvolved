@@ -260,7 +260,7 @@ public final class SpaceTimeSkillsGameTests {
         h.getLevel().addFreshEntity(wolf);
         Vec3 home = p.position().add(0, 0, 5);
         try {
-            p.setData(ModDataAttachments.SPACE_TIME_ANCHOR, new SpaceTimeService.Anchor(true,
+            SpaceTimeService.keep(p, new SpaceTimeService.Anchor(true,
                     h.getLevel().dimension().location().toString(), home.x, home.y, home.z, 0, 0));
             h.assertTrue(SpaceTimeService.recall(p), "The anchor takes you home");
             h.assertTrue(p.position().distanceTo(home) < .1, "You arrive at the anchor");

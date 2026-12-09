@@ -127,6 +127,9 @@ public final class ShapeshiftSuspicion {
      * and the disguise is exposed. True if it did wear one.
      */
     public static boolean read(ServerPlayer reader, LivingEntity target) {
+        // Sylar at the door as a Company agent: the reader knows him, and he drops the act (story/sylar/SylarDrain).
+        if (target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity sylar
+                && com.jayptucker.heroesevolved.story.sylar.SylarDrain.read(reader, sylar)) return true;
         // Sylar watching in a borrowed shape, or one of his copies: the reader knows him (story/sylar/SylarSightings).
         if (target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity sylar && (sylar.stalking() || sylar.decoy()))
             return com.jayptucker.heroesevolved.story.sylar.SylarSightings.read(reader, sylar);

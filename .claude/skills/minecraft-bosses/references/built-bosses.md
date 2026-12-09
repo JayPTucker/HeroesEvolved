@@ -253,6 +253,7 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 | `SylarFriend`, `Nicknames` | The friend up close: walking to you, asking for an item you carry (taking it when thrown), mining natural stone and ore with a player's swing and break time, small talk; the casual name a friend types (`Nicknames.of`) |
 | `SylarUltimatum`, `ClockworkCharge`, `client/effects/setpiece/ChargeArt` | The Ultimatum: a village named by coordinates, a clock that always leaves time to walk there, his clockwork or a collar on a hostage (or the lie), every answer to it, a real blast that the village rebuilds, a hostage taken |
 | `radio/RadioVoice` | His words (and a friend's voice) over the frequency a listener's Simple Radio set is tuned to, as a real broadcast |
+| `SylarDrain`, `SylarGrip`, `network/SylarGripPayload`, `client/SylarGripView` | "Too fast": once per player, after their Power Level first passes `sylar.drainToLevel`, a time in their active play, then the first moment they are home (or homeless, or an hour overdue), alone and quiet; he walks up as a Company agent (`wear` of `COMPANY_AGENT`, notebook in hand), knocks at the door (`Canvass.door`) or walks to them, talks as Agent So-and-so, drops the act in the morph plates mid-dialogue (`Dialogue.rename` to Sylar); anyone else close is thrown back (`SYLAR_SHOVE`, chat "you'll be next") and everything aimed at him is sent back (`struck`, `impact`, `effect`, `SYLAR_BACKFIRE`); then the lift by the throat, the talk (naming who he has drained, who is next, who isn't there yet), the drain back to the Level, the release. `SylarGrip` holds the shared timing and the held body's path; `SylarGripView` drives `DazeView` (held, eyes on him, choke) from it; `SylarArt.drain` draws the rings coming apart |
 | `SylarDuel` | The duel on open ground: finding dry land near the player, the brass ring, the talk, his kit from `GiftedMobs.bestow` steered by `GiftedMob.direct`, knockdowns instead of deaths, the yield at half health, the rematch |
 | `SylarMimicry`, `telepathy/MindVoice`, `network/VoiceConsentPayload` | A friend's real voice while he wears their face: opt-in twice (server switch and the speaker's own consent), the last minute kept in memory only, played to one listener with a metallic ring |
 | `LevelFive` | Where he was kept: a pocket dimension built once from `level_five`, the hatch in Cell 3, the lift, the glass, the list's signs, the prisoner, protection |
@@ -385,7 +386,8 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   (`VoiceConsentPayload`, default no); the last minute of their encoded frames lives in `MindVoice`'s memory only and
   is dropped on logout, on a no, or with the switch. `SylarMimicry` publishes a snapshot once a second because the
   voice thread reads it. Played to one listener only, with a tell (a metallic ring).
-- **Hooks for tests and previews:** `SylarStalk.show(player, kind)` starts a chosen sighting, `SylarSightings.hurry`
+- **Hooks for tests and previews:** `SylarDrain.begin(player, true)` brings the drain now (`dueNow`, `forget`,
+  `cancel` too), `SylarStalk.show(player, kind)` starts a chosen sighting, `SylarSightings.hurry`
   ends one either way, `SylarDuel.skipTalk` and `woundTo(fraction)` jump the duel. The preview
   (`tools/sylar-stalk-preview.init.gradle`) uses a `FakePlayer` stand-in as the friend (`ContainmentPreview.standIn`).
 - **An off switch stops every stage, not only the start.** `sylar.enabled` once stopped only his waking and the
@@ -427,6 +429,39 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
 - **Teach it like any village trouble:** `Trouble.SYLAR` on the emergency band (its brass flare, its call, its
   `PowerAnswers` rows and `anyone` line, each built from `SylarUltimatum`'s constants so the words can't drift), and
   the lie is the one with no call: that, and a telepath hearing it, is how it is found out.
+- **A story beat that holds a player in the air (December 2026, "too fast").** The Last Day's snatch taught it: the
+  client moves its own body along the path (`client/SylarGripView` sets `DazeView.held`/`heldAt` every tick from
+  `SylarGrip.held`, the same function the server uses), and the server only puts the body back if it drifts more than a
+  block off it (`teleportTo` with relative rotation, so the view never snaps), zeroes its motion and fall distance, and
+  marks `Airborne.moved` each tick so the floating kick lets them be. Whatever else drives `DazeView` must clear only
+  what it set: `LastDayArt` used to clear the grip fields every tick outside the Last Day, so it now remembers whether
+  it was the one gripping. While held: no damage (`LivingIncomingDamageEvent`), no powers (`PowerRules` asks
+  `SylarDrain.held`).
+- **A one-time visit waits on the player's own play, then on a moment.** `SylarData.Drain.due` is in the Mastery
+  ledger's active ticks, not game time, so a player away from the keys never brings him closer; once due, he tries
+  every second for a moment that is right (`SylarDrain.ready`: quiet, on the ground, nobody within
+  `drainAloneBlocks`, no conversation or Company visit; `placed`: at home, homeless or `OVERDUE`), and a moment that isn't sets a short `TRY_AT` instead of spending the visit. `done` is saved for
+  good and `resetStory` leaves the drains alone: only an operator's Forget lets him come again. A talk that waits on
+  the player gets a patience limit (`PATIENCE`, then `Dialogue.interrupt` to the ending) and the whole scene a hard
+  limit (`LONGEST`), and walking out of the box only skips to the drain.
+- **A disguised visit is a borrowed shape plus a scene that walks him (December 2026, "too fast").** He wears
+  `ShapeshiftForm.of(COMPANY_AGENT)` (the Shapeshifting client draws the stand-in, with his own held notebook copied
+  on), and the actor's own tick steps aside while `SylarDrain.actor()` is him, or `tickActor` stops his navigation
+  every tick. Creatures used to change shape with no animation (`MorphClient` only made transitions for players); a
+  creature's `wear(form, true)` now plays the same plates (`renderCreature` hides the body while they're shut and swaps
+  shapes at `SWAP`). The box changes speaker mid-talk with `Dialogue.rename` (the name rides on every page; the portrait
+  is the entity, so it shows whatever it looks like now). Anything that breaks the act early goes through one
+  `dropAct(lead)`: it interrupts the talk if one is open, else starts one, and the unmask folds him close first if
+  he's out of `Dialogue.REACH`. Walking up has stuck detection (no block of headway in `STUCK` ticks: step close,
+  still disguised, within `TALK`: the grip's own `spot` is 4.5 to 8 blocks off, and talking from there failed its test
+  whenever the walk stalled): gametest ground 18 blocks out was walled off and he walked for a minute.
+- **Reflecting "everything" is three hooks.** Blows reach `SylarEntity.hurt` (sent back as thorns damage, capped to
+  leave a player `SPARE` health), shots `ProjectileImpactEvent` (cancelled, turned round at the owner, re-owned by him
+  so it can hit them and can't hit him again), harmful effects `MobEffectEvent.Applicable` (`DO_NOT_APPLY`, then given
+  to the source or the shot's owner). Each draws `SYLAR_BACKFIRE` from where it met him to whoever sent it.
+- **Lowering a Level is safe because points follow the highest one.** `SkillTreeData.Build.highestLevel` keeps the
+  points earned, so a drop never strands spent points, and the climb back can't pay them twice. Learned nodes are
+  never stripped; abilities above the new tier simply lock until it is reached again.
 - **Move saved stories on once.** `SylarData.VERSION` and `SylarStalk.migrate`: a world whose cell was open starts its
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.

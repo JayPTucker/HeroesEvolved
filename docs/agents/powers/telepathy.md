@@ -69,12 +69,18 @@ is in [docs/telepathy.md](../../../docs/telepathy.md).
   Perception, synced rate under 1) isn't `frozen`, two slowed players aren't `blocked`, and `dragged(speaker,
   listener)` names who outside hears them through `TemporalAudio`'s `DragStream`: the blocked packet is cancelled, its
   speech (decoded once per stream frame by `HeardStream.hear`, which now returns it) is fed to a `TemporalVoice.Drag`
-  (tape-style at `dragSpeed`, the rate floored at `Drag.FLOOR` .45 because slower turns words to rumble; a two-second
-  backlog cap, extra speech dropped; a short ring, then silence), and the worker sends one encoded frame each 20 ms to
+  (tape-style at `dragSpeed`, the rate floored at `Drag.FLOOR` .45 because slower turns words to rumble; a short ring,
+  then silence), and the worker sends one encoded frame each 20 ms to
   every listener, shaped like their last ordinary packet (`TemporalAudio.send`). Only the in-room routes are dragged;
   telepathy, Puppet and breaches stay silent across slowed time, and a slowed speaker's radio isn't cut (their mic
   isn't cancelled). Test: `TemporalSharingGameTests.aVoiceInSlowedTimePlaysOnSlowerAndLower`, rules in
-  `TimeFlowGameTests.aSpeedsterAtSpeedIsDraggedNotSlowed`. Codecs, rolling buffers and tails are bounded and closed on disconnect/server stop. Category
+  `TimeFlowGameTests.aSpeedsterAtSpeedIsDraggedNotSlowed`. **A drag keeps every word and lets go cleanly** (Discord,
+  December 2026, "voice chat slows down for longer than before, but still not the whole slowmo period"): its backlog
+  was two seconds, so at half speed anyone talking on lost most of what they said after a few seconds. `Drag.BACKLOG`
+  is thirty seconds (the buffer grows by doubling); when the speaker is no longer slowed, `release` fades what is
+  still queued over `Drag.FADE` (60 ms) and takes nothing more, so nothing plays on after time returns. A speedster's
+  Perception drags (it is a slowed field, `TemporalVoiceState.slowed`), only Still World and suspension hold voices.
+  Codecs, rolling buffers and tails are bounded and closed on disconnect/server stop. Category
   names, like Minecraft profile names, must fit 16 characters or a joining client disconnects on packet encoding.
 - **Changing a voice for everyone: rewrite the microphone frame.** A player frozen solid speaks from inside the ice
   (`cryo/IcedVoice`, applied by `MindVoice.IceAudio`). `MicrophonePacket.setOpusEncodedData` replaces the bytes of the

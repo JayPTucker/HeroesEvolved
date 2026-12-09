@@ -20,7 +20,7 @@ Empty Syringe ──(use on a Regeneration owner or a gifted healer)──► Re
 Water Bottle ─► Buffered Saline ─► Unstable Compound ──┐
   (+ Bone Meal)    (+ Helixite Shard)                  ├─► The Formula
                                     Isolated Catalyst ─┘     (Synthesis Station)
-The Formula + an Empty Syringe in your inventory ──(use)──► injection
+The Formula in one hand + an Empty Syringe in the other ──(use)──► Formula Syringe ──(use)──► injection
 ```
 
 ## Crafting
@@ -28,10 +28,11 @@ The Formula + an Empty Syringe in your inventory ──(use)──► injection
 | Item | Recipe |
 | --- | --- |
 | **Empty Syringe** ×2 | Glass pane, glass bottle and iron nugget in a diagonal |
-| **Centrifuge** | 2 **Helixite Shards** in the top corners, 3 iron ingots around a redstone comparator, on 3 smooth stone |
-| **Synthesis Station** | 2 glass and 1 **Helixite Shard** on top, a brewing stand in the middle, surrounded by 5 copper ingots |
+| **Centrifuge** | Iron, a **Helix Coil**, iron / a Helixite Shard, a comparator, a Helixite Shard / 3 smooth stone |
+| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / 3 copper |
 
-A full lab costs **3 Helixite Shards**, and every three Formulas cost one more (see below).
+Both run on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): a Helix Coil is a Block of Helixite wound in
+copper, and the cells are charged under an Eclipse. Every three Formulas cost one more Helixite Shard (see below).
 Helixite is about a quarter as common as diamonds; see [Pyrokinesis and Helixite](pyrokinesis.md#helixite). Starfall
 nights bring more down from the sky ([Starfall](meteor-shower.md)).
 
@@ -88,15 +89,21 @@ That spends it, though.
 
 ## The lab
 
-**Centrifuge** (uses the furnace layout):
+**Centrifuge:** the blood sample goes in the top-left slot (a test-tube outline marks it), a **Corona Cell** in the
+slot below it (a cell outline), and it needs **RF** from a cable.
 
-- Put the sample on top and **redstone dust** below.
-- One redstone powers one 20-second spin. The rotor glows teal while spinning.
+- A 20-second spin takes 5 Corona when it starts and 40 RF a tick while it turns (16,000 RF). The gauges show the
+  battery and the cell, a line under them says why it's waiting (no cell, cell empty, no power), the rotor in the
+  middle of the screen turns while it spins, and the pipe out to the catalyst fills as the spin goes on. The block's
+  own rotor spins and glows teal while it works.
 - Out comes an **Isolated Catalyst** that remembers whose blood it is and how it was taken.
 
-**Synthesis Station** (uses the brewing stand layout):
+**Synthesis Station:** a **Corona Cell** at the top left (a cell outline; the gauges show the cell and the battery),
+the reagent at the top (a crystal outline), and three vials on the manifold below. It needs **RF** from a cable.
 
-- Three bottle slots, an ingredient slot and **glowstone dust** fuel. One glowstone powers 8 stages.
+- A stage takes 5 Corona when it starts and 30 RF a tick while it brews (12,000 RF). While a stage brews, the pipes
+  glow and the reaction column on the right fills and bubbles; it is full when the stage is done. The block's own
+  column bubbles while it works.
 - Each stage takes 20 seconds and converts up to three bottles with one ingredient:
   1. Water Bottle + **Bone Meal** = Buffered Saline
   2. Buffered Saline + **Helixite Shard** = Unstable Compound
@@ -116,26 +123,27 @@ The same station brews the [Shanti strain](#the-shanti-strain) and its cure:
 
 | Block | Top | Sides | Bottom (outputs) |
 | --- | --- | --- | --- |
-| Centrifuge | Sample | Redstone | Catalyst |
-| Synthesis Station | Ingredient | Bottles and glowstone | Finished bottles only |
+| Centrifuge | Sample | Corona Cell | Catalyst, and a cell too empty to spin |
+| Synthesis Station | Ingredient | Bottles and Corona Cell | Finished bottles, and a cell too empty to brew |
 
 Every completed catalyst or Formula draws Sylar's attention to any powered player within 16 blocks.
 
 ## Injection
 
-Hold **The Formula** with an **Empty Syringe** anywhere in your inventory:
+The Formula only goes in by syringe. Hold the vial in one hand and an **Empty Syringe** in the other and use either:
+it draws up into a **Formula Syringe** (which keeps the vial's donor and purity). Then:
 
-- **Use** it to inject yourself.
+- **Use** the Formula Syringe to inject yourself.
 - **Use it on a player who is crouching** to inject them. They have to consent.
 
 | Situation | Result |
 | --- | --- |
 | No power, the roll succeeds | The next power in **your blood order** (below) awakens immediately, with its full intro. Earns **The Formula** advancement. |
 | You hold a **dormant** power (the Eclipse chose you, but it hasn't woken) | On success, the Formula wakes *that* power, not a new one. |
-| The roll fails | Rejection: 30 seconds of Nausea and Weakness, plus Poison (never lethal), 15 seconds longer for each earlier awakening. The vial and syringe are used up. |
-| Your body took a dose less than a day ago | Nothing happens and **you keep the vial**: *"Your blood is still fighting the last dose."* |
+| The roll fails | Rejection: 30 seconds of Nausea and Weakness, plus Poison (never lethal), 15 seconds longer for each earlier awakening. The loaded syringe is used up. |
+| Your body took a dose less than a day ago | Nothing happens and **you keep the loaded syringe**: *"Your blood is still fighting the last dose."* |
 | You already have an awakened power | Your body rejects it: up to 4 damage plus sickness, and the dose is spent. Powers don't stack. |
-| Shared powers are off and every power is held | Nothing happens, and **you keep the vial**. |
+| Shared powers are off and every power is held | Nothing happens, and **you keep the loaded syringe**. |
 | During an Eclipse's totality | Nothing happens: *"The Formula is inert under the black sun."* The partial phases before and after do not stop it. |
 
 **Success chance:** 85% for donated blood or 60% for forced, plus 2% for each level the donor had
@@ -144,7 +152,7 @@ above 1. For example, donated blood from a level 5 Regeneration owner has a 93% 
 - **+10%** sealed in a stasis pod ([the Helix Ward](the-past.md#the-helix-ward)).
 - **−20% for each power the Formula has already woken in your body** (tolerance), never below 10%.
 
-The vial's tooltip shows the blood's own chance, before the pod and tolerance.
+The vial's (and the loaded syringe's) tooltip shows the blood's own chance, before the pod and tolerance.
 
 ## What wakes: your blood order
 
@@ -236,6 +244,5 @@ Section `shanti`:
 
 ## Not yet included
 
-- The two lab blocks reuse the vanilla furnace and brewing stand screen art. They don't have custom GUI artwork yet.
-
-Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`.
+Regenerate the item, block and effect textures with `py -3 tools/generate-formula-textures.py`, and the two lab
+screens with `py -3 tools/generate-lab-screens.py`.

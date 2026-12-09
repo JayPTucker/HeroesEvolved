@@ -10,7 +10,7 @@ Cisco Ramon's power from *The Flash* uses dimensional vibrations for concussive 
 | --- | --- | --- |
 | 1 | **Vibe Blast** | **Hold** it, as Cisco does: a steady, crackling blue blast pours from your palm to the first enemy or wall in its way. Every 6 ticks it hits that enemy (1.2 + 0.35 per tier, more if they've been read) and shoves them back. It drains 9 stamina a second until you let go or run out (it costs 4 to start). |
 | 2 | **Breach** | **Hold** Breach, as Cisco does: a crackling vibe blast leaves your palm and a tear swirls slowly open at the end of it, angled to where you look and turning with you while it opens. **Tap** Breach to set a marker where you look (it lasts 15 seconds); a hold then opens to the marker. With no marker it goes to what you picked on the wheel (or where you look, if you haven't picked anything). **Shift + Breach** opens the frequency wheel: click a saved location, the centre for where you look, or (from Power Level 10) **Where You Fell** to pick it, then hold Breach. Both mouths show the world on the other side. Allies and mobs can walk through either mouth. Press again to close the link for free. |
-| 3 | **Read the Vibe** | Reach toward a nearby person, mob or scene. Touching a scene replays fights and powers used within 12 blocks of the spot; touching a person shows the powers they used. A power used, even one that hurt nobody (a fold, a flight, stopped time, a shield, a miss), replays as that person's ghost in the power's colour, throwing a hand out the way they aimed, and the line names the move. Combat leaves 25-second echoes, replayed as ghosts of the real creatures (in the armour they wear and holding their weapons): the attacker, see-through and cold violet, lunges at its victim, who flinches back flashing red, with a thread of light between them. Revealed aggressors get a blue ripple and take more damage from your blast and Rift Fall. With your hand on something of another player's (their bed, chest or furnace, or their tamed animal), you get a vision of them instead (see Visions). |
+| 3 | **Read the Vibe** | Reach toward a nearby person, mob or scene. Touching a scene replays fights and powers used within 12 blocks of the spot; touching a person shows the powers they used. A power used, even one that hurt nobody (a fold, a flight, stopped time, a shield, a miss), replays as that person's ghost in the power's colour, throwing a hand out the way they aimed, and the line names the move. Combat leaves 25-second echoes, replayed as ghosts of the real creatures (in the armour they wear and holding their weapons): the attacker, see-through and cold violet, lunges at its victim, who flinches back flashing red, with a thread of light between them. Revealed aggressors get a blue ripple and take more damage from your blast and Rift Fall. Touching a spot also shows what other players did to its blocks in the last three days (see Block history). With your hand on something of another player's (their bed, chest or furnace, or their tamed animal), you get a vision of them instead; hold Shift to follow a trace (something of theirs in your hand, or blocks they changed) the same way (see Visions). |
 | 4 | **Breach Guard** | Open a moving iris in front of you. Arrows, TaCZ rounds and other incoming projectiles that cross the opening collapse into light. Press again to fire the stored impact for free, or hold Shift and press to close it. |
 | 5 | **Rift Fall** | Throw both hands up and a blast from each palm tears a great breach open in the sky (up to 15 blocks up) over a zone you aim at, five blocks round. A ring on the ground fills for a second: time to get out. Then a tear opens under every enemy still in it (up to 12), they drop through, and one after another they plummet out of the sky breach and slam down: 6 + 2 per tier (30% more if read), slowed, and a speedster knocked out of phase until the interference clears. Bosses and anything too big for a breach (or frozen, or held in stopped time) take the slam where they stand. |
 
@@ -21,8 +21,20 @@ fades as the tear shuts.
 
 A breach from the Breach key is channelled, the way it looks on the show. Hold the key for a quarter of a second and
 your arm locks out toward where you look: a blue blast crackles from your palm and, a couple of steps ahead, a tear
-opens from a spark into a full iris, its rim spitting little arcs. It takes 30 ticks (1.5 seconds) at tier 1, three
-fewer each tier, 18 at tier 5. While it opens it follows your look, yaw and pitch, at any angle: straight up,
+opens from a spark into a full iris, its rim spitting little arcs. It opens faster with every Power Level:
+
+| Power Level | How it opens | Time to open |
+| --- | --- | --- |
+| 1 to 5 | The blast from your palm | 30 ticks (1.5 s) at Level 1, three fewer each Level, 18 at Level 5 |
+| 6 to 9 | The blast from your palm | One fewer each Level, 14 at Level 9 |
+| 10 to 20 | **A quick punch** cracks the air open, no blast | 8 ticks at Level 10, one fewer every two Levels, 3 at Level 20 |
+
+**The punch (from Power Level 10).** Hold Breach and you throw one quick punch where the breach will be: the air
+flashes and cracks, chips fly off it, and the tear opens on its own a moment later. You can let go at once, and you
+don't have to stand still: if you are running, it opens ahead of where you will be (up to six blocks farther), so you
+run straight into it. It stays where you punched it.
+
+Below Level 10, while it opens it follows your look, yaw and pitch, at any angle: straight up,
 slanted, or level. Standing on the ground, a breach to a frequency, a vision or Where You Fell tilts at most 30° so
 you can always walk into it; in the air it faces wherever you look. You can let go once it has opened. Let go before that and it pinches shut,
 and you get the stamina back and no cooldown starts.
@@ -125,6 +137,29 @@ wherever they are in this world, the same way as above (the double, the hologram
 afterwards). These blocks remember who placed them from now on; ones placed before this update don't. If the owner is
 offline, in another world or a spectator, the touch spends the read and shows nobody. A vision by touch doesn't use the
 ten-minute wait, but you can have only one every thirty seconds. Touching your own things reads the scene as usual.
+
+**Following a trace (Shift + Read the Vibe).** Hold Shift as you press Read the Vibe to follow something back to its
+owner, the same way as a vision by touch (same thirty-second wait):
+
+- **Something of theirs in your hand.** Tools, weapons, armour, guns and anything else that doesn't stack remember the
+  first player they belonged to: whoever first crafted, smelted, picked up or carried it. That stays on it when it
+  changes hands, so a stolen sword still leads back to whoever it was made for. Your main hand is read first, then
+  your off hand. Things that stack (planks, food, arrows) don't remember anyone, so they still stack with everyone's.
+- **Blocks they changed where you touch.** The newest change another player made within 2.5 blocks of your hand (see
+  below).
+
+With nothing of anyone else's to follow, Shift + Read the Vibe reads the scene as usual.
+
+**Block history.** The world remembers what players do to its blocks for three in-game days: who broke, placed or blew
+them up (with TNT they lit, or a power), when, and with which power. Read the Vibe on a spot replays the changes within
+2.5 blocks of where you touch, oldest first: a thin cold outline of the block, then the block itself, flickering. A
+broken or blown-up block shatters into chips (a blast with a ring); a placed one grows into its outline and seats with
+a bright seam. A ghost of whoever did it reaches for it from where they stood, in their power's colour if a power did
+it. Each change is also a line in your chat ("Ando broke Stone here with Quake, 40 seconds ago."); a whole crater or
+wall made at once is one line ("140 blocks"). You see three changes (six with Deep Read), never your own.
+
+Only players' own changes are kept: leaves falling, crops growing, water, mobs and machines are not. Each chunk keeps
+its newest 64 changes.
 
 **Voice chat in a vision.** With Simple Voice Chat, a viber in a vision is in two places at once. They speak from
 their body: the people standing by the double hear them there, as if they had never left, and nobody in the vision

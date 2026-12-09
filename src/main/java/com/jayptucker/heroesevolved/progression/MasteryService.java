@@ -42,6 +42,10 @@ import java.util.UUID;
  * Exploration and active play are independent sources; repeated local kills stop paying.
  * The reward ledger persists, so a farm cannot reset it by reconnecting.</p>
  *
+ * <p>A day's everyday Mastery (active time, exploring, practice, rescues, ordinary kills) counts in full only up to
+ * {@code progression.fullMasteryEachDay}; past it, {@code percentPastDailyMastery} of it ({@link #everyday}).
+ * Milestones (bosses, world events, story notes, operator grants) always count in full.</p>
+ *
  * <p>Only timestamps and fractional payments reset on logout. No unused offline time is rewarded.</p>
  */
 public final class MasteryService {
@@ -57,6 +61,12 @@ public final class MasteryService {
     private static final long HIT_INTERVAL_TICKS = 10L;
     private static final int KILL_POWER_BONUS_PERCENT = 50;
     public static final int EXPLORATION_MASTERY = 30, EXPLORATION_SIZE = 128, ENCOUNTER_SIZE = 256;
+    /**
+     * Active minutes between exploration rewards. It was one, so flying or boating in a straight line paid 30 a minute,
+     * two and a half times playing, for as long as anyone kept it up (Trello #245: "removing any way to farm it
+     * easily. We have people that will play for hours on end").
+     */
+    public static final int EXPLORE_EVERY_MINUTES = 3;
     private static final String KILL_REWARDED = "heroesevolved_mastery_rewarded";
     private static final String HIT_REWARDED = "heroesevolved_mastery_hit_damage";
 
@@ -105,8 +115,9 @@ public final class MasteryService {
         if (gameTime - tracker.lastActivityGameTime() <= ACTIVE_WINDOW_TICKS && elapsed > 0) {
             PlayerProgressionData data = PlayerProgressionService.getData(player);
             boolean interval = data.activeTicks() / intervalTicks != (data.activeTicks() + elapsed) / intervalTicks;
-            player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.active(elapsed, interval));
-            if (interval) awardMastery(player, HeroesEvolvedConfig.COMMON.activeMasteryAmount.get());
+            player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.active(elapsed, interval,
+                    exploring(data.activeTicks(), elapsed, intervalTicks)));
+            if (interval) awardEveryday(player, HeroesEvolvedConfig.COMMON.activeMasteryAmount.get());
         }
         tracker = tracker.withAward(gameTime);
 
@@ -158,17 +169,18 @@ public final class MasteryService {
         }
     }
 
-    /** Saving someone with your power: healing a dying ally, catching a falling one. */
+    /** Saving someone with your power: healing a dying ally, catching a falling one. Everyday Mastery. */
     public static void awardRescue(ServerPlayer player, long amount) {
         if (amount <= 0 || !hasAwakenedPower(player)) return;
         markPowerUse(player, null);
         markActivity(player, player.serverLevel().getGameTime());
-        awardMastery(player, amount);
+        awardEveryday(player, amount);
     }
 
     /**
      * Taking on a world event with your power: striking a meteor in the sky ({@code meteor/Meteors}), paid by your share
-     * of it. Meteors come once a starfall night, so there is nothing to farm.
+     * of it. Meteors come once a starfall night, so there is nothing to farm. A milestone: always counted in full,
+     * whatever {@link #everyday} has already counted today.
      */
     public static void awardWorldEvent(ServerPlayer player, long amount) {
         if (amount <= 0 || !hasAwakenedPower(player)) return;
@@ -201,12 +213,100 @@ public final class MasteryService {
         int earned = (int) Math.min(amount, data.practiceLeft());
         if (earned <= 0) return;
         player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.practice(earned));
-        awardMastery(player, earned);
+        awardEveryday(player, earned);
+    }
+
+    // ------------------------------------------------------------------
+    // The day's allowance
+    // ------------------------------------------------------------------
+
+    /** Today by the server's clock (days since 1970). Tests move it to start a new day. */
+    public static java.util.function.LongSupplier today = () -> java.time.LocalDate.now().toEpochDay();
+
+    // The fractions a reduced rate leaves over, so one-point practice payments still add up past the day's allowance.
+    private static final Map<UUID, Double> TIRED_REMAINDER = new HashMap<>();
+
+    /**
+     * What {@code amount} of everyday Mastery (active play, exploring, practice, ordinary defeats, rescues) counts for
+     * now. The first {@code progression.fullMasteryEachDay} of a day by the server's clock count in full; past it, the
+     * rest of the day counts {@code percentPastDailyMastery} percent (half by default). It is what slows down those who
+     * play for hours on end without slowing an evening's play (the user, December 8, 2026: "people are leveling way too
+     * fast"). Milestones (bosses, world events, story notes, operator grants) never come through here. Records the
+     * day's count, and tells the player once, the moment the day's allowance is used up.
+     */
+    public static long everyday(ServerPlayer player, long amount) {
+        if (amount <= 0) return 0;
+        long allowance = HeroesEvolvedConfig.COMMON.fullMasteryEachDay.get();
+        if (allowance <= 0) return amount;
+        long day = today.getAsLong();
+        PlayerProgressionData data = PlayerProgressionService.getData(player);
+        long used = data.countedOn(day);
+        long full = Math.min(amount, Math.max(0, allowance - used));
+        player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.counted(day, full));
+        long tired = 0;
+        if (amount > full) {
+            double earned = (amount - full) * HeroesEvolvedConfig.COMMON.percentPastDailyMastery.get() / 100.0
+                    + TIRED_REMAINDER.getOrDefault(player.getUUID(), 0.0);
+            tired = (long) Math.floor(earned);
+            TIRED_REMAINDER.put(player.getUUID(), earned - tired);
+        }
+        if (used < allowance && used + full >= allowance) {
+            player.sendSystemMessage(Component.translatable("message.heroesevolved.mastery_tired", pastDaily())
+                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        }
+        return full + tired;
+    }
+
+    /** What everyday Mastery counts for past the day's allowance, in words: "half", "a quarter", "nothing", "70%". */
+    public static String pastDaily() {
+        int percent = HeroesEvolvedConfig.COMMON.percentPastDailyMastery.get();
+        return switch (percent) {
+            case 0 -> "nothing";
+            case 25 -> "a quarter";
+            case 50 -> "half";
+            case 75 -> "three quarters";
+            case 100 -> "all of it";
+            default -> percent + "%";
+        };
+    }
+
+    /** Everyday Mastery still to count in full today, or -1 when the server sets no daily allowance. */
+    public static long fullLeftToday(ServerPlayer player) {
+        long allowance = HeroesEvolvedConfig.COMMON.fullMasteryEachDay.get();
+        if (allowance <= 0) return -1;
+        return Math.max(0, allowance - PlayerProgressionService.getData(player).countedOn(today.getAsLong()));
+    }
+
+    /** Gives back today's whole allowance (operators). */
+    public static void freshDay(ServerPlayer player) {
+        player.setData(ModDataAttachments.PLAYER_PROGRESSION, PlayerProgressionService.getData(player).freshDay());
+        TIRED_REMAINDER.remove(player.getUUID());
+        PlayerPowerSyncService.sync(player);
+    }
+
+    /** One line for the admin console: what today's allowance has left. */
+    public static String todayStatus(ServerPlayer player) {
+        long left = fullLeftToday(player);
+        if (left < 0) return "no daily limit on this server";
+        long allowance = HeroesEvolvedConfig.COMMON.fullMasteryEachDay.get();
+        return left > 0 ? String.format(java.util.Locale.ROOT, "%,d of today's %,d still count in full", left, allowance)
+                : String.format(java.util.Locale.ROOT, "today's %,d used: everyday Mastery counts %s until tomorrow", allowance, pastDaily());
+    }
+
+    private static void awardEveryday(ServerPlayer player, long amount) {
+        long counted = everyday(player, amount);
+        if (counted > 0) awardMastery(player, counted);
     }
 
     private static String region(LivingEntity entity, int size) {
         return entity.level().dimension().location() + "|" + Math.floorDiv(entity.getBlockX(), size)
                 + "|" + Math.floorDiv(entity.getBlockZ(), size);
+    }
+
+    /** Whether {@code elapsed} more active ticks from {@code before} complete an exploration stretch ({@link #EXPLORE_EVERY_MINUTES}). */
+    public static boolean exploring(long before, long elapsed, int intervalTicks) {
+        long stretch = (long) intervalTicks * EXPLORE_EVERY_MINUTES;
+        return before / stretch != (before + elapsed) / stretch;
     }
 
     /** Claims the current region only when active movement and a fresh exploration allowance meet. */
@@ -215,7 +315,7 @@ public final class MasteryService {
         String place = region(player, EXPLORATION_SIZE);
         if (!data.explorationReady() || data.explored().contains(place) || data.explored().size() >= PlayerProgressionData.MAX_PLACES) return;
         player.setData(ModDataAttachments.PLAYER_PROGRESSION, data.explore(place));
-        awardMastery(player, EXPLORATION_MASTERY);
+        awardEveryday(player, EXPLORATION_MASTERY);
     }
 
     private static String encounter(LivingEntity target) {
@@ -289,10 +389,12 @@ public final class MasteryService {
         }
 
         markActivity(player, player.serverLevel().getGameTime());
-        if (awardedMastery > 0) awardMastery(player, awardedMastery);
+        // A boss is a milestone and counts in full; an ordinary defeat is everyday Mastery.
+        if (awardedMastery > 0 && boss(monster)) awardMastery(player, awardedMastery);
+        else if (awardedMastery > 0) awardEveryday(player, awardedMastery);
     }
 
-    /** Operator grant from the admin menu; obeys level-up rules. */
+    /** Operator grant from the admin menu (and story notes): a milestone, never limited by the day; obeys level-up rules. */
     public static void grantMastery(ServerPlayer player, long amount) {
         if (amount > 0) {
             awardMastery(player, amount);
@@ -302,6 +404,7 @@ public final class MasteryService {
     public static void forgetPlayer(UUID playerId) {
         ACTIVE_TIME_TRACKERS.remove(playerId);
         ENERGY_MASTERY_REMAINDER.remove(playerId);
+        TIRED_REMAINDER.remove(playerId);
         LAST_POWER_USE.remove(playerId);
         LAST_HIT_AWARD.remove(playerId);
     }

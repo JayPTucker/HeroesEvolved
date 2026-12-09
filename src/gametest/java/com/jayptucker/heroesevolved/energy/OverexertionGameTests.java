@@ -21,8 +21,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Over-exertion ({@link OverexertionService}): a held power past an empty bar keeps going and costs half a heart at a
- * time, quicker the longer it is held, until it is let go; it never takes health below one heart, and reaching that
+ * Over-exertion ({@link OverexertionService}): a held power past an empty bar keeps going and costs a heart and a half
+ * at a time, quicker the longer it is held, until it is let go; it never takes health below one heart, and reaching that
  * the body gives out (the power ends, and no power can be used until the player comes to).
  */
 @GameTestHolder("heroesevolved")
@@ -71,16 +71,19 @@ public final class OverexertionGameTests {
         h.runAfterDelay(40, () -> {
             h.assertTrue(StaminaDrain.active(p, ID) && !ended.get(), "An empty bar no longer ends a held power");
             h.assertTrue(OverexertionService.straining(p), "It strains instead");
-            h.assertTrue(p.getHealth() == p.getMaxHealth() - 1, "Half a heart after the first strain, got " + p.getHealth());
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - OverexertionService.HIT, "A heart and a half after the first strain, got " + p.getHealth());
             h.assertTrue(p.getLastDamageSource() != null && p.getLastDamageSource().is(OverexertionService.DAMAGE),
                     "Paid as over-exertion, nobody's blow");
             h.assertTrue(PlayerEnergyService.currentRegeneration(p, p.level().getGameTime()) == 0,
                     "No stamina comes back while the body is paying");
+            var weak = p.getEffect(MobEffects.WEAKNESS);
+            h.assertTrue(weak != null && weak.getAmplifier() == 1 && weak.getDuration() > 20 * 25,
+                    "Each strain leaves Weakness II for about 30 seconds, got " + weak);
         });
-        h.runAfterDelay(70, () -> h.assertTrue(p.getHealth() == p.getMaxHealth() - 2,
+        h.runAfterDelay(70, () -> h.assertTrue(p.getHealth() == p.getMaxHealth() - 2 * OverexertionService.HIT,
                 "The second strain came quicker, got " + p.getHealth()));
         h.runAfterDelay(72, () -> p.setHealth(3));
-        // The third strain (22 ticks after the second, near tick 78) takes the last half-heart above one heart.
+        // The third strain (22 ticks after the second, near tick 78) takes the last health above one heart.
         h.runAfterDelay(110, () -> {
             try {
                 h.assertTrue(p.isAlive() && p.getHealth() == OverexertionService.FLOOR,
@@ -115,18 +118,18 @@ public final class OverexertionGameTests {
             h.assertTrue(p.getHealth() == before, "No heal lands while straining, got " + p.getHealth());
         });
         h.runAfterDelay(40, () -> {
-            h.assertTrue(p.getHealth() == p.getMaxHealth() - 1,
-                    "A cancelled blow still costs the half heart, got " + p.getHealth());
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - OverexertionService.HIT,
+                    "A cancelled blow still costs the strain, got " + p.getHealth());
             h.assertTrue(p.getAbsorptionAmount() == 4, "Absorption hearts don't soak it");
             p.setHealth(p.getMaxHealth());
         });
-        h.runAfterDelay(42, () -> h.assertTrue(p.getHealth() == p.getMaxHealth() - 1,
+        h.runAfterDelay(42, () -> h.assertTrue(p.getHealth() == p.getMaxHealth() - OverexertionService.HIT,
                 "Health set straight back up is held down, got " + p.getHealth()));
         h.runAfterDelay(44, () -> StaminaDrain.stop(p, ID));
         h.runAfterDelay(44 + OverexertionService.GRACE + 4, () -> {
             try {
                 h.assertTrue(!OverexertionService.straining(p), "Let go");
-                p.heal(1);
+                p.heal(OverexertionService.HIT);
                 h.assertTrue(p.getHealth() == p.getMaxHealth(), "Once the strain is over, healing works again");
                 h.succeed();
             } finally {
@@ -142,14 +145,14 @@ public final class OverexertionGameTests {
         emptyBar(p);
         StaminaDrain.start(p, ID, 10, false, () -> {});
         h.runAfterDelay(40, () -> {
-            h.assertTrue(p.getHealth() == p.getMaxHealth() - 1, "One strain, got " + p.getHealth());
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - OverexertionService.HIT, "One strain, got " + p.getHealth());
             StaminaDrain.stop(p, ID);
         });
         h.runAfterDelay(40 + OverexertionService.GRACE + 4, () -> h.assertTrue(!OverexertionService.straining(p),
                 "Let go, the strain is over"));
         h.runAfterDelay(140, () -> {
             try {
-                h.assertTrue(p.getHealth() == p.getMaxHealth() - 1, "And it costs nothing more, got " + p.getHealth());
+                h.assertTrue(p.getHealth() == p.getMaxHealth() - OverexertionService.HIT, "And it costs nothing more, got " + p.getHealth());
                 h.assertTrue(PlayerEnergyService.currentRegeneration(p, p.level().getGameTime()) > 0, "Stamina recovers again");
                 h.succeed();
             } finally { cleanup(p); }

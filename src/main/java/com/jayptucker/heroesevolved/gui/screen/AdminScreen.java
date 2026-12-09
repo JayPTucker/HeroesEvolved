@@ -163,7 +163,9 @@ public final class AdminScreen extends Screen {
         for (int i = 0; i < 6; i++) buttons[i] = spec(names[i], Action.SET_LEVEL, "", levels[i],
                 levels[i] >= 1 && levels[i] <= state.maximumLevel() && levels[i] != p.level(), "Set Power Level to " + levels[i] + ".");
         row(at, buttons); at += 25;
-        row(at, spec("+100", Action.ADD_MASTERY, "", 100, true, "Grant 100 Mastery."), spec("+1,000", Action.ADD_MASTERY, "", 1000, true, "Grant 1,000 Mastery."), spec("+10,000", Action.ADD_MASTERY, "", 10000, true, "Grant 10,000 Mastery.")); at += 25;
+        row(at, spec("+100", Action.ADD_MASTERY, "", 100, true, "Grant 100 Mastery."), spec("+1,000", Action.ADD_MASTERY, "", 1000, true, "Grant 1,000 Mastery."), spec("+10,000", Action.ADD_MASTERY, "", 10000, true, "Grant 10,000 Mastery."),
+                spec("Fresh day", Action.FRESH_DAY, true, "Today's everyday Mastery counts in full again (the daily limit starts over).")); at += 25;
+        if (!p.today().isEmpty()) at = wrap(x(), at, w(), "Today: " + p.today() + ".", MUTED) + 6;
         row(at, spec("Awaken", Action.AWAKEN, !p.powerId().isEmpty() && !p.awakened(), "Awaken with their first scene."), spec("Reset progress", Action.RESET_PROGRESS, true, "Reset this player's Power Level to 1 and Mastery to zero.")); at += 32;
         heading(at, "CLASS & SKILLS"); at += 16;
         at = wrap(x(), at, w(), p.build().isEmpty() ? "No power, so no class or skills." : p.build(), MUTED) + 5;

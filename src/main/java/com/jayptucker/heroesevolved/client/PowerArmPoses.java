@@ -54,6 +54,8 @@ public final class PowerArmPoses {
         CarryAnchorEntity anchor = CarryVisuals.anchor(entity);
         if (anchor != null) return 2 + anchor.hold().ordinal();
         if (!(entity instanceof Player player)) return 0;
+        // Dampener Cuffs: hands behind the back, nothing else (capture/Cuffs).
+        if (CuffsClient.cuffed(id)) return 1 << 16;
         int state = CryoRideClient.isRiding(id) ? 8 : 0;
         if (SetPieceClient.cryoCastTarget(id) != null) state |= 16;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
@@ -92,6 +94,10 @@ public final class PowerArmPoses {
             model.leftPants.copyFrom(model.leftLeg);
         }
         ArmPose pose = ClientArmPoseState.get(entity.getId());
+        if (entity instanceof Player && CuffsClient.cuffed(id) && ageInTicks != 0) {
+            CuffsClient.pose(model, entity, ageInTicks);
+            return;
+        }
         if (entity.getVehicle() instanceof CarryAnchorEntity held && held.hold() == CarryGeometry.Hold.ARMS) {
             carried(model, CarryGeometry.side(held.getVehicle()));
             return;

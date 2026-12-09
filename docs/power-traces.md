@@ -41,7 +41,11 @@ Whether that fresh use was witnessed is checked again; witnesses to an earlier u
   "Someone used fire near here, not long ago."
 
 Each mark is reported once. Without Vibe a mark shows nothing and tells nothing, however close you stand; gain Vibe
-and crouch by it to read it. Reading or noticing a mark in one dimension doesn't silence marks in another.
+and crouch by it to read it.
+
+- **The Trace Scanner** ([helixite.md](helixite.md)) lets anyone hear the nearest mark within 24 blocks: what kind of
+  power, how far, which way and roughly how old. Never whose it was, and never which way a trail went. Each sweep burns
+  1 Corona from a cell you carry, and it rests two seconds between sweeps. Reading or noticing a mark in one dimension doesn't silence marks in another.
 
 ## The Company reads them too
 

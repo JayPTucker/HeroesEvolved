@@ -132,13 +132,7 @@ public final class TimeFlow {
      * reach as every other question ({@link #reaches}), from the fields gathered once a tick.
      */
     public static int interval(ServerLevel level, double x, double z) {
-        MinecraftServer server = level.getServer();
-        if (placedServer != server || placedTick != server.getTickCount()) {
-            placed = fields(server);
-            placedTick = server.getTickCount();
-            placedServer = server;
-        }
-        if (placed.isEmpty()) return 1;
+        if (!anyField(level.getServer())) return 1;
         int interval = 1;
         for (Field field : placed) {
             if (!(serverWide() || level.dimension().equals(field.dimension()) && within(field.center(), field.radius(), x, z))) continue;
@@ -146,6 +140,16 @@ public final class TimeFlow {
             interval = Math.max(interval, field.interval());
         }
         return interval;
+    }
+
+    /** Whether any field is live on the server this tick, from the same once-a-tick gathering as {@link #interval}. */
+    public static boolean anyField(MinecraftServer server) {
+        if (placedServer != server || placedTick != server.getTickCount()) {
+            placed = fields(server);
+            placedTick = server.getTickCount();
+            placedServer = server;
+        }
+        return !placed.isEmpty();
     }
 
     /**

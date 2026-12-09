@@ -104,7 +104,8 @@ public final class Camp extends CompanyOps.Op {
 
     public enum Stage { HOLDING, ALARM, FREED, STRUCK }
 
-    private record Pending(ServerLevel level, Taken.Person person, Vec3 taken, long due, String key, int[] attempt, Vec3[] candidate) {}
+    private record Pending(ServerLevel level, Taken.Person person, Vec3 taken, long due, String key, int[] attempt, Vec3[] candidate,
+                           ServerPlayer captive) {}
     private static final List<Pending> PENDING = new ArrayList<>();
     private static int sequence;
 
@@ -126,6 +127,19 @@ public final class Camp extends CompanyOps.Op {
     ServerPlayer freer;
     final Set<UUID> brokeIn = new HashSet<>(), fought = new HashSet<>();
     final int[] corner = new int[2], pause = new int[2];
+    /** A captured player held here instead of a villager (capture/Capture); null for a villager's camp. */
+    ServerPlayer captive;
+    UUID captiveId;
+    String captiveName;
+    /** The field office's locker and the note with its code, where the doctor waits, and the bar that can be worked loose. */
+    BlockPos locker, codeSign, doctorPost, looseBar;
+    String code;
+    final Set<UUID> knowsCode = new HashSet<>();
+    CompanyAgentEntity doctor;
+    /** Ticks the captive has been held; the bar's knocks; whether the doctor has spoken, let them go, they got out, the gear. */
+    int heldFor, barHits;
+    long lastKnock = -1000;
+    boolean talked, released, out, gearClaimed, hinted;
     final ServerBossEvent bar = new ServerBossEvent(Component.literal("Company camp"), BossEvent.BossBarColor.WHITE,
             BossEvent.BossBarOverlay.PROGRESS);
 
@@ -134,6 +148,25 @@ public final class Camp extends CompanyOps.Op {
         this.person = person;
         this.center = center.immutable();
     }
+
+    /** When the doctor comes to talk, when he gives the injection, and how long the camp waits for the gear after. */
+    public static final int DOCTOR_AT = 400, INJECT_AT = 6000, GEAR_WAIT = 6000;
+    /** Knocks to work the loose bar free, and the least time between them. */
+    public static final int BAR_KNOCKS = 6, KNOCK_GAP = 8;
+
+    /** Who is held: the villager's first name, or the captured player's. */
+    public String who() { return captiveName != null ? captiveName : person.first(); }
+    /** The captured player held here, or null. */
+    public ServerPlayer captive() { return captive; }
+    public boolean released() { return released; }
+    public BlockPos locker() { return locker; }
+    public BlockPos codeSign() { return codeSign; }
+    public BlockPos looseBar() { return looseBar; }
+    public String code() { return code; }
+    public CompanyAgentEntity doctor() { return doctor; }
+    public int heldFor() { return heldFor; }
+    /** Brings the captive's injection {@code ticks} closer (tests, admin). */
+    public void hurry(int ticks) { heldFor += ticks; }
 
     @Override public CompanyOps.Kind kind() { return CompanyOps.Kind.CAMP; }
     public Stage stage() { return stage; }
@@ -168,7 +201,37 @@ public final class Camp extends CompanyOps.Op {
         if (person == null || level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) return;
         if (all().size() + PENDING.size() >= MOST) return;
         PENDING.add(new Pending(level, person, taken, level.getGameTime() + PITCH_AFTER, "camp:" + (++sequence), new int[1],
-                new Vec3[] {null}));
+                new Vec3[] {null}, null));
+    }
+
+    /**
+     * The Company cuffed and hooded {@code captive} at {@code taken} ({@code capture/Capture}): a camp is pitched for
+     * them as for a villager, however many stand already. False on game-test servers (tests call {@link #hold}).
+     */
+    public static boolean captured(ServerLevel level, ServerPlayer captive, Vec3 taken) {
+        if (level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) return false;
+        PENDING.add(new Pending(level, null, taken, level.getGameTime() + PITCH_AFTER, "camp:" + (++sequence), new int[1],
+                new Vec3[] {null}, captive));
+        return true;
+    }
+
+    /** Forgets a camp still waiting to be pitched for {@code captive} (they logged out on the road). */
+    public static void dropPending(ServerPlayer captive) {
+        for (Pending p : List.copyOf(PENDING))
+            if (p.captive == captive) { VillageTickets.release(p.key); PENDING.remove(p); }
+    }
+
+    /** The camp holding {@code player}, or null. */
+    public static Camp holding(ServerPlayer player) {
+        for (Camp c : all()) if (c.captiveId != null && c.captiveId.equals(player.getUUID())) return c;
+        return null;
+    }
+
+    /** The standing camp {@code pos} belongs to (its blocks, or inside its fence), or null. */
+    public static Camp at(ServerLevel level, BlockPos pos) {
+        for (Camp c : all())
+            if (c.level == level && Math.abs(pos.getX() - c.center.getX()) <= R + 2 && Math.abs(pos.getZ() - c.center.getZ()) <= R + 2) return c;
+        return null;
     }
 
     /** Camps standing now. */
@@ -188,8 +251,13 @@ public final class Camp extends CompanyOps.Op {
             if (p.level.getServer() != event.getServer() || p.level.getGameTime() < p.due) continue;
             if (p.candidate[0] == null) p.candidate[0] = candidate(p.level, p.taken, p.attempt[0]);
             BlockPos at = BlockPos.containing(p.candidate[0]);
+            if (p.captive != null && p.captive.isRemoved()) { VillageTickets.release(p.key); PENDING.remove(p); continue; }
             if (!CompanyOps.ready(p.level, at)) {
-                if (p.level.getGameTime() > p.due + 1200) { VillageTickets.release(p.key); PENDING.remove(p); }
+                if (p.level.getGameTime() > p.due + 1200) {
+                    VillageTickets.release(p.key);
+                    PENDING.remove(p);
+                    if (p.captive != null) com.jayptucker.heroesevolved.capture.Capture.dropped(p.captive);
+                }
                 else VillageTickets.hold(p.level, at, p.key);
                 continue;
             }
@@ -200,7 +268,9 @@ public final class Camp extends CompanyOps.Op {
                 continue;
             }
             PENDING.remove(p);
-            if (!wet(p.level, ground)) pitch(p.level, p.person, ground, p.taken);
+            Camp pitched = wet(p.level, ground) ? null : p.captive != null ? hold(p.level, p.captive, ground, p.taken)
+                    : pitch(p.level, p.person, ground, p.taken);
+            if (pitched == null && p.captive != null) com.jayptucker.heroesevolved.capture.Capture.dropped(p.captive);
             VillageTickets.release(p.key);
         }
     }
@@ -249,13 +319,31 @@ public final class Camp extends CompanyOps.Op {
      * {@code taken} is where they were taken (null: nowhere in particular). Null if it couldn't be.
      */
     public static Camp pitch(ServerLevel level, Taken.Person person, BlockPos ground, Vec3 taken) {
+        return open(level, person, null, ground, taken);
+    }
+
+    /**
+     * Pitches a camp holding the captured player {@code captive} in its cell, with its middle at {@code ground}, now
+     * (tests, admin, and the pending tick). Null if it couldn't be.
+     */
+    public static Camp hold(ServerLevel level, ServerPlayer captive, BlockPos ground, Vec3 taken) {
+        return open(level, null, captive, ground, taken);
+    }
+
+    private static Camp open(ServerLevel level, Taken.Person person, ServerPlayer captive, BlockPos ground, Vec3 taken) {
         if (!CompanyOps.ready(level, ground)) return null;
         Camp op = new Camp(level, person, ground);
+        if (captive != null) {
+            op.captive = captive;
+            op.captiveId = captive.getUUID();
+            op.captiveName = captive.getGameProfile().getName();
+        }
         op.keep(ground, "camp");
         op.build();
         // Fences and bars have joined up with their neighbours: that is how they were placed (for expiry and restarts).
         for (BlockPos p : op.placed) TemporaryBlocks.settle(level, p);
-        if (!op.jail()) { op.unbuild(); return null; }
+        if (captive != null) op.prepare();
+        if (captive == null ? !op.jail() : !op.lockUp()) { op.unbuild(); return null; }
         Vec3 c = Vec3.atBottomCenterOf(ground);
         for (int i = 0; i < op.guards.size(); i++) {
             // Searched from the floor up: from the usual two blocks above, a roof would be the first place to stand.
@@ -265,6 +353,12 @@ public final class Camp extends CompanyOps.Op {
         }
         Vec3 by = Vec3.atBottomCenterOf(op.post);
         op.suppressor = op.spawn(CompanyAgentEntity.Role.SUPPRESSOR, CompanyOps.ground(level, by.x, by.z, by.y - 2), 180);
+        if (captive != null && op.doctorPost != null) {
+            Vec3 d = Vec3.atBottomCenterOf(op.doctorPost);
+            String name = "Dr. " + DOCTORS[level.random.nextInt(DOCTORS.length)];
+            op.doctor = op.spawn(CompanyAgentEntity.Role.GUARD, CompanyOps.ground(level, d.x, d.z, d.y - 2), 0,
+                    a -> { a.setCustomName(Component.literal(name)); a.setCustomNameVisible(true); });
+        }
         if (op.agents.isEmpty()) { op.release(); op.unbuild(); return null; }
         for (int i = 0; i < op.pads.size(); i++) {
             CompanyDrone d = op.launch(Vec3.atBottomCenterOf(op.pads.get(i)).add(0, 2, 0));
@@ -272,7 +366,7 @@ public final class Camp extends CompanyOps.Op {
         }
         CompanyOps.add(op);
         op.announce(taken);
-        HeroesEvolved.LOGGER.info("The Company holds {} in a camp at {}", person.name(), ground);
+        HeroesEvolved.LOGGER.info("The Company holds {} in a camp at {}", captive != null ? op.captiveName : person.name(), ground);
         return op;
     }
 
@@ -292,6 +386,9 @@ public final class Camp extends CompanyOps.Op {
         for (BlockPos o : plan.markerOffsets("prisoner")) cell = center.offset(o);
         for (BlockPos o : plan.markerOffsets("suppressor")) post = center.offset(o);
         for (BlockPos o : plan.markerOffsets("cell:gate")) gate = center.offset(o);
+        for (BlockPos o : plan.markerOffsets("locker")) locker = center.offset(o);
+        for (BlockPos o : plan.markerOffsets("code")) codeSign = center.offset(o);
+        for (BlockPos o : plan.markerOffsets("doctor")) doctorPost = center.offset(o);
         if (cell == null) cell = center;
         if (post == null) post = center.south(3);
         // Solid things first, then what hangs or stands on them (lamps, signs, carpets, ladders, buttons).
@@ -457,6 +554,263 @@ public final class Camp extends CompanyOps.Op {
         if (prisoner != null) { CompanyOps.LIVE.remove(prisoner.getUUID()); prisoner.discard(); }
     }
 
+    static final String[] DOCTORS = {"Varga", "Ostrander", "Lindqvist", "Halloran", "Mbeki", "Castellane", "Ruiz"};
+
+    /** A captive's camp: the locker's code written on the desk note, and which bar at the back of the cell is loose. */
+    private void prepare() {
+        code = String.format("%04d", level.random.nextInt(10_000));
+        if (codeSign != null && level.getBlockEntity(codeSign) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+            var front = new net.minecraft.world.level.block.entity.SignText().setColor(net.minecraft.world.item.DyeColor.BLACK)
+                    .setMessage(0, Component.literal("LOCKER"))
+                    .setMessage(1, Component.literal(code.charAt(0) + " " + code.charAt(1) + " " + code.charAt(2) + " " + code.charAt(3)))
+                    .setMessage(2, Component.literal("- - -"))
+                    .setMessage(3, Component.literal("change it!"));
+            sign.setText(front, true);
+            sign.setWaxed(true);
+            sign.setChanged();
+            level.sendBlockUpdated(codeSign, sign.getBlockState(), sign.getBlockState(), 3);
+        }
+        pickLooseBar();
+    }
+
+    /** A lower bar in the back wall of the cell, away from the gate and the Suppressor. */
+    private void pickLooseBar() {
+        List<BlockPos> back = new ArrayList<>();
+        for (BlockPos b : bars) if (b.getY() == cell.getY() && b.getZ() < cell.getZ() - 1 && Math.abs(b.getX() - cell.getX()) <= 1) back.add(b);
+        if (back.isEmpty()) for (BlockPos b : bars) if (b.getY() == cell.getY()) back.add(b);
+        looseBar = back.isEmpty() ? null : back.get(level.random.nextInt(back.size()));
+        barHits = 0;
+    }
+
+    /** The captive, in the cell: hood off, gear taken. */
+    private boolean lockUp() {
+        if (captive == null || captive.isRemoved()) return false;
+        moveInto(captive);
+        com.jayptucker.heroesevolved.capture.Capture.arrived(captive);
+        heldFor = 0;
+        return true;
+    }
+
+    /** The captive, downed and cuffed again after getting loose: back in the cell, bars and gate as they were. */
+    public void recapture(ServerPlayer p) {
+        captive = p;
+        moveInto(p);
+        for (BlockPos b : bars) if (!level.getBlockState(b).is(Blocks.IRON_BARS)) level.setBlock(b, Blocks.IRON_BARS.defaultBlockState(), 3);
+        BlockState g = level.getBlockState(gate);
+        if (g.getBlock() instanceof FenceGateBlock && g.getValue(FenceGateBlock.OPEN)) level.setBlock(gate, g.setValue(FenceGateBlock.OPEN, false), 3);
+        open = false;
+        out = false;
+        brokeIn.remove(p.getUUID());
+        fought.remove(p.getUUID());
+        for (CompanyAgentEntity a : agents) if (a.getTarget() == p) a.setTarget(null);
+        pickLooseBar();
+        if (stage == Stage.ALARM || stage == Stage.FREED) to(Stage.HOLDING);
+        p.sendSystemMessage(Component.translatable("capture.heroesevolved.recaptured").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+
+    /** The captive logged out or died: the camp packs up (their gear comes back to them by itself). */
+    public void lost(ServerPlayer p) {
+        if (over) return;
+        captive = null;
+        strike(null);
+    }
+
+    /** Into the cell, facing the gate (set on the server as well: a test's player has no connection to move it). */
+    private void moveInto(ServerPlayer p) {
+        Vec3 c = Vec3.atBottomCenterOf(cell);
+        p.teleportTo(level, c.x, c.y, c.z, 0, 0);
+        p.moveTo(c.x, c.y, c.z, 0, 0);
+        p.setDeltaMovement(Vec3.ZERO);
+    }
+
+    boolean inCell(ServerPlayer p) {
+        return Math.abs(p.getX() - (cell.getX() + .5)) <= 1.6 && Math.abs(p.getZ() - (cell.getZ() + .5)) <= 1.6
+                && Math.abs(p.getY() - cell.getY()) <= 2;
+    }
+
+    /** A captive's camp, each tick: who sees them, the doctor's visits, and getting out. */
+    private void keepCaptive(List<CompanyAgentEntity> standing) {
+        ServerPlayer p = captive;
+        if (p == null) return;
+        if (p.isRemoved() || !p.isAlive()) return;
+        if (p.level() != level || p.distanceToSqr(Vec3.atCenterOf(center)) > 256 * 256) { if (!out) gotOut(p); return; }
+        heldFor++;
+        if (!released && !out) {
+            if (stage == Stage.HOLDING && age % 5 == 0) {
+                boolean loud = com.jayptucker.heroesevolved.capture.Cuffs.struggling(p) || level.getGameTime() - lastKnock < 20;
+                boolean in = inCell(p);
+                if ((!in || loud) && (in ? seesIntoCell(p, standing) : seenBy(p, standing)) != null) captiveSeen(p);
+            }
+            if (stage == Stage.HOLDING) pace();
+            doctorRounds(p);
+        }
+        if (!out && Vec3.atBottomCenterOf(center).subtract(p.position()).horizontalDistance() > FREE) gotOut(p);
+    }
+
+    /**
+     * Who sees the captive in the cell: an agent near enough and looking their way, or a drone. The bars stop a ray but
+     * not an eye, so sight into the cell asks only distance and the way he faces.
+     */
+    Entity seesIntoCell(ServerPlayer p, List<CompanyAgentEntity> standing) {
+        CompanyDrone d = eyesOn(p);
+        if (d != null) return d;
+        for (CompanyAgentEntity a : standing) {
+            if (a.outCold() || a.distanceTo(p) > INTO_CELL) continue;
+            Vec3 look = Vec3.directionFromRotation(0, a.getYHeadRot()), to = p.position().subtract(a.position()).multiply(1, 0, 1);
+            if (to.lengthSqr() < 1 || Math.toDegrees(Math.acos(Mth.clamp(look.dot(to.normalize()), -1, 1))) <= VIEW) return a;
+        }
+        return null;
+    }
+
+    /** How far an agent sees into the lit cell. */
+    public static final double INTO_CELL = 12;
+
+    /** In a captive's camp the Suppressor paces: out to the road and back, and while he looks away, they can struggle. */
+    private void pace() {
+        if (suppressor == null || !suppressor.isAlive() || suppressor.getTarget() != null) return;
+        Vec3 home = Vec3.atBottomCenterOf(post);
+        int phase = (age / 160) % 2;
+        Vec3 to = phase == 0 ? home : CompanyOps.ground(level, home.x, home.z + 5, home.y);
+        if (age % 10 == 0) suppressor.walkTo(to, 0.6);
+    }
+
+    private void captiveSeen(ServerPlayer p) {
+        brokeIn.add(p.getUUID());
+        everSeen = true;
+        to(Stage.ALARM);
+        CompanyAgentEntity a = standing().isEmpty() ? null : standing().getFirst();
+        if (a != null) speak(a, inCell(p) ? "The prisoner's working the cuffs! Get in there!" : "The prisoner's loose! Take them down!", 48);
+        level.playSound(null, center, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2, 0.5F);
+        for (CompanyDrone d : drones()) d.track(p);
+        for (CompanyAgentEntity g : standing()) g.setTarget(p);
+    }
+
+    /** The doctor's two visits: a talk through the bars at {@link #DOCTOR_AT}, the injection at {@link #INJECT_AT}. */
+    private void doctorRounds(ServerPlayer p) {
+        CompanyAgentEntity doc = doctor != null && doctor.isAlive() && !doctor.outCold() ? doctor : null;
+        Vec3 front = Vec3.atBottomCenterOf(gate.south());
+        if (!talked && heldFor >= DOCTOR_AT && heldFor < INJECT_AT - 200 && doc != null && stage == Stage.HOLDING) {
+            if (doc.position().distanceTo(front) > 2) {
+                // A path the camp's ground won't give him: he is simply there a while later.
+                if (heldFor >= DOCTOR_AT + 300) doc.moveTo(front.x, front.y, front.z, doc.getYRot(), 0);
+                else if (age % 10 == 0) doc.walkTo(front, 0.8);
+            }
+            else if (com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p) == null) {
+                talked = true;
+                doc.face(p);
+                com.jayptucker.heroesevolved.story.dialogue.Dialogue.start(p, doc, doc.getCustomName(), 84, CampDoctor.talk(this),
+                        () -> { if (doctorPost != null) doc.walkTo(Vec3.atBottomCenterOf(doctorPost), 0.7); });
+            }
+            return;
+        }
+        if (heldFor < INJECT_AT - 200) return;
+        if (doc == null) {
+            if (heldFor >= INJECT_AT + 400 && !standing().isEmpty()) inject(p, standing().getFirst());
+            return;
+        }
+        BlockState g = level.getBlockState(gate);
+        if (doc.position().distanceTo(p.position()) <= 2.5 && heldFor >= INJECT_AT) { inject(p, doc); return; }
+        if (doc.position().distanceTo(front) <= 2.2 || heldFor >= INJECT_AT + 200) {
+            if (g.getBlock() instanceof FenceGateBlock && !g.getValue(FenceGateBlock.OPEN)) {
+                level.setBlock(gate, g.setValue(FenceGateBlock.OPEN, true), 3);
+                level.playSound(null, gate, SoundEvents.FENCE_GATE_OPEN, SoundSource.BLOCKS, 1, 0.8F);
+            }
+            if (age % 10 == 0) doc.walkTo(p.position(), 0.7);
+        } else if (age % 10 == 0) doc.walkTo(front, 0.8);
+        if (heldFor >= INJECT_AT + 600) inject(p, doc);
+    }
+
+    /** The Shanti strain goes in, the cuffs come off, the gate stands open and the locker is unlocked. */
+    private void inject(ServerPlayer p, CompanyAgentEntity by) {
+        released = true;
+        level.playSound(null, p.blockPosition(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1F, 0.6F);
+        p.hurt(level.damageSources().generic(), 1);
+        boolean took = com.jayptucker.heroesevolved.formula.ShantiService.infect(p, by);
+        com.jayptucker.heroesevolved.capture.Cuffs.release(p, false);
+        BlockState g = level.getBlockState(gate);
+        if (g.getBlock() instanceof FenceGateBlock && !g.getValue(FenceGateBlock.OPEN)) level.setBlock(gate, g.setValue(FenceGateBlock.OPEN, true), 3);
+        knowsCode.add(p.getUUID());
+        speak(by, took ? "There. You're fixed, or you will be. Your things are in the office locker. Go home."
+                : "Your blood won't take it. Pity. Your things are in the office locker. Go.", 16);
+        p.sendSystemMessage(Component.translatable("capture.heroesevolved.injected", code).withStyle(ChatFormatting.DARK_PURPLE));
+        for (CompanyAgentEntity a : agents) if (a.getTarget() == p) a.setTarget(null);
+    }
+
+    /** Out past the fence. Their gear is still in the locker: the camp stays a while for them to come and get it. */
+    private void gotOut(ServerPlayer p) {
+        out = true;
+        if (!released && everSeen) CompanyAttention.raise(p, BROKE_IN, null, "escaped a Company camp");
+        p.sendSystemMessage(Component.translatable(gearClaimed || !com.jayptucker.heroesevolved.capture.Capture.holdsGear(p)
+                ? "capture.heroesevolved.out" : "capture.heroesevolved.out_gear").withStyle(ChatFormatting.GREEN));
+        BandChatter.news(level, center, who() + " walked out of a Company camp. Good for them.", 12_000);
+        to(Stage.FREED);
+    }
+
+    /** A captive's camp's locks. True when the click was the camp's (and nothing else should happen). */
+    public boolean use(ServerPlayer p, BlockPos pos) {
+        if (captiveId == null || over) return false;
+        if (pos.equals(codeSign)) {
+            if (knowsCode.add(p.getUUID()))
+                p.sendSystemMessage(Component.translatable("capture.heroesevolved.code_read", code).withStyle(ChatFormatting.AQUA));
+            return true;
+        }
+        if (pos.equals(locker)) { openLocker(p); return true; }
+        if (pos.equals(gate) && p == captive && !released && !out) {
+            p.displayClientMessage(Component.translatable("capture.heroesevolved.gate_locked").withStyle(ChatFormatting.GRAY), true);
+            level.playSound(null, gate, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 0.8F, 0.6F);
+            return true;
+        }
+        return false;
+    }
+
+    private void openLocker(ServerPlayer p) {
+        ServerPlayer owner = captive != null && !captive.isRemoved() ? captive : null;
+        if (gearClaimed || owner == null || !com.jayptucker.heroesevolved.capture.Capture.holdsGear(owner)) {
+            p.displayClientMessage(Component.translatable("capture.heroesevolved.locker_empty").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        if (!released && !knowsCode.contains(p.getUUID())) {
+            level.playSound(null, locker, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1, 0.5F);
+            p.sendSystemMessage(Component.translatable("capture.heroesevolved.locker_keypad").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        level.playSound(null, locker, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1, 1.2F);
+        gearClaimed = p == owner ? com.jayptucker.heroesevolved.capture.Capture.giveBack(owner, "capture.heroesevolved.gear_back")
+                : com.jayptucker.heroesevolved.capture.Capture.spill(owner, level, locker);
+        if (p != owner && gearClaimed) {
+            p.sendSystemMessage(Component.translatable("capture.heroesevolved.locker_spilled", who()).withStyle(ChatFormatting.GREEN));
+            owner.sendSystemMessage(Component.translatable("capture.heroesevolved.locker_friend", p.getDisplayName()).withStyle(ChatFormatting.GREEN));
+        }
+    }
+
+    /** The captive knocking at a bar of the cell: the loose one gives after {@link #BAR_KNOCKS} knocks. */
+    public boolean hit(ServerPlayer p, BlockPos pos) {
+        if (captiveId == null || over || p != captive || released || out) return false;
+        if (!level.getBlockState(pos).is(Blocks.IRON_BARS) || !bars.contains(pos)) return false;
+        boolean loose = looseBar != null && (pos.equals(looseBar) || pos.equals(looseBar.above()));
+        if (!loose) {
+            if (!hinted) {
+                hinted = true;
+                p.displayClientMessage(Component.translatable("capture.heroesevolved.bar_solid").withStyle(ChatFormatting.GRAY), true);
+            }
+            return true;
+        }
+        long now = level.getGameTime();
+        if (now - lastKnock < KNOCK_GAP) return true;
+        lastKnock = now;
+        barHits++;
+        level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 1.2F, 0.6F + barHits * 0.05F);
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+                Blocks.IRON_BARS.defaultBlockState()), pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 6, .2, .2, .2, .05);
+        if (barHits >= BAR_KNOCKS) {
+            level.setBlock(looseBar, Blocks.AIR.defaultBlockState(), 3);
+            if (level.getBlockState(looseBar.above()).is(Blocks.IRON_BARS)) level.setBlock(looseBar.above(), Blocks.AIR.defaultBlockState(), 3);
+            level.playSound(null, looseBar, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.2F, 0.7F);
+            p.sendSystemMessage(Component.translatable("capture.heroesevolved.bar_out").withStyle(ChatFormatting.GREEN));
+        } else p.displayClientMessage(Component.translatable("capture.heroesevolved.bar_give", barHits, BAR_KNOCKS).withStyle(ChatFormatting.GRAY), true);
+        return true;
+    }
+
     /** Word of where it is: to whoever saw them taken, and on the band to anyone with a radio. */
     private void announce(Vec3 taken) {
         Vec3 c = Vec3.atCenterOf(center);
@@ -472,13 +826,17 @@ public final class Camp extends CompanyOps.Op {
                 .filter(p -> p.position().distanceToSqr(c) <= EmergencyBand.range() * (double) EmergencyBand.range()).toList()));
         for (ServerPlayer p : told) {
             String here = Math.round(Math.sqrt(p.blockPosition().distSqr(center)) / 10.0) * 10 + " blocks " + direction(p.position(), c) + " of you";
-            p.sendSystemMessage(Component.literal("On the band, a whisper: \"They didn't take " + person.first() + " far. A camp, "
-                    + (where.isEmpty() ? here : where + " (" + here + ")") + ". Floodlights. They move them in the morning.\"")
-                    .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
+            if (captiveId != null && p.getUUID().equals(captiveId)) continue;
+            String said = captiveId != null
+                    ? "On the band, a distress call: \"The Company's got " + captiveName + ". They're holding them at a camp, "
+                      + (where.isEmpty() ? here : where + " (" + here + ")") + ". A doctor's with them. Somebody get them out.\""
+                    : "On the band, a whisper: \"They didn't take " + person.first() + " far. A camp, "
+                      + (where.isEmpty() ? here : where + " (" + here + ")") + ". Floodlights. They move them in the morning.\"";
+            p.sendSystemMessage(Component.literal(said).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
         }
         if (near != null)
             BandChatter.news(level, near.bell(), "Floodlights out " + direction(Vec3.atCenterOf(near.bell()), c) + " of " + near.name()
-                    + ". The Company's holding someone out there.", LASTS);
+                    + (captiveId != null ? ". They've got one of the gifted out there." : ". The Company's holding someone out there."), LASTS);
     }
 
     private VillageMemory.Village nearestVillage() {
@@ -517,23 +875,33 @@ public final class Camp extends CompanyOps.Op {
             // With its guards down it still stands until they are out (or the day is up).
             case HOLDING, ALARM, STRUCK -> hold();
             case FREED -> {
+                if (captiveId != null) {
+                    // Out: the camp keeps the locker a while for the gear, then packs up (and the gear comes back anyway).
+                    hold();
+                    ServerPlayer p = captive;
+                    boolean away = p == null || p.isRemoved() || p.level() != level || p.distanceToSqr(Vec3.atCenterOf(center)) > 48 * 48;
+                    if (gearClaimed && away && stageAge >= STRIKE_AFTER || stageAge >= GEAR_WAIT) strike(null);
+                    break;
+                }
                 for (CompanyAgentEntity a : standing()) if (a.getTarget() == null && age % 10 == 0) a.walkTo(Vec3.atBottomCenterOf(center), 0.9);
                 if (stageAge >= STRIKE_AFTER) strike(null);
             }
         }
-        if (age >= LASTS) strike("The camp packs up and is gone, and " + person.first() + " with it. The Company still has them.");
+        if (age >= LASTS) strike(captiveId != null ? "The camp packs up and is gone." :
+                "The camp packs up and is gone, and " + person.first() + " with it. The Company still has them.");
     }
 
     private void hold() {
         List<CompanyAgentEntity> standing = standing();
         if (standing.isEmpty() && stage != Stage.STRUCK) {
-            tell(Vec3.atCenterOf(center), 64, "The camp's guards are down. Open the cell and get " + person.first() + " out.");
+            tell(Vec3.atCenterOf(center), 64, "The camp's guards are down. Open the cell and get " + who() + " out.");
             to(Stage.STRUCK);
         }
         if (stage == Stage.HOLDING && age % 10 == 0) patrol(standing);
         if (age % 5 == 0) watch(standing);
         if (!open && age % 5 == 0 && broken()) cellOpened();
         if (open && prisoner != null && age % 5 == 0) follow();
+        if (captiveId != null) keepCaptive(standing);
         if (prisoner != null && Vec3.atBottomCenterOf(center).subtract(prisoner.position()).horizontalDistance() > FREE) freed();
     }
 
@@ -571,7 +939,7 @@ public final class Camp extends CompanyOps.Op {
     /** Whoever a guard or a drone sees inside sets off the alarm. */
     private void watch(List<CompanyAgentEntity> standing) {
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.isCreative() || brokeIn.contains(p.getUUID())) continue;
+            if (p.isSpectator() || p.isCreative() || brokeIn.contains(p.getUUID()) || p.getUUID().equals(captiveId)) continue;
             if (Vec3.atBottomCenterOf(center).subtract(p.position()).horizontalDistance() > INSIDE) continue;
             if (seenBy(p, standing) == null) continue;
             alarm(p);
@@ -616,6 +984,12 @@ public final class Camp extends CompanyOps.Op {
 
     private void cellOpened() {
         open = true;
+        if (captiveId != null) {
+            // Opened from outside by a friend: that is breaking in, if a guard sees it.
+            ServerPlayer by = nearest(Vec3.atCenterOf(gate), 6);
+            if (by != null && by != captive && stage == Stage.HOLDING && seenBy(by, standing()) != null) alarm(by);
+            return;
+        }
         freer = nearest(prisoner != null ? prisoner.position() : Vec3.atCenterOf(cell), 8);
         if (prisoner != null) Shouts.say(level, prisoner, freer != null ? "You came for me? Get me out of here!" : "The door! Somebody's here!", 80);
         level.playSound(null, gate, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1, 0.8F);
@@ -693,6 +1067,11 @@ public final class Camp extends CompanyOps.Op {
         if (over) return;
         if (line != null) tell(Vec3.atCenterOf(center), 64, line);
         release();
+        if (captive != null && !captive.isRemoved()) {
+            if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(captive)) com.jayptucker.heroesevolved.capture.Cuffs.release(captive, false);
+            com.jayptucker.heroesevolved.capture.Capture.giveBack(captive, "capture.heroesevolved.gear_returned");
+        }
+        captiveId = null;
         prisoner = null;
         for (CompanyAgentEntity a : agents) CompanyOps.leave(a);
         unbuild();
@@ -718,6 +1097,7 @@ public final class Camp extends CompanyOps.Op {
 
     @Override boolean stops(CompanyAgentEntity agent, ServerPlayer p) {
         if (p.isCreative() || p.isSpectator()) return false;
+        if (p.getUUID().equals(captiveId)) return !released && brokeIn.contains(p.getUUID()) && !com.jayptucker.heroesevolved.capture.Downed.downed(p);
         if (fought.contains(p.getUUID())) return true;
         return stage == Stage.ALARM && brokeIn.contains(p.getUUID())
                 && Vec3.atBottomCenterOf(center).subtract(p.position()).horizontalDistance() <= INSIDE + 12;
@@ -726,11 +1106,15 @@ public final class Camp extends CompanyOps.Op {
     private void bar() {
         int s = left() / 20;
         String doing = switch (stage) {
-            case HOLDING -> person.first() + " held";
+            case HOLDING -> who() + " held";
             case ALARM -> "ALARM";
-            case FREED -> prisoner == null ? person.first() + " out" : person.first() + " held";
+            case FREED -> captiveId != null ? who() + " out" : prisoner == null ? person.first() + " out" : person.first() + " held";
             case STRUCK -> "guards down";
         };
+        if (captiveId != null) {
+            int t = Math.max(0, INJECT_AT - heldFor) / 20;
+            bar.setName(Component.literal("Company camp   " + doing + (released || out ? "" : "   Treatment in " + t / 60 + ":" + String.format("%02d", t % 60))));
+        } else
         bar.setName(Component.literal("Company camp   " + doing + "   Moves them in " + s / 60 + ":" + String.format("%02d", s % 60)));
         bar.setProgress(Mth.clamp(left() / (float) LASTS, 0, 1));
         bar.setColor(stage == Stage.ALARM ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.WHITE);
@@ -768,7 +1152,7 @@ public final class Camp extends CompanyOps.Op {
 
     /** For the admin status. */
     public String describe() {
-        return person.first() + " held at " + center.toShortString() + ", " + stage.name().toLowerCase()
+        return (captiveId != null ? captiveName + " (a player)" : person.first()) + " held at " + center.toShortString() + ", " + stage.name().toLowerCase()
                 + ", " + left() / 1200 + " min left" + (open ? ", cell open" : "");
     }
 }

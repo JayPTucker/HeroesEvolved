@@ -21,7 +21,11 @@ import java.util.Set;
 public final class Jamming {
     private Jamming() {}
 
-    public static boolean jammed(@Nullable Entity entity) { return entity instanceof LivingEntity living && living.hasEffect(ModItems.JAMMED); }
+    public static boolean jammed(@Nullable Entity entity) {
+        if (entity instanceof LivingEntity living && living.hasEffect(ModItems.JAMMED)) return true;
+        // Hands cuffed behind the back, or down on the ground: no gun fires.
+        return entity != null && (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity));
+    }
 
     /** Whether {@code body} holds a TaCZ gun in either hand. */
     public static boolean holdsGun(LivingEntity body) {

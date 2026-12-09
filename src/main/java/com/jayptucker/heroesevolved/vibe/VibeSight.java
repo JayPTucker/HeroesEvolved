@@ -60,6 +60,16 @@ public final class VibeSight {
     private static final Map<UUID, Map<UUID, Mark>> MARKS = new HashMap<>();
     /** How many blows each viber's last read replayed (tests). */
     private static final Map<UUID, Integer> REPLAYED = new HashMap<>();
+    /** How many block changes each viber's last read replayed (tests). */
+    private static final Map<UUID, Integer> CHANGES_REPLAYED = new HashMap<>();
+    /**
+     * A block change's echo is a {@code VIBE_ECHO} piece whose seed is below zero: {@code -(block state id + 1)}. Its scale
+     * is the kind ({@link BlockMemory.Kind} ordinal), its origin the first block's centre and its target the far corner
+     * of every block it took.
+     */
+    public static int blockSeed(net.minecraft.world.level.block.state.BlockState state) {
+        return -(net.minecraft.world.level.block.Block.getId(state) + 1);
+    }
 
     private VibeSight() {}
 
@@ -83,10 +93,30 @@ public final class VibeSight {
                 player.getLookAngle(), power.getPath(), action.copy(), world.getGameTime(), player.getType()));
     }
 
-    public static boolean read(ServerPlayer player, boolean share) {
+    /**
+     * The power {@code user} used most recently in {@code world}, if within {@link BlockMemory#POWER_TICKS} (or
+     * {@link BlockMemory#POWER_FAR_TICKS} for a change out of reach, which no hand could have made): what a block
+     * change is put down to. Empty for none.
+     */
+    static String powerBehind(UUID user, ServerLevel world, long now, boolean far) {
+        long window = far ? BlockMemory.POWER_FAR_TICKS : BlockMemory.POWER_TICKS;
+        for (Use use : USES.reversed()) {
+            if (now - use.tick() > window) break;
+            if (use.user().equals(user) && use.world() == world && !"vibe".equals(use.power())) return use.power();
+        }
+        return "";
+    }
+
+    public static boolean read(ServerPlayer player, boolean share) { return read(player, share, false); }
+
+    /**
+     * Read the Vibe. {@code follow} (Shift held): follow a trace into a vision instead, of whoever owns what the hand is
+     * on, what is held, or who last changed the touched blocks; with no such trace it reads the scene as usual.
+     */
+    public static boolean read(ServerPlayer player, boolean share, boolean follow) {
         if (!VibeService.ready(player)) return false;
-        // A hand on another player's bed, chest or pet: a vision of them instead of the scene.
-        if (!share && VibeVisions.touch(player)) return true;
+        // A hand on another player's bed, chest or pet (or, following, their things): a vision of them instead.
+        if (!share && VibeVisions.touch(player, follow)) return true;
         LivingEntity witness = Targeting.livingEntityInSight(player, share ? 8 : 5.5, entity -> true);
         Vec3 hand = VibeGeometry.hand(player, player.getLookAngle(), 1, false);
         Vec3 touch = witness == null ? VibeGeometry.clip(player, player.getEyePosition(),
@@ -117,6 +147,12 @@ public final class VibeSight {
             }
         }
         USES_REPLAYED.put(player.getUUID(), uses.size());
+        // What was done to the touched blocks, for days (vibe/BlockMemory): never the reader's own, never a witness's.
+        List<BlockMemory.Change> changes = witness != null ? List.of()
+                : BlockMemory.near(player.serverLevel(), touch, BlockMemory.TOUCH_RADIUS, player.getUUID());
+        if (changes.size() > (SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3))
+            changes = changes.subList(0, SkillTreeService.has(player, "vibe_deep_read") ? 6 : 3);
+        CHANGES_REPLAYED.put(player.getUUID(), changes.size());
         // A shapeshifter's vibration is their own, whatever shape they wear: reading one sees through it.
         if (witness != null) com.jayptucker.heroesevolved.shapeshift.ShapeshiftSuspicion.read(player, witness);
         ArmPosePayload.show(player, ArmPose.VIBE_READ, 24);
@@ -128,7 +164,8 @@ public final class VibeSight {
                 : List.of(player);
         for (ServerPlayer viewer : viewers) {
             ScreenTintPayload.send(viewer, 0x90223D83, 34, ScreenTintPayload.Style.VIGNETTE);
-            if (scene.isEmpty() && uses.isEmpty()) viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.quiet"), true);
+            if (scene.isEmpty() && uses.isEmpty() && changes.isEmpty())
+                viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.quiet"), true);
             for (int i = 0; i < scene.size(); i++) {
                 Trace trace = scene.get(scene.size() - 1 - i);
                 echo(viewer, trace, true, 5 + i * 9);
@@ -136,10 +173,18 @@ public final class VibeSight {
             }
             // Uses play after the blows, oldest first, so the scene unfolds in order.
             for (int i = 0; i < uses.size(); i++) echo(viewer, uses.get(uses.size() - 1 - i), 5 + (scene.size() + i) * 9);
+            // Then the blocks, oldest first: each block as it was (or as it came), and whoever did it, reaching for it.
+            long now = player.serverLevel().getGameTime();
+            for (int i = 0; i < changes.size(); i++) {
+                BlockMemory.Change change = changes.get(changes.size() - 1 - i);
+                echo(viewer, player.serverLevel(), change, 5 + (scene.size() + uses.size() + i) * 9);
+                viewer.sendSystemMessage(BlockMemory.line(change, now).copy().withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+            }
+            if (scene.isEmpty() && uses.isEmpty() && !changes.isEmpty())
+                viewer.displayClientMessage(BlockMemory.line(changes.getFirst(), now), true);
             // The line names whatever happened last: a blow, or a power used.
             Trace last = scene.isEmpty() ? null : scene.getFirst();
             Use lastUse = uses.isEmpty() ? null : uses.getFirst();
-            long now = player.serverLevel().getGameTime();
             if (lastUse != null && (last == null || lastUse.tick() > last.tick()))
                 viewer.displayClientMessage(Component.translatable("vibe.heroesevolved.echo_use",
                         lastUse.userName(), lastUse.action(), Math.max(0, (now - lastUse.tick()) / 20)), true);
@@ -178,6 +223,24 @@ public final class VibeSight {
     }
 
     /**
+     * A block change, privately to {@code viewer}: the block as it was (broken, blown up) or as it came (placed), and the
+     * one who did it, as a ghost where they stood reaching for it (in their power's colour if a power did it).
+     */
+    private static void echo(ServerPlayer viewer, ServerLevel world, BlockMemory.Change change, int delay) {
+        Vec3 block = Vec3.atCenterOf(change.firstPos());
+        net.minecraft.world.phys.AABB box = change.box();
+        PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(Piece.VIBE_ECHO.ordinal(), block,
+                new Vec3(box.maxX, box.maxY, box.maxZ), change.kind().ordinal(), -1, blockSeed(change.state()), delay));
+        Vec3 stood = change.stoodAt().add(0, .9, 0);
+        if (stood.distanceToSqr(block) < .25) return;
+        Entity live = world.getEntity(change.actor());
+        int power = change.power().isEmpty() ? -1 : com.jayptucker.heroesevolved.mimicry.MimicColors.index(change.power());
+        PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(Piece.VIBE_ECHO.ordinal(), stood, block,
+                power < 0 ? 1 : USE_SCALE + power, live == null ? -1 : live.getId(),
+                BuiltInRegistries.ENTITY_TYPE.getId(EntityType.PLAYER), delay));
+    }
+
+    /**
      * A power used, privately to {@code viewer}: the user's ghost where they stood, facing the way they aimed, in the
      * power's colour (its index in the scale, after {@link #USE_SCALE}), its hand thrown out along the aim.
      */
@@ -200,6 +263,7 @@ public final class VibeSight {
 
     /** Package-visible for tests: how many blows this viber's last read replayed. */
     static int replayed(ServerPlayer player) { return REPLAYED.getOrDefault(player.getUUID(), -1); }
+    static int changesReplayed(ServerPlayer player) { return CHANGES_REPLAYED.getOrDefault(player.getUUID(), 0); }
 
     /** Package-visible for tests: how many blows are remembered near {@code at} in this world. */
     static int remembered(ServerLevel world, Vec3 at, double radius) {
@@ -247,11 +311,13 @@ public final class VibeSight {
     static void forget(ServerPlayer player) {
         MARKS.remove(player.getUUID());
         REPLAYED.remove(player.getUUID());
+        CHANGES_REPLAYED.remove(player.getUUID());
     }
 
     static void clear() {
         TRACES.clear();
         MARKS.clear();
         REPLAYED.clear();
+        CHANGES_REPLAYED.clear();
     }
 }

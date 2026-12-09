@@ -4,6 +4,10 @@
     "heroesevolved:helixite_ore",
     "heroesevolved:deepslate_helixite_ore",
     "heroesevolved:helixite_meteorite",
-    "heroesevolved:ability_dampener"
+    "heroesevolved:ability_dampener",
+    "heroesevolved:helixite_block",
+    "heroesevolved:eclipsed_helixite",
+    "heroesevolved:meteor_radar",
+    "heroesevolved:meteor_deflector"
   ]
 }

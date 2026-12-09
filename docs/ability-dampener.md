@@ -18,26 +18,29 @@ including whoever built it.
 | Upkeep | 6 FE a tick per block of radius: 24, 48, 72 or 96 FE/t |
 | Battery | 500,000 FE (about 8½ minutes at 8 blocks). Takes up to 20,000 FE and gives up to 24,000 FE per transfer |
 | Spin-up | One second from off to a full field. The dome grows over it; powers still work until it is full |
+| Corona | A charged **Corona Cell** ([helixite.md](helixite.md)): 1 Corona a minute the field holds. Without one, no field |
 
-- **Use** (empty hand): read its charge and step the radius.
+- **Use** with a Corona Cell: put it in (the old cell comes back to you).
+- **Use** (empty hand): read its charge and its cell, and step the radius.
 - **Sneak and use** (empty hand): switch it off or on.
 - **A redstone signal** switches it off while it lasts (wire it to a lever, a door, a daylight sensor...).
 - **A comparator** reads how full its battery is.
 - **Broken**, it keeps its stored charge in the item.
 - Inside the field you see a faint slate lattice over the sphere and rings sliding in across the ground toward the
-  pylon. Crossing the edge tells you so ("The air goes dead...").
+  pylon. Crossing the edge tells you so ("The air goes dead..."). The pylon's own emitter pulses while the field holds.
+- **Broken**, it drops its cell.
 
 Craft it at a crafting table:
 
 ```
-I H I     I = iron ingot          H = Helixite shard
+I K I     I = iron ingot          K = Helix Coil
 A R A     A = amethyst shard      R = block of redstone
 I B I     B = block of copper
 ```
 
 ### Beating one
 
-- **Cut its power**, or put a redstone signal on it.
+- **Cut its power**, take its cell, or put a redstone signal on it.
 - **An EMP** (Induced Radioactivity's EMP, Electrokinesis's Blackout, an EMP grenade) drains its battery and stalls
   it: the field drops at once and stays down while the pulse lasts.
 - **Break it.** It needs an iron pickaxe.
@@ -80,8 +83,8 @@ meltdown before you are in its reach.
 Aim down the scope for an accurate shot: from the hip it scatters. Its shot draws a heavier trace than the pistol's, with
 a longer wake of closing rings. It is charged in every way the Nullifier is (below), and its tooltip shows its battery.
 
-Craft it at TaCZ's gun smith table, *Sniper* tab: 24 iron, 12 copper, 6 Helixite shards, 8 amethyst shards, a block of
-redstone and a spyglass.
+Craft it at TaCZ's gun smith table, *Sniper* tab: 24 iron, 12 copper, 8 amethyst shards, a Block of Helixite, two
+Helix Coils and a spyglass.
 
 ### Noah's Nullifier
 
@@ -107,8 +110,8 @@ reload pulls them out of the battery (the HUD counts them). Dampener rounds can'
 
 Its tooltip shows the battery. An EMP drains it, as it drains any battery a foe carries.
 
-Craft it at TaCZ's gun smith table, *Pistol* tab: 16 iron, 8 copper, 4 Helixite shards, 6 amethyst shards and a block
-of redstone.
+Craft it at TaCZ's gun smith table, *Pistol* tab: 16 iron, 8 copper, 6 amethyst shards, a Block of Helixite and a
+Helix Coil.
 
 ## For builders and modders
 

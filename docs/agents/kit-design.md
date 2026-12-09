@@ -198,7 +198,8 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   release (spears, Inferno, Crescendo, Rock Strike) are one cast and don't drain.
 - **Past an empty bar a held power over-exerts; it doesn't end** (December 2026, the user: "slowing down time, it may
   hurt half a heart the longer they have it and no stamina, nose bleed. Flight, half a heart. Red on the player's
-  screen closing in the lower health they are"). One place: `energy/OverexertionService`. A held power pays through
+  screen closing in the lower health they are"; Trello #240 raised each strain to a heart and a half, with
+  Weakness II for 30 s). One place: `energy/OverexertionService`. A held power pays through
   `OverexertionService.drain(player, amount)` (a `StaminaDrain` does it for you; a pulse calls it instead of
   `PlayerEnergyService.drain`). It pays from stamina while it can; past that it spends what is left, marks a strain
   and returns true, so the power runs on; it returns false only once the body has given out, and the caller ends the

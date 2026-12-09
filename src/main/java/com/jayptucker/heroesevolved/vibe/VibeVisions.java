@@ -293,30 +293,49 @@ public final class VibeVisions {
         return null;
     }
 
-    private record Touched(UUID owner, Component what, Vec3 at) {}
+    /** What a vision by touch came from: whose it is, what to call it, where the hand is, and how to say it. */
+    private record Touched(UUID owner, Component what, Vec3 at, String line) {}
 
-    /** What the viber's hand is on, within {@link #TOUCH_REACH}: someone's tamed animal, or a personal block they placed. */
-    private static @Nullable Touched touched(ServerPlayer player) {
+    /**
+     * What the viber's hand is on, within {@link #TOUCH_REACH}: someone's tamed animal, or a personal block they placed.
+     * Following (Shift): else something of another player's held in a hand (vibe/Belongings), else the newest change
+     * another player made to the touched blocks (vibe/BlockMemory).
+     */
+    private static @Nullable Touched touched(ServerPlayer player, boolean follow) {
         LivingEntity pet = com.jayptucker.heroesevolved.ability.Targeting.livingEntityInSight(player, TOUCH_REACH,
                 entity -> entity instanceof OwnableEntity owned && owned.getOwnerUUID() != null);
         if (pet instanceof OwnableEntity owned && owned.getOwnerUUID() != null)
-            return new Touched(owned.getOwnerUUID(), pet.getDisplayName(), pet.getBoundingBox().getCenter());
+            return new Touched(owned.getOwnerUUID(), pet.getDisplayName(), pet.getBoundingBox().getCenter(), "touch");
         Vec3 eye = player.getEyePosition();
         BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(TOUCH_REACH)),
                 ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
-        if (hit.getType() != HitResult.Type.BLOCK) return null;
-        UUID owner = placedBy(player.serverLevel(), hit.getBlockPos());
-        return owner == null ? null
-                : new Touched(owner, player.level().getBlockState(hit.getBlockPos()).getBlock().getName(), hit.getLocation());
+        UUID owner = hit.getType() == HitResult.Type.BLOCK ? placedBy(player.serverLevel(), hit.getBlockPos()) : null;
+        if (owner != null)
+            return new Touched(owner, player.level().getBlockState(hit.getBlockPos()).getBlock().getName(), hit.getLocation(), "touch");
+        if (!follow) return null;
+        net.minecraft.world.item.ItemStack held = Belongings.heldOfAnother(player);
+        if (held != null)
+            return new Touched(Belongings.owner(held).id(), held.getHoverName(),
+                    VibeGeometry.hand(player, player.getLookAngle(), 1, false), "touch_held");
+        // Where blocks were changed: the hand on the spot (the block's face, or the air where it was).
+        Vec3 spot = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : eye.add(player.getLookAngle().scale(TOUCH_REACH));
+        List<BlockMemory.Change> changes = BlockMemory.near(player.serverLevel(), spot, BlockMemory.TOUCH_RADIUS, player.getUUID());
+        if (changes.isEmpty()) return null;
+        BlockMemory.Change newest = changes.getFirst();
+        return new Touched(newest.actor(), BlockMemory.what(newest), spot, "touch_trace");
     }
+
+    /** Read the Vibe as it was: a hand on a bed, chest or pet, never following a held thing or a changed block. */
+    public static boolean touch(ServerPlayer player) { return touch(player, false); }
 
     /**
      * Read the Vibe with a hand on something that belongs to another player (their bed, chest or furnace, or their tamed
-     * animal): a vision of that player, wherever they are in this world. True if the touch was such a thing (the read is
-     * spent, even if its owner can't be seen); false to read the scene as usual.
+     * animal), or following (Shift) something of theirs held or a block they changed: a vision of that player, wherever
+     * they are in this world. True if the touch was such a thing (the read is spent, even if its owner can't be seen);
+     * false to read the scene as usual.
      */
-    public static boolean touch(ServerPlayer player) {
-        Touched touched = touched(player);
+    public static boolean touch(ServerPlayer player, boolean follow) {
+        Touched touched = touched(player, follow);
         if (touched == null || touched.owner().equals(player.getUUID()) || !eligible(player)) return false;
         ArmPosePayload.show(player, ArmPose.VIBE_READ, 24);
         SetPiecePayload.send(player.serverLevel(), Piece.VIBE_TOUCH, VibeGeometry.hand(player, player.getLookAngle(), 1, false),
@@ -335,7 +354,7 @@ public final class VibeVisions {
         }
         TOUCHED.put(player.getUUID(), now + TOUCH_REST);
         begin(player, new Sight(Kind.TOUCH, player.serverLevel(), seen.position(), seen, Component.translatable(
-                "vibe.heroesevolved.vision.touch", touched.what(), seen.getDisplayName(), bearing(player.position(), seen.position()))));
+                "vibe.heroesevolved.vision." + touched.line(), touched.what(), seen.getDisplayName(), bearing(player.position(), seen.position()))));
         return true;
     }
 
@@ -350,7 +369,7 @@ public final class VibeVisions {
         int minutes = HeroesEvolvedConfig.COMMON.vibeVisionMinutes.get();
         if (minutes <= 0 || now % CHECK != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (next(player) > now || !eligible(player)) continue;
+            if (next(player) > now || !eligible(player) || com.jayptucker.heroesevolved.events.Afk.away(player)) continue;
             Sight sight = find(player);
             if (sight == null || sight.kind() != Kind.ALLY && player.getRandom().nextFloat() > CHANCE) continue;
             begin(player, sight);

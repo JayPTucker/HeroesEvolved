@@ -14,7 +14,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** Draws Regeneration blood: use it on yourself, a crouching (consenting) owner, or a helpless one. */
+/**
+ * Draws Regeneration blood: use it on yourself, a crouching (consenting) owner, or a helpless one. With the Formula in
+ * the other hand it draws the dose up instead ({@link FormulaSyringeItem#load}).
+ */
 public final class SyringeItem extends Item {
     public SyringeItem(Properties properties) {
         super(properties);
@@ -23,6 +26,7 @@ public final class SyringeItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (FormulaSyringeItem.load(player)) return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
         if (!(player instanceof ServerPlayer holder)) return InteractionResultHolder.sidedSuccess(stack, true);
         FormulaService.Draw result = FormulaService.draw(holder, holder, stack);
         FormulaService.explain(holder, holder, result);
