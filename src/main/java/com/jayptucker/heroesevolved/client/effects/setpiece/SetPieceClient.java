@@ -186,7 +186,7 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !TakedownArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live()
+                && !TakedownArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -304,6 +304,7 @@ public final class SetPieceClient {
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
             CompanyArt.drawLive(c);
+            ChargeArt.drawLive(c);
             CryoConstructArt.draw(c);
             TemporalProjectileArt.draw(c);
             SlowTimeArt.drawLive(c);

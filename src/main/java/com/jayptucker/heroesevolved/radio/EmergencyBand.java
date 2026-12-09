@@ -55,7 +55,7 @@ public final class EmergencyBand {
     static final int SAMPLE_RATE = 48000, SAMPLES_PER_TICK = SAMPLE_RATE / 20;
 
     /** What kind of trouble: the flare's colour on the client (by ordinal; append new kinds at the end). */
-    public enum Trouble { OTHER, MELTDOWN, RENEGADE, RAID, WILDFIRE, SUPERCELL, BLIZZARD, METEOR, COMPANY }
+    public enum Trouble { OTHER, MELTDOWN, RENEGADE, RAID, WILDFIRE, SUPERCELL, BLIZZARD, METEOR, COMPANY, SYLAR }
 
     /** One call going out. */
     public static final class Call {

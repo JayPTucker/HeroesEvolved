@@ -40,6 +40,7 @@ he talks, a line every seven seconds while you stay:
 | --- | --- |
 | First | Who he is (Gabriel Gray, who fixed watches), and **something true about your power**: a real tip from its own page, such as Quake's "crouch between quakes" or Vibe's free aborted breach. Every power has one; no power gets "nothing in you yet" |
 | Later | A line of small talk, then the lever: two keys, the sign says, and the keys rusted away long ago |
+| Second to fourth | **What he wants, said plainly**, one piece a visit: to be more than the ordinary man his mother wanted him to be; the hunger (when he understands how something works, he has to have it, and every gift up there is a movement he hasn't opened yet); and his name, taken from a watch face |
 | Any | Each name crossed out since you last heard him, with its power, and what it means |
 
 **The list.** On the wall by his cell, glowing, the Company's watch list of evolved persons:
@@ -70,9 +71,13 @@ Every sighting is **Spotted** or **Studied**:
 - **Spotted.** Catch him at it and he says a word and folds away. Look straight at him long enough (about three
   quarters of a second from far off, a third of a second through a spyglass, half a second up close), walk up to him,
   touch him, strike him (it never hurts him), move him with telekinesis, hit him with a Dampener round, or read him with
-  a mind power (a telepath's read, Read the Vibe). Each catch is counted, and it counts at the End.
+  a mind power (a telepath's read, Read the Vibe). Each catch is counted, and it counts at the End. (A friend's face is
+  caught differently: see below.)
 - **Studied.** Let it run its course and he has learned how you fight: a look across the distance, a line, and later a
-  page number. He keeps a page of your power for the End.
+  page number, and **what he has learned about your power**. The first time, how it works as a watchmaker sees it
+  (*Your fire doesn't start in your hands. It starts under the breastbone and runs down your arms like a fuse*); from
+  then on, what he wants with it. Every power has its pair of lines, and so does having none yet. He keeps a page of
+  your power for the End.
 
 Nothing in a sighting can kill you, and nothing he moves stays moved.
 
@@ -82,14 +87,85 @@ Nothing in a sighting can kill you, and nothing he moves stays moved.
 | 1 | 4 | **The animal** | An animal that suits the place (a wolf in the taiga, a fox in woods and snow, a rabbit in sand, else a cat or a sheep) follows you at a distance. Your own tamed wolves and cats growl or hiss at it. Stare it down from four blocks |
 | 1 | 4 | **The calling card** | The last tool you wore out, mended, left on your bed (or in your pocket): "Mended. It was wearing badly on one side." With no worn tool, a pocket watch from Gray & Sons |
 | 2 | 7 | **Whispers** | Private messages from Sylar about what you have done since he last looked (what you killed, how far you walked, how long since you slept, where your bed is, your power and its level), then *Turn around.* He is ten blocks behind you |
-| 2 | 7 | **A friend** | Someone allied to you (else anyone online) waves from 24 to 36 blocks off, in their real skin, armour and held items, and says friendly things in chat that are slightly wrong (under their name as it really shows, team colour and all). The real friend coming near, or you walking up, gives him away |
+| 2 | 7 | **A friend** | Someone allied to you (else anyone online) walks up to you from 24 to 36 blocks off, in their real skin, armour and held items, walking, crouching and swinging as a player does, and chats like them: asks for something you carry, wants to go mining, or just talks (below). Coming close gives nothing away |
 | 2 | 7 | **The haunting** | Indoors or near your bed: a chest lid, a door, what's on the floor and what's in your hand move by themselves. Everything goes back when it ends |
 | 3 | 10 | **Stopped time** | Everything stops; he walks up from fourteen blocks behind to five and studies you. A Space-Time holder isn't stopped and sees him coming |
 | 3 | 10 | **The flyover** | At night he flies over and hovers eighteen blocks off, looking down |
 | 3 | 10 | **The creeper** | He holds a creeper in a telekinetic grip, swelling and easing. Catch him and he sets it down, gently; kill it in his grip and that counts too. Left alone, it goes off on a telegraphed ring that breaks no blocks |
+| 3 | 10 | **The Ultimatum** | He folds in a few steps away, names a village by its coordinates and what he did there, says how long you have, and folds away. A clock counts down (below) |
 
 Afterwards, within three days and 96 blocks of where it happened, the first villager you stand near tells you about the
 man in the dark coat who was asking after you, and which way he went.
+
+## A friend, up close
+
+He wears a friend's face (an ally first, else anyone online) and comes to you as they would. His chat is theirs: lower
+case, quick, the odd typo and *waasssuppp*, and he calls you what a friend would, never your whole username: *888noah888*
+is *noah*, *EgglessEggsalad* is *egg*, *Christopher_99* is *chris*, *TheRealJohn* is *john* (`story/sylar/Nicknames`).
+He does one of three things:
+
+| What he does | What happens |
+| --- | --- |
+| **Asks for something** | Something you carry: *hey do you have any spare gold??*, iron, a diamond, an emerald, coal, torches, arrows, or food. Throw it at his feet and he takes it and thanks you. **It is gone for good**, and handing it over counts as letting him study you. After you next sleep, a note in his careful hand is in your pocket: *Thank you for the gold ingots. You'd have given me more, if I'd asked.* He asks twice, then lets it go |
+| **Goes mining with you** | Where there is stone round you (and mobs may grief): *can we go mine?* He mines as a player does: steps up to the stone, swings, the crack spreads, and it takes as long as a player with that pickaxe would take (the friend's own best pickaxe if they are online, else iron). **Only natural stone and ore**: never anything a player or a village built, never next to water or lava, never a chest. The holes stay, and he pockets what he digs. Behind a wall he names the ore he finds |
+| **Just talks** | Small talk, the way that friend would type it |
+
+Somewhere in it, once, he says one thing too carefully: a whole, punctuated sentence a friend would never type.
+
+**How he is caught as a friend:** the real friend coming within 24 blocks of you, a blow, a read, a Dampener round, or
+**saying his name in chat** (*sylar* or *gabriel*): *Say it again. I like how it sounds when you're scared.* Walking up
+to him is not enough; he came to you.
+
+**Over the radio.** If you carry a Simple Radio set tuned to a frequency (a radio, a receiver, a transceiver or a
+walkie-talkie), his first words come over it: *📻 88.50 FM <friend> yo u there?* It is a real broadcast on that
+frequency, so anyone nearby tuned to it hears it too, and in the friend's own voice if both the server and the friend
+allowed it (see "The voice").
+
+## The Ultimatum
+
+From the third act, he may come right up to you (Trello #241). He names a village **160 to 1,100 blocks off** by its
+coordinates (one on his list first, if any is in reach) and what he did there, then folds away. A bar counts down for
+you and anyone who was with you, and for everyone in that village.
+
+**The time is always enough to walk there:** the walk at 4.3 blocks a second, a third again for the ground, and 45
+seconds more, at least a minute and a half and at most six minutes.
+
+| What he says | What is there |
+| --- | --- |
+| *I left something ticking in the village at X, Z* | **His clockwork** (two in five): a brass drum on three feet, ticking, set down a few steps from the bell. It glows for anyone within 32 blocks. The village calls on the emergency band, and its flare is his brass |
+| *I've put a collar of mine round the neck of their librarian* | **A hostage** (two in five): one of the village, pinned where they stand with the same works at their throat. The village calls on the band |
+| Either | **Nothing** (one in five): **the lie**. He wanted you looking the other way. Nobody in that village calls for help |
+
+**Stopping his clockwork** (or the collar):
+
+| Answer | What it does |
+| --- | --- |
+| Hold use on it (or on whoever wears it) | Three seconds of it takes it apart; let go and it winds back. A gold arc closes round its dial as you work |
+| Carry it (sneak and use) | It keeps ticking in your arms. If it goes off more than 20 blocks from the bell, the village is spared |
+| Water | Dropped in water or soaked (Hydrokinesis), its works seize for good |
+| A shock | Lightning, or any hit from an electrokinetic: stopped for good |
+| An Ability Dampener | Switched off for good |
+| Held still | Frozen solid, stopped in time, gripped telekinetically, shackled or pinned by Geokinesis, shut in a bubble, held by a shapeshifter's grab: it stops ticking while it lasts. Slowed time slows it |
+| Fire or a blast | **Sets it off at once** |
+| Any other blow | Jolts its hand five seconds forward |
+
+In its last ten seconds it ticks faster, a red sector closes on its dial and a ring on the ground shows how far the
+blast reaches (7 blocks) as the time runs out. A Sonic Resonance user hears it ticking from 48 blocks away; everyone
+else from 16. A telepath who hears him say it knows at once whether it's true. The first time you hear of it, you are
+told what your own power can do about it.
+
+**How it ends:**
+
+| Ending | What happens |
+| --- | --- |
+| Stopped in time | The village thanks whoever did it (Mastery, Hero of the Village, standing), and it counts as catching him |
+| Clockwork goes off in the village | It **really breaks** a ragged ball of the village three blocks across (only where mobGriefing allows, never a block a player placed, never the bell or a chest), and hurts whoever stands within 7 blocks (a shield-maker's shield covers those it covers). The village rebuilds what broke over the next two days, and remembers |
+| Clockwork goes off clear of the village | Nobody is hurt; it counts as saving them |
+| Hostage, out of time | He comes back for them: a fold, and they are gone |
+| The lie | You find out when you get within 48 blocks of the village (or when the clock runs out): *Nothing was ever ticking.* While you ran, another name on his list was crossed out |
+
+Only one Ultimatum runs at a time on the whole server. It never starts with no village in reach. A server restart, or
+switching him off, calls it off with nothing done to the village.
 
 **Each sighting costs a name.** At the next nightfall after a sighting, the first living name on the list nobody is
 guarding is crossed out, and that villager is emptied: their gift is gone, their name turns grey, and they tell you a
@@ -141,6 +217,9 @@ taken from the last minute of what they said, played to you alone, from where he
 careful ear can hear. **Both have to say yes:** the server (`sylar.voiceMimicry`, off by default) and the friend
 (Effects settings, *Let Sylar copy my voice*, off until they turn it on). Nothing is saved: a minute of voice is kept
 in memory only while both allow it, and dropped the moment either says no, the friend leaves, or the server stops.
+
+**Over the radio** (Simple Radio): his first words as a friend come over your tuned radio set as a real broadcast on its
+frequency, heard by anyone nearby tuned to it, and with the friend's voice under the same two yeses.
 
 ## The End remembers
 
@@ -388,7 +467,12 @@ Each player's own client setting (Effects settings): *Let Sylar copy my voice*, 
 /heroesevolved sylar next <player>            move the story on a step: wake him for them, open his cell, or their next sighting now
 /heroesevolved sylar sighting <player>        their next sighting now, whatever its day or their Power Level
 /heroesevolved sylar sighting <player> <kind> that kind now (watcher, animal, card, whisper, friend, haunting, stopped,
-                                              flyover, creeper; follow is the duel)
+                                              flyover, creeper, ultimatum; follow is the duel)
+/heroesevolved sylar friend <player> [ask|mine|chat]  a friend's face now, asking for something, mining (if there is stone) or chatting
+/heroesevolved sylar ultimatum <player> [clockwork|hostage|lie]   the Ultimatum now (its threat chosen, or rolled)
+/heroesevolved sylar ultimatum expire         run its clock out now (the clockwork goes off, the hostage is taken, the lie is out)
+/heroesevolved sylar ultimatum undo <player>  stop it as if that player took it apart
+/heroesevolved sylar ultimatum calloff        call it off: nothing happens to the village, nothing counts
 /heroesevolved sylar duel <player>            the duel now, near them
 /heroesevolved sylar stalk status <player>    seen, caught, studied, the last page, the duel, and what comes next and when
 /heroesevolved sylar stalk forget <player>    forget their sightings: they start again from the first
@@ -401,7 +485,8 @@ Each player's own client setting (Effects settings): *Let Sylar copy my voice*, 
 ```
 
 The admin screen's Events tab has **Sylar: the stalker** (the selected player's record and what is running now; Next
-sighting, Start duel, Forget record, and Cancel) and **Sylar's Collection** (Start fight, Advance story, Give Repair
+sighting, Start duel, Forget record, and Cancel), **Sylar: the Ultimatum** (what is running and where; Clockwork,
+Hostage, Lie, Run out the clock, Undo it, and Cancel) and **Sylar's Collection** (Start fight, Advance story, Give Repair
 Ticket, Cancel).
 
 **Old worlds.** A world saved before the stalker moves over once, on load: if his cell was open, everyone on his list
@@ -421,7 +506,9 @@ Level 5's corridor, the prisoner behind his glass and his talk, the watch list, 
 out, and his first sighting at dusk, into `build/level5-preview/screenshots/`.
 
 `./gradlew runClient --init-script tools/sylar-stalk-preview.init.gradle` photographs every kind of sighting and the duel
-from the side, with real players, into `build/sylar-stalk-preview/screenshots/`.
+from the side, with real players, then the friend asking for gold and mining, and the Ultimatum in a small village (his
+claim, the clockwork and its bar, undoing it, the last seconds, the blast and a hostage's collar), into
+`build/sylar-stalk-preview/screenshots/`.
 
 `./gradlew runClient --init-script tools/sylar-preview.init.gradle` photographs the ticket, the hall, every telegraph
 while it assembles and as it lands, each phase, the backfire, Appraisal, the pillars and the great movement, Every
@@ -440,3 +527,8 @@ lever letting him out and nobody taken, and the ticket waiting for the End. And 
 acts, Power Levels and days, the voice rules (both yeses, the clip, the ring), a sighting caught and one studied, one
 at a time, the held creeper at their shoulder, the duel's knockdown and loss (home with everything, the rematch day), a won duel (his watch, no Collection
 win, the End's head start, and no unbound burst as he yields), the off switch calling off a sighting and a duel, and old worlds moved onto the stalker.
+And `SylarUltimatumGameTests`: the clock always leaving time to walk there; friends' names (never a whole username);
+every line he can say written down, his study of every power included; a gift gone and his note when you wake; mining
+only natural stone and ore; a tuned radio; his clockwork undone by hand, set off by fire in the village (breaking what
+nobody built, hurting a villager, a rebuild noted), gone off clear of the bell, seized in water and stopped by a shock;
+a hostage collared, taken, and freed; nobody to hold becoming his clockwork; the lie found out and a name owed; the off switch; and no village, no Ultimatum.

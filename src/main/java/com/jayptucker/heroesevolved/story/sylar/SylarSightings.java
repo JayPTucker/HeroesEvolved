@@ -80,16 +80,16 @@ import java.util.UUID;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SylarSightings {
     /** How long each kind runs before he has seen enough. */
-    public static final int WATCHER_TICKS = 1200, ANIMAL_TICKS = 1800, WHISPER_TICKS = 500, FRIEND_TICKS = 1200,
+    public static final int WATCHER_TICKS = 1200, ANIMAL_TICKS = 1800, WHISPER_TICKS = 500, FRIEND_TICKS = 1500,
             HAUNTING_TICKS = 900, STOP_TICKS = 50, STOPPED_TICKS = 110, FLY_TICKS = 80, FLYOVER_TICKS = 480, CREEPER_FUSE_AT = 60,
-            FOLLOW_TICKS = 1200;
+            FOLLOW_TICKS = 1200, ULTIMATUM_TICKS = 1200;
     /** The held creeper's fuse: its warning ring's own life, so the ring closes as it goes off. */
     public static final int CREEPER_FUSE = Piece.SYLAR_HURL_MARK.ticks;
     public static final float CREEPER_RADIUS = 3.5F, CREEPER_POWER = 2.5F;
     /** How long a gaze must hold: far off (a spyglass shortens it), and up close. */
     public static final int GAZE_FAR = 15, GAZE_SCOPED = 6, GAZE_NEAR = 10, GAZE_ANIMAL = 30;
     /** How near you may come before he is caught: the watcher, the animal's stare, the friend, a touch. */
-    public static final double WATCHER_NEAR = 24, ANIMAL_STARE = 4, FRIEND_NEAR = 8, FRIEND_REAL = 24, TOUCH = 1.8, FOLLOW_STRAY = 40;
+    public static final double WATCHER_NEAR = 24, ANIMAL_STARE = 4, FRIEND_REAL = 24, TOUCH = 1.8, FOLLOW_STRAY = 40;
     /** From his word to the fold, once it's over. */
     public static final int BEAT = 30;
     public static final String HELD_TAG = HeroesEvolved.MOD_ID + "_sylar_held";
@@ -110,6 +110,10 @@ public final class SylarSightings {
          */
         Component faceName;
         Creeper creeper;
+        /** In a friend's face: what he is doing with you ({@link SylarFriend}). */
+        SylarFriend.State friend;
+        /** The Ultimatum he has come to give ({@link SylarUltimatum}). */
+        SylarUltimatum.Plan ultimatum;
         final List<Object[]> undo = new ArrayList<>();
         List<Component> whispers = List.of();
 
@@ -143,6 +147,7 @@ public final class SylarSightings {
             case FLYOVER -> sky && night;
             case ANIMAL -> sky;
             case HAUNTING -> !sky || nearBed(p, 24);
+            case ULTIMATUM -> !SylarUltimatum.running();
             default -> true;
         };
     }
@@ -163,6 +168,7 @@ public final class SylarSightings {
             case WATCHER -> WATCHER_TICKS; case ANIMAL -> ANIMAL_TICKS; case WHISPER -> WHISPER_TICKS; case FRIEND -> FRIEND_TICKS;
             case HAUNTING -> HAUNTING_TICKS; case STOPPED -> STOPPED_TICKS; case FLYOVER -> FLYOVER_TICKS;
             case CREEPER -> CREEPER_FUSE_AT + CREEPER_FUSE + BEAT; case FOLLOW -> FOLLOW_TICKS; case CARD -> 0;
+            case ULTIMATUM -> ULTIMATUM_TICKS;
         });
         Vec3 at;
         switch (kind) {
@@ -176,6 +182,14 @@ public final class SylarSightings {
             // Indoors there may be no ground in sight: the creeper at their shoulder is the point, so stand anywhere near.
             case CREEPER -> { at = place(p, 8, 12, false, true); if (at == null) at = place(p, 8, 12, false, false); }
             case FLYOVER -> at = flyStart(p);
+            // He folds in a few steps away to say it to your face.
+            case ULTIMATUM -> {
+                s.ultimatum = SylarUltimatum.plan(p);
+                if (s.ultimatum == null) return false;
+                at = place(p, 5, 8, false, true);
+                if (at == null) at = place(p, 5, 8, false, false);
+                if (at == null) { SylarUltimatum.drop(s.ultimatum); return false; }
+            }
             case FOLLOW -> {
                 s.site = SylarDuel.site(p);
                 if (s.site == null) return false;
@@ -185,12 +199,13 @@ public final class SylarSightings {
         }
         if (at == null) return false;
         s.actor = actor(level, at, p);
-        if (s.actor == null) return false;
+        if (s.actor == null) { if (s.ultimatum != null) SylarUltimatum.drop(s.ultimatum); return false; }
         s.placed = s.start = s.actor.position();
         current = s;
         switch (kind) {
             case ANIMAL -> { s.actor.wear(ShapeshiftForm.of(animal(p)), false); s.actor.setSilent(true); }
-            case FRIEND, FOLLOW -> disguise(s);
+            case FRIEND -> { disguise(s); s.friend = SylarFriend.begin(s); }
+            case FOLLOW -> disguise(s);
             case WHISPER -> s.whispers = whispers(p);
             case STOPPED -> {
                 if (ModAbilities.TIME_MANIPULATION_ID.equals(SylarMoves.power(p))) {
@@ -200,6 +215,7 @@ public final class SylarSightings {
                 } else stop(s);
             }
             case FLYOVER -> s.actor.hovering(true);
+            case ULTIMATUM -> SetPiecePayload.send(level, Piece.SYLAR_ARRIVE, at, at.add(0, 1.6, 0), 1, null);
             case CREEPER -> { if (!creeper(s)) { end(s, Outcome.CANCELLED); return true; } }
             default -> {}
         }
@@ -345,11 +361,13 @@ public final class SylarSightings {
             case FLYOVER -> flyover(s);
             case CREEPER -> creeperTick(s, level);
             case FOLLOW -> { follow(s); return; }
+            case ULTIMATUM -> { ultimatum(s); return; }
             default -> {}
         }
         if (s.outcome != null) return;
         if (s.placed != null && s.actor.position().distanceToSqr(s.placed) > 2.25) spot(s, "moved");
-        else if (p.distanceTo(s.actor) < TOUCH) spot(s, "touch");
+        // A friend comes close, and bumping into one gives nothing away.
+        else if (s.kind != SylarStalk.Kind.FRIEND && p.distanceTo(s.actor) < TOUCH) spot(s, "touch");
         else if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(s.actor)) spot(s, "dampened");
         else if (s.age >= s.length) study(s);
     }
@@ -359,7 +377,8 @@ public final class SylarSightings {
         Sighting s = current;
         if (s == null || s.actor != sylar) { sylar.discard(); return; }
         if (s.kind != SylarStalk.Kind.ANIMAL && s.kind != SylarStalk.Kind.FRIEND && s.kind != SylarStalk.Kind.FOLLOW) sylar.getNavigation().stop();
-        sylar.getLookControl().setLookAt(s.player, 30, 30);
+        // In a friend's face he looks where a friend would (at you, or at the stone he's mining): SylarFriend decides.
+        if (s.kind != SylarStalk.Kind.FRIEND) sylar.getLookControl().setLookAt(s.player, 30, 30);
         if (sylar.tickCount % 20 == 0)
             level.playSound(null, sylar.blockPosition(), ModSounds.SYLAR_WATCH.get(), SoundSource.HOSTILE, 0.5F, 1.0F);
     }
@@ -387,6 +406,8 @@ public final class SylarSightings {
     /** {@code how} caught him: a word, and he folds away. */
     static void spot(Sighting s, String how) {
         if (s.outcome != null) return;
+        // Once he has named the place, catching him only hurries him: the clock starts all the same.
+        if (s.kind == SylarStalk.Kind.ULTIMATUM && SylarUltimatum.named(s)) { SylarUltimatum.rush(s); return; }
         s.outcome = Outcome.SPOTTED;
         s.endAt = s.age + BEAT;
         ServerPlayer p = s.player;
@@ -394,26 +415,45 @@ public final class SylarSightings {
         if (s.actor.wearing() != null) s.actor.wear(null, true);
         s.actor.setSilent(true);
         s.actor.getNavigation().stop();
+        s.actor.crouch(false);
+        s.actor.setSprinting(false);
+        SylarFriend.stopDigging(s, s.friend, p.serverLevel());
         release(s);
         defuse(s);
-        SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.spotted." + ("immune".equals(how) ? "immune" : s.kind.key()));
+        SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.spotted." + ("immune".equals(how) || "named".equals(how) ? how : s.kind.key()));
     }
 
     /** He saw what he came for: a look across the distance, a line, and later a page number. */
-    static void study(Sighting s) {
+    static void study(Sighting s) { study(s, s.kind.key()); }
+
+    /** As {@link #study(Sighting)}, with his line for {@code how} ("gift": you handed him something). */
+    static void study(Sighting s, String how) {
         if (s.outcome != null) return;
         s.outcome = Outcome.STUDIED;
         s.endAt = s.age + BEAT;
         ServerPlayer p = s.player;
         release(s);
         SetPiecePayload.send(p.serverLevel(), Piece.SYLAR_STUDY, s.actor.getEyePosition(), p.getEyePosition(), 1, null);
-        SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.studied." + s.kind.key());
+        SylarFriend.stopDigging(s, s.friend, p.serverLevel());
+        SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.studied." + how);
         SylarData.Stalk stalk = SylarData.get(p.getServer()).stalk(p.getUUID());
         SylarVoice.say(p, "story.heroesevolved.sylar.stalk.page", stalk.studied + 1);
+        // What he has learned about your power: first how it works, then what he wants with it.
+        SylarVoice.say(p, studyKey(SylarMoves.power(p), stalk.studied));
+    }
+
+    /**
+     * His study of a power ({@code null}: none yet), the line for the {@code studied}th sighting he finished: how it works
+     * (as a watchmaker sees a movement), then, from the second on, what he wants with it.
+     */
+    static String studyKey(ResourceLocation power, int studied) {
+        return "story.heroesevolved.sylar.study." + (power == null ? "none" : power.getPath()) + "." + Math.min(1, Math.max(0, studied));
     }
 
     private static void end(Sighting s, Outcome outcome) {
         if (current == s) current = null;
+        if (s.ultimatum != null) SylarUltimatum.drop(s.ultimatum);
+        if (s.player.level() instanceof ServerLevel level) SylarFriend.stopDigging(s, s.friend, level);
         runUndo(s, true);
         release(s);
         if (s.creeper != null && !s.creeper.isRemoved()) s.creeper.discard();
@@ -534,27 +574,43 @@ public final class SylarSightings {
      * display name, team colour and all, exactly as a real line from them reads (the user, December 2026: an ally's
      * name shows in its team colour, only the name).
      */
-    private static void speakAs(Sighting s, String key) {
+    private static void speakAs(Sighting s, String key) { speakAs(s, Component.translatable(key, Nicknames.of(s.player.getGameProfile().getName()))); }
+
+    /**
+     * Says {@code words} in chat under the worn friend's name, as a real line from them reads, and (if both the server and
+     * the friend agreed) in a few words of their real voice from where he stands.
+     */
+    static void speakAs(Sighting s, Component words) {
         Component name = s.faceName != null ? s.faceName : Component.literal(s.face.getName());
-        s.player.sendSystemMessage(Component.translatable("chat.type.text", name, Component.translatable(key)));
+        s.player.sendSystemMessage(Component.translatable("chat.type.text", name, words));
         if (!s.face.getId().equals(s.player.getUUID())) SylarMimicry.speak(s.face.getId(), s.player, s.actor.getEyePosition());
     }
 
+    /**
+     * A friend's face: he walks up, says hi, and asks, mines or chats ({@link SylarFriend}). The real friend coming near
+     * you gives him away; being near him doesn't any more (a friend comes close).
+     */
     private static void friend(Sighting s) {
         ServerPlayer p = s.player;
-        if (s.age == 40) speakAs(s, "story.heroesevolved.sylar.stalk.friend.0");
-        if (s.age == 300) speakAs(s, "story.heroesevolved.sylar.stalk.friend.1");
-        if (s.age == 640) speakAs(s, "story.heroesevolved.sylar.stalk.friend.2");
-        if (s.age < 100 && s.age % 25 == 0) s.actor.swing(InteractionHand.MAIN_HAND);
-        double d = s.actor.distanceTo(p);
-        if (d < 16 && s.age % 10 == 0) {
-            Vec3 away = s.actor.position().add(SylarEntity.flat(s.actor.position().subtract(p.position())).scale(8));
-            s.actor.getNavigation().moveTo(away.x, away.y, away.z, 1.1);
-        } else if (d > 40 && s.age % 10 == 0) s.actor.getNavigation().moveTo(p, 1.0);
-        s.placed = s.actor.position();
         ServerPlayer real = p.getServer().getPlayerList().getPlayer(s.face.getId());
-        if (real != null && real != p && real.level() == p.level() && real.distanceTo(p) < FRIEND_REAL) spot(s, "real");
-        else if (d < FRIEND_NEAR) spot(s, "near");
+        if (real != null && real != p && real.level() == p.level() && real.distanceTo(p) < FRIEND_REAL) { spot(s, "real"); return; }
+        SylarFriend.tick(s);
+    }
+
+    /**
+     * Saying his name to a friend who isn't one: anything with "sylar" or "gabriel" in it, typed by the one he is
+     * fooling while he wears a friend's face.
+     */
+    @SubscribeEvent public static void chat(net.neoforged.neoforge.event.ServerChatEvent event) {
+        Sighting s = current;
+        if (s == null || s.kind != SylarStalk.Kind.FRIEND || s.outcome != null || event.getPlayer() != s.player) return;
+        if (named(event.getRawText())) spot(s, "named");
+    }
+
+    /** Whether a chat line names him. */
+    static boolean named(String text) {
+        String t = text == null ? "" : text.toLowerCase(java.util.Locale.ROOT);
+        return t.contains("sylar") || t.contains("gabriel");
     }
 
     // ------------------------------------------------------------------
@@ -831,6 +887,33 @@ public final class SylarSightings {
     }
 
     // ------------------------------------------------------------------
+    // The Ultimatum
+    // ------------------------------------------------------------------
+
+    /** He says his piece ({@link SylarUltimatum#speak}) and folds away, and the clock starts; a Dampener cuts him short. */
+    private static void ultimatum(Sighting s) {
+        if (SylarUltimatum.speak(s)) { handOff(s); return; }
+        if (!s.ultimatum.ready && s.age > SylarUltimatum.WAIT_LOAD) {
+            // The village never came into reach (a slow disk): another time.
+            SylarVoice.sayNow(s.player, "story.heroesevolved.sylar.ultimatum.another");
+            end(s, Outcome.CANCELLED);
+            return;
+        }
+        if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(s.actor)) spot(s, "dampened");
+    }
+
+    /** He has said it: he folds away, and the Ultimatum's own clock takes over (it reports how it ended). */
+    private static void handOff(Sighting s) {
+        if (current == s) current = null;
+        runUndo(s, true);
+        release(s);
+        if (s.actor != null && !s.actor.isRemoved()) s.actor.foldAway();
+        SylarUltimatum.Plan plan = s.ultimatum;
+        s.ultimatum = null;
+        SylarUltimatum.begin(plan);
+    }
+
+    // ------------------------------------------------------------------
     // Follow me
     // ------------------------------------------------------------------
 
@@ -863,10 +946,21 @@ public final class SylarSightings {
     }
 
     /** Server stop or reset: nothing in flight. */
+    /** The next friend sighting asks for something ("ask"), goes mining ("mine") or chats ("chat"); false for any other word. */
+    public static boolean friendWill(String script) {
+        for (SylarFriend.Script s : SylarFriend.Script.values())
+            if (s.name().equalsIgnoreCase(script)) { SylarFriend.next = s; return true; }
+        return false;
+    }
+
+    /** Forgets a friend's script chosen with {@link #friendWill} that no sighting took up. */
+    public static void friendWillNot() { SylarFriend.next = null; }
+
     public static void reset() {
         Sighting s = current;
         current = null;
         if (s == null) return;
+        if (s.ultimatum != null) SylarUltimatum.drop(s.ultimatum);
         runUndo(s, true);
         release(s);
         if (s.creeper != null) s.creeper.discard();

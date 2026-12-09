@@ -30,6 +30,8 @@ public final class ModEntityRenderers {
         // A meteor's body: drawn as set-piece geometry by MeteorArt, which knows its path and its cracks.
         event.registerEntityRenderer(ModEntities.METEOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SYLAR.get(), SylarRenderer::new);
+        // Sylar's clockwork: drawn as set-piece geometry by ChargeArt (its drum, its clock face and its last ring).
+        event.registerEntityRenderer(ModEntities.CLOCKWORK_CHARGE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.COMPANY_AGENT.get(), CompanyAgentRenderer::new);
         // A Company drone: drawn as set-piece geometry by CompanyArt (its body, rotors, lamp and searchlight).
         event.registerEntityRenderer(ModEntities.COMPANY_DRONE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

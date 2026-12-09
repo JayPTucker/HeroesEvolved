@@ -9,7 +9,8 @@ import net.minecraft.network.chat.Component;
 /**
  * Operator commands: move the prisoner's story on a step, give a ticket, open the Collection for someone now, end a
  * fight, start the story over, and see where it stands. {@code /heroesevolved sylar next|ticket|fight <player>},
- * {@code /heroesevolved sylar end|reset|status}.
+ * {@code /heroesevolved sylar end|reset|status}, and the Ultimatum: {@code /heroesevolved sylar ultimatum <player>
+ * [clockwork|hostage|lie]}, {@code ultimatum expire|calloff}, {@code ultimatum undo <player>}.
  */
 public final class SylarCommands {
     private SylarCommands() {}
@@ -43,6 +44,34 @@ public final class SylarCommands {
                             context.getSource().sendSuccess(() -> Component.literal(said), true);
                             return 1;
                         }))))
+                // A friend's face now, asking, mining or chatting as chosen.
+                .then(Commands.literal("friend").then(Commands.argument("player", EntityArgument.player())
+                        .executes(context -> friend(context, null))
+                        .then(Commands.literal("ask").executes(context -> friend(context, "ask")))
+                        .then(Commands.literal("mine").executes(context -> friend(context, "mine")))
+                        .then(Commands.literal("chat").executes(context -> friend(context, "chat")))))
+                // The Ultimatum: started for a player (its threat chosen or rolled), run out, undone, called off.
+                .then(Commands.literal("ultimatum")
+                        .then(Commands.argument("player", EntityArgument.player()).executes(context -> ultimatum(context, null))
+                                .then(Commands.literal("clockwork").executes(context -> ultimatum(context, SylarUltimatum.Threat.BOMB)))
+                                .then(Commands.literal("hostage").executes(context -> ultimatum(context, SylarUltimatum.Threat.HOSTAGE)))
+                                .then(Commands.literal("lie").executes(context -> ultimatum(context, SylarUltimatum.Threat.LIE))))
+                        .then(Commands.literal("expire").executes(context -> {
+                            boolean was = SylarUltimatum.expire();
+                            context.getSource().sendSuccess(() -> Component.literal(was ? "The clock runs out now." : "No Ultimatum is counting down."), true);
+                            return was ? 1 : 0;
+                        }))
+                        .then(Commands.literal("undo").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
+                            boolean was = SylarUltimatum.defuse(EntityArgument.getPlayer(context, "player"));
+                            context.getSource().sendSuccess(() -> Component.literal(was ? "Undone." : "Nothing to undo (none counting down, or it was a lie)."), true);
+                            return was ? 1 : 0;
+                        })))
+                        .then(Commands.literal("calloff").executes(context -> {
+                            String was = SylarUltimatum.describe();
+                            SylarUltimatum.cancel(context.getSource().getServer());
+                            context.getSource().sendSuccess(() -> Component.literal("Called off the Ultimatum (" + was + ")."), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("duel").then(Commands.argument("player", EntityArgument.player()).executes(context -> {
                     String said = SylarStalk.duel(EntityArgument.getPlayer(context, "player"));
                     context.getSource().sendSuccess(() -> Component.literal(said), true);
@@ -91,6 +120,26 @@ public final class SylarCommands {
                     context.getSource().sendSuccess(() -> Component.literal(status(context.getSource().getServer())), false);
                     return 1;
                 }));
+    }
+
+    private static int ultimatum(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context, SylarUltimatum.Threat threat)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = EntityArgument.getPlayer(context, "player");
+        SylarUltimatum.force(threat);
+        String said = SylarStalk.show(player, SylarStalk.Kind.ULTIMATUM);
+        if (!SylarUltimatum.running()) SylarUltimatum.force(null);
+        context.getSource().sendSuccess(() -> Component.literal(said), true);
+        return SylarUltimatum.running() ? 1 : 0;
+    }
+
+    private static int friend(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context, String script)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = EntityArgument.getPlayer(context, "player");
+        if (script != null) SylarSightings.friendWill(script);
+        String said = SylarStalk.show(player, SylarStalk.Kind.FRIEND);
+        if (!SylarSightings.running()) SylarSightings.friendWillNot();
+        context.getSource().sendSuccess(() -> Component.literal(said), true);
+        return SylarSightings.running() ? 1 : 0;
     }
 
     /** One line on the fight and the story's state. */

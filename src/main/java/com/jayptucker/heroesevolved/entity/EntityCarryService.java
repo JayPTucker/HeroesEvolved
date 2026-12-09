@@ -58,7 +58,8 @@ public final class EntityCarryService {
 
     private static boolean canPickUp(ServerPlayer player, Entity target, double reach, boolean lift, boolean sight) {
         if (target == null || !CarryGeometry.liftable(target, lift) || target.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)
-                || target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity) return false;
+                || target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
+                || target instanceof com.jayptucker.heroesevolved.story.sylar.ClockworkCharge charge && charge.collar()) return false;
         if (target == player || !Double.isFinite(reach) || reach <= 0
                 || !player.isAlive() || player.isRemoved() || player.isSpectator() || player.isSleeping()
                 || PowerRules.immobilized(player) || player.isPassenger() || !player.getPassengers().isEmpty()

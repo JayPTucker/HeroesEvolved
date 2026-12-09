@@ -250,6 +250,9 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 | `SylarStory` | How you meet him: waking at the configured Power Level, the watch list (old names, three gifted villagers named lazily, the listed players), the prisoner's paced talk, the stiff release lever, his cell opening on its own after `daysInCell`, and a name crossed out at nightfall for each sighting owed |
 | `SylarStalk` | Once he is out: when each listed player is next watched (Power Level gate, days apart, quiet, one at a time server-wide), which kind of sighting by act, the record per player (`SylarData.Stalk`), the duel's turn, the End's head start, studied page and emptied pages, and moving old worlds on (`migrate`) |
 | `SylarSightings` | The sightings themselves: one at a time, him as an actor who can't be hurt, every way to catch him (a long look, a blow, a touch, a telekinetic hold, a read, a Dampener round), and the two outcomes, spotted or studied |
+| `SylarFriend`, `Nicknames` | The friend up close: walking to you, asking for an item you carry (taking it when thrown), mining natural stone and ore with a player's swing and break time, small talk; the casual name a friend types (`Nicknames.of`) |
+| `SylarUltimatum`, `ClockworkCharge`, `client/effects/setpiece/ChargeArt` | The Ultimatum: a village named by coordinates, a clock that always leaves time to walk there, his clockwork or a collar on a hostage (or the lie), every answer to it, a real blast that the village rebuilds, a hostage taken |
+| `radio/RadioVoice` | His words (and a friend's voice) over the frequency a listener's Simple Radio set is tuned to, as a real broadcast |
 | `SylarDuel` | The duel on open ground: finding dry land near the player, the brass ring, the talk, his kit from `GiftedMobs.bestow` steered by `GiftedMob.direct`, knockdowns instead of deaths, the yield at half health, the rematch |
 | `SylarMimicry`, `telepathy/MindVoice`, `network/VoiceConsentPayload` | A friend's real voice while he wears their face: opt-in twice (server switch and the speaker's own consent), the last minute kept in memory only, played to one listener with a metallic ring |
 | `LevelFive` | Where he was kept: a pocket dimension built once from `level_five`, the hatch in Cell 3, the lift, the glass, the list's signs, the prisoner, protection |
@@ -390,6 +393,40 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   `SylarStory.enabled()` (nights, visits, a visit already on its way is called off, the lever, the operator's Next),
   and the admin status says he is switched off. A boss or event with a config switch asks one such question in every
   tick and trigger, and a test switches it off mid-story (`SylarCollectionGameTests`).
+- **A disguise is caught by what it gets wrong, not by walking up to it** (Trello #241). The first friend waved from
+  far off and walking up gave him away; the user wanted him to walk, chat, ask for items and mine "normally". Now he
+  comes to you (`SylarFriend`), and is caught by the real friend coming near, a blow, a read, a Dampener round or
+  saying his name in chat. He types as a friend would (lower case, `waasssuppp`, a typo) and never says a whole
+  username (`Nicknames.of`: `888noah888` is `noah`, `EgglessEggsalad` is `egg`), with one line too carefully
+  punctuated as the tell. Mining is a player's: the swing every few ticks, `destroyBlockProgress` each stage, the time
+  a player with that pickaxe takes (`breakTicks`), standing at the face first (`footing`: the photographs caught him
+  swinging from 4.5 blocks off, across the player), only `minable` blocks (natural stone or ore, no block entity, not
+  `PlayerBuilt`, no fluid beside it), and only where mobs may grief. A body that slid instead of walking needed
+  `aiStep`'s `updateSwingTime` and the crouch pose synced (`SylarEntity`).
+- **What he wants, said in his own voice.** The wiki's Sylar is a watchmaker who must be special and takes what he
+  understands. The prisoner says it on visits 2 to 4 (`prisoner.goal.*`), and every Studied sighting adds what he
+  learned about that power (`SylarSightings.studyKey(power, studied)`: a first look as a watchmaker, then what he
+  wants with it), with a pair of lines for every power and for none. A test checks every key exists.
+- **An event that sends players across the map promises them the time.** The Ultimatum's clock is the straight-line
+  walk at 4.3 blocks a second, a third again for ground, and 45 seconds, clamped to 1.5 to 6 minutes
+  (`SylarUltimatum.deadline`); a test walks every distance from 160 to 1,100. Pick the village only within that reach
+  (`NEAR` to `FAR`), and hold its chunks (`VillageTickets.hold`) from the moment it is named.
+- **Speak the threat only once the place is real.** He names the village, then waits for it to tick (up to 30
+  seconds) before saying what is there, so the claim can name a real villager by profession and the charge is set on
+  real ground; if it never loads he says "another time" and the sighting ends with nothing counted.
+- **Every answer to a ticking thing is one branch of one tick.** `SylarUltimatum.tick` asks, in order: dampened,
+  wet (`isInWaterOrRain` or `HydroService.soaked`), held still (`Mercy.held`, minus carried: carrying it away is the
+  point), slowed (`VillagerMeltdown.slowed` scales the pace). Blows go through `struck`: fire or a blast sets it off,
+  lightning or an electrokinetic stops it, a source with no entity is ignored (a cactus is no answer), anything else
+  takes five seconds off. It is a Mob only so it can take blows and be carried; it can't be killed
+  (`hurt` returns false) and discards itself when it isn't the running one (`owns`), so a restart leaves nothing.
+- **A failed save must cost something real and be put back.** The blast breaks blocks only through
+  `EventHooks.canEntityGrief`, never `PlayerBuilt`, a block entity, a fluid or the bell; it notes the site with
+  `Rebuild.note` first and `Rebuild.begin`s it after (or `drop`s an empty one), so the village rebuilds over two days.
+  Gone off more than 20 blocks from the bell, it counts as saved.
+- **Teach it like any village trouble:** `Trouble.SYLAR` on the emergency band (its brass flare, its call, its
+  `PowerAnswers` rows and `anyone` line, each built from `SylarUltimatum`'s constants so the words can't drift), and
+  the lie is the one with no call: that, and a telepath hearing it, is how it is found out.
 - **Move saved stories on once.** `SylarData.VERSION` and `SylarStalk.migrate`: a world whose cell was open starts its
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.

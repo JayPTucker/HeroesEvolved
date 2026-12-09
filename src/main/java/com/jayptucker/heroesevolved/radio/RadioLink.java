@@ -37,15 +37,21 @@ final class RadioLink {
         broken = true;
     }
 
-    private static Frequency band(String frequency) {
-        return ServerSimpleRadioApi.getInstance().frequencies().getOrCreate(frequency, Frequency.Modulation.FREQUENCY);
+    private static Frequency band(String frequency) { return band(frequency, false); }
+
+    private static Frequency band(String frequency, boolean am) {
+        return ServerSimpleRadioApi.getInstance().frequencies().getOrCreate(frequency,
+                am ? Frequency.Modulation.AMPLITUDE : Frequency.Modulation.FREQUENCY);
     }
 
     /** A transmitter on {@code frequency} (FM) at {@code at}, or null if the radio network can't be reached. */
-    static Object open(ServerLevel level, BlockPos at, UUID id, String frequency) {
+    static Object open(ServerLevel level, BlockPos at, UUID id, String frequency) { return open(level, at, id, frequency, false); }
+
+    /** A transmitter on {@code frequency} (AM if {@code am}) at {@code at}, or null if the radio network can't be reached. */
+    static Object open(ServerLevel level, BlockPos at, UUID id, String frequency, boolean am) {
         if (broken) return null;
         try {
-            Transmitter made = band(frequency).addTransmitter(id, WorldlyPosition.of(at, level));
+            Transmitter made = band(frequency, am).addTransmitter(id, WorldlyPosition.of(at, level));
             typed(made);
             return made;
         } catch (Throwable t) {
@@ -82,13 +88,45 @@ final class RadioLink {
         return true;
     }
 
-    static void close(String frequency, UUID id) {
+    static void close(String frequency, UUID id) { close(frequency, false, id); }
+
+    static void close(String frequency, boolean am, UUID id) {
         if (broken) return;
         try {
-            band(frequency).removeTransmitter(id);
+            band(frequency, am).removeTransmitter(id);
         } catch (Throwable t) {
             fail("close", t);
         }
+    }
+
+    /** A radio's tuning: its frequency, and whether it is AM. */
+    record Tuning(String frequency, boolean am) {}
+
+    /**
+     * What the first tuned radio {@code p} carries is tuned to (hands first, then the rest of the inventory), or null if
+     * they carry none with a frequency set (or the radio mod's components can't be read).
+     */
+    static Tuning tuning(Player p) {
+        if (broken) return null;
+        try {
+            var inventory = p.getInventory();
+            List<ItemStack> order = new ArrayList<>();
+            order.add(p.getMainHandItem());
+            order.add(p.getOffhandItem());
+            for (int i = 0; i < inventory.getContainerSize(); i++) order.add(inventory.getItem(i));
+            for (ItemStack stack : order) {
+                if (stack.isEmpty()) continue;
+                ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+                if (!"simpleradio".equals(id.getNamespace()) || !RADIO_ITEMS.contains(id.getPath())) continue;
+                String frequency = stack.get(com.codinglitch.simpleradio.core.SimpleRadioComponents.FREQUENCY);
+                if (frequency == null || frequency.isBlank()) continue;
+                Frequency.Modulation modulation = stack.get(com.codinglitch.simpleradio.core.SimpleRadioComponents.MODULATION);
+                return new Tuning(frequency, modulation == Frequency.Modulation.AMPLITUDE);
+            }
+        } catch (Throwable t) {
+            fail("tuning", t);
+        }
+        return null;
     }
 
     /**

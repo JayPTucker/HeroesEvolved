@@ -103,6 +103,15 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.story.sylar.SylarEntity::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).noSave().noSummon().clientTrackingRange(96).updateInterval(2).build(id.toString()));
 
+    /**
+     * Sylar's clockwork (story/sylar/ClockworkCharge): the Ultimatum's bomb in a village, or the collar on its hostage.
+     * Never saved; drawn by ChargeArt.
+     */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.story.sylar.ClockworkCharge>> CLOCKWORK_CHARGE =
+            ENTITY_TYPES.register("clockwork_charge", id -> EntityType.Builder.<com.jayptucker.heroesevolved.story.sylar.ClockworkCharge>of(
+                    com.jayptucker.heroesevolved.story.sylar.ClockworkCharge::new, MobCategory.MISC)
+                    .sized(.5F, .45F).noSave().noSummon().clientTrackingRange(10).updateInterval(2).build(id.toString()));
+
     /** Company agents: guards with tranquilizer rifles, and the Suppressor. Summonable for testing and building scenes. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.company.CompanyAgentEntity>> COMPANY_AGENT =
             ENTITY_TYPES.register("company_agent", id -> EntityType.Builder.<com.jayptucker.heroesevolved.company.CompanyAgentEntity>of(
@@ -159,6 +168,7 @@ public final class ModEntities {
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());
         event.put(SYLAR.get(), com.jayptucker.heroesevolved.story.sylar.SylarEntity.createAttributes().build());
+        event.put(CLOCKWORK_CHARGE.get(), com.jayptucker.heroesevolved.story.sylar.ClockworkCharge.createAttributes().build());
         event.put(COMPANY_AGENT.get(), com.jayptucker.heroesevolved.company.CompanyAgentEntity.createAttributes().build());
         event.put(COMPANY_DRONE.get(), com.jayptucker.heroesevolved.company.CompanyDrone.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());

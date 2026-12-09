@@ -69,6 +69,11 @@ public final class SylarData extends SavedData {
         /** Whether a villager near {@code lastSpot} has told them about him yet. */
         public boolean witnessed = true;
         public CompoundTag tool, stats;
+        /** What they handed him in a friend's face (an item id, and how many), until his note thanks them for it. */
+        public String gift;
+        public int giftCount;
+        /** Ultimatums: how many he gave them, how many they answered in time, and the last one's day (for spacing). */
+        public int ultimatums, saved;
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
@@ -82,6 +87,8 @@ public final class SylarData extends SavedData {
             t.putBoolean("witnessed", witnessed);
             if (tool != null) t.put("tool", tool);
             if (stats != null) t.put("stats", stats);
+            if (gift != null) { t.putString("gift", gift); t.putInt("gift_count", giftCount); }
+            t.putInt("ultimatums", ultimatums); t.putInt("saved", saved);
             return t;
         }
 
@@ -99,6 +106,8 @@ public final class SylarData extends SavedData {
             s.witnessed = !t.contains("witnessed") || t.getBoolean("witnessed");
             if (t.contains("tool")) s.tool = t.getCompound("tool");
             if (t.contains("stats")) s.stats = t.getCompound("stats");
+            if (t.contains("gift")) { s.gift = t.getString("gift"); s.giftCount = t.getInt("gift_count"); }
+            s.ultimatums = t.getInt("ultimatums"); s.saved = t.getInt("saved");
             return s;
         }
     }

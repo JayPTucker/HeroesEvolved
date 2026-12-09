@@ -48,6 +48,7 @@ And a few things worth knowing:
 | A monster toughened for the players near it ([Monsters keep pace](progression.md#monsters-keep-pace)) | **Keeps pace with Level N**, with its health and damage multipliers |
 | The Ability Dampener | Whether the field is up, its radius and its upkeep in FE a tick, and its stored energy |
 | A Centrifuge or Synthesis Station | What is inside, and how far the spin or brew has got |
+| Sylar's clockwork, or his collar on a hostage ([the Ultimatum](sylar.md#the-ultimatum)) | How long it has left, how far you have undone it, or that it has stopped |
 | Ice from Cryokinesis | An ice icon |
 
 Each of these can be switched off in Jade's settings, under Heroes Evolved.

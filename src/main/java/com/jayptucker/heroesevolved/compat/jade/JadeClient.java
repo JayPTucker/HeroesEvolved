@@ -71,6 +71,8 @@ final class JadeClient {
         HeroesJadePlugin.guard("disguises", () -> registration.addRayTraceCallback(JadeClient::seen));
         HeroesJadePlugin.guard("gifted", () -> registration.registerEntityComponent(Gifted.INSTANCE, LivingEntity.class));
         HeroesJadePlugin.guard("meltdown", () -> registration.registerEntityComponent(Meltdown.INSTANCE, Villager.class));
+        HeroesJadePlugin.guard("clockwork", () -> registration.registerEntityComponent(Clockwork.INSTANCE,
+                com.jayptucker.heroesevolved.story.sylar.ClockworkCharge.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
         HeroesJadePlugin.guard("frost icon", () -> registration.registerBlockIcon(FrostIcon.INSTANCE, FrostConstructBlock.class));
@@ -195,6 +197,29 @@ final class JadeClient {
                     tooltip.add(Component.translatable("jade.heroesevolved.meltdown").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("meltdown tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /** Sylar's clockwork: the time left on its dial, how far it is undone, or that it has stopped. */
+    private enum Clockwork implements IEntityComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("clockwork");
+
+        @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            try {
+                if (!(accessor.getEntity() instanceof com.jayptucker.heroesevolved.story.sylar.ClockworkCharge c)) return;
+                if (c.stopped()) { tooltip.add(Component.translatable("jade.heroesevolved.clockwork.stopped").withStyle(ChatFormatting.GREEN)); return; }
+                int s = (c.fuse() + 19) / 20;
+                tooltip.add(Component.translatable("jade.heroesevolved.clockwork.left", s / 60 + ":" + String.format("%02d", s % 60))
+                        .withStyle(c.fuse() <= com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.LAST ? ChatFormatting.RED : ChatFormatting.GOLD));
+                if (c.undone() > 0) tooltip.add(Component.translatable("jade.heroesevolved.clockwork.undone",
+                        Math.round(100F * c.undone() / com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.UNDO)).withStyle(ChatFormatting.YELLOW));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("clockwork tooltip", t);
             }
         }
 

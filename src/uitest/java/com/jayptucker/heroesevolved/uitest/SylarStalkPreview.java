@@ -57,13 +57,17 @@ import java.util.function.Consumer;
  * Sylar the stalker, photographed from the side with a second player (Mara, in iron armour with a sword) in the world:
  * every kind of sighting (the watcher, the animal, the calling card, whispers, a friend's face, the haunting, stopped
  * time, the flyover, the held creeper) and the duel on open ground (the talk, the ring, a telegraphed move, phase two's
- * hovering and copies, a knockdown, and his yielding). Run with
+ * hovering and copies, a knockdown, and his yielding); then a friend's face up close (asking for gold and taking it,
+ * mining a stone hill as a player does) and the Ultimatum (his arrival and claim, the clockwork ticking in a village
+ * with its bar, undoing it, its last seconds and ring, the blast, and a hostage in his collar). Run with
  * {@code ./gradlew runClient --init-script tools/sylar-stalk-preview.init.gradle}; shots land in
  * {@code build/sylar-stalk-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class SylarStalkPreview {
-    private static final int PHOTOS = 24;
+    private static final int PHOTOS = 39;
+    /** The village his Ultimatum names: far enough off that he must name it, a bell and a few people. */
+    private static final Vec3 VILLAGE = new Vec3(530.5, -60, 0.5);
     /** Where it happens: a flat world, well away from spawn. */
     private static final Vec3 HERE = new Vec3(300.5, -60, 0.5);
     private static boolean started;
@@ -358,13 +362,182 @@ public final class SylarStalkPreview {
             case 1390 -> flatSeen(mc, false);
             case 1392 -> shot(mc, "23-yields", true);
             case 1420 -> shot(mc, "24-folding-away", false);
-            case 1480 -> {
+            // ---- A friend up close: asking for gold, and taking it (Mara is far off again) ----
+            case 1440 -> server(mc, p -> {
+                callOff(p);
+                stand(p, HERE, 0);
+                stand(mara, HERE.add(70, 0, 0), 180);
+                p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 6));
+                ItemStack radio = com.jayptucker.heroesevolved.radio.EmergencyBand.radio();
+                if (!radio.isEmpty()) p.getInventory().add(radio);
+                SylarSightings.friendWill("ask");
+                sighting(p, SylarStalk.Kind.FRIEND);
+            });
+            case 1620 -> server(mc, p -> frame(mc, p, 6, 2));
+            case 1628 -> shot(mc, "25-friend-asks", true);
+            case 1632 -> server(mc, p -> {
+                SylarEntity him = SylarSightings.actor();
+                if (him == null) { fail("the friend is gone before the gold"); return; }
+                // Thrown at his feet, as a player would.
+                ItemEntity gold = new ItemEntity(p.serverLevel(), him.getX() + .8, him.getY() + .3, him.getZ(), new ItemStack(Items.GOLD_INGOT, 2));
+                gold.setThrower(p);
+                p.serverLevel().addFreshEntity(gold);
+            });
+            case 1700 -> shot(mc, "26-friend-thanks", true);
+            // ---- A friend up close: mining a stone hill with you ----
+            case 1710 -> server(mc, p -> {
+                callOff(p);
+                ServerLevel w = p.serverLevel();
+                BlockPos base = BlockPos.containing(HERE);
+                for (BlockPos at : BlockPos.betweenClosed(base.offset(2, 0, -3), base.offset(8, 3, 3)))
+                    w.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+                w.setBlockAndUpdate(base.offset(2, 2, -1), Blocks.COAL_ORE.defaultBlockState());
+                w.setBlockAndUpdate(base.offset(3, 1, 1), Blocks.IRON_ORE.defaultBlockState());
+                w.setBlockAndUpdate(base.offset(2, 0, 2), Blocks.ANDESITE.defaultBlockState());
+                stand(p, HERE, -90);
+                SylarSightings.friendWill("mine");
+                sighting(p, SylarStalk.Kind.FRIEND);
+            });
+            // From the open side of the hill, south of it, looking along its face.
+            case 1900 -> server(mc, p -> camera(mc, HERE.add(.5, 2.4, -6.5), HERE.add(2.5, 1.2, 0)));
+            case 1908 -> shot(mc, "27-friend-mining", false);
+            case 1950 -> server(mc, p -> {
+                SylarEntity him = SylarSightings.actor();
+                if (him == null) { fail("the friend is gone while mining"); return; }
+                camera(mc, him.getEyePosition().add(-1.2, .4, 2.6), him.getEyePosition().add(1.4, -.6, 0));
+            });
+            case 1958 -> shot(mc, "28-friend-mining-crack", false);
+            case 1970 -> server(mc, p -> {
+                callOff(p);
+                BlockPos base = BlockPos.containing(HERE);
+                for (BlockPos at : BlockPos.betweenClosed(base.offset(2, 0, -3), base.offset(8, 3, 3)))
+                    p.serverLevel().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+                for (ItemEntity item : p.serverLevel().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(16))) item.discard();
+            });
+            // ---- The Ultimatum: a village 230 blocks off, his clockwork ----
+            case 1990 -> server(mc, p -> {
+                ServerLevel w = p.serverLevel();
+                for (int cx = 31; cx <= 35; cx++) for (int cz = -2; cz <= 2; cz++) w.setChunkForced(cx, cz, true);
+                BlockPos bell = BlockPos.containing(VILLAGE);
+                w.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState());
+                // Two huts and a well, plain village things for the blast to find.
+                // Off past where he sets his clockwork down (4 to 10 blocks from the bell), so no wall hides it.
+                hut(w, bell.offset(-18, 0, 9));
+                hut(w, bell.offset(13, 0, -17));
+                int i = 0;
+                for (Vec3 at : List.of(VILLAGE.add(3, 0, 2), VILLAGE.add(-2, 0, -3), VILLAGE.add(14, 0, 6), VILLAGE.add(-12, 0, -9))) {
+                    var v = net.minecraft.world.entity.EntityType.VILLAGER.create(w);
+                    if (v == null) continue;
+                    v.moveTo(at.x, at.y, at.z, i++ * 90, 0);
+                    v.setPersistenceRequired();
+                    v.setVillagerData(v.getVillagerData().setProfession(i % 2 == 0
+                            ? net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN : net.minecraft.world.entity.npc.VillagerProfession.FARMER));
+                    com.jayptucker.heroesevolved.village.Villagers.enter(w, v);
+                }
+                stand(p, HERE, 0);
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.force(com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.Threat.BOMB);
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.forceSite(bell);
+                sighting(p, SylarStalk.Kind.ULTIMATUM);
+            });
+            case 2020 -> server(mc, p -> frame(mc, p, 6, 1.8));
+            case 2028 -> shot(mc, "29-ultimatum-arrives", false);
+            case 2210 -> server(mc, p -> frame(mc, p, 7, 2));
+            case 2216 -> shot(mc, "30-ultimatum-claim", true);
+            case 2250 -> server(mc, p -> {
+                var charge = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.charge();
+                if (charge == null) { fail("no clockwork after he folded away: " + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe()); return; }
+                Vec3 c = charge.position();
+                Vec3 bell = Vec3.atBottomCenterOf(BlockPos.containing(VILLAGE));
+                // A little stall beside it: what the blast takes with it.
+                ServerLevel w = p.serverLevel();
+                BlockPos at = charge.blockPosition();
+                for (int dx = -1; dx <= 1; dx++) w.setBlockAndUpdate(at.offset(dx, 0, 2), Blocks.OAK_PLANKS.defaultBlockState());
+                w.setBlockAndUpdate(at.offset(-1, 1, 2), Blocks.OAK_FENCE.defaultBlockState());
+                w.setBlockAndUpdate(at.offset(1, 1, 2), Blocks.OAK_FENCE.defaultBlockState());
+                w.setBlockAndUpdate(at.offset(0, 1, 2), Blocks.HAY_BLOCK.defaultBlockState());
+                // You beside it; the camera out past it, looking back at it with the village behind.
+                Vec3 from = flat(c.subtract(bell));
+                stand(p, c.add(new Vec3(-from.z, 0, from.x).scale(2.2)), 0);
+                face(p, c, false);
+                camera(mc, c.add(from.scale(6)).add(0, 3.2, 0), c.add(0, .3, 0));
+            });
+            case 2262 -> shot(mc, "31-clockwork-bar", true);
+            case 2266 -> server(mc, p -> {
+                var charge = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.charge();
+                if (charge != null) camera(mc, charge.position().add(1.1, .75, -1.1), charge.position().add(0, .22, 0));
+            });
+            case 2274 -> shot(mc, "32-clockwork-close", false);
+            case 2280, 2284, 2288, 2292, 2296, 2300, 2304, 2308 -> server(mc, p -> {
+                var charge = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.charge();
+                if (charge == null) { fail("the clockwork is gone while undoing it"); return; }
+                p.interactOn(charge, net.minecraft.world.InteractionHand.MAIN_HAND);
+            });
+            case 2310 -> shot(mc, "33-undoing", false);
+            case 2330 -> server(mc, p -> {
+                var charge = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.charge();
+                if (charge == null) { fail("the clockwork is gone before its last seconds"); return; }
+                Vec3 c = charge.position();
+                Vec3 from = flat(c.subtract(Vec3.atBottomCenterOf(BlockPos.containing(VILLAGE))));
+                stand(p, c.add(from.scale(12)), 0);
+                face(p, c, false);
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.windTo(150);
+                // From above, so the whole ring it reaches shows and no hut hides it.
+                camera(mc, c.add(from.scale(5)).add(0, 13, 0), c);
+            });
+            case 2350 -> shot(mc, "34-last-seconds", true);
+            case 2420 -> shot(mc, "35-final-seconds", false);
+            case 2482 -> shot(mc, "36-blast", false);
+            case 2530 -> {
+                if (com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running()) fail("the clockwork did not go off");
+                shot(mc, "37-after-the-blast", false);
+            }
+            // ---- The Ultimatum: one of them in his collar ----
+            case 2540 -> server(mc, p -> {
+                stand(p, HERE, 0);
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.force(com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.Threat.HOSTAGE);
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.forceSite(BlockPos.containing(VILLAGE));
+                sighting(p, SylarStalk.Kind.ULTIMATUM);
+            });
+            case 2800 -> server(mc, p -> {
+                var charge = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.charge();
+                var id = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.hostage();
+                if (charge == null || id == null || !(p.serverLevel().getEntity(id) instanceof net.minecraft.world.entity.npc.Villager held)) {
+                    fail("no hostage in his collar: " + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe());
+                    return;
+                }
+                stand(p, held.position().add(2.5, 0, 1.5), 0);
+                face(p, held.position(), false);
+                // In front of their face, a little to one side: the dial sits at their throat.
+                double yaw = Math.toRadians(held.yBodyRot);
+                Vec3 front = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), sideways = new Vec3(-front.z, 0, front.x);
+                Vec3 eye = held.getEyePosition();
+                camera(mc, eye.add(front.scale(1.5)).add(sideways.scale(.7)).add(0, .05, 0), eye.add(0, -.45, 0));
+            });
+            case 2810 -> shot(mc, "38-collar", false);
+            case 2814 -> server(mc, p -> {
+                var id = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.hostage();
+                if (id != null && p.serverLevel().getEntity(id) instanceof net.minecraft.world.entity.npc.Villager held) side(mc, p.position(), held.position(), 5, 1.6);
+            });
+            case 2822 -> shot(mc, "39-collar-bar", true);
+            case 2830 -> server(mc, p -> { if (!com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.defuse(p)) fail("the collar could not be undone"); });
+            case 2880 -> {
                 System.out.println("SYLAR_STALK_PREVIEW_RESULT " + (photos >= PHOTOS && failures == 0 ? "PASS" : "FAIL") + ": " + photos
                         + " photos, " + failures + " failures");
                 if (photos < PHOTOS) PreviewQuiet.report("SYLAR_STALK_PREVIEW FAIL only " + photos + " photos");
                 PreviewQuiet.quit();
             }
             default -> { }
+        }
+    }
+
+    /** A small cobblestone hut with a plank roof and a doorway, its door side facing south. */
+    private static void hut(ServerLevel w, BlockPos corner) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) for (int y = 0; y < 4; y++) {
+            boolean wall = x == 0 || x == 4 || z == 0 || z == 4;
+            boolean door = z == 4 && x == 2 && y < 2;
+            BlockPos at = corner.offset(x, y, z);
+            if (y == 3) w.setBlockAndUpdate(at, Blocks.OAK_PLANKS.defaultBlockState());
+            else if (wall && !door) w.setBlockAndUpdate(at, (y == 1 && (x == 2 || z == 2) ? Blocks.GLASS_PANE : Blocks.COBBLESTONE).defaultBlockState());
         }
     }
 

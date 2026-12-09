@@ -487,6 +487,8 @@ public final class SylarStory {
             out.add(say(power == null ? "story.heroesevolved.sylar.prisoner.hint.none" : "story.heroesevolved.sylar.prisoner.hint." + power.getPath()));
         } else {
             out.add(say("story.heroesevolved.sylar.prisoner.again." + (visit % 3)));
+            // What he wants, said plainly over his next three visits: to be more than ordinary, the hunger, the name.
+            if (visit <= 4) out.add(say("story.heroesevolved.sylar.prisoner.goal." + (visit - 2)));
         }
         boolean toldBefore = data.list().stream().anyMatch(e -> e.told.contains(id));
         for (SylarData.Entry entry : data.list()) {

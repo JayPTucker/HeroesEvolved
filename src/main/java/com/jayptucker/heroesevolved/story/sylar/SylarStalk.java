@@ -62,7 +62,7 @@ public final class SylarStalk {
 
     /** The kinds of sighting and the act each belongs to (0: the walk out to the duel). */
     public enum Kind {
-        WATCHER(1), ANIMAL(1), CARD(1), WHISPER(2), FRIEND(2), HAUNTING(2), STOPPED(3), FLYOVER(3), CREEPER(3), FOLLOW(0);
+        WATCHER(1), ANIMAL(1), CARD(1), WHISPER(2), FRIEND(2), HAUNTING(2), STOPPED(3), FLYOVER(3), CREEPER(3), ULTIMATUM(3), FOLLOW(0);
         public final int act;
         Kind(int act) { this.act = act; }
         public String key() { return name().toLowerCase(java.util.Locale.ROOT); }
@@ -121,13 +121,14 @@ public final class SylarStalk {
         SylarData data = SylarData.get(server);
         if (!SylarStory.enabled()) {
             if (SylarSightings.running()) SylarSightings.cancel(server);
+            if (SylarUltimatum.running()) SylarUltimatum.cancel(server);
             if (SylarDuel.running()) SylarDuel.cancel(server, "story.heroesevolved.sylar.duel.off");
             return;
         }
         migrate(server, data);
         witnesses(server, data, now);
         if (data.stage() != SylarData.OUT || EndData.get(server).completed) return;
-        if (SylarSightings.running() || SylarDuel.running() || CollectionArena.open()) return;
+        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running() || CollectionArena.open()) return;
         for (ServerPlayer p : server.overworld().players()) {
             if (!data.listed().containsKey(p.getUUID())) continue;
             SylarData.Stalk s = data.stalk(p.getUUID());
@@ -165,7 +166,7 @@ public final class SylarStalk {
         long now = now(server);
         int level = PlayerProgressionService.getPowerLevel(player);
         int before = before(), n = s.sightings + 1;
-        if (SylarSightings.running() || SylarDuel.running()) return null;
+        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running()) return null;
         // He can't find someone wearing the Haitian's necklace: he looks again in half a day.
         if (!forced && com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(player)) { s.next = now + DAY / 2; data.changed(); return null; }
         if (n > before) {
@@ -380,6 +381,36 @@ public final class SylarStalk {
         data.changed();
     }
 
+    /**
+     * Waking up after handing him something in a friend's face: a note in their pocket, in a careful hand, thanking them
+     * for it (Trello #241). The thing itself is gone for good.
+     */
+    @SubscribeEvent public static void woke(net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !SylarStory.enabled()) return;
+        SylarData data = SylarData.get(player.getServer());
+        SylarData.Stalk s = data.stalkOrNull(player.getUUID());
+        if (s == null || s.gift == null) return;
+        ItemStack note = thanks(s.gift, s.giftCount);
+        s.gift = null;
+        data.changed();
+        if (!player.getInventory().add(note)) player.drop(note, false);
+        SylarVoice.narrate(player, "story.heroesevolved.sylar.stalk.note.pocket");
+    }
+
+    /** His thank-you note for {@code count} of item {@code id}. */
+    static ItemStack thanks(String id, int count) {
+        ItemStack note = new ItemStack(net.minecraft.world.item.Items.PAPER);
+        var item = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id));
+        Component what = count > 1 ? Component.literal(count + " ").append(item.getDescription()) : item.getDescription();
+        note.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.translatable("item.heroesevolved.sylar_note")
+                .withStyle(st -> st.withItalic(false).withColor(net.minecraft.ChatFormatting.GOLD)));
+        note.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                Component.translatable("item.heroesevolved.sylar_note.0", what).withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC),
+                Component.translatable("item.heroesevolved.sylar_note.1").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC),
+                Component.translatable("item.heroesevolved.sylar_note.2").withStyle(net.minecraft.ChatFormatting.DARK_RED))));
+        return note;
+    }
+
     /** A player coming into range of him in a borrowed shape sees the shape. */
     @SubscribeEvent public static void tracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof SylarEntity sylar && sylar.wearing() != null && event.getEntity() instanceof ServerPlayer p)
@@ -413,12 +444,14 @@ public final class SylarStalk {
      */
     public static String show(ServerPlayer player, Kind kind) {
         if (!SylarStory.enabled()) return "Sylar is switched off (sylar.enabled = false).";
-        if (SylarSightings.running() || SylarDuel.running()) return "He is busy (" + running() + ").";
+        if (SylarSightings.running() || SylarUltimatum.running() || SylarDuel.running()) return "He is busy (" + running() + ").";
         if (player.level().dimension() != Level.OVERWORLD) return "He only walks the Overworld.";
         SylarData.get(player.getServer()).list(player.getUUID(), player.getGameProfile().getName());
         if (kind == Kind.FOLLOW) return duel(player);
         String name = player.getGameProfile().getName();
         return SylarSightings.start(player, kind) ? "Started " + kind.key() + " for " + name + "."
+                : kind == Kind.ULTIMATUM ? "Couldn't start the Ultimatum for " + name + " (no village " + SylarUltimatum.NEAR + " to "
+                        + SylarUltimatum.FAR + " blocks away, or no ground in sight there?)."
                 : "Couldn't start " + kind.key() + " near " + name + " (no ground in sight there?).";
     }
 
@@ -436,6 +469,7 @@ public final class SylarStalk {
     /** What is running right now, server-wide (one sighting or one duel at a time), for the admin console. */
     public static String running() {
         return SylarSightings.running() ? "sighting: " + SylarSightings.describe()
+                : SylarUltimatum.running() ? "ultimatum: " + SylarUltimatum.describe()
                 : SylarDuel.running() ? "duel: " + SylarDuel.describe() : "nothing running";
     }
 
@@ -443,6 +477,7 @@ public final class SylarStalk {
     public static String cancel(MinecraftServer server) {
         String was = running();
         SylarSightings.cancel(server);
+        SylarUltimatum.cancel(server);
         SylarDuel.cancel(server, "story.heroesevolved.sylar.duel.cancelled");
         return was;
     }

@@ -1139,6 +1139,10 @@ sees: [company-notices.md](../company-notices.md), "The raid".
   (`ShapeshiftInstinct.held`), a taser (`weapons.Stun.held`), a Winchline reel (`ElectroMachines.reeling`). When a
   power gains a hold on creatures, add its branch there. In tests a Winchline reel needs the `WINCHLINE` node in the
   player's `SKILL_TREES` and an `EmbeddedChannel` on the fake player's connection (its pose goes out as a packet).
+- **A trouble that isn't the village's own still goes through the band.** Sylar's Ultimatum (Trello #241) added
+  `Trouble.SYLAR` (brass flare in `VillageArt.FLARE`, by ordinal, so append): `EmergencyBand.call` while his clockwork
+  or collar ticks, `PowerAnswers` rows for every power and an `anyone` line from `SylarUltimatum`'s constants, and
+  `VillageMemory.record` / `Rebuild` for the ending. Its notes are in the bosses skill's built-bosses.md.
 - **Tests:** `PowerAnswersGameTests` (the table, the lesson, the holds), `VillagerMeltdownGameTests`
   (`slowedTimeSlowsHisCountdown`, `aShieldCoversHisNeighboursFromTheBlast`), `OverloadGameTests`
   (`waterCalmsAWildfireTwiceAsFastAndSoakingSlowsIt`, `slowedTimeSlowsAStormsCountdown`). The meltdown tests borrow

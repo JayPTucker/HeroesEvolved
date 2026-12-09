@@ -506,6 +506,12 @@ public final class MindVoice implements VoicechatPlugin {
     }
 
     /**
+     * The latest phrase {@code speaker} said, decoded to 48 kHz mono with its metallic ring, for a radio to carry
+     * ({@code radio/RadioVoice}); null if nothing usable is kept or the voice chat isn't there. Server thread.
+     */
+    public static short[] borrowedClip(UUID speaker) { return BORROWED.clip(speaker); }
+
+    /**
      * Sylar's borrowed voices ({@code story/sylar/SylarMimicry}, which decides whose voice may be kept). The frames are
      * the speaker's own encoded words, held for a minute in memory and never written anywhere; a clip is decoded,
      * given its ring, and played once on a channel only its one listener hears. Guarded like the rest: a failure logs
@@ -564,18 +570,19 @@ public final class MindVoice implements VoicechatPlugin {
             } catch (Throwable error) { fail(error); }
         }
 
-        boolean speak(UUID speaker, UUID listener, Object level, double x, double y, double z) {
+        /** The latest usable phrase, decoded and rung; null if none. */
+        short[] clip(UUID speaker) {
             VoicechatServerApi voice = api;
-            if (voice == null || failed) return false;
+            if (voice == null || failed) return null;
             try {
                 java.util.ArrayDeque<Frame> frames = kept.get(speaker);
-                if (frames == null) return false;
+                if (frames == null) return null;
                 List<Frame> copy;
                 synchronized (frames) { copy = new ArrayList<>(frames); }
                 long[] times = new long[copy.size()];
                 for (int i = 0; i < times.length; i++) times[i] = copy.get(i).at;
                 int[] span = com.jayptucker.heroesevolved.story.sylar.SylarMimicry.phrase(times);
-                if (span == null) return false;
+                if (span == null) return null;
                 List<short[]> parts = new ArrayList<>();
                 int total = 0;
                 OpusDecoder decoder = voice.createDecoder();
@@ -587,11 +594,20 @@ public final class MindVoice implements VoicechatPlugin {
                         total += part.length;
                     }
                 } finally { if (!decoder.isClosed()) decoder.close(); }
-                if (total == 0) return false;
+                if (total == 0) return null;
                 short[] pcm = new short[total];
                 int at = 0;
                 for (short[] part : parts) { System.arraycopy(part, 0, pcm, at, part.length); at += part.length; }
-                short[] ringed = com.jayptucker.heroesevolved.story.sylar.SylarMimicry.ring(pcm);
+                return com.jayptucker.heroesevolved.story.sylar.SylarMimicry.ring(pcm);
+            } catch (Throwable error) { fail(error); return null; }
+        }
+
+        boolean speak(UUID speaker, UUID listener, Object level, double x, double y, double z) {
+            VoicechatServerApi voice = api;
+            if (voice == null || failed) return false;
+            try {
+                short[] ringed = clip(speaker);
+                if (ringed == null) return false;
                 de.maxhenkel.voicechat.api.audiochannel.LocationalAudioChannel channel = voice.createLocationalAudioChannel(
                         UUID.randomUUID(), voice.fromServerLevel(level), voice.createPosition(x, y, z));
                 if (channel == null) return false;

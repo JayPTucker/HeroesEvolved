@@ -28,7 +28,7 @@ import java.util.UUID;
 public final class PowerAnswers {
     /** The troubles a player is taught about: those with a countdown or a siege that powers change. */
     public static final Set<Trouble> TAUGHT = Set.of(Trouble.MELTDOWN, Trouble.WILDFIRE, Trouble.SUPERCELL, Trouble.BLIZZARD,
-            Trouble.RENEGADE);
+            Trouble.RENEGADE, Trouble.SYLAR);
     /** A power nobody has decided about yet (a test fails on it). */
     static final String UNDECIDED = "undecided";
 
@@ -42,6 +42,12 @@ public final class PowerAnswers {
         // Shield powers hold a meltdown's blast off whoever stands near them (NuclearFallout's wave, NuclearShields.cover).
         if (trouble == Trouble.MELTDOWN && com.jayptucker.heroesevolved.radiation.NuclearShields.makesShields(power)) {
             String shield = "From Power Level 10 your shield holds his blast off you and off anyone of his village within "
+                    + Math.round(com.jayptucker.heroesevolved.radiation.NuclearShields.COVER) + " blocks of you.";
+            own = own == null ? shield : own + " " + shield;
+        }
+        // The same shield holds Sylar's clockwork's blast off whoever it covers (SylarUltimatum.harm asks NuclearShields.cover).
+        if (trouble == Trouble.SYLAR && com.jayptucker.heroesevolved.radiation.NuclearShields.makesShields(power)) {
+            String shield = "From Power Level 10 your shield holds its blast off you and off anyone within "
                     + Math.round(com.jayptucker.heroesevolved.radiation.NuclearShields.COVER) + " blocks of you.";
             own = own == null ? shield : own + " " + shield;
         }
@@ -68,6 +74,13 @@ public final class PowerAnswers {
             case RENEGADE -> "Anyone can break its Mark: stand beside the one it marks, carry them off, or get them 32 blocks away. "
                     + "At a third of its health it falters: crouch beside it to reach the person inside. "
                     + "Someone with its own power, a telepath or a Mimic reaches them twice as fast.";
+            case SYLAR -> "Anyone can stop his clockwork: hold use on it for "
+                    + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.UNDO / com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.TINKER * 4 / 20
+                    + " seconds (let go and it winds back), carry it (sneak and use) "
+                    + Math.round(com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.CLEAR) + " blocks clear of the bell, drop it in water, "
+                    + "or switch it off with an Ability Dampener. Fire and blasts set it off at once; other blows jolt it "
+                    + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.JOLT / 20 + " seconds closer. If he holds someone, the same "
+                    + "works are round their neck: hold use on them.";
             default -> null;
         };
     }
@@ -97,6 +110,7 @@ public final class PowerAnswers {
                 case SUPERCELL -> "Freeze them solid and the time left holds while the ice lasts.";
                 case BLIZZARD -> "The cold can't touch you, you see them through the whiteout, and you calm them twice as fast.";
                 case RENEGADE -> "Freeze the renegade solid: held, its Mark can't close on anyone, and you can reach the person inside.";
+                case SYLAR -> "Freeze his clockwork solid, or the one wearing it: it stops ticking while the ice holds.";
                 default -> null;
             };
             case "time_manipulation" -> switch (t) {
@@ -104,11 +118,13 @@ public final class PowerAnswers {
                 case WILDFIRE, SUPERCELL, BLIZZARD -> "Stop their time (Still World) and the time left stops while it lasts; inside "
                         + "Between Seconds it runs slow.";
                 case RENEGADE -> "Stop the renegade's time: held, its Mark can't close on anyone, and you can reach the person inside.";
+                case SYLAR -> "Stop his clockwork's time (Still World) and it stops ticking while it lasts; inside Between Seconds it runs slow.";
                 default -> null;
             };
             case "hydrokinesis" -> switch (t) {
                 case MELTDOWN -> "Soak him: wet, his heat builds at half the pace.";
                 case WILDFIRE -> "Water against fire: you calm them twice as fast, and soaked through, their fire builds at half the pace.";
+                case SYLAR -> "Soak his clockwork, or the one wearing it, and its works seize for good.";
                 default -> null;
             };
             case "telepathy" -> switch (t) {
@@ -116,6 +132,7 @@ public final class PowerAnswers {
                 case WILDFIRE, SUPERCELL -> "You calm them from up to 16 blocks away while you can see them, twice as fast.";
                 case BLIZZARD -> "You see them through the whiteout, and calm them from up to 16 blocks away while you can see them, twice as fast.";
                 case RENEGADE -> "While it falters, is held or is spent, you reach the person inside from 16 blocks if you can see it, twice as fast.";
+                case SYLAR -> "When he gives his ultimatum you hear whether it is true: you know a lie at once.";
                 default -> null;
             };
             case "empathic_mimicry" -> switch (t) {
@@ -126,12 +143,14 @@ public final class PowerAnswers {
             case "pyrokinesis" -> switch (t) {
                 case WILDFIRE -> "The fire can't burn you, and you calm them twice as fast.";
                 case BLIZZARD -> "Fire against ice: everyone within 5 blocks of you stays warm, and you calm them twice as fast.";
+                case SYLAR -> "Keep your fire off his clockwork: heat sets it off at once.";
                 default -> null;
             };
             case "flight" -> switch (t) {
                 case MELTDOWN -> "Carry his neighbours (sneak and use) and fly them to the green column.";
                 case SUPERCELL -> "Its wind can't take you, so fly down into the eye: you calm them twice as fast. Your Tempest within "
                         + "24 blocks of it holds the time left while it turns.";
+                case SYLAR -> "Carry his clockwork (sneak and use) and fly it out over the fields: clear of the bell, it goes off out there and the village is spared.";
                 default -> null;
             };
             case "phasing" -> switch (t) {
@@ -139,29 +158,35 @@ public final class PowerAnswers {
                         + "to lift: walk through the wall to them.";
                 case RENEGADE -> "Shackle the renegade in the ground (Earth Shackle) or pin it to a wall with Earth Gauntlet: held, "
                         + "its Mark can't close on anyone, and you can reach the person inside.";
+                case SYLAR -> "Shackle his clockwork in the ground (Earth Shackle) or pin it to a wall: held, it stops ticking.";
                 default -> null;
             };
             case "invisibility" -> switch (t) {
                 case MELTDOWN -> "A force field shelters whoever is inside it from his heat: get his neighbours out without a suit.";
                 case RENEGADE -> "Shelter the one it marks in a force field and its Mark breaks; shut the renegade in a bubble and it is held.";
+                case SYLAR -> "Shut his clockwork in a bubble: it stops ticking while the bubble holds.";
                 default -> null;
             };
             case "telekinesis" -> switch (t) {
                 case RENEGADE -> "Grip the renegade: held on your far hand, its Mark can't close on anyone, and you can reach the person inside.";
+                case SYLAR -> "Grip his clockwork on your far hand: it stops ticking while you hold it.";
                 default -> null;
             };
             case "matter_assembly" -> null;
             case "sonic_resonance" -> switch (t) {
                 case BLIZZARD -> "You hear them through the whiteout: a column of pale light shows where they are.";
+                case SYLAR -> "You hear his clockwork ticking from " + Math.round(com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.HEAR_SONIC) + " blocks away.";
                 default -> null;
             };
             case "electrokinesis" -> switch (t) {
                 case RENEGADE -> "Catch the renegade on an Arc Lattice wire and reel it in (Winchline): held on the line, its Mark "
                         + "can't close on anyone, and you can reach the person inside.";
+                case SYLAR -> "Strike his clockwork with your power: one shock through its works stops it for good.";
                 default -> null;
             };
             case "shapeshifting" -> switch (t) {
                 case RENEGADE -> "A zombie's grab (Instinct) holds the renegade: its Mark can't close on anyone, and you can reach the person inside.";
+                case SYLAR -> "A zombie's grab (Instinct) holds his clockwork: it stops ticking while you hold on.";
                 default -> null;
             };
             case "regeneration" -> switch (t) {

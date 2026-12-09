@@ -351,6 +351,7 @@ public final class MorphClient {
         standIn.setXRot(who.getXRot()); standIn.xRotO = who.xRotO;
         standIn.yBodyRot = who.yBodyRot; standIn.yBodyRotO = who.yBodyRotO;
         standIn.yHeadRot = who.yHeadRot; standIn.yHeadRotO = who.yHeadRotO;
+        standIn.xOld = who.xOld; standIn.yOld = who.yOld; standIn.zOld = who.zOld;
         standIn.setOnGround(who.onGround());
         // Sylar in a friend's face wears what they wear (he copies it onto himself; story/sylar/SylarSightings).
         if (face.person() && who instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)
@@ -358,7 +359,13 @@ public final class MorphClient {
                 if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ANIMAL_ARMOR) standIn.setItemSlot(slot, who.getItemBySlot(slot));
         standIn.tickCount = who.tickCount;
         standIn.hurtTime = who.hurtTime;
-        standIn.walkAnimation.setSpeed(who.walkAnimation.speed());
+        // Moving like the face he wears: arms that swing as he mines or waves, a crouch, a sprint. The walk cycle itself
+        // advances once a tick in tick(), from his own movement.
+        standIn.swinging = who.swinging; standIn.swingTime = who.swingTime; standIn.swingingArm = who.swingingArm;
+        standIn.attackAnim = who.attackAnim; standIn.oAttackAnim = who.oAttackAnim;
+        standIn.setSprinting(who.isSprinting());
+        standIn.setShiftKeyDown(who.isShiftKeyDown());
+        if (standIn instanceof Double copy) copy.setPose(who.getPose());
         return standIn;
     }
 
@@ -480,10 +487,13 @@ public final class MorphClient {
             ShapeshiftForm worn = FORMS.get(id);
             // Keep only the bodies that can still be drawn: the form worn, and both ends of a change in progress.
             entry.getValue().keySet().removeIf(key -> !matches(worn, key) && (t == null || !matches(t.from(), key) && !matches(t.to(), key)));
-            if (entry.getValue().isEmpty() || !(level.getEntity(id) instanceof Player player)) { players.remove(); continue; }
-            double dx = player.getX() - player.xo, dz = player.getZ() - player.zo;
+            // A player's form, or a creature wearing a borrowed face (Sylar in a friend's): both are kept and walked here.
+            // The creature's double was once thrown away every tick and given only a walk speed, so its legs never moved
+            // and he slid across the ground (Trello #241).
+            if (entry.getValue().isEmpty() || !(level.getEntity(id) instanceof LivingEntity wearer)) { players.remove(); continue; }
+            double dx = wearer.getX() - wearer.xo, dz = wearer.getZ() - wearer.zo;
             for (LivingEntity standIn : entry.getValue().values()) {
-                standIn.tickCount = player.tickCount;
+                standIn.tickCount = wearer.tickCount;
                 standIn.walkAnimation.update(Math.min((float) Math.sqrt(dx * dx + dz * dz) * 4.0F, 1.0F), 0.4F);
             }
         }

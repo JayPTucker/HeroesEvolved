@@ -326,6 +326,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `isPvpAllowed` answers, though, and **must be put back** (read it first, restore it in every clean-up path): with
   PvP off every other player is a friend (`StyleOps.isFriend`), so `AbsorptionGameTests` leaving it on once failed 21
   ally tests (Amplification, Vibe visions, rescues, perils) that only ran after it in the full suite.
+  `AbsorptionSkillGameTests` then did the same again (15 failures, each passing alone): switch it on through one helper
+  that remembers the old value (its `pvpOn`) and put it back in the shared clean-up (its `tidy`).
 - **Tests that check a charged cost** must work it out with `AbilityRanks.energy`, not read the balance table
   ([kit-design.md](kit-design.md), "Stamina: how it is built"). `PlayerProgressionService.getLevel` is the power's tier (1 to 5);
   the unlock check uses `getPowerLevel`, and tests set it with `setPowerLevel`.

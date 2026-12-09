@@ -182,6 +182,16 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() || com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
                 player && !com.jayptucker.heroesevolved.story.sylar.SylarSightings.running() && !com.jayptucker.heroesevolved.story.sylar.SylarDuel.running(),
                 "Next sighting", "Start duel", "Forget record"));
+        out.add(entry("sylarultimatum", "Sylar: the Ultimatum", true, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: the Ultimatum running (whole server)",
+                "Now: " + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe() + ". He folds in beside this player,"
+                        + " names a village " + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.NEAR + " to "
+                        + com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.FAR + " blocks off and what he did there, and a clock"
+                        + " counts down: Clockwork (a bomb by the bell), Hostage (a villager in his collar) or Lie (nothing there; a"
+                        + " name comes off his list). Run out the clock ends it now as if late; Undo it stops it as if this player did."
+                        + " Cancel leaves the village as it was, and nothing counts.",
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running(), player,
+                "Clockwork", "Hostage", "Lie", "Run out the clock", "Undo it"));
         out.add(entry("sylar", "Sylar's Collection", true, near + " / cancel: all fighters", SylarCommands.status(server),
                 CollectionArena.open(), player && !CollectionArena.open(), "Start fight"));
         out.add(entry("prologue", "The Last Day", true, player ? target.getName().getString() + " / pods: all participants" : near,
@@ -353,6 +363,17 @@ public final class AdminEvents {
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
                 default -> { com.jayptucker.heroesevolved.story.sylar.SylarStalk.reset(target); yield "Forgot " + target.getName().getString() + "'s sightings; they start again from the first."; }
             };
+            case "sylarultimatum" -> switch (variant) {
+                case 0, 1, 2 -> {
+                    com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.force(com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.Threat.values()[variant]);
+                    String said = com.jayptucker.heroesevolved.story.sylar.SylarStalk.show(target, com.jayptucker.heroesevolved.story.sylar.SylarStalk.Kind.ULTIMATUM);
+                    if (!com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.running()) com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.force(null);
+                    yield said;
+                }
+                case 3 -> com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.expire() ? "The clock runs out now." : "No Ultimatum is counting down.";
+                default -> com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.defuse(target)
+                        ? "Undone, as if " + target.getName().getString() + " took it apart." : "Nothing to undo (none counting down, or it was a lie).";
+            };
             case "sylar" -> {
                 var refused = CollectionArena.operatorRefusal(target);
                 yield refused != null ? refused.getString() : CollectionArena.open(target, true) != null
@@ -440,6 +461,11 @@ public final class AdminEvents {
                 raid.stop(); yield "Cancelled the village raid. Surviving raiders remain.";
             }
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
+            case "sylarultimatum" -> {
+                String was = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe();
+                com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.cancel(server);
+                yield "Called off the Ultimatum (" + was + "); the village is left as it was and nothing counted.";
+            }
             case "sylar" -> { CollectionArena.end(server, CollectionArena.Outcome.ABANDONED); yield "Closed the Collection; everyone returns home."; }
             case "prologue" -> {
                 if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";

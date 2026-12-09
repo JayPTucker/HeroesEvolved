@@ -68,6 +68,16 @@ public final class SylarMimicry {
         return MindVoice.speakBorrowed(speaker, listener.getUUID(), listener.serverLevel(), at.x, at.y, at.z);
     }
 
+    /**
+     * A few words {@code speaker} really said, with the ring, for a radio to carry to {@code listener}'s frequency
+     * ({@code radio/RadioVoice}); null if the voice may not be used or nothing usable was kept. Over the radio anyone
+     * tuned to that frequency nearby hears it, the friend too (the user, December 2026).
+     */
+    public static short[] clip(UUID speaker, UUID listener) {
+        if (!keeps(speaker) || speaker.equals(listener)) return null;
+        return MindVoice.borrowedClip(speaker);
+    }
+
     /** Logging out: their consent and anything kept go. */
     public static void forget(UUID player) { CONSENT.remove(player); MindVoice.forgetBorrowed(player); }
 

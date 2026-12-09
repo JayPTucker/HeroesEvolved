@@ -193,6 +193,18 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
 
     @Override protected void registerGoals() { goalSelector.addGoal(0, new FloatGoal(this)); }
 
+    /**
+     * His arm swings play out (a wave, a pickaxe at a wall). Monsters advance their swing here and a plain pathfinder
+     * doesn't, so until Trello #241 every swing he made in a friend's face was sent and never drawn.
+     */
+    @Override public void aiStep() { updateSwingTime(); super.aiStep(); }
+
+    /** Crouched (a friend's hello: down, up, down) or standing, as the face he wears is drawn. */
+    public void crouch(boolean on) {
+        setShiftKeyDown(on);
+        setPose(on ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+    }
+
     // ------------------------------------------------------------------
     // What the client and scenes read
     // ------------------------------------------------------------------

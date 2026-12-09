@@ -42,7 +42,8 @@ standing within 8 blocks of a radio tuned to 101.10 FM.
   radio to 101.10 FM.`, and hears a bell toll faintly from that direction;
 - sees a **flare** over the village: a tall column of light, wide enough to pick out from hundreds of blocks, with a
   flare shell climbing it every two seconds and bursting into a ring at the top. Its colour says what the trouble is:
-  amber for a meltdown, crimson for a renegade, violet for a raid. It stays visible however far off it is (past about
+  amber for a meltdown, crimson for a renegade, violet for a raid, Sylar's brass for his clockwork or a hostage he
+  holds ([the Ultimatum](sylar.md#the-ultimatum)). It stays visible however far off it is (past about
   320 blocks it is drawn nearer the camera and smaller in proportion, so it covers the same part of the sky and the far
   plane never clips it), and thins out once you are in the village (an overload's flare is ember orange for a wildfire,
   slate green for a supercell and ice blue for a blizzard);

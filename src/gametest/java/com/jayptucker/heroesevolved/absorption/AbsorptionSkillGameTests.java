@@ -71,7 +71,20 @@ public final class AbsorptionSkillGameTests {
         return action(id).canUse(context(p)) && action(id).activate(context(p)) == AbilityActivationResult.SUCCESS;
     }
 
+    /** PvP as it was before a test here switched it on. Left on, every ally test after these finds no friends. */
+    private static Boolean pvpBefore;
+
+    private static void pvpOn(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        if (pvpBefore == null) pvpBefore = server.isPvpAllowed();
+        server.setPvpAllowed(true);
+    }
+
     private static void tidy(ServerPlayer... players) {
+        if (pvpBefore != null && players.length > 0) {
+            players[0].getServer().setPvpAllowed(pvpBefore);
+            pvpBefore = null;
+        }
         for (ServerPlayer p : players) {
             AbsorptionService.letGo(p, "let_go");
             AbsorptionService.release(p);
@@ -118,7 +131,7 @@ public final class AbsorptionSkillGameTests {
         ServerPlayer victim = AbsorptionGameTests.hero(h, "absorb-unleashed", ModAbilities.PYROKINESIS_ID, 6, -2);
         Pillager foe = foe(h, p, 8, 0);
         float full = foe.getHealth();
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         aim(p, foe);
         guarded(() -> {
             h.assertFalse(action(AbsorptionSkills.UNLEASH).canUse(context(p)), "Holding nothing, there is nothing to throw");
@@ -149,7 +162,7 @@ public final class AbsorptionSkillGameTests {
         ServerPlayer victim = AbsorptionGameTests.hero(h, "absorb-castoff-victim", ModAbilities.QUAKE_ID, 6, -2);
         Pillager foe = foe(h, p, 3, 0);
         float full = foe.getHealth();
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         guarded(() -> {
             h.assertFalse(action(AbsorptionSkills.CAST_OFF).canUse(context(p)), "Holding nothing, there is nothing to cast off");
             h.assertTrue(AbsorptionService.takeAtOnce(p, victim), "It takes Quake");
@@ -236,7 +249,7 @@ public final class AbsorptionSkillGameTests {
     public static void spareHeartSavesOnceAMinuteAndSendsThePowerHome(GameTestHelper h) {
         ServerPlayer p = absorber(h, "absorb-spare", AbsorptionSkills.SPARE_HEART);
         ServerPlayer victim = AbsorptionGameTests.hero(h, "absorb-spare-victim", ModAbilities.TELEKINESIS_ID, 6, -2);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             LivingDeathEvent empty = new LivingDeathEvent(p, p.damageSources().generic());
             AbsorptionSkills.spareHeart(empty);
@@ -264,7 +277,7 @@ public final class AbsorptionSkillGameTests {
         ServerPlayer learned = absorber(h, "absorb-learned", AbsorptionSkills.STEADY_HAND, AbsorptionSkills.FIRM_HOLD,
                 AbsorptionSkills.MASTERED_THEFT);
         ServerPlayer victim = AbsorptionGameTests.hero(h, "absorb-theft-victim", ModAbilities.VIBE_ID, 6, 2);
-        h.getLevel().getServer().setPvpAllowed(true);
+        pvpOn(h);
         try {
             h.assertTrue(AbsorptionService.drawTicks(plain) == AbsorbGeometry.DRAW_TICKS
                     && AbsorptionService.drawTicks(learned) == AbsorbGeometry.STEADY_DRAW_TICKS, "Steady Hand: two seconds, not three");
