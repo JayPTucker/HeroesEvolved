@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "LEL",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "G": {
+      "item": "heroesevolved:leaded_glass"
+    },
+    "L": {
+      "tag": "c:ingots/lead"
+    },
+    "E": {
+      "item": "heroesevolved:eclipsed_helixite"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:corona_cell",
+    "count": 1
+  }
+}

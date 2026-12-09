@@ -250,7 +250,7 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 | `SylarStory` | How you meet him: waking at the configured Power Level, the watch list (old names, three gifted villagers named lazily, the listed players), the prisoner's paced talk, the stiff release lever, his cell opening on its own after `daysInCell`, and a name crossed out at nightfall for each sighting owed |
 | `SylarStalk` | Once he is out: when each listed player is next watched (Power Level gate, days apart, quiet, one at a time server-wide), which kind of sighting by act, the record per player (`SylarData.Stalk`), the duel's turn, the End's head start, studied page and emptied pages, and moving old worlds on (`migrate`) |
 | `SylarSightings` | The sightings themselves: one at a time, him as an actor who can't be hurt, every way to catch him (a long look, a blow, a touch, a telekinetic hold, a read, a Dampener round), and the two outcomes, spotted or studied |
-| `SylarDrain`, `SylarGrip`, `network/SylarGripPayload`, `client/SylarGripView` | "Too fast": once per player, after their Power Level first passes `sylar.drainToLevel`, a time in their active play, then the first moment they are alone and quiet; the lift by the throat, the talk (naming who he has drained, who is next, who isn't there yet), the drain back to the Level, the release. `SylarGrip` holds the shared timing and the held body's path; `SylarGripView` drives `DazeView` (held, eyes on him, choke) from it; `SylarArt.drain` draws the rings coming apart |
+| `SylarDrain`, `SylarGrip`, `network/SylarGripPayload`, `client/SylarGripView` | "Too fast": once per player, after their Power Level first passes `sylar.drainToLevel`, a time in their active play, then the first moment they are home (or homeless, or an hour overdue), alone and quiet; he walks up as a Company agent (`wear` of `COMPANY_AGENT`, notebook in hand), knocks at the door (`Canvass.door`) or walks to them, talks as Agent So-and-so, drops the act in the morph plates mid-dialogue (`Dialogue.rename` to Sylar); anyone else close is thrown back (`SYLAR_SHOVE`, chat "you'll be next") and everything aimed at him is sent back (`struck`, `impact`, `effect`, `SYLAR_BACKFIRE`); then the lift by the throat, the talk (naming who he has drained, who is next, who isn't there yet), the drain back to the Level, the release. `SylarGrip` holds the shared timing and the held body's path; `SylarGripView` drives `DazeView` (held, eyes on him, choke) from it; `SylarArt.drain` draws the rings coming apart |
 | `SylarDuel` | The duel on open ground: finding dry land near the player, the brass ring, the talk, his kit from `GiftedMobs.bestow` steered by `GiftedMob.direct`, knockdowns instead of deaths, the yield at half health, the rematch |
 | `SylarMimicry`, `telepathy/MindVoice`, `network/VoiceConsentPayload` | A friend's real voice while he wears their face: opt-in twice (server switch and the speaker's own consent), the last minute kept in memory only, played to one listener with a metallic ring |
 | `LevelFive` | Where he was kept: a pocket dimension built once from `level_five`, the hatch in Cell 3, the lift, the glass, the list's signs, the prisoner, protection |
@@ -403,10 +403,24 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
 - **A one-time visit waits on the player's own play, then on a moment.** `SylarData.Drain.due` is in the Mastery
   ledger's active ticks, not game time, so a player away from the keys never brings him closer; once due, he tries
   every second for a moment that is right (`SylarDrain.ready`: quiet, on the ground, nobody within
-  `drainAloneBlocks`), and a moment that isn't sets a short `TRY_AT` instead of spending the visit. `done` is saved for
+  `drainAloneBlocks`, no conversation or Company visit; `placed`: at home, homeless or `OVERDUE`), and a moment that isn't sets a short `TRY_AT` instead of spending the visit. `done` is saved for
   good and `resetStory` leaves the drains alone: only an operator's Forget lets him come again. A talk that waits on
   the player gets a patience limit (`PATIENCE`, then `Dialogue.interrupt` to the ending) and the whole scene a hard
   limit (`LONGEST`), and walking out of the box only skips to the drain.
+- **A disguised visit is a borrowed shape plus a scene that walks him (December 2026, "too fast").** He wears
+  `ShapeshiftForm.of(COMPANY_AGENT)` (the Shapeshifting client draws the stand-in, with his own held notebook copied
+  on), and the actor's own tick steps aside while `SylarDrain.actor()` is him, or `tickActor` stops his navigation
+  every tick. Creatures used to change shape with no animation (`MorphClient` only made transitions for players); a
+  creature's `wear(form, true)` now plays the same plates (`renderCreature` hides the body while they're shut and swaps
+  shapes at `SWAP`). The box changes speaker mid-talk with `Dialogue.rename` (the name rides on every page; the portrait
+  is the entity, so it shows whatever it looks like now). Anything that breaks the act early goes through one
+  `dropAct(lead)`: it interrupts the talk if one is open, else starts one, and the unmask folds him close first if
+  he's out of `Dialogue.REACH`. Walking up has stuck detection (no block of headway in `STUCK` ticks: step close,
+  still disguised): gametest ground 18 blocks out was walled off and he walked for a minute.
+- **Reflecting "everything" is three hooks.** Blows reach `SylarEntity.hurt` (sent back as thorns damage, capped to
+  leave a player `SPARE` health), shots `ProjectileImpactEvent` (cancelled, turned round at the owner, re-owned by him
+  so it can hit them and can't hit him again), harmful effects `MobEffectEvent.Applicable` (`DO_NOT_APPLY`, then given
+  to the source or the shot's owner). Each draws `SYLAR_BACKFIRE` from where it met him to whoever sent it.
 - **Lowering a Level is safe because points follow the highest one.** `SkillTreeData.Build.highestLevel` keeps the
   points earned, so a drop never strands spent points, and the climb back can't pay them twice. Learned nodes are
   never stripped; abilities above the new tier simply lock until it is reached again.

@@ -266,7 +266,7 @@ public final class Canvass extends CompanyOps.Op {
      * door with open sky on one side and a roof on the other is a front door; the nearest one to the bed wins. With none
      * (a porch roofs both sides), the nearest door with room to stand, its outside the side further from the bed.
      */
-    static BlockPos[] door(ServerLevel level, BlockPos home) {
+    public static BlockPos[] door(ServerLevel level, BlockPos home) {
         BlockPos best = null, bestOut = null, bestIn = null;
         double bestD = Double.MAX_VALUE;
         boolean bestFront = false;

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "CEC",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "C": {
+      "item": "heroesevolved:helix_coil"
+    },
+    "E": {
+      "item": "heroesevolved:eclipsed_helixite"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:overcharged_coil",
+    "count": 1
+  }
+}

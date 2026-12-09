@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GOG",
+    "LBL",
+    "III"
+  ],
+  "key": {
+    "G": {
+      "item": "heroesevolved:helixite_glass"
+    },
+    "O": {
+      "item": "heroesevolved:overcharged_coil"
+    },
+    "L": {
+      "item": "minecraft:lightning_rod"
+    },
+    "B": {
+      "item": "heroesevolved:helixite_block"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:meteor_deflector",
+    "count": 1
+  }
+}

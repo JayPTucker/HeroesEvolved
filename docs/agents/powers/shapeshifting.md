@@ -135,7 +135,10 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   changing it, or the hitbox waits for the next tick (and a test FakePlayer never ticks).
 - **Drawing a creature as someone else.** Borrowed Face sends a `MorphStatePayload` for the creature's id;
   `MorphClient.renderCreature` cancels `RenderLivingEvent.Pre` and draws the stand-in (a person's `Double`), and the
-  StartTracking hook sends it to late viewers. Creatures keep their own hitbox.
+  StartTracking hook sends it to late viewers. Creatures keep their own hitbox. Sent with `animate`, a creature's
+  change plays the same plates as a player's (December 2026, Sylar dropping his Company agent disguise): `update`
+  makes a `Transition` sized from the creature's own body, and `renderCreature` draws nothing while the plates are shut
+  and the old shape until `SWAP`.
 - **Two target rules on one event.** The kin rule (`ShapeshiftService.target`, normal priority) clears a target to
   null; the "turned" rule (`ShapeshiftTricks.target`, low priority) must check its own map before returning early on a
   null target, or the kin rule wins.

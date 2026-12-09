@@ -601,14 +601,14 @@ public final class CompanyOps {
     }
 
     /** A point {@code distance} from {@code from} along {@code yaw} (radians), on the ground there. */
-    static Vec3 out(ServerLevel level, Vec3 from, double angle, double distance) {
+    public static Vec3 out(ServerLevel level, Vec3 from, double angle, double distance) {
         return ground(level, from.x + Math.cos(angle) * distance, from.z + Math.sin(angle) * distance, from.y);
     }
 
     /** An agent's surname, the same every time for the same man: what he signs his file or log with. */
     private static final String[] SURNAME = {"Halloran", "Mercer", "Dunleavy", "Okafor", "Price", "Lindqvist", "Varga", "Teague"};
-    static String surname(Entity agent) { return SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)]; }
+    public static String surname(Entity agent) { return SURNAME[Math.floorMod(agent.getUUID().hashCode(), SURNAME.length)]; }
 
     /** Facing (degrees) from {@code a} toward {@code b}. */
-    static float yaw(Vec3 a, Vec3 b) { return (float) (Math.toDegrees(Math.atan2(b.z - a.z, b.x - a.x)) - 90); }
+    public static float yaw(Vec3 a, Vec3 b) { return (float) (Math.toDegrees(Math.atan2(b.z - a.z, b.x - a.x)) - 90); }
 }

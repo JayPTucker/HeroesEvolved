@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GHG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "H": {
+      "item": "heroesevolved:helixite_shard"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:helixite_glass",
+    "count": 8
+  }
+}

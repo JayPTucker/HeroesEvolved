@@ -243,8 +243,9 @@ public final class MultiplayerCheckServer {
     }
 
     /**
-     * Sylar's "too fast" over the network: he comes, lifts the player (the grip's payload, the held view), talks in the
-     * box, and drains them back to Level 6 (the drain's set piece and the level's sync).
+     * Sylar's "too fast" over the network: he walks up as a Company agent (the borrowed shape's payload), talks in the
+     * box, drops the act (the morph plates, the box's new name), lifts the player (the grip's payload, the held view),
+     * and drains them back to Level 6 (the drain's set piece and the level's sync).
      */
     private static void drain(ServerPlayer p, int t) {
         String name = p.getGameProfile().getName();
@@ -260,15 +261,56 @@ public final class MultiplayerCheckServer {
             String refused = com.jayptucker.heroesevolved.story.sylar.SylarDrain.begin(p, true);
             if (!refused.isEmpty()) fail("he couldn't come: " + refused);
         });
-        at(t + 80, "drain talk", () -> {
-            if (Dialogue.of(p) == null) fail("his talk never opened");
-            else Dialogue.finish(p);
+        // He walks up as an agent, so the rest follows the scene, not the clock: checked every five ticks.
+        int[] stage = {0};
+        long[] since = {0};
+        for (int k = t + 15; k <= t + 1200; k += 5) {
+            int now = k;
+            at(k, "drain scene", () -> drainStep(p, stage, since, now));
+        }
+        at(t + 1205, "drain deadline", () -> {
+            if (stage[0] < 4) fail("the visit stalled at stage " + stage[0] + ": "
+                    + com.jayptucker.heroesevolved.story.sylar.SylarDrain.describe());
         });
-        at(t + 80 + com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN + 10, "drain done", () -> {
-            int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
-            if (level != 6) fail("the drain left them at Level " + level);
-            else line("MULTIPLAYER_CHECK drain: held, talked to and drained to Level 6 over the network");
-        });
+    }
+
+    /**
+     * One look at the visit: the agent's talk opens (the client photographs it), the server answers his question, his
+     * face comes apart and his hand comes up, the server clicks through the rest, and the Level drops.
+     */
+    private static void drainStep(ServerPlayer p, int[] stage, long[] since, int now) {
+        switch (stage[0]) {
+            case 0 -> {
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.talking()) return;
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.disguised()) { fail("he came without his disguise"); stage[0] = 9; return; }
+                stage[0] = 1; since[0] = now;
+            }
+            case 1 -> {
+                // Give the client two seconds of the agent's box for its photograph, then answer him.
+                if (now < since[0] + 40) return;
+                Dialogue.Talk talk = Dialogue.of(p);
+                if (talk == null) { fail("the agent's talk never opened"); stage[0] = 9; return; }
+                for (int i = 0; i < 8 && !talk.asking(); i++) Dialogue.advance(p);
+                if (!Dialogue.choose(p, 0) || com.jayptucker.heroesevolved.story.sylar.SylarDrain.disguised()) {
+                    fail("answering the agent didn't drop the act: " + talk.line()); stage[0] = 9; return;
+                }
+                stage[0] = 2; since[0] = now;
+            }
+            case 2 -> {
+                if (now < since[0] + com.jayptucker.heroesevolved.story.sylar.SylarDrain.REVEAL + 60) return;
+                if (!com.jayptucker.heroesevolved.story.sylar.SylarDrain.held(p)) { fail("his hand never came up"); stage[0] = 9; return; }
+                Dialogue.finish(p);
+                stage[0] = 3; since[0] = now;
+            }
+            case 3 -> {
+                if (now < since[0] + com.jayptucker.heroesevolved.story.sylar.SylarGrip.DRAIN + 10) return;
+                int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
+                if (level != 6) fail("the drain left them at Level " + level);
+                else line("MULTIPLAYER_CHECK drain: an agent at the door, unmasked mid-talk, held and drained to Level 6 over the network");
+                stage[0] = 4;
+            }
+            default -> { }
+        }
     }
 
     /**

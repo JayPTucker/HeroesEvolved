@@ -115,7 +115,17 @@ public final class MorphClient {
         Entity found = level == null ? null : level.getEntity(entity);
         if (flags == 0) FLAGS.remove(entity); else FLAGS.put(entity, flags);
         if (!(found instanceof Player) && found != null) {
-            // A creature wearing a shapeshifter's face (Borrowed Face): drawn as that face, never resized.
+            // A creature wearing a shapeshifter's face (Borrowed Face): drawn as that face, never resized. A change it
+            // makes in sight (Sylar dropping a disguise, story/sylar/SylarDrain) plays the same plates as a player's.
+            ShapeshiftForm previous = FORMS.get(entity);
+            Transition old = TRANSITIONS.remove(entity);
+            if (animate && found instanceof LivingEntity living && !same(previous, form) && level != null) {
+                ShapeshiftForm from = old != null && old.progress(level.getGameTime(), 0) < ShapeshiftGeometry.SWAP ? old.from : previous;
+                EntityDimensions a = creatureDimensions(from, living), b = creatureDimensions(form, living);
+                TRANSITIONS.put(entity, new Transition(entity, from, form, level.getGameTime(),
+                        ShapeshiftGeometry.morphTicks(a, b), a.width(), a.height(), b.width(), b.height()));
+                HEARD.put(entity, 0F);
+            }
             if (form == null) FORMS.remove(entity); else FORMS.put(entity, form);
             STAND_INS.remove(entity);
             return;
@@ -144,6 +154,11 @@ public final class MorphClient {
         return form == null ? Player.STANDING_DIMENSIONS : MorphBodies.dimensions(form.type(), player.getPose());
     }
 
+    /** A creature's body in {@code form}: its own size with none (it is never resized, see {@link #update}). */
+    private static EntityDimensions creatureDimensions(@Nullable ShapeshiftForm form, LivingEntity living) {
+        return form == null ? living.getDimensions(living.getPose()) : MorphBodies.dimensions(form.type(), living.getPose());
+    }
+
     /** Every change of shape now playing, for {@code ShapeArt}. */
     public static Iterable<Transition> transitions() { return TRANSITIONS.values(); }
 
@@ -153,7 +168,7 @@ public final class MorphClient {
     public static @Nullable ShapeshiftForm form(int entity) { return FORMS.get(entity); }
 
     /** The body to draw for this player right now: their form, or the old one before the shell closes. Null means their own. */
-    private static @Nullable ShapeshiftForm shown(Player player, @Nullable Transition t, float partial) {
+    private static @Nullable ShapeshiftForm shown(Entity player, @Nullable Transition t, float partial) {
         if (t == null) return FORMS.get(player.getId());
         float p = t.progress(player.level().getGameTime(), partial);
         return p < ShapeshiftGeometry.SWAP ? t.from : t.to;
@@ -165,7 +180,7 @@ public final class MorphClient {
     }
 
     /** Whether the plates are shut round this player, so no body at all is drawn. */
-    private static boolean sealed(@Nullable Transition t, Player player, float partial) {
+    private static boolean sealed(@Nullable Transition t, Entity player, float partial) {
         if (t == null) return false;
         float p = t.progress(player.level().getGameTime(), partial);
         return p > ShapeshiftGeometry.COVERED + .02F && p < ShapeshiftGeometry.SHED - .01F;
@@ -319,12 +334,18 @@ public final class MorphClient {
     @SubscribeEvent public static void renderCreature(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         LivingEntity who = event.getEntity();
         if (who instanceof Player || who instanceof Double) return;
-        ShapeshiftForm face = FORMS.get(who.getId());
+        // Already drawing a stand-in: never this again. A client-made stand-in takes the next number from the entity
+        // counter, which can be its wearer's own server id; it then looked like the wearer and drew itself forever.
+        if (drawingFor != -1) return;
+        float partial = event.getPartialTick();
+        Transition t = TRANSITIONS.get(who.getId());
+        // Mid-change, as a player's: no body while the plates are shut, then the old shape until they swap.
+        if (sealed(t, who, partial)) { event.setCanceled(true); return; }
+        ShapeshiftForm face = shown(who, t, partial);
         if (face == null) return;
         LivingEntity standIn = facing(who, face);
         if (standIn == null) return;
         event.setCanceled(true);
-        float partial = event.getPartialTick();
         drawingFor = who.getId();
         try {
             Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(standIn).render(standIn,
@@ -352,8 +373,9 @@ public final class MorphClient {
         standIn.yBodyRot = who.yBodyRot; standIn.yBodyRotO = who.yBodyRotO;
         standIn.yHeadRot = who.yHeadRot; standIn.yHeadRotO = who.yHeadRotO;
         standIn.setOnGround(who.onGround());
-        // Sylar in a friend's face wears what they wear (he copies it onto himself; story/sylar/SylarSightings).
-        if (face.person() && who instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)
+        // Sylar in a friend's face wears what they wear (he copies it onto himself; story/sylar/SylarSightings), and as a
+        // Company agent he carries the notebook he holds (SylarDrain).
+        if (who instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity)
             for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values())
                 if (slot.getType() != net.minecraft.world.entity.EquipmentSlot.Type.ANIMAL_ARMOR) standIn.setItemSlot(slot, who.getItemBySlot(slot));
         standIn.tickCount = who.tickCount;
@@ -480,7 +502,10 @@ public final class MorphClient {
             ShapeshiftForm worn = FORMS.get(id);
             // Keep only the bodies that can still be drawn: the form worn, and both ends of a change in progress.
             entry.getValue().keySet().removeIf(key -> !matches(worn, key) && (t == null || !matches(t.from(), key) && !matches(t.to(), key)));
-            if (entry.getValue().isEmpty() || !(level.getEntity(id) instanceof Player player)) { players.remove(); continue; }
+            Entity wearer = level.getEntity(id);
+            if (entry.getValue().isEmpty() || wearer == null) { players.remove(); continue; }
+            // A creature's stand-ins are kept (made again every tick, they ran the entity counter through its own id).
+            if (!(wearer instanceof Player player)) continue;
             double dx = player.getX() - player.xo, dz = player.getZ() - player.zo;
             for (LivingEntity standIn : entry.getValue().values()) {
                 standIn.tickCount = player.tickCount;

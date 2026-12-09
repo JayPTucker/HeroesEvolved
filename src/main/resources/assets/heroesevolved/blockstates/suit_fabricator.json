@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,active=false": {
       "model": "heroesevolved:block/suit_fabricator"
     },
-    "facing=east": {
+    "facing=north,active=true": {
+      "model": "heroesevolved:block/suit_fabricator_on"
+    },
+    "facing=east,active=false": {
       "model": "heroesevolved:block/suit_fabricator",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,active=true": {
+      "model": "heroesevolved:block/suit_fabricator_on",
+      "y": 90
+    },
+    "facing=south,active=false": {
       "model": "heroesevolved:block/suit_fabricator",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,active=true": {
+      "model": "heroesevolved:block/suit_fabricator_on",
+      "y": 180
+    },
+    "facing=west,active=false": {
       "model": "heroesevolved:block/suit_fabricator",
+      "y": 270
+    },
+    "facing=west,active=true": {
+      "model": "heroesevolved:block/suit_fabricator_on",
       "y": 270
     }
   }

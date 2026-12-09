@@ -2,6 +2,9 @@
 
 Run: py -3 tools/generate-lab-screens.py
 
+Both machines run on RF and a Corona Cell (helix/MachinePower, December 2026): the slot that once took redstone or
+glowstone takes the cell, and an RF gauge runs down the face's left edge.
+
 Each machine has one 256 x 256 sheet: its screen (176 x 166, top left) and, in the room beside and below it, the moving
 parts the screen lays over it. Nothing comes from vanilla's furnace or brewing stand (a tester saw the brewing stand's
 blaze-powder outline round the slot that takes glowstone, December 2026): a steel frame, a dark instrument face, and
@@ -43,18 +46,22 @@ GHOST_RED, GHOST_GOLD, GHOST_GLASS, GHOST_CRYSTAL = (98, 58, 64, 255), (98, 90, 
 # The face, the same on both screens.
 FACE_X0, FACE_Y0, FACE_X1, FACE_Y1 = 7, 16, 169, 70
 # The Centrifuge (slot positions are the menu's: CentrifugeMenu).
-C_SAMPLE, C_REDSTONE, C_OUTPUT = (26, 20), (26, 48), (134, 34)
+C_SAMPLE, C_CELL, C_OUTPUT = (26, 20), (26, 48), (134, 34)
 C_ROTOR = (88, 42)                      # the rotor's centre
 C_ROTOR_FRAME, C_ROTOR_FRAMES = 41, 8   # each frame is 41 x 41, a quarter turn in eight
 C_LAMP, C_LAMP_SHEET = (45, 51), (176, 0)          # 11 x 11
 C_WIRE, C_WIRE_SHEET, C_WIRE_SIZE = (44, 56), (176, 12), (30, 2)
 C_PIPE, C_PIPE_SHEET, C_PIPE_SIZE = (110, 41), (176, 16), (18, 3)
 # The Synthesis Station (SynthesisStationMenu).
-S_FUEL, S_INGREDIENT, S_VIALS = (20, 22), (80, 19), ((56, 50), (80, 50), (104, 50))
+S_CELL, S_INGREDIENT, S_VIALS = (20, 22), (80, 19), ((56, 50), (80, 50), (104, 50))
 S_GAUGE, S_GAUGE_SHEET, S_GAUGE_SIZE = (19, 45), (176, 0), (18, 5)
 S_COLUMN, S_COLUMN_SHEET, S_COLUMN_SIZE = (138, 20), (176, 8), (10, 46)
 S_BUBBLE_SHEET = (188, 8)               # a 3 x 3 bubble, then a 2 x 2 one at (192, 8)
 S_LIT, S_LIT_SHEET, S_LIT_SIZE = (62, 36), (176, 56), (76, 13)
+# Both machines: the RF gauge down the face's left edge, filling from the bottom, and its fill in the sheet.
+RF, RF_SHEET, RF_SIZE = (10, 19), (240, 80), (5, 48)
+RF_LOW, RF_HIGH, RF_LIT = (150, 28, 22, 255), (255, 112, 52, 255), (255, 196, 150, 255)
+GHOST_CORONA = (104, 92, 56, 255)
 
 
 def canvas():
@@ -191,40 +198,22 @@ def disc(img, cx, cy, r, c, inner=0.0):
 
 
 # The outlines in empty slots, our own drawings.
-GLOWSTONE = [
+CELL = [
     "................",
-    "...........#....",
-    "..........###...",
-    "...........#....",
-    "...#............",
-    "..###...........",
-    "...#..#####.....",
-    ".....#.....#....",
-    "....#..#....#...",
-    "...#......#..#..",
-    "..#..#........#.",
-    "..#.....#..#..#.",
-    ".#..#..........#",
-    ".#.....#...#...#",
-    "..#############.",
+    ".....######.....",
+    "....#......#....",
+    "....########....",
+    "....#......#....",
+    "....#..##..#....",
+    "....#.#..#.#....",
+    "....#.#..#.#....",
+    "....#.#..#.#....",
+    "....#..##..#....",
+    "....#......#....",
+    "....########....",
+    "....#......#....",
+    ".....######.....",
     "................",
-]
-REDSTONE = [
-    "................",
-    "................",
-    "................",
-    "........#.......",
-    ".......###......",
-    "......#...#.....",
-    ".....#..#..#....",
-    "....#.......#...",
-    "...#..#...#..#..",
-    "..#...........#.",
-    "..#..#..#..#..#.",
-    ".#.............#",
-    ".#..#...#...#..#",
-    ".#.............#",
-    "..#############.",
     "................",
 ]
 SAMPLE = [
@@ -310,23 +299,39 @@ def rotor_frame(img, ox, oy, angle):
                 blend(img, ox + x, oy + y, colour, sum(cover.values()) / 16)
 
 
+def rf_gauge(img):
+    """The RF gauge, empty on the face, and its fill (red at the foot to orange at the top) in the sheet."""
+    x, y = RF
+    w, h = RF_SIZE
+    tube(img, x - 1, y - 1, x + w + 1, y + h + 1)
+    for k in range(1, 4):
+        put(img, x + w, y + k * h // 4, STEEL_LIGHT)
+    sx, sy = RF_SHEET
+    for py in range(h):
+        t = 1 - py / (h - 1)
+        base = tuple(round(RF_LOW[i] + (RF_HIGH[i] - RF_LOW[i]) * (1 - t)) for i in range(3)) + (255,)
+        for px in range(w):
+            put(img, sx + px, sy + py, RF_LIT if px == 1 else base)
+
+
 def centrifuge():
     img = canvas()
     frame(img)
     face(img, BLOOD)
     inventory(img)
+    rf_gauge(img)
     # The rotor's housing: a steel ring round a dark well (the rotor is laid over it).
     cx, cy = C_ROTOR
     disc(img, cx + .5, cy + .5, 20.5, STEEL_DARK)
     disc(img, cx + .5, cy + .5, 19.5, STEEL, inner=17.5)
     disc(img, cx + .5, cy + .5, 17.5, WELL)
-    # The sample line in, the redstone wire in, the pipe out.
+    # The sample line in, the cell's wire in, the pipe out.
     tube(img, 43, 26, 72, 31)
     rect(img, 44, 27, 71, 30, BLOOD_DARK)
     rect(img, C_WIRE[0], C_WIRE[1], C_WIRE[0] + C_WIRE_SIZE[0], C_WIRE[1] + C_WIRE_SIZE[1], BLOOD_DARK)
     tube(img, 108, 40, 129, 45)
     slot(img, C_SAMPLE, SAMPLE, GHOST_RED)
-    slot(img, C_REDSTONE, REDSTONE, GHOST_RED)
+    slot(img, C_CELL, CELL, GHOST_CORONA)
     big_slot(img, C_OUTPUT)
     # The charge lamp, dark: a socket and a dim red glass.
     lx, ly = C_LAMP
@@ -351,6 +356,7 @@ def synthesis_station():
     frame(img)
     face(img, AMBER)
     inventory(img)
+    rf_gauge(img)
     # Pipes: a funnel under the reagent, a manifold out to the three vials and on to the reaction column.
     ix, iy = S_INGREDIENT
     for row in range(5):
@@ -369,11 +375,11 @@ def synthesis_station():
     for k in range(1, 6):
         put(img, cx + w, cy + h - k * h // 6, STEEL_LIGHT)
         put(img, cx + w - 1, cy + h - k * h // 6, STEEL_LIGHT)
-    # The fuel gauge, empty.
+    # The cell's gauge, empty.
     gx, gy = S_GAUGE
     gw, gh = S_GAUGE_SIZE
     tube(img, gx - 1, gy - 1, gx + gw + 1, gy + gh + 1)
-    slot(img, S_FUEL, GLOWSTONE, GHOST_GOLD)
+    slot(img, S_CELL, CELL, GHOST_CORONA)
     slot(img, S_INGREDIENT, REAGENT, GHOST_CRYSTAL)
     for vial in S_VIALS:
         slot(img, vial, VIAL, GHOST_GLASS)

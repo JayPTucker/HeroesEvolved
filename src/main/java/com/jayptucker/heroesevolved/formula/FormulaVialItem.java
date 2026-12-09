@@ -14,8 +14,9 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * The finished Formula. Use it with an Empty Syringe in your inventory to inject yourself,
- * or use it on a crouching player to inject them. What it wakes follows the body's blood order ({@link FormulaService}).
+ * The finished Formula. It goes in only by syringe (Trello #254): with an Empty Syringe in the other hand, use it to draw
+ * the dose up into a {@link FormulaSyringeItem}, which injects. What it wakes follows the body's blood order
+ * ({@link FormulaService}).
  */
 public final class FormulaVialItem extends PurityItem {
     public FormulaVialItem(Properties properties) {
@@ -25,27 +26,9 @@ public final class FormulaVialItem extends PurityItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!(player instanceof ServerPlayer injector)) return InteractionResultHolder.sidedSuccess(stack, true);
-        return inject(injector, injector, stack) ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
-    }
-
-    @Override
-    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (!(target instanceof Player)) return InteractionResult.PASS;
-        if (!(player instanceof ServerPlayer injector) || !(target instanceof ServerPlayer recipient)) return InteractionResult.SUCCESS;
-        return inject(injector, recipient, stack) ? InteractionResult.CONSUME : InteractionResult.FAIL;
-    }
-
-    private static boolean inject(ServerPlayer injector, ServerPlayer recipient, ItemStack stack) {
-        if (!FormulaService.hasNeedle(injector)) {
-            injector.displayClientMessage(Component.translatable("formula.heroesevolved.inject.no_needle"), true);
-            return false;
-        }
-        var result = FormulaService.inject(injector, recipient, stack, injector.getRandom().nextDouble());
-        if (result == FormulaService.Injection.NOT_CONSENTING)
-            injector.displayClientMessage(Component.translatable("formula.heroesevolved.inject.consent", recipient.getName()), true);
-        return result != FormulaService.Injection.NOT_CONSENTING && result != FormulaService.Injection.NOTHING_LEFT
-                && result != FormulaService.Injection.ECLIPSE && result != FormulaService.Injection.TOO_SOON;
+        if (FormulaSyringeItem.load(player)) return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        if (!level.isClientSide) player.displayClientMessage(Component.translatable("formula.heroesevolved.inject.no_needle"), true);
+        return InteractionResultHolder.fail(stack);
     }
 
     @Override

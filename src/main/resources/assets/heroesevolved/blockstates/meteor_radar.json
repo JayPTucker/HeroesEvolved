@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "heroesevolved:block/meteor_radar"
+    },
+    "active=true": {
+      "model": "heroesevolved:block/meteor_radar_on"
+    }
+  }
+}

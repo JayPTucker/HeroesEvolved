@@ -76,6 +76,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(entity)) return true;
         // The Haitian's necklace, worn: the quiet goes where the wearer goes.
         if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity)) return true;
+        // Dampener Cuffs, and a body downed by the Company: no power answers.
+        if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity)) return true;
         return field(entity) != null;
     }
 

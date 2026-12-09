@@ -37,15 +37,15 @@ final class JeiCategories {
 
     private JeiCategories() {}
 
-    /** A Centrifuge spin: a blood sample and a redstone charge make the isolated catalyst. */
+    /** A Centrifuge spin: a blood sample, RF and a Corona Cell's charge make the isolated catalyst. */
     record Spin(ItemStack sample, ItemStack fuel, ItemStack result, int ticks) {
         static List<Spin> all() {
-            return List.of(new Spin(new ItemStack(ModItems.BLOOD_SAMPLE.get()), new ItemStack(Items.REDSTONE),
+            return List.of(new Spin(new ItemStack(ModItems.BLOOD_SAMPLE.get()), com.jayptucker.heroesevolved.helix.CoronaCellItem.full(),
                     new ItemStack(ModItems.ISOLATED_CATALYST.get()), CentrifugeBlockEntity.SPIN_TICKS));
         }
     }
 
-    /** A Synthesis Station brew: up to three bottles and one ingredient, burning glowstone. */
+    /** A Synthesis Station brew: up to three bottles and one ingredient, on RF and a Corona Cell. */
     record Brew(ItemStack bottle, ItemStack ingredient, ItemStack result) {
         static List<Brew> all() {
             ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
@@ -115,7 +115,7 @@ final class JeiCategories {
         }
     }
 
-    /** The Centrifuge: the sample on top, redstone below, the catalyst out. */
+    /** The Centrifuge: the sample on top, the Corona Cell below, the catalyst out; what a spin costs underneath. */
     static final class Centrifuge extends Base<Spin> {
         Centrifuge(IGuiHelper gui) {
             super(gui, CENTRIFUGE, "centrifuge", new ItemStack(ModItems.CENTRIFUGE.get()), 96, 56);
@@ -130,7 +130,8 @@ final class JeiCategories {
         @Override public void createRecipeExtras(IRecipeExtrasBuilder builder, Spin spin, IFocusGroup focuses) {
             builder.addAnimatedRecipeFlameWidget(spin.ticks()).setPosition(1, 20);
             builder.addAnimatedRecipeArrowWidget(spin.ticks()).setPosition(26, 18);
-            builder.addText(List.of(seconds(spin.ticks())), 70, 10).setPosition(24, 40);
+            builder.addText(List.of(seconds(spin.ticks()), cost(com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE, spin.ticks())), 72, 20)
+                    .setPosition(24, 36);
         }
 
         @Override public ResourceLocation getRegistryName(Spin spin) {
@@ -138,7 +139,7 @@ final class JeiCategories {
         }
     }
 
-    /** The Synthesis Station: glowstone and the ingredient above, bottle in, bottle out. */
+    /** The Synthesis Station: the Corona Cell and the ingredient above, bottle in, bottle out; what a brew costs. */
     static final class Synthesis extends Base<Brew> {
         Synthesis(IGuiHelper gui) {
             super(gui, SYNTHESIS, "synthesis", new ItemStack(ModItems.SYNTHESIS_STATION.get()), 110, 54);
@@ -147,19 +148,26 @@ final class JeiCategories {
         @Override public void setRecipe(IRecipeLayoutBuilder builder, Brew brew, IFocusGroup focuses) {
             builder.addInputSlot(1, 25).setStandardSlotBackground().addItemStack(brew.bottle());
             builder.addInputSlot(27, 1).setStandardSlotBackground().addItemStack(brew.ingredient());
-            builder.addInputSlot(1, 1).setStandardSlotBackground().addItemStack(new ItemStack(Items.GLOWSTONE_DUST));
+            builder.addInputSlot(1, 1).setStandardSlotBackground().addItemStack(com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
             builder.addOutputSlot(82, 21).setOutputSlotBackground().addItemStack(brew.result());
         }
 
         @Override public void createRecipeExtras(IRecipeExtrasBuilder builder, Brew brew, IFocusGroup focuses) {
             builder.addAnimatedRecipeArrowWidget(SynthesisStationBlockEntity.BREW_TICKS).setPosition(48, 24);
-            builder.addText(List.of(seconds(SynthesisStationBlockEntity.BREW_TICKS)), 40, 10).setPosition(48, 44);
+            builder.addText(List.of(seconds(SynthesisStationBlockEntity.BREW_TICKS),
+                    cost(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS, SynthesisStationBlockEntity.BREW_TICKS)), 62, 20)
+                    .setPosition(48, 36);
         }
 
         @Override public ResourceLocation getRegistryName(Brew brew) {
             return ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,
                     "synthesis/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(brew.result().getItem()).getPath());
         }
+    }
+
+    /** What one job costs: its RF in all and the Corona it takes from the cell. */
+    static Component cost(com.jayptucker.heroesevolved.helix.MachinePower.Spec spec, int ticks) {
+        return Component.translatable("jei.heroesevolved.machine_cost", spec.perJob(ticks), spec.corona()).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     private static Component seconds(int ticks) {

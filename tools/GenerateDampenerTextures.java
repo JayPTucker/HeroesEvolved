@@ -14,23 +14,31 @@ public final class GenerateDampenerTextures {
     private static final String ROOT = "src/main/resources/assets/heroesevolved/textures/";
     private static final int SHADOW = 0x1E242B, DARK = 0x2C333B, SLATE = 0x4A5866, STEEL = 0x8796A3, DIM = 0x5F6C78;
     private static final int HUM = 0xBFE3DC, CORE = 0xF0F6F4;
+    /** Frames of the running faces' live animation: a pulse climbing the channel, rings closing on the dish. */
+    private static final int FRAMES = 10;
 
     public static void main(String[] args) throws IOException {
-        write(side(false), "block/ability_dampener_side.png");
-        write(side(true), "block/ability_dampener_side_on.png");
-        write(top(false), "block/ability_dampener_top.png");
-        write(top(true), "block/ability_dampener_top_on.png");
+        write(side(false, 0), "block/ability_dampener_side.png");
+        writeAnimated(i -> side(true, i), FRAMES, 2, "block/ability_dampener_side_on.png");
+        write(top(false, 0), "block/ability_dampener_top.png");
+        writeAnimated(i -> top(true, i), FRAMES, 2, "block/ability_dampener_top_on.png");
         write(bottom(), "block/ability_dampener_bottom.png");
         write(icon(), "mob_effect/dampened.png");
     }
 
-    /** A framed slate panel: vent slots either side of a channel that carries the hum up to the dish. */
-    private static BufferedImage side(boolean on) {
+    /**
+     * A framed slate panel: vent slots either side of a channel that carries the hum up to the dish. Running, a bright
+     * pulse climbs the channel frame by frame and the vents glow behind it.
+     */
+    private static BufferedImage side(boolean on, int frame) {
         BufferedImage image = plate(16);
         for (int y = 3; y <= 12; y++) {
             for (int x : new int[] {3, 4, 11, 12}) if (y % 2 == 1) set(image, x, y, DARK);
             // The channel: two pixels wide, dark when idle, lit (brightest in the middle) when running.
-            for (int x = 7; x <= 8; x++) set(image, x, y, on ? (y >= 6 && y <= 9 ? CORE : HUM) : DIM);
+            int pulse = 12 - (frame * 12 / FRAMES);
+            int distance = Math.abs(y - pulse);
+            for (int x = 7; x <= 8; x++) set(image, x, y, on ? (distance <= 1 ? CORE : distance <= 3 ? HUM : shade(HUM, 0.72)) : DIM);
+            if (on && distance <= 1) for (int x : new int[] {3, 4, 11, 12}) if (y % 2 == 1) set(image, x, y, shade(HUM, 0.55));
             set(image, 6, y, SHADOW);
             set(image, 9, y, SHADOW);
         }
@@ -39,8 +47,8 @@ public final class GenerateDampenerTextures {
         return image;
     }
 
-    /** The emitter dish seen from above: three rings closing on a core. */
-    private static BufferedImage top(boolean on) {
+    /** The emitter dish seen from above: three rings closing on a core. Running, a lit ring closes from rim to core. */
+    private static BufferedImage top(boolean on, int frame) {
         BufferedImage image = plate(16);
         double c = 7.5;
         for (int y = 1; y < 15; y++)
@@ -49,6 +57,7 @@ public final class GenerateDampenerTextures {
                 if (r > 6.2) continue;
                 int color = SLATE;
                 if (Math.abs(r - 5.6) < 0.5) color = STEEL;
+                else if (on && Math.abs(r - (5.2 - 4.4 * frame / FRAMES)) < 0.5) color = CORE;
                 else if (Math.abs(r - 3.7) < 0.45) color = on ? HUM : DIM;
                 else if (r < 1.8) color = on ? CORE : DARK;
                 else if (r < 2.6) color = on ? HUM : SHADOW;
@@ -105,6 +114,15 @@ public final class GenerateDampenerTextures {
         int h = x * 374761393 + y * 668265263;
         h = (h ^ (h >>> 13)) * 1274126177;
         return ((h ^ (h >>> 16)) & 0xFFFF) / 65535.0;
+    }
+
+    /** An animated texture: {@code frames} faces stacked top to bottom, with its .mcmeta. */
+    private static void writeAnimated(java.util.function.IntFunction<BufferedImage> face, int frames, int frametime, String path) throws IOException {
+        BufferedImage strip = new BufferedImage(16, 16 * frames, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < frames; i++) strip.getGraphics().drawImage(face.apply(i), 0, 16 * i, null);
+        write(strip, path);
+        java.nio.file.Files.writeString(new File(ROOT + path + ".mcmeta").toPath(),
+                "{\n  \"animation\": {\n    \"frametime\": " + frametime + "\n  }\n}\n");
     }
 
     private static void write(BufferedImage image, String path) throws IOException {

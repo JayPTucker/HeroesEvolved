@@ -75,20 +75,45 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    /** Used with a Nullifier: tops the gun's battery up from this one. Anything else falls through to the empty-hand use. */
+    /**
+     * Used with a Nullifier: tops the gun's battery up from this one. With a Corona Cell: seats it, handing back the one
+     * it held. Anything else falls through to the empty-hand use.
+     */
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                                         InteractionHand hand, BlockHitResult hit) {
+        if (com.jayptucker.heroesevolved.helix.CoronaCellItem.is(stack) && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field) {
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (!level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
+            ItemStack old = field.swapCell(stack.copyWithCount(1));
+            stack.shrink(1);
+            if (!old.isEmpty() && !player.getInventory().add(old)) player.drop(old, false);
+            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+            player.displayClientMessage(status(field), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (!Nullifier.is(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (player instanceof ServerPlayer user && level.mayInteract(user, pos)) Nullifier.charge(user, stack, pos);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** "Ability Dampener: on, 8 blocks · 312,000 / 500,000 FE (48 FE/t)". */
+    /** "Ability Dampener: on, 8 blocks · 312,000 / 500,000 FE (48 FE/t) · Corona 80 / 100". */
     static Component status(AbilityDampenerBlockEntity field) {
         NumberFormat n = NumberFormat.getIntegerInstance(Locale.ROOT);
+        ItemStack cell = field.cell();
+        Component corona = com.jayptucker.heroesevolved.helix.CoronaCellItem.is(cell)
+                ? Component.translatable("block.heroesevolved.ability_dampener.cell",
+                        com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(cell), com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX)
+                : Component.translatable("block.heroesevolved.ability_dampener.no_cell");
         return Component.translatable(field.enabled() ? "block.heroesevolved.ability_dampener.on" : "block.heroesevolved.ability_dampener.off",
                 field.radius(), n.format(field.stored()), n.format(DampenerGeometry.CAPACITY), DampenerGeometry.upkeep(field.radius()))
-                .withStyle(field.enabled() ? ChatFormatting.AQUA : ChatFormatting.GRAY);
+                .append(corona).withStyle(field.enabled() ? ChatFormatting.AQUA : ChatFormatting.GRAY);
+    }
+
+    /** Its cell drops when it is broken (its RF stays in the item). */
+    @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field && !field.cell().isEmpty())
+            net.minecraft.world.Containers.dropItemStack(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, field.swapCell(ItemStack.EMPTY));
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override protected boolean hasAnalogOutputSignal(BlockState state) { return true; }

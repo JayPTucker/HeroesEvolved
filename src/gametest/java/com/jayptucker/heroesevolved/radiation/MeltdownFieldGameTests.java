@@ -172,12 +172,20 @@ public final class MeltdownFieldGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "hazard.fabricator")
     public static void theFabricatorMakesASuitPieceFromItsMaterials(GameTestHelper helper) {
         ServerPlayer tailor = player(helper, high(helper, 470, 0), null);
+        BlockPos at = BlockPos.containing(high(helper, 470, 0)).below(2);
+        var level = helper.getLevel();
         try {
-            SuitFabricatorMenu menu = new SuitFabricatorMenu(0, tailor.getInventory(), ContainerLevelAccess.NULL);
+            level.setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
+            var bench = (com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity) level.getBlockEntity(at);
+            SuitFabricatorMenu menu = new SuitFabricatorMenu(0, tailor.getInventory(), ContainerLevelAccess.create(level, at));
             menu.input().setItem(0, new ItemStack(Items.LEATHER_CHESTPLATE));
             menu.input().setItem(1, new ItemStack(SuitItems.LEAD_INGOT.get(), 5));
             menu.input().setItem(2, new ItemStack(Items.SLIME_BALL, 2));
             menu.clickMenuButton(tailor, 1);
+            helper.assertTrue(menu.result().isEmpty() && "no_cell".equals(bench.waiting()),
+                    "With no cell and no RF the bench makes nothing: " + menu.result() + ", " + bench.waiting());
+            bench.charge();
+            menu.broadcastChanges();
             helper.assertTrue(menu.result().is(SuitItems.RADIATION_COAT.get()), "Coat pattern with its materials in: a radiation coat (" + menu.result() + ")");
             menu.clickMenuButton(tailor, 5);
             helper.assertTrue(menu.result().isEmpty(), "The velocity suit's pattern doesn't match those materials");
@@ -185,7 +193,12 @@ public final class MeltdownFieldGameTests {
             menu.slots.get(SuitFabricatorMenu.RESULT).onTake(tailor, menu.result());
             helper.assertTrue(menu.input().getItem(1).getCount() == 1 && menu.input().getItem(0).isEmpty() && menu.input().getItem(2).isEmpty(),
                     "Taking it uses up exactly its materials: " + menu.input().getItem(1));
+            var spec = com.jayptucker.heroesevolved.helix.MachinePower.FABRICATOR;
+            helper.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(bench.cell()) == com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX - spec.corona()
+                            && bench.energy().getEnergyStored() == spec.capacity() - com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity.PIECE_RF
+                            && bench.pressing(),
+                    "A piece pays its Corona and RF and starts the press: " + bench.cell() + ", " + bench.energy().getEnergyStored());
             helper.succeed();
-        } finally { cleanup(tailor); }
+        } finally { cleanup(tailor); level.removeBlock(at, false); }
     }
 }

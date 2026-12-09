@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "GHG",
+    "GKG",
     "OBO",
     "OOO"
   ],
@@ -10,8 +10,8 @@
     "G": {
       "item": "minecraft:glass"
     },
-    "H": {
-      "item": "heroesevolved:helixite_shard"
+    "K": {
+      "item": "heroesevolved:helix_coil"
     },
     "B": {
       "item": "minecraft:brewing_stand"

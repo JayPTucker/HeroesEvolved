@@ -1,0 +1,178 @@
+package com.jayptucker.heroesevolved.capture;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
+import com.jayptucker.heroesevolved.company.CompanyAttention;
+import com.jayptucker.heroesevolved.company.CompanyDrone;
+import com.jayptucker.heroesevolved.network.DownedPayload;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Downed (December 2026, the user's choice: "Company blows only"). A blow from a Company agent (or its drone) that would
+ * kill a player instead drops them: {@link #HEALTH} health, crawling, no hands and no power, for {@link #BLEED} ticks.
+ * <ul>
+ *   <li>A friend crouching with an empty hand helps them up ({@link #revive}).</li>
+ *   <li>An agent who reaches them first cuffs them, and the Company takes them to a holding camp ({@link Capture}).</li>
+ *   <li>If nobody comes, they bleed out: an ordinary death.</li>
+ * </ul>
+ * Any other blow that lands while they are down is taken as it comes (a second lethal blow kills). Only while the Company
+ * is about at all ({@link CompanyAttention#enabled}), and never in creative.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class Downed {
+    private Downed() {}
+
+    public static final int BLEED = 600;
+    public static final float HEALTH = 2, REVIVED = 6;
+
+    /** Who is down, and the game tick they bleed out at, and the agent who put them there. */
+    private record Down(ServerPlayer player, long until, UUID by) {}
+    private static final Map<UUID, Down> DOWN = new HashMap<>();
+
+    /** On a client: ticks before the local player bleeds out (0: not down). Only they are told. */
+    public static final int[] CLIENT_LEFT = {0};
+
+    /** The one question: whether {@code entity} is a downed player (on a client, only the local player is known). */
+    public static boolean downed(Entity entity) {
+        if (!(entity instanceof Player p)) return false;
+        if (p.level().isClientSide) return CLIENT_LEFT[0] > 0 && p.isLocalPlayer();
+        return DOWN.containsKey(p.getUUID());
+    }
+
+    /** The agent who downed {@code player} (to come and cuff them), or null. */
+    public static UUID by(ServerPlayer player) {
+        Down d = DOWN.get(player.getUUID());
+        return d == null ? null : d.by;
+    }
+
+    /** Ticks before {@code player} bleeds out (0 if not down). */
+    public static int left(ServerPlayer player) {
+        Down d = DOWN.get(player.getUUID());
+        return d == null ? 0 : (int) Math.max(0, d.until - player.level().getGameTime());
+    }
+
+    /** The agent behind {@code source}, or null (a drone's blow downs too, but has no agent to come). */
+    static CompanyAgentEntity company(DamageSource source) {
+        Entity e = source.getEntity();
+        if (e instanceof CompanyAgentEntity a) return a;
+        return source.getDirectEntity() instanceof CompanyAgentEntity a ? a : null;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void dying(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.isCreative() || p.isSpectator() || downed(p)) return;
+        CompanyAgentEntity agent = company(event.getSource());
+        if (agent == null && !(event.getSource().getEntity() instanceof CompanyDrone)
+                && !(event.getSource().getDirectEntity() instanceof CompanyDrone)) return;
+        if (!CompanyAttention.enabled()) return;
+        event.setCanceled(true);
+        down(p, agent);
+    }
+
+    /** Puts {@code p} down by {@code agent} (null: a drone, or a test). */
+    public static void down(ServerPlayer p, CompanyAgentEntity agent) {
+        p.setHealth(HEALTH);
+        p.removeAllEffects();
+        DOWN.put(p.getUUID(), new Down(p, p.level().getGameTime() + BLEED, agent == null ? null : agent.getUUID()));
+        p.setForcedPose(Pose.SWIMMING);
+        p.stopUsingItem();
+        p.closeContainer();
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BLEED, 3, false, false, false));
+        p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1F, 0.6F);
+        p.sendSystemMessage(Component.translatable("downed.heroesevolved.down").withStyle(ChatFormatting.RED));
+        for (ServerPlayer q : p.serverLevel().players())
+            if (q != p && q.distanceTo(p) <= 48)
+                q.sendSystemMessage(Component.translatable("downed.heroesevolved.friend_down", p.getDisplayName()).withStyle(ChatFormatting.GOLD));
+        Capture.come(agent, p);
+        sync(p);
+    }
+
+    /** Ends {@code p}'s downed state without killing them. */
+    public static void end(ServerPlayer p) {
+        if (DOWN.remove(p.getUUID()) == null) return;
+        p.setForcedPose(null);
+        p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        sync(p);
+    }
+
+    /** A friend helps {@code p} up. */
+    public static void revive(ServerPlayer p, ServerPlayer friend) {
+        end(p);
+        p.setHealth(REVIVED);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.6F);
+        p.sendSystemMessage(Component.translatable("downed.heroesevolved.revived", friend.getDisplayName()).withStyle(ChatFormatting.GREEN));
+        friend.sendSystemMessage(Component.translatable("downed.heroesevolved.you_revived", p.getDisplayName()).withStyle(ChatFormatting.GREEN));
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void help(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getEntity() instanceof ServerPlayer friend) || !(event.getTarget() instanceof ServerPlayer p) || !downed(p)) return;
+        if (downed(friend) || Cuffs.cuffed(friend) || !friend.isShiftKeyDown() || !friend.getItemInHand(event.getHand()).isEmpty()) return;
+        revive(p, friend);
+        event.setCanceled(true);
+    }
+
+    /** On the server tick, keeping each one's ServerPlayer: a test's players aren't ticked by the level. */
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        if (DOWN.isEmpty()) return;
+        for (Down d : List.copyOf(DOWN.values())) {
+            ServerPlayer p = d.player;
+            if (p.getServer() != event.getServer()) continue;
+            if (!p.isAlive() || p.isRemoved()) { DOWN.remove(p.getUUID()); continue; }
+            p.setForcedPose(Pose.SWIMMING);
+            long now = p.level().getGameTime();
+            if (now % 20 == 0) sync(p);
+            if (now >= d.until) bleedOut(p);
+        }
+    }
+
+    /** Nobody came: an ordinary death. */
+    static void bleedOut(ServerPlayer p) {
+        DOWN.remove(p.getUUID());
+        p.setForcedPose(null);
+        sync(p);
+        p.hurt(p.damageSources().genericKill(), Float.MAX_VALUE);
+    }
+
+    @SubscribeEvent
+    public static void gone(PlayerEvent.PlayerLoggedOutEvent event) {
+        // Logging out while down is bleeding out.
+        if (event.getEntity() instanceof ServerPlayer p && DOWN.containsKey(p.getUUID())) bleedOut(p);
+    }
+
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p) end(p);
+    }
+
+    private static void sync(ServerPlayer p) {
+        PacketDistributor.sendToPlayer(p, new DownedPayload(left(p)));
+    }
+
+    /** Forgets everyone (server stop, tests). */
+    public static void clear() { DOWN.clear(); }
+}

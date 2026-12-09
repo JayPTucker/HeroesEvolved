@@ -49,6 +49,18 @@ public final class MultiplayerCheckClient {
 
     /** When the dialogue box first opened (-1 until it has). */
     private static int boxAt = -1;
+    /** When the drain step's agent began to change back (the first morph seen), or -1. */
+    private static int unmaskAt = -1;
+
+    /** Turns the view to the nearest Sylar (the drain step's agent), eyes on his face. */
+    private static void faceSylar(net.minecraft.client.Minecraft mc) {
+        var near = mc.level.getEntitiesOfClass(com.jayptucker.heroesevolved.story.sylar.SylarEntity.class, mc.player.getBoundingBox().inflate(24));
+        if (near.isEmpty()) return;
+        var at = near.getFirst().getEyePosition().subtract(mc.player.getEyePosition());
+        float yaw = (float) Math.toDegrees(Math.atan2(at.z, at.x)) - 90, pitch = (float) -Math.toDegrees(Math.atan2(at.y, at.horizontalDistance()));
+        mc.player.setYRot(yaw); mc.player.yRotO = yaw; mc.player.setYHeadRot(yaw);
+        mc.player.setXRot(pitch); mc.player.xRotO = pitch;
+    }
     /** When the server's staged breach view first arrived (-1 until it has), and that view. */
     private static int breachAt = -1;
     /** Whether the server's Breach wheel (with Where You Fell) has arrived and been checked. */
@@ -164,12 +176,18 @@ public final class MultiplayerCheckClient {
         // his box up, then the drain once it has gone.
         if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
             if (boxAt < 0 && age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) boxAt = age;
-            if (boxAt >= 0 && age == boxAt + 12) capture = "multiplayer-drain-talk.png";
-            if (boxAt >= 0 && age == boxAt + 62) capture = "multiplayer-drain.png";
+            // Face the agent until his hand comes up (the held view then turns them to him by itself).
+            if (boxAt >= 0 && unmaskAt < 0) faceSylar(mc);
+            if (boxAt >= 0 && age == boxAt + 14) capture = "multiplayer-drain-agent.png";
+            // His face coming apart: the plates mid-change, on him.
+            if (boxAt >= 0 && unmaskAt < 0 && com.jayptucker.heroesevolved.client.MorphClient.transitions().iterator().hasNext()) unmaskAt = age;
+            if (unmaskAt >= 0 && age == unmaskAt + 8) capture = "multiplayer-drain-unmask.png";
+            if (unmaskAt >= 0 && age == unmaskAt + 70) capture = "multiplayer-drain-talk.png";
+            if (unmaskAt >= 0 && age == unmaskAt + 150) capture = "multiplayer-drain.png";
             // And from behind them, the rings coming apart and the teeth flying to his hand.
-            if (boxAt >= 0 && age == boxAt + 64) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-            if (boxAt >= 0 && age == boxAt + 80) capture = "multiplayer-drain-behind.png";
-            if (boxAt >= 0 && age == boxAt + 84) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            if (unmaskAt >= 0 && age == unmaskAt + 152) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+            if (unmaskAt >= 0 && age == unmaskAt + 168) capture = "multiplayer-drain-behind.png";
+            if (unmaskAt >= 0 && age == unmaskAt + 172) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         }
         // The server's conversation: photograph the box once, then press through it as a player would.
         else if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {

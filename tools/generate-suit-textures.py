@@ -43,6 +43,13 @@ def png(path, pixels):
                      + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
+def png_strip(path, frames, frametime):
+    """An animated block texture (frames stacked top to bottom) and its .mcmeta."""
+    png(path, [row for frame in frames for row in frame])
+    with open(str(path) + ".mcmeta", "w", encoding="utf-8", newline="\n") as meta:
+        meta.write('{\n  "animation": {\n    "frametime": %d\n  }\n}\n' % frametime)
+
+
 def canvas(w, h, fill=T):
     return [[list(fill) for _ in range(w)] for _ in range(h)]
 
@@ -98,7 +105,7 @@ def leaded_glass():
 STEEL = [(54, 58, 64), (92, 98, 106), (132, 138, 146), (170, 176, 184)]
 
 
-def bench_side(seed, top=False, front=False, bottom=False):
+def bench_side(seed, top=False, front=False, bottom=False, press=None):
     rng = random.Random(seed)
     px = canvas(16, 16)
     for y in range(16):
@@ -126,10 +133,28 @@ def bench_side(seed, top=False, front=False, bottom=False):
         for x in range(1, 15):
             for y in (2, 3):
                 px[y][x] = [214, 170, 40, 255] if (x + y) % 4 < 2 else [30, 30, 32, 255]
-        for y in range(5, 10):
+        if press is None:
+            for y in range(5, 10):
+                for x in range(3, 13):
+                    px[y][x] = rgba(STEEL[2] if y == 5 else STEEL[0])
+            px[7][7] = px[7][8] = [255, 140, 50, 255]
+        else:
+            # Pressing: the platen drops onto the bed and lifts again, the gauge burns and sparks fly at the bite.
+            drop = (0, 1, 2, 3, 4, 3, 2, 1)[press]
+            for y in range(5, 11):
+                for x in range(3, 13):
+                    px[y][x] = [26, 26, 30, 255]
             for x in range(3, 13):
-                px[y][x] = rgba(STEEL[2] if y == 5 else STEEL[0])
-        px[7][7] = px[7][8] = [255, 140, 50, 255]
+                px[10][x] = [255, 196, 96, 255] if drop == 4 else rgba(STEEL[3])
+            for y in range(5 + drop, 7 + drop):
+                for x in range(3, 13):
+                    px[y][x] = rgba(STEEL[2] if y == 5 + drop else STEEL[0])
+            px[4][7] = px[4][8] = rgba(STEEL[3])
+            px[7 + drop if drop < 3 else 6][1] = [255, 200, 80, 255]
+            px[3][13] = [255, 140 + 20 * drop, 50, 255]
+            if drop >= 3:
+                px[9][2] = px[9][13] = [255, 230, 150, 255]
+                px[8][1] = px[8][14] = [255, 170, 60, 255]
         for x in range(4, 12):
             px[12][x] = rgba(STEEL[3])
         px[13][7] = px[13][8] = rgba(STEEL[0])
@@ -147,6 +172,7 @@ def bench_side(seed, top=False, front=False, bottom=False):
 def fabricator():
     png(tex / "block/suit_fabricator_top.png", bench_side(3, top=True))
     png(tex / "block/suit_fabricator_front.png", bench_side(4, front=True))
+    png_strip(tex / "block/suit_fabricator_front_on.png", [bench_side(4, front=True, press=f) for f in range(8)], 2)
     png(tex / "block/suit_fabricator_side.png", bench_side(5))
     png(tex / "block/suit_fabricator_bottom.png", bench_side(6, bottom=True))
 

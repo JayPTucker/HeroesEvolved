@@ -4,6 +4,8 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.formula.CentrifugeMenu;
 import com.jayptucker.heroesevolved.formula.SynthesisStationBlockEntity;
 import com.jayptucker.heroesevolved.formula.SynthesisStationMenu;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.MachinePower;
 import com.jayptucker.heroesevolved.registry.ModMenus;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,6 +24,8 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
  * instrument face with an outline in each empty slot of what goes there, and the machine's moving parts laid over it.
  * They once reused the furnace and brewing stand, whose blaze-powder outline sat round the slot that takes glowstone
  * (Discord, December 2026). Where each moving part sits, on the screen and in the sheet, is the generator's numbers.
+ * Both run on RF and a Corona Cell ({@link MachinePower}): an RF gauge fills up the face's left edge (its tooltip gives
+ * the numbers), and while a machine waits for something its reason shows beside the title.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class LabScreens {
@@ -45,15 +49,49 @@ public final class LabScreens {
             return minecraft == null || minecraft.level == null ? 0 : (minecraft.level.getGameTime() % 24_000) + partialTick;
         }
 
+        /** The RF gauge, on the face's left edge (tools/generate-lab-screens.py: RF, RF_SHEET, RF_SIZE). */
+        static final int RF_X = 10, RF_Y = 19, RF_U = 240, RF_V = 80, RF_W = 5, RF_H = 48;
+
+        abstract int energy();
+
+        abstract String waiting();
+
+        abstract MachinePower.Spec spec();
+
+        abstract ResourceLocation texture();
+
+        void drawEnergy(GuiGraphics graphics) {
+            int height = Mth.clamp(Mth.ceil(RF_H * energy() / 1000F), 0, RF_H);
+            if (height > 0) graphics.blit(texture(), leftPos + RF_X, topPos + RF_Y + RF_H - height, RF_U, RF_V + RF_H - height, RF_W, height);
+        }
+
+        @Override
+        protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+            super.renderLabels(graphics, mouseX, mouseY);
+            String waiting = waiting();
+            if (waiting != null) {
+                Component why = Component.translatable("gui.heroesevolved.machine." + waiting);
+                graphics.drawString(font, why, imageWidth - 8 - font.width(why), titleLabelY, 0xB04A3A, false);
+            }
+        }
+
         @Override
         public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             super.render(graphics, mouseX, mouseY, partialTick);
             renderTooltip(graphics, mouseX, mouseY);
+            if (mouseX >= leftPos + RF_X - 1 && mouseX < leftPos + RF_X + RF_W + 1
+                    && mouseY >= topPos + RF_Y - 1 && mouseY < topPos + RF_Y + RF_H + 1) {
+                int capacity = spec().capacity();
+                graphics.renderComponentTooltip(font, java.util.List.of(
+                        Component.translatable("gui.heroesevolved.machine.energy", energy() * capacity / 1000, capacity),
+                        Component.translatable("gui.heroesevolved.machine.energy_use", spec().perTick(), spec().corona())
+                                .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+            }
         }
     }
 
     /**
-     * The Centrifuge: the blood sample and the redstone that charges it on the left, the rotor in the middle (it turns
+     * The Centrifuge: the blood sample and the Corona Cell that pays for its spin on the left, the rotor in the middle (it turns
      * while it spins), the catalyst out on the right through a pipe that fills as the spin goes on.
      */
     public static final class CentrifugeScreen extends LabScreen<CentrifugeMenu> {
@@ -68,16 +106,22 @@ public final class LabScreens {
 
         public CentrifugeScreen(CentrifugeMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); }
 
+        @Override int energy() { return menu.energy(); }
+        @Override String waiting() { return menu.waiting(); }
+        @Override MachinePower.Spec spec() { return MachinePower.CENTRIFUGE; }
+        @Override ResourceLocation texture() { return TEXTURE; }
+
         @Override
         protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
             int left = leftPos, top = topPos;
             RenderSystem.enableBlend();
             graphics.blit(TEXTURE, left, top, 0, 0, imageWidth, imageHeight);
+            drawEnergy(graphics);
             if (menu.charged()) {
                 graphics.blit(TEXTURE, left + LAMP_X, top + LAMP_Y, LAMP_U, LAMP_V, LAMP_SIZE, LAMP_SIZE);
                 graphics.blit(TEXTURE, left + WIRE_X, top + WIRE_Y, WIRE_U, WIRE_V, WIRE_W, WIRE_H);
             }
-            boolean spinning = menu.charged() && menu.progress() > 0;
+            boolean spinning = menu.charged() && menu.progress() > 0 && menu.waiting() == null;
             int frame = spinning ? Mth.floor(time(partialTick) * SPIN) % ROTOR_FRAMES : 0;
             graphics.blit(TEXTURE, left + ROTOR_X, top + ROTOR_Y, (frame % 6) * ROTOR_SIZE, ROTOR_V + frame / 6 * ROTOR_SIZE,
                     ROTOR_SIZE, ROTOR_SIZE);
@@ -88,7 +132,7 @@ public final class LabScreens {
     }
 
     /**
-     * The Synthesis Station: glowstone on the left with a gauge of what it has left to burn, the reagent on top over a
+     * The Synthesis Station: the Corona Cell on the left with a gauge of what it has left, the reagent on top over a
      * funnel, three vials on a manifold below, and the reaction column on the right, which fills (and bubbles) as a
      * brew goes on while the pipes glow with what runs through them.
      */
@@ -101,12 +145,18 @@ public final class LabScreens {
 
         public SynthesisStationScreen(SynthesisStationMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); }
 
+        @Override int energy() { return menu.energy(); }
+        @Override String waiting() { return menu.waiting(); }
+        @Override MachinePower.Spec spec() { return MachinePower.SYNTHESIS; }
+        @Override ResourceLocation texture() { return TEXTURE; }
+
         @Override
         protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
             int left = leftPos, top = topPos;
             RenderSystem.enableBlend();
             graphics.blit(TEXTURE, left, top, 0, 0, imageWidth, imageHeight);
-            int fuel = Mth.clamp(Mth.ceil(GAUGE_W * menu.fuel() / (float) SynthesisStationBlockEntity.FUEL_PER_GLOWSTONE), 0, GAUGE_W);
+            drawEnergy(graphics);
+            int fuel = Mth.clamp(Mth.ceil(GAUGE_W * menu.cell() / (float) CoronaCellItem.MAX), 0, GAUGE_W);
             if (fuel > 0) graphics.blit(TEXTURE, left + GAUGE_X, top + GAUGE_Y, GAUGE_U, GAUGE_V, fuel, GAUGE_H);
             int brew = menu.brewTime();
             if (brew > 0) {

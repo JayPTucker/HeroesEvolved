@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "heroesevolved:block/meteor_radar_top",
+    "side": "heroesevolved:block/meteor_radar_side",
+    "bottom": "heroesevolved:block/meteor_radar_bottom"
+  }
+}

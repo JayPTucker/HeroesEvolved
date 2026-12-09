@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "heroesevolved:corona_cell"
+    },
+    {
+      "item": "heroesevolved:eclipsed_helixite"
+    }
+  ],
+  "result": {
+    "id": "heroesevolved:corona_cell",
+    "count": 1
+  }
+}

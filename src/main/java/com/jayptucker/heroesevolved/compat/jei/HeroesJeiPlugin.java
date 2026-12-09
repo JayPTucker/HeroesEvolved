@@ -66,6 +66,11 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.HAITIAN_NECKLACE.get(), "haitian_necklace");
             info(registration, ModItems.ACTIVATING_EVOLUTION.get(), "activating_evolution");
             info(registration, ModItems.FORMULA_VIAL.get(), "formula_vial");
+            info(registration, ModItems.FORMULA_SYRINGE.get(), "formula_syringe");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.TRACE_SCANNER.get(), "trace_scanner");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_RADAR_ITEM.get(), "meteor_radar");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_DEFLECTOR_ITEM.get(), "meteor_deflector");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GLASSES.get(), "eclipse_glasses");
             info(registration, ModItems.SHANTI_STRAIN.get(), "shanti_strain");
             info(registration, ModItems.SHANTI_CURE.get(), "shanti_cure");
             info(registration, ModItems.SYLARS_WATCH.get(), "sylars_watch");

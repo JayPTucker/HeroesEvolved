@@ -239,9 +239,12 @@ public final class CryoChamberService {
     }
 
     @SubscribeEvent public static void useItem(PlayerInteractEvent.RightClickItem event) {
-        // The Formula is the one thing a sleeper may use: a sealed pod improves its odds.
+        // The Formula is the one thing a sleeper may use (drawing it up, then injecting): a sealed pod improves its odds.
+        var stack = event.getItemStack();
         if (event.getEntity() instanceof ServerPlayer player && isInside(player)
-                && !event.getItemStack().is(com.jayptucker.heroesevolved.registry.ModItems.FORMULA_VIAL.get())) event.setCanceled(true);
+                && !stack.is(com.jayptucker.heroesevolved.registry.ModItems.FORMULA_VIAL.get())
+                && !stack.is(com.jayptucker.heroesevolved.registry.ModItems.FORMULA_SYRINGE.get())
+                && !stack.is(com.jayptucker.heroesevolved.registry.ModItems.EMPTY_SYRINGE.get())) event.setCanceled(true);
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {

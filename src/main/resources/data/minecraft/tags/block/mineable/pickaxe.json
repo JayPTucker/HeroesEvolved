@@ -11,6 +11,11 @@
     "heroesevolved:ability_dampener",
     "heroesevolved:lead_ore",
     "heroesevolved:deepslate_lead_ore",
-    "heroesevolved:suit_fabricator"
+    "heroesevolved:suit_fabricator",
+    "heroesevolved:helixite_block",
+    "heroesevolved:eclipsed_helixite",
+    "heroesevolved:helixite_lamp",
+    "heroesevolved:meteor_radar",
+    "heroesevolved:meteor_deflector"
   ]
 }

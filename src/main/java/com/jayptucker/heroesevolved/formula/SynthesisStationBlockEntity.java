@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.formula;
 
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.MachinePower;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -26,7 +28,8 @@ import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A brewing-stand-style lab bench with three bottle slots, an ingredient, and glowstone fuel.
+ * A brewing-stand-style lab bench with three bottle slots, an ingredient, and a Corona Cell. It runs on RF beside the
+ * cell ({@link MachinePower#SYNTHESIS}): a brew pays its Corona when it starts and RF every tick; out of RF it waits.
  * <ol>
  *   <li>Water Bottle + Bone Meal = Buffered Saline</li>
  *   <li>Buffered Saline + Helixite Shard = Unstable Compound</li>
@@ -34,20 +37,42 @@ import net.minecraft.world.level.block.state.BlockState;
  * </ol>
  * Each stage takes twenty seconds and uses one ingredient for up to three bottles.
  */
-public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
-    public static final int INGREDIENT = 3, FUEL = 4, BREW_TICKS = 400, FUEL_PER_GLOWSTONE = 8;
-    private static final int[] TOP = {INGREDIENT}, BOTTOM = {0, 1, 2}, SIDES = {0, 1, 2, FUEL};
+public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MachinePower.Stocked {
+    public static final int INGREDIENT = 3, CELL = 4, BREW_TICKS = 400;
+    private static final int[] TOP = {INGREDIENT}, BOTTOM = {0, 1, 2, CELL}, SIDES = {0, 1, 2, CELL};
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
-    private int brewTime, fuel;
+    private int brewTime;
+    private final MachinePower.Battery battery = new MachinePower.Battery(MachinePower.SYNTHESIS).onChange(this::setChanged);
+    private String waiting;
+
+    public MachinePower.Battery energy() { return battery; }
+
+    @Override public void stock() {
+        battery.set(battery.getMaxEnergyStored());
+        if (!com.jayptucker.heroesevolved.helix.CoronaCellItem.is(getItem(CELL))) setItem(CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+    }
+
+    /** Why it stands idle (a lang key's last part), or null. */
+    public String waiting() { return waiting; }
+
+    /** Whether a brew is going right now (its column bubbles). */
+    public boolean brewing() { return getBlockState().getValue(LabBlock.LIT); }
 
     /** How far the current brew has got, 0 to 1 (Jade's progress bar); brewTime counts down from BREW_TICKS. */
     public float brewed() { return brewTime > 0 ? Math.clamp(1 - brewTime / (float) BREW_TICKS, 0, 1) : 0; }
     private Item brewing = Items.AIR;
 
     private final ContainerData data = new ContainerData() {
-        @Override public int get(int index) { return index == 0 ? brewTime : fuel; }
-        @Override public void set(int index, int value) { if (index == 0) brewTime = value; else fuel = value; }
-        @Override public int getCount() { return 2; }
+        @Override public int get(int index) {
+            return switch (index) {
+                case 0 -> brewTime;
+                case 1 -> CoronaCellItem.charge(items.get(CELL));
+                case 2 -> battery.getEnergyStored() * 1000 / battery.getMaxEnergyStored();
+                default -> MachinePower.code(waiting);
+            };
+        }
+        @Override public void set(int index, int value) { if (index == 0) brewTime = value; }
+        @Override public int getCount() { return 4; }
     };
 
     public SynthesisStationBlockEntity(BlockPos pos, BlockState state) {
@@ -95,26 +120,30 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SynthesisStationBlockEntity station) {
-        if (station.fuel <= 0 && station.items.get(FUEL).is(Items.GLOWSTONE_DUST)) {
-            station.items.get(FUEL).shrink(1);
-            station.fuel = FUEL_PER_GLOWSTONE;
-            station.setChanged();
-        }
+        MachinePower.Spec spec = MachinePower.SYNTHESIS;
         boolean brewable = station.brewable();
+        boolean working = false;
         if (station.brewTime > 0) {
+            station.waiting = station.battery.getEnergyStored() < spec.perTick() ? "no_power" : null;
             if (!brewable || !station.items.get(INGREDIENT).is(station.brewing)) {
                 station.brewTime = 0;
-            } else if (--station.brewTime == 0) {
-                station.finish(level, pos);
+                station.waiting = null;
+            } else if (station.battery.use(spec.perTick())) {
+                working = true;
+                if (--station.brewTime == 0) station.finish(level, pos);
             }
             station.setChanged();
-        } else if (brewable && station.fuel > 0) {
-            station.fuel--;
-            station.brewTime = BREW_TICKS;
-            station.brewing = station.items.get(INGREDIENT).getItem();
-            station.setChanged();
+        } else {
+            station.waiting = brewable ? MachinePower.waiting(station.items.get(CELL), spec,
+                    station.battery.getEnergyStored(), spec.perTick()) : null;
+            if (brewable && station.waiting == null && MachinePower.pay(station.items.get(CELL), spec)) {
+                station.brewTime = BREW_TICKS;
+                station.brewing = station.items.get(INGREDIENT).getItem();
+                working = true;
+                station.setChanged();
+            }
         }
-        LabBlock.setLit(level, pos, state, station.brewTime > 0);
+        LabBlock.setLit(level, pos, state, working);
     }
 
     private void finish(Level level, BlockPos pos) {
@@ -137,16 +166,17 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot == INGREDIENT) return isIngredient(stack);
-        if (slot == FUEL) return stack.is(Items.GLOWSTONE_DUST);
+        if (slot == CELL) return CoronaCellItem.is(stack);
         return isBottle(stack) && items.get(slot).isEmpty();
     }
 
     @Override public int[] getSlotsForFace(Direction side) { return side == Direction.UP ? TOP : side == Direction.DOWN ? BOTTOM : SIDES; }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return canPlaceItem(slot, stack); }
 
-    /** Hoppers only pull bottles that are finished with the current ingredient. */
+    /** Hoppers only pull bottles that are finished with the current ingredient, and a cell that can't pay a brew. */
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        if (slot == CELL) return !MachinePower.canPay(stack, MachinePower.SYNTHESIS);
         return slot < 3 && brewTime == 0 && result(stack, items.get(INGREDIENT)).isEmpty();
     }
 
@@ -156,7 +186,7 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
         items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, items, registries);
         brewTime = tag.getInt("BrewTime");
-        fuel = tag.getInt("Fuel");
+        battery.load(tag);
         brewing = items.get(INGREDIENT).getItem();
     }
 
@@ -165,6 +195,6 @@ public final class SynthesisStationBlockEntity extends BaseContainerBlockEntity 
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putInt("BrewTime", brewTime);
-        tag.putInt("Fuel", fuel);
+        battery.save(tag);
     }
 }

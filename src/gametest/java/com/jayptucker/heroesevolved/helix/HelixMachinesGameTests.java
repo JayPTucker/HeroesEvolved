@@ -1,0 +1,102 @@
+package com.jayptucker.heroesevolved.helix;
+
+import com.jayptucker.heroesevolved.meteor.Meteor;
+import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
+import com.jayptucker.heroesevolved.meteor.Meteors;
+import com.jayptucker.heroesevolved.trace.Traces;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/**
+ * The Helixite ladder's own machines and tools (Trello #250): the Meteor Radar hears a meteor and signals, the Meteor
+ * Deflector bursts a falling star in the sky and pays for it, and nothing runs without RF and a Corona Cell. Also the
+ * Trace Scanner (what and where, never whose) and the Eclipse Glasses' look at the Sun.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class HelixMachinesGameTests {
+    private static BlockPos floor(GameTestHelper h) { return h.absolutePos(new BlockPos(5, 2, 5)); }
+
+    @GameTest(template = "rewind_empty", batch = "helix.radar", timeoutTicks = 80)
+    public static void theRadarHearsAMeteorOnlyWhenPoweredAndSignalsWhileItFalls(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = floor(h);
+        level.setBlockAndUpdate(at, HelixMachines.METEOR_RADAR.get().defaultBlockState());
+        var radar = (MeteorRadar.Entity) level.getBlockEntity(at);
+        Meteor m = Meteors.drop(level, Vec3.atBottomCenterOf(at).add(12, 0, 0));
+        h.runAfterDelay(15, () -> {
+            h.assertTrue(!radar.inbound() && !level.getBlockState(at).getValue(CellMachine.ACTIVE),
+                    "With no RF and no cell the radar hears nothing: " + radar.waiting(MachinePower.RADAR.perTick()));
+            radar.stock();
+        });
+        h.runAfterDelay(40, () -> {
+            try {
+                h.assertTrue(radar.inbound(), "Powered, it hears the star coming down 12 blocks off");
+                h.assertTrue(level.getSignal(at.east(), Direction.EAST) == 15, "and gives a full redstone signal while it falls");
+                h.assertTrue(CoronaCellItem.charge(radar.cell()) == CoronaCellItem.MAX - MachinePower.RADAR.corona(),
+                        "Its first sweep pays a Corona: " + CoronaCellItem.charge(radar.cell()));
+                h.succeed();
+            } finally { Meteors.cancel(m); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.deflector", timeoutTicks = 60)
+    public static void theDeflectorBurstsAFallingStarHighUpAndPaysForTheShot(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = floor(h);
+        level.setBlockAndUpdate(at, HelixMachines.METEOR_DEFLECTOR.get().defaultBlockState());
+        var deflector = (MeteorDeflector.Entity) level.getBlockEntity(at);
+        deflector.stock();
+        Meteor m = Meteors.drop(level, Vec3.atBottomCenterOf(at).add(6, 0, 0));
+        // Bring it into reach while still high enough to burn up.
+        Vec3 lens = Vec3.atCenterOf(at);
+        for (float f = 0; f < 0.95F; f += 0.01F) {
+            Meteors.fallen(m, f);
+            if (m.sky().distanceTo(lens) <= MeteorDeflector.REACH - 6 && m.height() >= MeteorGeometry.BURN_UP + 10) break;
+        }
+        h.assertTrue(m.sky().distanceTo(lens) <= MeteorDeflector.REACH, "The star is in reach: " + m.sky().distanceTo(lens));
+        int id = m.id();
+        h.runAfterDelay(12, () -> {
+            try {
+                h.assertTrue(Meteors.get(id) == null, "The deflector burst the star in the sky");
+                h.assertTrue(deflector.shots() == 1 && CoronaCellItem.charge(deflector.cell()) == CoronaCellItem.MAX - MeteorDeflector.STAR_CORONA
+                                && deflector.energy().getEnergyStored() == MachinePower.DEFLECTOR.capacity() - MeteorDeflector.STAR_RF,
+                        "One shot, paid in Corona and RF: " + deflector.shots() + ", " + CoronaCellItem.charge(deflector.cell()));
+                h.succeed();
+            } finally { Meteors.cancel(m); }
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.scanner")
+    public static void theTraceScannerTellsWhatAndWhereButNeverWhose(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = floor(h);
+        Traces.leave(level, Traces.Kind.SCORCH, at.east(10), UUID.randomUUID(), "The Maker", true, 40, Traces.STRONG_LIFE, false);
+        String heard = TraceScannerItem.sweep(level, at).getString();
+        h.assertTrue(heard.contains("fire") && heard.contains("10 blocks") && heard.contains("east") && !heard.contains("Maker"),
+                "The scanner hears the scorch, how far and which way, but not whose: " + heard);
+        Traces.clear(level, at, 32);
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.glasses")
+    public static void eclipseGlassesKnowWhereTheSunIs(GameTestHelper h) {
+        var level = h.getLevel();
+        long time = level.getDayTime();
+        try {
+            level.setDayTime(6000);
+            h.assertTrue(EclipseGlasses.atSun(level, new Vec3(0, 1, 0)), "At noon the Sun is straight up");
+            h.assertTrue(!EclipseGlasses.atSun(level, new Vec3(1, 0.1, 0)), "Looking along the ground is not looking at it");
+            level.setDayTime(18000);
+            h.assertTrue(!EclipseGlasses.atSun(level, new Vec3(0, 1, 0)), "At midnight there is no Sun to stare at");
+            h.succeed();
+        } finally { level.setDayTime(time); }
+    }
+}

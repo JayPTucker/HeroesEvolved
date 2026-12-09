@@ -151,7 +151,8 @@ public final class CompatPreview {
         level.setBlockAndUpdate(spot(4), ModBlocks.CENTRIFUGE.get().defaultBlockState());
         if (level.getBlockEntity(spot(4)) instanceof CentrifugeBlockEntity centrifuge) {
             centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.BLOOD_SAMPLE.get()));
-            centrifuge.setItem(CentrifugeBlockEntity.FUEL, new ItemStack(Items.REDSTONE, 4));
+            centrifuge.setItem(CentrifugeBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+            centrifuge.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE.capacity());
         }
         level.setBlockAndUpdate(spot(28), SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
         // The Synthesis Station, brewing saline in three water bottles.
@@ -161,7 +162,8 @@ public final class CompatPreview {
                 station.setItem(i, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,
                         net.minecraft.world.item.alchemy.Potions.WATER));
             station.setItem(SynthesisStationBlockEntity.INGREDIENT, new ItemStack(Items.BONE_MEAL, 3));
-            station.setItem(SynthesisStationBlockEntity.FUEL, new ItemStack(Items.GLOWSTONE_DUST, 2));
+            station.setItem(SynthesisStationBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+            station.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS.capacity());
         }
         // A gifted pillager.
         gifted = EntityType.PILLAGER.create(level);
@@ -313,7 +315,8 @@ public final class CompatPreview {
                     if (!(p.level().getBlockEntity(spot(4)) instanceof CentrifugeBlockEntity centrifuge)) return;
                     centrifuge.setItem(CentrifugeBlockEntity.OUTPUT, ItemStack.EMPTY);
                     centrifuge.setItem(CentrifugeBlockEntity.INPUT, new ItemStack(ModItems.BLOOD_SAMPLE.get()));
-                    centrifuge.setItem(CentrifugeBlockEntity.FUEL, new ItemStack(Items.REDSTONE, 3));
+                    centrifuge.setItem(CentrifugeBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+                    centrifuge.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE.capacity());
                     poke(centrifuge, "charge", 1);
                     poke(centrifuge, "progress", 250);
                     p.openMenu(centrifuge);

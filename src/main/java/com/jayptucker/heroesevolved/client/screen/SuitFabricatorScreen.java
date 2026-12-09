@@ -26,7 +26,8 @@ import java.util.List;
 /**
  * The Suit Fabricator: eight patterns along the top (the radiation suit, then the velocity suit, head to foot), six
  * material slots, and the piece. The selected pattern's materials are shown under the slots, each greyed out until
- * enough of it is in. Drawn with plain fills in the vanilla container style, so there is no background texture to keep.
+ * enough of it is in. Its RF gauge stands left of the slots, its Corona Cell sits bottom right, and what it waits for
+ * (a cell, a charged cell, RF) is written top right. Drawn with plain fills in the vanilla container style, so there is no background texture to keep.
  */
 public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricatorMenu> {
     private static final int BG = 0xFFC6C6C6, LIGHT = 0xFFFFFFFF, DARK = 0xFF555555, SLOT = 0xFF8B8B8B, LEAD = 0xFF7F8A93, EMBER = 0xFFB0402A;
@@ -43,6 +44,24 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
         int x = leftPos, y = topPos;
         bevel(g, x, y, imageWidth, imageHeight, BG, LIGHT, DARK);
         for (Slot slot : menu.slots) slot(g, x + slot.x - 1, y + slot.y - 1);
+        // The RF gauge (red to amber, filling from the bottom) and the cell slot's ghost and charge bar.
+        int gx = x + SuitFabricatorMenu.RF_X, gy = y + SuitFabricatorMenu.RF_Y, gh = SuitFabricatorMenu.RF_H;
+        g.fill(gx - 1, gy - 1, gx + SuitFabricatorMenu.RF_W + 1, gy + gh + 1, 0xFF373737);
+        g.fill(gx, gy, gx + SuitFabricatorMenu.RF_W, gy + gh, 0xFF2A2A2A);
+        int fill = Math.round(gh * menu.energy());
+        for (int k = 0; k < fill; k++) {
+            float t = k / (float) gh;
+            int r = 0xB0 + Math.round(0x4F * t), gr = 0x3A + Math.round(0x8A * t);
+            g.fill(gx, gy + gh - 1 - k, gx + SuitFabricatorMenu.RF_W, gy + gh - k, 0xFF000000 | r << 16 | gr << 8 | 0x2A);
+        }
+        int cx = x + SuitFabricatorMenu.CELL_X, cy = y + SuitFabricatorMenu.CELL_Y;
+        if (!menu.slots.get(SuitFabricatorMenu.CELL).hasItem()) {
+            g.fill(cx + 5, cy + 2, cx + 11, cy + 14, 0x40FFD86A);
+            g.fill(cx + 6, cy + 1, cx + 10, cy + 2, 0x40FFD86A);
+        } else {
+            int bar = Math.round(16 * menu.cellCharge() / (float) com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX);
+            g.fill(cx - 4, cy + 16 - bar, cx - 2, cy + 16, 0xFFFFD86A);
+        }
         // The two families of patterns, each on its own coloured strip.
         g.fill(x + SuitFabricatorMenu.BUTTON_X - 2, y + SuitFabricatorMenu.BUTTON_Y - 2,
                 x + SuitFabricatorMenu.BUTTON_X + 4 * SuitFabricatorMenu.BUTTON_STEP, y + SuitFabricatorMenu.BUTTON_Y + 18, LEAD);
@@ -82,7 +101,12 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
         g.drawString(font, title, titleLabelX, 6, 0x404040, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
         if (menu.pattern() == null)
-            g.drawString(font, Component.translatable("container.heroesevolved.suit_fabricator.pick"), 8, SuitFabricatorMenu.NEEDS_Y + 4, 0x404040, false);
+            g.drawString(font, Component.translatable("container.heroesevolved.suit_fabricator.pick"), 24, SuitFabricatorMenu.NEEDS_Y + 4, 0x404040, false);
+        String waiting = menu.waiting();
+        if (waiting != null) {
+            Component why = Component.translatable("gui.heroesevolved.machine." + waiting);
+            g.drawString(font, why, imageWidth - 8 - font.width(why), 6, 0xB04A3A, false);
+        }
     }
 
     @Override
@@ -97,6 +121,17 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
             for (SuitPatterns.Need need : patterns.get(i).needs())
                 lines.add(Component.literal(need.count() + " x ").append(need.icon().get().getHoverName()).withStyle(ChatFormatting.GRAY));
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
+            return;
+        }
+        int gx = leftPos + SuitFabricatorMenu.RF_X, gy = topPos + SuitFabricatorMenu.RF_Y;
+        if (mouseX >= gx - 1 && mouseX <= gx + SuitFabricatorMenu.RF_W && mouseY >= gy - 1 && mouseY <= gy + SuitFabricatorMenu.RF_H) {
+            var spec = com.jayptucker.heroesevolved.helix.MachinePower.FABRICATOR;
+            java.text.NumberFormat n = java.text.NumberFormat.getIntegerInstance(java.util.Locale.ROOT);
+            g.renderComponentTooltip(font, List.of(
+                    Component.translatable("gui.heroesevolved.machine.energy", n.format(Math.round(menu.energy() * spec.capacity())), n.format(spec.capacity())),
+                    Component.translatable("gui.heroesevolved.machine.piece_cost",
+                            n.format(com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity.PIECE_RF), spec.corona()).withStyle(ChatFormatting.GRAY)),
+                    mouseX, mouseY);
             return;
         }
         renderTooltip(g, mouseX, mouseY);

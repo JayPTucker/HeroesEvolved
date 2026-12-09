@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.dampener;
 
 import com.jayptucker.heroesevolved.grid.GridDisruption;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.MachinePower;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -12,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -25,10 +28,14 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * unpowered by redstone and with enough energy, it burns {@link DampenerGeometry#upkeep} FE and holds a sphere of
  * {@code radius} blocks round itself in which no power answers.
  *
+ * <p>Like every machine of ours it also burns a Corona Cell ({@link MachinePower#DAMPENER}): one Corona for each minute
+ * the field holds, paid as each minute starts; with no cell that can pay, the field won't rise. A Company raid's
+ * pylon carries its own and needs none.
+ *
  * <p>The field is only live while the block entity ticks: an EMP that stalls it (or drains it) drops the field that
  * same tick, because {@link #live()} asks when it last paid.
  */
-public final class AbilityDampenerBlockEntity extends BlockEntity {
+public final class AbilityDampenerBlockEntity extends BlockEntity implements MachinePower.Stocked {
     private final Battery energy = new Battery();
     private int radius = DampenerGeometry.DEFAULT_RADIUS;
     private boolean enabled = true;
@@ -38,6 +45,9 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
     private long paidAt = Long.MIN_VALUE / 2;
     /** A Company raid's pylon (company/FieldTech): it goes when no live raid owns it. */
     private boolean company;
+    /** The seated Corona Cell, and ticks of field its last Corona still pays for. */
+    private ItemStack cell = ItemStack.EMPTY;
+    private int coronaLeft;
 
     public AbilityDampenerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.ABILITY_DAMPENER_ENTITY.get(), pos, state);
@@ -73,10 +83,33 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
     /** Whether a Company raid set it down. */
     public boolean company() { return company; }
 
-    /** Fills the battery directly (tests, and the creative tab's full projector). */
+    /** Fills the battery directly (tests, the creative tab's full projector), seating a full cell if it has none. */
     public void fill(int fe) {
         energy.set(Math.clamp((long) stored() + fe, 0, DampenerGeometry.CAPACITY));
+        if (fe > 0 && cell.isEmpty()) cell = CoronaCellItem.full();
         setChanged();
+    }
+
+    @Override public void stock() { fill(DampenerGeometry.CAPACITY); }
+
+    /** The seated Corona Cell (empty if none). */
+    public ItemStack cell() { return cell; }
+
+    /** Seats {@code stack} (one cell) and hands back whatever was seated before. */
+    public ItemStack swapCell(ItemStack stack) {
+        ItemStack old = cell;
+        cell = stack;
+        setChanged();
+        return old;
+    }
+
+    /** Whether the cell can keep the field up: a raid's pylon needs none. */
+    private boolean coronaPaid() {
+        if (company || coronaLeft > 0) return true;
+        if (!MachinePower.pay(cell, MachinePower.DAMPENER)) return false;
+        coronaLeft = MachinePower.DAMPENER.coronaTicks();
+        setChanged();
+        return true;
     }
 
     // ------------------------------------------------------------------
@@ -110,7 +143,8 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
         }
         boolean wanted = self.enabled && !level.hasNeighborSignal(pos);
         int cost = DampenerGeometry.upkeep(self.radius);
-        boolean paid = wanted && self.energy.burn(cost);
+        boolean paid = wanted && self.energy.getEnergyStored() >= cost && self.coronaPaid() && self.energy.burn(cost);
+        if (paid && !self.company) self.coronaLeft--;
         boolean wasLive = self.live();
         if (paid) {
             if (self.spin == 0) server.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 0.6F);
@@ -157,6 +191,8 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
         tag.putInt("radius", radius);
         tag.putBoolean("enabled", enabled);
         if (company) tag.putBoolean("company", true);
+        if (!cell.isEmpty()) tag.put("cell", cell.save(registries));
+        tag.putInt("corona_left", coronaLeft);
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
@@ -165,6 +201,8 @@ public final class AbilityDampenerBlockEntity extends BlockEntity {
         radius = DampenerGeometry.valid(tag.contains("radius") ? tag.getInt("radius") : DampenerGeometry.DEFAULT_RADIUS);
         enabled = !tag.contains("enabled") || tag.getBoolean("enabled");
         company = tag.getBoolean("company");
+        cell = tag.contains("cell") ? ItemStack.parseOptional(registries, tag.getCompound("cell")) : ItemStack.EMPTY;
+        coronaLeft = tag.getInt("corona_left");
     }
 
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " H ",
+    "HGH",
+    " H "
+  ],
+  "key": {
+    "H": {
+      "item": "heroesevolved:helixite_shard"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:helixite_lamp",
+    "count": 1
+  }
+}

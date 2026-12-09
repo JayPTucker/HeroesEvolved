@@ -90,6 +90,19 @@ public final class FormulaGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "formula.draw")
+    public static void theFormulaGoesInOnlyByASyringeDrawnFromTheVial(GameTestHelper h) {
+        ServerPlayer p = player(h, "syringe");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, vial(true));
+        h.assertTrue(!com.jayptucker.heroesevolved.formula.FormulaSyringeItem.load(p), "A vial with no syringe in the other hand draws nothing");
+        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(ModItems.EMPTY_SYRINGE.get(), 2));
+        h.assertTrue(com.jayptucker.heroesevolved.formula.FormulaSyringeItem.load(p), "A vial and a syringe, one in each hand, draw it up");
+        ItemStack loaded = p.getInventory().items.stream().filter(s -> s.is(ModItems.FORMULA_SYRINGE.get())).findFirst().orElse(ItemStack.EMPTY);
+        h.assertTrue(!loaded.isEmpty() && loaded.get(ModItems.BLOOD_PURITY.get()) != null, "The loaded syringe keeps the vial's purity: " + loaded);
+        h.assertTrue(p.getMainHandItem().isEmpty() && p.getOffhandItem().getCount() == 1, "The vial and one syringe are spent");
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "formula.draw")
     public static void bloodIsDonatedWithConsentOrForcedOnlyFromTheHelpless(GameTestHelper h) {
         ServerPlayer donor = regenerator(h), holder = player(h, "pinehearst");
         ItemStack syringe = new ItemStack(ModItems.EMPTY_SYRINGE.get(), 4);
@@ -131,17 +144,29 @@ public final class FormulaGameTests {
         ItemStack sample = new ItemStack(ModItems.BLOOD_SAMPLE.get());
         sample.set(ModItems.BLOOD_PURITY.get(), new BloodPurity(false, 4, "claire"));
         centrifuge.setItem(CentrifugeBlockEntity.INPUT, sample);
-        centrifuge.setItem(CentrifugeBlockEntity.FUEL, new ItemStack(Items.REDSTONE, 2));
+        // Nothing turns without a cell and RF: it waits, saying why, and the sample stays put.
+        CentrifugeBlockEntity.serverTick(h.getLevel(), centrifugePos, h.getLevel().getBlockState(centrifugePos), centrifuge);
+        h.assertTrue("no_cell".equals(centrifuge.waiting()), "Without a cell it waits for one: " + centrifuge.waiting());
+        centrifuge.setItem(CentrifugeBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+        CentrifugeBlockEntity.serverTick(h.getLevel(), centrifugePos, h.getLevel().getBlockState(centrifugePos), centrifuge);
+        h.assertTrue("no_power".equals(centrifuge.waiting()), "Without RF it waits for power: " + centrifuge.waiting());
+        h.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(centrifuge.getItem(CentrifugeBlockEntity.CELL))
+                == com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX, "Nothing is taken from the cell while it can't run");
+        var spec = com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE;
+        centrifuge.energy().receiveEnergy(spec.perJob(CentrifugeBlockEntity.SPIN_TICKS), false);
         for (int i = 0; i <= CentrifugeBlockEntity.SPIN_TICKS; i++)
             CentrifugeBlockEntity.serverTick(h.getLevel(), centrifugePos, h.getLevel().getBlockState(centrifugePos), centrifuge);
         ItemStack catalyst = centrifuge.getItem(CentrifugeBlockEntity.OUTPUT);
         h.assertTrue(catalyst.is(ModItems.ISOLATED_CATALYST.get()) && centrifuge.getItem(CentrifugeBlockEntity.INPUT).isEmpty(),
                 "The Centrifuge must spin blood into catalyst");
-        h.assertTrue(centrifuge.getItem(CentrifugeBlockEntity.FUEL).getCount() == 1, "One spin burns one redstone");
+        h.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(centrifuge.getItem(CentrifugeBlockEntity.CELL))
+                == com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX - spec.corona(), "One spin takes its Corona from the cell");
+        h.assertTrue(centrifuge.energy().getEnergyStored() == 0, "One spin burns its RF: " + centrifuge.energy().getEnergyStored());
 
         for (int slot = 0; slot < 3; slot++)
             station.setItem(slot, PotionContents.createItemStack(Items.POTION, Potions.WATER));
-        station.setItem(SynthesisStationBlockEntity.FUEL, new ItemStack(Items.GLOWSTONE_DUST));
+        station.setItem(SynthesisStationBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
+        station.energy().receiveEnergy(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS.capacity(), false);
         brew(h, station, stationPos, new ItemStack(Items.BONE_MEAL));
         h.assertTrue(station.getItem(0).is(ModItems.BUFFERED_SALINE.get()) && station.getItem(2).is(ModItems.BUFFERED_SALINE.get()),
                 "Water and bone meal make Buffered Saline");

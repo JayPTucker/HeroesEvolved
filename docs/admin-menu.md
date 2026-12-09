@@ -75,7 +75,7 @@ Company convoys need a suitable loaded village and prisoner. Refused starts expl
 | Scene | Controls |
 | --- | --- |
 | Sylar's Collection | Start a fight for the selected player and nearby companions; cancel sends every fighter home. **Advance story** moves the prisoner/list story one step. **Give Repair Ticket** gives the rematch item. |
-| Sylar: too fast | The selected player's drain record (when he comes for them, or the Level he took them from) and what is running. **Drain now** brings him to them at once, alone or not (they must be above `sylar.drainToLevel`); **Due now** makes them due, and he still waits until they are alone; **Forget record** lets him come again. Cancel lets go before anything is taken ([sylar.md](sylar.md#too-fast)). |
+| Sylar: too fast | The selected player's drain record (when he comes for them, or the Level he took them from) and what is running. **Drain now** sends him to them at once as a Company agent, alone or not (they must be above `sylar.drainToLevel`); **Due now** makes them due, and he still waits until they are home and alone; **Forget record** lets him come again. Cancel lets go before anything is taken ([sylar.md](sylar.md#too-fast)). |
 | The Last Day | Enrol the selected player, or cancel their participation and wake them in the bunker. **Jump all to pods** skips the shared day to everyone being sealed in their cryopods, then plays the blast and waking. It also works while the city is being prepared. |
 | Hourglass Annex | **Prepare annex**, then **Enter annex** once its construction is ready. Cancel returns the selected visitor. |
 | The avenue | Enter the playable avenue mission; cancel returns all runners. Operator entry bypasses the usual story unlock. |

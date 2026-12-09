@@ -118,6 +118,11 @@ public final class Starfall {
         }
     }
 
+    /** Ticks until tonight's great meteor sets out, or -1 if none is due (a Meteor Radar hears it coming). */
+    public static long greatIn(MinecraftServer server) {
+        return greatAt < 0 ? -1 : Math.max(0, greatAt - server.overworld().getGameTime());
+    }
+
     /** How far through its night {@code dayTime} is: 0 at dusk, 1 at dawn. */
     public static float progress(long dayTime) {
         return (float) (EclipseCalendar.timeOfDay(dayTime) - DUSK) / (DAWN - DUSK);

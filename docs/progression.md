@@ -75,8 +75,8 @@ today still counts in full.
 
 ### Too fast
 
-Once in a player's life, after their Power Level first passes **6**, Sylar comes for them, alone, and takes them back
-down to 6 ([Sylar](sylar.md#too-fast)). What they learned stays learned and their points stay theirs (points follow the
+Once in a player's life, after their Power Level first passes **6**, Sylar comes for them at home, alone, dressed
+as a Company agent, and takes them back down to 6 ([Sylar](sylar.md#too-fast)). What they learned stays learned and their points stay theirs (points follow the
 highest Level ever reached): the abilities and skills above Level 6 wait behind their padlocks until they climb back,
 and the climb back never pays the same points twice.
 

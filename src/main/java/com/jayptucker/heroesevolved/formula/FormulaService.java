@@ -320,8 +320,10 @@ public final class FormulaService {
 
     private static void consume(ServerPlayer injector, ItemStack vial) {
         if (injector.getAbilities().instabuild) return;
+        boolean loaded = FormulaSyringeItem.is(vial);
         vial.shrink(1);
-        // The needle is spent along with the dose.
+        // A loaded syringe is its own needle; a bare vial (tests, commands) spends one from the inventory.
+        if (loaded) return;
         var inventory = injector.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);

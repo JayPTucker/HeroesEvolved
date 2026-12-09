@@ -1,0 +1,171 @@
+package com.jayptucker.heroesevolved.capture;
+
+import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
+import com.jayptucker.heroesevolved.dampener.Dampening;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.weapons.Jamming;
+import com.mojang.authlib.GameProfile;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/**
+ * Dampener Cuffs and the downed state: cuffs bind the hands and quiet the power until a friend unlocks them or the
+ * wearer struggles out (the right keys, set back by a hit); a Company agent's killing blow downs a player instead, a
+ * friend gets them up, and an agent who reaches them first cuffs them and hoods them for the road.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class CaptureGameTests {
+    /** A real player (a FakePlayer can't be hurt, can't die and can't harm anyone), its packets dropped. */
+    public static ServerPlayer player(GameTestHelper h, BlockPos at, String name) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), name);
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+        };
+        try {
+            var grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime"); grace.setAccessible(true); grace.setInt(p, 0);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(at)));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
+        h.getLevel().addNewPlayer(p);
+        return p;
+    }
+
+    private static void gone(GameTestHelper h, ServerPlayer... players) {
+        for (ServerPlayer p : players) {
+            if (p == null) continue;
+            if (Cuffs.cuffed(p)) p.getPersistentData().remove(Cuffs.KEY);
+            Downed.end(p);
+            p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        }
+        Capture.clear();
+    }
+
+    private static void touch(ServerPlayer by, ServerPlayer target) {
+        by.setShiftKeyDown(true);
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(by, InteractionHand.MAIN_HAND, target));
+        by.setShiftKeyDown(false);
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "capture.cuffs")
+    public static void cuffsBindTheHandsAndQuietThePowerUntilAFriendUnlocksThem(GameTestHelper h) {
+        ServerPlayer wearer = player(h, new BlockPos(2, 2, 2), "Wren"), friend = player(h, new BlockPos(3, 2, 2), "Otto");
+        try {
+            h.assertFalse(Cuffs.mayCuff(friend, wearer), "Nobody cuffs a player who can stop them");
+            wearer.setShiftKeyDown(true);
+            h.assertTrue(Cuffs.mayCuff(friend, wearer), "but one who crouches to let them can be");
+            wearer.setShiftKeyDown(false);
+            Cuffs.cuff(wearer, false);
+            h.assertTrue(Cuffs.cuffed(wearer), "Cuffed");
+            h.assertTrue(Dampening.dampened(wearer), "and their power is off");
+            h.assertTrue(Jamming.jammed(wearer), "and no gun fires");
+            var use = new PlayerInteractEvent.RightClickBlock(wearer, InteractionHand.MAIN_HAND, h.absolutePos(new BlockPos(2, 1, 2)),
+                    new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(h.absolutePos(new BlockPos(2, 1, 2))),
+                            net.minecraft.core.Direction.UP, h.absolutePos(new BlockPos(2, 1, 2)), false));
+            NeoForge.EVENT_BUS.post(use);
+            h.assertTrue(use.isCanceled(), "Their hands can't use a thing");
+            touch(friend, wearer);
+            h.assertFalse(Cuffs.cuffed(wearer), "A friend crouching with an empty hand unlocks them");
+            h.assertFalse(Dampening.dampened(wearer), "and the power answers again");
+            boolean dropped = !h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(wearer.blockPosition()).inflate(3),
+                    i -> i.getItem().is(CaptureItems.DAMPENER_CUFFS.get())).isEmpty();
+            h.assertTrue(dropped, "and the cuffs drop to be used again");
+            h.succeed();
+        } finally {
+            h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(wearer.blockPosition()).inflate(4)).forEach(Entity::discard);
+            gone(h, wearer, friend);
+        }
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "capture.struggle")
+    public static void struggleFreeWithTheRightKeysAndAHitSetsItBack(GameTestHelper h) {
+        ServerPlayer p = player(h, new BlockPos(2, 2, 2), "Hale");
+        try {
+            Cuffs.cuff(p, false);
+            long now = h.getLevel().getGameTime() + 100;
+            int want = Cuffs.want(p);
+            Cuffs.press(p, (want + 1) % 4, now);
+            h.assertTrue(Cuffs.progress(p) == 0, "A wrong key gets nowhere");
+            now += Cuffs.PRESS_GAP;
+            want = Cuffs.want(p);
+            Cuffs.press(p, want, now);
+            h.assertTrue(Math.abs(Cuffs.progress(p) - Cuffs.STEP) < 1e-4, "A right key moves them a step: " + Cuffs.progress(p));
+            Cuffs.press(p, Cuffs.want(p), now + 1);
+            h.assertTrue(Math.abs(Cuffs.progress(p) - Cuffs.STEP) < 1e-4, "Pressing faster than the gap doesn't count");
+            // A hit: a quarter back (to nothing, here) and no struggling for a while.
+            for (int i = 0; i < 12; i++) { now += Cuffs.PRESS_GAP; Cuffs.press(p, Cuffs.want(p), now); }
+            float before = Cuffs.progress(p);
+            p.hurt(h.getLevel().damageSources().generic(), 1);
+            h.assertTrue(Math.abs(Cuffs.progress(p) - Math.max(0, before - Cuffs.HIT_LOSS)) < 1e-4, "A hit costs a quarter: " + Cuffs.progress(p));
+            float hit = Cuffs.progress(p);
+            Cuffs.press(p, Cuffs.want(p), h.getLevel().getGameTime() + 1);
+            h.assertTrue(Cuffs.progress(p) == hit, "and stops the struggle for a moment");
+            now = h.getLevel().getGameTime() + Cuffs.HIT_PAUSE + 1;
+            for (int i = 0; i < Cuffs.PRESSES + 2 && Cuffs.cuffed(p); i++) { now += Cuffs.PRESS_GAP; Cuffs.press(p, Cuffs.want(p), now); }
+            h.assertFalse(Cuffs.cuffed(p), "Enough right keys and the lock gives");
+            h.assertTrue(Cuffs.PRESSES * Cuffs.PRESS_GAP <= 60 * 20, "and at the quickest it takes under a minute");
+            h.succeed();
+        } finally { gone(h, p); }
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 30, batch = "capture.downed")
+    public static void aCompanyBlowDownsInsteadOfKillingAndAFriendGetsThemUp(GameTestHelper h) {
+        ServerPlayer p = player(h, new BlockPos(2, 2, 2), "Sela"), friend = player(h, new BlockPos(3, 2, 2), "Jory");
+        CompanyAgentEntity agent = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.GUARD,
+                Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(9, 2, 9))), 0, false);
+        try {
+            h.assertTrue(agent != null && h.getLevel().addFreshEntity(agent), "An agent");
+            p.hurt(h.getLevel().damageSources().mobAttack(agent), 1000);
+            h.assertTrue(p.isAlive() && Downed.downed(p), "His killing blow downs them instead");
+            h.assertTrue(p.getHealth() == Downed.HEALTH && Downed.left(p) > 0, "on their last legs, the clock running");
+            h.assertTrue(Dampening.dampened(p) && Jamming.jammed(p), "power off, no gun");
+            h.assertTrue(Capture.coming(p), "and he comes to cuff them");
+            touch(friend, p);
+            h.assertFalse(Downed.downed(p), "A friend gets them up first");
+            h.assertTrue(p.getHealth() == Downed.REVIVED, "with a little health back");
+            p.hurt(h.getLevel().damageSources().generic(), 1000);
+            h.assertTrue(!p.isAlive() || p.isDeadOrDying(), "Any other killing blow is just that");
+            h.succeed();
+        } finally {
+            if (agent != null) agent.discard();
+            gone(h, p, friend);
+        }
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 200, batch = "capture.taken")
+    public static void anAgentWhoReachesTheDownedCuffsAndHoodsThem(GameTestHelper h) {
+        ServerPlayer p = player(h, new BlockPos(2, 2, 2), "Bram");
+        CompanyAgentEntity agent = CompanyAgentEntity.create(ModEntities.COMPANY_AGENT.get(), h.getLevel(), CompanyAgentEntity.Role.GUARD,
+                Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(6, 2, 2))), 90, false);
+        h.assertTrue(agent != null && h.getLevel().addFreshEntity(agent), "An agent");
+        p.hurt(h.getLevel().damageSources().mobAttack(agent), 1000);
+        h.succeedWhen(() -> {
+            h.assertTrue(Cuffs.cuffed(p), "He walks over and cuffs them");
+            h.assertFalse(Downed.downed(p), "up off the ground");
+            h.assertTrue(Capture.inTransit(p), "hooded for the road");
+            h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "and they see nothing");
+            agent.discard();
+            gone(h, p);
+        });
+    }
+}
