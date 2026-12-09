@@ -21,8 +21,20 @@ fades as the tear shuts.
 
 A breach from the Breach key is channelled, the way it looks on the show. Hold the key for a quarter of a second and
 your arm locks out toward where you look: a blue blast crackles from your palm and, a couple of steps ahead, a tear
-opens from a spark into a full iris, its rim spitting little arcs. It takes 30 ticks (1.5 seconds) at tier 1, three
-fewer each tier, 18 at tier 5. While it opens it follows your look, yaw and pitch, at any angle: straight up,
+opens from a spark into a full iris, its rim spitting little arcs. It opens faster with every Power Level:
+
+| Power Level | How it opens | Time to open |
+| --- | --- | --- |
+| 1 to 5 | The blast from your palm | 30 ticks (1.5 s) at Level 1, three fewer each Level, 18 at Level 5 |
+| 6 to 9 | The blast from your palm | One fewer each Level, 14 at Level 9 |
+| 10 to 20 | **A quick punch** cracks the air open, no blast | 8 ticks at Level 10, one fewer every two Levels, 3 at Level 20 |
+
+**The punch (from Power Level 10).** Hold Breach and you throw one quick punch where the breach will be: the air
+flashes and cracks, chips fly off it, and the tear opens on its own a moment later. You can let go at once, and you
+don't have to stand still: if you are running, it opens ahead of where you will be (up to six blocks farther), so you
+run straight into it. It stays where you punched it.
+
+Below Level 10, while it opens it follows your look, yaw and pitch, at any angle: straight up,
 slanted, or level. Standing on the ground, a breach to a frequency, a vision or Where You Fell tilts at most 30° so
 you can always walk into it; in the air it faces wherever you look. You can let go once it has opened. Let go before that and it pinches shut,
 and you get the stamina back and no cooldown starts.

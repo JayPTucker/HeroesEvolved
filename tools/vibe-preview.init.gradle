@@ -16,6 +16,7 @@ allprojects {
                         systemProperty('heroes.preview.vibe', 'true')
                         if (project.hasProperty('breaches')) systemProperty('heroes.preview.vibe.breaches', 'true')
                         if (project.hasProperty('traces')) systemProperty('heroes.preview.vibe.traces', 'true')
+                        if (project.hasProperty('punch')) systemProperty('heroes.preview.vibe.punch', 'true')
                     }
                 }
             }

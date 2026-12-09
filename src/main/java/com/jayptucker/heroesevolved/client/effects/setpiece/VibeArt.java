@@ -609,7 +609,8 @@ public final class VibeArt {
     private static void seed(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 direction = facing(a);
         float alpha = fade(t, 14, 1, 4), p = smooth(0, VibeGeometry.BREACH_OPEN_TICKS, t);
-        if (c.glow()) {
+        // Punched open (scale 2, VibeBreaches.punch): no thread from the hands, only the crack where the fist landed.
+        if (c.glow() && a.scale() < 1.5F) {
             for (boolean off : new boolean[]{false, true}) {
                 Vec3 from = hand(c, a, off);
                 filament(c, from, from.lerp(a.target(), p), .10F, t + (off ? 2 : 0), alpha, BLUE);

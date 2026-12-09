@@ -38,7 +38,27 @@ public final class VibeGeometry {
      * How long a breach from the Breach key takes to tear open while the viber channels it: 30 ticks at tier 1, three
      * fewer each tier (18 at tier 5). The server opens it and the client grows it on the same clock.
      */
-    public static int channelTicks(int tier) { return 33 - 3 * Mth.clamp(tier, 1, 5); }
+    /**
+     * How long a breach channelled with the beam takes to open, by Power Level: 30 ticks at Level 1, three fewer each
+     * Level to 18 at Level 5, then one fewer each Level to 14 at Level 9. From {@link #PUNCH_LEVEL} it is punched open
+     * instead ({@link #punchTicks}).
+     */
+    public static int channelTicks(int level) {
+        return level <= 5 ? 33 - 3 * Math.max(level, 1) : 18 - (Math.min(level, PUNCH_LEVEL - 1) - 5);
+    }
+
+    /**
+     * From this Power Level the beam is gone: a quick punch cracks the breach open, and the viber needn't keep holding
+     * or stand still (Trello #262: "faster the more you level up ... a quick punch to crack one open").
+     */
+    public static final int PUNCH_LEVEL = 10;
+
+    public static boolean punches(int level) { return level >= PUNCH_LEVEL; }
+
+    /** How long a punched breach takes to crack open: 8 ticks at Level 10, one fewer every two Levels, 3 at Level 20. */
+    public static int punchTicks(int level) {
+        return Math.max(3, 8 - (Math.max(level, PUNCH_LEVEL) - PUNCH_LEVEL) / 2);
+    }
 
     public static Vec3 side(Vec3 direction) {
         Vec3 right = direction.cross(UP);

@@ -131,14 +131,14 @@ public final class VibeVisionGameTests {
     }
 
     private static int channel(ServerPlayer player) {
-        return VibeGeometry.channelTicks(PlayerProgressionService.getLevel(player));
+        return VibeGeometry.channelTicks(PlayerProgressionService.getPowerLevel(player));
     }
 
-    // --- The held breach ---
+    // --- The held breach (the beam, below VibeGeometry.PUNCH_LEVEL; a punch is tested in VibeBreachAngleGameTests) ---
 
     @GameTest(template = "rewind_empty", batch = "vibe.channel", timeoutTicks = 100)
     public static void aHeldBreachIsChannelledOpenSlowlyAndTurnsWithTheLook(GameTestHelper h) {
-        ServerPlayer p = player(h, "vibe-channel", 15, 5, 1);
+        ServerPlayer p = player(h, "vibe-channel", VibeGeometry.PUNCH_LEVEL - 1, 5, 1);
         double stamina = PlayerEnergyService.getStamina(p);
         guarded(() -> {
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS
@@ -171,7 +171,7 @@ public final class VibeVisionGameTests {
 
     @GameTest(template = "rewind_empty", batch = "vibe.channel", timeoutTicks = 60)
     public static void lettingGoTooSoonCollapsesTheBreachAndGivesTheStaminaBack(GameTestHelper h) {
-        ServerPlayer p = player(h, "vibe-letgo", 15, 5, 1);
+        ServerPlayer p = player(h, "vibe-letgo", VibeGeometry.PUNCH_LEVEL - 1, 5, 1);
         double stamina = PlayerEnergyService.getStamina(p);
         guarded(() -> h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS,
                 "The press is taken"), p);
@@ -187,7 +187,7 @@ public final class VibeVisionGameTests {
 
     @GameTest(template = "rewind_empty", batch = "vibe.channel", timeoutTicks = 60)
     public static void holdingBreachGoesBackToTheLastPickUntilWhereYouLookIsPicked(GameTestHelper h) {
-        ServerPlayer p = player(h, "vibe-last", 15, 5, 2);
+        ServerPlayer p = player(h, "vibe-last", VibeGeometry.PUNCH_LEVEL - 1, 5, 2);
         done(h, () -> {
             p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 8))));
             h.assertTrue(VibeFrequencies.mark(p, 0), "A frequency tunes");

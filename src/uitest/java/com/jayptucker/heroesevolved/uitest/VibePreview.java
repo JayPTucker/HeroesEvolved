@@ -77,6 +77,8 @@ public final class VibePreview {
     private static final boolean BREACHES = Boolean.getBoolean("heroes.preview.vibe.breaches");
     /** {@code -Ptraces}: only Read the Vibe on blocks other players changed (vibe/BlockMemory). */
     private static final boolean TRACES = Boolean.getBoolean("heroes.preview.vibe.traces");
+    /** {@code -Ppunch}: a Level 15 viber running forward punches a breach open ahead of them and runs into it. */
+    private static final boolean PUNCH = Boolean.getBoolean("heroes.preview.vibe.punch");
     private static boolean started;
     private static int startup, age;
     private static String capture;
@@ -189,6 +191,33 @@ public final class VibePreview {
      * Someone else broke a stone with Quake, placed a cobblestone and blew up a row of planks in front of the viber; a
      * plain Read the Vibe replays each: the block as it was (or as it came), and a ghost of whoever did it.
      */
+    private static void punchScenes(Minecraft mc, int tick) {
+        // Running: 0.28 blocks a tick along +z (a sprint), from the press until well past the opening.
+        if (tick >= 150 && tick <= 178) server(mc, p -> p.teleportTo(p.getX(), p.getY(), p.getZ() + .28));
+        switch (tick) {
+            case 130 -> server(mc, p -> {
+                reset(p, 400, 0, 0, 6000);
+                PlayerProgressionService.setPowerLevel(p, 15);
+                p.setOnGround(true);
+                VibeFrequencies.choose(p, FrequencyChoicePayload.SELECT, -1, "");
+            });
+            case 140 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(406.5, -58.4, 4.5), new Vec3(400.5, -59, 5.5));
+            }
+            case 150 -> server(mc, p -> System.out.println("VIBE_PREVIEW press "
+                    + AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false)));
+            case 156 -> capture = "punch-01-the-punch.png";
+            case 159 -> capture = "punch-02-cracking.png";
+            case 160 -> server(mc, p -> AbilityUseService.releaseAssignedAction(p, AbilitySlot.SECONDARY));
+            case 163 -> capture = "punch-03-open-ahead.png";
+            case 168 -> capture = "punch-04-running-into-it.png";
+            case 190 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+            case 194 -> PreviewQuiet.quit();
+            default -> { }
+        }
+    }
+
     private static void traceScenes(Minecraft mc, int tick) {
         switch (tick) {
             case 130 -> server(mc, p -> {
@@ -424,6 +453,10 @@ public final class VibePreview {
         }
         if (TRACES && age > 110) {
             traceScenes(mc, age);
+            return;
+        }
+        if (PUNCH && age > 110) {
+            punchScenes(mc, age);
             return;
         }
         switch (age) {
