@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LBL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "tag": "c:ingots/lead"
+    },
+    "B": {
+      "item": "heroesevolved:helixite_block"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:helix_plate",
+    "count": 1
+  }
+}

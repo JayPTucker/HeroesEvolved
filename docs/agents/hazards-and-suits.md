@@ -129,6 +129,37 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
 - **A safe point outside a village.** `VillagerMeltdown.safePoint` reads the village's POIs (`PoiTypeTags.VILLAGE`) for
   its extent, then searches rings outward from just past it for open natural ground clear of every building and of the
   blast. Use it for any "meet here" marker that must not land on a roof.
+- **The Eclipse armour (Trello #247, December 2026)** is armour above netherite, not a hazard suit, but it is made at the
+  Fabricator and built by the armor skill, so it lives here too. Players: [protective-suits.md](../protective-suits.md),
+  "The Eclipse armour".
+  - **A pattern laid over a piece keeps the piece.** `SuitPatterns.Need.base` marks the netherite piece; `Pattern.make(input)`
+    is `transmuteCopy` of it (enchantments, name, wear), minus the trim, which vanilla draws in the 64x32 layout and
+    would land wrong on a 128x64 model. `make()` with no input stays the plain piece for buttons and JEI.
+  - **The resource is the seams.** The charge lives on each piece (`HelixItems.CORONA`, the cells' component; absent
+    means dormant), so it travels with the piece and every viewer's game already has it through vanilla's equipment
+    sync. `EclipseArmourModels.SeamLayer` draws the same model again, full bright and added on top, with a seams-only
+    twin texture (`eclipse_seams_layer_N.png`, written beside the base by the generator), RGB scaled by how full the
+    piece is: the base paints the seams dark, so a dormant piece shows dark seams and a charged one lights them. The
+    layer is added to player and armour-stand renderers, the two that charge.
+  - **A glow over armour needs the armour's layering.** Vanilla draws armour pulled a hair toward the camera
+    (`VIEW_OFFSET_Z_LAYERING`, as the glint does), so plain `RenderType.eyes` over the same model sat just behind it,
+    failed the depth test and never showed, though the layer ran every frame (the first photographs were all dark).
+    `EclipseArmourModels.Seams` is vanilla eyes plus that layering and no culling; copy it for any lit layer on armour.
+    The suit preview checks the glow really draws (`seamsDrawn`) and photographs it lit.
+  - **Dark seams are lines, not bands.** The first texture shaded every plate with a bright top row and a near-black
+    foot and rang each arm with five seams: the set read as a striped barrel, a 2x2 seam under the visor read as a
+    mouth and a lit dot on each knee as eyes. Now plates are shaded softly, the under-layer shows only at the flanks,
+    inner elbow and behind the knee, and each limb has at most two seams.
+  - **One question for the charge:** `helix/EclipseArmour` (charge, capacity, `fill` in head-to-foot order up to a
+    share, `drain` from the fullest piece, `soaks`). The totality hook is one call in `EclipseCharging.tick`, the
+    lightning hook one call in `ElectroService.energize` (every place lightning works a machine), the cell is
+    `CoronaCellItem.use`. A new way to charge it is another caller of `fill`.
+  - **Soak after armour, in `LivingDamageEvent.Pre` at LOW.** The blow still lands (knockback, the hurt flash); only
+    health is spared. Hazards a suit answers are excluded so the armour never makes the radiation and velocity suits
+    pointless.
+  - **A generator can borrow another's helpers.** `generate-eclipse-armour-textures.py` loads `generate-suit-textures.py`
+    with `importlib` and points its `SUITS_JAVA` at `EclipseArmourModels.java`, so `check_layout` checks the new model
+    with no copy of the code.
 - **Textures:** `py -3 tools/generate-suit-textures.py` draws lead, the bench, the materials, both suits (worn at
   128x64, and their 16x16 icons from character masks shaded by the outline) and the ember body.
 

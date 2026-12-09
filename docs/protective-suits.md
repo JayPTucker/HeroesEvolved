@@ -129,7 +129,8 @@ Real radiation suits are lead-lined with leaded-glass visors and charcoal respir
 A sewing-and-pressing bench: lead ingot, shears, lead ingot over wool, a crafting table and wool over iron, a Helix
 Coil and iron. It runs on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): each piece takes 12,000 RF and
 3 Corona as you take it, and its press comes down while it works. Its screen shows the battery, the cell (in the slot
-with the cell outline) and why it can't make a piece (no cell, cell empty, no power). Pick a piece from the eight patterns along the top (the radiation suit, then the velocity suit, head to foot), put its
+with the cell outline) and why it can't make a piece (no cell, cell empty, no power). Pick a piece from the patterns along the top (the radiation suit, then the velocity suit, head to foot, and the
+Eclipse armour on a second row under them), put its
 materials in the six slots in any order, and take the piece. A pattern whose materials are all in shows a green corner;
 the selected pattern's materials are shown under the slots, greyed until there are enough.
 
@@ -143,12 +144,46 @@ the selected pattern's materials are shown under the slots, greyed until there a
 | Velocity Suit | 6 aramid fiber, 2 ceramic plates, 2 lead |
 | Velocity Leggings | 5 aramid fiber, 2 ceramic plates, lead |
 | Velocity Boots | 2 aramid fiber, 2 ceramic plates, lead, slime ball |
+| Eclipse Helm | a netherite helmet, 2 Helix Plates |
+| Eclipse Cuirass | a netherite chestplate, 4 Helix Plates |
+| Eclipse Greaves | netherite leggings, 4 Helix Plates |
+| Eclipse Sabatons | netherite boots, 2 Helix Plates |
+
+## The Eclipse armour
+
+Not a suit against a hazard but armour above netherite, charged by the Eclipse (Trello #247). A **Helix Plate** is a
+Block of Helixite between four lead ingots on a crafting table; at the Fabricator the plates are laid over a netherite
+piece, which keeps its enchantments, its name and its wear (a trim doesn't fit the plates and comes off). A whole set is
+a netherite set, twelve Blocks of Helixite (108 shards) and 48 lead.
+
+| | |
+| --- | --- |
+| **Dormant** | No Corona: it guards exactly like netherite (armour, toughness, knockback resistance, it doesn't burn), and its seams are dark |
+| **Charging at the Eclipse** | Worn, or on an armour stand, under open sky through an Eclipse's totality (near a player): threads of light run from the eclipsed sun into its seams, which light one piece at a time, helm first, 2 Corona a second. A whole set fills in 50 seconds |
+| **A Corona Cell** | Used while you wear the armour, a cell pours its charge in, helm first, and keeps what is left. A full cell fills a full set |
+| **Lightning** | An electrokinetic's lightning landing within 2½ blocks of you (theirs, a friend's, an armour stand's) tops each piece up to half: a Chain Lightning bolt 3, a held Live Current pulse 1, a Thunderstrike 15. A foe's armour drinks none |
+| **Charged** | It holds Corona: helm 20, cuirass 30, greaves 30, sabatons 20 (100 for a set). Every blow spends a point for each point of damage before your health takes any, from the fullest piece first; each soaked blow flashes on the plate it hit. Drowning, hunger, the void and the heat a protective suit is for (meltdowns, friction) go straight through |
+| **Readout** | The CORONA ring in the top-left row while you wear any piece (DORMANT when it is empty); the tooltip gives each piece's charge, and a charged piece's icon shows its seams lit |
+| **Repair** | Helix Plates, at an anvil |
+
+**How it looks:** deep teal-black Helix Plates over the netherite underneath, which shows dark at the sides, the collar,
+the shoulders and behind the knees. The helm has a low crest along its top and a visor band with one slit across it; the
+cuirass a raised breastplate with the emblem standing off it (the eclipsed sun: a black disc inside its corona ring), a
+backplate of three lames, two-lame pauldrons and vambraces; the greaves a tasset round each thigh and a plate on each
+knee; the sabatons a cuff, a toe cap and a thick sole. Every seam where plate meets plate is the charge you can see:
+dark when it is dormant, white-gold as each piece fills, dimming as it is spent. Its own model is
+`client/EclipseArmourModels`, its textures `tools/generate-eclipse-armour-textures.py`.
+
+Admin: `/heroesevolved eclipse armour status|fill|half|drain [player]`, and the operator menu's Eclipse armour row (Fill,
+Half; cancel drains).
 
 ## Tests and textures
 
 `radiation/MeltdownFieldGameTests` (who the heat hurts and how much a suit keeps off, Regeneration surviving, the waves,
 telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests` and the new cases in
 `village/VillagerMeltdownGameTests` (a speedster without a suit burns away and the blast goes on; late-comers count;
-the unloaded aren't counted dead). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
+the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a netherite piece keeps its enchantments;
+the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
+cell pours in; lightning fills to half, for friends only). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
 `uitest/SuitPreview` photographs both suits up close from the front, back, side and at the head, the velocity suit in
 four dyes, and pieces worn alone and mixed (`-PsuitsOnly` stops after those).

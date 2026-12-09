@@ -14,11 +14,22 @@ wound and charged under an Eclipse, it becomes what every Heroes Evolved machine
 | **Corona Cell** | Eclipsed Helixite in the middle, lead ingots either side, leaded glass above and below, copper in the corners | What every machine burns beside its RF. Holds 100 Corona |
 | **Corona Cell (refill)** | An empty or part-used cell + Eclipsed Helixite | A full cell again |
 | **Overcharged Coil** | Eclipsed Helixite between two Helix Coils, gold above and below | The best machines' part (the Meteor Deflector) |
+| **Helix Plate** | A Block of Helixite between four lead ingots | The Eclipse armour, laid over netherite at the Suit Fabricator (below) |
 
 Only the **top block of a column** soaks: nothing may sit on it. A column of light pours down into every soaking block,
 and you can see it from far off in the dark. The Company watches the sky at every Eclipse: each block that turns near you
 draws a little of its attention, so a field of them is noticed and one or two barely are. A block you carry indoors half
 way keeps what it soaked until the light ends.
+
+## Eclipse armour
+
+Helix Plates laid over a netherite piece at the Suit Fabricator (two for the helm and sabatons, four for the cuirass and
+greaves; the netherite keeps its enchantments) make the **Eclipse armour**. Dormant, it is netherite with dark seams.
+Worn or on an armour stand under open sky through totality, threads of corona light run from the eclipsed sun into its
+seams and light them a piece at a time (a set fills in 50 seconds); a Corona Cell used while wearing it pours its charge
+in, and an electrokinetic's lightning tops it up to half. Charged, it soaks blows before your health, a Corona a point of
+damage, shown by the CORONA ring at the top left. Everything about it: [protective-suits.md](protective-suits.md),
+"The Eclipse armour".
 
 ## What machines need
 

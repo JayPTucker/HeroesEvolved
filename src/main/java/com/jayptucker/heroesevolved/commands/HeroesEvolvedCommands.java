@@ -231,6 +231,7 @@ public final class HeroesEvolvedCommands {
                                                         EntityArgument.getPlayers(context, "targets"), false))))
                         )
                         .then(Commands.literal("eclipse")
+                                .then(com.jayptucker.heroesevolved.helix.EclipseArmourCommands.armour())
                                 .then(Commands.literal("start")
                                         .executes(context -> startEclipse(
                                                 context.getSource()

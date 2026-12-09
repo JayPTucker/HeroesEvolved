@@ -58,6 +58,7 @@ public final class EclipseCharging {
             return;
         }
         soak(server.overworld());
+        EclipseArmour.eclipse(server.overworld());
     }
 
     /** One second of totality: every open-sky Block of Helixite near a player soaks a second more. */

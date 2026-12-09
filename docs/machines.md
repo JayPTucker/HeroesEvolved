@@ -53,6 +53,10 @@ Electrokinesis's lightning pushes power *into* anything that stores FE:
 | Thunderstrike landing on one | 40,000 FE |
 | Storm Surge | 20,000 FE into every machine in its radius (up to 16), each with a visible arc |
 
+Lightning landing within 2½ blocks of someone in Eclipse armour (the caster, a friend or an armour stand) also tops the
+armour's Corona up to half of each piece: 3 for a bolt, 1 for each Live Current pulse, 15 for a Thunderstrike
+([protective-suits.md](protective-suits.md), "The Eclipse armour").
+
 A machine inside an active pulse takes no charge: the field eats the current.
 
 ## Electrokinesis's Kill Switch

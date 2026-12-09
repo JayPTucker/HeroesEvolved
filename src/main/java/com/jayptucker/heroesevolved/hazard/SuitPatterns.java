@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.hazard;
 
+import com.jayptucker.heroesevolved.helix.HelixItems;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,14 +19,38 @@ import java.util.function.Supplier;
  *   hood adds a leaded-glass visor and a respirator filter.</li>
  *   <li><b>Velocity suit:</b> aramid weave over fired ceramic plates, with a lead lining. The cowl's lenses are leaded
  *   glass.</li>
+ *   <li><b>Eclipse armour</b> (Trello #247): Helix Plates laid over a netherite piece, which carries its enchantments,
+ *   name and wear into the new piece (its trim does not fit the plates and comes off). Two plates for the helm and the
+ *   boots, four for the cuirass and the greaves: a set is a netherite set, twelve Blocks of Helixite and 48 lead.</li>
  * </ul>
  */
 public final class SuitPatterns {
-    /** One material: what counts, how many, and what to draw for it. */
-    public record Need(Ingredient ingredient, int count, Supplier<ItemStack> icon) {}
+    /**
+     * One material: what counts, how many, and what to draw for it. A {@code base} is the piece the pattern is laid
+     * over: what it carries (enchantments, a name, wear) passes into the result.
+     */
+    public record Need(Ingredient ingredient, int count, Supplier<ItemStack> icon, boolean base) {
+        public Need(Ingredient ingredient, int count, Supplier<ItemStack> icon) { this(ingredient, count, icon, false); }
+    }
 
     public record Pattern(String id, Supplier<? extends Item> result, List<Need> needs) {
+        /** The piece as it is shown (a pattern button, JEI). */
         public ItemStack make() { return new ItemStack(result.get()); }
+
+        /** The piece pressed from {@code input}: laid over a base, it keeps what the base carried. */
+        public ItemStack make(Container input) {
+            for (Need need : needs) {
+                if (!need.base) continue;
+                for (int i = 0; i < input.getContainerSize(); i++) {
+                    ItemStack stack = input.getItem(i);
+                    if (stack.isEmpty() || !need.ingredient.test(stack)) continue;
+                    ItemStack piece = stack.transmuteCopy(result.get(), 1);
+                    piece.remove(DataComponents.TRIM);
+                    return piece;
+                }
+            }
+            return make();
+        }
 
         /** Are all its materials in {@code input}? */
         public boolean matches(Container input) {
@@ -62,9 +88,12 @@ public final class SuitPatterns {
         return new Need(Ingredient.of(item.get()), n, () -> new ItemStack(item.get()));
     }
 
+    private static Need base(Item item) { return new Need(Ingredient.of(item), 1, () -> new ItemStack(item), true); }
+    private static Need plates(int n) { return of(HelixItems.HELIX_PLATE, n); }
+
     private static List<Pattern> all;
 
-    /** The eight patterns, radiation suit first, head to foot. */
+    /** The twelve patterns, radiation suit first, then the velocity suit and the Eclipse armour, each head to foot. */
     public static List<Pattern> all() {
         if (all == null) all = List.of(
                 new Pattern("radiation_hood", SuitItems.RADIATION_HOOD, List.of(of(Items.LEATHER_HELMET, 1), lead(2),
@@ -76,7 +105,11 @@ public final class SuitPatterns {
                 new Pattern("velocity_suit", SuitItems.VELOCITY_SUIT, List.of(of(SuitItems.ARAMID_FIBER, 6), of(SuitItems.CERAMIC_PLATE, 2), lead(2))),
                 new Pattern("velocity_leggings", SuitItems.VELOCITY_LEGGINGS, List.of(of(SuitItems.ARAMID_FIBER, 5), of(SuitItems.CERAMIC_PLATE, 2), lead(1))),
                 new Pattern("velocity_boots", SuitItems.VELOCITY_BOOTS, List.of(of(SuitItems.ARAMID_FIBER, 2), of(SuitItems.CERAMIC_PLATE, 2),
-                        lead(1), of(Items.SLIME_BALL, 1))));
+                        lead(1), of(Items.SLIME_BALL, 1))),
+                new Pattern("eclipse_helm", HelixItems.ECLIPSE_HELM, List.of(base(Items.NETHERITE_HELMET), plates(2))),
+                new Pattern("eclipse_cuirass", HelixItems.ECLIPSE_CUIRASS, List.of(base(Items.NETHERITE_CHESTPLATE), plates(4))),
+                new Pattern("eclipse_greaves", HelixItems.ECLIPSE_GREAVES, List.of(base(Items.NETHERITE_LEGGINGS), plates(4))),
+                new Pattern("eclipse_sabatons", HelixItems.ECLIPSE_SABATONS, List.of(base(Items.NETHERITE_BOOTS), plates(2))));
         return all;
     }
 

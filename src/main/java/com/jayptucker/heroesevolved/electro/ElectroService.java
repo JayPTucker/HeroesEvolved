@@ -1169,9 +1169,15 @@ public final class ElectroService {
     /**
      * Current reaching a machine works it, the way a real strike would: a lightning rod gives off a
      * redstone pulse and copper bulbs toggle, and anything that stores Forge Energy (a Mekanism cube, a
-     * Thermal cell, any FE machine) is charged by {@code fe}. Nothing is broken or placed.
+     * Thermal cell, any FE machine) is charged by {@code fe}, and Eclipse armour beside it tops up (a strike more than a
+     * bolt). Nothing is broken or placed.
      */
     private static void energize(ServerLevel level, BlockPos pos, ServerPlayer owner, int fe) {
+        // Eclipse armour worn by the caster or a friend (or on a stand) beside it drinks the current too, up to half.
+        int base = COMMON.gridLightningCharge.get();
+        com.jayptucker.heroesevolved.helix.EclipseArmour.lightning(level, Vec3.atCenterOf(pos).add(0, 0.5, 0), owner,
+                fe <= 0 ? com.jayptucker.heroesevolved.helix.EclipseArmour.PULSE : fe > base * 2
+                        ? com.jayptucker.heroesevolved.helix.EclipseArmour.STRIKE : com.jayptucker.heroesevolved.helix.EclipseArmour.BOLT);
         for (BlockPos near : new BlockPos[] {pos, pos.above(), pos.below()}) {
             if (GridDisruption.charge(owner, level, near, fe) > 0) return;
         }

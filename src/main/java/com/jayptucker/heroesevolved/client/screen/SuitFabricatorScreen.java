@@ -24,13 +24,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Suit Fabricator: eight patterns along the top (the radiation suit, then the velocity suit, head to foot), six
+ * The Suit Fabricator: eight patterns along the top (the radiation suit, then the velocity suit, head to foot), the
+ * Eclipse armour's four on a second row under them, six
  * material slots, and the piece. The selected pattern's materials are shown under the slots, each greyed out until
  * enough of it is in. Its RF gauge stands left of the slots, its Corona Cell sits bottom right, and what it waits for
- * (a cell, a charged cell, RF) is written top right. Drawn with plain fills in the vanilla container style, so there is no background texture to keep.
+ * (a cell, a charged cell, RF) is written beside the second row. Drawn with plain fills in the vanilla container style, so there is no background texture to keep.
  */
 public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricatorMenu> {
-    private static final int BG = 0xFFC6C6C6, LIGHT = 0xFFFFFFFF, DARK = 0xFF555555, SLOT = 0xFF8B8B8B, LEAD = 0xFF7F8A93, EMBER = 0xFFB0402A;
+    private static final int BG = 0xFFC6C6C6, LIGHT = 0xFFFFFFFF, DARK = 0xFF555555, SLOT = 0xFF8B8B8B, LEAD = 0xFF7F8A93, EMBER = 0xFFB0402A, HELIX = 0xFF2E5A5C;
 
     public SuitFabricatorScreen(SuitFabricatorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -62,14 +63,16 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
             int bar = Math.round(16 * menu.cellCharge() / (float) com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX);
             g.fill(cx - 4, cy + 16 - bar, cx - 2, cy + 16, 0xFFFFD86A);
         }
-        // The two families of patterns, each on its own coloured strip.
-        g.fill(x + SuitFabricatorMenu.BUTTON_X - 2, y + SuitFabricatorMenu.BUTTON_Y - 2,
-                x + SuitFabricatorMenu.BUTTON_X + 4 * SuitFabricatorMenu.BUTTON_STEP, y + SuitFabricatorMenu.BUTTON_Y + 18, LEAD);
-        g.fill(x + SuitFabricatorMenu.BUTTON_X + 4 * SuitFabricatorMenu.BUTTON_STEP, y + SuitFabricatorMenu.BUTTON_Y - 2,
-                x + SuitFabricatorMenu.BUTTON_X + 8 * SuitFabricatorMenu.BUTTON_STEP + 2, y + SuitFabricatorMenu.BUTTON_Y + 18, EMBER);
+        // The three families of patterns, each on its own coloured strip: the two suits, then the Eclipse armour below.
+        g.fill(x + SuitFabricatorMenu.buttonX(0) - 2, y + SuitFabricatorMenu.buttonY(0) - 2,
+                x + SuitFabricatorMenu.buttonX(4), y + SuitFabricatorMenu.buttonY(0) + 18, LEAD);
+        g.fill(x + SuitFabricatorMenu.buttonX(4), y + SuitFabricatorMenu.buttonY(0) - 2,
+                x + SuitFabricatorMenu.buttonX(7) + SuitFabricatorMenu.BUTTON_STEP + 2, y + SuitFabricatorMenu.buttonY(0) + 18, EMBER);
+        g.fill(x + SuitFabricatorMenu.buttonX(8) - 2, y + SuitFabricatorMenu.buttonY(8) - 2,
+                x + SuitFabricatorMenu.buttonX(11) + SuitFabricatorMenu.BUTTON_STEP, y + SuitFabricatorMenu.buttonY(8) + 18, HELIX);
         List<SuitPatterns.Pattern> patterns = SuitPatterns.all();
         for (int i = 0; i < patterns.size(); i++) {
-            int bx = x + SuitFabricatorMenu.BUTTON_X + i * SuitFabricatorMenu.BUTTON_STEP, by = y + SuitFabricatorMenu.BUTTON_Y;
+            int bx = x + SuitFabricatorMenu.buttonX(i), by = y + SuitFabricatorMenu.buttonY(i);
             boolean selected = menu.selected() == i, hover = inside(mouseX, mouseY, bx, by);
             bevel(g, bx - 1, by - 1, 18, 18, selected ? 0xFF6E8F5A : hover ? 0xFFAAAAAA : 0xFF9A9A9A, selected ? DARK : LIGHT, selected ? LIGHT : DARK);
             g.renderItem(patterns.get(i).make(), bx, by);
@@ -104,8 +107,13 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
             g.drawString(font, Component.translatable("container.heroesevolved.suit_fabricator.pick"), 24, SuitFabricatorMenu.NEEDS_Y + 4, 0x404040, false);
         String waiting = menu.waiting();
         if (waiting != null) {
+            // Beside the second row of patterns, wrapped to its room: on the title's line it ran over the title.
             Component why = Component.translatable("gui.heroesevolved.machine." + waiting);
-            g.drawString(font, why, imageWidth - 8 - font.width(why), 6, 0xB04A3A, false);
+            int left = SuitFabricatorMenu.buttonX(SuitPatterns.all().size() - 1) + SuitFabricatorMenu.BUTTON_STEP + 4;
+            var lines = font.split(why, imageWidth - 8 - left);
+            int top = SuitFabricatorMenu.buttonY(SuitPatterns.all().size() - 1) + (16 - lines.size() * font.lineHeight) / 2 + 1;
+            for (int i = 0; i < lines.size(); i++)
+                g.drawString(font, lines.get(i), imageWidth - 8 - font.width(lines.get(i)), top + i * font.lineHeight, 0xB04A3A, false);
         }
     }
 
@@ -114,7 +122,7 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
         super.render(g, mouseX, mouseY, partial);
         List<SuitPatterns.Pattern> patterns = SuitPatterns.all();
         for (int i = 0; i < patterns.size(); i++) {
-            int bx = leftPos + SuitFabricatorMenu.BUTTON_X + i * SuitFabricatorMenu.BUTTON_STEP, by = topPos + SuitFabricatorMenu.BUTTON_Y;
+            int bx = leftPos + SuitFabricatorMenu.buttonX(i), by = topPos + SuitFabricatorMenu.buttonY(i);
             if (!inside(mouseX, mouseY, bx, by)) continue;
             List<Component> lines = new ArrayList<>();
             lines.add(patterns.get(i).make().getHoverName());
@@ -140,7 +148,7 @@ public class SuitFabricatorScreen extends AbstractContainerScreen<SuitFabricator
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         for (int i = 0; i < SuitPatterns.all().size(); i++) {
-            int bx = leftPos + SuitFabricatorMenu.BUTTON_X + i * SuitFabricatorMenu.BUTTON_STEP, by = topPos + SuitFabricatorMenu.BUTTON_Y;
+            int bx = leftPos + SuitFabricatorMenu.buttonX(i), by = topPos + SuitFabricatorMenu.buttonY(i);
             if (inside((int) mouseX, (int) mouseY, bx, by) && menu.clickMenuButton(minecraft.player, i)) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1));
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, i);

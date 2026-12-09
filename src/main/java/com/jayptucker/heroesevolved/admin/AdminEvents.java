@@ -59,6 +59,11 @@ public final class AdminEvents {
         List<EventEntry> out = new ArrayList<>();
         out.add(entry("eclipse", "Eclipse", false, "Start / cancel: entire server", EclipseService.describe(server).getString(),
                 EclipseService.isActive(server), true, "First contact", "Totality"));
+        out.add(entry("eclipse_armour", "Eclipse armour (Corona)", false, near + " / cancel: drains the selected player's set",
+                (player ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.status(target) + " " : "")
+                        + "Fill and Half set every worn piece's Corona; it soaks blows before health. It fills by itself under"
+                        + " open sky at totality, from a Corona Cell used while wearing it, and to half from an electrokinetic's lightning.",
+                player && com.jayptucker.heroesevolved.helix.EclipseArmour.charge(target) > 0, player, "Fill", "Half"));
         out.add(entry("blackout", "Blackout (totality)", false, near + " / cancel: server", com.jayptucker.heroesevolved.events.Blackout.describe()
                 + " Waves come by themselves only at totality; Send a wave works any time. Cancel unmakes the dark's things"
                 + " and stops this totality's waves.",
@@ -307,6 +312,8 @@ public final class AdminEvents {
         return switch (id) {
             case "wither" -> com.jayptucker.heroesevolved.wither.WitherArena.operatorStart(target,variant);
             case "dragon" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
+            case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
+                    : com.jayptucker.heroesevolved.helix.EclipseArmourCommands.half(target);
             case "eclipse" -> (variant == 0 ? EclipseService.start(server) : EclipseService.beginTotality(server))
                     ? "Started " + entry.starts().get(variant) + "." : "The Eclipse is already in that phase.";
             case "meltdown" -> variant == 2 ? incident(target, Kind.MELTDOWN)
@@ -470,6 +477,8 @@ public final class AdminEvents {
                 yield was ? "Cancelled the End attempt; temporary scenery is restored and fighters keep their belongings." : "No End fight was running; its saved stage was cleared."; }
             case "wither" -> {com.jayptucker.heroesevolved.wither.WitherArena.reset(server,false);yield "Cancelled the Wither attempt and source breach; fighters return home and keep their belongings.";}
             case "eclipse" -> EclipseService.end(server) ? "Cancelled the Eclipse." : "No Eclipse is active.";
+            case "eclipse_armour" -> target != null ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.drain(target)
+                    : "Select an online player to drain their Eclipse armour.";
             case "meltdown" -> "Cancelled " + (VillageIncidents.cancel(Kind.MELTDOWN) + VillagerMeltdown.cancelAll()) + " meltdown(s) / queued starts.";
             case "gifts" -> "Cancelled " + (VillageIncidents.cancel(Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN) + Renegades.cancelAll())
                     + " siege(s) / queued awakenings; " + com.jayptucker.heroesevolved.village.CallAnswers.clear()

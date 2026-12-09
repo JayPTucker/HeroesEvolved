@@ -1,0 +1,204 @@
+package com.jayptucker.heroesevolved.helix;
+
+import com.jayptucker.heroesevolved.capture.CaptureGameTests;
+import com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity;
+import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
+import com.jayptucker.heroesevolved.hazard.SuitItems;
+import com.jayptucker.heroesevolved.hazard.SuitPatterns;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * The Eclipse armour (Trello #247): pressed at the Suit Fabricator from Helix Plates over a netherite piece that keeps its
+ * enchantments; its Corona soaks blows before health and lets hazards, hunger and drowning through; the eclipsed sun
+ * fills it under open sky only, one piece at a time; a Corona Cell pours into it; lightning tops it up to half, and
+ * only for the caster's own side.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class EclipseArmourGameTests {
+    private static final EquipmentSlot[] SLOTS = EclipseArmour.ORDER;
+
+    private static void dress(LivingEntity body, boolean charged) {
+        var pieces = new net.minecraft.world.item.Item[] {HelixItems.ECLIPSE_HELM.get(), HelixItems.ECLIPSE_CUIRASS.get(),
+                HelixItems.ECLIPSE_GREAVES.get(), HelixItems.ECLIPSE_SABATONS.get()};
+        for (int i = 0; i < SLOTS.length; i++)
+            body.setItemSlot(SLOTS[i], charged ? EclipseArmour.charged(pieces[i]) : new ItemStack(pieces[i]));
+    }
+
+    private static ArmorStand stand(GameTestHelper h, BlockPos at) {
+        ArmorStand stand = EntityType.ARMOR_STAND.create(h.getLevel());
+        stand.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at)));
+        h.getLevel().addFreshEntity(stand);
+        return stand;
+    }
+
+    private static void gone(Entity... bodies) {
+        for (Entity e : bodies) {
+            if (e == null) continue;
+            if (e instanceof ServerPlayer p) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+            else e.discard();
+        }
+    }
+
+    private static int pattern(String id) {
+        for (int i = 0; i < SuitPatterns.all().size(); i++) if (SuitPatterns.all().get(i).id().equals(id)) return i;
+        throw new AssertionError("no pattern " + id);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.fabricator", timeoutTicks = 20)
+    public static void theFabricatorPlatesANetheritePieceAndItKeepsItsEnchantments(GameTestHelper h) {
+        ServerPlayer smith = CaptureGameTests.player(h, new BlockPos(2, 2, 2), "Smith");
+        BlockPos at = h.absolutePos(new BlockPos(5, 2, 5));
+        var level = h.getLevel();
+        try {
+            level.setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
+            ((SuitFabricatorBlockEntity) level.getBlockEntity(at)).charge();
+            SuitFabricatorMenu menu = new SuitFabricatorMenu(0, smith.getInventory(), ContainerLevelAccess.create(level, at));
+            ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
+            chest.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION), 4);
+            chest.setDamageValue(50);
+            menu.input().setItem(0, chest);
+            menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 3));
+            menu.clickMenuButton(smith, pattern("eclipse_cuirass"));
+            h.assertTrue(menu.result().isEmpty(), "Three plates are one short of a cuirass: " + menu.result());
+            menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 5));
+            ItemStack made = menu.result();
+            var protection = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
+            h.assertTrue(made.is(HelixItems.ECLIPSE_CUIRASS.get()), "Four plates over a netherite chestplate: an Eclipse Cuirass (" + made + ")");
+            h.assertTrue(made.getEnchantmentLevel(protection) == 4 && made.getDamageValue() == 50,
+                    "It keeps the chestplate's Protection IV and its wear: " + made.getEnchantments() + ", " + made.getDamageValue());
+            h.assertTrue(EclipseArmour.charge(made) == 0, "It comes out dormant");
+            menu.slots.get(SuitFabricatorMenu.RESULT).onTake(smith, made);
+            h.assertTrue(menu.input().getItem(0).isEmpty() && menu.input().getItem(1).getCount() == 1,
+                    "Pressing it uses the chestplate and four plates: " + menu.input().getItem(1));
+            menu.clickMenuButton(smith, pattern("eclipse_helm"));
+            menu.input().setItem(0, new ItemStack(Items.DIAMOND_HELMET));
+            menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 2));
+            h.assertTrue(menu.result().isEmpty(), "Only netherite takes the plates");
+            h.succeed();
+        } finally { gone(smith); level.removeBlock(at, false); }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.soak", timeoutTicks = 20)
+    public static void itsCoronaSoaksBlowsBeforeHealthButNotHungerOrHazards(GameTestHelper h) {
+        ServerPlayer p = CaptureGameTests.player(h, new BlockPos(3, 2, 3), "Wearer");
+        var level = h.getLevel();
+        try {
+            dress(p, true);
+            h.assertTrue(EclipseArmour.charge(p) == EclipseArmour.SET, "A charged set holds " + EclipseArmour.SET);
+            p.hurt(level.damageSources().magic(), 6);
+            h.assertTrue(p.getHealth() == p.getMaxHealth() && EclipseArmour.charge(p) == EclipseArmour.SET - 6,
+                    "Six damage spends six Corona and no health: " + p.getHealth() + ", " + EclipseArmour.charge(p));
+            h.assertTrue(EclipseArmour.charge(p.getItemBySlot(EquipmentSlot.CHEST)) == EclipseArmour.CUIRASS - 6,
+                    "It is taken from the fullest piece first");
+            p.invulnerableTime = 0;
+            p.hurt(level.damageSources().starve(), 2);
+            h.assertTrue(p.getHealth() == p.getMaxHealth() - 2 && EclipseArmour.charge(p) == EclipseArmour.SET - 6,
+                    "Hunger goes straight through: " + p.getHealth());
+            p.invulnerableTime = 0;
+            p.hurt(com.jayptucker.heroesevolved.hazard.HazardDamage.source(level, com.jayptucker.heroesevolved.hazard.HazardDamage.MELTDOWN), 2);
+            h.assertTrue(EclipseArmour.charge(p) == EclipseArmour.SET - 6, "So does meltdown heat: a suit's job, not a blow's");
+            EclipseArmourCommands.drain(p);
+            for (EquipmentSlot slot : SLOTS) EclipseArmour.set(p.getItemBySlot(slot), 0);
+            EclipseArmour.set(p.getItemBySlot(EquipmentSlot.HEAD), 3);
+            p.setHealth(p.getMaxHealth());
+            p.invulnerableTime = 0;
+            p.hurt(level.damageSources().magic(), 6);
+            h.assertTrue(EclipseArmour.charge(p) == 0 && Math.abs(p.getHealth() - (p.getMaxHealth() - 3)) < 1.0E-3,
+                    "With three left it soaks three and the rest lands: " + p.getHealth());
+            h.succeed();
+        } finally { gone(p); }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.eclipse", timeoutTicks = 60)
+    public static void theEclipsedSunFillsItUnderOpenSkyOnlyOnePieceAtATime(GameTestHelper h) {
+        ServerPlayer watcher = CaptureGameTests.player(h, new BlockPos(1, 2, 1), "Watcher");
+        ArmorStand stand = stand(h, new BlockPos(5, 2, 5));
+        var level = h.getLevel();
+        BlockPos roof = h.absolutePos(new BlockPos(5, 5, 5));
+        dress(stand, false);
+        for (int s = 0; s < 10; s++) EclipseArmour.eclipse(level);
+        h.assertTrue(EclipseArmour.charge(stand.getItemBySlot(EquipmentSlot.HEAD)) == EclipseArmour.HELM
+                        && EclipseArmour.charge(stand.getItemBySlot(EquipmentSlot.CHEST)) == 0,
+                "Ten seconds of totality fill the helm and nothing else yet: " + EclipseArmour.charge(stand));
+        EclipseArmour.eclipse(level);
+        h.assertTrue(EclipseArmour.charge(stand.getItemBySlot(EquipmentSlot.CHEST)) == EclipseArmour.PER_SECOND,
+                "Then the cuirass starts");
+        level.setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
+        // Sky light settles a few ticks after the roof goes on.
+        h.runAfterDelay(10, () -> {
+            try {
+                int before = EclipseArmour.charge(stand);
+                for (int s = 0; s < 5; s++) EclipseArmour.eclipse(level);
+                h.assertTrue(EclipseArmour.charge(stand) == before, "Under a roof it drinks nothing");
+                level.removeBlock(roof, false);
+            } catch (RuntimeException e) { gone(watcher, stand); level.removeBlock(roof, false); throw e; }
+            h.runAfterDelay(10, () -> {
+                try {
+                    for (int s = 0; s < 60; s++) EclipseArmour.eclipse(level);
+                    h.assertTrue(EclipseArmour.charge(stand) == EclipseArmour.SET, "A whole set fills in under a minute: " + EclipseArmour.charge(stand));
+                    h.succeed();
+                } finally { gone(watcher, stand); }
+            });
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.cell", timeoutTicks = 20)
+    public static void aCoronaCellPoursItsChargeIntoTheSeams(GameTestHelper h) {
+        ServerPlayer p = CaptureGameTests.player(h, new BlockPos(3, 2, 3), "Wearer");
+        var level = h.getLevel();
+        try {
+            ItemStack cell = CoronaCellItem.full();
+            p.setItemInHand(InteractionHand.MAIN_HAND, cell);
+            h.assertTrue(!cell.use(level, p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "With no armour on, a cell does nothing");
+            dress(p, false);
+            EclipseArmour.set(p.getItemBySlot(EquipmentSlot.HEAD), EclipseArmour.HELM);
+            EclipseArmour.set(p.getItemBySlot(EquipmentSlot.CHEST), 10);
+            cell.use(level, p, InteractionHand.MAIN_HAND);
+            int poured = EclipseArmour.SET - EclipseArmour.HELM - 10;
+            h.assertTrue(EclipseArmour.charge(p) == EclipseArmour.SET && CoronaCellItem.charge(cell) == CoronaCellItem.MAX - poured,
+                    "The cell fills the set and keeps the rest: " + EclipseArmour.charge(p) + ", " + CoronaCellItem.charge(cell));
+            h.assertTrue(!cell.use(level, p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "A full set takes no more");
+            h.succeed();
+        } finally { gone(p); }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.lightning", timeoutTicks = 20)
+    public static void lightningTopsItUpToHalfAndOnlyForFriends(GameTestHelper h) {
+        ServerPlayer caster = CaptureGameTests.player(h, new BlockPos(2, 2, 2), "Caster");
+        ServerPlayer foe = CaptureGameTests.player(h, new BlockPos(8, 2, 8), "Foe");
+        ArmorStand stand = stand(h, new BlockPos(5, 2, 5));
+        var level = h.getLevel();
+        try {
+            dress(stand, false);
+            dress(foe, false);
+            for (int i = 0; i < 10; i++) EclipseArmour.lightning(level, stand.position(), caster, EclipseArmour.STRIKE);
+            h.assertTrue(EclipseArmour.charge(stand) == EclipseArmour.SET / 2,
+                    "Strikes fill an armour stand's set to half and no further: " + EclipseArmour.charge(stand));
+            for (int i = 0; i < 10; i++) EclipseArmour.lightning(level, foe.position(), caster, EclipseArmour.STRIKE);
+            h.assertTrue(EclipseArmour.charge(foe) == 0, "A foe's armour drinks nothing");
+            dress(caster, false);
+            EclipseArmour.lightning(level, caster.position(), caster, EclipseArmour.BOLT);
+            h.assertTrue(EclipseArmour.charge(caster) == EclipseArmour.BOLT, "The caster's own armour drinks a bolt at their feet");
+            h.succeed();
+        } finally { gone(caster, foe, stand); }
+    }
+}

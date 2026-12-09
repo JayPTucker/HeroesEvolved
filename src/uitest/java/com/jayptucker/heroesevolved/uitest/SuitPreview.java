@@ -9,6 +9,9 @@ import com.jayptucker.heroesevolved.hazard.BodyBurn;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.hazard.SuitFabricatorMenu;
 import com.jayptucker.heroesevolved.hazard.SuitItems;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
+import com.jayptucker.heroesevolved.helix.EclipseArmour;
+import com.jayptucker.heroesevolved.helix.HelixItems;
 import com.jayptucker.heroesevolved.radiation.MeltdownField;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import net.minecraft.client.CameraType;
@@ -206,8 +209,11 @@ public final class SuitPreview {
         script(mc, age - 170);
     }
 
+    /** How long the Eclipse armour's shots take, inside the close-ups. */
+    private static final int ECLIPSE = 214;
+
     /** How long the close-ups take; everything after them waits this much longer. */
-    private static final int CLOSE = 276;
+    private static final int CLOSE = 276 + ECLIPSE;
 
     /** Close on the player from (ox, height, oz) round them, aimed at the given height on them. */
     private static void look(double ox, double height, double oz, double at) {
@@ -237,6 +243,10 @@ public final class SuitPreview {
      * alone, a cowl over the radiation coat.
      */
     private static void closeUps(Minecraft mc, int t) {
+        if (t >= 270 && t < 270 + ECLIPSE) {
+            eclipse(mc, t - 270);
+            return;
+        }
         switch (t) {
             case 0 -> server(mc, p -> {
                 clear();
@@ -388,8 +398,150 @@ public final class SuitPreview {
                 clear();
                 for (EquipmentSlot slot : EquipmentSlot.values()) p.setItemSlot(slot, ItemStack.EMPTY);
             });
-            case 272 -> {
+            case 272 + ECLIPSE -> {
                 if (Boolean.getBoolean("heroes.preview.suits.only")) PreviewQuiet.quit();
+            }
+            default -> { }
+        }
+    }
+
+    private static ItemStack[] eclipseSet() {
+        return new ItemStack[] {new ItemStack(HelixItems.ECLIPSE_HELM.get()), new ItemStack(HelixItems.ECLIPSE_CUIRASS.get()),
+                new ItemStack(HelixItems.ECLIPSE_GREAVES.get()), new ItemStack(HelixItems.ECLIPSE_SABATONS.get())};
+    }
+
+    private static ItemStack[] lit(ItemStack[] pieces, int... charges) {
+        for (int i = 0; i < pieces.length; i++) EclipseArmour.set(pieces[i], charges[i]);
+        return pieces;
+    }
+
+    private static void wear(LivingEntity e, ItemStack... pieces) {
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        for (int i = 0; i < 4; i++) e.setItemSlot(slots[i], pieces[i]);
+    }
+
+    /**
+     * The Eclipse armour (Trello #247): dormant and charged up close, front, back, side, the helm and low; on stands
+     * dormant, lighting one piece at a time, full, beside plain netherite; pieces alone and mixed; the corona threads
+     * of totality, a cell feeding it, a soaked hit, the top-left ring in first person, and its patterns on the
+     * Fabricator's second row.
+     */
+    private static void eclipse(Minecraft mc, int t) {
+        switch (t) {
+            case 0 -> server(mc, p -> {
+                clear();
+                p.teleportTo(world(p), ANCHOR.x, ANCHOR.y, ANCHOR.z, 0, 0);
+                wear(p, eclipseSet());
+            });
+            case 2, 22 -> look(1.0, 1.55, 2.0, 1.15);
+            case 18 -> capture = "04a-eclipse-dormant-front.png";
+            case 20 -> server(mc, p -> wear(p, lit(eclipseSet(), EclipseArmour.HELM, EclipseArmour.CUIRASS, EclipseArmour.GREAVES, EclipseArmour.SABATONS)));
+            case 32 -> {
+                int charge = EclipseArmour.charge(mc.player), drawn = com.jayptucker.heroesevolved.client.EclipseArmourModels.seamsDrawn;
+                boolean ok = charge == EclipseArmour.SET && drawn > 0;
+                log("eclipse armour charged on the client and its seams drawn " + (ok ? "PASS" : "FAIL") + " (" + charge + ", " + drawn + " seam passes)");
+                if (!ok) failed("the Eclipse armour's seams did not light: client charge " + charge + ", seam passes " + drawn);
+            }
+            case 34 -> capture = "04b-eclipse-charged-front.png";
+            case 36 -> look(-.9, 1.75, -2.3, 1.15);
+            case 40 -> capture = "04c-eclipse-back.png";
+            case 42 -> look(2.5, 1.35, .35, 1.1);
+            case 46 -> capture = "04d-eclipse-side.png";
+            case 48 -> look(.55, 1.75, 1.35, 1.55);
+            case 52 -> capture = "04e-eclipse-helm.png";
+            case 54 -> look(-1.6, 1.3, 1.6, 1.0);
+            case 58 -> capture = "04f-eclipse-quarter-low.png";
+            // Stands: dormant, lighting (the helm full, the cuirass part way, the rest dark), plain netherite, full.
+            case 60 -> {
+                look(0, 1.5, 4.6, 1.0);
+                server(mc, p -> {
+                    stand(p, -2.4, eclipseSet());
+                    stand(p, -1.2, lit(eclipseSet(), EclipseArmour.HELM, 12, 0, 0));
+                    stand(p, 1.2, new ItemStack(Items.NETHERITE_HELMET), new ItemStack(Items.NETHERITE_CHESTPLATE),
+                            new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_BOOTS));
+                    stand(p, 2.4, lit(eclipseSet(), EclipseArmour.HELM, EclipseArmour.CUIRASS, EclipseArmour.GREAVES, EclipseArmour.SABATONS));
+                });
+            }
+            case 76 -> capture = "04g-eclipse-stands.png";
+            // Pieces alone and mixed: the helm over bare skin with iron leggings and the sabatons (which stop at the
+            // shin); stands in the cuirass alone, the greaves alone, the sabatons over iron leggings.
+            case 78 -> server(mc, p -> {
+                clear();
+                ItemStack[] set = lit(eclipseSet(), EclipseArmour.HELM, EclipseArmour.CUIRASS, EclipseArmour.GREAVES, EclipseArmour.SABATONS);
+                wear(p, set[0], ItemStack.EMPTY, new ItemStack(Items.IRON_LEGGINGS), set[3]);
+                ItemStack[] more = lit(eclipseSet(), EclipseArmour.HELM, EclipseArmour.CUIRASS, EclipseArmour.GREAVES, EclipseArmour.SABATONS);
+                stand(p, -2.4, ItemStack.EMPTY, more[1], ItemStack.EMPTY, ItemStack.EMPTY);
+                stand(p, -1.2, ItemStack.EMPTY, ItemStack.EMPTY, more[2], ItemStack.EMPTY);
+                stand(p, 1.2, ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(Items.IRON_LEGGINGS), more[3]);
+                stand(p, 2.4, new ItemStack(Items.NETHERITE_HELMET), more[1].copy(), new ItemStack(Items.DIAMOND_LEGGINGS), ItemStack.EMPTY);
+            });
+            case 94 -> capture = "04h-eclipse-pieces.png";
+            case 96 -> look(0, 1.6, -4.6, 1.0);
+            case 100 -> capture = "04i-eclipse-pieces-back.png";
+            // Totality: the real filling path, once a second, from a set that is part lit; threads from the sun overhead.
+            case 102 -> {
+                look(3.2, 2.6, 2.2, 1.6);
+                server(mc, p -> {
+                    clear();
+                    wear(p, lit(eclipseSet(), EclipseArmour.HELM, 14, 0, 0));
+                });
+            }
+            case 106, 112, 118 -> server(mc, p -> EclipseArmour.eclipse(world(p)));
+            case 121 -> capture = "04j-eclipse-totality.png";
+            // A Corona Cell poured in, once the sun's threads have faded (each is alone in its shot).
+            case 146 -> server(mc, p -> EclipseArmour.feed(p, CoronaCellItem.full()));
+            case 153 -> capture = "04k-eclipse-cell.png";
+            // A soaked hit: the flash and chips on the struck side (the drawing alone; the staged player cannot be hurt).
+            case 180 -> {
+                look(1.0, 1.55, 2.0, 1.15);
+                server(mc, p -> com.jayptucker.heroesevolved.network.SetPiecePayload.send(world(p),
+                        com.jayptucker.heroesevolved.styles.Piece.ECLIPSE_SOAK, p.position().add(0, 1.1, 0), p.position().add(.6, 1.2, 1.8), 1.2F, p));
+            }
+            case 184 -> capture = "04l-eclipse-soak.png";
+            // The Corona ring in the top-left row, in first person.
+            case 186 -> {
+                side(null, null);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+                server(mc, p -> p.setYRot(180));
+            }
+            case 190 -> {
+                boolean ring = com.jayptucker.heroesevolved.gui.AbilitySlotHudOverlay.gauges(1).stream().anyMatch(g -> "CORONA".equals(g.labelText()));
+                log("the Corona ring shows at the top left " + (ring ? "PASS" : "FAIL"));
+                if (!ring) failed("no Corona ring at the top left while wearing a charged set");
+            }
+            case 192 -> capture = "04m-eclipse-hud.png";
+            // Its patterns on the Fabricator's second row, the cuirass picked with a netherite chestplate and plates in.
+            case 194 -> server(mc, p -> {
+                BlockPos at = BlockPos.containing(ANCHOR).offset(0, 0, 2);
+                world(p).setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
+                if (world(p).getBlockEntity(at) instanceof com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity bench) bench.charge();
+                p.openMenu(world(p).getBlockState(at).getMenuProvider(world(p), at));
+                if (p.containerMenu instanceof SuitFabricatorMenu menu) {
+                    ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
+                    menu.input().setItem(0, chest);
+                    menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 4));
+                    menu.clickMenuButton(p, 9);
+                    menu.broadcastChanges();
+                }
+            });
+            case 206 -> {
+                boolean made = mc.player.containerMenu instanceof SuitFabricatorMenu menu
+                        && menu.getSlot(SuitFabricatorMenu.RESULT).getItem().is(HelixItems.ECLIPSE_CUIRASS.get());
+                log("the Fabricator plates a netherite chestplate into the Eclipse Cuirass " + (made ? "PASS" : "FAIL"));
+                if (!made) failed("the Fabricator did not offer the Eclipse Cuirass");
+            }
+            case 208 -> capture = "04n-eclipse-fabricator.png";
+            case 210 -> {
+                mc.setScreen(null);
+                mc.options.hideGui = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                server(mc, p -> {
+                    p.closeContainer();
+                    world(p).removeBlock(BlockPos.containing(ANCHOR).offset(0, 0, 2), false);
+                    clear();
+                    for (EquipmentSlot slot : EquipmentSlot.values()) p.setItemSlot(slot, ItemStack.EMPTY);
+                });
             }
             default -> { }
         }

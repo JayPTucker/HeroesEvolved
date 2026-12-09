@@ -157,5 +157,8 @@ Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charg
   `generate-helix-textures.py`). The state flips only while the machine really works.
 - **A menu built from `ContainerLevelAccess.evaluate` must not return null from the lambda:** `evaluate` wraps the
   answer in `Optional.of` and throws. Return an `Optional` and `flatMap` (`SuitFabricatorMenu`).
+- **The Fabricator's patterns sit in rows of `BUTTONS_A_ROW`** (`SuitFabricatorMenu.buttonX/buttonY`): the suits on the
+  first, the Eclipse armour on the second. A new family takes the next row; the screen, its clicks and tooltips all
+  ask those two methods.
 - **A redstone output is read with `getBestNeighborSignal(neighbour)`,** not `getSignal(neighbour, dir)` (which asks the
   neighbour's own block): `HelixMachinesGameTests`.

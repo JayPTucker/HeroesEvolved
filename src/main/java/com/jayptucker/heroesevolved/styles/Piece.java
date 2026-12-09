@@ -585,7 +585,13 @@ public enum Piece {
     // into a Block of Helixite under the open sky (re-sent each second while it soaks; origin the block's top, scale
     // how far it has soaked, 0 to 1). HELIX_ECLIPSED: the moment it turns, its seams snapping white-gold.
     // HELIX_BEAM: the Meteor Deflector's shot, origin the lens, target the meteor (scale 1.5 for a great meteor).
-    HELIX_CORONA(24), HELIX_ECLIPSED(30), HELIX_BEAM(14);
+    HELIX_CORONA(24), HELIX_ECLIPSED(30), HELIX_BEAM(14),
+    // The Eclipse armour (helix/EclipseArmour), drawn by HelixArt, all bound to the wearer; the seed is the piece's slot
+    // (0 helm .. 3 sabatons) plus 4 times where the light comes from (0 the eclipsed sun, 1 a Corona Cell, 2 lightning).
+    // ECLIPSE_THREAD: a thread of corona light from its source into that piece's seams (re-sent each second while it
+    // fills; scale how full the piece is). ECLIPSE_LIT: the piece's seams catching all at once. ECLIPSE_SOAK: a blow
+    // the charge took (origin the chest, target where it came from; scale by how much it took).
+    ECLIPSE_THREAD(24), ECLIPSE_LIT(30), ECLIPSE_SOAK(14);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

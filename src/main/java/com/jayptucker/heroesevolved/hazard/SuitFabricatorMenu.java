@@ -25,9 +25,13 @@ import com.jayptucker.heroesevolved.helix.MachinePower;
 public class SuitFabricatorMenu extends AbstractContainerMenu {
     public static final int INPUTS = 6, RESULT = INPUTS, CELL = RESULT + 1, INVENTORY = CELL + 1;
     /** Layout, shared with the screen. */
-    public static final int WIDTH = 176, HEIGHT = 204, BUTTON_X = 16, BUTTON_Y = 18, BUTTON_STEP = 18,
-            INPUT_X = 26, INPUT_Y = 46, RESULT_X = 134, RESULT_Y = 55, NEEDS_Y = 88, INVENTORY_Y = 122,
-            CELL_X = 152, CELL_Y = 88, RF_X = 10, RF_Y = 46, RF_W = 5, RF_H = 34;
+    public static final int WIDTH = 176, HEIGHT = 224, BUTTON_X = 16, BUTTON_Y = 18, BUTTON_STEP = 18, BUTTONS_A_ROW = 8,
+            INPUT_X = 26, INPUT_Y = 66, RESULT_X = 134, RESULT_Y = 75, NEEDS_Y = 108, INVENTORY_Y = 142,
+            CELL_X = 152, CELL_Y = 108, RF_X = 10, RF_Y = 66, RF_W = 5, RF_H = 34;
+
+    /** Where pattern {@code i}'s button sits: the two suits along the first row, the Eclipse armour on the second. */
+    public static int buttonX(int i) { return BUTTON_X + (i % BUTTONS_A_ROW) * BUTTON_STEP; }
+    public static int buttonY(int i) { return BUTTON_Y + (i / BUTTONS_A_ROW) * (BUTTON_STEP + 2); }
 
     private final ContainerLevelAccess access;
     private final Player player;
@@ -93,7 +97,7 @@ public class SuitFabricatorMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         boolean can = bench != null && bench.canPress();
-        if (can != couldPress) { couldPress = can; SuitPatterns.Pattern p = pattern(); if (p != null) result.setItem(0, can && p.matches(input) ? p.make() : ItemStack.EMPTY); }
+        if (can != couldPress) { couldPress = can; SuitPatterns.Pattern p = pattern(); if (p != null) result.setItem(0, can && p.matches(input) ? p.make(input) : ItemStack.EMPTY); }
         super.broadcastChanges();
     }
 
@@ -122,7 +126,7 @@ public class SuitFabricatorMenu extends AbstractContainerMenu {
     private void setupResult() {
         SuitPatterns.Pattern pattern = pattern();
         couldPress = bench != null && bench.canPress();
-        result.setItem(0, couldPress && pattern != null && pattern.matches(input) ? pattern.make() : ItemStack.EMPTY);
+        result.setItem(0, couldPress && pattern != null && pattern.matches(input) ? pattern.make(input) : ItemStack.EMPTY);
         broadcastChanges();
     }
 

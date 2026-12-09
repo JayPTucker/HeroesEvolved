@@ -118,6 +118,10 @@ fins, angled cartridges and a trefoil's blades are all thin boxes turned this wa
 - **Fins that rise past the crown read as horns** from behind. Keep head fins low, swept and flared outward.
 - **Bulk reads as plate armour.** Shoulder caps and guards past about 0.6 look like pauldrons on a suit.
 - **Two small openings read as a socket.** Use three or more slits for a vent or grille.
+- **A glowing layer over armour must use the armour's layering** (`VIEW_OFFSET_Z_LAYERING`) or it fails the depth
+  test behind the armour and never shows. Copy `EclipseArmourModels.Seams` (vanilla eyes plus that layering).
+- **Seams are thin lines, at most two rings a limb,** and plates are shaded softly: a bright top row and a near-black
+  foot on every plate turned the Eclipse armour into stripes.
 
 ## 4. Textures
 

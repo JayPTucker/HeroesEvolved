@@ -67,6 +67,8 @@ public final class HudGauges {
         public Gauge middle(String text, int color) { middle = text; middleColor = color; return this; }
         public Gauge label(String text) { label = text; return this; }
         public Gauge label(String text, int color) { label = text; labelColor = color; return this; }
+        /** The label under the ring (for the previews' checks). */
+        public String labelText() { return label; }
         /** Notches at these fractions of the way round (negative for the anticlockwise side of a dial). */
         public Gauge notches(float... at) { notches = at; return this; }
         /** Pips under the ring for a setting ({@code lit} of {@code count}), with the label drawn small beneath them. */
@@ -167,6 +169,21 @@ public final class HudGauges {
             boolean growing = BurnClient.regrowing(mc.player);
             gauges.add(Gauge.ring(skin, growing ? GROWING : EMBER).middle(Math.round(skin * 100) + "%").label(growing ? "REGROW" : "SKIN"));
         }
+    }
+
+    /**
+     * The Eclipse armour's Corona, while any piece of it is worn: how much of the worn set's charge is left, white-gold,
+     * flashing as the last of it goes; grey and dark while it is dormant.
+     */
+    public static void corona(List<Gauge> gauges) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        int cap = com.jayptucker.heroesevolved.helix.EclipseArmour.capacity(player);
+        if (cap <= 0) return;
+        int charge = com.jayptucker.heroesevolved.helix.EclipseArmour.charge(player);
+        float fill = charge / (float) cap;
+        int color = charge <= 0 ? 0xFF5A5A60 : fill < 0.2F && flash() ? PALE : 0xFFFFD86A;
+        gauges.add(Gauge.ring(fill, color).middle(charge <= 0 ? "-" : Integer.toString(charge)).label(charge <= 0 ? "DORMANT" : "CORONA", color));
     }
 
     // ------------------------------------------------------------------

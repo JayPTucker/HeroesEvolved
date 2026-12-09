@@ -2,7 +2,12 @@ package com.jayptucker.heroesevolved.helix;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -45,6 +50,16 @@ public final class CoronaCellItem extends Item {
         if (have < amount) return false;
         set(stack, have - amount);
         return true;
+    }
+
+    /** Used while wearing the Eclipse armour, the cell pours its charge into the armour's seams. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!EclipseArmour.wearing(player) || charge(stack) <= 0 || EclipseArmour.charge(player) >= EclipseArmour.capacity(player))
+            return InteractionResultHolder.pass(stack);
+        if (player instanceof ServerPlayer server) EclipseArmour.feed(server, stack);
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     @Override public boolean isBarVisible(ItemStack stack) { return true; }

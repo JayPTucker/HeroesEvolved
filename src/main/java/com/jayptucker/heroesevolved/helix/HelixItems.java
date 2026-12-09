@@ -1,7 +1,14 @@
 package com.jayptucker.heroesevolved.helix;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import net.minecraft.Util;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
@@ -19,6 +26,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.EnumMap;
+import java.util.List;
+
 /**
  * Helixite in bulk, and what the Eclipse makes of it (Trello #248, December 2026). The ladder runs shard, Block of
  * Helixite, Helix Coil (the part every machine is built round), then Eclipsed Helixite: a block left under the open
@@ -30,8 +40,9 @@ public final class HelixItems {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(HeroesEvolved.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(HeroesEvolved.MOD_ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(HeroesEvolved.MOD_ID);
+    private static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, HeroesEvolved.MOD_ID);
 
-    /** A Corona Cell's charge, 0 to {@link CoronaCellItem#MAX}. */
+    /** A Corona Cell's charge, 0 to {@link CoronaCellItem#MAX}; an Eclipse armour piece's, 0 to its capacity. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CORONA =
             COMPONENTS.registerComponentType("corona", builder -> builder
                     .persistent(com.mojang.serialization.Codec.intRange(0, CoronaCellItem.MAX))
@@ -75,6 +86,32 @@ public final class HelixItems {
     public static final DeferredItem<CoronaCellItem> CORONA_CELL = ITEMS.register("corona_cell",
             () -> new CoronaCellItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
+    /** A Block of Helixite hammered flat between four lead ingots: what the Eclipse armour is plated with. */
+    public static final DeferredItem<Item> HELIX_PLATE = ITEMS.registerSimpleItem("helix_plate",
+            new Item.Properties().rarity(Rarity.UNCOMMON));
+
+    /**
+     * The Eclipse armour's material (Trello #247): netherite's protection, toughness and weight, because it is a
+     * netherite piece under the plates. Until it is charged it is no more than that; its Corona is {@link EclipseArmour}.
+     */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ECLIPSE = MATERIALS.register("eclipse", () -> new ArmorMaterial(
+            Util.make(new EnumMap<>(ArmorItem.Type.class), m -> {
+                m.put(ArmorItem.Type.BOOTS, 3); m.put(ArmorItem.Type.LEGGINGS, 6);
+                m.put(ArmorItem.Type.CHESTPLATE, 8); m.put(ArmorItem.Type.HELMET, 3); m.put(ArmorItem.Type.BODY, 11);
+            }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.of(HELIX_PLATE.get()),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "eclipse"))),
+            3F, 0.1F));
+
+    public static final DeferredItem<EclipseArmourItem> ECLIPSE_HELM = eclipse("eclipse_helm", ArmorItem.Type.HELMET);
+    public static final DeferredItem<EclipseArmourItem> ECLIPSE_CUIRASS = eclipse("eclipse_cuirass", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<EclipseArmourItem> ECLIPSE_GREAVES = eclipse("eclipse_greaves", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<EclipseArmourItem> ECLIPSE_SABATONS = eclipse("eclipse_sabatons", ArmorItem.Type.BOOTS);
+
+    private static DeferredItem<EclipseArmourItem> eclipse(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new EclipseArmourItem(ECLIPSE, type,
+                new Item.Properties().durability(type.getDurability(37)).fireResistant().rarity(Rarity.RARE)));
+    }
+
     /** Card frames and black solar film: watch the Eclipse without the glare (EclipseGlasses). */
     public static final DeferredItem<EclipseGlasses> ECLIPSE_GLASSES = ITEMS.register("eclipse_glasses",
             () -> new EclipseGlasses(new Item.Properties().stacksTo(1)));
@@ -87,6 +124,7 @@ public final class HelixItems {
 
     public static void register(IEventBus modEventBus) {
         COMPONENTS.register(modEventBus);
+        MATERIALS.register(modEventBus);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
     }
@@ -103,5 +141,10 @@ public final class HelixItems {
         output.accept(CoronaCellItem.empty());
         output.accept(ECLIPSE_GLASSES.get());
         output.accept(TRACE_SCANNER.get());
+        output.accept(HELIX_PLATE.get());
+        for (DeferredItem<EclipseArmourItem> piece : List.of(ECLIPSE_HELM, ECLIPSE_CUIRASS, ECLIPSE_GREAVES, ECLIPSE_SABATONS)) {
+            output.accept(piece.get());
+            output.accept(EclipseArmour.charged(piece.get()));
+        }
     }
 }
