@@ -251,6 +251,33 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   block entity for free. Pets answer the same question through `OwnableEntity.getOwnerUUID`. A touch vision is Read the
   Vibe with the hand on one (`VibeVisions.touch`, checked first in `VibeSight.read`), within `TOUCH_REACH`, rested
   `TOUCH_REST` apart. Any power that should find a player through their things can ask `placedBy`.
+- **Traces that cost nothing until read (December 2026, Trello: "Vibe visions" card's description).** Two memories,
+  both written at events that already happen and read only by a viber:
+  - **`vibe/Belongings`: an item's first owner** is the `heroesevolved:first_owner` data component (`ModItems.FIRST_OWNER`,
+    id and name, persistent and synced, so creative's client-sent stacks keep it). Only unstackable items: a component
+    on planks would stop them stacking with anyone else's. Claimed when nobody is on it yet, at crafting, smelting,
+    pickup, a container closing and login (`claimAll` walks the inventory). Never changed after: a stolen thing leads
+    home.
+  - **`vibe/BlockMemory`: what players did to a chunk's blocks** is a chunk attachment (`ModDataAttachments.BLOCK_MEMORY`,
+    not saved when empty), at most `CAP` (64) changes for `KEEP` (3 days). `VibeEvents` notes the `BreakEvent` and
+    `EntityPlaceEvent` at `LOWEST` (only what nothing cancelled) and a player's `ExplosionEvent.Detonate`. Powers are
+    covered for free because they post the same events through `WorldMutationPolicy`. A run by one hand, one kind,
+    one power within `MERGE_TICKS` in one chunk grows the last entry's box and count instead of adding one, so a Quake
+    crater is one line per chunk. The power is `VibeSight.powerBehind`: the hand's last use within 10 ticks, or 300
+    for a change out of reach. Reads scan only the chunks under the touch radius (`near`).
+  - **Who is a hand: `Belongings.person`.** Not a spectator, and a `FakePlayer` only if it stands in the level as a
+    player: game tests' players are fake players added to the level, while other mods' quarries and deployers never
+    are. Excluding every `FakePlayer` made every test player invisible to both memories.
+  - Plain Read the Vibe replays the changes after blows and uses (`VibeSight.read`, chat line per change, action bar if
+    nothing else happened). **Shift** (`c.modifierHeld()`) follows: `VibeVisions.touch(player, true)` tries a pet or
+    personal block, then `Belongings.heldOfAnother`, then the newest change by another player, and falls back to the
+    scene. A block's echo reuses `VIBE_ECHO` with a **negative seed** (`VibeSight.blockSeed`: `-(state id + 1)`), scale =
+    kind: `VibeEchoes` skips those, `VibeArt.blockEcho` draws outline, real block (`Canvas.block`, SOLID pass) and the
+    shatter or seat. No new `Piece`, so nothing else's enum numbering moves.
+  - Admin: `/heroesevolved vibe history status|clear [pos]`, `vibe owner [targets]`. Tests:
+    `VibeVisionGameTests.holdingAnotherPlayersSwordAndShiftReadingGivesAVisionOfThem`,
+    `blocksRememberWhoChangedThemAndAReadShowsIt` (a real `gameMode.destroyBlock`), `aChunkRemembersOnlyItsNewestChanges`.
+    Photographs: `-Ptraces` on the Vibe preview (`BlockMemory.stage` writes changes by someone who isn't there).
 - **Seeing the future is a hook where the event is prepared.** `VillageIncidents.requestAt` calls
   `VibeVisions.foresee`, so a village loading for an incident counts as trouble before it starts. A new kind of
   incident is foreseen for free.

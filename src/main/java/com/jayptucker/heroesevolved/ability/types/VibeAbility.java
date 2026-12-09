@@ -24,8 +24,9 @@ public final class VibeAbility implements Ability {
                     .release(VibeBreaches::breachRelease)
                     .travel(VibeBreaches::travelCost)
                     .activate(VibeBreaches::breach).build(),
+            // Shift: follow a trace (something of another player's held, or blocks they changed) into a vision of them.
             AbilitySlot.TERTIARY, SimpleAction.builder("vibe_read", 3).cost(() -> 12, () -> 100)
-                    .activate(c -> VibeSight.read(c.player(), false)).build(),
+                    .activate(c -> VibeSight.read(c.player(), false, c.modifierHeld())).build(),
             AbilitySlot.QUATERNARY, SimpleAction.builder("vibe_breach_guard", 4).cost(() -> 21, () -> 170)
                     .followUp(c -> !c.modifierHeld() && VibeService.returnFire(c))
                     .deactivate(c -> VibeService.closeGuard(c.player()))

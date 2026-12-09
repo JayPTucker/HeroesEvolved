@@ -642,4 +642,99 @@ public final class VibeVisionGameTests {
             wolf.discard();
         }
     }
+
+    // --- Traces: things that remember their first owner, and blocks that remember who changed them ---
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.held", timeoutTicks = 40)
+    public static void holdingAnotherPlayersSwordAndShiftReadingGivesAVisionOfThem(GameTestHelper h) {
+        VibeVisions.clear();
+        ServerPlayer p = player(h, "vibe-holder", 15, 5, 1);
+        ServerPlayer owner = player(h, "vibe-smith", 0, 5, 80);
+        done(h, () -> {
+            var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+            var planks = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_PLANKS, 8);
+            Belongings.claim(sword, owner);
+            Belongings.claim(planks, owner);
+            Belongings.claim(sword, p);
+            h.assertTrue(Belongings.owner(sword) != null && owner.getUUID().equals(Belongings.owner(sword).id()),
+                    "A sword keeps its first owner, whoever carries it after");
+            h.assertTrue(Belongings.owner(planks) == null, "A stack keeps no owner, so it still stacks with anyone's");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword);
+            p.setXRot(-60);
+            h.assertFalse(VibeVisions.touch(p, false), "A plain read with it in hand still reads the scene");
+            h.assertTrue(VibeVisions.touch(p, true) && VibeVisions.kind(p) == VibeVisions.Kind.TOUCH,
+                    "Shift + Read the Vibe holding it gives a vision of the one it belonged to");
+            var own = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE);
+            Belongings.claim(own, p);
+            VibeVisions.wake(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, own);
+            h.assertFalse(VibeVisions.touch(p, true), "Your own things lead nowhere: the read is the scene's");
+        }, p, owner);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.history", timeoutTicks = 40)
+    public static void blocksRememberWhoChangedThemAndAReadShowsIt(GameTestHelper h) {
+        VibeVisions.clear();
+        ServerPlayer p = player(h, "vibe-reader", 15, 5, 1);
+        ServerPlayer owner = player(h, "vibe-miner", 0, 5, 80);
+        BlockPos stone = new BlockPos(5, 2, 3);
+        ServerLevel level = h.getLevel();
+        ChunkPos chunk = new ChunkPos(h.absolutePos(stone));
+        done(h, () -> {
+            BlockMemory.clear(level, chunk);
+            h.setBlock(stone, Blocks.STONE);
+            // The real path: a player's break posts the event the memory listens to.
+            owner.gameMode.destroyBlock(h.absolutePos(stone));
+            h.assertBlockPresent(Blocks.AIR, stone);
+            var changes = BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(stone)), 1, null);
+            h.assertTrue(changes.size() == 1 && changes.getFirst().kind() == BlockMemory.Kind.BROKE
+                    && changes.getFirst().actor().equals(owner.getUUID()) && changes.getFirst().block().equals("minecraft:stone"),
+                    "Breaking a block is remembered with who did it and what it was: " + changes);
+            // A crater's worth of breaks by one hand at once is one entry.
+            for (int i = 1; i <= 4; i++)
+                BlockMemory.note(level, h.absolutePos(stone.above(i)), Blocks.DIRT.defaultBlockState(), BlockMemory.Kind.BROKE, owner);
+            h.assertTrue(BlockMemory.count(level, chunk) == 1
+                    && BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(stone)), 1, null).getFirst().count() == 5,
+                    "Changes by one hand in one way, together, merge into one entry");
+            // Nature and the reader's own work aren't shown.
+            BlockMemory.note(level, h.absolutePos(stone.east()), Blocks.STONE.defaultBlockState(), BlockMemory.Kind.PLACED, null);
+            BlockMemory.note(level, h.absolutePos(stone.west()), Blocks.STONE.defaultBlockState(), BlockMemory.Kind.PLACED, p);
+            h.assertTrue(BlockMemory.count(level, chunk) == 2, "No hand, nothing remembered; the reader's own change is kept");
+            h.assertTrue(BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(stone)), 2.5, p.getUUID()).size() == 1,
+                    "but a read never shows the reader their own");
+            // A plain read on the spot replays it.
+            p.setXRot(30);
+            h.assertTrue(VibeSight.read(p, false, false) && VibeSight.changesReplayed(p) == 1,
+                    "Read the Vibe on the spot replays the change: " + VibeSight.changesReplayed(p));
+            h.assertTrue(told(CHAT, p).equals("vibe.heroesevolved.history.broke"), "and says who did what: " + told(CHAT, p));
+            // Shift follows the hands that made it.
+            h.assertTrue(VibeVisions.touch(p, true) && VibeVisions.kind(p) == VibeVisions.Kind.TOUCH,
+                    "Shift + Read the Vibe where they changed it gives a vision of them");
+            VibeVisions.wake(p);
+            BlockMemory.clear(level, chunk);
+        }, p, owner);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.history", timeoutTicks = 40)
+    public static void aChunkRemembersOnlyItsNewestChanges(GameTestHelper h) {
+        ServerPlayer owner = player(h, "vibe-builder", 0, 5, 1);
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(4, 2, 4));
+        ChunkPos chunk = new ChunkPos(at);
+        done(h, () -> {
+            BlockMemory.clear(level, chunk);
+            // Alternating kinds never merge, so each is its own entry.
+            for (int i = 0; i < BlockMemory.CAP + 10; i++)
+                BlockMemory.note(level, at, Blocks.STONE.defaultBlockState(),
+                        i % 2 == 0 ? BlockMemory.Kind.PLACED : BlockMemory.Kind.BROKE, owner);
+            h.assertTrue(BlockMemory.count(level, chunk) == BlockMemory.CAP,
+                    "A chunk keeps at most " + BlockMemory.CAP + " changes: " + BlockMemory.count(level, chunk));
+            var codec = BlockMemory.Memory.CODEC;
+            var saved = codec.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE,
+                    level.getChunkAt(at).getData(ModDataAttachments.BLOCK_MEMORY)).getOrThrow();
+            h.assertTrue(codec.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow().changes().size() == BlockMemory.CAP,
+                    "and saves them with the chunk");
+            BlockMemory.clear(level, chunk);
+        }, owner);
+    }
 }

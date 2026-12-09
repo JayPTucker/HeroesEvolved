@@ -23,6 +23,11 @@ public final class ModDataAttachments {
             ATTACHMENTS.register("guidance", () -> AttachmentType.builder(com.jayptucker.heroesevolved.guidance.GuidanceData::empty)
                     .serialize(com.jayptucker.heroesevolved.guidance.GuidanceData.CODEC).copyOnDeath().build());
 
+    /** A chunk's memory of what players did to its blocks, for Read the Vibe (vibe/BlockMemory). Server only. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.vibe.BlockMemory.Memory>> BLOCK_MEMORY =
+            ATTACHMENTS.register("block_memory", () -> AttachmentType.builder(com.jayptucker.heroesevolved.vibe.BlockMemory.Memory::empty)
+                    .serialize(com.jayptucker.heroesevolved.vibe.BlockMemory.Memory.CODEC, memory -> !memory.changes().isEmpty()).build());
+
     public static final Supplier<AttachmentType<PlayerAbilityData>> PLAYER_ABILITIES =
         ATTACHMENTS.register("player_abilities", () ->
             AttachmentType.<PlayerAbilityData>builder(PlayerAbilityData::empty)

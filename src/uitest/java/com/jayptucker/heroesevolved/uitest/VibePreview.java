@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.uitest;
 
+import com.jayptucker.heroesevolved.vibe.BlockMemory;
+
 import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
@@ -73,6 +75,8 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class VibePreview {
     private static final boolean BREACHES = Boolean.getBoolean("heroes.preview.vibe.breaches");
+    /** {@code -Ptraces}: only Read the Vibe on blocks other players changed (vibe/BlockMemory). */
+    private static final boolean TRACES = Boolean.getBoolean("heroes.preview.vibe.traces");
     private static boolean started;
     private static int startup, age;
     private static String capture;
@@ -179,6 +183,53 @@ public final class VibePreview {
 
     private static void cast(ServerPlayer player, String action) {
         System.out.println("VIBE_PREVIEW " + action + " " + AbilityUseService.activateAction(player, action, false));
+    }
+
+    /**
+     * Someone else broke a stone with Quake, placed a cobblestone and blew up a row of planks in front of the viber; a
+     * plain Read the Vibe replays each: the block as it was (or as it came), and a ghost of whoever did it.
+     */
+    private static void traceScenes(Minecraft mc, int tick) {
+        switch (tick) {
+            case 130 -> server(mc, p -> {
+                reset(p, 300, 0, 28, 6000);
+                p.setOnGround(true);
+                var world = p.serverLevel();
+                int y = -60;
+                for (int x = 297; x <= 303; x++) for (int z = 2; z <= 6; z++) for (int h = 0; h < 4; h++)
+                    world.setBlockAndUpdate(new BlockPos(x, y + h, z), Blocks.AIR.defaultBlockState());
+                world.setBlockAndUpdate(new BlockPos(299, y, 4), Blocks.COBBLESTONE.defaultBlockState());
+                for (int x = 297; x <= 303; x++) world.setBlockAndUpdate(new BlockPos(x, y, 6), Blocks.STONE_BRICKS.defaultBlockState());
+                long now = world.getGameTime();
+                UUID other = UUID.randomUUID();
+                BlockPos from = new BlockPos(303, y, 3);
+                BlockMemory.stage(world, new BlockMemory.Change(now - 20 * 60 * 14, BlockMemory.Kind.BLASTED, "minecraft:oak_planks",
+                        new BlockPos(301, y, 4).asLong(), new BlockPos(301, y, 4).asLong(), new BlockPos(302, y + 1, 4).asLong(), 4,
+                        other, "Ando", from.asLong(), ""));
+                BlockMemory.stage(world, new BlockMemory.Change(now - 20 * 60 * 6, BlockMemory.Kind.PLACED, "minecraft:cobblestone",
+                        new BlockPos(299, y, 4).asLong(), new BlockPos(299, y, 4).asLong(), new BlockPos(299, y, 4).asLong(), 1,
+                        other, "Ando", new BlockPos(297, y, 3).asLong(), ""));
+                BlockMemory.stage(world, new BlockMemory.Change(now - 20 * 40, BlockMemory.Kind.BROKE, "minecraft:stone",
+                        new BlockPos(300, y, 4).asLong(), new BlockPos(300, y, 4).asLong(), new BlockPos(300, y, 4).asLong(), 1,
+                        other, "Ando", from.asLong(), "quake"));
+            });
+            case 140 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 150 -> server(mc, p -> cast(p, AbilitySlot.TERTIARY));
+            case 160 -> capture = "traces-01-blast-remembered.png";
+            case 164 -> com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(
+                    new Vec3(306.5, -57.2, -1.5), new Vec3(300.5, -59.5, 4.5));
+            case 170 -> capture = "traces-02-placed-from-the-side.png";
+            case 179 -> capture = "traces-03-broken-with-quake.png";
+            case 186 -> capture = "traces-04-it-shatters.png";
+            case 200 -> {
+                com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+                mc.options.hideGui = false;
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+            }
+            case 204 -> capture = "traces-05-chat-lines.png";
+            case 210 -> PreviewQuiet.quit();
+            default -> { }
+        }
     }
 
     private static void breachScenes(Minecraft mc, int tick) {
@@ -369,6 +420,10 @@ public final class VibePreview {
         ++age;
         if (BREACHES && age > 110) {
             breachScenes(mc, age);
+            return;
+        }
+        if (TRACES && age > 110) {
+            traceScenes(mc, age);
             return;
         }
         switch (age) {

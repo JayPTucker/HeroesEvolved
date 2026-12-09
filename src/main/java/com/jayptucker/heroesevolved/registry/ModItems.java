@@ -39,6 +39,12 @@ public final class ModItems {
             COMPONENTS.registerComponentType("stored_energy", builder -> builder
                     .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** The first player an unstackable item belonged to, for a viber's Shift + Read the Vibe. See vibe/Belongings. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.jayptucker.heroesevolved.vibe.Belongings.Owner>> FIRST_OWNER =
+            COMPONENTS.registerComponentType("first_owner", builder -> builder
+                    .persistent(com.jayptucker.heroesevolved.vibe.Belongings.Owner.CODEC)
+                    .networkSynchronized(com.jayptucker.heroesevolved.vibe.Belongings.Owner.STREAM_CODEC));
+
     /** A dampener round's hold: no power answers until it wears off. See dampener/Dampening. */
     public static final DeferredHolder<MobEffect, MobEffect> DAMPENED = EFFECTS.register("dampened",
             com.jayptucker.heroesevolved.dampener.Dampening.Effect::new);

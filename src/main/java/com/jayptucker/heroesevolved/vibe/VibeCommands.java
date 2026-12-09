@@ -26,7 +26,10 @@ import java.util.Optional;
  * never died); {@code vibe wayback open [targets]} picks Where You Fell on their wheel and holds Breach for them, paid
  * and cooled down as their own hold would be. For visions: {@code vibe vision trigger [targets]} gives each the vision
  * they would have now (skipping the wait and the chance), and {@code vibe vision status [targets]} says what their last
- * one left: where a held Breach would come out, for how long, and whether there's room round them to open one.
+ * one left: where a held Breach would come out, for how long, and whether there's room round them to open one. For
+ * traces: {@code vibe history status [pos]} lists what players did to the blocks round a spot (as a read there shows
+ * it), {@code vibe history clear [pos]} makes that chunk forget, and {@code vibe owner [targets]} says whose each held
+ * thing was first.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class VibeCommands {
@@ -61,7 +64,61 @@ public final class VibeCommands {
                                 .then(Commands.literal("trigger")
                                         .executes(c -> visionTrigger(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                                         .then(Commands.argument("targets", EntityArgument.players())
-                                                .executes(c -> visionTrigger(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))));
+                                                .executes(c -> visionTrigger(c.getSource(), EntityArgument.getPlayers(c, "targets"))))))
+                        .then(Commands.literal("history")
+                                .then(Commands.literal("status")
+                                        .executes(c -> history(c.getSource(), BlockPos.containing(c.getSource().getPosition())))
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                .executes(c -> history(c.getSource(), BlockPosArgument.getBlockPos(c, "pos")))))
+                                .then(Commands.literal("clear")
+                                        .executes(c -> clearHistory(c.getSource(), BlockPos.containing(c.getSource().getPosition())))
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                .executes(c -> clearHistory(c.getSource(), BlockPosArgument.getBlockPos(c, "pos"))))))
+                        .then(Commands.literal("owner")
+                                .executes(c -> owner(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> owner(c.getSource(), EntityArgument.getPlayers(c, "targets")))))));
+    }
+
+    /** What players did to the blocks round {@code pos}, as a read there would show it (everyone's, the reader's too). */
+    private static int history(CommandSourceStack source, BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(pos);
+        List<BlockMemory.Change> changes = BlockMemory.near(level, net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                BlockMemory.TOUCH_RADIUS, null);
+        int kept = BlockMemory.count(level, chunk);
+        source.sendSuccess(() -> Component.literal("Chunk " + chunk + " remembers " + kept + " of " + BlockMemory.CAP
+                + " changes (kept " + BlockMemory.KEEP / 24000 + " days). Near " + pos.toShortString() + ": " + changes.size() + "."), false);
+        long now = level.getGameTime();
+        for (BlockMemory.Change change : changes.subList(0, Math.min(10, changes.size()))) {
+            Component line = Component.literal("  " + change.box().getCenter().toString().replace("(", "").replace(")", "") + ": ")
+                    .append(BlockMemory.line(change, now));
+            source.sendSuccess(() -> line, false);
+        }
+        return changes.size();
+    }
+
+    private static int clearHistory(CommandSourceStack source, BlockPos pos) {
+        net.minecraft.world.level.ChunkPos chunk = new net.minecraft.world.level.ChunkPos(pos);
+        int had = BlockMemory.count(source.getLevel(), chunk);
+        BlockMemory.clear(source.getLevel(), chunk);
+        source.sendSuccess(() -> Component.literal("Chunk " + chunk + " forgot " + had + " block changes."), true);
+        return had;
+    }
+
+    /** Whose each player's held things were first (what Shift + Read the Vibe would follow). */
+    private static int owner(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        for (ServerPlayer player : targets)
+            for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+                net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+                if (stack.isEmpty()) continue;
+                Belongings.Owner owner = Belongings.owner(stack);
+                String said = owner != null ? "first belonged to " + owner.name()
+                        : Belongings.personal(stack) ? "belongs to nobody yet" : "stacks, so it keeps no owner";
+                Component line = Component.literal(name(player) + "'s ").append(stack.getHoverName()).append(" " + said + ".");
+                source.sendSuccess(() -> line, false);
+            }
+        return targets.size();
     }
 
     /** What each player's last vision left: where a held Breach would open, for how long, and if there's room to. */
