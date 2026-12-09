@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.telepathy;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -86,7 +86,7 @@ public final class TelepathyUltimates {
             }
             for (int i = 0; i < FEARS; i++) if (age == FEAR + i * EVERY) {
                 zap(foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.WARDEN_HEARTBEAT, 1.4F, .5F + i * .2F);
                 sound(foeCentre(), SoundEvents.SCULK_SHRIEKER_SHRIEK, .5F, 1.4F);
             }

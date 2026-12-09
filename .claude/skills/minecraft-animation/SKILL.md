@@ -63,11 +63,11 @@ Throughout, `<power>` is the power's id or name as `pose-audit.py --powers` prin
    and a "counter shows no gesture", is work; nothing else is. Then find where each is shown:
    `grep -rn "ArmPose\.\(<P>_\|STYLE_\|ARMS_\|TWO_HANDS\|GROUND\|TEMPLE\|ONE_HAND\)" src/main/java --include=*.java | grep -v "client/\|motion/\|ability/ArmPose"`
    (the duration is the last number on each line). Also open: the power's `*Style.java` (its fighting moves and
-   `onCounter`), its `*Finishers.java`, `*Ultimates.java`, its awakening's `Spec` and release in
+   `onCounter`), its combos (`combo/*.java`), `*Ultimates.java`, its awakening's `Spec` and release in
    `intro/PowerIntroService.java`, and its techniques (`expansion/ExpansionSkills.java`, `AdvancedTechniques.java`).
 3. **Get the server's tick for each move** from those call sites: almost everything acts on the key press (tick 0). Note
-   the few that land later (a constant like `LANCE_DELAY`, a finisher's `*_LAND`, an Ultimate's beat ages) and the
-   awakening's charge (its `Spec`'s first number). A finisher that shows a strike gesture should show it two ticks
+   the few that land later (a constant like `LANCE_DELAY`, a combo's `LAND`, an Ultimate's beat ages) and the
+   awakening's charge (its `Spec`'s first number). A combo that shows a strike gesture should show it two ticks
    before its land tick, not on its swing.
 4. **Decide what each leftover becomes, by this table:**
 

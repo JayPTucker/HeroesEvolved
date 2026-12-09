@@ -48,7 +48,7 @@ moves, waterbending, an eighteen-node tree and three classes. What the player se
 - **Where an element can't live.** `ability/service/Elements` is the one rule: Hydrokinesis is snuffed in an ultra-warm
   dimension (the Nether), Pyrokinesis under rain (`doused`: rain at the feet or head). `AbilityUseService` refuses a
   snuffed press before follow-ups, cost and cooldown (an Echo counts as the borrowed power), `FightingStyles` turns a
-  strike into a plain punch and refuses dodges, `Takedowns` refuses and interrupts finishers, and the powers' own held
+  strike into a plain punch and refuses dodges, `PowerCombos` refuses a combo press, and the powers' own held
   gates (`HydroService.canBend`, `PyroService.canSustainFire`, the Phoenix and Flame Flight) end what is running.
   `Elements.fizzle` is the shared puff and hiss; `Elements.check` (every five ticks) empties water or Heat with a big
   fizzle as the element goes out. A new environmental weakness (cold for fire, a vacuum for sound) is one more case.

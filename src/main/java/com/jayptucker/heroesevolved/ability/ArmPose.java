@@ -193,17 +193,17 @@ public enum ArmPose {
     /** Shared fighting-style poses (combat/ComboStyle), used by Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration,
      *  Invisibility and Telekinesis, each with its own art: a lead jab and a rear cross from a guard; both fists pumping
      *  too fast to follow (flurry); a lead hook round the side; a rear haymaker swung from behind the shoulder; a rising
-     *  uppercut; both fists raised and brought down together (hammer); both palms driven out (double palm); a palm
+     *  uppercut; both palms driven out (double palm); a palm
      *  pressed to the floor from a crouch (ground); a low slide on one hip, the lead arm reaching ahead (slide); a quick
      *  step sideways, guard up (sidestep); a hop backward, arms forward for balance (backstep); arms out through a full
      *  turn (spin); the head driven forward (headbutt); shoulder down, charging (tackle); forearms crossed, braced to
      *  take a blow (brace); a hand flicked across the body without touching anything (swat, main and off hand); a palm
      *  raised to lift something unseen (lift). */
-    STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
+    STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
-    /** Finishers. Dragon Coil's landing: dropped into a low horse stance, the rear palm thrust out at the foe, the lead
-     *  fist drawn back to the hip. */
-    FINISH_DRAGON,
+    /** A palm of fire thrust out (Thermal Shock, the fire half): dropped into a low horse stance, the rear palm thrust
+     *  out at the foe, the lead fist drawn back to the hip. */
+    FIRE_PALM,
     /** Blur Boxing's skids (speed/SpeedStyle). Back: thrown backward, the body turning side-on as it drops to one knee,
      *  the lead hand dragging on the ground in front and the rear arm flung back for balance, then rising. Left and
      *  right (the way the skid travels): crouched low and leaning away from the slide, the trailing hand flat on the
@@ -278,11 +278,11 @@ public enum ArmPose {
     QUAKE_RECOIL, QUAKE_AWAKEN,
     /** Superspeed (speed/SpeedMotion). Cross: the other fist driven through after the lunge, everything behind it.
      *  Awaken: a sprinter's set, perfectly still, then already gone. (Her flurry and slide sit with the style poses.) */
-    SPEED_CROSS, SPEED_AWAKEN,
+    SPEED_AWAKEN,
     /** Flight (flight/FlightMotion). Land: a heavy landing, one hand down. Call: a hand on the spot she calls the wind
      *  to, the other raised, brought down as a Microburst slams. Gather: arms swept wide, drawing the air in. Lift: both
      *  hands up, lifting. Uppercut: Stratosphere's punch. Awaken: crouched to spring, then launched. */
-    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_GATHER, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN,
+    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN,
     /** Sonic Resonance (sonic/SonicMotion): hands to her ears as the world gets too loud, then the first scream. */
     SONIC_AWAKEN,
     /** Regeneration (regeneration/RegenMotion): her fighting style's blows (a hook, a haymaker, a headbutt, a shoulder
@@ -290,7 +290,7 @@ public enum ArmPose {
     REGEN_HOOK, REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD, REGEN_AWAKEN,
     /** Telekinesis (telekinesis/KineticMotion): the shared hammer and sidestep with her own body, and her awakening:
      *  one hand up as things round her begin to rise, then both thrown wide as everything lifts. */
-    KINETIC_HAMMER, KINETIC_SIDESTEP, KINETIC_AWAKEN,
+    KINETIC_SIDESTEP, KINETIC_AWAKEN,
     /** Cryokinesis (cryo/CryoMotion): the shared jab and cross with her own body, both palms pressed to the ice, and her
      *  awakening: hunched and hugging herself as the cold climbs, then thrown open as the dome breaks out. */
     CRYO_JAB, CRYO_CROSS, CRYO_GROUND, CRYO_AWAKEN,
@@ -317,11 +317,11 @@ public enum ArmPose {
      *  in for a step through space (Blink, the group fold); the blade's return across the body (the stopped finisher's
      *  cuts); drawn in and clenched, then locked dead still while the world stops or slows (Still World, Between
      *  Seconds). */
-    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL,
+    TIME_CRUSH, TIME_BLINK, TIME_STILL,
     /** Geokinesis (phasing/GeoMotion): the rear fist across from the footing (the shared cross's arms); both fists brought
      *  down from overhead (the shared hammer's arms); and its awakening, sinking into the ground with the palms pressed
      *  toward it until the earth comes up and the body rises with it. */
-    EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN,
+    EARTH_CROSS, EARTH_AWAKEN,
     /** Hydrokinesis (hydro/HydroMotion): its awakening, arms rising and circling as the body sways harder round its
      *  middle, calling the water up, until it bursts out round them and the chest is thrown open. */
     WATER_AWAKEN,

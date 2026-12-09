@@ -409,7 +409,7 @@ final class CryoArt {
         frostLine(c, o.add(0, .1, 0), o.add(dir.scale(2.5 + size * 2)).add(0, 1.2, 0), .02F, alpha * (1 - smooth(0, 8, t)), 0);
     }
 
-    // ------------------------------------------------------------------ the Ice Skater and the finishers
+    // ------------------------------------------------------------------ the Ice Skater
 
     /** The Ice Skater's strip: frost laid flat on the ground, glittering as it lingers. */
     static void strip(Canvas c, Vec3 from, Vec3 to, float t, int life, int seed) {
@@ -451,154 +451,6 @@ final class CryoArt {
     // Puppeteer (Telekinesis): the unseen hand, seen
     // ------------------------------------------------------------------
 
-
-    /**
-     * Last Warmth (Cryokinesis's finisher, {@code cryo/LastWarmth}): an ember of the foe's warmth is drawn out of its
-     * chest along a thread to the open palm (the only warm colour in the kit), frost rings creep over the body from the
-     * feet and the crown toward the middle as it leaves, the fist closes on it in a puff of steam, and the rimed body
-     * breaks into falling snow. Bound to the foe, the caster's entity id in the seed; scale its height (+ HOT: a flame).
-     */
-    static void warmth(Canvas c, Active a, float t) {
-        boolean hot = a.scale() >= com.jayptucker.heroesevolved.cryo.LastWarmth.HOT;
-        float h = Math.max(.6F, a.scale() - (hot ? com.jayptucker.heroesevolved.cryo.LastWarmth.HOT : 0));
-        float life = a.piece().ticks, f = fade(t, life, 1, 6);
-        net.minecraft.world.entity.Entity foe = a.bound(c), owner = c.level.getEntity(a.seed());
-        Vec3 feet = foe != null && foe.isAlive() ? foe.getPosition(c.partial) : a.origin();
-        Vec3 chest = feet.add(0, h * .6, 0);
-        Vec3 palm = owner instanceof net.minecraft.world.entity.player.Player p
-                ? com.jayptucker.heroesevolved.combat.StyleHits.hand(p, c.partial, true) : chest.add(0, 0, 1);
-        int draw = com.jayptucker.heroesevolved.cryo.LastWarmth.DRAW, close = com.jayptucker.heroesevolved.cryo.LastWarmth.CLOSE;
-        int land = com.jayptucker.heroesevolved.cryo.LastWarmth.LAND;
-        float r = Math.max(.45F, h * .22F);
-        // Frost creeping in from the feet and the crown.
-        float creep = smooth(draw, land, t);
-        if (c.glow() && t < land + 4) for (int k = 0; k < 2; k++) {
-            double y = k == 0 ? h * (.05 + .45 * creep) : h * (.98 - .4 * creep);
-            float a1 = f * (.3F + .6F * creep) * (1 - smooth(land, land + 4, t));
-            c.ring(feet.add(0, y, 0), UP, r, .07F, 0, TWO_PI, GLACIER, a1 * .4F);
-            c.ring(feet.add(0, y, 0), UP, r, .022F, 0, TWO_PI, RIME, a1);
-        }
-        // The ember drawn out to the palm, and the thread it rides.
-        float pull = smooth(draw, close, t);
-        if (t >= draw && t < close + 1) {
-            Vec3 ember = chest.lerp(palm, pull);
-            float size = hot ? .26F : .12F;
-            if (c.glow()) {
-                c.line(chest, ember, .02F, ICE, f * .5F, f * .8F);
-                c.glow(ember, size * 2.4F, WARM, f * .5F);
-                c.glow(ember, size, WARM_CORE, f);
-            }
-        }
-        // The fist closes: steam.
-        float steam = smooth(close, close + 1, t) * (1 - smooth(close + 2, close + 8, t));
-        if (steam > 0 && c.glow()) for (int i = 0; i < 5; i++) {
-            Vec3 puff = palm.add((hash(a.seed(), i) - .5) * .3, (t - close) * .05 + hash(a.seed(), i + 5) * .2, (hash(a.seed(), i + 9) - .5) * .3);
-            c.glow(puff, .14F + (t - close) * .02F, RIME, steam * f * .35F);
-        }
-        // Snow and chips of ice as the rimed body breaks.
-        if (t >= land && c.glow()) {
-            float fall = t - land;
-            for (int i = 0; i < 16; i++) {
-                double ang = hash(a.seed(), i + 20) * TWO_PI, rr = r * (.4 + 1.2 * hash(a.seed(), i + 40));
-                double y = h * hash(a.seed(), i + 60) - fall * (.05 + .05 * hash(a.seed(), i + 80));
-                if (y < 0) continue;
-                c.glow(feet.add(Math.cos(ang) * rr * (1 + fall * .03), y, Math.sin(ang) * rr * (1 + fall * .03)), .05F, RIME, f * .9F);
-            }
-        }
-    }
-
-    /**
-     * Cryokinesis's alternate finishers ({@code cryo/CryoFinishers}), in Last Warmth's frost: Coffin (leaning shards grow
-     * up over the body and seal, then burst outward and skid away) and Icicle Ring (a ring of icicles rises, leans in until
-     * their points meet over the foe, a frost burst, and they crumble). Origin the foe's feet, target yours, scale its height.
-     */
-    static void cryoFinishers(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 1, 7);
-        Vec3 feet = a.origin();
-        int seed = a.seed();
-        if (a.piece() == com.jayptucker.heroesevolved.styles.Piece.FINISH_COFFIN) {
-            int sealed = com.jayptucker.heroesevolved.cryo.CryoFinishers.COFFIN_SEALED, land = com.jayptucker.heroesevolved.cryo.CryoFinishers.COFFIN_LAND;
-            float r = Math.max(.4F, h * .26F);
-            int n = minimal() ? 7 : 11;
-            if (t < land) {
-                for (int i = 0; i < n; i++) {
-                    float ang = (i + hash(seed, i) * .4F) * TWO_PI / n;
-                    // Each shard starts a little later than the last, so the ice climbs round the body.
-                    float grow = smooth(i * .6F, sealed - 2 + i * .2F, t);
-                    if (grow <= 0) continue;
-                    Vec3 out = new Vec3(cos(ang), 0, sin(ang));
-                    Vec3 base = feet.add(out.scale(r * 1.05));
-                    Vec3 tip = feet.add(out.scale(r * .35)).add(0, (h + .25) * (.75F + .25F * hash(seed, i + 7)) * grow, 0);
-                    float shake = t > sealed ? (hash(seed + (int) t, i) - .5F) * .02F : 0;
-                    c.shard(base.add(shake, 0, shake), tip, .16F + .06F * hash(seed, i + 3), 5, ang, ICE, f * .55F);
-                }
-                float seal = smooth(sealed - 3, sealed, t);
-                if (c.soft() && seal > 0) c.shell(feet.add(0, h * .5, 0), r * .95F, h * .58F, r * .95F, PI, GLACIER, f * .25F * seal, .6F,
-                        Canvas.hexes(5, .12F, .4F), 0);
-                if (c.glow()) for (int k = 0; k < 3; k++) {
-                    float y = (float) (h * (.15 + .35 * k)) * smooth(0, sealed, t);
-                    c.ring(feet.add(0, y, 0), UP, r, .02F, 0, TWO_PI, RIME, f * .7F);
-                }
-            } else {
-                // Shattered: shards thrown out and skidding over the ground, slowing, then snow.
-                float k = t - land;
-                for (int i = 0; i < n + 4; i++) {
-                    float ang = hash(seed, i + 30) * TWO_PI;
-                    Vec3 out = new Vec3(cos(ang), 0, sin(ang));
-                    float travel = (1 - (float) Math.exp(-k * .25F)) * (1.2F + 1.6F * hash(seed, i + 40));
-                    double hop = Math.max(0, .9 * hash(seed, i + 50) * h * (1 - k / 6F) * (k < 6 ? 1 : 0) + .04);
-                    Vec3 at = feet.add(out.scale(r + travel)).add(0, hop, 0);
-                    Vec3 tip = at.add(out.scale(.3)).add(0, .08, 0);
-                    c.shard(at, tip, .07F + .05F * hash(seed, i + 60), 4, ang + k * .4F, ICE, f * .7F);
-                }
-                if (c.glow()) {
-                    c.glow(feet.add(0, h * .5, 0), 1.2F * (1 - smooth(land, land + 3, t)), RIME, f * (1 - smooth(land, land + 3, t)));
-                    c.ring(feet.add(0, .04, 0), UP, r + 2.2F * smooth(land, land + 8, t), .03F, 0, TWO_PI, RIME, f * (1 - smooth(land + 2, land + 9, t)));
-                }
-                snow(c, feet, r, h, k, f, seed);
-            }
-            return;
-        }
-        // Icicle Ring.
-        int risen = com.jayptucker.heroesevolved.cryo.CryoFinishers.ICICLES_RISEN, land = com.jayptucker.heroesevolved.cryo.CryoFinishers.ICICLES_LAND;
-        float ringR = Math.max(1.3F, h * .6F + .7F);
-        int n = minimal() ? 6 : 9;
-        Vec3 meet = feet.add(0, h + .35, 0);
-        float rise = smooth(0, risen, t), lean = smooth(risen, land, t), crumble = smooth(land + 3, land + 10, t);
-        for (int i = 0; i < n; i++) {
-            float ang = i * TWO_PI / n + .2F;
-            Vec3 base = feet.add(cos(ang) * ringR, 0, sin(ang) * ringR);
-            Vec3 upright = base.add(0, (h + .8) * rise, 0);
-            Vec3 tip = upright.lerp(meet, lean);
-            if (crumble > 0) tip = base.lerp(tip, 1 - crumble);
-            if (base.distanceToSqr(tip) < .01) continue;
-            c.shard(base, tip, .14F * (1 - crumble * .5F), 5, ang, ICE, f * .6F);
-            if (c.glow()) c.line(base, tip, .02F, RIME, f * .3F, f * .7F);
-        }
-        if (c.glow() && t < land + 4) c.ring(feet.add(0, .04, 0), UP, ringR, .03F, 0, TWO_PI, GLACIER, f * .6F * rise);
-        if (t >= land) {
-            float burst = smooth(land, land + 6, t), gone = f * (1 - smooth(land + 2, land + 9, t));
-            if (c.glow()) {
-                c.glow(meet, .3F + 1.3F * (1 - smooth(land, land + 3, t)), RIME, f * (1 - smooth(land, land + 3, t)));
-                c.ring(feet.add(0, h * .5, 0), UP, .4F + 1.6F * burst, .04F, 0, TWO_PI, ICE, gone);
-            }
-            if (c.soft()) c.shell(feet.add(0, h * .5, 0), .45F + .2F * h, h * .55F, .45F + .2F * h, PI, GLACIER, gone * .3F, .6F,
-                    Canvas.hexes(5, .12F, .4F), 0);
-            snow(c, feet, ringR * .6F, h, t - land, f, seed);
-        }
-    }
-
-    /** Falling snow and glinting chips round a broken frozen body. */
-    private static void snow(Canvas c, Vec3 feet, float r, float h, float fall, float f, int seed) {
-        if (!c.glow()) return;
-        for (int i = 0; i < 16; i++) {
-            double ang = hash(seed, i + 20) * TWO_PI, rr = r * (.4 + 1.2 * hash(seed, i + 40));
-            double y = h * hash(seed, i + 60) - fall * (.05 + .05 * hash(seed, i + 80));
-            if (y < 0) continue;
-            c.glow(feet.add(Math.cos(ang) * rr * (1 + fall * .03), y, Math.sin(ang) * rr * (1 + fall * .03)), .05F, RIME, f * .9F);
-        }
-    }
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
 
@@ -1097,5 +949,109 @@ final class CryoArt {
         if (c.soft()) c.shell(feet.add(0, h * .5, 0), .75F * close, h * .62F * close, .75F * close, PI, ICE, f * .35F, .4F, PLAIN, 0);
         prism(c, feet, h * 1.05F, close, f, a.seed() + 3);
         if (c.glow() && melt > 0) c.glow(feet.add(0, h * .5, 0), h * .9F, WARM, melt * (1 - melt) * 2);
+    }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/ThermalShock)
+    // ------------------------------------------------------------------
+
+    /**
+     * Thermal Shock, the cryokinetic's half: frost runs over the ground from the palms to the foe and feathers out round
+     * its feet, rims of frost climb it and a prism of ice grows up round it until it is sealed; when the fire meets the
+     * ice the prism glows from inside and cracks run through it, and at the strike it bursts into flying shards and
+     * chips, a hexagon of rime running out over the ground, snow hanging in the air after. Origin the foe's feet, target
+     * the pyrokinetic's feet, scale the foe's height, seed the foe's id.
+     */
+    static void thermalFrost(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity caster = a.bound(c), foeBody = c.level.getEntity(a.seed());
+        Vec3 feet = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 10);
+        int sealed = com.jayptucker.heroesevolved.combo.ThermalShock.SEALED, fire = com.jayptucker.heroesevolved.combo.ThermalShock.PALM,
+                land = com.jayptucker.heroesevolved.combo.ThermalShock.LAND;
+        int seed = a.seed() * 11 + 7;
+        float size = Math.max(1, width / .6F);
+        Vec3 ground = feet.add(0, .04, 0);
+        // Frost over the ground from the palms to the foe.
+        float run = smooth(0, 8, t), frost = f * (1 - smooth(land, land + 8, t));
+        if (caster instanceof Player p) for (int s = -1; s <= 1; s += 2) {
+            Vec3 hand = palm(c, p, s);
+            if (c.glow() && t < sealed) { c.glow(hand, .22F, ICE, frost * .5F); c.glow(hand, .09F, CORE, frost); }
+            Vec3 from = p.getPosition(c.partial).add(0, .04, 0);
+            frostLine(c, from, from.lerp(ground, run), .04F, frost * .8F, frost);
+        }
+        feather(c, ground, UP, 1.1F * size, smooth(4, sealed, t), frost, seed);
+        // Rims of frost climbing the foe.
+        float climb = smooth(2, sealed, t);
+        for (int k = 0; k < 3; k++) {
+            float y = h * Math.min(1, climb * (1.1F - k * .3F));
+            hexRing(c, feet.add(0, y, 0), UP, (.45F + width * .5F), .025F, k * .6F + t * .02F, frost * (1 - smooth(sealed, sealed + 3, t)) * .9F);
+        }
+        // The prism, standing until the strike.
+        float standing = 1 - smooth(land, land + 1, t);
+        if (standing > 0) {
+            float grow = smooth(3, sealed, t);
+            prism(c, feet, h, size, grow, f * standing, seed);
+            // Sealed: a sheen once across it.
+            if (c.glow() && t >= sealed && t < sealed + 6) {
+                float s = smooth(sealed, sealed + 6, t);
+                Vec3 across = new Vec3(.9 * size, 0, 0);
+                c.line(feet.add(across.scale(-1 + 2 * s)).add(0, .1, 0), feet.add(across.scale(-1 + 2 * s)).add(0, h * 1.1, 0), .14F, CORE,
+                        (1 - s) * f, (1 - s) * f);
+            }
+            // The fire meeting it: a warm light inside and cracks running through the ice.
+            float heat = smooth(fire + 2, land, t);
+            if (heat > 0) {
+                if (c.glow()) {
+                    c.glow(feet.add(0, h * .5, 0), h * .6F * size, WARM, heat * .45F * f * standing);
+                    c.glow(feet.add(0, h * .5, 0), h * .25F * size, WARM_CORE, heat * .6F * f * standing);
+                }
+                int cracks = minimal() ? 3 : 6;
+                for (int i = 0; i < cracks; i++) {
+                    if (hash(seed, i + 100) > heat) continue;
+                    float ang = hash(seed, i + 110) * TWO_PI, rr = (.55F + .2F * hash(seed, i + 115)) * size;
+                    Vec3 p0 = feet.add(cos(ang) * rr, h * hash(seed, i + 120), sin(ang) * rr);
+                    Vec3 p1 = p0.add(cos(ang + 1.6F) * .3 * size, h * (hash(seed, i + 130) - .5) * .7, sin(ang + 1.6F) * .3 * size);
+                    if (c.soft()) c.line(p0, p1, .05F, DEEP, f * standing * .6F, f * standing * .2F);
+                    if (c.glow()) c.line(p0, p1, .025F, WARM_CORE, f * standing * heat, f * standing * heat * .3F);
+                }
+            }
+        }
+        // The shattering.
+        if (t >= land) {
+            float age = t - land, g = fade(age, life - land, 0, 12);
+            Vec3 mid = feet.add(0, h * .5, 0);
+            int dirs = minimal() ? 5 : 8;
+            for (int i = 0; i < dirs; i++) {
+                float ang = i * TWO_PI / dirs + hash(seed, i + 140) * .4F;
+                Vec3 out = new Vec3(cos(ang), .35 + .5 * hash(seed, i + 150), sin(ang));
+                chips(c, mid, out, 2.6F * size, age, g, seed + i * 9);
+                // A big shard of the prism thrown out, tumbling, falling.
+                if (age < 14) {
+                    double speed = .32 + .18 * hash(seed, i + 160);
+                    Vec3 at = mid.add(out.normalize().scale(speed * age)).add(0, -.03 * age * age, 0);
+                    Vec3 tip = at.add(new Vec3(cos(ang + age * .4F), .6, sin(ang + age * .4F)).normalize().scale(.45 * size));
+                    crystal(c, at, tip, .14F * size, 5, ang + age * .3F, g * (1 - smooth(9, 14, age)));
+                }
+            }
+            hexRing(c, ground, UP, .6F + (float) com.jayptucker.heroesevolved.combat.PowerCombos.SPLASH_RADIUS * smooth(0, 10, age), .06F,
+                    age * .02F, g * (1 - smooth(8, 18, age)));
+            feather(c, ground, UP, 2.4F * size, 1, g * (1 - smooth(6, 20, age)), seed + 5);
+            if (age < 4 && c.glow()) c.glow(mid, 2.6F * size, CORE, f * (1 - age / 4));
+            snowfall(c, feet, 3, 4, .01F, g * .8F, seed + 99);
+        }
+    }
+
+    /** A prism of ice round a body {@code size} times wider than a player's, grown from the feet up to {@code grow}. */
+    private static void prism(Canvas c, Vec3 feet, float h, float size, float grow, float alpha, int seed) {
+        int n = minimal() ? 5 : 9;
+        for (int i = 0; i < n; i++) {
+            float ang = i * TWO_PI / n + hash(seed, i) * .4F, r = (.55F + .2F * hash(seed, i + 9)) * size;
+            Vec3 root = feet.add(cos(ang) * r, 0, sin(ang) * r);
+            Vec3 tip = feet.add(cos(ang) * r * .35, h * (.85 + .35 * hash(seed, i + 19)) * grow, sin(ang) * r * .35);
+            crystal(c, root, root.lerp(tip, Math.max(.05F, grow)), .26F * size, 5, ang, alpha);
+        }
+        if (c.soft()) c.shell(feet.add(0, h * .5 * grow, 0), .7F * size, h * .55F * grow, .7F * size, PI, ICE, alpha * .16F, .3F, PLAIN, 0);
     }
 }

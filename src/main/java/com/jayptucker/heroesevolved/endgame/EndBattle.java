@@ -102,11 +102,6 @@ public final class EndBattle {
     }
     public static boolean sylarHit(SylarEntity sylar,DamageSource source,float incoming){return current!=null&&current.sylar==sylar&&current.hit(sylar,source,incoming,false);}
     public static boolean interference(ServerPlayer p){return current!=null&&current.level==p.level()&&current.suppressed.getOrDefault(p.getUUID(),-1000)>current.clock;}
-    public static void finishSylar(SylarEntity sylar,ServerPlayer p){
-        if(current==null||current.sylar!=sylar||!current.finishWindow())return;
-        if(current.phase==3){current.killingBlow=sylar.damageSources().playerAttack(p);current.killer=p.getUUID();current.startVictory();}
-        else{sylar.setHealth(sylar.getMaxHealth()*(current.phase==1?.60F:.27F));current.phaseChange();current.stagger=100;}
-    }
     public static String mindLine(){return current==null?"An immense, borrowed silence.":current.prism!=null?"The pattern is held outside him, in the echo prism. Break it while he reaches for it.":"He is watching how you move. His next pattern is fixed before it lands.";}
     public static boolean deferDragonCompletion(EnderDragon dragon){
         if(releasing||!nativeDragon(dragon))return false;
@@ -351,10 +346,6 @@ public final class EndBattle {
             CameraShakePayload.sendAround(level,boss().position(),180,.32F,28);updateBar();if(stage==DRAGON&&seal!=null)seal.phaseChange();
             for(ServerPlayer p:party.values())SylarVoice.narrate(p,"endgame.heroesevolved.phase."+(stage<=2?"dragon.":"sylar.")+phase);
         }
-        public boolean finishWindow(){
-            if(stage!=SYLAR||transition>0||sylar==null)return false;float fraction=sylar.getHealth()/sylar.getMaxHealth();
-            return phase==1?fraction>2/3F&&fraction<=2/3F+.06F:phase==2?fraction>1/3F&&fraction<=1/3F+.06F:fraction<=.1F;
-        }
         /** One of Sylar's moves (the Dragon's are SealFight.start). */
         public void start(EndGeometry.Move move){
             if(sylar==null||stage!=SYLAR)return;cancelCast();casting=move;windup=EndMoves.windup(move,sampled);marks.clear();
@@ -363,7 +354,7 @@ public final class EndBattle {
         }
         void cancelCast(){
             if(casting!=null&&boss()!=null)SetPiecePayload.send(level,Piece.END_BATTLE_CANCEL,boss().position(),boss().position(),1,boss());
-            casting=null;windup=0;chargeTicks=0;if(seal!=null&&stage==DRAGON)seal.interrupt();if(sylar!=null)sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false,finishWindow());
+            casting=null;windup=0;chargeTicks=0;if(seal!=null&&stage==DRAGON)seal.interrupt();if(sylar!=null)sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
         }
         Vec3 flyTarget(){return seal==null?null:seal.flyTarget();}
         void spawnPrism(){
@@ -394,12 +385,12 @@ public final class EndBattle {
             float head=SylarStalk.headStart(level.getServer(),fighters());if(head>0)sylar.setHealth(sylar.getMaxHealth()*(1-head));
             var page=SylarStalk.studiedPage(level.getServer(),fighters());
             if(page!=null&&!data.anchors.isEmpty()){sampled=MimicColors.index(page.getPath());spawnPrism();}
-            sylar.inheritancePose(phase,SylarEntity.Pose.ONE_HAND,false,false,false);updateBar();
+            sylar.inheritancePose(phase,SylarEntity.Pose.ONE_HAND,false,false);updateBar();
             for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.inheritance");
         }
         void startVictory(){
             if(stage==VICTORY||stage==COMPLETE)return;cancelCast();clearHazards();stage=VICTORY;stageAge=0;data.stage=VICTORY;data.changed();if(prism!=null){prism.discard();prism=null;}
-            sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false,false);sylar.setDeltaMovement(Vec3.ZERO);
+            sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false);sylar.setDeltaMovement(Vec3.ZERO);
             for(ServerPlayer p:party.values())SylarVoice.sayNow(p,"endgame.heroesevolved.rupture");
             SetPiecePayload.send(level,Piece.END_BATTLE_RELEASE,sylar.position(),EndGeometry.center(data.floor),1,sylar);updateBar();broadcast();
         }
@@ -444,7 +435,7 @@ public final class EndBattle {
             if(casting!=null){if(--windup<=0){var move=casting;casting=null;EndMoves.land(this,move);rest=Math.max(rest,move.rest);if(move==EndGeometry.Move.ENDINGS||move==EndGeometry.Move.STONE)spent=100;}return;}
             if(chargeTicks>0)return;
             if(stage==SYLAR){
-                sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false,finishWindow());
+                sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
                 if(!still&&!fighters().isEmpty()){
                     ServerPlayer p=fighters().getFirst();Vec3 desired=p.position().add(p.position().subtract(sylar.position()).normalize().scale(-9));desired=new Vec3(desired.x,Math.clamp(p.getY()+1,data.floor+1,data.floor+60),desired.z);
                     Vec3 step=desired.subtract(sylar.position());if(step.length()>1)step=step.normalize().scale(.26+phase*.07);

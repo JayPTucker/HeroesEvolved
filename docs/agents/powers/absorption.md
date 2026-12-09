@@ -17,10 +17,9 @@ the reclaim on death, admin controls, a Guide line (`guide.heroesevolved.combat.
   `SkillCatalog` to `AbsorptionSkills.action`. Its six actives (Heart Grip, Siphon, Unleash, Cast Off, Stolen Breath,
   Nullify) and twelve passives live in `AbsorptionSkills`; every timing is in `AbsorbGeometry`, which the art reads too.
 - **Three classes** (`AbsorptionUltimates`: Hollow Out, Take Everything, Transfusion) in `combat/UltimateTable`.
-- **Three finishers** (`AbsorbFinishers`: Heart Rip, Drawn Out, Hollow) in `Takedowns.FINISHERS`, `FINISHER_POWERS`
-  in `balance.py`. Holding a power, `Takedowns.powerOf` gives that power's finishers instead.
+- **No combo of its own;** holding a power, an absorber plays that power's combos (`PowerCombos.wields`).
 - **Its own gestures** (`AbsorbMotion`, `ArmPose.ABSORB_*`, first person in `client/AbsorbPoses`) and **its own art**
-  (`client/effects/setpiece/AbsorbArt`, every `ABSORB_*` piece plus the three finishers, routed in `PieceArt`).
+  (`client/effects/setpiece/AbsorbArt`, every `ABSORB_*` piece, routed in `PieceArt`).
 - **An awakening** (`PowerIntroService` `Spec`, `AbsorptionSkills.awaken`), an Evolution trial (draw 15 powers),
   `PowerSounds` rows and its own OGGs (`tools/generate-power-audio.py`, `power_absorption()`), an Amplification row
   (`AmpTuned`: a surge halves the draw, an overcharge takes it at once, then the hand is locked), and balance rows.
@@ -39,7 +38,7 @@ separate HUD tile for the held power.
 
 - **One question for borrowed keys: `MimicryService.channel(player)`.** An empath's channeled set or an absorber's held
   power; null for everyone else. Every place that asked `isMimic(p)` and then `memory(p).current()` asks this now
-  (`Elements.power`, `BossLocks`, `FightingStyles.borrowed`, `Takedowns.powerOf`, `CryoTechniqueService`, `PowerSounds`,
+  (`Elements.power`, `BossLocks`, `FightingStyles.borrowed`, `PowerCombos.wields`, `CryoTechniqueService`, `PowerSounds`,
   `TimeFlow.speedster`, `TimeVeil.movesInTime`), and `MimicryService.borrower(player)` answers "does this player borrow
   at all" (the Charge and Core drains). The ownership gates (`isBorrowingFlight`, `isBorrowing(power)` and the rest)
   and `carries` ask it too, so a taken power's held moves (a flight, a beam, a ride) work for an absorber exactly as for

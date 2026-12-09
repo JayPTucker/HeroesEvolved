@@ -64,7 +64,7 @@ public final class CooldownService {
         );
     }
 
-    /** Ends one cooldown now (a finisher's reward: Fold Space ready again). */
+    /** Ends one cooldown now. */
     public static void reset(ServerPlayer player, ResourceLocation abilityId) {
         Objects.requireNonNull(player, "Player cannot be null.");
         long gameTime = player.serverLevel().getGameTime();

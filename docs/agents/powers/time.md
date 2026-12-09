@@ -15,9 +15,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   `FirstPersonArmGeometry` became `move(age, from, to, Ease)` on `TimeMotion`'s beats.
 - **Shared poses became its own:** `ONE_HAND` became `TIME_BLINK` (Blink, the group fold in the intro) and
   `TIME_CRUSH` (Singularity: reached out, the fingers close on the point); `TEMPLE` became `TIME_STILL` (Still World
-  and Between Seconds: drawn in and clenched, shaking, then locked dead still) and `TIME_WIND` (Rewind). The stopped
-  finisher's six cuts were the shared `STYLE_CROSS`/`STYLE_HOOK` punches; they are now the blade, `TIME_DRAW` and its
-  return `TIME_CUT`. Stasis Seal frames its point with `TIME_FRAME`. The Other You (December 2026) tears itself
+  and Between Seconds: drawn in and clenched, shaking, then locked dead still) and `TIME_WIND` (Rewind). The blade's
+  draw is `TIME_DRAW` (its return, `TIME_CUT`, went with the finishers in December 2026). Stasis Seal frames its point with `TIME_FRAME`. The Other You (December 2026) tears itself
   out with `TIME_SPLIT`: a palm pressed to the chest, shaking (`PRESSED_IN` to `SHUDDERED`), then the arm swept out
   and the body snapped open at `TORN`, held to `TORN_HELD`, square again by `SPLIT_DONE`.
 - **`ONE_HAND` is gone from `ArmPose`:** Space-Time was the last power to show it. `ArmPosePayload.clear` now sends a

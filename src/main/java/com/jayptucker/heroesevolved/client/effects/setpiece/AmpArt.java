@@ -50,9 +50,6 @@ final class AmpArt {
             case AMP_DOME -> dome(c, a, t);
             case AMP_STORM -> storm(c, a, t);
             case AMP_BACKLASH -> backlash(c, a, t);
-            case FINISH_JUICE -> juice(c, a, t);
-            case FINISH_RED_WAVE -> redWave(c, a, t);
-            case FINISH_REVERSE -> reverse(c, a, t);
             default -> {}
         }
     }
@@ -290,77 +287,6 @@ final class AmpArt {
         float r = body.getBbWidth() * (1.8F - 1.4F * k);
         ring(c, feet.add(0, a.scale() * .5F, 0), UP, r, .06F, alpha);
         if (c.soft()) c.ring(feet.add(0, a.scale() * .5F, 0), UP, r, .14F, 0, TWO_PI, SHADOW, alpha * .5F);
-    }
-
-    // ------------------------------------------------------------------
-    // Finishers
-    // ------------------------------------------------------------------
-
-    /** Sidekick Juice: the palm on the chest, red light pouring in until it shines through, then a flash. */
-    private static void juice(Canvas c, Active a, float t) {
-        Entity foe = a.bound(c);
-        if (foe == null) return;
-        Vec3 chest = foe.getBoundingBox().getCenter().add(0, foe.getBbHeight() * .1, 0);
-        Entity owner = c.level.getEntity(a.seed());
-        float alpha = fade(t, a.piece().ticks, 2, 8);
-        if (t < 20) {
-            float k = clamp(t / 20F, 0, 1);
-            if (owner instanceof Player p) fork(c, AmpGeometry.hand(p, c.partial), chest, .04F + .04F * k, alpha, a.seed() + (int) (c.time() * 3), 1);
-            if (c.soft()) c.sphere(chest, .15F + foe.getBbWidth() * .55F * k, RED, alpha * .35F * k);
-            if (c.glow()) c.glow(chest, .2F + .9F * k, HOT, alpha * k);
-            climb(c, foe.getPosition(c.partial), a.scale() * k, foe.getBbWidth() * .6F, alpha * k, a.seed() + (int) (c.time() * 4), 3);
-        } else {
-            float b = clamp((t - 20) / 8F, 0, 1);
-            if (c.glow()) c.glow(chest, 1.6F * (1 - b) + .4F, CORE, alpha * (1 - b));
-            for (int i = 0; i < 10; i++) {
-                float yaw = TWO_PI * hash(a.seed(), i), pitch = (hash(a.seed(), i + 3) - .5F) * 2;
-                Vec3 dir = new Vec3(cos(yaw) * cos(pitch), sin(pitch), sin(yaw) * cos(pitch));
-                fork(c, chest, chest.add(dir.scale(.6 + 2.2 * b)), .05F, alpha * (1 - b), a.seed() + i, 1);
-            }
-        }
-    }
-
-    /** Red Wave: the ball between the hands, then a beam that drives the foe back. */
-    private static void redWave(Canvas c, Active a, float t) {
-        Entity owner = a.bound(c);
-        if (!(owner instanceof Player p)) return;
-        Entity foe = c.level.getEntity(a.seed());
-        float alpha = fade(t, a.piece().ticks, 0, 8);
-        Vec3 ball = AmpGeometry.ball(p, c.partial);
-        if (t < 9) {
-            float k = clamp(t / 9F, 0, 1);
-            if (c.soft()) c.sphere(ball, .08F + .22F * k, RED, alpha * .8F);
-            if (c.glow()) c.glow(ball, .2F + .4F * k, HOT, alpha);
-            ballSparks(c, ball, .08F + .22F * k, alpha, a.seed() + (int) (c.time() * 3));
-        } else if (foe != null) {
-            Vec3 to = foe.getBoundingBox().getCenter();
-            float w = .2F * (1 - clamp((t - 16) / 10F, 0, 1));
-            Vec3[] line = {ball, ball.lerp(to, .5), to};
-            if (c.soft()) {
-                c.ribbon(line, w * 2.6F, DEEP, alpha * .55F, alpha * .35F);
-                c.ribbon(line, w * 1.6F, RED, alpha * .8F, alpha * .6F);
-            }
-            if (c.glow()) {
-                c.ribbon(line, w * .45F, CORE, alpha, alpha * .7F);
-                c.glow(to, .9F, HOT, alpha * .6F);
-            }
-            fork(c, ball, to, .05F, alpha * .8F, a.seed() + (int) (c.time() * 2), 3);
-        }
-    }
-
-    /** Shock Therapy, Reversed: two jolts to the temples, then sparks run over the body. */
-    private static void reverse(Canvas c, Active a, float t) {
-        Entity foe = a.bound(c);
-        if (foe == null) return;
-        float alpha = fade(t, a.piece().ticks, 0, 6);
-        Vec3 head = foe.getEyePosition(c.partial);
-        Vec3 side = Vec3.directionFromRotation(0, foe.getViewYRot(c.partial) + 90).scale(.3);
-        boolean jolt = t > 5 && t < 9 || t > 11 && t < 15;
-        if (jolt) {
-            fork(c, head.add(side.scale(2.4)), head.add(side), .045F, alpha, a.seed() + (int) t, 1);
-            fork(c, head.subtract(side.scale(2.4)), head.subtract(side), .045F, alpha, a.seed() + 3 + (int) t, 1);
-        }
-        if (t >= 15) climb(c, foe.getPosition(c.partial), a.scale(), foe.getBbWidth() * .6F, alpha, a.seed() + (int) (c.time() * 4), 4);
     }
 
     // ------------------------------------------------------------------

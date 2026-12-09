@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.assembly;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -91,7 +91,7 @@ public final class AssemblyUltimates {
                 build();
                 sound(foeCentre(), SoundEvents.AMETHYST_CLUSTER_PLACE, .9F, .8F + i * .05F);
             }
-            if (age == bar(BARS - 1) + 1) { Takedowns.flinch(foe); hit(foe, 2); }
+            if (age == bar(BARS - 1) + 1) { PowerCombos.flinch(foe); hit(foe, 2); }
             if (age == HAMMER_PLAN) { pose(ArmPose.MATTER_RAISE, SWING - HAMMER_PLAN); sound(base.add(0, HAMMER_HEIGHT, 0), SoundEvents.BEACON_ACTIVATE, 1, 1.4F); }
             for (int i = 0; i < PARTS; i++) if (age == part(i)) {
                 build();

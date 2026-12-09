@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.phasing;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -106,7 +106,7 @@ public final class DensityUltimates {
             if (age == CLAP - 3) pose(ArmPose.EARTH_WALL, 8);
             if (age == CLAP) {
                 hit(foe, 8);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeAt(), SoundEvents.DEEPSLATE_BREAK, 1.8F, .5F);
                 shake(foeAt(), 16, .35F, 8);
             }

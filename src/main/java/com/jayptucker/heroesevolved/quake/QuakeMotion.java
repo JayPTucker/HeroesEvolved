@@ -28,7 +28,7 @@ public final class QuakeMotion {
     /** The shell: arms crossed until here, flung open by here, as the rings finish fading in. */
     public static final float CROSSED = .8F, FLUNG = 2.2F;
     /** The stomp: the foot comes up by here, and lands here. */
-    public static final float LIFTED = 1.4F, STOMPED = QuakeFinishers.FAULT_STOMP;
+    public static final float LIFTED = 1.4F, STOMPED = 3;
     /** A written fault: how long the hand takes to trail across. */
     public static final float WRITTEN = 12;
     /** Her awakening: the tremor builds until here, when it lets go (the awakening's charge, in ticks). */

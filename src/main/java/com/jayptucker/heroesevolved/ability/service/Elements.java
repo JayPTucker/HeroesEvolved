@@ -35,7 +35,7 @@ import java.util.UUID;
 
 /**
  * The elements' own limits. Water boils away in the Nether's heat, so Hydrokinesis does nothing there; rain puts fire
- * out, so Pyrokinesis does nothing under it (a roof keeps you dry). Every press, strike, dodge and finisher of a
+ * out, so Pyrokinesis does nothing under it (a roof keeps you dry). Every press, strike, dodge and combo of a
  * snuffed power fizzles instead, held moves end, and the stored Heat or water goes up in steam.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)

@@ -318,8 +318,6 @@ final class KineticArt {
             case KINETIC_GATHER -> gather(c, a, t);
             case STYLE_TK_PALM -> swat(c, a, t);
             case STYLE_TK_GRASP -> grasp(c, a, t);
-            case FINISH_CRUSH, FINISH_TOSS -> finishers(c, a, t);
-            case FINISH_STRINGS -> strings(c, a, t);
             default -> { }
         }
     }
@@ -772,7 +770,7 @@ final class KineticArt {
         dent(c, a.target().add(0, .05, 0), UP, 1.2F, smooth(10, 24, t), alpha * smooth(9, 10, t));
     }
 
-    // ----------------------------------------------------------------------------- the Puppeteer and the finishers
+    // ----------------------------------------------------------------------------- the Puppeteer
 
     /**
      * A swat: a hand of bent air, a body and a half tall, sweeps in from the far side, flattens against the foe with a
@@ -800,85 +798,6 @@ final class KineticArt {
         float hold = a.scale(), close = smooth(0, 3, t), open = smooth(hold, hold + 4, t);
         claw(c, feet, body != null ? body.getBbHeight() : 1.8F, body != null ? body.getBbWidth() : .6F,
                 close * (1 - open), .1F, 1, clock(c), a.seed());
-    }
-
-    /**
-     * Crush and Toss ({@code telekinesis/KineticFinishers}): Crush closes the claw over the foe and squeezes it in, bands
-     * of pressure tightening, then an inward ripple as it buckles; Toss carries it up in the claw, holds it, and drives it
-     * into a ring on the ground. Bound to the foe; origin its feet where it stood, scale its height.
-     */
-    private static void finishers(Canvas c, Active a, float t) {
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 1, 7), clock = clock(c);
-        Entity foe = a.bound(c);
-        boolean alive = foe != null && foe.isAlive();
-        Vec3 feet = alive ? foe.getPosition(c.partial) : a.origin();
-        float w = foe != null ? foe.getBbWidth() : .6F;
-        if (a.piece() == Piece.FINISH_CRUSH) {
-            int land = com.jayptucker.heroesevolved.telekinesis.KineticFinishers.CRUSH_LAND;
-            if (t < land + 1) {
-                float squeeze = smooth(2, land, t);
-                claw(c, feet, h, w, smooth(0, 3, t), squeeze, f, clock, a.seed());
-                if (c.glow()) for (int i = 0; i < 3; i++) {
-                    float r = (Math.max(.35F, h * .25F) + .3F) * (1.1F - .45F * squeeze) * (1 + .04F * sin(clock * 2 + i));
-                    c.ring(feet.add(0, h * (.25 + .28 * i), 0), UP, r, .04F, 0, TWO_PI, ORCHID, f * (.35F + .45F * squeeze));
-                }
-            } else {
-                dent(c, feet.add(0, h * .5, 0), UP, 1.4F, smooth(land, land + 8, t), f);
-                grit(c, feet.add(0, h * .5, 0), UP, 1, t - land, f, a.seed());
-            }
-            return;
-        }
-        int high = com.jayptucker.heroesevolved.telekinesis.KineticFinishers.TOSS_HIGH, pull = com.jayptucker.heroesevolved.telekinesis.KineticFinishers.TOSS_PULL;
-        int land = com.jayptucker.heroesevolved.telekinesis.KineticFinishers.TOSS_LAND;
-        if (t < land) {
-            claw(c, feet, h, w, smooth(0, 3, t), .25F, f, clock, a.seed());
-            if (t > pull) streaks(c, feet.add(0, h * .5, 0), new Vec3(0, -1, 0), 2.5F, w + .2F, f, a.seed());
-            if (c.glow() && t < high) c.ring(a.origin().add(0, .05, 0), UP, .6F + .4F * smooth(0, high, t), .04F, 0, TWO_PI, ORCHID, f * .5F);
-        } else {
-            Vec3 ground = a.origin().add(0, .05, 0);
-            dent(c, ground, UP, 2.8F, smooth(land, land + 10, t), f);
-            grit(c, ground, UP, 2, t - land, f, a.seed());
-        }
-    }
-
-    /**
-     * Cut Strings ({@code telekinesis/CutStrings}): thin strings run from the raised fingers to the foe's head, hands and
-     * feet, swaying as it dances, and snap one by one at the cut, their halves whipping away. Bound to the foe, the
-     * puppeteer's entity id in the seed; scale its height.
-     */
-    private static void strings(Canvas c, Active a, float t) {
-        float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 2, 6);
-        Entity foe = a.bound(c), owner = c.level.getEntity(a.seed());
-        if (foe == null || !(owner instanceof Player p)) return;
-        Vec3 feet = foe.getPosition(c.partial);
-        float yaw = Mth.rotLerp(c.partial, foe instanceof LivingEntity l ? l.yBodyRotO : 0, foe instanceof LivingEntity l2 ? l2.yBodyRot : 0) * DEG_TO_RAD;
-        Vec3 side = new Vec3(cos(yaw), 0, sin(yaw));
-        Vec3 hand = hand(c, p, .62).add(0, .25, 0);
-        Vec3[] ends = {feet.add(0, h * .97, 0), feet.add(side.scale(.38)).add(0, h * .6, 0), feet.add(side.scale(-.38)).add(0, h * .6, 0),
-                feet.add(side.scale(.14)).add(0, .1, 0), feet.add(side.scale(-.14)).add(0, .1, 0)};
-        int cut = com.jayptucker.heroesevolved.telekinesis.CutStrings.CUT;
-        float reach = smooth(0, 6, t);
-        for (int i = 0; i < ends.length; i++) {
-            Vec3 finger = hand.add(side.scale((i - 2) * .05));
-            float snapAt = cut + i * .6F, sway = sin((t + i * 3) * .5F) * .12F;
-            Vec3 end = finger.lerp(ends[i], reach);
-            if (t < snapAt) {
-                Vec3 mid = finger.lerp(end, .5).add(0, -.1 + sway, 0);
-                if (c.glow()) {
-                    c.line(finger, mid, .02F, DEEP, f * .4F, f * .4F);
-                    c.line(mid, end, .02F, DEEP, f * .4F, f * .4F);
-                    c.line(finger, mid, .007F, BLUSH, f, f);
-                    c.line(mid, end, .007F, BLUSH, f, f);
-                    c.glow(end, .07F, CORE, f * reach);
-                }
-            } else if (c.glow()) {
-                float k = smooth(snapAt, snapAt + 5, t), gone = f * (1 - k);
-                Vec3 mid = finger.lerp(ends[i], .5);
-                c.line(finger, finger.lerp(mid, 1 - k * .7).add(0, -k * .4, 0), .012F, BLUSH, gone, gone * .3F);
-                c.line(ends[i], ends[i].lerp(mid, 1 - k * .7).add(0, k * .5, 0), .012F, BLUSH, gone, gone * .3F);
-                if (k < .3F) c.glow(mid, .15F, CORE, f * (1 - k / .3F));
-            }
-        }
     }
 
     /** Two hands holding a blast back (a telekinetic's nuclear shield, drawn for {@code ShieldArt}). */
@@ -1030,5 +949,70 @@ final class KineticArt {
     static void cradleSwat(Canvas c, Active a, float t) {
         Vec3 at = a.origin(), away = at.subtract(a.target());
         swat(c, new Active(a.piece(), at, at.add(away.normalize()), 1, -1, a.seed(), a.start()), t);
+    }
+
+    // =====================================================================================================
+    // Power combos (combo/Comet)
+    // =====================================================================================================
+
+    /**
+     * Comet, the telekinetic's half: ripples leave the hand and the far hand's claw closes over the foe and carries it
+     * up, squeezing while it hangs; at the throw a great open hand of bent air drives it down along its arc, air dragged
+     * after it; where it lands, pressure rings and grit. For a boss (scale past {@code Comet.UNHELD}) an open hand cups
+     * the ball of fire over its head and throws that instead. Origin where the foe stood, target the landing.
+     */
+    static void cometLift(Canvas c, Active a, float t) {
+        Player p = a.bound(c) instanceof Player pl ? pl : null;
+        Entity foeBody = c.level.getEntity(a.seed());
+        boolean unheld = a.scale() >= com.jayptucker.heroesevolved.combo.Comet.UNHELD;
+        float h = Math.max(.6F, a.scale() - (unheld ? com.jayptucker.heroesevolved.combo.Comet.UNHELD : 0));
+        float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 10), clock = clock(c);
+        int lifted = com.jayptucker.heroesevolved.combo.Comet.LIFTED, thrown = com.jayptucker.heroesevolved.combo.Comet.THROW,
+                land = com.jayptucker.heroesevolved.combo.Comet.LAND;
+        int seed = a.seed() * 7 + 19;
+        Vec3 from = unheld ? a.origin().add(0, h, 0) : a.origin(), to = unheld ? a.origin().add(0, h * .5, 0) : a.target();
+        float tt = Math.min(t, land);
+        Vec3 at = com.jayptucker.heroesevolved.combo.Comet.at(from, to, tt);
+        Vec3 mid = unheld ? at : at.add(0, h * .5, 0);
+        // The force leaving the hand while it holds.
+        if (p != null && t < thrown + 2) {
+            Vec3 hand = hand(c, p, .62);
+            float hold = f * (1 - smooth(thrown, thrown + 2, t));
+            float u = frac(c.time() * .08F);
+            ripple(c, hand, mid, u, hold * .8F);
+            stroke(c, new Vec3[]{hand, hand.lerp(mid, .5).add(0, .4, 0), mid}, .05F, hold * .5F, hold * .2F);
+        }
+        // Holding it: the claw over a body, or an open hand under the ball of fire.
+        float grip = smooth(0, 4, t) * (1 - smooth(thrown, thrown + 2, t));
+        if (grip > 0) {
+            if (unheld) {
+                Vec3 wrist = mid.add(0, -.9, 0).add(.0, 0, -.4);
+                hand(c, wrist, new Vec3(0, .2, 1), UP, 1.1F, .35F, .4F, f * grip, clock);
+            } else {
+                claw(c, at, h, width, grip, smooth(lifted, thrown, t) * .6F, f, clock, seed);
+            }
+        }
+        // The throw: a great open hand behind it, driving it down its arc.
+        if (t >= thrown - 3 && t < land + 2) {
+            float k = smooth(thrown - 3, thrown, t), out = 1 - smooth(land, land + 2, t);
+            Vec3 ahead = com.jayptucker.heroesevolved.combo.Comet.at(from, to, Math.min(land, tt + 2)).add(0, unheld ? 0 : h * .5, 0);
+            Vec3 way = ahead.subtract(mid);
+            Vec3 dir = way.lengthSqr() < 1e-4 ? new Vec3(0, -1, 0) : way.normalize();
+            Vec3 palm = dir;
+            Vec3 up = Math.abs(dir.y) > .9 ? new Vec3(1, 0, 0) : UP;
+            Vec3 along = up.subtract(dir.scale(up.dot(dir))).normalize();
+            float size = 1.3F + width * .6F;
+            Vec3 wrist = mid.subtract(dir.scale(.9 + size * .3)).subtract(along.scale(size * .3));
+            hand(c, wrist, along, palm, size, .1F, .5F, f * k * out, clock);
+            if (t >= thrown) streaks(c, mid, way, 2.4F, .4F + width * .3F, f * out, seed + (int) t);
+        }
+        // Where it lands.
+        if (t >= land) {
+            float age = t - land, g = fade(age, life - land, 0, 10);
+            Vec3 ground = (unheld ? a.origin() : a.target()).add(0, .06, 0);
+            dent(c, ground, UP, 3.2F + width, smooth(0, 12, age), g);
+            grit(c, ground, UP, 2F, age, g, seed);
+        }
     }
 }

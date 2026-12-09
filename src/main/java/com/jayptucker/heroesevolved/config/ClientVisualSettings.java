@@ -19,8 +19,8 @@ public final class ClientVisualSettings {
     public static final ModConfigSpec.BooleanValue REDUCE_FLASHING, SEVERED_LIMBS;
     /** Pyrokinesis controls: empty-handed left clicks throw fire, and Movement (Left Alt) with left, right or back dodges. */
     public static final ModConfigSpec.BooleanValue STYLE_STRIKES, STYLE_DODGES;
-    /** Finishers: the gold glisten on foes low enough to finish, and the camera that pulls back to frame the move. */
-    public static final ModConfigSpec.BooleanValue FINISHER_GLISTEN, FINISHER_CAMERA;
+    /** Combos: the gold glow on foes you and a partner could combo, and the camera that pulls back to frame the move. */
+    public static final ModConfigSpec.BooleanValue COMBO_GLOW, COMBO_CAMERA;
     /** Ultimates: the cinematic camera (and letterbox) that frames your own Ultimate. */
     public static final ModConfigSpec.BooleanValue ULTIMATE_CAMERA;
     /** The sky: holes torn in the clouds by flyers, shots at the sky, blasts and storms (client/sky). */
@@ -51,12 +51,12 @@ public final class ClientVisualSettings {
         STYLE_DODGES = b.comment("Fighting styles: hold Movement (Left Alt) and press left, right or back to dodge (a jet of flame, a flash of lightning,",
                         "a slide on water).")
                 .define("fightingStyleDodges", true);
-        FINISHER_GLISTEN = b.comment("Finishers: a gold shimmer and a rising glint on foes low enough to finish. Off: only the",
-                        "key prompt under the crosshair shows.")
-                .define("finisherGlisten", true);
-        FINISHER_CAMERA = b.comment("Finishers: the camera pulls back to a still side view while your finisher plays. Off: the",
-                        "camera stays where it is.")
-                .define("finisherCamera", true);
+        COMBO_GLOW = b.comment("Combos: a gold outline on foes you and a partner could combo together. Off: only the rising",
+                        "glint and the key prompt under the crosshair show.")
+                .define("comboGlow", true);
+        COMBO_CAMERA = b.comment("Combos: the camera pulls back to a still side view of you, your partner and the foe while",
+                        "your combo plays. Off: the camera stays where it is.")
+                .define("comboCamera", true);
         ULTIMATE_CAMERA = b.comment("Ultimates: the camera flies the shots of your own Ultimate (and of a speedster's awakening),",
                         "with letterbox bars, and your feet stay put while it plays. Off: the camera stays where it is and",
                         "you keep walking.")

@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.regeneration;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -79,7 +79,7 @@ public final class RegenUltimates {
                 face(foeCentre());
                 pose(new ArmPose[]{ArmPose.REGEN_DEFY, ArmPose.REGEN_PAYBACK, ArmPose.REGEN_FLING, ArmPose.REGEN_PAYBACK, ArmPose.REGEN_DEFY, ArmPose.REGEN_RISE}[i], 5);
                 hit(foe, 1.5F);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 StyleOps.heal(player, 1);
                 sound(foeCentre(), SoundEvents.PLAYER_ATTACK_STRONG, 1, .8F + i * .07F);
             }

@@ -51,7 +51,7 @@ instead of doing both at once (nothing fires on that press). It names the other 
 | Decide later | Closes the box; the next press asks again |
 
 Out of the box this comes up for Ability 4's X
-and the Finisher's C (Minecraft's creative hotbar keys). **Settings → Key clash pop-up** turns it off; turning it back on
+and the Combo key's C (Minecraft's creative hotbar keys). **Settings → Key clash pop-up** turns it off; turning it back on
 asks again about the pairs you kept. The Guide's "When you're stuck" topic explains it.
 
 ## Occasional field notes

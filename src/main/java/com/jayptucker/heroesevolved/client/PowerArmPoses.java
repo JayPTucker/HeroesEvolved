@@ -500,12 +500,6 @@ public final class PowerArmPoses {
                 set(main, Mth.lerp(drive, aimX + 1.2F, aimX - .06F), aimY, -.04F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, .85F * drive, 0, -.2F * inward);
             }
-            case SPEED_CROSS -> {
-                // The other fist driven through along the aim on the press; the lunging one pulled back to the hip.
-                float drive = move(ClientArmPoseState.ageTicks(id), -.8F, SpeedMotion.ARRIVED, Ease.SNAP);
-                set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(drive, aimX + 1.2F, aimX - .06F), aimY, .04F * inward);
-                set(main, .85F * drive, 0, .2F * inward);
-            }
             case SPEED_AWAKEN -> {
                 // Fingertips down by the feet in the set; one arm thrown forward and one back as she goes; both up at the stop.
                 float age = ClientArmPoseState.ageTicks(id);
@@ -557,19 +551,16 @@ public final class PowerArmPoses {
             case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL, TIME_SPLIT ->
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT ->
                     time(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
                     density(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
-            case EARTH_CROSS, EARTH_HAMMER -> fighting(model, pose == ArmPose.EARTH_CROSS ? ArmPose.STYLE_CROSS : ArmPose.STYLE_HAMMER,
+            case EARTH_CROSS -> fighting(model, ArmPose.STYLE_CROSS,
                             main, rightHanded ? model.leftArm : model.rightArm, rightHanded ? model.rightLeg : model.leftLeg,
                             rightHanded ? model.leftLeg : model.rightLeg, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case REGEN_HOOK -> fighting(model, ArmPose.STYLE_HOOK, main, rightHanded ? model.leftArm : model.rightArm,
-                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
-                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case KINETIC_HAMMER -> fighting(model, ArmPose.STYLE_HAMMER, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case KINETIC_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
@@ -624,12 +615,6 @@ public final class PowerArmPoses {
                 set(main, aimX + .4F * (1 - point), aimY, -.05F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, Mth.lerp(slam, -2.85F, aimX + .1F), aimY * slam,
                         -inward * .25F * (1 - slam));
-            }
-            case FLIGHT_GATHER -> {
-                // Swept wide and back, palms open, drawing the air in.
-                float sweep = move(ClientArmPoseState.ageTicks(id), 0, 4, Ease.SMOOTH);
-                set(model.rightArm, .35F * sweep, 0, 1.3F * sweep);
-                set(model.leftArm, .35F * sweep, 0, -1.3F * sweep);
             }
             case FLIGHT_LIFT -> {
                 // Both hands up, holding what she lifts.
@@ -900,7 +885,7 @@ public final class PowerArmPoses {
                     earthbend(pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id), ageInTicks, rightHanded);
-            case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FINISH_DRAGON ->
+            case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FIRE_PALM ->
                     firebend(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
@@ -908,7 +893,7 @@ public final class PowerArmPoses {
                     lightningStyle(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
+            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
                     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT ->
                     fighting(model, pose, main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
@@ -1641,13 +1626,6 @@ public final class PowerArmPoses {
                 set(main, -.7F * fold, inward * .45F * fold, inward * .1F * fold);
                 set(off, -.7F * fold, -inward * .45F * fold, -inward * .1F * fold);
             }
-            case TIME_CUT -> {
-                // The blade's return: from out on the open side back across the body.
-                float cut = move(age, 0, TimeMotion.CUT, Ease.SNAP);
-                set(main, Mth.lerp(cut, aimX + .1F, -1.0F), Mth.lerp(cut, -inward * .7F, inward * .8F),
-                        Mth.lerp(cut, -inward * .2F, inward * .3F));
-                set(off, .2F, 0, inward * .2F);
-            }
             case TIME_STILL -> {
                 // Fists drawn in before the chest, shaking with the strain; then locked, and nothing moves.
                 float in = move(age, 0, TimeMotion.CLENCHED, Ease.SMOOTH);
@@ -1880,7 +1858,7 @@ public final class PowerArmPoses {
                 set(rear, -1.35F * tuck, 0, -inward * .1F);
                 set(lead, -1.5F * tuck, 0, inward * .1F);
             }
-            case FINISH_DRAGON -> {
+            case FIRE_PALM -> {
                 // Dragon Coil's landing: a low horse stance, feet wide and knees bent; the rear palm thrust out at the
                 // foe, fingers up, and the lead fist drawn back to the hip.
                 float settle = smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
@@ -2323,15 +2301,6 @@ public final class PowerArmPoses {
                 float rise = move(age, -.8F, 1.5F, Ease.SNAP), recover = smooth((age - 7) / 4F);
                 set(main, Mth.lerp(recover, Mth.lerp(rise, .25F, -2.55F), -1.2F), inward * .3F, 0);
                 set(off, -1.4F, -inward * .45F, inward * .1F);
-                stance(lead, rear, inward, .3F, 0, 0);
-            }
-            case STYLE_HAMMER -> {
-                // Both fists raised overhead together, then brought down as one.
-                float raise = smooth(age / 2.5F), drop = smooth((age - 3) / 2F), recover = smooth((age - 8) / 4F);
-                float x = Mth.lerp(drop, -2.95F * raise, -.65F);
-                x = Mth.lerp(recover, x, -.3F);
-                set(main, x, inward * .35F, 0);
-                set(off, x, -inward * .35F, 0);
                 stance(lead, rear, inward, .3F, 0, 0);
             }
             case VIBE_GROUND -> {

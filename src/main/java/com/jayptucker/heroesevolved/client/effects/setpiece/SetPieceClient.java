@@ -80,6 +80,9 @@ public final class SetPieceClient {
             ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
             if (payload.scale() >= 1) return;
         }
+        // A combo cut short: every combo piece bound to that body stops for good (the cut itself lasts two ticks).
+        if (piece == Piece.ULT_CUT && payload.entity() >= 0)
+            ACTIVE.removeIf(a -> a.entity == payload.entity() && a.piece.name().startsWith("COMBO_"));
         if (ACTIVE.size() >= 96) ACTIVE.removeFirst();
         ACTIVE.add(new Active(piece, payload.origin(), payload.target(), Math.clamp(payload.scale(), 0.05F, 64), payload.entity(), payload.seed(),
                 level.getGameTime() + Math.min(payload.delay(), 200)));
@@ -186,7 +189,7 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !TakedownArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !ChargeArt.live()
+                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -295,7 +298,7 @@ public final class SetPieceClient {
             ShapeArt.drawLive(c);
             HydroArt.drawLive(c);
             AssemblyArt.drawLive(c);
-            TakedownArt.drawLive(c);
+            ComboArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.drawLive(c);
             com.jayptucker.heroesevolved.client.effects.intro.GuideArt.drawLive(c);
             GiftArt.drawLive(c);

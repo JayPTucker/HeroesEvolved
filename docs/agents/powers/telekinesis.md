@@ -48,7 +48,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   body follows the weight through), the pull (pluck, beckon, lift) and moving herself (backstep, sidestep, juggle).
 - **Her fighting style's poses are her own:** `STYLE_LIFT`, `STYLE_SWAT`, `STYLE_SWAT_OFF` and `STYLE_BACKSTEP` were
   only hers and were renamed in place to `KINETIC_…` (their arm code stays in `PowerArmPoses.fighting`); the shared
-  hammer and sidestep became `KINETIC_HAMMER` and `KINETIC_SIDESTEP`, which draw the shared arms under her body.
+  sidestep became `KINETIC_SIDESTEP`, which draws the shared arms under her body.
   Grip, her counter, now shows `KINETIC_HOLD` instead of nothing.
 - **The fling and the release land on the press now** (`KineticMotion.WHIPPED`, `ARRIVED`); they used to reach full
   stretch 3.5 and 4.5 ticks after the throw had left.

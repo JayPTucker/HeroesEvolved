@@ -16,8 +16,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 - **Wind Arms is shared** with Flight's Ultimate and lives here; both brace and lean into the wind they make.
 - **Since December 3, 2026 every move she makes uses her own body.** The flurry and the slide were shared style poses
   only she used, so they became `SPEED_FLURRY` and `SPEED_SLIDE` (the flurry now pumps for as long as it is shown:
-  Hundred Fists holds it for fifteen ticks, and it used to stop after seven). The last blow of Hundred Fists and Late
-  Thunder is `SPEED_CROSS`, the other fist after the lunge. Too Slow, the counter, drops into the guard. Her awakening is
+  Hundred Fists holds it for fifteen ticks, and it used to stop after seven). Too Slow, the counter, drops into the guard. Her awakening is
   `SPEED_AWAKEN`: a sprinter's set, still, then already gone on `SpeedMotion.AWAKENED`, the awakening's charge.
 - The first-person lunge's other hand braces low instead of pointing up and out.
 - **Wall running (December 2026) is three gestures:** `SPEED_WALL_RUN` (held while she climbs: torso, legs and fists
@@ -179,7 +178,7 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   laps (a fixed 2.7 blocks a tick at every setting, over `FRICTION_PACE`) and burned even a vacuum in under two
   seconds. While a Cyclone holds the runner, heat comes from `SpeedFriction.cycloneHeat(setting, fastest)` instead
   (none at the vacuum or below the top two settings) and the smoothed pace is zeroed so the laps don't linger after.
-  Any other move that carries the body on a set path (a finisher's glide, a rescue) should do the same.
+  Any other move that carries the body on a set path (a combo's glide, a rescue) should do the same.
 - **A suffocation must outrun vanilla's refill, and the undead don't breathe.** The vacuum never seemed to choke
   anything (Trello, December 2026). It took 10 air a tick, but vanilla gives back 4 a tick out of water, so a full
   breath lasted 2.7 s and a tapped three-second ring hit at most once; and it skipped anything that

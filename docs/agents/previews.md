@@ -61,7 +61,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   and halts the game without saving its throwaway world.
 - **Pass or fail honestly.** On Windows the halt leaves a failing exit code, so a script without the result check ends in
   BUILD FAILED even when every photo was written: look for `PREVIEW_DONE` in its log. **Every new preview script applies
-  `tools/preview-result.gradle`** (the amp and finisher previews do), which reads `preview-result.txt` instead; see
+  `tools/preview-result.gradle`** (the amp and combo previews do), which reads `preview-result.txt` instead; see
   "Previews that pass or fail honestly" below.
 - **On a Mac:** if the run fails with "Failed to locate a primary monitor", the display is asleep:
   `caffeinate -u -d -t 600` wakes it.
@@ -83,7 +83,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   preview that skipped this photographed void.
 - **Clear effects before the first shot.** A player just released from the bunker has darkness for a few seconds.
 - **Grant powers the normal way, then sync.** Call `PlayerPowerSyncService.sync` after granting a power, or the HUD doesn't
-  know it has one. Handing a power over with `setData` skips the power-change path (see the finisher gotcha below).
+  know it has one. Handing a power over with `setData` skips the power-change path (see the preview gotcha below).
 - **Press the real key to photograph a move** (`AbilityUseService.activateAssignedAction`), not its service method. What
   runs after a move (its generic gesture, sound and cost) is skipped otherwise: the radiation photographs showed new
   gestures that every player saw replaced. `RadiationPreview.press` also checks that the key really cast.
@@ -154,10 +154,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   sirens and the bunker's alarms otherwise play on the machine running the photos. A preview player is also enrolled in
   the Last Day, which keeps them inside its streets: `TimeCityPreview` calls `PrologueService.skip` before each jump.
   (The awakening preview's `-Psound` is the one exception that keeps the sound on.)
-<!-- from finishers -->
 - **Preview gotcha.** Handing a power over with `setData` skips the normal power-change path, so the last power's
   drawn state stays. Hydrokinesis's water ring stayed round the waist in every later shot until
-  `FinisherPreview.stage` called `HydroService.powerChanged`.
+  the old finisher preview called `HydroService.powerChanged` (`ComboPreview.stage` does the same).
 
 <!-- from Power Amplification's branch -->
 ## Previews that pass or fail honestly
@@ -165,7 +164,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 A preview closes the game with `Runtime.halt`, which on Windows leaves a failing exit code, so every finished preview used
 to end in BUILD FAILED and real failures looked the same as success. `tools/preview-result.gradle` fixes that for any
 preview whose init script applies it (`apply from: rootProject.file('tools/preview-result.gradle')` inside
-`afterEvaluate`; the amp and finisher previews do):
+`afterEvaluate`; the amp and combo previews do):
 
 - `PreviewQuiet.quit` writes `preview-result.txt` in the game directory before the halt (the log loses its last lines to
   the halt), and the Gradle check ignores the exit code and reads that file instead. No file means the game stopped
@@ -440,7 +439,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `fighting-preview.init.gradle` | every shared fighting style | `-Ponly=telekinesis,quake`, `-Pinput` (presses the real keys and prints `INPUT_RESULT`), `-Pheld=minecraft:torch` with `-Pinput` (fights the first `-Ponly` power with that item in hand: hidden while the fists are up, back after; third and first person) |
 | `flight-roll-preview.init.gradle` | Flight's Barrel Roll on the real strafe keys: both directions, near misses, chat, the ground, a rebound key, its card in the tree, and its HUD ring ready, recharging and low | Prints `ROLL_INPUT` lines and fails on any wrong case |
 | `ultimate-preview.init.gradle` | every class Ultimate, staged with two foes and a tamed wolf, through its own camera and from the side; Between Heartbeats also from the side at the vibration, the split, an illusion struck and stepping aside, and the run home | `-Ponly=sunfall,phase_blur` or a power's id; prints `ULTIMATE PASS/FAIL` |
-| `finisher-preview.init.gradle` | the glisten, the prompt and every finisher | `-Ponly=telepathy` or `-Ponly=hearth,phoenix_kick` |
+| `combo-preview.init.gradle` | two players: the glow, the window and every combo's beats, from the side | `-Ponly=comet` or `-Ponly=live_water,thermal_shock` |
 | `projectile-preview.init.gradle` | projectile ranges | |
 | `weapons-preview.init.gradle`, `dampener-preview.init.gradle` | the TaCZ guns and EMP grenade; the Ability Dampener and Nullifier, ending with a Nullifier round cooling a villager in a meltdown (`dampener-13` to `15`; it checks he cooled) | |
 | `ore-preview.init.gradle` | Helixite and lead ores, stone and deepslate, set in a superflat wall among vanilla iron, coal and diamond ores (`uitest/OrePreview`): face on, at an angle, close, at night, and held with the hotbar showing | prints `ORE_PREVIEW_RESULT PASS/FAIL` |

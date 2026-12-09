@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * One tick of a glide ({@code combat/Takedowns.glide}): the point on the path the player's own body should reach this
+ * One tick of a glide ({@code combat/PowerCombos.glide}): the point on the path the player's own body should reach this
  * tick. The client sets its velocity to the gap from where it really is, so a tick that got no packet (the client's
  * ticks are not in step with the server's) is made up on the next one instead of being lost for good. Sending the step
  * as a velocity lost two to four blocks over a long climb, and a Super's kick landed beside the meteor it was for.

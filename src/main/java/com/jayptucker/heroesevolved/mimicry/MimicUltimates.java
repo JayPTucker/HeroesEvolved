@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.mimicry;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -109,7 +109,7 @@ public final class MimicUltimates {
                 pose(i % 2 == 0 ? ArmPose.MIMIC_SHIFT : ArmPose.MIMIC_TOUCH, 6);
                 zap(foe, 2.5F);
                 rider(player, foe, voices.get(i));
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.AMETHYST_CLUSTER_HIT, 1.2F, .8F + i * .15F);
                 sound(foeCentre(), SoundEvents.ILLUSIONER_CAST_SPELL, .6F, 1.2F + i * .1F);
             }

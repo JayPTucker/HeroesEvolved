@@ -8,8 +8,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Keeps every scripted camera out of blocks: an Ultimate's shots ({@code client/UltimateCamera}), a finisher's side view
- * ({@code client/FinisherClient}) and the Cyclone and Tempest views ({@code TempestCamera}). One rule for all of them
+ * Keeps every scripted camera out of blocks: an Ultimate's shots ({@code client/UltimateCamera}), a combo's view
+ * ({@code client/ComboClient}) and the Cyclone and Tempest views ({@code TempestCamera}). One rule for all of them
  * (Trello, November 2026, after views ended up inside walls):
  * <ul>
  *   <li>The point a camera looks at is lifted out of the ground if it is buried (a key aimed at the feet on a slope).</li>

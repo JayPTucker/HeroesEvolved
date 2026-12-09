@@ -1,6 +1,6 @@
 package com.jayptucker.heroesevolved.uitest;
 
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.meteor.Meteor;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.meteor.Starfall;
@@ -24,7 +24,7 @@ import java.util.List;
  * on and off ({@code StarfallPayload}); a falling star comes down 30 blocks off (its body's synced size and rock, its
  * {@code MeteorPayload}, its landing's {@code MeteorBoomPayload}); a second is broken in the sky (a burst's boom); a great
  * one is dropped far off and called back (its payload carries its bar, marks and grips); and the player's body is glided
- * one step as a finisher's path moves it ({@code GlidePayload}); and a distress call goes up and ends all clear (its
+ * one step as a combo's path moves it ({@code GlidePayload}); and a distress call goes up and ends all clear (its
  * {@code DistressPayload}s, the last carrying how it ended). A codec that fails disconnects the client. This writes
  * its own report ({@link #REPORT}), which {@code tools/multiplayer-check.init.gradle} reads with the server's: a FAIL
  * line, or no report at all, fails the run.
@@ -101,9 +101,9 @@ public final class MultiplayerMeteorCheck {
 
     private static void glide() {
         Vec3 at = player.position();
-        Takedowns.glide(player, at, at.add(0, 0.25, 0));
-        Takedowns.still(player);
-        check(!player.hasDisconnected(), "a finisher's glide step reached the client (GlidePayload)");
+        PowerCombos.glide(player, at, at.add(0, 0.25, 0));
+        PowerCombos.still(player);
+        check(!player.hasDisconnected(), "a combo's glide step reached the client (GlidePayload)");
     }
 
     private static void burst() {

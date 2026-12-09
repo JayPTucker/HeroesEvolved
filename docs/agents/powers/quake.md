@@ -16,16 +16,14 @@ release lands on `QuakeMotion.AWAKENED`, the awakening's charge. The shared `STY
 
 - **`quake/QuakeMotion`** holds each body as `motion/Beats` and names the beats both sides share (`THRUST`, `KNOCKED`,
   `SLAM`, `COILED`, `STRUCK`, `STOMPED`...). `PowerArmPoses` and `FirstPersonArmGeometry` time her arms from the same
-  constants, and the ones that are server timings come from them (`QuakeGeometry.LANCE_DELAY`,
-  `QuakeFinishers.FAULT_STOMP`), so changing a delay moves the body with it.
+  constants, and the ones that are server timings come from them (`QuakeGeometry.LANCE_DELAY`), so changing a delay moves the body with it.
 - **Only the Seismic Lance winds up,** because only it lands later than the key press. Everything else snaps past its
   pose on the press, and the drama is in the knock-back and the brace.
 - **Where effects leave:** `QuakeGeometry.palm` (one palm) and `palms` (between both, for the beam) start at
   `BodyAnchors`, and every server path shows the gesture *before* it sends the effect, so the anchor reads the new
   bend. `QuakeKit.hand` (Strain lines) uses `palm`, and the fracture cracks follow the drawn arms
   (`client/effects/QuakeFractures`).
-- **Who else shows her gestures:** her Ultimates (`QuakeUltimates`: `QUAKE_CLENCH`) and finishers (Counterbeat:
-  `QUAKE_TOUCH`; Fault Line: `QUAKE_ROOT`). Telekinesis's Crush used to borrow `QUAKE_CLENCH` and has its own
+- **Who else shows her gestures:** her Ultimates (`QuakeUltimates`: `QUAKE_CLENCH`). Telekinesis's Crush used to borrow `QUAKE_CLENCH` and has its own
   `KINETIC_CLENCH` now, so it doesn't fold like her.
 - **Tremor Sense's palm on the ground** (`QUAKE_FEEL`) is only ever shown crouching, and its fold is set for that;
   `QuakeKit.tickStillness` clears it the moment she stands or moves.

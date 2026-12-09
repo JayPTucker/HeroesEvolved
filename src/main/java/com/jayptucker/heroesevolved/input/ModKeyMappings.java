@@ -127,11 +127,12 @@ public final class ModKeyMappings {
     );
 
     /**
-     * Finish a glistening foe; Shift + the key switches finishers on or off. C is vanilla's "save hotbar" key, which
-     * only does anything in creative with a number key held, so the two rarely meet.
+     * Combo: press on a glowing foe to open a window, or answer a partner's; Shift + the key switches combos on or off.
+     * C is vanilla's "save hotbar" key, which only does anything in creative with a number key held, so the two rarely
+     * meet.
      */
-    public static final KeyMapping FINISHER = new KeyMapping(
-            "key.heroesevolved.finisher",
+    public static final KeyMapping COMBO = new KeyMapping(
+            "key.heroesevolved.combo",
             PLAY,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_C,
@@ -166,7 +167,7 @@ public final class ModKeyMappings {
     /** Every key we register, for the clash check ({@link KeyConflicts}). */
     public static KeyMapping[] all() {
         return new KeyMapping[]{OPEN_POWERS, OPEN_ADMIN, OPEN_JOURNAL, ABILITY_1, ABILITY_2, ABILITY_3, ABILITY_4,
-                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, FINISHER, SUPER, MOVEMENT};
+                ABILITY_5, ABILITY_6, ABILITY_7, ABILITY_8, MEMORY_WHEEL, COMBO, SUPER, MOVEMENT};
     }
 
     private ModKeyMappings() {
@@ -191,7 +192,7 @@ public final class ModKeyMappings {
         event.register(ABILITY_7);
         event.register(ABILITY_8);
         event.register(MEMORY_WHEEL);
-        event.register(FINISHER);
+        event.register(COMBO);
         event.register(SUPER);
         event.register(MOVEMENT);
     }

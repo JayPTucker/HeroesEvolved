@@ -178,7 +178,7 @@ public final class ModAbilities {
             ABILITIES.register(ABSORPTION_ID.getPath(), com.jayptucker.heroesevolved.ability.types.AbsorptionAbility::new);
 
     /**
-     * Powers still being built: Power Absorption (December 2026) waits for its tree, classes, finishers and awakening. Admins can give them, but the
+     * Powers still being built: Power Absorption (December 2026) waits for its tree, classes and awakening. Admins can give them, but the
      * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and the catalog tests that expect a
      * finished tree and classes skip them. Remove a power from here when its skill tree and classes land.
      */

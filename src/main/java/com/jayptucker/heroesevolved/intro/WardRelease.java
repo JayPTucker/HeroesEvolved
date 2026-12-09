@@ -65,7 +65,7 @@ final class WardRelease {
                         null, com.jayptucker.heroesevolved.phasing.EarthGeometry.earthUnder(level, ward.position().add(0, .3, 0), true));
                 AbilityEffects.send(level, Kind.DENSITY_SLAM, ward.position(), ward.position().add(0, 1, 0), 4);
                 sound(level, ward, SoundEvents.WARDEN_DIG, 1.2F, 0.8F);
-                com.jayptucker.heroesevolved.combat.Takedowns.later(owner.getServer(), shell, () -> shellBursts(owner, ward));
+                com.jayptucker.heroesevolved.combat.PowerCombos.later(owner.getServer(), shell, () -> shellBursts(owner, ward));
             }
             case "empathic_mimicry" -> {
                 // Their attackers' strength drains through the owner into the ward.
@@ -202,7 +202,7 @@ final class WardRelease {
                 .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE, net.minecraft.ChatFormatting.ITALIC), true);
         for (int beat = 0; beat <= 30; beat += 10) {
             float push = beat == 0 ? 1.1F : .55F;
-            com.jayptucker.heroesevolved.combat.Takedowns.later(owner.getServer(), Math.max(1, beat), () -> {
+            com.jayptucker.heroesevolved.combat.PowerCombos.later(owner.getServer(), Math.max(1, beat), () -> {
                 if (!runner.isAlive() || runner.level() != ward.level()) return;
                 shove(runner, from, push, .3);
             });
@@ -243,7 +243,7 @@ final class WardRelease {
         for (int i = 0; i < order.size(); i++) {
             LivingEntity threat = order.get(i);
             int leap = i;
-            com.jayptucker.heroesevolved.combat.Takedowns.later(owner.getServer(), 1 + i * CHAIN_STEP, () -> {
+            com.jayptucker.heroesevolved.combat.PowerCombos.later(owner.getServer(), 1 + i * CHAIN_STEP, () -> {
                 if (!threat.isAlive() || threat.level() != level) return;
                 Vec3 from = leap == 0 ? hands : last[0].getBoundingBox().getCenter();
                 com.jayptucker.heroesevolved.electro.ElectroGeometry.show(level, com.jayptucker.heroesevolved.styles.Piece.ELECTRO_ARC,
@@ -256,7 +256,7 @@ final class WardRelease {
             });
         }
         // Home: the last of it runs back into the hands it left.
-        com.jayptucker.heroesevolved.combat.Takedowns.later(owner.getServer(), 1 + order.size() * CHAIN_STEP, () -> {
+        com.jayptucker.heroesevolved.combat.PowerCombos.later(owner.getServer(), 1 + order.size() * CHAIN_STEP, () -> {
             if (owner.isRemoved() || owner.level() != level) return;
             Vec3 back = owner.getEyePosition().add(owner.getLookAngle().scale(.6)).add(0, -.35, 0);
             Vec3 from = last[0] == owner ? ward.getBoundingBox().getCenter() : last[0].getBoundingBox().getCenter();

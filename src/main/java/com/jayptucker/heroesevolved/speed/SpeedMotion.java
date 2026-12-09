@@ -73,12 +73,6 @@ public final class SpeedMotion {
     /** Leaning back into the slide, chin down to watch under it. The legs and the drop are the slide's own. */
     private static final BodyPose SLIDE = BodyPose.torso(-20, 10, 0).head(14, .3);
 
-    /** The other fist after the lunge: thrown further through, everything behind it, then stopped harder. */
-    private static final Beats CROSS = Beats
-            .from(BodyPose.torso(22, 34, 6).hips(0, 1.8).stand(.5, -8, .5, 7).head(-8, 0).aim(1, 0))
-            .hold(ARRIVED)
-            .to(STOPPED, BodyPose.torso(2, 20, 2).hips(0, -1.2).stand(.5, -8, .5, 7.4).head(-2, 0).aim(1, 0), Ease.SNAP)
-            .to(STEADY + 2, BodyPose.torso(6, 12, 0).stand(.5, -6, .5, 5).aim(1, 0), Ease.SMOOTH);
 
     /** A sprinter's set, perfectly still; then stretched long and already gone; then leaning hard against the stop. */
     private static final Beats AWAKEN = Beats
@@ -126,7 +120,6 @@ public final class SpeedMotion {
             // In step with the arms: the main shoulder comes forward with the main fist.
             case SPEED_FLURRY -> FLURRY.sway(0, Beats.wave(age, PUMP, 14) * Beats.move(age, 0, 1, Ease.SMOOTH), 0, 0, 0);
             case SPEED_SLIDE -> SLIDE;
-            case SPEED_CROSS -> CROSS.at(age).mirrored();
             case SPEED_AWAKEN -> AWAKEN.at(age);
             // The shoulders turn with the pumping fists, against the legs.
             case SPEED_WALL_RUN -> WALL.sway(0, -7 * wallStride(age), 0, 0, 0);

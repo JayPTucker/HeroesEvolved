@@ -242,7 +242,7 @@ public final class EarthGeometry {
      */
     public static void show(net.minecraft.server.level.ServerLevel level, com.jayptucker.heroesevolved.styles.Piece piece, Vec3 at, Vec3 to,
                             float scale, Entity bound, BlockState block) {
-        com.jayptucker.heroesevolved.combat.Takedowns.show(level, piece, at, to, scale, bound, Block.getId(block == null ? Blocks.STONE.defaultBlockState() : block));
+        com.jayptucker.heroesevolved.combat.PowerCombos.show(level, piece, at, to, scale, bound, Block.getId(block == null ? Blocks.STONE.defaultBlockState() : block));
     }
 
     /** The block a {@link #show}n piece was made of. */

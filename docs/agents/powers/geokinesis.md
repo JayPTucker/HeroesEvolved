@@ -21,9 +21,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 - **The arms read the same constants:** the earthbend and density arms' `smooth(age / n)` became
   `move(age, from, to, Ease)` on `GeoMotion`'s beats (`STRUCK`, `SHOVED`, `RAISED`/`STAMPED`, `OVER`/`SLAMMED`...).
 - **Shared poses became its own:** `SINK` (the tunnel dodge and sinking), which only Geokinesis showed, was renamed
-  `EARTH_SINK`. The rear Rock Strike's `STYLE_CROSS` is `EARTH_CROSS` and the hammer blow of Heavy Hand and Six Feet
-  Under is `EARTH_HAMMER`; both keep the shared arms through `fighting(...)` (and map to them in first person) with
-  the power's own body.
+  `EARTH_SINK`. The rear Rock Strike's `STYLE_CROSS` is `EARTH_CROSS`; it keeps the shared arms through `fighting(...)` (and maps
+  to them in first person) with the power's own body. (`EARTH_HAMMER` went with the finishers in December 2026.)
 - **The awakening is `EARTH_AWAKEN`** (it was the shared `TWO_HANDS`, then `EARTH_STANCE` on the release): sinking with
   the palms pressed toward the ground, shaking harder until `GeoMotion.AWAKENED` (40, the intro's charge, which the
   `Spec` reads), then the earth comes up and the body rises with it, palms thrust up, and settles into the bridge-arm
@@ -92,7 +91,7 @@ still match (each node slot now holds its earthbending node).
   construct cell is cancelled and the cell crumbles instead, and `ExplosionEvent.Detonate` strips construct cells from
   the blast: nothing drops, so nothing can be farmed.
 - **Bodies in the way are moved before the block goes in.** `TemporaryBlocks.place` skips occupied cells, so a rising
-  pillar steps whatever stands in its next cell up (or along) with `Takedowns.move`, then places, and throws it off the
+  pillar steps whatever stands in its next cell up (or along) with `PowerCombos.move`, then places, and throws it off the
   top when it finishes. A shoved wall moves column by column, each following its own ground (a step up, a drop of two).
 - **A lifted plug of ground.** The Rising Mountain tears up the top three layers as displays, each layer a block
   narrower, so it reads as a plug of rock, and moves everyone whose feet were within half a block of the disc's top with
@@ -105,7 +104,7 @@ still match (each node slot now holds its earthbending node).
 ### Drawing it
 
 - **The block in the seed.** `EarthGeometry.show(..., block)` sends a piece with `Block.getId(state)` as its seed (through
-  `Takedowns.show`); `EarthArt.colour(c, seed)` reads it back and takes the construct's map colour, so chips, slabs and
+  `PowerCombos.show`); `EarthArt.colour(c, seed)` reads it back and takes the construct's map colour, so chips, slabs and
   claws are the ground's own colour. Real blocks carry the textures; the art adds what blocks can't: cracks, dust, chunks
   in flight and the jade seam.
 - **One idea, a few primitives.** `EarthArt` is `chunk` (a lit, uneven lump in the SOLID pass that shrinks rather than

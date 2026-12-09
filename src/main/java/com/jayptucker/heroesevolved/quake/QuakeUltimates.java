@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.quake;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -82,7 +82,7 @@ public final class QuakeUltimates {
             }
             if (age >= SHAKE && age < SHAKE + SHAKES * EVERY && (age - SHAKE) % EVERY == 0) {
                 hit(foe, 1);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.WARDEN_HEARTBEAT, 1, 1.2F + (age - SHAKE) * .015F);
             }
             if (age == DRAW) {

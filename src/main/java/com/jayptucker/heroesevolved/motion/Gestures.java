@@ -66,14 +66,14 @@ public final class Gestures {
                     SONIC_GATHER, SONIC_RELEASE, SONIC_CUP, SONIC_SNAP, SONIC_HOWL, SONIC_LISTEN, SONIC_HUM, SONIC_HUSH,
                     SONIC_CONDUCT, SONIC_SING, SONIC_AWAKEN -> SonicMotion.body(pose, age);
             case SPEED_GUARD, SPEED_LUNGE, SPEED_SPLIT, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, WIND_ARMS, SPEED_FLURRY,
-                    SPEED_SLIDE, SPEED_CROSS, SPEED_AWAKEN, SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP -> SpeedMotion.body(pose, age);
+                    SPEED_SLIDE, SPEED_AWAKEN, SPEED_WALL_RUN, SPEED_WALL_VAULT, SPEED_WALL_FLIP -> SpeedMotion.body(pose, age);
             case FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST,
-                    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_GATHER, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN -> FlightMotion.body(pose, age);
+                    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN -> FlightMotion.body(pose, age);
             case REGEN_MEND, REGEN_OFFER, REGEN_STREAM, REGEN_BRACE, REGEN_LEAP, REGEN_LAND, REGEN_EMBRACE, REGEN_PAYBACK,
                     REGEN_INJECT, REGEN_FLING, REGEN_DRAW, REGEN_PUMP, REGEN_HARDEN, REGEN_RISE, REGEN_COMPRESS, REGEN_DEFY,
                     REGEN_HOOK, REGEN_HAYMAKER, REGEN_HEADBUTT, REGEN_TACKLE, REGEN_GUARD, REGEN_AWAKEN -> RegenMotion.body(pose, age);
             case KINETIC_HOLD, KINETIC_PIN, KINETIC_CLENCH, KINETIC_CATCH, KINETIC_LEVITATE, KINETIC_STORM, KINETIC_SKYFALL,
-                    KINETIC_FLING, KINETIC_SLAM, KINETIC_RELEASE, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_HAMMER, KINETIC_PLUCK,
+                    KINETIC_FLING, KINETIC_SLAM, KINETIC_RELEASE, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_PLUCK,
                     KINETIC_BECKON, KINETIC_LIFT, KINETIC_BACKSTEP, KINETIC_SIDESTEP, KINETIC_JUGGLE,
                     KINETIC_AWAKEN -> KineticMotion.body(pose, age);
             case CRYO_JAB, CRYO_CROSS, CRYO_UPPERCUT, CRYO_GROUND, CRYO_SPIN, CRYO_SURF, CRYO_LANCE, CRYO_SCULPT, CRYO_LOOM,
@@ -95,11 +95,11 @@ public final class Gestures {
                     TELE_HIVE, TELE_PUPPET, TELE_WEAVE,
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_CUT,
+                    TIME_CRUSH, TIME_BLINK,
                     TIME_STILL, TIME_SPLIT -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
-                    EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_HAMMER, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,
+                    EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,
                     DENSITY_PRESS, DENSITY_CLOSE,
                     DENSITY_GRASP -> com.jayptucker.heroesevolved.phasing.GeoMotion.body(pose, age);
             case WATER_WHIP, WATER_SNARE, WATER_HEAVE, WATER_OCTOPUS, WATER_BURST, WATER_SURF, WATER_LEAP, WATER_CALL,
@@ -110,12 +110,12 @@ public final class Gestures {
                     RAD_AWAKEN -> com.jayptucker.heroesevolved.radiation.RadMotion.body(pose, age);
             case AMP_ZAP, AMP_CUP, AMP_THROW, AMP_BEAM, AMP_TEMPLES, AMP_PALM, AMP_RAISE, AMP_SHOW,
                     AMP_AWAKEN -> com.jayptucker.heroesevolved.amplify.AmpMotion.body(pose, age);
-            case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FINISH_DRAGON, FIRE_LASH, FIRE_FORGE,
+            case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FIRE_PALM, FIRE_LASH, FIRE_FORGE,
                     FIRE_RELEASE, FIRE_BREATH, FIRE_SHEPHERD, FIRE_CAUTERIZE, FIRE_SUN, FIRE_SWEEP, FIRE_DIVE, FIRE_RISE,
                     FIRE_AWAKEN -> com.jayptucker.heroesevolved.pyro.PyroMotion.body(pose, age);
             case SHIFT_STUDY, SHIFT_SWEEP, SHIFT_LUNGE, SHIFT_TOUCH, SHIFT_SHED, SHIFT_REFLECT, SHIFT_GUARD, SHIFT_SLAM,
                     SHIFT_NIGHTMARE, SHIFT_AWAKEN -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.body(pose, age);
-            case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, KINETIC_GATHER, STYLE_HAMMER,
+            case MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, KINETIC_GATHER,
                     MATTER_AWAKEN -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);

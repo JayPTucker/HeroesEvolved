@@ -48,11 +48,11 @@ import java.util.function.Consumer;
  * keyed so a player has one going at a time. This class adds what a cinematic needs on top:</p>
  * <ul>
  *   <li><b>A held foe.</b> An Offense Ultimate takes the foe in front of you and holds it for the sequence (its mind
- *       switched off, as a finisher does), moving it where the beats say ({@link Run#place}, {@link Run#lift}),
+ *       switched off, as a combo does), moving it where the beats say ({@link Run#place}, {@link Run#lift}),
  *       always swept, never into a wall. A boss takes the blows but is never held, moved or thrown.</li>
  *   <li><b>A camera.</b> {@link Cam} is a few keyframes in the Ultimate's own frame (its start and facing); your client
  *       glides between them with letterbox bars and your feet still ({@code client/UltimateCamera}).</li>
- *   <li><b>The caster's body.</b> Glided along a path ({@link Takedowns#glide}), held up, hidden and shown again.</li>
+ *   <li><b>The caster's body.</b> Glided along a path ({@link PowerCombos#glide}), held up, hidden and shown again.</li>
  *   <li><b>Protection.</b> While a cinematic plays, the held foe can't hurt you and other blows are halved. Defense and
  *       Support runs answer blows to the people they protect through {@link Run#incoming} and {@link Run#lethal}.</li>
  * </ul>
@@ -118,7 +118,7 @@ public final class Ultimates {
     public static boolean canUse(AbilityUseContext c, String mechanic) {
         ServerPlayer p = c.player();
         Ultimate u = ULTIMATES.get(mechanic);
-        if (u == null || p.isPassenger() || !PowerRules.canAct(p) || running(p) || Takedowns.running(p)) return false;
+        if (u == null || p.isPassenger() || !PowerRules.canAct(p) || running(p) || PowerCombos.running(p)) return false;
         return u.kind() != Kind.OFFENSE || com.jayptucker.heroesevolved.meteor.MeteorStrikes.target(p, mechanic) != null
                 || pick(p, u.reach()) != null;
     }
@@ -261,8 +261,8 @@ public final class Ultimates {
             release();
             if (hidden) show();
             if (foeHidden) hideFoe(false);
-            if (floating) Takedowns.hover(player, false);
-            if (glided) Takedowns.still(player);
+            if (floating) PowerCombos.hover(player, false);
+            if (glided) PowerCombos.still(player);
             if (cinematic && player.connection != null)
                 PacketDistributor.sendToPlayer(player, UltimateCameraPayload.end(player.getId()));
             if (broken) {
@@ -371,18 +371,18 @@ public final class Ultimates {
         /** One tick of the caster along a path: {@code now} this tick, {@code next} the next (swept, smooth). */
         public void glide(Vec3 now, Vec3 next) {
             glided = true;
-            Takedowns.glide(player, now, next);
+            PowerCombos.glide(player, now, next);
         }
 
         /** Stops a glide where it is. */
         public void still() {
-            if (glided) Takedowns.still(player);
+            if (glided) PowerCombos.still(player);
         }
 
         /** Holds the caster up in the air (or lets them fall). Always undone when the run ends. */
         public void hover(boolean on) {
             floating = on;
-            Takedowns.hover(player, on);
+            PowerCombos.hover(player, on);
             if (on) player.setDeltaMovement(Vec3.ZERO);
         }
 
@@ -416,7 +416,7 @@ public final class Ultimates {
         }
 
         /** Turns the caster to look at a point. */
-        public void face(Vec3 at) { Takedowns.face(player, at); }
+        public void face(Vec3 at) { PowerCombos.face(player, at); }
 
         // ---------------------------------------------------------------- camera, pieces, poses, sound
 

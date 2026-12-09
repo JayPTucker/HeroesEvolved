@@ -16,7 +16,7 @@ you, carries you and makes you stronger; without it, you pull what you can out o
 - It **fills** quickly while you stand or swim in water (10 a second), more slowly in rain (5 a second) and a little
   when open water is close by.
 - **No water in the Nether.** The heat boils water off before it can gather, so Hydrokinesis does nothing there. Every
-  move, waterbending strike, dodge and finisher **fizzles** instead (a hiss and a puff of steam from the palms, free:
+  move, waterbending strike, dodge and combo **fizzles** instead (a hiss and a puff of steam from the palms, free:
   no stamina, no cooldown), held moves (Octopus Form, Wave Rider, Maelstrom, jets, spouts) end, and the water you
   carry boils away the moment you arrive. Steam keeps rising off you while you stay. Back in the Overworld or the End
   the reservoir fills as usual.
@@ -192,18 +192,16 @@ your water full.
 
 **Evolution trial:** carry 60 enemies away on your waves.
 
-## Finishers: Breaker, Drowning Bubble, Riptide
+## Power combos
 
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md).
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
 
-- **What you see.** A wave rises under your feet and lifts you where you stand, about two and a half blocks up. It curls over with you on its crest and throws its lip out in an arc onto the foe, carrying you one block forward and setting you down. It breaks into a ring of foam that runs out over the ground, with a burst of spray. You never leave your spot by more than a block and a half, and the rise and fall are smooth (your own client moves you).
-- **In water or rain** the wave is nearly twice the size and its foam throws other foes harder.
-- **Reward:** your reservoir is refilled.
-
-Each press of C plays one of three at random, never the one you used last. Breaker is described above; the two alternates give the same reward.
-
-- **Drowning Bubble.** A ball of water is drawn up from your hand and closes over the foe's head; bubbles stream up through it while it struggles. It drops, and the water bursts away in a splash.
-- **Riptide.** A water whip wraps the foe's waist and swings it once round you through the air on the end of it, trailing spray, and slams it into the ground where it stood. A wall in the way stops the swing.
+| Combo | With | What happens |
+|---|---|---|
+| **Live Water** | Electrokinesis | You close a sphere of water round the foe; the electrokinetic drives a lance of lightning into it, it bursts over everyone near, and the current runs on through every soaked foe. |
 
 ## Verification
 

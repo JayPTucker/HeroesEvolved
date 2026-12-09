@@ -661,7 +661,7 @@ public final class LastDayCinematic {
         if (s != null) {
             place(sylar, s, f.sylarLook(), f.sylarPose(c), c);
             if (beyond(eye, mouth, s)) draw(sylar, eye, partial, pose, buffers, level);
-            // The vision's held moment: he glints as a finisher's target does (VisionReach), the sword in his hand with him.
+            // The vision's held moment: he glints as a combo's foe does (VisionReach), the sword in his hand with him.
             if (mouth == null && VisionReach.swordGlows()) {
                 var outline = Minecraft.getInstance().renderBuffers().outlineBufferSource();
                 outline.setColor(0xFF, 0xD2, 0x7A, 255);

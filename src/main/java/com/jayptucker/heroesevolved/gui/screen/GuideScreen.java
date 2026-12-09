@@ -91,7 +91,7 @@ public final class GuideScreen extends Screen {
         Component powers = ModKeyMappings.OPEN_POWERS.isUnbound() ? Component.translatable("guide.heroesevolved.inventory_shortcut") : key(ModKeyMappings.OPEN_POWERS);
         Component journal = ModKeyMappings.OPEN_JOURNAL.isUnbound() ? Component.translatable("guide.heroesevolved.journal_shortcut") : key(ModKeyMappings.OPEN_JOURNAL);
         return com.jayptucker.heroesevolved.ability.ConfiguredText.translatable(translationKey, powers, key(ModKeyMappings.ABILITY_1),
-                journal, key(mc.options.keyShift), key(ModKeyMappings.FINISHER),
+                journal, key(mc.options.keyShift), key(ModKeyMappings.COMBO),
                 key(mc.options.keyAttack), key(mc.options.keyLeft), key(mc.options.keyRight), key(mc.options.keyDown),
                 key(mc.options.keyJump), key(mc.options.keySprint), key(ModKeyMappings.MEMORY_WHEEL), key(ModKeyMappings.SUPER),
                 key(ModKeyMappings.MOVEMENT));

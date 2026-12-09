@@ -1,7 +1,7 @@
 # Notes for coding agents
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
-`com.jayptucker.heroesevolved`): twenty player powers with skill trees, classes, fighting styles and finishers, story
+`com.jayptucker.heroesevolved`): twenty player powers with skill trees, classes, fighting styles and combos, story
 bosses, gifted mobs, village emergencies and a playable prologue. It needs TaCZ, Simple Voice Chat and Simple Radio
 (with Lexiconfig) on both sides.
 
@@ -33,7 +33,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Designing, adding or reworking a power, a skill tree or a class | [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes |
 | One power | its row in "Powers" below: its agent notes and its player doc |
 | A power that fights hand to hand | [fighting-styles.md](docs/agents/fighting-styles.md). **Pyrokinesis is the bar** (see below) |
-| Finishers | [finishers.md](docs/agents/finishers.md) |
+| Power combos (two players) | [power-combos.md](docs/agents/power-combos.md) |
 | Classes and their Ultimates | [ultimates.md](docs/agents/ultimates.md) |
 | Awakenings, intros, saving someone in danger | [awakenings.md](docs/agents/awakenings.md) |
 | Teams, allies, who a power spares or helps | [teams.md](docs/agents/teams.md); the player's page is [docs/teams.md](docs/teams.md) |
@@ -89,7 +89,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Telekinesis | [powers/telekinesis.md](docs/agents/powers/telekinesis.md) (the far hand; hits that land as the drawing reaches them) | [telekinesis.md](docs/telekinesis.md) |
 | Power Absorption (in development) | [powers/absorption.md](docs/agents/powers/absorption.md) (taking a power; borrowed keys ask `MimicryService.channel`) | [power-absorption.md](docs/power-absorption.md) |
 
-Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [finishers.md](docs/finishers.md),
+Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
 [power-intros.md](docs/power-intros.md), [power-sounds.md](docs/power-sounds.md), [gifted-mobs.md](docs/gifted-mobs.md),
 [sylar.md](docs/sylar.md), [company-agents.md](docs/company-agents.md),
@@ -139,7 +139,7 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
   `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
   `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `amplify` for Power
   Amplification) and shared ones:
-  `ability` (actions, use, balance), `combat` (fighting styles, finishers), `skills` and `styles` (trees, classes),
+  `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
   `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `hazard`, `structure` (blueprints),
@@ -183,7 +183,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
   (`BossLocks.key`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one
-  class on `FightingStyles`; a finisher is one object on `Takedowns`; a gifted mob uses `GiftedMobs.bestow`.
+  class on `FightingStyles`; a combo is one object on `PowerCombos`; a gifted mob uses `GiftedMobs.bestow`.
 - **The server and the drawing share their numbers.** Positions, reaches and telegraph timings live in one geometry
   class per power (`PyroGeometry`, `ElectroGeometry`, `SylarGeometry`) that both the server and the art read, so a
   warning ring fills exactly as the hit lands and fire leaves the hand the player sees.

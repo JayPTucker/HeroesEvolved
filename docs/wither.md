@@ -168,7 +168,7 @@ eyes burning mint, violet or ember with the phase, and a pale trail showing the 
 | **Skill** | **Three spaced heavy hits** during its windups crack its stance (three marks round the star) and break the chain. Fully charged melee strikes, critical arrows, returned skulls and single hits of at least eight count. |
 | **Room** | Bait **Ribbreaker** into a pillar: the warning shows a burst where the lane meets stone; it crashes, is stunned for 2.5 s and takes 35% more. Break its ward and it is thrown down; break a feeding heart and its hunger backfires; crack its open star and it reels. A spent heart silences one side head's beam for the rest of the phase. |
 
-Phase finishers force the next phase with a long stagger; in the final tenth they can finish the Wither.
+Power combos hit it hard through its caps, but it is never held still for one and there are no finishing windows.
 
 What each power does to it (the fight, the glints, the Guide and the tests all read one table, `combat/BossLocks`).
 "Blows" means the power's hits count two and a half times against that lock (nearly twice where marked *good*);

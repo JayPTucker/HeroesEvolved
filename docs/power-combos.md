@@ -1,0 +1,73 @@
+# Power combos
+
+Two players, two powers, one move. When a friend's power fits yours, the two of you can strike a foe together: a
+long, showy combo that hits far harder than either of you alone. Combos replaced the solo finishers (December 2026).
+
+## How to play one
+
+1. **Find a partner whose power fits yours** (the pairs are below). Any player who isn't your foe counts: a teammate
+   (even while your team spars), or anyone at all where PvP is off. Where PvP is on, a player outside your team is a
+   possible foe, so join a team first (`/heroteam`, [teams.md](teams.md)). You both need Power Level 3.
+2. **Close in on a foe together.** A hostile within 8 blocks of you both **glows gold** (a gold outline and a gold ring
+   rising round it). Your crosshair prompt names the combo you two can play.
+3. **One of you presses C on it.** A gold ring at its feet starts to close: you have **8 seconds**. Your partner sees
+   the prompt change to *Join* with the combo's name and the seconds left.
+4. **The other presses C on the same foe** before the ring closes. The combo plays: both of you are held in place while
+   it runs, the camera pulls back to show all three of you, and its name shows above your hotbar.
+
+**Cost:** 20 stamina each, paid when the second press lands. **Cooldown:** a minute for both of you, shared by every
+combo; the **Combo** ring at the top left (in the row with your abilities) counts it down, and while a window is open it
+counts the window instead.
+
+**Shift + C** switches combos off and on for you (saved with your character), if you'd rather nobody pulls you into
+one. A friend on the same key can't start one with you while yours are off.
+
+## The combos
+
+| Combo | Powers | What happens |
+|---|---|---|
+| **Thousand Thunders** | Space-Time Manipulation + Electrokinesis | The time-bender folds space open round the foe, six times, one after another, a lens of gold with violet inside; a copy of the electrokinetic (their own skin and armour) steps out of each fold. A clock under the foe counts the moment down while the charge gathers in every hand and current runs round the ring of copies; on one tick every copy and the real one fire a bolt into the foe. The copies step back into their folds and the folds pinch shut. |
+| **Live Water** | Hydrokinesis + Electrokinesis | Ropes of water rise out of the ground round the foe and wind into hoops that close into a sphere of water round it. The electrokinetic drives one dead-straight lance of lightning into the sphere; the current fills it and it bursts, soaking everyone near, and the current runs on through every soaked foe in reach, one to the next (up to six). |
+| **Thermal Shock** | Cryokinesis + Pyrokinesis | Frost runs over the ground and climbs the foe, sealing it in a prism of ice, while the pyrokinetic feeds fire between cupped palms; then a palm of fire is thrust into the ice. Cold meets heat: the prism glows and cracks, then bursts into flying shards in a blast of steam, chilling everyone near. |
+| **Comet** | Telekinesis + Pyrokinesis | The far hand closes on the foe and lifts it high; the pyrokinetic throws fire up after it until it hangs there burning; a great hand of bent air drives it down in an arc, a comet with a tail of flame, and it lands beyond where it stood in a ring of fire. Most of the blow is the impact; a foe fire cannot hurt (the Wither, a blaze) takes all of it as the impact. |
+
+The power that comes first in the table starts the move and the second answers it, whoever pressed first.
+
+## The blow
+
+- **Damage:** 26, plus 0.7 for each of your average Power Level, dealt through the powers' own kinds of damage (Live
+  Water's shock lands on a soaked foe, Thermal Shock shatters, Comet slams and burns). Up to four other foes within 4
+  blocks take 40% of it.
+- **The foe is held still** while the combo plays (its mind is switched off for a moment; a lifted one is carried along
+  the move's path), and is let go as the blow lands.
+- **Bosses take it as a hit, not a hold.** A boss (Sylar, the Wither, the End's fight, the Warden and the like) is never
+  held, lifted or carried: it keeps fighting, and the blow goes through its damage caps like any heavy hit. Comet
+  throws a ball of fire onto it instead of the boss itself.
+- **While it plays** the foe can't hurt either of you, and anything else that hits you does half damage.
+- **Breaking a combo:** either of you being frozen, stopped in time, switched off (an Ability Dampener, a suppressor
+  field), downed, collapsing from overexertion, dying or leaving breaks it at once with nothing landed. The stamina is
+  spent; the cooldown runs.
+- **Where your power can't work, neither can its half.** Pyrokinesis under rain or water, for example, fizzles and the
+  press does nothing.
+
+## Who can't be comboed
+
+Story people, civilians, villagers, decoys, your own pets, friends, players where PvP is off, and a foe already in
+someone else's combo.
+
+## Borrowed powers
+
+An empath counts as the power they are channelling now, and an absorber as the power they hold: an empath channelling
+fire can play Comet with a telekinetic.
+
+## Settings
+
+The client config has **Combo glow** (the gold outline and rings; the prompt stays) and **Combo camera** (the pulled-back
+view while your combo plays).
+
+## For server admins
+
+`/heroesevolved combo list | start <player> [partner] [combo] | stop [player] | reset [player] | toggle [player]`, and
+a **Power combos** row on the admin console's events page (play a combo for the selected player with the nearest
+partner, clear their cooldown, switch their combos off or on; cancel breaks it). Balance entries are `combo_<id>` in
+`power_balance.json` ([stamina-balance.md](stamina-balance.md)).

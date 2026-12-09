@@ -75,7 +75,7 @@ public final class PowerBalance {
     public static int styleEnergy(String power, String move, int configured) { return energy(ACTIONS.get("style_" + power + "_" + move), configured); }
     public static int styleCooldown(String power, String move, int configured) { return cooldown(ACTIONS.get("style_" + power + "_" + move), configured); }
 
-    /** Any entry by its name in the table (a finisher's {@code finisher_<power>}). */
+    /** Any entry by its name in the table (a combo's {@code combo_<id>}). */
     public static int energy(String action, int configured) { return energy(ACTIONS.get(action), configured); }
     public static int cooldown(String action, int configured) { return cooldown(ACTIONS.get(action), configured); }
 

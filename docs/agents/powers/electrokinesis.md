@@ -41,9 +41,9 @@ plays the power's own events, `ModSounds.ELECTRO_*`, never a vanilla stand-in:
 | Event | Plays for | Replaced |
 | --- | --- | --- |
 | `electro.zap` | jabs, forks, orb sparks, a stream's far end, Flash, Ground Out, small Ultimate hits | `lightning_bolt.impact` at pitch 1.6 to 2.0, `firecharge.use`, `beacon.power_select` |
-| `electro.bolt` | Thunderstrike, the slam and clap, Ride the Lightning, decoy bursts, Grid Lightning, finishers | `lightning_bolt.impact` near pitch 1 |
-| `electro.thunder` | an overcharged clap or Thunderstrike, Storm Surge, the Ultimates, the Lightning Rod finisher | `lightning_bolt.thunder`, `trident.thunder` |
-| `electro.power_up` | Overcharge, Storm Surge, Thunderstrike's warning, Ground Out, finisher wind-ups, the Blackout's wind-up | `beacon.activate`, `beacon.power_select`, `respawn_anchor.charge` |
+| `electro.bolt` | Thunderstrike, the slam and clap, Ride the Lightning, decoy bursts, Grid Lightning, combos | `lightning_bolt.impact` near pitch 1 |
+| `electro.thunder` | an overcharged clap or Thunderstrike, Storm Surge, the Ultimates, Thousand Thunders | `lightning_bolt.thunder`, `trident.thunder` |
+| `electro.power_up` | Overcharge, Storm Surge, Thunderstrike's warning, Ground Out, combo wind-ups, the Blackout's wind-up | `beacon.activate`, `beacon.power_select`, `respawn_anchor.charge` |
 | `electro.power_down` | ending a stream or a surge, burning out, Kill Switch, the Blackout | `beacon.deactivate`, `conduit.deactivate` |
 | `electro.arc` | Live Current, relays, the surge's held hum, Winchline, the siphon, Overload's jolts, Short Circuit's crawl | `guardian.attack`, `respawn_anchor.charge`, `beacon.activate` |
 | `electro.fry` | a backfire, Short Circuit, jamming a gun, Kill Switch | `redstone_torch.burnout`, `fire.extinguish`, `lightning_bolt.impact` |
@@ -59,7 +59,7 @@ weather thunder that `thunder()` layers under a called-down strike (a vanilla re
 The card asked for every Electrokinesis ability to "surge through iron, copper, etc like how normal electricity would".
 `electro/Conduction` does it for all of them at once, through two shared hooks, not per move:
 
-- **Every hit on a body** goes through `ElectroService.shock` (about 56 callers: strikes, finishers, Chain Lightning's
+- **Every hit on a body** goes through `ElectroService.shock` (about 56 callers: strikes, combos, Chain Lightning's
   leaps, Live Current, orbs, Storm Surge, Ride the Lightning, Static Touch). It calls `Conduction.fromHit`, which asks
   `Conduction.touching(body)` (the body's box, or its minecart's, inflated 0.12 against real block shapes) and surges
   from there. **Every end on a block** (Chain Lightning with no target, Live Current held on a block every 10 ticks,

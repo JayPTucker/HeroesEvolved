@@ -7,11 +7,9 @@ import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.combat.FightingStyles;
 import com.jayptucker.heroesevolved.combat.FightingStyles.Dodge;
-import com.jayptucker.heroesevolved.combat.Takedowns;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
-import com.jayptucker.heroesevolved.phasing.DensityFinishers;
 import com.jayptucker.heroesevolved.phasing.DensityService;
 import com.jayptucker.heroesevolved.phasing.EarthStyle;
 import com.jayptucker.heroesevolved.phasing.Earthworks;
@@ -339,19 +337,6 @@ public final class EarthPreview {
             case 850 -> server(mc, p -> { reset(p, 7, 0, true); DensityService.fillRoot(p); });
             case 854 -> side(3, 1.6, 2.5, 0, .8, 0);
             case 892 -> shoot("49-wait-and-listen.png");
-            // ---------------------------------------------------------- Rock Clap
-            case 1010 -> server(mc, p -> {
-                reset(p, 1, 0, false);
-                Mob foe = actor(p, 0, 2.4);
-                foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
-                foe.setHealth(2);
-                look(p);
-            });
-            case 1014 -> side(3.5, 1.8, 1.2, 0, 1, 2.4);
-            case 1020 -> server(mc, p -> log("rock clap " + Takedowns.request(p, ACTORS.getFirst().getId(), DensityFinishers.ROCK_CLAP)));
-            case 1026 -> shoot("54-rock-clap-rise.png");
-            case 1032 -> shoot("55-rock-clap.png");
-            case 1036 -> shoot("56-rock-clap-break.png");
             // ---------------------------------------------------------- First person and the HUD
             case 1060 -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);

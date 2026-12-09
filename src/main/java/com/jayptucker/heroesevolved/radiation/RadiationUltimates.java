@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.radiation;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -86,7 +86,7 @@ public final class RadiationUltimates {
                 glide(origin.lerp(front(), (age - 1) / (float) GRAB), origin.lerp(front(), age / (float) GRAB));
             if (age == GRAB) {
                 still();
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, .8F, .7F);
             }
             if (age >= HEAT && age < HEAT + BURNS * EVERY && (age - HEAT) % EVERY == 0) {

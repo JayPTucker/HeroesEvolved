@@ -62,10 +62,10 @@ public final class PowerBalanceGameTests {
             if (name.startsWith("style_")) continue;
             // An empath switching sets on the memory wheel: a cost that is not an action (MimicryService.choose).
             if (name.equals(com.jayptucker.heroesevolved.mimicry.MimicryService.SWITCH)) continue;
-            // A finisher's entry must belong to a finisher that is built.
-            if (name.startsWith("finisher_")) {
-                h.assertTrue(com.jayptucker.heroesevolved.combat.Takedowns.all().stream()
-                        .anyMatch(f -> com.jayptucker.heroesevolved.combat.Takedowns.action(f).equals(name)), "No finisher for " + name);
+            // A combo's entry must belong to a combo that is built.
+            if (name.startsWith("combo_")) {
+                h.assertTrue(com.jayptucker.heroesevolved.combat.PowerCombos.all().stream()
+                        .anyMatch(f -> com.jayptucker.heroesevolved.combat.PowerCombos.action(f).equals(name)), "No combo for " + name);
                 continue;
             }
             // A gift's entry must belong to a gift its power has (a coat, conjured armour).

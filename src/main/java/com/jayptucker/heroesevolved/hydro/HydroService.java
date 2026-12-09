@@ -1027,14 +1027,14 @@ public final class HydroService {
                 // The spot is fixed as the mark goes down: the geyser bursts there.
                 Vec3 spot = com.jayptucker.heroesevolved.styles.StyleOps.ground(level, threat.position().add(0, .2, 0));
                 HydroGeometry.show(level, Piece.HYDRO_GEYSER_MARK, spot, spot, HydroGeometry.GEYSER_RADIUS, null);
-                com.jayptucker.heroesevolved.combat.Takedowns.later(player.getServer(), HydroGeometry.GEYSER_DELAY,
+                com.jayptucker.heroesevolved.combat.PowerCombos.later(player.getServer(), HydroGeometry.GEYSER_DELAY,
                         () -> awakenGeyser(player, level, spot));
             }
             sound(player, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1.4F, .8F);
         } else {
             Vec3 at = player.position();
             HydroGeometry.show(level, Piece.HYDRO_AWAKEN, at, at, HydroGeometry.AWAKEN_REACH, player);
-            com.jayptucker.heroesevolved.combat.Takedowns.later(player.getServer(), HydroGeometry.AWAKEN_FLING,
+            com.jayptucker.heroesevolved.combat.PowerCombos.later(player.getServer(), HydroGeometry.AWAKEN_FLING,
                     () -> awakenWave(player, at));
         }
         sound(player, SoundEvents.GENERIC_SPLASH, 1.5F, .6F);

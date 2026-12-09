@@ -109,18 +109,16 @@ halo (`8A2C6E`), orchid body (`D65AA8`), blush rim (`FFB3DE`), a pale core (`FFF
 `/heroesevolved telekinesis status [targets]` says what each telekinetic is holding and doing;
 `/heroesevolved telekinesis release [targets]` lets everything go gently and lands a hovering caster.
 
-## Finishers: Cut Strings, Crush, Toss
+## Power combos
 
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches
-finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md).
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
 
-- **Cut Strings.** Thin strings run from your raised fingers to the foe's head, hands and feet. You make it dance, then
-  draw a finger across: the strings snap one by one and it drops. A mob's weapon floats to you. **Reward:** Grip is
-  ready again.
-- **Crush.** The claw closes over the foe from above, bands of pressure tightening round it, until it buckles.
-- **Toss.** The claw lifts the foe three and a half blocks, holds it, trembling, and slams it into a ring on the ground.
-
-Each press of C plays one of the three at random, never the one you used last.
+| Combo | With | What happens |
+|---|---|---|
+| **Comet** | Pyrokinesis | The far hand lifts the foe high; the pyrokinetic sets it alight, and you bring it down in a burning arc that lands beyond where it stood. |
 
 ## Safety and limits
 

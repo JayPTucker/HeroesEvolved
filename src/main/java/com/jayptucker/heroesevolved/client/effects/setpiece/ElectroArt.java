@@ -830,115 +830,6 @@ final class ElectroArt {
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
 
-    /** The alternate finishers ({@code electro/ElectroFinishers}): Lightning Rod and Overload. */
-    static void alternates(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 7);
-        net.minecraft.world.entity.Entity foe = a.bound(c);
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        Vec3 chest = feet.add(0, h * .6, 0);
-        Player owner = c.level.getEntity(a.seed()) instanceof Player p ? p : null;
-        Vec3 palm = owner != null ? hand(c, owner, .7) : a.target().add(0, 1.2, 0);
-        int seed = a.seed();
-        if (a.piece() == com.jayptucker.heroesevolved.styles.Piece.FINISH_ROD) {
-            // Lightning Rod: static climbing the body, a knot of charge gathering overhead, a warning ring closing at the
-            // feet; the bolt comes down through the foe and on into the open palm, then a scorch.
-            int land = com.jayptucker.heroesevolved.electro.ElectroFinishers.ROD_LAND;
-            float build = smooth(2, land, t);
-            Vec3 sky = feet.add(0, h + 4.5, 0);
-            if (t < land + 1) {
-                corona(c, sky, .3F + .5F * build, t * .4F, f * smooth(2, 6, t), seed);
-                if (c.soft()) c.disc(sky.add(0, .25, 0), UP, 1.4F * build, SHADOW, .35F * f * build, 0);
-                warning(c, feet, .6F + .9F * (1 - build), t, seed);
-                int climbers = minimal() ? 1 : 3;
-                for (int i = 0; i < climbers; i++) {
-                    float k = (t * .15F + i / (float) climbers) % 1;
-                    Vec3 at = feet.add(0, h * k, 0);
-                    float ang = hash(seed + (int) t, i) * TWO_PI;
-                    fork(c, at, at.add(cos(ang) * .35, .25, sin(ang) * .35), .025F, f * .7F * build, seed + (int) t * 3 + i, 0);
-                }
-                // A faint leader reaching down before the strike.
-                if (t > land - 4) fork(c, sky, sky.lerp(chest, smooth(land - 4, land, t)), .03F, f * .6F, seed + 9, 1);
-            }
-            if (t >= land && t < land + 5) {
-                float strike = f * (1 - smooth(land + 1, land + 5, t));
-                fork(c, sky, chest, .12F, strike, seed + 21, 4);
-                fork(c, chest, palm, .08F, strike, seed + 33, 2);
-                if (c.glow()) {
-                    c.glow(chest, 1.6F * (1 - smooth(land, land + 3, t)), CORE, strike);
-                    c.glow(palm, .5F, ION, strike);
-                }
-            }
-            if (t >= land) {
-                scorch(c, feet, 1F, f, seed);
-                pulse(c, feet, 2.2F, t - land, f * .7F, seed, false);
-            }
-            return;
-        }
-        // Overload: current poured in from the grabbing hand, a corona swelling over the body, forks into the ground round
-        // its feet, quicker and brighter, then a white flash and a ground pulse.
-        int land = com.jayptucker.heroesevolved.electro.ElectroFinishers.OVERLOAD_LAND;
-        float build = smooth(com.jayptucker.heroesevolved.electro.ElectroFinishers.OVERLOAD_GRAB, land, t);
-        if (t < land + 1) {
-            braid(c, palm, chest, .12F, t * .7F, f * smooth(1, 4, t), 3);
-            fork(c, palm, chest, .04F + .03F * build, f * smooth(1, 4, t), seed + (int) t, 1);
-            corona(c, chest, (.35F + .45F * build) * Math.max(1, h * .5F), t * (.3F + .4F * build), f * (.4F + .6F * build), seed);
-            int legs = minimal() ? 2 : 3 + (int) (build * 4);
-            for (int i = 0; i < legs; i++) {
-                float ang = hash(seed + (int) (t * 2), i) * TWO_PI;
-                Vec3 ground = feet.add(cos(ang) * (.6 + build * .8), .02, sin(ang) * (.6 + build * .8));
-                fork(c, chest.add(0, -h * .2, 0), ground, .035F, f * build * .8F, seed + i * 17 + (int) t, 0);
-            }
-            if (c.glow()) c.glow(chest, .6F + 1.2F * build, BLUE, f * build * .4F);
-        }
-        if (t >= land) {
-            float flash = 1 - smooth(land, land + 3, t);
-            if (c.glow()) {
-                c.glow(chest, .5F + 2.4F * flash, CORE, f * flash);
-                c.glow(chest, 1.2F + 1.8F * flash, ION, f * flash * .5F);
-            }
-            pulse(c, feet, 3F, t - land, f, seed, false);
-            scorch(c, feet, .8F, f, seed);
-        }
-    }
-
-    /**
-     * Short Circuit (the finisher, {@code electro/ShortCircuit}): a corona snaps on at the foe's brow where the fingers
-     * tap, the body is traced in lightning that brightens and twitches, the traced figure tears loose and rises, then
-     * earths into the ground as a bolt and leaves a scorch star. Bound to the foe; origin its feet, target the finisher;
-     * scale its height (+ TRAP when the sketch stays). A scale of STANDING is the trap's standing sketch; BURST its burst.
-     */
-    static void finisher(Canvas c, Active a, float t) {
-        float s = a.scale(), life = a.piece().ticks;
-        Vec3 origin = a.origin(), toward = a.target().subtract(origin).multiply(1, 0, 1);
-        Vec3 facing = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-        int seed = a.seed();
-        if (s < .2F) {
-            // The trap bursts on whoever came close: a bolt from the standing figure into them.
-            if (t > 10) return;
-            float f = fade(t, 10, 0, 6);
-            fork(c, origin.add(0, 1, 0), a.target().add(0, 1, 0), .07F, f, seed + (int) t, 3);
-            corona(c, a.target().add(0, 1, 0), .45F + t * .05F, t * .4F, f, seed);
-            return;
-        }
-        if (s < .5F) {
-            // The figure left standing, crackling, until something comes close.
-            // ElectricalAfterimages draws the standing charged field.
-            return;
-        }
-        boolean trap = s >= com.jayptucker.heroesevolved.electro.ShortCircuit.TRAP;
-        float h = s - (trap ? com.jayptucker.heroesevolved.electro.ShortCircuit.TRAP : 0);
-        net.minecraft.world.entity.Entity foe = a.bound(c);
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : origin;
-        float f = fade(t, life, 1, 6);
-        int land = com.jayptucker.heroesevolved.electro.ShortCircuit.LAND;
-        float tap = smooth(1, 2.5F, t) * (1 - smooth(6, 10, t));
-        if (tap > 0) corona(c, feet.add(0, h * .88, 0).add(facing.scale(.25)), .18F + .1F * tap, t * .5F, f * tap, seed);
-        if (t >= land && t < land + 4)
-            fork(c, feet.add(0, 1.3 + h * .5, 0), feet, .09F, f * (1 - smooth(land + 1, land + 4, t)), seed + 3, 4);
-        if (t >= land) scorch(c, feet, .9F, f, seed);
-    }
-
     // ------------------------------------------------------------------
     // Ultimates (electro/ElectroUltimates)
     // ------------------------------------------------------------------
@@ -1119,5 +1010,147 @@ final class ElectroArt {
             ring(c, to, UP, .3F + (lastBeat ? 1.6F : .8F) * k, .05F, 0, TWO_PI, g);
             if (lastBeat) corona(c, to, .5F * g + .1F, c.time() * .3F, g, a.seed());
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/ThousandThunders, combo/LiveWater)
+    // ------------------------------------------------------------------
+
+    /**
+     * Thousand Thunders, the electrokinetic's half: the charge gathers in every copy's hand and the real one's, current
+     * runs round the ring the copies stand on, and on one tick every hand throws a bolt into the foe, re-striking for a
+     * few ticks; the foe is wrapped in a corona and the floor under it scorched. As each copy leaves, a spark where it
+     * stood. Origin the foe's feet, target the electrokinetic's feet, scale the foe's height, seed the foe's id.
+     */
+    static void thunderBolts(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        var foeBody = c.level.getEntity(a.seed());
+        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin(), electro = a.target();
+        float h = Math.max(.8F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 6);
+        Vec3 chest = foe.add(0, h * .55, 0);
+        float clock = c.time() * .44F;
+        int copies = com.jayptucker.heroesevolved.combo.ThousandThunders.COPIES,
+                charge = com.jayptucker.heroesevolved.combo.ThousandThunders.CHARGE,
+                land = com.jayptucker.heroesevolved.combo.ThousandThunders.LAND;
+        int seed = a.seed() * 13 + 5;
+        // Every hand that fires: the copies' and the real one's.
+        Vec3[] hands = new Vec3[copies + 1];
+        for (int i = 0; i < copies; i++) hands[i] = com.jayptucker.heroesevolved.combo.ThousandThunders.hand(a.origin(), electro, i);
+        hands[copies] = owner != null ? hand(c, owner, .62) : electro.add(0, 1.3, 0);
+        // The charge.
+        float gather = smooth(charge, land, t) * (1 - smooth(land, land + 3, t));
+        if (gather > .01F) {
+            for (int i = 0; i <= copies; i++) {
+                if (i < copies && t < com.jayptucker.heroesevolved.combo.ThousandThunders.opens(i) + 4) continue;
+                corona(c, hands[i], .1F + .22F * gather, clock + i, f * gather, seed + i);
+            }
+            // Current running round the ring between the copies' feet.
+            for (int i = 0; i < copies; i++) {
+                Vec3 s0 = com.jayptucker.heroesevolved.combo.ThousandThunders.spot(a.origin(), electro, i);
+                Vec3 s1 = com.jayptucker.heroesevolved.combo.ThousandThunders.spot(a.origin(), electro, (i + 1) % copies);
+                int s = seed + i * 7 + (int) (c.time() / 2) * 31;
+                if (hash(s, 3) > .55F) crawl(c, s0.add(0, .04, 0), s1.add(0, .04, 0), .05F, f * gather * .7F, f * gather * .3F, s, 1);
+            }
+        }
+        // The strike: every hand at once, re-striking along fresh paths every tick for a few ticks.
+        if (t >= land && t < land + 7) {
+            float k = t - land, strike = f * (1 - smooth(4, 7, k));
+            float flicker = .56F + .44F * sin(k * 2.25F) * sin(k * 2.25F);
+            for (int i = 0; i <= copies; i++)
+                fork(c, hands[i], chest, .1F, strike * flicker, seed + i * 17 + (int) k * 3, 2);
+            corona(c, chest, (.5F + .5F * smooth(0, 4, k)) * Math.max(1, h * .5F), clock, strike, seed);
+            if (c.glow()) {
+                c.glow(chest, 2.4F * (1 - smooth(0, 5, k)), CORE, f);
+                c.glow(chest, 4F * (1 - smooth(0, 6, k)), BLUE, .5F * f);
+            }
+            ring(c, foe.add(0, .1, 0), UP, .5F + 3.5F * smooth(0, 6, k), .08F, 0, TWO_PI, strike);
+        }
+        // The scorch, and the current that clings to the foe after.
+        if (t >= land) {
+            float after = f * (1 - smooth(land + 4, life, t));
+            scorch(c, foe, 1.6F + h * .4F, after, seed);
+            if (t < land + 14) for (int i = 0; i < 2; i++) {
+                int s = seed + 90 + i + (int) (c.time() / 2) * 11;
+                Vec3 p0 = chest.add((hash(s, 1) - .5) * .9, (hash(s, 2) - .5) * h * .8, (hash(s, 3) - .5) * .9);
+                Vec3 p1 = chest.add((hash(s, 4) - .5) * .9, (hash(s, 5) - .5) * h * .8, (hash(s, 6) - .5) * .9);
+                fork(c, p0, p1, .035F, after * (1 - smooth(land + 6, land + 14, t)), s, 1);
+            }
+        }
+        // A spark where each copy stood as it steps back into its fold.
+        if (c.glow()) for (int i = 0; i < copies; i++) {
+            int leave = com.jayptucker.heroesevolved.combo.ThousandThunders.leaves(i);
+            if (t < leave || t >= leave + 4) continue;
+            Vec3 spot = com.jayptucker.heroesevolved.combo.ThousandThunders.spot(a.origin(), electro, i).add(0, 1, 0);
+            c.glow(spot, .7F, ION, f * (1 - smooth(leave, leave + 4, t)));
+        }
+    }
+
+    /**
+     * Live Water, the electrokinetic's half: the charge cupped in the hands, then one dead-straight lance into the
+     * sphere of water; the current fills it, crawling over its skin and forking through it, until the burst throws it out
+     * over the ground with the water. Origin the foe's feet, target the waterbender's, scale the foe's height, seed its id.
+     */
+    static void waterBolt(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        var foeBody = c.level.getEntity(a.seed());
+        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 6);
+        int bolt = com.jayptucker.heroesevolved.combo.LiveWater.BOLT, land = com.jayptucker.heroesevolved.combo.LiveWater.LAND;
+        Vec3 center = com.jayptucker.heroesevolved.combo.LiveWater.center(foe, h);
+        float r = com.jayptucker.heroesevolved.combo.LiveWater.radius(h, width);
+        float clock = c.time() * .44F;
+        int seed = a.seed() * 7 + 3;
+        // The charge cupped in the hands.
+        if (owner != null && t < bolt + 1) {
+            float k = smooth(bolt - 12, bolt - 1, t);
+            if (k > 0) corona(c, hand(c, owner, .5), .12F + .2F * k, clock, f * k, seed);
+        }
+        // The lance.
+        if (t >= bolt && t < bolt + 10) lance(c, owner, owner != null ? hand(c, owner, .72) : a.target().add(0, 1.3, 0), center, t - bolt, f, 1, clock, seed);
+        // The current filling the water: crackling rings over its skin, forks through it, a blue light inside.
+        float live = smooth(bolt, bolt + 3, t) * (1 - smooth(land, land + 1, t));
+        if (live > .01F) {
+            for (int i = 0; i < (minimal() ? 2 : 4); i++) {
+                int s = seed + i * 29 + (int) (c.time() / 2) * 13;
+                Vec3 axis = new Vec3(hash(s, 1) - .5, hash(s, 2) - .5, hash(s, 3) - .5);
+                if (axis.lengthSqr() < 1e-3) axis = UP;
+                ring(c, center, axis, r * 1.02F, .04F, hash(s, 4) * TWO_PI, 2.5F + hash(s, 5) * 2, f * live * .8F);
+                Vec3 p0 = center.add(axis.normalize().scale(r * .95));
+                Vec3 p1 = center.add(new Vec3(hash(s, 6) - .5, hash(s, 7) - .5, hash(s, 8) - .5).normalize().scale(r * .9));
+                fork(c, p0, p1, .05F, f * live * .9F, s, 1);
+            }
+            if (c.glow()) {
+                c.glow(center, r * (1.2F + .3F * smooth(bolt, land, t)), BLUE, .4F * f * live);
+                c.glow(center, r * .5F, CORE, .45F * f * live * smooth(bolt, land, t));
+            }
+        }
+        // The burst: current thrown out over the ground with the water, and a ring running out.
+        if (t >= land && t < land + 12) {
+            float k = t - land, g = f * (1 - smooth(3, 12, k));
+            int arms = minimal() ? 4 : 7;
+            for (int i = 0; i < arms; i++) {
+                float ang = (i + hash(seed, i + 40) * .6F) * TWO_PI / arms;
+                float reach = (2.2F + 1.8F * hash(seed, i + 50)) * smooth(0, 4, k);
+                Vec3 out = foe.add(cos(ang) * reach, .05, sin(ang) * reach);
+                crawl(c, foe.add(0, .05, 0), out, .06F, g, g * .5F, seed + i * 5 + (int) k, 1);
+            }
+            ring(c, center, UP, r + 3.4F * smooth(0, 7, k), .07F, 0, TWO_PI, g);
+            if (c.glow()) c.glow(center, 3F * (1 - smooth(0, 4, k)), CORE, f);
+            scorch(c, foe, 2.2F, f * (1 - smooth(land + 6, life, t)), seed);
+        }
+    }
+
+    /** Live Water's chain: one hop of the current from one soaked foe's waist (origin) to the next's (target). */
+    static void waterChain(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        float f = fade(t, a.piece().ticks, 0, 9), k = smooth(0, 1.5F, t);
+        float flicker = .56F + .44F * sin(t * 2.25F) * sin(t * 2.25F);
+        Vec3 end = a.origin().lerp(a.target(), k);
+        fork(c, a.origin(), end, .08F, f * flicker, a.seed() * 11 + (int) (t / 2), 2);
+        corona(c, a.target(), .35F, c.time() * .44F, f * k, a.seed());
+        if (c.glow()) c.glow(a.target(), 1.1F * (1 - smooth(0, 6, t)), CORE, f);
     }
 }

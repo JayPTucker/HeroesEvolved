@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.vibe;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.speed.SpeedService;
@@ -86,7 +86,7 @@ public final class VibeUltimates {
                 }
                 if (age == out + 4) {
                     hit(foe, 2.5F);
-                    Takedowns.flinch(foe);
+                    PowerCombos.flinch(foe);
                     sound(foeCentre(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, 1.2F);
                 }
                 if (age > out + 4 && age < out + EVERY) {

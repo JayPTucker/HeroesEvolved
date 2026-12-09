@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.absorption;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.mimicry.MimicGeometry;
@@ -71,7 +71,7 @@ public final class AbsorptionUltimates {
                 if (age == at) {
                     pose(ArmPose.ABSORB_DRAW, EVERY + 4);
                     zap(foe, PULL);
-                    Takedowns.flinch(foe);
+                    PowerCombos.flinch(foe);
                     sound(foeCentre(), SoundEvents.WARDEN_HEARTBEAT, 1.1F, .8F + i * .1F);
                     sound(foeCentre(), SoundEvents.SCULK_CATALYST_BLOOM, .9F, .7F + i * .12F);
                 }

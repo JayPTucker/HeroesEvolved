@@ -11,8 +11,6 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
  * the neck only, because in the air the legs are the flight's. Her arms (and trailing legs) are in
  * {@code PowerArmPoses} and {@code FirstPersonArmGeometry}, on the beats below. How to design one is in the animation
  * skill.
- *
- * <p>The clap is also Pyrokinesis's Hearth finisher, on the ground: torso and head only, it suits both.
  */
 public final class FlightMotion {
     /** Skyburst's coil tightens over this long (its arms gather over the same). */
@@ -63,11 +61,6 @@ public final class FlightMotion {
             .hold(CALLED - 3)
             .to(CALLED, BodyPose.torso(18, 20, 4).hips(0, .8).stand(1.5, -5, 1.5, 4).head(6, .3).aim(1, 0), Ease.DRIVE);
 
-    /** A breath in that lifts her onto her toes, arms swept wide and back. */
-    private static final Beats GATHER = Beats
-            .from(BodyPose.torso(-4, 0, 0).stand(1.5, -2.5, 1.5, 2.5))
-            .to(6, BodyPose.torso(-15, 0, 0).lift(1).stand(1.5, -2.5, 1.5, 2.5).head(-10, .2), Ease.SMOOTH);
-
     /** Reaching up and lifting: chest up, onto the toes. */
     private static final Beats LIFT = Beats
             .from(BodyPose.torso(-4, 0, 0).stand(1.5, -3, 1.5, 3))
@@ -107,7 +100,6 @@ public final class FlightMotion {
             }
             case FLIGHT_LAND -> LAND.at(age);
             case FLIGHT_CALL -> CALL.at(age);
-            case FLIGHT_GATHER -> GATHER.at(age).sway(Beats.wave(age, 9, 1.2) * Beats.settled(age, 6), 0, 0, 0, 0);
             case FLIGHT_LIFT -> LIFT.at(age).sway(Beats.wave(age, 16, 1.4) * Beats.settled(age, 5), 0, 0, 0, 0);
             case FLIGHT_UPPERCUT -> UPPERCUT.at(age);
             case FLIGHT_AWAKEN -> AWAKEN.at(age);

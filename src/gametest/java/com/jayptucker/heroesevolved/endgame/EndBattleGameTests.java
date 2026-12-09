@@ -223,8 +223,8 @@ public final class EndBattleGameTests {
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_20",timeoutTicks=400)
     public static void finishingVictoryReleasesNativeExitAndPaysOnce(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.phase=3;e.sylar.setHealth(e.sylar.getMaxHealth()*.08F);EndBattle.finishSylar(e.sylar,p);
-        h.assertTrue(e.stage==EndBattle.VICTORY&&!e.data.completed,"Finisher starts a death scene before reward");for(int i=0;i<EndGeometry.DEATH_TICKS;i++)e.tick();
+        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.phase=3;e.sylar.setHealth(1);EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);
+        h.assertTrue(e.stage==EndBattle.VICTORY&&!e.data.completed,"The killing blow starts a death scene before reward");for(int i=0;i<EndGeometry.DEATH_TICKS;i++)e.tick();
         h.assertTrue(e.data.completed&&e.data.paid&&e.data.checkpoint==0,"Final win clears checkpoint and pays captured XP");h.assertTrue(e.level.getDragonFight().hasPreviouslyKilledDragon(),"Native egg/gateway/exit progression completed");
         int prizes=e.prizes.size();e.complete();h.assertTrue(prizes==2&&e.prizes.size()==prizes,"One core and first anchor, with no duplicate completion");
     }finally{clean(h);}h.succeed();}

@@ -61,7 +61,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Area | `py -3 tools/test.py ...` |
 | --- | --- |
 | Admin protection, permissions, dormant assignments, offline edits | `admin` |
-| Power Amplification, skill trees, classes, balance, finishers | `amplify skills TakedownGameTests` |
+| Power Amplification, skill trees, classes, balance, combos | `amplify skills PowerComboGameTests` |
 | The Super meter, Ultimates | `SuperMeterGameTests UltimateGameTests` |
 | Who powers may target | `CombatTargetGameTests` |
 | Fighting styles | `FightingStylesGameTests` |
@@ -380,7 +380,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Every blueprint placing cleanly | `BlueprintPlacementGameTests`, `BunkerAndPowersGameTests.blueprintsLoadWithTheirMarkers` |
 | Every balance entry being a real action | `PowerBalanceGameTests`, `BalanceDumpGameTests` |
 | Gifted mobs, raids and moves | `GiftedMobGameTests` (`GiftedMob.land`, `Renegades.hurry`) |
-| Finishers | `TakedownGameTests` |
+| Power combos | `PowerComboGameTests` |
 | Every class Ultimate, cast for real | `UltimateGameTests` (a `@GameTestGenerator`, one batch per Ultimate) |
 | One generated test per power from a table | `AmplificationGameTests.BOOSTED` (a `@GameTestGenerator`; see [powers/amplification.md](powers/amplification.md)) |
 | A real player that area searches can find | `AmplificationGameTests.findable` (`addNewPlayer`, then `removePlayerImmediately`) |

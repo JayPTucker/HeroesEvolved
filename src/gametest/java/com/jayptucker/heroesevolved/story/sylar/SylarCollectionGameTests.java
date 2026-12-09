@@ -689,53 +689,6 @@ public final class SylarCollectionGameTests {
                 }));
     }
 
-    @GameTest(template = "rewind_empty", batch = "sylar.finisher", timeoutTicks = 700)
-    public static void aFinisherAtAThresholdForcesTheNextPhaseAndAtTheEndKills(GameTestHelper helper) {
-        reset(helper);
-        ServerPlayer fighter = player(helper, ModAbilities.QUAKE_ID, 4, "collection-finisher");
-        SylarEntity[] sylar = new SylarEntity[1];
-        try { sylar[0] = open(helper, fighter); }
-        catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
-        helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
-                .thenExecute(guard(() -> {
-                    stand(fighter, floor(6, 3));
-                    sylar[0].setHealth(sylar[0].getMaxHealth() * 0.8F);
-                }))
-                .thenExecuteAfter(2, guard(() -> {
-                    helper.assertTrue(!sylar[0].finishWindow() && !com.jayptucker.heroesevolved.combat.Takedowns.finishable(fighter, sylar[0]),
-                            "Far from a threshold he doesn't glisten");
-                    sylar[0].setHealth(sylar[0].getMaxHealth() * 0.7F);
-                }))
-                .thenExecuteAfter(2, guard(() -> {
-                    helper.assertTrue(sylar[0].finishWindow() && com.jayptucker.heroesevolved.combat.Takedowns.looksFinishable(fighter, sylar[0], false)
-                                    && com.jayptucker.heroesevolved.combat.Takedowns.finishable(fighter, sylar[0]),
-                            "Just above two thirds he glistens, for the client and the server alike");
-                    var finisher = com.jayptucker.heroesevolved.combat.Takedowns.variants(ModAbilities.QUAKE_ID).getFirst();
-                    com.jayptucker.heroesevolved.combat.Takedowns.start(fighter, sylar[0], finisher);
-                }))
-                .thenWaitUntil(() -> helper.assertTrue(!com.jayptucker.heroesevolved.combat.Takedowns.running(fighter) && sylar[0].phase() == 2,
-                        "A real finisher plays out and forces Unlocked"))
-                .thenExecute(guard(() -> helper.assertTrue(sylar[0].isAlive() && sylar[0].getHealth() <= sylar[0].getMaxHealth() * SylarEntity.PHASE_TWO,
-                        "It took a slice and didn't kill him: " + sylar[0].getHealth())))
-                .thenExecuteAfter(SylarEntity.TRANSITION_TWO + 4, guard(() -> {
-                    helper.assertTrue(sylar[0].is(SylarEntity.STAGGERED), "He reels once the transition is over");
-                    sylar[0].setHealth(sylar[0].getMaxHealth() * 0.3F);
-                }))
-                .thenExecuteAfter(SylarEntity.TRANSITION_THREE + 4, guard(() -> {
-                    helper.assertTrue(sylar[0].phase() == 3, "The Masterwork");
-                    sylar[0].setHealth(sylar[0].getMaxHealth() * 0.08F);
-                }))
-                .thenExecuteAfter(2, guard(() -> {
-                    try {
-                        helper.assertTrue(sylar[0].finishWindow(), "In his last tenth he glistens");
-                        sylar[0].phaseFinished(fighter);
-                        helper.assertTrue(sylar[0].is(SylarEntity.DOWNED), "At the end a finish is the killing blow (Claire's case still gets him up)");
-                        helper.succeed();
-                    } finally { remove(fighter); }
-                }));
-    }
-
     // ------------------------------------------------------------------
     // The prisoner and the list
     // ------------------------------------------------------------------

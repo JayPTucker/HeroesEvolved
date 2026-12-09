@@ -21,7 +21,7 @@ awakening, mastery and skill points.
   2 stamina per second (recovery keeps running against it, so you tire rather than stall). Cold damage, including Cryokinesis, hurts you 50% more. A hostile
   Ice Blast or a solid freeze also drains your Heat and snuffs active flame attacks and jets.
 - **Rain puts you out.** Standing in the rain (rain falling on your feet or head; a roof, an overhang or a dry biome
-  keeps you burning), Pyrokinesis does nothing. Every move, firebending strike, dodge and finisher **fizzles** instead
+  keeps you burning), Pyrokinesis does nothing. Every move, firebending strike, dodge and combo **fizzles** instead
   (a hiss and a puff of smoke from the palms, free: no stamina, no cooldown). The moment the rain reaches you, held
   flames go out: Flame Flight's jets, breath and palm streams, the fire ring, Ember Mines, a falling sun and the
   Phoenix (which also burns out if it flies into rain). Smoke keeps curling off you until you get under cover.
@@ -176,27 +176,17 @@ From Power Level 3 you can wrap the tool or weapon in your hand in fire (**Flame
 the foe alight, and what you dig comes out smelted). Water puts it out. Put it on a key from Loadout. The details:
 [conjuring.md](conjuring.md).
 
-## Finishers: Dragon Coil, Phoenix Kick, Hearth
+## Power combos
 
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks) for Dragon Coil.
-Shift + C switches finishers off and on. See [finishers.md](finishers.md) for the rules every finisher shares.
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
 
-- **What you see.**
-  1. A low spinning hook kick lays a crescent of fire round the foe's legs.
-  2. A turning back kick lays a second crescent at its chest.
-  3. A jumping roundhouse lays a third at its head.
-  4. The three crescents join into one coil of flame wound up the body. A dragon's head rears over the foe, jaws
-     open, and bites down at its chest in a flash, while you drop into a low stance with one palm forward.
-  5. The coil lifts away as embers.
-- **At 70 Heat or more** the dragon is blue with white eyes, and its tail lashes the nearest other foe with
-  everything the bite didn't need. Otherwise that overkill spills onto up to three foes within 4 blocks.
-- **Reward:** 20 Heat.
-- **Fire:** no fire blocks are placed.
-
-Each press of C plays one of three at random, never the one you used last. Dragon Coil is described above; the two alternates give the same reward.
-
-- **Phoenix Kick.** A backflip kick throws a vertical crescent of flame up your side of the foe and knocks it into the air. You hop, and an axe kick's crescent comes down over it and slams it to the ground, where it goes up in a column of flame with two wings of fire sweeping out from its shoulders.
-- **Hearth.** Your palms go either side of the foe's head and tongues of flame close in round it from every side, a ball of fire squeezed smaller and hotter while it flinches. You clap, the ball falls in on itself, and the foe goes up in a column of flame.
+| Combo | With | What happens |
+|---|---|---|
+| **Thermal Shock** | Cryokinesis | The cryokinetic seals the foe in a prism of ice; you drive a palm of fire into it and it bursts into shards and steam. |
+| **Comet** | Telekinesis | The telekinetic lifts the foe high; you set it alight and the far hand brings it down in a burning arc that lands in a ring of fire. |
 
 ## Skill tree (18 nodes)
 

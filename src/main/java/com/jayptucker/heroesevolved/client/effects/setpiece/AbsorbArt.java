@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
-import com.jayptucker.heroesevolved.absorption.AbsorbFinishers;
 import com.jayptucker.heroesevolved.absorption.AbsorbGeometry;
 import com.jayptucker.heroesevolved.absorption.AbsorptionSkills;
 import com.jayptucker.heroesevolved.absorption.AbsorptionUltimates;
@@ -52,9 +51,6 @@ final class AbsorbArt {
             case ABSORB_ULT_DRINK -> drink(c, a, t);
             case ABSORB_ULT_BURST -> burst(c, a, t);
             case ABSORB_ULT_TRANSFUSION -> transfusion(c, a, t);
-            case FINISH_HEART_RIP -> heartRip(c, a, t);
-            case FINISH_DRAWN_OUT -> drawnOut(c, a, t);
-            case FINISH_HOLLOW -> hollow(c, a, t);
             default -> { }
         }
     }
@@ -62,7 +58,7 @@ final class AbsorbArt {
     /** Only the chips thrown off a struck body are solid. */
     private static boolean solidPiece(Active a) {
         return switch (a.piece()) {
-            case ABSORB_GRIP, ABSORB_HURL, ABSORB_PRESS, ABSORB_TEAR, ABSORB_ULT_HOLLOW, FINISH_HEART_RIP, FINISH_HOLLOW -> true;
+            case ABSORB_GRIP, ABSORB_HURL, ABSORB_PRESS, ABSORB_TEAR, ABSORB_ULT_HOLLOW -> true;
             default -> false;
         };
     }
@@ -552,97 +548,6 @@ final class AbsorbArt {
             float k = smooth(arrives, a.piece().ticks, t);
             ring(c, chest, UP, .2F + 1.0F * k, .05F, BLOOD, (1 - k) * Math.max(near(c, chest), .5F));
             if (c.glow()) c.glow(chest, .7F * (1 - k) + .1F, mix(BLOOD, CORE, .3F), (1 - k) * Math.max(near(c, chest), .35F));
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Finishers
-    // ------------------------------------------------------------------
-
-    /** Heart Rip: a palm into the chest, fingers closing on a bright heart inside, and the heart torn out into yours. */
-    private static void heartRip(Canvas c, Active a, float t) {
-        Entity foe = a.bound(c), owner = c.level.getEntity(a.seed());
-        Vec3 chest = foe instanceof LivingEntity l ? MimicGeometry.chest(l, c.partial) : a.origin().add(0, 1, 0);
-        Vec3 heart = owner instanceof LivingEntity o ? MimicGeometry.heart(o, c.partial) : a.target().add(0, 1.2, 0);
-        Vec3 toward = heart.subtract(chest);
-        Vec3 fwd = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-        float in = smooth(0, AbsorbFinishers.RIP_IN, t), close = smooth(AbsorbFinishers.RIP_IN, AbsorbFinishers.RIP_CLOSED, t);
-        int land = AbsorbFinishers.RIP_LAND;
-        if (!c.solid()) {
-            if (t < land) {
-                hand(c, chest.add(fwd.scale(.7 - .55 * in)), fwd.scale(-1), UP, .6F, .2F + .75F * close, BLOOD, 1, false);
-                if (c.glow() && t > AbsorbFinishers.RIP_IN) {
-                    float beat = .5F + .5F * sin(t * 1.4F);
-                    c.glow(chest, .2F + .12F * beat, mix(BLOOD, CORE, .4F), .9F);
-                }
-            } else {
-                float u = smooth(land, land + 7, t);
-                if (u < 1) {
-                    Vec3 head = chest.lerp(heart, u);
-                    hand(c, head.add(fwd.scale(-.1)), fwd.scale(-1), UP, .6F, .95F, BLOOD, 1 - u * .5F, false);
-                    bead(c, head, .25F, mix(BLOOD, CORE, .4F), near(c, head));
-                    braid(c, chest, head, BLOOD, .8F * near(c, head), c.time() * .3F, .03F, .05F);
-                } else {
-                    float k = smooth(land + 7, a.piece().ticks, t);
-                    ring(c, heart, UP, .15F + .7F * k, .05F, BLOOD, (1 - k) * Math.max(near(c, heart), .4F));
-                }
-            }
-        }
-        if (t >= land) answer(c, chest, fwd, t - land, BLOOD, 7, 1);
-    }
-
-    /** Drawn Out: the foe's own colour pours out of it along a thick braid as it greys, until the last of it snaps. */
-    private static void drawnOut(Canvas c, Active a, float t) {
-        Entity foe = a.bound(c), owner = c.level.getEntity(a.seed());
-        Vec3 chest = foe instanceof LivingEntity l ? MimicGeometry.chest(l, c.partial) : a.origin().add(0, 1, 0);
-        Vec3 heart = owner instanceof LivingEntity o ? MimicGeometry.heart(o, c.partial) : a.target().add(0, 1.2, 0);
-        int land = AbsorbFinishers.DRAWN_LAND;
-        float drain = smooth(0, land, t), f = fade(t, a.piece().ticks, 2, 6);
-        if (t < land) {
-            braid(c, chest, heart, mix(BLOOD, ASH, drain * .3F), f * near(c, heart), c.time() * .25F, .05F + .03F * drain, .08F);
-            for (int i = 0; i < 4; i++) {
-                float u = ((t * .07F) + i / 4F) % 1F;
-                bead(c, chest.lerp(heart, u), .14F, BLOOD, f * near(c, chest.lerp(heart, u)) * (1 - drain * .5F));
-            }
-            if (c.soft()) c.glow(chest, .9F * drain, HALO, .5F * drain);
-            if (c.glow()) c.glow(chest, .5F * (1 - drain) + .1F, BLOOD, (1 - drain) * .8F);
-        } else {
-            float k = smooth(land, a.piece().ticks, t);
-            Vec3 mid = chest.lerp(heart, .5);
-            ring(c, mid, heart.subtract(chest).normalize(), .2F + .8F * k, .06F, BLOOD, 1 - k);
-            if (c.glow()) c.glow(heart, .6F * (1 - k), BLOOD, (1 - k) * Math.max(near(c, heart), .4F));
-        }
-    }
-
-    /** Hollow: a far hand closes; grey creeps out from the foe's chest over its body; then it breaks into ash and falls. */
-    private static void hollow(Canvas c, Active a, float t) {
-        Entity foe = a.bound(c);
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float height = Math.max(.6F, a.scale());
-        Vec3 chest = feet.add(0, height * .62, 0);
-        Vec3 toward = a.target().add(0, 1.2, 0).subtract(chest);
-        Vec3 fwd = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
-        int closed = AbsorbFinishers.HOLLOW_CLOSED, land = AbsorbFinishers.HOLLOW_LAND;
-        float grey = smooth(closed, land, t);
-        if (!c.solid() && t < land) {
-            hand(c, chest.add(fwd.scale(.5)), fwd.scale(-1), UP, .55F + .2F * height, smooth(0, closed, t), BLOOD, 1 - grey * .6F, false);
-            // Grey rings climbing up and down the body from the chest.
-            for (int i = 0; i < 4; i++) {
-                float y = (i < 2 ? 1 : -1) * (i % 2 + 1) * .5F * grey;
-                ring(c, chest.add(0, y * height * .5, 0), UP, .38F + .08F * height, .05F, ASH, .7F * grey);
-            }
-            if (c.soft()) c.glow(chest, .8F * grey, ASH, .45F * grey);
-        }
-        if (t >= land) {
-            float k = smooth(land, a.piece().ticks, t);
-            if (c.solid() && !minimal())
-                for (int i = 0; i < 14; i++) {
-                    float hx = hash(a.seed(), i) - .5F, hz = hash(i, a.seed()) - .5F, hy = hash(i * 7, 3);
-                    Vec3 at = feet.add(hx * .7, height * (.15 + .8 * hy) * (1 - k * k * (1 - hy * .5)), hz * .7).add(hx * k * .6, 0, hz * k * .6);
-                    c.shard(at, at.add(0, .1 + .06 * hy, 0), .05F * (1 - k), 4, i, ASH, 1);
-                }
-            if (c.soft()) c.glow(feet.add(0, height * .3, 0), .9F * (1 - k), ASH, .5F * (1 - k));
-            ring(c, feet.add(0, .08, 0), UP, .3F + 1.1F * k, .06F, ASH, 1 - k);
         }
     }
 

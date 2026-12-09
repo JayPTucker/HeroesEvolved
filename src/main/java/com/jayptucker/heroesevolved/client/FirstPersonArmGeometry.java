@@ -35,8 +35,7 @@ public final class FirstPersonArmGeometry {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         // Regeneration's hook throws the shared hook's arms; only her body is her own.
         if (pose == ArmPose.REGEN_HOOK) pose = ArmPose.STYLE_HOOK;
-        // Telekinesis's hammer and sidestep throw the shared arms; only the body is hers.
-        if (pose == ArmPose.KINETIC_HAMMER) pose = ArmPose.STYLE_HAMMER;
+        // Telekinesis's sidestep throws the shared arms; only the body is hers.
         if (pose == ArmPose.KINETIC_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         // Cryokinesis's jab and cross throw the shared arms; only the body is hers.
         if (pose == ArmPose.CRYO_JAB) pose = ArmPose.STYLE_JAB;
@@ -49,7 +48,6 @@ public final class FirstPersonArmGeometry {
         // Vibe's kick and sidestep throw the shared arms; only the body is theirs.
         if (pose == ArmPose.VIBE_KICK) pose = ArmPose.FIRE_KICK;
         if (pose == ArmPose.EARTH_CROSS) pose = ArmPose.STYLE_CROSS;
-        if (pose == ArmPose.EARTH_HAMMER) pose = ArmPose.STYLE_HAMMER;
         if (pose == ArmPose.VIBE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.PORTAL_CHANNEL) {
             float reach = net.minecraft.util.Mth.clamp(poseAge / 10, 0, 1);
@@ -88,7 +86,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_CUT, TIME_STILL, TIME_SPLIT -> true;
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -112,7 +110,7 @@ public final class FirstPersonArmGeometry {
             case ELECTRO_RIDE, ELECTRO_CUP, ELECTRO_LANCE, ELECTRO_TOUCH, ELECTRO_OVERCHARGE, ELECTRO_GROUND, ELECTRO_POINT,
                     ELECTRO_HAUL, ELECTRO_REEL,
                     MATTER_FORM, MATTER_FLICK, MATTER_PLANT, MATTER_RAISE, MATTER_STRIDE, MATTER_CALL, MATTER_AWAKEN,
-                    SPEED_GUARD, SPEED_SPLIT, SPEED_LUNGE, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, SPEED_CROSS, SPEED_AWAKEN,
+                    SPEED_GUARD, SPEED_SPLIT, SPEED_LUNGE, SPEED_THROW, SPEED_ESCORT, SPEED_STILL, SPEED_AWAKEN,
                     MIMIC_TOUCH, MIMIC_SHIFT, MIMIC_LASH, MIMIC_SURGE, MIMIC_CALM, MIMIC_ABSORB, MIMIC_SENSE,
                     MIMIC_OPEN, MIMIC_ALL, MIMIC_AWAKEN,
                     SONIC_CRY, SONIC_SCREAM, SONIC_PLUCK, SONIC_CLENCH, SONIC_WALL, SONIC_SHOVE, SONIC_VAULT, SONIC_DIVE,
@@ -135,7 +133,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case FLIGHT_COIL, FLIGHT_BRACE, FLIGHT_ROLL, FLIGHT_CLAP, FLIGHT_CAST,
-                    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_GATHER, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN -> true;
+                    FLIGHT_LAND, FLIGHT_CALL, FLIGHT_LIFT, FLIGHT_UPPERCUT, FLIGHT_AWAKEN -> true;
             default -> false;
         }) {
             flight(stack, side, pose, poseAge);
@@ -169,7 +167,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FINISH_DRAGON -> true;
+            case FIRE_JAB, FIRE_CROSS, FIRE_KICK, FIRE_SWEEP_KICK, FIRE_STEP, FIRE_FLIP, FIRE_PALM -> true;
             default -> false;
         }) {
             var player = net.minecraft.client.Minecraft.getInstance().player;
@@ -205,7 +203,7 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT, STYLE_HAMMER,
+            case STYLE_JAB, STYLE_CROSS, SPEED_FLURRY, STYLE_HOOK, CRYO_UPPERCUT,
                     VIBE_GROUND, SPEED_SLIDE, STYLE_SIDESTEP, KINETIC_BACKSTEP, CRYO_SPIN, KINETIC_SWAT, KINETIC_SWAT_OFF, KINETIC_LIFT,
                     SPEED_SKID_BACK, SPEED_SKID_LEFT, SPEED_SKID_RIGHT, SPEED_SKID_STOP, SPEED_WALL_RUN, SPEED_WALL_VAULT,
                     SPEED_WALL_FLIP -> true;
@@ -442,14 +440,6 @@ public final class FirstPersonArmGeometry {
                 x -= .08F * fold;
                 y -= .12F * fold;
                 pitch += 20 * fold;
-            }
-            case TIME_CUT -> {
-                // The return of the draw: from out on the open side back across.
-                float cut = Beats.move(age, 0, TimeMotion.CUT, Ease.SNAP);
-                x = Mth.lerp(cut, .5F, -.12F);
-                y = Mth.lerp(cut, -.32F, -.46F);
-                yaw = Mth.lerp(cut, -26, 32);
-                roll = Mth.lerp(cut, -30, 40);
             }
             case TIME_STILL -> {
                 // Both fists drawn in at the bottom corners, shaking, then locked.
@@ -842,12 +832,6 @@ public final class FirstPersonArmGeometry {
             case SPEED_LUNGE -> {
                 float drive = Beats.move(age, -.8F, SpeedMotion.ARRIVED, Ease.SNAP);
                 if (main) { spread = .24F; height = -.34F; depth = -.3F - .26F * drive; pitch = -92; yaw = 10; }
-                else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
-            }
-            case SPEED_CROSS -> {
-                // The other fist through the centre; the lunging one drops back to the lower edge.
-                float drive = Beats.move(age, -.8F, SpeedMotion.ARRIVED, Ease.SNAP);
-                if (!main) { spread = .24F; height = -.34F; depth = -.3F - .26F * drive; pitch = -92; yaw = 10; }
                 else { spread = .52F; height = -.56F; depth = -.36F; pitch = -74; yaw = 5; }
             }
             case SPEED_AWAKEN -> {
@@ -1275,10 +1259,6 @@ public final class FirstPersonArmGeometry {
                 if (main) { spread = .3F; height = -.38F; depth = -.4F - .15F * point; pitch = -90; yaw = 8; roll = 0; }
                 else { spread = .66F - .36F * slam; height = Mth.lerp(slam, -.05F, -.4F); depth = -.3F - .2F * slam; pitch = Mth.lerp(slam, -165, -95); yaw = 0; roll = 0; }
             }
-            case FLIGHT_GATHER -> {
-                float sweep = Beats.move(age, 0, 4, Ease.SMOOTH);
-                spread = .42F + .33F * sweep; height = -.42F - .1F * sweep; pitch = -91 + 21 * sweep; yaw = 5 - 45 * sweep; roll = 0;
-            }
             case FLIGHT_LIFT -> {
                 // Up and out past the top of the view: raised arms seen from below only fill the screen with sleeves.
                 float raise = Beats.move(age, 0, 5, Ease.SMOOTH);
@@ -1657,7 +1637,7 @@ public final class FirstPersonArmGeometry {
                 pitch = -82 + 55 * up;
                 roll = side * (4 + 10 * up);
             }
-            case FINISH_DRAGON -> {
+            case FIRE_PALM -> {
                 // Dragon Coil's landing: the rear palm thrust in at the crosshair, the lead fist pulled down to the hip.
                 float thrust = smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
                 if (main) {
@@ -2037,13 +2017,6 @@ public final class FirstPersonArmGeometry {
                     float rise = Beats.move(age, -.8F, 1.5F, Ease.SNAP) * (1 - smooth((age - 7) / 4F));
                     spread = .32F; height = -.65F + .45F * rise; depth = -.3F - .1F * rise; pitch = -50 - 50 * rise;
                 } else { spread = .47F; height = -.48F; pitch = -74; }
-            }
-            case STYLE_HAMMER -> {
-                float raise = smooth(age / 2.5F), drop = smooth((age - 3) / 2F), recover = smooth((age - 8) / 4F);
-                float up = raise * (1 - drop) * (1 - recover);
-                // Raised overhead the fists leave the top of the view (pointed up at -22 they filled it with sleeves).
-                spread = .3F + .5F * up; height = -.4F + .42F * up - .25F * drop * (1 - recover); depth = -.3F;
-                pitch = -82 - 83 * up - 25 * drop * (1 - recover);
             }
             case SPEED_SKID_BACK -> {
                 // The lead hand drops toward the ground ahead; the rear arm is flung back out of view.

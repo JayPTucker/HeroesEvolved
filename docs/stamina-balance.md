@@ -489,10 +489,10 @@ Strikes 2, finishers (kicks, claps, flourishes) 5 (Pressure Palm 6), dodges 8 an
 6 and 9, the Reckless Brawler's brace 6 and 9), and 0.9 s between dodges (0.7 s for a speedster). Every one pauses
 recovery, so a long exchange of blows is paid for.
 
-## Finishers
+## Power combos
 
-Every finisher costs 8 stamina and shares one 3 s cooldown across all powers; a finished
-foe gives 10 stamina back. Entries: `finisher_pyrokinesis`, `finisher_time_manipulation`, `finisher_telepathy`, `finisher_electrokinesis`, `finisher_hydrokinesis`, `finisher_cryokinesis`, `finisher_quake`, `finisher_sonic_resonance`, `finisher_radiation`, `finisher_superspeed`, `finisher_flight`, `finisher_telekinesis`, `finisher_phasing`, `finisher_invisibility`, `finisher_regeneration`, `finisher_vibe`, `finisher_matter_assembly`, `finisher_empathic_mimicry`, `finisher_shapeshifting`, `finisher_power_amplification`, `finisher_power_absorption`.
+Every combo costs each of its two players 20 stamina and starts one 60 s cooldown for both,
+shared by every combo. Entries: `combo_thousand_thunders`, `combo_live_water`, `combo_thermal_shock`, `combo_comet`.
 
 ## Coats and conjured armour
 

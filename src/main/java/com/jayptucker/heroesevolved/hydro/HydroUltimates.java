@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.hydro;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -106,7 +106,7 @@ public final class HydroUltimates {
             if (age >= TUMBLE && age < TUMBLE + TUMBLES * EVERY && (age - TUMBLE) % EVERY == 0) {
                 HydroService.hit(player, foe, 1.5F);
                 HydroService.soak(foe, 200);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.PLAYER_SPLASH, .9F, .8F + (age - TUMBLE) * .02F);
             }
             if (age == GEYSER) {

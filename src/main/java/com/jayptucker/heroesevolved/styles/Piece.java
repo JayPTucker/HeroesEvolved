@@ -249,24 +249,6 @@ public enum Piece {
     GIFT_AWAKEN(30), GIFT_TURN(44), GIFT_UNBOUND(36),
     // Shared speedster Perception: gold lightning flowing round the guest's waist, re-sent every eight ticks.
     SPEED_SHARED_TIME(12),
-    // Finishers (combat/Takedowns), each drawn in its power's own art. Dragon Coil (PyroArt): origin the foe's feet, target the
-    // finisher's feet, scale the foe's height (+ PyroGeometry.BLUE_SCALE for blue fire). Closed Loop (TimeArt): origin the foe's
-    // feet, target where you fold in; scale the foe's height (+ 32 when three of you strike). Lights Out (TelepathyArt): bound to
-    // the foe, its seed the telepath's entity id; origin the telepath's eyes; scale the foe's height.
-    FINISH_DRAGON(38), FINISH_LOOP(34), FINISH_LIGHTS(34),
-    // The other finishers, each in its power's art (see each finisher class for what origin, target, scale and seed carry).
-    FINISH_SHORT(28), FINISH_BREAKER(34), FINISH_WARMTH(30), FINISH_THUNDER(30), FINISH_DOWNBURST(34), FINISH_BEAT(30),
-    FINISH_ENCORE(34), FINISH_STRINGS(32), FINISH_SIXFEET(34), FINISH_MIRRORS(32), FINISH_PAID(30), FINISH_CHAIN(30),
-    FINISH_FREQUENCY(30), FINISH_MONUMENT(36), FINISH_TAKE(30), FINISH_UNMADE(34),
-    // The alternate finishers, two per power, each in its power's art; each finisher class says what origin, target,
-    // scale, binding and seed carry.
-    FINISH_PHOENIX(30), FINISH_HEARTH(32), FINISH_STOPPED(34), FINISH_UNWOUND(32), FINISH_PRESSURE(30), FINISH_THOUGHT(32),
-    FINISH_ROD(30), FINISH_OVERLOAD(30), FINISH_BUBBLE(32), FINISH_RIPTIDE(30), FINISH_COFFIN(30), FINISH_ICICLES(30),
-    FINISH_FISTS(28), FINISH_FLICK(28), FINISH_CLAP(26), FINISH_UPDRAFT(36), FINISH_FAULT(30), FINISH_SHATTER(28),
-    FINISH_NOTE(30), FINISH_SILENCE(32), FINISH_CRUSH(28), FINISH_TOSS(34), FINISH_PHASE(28), FINISH_HEAVY(30),
-    FINISH_BUBBLE_CRUSH(30), FINISH_LENS(26), FINISH_NO_PAIN(32), FINISH_GRIP(28), FINISH_HALF_LIFE(34),
-    FINISH_POCKET_SUN(34), FINISH_BREACH(30), FINISH_POINT_BLANK(26),
-    FINISH_HAMMER(30), FINISH_ORBIT(30), FINISH_ECHO(28), FINISH_BORROW(16), FINISH_APEX(30), FINISH_FACE(30),
     // Power Amplification, drawn by AmpArt (red lightning: crimson bodies in the soft pass, hot rims and pale cores in
     // glow). A zap from the hand to an ally (bound to the amplifier; seed the ally's id); the crackle climbing an ally as a
     // Surge takes hold (bound to the ally); an Overcharge's ring of sparks tightening round the ally (bound to the ally,
@@ -279,7 +261,6 @@ public enum Piece {
     AMP_ZAP(10), AMP_SURGE(24), AMP_OVERCHARGE(120), AMP_BOLT(8), AMP_BEAM(10), AMP_BURST(16), AMP_SHOCK(14),
     AMP_JUMP(16), AMP_GATHER(40), AMP_WAVE(18), AMP_THREAD(12), AMP_BURNOUT(24), AMP_WILD(14), AMP_DOOR(14),
     AMP_DOME(12), AMP_STORM(10), AMP_AWAKEN(30), AMP_BACKLASH(16),
-    FINISH_JUICE(30), FINISH_RED_WAVE(28), FINISH_REVERSE(26),
     // Geokinesis's earthbending (phasing/, art in EarthArt). Earth pieces made of a block carry its id in the seed.
     EARTH_STAMP(16), EARTH_LIFT(14), EARTH_THROW(8), EARTH_SHATTER(16), EARTH_SHACKLE(20), EARTH_CRUSH(14), EARTH_TUNNEL(16),
     EARTH_PILLAR(14), EARTH_WALL(14), EARTH_SHOVE(10), EARTH_MOUNTAIN_MARK(15), EARTH_MOUNTAIN(12), EARTH_MOUNTAIN_SLAM(30),
@@ -366,7 +347,7 @@ public enum Piece {
     // along the vault). LEVITATE: hands cradling a floating caster (bound, re-sent). CUSHION: a palm under a falling
     // friend (bound). SKYFALL: the haul, the hang, the drop (bound to the hauled body; origin the drop point, scale the
     // radius). CLENCH, WARD, GATHER: the class abilities (a fist closing on a point; two hands circling the caster; a
-    // hand scooping a friend home). CRUSH, TOSS: the alternate finishers' hands. BRACE: two hands holding a blast back.
+    // hand scooping a friend home). BRACE: two hands holding a blast back.
     KINETIC_STORM(65), KINETIC_SLAM(22), KINETIC_PIN(14), KINETIC_BECKON(18), KINETIC_ROUND_UP(14), KINETIC_POP(12),
     KINETIC_STEP(14), KINETIC_LEVITATE(14), KINETIC_CUSHION(18), KINETIC_SKYFALL(56), KINETIC_CLENCH(44),
     KINETIC_WARD(160), KINETIC_GATHER(34),
@@ -568,15 +549,12 @@ public enum Piece {
     ABSORB_THREAD(30), ABSORB_TAKEN(24), ABSORB_RETURN(28), ABSORB_SENSE(44), ABSORB_GRIP(18), ABSORB_SIPHON(14),
     ABSORB_HURL(40), ABSORB_SHED(24), ABSORB_BREATH(26), ABSORB_WISP(16), ABSORB_PRESS(24), ABSORB_AWAKEN(32),
     ABSORB_STRINGS(12), ABSORB_TEAR(20),
-    // Power Absorption's Ultimates (absorption/AbsorptionUltimates) and finishers (absorption/AbsorbFinishers).
+    // Power Absorption's Ultimates (absorption/AbsorptionUltimates).
     // ABSORB_ULT_HOLLOW: Hollow Out (bound to you, the foe's id in the seed, scale its height). ABSORB_ULT_DRINK: Take
     // Everything's dark corona (bound to you; re-sent each second; scale how full it is, 0 to 1). ABSORB_ULT_BURST: what
     // it drank let out (bound to you; origin the feet; scale the reach). ABSORB_ULT_TRANSFUSION: a friend's ills drawn out
-    // and warmth sent back (bound to the friend; origin your heart, target their chest). FINISH_HEART_RIP,
-    // FINISH_DRAWN_OUT, FINISH_HOLLOW: bound to the foe, origin its feet, target yours; scale its height; your id in the
-    // seed.
+    // and warmth sent back (bound to the friend; origin your heart, target their chest).
     ABSORB_ULT_HOLLOW(120), ABSORB_ULT_DRINK(24), ABSORB_ULT_BURST(22), ABSORB_ULT_TRANSFUSION(40),
-    FINISH_HEART_RIP(30), FINISH_DRAWN_OUT(38), FINISH_HOLLOW(34),
     // "Too fast" (story/sylar/SylarDrain): the gear rings round the held player coming apart, tooth by tooth, and flying
     // to his hand on SylarGrip's schedule (bound to the held player; origin their chest, target his hand; seed the
     // power's colour). Its life is SylarGrip.DRAIN, so the drop lands as the last tooth seats.
@@ -591,7 +569,30 @@ public enum Piece {
     // ECLIPSE_THREAD: a thread of corona light from its source into that piece's seams (re-sent each second while it
     // fills; scale how full the piece is). ECLIPSE_LIT: the piece's seams catching all at once. ECLIPSE_SOAK: a blow
     // the charge took (origin the chest, target where it came from; scale by how much it took).
-    ECLIPSE_THREAD(24), ECLIPSE_LIT(30), ECLIPSE_SOAK(14);
+    ECLIPSE_THREAD(24), ECLIPSE_LIT(30), ECLIPSE_SOAK(14),
+    // Power combos (combat/PowerCombos, one class each in combo/), each half drawn in its own power's art, on the
+    // combo class's beats. Origin the foe's feet, scale its height, seed its entity id; a ULT_CUT bound to the same body
+    // stops any of them (a combo cut short).
+    // Thousand Thunders: THUNDER_FOLD (TimeArt, bound to the time-bender) the folds of space round the foe;
+    // THUNDER_BOLTS (bound to the electrokinetic) its copies (BodyCopies) and their bolts (ElectroArt). Target the
+    // electrokinetic's feet, which places the copies (ThousandThunders.spot).
+    COMBO_THUNDER_FOLD(com.jayptucker.heroesevolved.combo.ThousandThunders.TICKS),
+    COMBO_THUNDER_BOLTS(com.jayptucker.heroesevolved.combo.ThousandThunders.TICKS),
+    // Live Water: WATER_SPHERE (HydroArt, bound to the waterbender; target the electrokinetic's feet) the ropes and the
+    // sphere; WATER_BOLT (ElectroArt, bound to the electrokinetic; target the waterbender's feet) the lance and the
+    // charged water; WATER_CHAIN (ElectroArt, unbound) one hop of the current, origin one foe's waist, target the next's.
+    COMBO_WATER_SPHERE(com.jayptucker.heroesevolved.combo.LiveWater.TICKS),
+    COMBO_WATER_BOLT(com.jayptucker.heroesevolved.combo.LiveWater.TICKS), COMBO_WATER_CHAIN(14),
+    // Thermal Shock: THERMAL_FROST (CryoArt, bound to the cryokinetic) the climbing frost, the prism and its shards;
+    // THERMAL_FIRE (PyroArt, bound to the pyrokinetic) the gathered fire, the jet and the steam. Target the partner's feet.
+    COMBO_THERMAL_FROST(com.jayptucker.heroesevolved.combo.ThermalShock.TICKS),
+    COMBO_THERMAL_FIRE(com.jayptucker.heroesevolved.combo.ThermalShock.TICKS),
+    // Comet: target the landing; scale + Comet.UNHELD for a boss (only a ball of fire flies). COMET_LIFT (KineticArt,
+    // bound to the telekinetic) the far hand; COMET_FIRE (PyroArt, bound to the pyrokinetic) the fire thrown up, the
+    // burning, the tail and the ring where it lands; COMET_BODY (BodyCopies, bound to the foe) the foe drawn on the path.
+    COMBO_COMET_LIFT(com.jayptucker.heroesevolved.combo.Comet.TICKS),
+    COMBO_COMET_FIRE(com.jayptucker.heroesevolved.combo.Comet.TICKS),
+    COMBO_COMET_BODY(com.jayptucker.heroesevolved.combo.Comet.LAND + 1);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

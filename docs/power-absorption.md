@@ -101,17 +101,6 @@ thrown power arrives, Siphon's healing as each bead reaches you, Cast Off as the
 | Defense | **Take Everything** | For ten seconds every blow lands a third as hard, and what it would have done is kept. When it ends, everything kept bursts out of you into every foe within 6 blocks (10 at most each). |
 | Support | **Transfusion** | Threads run from your heart to every friend within 14 blocks: what ails them is drawn into you and burned away, and each is cleansed, healed 6 + level, and gets twelve seconds of Resistance and Regeneration. You too. |
 
-## Finishers
-
-Holding a power, you finish with that power's finishers. With nothing held you have your own, and every one of them
-ends the wait before you can take another power and heals you 4:
-
-| Finisher | What happens |
-| --- | --- |
-| **Heart Rip** (signature) | A palm driven into the foe's chest, the fingers close on its heart, and its light is torn out and drawn into yours. |
-| **Drawn Out** | The foe is held up on the thread while everything it is runs out of it, the colour going with it, until the last of it snaps free. |
-| **Hollow** | The far hand closes, and the foe goes grey from the chest outward and crumbles to ash. |
-
 ## Waking it, evolving it, amplifying it
 
 - **Awakening.** Bent over your own heart for a second and a half while every power near pulls at it, then you pull

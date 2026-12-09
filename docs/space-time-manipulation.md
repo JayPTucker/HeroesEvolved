@@ -312,29 +312,16 @@ From Level 4, Rewrite the Moment can undo your death. For **fifteen seconds afte
 
 Costs and cooldowns come from the stamina table ([Stamina and balance](stamina-balance.md)); the HUD shows final values. Still World stores at most 12 damage per player or 40 per mob, however long it is held. Ranges and level unlocks retain their configuration. Slow and Stop supersede one another. A field keeps to its own area unless the server lets it reach everywhere; inside it, blocks, machines, rain and blasts keep its time too ([Bent time](#bent-time)).
 
-## Finishers: Closed Loop, Stopped Clock, Unwound
+## Power combos
 
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks) for Closed Loop.
-Shift + C switches finishers off and on. See [finishers.md](finishers.md) for the rules every finisher shares.
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
 
-- **What you see.**
-  1. You fold out, leaving a violet tear that pinches shut, and a clock face stands across the foe, its hands racing
-     forward in amber.
-  2. Two of you fold in, one on each side of the foe, joined for a moment by a gold seam through it: you, and
-     yourself from two seconds from now, in your own skin.
-  3. You both strike at once. Two gold cuts cross on the foe.
-  4. The later you checks a watch and folds back into the past to become the first you.
-  5. The clock snaps still at ten past ten, in violet and ice.
-- **In a Still World or Between Seconds** there are three of you (a third strikes from behind the foe), and a
-  smaller clock over its head runs backward.
-- **In your own stopped time,** the cuts are stored like any other blow and land when time resumes. The finisher
-  still counts.
-- **Reward:** Fold Space is ready again.
-
-Each press of C plays one of three at random, never the one you used last. Closed Loop is described above; the two alternates give the same reward.
-
-- **Stopped Clock.** A violet clock face stands across the foe and its hands stop at ten past ten. You cut it six times where you stand; each cut hangs frozen in the air, pale ice, and cracks the face. Time starts again (the hands lurch on, amber) and every cut flares and lands at once.
-- **Unwound.** A clock across the foe runs backward, faster and faster, with a smaller one turning the other way over its head. Its last moments step back out of it as violet afterimages and are drawn back in; then the clock shrinks to a point and the foe is gone with it.
+| Combo | With | What happens |
+|---|---|---|
+| **Thousand Thunders** | Electrokinesis | You fold space open round the foe, six times; a copy of the electrokinetic steps out of each fold, and on one tick every one of them fires a bolt into it. |
 
 ## Optional skills
 
@@ -401,7 +388,7 @@ Wayfinder's signature ability hangs under **Accelerated Force Mastery**, after S
 
 ## Story: The Way Back
 
-The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](the-past.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. It is played in two acts ([time-manipulation-intro.md](time-manipulation-intro.md)): the Last Day's ending held still, where you walk up to Sylar through a world that blurs the nearer you come and grab his sword with the Finisher key; then thrown back to Ted's side minutes earlier, where you send Peter to save the man under the rubble, try to reach Ted and are burned back, and freeze his blast and run it all back to the beginning, Sylar's hand on Ted's shoulder. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
+The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [The Last Signal](the-past.md). The HUD reads **PAST · ODESSA, THE LAST DAY** there. It is played in two acts ([time-manipulation-intro.md](time-manipulation-intro.md)): the Last Day's ending held still, where you walk up to Sylar through a world that blurs the nearer you come and grab his sword with the Combo key; then thrown back to Ted's side minutes earlier, where you send Peter to save the man under the rubble, try to reach Ted and are burned back, and freeze his blast and run it all back to the beginning, Sylar's hand on Ted's shoulder. Five durable advancements appear in the vanilla Advancements screen and in the Journal as **The Way Back**.
 
 1. **The Last Day** — stand in Odessa at 6:14 PM and escape the light.
 2. **No One Left Behind** — carry a companion through space or share stopped time by touch.

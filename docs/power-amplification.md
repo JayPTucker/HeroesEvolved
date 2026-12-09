@@ -166,16 +166,6 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
 - **Everyone, Now** (support). A red thread runs to every friend within 14 blocks and Surges them all for 12 seconds:
   their powers stronger and further-reaching, and themselves quicker and harder-hitting.
 
-## Finishers: Sidekick Juice, Red Wave, Shock Therapy Reversed
-
-Each press of C plays one at random, never the one you used last. All three give 40 Charge back.
-
-- **Sidekick Juice** (signature). A palm flat on the foe's chest; red light pours in until it shines through, and the foe
-  bursts in a flash.
-- **Red Wave.** The ball between your cupped hands, then both hands forward: a beam that drives the foe back across the
-  ground and drops it.
-- **Shock Therapy, Reversed.** Two jolts at the temples; the foe stiffens, sparks run over it, and it falls.
-
 ## Awakening
 
 The Formula can grant it. A natural awakening answers a fight or a blast. With someone else in danger, you grab their
@@ -214,17 +204,16 @@ backlash. Take it down first.
   hurts and a backlash locks; a hold without Charge is a Surge; red lightning knocks out (and kills with The Second
   Coming); Shock Therapy and Steady Hands; Jumpstart opens an iron door; Burnout and a misfire; Van Full's closed room;
   A Thousand Times without backlash; Daphne's run; Brave New World; Hydro, Quake and Vibe's Tuned lines; Hold Hands and
-  Breakthrough. The finisher tests run all three finishers.
+  Breakthrough.
 - **Every power boosted by us.** One test per power, `boosted.<power>` (generated from `AmplificationGameTests.BOOSTED`,
   each in its own batch): the ally is Surged (a quarter more damage, cost and cooldown a quarter less, drains halved,
   aims twice as far, plus the power's own Surge line where a test can see it), then Overcharged (its Overcharge line),
   and once the Overcharge ends, its backlash. `everyPowerIsBoostedByTheTest` fails if a new power is missing from the list.
 - **All of it in one command, about two minutes:**
   `./gradlew runGameTestServer --init-script tools/amp-gametest.init.gradle` runs the amplify tests, the skill, class and
-  balance checks every power must pass, and the finisher tests. It ends in `All N required tests passed :)` and BUILD
+  balance checks every power must pass. It ends in `All N required tests passed :)` and BUILD
   SUCCESSFUL, or names each failure.
 - `./gradlew runClient --init-script tools/amp-preview.init.gradle` photographs the kit and every power overcharged
   (`amp-boost-<power>-t3/t30.png`) into `build/amp-preview/screenshots/`, then closes. `"-Ponly=boost"` shoots only the
   boosted powers; `"-Ponly=boost-quake,storm"` picks scenes by name. It ends in `AMP_PREVIEW_RESULT PASS` and BUILD
-  SUCCESSFUL when every scene ran and every photo was saved. `tools/finisher-preview.init.gradle
-  "-Ponly=power_amplification"` photographs the finishers.
+  SUCCESSFUL when every scene ran and every photo was saved.

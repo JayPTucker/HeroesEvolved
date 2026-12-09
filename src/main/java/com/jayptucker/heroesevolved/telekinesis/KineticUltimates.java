@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.telekinesis;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.speed.SpeedService;
@@ -91,7 +91,7 @@ public final class KineticUltimates {
                 if (step == 0) pose(n % 2 == 0 ? ArmPose.KINETIC_FLING : ArmPose.KINETIC_SLAM, 8);
                 if (step == 6) {
                     hit(foe, 2.5F);
-                    Takedowns.flinch(foe);
+                    PowerCombos.flinch(foe);
                     sound(to, SoundEvents.STONE_BREAK, 1.6F, .6F + n * .08F);
                     sound(to, SoundEvents.PLAYER_ATTACK_STRONG, 1, .7F);
                     shake(to, 12, .2F, 5);

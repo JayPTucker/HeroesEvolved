@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The Finisher key pressed at one of the Space-Time vision's beats, intent only: {@code SWORD}, reach for Sylar's sword
+ * The Combo key pressed at one of the Space-Time vision's beats, intent only: {@code SWORD}, reach for Sylar's sword
  * in the held moment; {@code TED}, reach for Ted to take him away. The server checks the scene, the beat and the reach.
  */
 public record VisionReachPayload(int beat) implements CustomPacketPayload {

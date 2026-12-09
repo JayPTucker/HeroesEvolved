@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.pyro;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -87,7 +87,7 @@ public final class PyroUltimates {
                 still();
                 pose(ArmPose.FIRE_KICK, 8);
                 PyroService.burn(player, foe, 2, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, .8F);
                 sound(foeCentre(), SoundEvents.BLAZE_SHOOT, 1, .7F);
             }
@@ -103,7 +103,7 @@ public final class PyroUltimates {
                 face(foeCentre());
                 pose(i % 2 == 0 ? ArmPose.FIRE_JAB : ArmPose.FIRE_CROSS, 4);
                 PyroService.burn(player, foe, 1.5F, 1);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.FIRECHARGE_USE, .9F, 1.1F + i * .08F);
             }
             if (age > RISE && age <= WHEEL) {

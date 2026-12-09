@@ -101,7 +101,7 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   attacker), which shares the order with the menu's own choice. The menu once opened mid-fight and stayed over every
   later scene of the preview. A new kit move that asks the player anything needs the same: test
   `aTelepathsSurgeOpensNoMenu`; the preview fails a shot taken with any screen open.
-- **Ally effects that outlast the session ride `Takedowns.later`.** Geokinesis's shell bursts at
+- **Ally effects that outlast the session ride `PowerCombos.later`.** Geokinesis's shell bursts at
   `EarthGeometry.SHELL_TICKS`, Electrokinesis's chain leaps every `WardRelease.CHAIN_STEP`, Hydrokinesis's geysers fire
   at `GEYSER_DELAY` and Vibe's breach drops at `VibeBreaches.AWAKEN_DROP`, each check the ward is still alive and here.
   Invisibility's shield is a `ForceFieldService` shelter with `burst` set, so the bubble's own expiry throws. A test

@@ -156,9 +156,9 @@ then the freeze, a rewind of everyone to the arrival and the beginning (Sylar's 
   and `stillAt(partial)` give the tick, `LastDayCinematic.drawn` draws at it. Only the drawing follows a still; the
   film's camera, bars, hush and hold on the player stay on its own clock (`c`), so walking round a frozen film works.
   The grab spins it back (`stillSpun`) toward `Finale.HOLD` while `VisionSpin` rolls the view.
-- **Scene interactions use the Finisher key.** `client/effects/intro/VisionReach` claims C before finishers do
-  (`FinisherClient.tick`), outlines its target through `FinisherClient.outlined` (Ted; Sylar, who is only drawn, goes
-  into the outline buffer by hand) and draws its prompt in the finisher's slot. The prompt reads the same
+- **Scene interactions use the Combo key.** `client/effects/intro/VisionReach` claims C before combos do
+  (`ComboClient.tick`), outlines its target through `ComboClient.outlined` (Ted; Sylar, who is only drawn, goes
+  into the outline buffer by hand) and draws its prompt in the combo prompt's slot. The prompt reads the same
   `VisionGeometry` reach the server checks in `TimeIntroService.reach`, so it never shows where the press is refused.
 - **A world that swims with distance:** `DazeView.fuzzy` (0 to 1, set each tick) borrows the menu blur, and
   `DazeView.heat` burns the edges of sight orange. Any scene can set them.

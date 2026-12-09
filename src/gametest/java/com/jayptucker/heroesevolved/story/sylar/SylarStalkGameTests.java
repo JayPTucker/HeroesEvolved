@@ -79,9 +79,9 @@ public final class SylarStalkGameTests {
             helper.assertTrue(gap >= min && gap <= max, "Days between sightings stay in the configured band: " + gap);
         }
         helper.assertTrue(min >= 3 * SylarStalk.DAY, "Not so often he's a nuisance: at least three days apart by default");
-        // The End's head start: three percent a catch (five at most), ten for a won duel, never past the first finisher window.
+        // The End's head start: three percent a catch (five at most), ten for a won duel, never past the end of his first phase.
         helper.assertTrue(Math.min(5, 9) * SylarStalk.SPOT_HEAD_START + SylarStalk.DUEL_HEAD_START < 1 - (2 / 3F + .06F),
-                "The finale still opens above its first finisher window");
+                "The finale still opens well inside its first phase");
 
         // A borrowed voice: off by default, and both the server and its owner must say yes. Nothing is kept otherwise.
         helper.assertTrue(!HeroesEvolvedConfig.COMMON.sylarVoiceMimicry.get(), "The server's switch is off by default");

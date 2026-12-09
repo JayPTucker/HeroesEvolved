@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.amplify;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -66,7 +66,7 @@ public final class AmpUltimates {
             if (age == GRAB) sound(foeCentre(), SoundEvents.BEACON_POWER_SELECT, 1.2F, .6F);
             if (age >= SURGE && age < SURGE + JOLTS * EVERY && (age - SURGE) % EVERY == 0) {
                 zap(foe, 1.5F);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.LIGHTNING_BOLT_IMPACT, .8F, 1.5F + (age - SURGE) * .01F);
             }
             if (age == DRAW) { pose(ArmPose.AMP_CUP, DRIVE - DRAW); sound(player.position(), SoundEvents.BEACON_AMBIENT, 1.4F, 1.6F); }

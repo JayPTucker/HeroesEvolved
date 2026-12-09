@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.invisibility;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
@@ -89,7 +89,7 @@ public final class ForceUltimates {
                 if (step == 0) pose(n % 2 == 0 ? ArmPose.FORCE_PUSH : ArmPose.FORCE_CRUSH, 6);
                 if (step == 4) {
                     hit(foe, 2.5F);
-                    Takedowns.flinch(foe);
+                    PowerCombos.flinch(foe);
                     sound(to, SoundEvents.GLASS_HIT, 1.6F, .6F + n * .1F);
                     sound(to, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .7F);
                     shake(to, 12, .2F, 5);

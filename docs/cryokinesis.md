@@ -299,18 +299,16 @@ chills, and the ice takes the tool's wear), and from Level 6 grow **Rime Mail** 
 armour in; whoever strikes it is chilled, fire melts it twice as fast and your Frost Edge's blows mend it. Both go on
 a key from Loadout. The details: [conjuring.md](conjuring.md).
 
-## Finishers: Last Warmth, Coffin, Icicle Ring
+## Power combos
 
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md).
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
 
-- **What you see.** You hold an open palm toward the foe's chest. A small ember of its warmth is drawn out along a thread to your hand (the only warm colour in the kit) while frost creeps over it from the feet and the crown. You close your fist on the ember and it goes out in a puff of steam; the rimed foe breaks into falling snow.
-- **Hot foes** (blazes, magma cubes, anything fire-proof, a pyrokinetic) give up a whole flame: twice the stamina back, and a pyrokinetic's fire goes out.
-- **Reward:** it counts as heat theft: 8 stamina back (16 from a hot foe).
-
-Each press of C plays one of three at random, never the one you used last. Last Warmth is described above; the two alternates give the same reward.
-
-- **Coffin.** Ice grows up over the foe from its feet in tall leaning shards and seals it in a frosted shell. One jab, and the coffin bursts: shards are thrown out and skid away over the ground, and snow falls where it stood.
-- **Icicle Ring.** A ring of icicles rises round the foe, then leans in until their points meet over its head. It freezes where it stands in a burst of frost, and the icicles crumble.
+| Combo | With | What happens |
+|---|---|---|
+| **Thermal Shock** | Pyrokinesis | Frost climbs the foe and seals it in a prism of ice; the pyrokinetic drives a palm of fire into it and it bursts into shards and steam. |
 
 ## Damage and stamina
 

@@ -28,10 +28,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   after the hand and comes upright as the Matter comes home; Stride balances on air, the weight easing side to side.
   The arms stay in `PowerArmPoses` and `FirstPersonArmGeometry` on `AssemblyMotion`'s numbers; they leave the legs
   alone, so the `Beats` set `stand`.
-- **The finishers' borrowed poses:** Hammer raises with `MATTER_RAISE` (it was the shared `ARMS_RAISED`, now removed:
-  Phoenix has `FIRE_RISE`) and strikes with `STYLE_HAMMER`, whose arch and fold moved from
-  `FightingStylePoseRenderer` to the rig here (only this finisher shows it). Monument's gather is `KINETIC_GATHER`,
-  which only Monument shows now; its body is here too.
+- **Borrowed poses:** `MATTER_RAISE` (it was the shared `ARMS_RAISED`, now removed: Phoenix has `FIRE_RISE`).
+  `STYLE_HAMMER` went with the finishers in December 2026 (power combos replaced them).
 - **The awakening is `MATTER_AWAKEN`** (it was the shared `TWO_HANDS`, which the flight rescue still uses): squatting
   lower to frame a shape the hands can't yet hold, the head tipping as it judges it, until `AssemblyMotion.AWAKENED`
   (50, which the `Spec` reads); then it rises with the shape and checks it, the main hand left out. The release shows

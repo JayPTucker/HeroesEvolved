@@ -1,0 +1,28 @@
+// The client photographs every power combo (combat/PowerCombos) with uitest/ComboPreview: the player and a stand-in
+// partner press C on a foe, then each combo's beats from the player's combo camera and from the side.
+// -Ponly=comet,live_water keeps some.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('comboPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/combo-preview')
+                        programArguments.addAll('--width', '1100', '--height', '800')
+                        systemProperty('heroes.preview.combo', 'true')
+                        if (project.hasProperty('only')) systemProperty('heroes.preview.combo.only', project.property('only'))
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('comboPreviewClasses')) }
+            // Pass when every combo ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

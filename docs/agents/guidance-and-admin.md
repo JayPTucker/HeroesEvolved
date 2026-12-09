@@ -81,7 +81,7 @@ The existing event cancellation rules remain in [village-events.md](village-even
   Quills remain editable and grant no story skill points. Never hand-edit generated journal loot.
 
 - **Key clashes are asked about at the first press (December 2026).** NeoForge clicks every active mapping on a key,
-  so a power key that shares Minecraft's or another mod's key fires both (Ability 4's X and the Finisher's C are Minecraft's creative hotbar keys). The user asked
+  so a power key that shares Minecraft's or another mod's key fires both (Ability 4's X and the Combo key's C are Minecraft's creative hotbar keys). The user asked
   for a pop-up instead of only a red line in Controls. `input/KeyConflicts` listens to `InputEvent.Key` and
   `MouseButton.Post`; when one of `ModKeyMappings.all()` is pressed in play and `KeyConflicts.rivals` finds another
   mapping that fires with it (same key, overlapping contexts, compatible modifiers; not NeoForge's `same`, which also

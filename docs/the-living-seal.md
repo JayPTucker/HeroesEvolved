@@ -193,7 +193,7 @@ What happened on the Overworld follows the party in (`SylarStalk`, read once whe
   met, the old "remembered" and "new" lines.
 
 Prisms are objectives, not an excuse to disable a player's kit. Each broken prism returns a large bite through his
-ordinary caps, ends its cast and gives a stagger. Finishers work at phase thresholds and in his final tenth.
+ordinary caps, ends its cast and gives a stagger. Power combos hit him through his caps; he isn't held still for them.
 
 Large discharges give every fighter a golden safe orbit seven blocks from where they stood when the warning began.
 These shelters have a 3.5-block radius and work at flight height too. The sector and orbits remain fixed throughout
@@ -246,8 +246,8 @@ The Dragon's numbers are under "Numbers" above (800 for one fighter of strength 
 5% a blow and 2.5% a second). Inheritance Sylar has 800 for one fighter; additional participants add 50%, capped at
 three times solo. For both, late joins preserve the health fraction and leaving never lowers the pool, and effective
 health stays correct beyond the vanilla maximum-health attribute limit. Sylar's ordinary damage has a 6% per-hit and 4%
-rolling second cap; the first hit in an empty window may use its per-hit cap. Backfires, returned shards and phase
-finishers are exempt.
+rolling second cap; the first hit in an empty window may use its per-hit cap. Backfires and returned shards are
+exempt.
 Full ranged damage reaches 96 blocks and fades by 160. Non-player blows chip at most 3 effective health. Native
 terrain explosions, falls, drowning, suffocation and portal exploits cannot bypass the fight. Idle bosses recover
 after ten quiet seconds. Twenty seconds with no fighters resets the current checkpoint's attempt.

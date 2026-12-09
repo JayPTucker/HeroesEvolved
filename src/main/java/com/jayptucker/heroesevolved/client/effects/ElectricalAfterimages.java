@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.setpiece.Canvas;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
 import com.jayptucker.heroesevolved.electro.ElectroGeometry;
-import com.jayptucker.heroesevolved.electro.ShortCircuit;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -98,7 +97,6 @@ public final class ElectricalAfterimages {
         if (world == null) return;
         var pieces = new ArrayList<>(SetPieceClient.running(Piece.ELECTRO_ARC_STEP));
         pieces.addAll(SetPieceClient.running(Piece.ELECTRO_DECOY));
-        pieces.addAll(SetPieceClient.running(Piece.FINISH_SHORT));
         SNAPSHOTS.keySet().retainAll(pieces);
         if (pieces.isEmpty()) return;
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(128 * 1024));
@@ -112,18 +110,8 @@ public final class ElectricalAfterimages {
             if (a.piece() == Piece.ELECTRO_ARC_STEP) {
                 if (a.scale() > 1.5F) continue; // Flashback has its own longer-lived facade.
                 alpha = Canvas.fade(t, 9, .6F, 5);
-            } else if (a.piece() == Piece.ELECTRO_DECOY) {
-                alpha = Canvas.fade(t, ElectroGeometry.FLASHBACK_FUSE, .6F, 2);
             } else {
-                if (a.scale() < .2F) continue;
-                alpha = Canvas.fade(t, a.piece().ticks, 2, 4);
-                if (a.scale() >= .5F) {
-                    height = a.scale() >= ShortCircuit.TRAP ? a.scale() - ShortCircuit.TRAP : a.scale();
-                    alpha *= Canvas.smooth(ShortCircuit.CRAWL, 11, t) * (1 - Canvas.smooth(ShortCircuit.LAND, ShortCircuit.LAND + 1, t));
-                    var bound = a.entity() < 0 ? null : world.getEntity(a.entity());
-                    if (bound != null) feet = bound.getPosition(partial);
-                    feet = feet.add(0, 1.3 * Canvas.smooth(ShortCircuit.BLOW, ShortCircuit.LAND, t), 0);
-                }
+                alpha = Canvas.fade(t, ElectroGeometry.FLASHBACK_FUSE, .6F, 2);
             }
             if (alpha <= .01F || feet.distanceToSqr(camera) > 64 * 64
                     || !event.getFrustum().isVisible(new AABB(feet.add(-.8, -.1, -.8), feet.add(.8, height + .2, .8)))) continue;

@@ -143,7 +143,7 @@ borrowed beacons or lightning pitched up:
 | Sound | What it is | Where you hear it |
 | --- | --- | --- |
 | **Zap** | one hard snap and a short ragged arc | jabs, forks, Ball Lightning's sparks, the far end of Live Current, a Flash |
-| **Bolt** | the leader's sizzle, then a close strike's tearing crack and a short roll | Thunderstrike, the slam, Ride the Lightning's landing, big finishers |
+| **Bolt** | the leader's sizzle, then a close strike's tearing crack and a short roll | Thunderstrike, the slam, Ride the Lightning's landing, combos |
 | **Thunder** | a big crack that rolls away, swelling as farther stretches of the bolt are heard | an overcharged clap, Storm Surge, the Ultimates |
 | **Power up** | a contactor's clunk, a hum swelling under a charging whine, sparks | Overcharge, Storm Surge starting, Thunderstrike's warning |
 | **Power down** | the hum and whine sagging, the current sputtering out, a last pop, metal ticking as it cools | letting go of Live Current, Storm Surge ending, the Kill Switch, a Blackout |
@@ -233,15 +233,15 @@ From Power Level 3 you can charge the tool or weapon in your hand (**Charged Edg
 jumps to the nearest other foe, to two if the one you hit is wet, and you dig a quarter faster). Put it on a key from
 Loadout. The details: [conjuring.md](conjuring.md).
 
-## Finishers: Short Circuit, Lightning Rod, Overload
+## Power combos
 
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md).
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
 
-- **What you see.** You tap two fingers on the foe's brow and a corona snaps on there. Sparks crawl over it and trace its body in lightning, brighter and twitching. You blow on your fingertips: the traced figure tears loose and rises out of it, then earths into the ground as a bolt and burns a scorch star.
-- **At 100 Charge** the figure is left standing as a trap for about three seconds, and bursts on the first foe that comes close.
-- **Reward:** 25 Charge.
+| Combo | With | What happens |
+|---|---|---|
+| **Thousand Thunders** | Space-Time Manipulation | The time-bender folds space open round the foe and a copy of you steps out of each fold; on one tick every one of you fires a bolt into it. |
+| **Live Water** | Hydrokinesis | The waterbender closes a sphere of water round the foe; you drive a lance of lightning into it, it bursts, and the current runs on through every soaked foe near. |
 
-Each press of C plays one of three at random, never the one you used last. Short Circuit is described above; the two alternates give the same reward.
-
-- **Lightning Rod.** One hand up to the sky, the other toward the foe. Static climbs its body while a dark knot of charge gathers overhead and a warning ring closes at its feet. A bolt comes down through it and on into your open palm, and a scorch star is left on the ground.
-- **Overload.** You grab the foe and pump current in. A corona swells round it, brighter and brighter, with forks crawling from it into the ground and its flinches coming faster, until it pops in a white flash and a ground pulse.

@@ -1,0 +1,312 @@
+package com.jayptucker.heroesevolved.combat;
+
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Power combos (combat/PowerCombos, the combo package): the two presses, what refuses one, breaking, bosses, every combo's blow. */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class PowerComboGameTests {
+    private static final float TOUGH = 200;
+    /** Each test's own players and foes: tests in a batch run side by side, so cleanup touches only its own. */
+    private static final Map<GameTestHelper, List<Entity>> MADE = new IdentityHashMap<>();
+
+    /** A player in the level (so partner searches find them) with {@code power} at {@code level}, {@code x} blocks from the foe. */
+    private static ServerPlayer player(GameTestHelper h, ResourceLocation power, int level, double x) {
+        ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "combo-test")) {
+            @Override public boolean isInvulnerableTo(DamageSource damage) { return false; }
+        };
+        try {
+            Connection connection = p.connection.getConnection();
+            Field channel = Connection.class.getDeclaredField("channel");
+            channel.setAccessible(true);
+            if (connection.channel() == null) channel.set(connection, new EmbeddedChannel());
+            Field grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+            grace.setAccessible(true);
+            grace.setInt(p, 0);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5))).add(x, 0, 0));
+        p.setYRot(x < 0 ? -90 : 90);
+        p.setXRot(0);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power).unlock(power));
+        PlayerProgressionService.setPowerLevel(p, level);
+        PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+        h.getLevel().addNewPlayer(p);
+        PowerCombos.resetCooldown(p);
+        MADE.computeIfAbsent(h, k -> new ArrayList<>()).add(p);
+        return p;
+    }
+
+    /** A tough foe between the players (200 health, so one blow never kills it), its AI on unless {@code still}. */
+    private static <T extends Mob> T foe(GameTestHelper h, EntityType<T> type, boolean still) {
+        T foe = type.create(h.getLevel());
+        foe.setNoAi(still);
+        foe.setPersistenceRequired();
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
+        foe.setHealth(TOUGH);
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
+        foe.moveTo(at.x, at.y, at.z, 0, 0);
+        h.getLevel().addFreshEntity(foe);
+        MADE.computeIfAbsent(h, k -> new ArrayList<>()).add(foe);
+        return foe;
+    }
+
+    private static void tidy(GameTestHelper h) {
+        List<Entity> made = MADE.remove(h);
+        if (made == null) return;
+        for (Entity e : made) if (e instanceof ServerPlayer p) {
+            PowerCombos.Run run = PowerCombos.run(p);
+            if (run != null) PowerCombos.end(run, true);
+            if (!PowerCombos.enabled(p)) PowerCombos.toggle(p);
+            PowerCombos.resetCooldown(p);
+        }
+        for (Entity e : made) {
+            if (e instanceof ServerPlayer p) { if (!p.isRemoved()) p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED); }
+            else e.discard();
+        }
+    }
+
+    private static void guarded(GameTestHelper h, Runnable step) {
+        try { step.run(); }
+        catch (RuntimeException | AssertionError e) { tidy(h); throw e; }
+    }
+
+    private static void later(GameTestHelper h, int ticks, Runnable step) {
+        h.runAfterDelay(ticks, () -> guarded(h, step));
+    }
+
+    private static void done(GameTestHelper h) {
+        tidy(h);
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.presses", timeoutTicks = 200)
+    public static void twoPressesPlayTheComboAndBothPay(GameTestHelper h) {
+        ServerPlayer time = player(h, ModAbilities.TIME_MANIPULATION_ID, 5, -3);
+        ServerPlayer electro = player(h, ModAbilities.ELECTROKINESIS_ID, 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, false);
+        PowerCombos.Combo thunders = PowerCombos.byId("thousand_thunders");
+        guarded(h, () -> {
+            PowerCombos.Match m = PowerCombos.match(electro, time);
+            h.assertTrue(m != null && m.combo() == thunders && m.first() == time && m.second() == electro,
+                    "Space-Time and Electrokinesis play Thousand Thunders, Space-Time first whoever is asked first");
+            h.assertTrue(PowerCombos.partners(time, electro), "Two players with no team and PvP off are partners");
+            h.assertTrue(PowerCombos.comboable(electro, foe), "A hostile mob can be comboed");
+            double before = PlayerEnergyService.getStamina(electro);
+            h.assertTrue(PowerCombos.press(electro, foe.getId()), "The first press opens a window");
+            h.assertTrue(PowerCombos.waiting(electro) && PowerCombos.waitingOn(electro) == foe, "The window is on the foe");
+            h.assertFalse(PowerCombos.running(electro), "Nothing plays on one press");
+            h.assertTrue(Math.abs(PlayerEnergyService.getStamina(electro) - before) < .01F, "The first press costs nothing");
+            h.assertTrue(PowerCombos.press(time, foe.getId()), "The partner's press plays it");
+            PowerCombos.Run run = PowerCombos.run(time);
+            h.assertTrue(run != null && run == PowerCombos.run(electro) && run.combo == thunders && run.target == foe,
+                    "Both players are in one run of Thousand Thunders on the foe");
+            h.assertFalse(PowerCombos.waiting(electro), "The window closed when it played");
+            int cost = PowerCombos.cost(thunders);
+            h.assertTrue(cost > 0 && Math.abs(before - cost - PlayerEnergyService.getStamina(electro)) < .01F,
+                    "Each pays " + cost + " stamina: " + before + " -> " + PlayerEnergyService.getStamina(electro));
+            long now = h.getLevel().getGameTime();
+            h.assertTrue(PowerCombos.readyAt(time) == now + PowerCombos.cooldown(thunders)
+                    && PowerCombos.readyAt(electro) == PowerCombos.readyAt(time), "Both share the cooldown");
+            h.assertTrue(foe.isNoAi(), "The foe's mind is switched off while it is held");
+            // While it plays, the foe can't hurt either player and anything else is halved.
+            float health = electro.getHealth();
+            electro.hurt(electro.damageSources().mobAttack(foe), 6);
+            h.assertTrue(electro.getHealth() == health, "The held foe's blow is turned aside");
+            electro.invulnerableTime = 0;
+            electro.hurt(electro.damageSources().generic(), 4);
+            h.assertTrue(Math.abs(health - 2 - electro.getHealth()) < .01F, "Other harm is halved: " + electro.getHealth());
+        });
+        later(h, thunders.landAt() + 2, () -> {
+            h.assertTrue(foe.getHealth() < TOUGH - 10, "The blow landed: " + foe.getHealth());
+            h.assertFalse(foe.isNoAi(), "The foe has its mind back once the blow lands");
+            foe.setNoAi(true); // so it doesn't fight the test players for the rest of the move
+        });
+        later(h, thunders.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(time) || PowerCombos.running(electro), "It ended");
+            h.assertFalse(PowerCombos.press(electro, foe.getId()), "The cooldown refuses another at once");
+            done(h);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.refusals", timeoutTicks = 60)
+    public static void aPressNeedsAFittingPartnerALevelAndAFoe(GameTestHelper h) {
+        ServerPlayer pyro = player(h, ModAbilities.PYROKINESIS_ID, 5, -3);
+        Mob foe = foe(h, EntityType.VINDICATOR, true);
+        guarded(h, () -> {
+            h.assertFalse(PowerCombos.press(pyro, foe.getId()), "Alone, the press does nothing");
+            ServerPlayer quake = player(h, ModAbilities.QUAKE_ID, 5, 3);
+            h.assertTrue(PowerCombos.match(pyro, quake) == null, "Pyrokinesis and Quake have no combo");
+            h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner whose power doesn't fit can't answer");
+            ServerPlayer cryo = player(h, ModAbilities.CRYOKINESIS_ID, 2, 3);
+            h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner below Power Level 3 can't answer");
+            PlayerProgressionService.setPowerLevel(cryo, 3);
+            PowerCombos.toggle(cryo);
+            h.assertFalse(PowerCombos.enabled(cryo), "Shift + C switches combos off");
+            h.assertFalse(PowerCombos.press(pyro, foe.getId()), "A partner with combos off isn't asked");
+            PowerCombos.toggle(cryo);
+            var villager = EntityType.VILLAGER.create(h.getLevel());
+            villager.moveTo(foe.getX(), foe.getY(), foe.getZ() + 1);
+            h.getLevel().addFreshEntity(villager);
+            MADE.get(h).add(villager);
+            h.assertFalse(PowerCombos.press(pyro, villager.getId()), "A villager is never comboed");
+            h.assertTrue(PowerCombos.press(pyro, foe.getId()), "With a fitting partner at Level 3 the window opens");
+            h.assertTrue(PowerCombos.partnersNear(pyro, foe).contains(cryo), "The cryokinetic is the one asked");
+            cryo.setPos(cryo.getX() + 20, cryo.getY(), cryo.getZ()); // a test player's teleportTo goes nowhere
+            h.assertFalse(PowerCombos.press(cryo, foe.getId()), "A partner more than 8 blocks from the foe can't join");
+        });
+        done(h);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.broken", timeoutTicks = 100)
+    public static void leavingBreaksItWithNothingLanded(GameTestHelper h) {
+        ServerPlayer hydro = player(h, ModAbilities.HYDROKINESIS_ID, 5, -3);
+        ServerPlayer electro = player(h, ModAbilities.ELECTROKINESIS_ID, 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, false);
+        PowerCombos.Match m = PowerCombos.match(hydro, electro);
+        guarded(h, () -> {
+            h.assertTrue(m != null && m.combo().id().equals("live_water"), "Hydro and Electro play Live Water");
+            PowerCombos.start(m, foe);
+        });
+        later(h, 6, () -> {
+            h.assertTrue(PowerCombos.running(hydro) && foe.isNoAi(), "It is playing and the foe is held");
+            hydro.serverLevel().removePlayerImmediately(hydro, Entity.RemovalReason.DISCARDED);
+        });
+        later(h, 8, () -> {
+            h.assertFalse(PowerCombos.running(electro), "One player leaving breaks it for both");
+            h.assertFalse(foe.isNoAi(), "The foe is let go");
+            h.assertTrue(foe.getHealth() == TOUGH, "Nothing landed: " + foe.getHealth());
+            h.assertTrue(PowerCombos.readyAt(electro) > h.getLevel().getGameTime(), "The cooldown still runs");
+            done(h);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.boss", timeoutTicks = 200)
+    public static void aBossTakesTheBlowButIsNeverHeld(GameTestHelper h) {
+        ServerPlayer tk = player(h, ModAbilities.TELEKINESIS_ID, 5, -3);
+        ServerPlayer pyro = player(h, ModAbilities.PYROKINESIS_ID, 5, 3);
+        Mob warden = foe(h, EntityType.WARDEN, true);
+        Vec3 stood = warden.position();
+        PowerCombos.Match m = PowerCombos.match(pyro, tk);
+        guarded(h, () -> {
+            h.assertTrue(warden.getType().is(PowerCombos.UNHELD), "The warden is in combo_unheld");
+            h.assertTrue(PowerCombos.comboable(pyro, warden), "A boss can be comboed");
+            h.assertTrue(m != null && m.combo().id().equals("comet") && m.first() == tk, "Telekinesis and Pyrokinesis play Comet");
+            PowerCombos.Run run = PowerCombos.start(m, warden);
+            h.assertFalse(run.held, "A boss is not held");
+        });
+        later(h, 20, () -> h.assertTrue(warden.position().distanceTo(stood) < .5,
+                "Comet doesn't lift a boss: it stands at " + warden.position() + ", was " + stood));
+        later(h, m.combo().landAt() + 2, () -> h.assertTrue(warden.getHealth() < TOUGH - 10, "The boss took the blow: " + warden.getHealth()));
+        later(h, m.combo().ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(tk), "It ended");
+            done(h);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.thunders", timeoutTicks = 200)
+    public static void thousandThundersLands(GameTestHelper h) { lands(h, "thousand_thunders"); }
+
+    @GameTest(template = "rewind_empty", batch = "combos.water", timeoutTicks = 200)
+    public static void liveWaterLandsAndJumpsToSoakedFoes(GameTestHelper h) {
+        Mob other = foe(h, EntityType.VINDICATOR, true);
+        other.moveTo(other.getX(), other.getY(), other.getZ() + 3);
+        lands(h, "live_water");
+        later(h, PowerCombos.byId("live_water").landAt() + 6, () ->
+                h.assertTrue(other.getHealth() < TOUGH, "The chain or the splash reached the foe beside it: " + other.getHealth()));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.thermal", timeoutTicks = 200)
+    public static void thermalShockLandsWithoutFreezingItsFoeFirst(GameTestHelper h) {
+        Mob foe = lands(h, "thermal_shock");
+        // Frozen solid, the blow would shatter for half again: 60% more than any other combo.
+        later(h, PowerCombos.byId("thermal_shock").landAt() - 1, () -> h.assertFalse(
+                com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(foe), "The prism chills the foe but never freezes it solid"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.comet", timeoutTicks = 200)
+    public static void cometLiftsThrowsAndLands(GameTestHelper h) {
+        Mob foe = lands(h, "comet");
+        double floor = foe.getY();
+        later(h, com.jayptucker.heroesevolved.combo.Comet.THROW - 2, () ->
+                h.assertTrue(foe.getY() > floor + 2, "The foe is held up in the air before the throw: " + (foe.getY() - floor)));
+    }
+
+    /** Plays combo {@code id} between two players with its powers and checks it lands and ends. */
+    private static Mob lands(GameTestHelper h, String id) {
+        PowerCombos.Combo c = PowerCombos.byId(id);
+        ServerPlayer a = player(h, c.first(), 5, -3);
+        ServerPlayer b = player(h, c.second(), 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, false);
+        guarded(h, () -> {
+            PowerCombos.Match m = PowerCombos.match(b, a);
+            h.assertTrue(m != null && m.combo() == c && m.first() == a, id + " is these two powers' combo, " + c.first() + " first");
+            PowerCombos.Run run = PowerCombos.start(m, foe);
+            h.assertTrue(run.held && foe.isNoAi(), "An ordinary foe is held");
+        });
+        float[] before = {TOUGH};
+        // Only a little before the blow (Comet sets the foe alight).
+        later(h, c.landAt() - 1, () -> {
+            before[0] = foe.getHealth();
+            h.assertTrue(before[0] > TOUGH - 6, id + ": nothing big hurts before the blow: " + before[0]);
+        });
+        later(h, c.landAt() + 2, () -> {
+            h.assertTrue(foe.getHealth() < before[0] - 10, id + ": the blow landed: " + before[0] + " -> " + foe.getHealth());
+            h.assertFalse(foe.isNoAi(), id + ": the foe has its mind back once the blow lands");
+            foe.setNoAi(true); // so it doesn't fight the test players for the rest of the move
+        });
+        later(h, c.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), id + " ended");
+            done(h);
+        });
+        return foe;
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.console", timeoutTicks = 60)
+    public static void theConsolePlaysAndBreaksOne(GameTestHelper h) {
+        ServerPlayer cryo = player(h, ModAbilities.CRYOKINESIS_ID, 5, -3);
+        ServerPlayer pyro = player(h, ModAbilities.PYROKINESIS_ID, 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, true);
+        guarded(h, () -> {
+            h.assertTrue(ComboCommands.status(h.getLevel().getServer(), cryo).contains("can play"), "The status names what they can play");
+            String said = ComboCommands.start(cryo, null, null);
+            h.assertTrue(PowerCombos.running(cryo) && PowerCombos.run(cryo).target == foe, "Play starts it at once: " + said);
+            h.assertTrue(ComboCommands.status(h.getLevel().getServer(), null).contains("Playing"), "The status shows it playing");
+            ComboCommands.stop(pyro);
+            h.assertFalse(PowerCombos.running(cryo) || PowerCombos.running(pyro), "Cancel breaks it");
+            h.assertTrue(PowerCombos.readyAt(cryo) > h.getLevel().getGameTime(), "It left a cooldown");
+            ComboCommands.reset(cryo);
+            h.assertTrue(PowerCombos.readyAt(cryo) < h.getLevel().getGameTime(), "Clear their cooldown clears it");
+            ComboCommands.toggle(cryo);
+            h.assertFalse(PowerCombos.enabled(cryo), "The console switches combos off");
+        });
+        done(h);
+    }
+}

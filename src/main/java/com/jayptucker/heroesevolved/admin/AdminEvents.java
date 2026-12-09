@@ -155,6 +155,14 @@ public final class AdminEvents {
                         + " Cast leaves the meter alone; Offense still needs a foe in front of the player.",
                 player ? com.jayptucker.heroesevolved.combat.Ultimates.running(target) : playing, player,
                 "Cast their class's Super", "Fill their Super", "Empty their Super"));
+        out.add(entry("combo", "Power combos", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: this player's combo (no selection: every combo and open window)",
+                com.jayptucker.heroesevolved.combat.ComboCommands.status(server, target)
+                        + " Play starts the combo at once with the nearest player whose power fits, on the foe the player looks"
+                        + " at (or the nearest one in reach): no stamina, window or cooldown check.",
+                player ? com.jayptucker.heroesevolved.combat.PowerCombos.running(target)
+                        : !com.jayptucker.heroesevolved.combat.PowerCombos.live().isEmpty(), player,
+                "Play a combo", "Clear their cooldown", "Switch their combos on/off"));
         out.add(entry("timefields", "Time fields", false, (player ? "Round " + target.getName().getString() : "Select an online player")
                         + " / cancel: this player's fields (no selection: every field)",
                 com.jayptucker.heroesevolved.time.TimeFlow.status(server)
@@ -338,6 +346,9 @@ public final class AdminEvents {
                     HeroesEvolvedConfig.COMMON.overloadTicks.get()) != null ? "Started " + entry.starts().get(variant) + "."
                     : "No eligible grown villager within 64 blocks.";
             case "starfall" -> { Starfall.force(server, true); yield "Started Starfall in the Overworld."; }
+            case "combo" -> variant == 0 ? com.jayptucker.heroesevolved.combat.ComboCommands.start(target, null, null)
+                    : variant == 1 ? com.jayptucker.heroesevolved.combat.ComboCommands.reset(target)
+                    : com.jayptucker.heroesevolved.combat.ComboCommands.toggle(target);
             case "ultimate" -> variant == 0 ? com.jayptucker.heroesevolved.combat.UltimateCommands.cast(target, null)
                     : variant == 1 ? com.jayptucker.heroesevolved.combat.UltimateCommands.reset(target)
                     : com.jayptucker.heroesevolved.combat.UltimateCommands.meter(target, 0);
@@ -497,6 +508,8 @@ public final class AdminEvents {
                     + " on the road; they go home to the town they left.";
             case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())
                     + " painting(s) still waiting; their canvases will never come true.";
+            case "combo" -> target != null ? com.jayptucker.heroesevolved.combat.ComboCommands.stop(target)
+                    : com.jayptucker.heroesevolved.combat.ComboCommands.stopAll();
             case "ultimate" -> target != null ? com.jayptucker.heroesevolved.combat.UltimateCommands.stop(target)
                     : "Stopped " + com.jayptucker.heroesevolved.combat.UltimateCommands.stopAll() + " Ultimate(s); held foes were let go.";
             case "raid" -> {

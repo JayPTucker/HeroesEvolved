@@ -317,10 +317,9 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   the boss (`remove`).
 - **Sync what the room lets you break.** The `OPEN` mask (drawn on, stolen, or with an echo out) is synced so the art
   edges exactly the breakable cases in gilt; a player should never have to guess which glass will hold.
-- **Finishers at phase thresholds are one engine hook.** `Takedowns.PhaseFinishable`: the boss reports a synced
-  window (`FINISHABLE`) that `looksFinishable` and `finishable` read, and `strike` (and `land`, for a finisher that hurts
-  some other way) hands the blow to `phaseFinished` instead of killing. The finisher plays in full; the boss takes a
-  slice, jumps to its next phase and reels after the transition (`pendingStagger`), or dies in its last tenth.
+- **Power combos treat a boss as a big hit** (the phase-threshold finishers and `Takedowns.PhaseFinishable` were
+  removed in December 2026). A boss in `heroesevolved:combo_unheld` keeps fighting while the combo plays round it and
+  takes the blow through its own `hurt` caps; nothing in the boss needs to know about combos.
 - **Test fixtures in the boss's package.** `SylarCollectionGameTests` reads package-private state (`safeHour`, the moves'
   weights) and runs with `py -3 tools/test.py story/sylar` (with `SylarStalkGameTests`), which compiles the root test
   helpers too.

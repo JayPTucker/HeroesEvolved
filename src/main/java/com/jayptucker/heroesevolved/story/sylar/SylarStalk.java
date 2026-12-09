@@ -324,7 +324,7 @@ public final class SylarStalk {
     /**
      * How much of his health the party starts the End's finale with already taken: three percent for each time any of
      * them caught him watching (up to five), and ten more if any of them beat him on open ground. At most a quarter, so
-     * the finale still opens above its first finisher window (two thirds plus six percent). Read by
+     * the finale still opens well inside its first phase (above two thirds plus six percent). Read by
      * {@code endgame/EndBattle}.
      */
     public static float headStart(MinecraftServer server, List<ServerPlayer> fighters) {

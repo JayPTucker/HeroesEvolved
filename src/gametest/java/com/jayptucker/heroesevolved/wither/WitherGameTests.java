@@ -146,11 +146,10 @@ public final class WitherGameTests {
         p.setPos(WitherGeometry.exit());float hp=b.getHealth();h.assertTrue(!b.hurt(b.damageSources().playerAttack(p),20)&&b.getHealth()==hp,"Return alcove cannot be used to snipe");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_08")
-    public static void heavyInterruptAndPhaseFinishers(GameTestHelper h){clean(h);try{
+    public static void heavyHitsInterruptTheChain(GameTestHelper h){clean(h);try{
         ServerPlayer p=player(h,16);var b=fight(h,p);p.setPos(b.position().add(0,0,6));b.start(WitherGeometry.Move.TETHER);
         for(int i=0;i<3;i++){b.clock+=8;WitherEvents.swing(p);b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),4);}
         h.assertTrue(b.casting==null&&b.stagger>0,"Three charged hits crack the stance and interrupt the chain");
-        b.setHealth(b.getMaxHealth()*.7F);b.phaseFinished(p);h.assertTrue(b.phase()==2&&b.stagger==70,"Phase finisher earns long stagger");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_09")
     public static void retreatResetsAbandonedAttempt(GameTestHelper h){clean(h);try{

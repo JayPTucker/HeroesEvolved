@@ -101,7 +101,7 @@ public final class FightingStylePoseRenderer {
             // The Bounce turns over the same way; its tuck is invisibility/ForceMotion's.
             case FIRE_FLIP, FORCE_FLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
             // Dragon Coil's landing: dropped into a low stance (the lean into the palm is pyro/PyroMotion's).
-            case FINISH_DRAGON -> drop = .32F * smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
+            case FIRE_PALM -> drop = .32F * smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
             // Lightning: a lean along a flash sideways (the rest of her body is electro/ElectroMotion's).
             case ELECTRO_STEP -> {
                 Vec3 travel = FlightVisualGeometry.travel(player);
@@ -190,7 +190,7 @@ public final class FightingStylePoseRenderer {
             // low the body sits is here.
             case EARTH_STANCE, EARTH_LISTEN, EARTH_LIFT, EARTH_RAISE, EARTH_WALL, EARTH_HEAVE, EARTH_TENT, EARTH_CRUSH,
                     EARTH_SHOVE, EARTH_AWAKEN -> drop = .1F;
-            case EARTH_STRIKE, EARTH_GAUNTLET, EARTH_CLAW, EARTH_CROSS, EARTH_HAMMER -> drop = .08F;
+            case EARTH_STRIKE, EARTH_GAUNTLET, EARTH_CLAW, EARTH_CROSS -> drop = .08F;
             case EARTH_STOMP -> {
                 float lift = smooth(age / 2.5F) * (1 - smooth((age - 2.5F) / 1.5F));
                 drop = .12F * smooth((age - 3) / 1.5F) - .06F * lift;

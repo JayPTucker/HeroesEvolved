@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.wither;
 
 import com.jayptucker.heroesevolved.combat.BossLocks;
-import com.jayptucker.heroesevolved.combat.Takedowns;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -43,7 +42,7 @@ import java.util.*;
  * by three Hunger Hearts, and its skulls to send back; the brood that carries bone back to mend it, the hearts that feed
  * its heavy moves and backfire when broken, and the Hunger Mark; the discharge, the exposed star, and the hearts again.
  */
-public final class RiftWitherEntity extends Monster implements Takedowns.PhaseFinishable, BossLocks.Party {
+public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     public static final double BASE_HEALTH = 720;
     public static final float HIT_CAP = .05F, SECOND_CAP = .025F, BACKFIRE = .1F;
     public static final int STATE_NONE = 0, STATE_SPENT = 1, STATE_STAGGER = 2, STATE_CRASH = 3, STATE_ROAR = 4, STATE_ARRIVE = 5;
@@ -54,7 +53,6 @@ public final class RiftWitherEntity extends Monster implements Takedowns.PhaseFi
             SIDE_HEAD = data(EntityDataSerializers.INT), ACTION_WINDUP = data(EntityDataSerializers.INT),
             /** Per heart five bits (state, then health or mend progress in sevenths), the ward at bit 15, mending at 16 to 18. */
             HEARTS = data(EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> FINISH = data(EntityDataSerializers.BOOLEAN);
     /** The breach it is passing through (the summoning site's, or the arrival tear), and that breach's facing; yaw 999 when none. */
     private static final EntityDataAccessor<org.joml.Vector3f> GATE = data(EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> GATE_YAW = data(EntityDataSerializers.FLOAT);
@@ -123,7 +121,7 @@ public final class RiftWitherEntity extends Monster implements Takedowns.PhaseFi
     @Override protected void registerGoals() {}
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
-        b.define(MODE, 0); b.define(AGE, 0); b.define(PHASE, 1); b.define(ANCHOR, -1); b.define(BURNT, 0); b.define(FINISH, false);
+        b.define(MODE, 0); b.define(AGE, 0); b.define(PHASE, 1); b.define(ANCHOR, -1); b.define(BURNT, 0);
         b.define(ACTION, -1); b.define(STANCE, 0); b.define(STATE, 0); b.define(SIDE_HEAD, -1); b.define(ACTION_WINDUP, 20);
         b.define(AIM_X, 0F); b.define(AIM_Y, 0F); b.define(AIM_Z, 0F); b.define(SIDE_X, 0F); b.define(SIDE_Y, 0F); b.define(SIDE_Z, 0F);
         b.define(GATE, new org.joml.Vector3f()); b.define(GATE_YAW, 999F); b.define(HEARTS, 1 << 15);
@@ -338,7 +336,6 @@ public final class RiftWitherEntity extends Monster implements Takedowns.PhaseFi
         if (clock % 10 == 0) SetPiecePayload.sendSeeded(level, Piece.WITHER_AURA, position(), WitherGeometry.floor(), 1, this, 0,
                 phase() | (burnt() << 2) | ((anchor() + 1) << 5));
         bar.setProgress(Math.clamp(getHealth() / getMaxHealth(), 0, 1));
-        entityData.set(FINISH, window());
         if (feedTicks > 0 && --feedTicks == 0) {
             int lit = anchor();
             entityData.set(ANCHOR, -1);
@@ -879,7 +876,7 @@ public final class RiftWitherEntity extends Monster implements Takedowns.PhaseFi
     private void beginDeath(DamageSource source) {
         killingBlow = source;
         cancelChain();
-        entityData.set(MODE, 3); entityData.set(AGE, 0); entityData.set(FINISH, false); entityData.set(ANCHOR, -1);
+        entityData.set(MODE, 3); entityData.set(AGE, 0); entityData.set(ANCHOR, -1);
         ward = false;
         dropHearts(true);
         tendHearts();
@@ -911,17 +908,4 @@ public final class RiftWitherEntity extends Monster implements Takedowns.PhaseFi
         skulls.clear(); ripples.clear(); spires.clear(); beams.clear(); beamTicks = 0;
     }
     private void clearMinions() { for (Mob minion : List.copyOf(minions)) minion.discard(); minions.clear(); }
-    private boolean window() {
-        if (!fighting() || transition > 0 || arrival > 0) return false;
-        float fraction = getHealth() / getMaxHealth();
-        return phase() == 1 ? fraction <= 2 / 3F + .06F && fraction > 2 / 3F : phase() == 2 ? fraction <= 1 / 3F + .06F && fraction > 1 / 3F : fraction <= .1F;
-    }
-    @Override public boolean finishWindow() { return entityData.get(FINISH); }
-    @Override public void phaseFinished(ServerPlayer p) {
-        if (!window()) return;
-        if (phase() == 3) { killer = p.getUUID(); beginDeath(damageSources().playerAttack(p)); return; }
-        setHealth(Math.max(1, getMaxHealth() * (phase() == 1 ? 2 / 3F : 1 / 3F) - getMaxHealth() * .06F));
-        phaseChanged();
-        stagger = 70;
-    }
 }

@@ -195,8 +195,6 @@ public final class DensitySkills {
         p.displayClientMessage(Component.translatable("density.heroesevolved.heard").withStyle(ChatFormatting.GOLD), true);
     }
 
-    /** A finisher's reward: full Root at once. */
-    public static void prime(ServerPlayer p) { DensityService.fillRoot(p); }
 
     // ------------------------------------------------------------------
     // Mountain

@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:bosses", "required": false },
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:warden",
+    "minecraft:elder_guardian",
+    "heroesevolved:sylar",
+    "heroesevolved:rift_wither",
+    { "id": "#twilightforest:bosses", "required": false },
+    { "id": "mowziesmobs:ferrous_wroughtnaut", "required": false },
+    { "id": "mowziesmobs:frostmaw", "required": false },
+    { "id": "mowziesmobs:umvuthi", "required": false },
+    { "id": "mowziesmobs:sculptor", "required": false },
+    { "id": "bosses_of_mass_destruction:lich", "required": false },
+    { "id": "bosses_of_mass_destruction:obsidilith", "required": false },
+    { "id": "bosses_of_mass_destruction:gauntlet", "required": false },
+    { "id": "bosses_of_mass_destruction:void_blossom", "required": false },
+    { "id": "discerning_the_eldritch:ascended_one", "required": false }
+  ]
+}

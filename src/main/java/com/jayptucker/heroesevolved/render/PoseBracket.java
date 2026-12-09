@@ -22,7 +22,7 @@ import java.util.Map;
  * A pose pushed in a render's Pre event and popped in its Post is only popped if Post comes, and Post never comes when a
  * later handler cancels the render (ours: a shapeshifter's stand-in, a speedster's cyclone, a dialogue, a rewind; or
  * another mod's). Pushes counted by entity id also go wrong when the same player is rendered inside their own render (a
- * finisher's body copies do exactly that): the inner Post cleared the id and the outer one never popped. Either way the
+ * combo's body copies do exactly that): the inner Post cleared the id and the outer one never popped. Either way the
  * frame ended one entry deep and the game stopped with "Pose stack not empty" (December 2026, the Wither fight in the MCA
  * test pack). So a bend is laid onto the entry already on top, after remembering its matrices, and the render's Post
  * writes them back into that same entry. A cancelled render's entry is popped by whoever pushed it, so nothing is left

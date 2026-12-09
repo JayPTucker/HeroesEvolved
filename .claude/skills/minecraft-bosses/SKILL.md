@@ -192,9 +192,10 @@ ticks or more, an area mark of 12 or more) and the five phases of every move are
   the counterplay (Cataclysm's Ender Guardian loses its helmet, so arrows work from then on).
 - **A short, readable transition.** A shove that throws everyone back, a set piece, a line of voice, then the new
   phase. Keep it to one to three seconds of invulnerability; Cataclysm's longest (ten seconds) feels like a cutscene.
-- **Finishers at phase thresholds:** a boss glistens just above its thresholds instead of at low health, and a
-  finisher there forces the phase change with a long stagger, or kills in its last tenth. Implement
-  `Takedowns.PhaseFinishable` as Sylar does ([docs/finishers.md](../../../docs/finishers.md), "Bosses").
+- **Two-player combos are hits, not phase skips.** A boss is in `heroesevolved:combo_unheld`: two players can combo
+  it, it is never held, lifted or carried, and the blow goes through its caps like any other
+  ([docs/power-combos.md](../../../docs/power-combos.md), "Bosses"). The phase-threshold finishers were removed in
+  December 2026; don't bring back a window that skips a phase.
 
 ## Weak windows and answers
 
@@ -222,7 +223,7 @@ Every boss has all four kinds of window. Cataclysm's best fights are remembered 
 | Singularity | feels 15% of the pull (`SingularityService`) |
 | Vibe's Rift Fall | slammed where it stands, never dropped through a breach (`RiftFall`) |
 | Telepathy's Drop It | disarmed for one second, keeps its weapon (`TelepathySkills.boss`) |
-| Finishers | can't be finished (`heroesevolved:unfinishable` includes `#c:bosses`) |
+| Power combos | takes the blow through its caps, never held (`heroesevolved:combo_unheld` includes `#c:bosses`) |
 | Shapeshifting | its shape needs Evolved, and gives looks, never powers |
 
 - **Put every boss in `c:bosses`** (`data/c/tags/entity_type/bosses.json`) so all of these apply at once, and ask the
@@ -246,7 +247,7 @@ numbers as constants at the top of its entity class and in its doc.
 
 - **Where:** in the boss's `hurt` override, after its own reductions, before `super.hurt` (`SylarEntity.hurt`). Keep a short
   ring of recent damage for the per-second cap.
-- **Designed counterplay is exempt.** Sylar's backfire, Claire's case and a phase finisher are meant to take a
+- **Designed counterplay is exempt.** Sylar's backfire and Claire's case are meant to take a
   big bite; pass them through a flag. `BYPASSES_INVULNERABILITY` (`/kill`) is always exempt.
 - **Range falloff measures the attacker,** `source.getEntity()`, not the projectile or beam, at the moment of the hit.
 - **Scaling counts fighters when the arena closes** (everyone pulled in), raises max health if someone joins later

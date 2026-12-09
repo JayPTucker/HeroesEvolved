@@ -29,15 +29,15 @@ remain eligible for their own introduction if they later acquire the power.
 
 The vision is played, not watched (December 2026). It has two acts and an ending, and everyone the traveller brought
 goes through it together. Follow the gold » lines in chat; when a gold prompt shows under your crosshair, press the
-**Finisher key** (C by default).
+**Combo key** (C by default).
 
 ### Act one: the moment before the sword
 
 | What you see | What you do |
 | --- | --- |
 | You arrive up the avenue, south of the market, and time is already stopped: the end of the Last Day, held. Peter has hold of Ted's blast a few blocks off the ground, the breach open behind him, and Sylar has just stepped out of nowhere at his back, Hiro's sword drawn back for the thrust. Nothing moves; a low ring hangs in the air. Chat: *This already happened.* and » *Walk up to Sylar.* | Walk up the avenue. |
-| From ten blocks off, the world starts to swim: the nearer Sylar you come, the more it blurs, worst at arm's length. Within ten blocks Sylar glints gold, the way a finisher's target does. | Keep going. |
-| At his elbow, facing the sword: **[C] Grab the sword**. | Press the Finisher key. |
+| From ten blocks off, the world starts to swim: the nearer Sylar you come, the more it blurs, worst at arm's length. Within ten blocks Sylar glints gold, the way a combo's foe does. | Keep going. |
+| At his elbow, facing the sword: **[C] Grab the sword**. | Press the Combo key. |
 | A cutscene: you and everyone you brought close round Sylar's sword hand, reaching for it, filmed from beside his arm as your hands close on the grip. At the touch there is a flash, the held moment spins backwards (the film runs back toward Peter taking hold of the blast), and your view rolls twice round and swims. | Watch. |
 
 ### Act two: Ted's side
@@ -49,7 +49,7 @@ goes through it together. Follow the gold » lines in chat; when a gold prompt s
 | Peter is lost: *"What? What guy?"* | Reply: *"The man pinned under the rubble by the market. Go save him. I'll take care of Ted."* |
 | *"...Okay. Okay! Keep him talking. I'll be right back!"* He flies off south toward the market (this is the man he saves on the Last Day). The sirens start and the street runs. | |
 | Once he's gone, a thought of your own: *There's got to be a way to fix all of this.* Ted talks to you as best he can, holding it in: he asks whether you have abilities. | Reply: *"Time travel. Or... something like that."* |
-| *"Then you can move people... You should be able to teleport me..."* He glints gold, and » *Press C to reach for Ted.* Within seven blocks, facing him: **[C] Reach for Ted**. | Press the Finisher key. |
+| *"Then you can move people... You should be able to teleport me..."* He glints gold, and » *Press C to reach for Ted.* Within seven blocks, facing him: **[C] Reach for Ted**. | Press the Combo key. |
 | Your hand goes out into his light and burns before it is halfway there (filmed over your shoulder): flames on your palm, the edges of your sight burning orange, three burns of a heart and a half each (never below three hearts), and you're thrown back a step. You can't get close enough to even try. | Watch. |
 | Ted: *"It's no use... RUN!"* then *"Get as far from here as you can... and find Hiro Nakamura..."* *"...if he isn't already dead."* (these go on by themselves) | |
 | He can't hold it. A ring of heat bursts out of him across the plaza and throws everyone back off their feet; a second and a half later, **6:14**: the flash. | |

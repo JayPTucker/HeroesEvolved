@@ -103,7 +103,7 @@ public final class PyroMotion {
             .hold(LANDING)
             .to(LANDED, BodyPose.torso(10, -6, 0).hips(0, -.3).head(-4, .2), Ease.SMOOTH);
 
-    /** Dragon Coil's landing (the drop is the renderer's): turned into the thrust palm over the horse stance. */
+    /** The fire palm (Thermal Shock; the drop is the renderer's): turned into the thrust palm over the horse stance. */
     private static final Beats DRAGON = Beats
             .from(GUARD)
             .to(DROPPED, BodyPose.torso(10, 18, 0).hips(0, .4).head(-8, .3).aim(1, 0), Ease.SNAP)
@@ -192,7 +192,7 @@ public final class PyroMotion {
             case FIRE_SWEEP_KICK -> SWEEP_KICK.at(age);
             case FIRE_STEP -> STEP.at(age);
             case FIRE_FLIP -> FLIP.at(age);
-            case FINISH_DRAGON -> DRAGON.at(age);
+            case FIRE_PALM -> DRAGON.at(age);
             case FIRE_LASH -> LASH.at(age);
             // Held casts breathe: a slow fold in and out, the size of the breath.
             case FIRE_FORGE -> FORGE.at(age).sway(Beats.wave(age, 21, 2) * Beats.settled(age, 2), 0, 0, 0, 0);

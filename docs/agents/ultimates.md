@@ -85,7 +85,7 @@ grows with the power.
 - **The camera is keyframed.** `cam().key(tick, f, s, u, lookF, lookS, lookU)` in the run's frame (forward, right, up
   from where it began), `watch`/`follow` to track a body, `until(tick)` to hand back. `cinema(cam)` sends one
   `UltimateCameraPayload`; `client/UltimateCamera` eases between keys, keeps the eye out of blocks, draws the
-  letterbox bars and holds the player's input; `TempestCamera` asks it after a finisher and before a tornado. Defense and Support open
+  letterbox bars and holds the player's input; `TempestCamera` asks it after a combo and before a tornado. Defense and Support open
   with `heroShot(ticks, height)` and then play live. The client setting `ultimateCamera` turns it off. Scenes
   outside an Ultimate fly it with `Cam.of(origin, facing)` and `send(player, length)` (Superspeed's awakening,
   [awakenings.md](awakenings.md)); a path sent while another plays takes over with the bars kept shut.
@@ -98,7 +98,7 @@ grows with the power.
   point up to three blocks, traces eight rays round the line as vanilla's third-person camera does, then steps the eye
   back until a small box round it is clear. Null means hand the frame to the ordinary view (`UltimateCamera` returns
   null to `TempestCamera`). A followed body that is gone becomes your own body instead of freezing the shot. The
-  finisher side view and the Cyclone and Tempest views use it too; it is common code, so
+  combo view and the Cyclone and Tempest views use it too; it is common code, so
   `CameraClearanceGameTests` checks it on the server.
 - **Never place blocks.** Rock, ice, walls and cages are drawn; the server only hurts, moves and protects.
 - **Sound:** a press of a class node makes no cue (`PowerSounds.press` returns null for a style node); the run's

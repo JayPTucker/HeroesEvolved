@@ -48,140 +48,9 @@ final class TimeArt {
             case TIME_SNAP -> snap(c, a, t);
             case TIME_MARK -> mark(c, a, t);
             case TIME_FORWARD -> forward(c, a, t);
-            case FINISH_LOOP -> loop(c, a, t);
             case TIME_SPLIT -> split(c, a, t);
             case TIME_OTHER -> other(c, a, t);
             default -> { }
-        }
-    }
-
-    /**
-     * Closed Loop (the finisher, {@code time/ClosedLoop}): a clock face stands across the foe, its hands racing forward in
-     * amber while two of you fold in either side (a gold seam joins the two places), then it snaps still at ten past ten,
-     * violet and ice, the moment the later you goes back. With three of you a second, smaller face over the foe's head
-     * runs backward. Origin the foe's feet, target where you fold in, scale the foe's height (+ 32 for three).
-     */
-    private static void loop(Canvas c, Active a, float t) {
-        boolean three = a.scale() >= com.jayptucker.heroesevolved.time.ClosedLoop.THREE;
-        float h = Math.max(.6F, a.scale() - (three ? com.jayptucker.heroesevolved.time.ClosedLoop.THREE : 0));
-        float life = a.piece().ticks, f = fade(t, life, 3, 8);
-        Vec3 feet = a.origin(), near = a.target();
-        Vec3 toNear = near.subtract(feet).multiply(1, 0, 1);
-        toNear = toNear.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toNear.normalize();
-        Vec3 far = feet.subtract(near.subtract(feet).multiply(1, 0, 1));
-        Vec3 chest = feet.add(0, h * .6, 0);
-        float r = Math.max(1.05F, h * .68F);
-        float stopAt = com.jayptucker.heroesevolved.time.ClosedLoop.GONE;
-        boolean stopped = t >= stopAt;
-        // Racing forward, faster and faster, until the loop closes; then held at ten past ten.
-        float run = Math.min(t, stopAt);
-        float minute = stopped ? STOP_MINUTE : run * run * .004F + run * .05F, hour = stopped ? STOP_HOUR : minute / 12F;
-        float snap = smooth(stopAt, stopAt + 2, t);
-        face(c, chest.subtract(toNear.scale(.35)), toNear, r * (1 + .08F * (1 - snap) * (stopped ? 1 : 0)), hour, minute,
-                stopped ? VIOLET : AMBER, f * (.75F + .25F * snap));
-        if (stopped) {
-            face(c, chest.subtract(toNear.scale(.37)), toNear, r * .72F, hour, minute, ICE, f * .5F * snap);
-            motes(c, feet, r * .9F, h * 1.1F, a.seed(), 10, 0, t, ICE, f * .6F * snap);
-            if (c.glow()) c.glow(chest, .9F * (1 - smooth(stopAt, stopAt + 4, t)), PALE, f * (1 - smooth(stopAt, stopAt + 4, t)));
-        } else {
-            motes(c, feet, r * .9F, h * 1.1F, a.seed(), 8, .05F, t, GOLD, f * .5F);
-        }
-        // The fold: a gold seam through the foe joins the two places you arrive, as you arrive.
-        float seam = smooth(4, 6, t) * (1 - smooth(10, 14, t));
-        if (seam > 0) seam(c, near.add(0, 1, 0), far.add(0, 1, 0), .05F, GOLD, f * seam);
-        if (three) {
-            Vec3 crown = feet.add(0, h + .5, 0);
-            float back = -t * .12F;
-            face(c, crown, UP, .55F, back / 12F, back, VIOLET, f * smooth(5, 8, t));
-        }
-    }
-
-    /** The alternate finishers ({@code time/TimeFinishers}): Stopped Clock and Unwound. */
-    static void alternates(Canvas c, Active a, float t) {
-        if (c.solid()) return;
-        if (a.piece() == com.jayptucker.heroesevolved.styles.Piece.FINISH_STOPPED) stopped(c, a, t);
-        else unwound(c, a, t);
-    }
-
-    /**
-     * Stopped Clock: a violet face across the foe whose hands race and stop at ten past ten; six cuts hang frozen across
-     * the body, each one cracking the face; time lurches on (amber), and every cut flares at once and the face breaks.
-     * Origin the foe's feet, target yours, scale its height.
-     */
-    private static void stopped(Canvas c, Active a, float t) {
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 2, 8);
-        Vec3 feet = a.origin(), toMe = a.target().subtract(feet).multiply(1, 0, 1);
-        toMe = toMe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toMe.normalize();
-        Vec3 right = new Vec3(-toMe.z, 0, toMe.x);
-        Vec3 chest = feet.add(0, h * .6, 0);
-        int[] cuts = com.jayptucker.heroesevolved.time.TimeFinishers.STOPPED_CUTS;
-        int resume = com.jayptucker.heroesevolved.time.TimeFinishers.STOPPED_RESUME, land = com.jayptucker.heroesevolved.time.TimeFinishers.STOPPED_LAND;
-        float r = Math.max(1.05F, h * .7F);
-        boolean going = t >= resume;
-        // Hands race for a moment, stop dead, then lurch on when time starts again.
-        float minute = t < 3 ? t * .12F : going ? STOP_MINUTE + (t - resume) * .03F : STOP_MINUTE;
-        float hour = t < 3 ? minute / 12 : going ? STOP_HOUR + (t - resume) * .0025F : STOP_HOUR;
-        float broken = smooth(land, land + 4, t);
-        Vec3 faceAt = chest.subtract(toMe.scale(.4));
-        face(c, faceAt, toMe, r, hour, minute, going ? AMBER : VIOLET, f * (1 - broken));
-        if (!going) motes(c, feet, r * .9F, h * 1.1F, a.seed(), 10, 0, t, ICE, f * .6F);
-        // Cracks across the face: one more for every cut, running out from the centre.
-        int cracked = 0;
-        for (int cut : cuts) if (t >= cut) cracked++;
-        for (int i = 0; i < cracked; i++) {
-            float ang = hash(a.seed(), i) * Mth.TWO_PI;
-            Vec3 out = right.scale(Mth.cos(ang)).add(0, Mth.sin(ang), 0);
-            Vec3 bend = out.add(right.scale(Mth.sin(ang) * .3)).normalize();
-            Vec3 mid = faceAt.add(out.scale(r * .45)), end = mid.add(bend.scale(r * .5));
-            seam(c, faceAt, mid, .022F, ICE, f * (1 - broken) * .9F);
-            seam(c, mid, end, .016F, ICE, f * (1 - broken) * .7F);
-        }
-        // The cuts themselves, frozen where they were made, flaring together as they land.
-        float flare = smooth(land - 1, land, t) * (1 - smooth(land + 1, land + 6, t));
-        for (int i = 0; i < cuts.length; i++) {
-            if (t < cuts[i]) continue;
-            float ang = (hash(a.seed() + 11, i) - .5F) * 2.4F + (i % 2 == 0 ? .5F : -.5F);
-            Vec3 across = right.scale(Mth.cos(ang)).add(0, Mth.sin(ang), 0);
-            Vec3 at = chest.add(0, (hash(a.seed() + 5, i) - .5) * h * .5, 0).add(toMe.scale(.2));
-            float len = h * (.55F + .2F * hash(a.seed() + 9, i)) * smooth(cuts[i], cuts[i] + 1, t);
-            float hold = t < land ? .75F : 0;
-            float alpha = f * (hold + flare * 1.2F);
-            seam(c, at.subtract(across.scale(len)), at.add(across.scale(len)), .03F, t < land ? ICE : GOLD, alpha);
-            if (c.glow() && t < cuts[i] + 3) c.glow(at, .35F * (1 - smooth(cuts[i], cuts[i] + 3, t)), PALE, f * .6F);
-        }
-        if (t >= land) {
-            float burst = smooth(land, land + 6, t), gone = f * (1 - burst);
-            if (c.glow()) {
-                c.glow(chest, .4F + 1.2F * (1 - smooth(land, land + 3, t)), PALE, f * (1 - smooth(land, land + 3, t)));
-                c.ring(faceAt, toMe, r * (1 + burst * .6F), .05F, 0, Mth.TWO_PI, GOLD, gone);
-            }
-            motes(c, feet, r * (1 + burst), h * 1.2F, a.seed() + 3, 14, .06F, t - land, GOLD, gone * .8F);
-        }
-    }
-
-    /**
-     * Unwound: a clock across the foe spins backward, faster and faster, violet into ice; its afterimages (drawn by
-     * BodyCopies) step back out and are pulled in; then the face shrinks to a point where the body was, with a pale flash.
-     * Origin the foe's feet, target yours, bound to the foe, scale its height.
-     */
-    private static void unwound(Canvas c, Active a, float t) {
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 2, 8);
-        Vec3 feet = a.origin(), toMe = a.target().subtract(feet).multiply(1, 0, 1);
-        toMe = toMe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toMe.normalize();
-        Vec3 chest = feet.add(0, h * .6, 0);
-        int gone = com.jayptucker.heroesevolved.combat.FinisherBeats.UNWOUND_GONE, land = com.jayptucker.heroesevolved.combat.FinisherBeats.UNWOUND_LAND;
-        float spin = -(t * t * .006F + t * .03F);
-        float shrink = smooth(gone - 2, land, t);
-        float r = Math.max(1.05F, h * .7F) * (1 - shrink * .97F);
-        float[] colour = t < gone - 4 ? VIOLET : ICE;
-        face(c, chest.subtract(toMe.scale(.4)), toMe, r, spin / 12, spin, colour, f * (1 - smooth(land, land + 2, t)));
-        // A second, smaller face turning faster, the other way round, over the head.
-        face(c, feet.add(0, h + .45, 0), UP, .45F * (1 - shrink), -spin * .7F / 12, -spin * .7F, DEEP, f * .6F * smooth(2, 5, t) * (1 - shrink));
-        motes(c, feet, Math.max(.3F, r * .9F), h * 1.1F, a.seed(), 10, -.04F, t, PALE, f * .5F * (1 - shrink));
-        if (t >= land - 1 && c.glow()) {
-            float flash = 1 - smooth(land, land + 4, t);
-            c.glow(chest, .2F + 1.1F * flash, PALE, f * flash);
-            c.ring(chest, toMe, .2F + 1.6F * smooth(land, land + 6, t), .04F, 0, Mth.TWO_PI, VIOLET, f * (1 - smooth(land, land + 6, t)));
         }
     }
 
@@ -773,6 +642,83 @@ final class TimeArt {
             motes(c, body.getPosition(c.partial), .6F, h, body.getId(), 6, .08F, now, AMBER, f * .7F);
         } else {
             face(c, body.getPosition(c.partial).add(0, h + .5, 0), UP, .4F, (now / 9600F) % 1, (now / 1600F) % 1, VIOLET, f);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/ThousandThunders)
+    // ------------------------------------------------------------------
+
+    /**
+     * Thousand Thunders, the time-bender's half: space folds open round the foe, one seam after another, each tearing
+     * into a lens of gold with violet folded space inside it as a copy of the electrokinetic steps out of it; a clock
+     * under the foe counts the moment down to the strike, motes hang dead still round it, and at the strike the clock
+     * snaps and a ring of gold runs out. After it each fold pinches shut behind its copy. Origin the foe's feet, target
+     * the electrokinetic's feet, scale the foe's height.
+     */
+    static void thunderFold(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        float life = a.piece().ticks, f = fade(t, life, 1, 6);
+        Vec3 foe = a.origin(), electro = a.target();
+        float h = Math.max(.8F, a.scale());
+        int copies = com.jayptucker.heroesevolved.combo.ThousandThunders.COPIES,
+                step = com.jayptucker.heroesevolved.combo.ThousandThunders.STEP,
+                charge = com.jayptucker.heroesevolved.combo.ThousandThunders.CHARGE,
+                land = com.jayptucker.heroesevolved.combo.ThousandThunders.LAND;
+        float radius = (float) com.jayptucker.heroesevolved.combo.ThousandThunders.RADIUS;
+        for (int i = 0; i < copies; i++) {
+            int open = com.jayptucker.heroesevolved.combo.ThousandThunders.opens(i),
+                    leave = com.jayptucker.heroesevolved.combo.ThousandThunders.leaves(i);
+            if (t < open - 2) continue;
+            Vec3 spot = com.jayptucker.heroesevolved.combo.ThousandThunders.spot(foe, electro, i);
+            Vec3 in = foe.subtract(spot).multiply(1, 0, 1);
+            in = in.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : in.normalize();
+            Vec3 across = new Vec3(-in.z, 0, in.x);
+            // The seam: a line of gold down where the fold will open, two ticks before it does.
+            float seamIn = smooth(open - 2, open, t), shut = smooth(leave, leave + 4, t);
+            float wide = smooth(open, open + step, t) * (1 - shut);
+            float lens = .5F * wide, height = 2.15F, alpha = f * seamIn * (1 - shut * .9F);
+            if (alpha <= .01F) continue;
+            int rows = minimal() ? 4 : 8;
+            Vec3 prevL = null, prevR = null;
+            for (int k = 0; k <= rows; k++) {
+                float u = k / (float) rows;
+                double bow = Mth.sin(Mth.PI * u) * lens;
+                Vec3 mid = spot.add(0, .02 + height * u, 0);
+                Vec3 l = mid.add(across.scale(-bow)), r = mid.add(across.scale(bow));
+                if (prevL != null) {
+                    seam(c, prevL, l, .045F, GOLD, alpha);
+                    if (lens > .02F) seam(c, prevR, r, .045F, GOLD, alpha);
+                }
+                // Folded space inside: violet threads across the lens.
+                if (lens > .05F && c.glow() && k > 0 && k < rows) c.line(l, r, .03F, VIOLET, .4F * alpha, .4F * alpha);
+                prevL = l;
+                prevR = r;
+            }
+            // The flash as it tears, and a face held at ten past ten under the copy while it stands there.
+            if (c.glow() && t >= open && t < open + 5) c.glow(spot.add(0, 1.1, 0), 1.2F, PALE, f * (1 - smooth(open, open + 5, t)));
+            float stand = smooth(open + 2, open + step + 2, t) * (1 - smooth(leave - 2, leave + 2, t));
+            face(c, spot.add(0, .04, 0), UP, .62F, STOP_HOUR, STOP_MINUTE, GOLD, .7F * f * stand);
+            if (c.glow() && t >= leave && t < leave + 4) c.glow(spot.add(0, 1, 0), .8F, GOLD, f * (1 - smooth(leave, leave + 4, t)));
+        }
+        // The ring the folds stand on, drawn round as each opens.
+        float laid = smooth(com.jayptucker.heroesevolved.combo.ThousandThunders.FOLD, charge, t);
+        if (c.glow() && laid > 0) {
+            float ringF = f * (1 - smooth(land, land + 10, t));
+            Vec3 ground = foe.add(0, .05, 0);
+            c.ring(ground, UP, radius, .05F, 0, Mth.TWO_PI * laid, GOLD, .55F * ringF);
+            c.ring(ground, UP, radius, .016F, 0, Mth.TWO_PI * laid, PALE, .7F * ringF);
+        }
+        // The clock under the foe counting the moment down: its minute hand sweeps round to twelve at the strike.
+        float count = smooth(charge - 8, charge, t) * (1 - smooth(land, land + 3, t));
+        float minute = Math.clamp((t - (charge - 8)) / (land - (charge - 8)), 0, 1);
+        face(c, foe.add(0, .06, 0), UP, 1.15F, STOP_HOUR, minute, minute > .8F ? PALE : AMBER, .9F * f * count);
+        motes(c, foe, 1.2F, h + .6F, a.seed(), 14, 0, t, PALE, .7F * f * smooth(charge - 6, charge, t) * (1 - smooth(land, land + 2, t)));
+        // The snap: the moment lets go and a ring of gold runs out from the foe.
+        if (t >= land && t < land + 10 && c.glow()) {
+            float k = smooth(land, land + 10, t), g = f * (1 - k);
+            c.ring(foe.add(0, .08, 0), UP, .6F + radius * 1.6F * k, .09F, 0, Mth.TWO_PI, GOLD, .8F * g);
+            c.ring(foe.add(0, h * .55, 0), UP, .4F + radius * k, .05F, 0, Mth.TWO_PI, PALE, .6F * g);
         }
     }
 }

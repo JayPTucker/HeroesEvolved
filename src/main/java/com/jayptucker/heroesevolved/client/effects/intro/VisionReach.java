@@ -18,8 +18,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The Space-Time vision's two reaches, on the Finisher key as a finisher is: Sylar's sword in the held moment of act one
- * (he glints gold as a finisher's target does, "[C] Grab the sword"), and Ted once he has asked to be taken away
+ * The Space-Time vision's two reaches, on the Combo key, as a combo is: Sylar's sword in the held moment of act one
+ * (he glints gold as a combo's foe does, "[C] Grab the sword"), and Ted once he has asked to be taken away
  * ("[C] Reach for Ted", the same glint on him). The prompt shows only where {@link VisionGeometry}'s reach says the
  * server will take it.
  *
@@ -99,7 +99,7 @@ public final class VisionReach {
 
     private static double flat(Vec3 a, Vec3 b) { return Math.hypot(a.x - b.x, a.z - b.z); }
 
-    /** The Finisher key was pressed: reaches for the beat it shows, if any, and says whether it did. */
+    /** The Combo key was pressed: reaches for the beat it shows, if any, and says whether it did. */
     public static boolean press() {
         int beat = beat(Minecraft.getInstance());
         if (beat < 0) return false;
@@ -112,7 +112,7 @@ public final class VisionReach {
     public static Component prompt() {
         if (aimed < 0) return null;
         String key = aimed == VisionReachPayload.SWORD ? "vision.heroesevolved.grab_sword" : "vision.heroesevolved.reach_ted";
-        return Component.translatable(key, ModKeyMappings.FINISHER.getTranslatedKeyMessage());
+        return Component.translatable(key, ModKeyMappings.COMBO.getTranslatedKeyMessage());
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {

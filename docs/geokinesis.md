@@ -158,21 +158,6 @@ stone dug half again as fast), and from Level 6 pull **Bedrock Mail** up over ev
 in: tougher than ice, hard to knock back, a little slow, weak to explosions, mended by your Stone Edge's blows. Both
 go on a key from Loadout. The details: [conjuring.md](conjuring.md).
 
-## Finishers: Six Feet, Rock Clap, Heavy Hand
-
-From Power Level 3, a foe low enough to finish glistens gold. Press **C** near it (within 4 blocks). Shift + C switches
-finishers off and on; the rules every finisher shares are in [finishers.md](finishers.md). Each press plays one of
-three at random, never the one you used last, and every one fills your Root.
-
-- **Six Feet.** You stamp; stone fingers rise round the foe's ankles and pull it into the ground to the knees; you slide
-  round behind it and bring a two-fisted hammer down on its head; it is driven under and slabs fold over the spot like a
-  closing hand. Started at a full Root, the ground splits in a star and every foe within 4 blocks is rooted for three
-  seconds. No real blocks break.
-- **Rock Clap.** Both palms rise and two slabs of the ground stand up on either side of the foe; the palms clap and so
-  do the slabs, and they break apart in chunks the colour of the ground.
-- **Heavy Hand.** You drop low, stone gathering on your forearm, and one overhead blow drives the foe down into a
-  crater: a star of cracks and a ring of slabs that fold in and seal it.
-
 ## Look and feel
 
 One idea runs through every move: **the ground is mass, and it moves in chunks.**

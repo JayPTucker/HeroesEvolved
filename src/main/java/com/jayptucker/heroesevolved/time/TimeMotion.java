@@ -30,8 +30,8 @@ public final class TimeMotion {
     public static final float FRAMED = 4;
     /** Throw: raised back until here, then whipped forward along the aim by here. */
     public static final float WHIPPING = 1, WHIPPED = 4;
-    /** Draw and cut: the blade is across the body by here. */
-    public static final float DRAWN = 3, CUT = 2;
+    /** Draw: the blade is across the body by here. */
+    public static final float DRAWN = 3;
     /** Blink: folded in by here, gone and back by here. */
     public static final float FOLDED = 2, UNFOLDED = 6;
     /** Crush: the hand reaches out by here, then the fingers close on the point between these. */
@@ -127,13 +127,6 @@ public final class TimeMotion {
             .hold(8)
             .to(12, SQUARE, Ease.SMOOTH);
 
-    /** The return: the blade brought back across from the open side, the body turning back through it. */
-    private static final Beats CUT_BACK = Beats
-            .from(BodyPose.torso(8, 26, 6).hips(.2, .5).stand(1, -6, 1.5, 5).head(-2, .4))
-            .to(CUT, BodyPose.torso(10, -24, -6).hips(-.2, .3).stand(1.5, -5.5, 1, 5).head(2, .5).aim(1, 0), Ease.SNAP)
-            .hold(5)
-            .to(10, SQUARE, Ease.SMOOTH);
-
     // Holding time itself: drawn in tight and clenched, then locked.
 
     /** Drawn in, fists clenched, chin down and eyes shut, shaking with it; then locked dead still while the world stops. */
@@ -176,7 +169,6 @@ public final class TimeMotion {
                     * (1 - Beats.between(age, FLICKING, FLICKED)), 0, 0, 0);
             case TIME_RECALL -> RECALL.at(age);
             case TIME_DRAW -> DRAW.at(age);
-            case TIME_CUT -> CUT_BACK.at(age);
             case TIME_STILL -> {
                 // Shaking with the strain until it locks; then nothing moves at all.
                 double shake = 1.2 * Beats.between(age, 0, CLENCHED) * (1 - Beats.between(age, CLENCHED, LOCKED));

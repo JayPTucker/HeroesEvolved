@@ -62,7 +62,7 @@ import java.util.*;
  * party) and a death scene before the drop. Whether he reached Pod 14 on Night Three or saw the light at 6:14 decides
  * whether his Regeneration and Radiation cases are full ({@link SylarData#holds}).</p>
  */
-public final class SylarEntity extends PathfinderMob implements Enemy, com.jayptucker.heroesevolved.combat.Takedowns.PhaseFinishable {
+public final class SylarEntity extends PathfinderMob implements Enemy {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CASES = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STOLEN = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
@@ -71,7 +71,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     private static final EntityDataAccessor<Integer> FLAGS = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OPEN = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     /** Synced flags: fighting, winding a move up, reeling, spent, dying, downed, hovering. */
-    public static final int FIGHTING = 1, CASTING = 2, STAGGERED = 4, SPENT = 8, DYING = 16, DOWNED = 32, HOVERING = 64, FINISHABLE = 128;
+    public static final int FIGHTING = 1, CASTING = 2, STAGGERED = 4, SPENT = 8, DYING = 16, DOWNED = 32, HOVERING = 64;
     private static final int CATCHING = 256;
     /**
      * Watching someone (a sighting, {@link SylarSightings}): the client draws the glint of his loupe on him, whatever
@@ -106,14 +106,6 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public static final float BACKFIRE = 0.10F, REVIVE = 0.25F;
     /** A cracked concentration and being spent make every hit on him count this much more. */
     public static final float STAGGER_BONUS = 1.25F, SPENT_BONUS = 1.5F;
-    /**
-     * Finishers: he glistens in the last {@link #FINISH_WINDOW} of his health above each phase threshold, and in his last
-     * {@link #FINISH_END}. A finish there takes {@link #FINISH_BITE} of his health (through the caps), forces the next
-     * phase at once and leaves him reeling for {@link #FINISH_STAGGER} after its transition; in his last tenth it is the
-     * killing blow.
-     */
-    public static final float FINISH_WINDOW = 0.06F, FINISH_END = 0.10F, FINISH_BITE = 0.15F;
-    public static final int FINISH_STAGGER = 100;
     /** Echoes: one at the second phase, and one more for every two fighters past the first; half that again at the third. */
     public static int echoes(int phase, int fighters) {
         int extra = Math.max(0, fighters - 1) / 2;
@@ -135,7 +127,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     int yours = -1;
     ServerPlayer lastAimed;
     int fightTicks, rest = 60, transition, stagger, spent, dying = -1, downed = -1, shoveIn;
-    private int lastHurt = -1000, finishedAt = -1000, pendingStagger;
+    private int lastHurt = -1000;
     /** His echoes, each bound to the case whose power it carries (break the case and it fades). */
     final Map<net.minecraft.world.entity.Mob, Integer> echoes = new LinkedHashMap<>();
     private UUID killer;
@@ -216,9 +208,9 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         actor=false;entityData.set(FLAGS,512|FIGHTING);entityData.set(CASES,0);entityData.set(PHASE,1);
         setNoGravity(true);getNavigation().stop();getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
     }
-    public void inheritancePose(int phase,Pose pose,boolean casting,boolean dying,boolean finishable) {
+    public void inheritancePose(int phase,Pose pose,boolean casting,boolean dying) {
         entityData.set(PHASE,phase);scenePose(pose);
-        entityData.set(FLAGS,512|FIGHTING|(casting?CASTING:0)|(dying?DYING:0)|(finishable?FINISHABLE:0)|HOVERING);
+        entityData.set(FLAGS,512|FIGHTING|(casting?CASTING:0)|(dying?DYING:0)|HOVERING);
     }
     public boolean inheritanceDamage(DamageSource source,float amount) { return super.hurt(source,amount); }
     public void inheritanceDeath(DamageSource source) { entityData.set(FLAGS,512|DYING);super.die(source); }
@@ -452,11 +444,9 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         if (dying >= 0) { tickDying(level); return; }
         if (fighters.isEmpty()) { CollectionArena.end(level.getServer(), CollectionArena.Outcome.EVERYONE_DOWN); return; }
         if (downed >= 0) { tickDowned(level); return; }
-        flag(FINISHABLE, inFinishWindow());
         if (transition > 0) {
             if (--transition == 0) {
                 pose(Pose.NONE);
-                if (pendingStagger > 0) { staggerFor(pendingStagger); pendingStagger = 0; }
             }
             getNavigation().stop();
             return;
@@ -871,7 +861,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     private void goDown(ServerLevel level) {
         cancelCast();
         if (held != null) SylarMoves.release(this, level, false);
-        downed = DOWNED_TICKS; flag(DOWNED, true); flag(FINISHABLE, false);
+        downed = DOWNED_TICKS; flag(DOWNED, true);
         drawing(SylarGeometry.REGENERATION_CASE);
         pose(Pose.KNEEL);
         getNavigation().stop();
@@ -906,7 +896,6 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         if (held != null) SylarMoves.release(this, level, false);
         SylarMoves.clearLanding(this, level);
         dying = DEATH_TICKS; flag(DYING, true);
-        flag(FINISHABLE, false);
         dissolveEchoes(level, -1);
         hoverY = Double.NaN; setNoGravity(false);
         pose(Pose.KNEEL);
@@ -960,51 +949,6 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
             entity.setDeltaMovement(Vec3.ZERO); entity.fallDistance = 0;
             if (entity.position().distanceToSqr(at) > 0.01) SylarMoves.place(entity, at);
         }
-    }
-
-    // ------------------------------------------------------------------
-    // Finishers at his thresholds
-    // ------------------------------------------------------------------
-
-    /** Just above a phase threshold, or in his last tenth: the moments a finisher can take him apart. */
-    private boolean inFinishWindow() {
-        if (!fighting() || dying >= 0 || downed >= 0 || transition > 0 || held != null) return false;
-        float fraction = getHealth() / getMaxHealth();
-        return switch (phase()) {
-            case 1 -> fraction > PHASE_TWO && fraction <= PHASE_TWO + FINISH_WINDOW;
-            case 2 -> fraction > PHASE_THREE && fraction <= PHASE_THREE + FINISH_WINDOW;
-            default -> fraction <= FINISH_END;
-        };
-    }
-
-    @Override public boolean finishWindow() { return is(FINISHABLE); }
-
-    /**
-     * A finisher lands on him in a window: before his last phase it bites a slice out of him and forces the next phase,
-     * leaving him reeling once the transition is over; in his last tenth it is the killing blow (Claire's case, if it
-     * still stands, still gets him back up).
-     */
-    @Override public void phaseFinished(ServerPlayer player) {
-        if(inheritance()){com.jayptucker.heroesevolved.endgame.EndBattle.finishSylar(this,player);return;}
-        if (!(level() instanceof ServerLevel level) || !fighting() || dying >= 0 || finishedAt == tickCount) return;
-        finishedAt = tickCount;
-        lastHurt = fightTicks;
-        cancelCast();
-        SetPiecePayload.send(level, Piece.SYLAR_STAGGER, getEyePosition(), getEyePosition().add(getLookAngle()), 1, this);
-        sound(position(), SoundEvents.BELL_RESONATE, 1.4F, 0.5F);
-        CameraShakePayload.sendAround(level, position(), 32, 0.6F, 12);
-        if (phase() < 3) {
-            float threshold = (phase() == 1 ? PHASE_TWO : PHASE_THREE) * getMaxHealth();
-            setHealth(Math.max(1, Math.min(getHealth() - getMaxHealth() * FINISH_BITE, threshold - 0.5F)));
-            pendingStagger = FINISH_STAGGER;
-            for (ServerPlayer p : bar.getPlayers()) SylarVoice.say(p, "story.heroesevolved.sylar.say.finished");
-            return;
-        }
-        if (killer == null) killer = player.getUUID();
-        killingBlow = damageSources().playerAttack(player);
-        setHealth(1);
-        if (!revived && caseWhole(SylarGeometry.REGENERATION_CASE)) goDown(level);
-        else startDying(level);
     }
 
     // ------------------------------------------------------------------

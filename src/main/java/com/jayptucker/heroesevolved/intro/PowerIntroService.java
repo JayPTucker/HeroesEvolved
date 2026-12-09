@@ -3,7 +3,7 @@ package com.jayptucker.heroesevolved.intro;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.cryo.CryoService;
@@ -451,7 +451,7 @@ public final class PowerIntroService {
         boolean ward = session.ally() && session.wardHere();
         caption(session, ward ? 2 : 1);
         // Aimed at the one it is for: the body turns to the ally before the power goes to them.
-        if (ward && !acts.equals("flight") && !acts.equals("superspeed")) Takedowns.face(player, session.ward.position());
+        if (ward && !acts.equals("flight") && !acts.equals("superspeed")) PowerCombos.face(player, session.ward.position());
         camera(session, ward);
         if (session.spec.release != null && !acts.equals("radiation"))
             AbilityEffects.send(player.serverLevel(), session.spec.release, player.position(), player.getEyePosition(),

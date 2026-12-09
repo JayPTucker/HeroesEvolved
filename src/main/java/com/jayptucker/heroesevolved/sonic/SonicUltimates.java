@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.sonic;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.registry.ModItems;
@@ -67,7 +67,7 @@ public final class SonicUltimates {
                 int i = (age - NOTE) / EVERY;
                 pose(ArmPose.SONIC_SING, 10);
                 SonicService.hit(player, foe, 3);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.NOTE_BLOCK_BELL.value(), 1.6F, (float) Math.pow(2, (new int[]{0, 2, 4, 5, 7})[i] / 12.0));
                 sound(foeCentre(), SoundEvents.AMETHYST_BLOCK_BREAK, 1, 1.2F + i * .1F);
             }

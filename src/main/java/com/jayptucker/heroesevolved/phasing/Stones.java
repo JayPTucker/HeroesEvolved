@@ -343,7 +343,7 @@ public final class Stones {
         if (pin) {
             Vec3 wall = behind.getLocation().subtract(along.scale(t.getBbWidth() * .5 + .05));
             Vec3 to = new Vec3(wall.x, t.getY(), wall.z);
-            if (SpeedService.safe(t, to)) com.jayptucker.heroesevolved.combat.Takedowns.move(t, to);
+            if (SpeedService.safe(t, to)) com.jayptucker.heroesevolved.combat.PowerCombos.move(t, to);
         }
         GRIPS.put(t.getUUID(), new Grip(p, t, pin, now(p) + (pin ? 50 : 14)));
         EarthGeometry.show(glove.level, Piece.EARTH_GAUNTLET, t.getBoundingBox().getCenter(), p.position(), t.getBbWidth() + (pin ? 10 : 0), t, glove.block);
@@ -361,7 +361,7 @@ public final class Stones {
             Vec3 step = to.subtract(t.position()).multiply(1, 0, 1);
             if (step.length() < .3) { GRIPS.remove(t.getUUID()); continue; }
             Vec3 next = SpeedService.swept(t, step.normalize().scale(Math.min(step.length(), 1.1)));
-            com.jayptucker.heroesevolved.combat.Takedowns.move(t, next);
+            com.jayptucker.heroesevolved.combat.PowerCombos.move(t, next);
         }
     }
 

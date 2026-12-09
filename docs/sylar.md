@@ -399,10 +399,9 @@ its echo is out (and the echo goes too).
   gives it back.
 - **Power: switch him off.** An Ability Dampener round or field leaves him only his hands: no case moves until it wears
   off.
-- **Finishers at his thresholds.** He glistens in the last stretch above each phase threshold (the last 6% of his
-  health above two thirds and above one third) and in his last tenth. A finisher there plays in full: it takes 15% of
-  his health through every cap, forces the next phase at once, and leaves him reeling for five seconds once the
-  transition is over. In his last tenth it is the killing blow.
+- **Power combos hit him hard, not past his rules.** Two fighters whose powers fit can play a combo on him (see
+  [power-combos.md](power-combos.md)). He is not held still for it: he keeps fighting, and the combo's blow goes
+  through his caps like any other heavy hit. There are no finishing windows at his thresholds any more.
 
 ## What each power does to him
 
@@ -416,7 +415,7 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Geokinesis | Can't embed him |
 | Carrying, Singularity, Rift Fall | He can't be lifted; he feels 15% of a pull; Rift Fall slams him where he stands |
 | Power Amplification | Overcharge the Enemy stalls him for two seconds instead of sending his move wild |
-| Finishers | Only at his thresholds (above): a finish forces his next phase, and in his last tenth kills him |
+| Power combos | A big hit through his caps; he isn't held still for it |
 | Any area or block-breaking power | Breaks an open case as well as a fist does |
 | Everything else | Works at full strength, under the caps below |
 
@@ -583,8 +582,7 @@ markers against its geometry; the ticket taking its holder and friends in and ev
 hall knocking out and sending home with everything; the caps, falloff and non-player blows; the phases and what they do
 to the hall; the backfire and the locked case; moves landing only when their schematic assembles, and moving beating
 them; Appraisal and getting your power back; Every Hour's spared hours; the light and its cover; the failed light;
-Claire's case, the death scene and the rewards; the echoes and their cases; a real finisher forcing his next phase,
-and a finish in his last tenth; what you drop coming back; and the story: waking at the right Power Level with the
+Claire's case, the death scene and the rewards; the echoes and their cases; what you drop coming back; and the story: waking at the right Power Level with the
 hatch and the list, the nightly crossings and guarding, an emptied villager getting their gift back when he is
 beaten, his cell opening after its nights (and not while switched off), Level 5's glass, list and prisoner, the stiff
 lever letting him out and nobody taken, and the ticket waiting for the End. And `SylarStalkGameTests`: the ladder's

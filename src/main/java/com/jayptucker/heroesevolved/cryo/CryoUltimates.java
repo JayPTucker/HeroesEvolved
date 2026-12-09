@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.cryo;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -77,7 +77,7 @@ public final class CryoUltimates {
                 CryoService.chill(foe, 60, player);
                 foe.invulnerableTime = 0;
                 CryoService.coldHit(player, foe, 3);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), SoundEvents.GLASS_PLACE, 1.4F, .6F);
                 sound(foeCentre(), SoundEvents.PLAYER_HURT_FREEZE, 1, .8F);
             }

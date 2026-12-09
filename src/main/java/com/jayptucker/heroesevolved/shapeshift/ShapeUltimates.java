@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.shapeshift;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.registry.ModEntities;
@@ -116,12 +116,12 @@ public final class ShapeUltimates {
             }
             if (age == POUNCE) {
                 hit(foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeAt(), SoundEvents.RAVAGER_ATTACK, 1.2F, 1);
             }
             if (age >= MAUL && age < MAUL + MAULS * EVERY && (age - MAUL) % EVERY == 0) {
                 hit(foe, 2.5F);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeAt(), SoundEvents.RAVAGER_ATTACK, 1, .9F + (age - MAUL) * .01F);
             }
             if (age >= TOSS) lift(height(age));

@@ -107,7 +107,7 @@ public final class IntroDirector {
             }
             case TimeIntroPayload.VISION_REACH -> {
                 if (!players.isEmpty()) VisionReach.ted(players.getFirst());
-                instruct("vision_reach", -1, FINISHER);
+                instruct("vision_reach", -1, COMBO_KEY);
             }
             case TimeIntroPayload.VISION_REACH_END -> { VisionReach.done(); TimeIntroCaption.clearHint(); }
             case TimeIntroPayload.VISION_BURN -> VisionReach.burn(now);
@@ -288,7 +288,7 @@ public final class IntroDirector {
         TimeIntroCaption.show(TimeIntroPayload.FREEZE);
     }
 
-    private static final Object JOURNAL = new Object(), FINISHER = new Object();
+    private static final Object JOURNAL = new Object(), COMBO_KEY = new Object();
     /** The instruction line, by key: what to do now. {@code JOURNAL} in the arguments becomes the Journal key. */
     private static String instruction;
 
@@ -296,7 +296,7 @@ public final class IntroDirector {
         Object[] resolved = new Object[args.length];
         for (int i = 0; i < args.length; i++)
             resolved[i] = args[i] == JOURNAL ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.open_journal")
-                    : args[i] == FINISHER ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.finisher") : args[i];
+                    : args[i] == COMBO_KEY ? net.minecraft.network.chat.Component.keybind("key.heroesevolved.combo") : args[i];
         instruction = key;
         TimeIntroCaption.hint(net.minecraft.network.chat.Component.translatable("hint.heroesevolved." + key, resolved), ticks);
     }

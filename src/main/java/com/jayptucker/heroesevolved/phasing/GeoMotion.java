@@ -35,8 +35,6 @@ public final class GeoMotion {
     public static final float TENT_UP = 3, TENT_APART = 8;
     /** Crush: the fist raised by here, then clenched between these. */
     public static final float CLENCHING = 2, CLENCHED = 4;
-    /** Hammer (the borrowed {@code STYLE_HAMMER}): over the head until here, then down by here. */
-    public static final float HAMMER_DOWN = 3, HAMMERED = 5;
     /** Density: brace and burst arrive by these. */
     public static final float BRACED = 3, BURST = 2;
     /** Density press and close: pressing down between these. */
@@ -77,14 +75,6 @@ public final class GeoMotion {
             .to(STRUCK, BodyPose.torso(2, -6, 0).hips(0, -.3).head(0, .2), Ease.SMOOTH)
             .to(SHOVED, BodyPose.torso(16, 4, 0).hips(0, .9).head(-6, .2).aim(1, 1), Ease.SNAP)
             .hold(7)
-            .to(12, FOOTING, Ease.SMOOTH);
-
-    /** Both fists raised over the head, then brought down: the whole body folds behind them. */
-    private static final Beats HAMMER = Beats
-            .from(FOOTING)
-            .to(HAMMER_DOWN, BodyPose.torso(2, 0, 0).head(10, 0), Ease.SMOOTH)
-            .to(HAMMERED, BodyPose.torso(28, 4, 0).hips(0, .4).head(-14, .1), Ease.SNAP)
-            .hold(8)
             .to(12, FOOTING, Ease.SMOOTH);
 
     // Raising and lowering the earth: the body goes down with it, then up with it.
@@ -238,7 +228,6 @@ public final class GeoMotion {
             case EARTH_CROSS -> CROSS.at(age);
             case EARTH_CLAW -> CLAW.at(age);
             case EARTH_SHOVE -> SHOVE.at(age);
-            case EARTH_HAMMER -> HAMMER.at(age);
             case EARTH_LIFT -> LIFT.at(age);
             case EARTH_RAISE -> RAISE.at(age);
             case EARTH_WALL -> WALL.at(age);

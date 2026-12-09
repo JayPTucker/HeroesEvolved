@@ -69,7 +69,7 @@ anything else vanilla leaves alone (a part's scale) must be added there.
 1. `RenderPlayerEvent.Pre`: the whole model can be turned here (`FightingStylePoseRenderer`, `FlightPoseRenderer`,
    `CryoRidePoseRenderer`). **Never push in `Pre` and pop in `Post`.** `Post` never comes when a later handler cancels
    the render (a shapeshifter's stand-in, a cyclone, a dialogue, another mod), and a body drawn inside its own render (a
-   finisher's copies) confuses any count kept by entity id. Either way the frame ends one entry deep and the game stops
+   combo's copies) confuses any count kept by entity id. Either way the frame ends one entry deep and the game stops
    with "Pose stack not empty" (December 2026, the Wither fight in the MCA test pack). Instead:
    - call `PoseBracket.open(stack, entity, kind)` before the first transform and `PoseBracket.close` in `Post`: the bend
      goes onto the entry already on top and is written back, so nothing is left over if `Post` never comes;

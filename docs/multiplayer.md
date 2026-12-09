@@ -32,7 +32,7 @@ shows instead, with Heroes Evolved as one line in it.
   Nothing new starts for them, though what is already under way carries on. Servers can change the time or switch
   it off (`events.afkMinutes`, 0 for off).
 - **Comfort settings belong to each player:** camera shake, flashes, cold fog, severed limbs, the fighting-style mouse
-  and dodge inputs, and the finisher and Ultimate cameras (`config/heroesevolved-client.toml`, also in game under Mods →
+  and dodge inputs, and the combo and Ultimate cameras (`config/heroesevolved-client.toml`, also in game under Mods →
   Heroes Evolved → Config, or the Powers screen).
 
 ## Flying, hovering and the server's flight setting

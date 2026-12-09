@@ -10,7 +10,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   became four kinds of move: `FLIGHT_LAND` (Dive Bomb's impact and Skyburst's ground blast: hips take the drop, one
   hand slapped to the ground, then up), `FLIGHT_CALL` (Thermal, Sanctuary, Microburst: a hand on the spot, the other
   raised and brought down on `FlightMotion.CALLED`, which is Microburst's slam), `FLIGHT_LIFT` (Stratosphere's grab,
-  Skyhook's spin, Airlift) and `FLIGHT_GATHER` (Vacuum Clap's breath in, before `FLIGHT_CLAP`). Stratosphere's punch is
+  Skyhook's spin, Airlift). Stratosphere's punch is
   `FLIGHT_UPPERCUT`, timed to land a tick after it is shown (its launch and its first blow in the sky); its swat in
   the sky is `FLIGHT_CAST`, its crouch before the leap and its landing `FLIGHT_LAND`, its turn over `FLIGHT_ROLL`.
   Her awakening is `FLIGHT_AWAKEN`: crouched to spring with a
@@ -22,8 +22,6 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   feet off the ground by itself). Skyburst's coil curls tight round the gathering wind, a burst or dive streamlines
   (chest leading, head up), the barrel roll tucks through its middle, a clap opens the chest and curls in as the hands
   meet, and a cast swings the shoulder through with the arm.
-- **The clap is borrowed by Pyrokinesis's Hearth finisher,** on the ground: its body is torso and head only, which
-  suits both.
 - **The first-person clap was backwards:** its hands turned outward as they closed, so the fists moved apart. They now
   start wide and meet in the middle (`first-person-aim.py` caught it).
 
@@ -155,7 +153,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   - **The flyer is drawn in full flight for the fast stretches** (dash, climb, chases, dive) by a `flown` flag the run
     syncs (`FlightVisualSyncService` asks `Stratosphere.flown()`), and upright for the blows, so the gestures read.
   - **Turn the flyer mid-run with a rotation-only teleport** (`look`: the position flags relative, zero deltas).
-    `Takedowns.face` sends an absolute teleport, which snaps a fast-moving client back to the server's last position.
+    `PowerCombos.face` sends an absolute teleport, which snaps a fast-moving client back to the server's last position.
   - **A thrown foe is drawn behind the server.** A mob's position went out every third tick and each client eases
     toward it, so at 8 blocks a tick the body was drawn tens of blocks behind. `Ultimates.Run.pin` now sets
     `hasImpulse` so a held foe is sent every tick, and the remaining lag (`Stratosphere.LAG`, 3 ticks, measured with
@@ -165,7 +163,7 @@ abilities will meet. Reuse these instead of starting again. What the player sees
     the ground the whole way, both bodies were specks against the sky.
   - **A long glide loses the steps its client never gets.** The client moves by the velocity it is sent; when the
     server hitched (two ticks at once as the climb began), only the last payload counted and the flyer climbed 15
-    blocks short of the foe for the rest of the fight. `Takedowns.glide`'s own correction (an eighth of a block a tick)
+    blocks short of the foe for the rest of the fight. `PowerCombos.glide`'s own correction (an eighth of a block a tick)
     can't win that back at climbing speed, so `Stratosphere.steer` takes back a third of the gap each tick (at most 4
     blocks), measured against where the path was a round trip ago (`connection.latency()`), so ping alone is never
     read as falling behind. It runs on a few ticks past the landing (`SETTLED`) before `still()` and letting go.

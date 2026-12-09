@@ -23,8 +23,6 @@ public final class KineticMotion {
     public static final float REACHED = 2, YANKED = 6;
     /** Her style's lift: raised by here, held until the slam ({@link KineticStyle#LIFT_HANG}), slammed by here. */
     public static final float LIFTED = 3, HUNG = KineticStyle.LIFT_HANG, DROPPED = KineticStyle.LIFT_HANG + 2;
-    /** The finisher's hammer: raised by here, brought down between these. */
-    public static final float RAISED = 2.5F, FALLING = 3, FALLEN = 5;
     /** The storm gathers until here, then lifts. */
     public static final float GATHERED = KineticGeometry.STORM_GATHER;
     /** Skyfall hauls the foe up until here. */
@@ -95,14 +93,6 @@ public final class KineticMotion {
             .from(BodyPose.torso(2, -20, -4).hips(-.4, 0).stand(1.5, -4, 1.5, 3))
             .to(1.2F, BodyPose.torso(8, 26, 4).hips(.6, .3).stand(1.5, -4.5, 1.5, 3.5).head(-2, .1), Ease.SNAP)
             .to(8, BodyPose.torso(2, 8, 0).stand(1.5, -4, 1.5, 3), Ease.SMOOTH);
-
-    /** The tossed foe brought down from overhead: turned up to it, then everything down with the fists. */
-    private static final Beats HAMMER = Beats
-            .from(BodyPose.torso(-6, 0, 0).stand(2, -4, 2, 4).head(-6, .2))
-            .to(RAISED, BodyPose.torso(-14, 0, 0).hips(0, -.6).stand(2, -4, 2, 4).head(-12, .2), Ease.SMOOTH)
-            .hold(FALLING)
-            .to(FALLEN, BodyPose.torso(34, 0, 0).hips(0, 1).stand(2, -5.5, 2, 5).head(10, .3), Ease.DRIVE)
-            .to(12, BodyPose.torso(10, 0, 0).stand(2, -4.5, 2, 4.5).head(2, .1), Ease.SMOOTH);
 
     // The pull: drawn toward it, then hauling it in.
 
@@ -176,7 +166,6 @@ public final class KineticMotion {
             case KINETIC_RELEASE -> RELEASE.at(age);
             case KINETIC_SWAT -> SWAT.at(age);
             case KINETIC_SWAT_OFF -> SWAT.at(age).mirrored();
-            case KINETIC_HAMMER -> HAMMER.at(age);
             case KINETIC_PLUCK -> PLUCK.at(age);
             case KINETIC_BECKON -> BECKON.at(age);
             case KINETIC_LIFT -> LIFT.at(age);

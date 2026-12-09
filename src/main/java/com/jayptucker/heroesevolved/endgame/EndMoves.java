@@ -97,7 +97,7 @@ public final class EndMoves {
             for(Vec3 safe:e.marks)SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WARNING,e.castFrom,safe,1,e.boss(),0,seed(move,power,1));
         }else if(shape==Pattern.RING){e.castFrom=new Vec3(e.boss().getX(),e.data.floor+.1,e.boss().getZ());SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WARNING,e.castFrom,e.castFrom,1,e.boss(),0,seed(move,power,0));}
         else {int index=0;for(Vec3 mark:e.marks)SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WARNING,e.castFrom,mark,1,e.boss(),shape==Pattern.SEQUENCE?index++%3*EndGeometry.ECHO_GAP:0,seed(move,power,0));}
-        if(e.sylar!=null)e.sylar.inheritancePose(e.phase,shape==Pattern.CHARGE?SylarEntity.Pose.CROUCH:shape==Pattern.NOVA?SylarEntity.Pose.RAISED:shape==Pattern.SIPHON||shape==Pattern.MIND?SylarEntity.Pose.ONE_HAND:SylarEntity.Pose.TWO_HANDS,true,false,e.finishWindow());
+        if(e.sylar!=null)e.sylar.inheritancePose(e.phase,shape==Pattern.CHARGE?SylarEntity.Pose.CROUCH:shape==Pattern.NOVA?SylarEntity.Pose.RAISED:shape==Pattern.SIPHON||shape==Pattern.MIND?SylarEntity.Pose.ONE_HAND:SylarEntity.Pose.TWO_HANDS,true,false);
         sound(e,e.castFrom,move==EndGeometry.Move.ENDINGS?SoundEvents.BEACON_POWER_SELECT:SoundEvents.AMETHYST_BLOCK_RESONATE,.8F,.6F+e.phase*.1F);
     }
     public static void land(EndBattle.Encounter e,EndGeometry.Move move){

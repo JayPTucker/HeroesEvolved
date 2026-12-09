@@ -29,7 +29,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | Three Ultimates (the classes' abilities) | a `<Power>Ultimates` class, its rows in `combat/UltimateTable`, `<POWER>_ULT_*` pieces in the power's art | [ultimates.md](ultimates.md) |
 | Every node opens when its move does | `USES`, `ALIASES` and `OPENS_LATE` in `tools/balance.py` (`unlock_order`, run by `balance.py` and `checks.py`) | a node that names a later move opens with it; [progression.md](progression.md), "A skill never opens before its move" |
 | Names that match | `en_us.json`; `python tools/verify-skill-content.py` | keep node and action IDs when reworking ([powers/radiation.md](powers/radiation.md)) |
-| Three finishers | `Takedowns.FINISHERS`, `FINISHER_POWERS` in `tools/balance.py`, a lang line each | [finishers.md](finishers.md) |
+| A power combo, when the power pairs with another | `combo/<Name>` on `PowerCombos.COMBOS`, `COMBOS` in `tools/balance.py`, a lang line | [power-combos.md](power-combos.md) |
 | Sounds | the tables at the top of `sounds/PowerSounds` | [audio.md](audio.md) |
 | A fighting style, if physical | `FightingStyles.STYLES`, `FightingStyleClient.STYLED` | [fighting-styles.md](fighting-styles.md) |
 | How it moves, and a gesture for each action | the [animation skill](../../.claude/skills/minecraft-animation/SKILL.md), starting with a row in its `power-movement.md` | leave every action that poses itself out of `effects/ArmPoseActions` |
@@ -119,7 +119,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive, Heartstrings) share one runner, `
 | State that must not outlive the power | clear it after the change, not before | [awakenings.md](awakenings.md) (`HydroService.powerChanged`) |
 | A static list that holds a `ServerLevel` | clear it on `ServerStoppingEvent`, not only on logout. A singleplayer player comes back with the same id, and the next world's server thread would tick the entry and wait forever on the closed world's chunks | `QuakeEvents`, `SecondSelf` |
 | A tick loop over a static map whose body hurts, kills or moves creatures | walk `List.copyOf(MAP.entrySet())`, skip an entry that is gone (`MAP.get(k) != v`) and remove with `MAP.remove(k, v)`. A blow that kills runs the death, leave-level and power-loss handlers before `hurt` returns, and they change the map mid-walk (`ConcurrentModificationException`, a server crash: Apex Form's end, December 2026) | `ShapeshiftSkills.serverTick`, `ShapeshiftInstinct.tick`, `SecondSelf.tick`, `ElectroService.tick` (lights put out after the walk) |
-| A finisher | `Takedowns.Finisher` | [finishers.md](finishers.md) |
+| A two-player combo | `PowerCombos.Combo` | [power-combos.md](power-combos.md) |
 | One power to change every other power's numbers | each power asks `Amplification.surged` where it decides its own number; shared bonuses in shared paths (`AbilityRanks`, `StaminaDrain`) | [powers/amplification.md](powers/amplification.md) |
 | A status every client can draw on someone else | its own payload, sent on change and on `StartTracking` (vanilla syncs only your own effects) | [powers/amplification.md](powers/amplification.md) (`SuperchargedPayload`) |
 | A status the struck body feels (ringing ears, swimming sight) that grows with exposure | the server counts a 0-1 level per body and sends it only when a hit raises it; every client drains it on the same rule; sound, sight and a body sway on the client | [powers/sonic.md](powers/sonic.md) (`SonicDaze`, `SonicDazeClient`) |
@@ -136,7 +136,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive, Heartstrings) share one runner, `
 | To nudge a player without killing their momentum | do it on their client | [powers/flight.md](powers/flight.md), [powers/superspeed.md](powers/superspeed.md) (run stop) |
 | A fast orbit | an ideal point runs round the circle | [powers/flight.md](powers/flight.md) (Tempest) |
 | To turn a player without moving them | `connection.teleport` with absolute coordinates | [awakenings.md](awakenings.md) |
-| A smooth scripted path | `Takedowns.glide` | [finishers.md](finishers.md) |
+| A smooth scripted path | `PowerCombos.glide` | [power-combos.md](power-combos.md) |
 | A route through caves | bounded breadth-first search | [awakenings.md](awakenings.md) |
 | Carrying | `CarryAnchorEntity` | [powers/flight.md](powers/flight.md) |
 | A chain of teleports behind targets | a ticked sequence | [powers/time.md](powers/time.md) (Moment's Edge) |
@@ -261,7 +261,7 @@ Read [animation-guide.md](../animation-guide.md) first; these are the code patte
 | The whole model to spin, flip or lean as one piece | `FightingStylePoseRenderer` | [fighting-styles.md](fighting-styles.md) |
 | Water, blood or colour that reads at noon | the coloured body in SOFT, rims in GLOW | [powers/hydrokinesis.md](powers/hydrokinesis.md), [powers/regeneration.md](powers/regeneration.md) |
 | An aura that follows the body | a render layer that draws the model again a size larger (`client/SuperchargeField`); with arcs from the posed parts and its own first-person shell, `client/ElectroChargeField` | [powers/amplification.md](powers/amplification.md), [powers/electrokinesis.md](powers/electrokinesis.md) |
-| Afterimages, ghosts and copies of bodies | `SpeedAfterimages`, `ElectricalAfterimages`, `VibeEchoes`, `BodyCopies`; **a copy wears and holds what its body did**: snapshot `Likeness.gear` with the pose (and `Likeness.hold` before `setupAnim`), then `Likeness.draw` **before** the body's skin, in the same tint and fade: each faded type flushes in the order asked, so the gear's depth hides the skin under it (skin drawn first showed a face through a glass helmet). Its armour goes through the NeoForge armour hooks (a suit's own model and dye) and its items through `ItemInHandRenderer`; glints are left off. Restore a shared renderer model's arm poses afterwards | [powers/superspeed.md](powers/superspeed.md), [fighting-styles.md](fighting-styles.md), [powers/vibe.md](powers/vibe.md), [finishers.md](finishers.md) |
+| Afterimages, ghosts and copies of bodies | `SpeedAfterimages`, `ElectricalAfterimages`, `VibeEchoes`, `BodyCopies`; **a copy wears and holds what its body did**: snapshot `Likeness.gear` with the pose (and `Likeness.hold` before `setupAnim`), then `Likeness.draw` **before** the body's skin, in the same tint and fade: each faded type flushes in the order asked, so the gear's depth hides the skin under it (skin drawn first showed a face through a glass helmet). Its armour goes through the NeoForge armour hooks (a suit's own model and dye) and its items through `ItemInHandRenderer`; glints are left off. Restore a shared renderer model's arm poses afterwards | [powers/superspeed.md](powers/superspeed.md), [fighting-styles.md](fighting-styles.md), [powers/vibe.md](powers/vibe.md), [power-combos.md](power-combos.md) |
 | A player drawn as something else | a client-only stand-in | [powers/shapeshifting.md](powers/shapeshifting.md) |
 | A changed skin | repaint a copy of the skin | [hazards-and-suits.md](hazards-and-suits.md) (`BurnClient`) |
 | A screen effect | a post chain | [powers/vibe.md](powers/vibe.md) |

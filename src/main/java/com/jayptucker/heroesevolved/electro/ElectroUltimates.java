@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.electro;
 
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -91,7 +91,7 @@ public final class ElectroUltimates {
                 face(foeCentre().add(0, 2, 0));
                 pose(ArmPose.ELECTRO_JAB, 6);
                 ElectroService.shock(player, foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 hover(true);
                 sound(foeCentre(), ModSounds.ELECTRO_BOLT.get(), 1.2F, 1.0F);
             }
@@ -103,7 +103,7 @@ public final class ElectroUltimates {
             if (age == CLOUD + 1) still();
             if (age >= STRIKES && age < STRIKES + BOLTS * EVERY && (age - STRIKES) % EVERY == 0) {
                 ElectroService.shock(player, foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 sound(foeCentre(), ModSounds.ELECTRO_BOLT.get(), 1.4F, .92F + (age - STRIKES) * .01F);
                 sound(foeCentre(), ModSounds.ELECTRO_THUNDER.get(), .45F, 1.1F);
             }

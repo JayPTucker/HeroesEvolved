@@ -1009,7 +1009,7 @@ public final class VibeBreaches {
         StyleOps.sound(level, under, ModSounds.VIBE_BREACH.get(), .9F, .8F);
         boolean alone = ward == owner;
         Vec3 away = com.jayptucker.heroesevolved.intro.Danger.away(ward.position(), threats, StyleOps.facing(owner));
-        com.jayptucker.heroesevolved.combat.Takedowns.later(owner.getServer(), AWAKEN_DROP, () -> {
+        com.jayptucker.heroesevolved.combat.PowerCombos.later(owner.getServer(), AWAKEN_DROP, () -> {
             if (!ward.isAlive() || ward.level() != level || owner.isRemoved() || owner.level() != level) return;
             Vec3 to = alone ? far(owner, away, threats) : beside(owner, ward);
             if (to == null) return;

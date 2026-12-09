@@ -4,7 +4,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.StyleHits;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.cryo.TemporaryBlocks;
 import com.jayptucker.heroesevolved.entity.BlockDebris;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
@@ -98,7 +98,7 @@ public final class Earthworks {
      * move is sent at once (as Rift Fall does), or a foe on a rising disc hangs in the air after it lands.
      */
     static void carry(LivingEntity e, Vec3 at) {
-        Takedowns.move(e, at);
+        PowerCombos.move(e, at);
         if (!(e instanceof ServerPlayer) && e.level() instanceof ServerLevel level)
             level.getChunkSource().broadcast(e, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(e));
     }

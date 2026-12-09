@@ -354,12 +354,6 @@ final class DensityArt {
         return (in > 0 ? smooth(0, in, age) : 1) * (out > 0 ? 1 - smooth(life - out, life, age) : 1);
     }
 
-    /**
-     * Six Feet (the finisher, {@code phasing/SixFeet}): ripples run out from the phaser's feet as they go Ghost; stone
-     * fingers rise round the foe's ankles and close; at the hammer the slabs fold over the spot like a closing hand and sink
-     * flat, leaving a ring of crumbs; started Dense, the ground splits in a star. Bound to the phaser; origin the foe's
-     * feet, target where the phaser stood; scale the foe's height (+ DENSE).
-     */
     /** Where a hand is drawn from: the visible hand in first person, the body's hand otherwise. */
     private static Vec3 hand(Canvas c, Entity owner) {
         Minecraft mc = Minecraft.getInstance();
@@ -375,106 +369,4 @@ final class DensityArt {
         return owner.getPosition(c.partial).add(0, 1.2, 0);
     }
 
-    /**
-     * The alternate finishers ({@code phasing/DensityFinishers}). Rock Clap: two slabs of the ground stand up on either side
-     * of the foe, then clap together and break into chunks that tumble out (the seed is the ground's block, so they are
-     * its colour). Heavy Hand: plates of stone gathering on the forearm, then a crater (a star of cracks, a ring of tilted
-     * slabs that fold in and seal it); its seed is the bender's entity id. Origin the foe's feet, target yours, scale its
-     * height.
-     */
-    static void alternates(Canvas c, Active a, float t) {
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 1, 7);
-        Vec3 foe = a.origin(), home = a.target();
-        Vec3 toMe = home.subtract(foe).multiply(1, 0, 1);
-        toMe = toMe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toMe.normalize();
-        int seed = a.seed();
-        if (c.solid()) ground = EarthArt.ground(c, foe);
-        if (a.piece() == Piece.FINISH_PHASE) {
-            int rise = com.jayptucker.heroesevolved.phasing.DensityFinishers.CLAP_RISE, land = com.jayptucker.heroesevolved.phasing.DensityFinishers.CLAP_LAND;
-            Vec3 side = new Vec3(-toMe.z, 0, toMe.x);
-            float yaw = -(float) Math.atan2(toMe.x, toMe.z);
-            float up = smooth(0, rise, t), clap = smooth(rise + 1, land, t), gone = smooth(land + 1, land + 9, t);
-            float sh = h * 1.05F + .2F, gap = (1 - clap) * (.75F + h * .1F) + .24F;
-            if (t < land + 2) for (int s2 = -1; s2 <= 1; s2 += 2) {
-                // Each slab climbs out of the ground beside the foe, then swings in to meet the other (box sizes are halves).
-                Vec3 at = foe.add(side.scale(s2 * gap)).add(0, sh * .5 * up - sh * .5 * (1 - up), 0);
-                slab(c, at, .2F, sh * .5F, .55F, yaw, 0, s2 * .12F * (1 - clap), ground, 1);
-            }
-            for (int i = 0; i < 6; i++) crack(c, foe, i * Mth.TWO_PI / 6 + hash(seed, i), 1.4F * up, seed + i, 0, f * (1 - gone));
-            if (t >= land) {
-                float s = t - land;
-                for (int i = 0; i < 12; i++) {
-                    float ang = hash(seed, i + 3) * Mth.TWO_PI, lift = .15F + hash(seed, i + 40) * .25F;
-                    Vec3 out = side.scale(Mth.cos(ang)).add(toMe.scale(Mth.sin(ang) * .5)).add(0, lift, 0);
-                    Vec3 at = foe.add(0, h * (.25 + hash(seed, i + 70) * .7), 0).add(out.scale(s * .2)).add(0, -.02 * s * s, 0);
-                    float size = .14F + hash(seed, i + 90) * .14F;
-                    slab(c, at, size, size, size, ang + s * .4F, s * .5F, i, ground, 1 - gone);
-                }
-                if (c.glow()) c.glow(foe.add(0, h * .55, 0), .8F * (1 - smooth(land, land + 3, t)), PALE, f * .5F * (1 - smooth(land, land + 3, t)));
-            }
-            return;
-        }
-        Entity owner = c.level.getEntity(seed);
-        // Heavy Hand.
-        int brace = com.jayptucker.heroesevolved.phasing.DensityFinishers.HEAVY_BRACE, swing = com.jayptucker.heroesevolved.phasing.DensityFinishers.HEAVY_SWING;
-        int land = com.jayptucker.heroesevolved.combat.FinisherBeats.HEAVY_LAND;
-        if (t < land + 1 && owner != null) {
-            // Stone gathering on the forearm.
-            float grow = smooth(brace, swing - 2, t);
-            Vec3 fist = hand(c, owner);
-            boolean firstPerson = owner == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON;
-            if (!firstPerson) for (int i = 0; i < 4; i++) {
-                float ang = i * Mth.HALF_PI + .3F;
-                slab(c, fist.add(Mth.cos(ang) * .1, -.05 - i * .04, Mth.sin(ang) * .1), .07F, .1F, .05F, ang, .2F, 0, ground, grow);
-            }
-            ripple(c, home.add(0, .04, 0), UP, 1F, grow, SLATE, f * .6F * grow);
-        }
-        if (t >= land) {
-            float crack = smooth(land, land + 3, t), seal = smooth(land + 5, land + 11, t);
-            for (int i = 0; i < 7; i++)
-                crack(c, foe, i * Mth.TWO_PI / 7 + hash(seed, i + 9), 2.6F * crack, seed + i, .8F * (1 - seal), f);
-            int slabs = 7;
-            for (int i = 0; i < slabs; i++) {
-                float ang = i * Mth.TWO_PI / slabs + hash(seed, i + 30) * .3F;
-                float tilt = (1 - seal) * .9F * crack + seal * 1.4F;
-                Vec3 at = foe.add(Mth.cos(ang) * .75 * (1 - .5 * seal), .08 - .2 * seal, Mth.sin(ang) * .75 * (1 - .5 * seal));
-                slab(c, at, .34F, .08F, .26F, -ang, -tilt, 0, ground, 1 - smooth(land + 10, land + 14, t));
-            }
-            ripple(c, foe.add(0, .05, 0), UP, 2F, crack, PALE, f * (1 - smooth(land + 2, land + 8, t)));
-            if (c.glow()) c.glow(foe.add(0, .4, 0), 1.2F * (1 - smooth(land, land + 3, t)), PALE, f * .6F * (1 - smooth(land, land + 3, t)));
-        }
-    }
-
-    static void finisher(Canvas c, Active a, float t) {
-        boolean dense = a.scale() >= com.jayptucker.heroesevolved.phasing.SixFeet.DENSE;
-        float life = a.piece().ticks, f = fade(t, life, 1, 6);
-        Vec3 foe = a.origin(), home = a.target();
-        if (c.solid()) ground = EarthArt.ground(c, foe);
-        int grasp = com.jayptucker.heroesevolved.phasing.SixFeet.GRASP, land = com.jayptucker.heroesevolved.phasing.SixFeet.LAND;
-        // Ghost: ripples at the phaser's feet.
-        if (t < grasp + 6) for (int k = 0; k < 2; k++) {
-            float q = smooth(k * 2, grasp + 4 + k * 2, t);
-            if (q > 0 && q < 1) ripple(c, home.add(0, .04, 0), UP, .3F + 1.6F * q, q, TEAL, f * (1 - q));
-        }
-        // Stone fingers round the ankles, rising and closing in.
-        float rise = smooth(grasp, grasp + 5, t), close = smooth(grasp + 3, land, t), sink = smooth(land, land + 6, t);
-        if (rise > 0 && sink < 1) for (int i = 0; i < 6; i++) {
-            float ang = i * net.minecraft.util.Mth.TWO_PI / 6 + hash(a.seed(), i) * .3F;
-            double r = .55 - .2 * close;
-            Vec3 base = foe.add(Math.cos(ang) * r, -.2 - .6 * sink, Math.sin(ang) * r);
-            float yaw = -ang + Mth.HALF_PI, lean = (25 + 30 * close) * Mth.DEG_TO_RAD;
-            slab(c, base.add(0, .35 * rise, 0), .16F, .7F, .12F, yaw, lean, 0, ground, rise * (1 - sink));
-        }
-        // The slabs fold over and sink flat once the hammer lands.
-        if (t >= land - 1) {
-            float fold = smooth(land - 1, land + 3, t);
-            for (int i = 0; i < 4; i++) {
-                float ang = i * net.minecraft.util.Mth.HALF_PI + .4F;
-                Vec3 at = foe.add(Math.cos(ang) * .6 * (1 - fold * .7), .3 - .7 * sink, Math.sin(ang) * .6 * (1 - fold * .7));
-                slab(c, at, .55F, .12F, .5F, -ang, 80 * (1 - fold) * Mth.DEG_TO_RAD, 0, ground, 1 - smooth(land + 6, land + 10, t));
-            }
-            if (dense) for (int i = 0; i < 6; i++) crack(c, foe.add(0, .03, 0), i * net.minecraft.util.Mth.TWO_PI / 6 + hash(a.seed(), i + 9), 2.4F * fold, a.seed() + i, .8F, f);
-            ripple(c, foe.add(0, .04, 0), UP, .4F + 1.2F * fold, fold, PALE, f * (1 - smooth(land + 3, land + 9, t)));
-        }
-    }
 }

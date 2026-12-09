@@ -62,8 +62,7 @@ import java.util.function.Consumer;
 /**
  * Photographs Power Amplification into {@code build/amp-preview/screenshots/}, then closes. Flag {@code heroes.preview.amp}.
  * The player is the amplifier, a stand-in player beside them is the ally, and pillagers stand in front as foes. Every
- * scene is shot from a still camera to the side; the finishers are photographed by {@code FinisherPreview}
- * ({@code -Ponly=power_amplification}).
+ * scene is shot from a still camera to the side.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class AmpPreview {

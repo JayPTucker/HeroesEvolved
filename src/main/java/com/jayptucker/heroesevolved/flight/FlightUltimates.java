@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.flight;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.combat.Takedowns;
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Cam;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
@@ -304,7 +304,7 @@ public final class FlightUltimates {
             if (age == STRIKE) {
                 fly(false);
                 hit(foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 Vec3 at = foeCentre();
                 sound(at, SoundEvents.PLAYER_ATTACK_STRONG, 1.4F, .7F);
                 sound(at, com.jayptucker.heroesevolved.sounds.ModSounds.SKYBURST_BOOM.get(), 1, 1.4F);
@@ -341,7 +341,7 @@ public final class FlightUltimates {
             if (age == HIT1 - 1) pose(ArmPose.FLIGHT_UPPERCUT, 12);
             if (age == HIT1) {
                 hit(foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 boom(foeCentre(), 1.1F, .55F);
             }
             if (age == HIT1 + 3) {
@@ -353,7 +353,7 @@ public final class FlightUltimates {
             if (age == HIT2 - 3) look(foeCentre());
             if (age == HIT2) {
                 hit(foe, 2);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 boom(foeCentre(), 1.25F, .55F);
             }
             if (age == HIT2 + 2) {
@@ -381,7 +381,7 @@ public final class FlightUltimates {
             if (age == IMPACT - 1) pose(ArmPose.FLIGHT_LAND, TICKS - IMPACT);
             if (age == IMPACT) {
                 hit(foe, 11);
-                Takedowns.flinch(foe);
+                PowerCombos.flinch(foe);
                 Vec3 at = foeAt();
                 splash(at, 6, 6, t -> shove(t, at, 1.3, .6));
                 boom(at, .7F, .8F);

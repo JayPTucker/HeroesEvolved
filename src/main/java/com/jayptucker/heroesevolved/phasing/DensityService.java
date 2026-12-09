@@ -156,7 +156,7 @@ public final class DensityService {
 
     /** A bender's Root, 0 to 1. */
     public static float root(Entity e) { State s = STATES.get(e.getUUID()); return s == null ? 0 : s.root; }
-    /** Fills Root at once (a finisher's reward, Wait and Listen). */
+    /** Fills Root at once. */
     public static void fillRoot(ServerPlayer p) { state(p).root = 1; }
     /** The multiplier Root puts on a bender's earth. */
     public static float rooted(Entity e) { return EarthGeometry.rooted(root(e)); }

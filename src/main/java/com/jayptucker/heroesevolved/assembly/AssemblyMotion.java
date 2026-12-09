@@ -22,8 +22,6 @@ public final class AssemblyMotion {
     public static final float RISEN = 10;
     /** Call: the hand drawn home to the chest by here. */
     public static final float CALLED = 6;
-    /** The hammer: wound up over the head by here, brought down by {@code STRUCK}, held until {@code HAMMER_HELD}. */
-    public static final float WOUND = 2.5F, STRUCK = 5, HAMMER_HELD = 8, HAMMER_UP = 12;
     /** The awakening: squatting lower to frame a shape it can't yet hold, for its charge (in ticks). */
     public static final int AWAKENED = 50;
     /** The awakening's release: risen with it by here, then checking it until {@code AWAKE_CHECKED}. */
@@ -80,14 +78,6 @@ public final class AssemblyMotion {
             .from(SQUARE)
             .to(4, BodyPose.torso(10, 0, 0).hips(0, -.5).head(-6, 0).stand(2, -2.5, 2, 2.5), Ease.SMOOTH);
 
-    /** The hammer: arched back under it overhead (the chin level, or the face is under the fists), then folded down from the hips after it, then up. */
-    private static final Beats HAMMER = Beats
-            .from(SQUARE)
-            .to(WOUND, BodyPose.torso(-8, 0, 0).hips(0, .3).head(4, 0).stand(2, -3, 2, 3), Ease.SMOOTH)
-            .to(STRUCK, BodyPose.torso(30, 0, 0).hips(0, -.6).head(-20, 0).stand(2, -3.5, 2, 3.5), Ease.SNAP)
-            .hold(HAMMER_HELD)
-            .to(HAMMER_UP, SQUARE, Ease.SMOOTH);
-
     /**
      * The first time: squatting lower and lower over a shape the hands are framing and can't yet hold, the head
      * tipping as it judges it; then it rises with the shape and checks it, one foot back, one hand out.
@@ -110,7 +100,6 @@ public final class AssemblyMotion {
             case MATTER_STRIDE -> STRIDE.at(age).sway(0, 0, Beats.wave(age, 25, 5), Beats.wave(age, 25, .6), 0);
             case MATTER_CALL -> CALL.at(age);
             case KINETIC_GATHER -> GATHER.at(age).sway(0, Beats.wave(age, 16.5F, 10) * Beats.settled(age, 0), 0, 0, 0);
-            case STYLE_HAMMER -> HAMMER.at(age);
             case MATTER_AWAKEN -> {
                 if (age >= AWAKENED) yield AWAKEN.at(age);
                 // Judging it: the head tips one way and the other, the weight shifts under it.

@@ -143,7 +143,7 @@ pieces in `CryoBlastArt` and `StyleArt`, and a construct renderer, each in its o
 
 - **`CryoArt` draws all cold**, in one palette (the table in [animation-guide.md](../../animation-guide.md)): the Ice
   Blast stream and quench, terrain frost, frost-construct cells (`CryoConstructArt` only keeps the client's cell cache),
-  the Ice Skater's strip, the three finishers, and Absolute Zero.
+  the Ice Skater's strip, Thermal Shock, and Absolute Zero.
 - **The old `CRYO_*` effect kinds are shapes now.** `client/effects/CryoEffects` starts one `CRYO_FX` piece with the
   kind's ordinal in the seed's high bits (`kind << 16 | hash`); `CryoArt.fx` draws each from four primitives: `hexRing`
   (ice's own ring), `feather` (veins with barbs on a plane), `chips` (translucent, in the soft pass: opaque solid chips

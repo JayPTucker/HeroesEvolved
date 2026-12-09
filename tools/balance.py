@@ -264,13 +264,12 @@ STYLE_OVERRIDES = {
 STYLE_DODGE_COOLDOWN = 18  # ticks
 STYLE_DODGE_COOLDOWN_OVERRIDES = {"superspeed": 14}
 
-# Finishers (combat/Takedowns): one entry a power, shared by both of its finishers; the cooldown is shared by every
-# finisher. A kill gives 10 stamina back, so a finished fight costs less than one ended by swinging.
-FINISHER_POWERS = ["pyrokinesis", "time_manipulation", "telepathy", "electrokinesis", "hydrokinesis", "cryokinesis", "quake",
-                   "sonic_resonance", "radiation", "superspeed", "flight", "telekinesis", "phasing", "invisibility",
-                   "regeneration", "vibe", "matter_assembly", "empathic_mimicry", "shapeshifting",
-                   "power_amplification", "power_absorption"]
-FINISHER = (8, 60)  # stamina, cooldown in ticks
+# Power combos (combat/PowerCombos, one class each in combo/): two players, two powers, one big hit. Each player pays
+# the stamina; the cooldown is each player's, shared by every combo. The hit is far above the 2-per-point rule because
+# it needs a partner in reach, a shared window and a minute between combos.
+COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_water": ("hydrokinesis", "electrokinesis"),
+          "thermal_shock": ("cryokinesis", "pyrokinesis"), "comet": ("telekinesis", "pyrokinesis")}
+COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
 
 # Gifts (conjure/ConjureActions): a coat on a held tool and conjured armour, put on a key like a skill. Each entry is
@@ -762,10 +761,10 @@ def core_table(dump):
         raw = d["raw"][unlock - 1]
         rows.append(dict(power=power, action=action, unlock=unlock, energy=energy, cooldown=cooldown,
                          base_energy=raw["energy"], base_cooldown=raw["cooldown"], drain=drain, role="kit", note=note))
-    for power in FINISHER_POWERS:
-        energy, cooldown = FINISHER
-        rows.append(dict(power=power, action=f"finisher_{power}", energy=energy, base_energy=8, cooldown=cooldown,
-                         base_cooldown=60, role="finisher"))
+    for combo, (first, second) in COMBOS.items():
+        energy, cooldown = COMBO
+        rows.append(dict(power=first, action=f"combo_{combo}", energy=energy, base_energy=20, cooldown=cooldown,
+                         base_cooldown=1200, role="combo", note=f"with {second}"))
     rows.append(dict(power="empathic_mimicry", action="mimicry_switch", energy=MIMIC_SWITCH, base_energy=MIMIC_SWITCH,
                      role="switch", note="switching sets on the memory wheel; half with Light Heart; never pauses recovery"))
     return rows
@@ -1264,7 +1263,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("")
     by_power = {}
     for r in rows:
-        if r.get("role") in ("style", "finisher", "kit", "switch"):
+        if r.get("role") in ("style", "combo", "kit", "switch"):
             continue
         by_power.setdefault(r["power"], []).append(r)
     for power, items in by_power.items():
@@ -1296,10 +1295,10 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("6 and 9, the Reckless Brawler's brace 6 and 9), and 0.9 s between dodges (0.7 s for a speedster). Every one pauses")
     w("recovery, so a long exchange of blows is paid for.")
     w("")
-    w("## Finishers")
+    w("## Power combos")
     w("")
-    w(f"Every finisher costs {FINISHER[0]} stamina and shares one {FINISHER[1] / 20:g} s cooldown across all powers; a finished")
-    w("foe gives 10 stamina back. Entries: " + ", ".join(f"`finisher_{p}`" for p in FINISHER_POWERS) + ".")
+    w(f"Every combo costs each of its two players {COMBO[0]} stamina and starts one {COMBO[1] / 20:g} s cooldown for both,")
+    w("shared by every combo. Entries: " + ", ".join(f"`combo_{c}`" for c in COMBOS) + ".")
     w("")
     w("## Coats and conjured armour")
     w("")
@@ -1412,7 +1411,7 @@ def main():
     PORTAL_TUNING.write_text(portal_text, encoding="utf-8")
     END_BATTLE_TUNING.write_text(end_battle_text, encoding="utf-8")
     for r in rows:
-        if r.get("role") not in ("style", "finisher", "kit", "switch"):
+        if r.get("role") not in ("style", "combo", "kit", "switch"):
             print(f"{r['action']:34} T{r['unlock']}  {r['energy']:>4}  {r.get('cooldown', 0) / 20:>6g}s")
     print(len(rows), "table rows;", len(skill_changes), "skills and class abilities")
 
