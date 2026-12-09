@@ -13,6 +13,7 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -20,7 +21,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
@@ -43,6 +45,8 @@ public final class CuffsClient {
     private static int want = -1;
     private static long pausedUntil, lastSent = -1000;
     private static float shownProgress;
+    /** Players this client made crawl, so it lets go of only its own forced pose. */
+    private static final java.util.Set<Integer> CRAWLING = new java.util.HashSet<>();
 
     public static void accept(CuffsPayload p) {
         Minecraft mc = Minecraft.getInstance();
@@ -59,6 +63,14 @@ public final class CuffsClient {
             if (p.want() >= 0) want = p.want();
             pausedUntil = now + p.paused();
         }
+    }
+
+    /** A player down, or up again: theirs is the countdown when it is the local player. */
+    public static void downed(com.jayptucker.heroesevolved.network.DownedPayload p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (p.left() > 0) Downed.CLIENT.add(p.entity());
+        else Downed.CLIENT.remove(p.entity());
+        if (mc.player != null && mc.player.getId() == p.entity()) Downed.CLIENT_LEFT[0] = p.left();
     }
 
     public static boolean cuffed(int id) { return Cuffs.CLIENT.contains(id); }
@@ -126,7 +138,14 @@ public final class CuffsClient {
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.isPaused()) return;
-        if (Downed.CLIENT_LEFT[0] > 0) Downed.CLIENT_LEFT[0]--;
+        if (Downed.CLIENT_LEFT[0] > 1) Downed.CLIENT_LEFT[0]--;
+        // A forced pose set on the server never reaches a client, and every client works out each player's pose
+        // itself: the downed crawl here, on every body this client draws.
+        for (var other : mc.level.players()) {
+            boolean down = Downed.downed(other);
+            if (down && other.getForcedPose() != Pose.SWIMMING) { other.setForcedPose(Pose.SWIMMING); CRAWLING.add(other.getId()); }
+            else if (!down && CRAWLING.remove(other.getId()) && other.getForcedPose() == Pose.SWIMMING) other.setForcedPose(null);
+        }
         State s = STATES.get(mc.player.getId());
         shownProgress += ((s == null ? 0 : s.progress) - shownProgress) * 0.3F;
     }
@@ -137,6 +156,8 @@ public final class CuffsClient {
         STATES.clear();
         want = -1;
         Downed.CLIENT_LEFT[0] = 0;
+        Downed.CLIENT.clear();
+        CRAWLING.clear();
     }
 
     // ------------------------------------------------------------------
@@ -145,11 +166,19 @@ public final class CuffsClient {
 
     private static final String[] ARROWS = {"↑", "↓", "←", "→"};
 
-    @SubscribeEvent
-    public static void hud(RenderGuiEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || mc.options.hideGui) return;
-        GuiGraphics g = event.getGuiGraphics();
+    /** A layer above every other (the chat's included, which would cover the arrows while messages show). */
+    @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class Hud {
+        @SubscribeEvent public static void register(RegisterGuiLayersEvent event) {
+            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "cuffs"), (g, delta) -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.player == null || mc.level == null || mc.options.hideGui) return;
+                draw(mc, g);
+            });
+        }
+    }
+
+    private static void draw(Minecraft mc, GuiGraphics g) {
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
         if (Downed.downed(mc.player)) {

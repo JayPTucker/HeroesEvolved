@@ -52,10 +52,10 @@ palette:
   v = polished_andesite_stairs[facing=south]
   x = barrel[facing=up] @locker
   y = iron_trapdoor[half=bottom]
-  z = air @doctor
-  0 = lightning_rod
-  1 = gray_carpet
-  2 = iron_door[facing=north,half=lower,hinge=left]
+  z = lightning_rod
+  0 = gray_carpet
+  1 = iron_door[facing=north,half=lower,hinge=left]
+  2 = air @doctor
   3 = polished_blackstone_button[face=wall,facing=south]
   4 = tinted_glass
   5 = polished_blackstone_slab
@@ -164,10 +164,10 @@ __WWHHHWHHHWHHHWHHHWHHHWHHHWW__
 __Wwwwwwww_wwwwwww_GLLLLLLG_W__
 __Hw.....w_w.....w_Lttt.uRL_H__
 __Hw.....w_w..t..w_L.v...xLyH__
-__Hw.....w_w..t..w_L..z...L0H__
-__Ww.....w_w.....w_L11....L_W__
-__Hw.....w_w.....w_GLL2LLLG_H__
-__Hw.....w_ww...wwW____3____H__
+__Hw.....w_w..t..w_L......LzH__
+__Ww.....w_w.....w_L00....L_W__
+__Hw.....w_w.....w_GLL1LLLG_H__
+__Hw.....w_ww...wwW__2_3____H__
 __Hww...ww__________________H__
 __W_________________________W__
 __H_________________________H__
@@ -176,7 +176,7 @@ __H______H...d...d...H______H__
 __W______H...d...d...H______W__
 __H______H...d...d...H______H__
 __H______WHHHWdHdWHHHW______H__
-__H_______________________1RH__
+__H_______________________0RH__
 __WW________________________W__
 __H_________________________H__
 __H________________BBB_BBB__H__
@@ -212,7 +212,7 @@ __H_____rrrrrrrrrrrrrrr_____H__
 __W_____rrrrrrrrrrrrrrr_____W__
 __H_____rrrrrrrrrrrrrrr_____H__
 __H_____rrrrrrrrrrrrrrr_____H__
-__H_____rrrrrrrrrrrrrrr____1H__
+__H_____rrrrrrrrrrrrrrr____0H__
 __W!________________________W__
 __H_________________________H__
 __H________________555_555__H__
@@ -221,7 +221,7 @@ __W____!___________555_555__W__
 __H______o_________555_555__H__
 __H_____WIW_________________H__
 __H_________!_____!_________H__
-__W_____W_W________________1W__
+__W_____W_W________________0W__
 __WWHHHWHHHWW_____WWHHHWHHHWW__
 _______________________________
 _______________________________
@@ -486,7 +486,7 @@ _______________________________
 _______________________________
 _______________________________
 _______________________________
-_________________________0_____
+_________________________z_____
 _______________________________
 _______________________________
 _______________________________

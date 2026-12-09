@@ -47,7 +47,9 @@ public class SuitFabricatorMenu extends AbstractContainerMenu {
         super(SuitItems.FABRICATOR_MENU.get(), id);
         this.access = access;
         this.player = inventory.player;
-        this.bench = access.evaluate((level, pos) -> level.getBlockEntity(pos) instanceof SuitFabricatorBlockEntity b ? b : null).orElse(null);
+        // evaluate wraps its answer in Optional.of: a null (no bench there) must not reach it.
+        this.bench = access.evaluate((level, pos) -> java.util.Optional.ofNullable(level.getBlockEntity(pos) instanceof SuitFabricatorBlockEntity b ? b : null))
+                .flatMap(b -> b).orElse(null);
         this.data = bench != null ? bench.data : new SimpleContainerData(2);
         Container cells = bench != null ? bench.cell : new SimpleContainer(1);
         selected.set(-1);

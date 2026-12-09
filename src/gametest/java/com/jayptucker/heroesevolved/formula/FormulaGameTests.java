@@ -98,7 +98,8 @@ public final class FormulaGameTests {
         h.assertTrue(com.jayptucker.heroesevolved.formula.FormulaSyringeItem.load(p), "A vial and a syringe, one in each hand, draw it up");
         ItemStack loaded = p.getInventory().items.stream().filter(s -> s.is(ModItems.FORMULA_SYRINGE.get())).findFirst().orElse(ItemStack.EMPTY);
         h.assertTrue(!loaded.isEmpty() && loaded.get(ModItems.BLOOD_PURITY.get()) != null, "The loaded syringe keeps the vial's purity: " + loaded);
-        h.assertTrue(p.getMainHandItem().isEmpty() && p.getOffhandItem().getCount() == 1, "The vial and one syringe are spent");
+        h.assertTrue(p.getInventory().items.stream().noneMatch(st -> st.is(ModItems.FORMULA_VIAL.get())) && p.getOffhandItem().getCount() == 1,
+                "The vial and one syringe are spent");
         h.succeed();
     }
 
@@ -153,7 +154,7 @@ public final class FormulaGameTests {
         h.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(centrifuge.getItem(CentrifugeBlockEntity.CELL))
                 == com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX, "Nothing is taken from the cell while it can't run");
         var spec = com.jayptucker.heroesevolved.helix.MachinePower.CENTRIFUGE;
-        centrifuge.energy().receiveEnergy(spec.perJob(CentrifugeBlockEntity.SPIN_TICKS), false);
+        centrifuge.energy().set(spec.perJob(CentrifugeBlockEntity.SPIN_TICKS));
         for (int i = 0; i <= CentrifugeBlockEntity.SPIN_TICKS; i++)
             CentrifugeBlockEntity.serverTick(h.getLevel(), centrifugePos, h.getLevel().getBlockState(centrifugePos), centrifuge);
         ItemStack catalyst = centrifuge.getItem(CentrifugeBlockEntity.OUTPUT);
@@ -166,7 +167,7 @@ public final class FormulaGameTests {
         for (int slot = 0; slot < 3; slot++)
             station.setItem(slot, PotionContents.createItemStack(Items.POTION, Potions.WATER));
         station.setItem(SynthesisStationBlockEntity.CELL, com.jayptucker.heroesevolved.helix.CoronaCellItem.full());
-        station.energy().receiveEnergy(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS.capacity(), false);
+        station.energy().set(com.jayptucker.heroesevolved.helix.MachinePower.SYNTHESIS.capacity());
         brew(h, station, stationPos, new ItemStack(Items.BONE_MEAL));
         h.assertTrue(station.getItem(0).is(ModItems.BUFFERED_SALINE.get()) && station.getItem(2).is(ModItems.BUFFERED_SALINE.get()),
                 "Water and bone meal make Buffered Saline");

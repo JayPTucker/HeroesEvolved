@@ -35,6 +35,12 @@ open a field. While it lasts:
 Up to 24 affected machines short out visibly (crawling arcs, sparks, a puff of smoke) when a pulse hits,
 and a few keep sparking while they are dead.
 
+## Our own machines
+
+Heroes Evolved's machines (Centrifuge, Synthesis Station, Suit Fabricator, Ability Dampener, Meteor Radar, Meteor
+Deflector) take FE like any other and also burn a charged **Corona Cell**; the mod makes no FE of its own. Their
+numbers, and how to charge cells under an Eclipse: [helixite.md](helixite.md).
+
 ## Lightning charges machines
 
 Electrokinesis's lightning pushes power *into* anything that stores FE:

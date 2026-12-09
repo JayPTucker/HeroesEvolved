@@ -138,3 +138,24 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   cross his catch volume in one tick. Hold the actual projectile for 12 ticks with `TemporalProjectilePayload`, then
   return it with Sylar as owner. Dampening, staggering, transitions or death release it on its original course;
   test the whole swept segment against cover before catching.
+
+## Reusable patterns from machine power: Helixite and Corona Cells (Trello #248/#249/#250, December 2026)
+
+Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charged Corona Cell; the mod makes no RF.
+
+- **One place for every machine's appetite:** `helix/MachinePower` holds each `Spec` (battery, intake, RF a tick,
+  Corona a job, ticks a Corona lasts), the `Battery`, `waiting(...)` reasons and `pay(...)`. Machines, their screens,
+  JEI and the docs read it; never retype a number. A new machine adds a `Spec` and extends `helix/CellMachine`.
+- **Pay Corona when a job starts, RF every tick it runs.** A cell pulled half way never strands a job, and a machine out
+  of RF just waits. Say why it waits (`no_cell`, `cell_empty`, `no_power`) on the screen and in Jade.
+- **A battery's `maxReceive` caps every `receiveEnergy`.** A test that fills a battery with one call silently gets only
+  the intake (the centrifuge test failed this way): use `Battery.set(...)`.
+- **Structures stock their machines:** `MachinePower.Stocked`; `structure/Blueprint` calls `stock()` on every placed
+  one, so the bunker's lab works the first time.
+- **Live animations are animated textures** (a strip PNG plus `.mcmeta`) on an `ACTIVE`/`LIT` block state, drawn by the
+  generators (`generate-formula-textures.py`, `GenerateDampenerTextures.java`, `generate-suit-textures.py`,
+  `generate-helix-textures.py`). The state flips only while the machine really works.
+- **A menu built from `ContainerLevelAccess.evaluate` must not return null from the lambda:** `evaluate` wraps the
+  answer in `Optional.of` and throws. Return an `Optional` and `flatMap` (`SuitFabricatorMenu`).
+- **A redstone output is read with `getBestNeighborSignal(neighbour)`,** not `getSignal(neighbour, dir)` (which asks the
+  neighbour's own block): `HelixMachinesGameTests`.

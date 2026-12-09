@@ -180,6 +180,20 @@ anyone can carry the villagers out. The Guide's *Following leads* page says the 
 - **Anyone** can carry the village out of the ring (sneak + use). Telepathy, Regeneration, Superspeed, Vibe and the
   rest get people out; that is their answer.
 
+### Machines that watch the sky
+
+Both run on RF and a charged Corona Cell ([helixite.md](helixite.md)).
+
+- **Meteor Radar.** While stars are falling it sweeps 160 blocks round it (its dish turns). The moment a meteor sets
+  out it sounds a siren and tells everyone within 96 blocks where it will land and how long it has; it gives a full
+  redstone signal while one is inbound (wire it to doors, lamps or a bell). It hears tonight's great meteor a minute
+  before it appears, before anyone knows where.
+- **Meteor Deflector.** A falling star that would land within 48 blocks is shot with a beam of Eclipse light as it
+  comes within 112 blocks, while still high enough to burn up: it bursts in the sky, and nothing lands (no crater, no
+  meteorite). A great meteor coming down within 96 blocks is shot every 3 seconds it is in reach and the deflector can
+  pay; each shot is one blow, capped like any other, so a deflector helps a party but never stops a great one alone.
+  A star shot costs 12,000 RF and 4 Corona, a great shot 40,000 RF and 10 Corona.
+
 ### What each power can do about it
 
 Beyond breaking pieces off it, many powers have an answer of their own (December 2026). The first time a great meteor's

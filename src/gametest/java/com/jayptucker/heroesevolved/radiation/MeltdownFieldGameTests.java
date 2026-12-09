@@ -172,7 +172,8 @@ public final class MeltdownFieldGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "hazard.fabricator")
     public static void theFabricatorMakesASuitPieceFromItsMaterials(GameTestHelper helper) {
         ServerPlayer tailor = player(helper, high(helper, 470, 0), null);
-        BlockPos at = BlockPos.containing(high(helper, 470, 0)).below(2);
+        // The bench on the test's floor: 470 is over the build limit, where no block goes.
+        BlockPos at = helper.absolutePos(new BlockPos(5, 2, 5));
         var level = helper.getLevel();
         try {
             level.setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());

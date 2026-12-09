@@ -126,8 +126,10 @@ Real radiation suits are lead-lined with leaded-glass visors and charcoal respir
 
 ## The Suit Fabricator
 
-A sewing-and-pressing bench: lead ingot, shears, lead ingot over wool, a crafting table and wool over three iron ingots.
-Pick a piece from the eight patterns along the top (the radiation suit, then the velocity suit, head to foot), put its
+A sewing-and-pressing bench: lead ingot, shears, lead ingot over wool, a crafting table and wool over iron, a Helix
+Coil and iron. It runs on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): each piece takes 12,000 RF and
+3 Corona as you take it, and its press comes down while it works. Its screen shows the battery, the cell (in the slot
+with the cell outline) and why it can't make a piece (no cell, cell empty, no power). Pick a piece from the eight patterns along the top (the radiation suit, then the velocity suit, head to foot), put its
 materials in the six slots in any order, and take the piece. A pattern whose materials are all in shows a green corner;
 the selected pattern's materials are shown under the slots, greyed until there are enough.
 

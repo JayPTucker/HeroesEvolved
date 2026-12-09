@@ -221,6 +221,68 @@ seconds after. Up to two camps stand at once.
 - A prisoner who dies in the camp is gone for good, and the camp packs up. A camp an operator calls off leaves its
   prisoner one of the taken.
 
+## Downed and captured
+
+The Company wants the gifted alive, players included (December 2026).
+
+**Downed.** A blow from a Company agent or drone that would kill you downs you instead (only theirs: any other killing
+blow is a death as always, and in creative nothing happens). You are left on 1 heart, crawling, with no hands and no
+power, and **30 seconds**. Chat tells everyone within 48 blocks.
+
+- **A friend** who crouches and uses an empty hand on you gets you back up with 3 hearts.
+- **An agent** who reaches you first cuffs you. While you are down no agent or drone hurts you or aims at you.
+- **Nobody comes:** you bleed out, an ordinary death. Logging out while down is the same.
+
+**Dampener Cuffs.** Agents carry them, and players can craft them (chain, iron and a Helix Coil;
+[helixite.md](helixite.md)). Cuffed, you can walk, run, crouch and jump, but your hands are behind your back: you can't
+hit, use, open, mine, place, pick up or fire a gun, and your power is off. A player can cuff someone downed, asleep or
+dampened, or who crouches to let them; a friend crouching with an empty hand unlocks them (a player's pair drops to be
+used again; the Company's doesn't). Dying takes the cuffs off.
+
+| Struggling free | |
+| --- | --- |
+| How | Press the arrow key lit on screen; each right key is a step, a wrong one a step back, at most one counted every half second |
+| How long | 40 right keys: 20 seconds at the quickest, about a minute at an easy pace |
+| Who sees it | Everyone near: your body thrashes, the chain rattles and sparks jump at your wrists |
+| A hit | Loses a quarter of the way out and stops you struggling for 3 seconds |
+
+**Taken.** Cuffed by an agent, a hood goes on and you black out on the road. About ten seconds later you wake in the cell
+of a holding camp pitched for you 96 to 160 blocks away (the same camp as above, with you in the cell instead of a
+villager). Everything you carried and wore is gone: your pockets, armour, off hand, anything in Curios or Accessories
+slots and a Traveler's Backpack, all locked in the **field office locker**. If no camp can be pitched, they leave you by
+the road, hood off, still cuffed.
+
+- **A distress call** goes out on the band to everyone with a radio within range: who, where (from the nearest village
+  and from them), and that a doctor is with them. Villages talk about it too.
+- **The doctor** (a named Company doctor in the field office) comes to the bars after about 20 seconds and talks to you
+  in the dialogue box: your abilities are a disease, and he will cure it soon.
+- **Held five minutes** (a bar counts it down), he comes into the cell and injects you with the **Shanti strain**
+  ([formula.md](formula.md)). The cuffs come off, the gate stands open, the locker is unlocked for you and you can go.
+
+**Getting out alone.**
+
+1. **Struggle free** while nobody is looking. The Suppressor by the gate paces out toward the road and back: struggle
+   while his back is turned, and watch the guards' rounds and the drones. Seen struggling, the alarm goes up.
+2. **The loose bar.** One bar at the back of the cell is loose: hit it (hands free) six times and it comes away with
+   the one above it, leaving a gap to crawl through. The others won't move, and the gate is padlocked from outside.
+   Hitting it is loud: seen at it, the alarm goes up.
+3. **Get past the guards** (as for breaking in: their eyes reach 20 blocks in front of them, half as far if you crouch).
+   Seen out of the cell, the alarm goes up; every agent comes for you, and downed again you wake back in the cell, cuffed,
+   with the bars put back.
+4. **Your gear.** The locker in the field office has a keypad. The code is on a note propped on the desk: use the note
+   to remember it, then use the locker and everything goes back where it was.
+
+Out past the fence, the camp waits five minutes for you to come back for your gear, then packs up. Gear the Company
+still holds comes back to you whenever no camp holds you (the camp packs up, you log in, you respawn): it is never lost.
+
+**Rescue.** Friends who hear the call can break in as for anyone held: open the cell's gate from outside (or break a bar),
+unlock your cuffs (crouch, empty hand), and get the gear: the note on the desk works for them too, and the locker spills
+your things on the office floor for them to carry out.
+
+**Admin.** `/heroesevolved company capture status|down|cuff|camp|treat|release [player]`: what holds a player, down them
+as an agent's blow would, cuff them, cuff them and hold them in a camp pitched 20 blocks ahead, send the doctor now, or
+free them of all of it (gear back). The operator menu's *Capture* row does the same; its cancel frees everyone.
+
 ## The salvage race
 
 A great meteor that comes down in the wild on dry ground (not in a village and not in the sea) draws a **Company recovery

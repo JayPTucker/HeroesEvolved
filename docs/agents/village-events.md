@@ -1206,3 +1206,29 @@ post signs in `village/Projects` (`Board.postSign`, `posts`), coordinates and fa
 - **Dialogue screenshots wait for the line to finish typing** (`PopulationPreview.shotWhenTyped`, polling
   `DialogueScreen.typed()` with a cap) rather than a fixed tick: the hello and the old-days story were caught half
   typed.
+
+## Reusable patterns from capture: downed, cuffs and a player held in a camp (December 2026)
+
+Players: [company-notices.md](../company-notices.md), "Downed and captured". Code: `capture/` (`Downed`, `Cuffs`,
+`Capture`, `CaptureCommands`), the captive mode of `company/Camp` and `company/CampDoctor`, `compat/worn/WornGear`.
+
+- **One question each:** `Downed.downed` and `Cuffs.cuffed`, answered on both sides (the client from `DownedPayload` /
+  `CuffsPayload`) so a client never shows a block it didn't place. `Dampening.dampened` and `Jamming.jammed` each gained
+  a branch for them; never check cuffs anywhere else.
+- **Test players for death and harm must be real `ServerPlayer`s:** a `FakePlayer` is invulnerable, its `die` skips the
+  death event and it can't harm players. Copy `CaptureGameTests.player` (a real player with a packet-dropping
+  connection and no spawn grace). Real test players aren't ticked by the level, so `Downed` ticks on the server tick
+  and keeps each `ServerPlayer`.
+- **An agent's `walkTo` only works on an errand** (`onErrand()`: the operation's tag); steer a lone agent with
+  `getNavigation().moveTo` (`Capture.tick`).
+- **The Company spares the downed:** `LivingIncomingDamageEvent` and `LivingChangeTargetEvent` are cancelled for agents
+  and drones, or the agent who came to cuff them kills them first.
+- **A captive's gear lives under `Player.PERSISTED_NBT_TAG`**, so it survives death, and it comes back whenever no camp
+  holds them (login, respawn, the camp striking). Never write over gear already held.
+- **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack
+  by reflection, each with a `broken` flag). Boxes are listed in a fixed order (by slot name) so a slot index finds the
+  same box when the gear goes back; anything that can't go back is given loose.
+- **Iron bars stop a ray, not an eye.** A guard seeing into the cell asks only distance and facing (`Camp.seesIntoCell`);
+  `hasLineOfSight` through bars fails.
+- **A puzzle needs a readable window:** the Suppressor paces away from the cell (`Camp.pace`) so the captive can struggle
+  while his back is turned.

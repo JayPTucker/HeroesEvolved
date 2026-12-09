@@ -19,7 +19,9 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -52,13 +54,15 @@ public final class Downed {
     private record Down(ServerPlayer player, long until, UUID by) {}
     private static final Map<UUID, Down> DOWN = new HashMap<>();
 
-    /** On a client: ticks before the local player bleeds out (0: not down). Only they are told. */
+    /** On a client: ticks before the local player bleeds out (0: not down). */
     public static final int[] CLIENT_LEFT = {0};
+    /** On a client: the ids of the downed players it can see (itself included). */
+    public static final java.util.Set<Integer> CLIENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** The one question: whether {@code entity} is a downed player (on a client, only the local player is known). */
+    /** The one question: whether {@code entity} is a downed player. */
     public static boolean downed(Entity entity) {
         if (!(entity instanceof Player p)) return false;
-        if (p.level().isClientSide) return CLIENT_LEFT[0] > 0 && p.isLocalPlayer();
+        if (p.level().isClientSide) return CLIENT.contains(p.getId());
         return DOWN.containsKey(p.getUUID());
     }
 
@@ -90,6 +94,21 @@ public final class Downed {
         if (!CompanyAttention.enabled()) return;
         event.setCanceled(true);
         down(p, agent);
+    }
+
+    /** The Company wants them breathing: no agent or drone hurts a downed player. */
+    @SubscribeEvent
+    public static void spared(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer p && downed(p) && (company(event.getSource()) != null
+                || event.getSource().getEntity() instanceof CompanyDrone || event.getSource().getDirectEntity() instanceof CompanyDrone))
+            event.setCanceled(true);
+    }
+
+    /** ...and none takes one for a target. */
+    @SubscribeEvent
+    public static void ignored(LivingChangeTargetEvent event) {
+        if ((event.getEntity() instanceof CompanyAgentEntity || event.getEntity() instanceof CompanyDrone) && downed(event.getNewAboutToBeSetTarget()))
+            event.setCanceled(true);
     }
 
     /** Puts {@code p} down by {@code agent} (null: a drone, or a test). */
@@ -170,7 +189,14 @@ public final class Downed {
     }
 
     private static void sync(ServerPlayer p) {
-        PacketDistributor.sendToPlayer(p, new DownedPayload(left(p)));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new DownedPayload(p.getId(), left(p)));
+    }
+
+    /** Someone coming into view of a downed player sees them crawling. */
+    @SubscribeEvent
+    public static void seen(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer p && event.getEntity() instanceof ServerPlayer watcher && downed(p))
+            PacketDistributor.sendToPlayer(watcher, new DownedPayload(p.getId(), left(p)));
     }
 
     /** Forgets everyone (server stop, tests). */

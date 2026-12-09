@@ -102,7 +102,12 @@ public final class CaptureGameTests {
         ServerPlayer p = player(h, new BlockPos(2, 2, 2), "Hale");
         try {
             Cuffs.cuff(p, false);
-            long now = h.getLevel().getGameTime() + 100;
+            long g = h.getLevel().getGameTime();
+            // A hit stops the struggle for a moment.
+            p.hurt(h.getLevel().damageSources().generic(), 1);
+            Cuffs.press(p, Cuffs.want(p), g + Cuffs.HIT_PAUSE / 2);
+            h.assertTrue(Cuffs.progress(p) == 0, "Just hit, a press doesn't count");
+            long now = g + Cuffs.HIT_PAUSE + 1;
             int want = Cuffs.want(p);
             Cuffs.press(p, (want + 1) % 4, now);
             h.assertTrue(Cuffs.progress(p) == 0, "A wrong key gets nowhere");
@@ -112,15 +117,11 @@ public final class CaptureGameTests {
             h.assertTrue(Math.abs(Cuffs.progress(p) - Cuffs.STEP) < 1e-4, "A right key moves them a step: " + Cuffs.progress(p));
             Cuffs.press(p, Cuffs.want(p), now + 1);
             h.assertTrue(Math.abs(Cuffs.progress(p) - Cuffs.STEP) < 1e-4, "Pressing faster than the gap doesn't count");
-            // A hit: a quarter back (to nothing, here) and no struggling for a while.
             for (int i = 0; i < 12; i++) { now += Cuffs.PRESS_GAP; Cuffs.press(p, Cuffs.want(p), now); }
             float before = Cuffs.progress(p);
+            p.invulnerableTime = 0;
             p.hurt(h.getLevel().damageSources().generic(), 1);
             h.assertTrue(Math.abs(Cuffs.progress(p) - Math.max(0, before - Cuffs.HIT_LOSS)) < 1e-4, "A hit costs a quarter: " + Cuffs.progress(p));
-            float hit = Cuffs.progress(p);
-            Cuffs.press(p, Cuffs.want(p), h.getLevel().getGameTime() + 1);
-            h.assertTrue(Cuffs.progress(p) == hit, "and stops the struggle for a moment");
-            now = h.getLevel().getGameTime() + Cuffs.HIT_PAUSE + 1;
             for (int i = 0; i < Cuffs.PRESSES + 2 && Cuffs.cuffed(p); i++) { now += Cuffs.PRESS_GAP; Cuffs.press(p, Cuffs.want(p), now); }
             h.assertFalse(Cuffs.cuffed(p), "Enough right keys and the lock gives");
             h.assertTrue(Cuffs.PRESSES * Cuffs.PRESS_GAP <= 60 * 20, "and at the quickest it takes under a minute");
@@ -143,6 +144,7 @@ public final class CaptureGameTests {
             touch(friend, p);
             h.assertFalse(Downed.downed(p), "A friend gets them up first");
             h.assertTrue(p.getHealth() == Downed.REVIVED, "with a little health back");
+            p.invulnerableTime = 0;
             p.hurt(h.getLevel().damageSources().generic(), 1000);
             h.assertTrue(!p.isAlive() || p.isDeadOrDying(), "Any other killing blow is just that");
             h.succeed();

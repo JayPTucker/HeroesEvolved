@@ -5,7 +5,6 @@ import com.jayptucker.heroesevolved.meteor.MeteorGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.trace.Traces;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +38,7 @@ public final class HelixMachinesGameTests {
         h.runAfterDelay(40, () -> {
             try {
                 h.assertTrue(radar.inbound(), "Powered, it hears the star coming down 12 blocks off");
-                h.assertTrue(level.getSignal(at.east(), Direction.EAST) == 15, "and gives a full redstone signal while it falls");
+                h.assertTrue(level.getBestNeighborSignal(at.east()) == 15, "and gives a full redstone signal while it falls");
                 h.assertTrue(CoronaCellItem.charge(radar.cell()) == CoronaCellItem.MAX - MachinePower.RADAR.corona(),
                         "Its first sweep pays a Corona: " + CoronaCellItem.charge(radar.cell()));
                 h.succeed();

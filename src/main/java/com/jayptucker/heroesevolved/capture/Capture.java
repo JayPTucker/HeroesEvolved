@@ -102,7 +102,11 @@ public final class Capture {
             }
             a.setTarget(null);
             if (a.distanceTo(p) > CUFF_REACH) {
-                if (p.tickCount % 10 == 0) a.walkTo(p.position(), 1.1);
+                if (p.level().getGameTime() % 10 == 0) {
+                    // An operation's agent walks on its errand; one on his own is steered straight.
+                    if (a.onErrand()) a.walkTo(p.position(), 1.1);
+                    else a.getNavigation().moveTo(p.getX(), p.getY(), p.getZ(), 1.1);
+                }
                 continue;
             }
             COMING.remove(p.getUUID());

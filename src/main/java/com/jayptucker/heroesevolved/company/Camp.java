@@ -690,7 +690,11 @@ public final class Camp extends CompanyOps.Op {
         CompanyAgentEntity doc = doctor != null && doctor.isAlive() && !doctor.outCold() ? doctor : null;
         Vec3 front = Vec3.atBottomCenterOf(gate.south());
         if (!talked && heldFor >= DOCTOR_AT && heldFor < INJECT_AT - 200 && doc != null && stage == Stage.HOLDING) {
-            if (doc.position().distanceTo(front) > 2) { if (age % 10 == 0) doc.walkTo(front, 0.8); }
+            if (doc.position().distanceTo(front) > 2) {
+                // A path the camp's ground won't give him: he is simply there a while later.
+                if (heldFor >= DOCTOR_AT + 300) doc.moveTo(front.x, front.y, front.z, doc.getYRot(), 0);
+                else if (age % 10 == 0) doc.walkTo(front, 0.8);
+            }
             else if (com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p) == null) {
                 talked = true;
                 doc.face(p);

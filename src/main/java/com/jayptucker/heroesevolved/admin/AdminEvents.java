@@ -110,6 +110,14 @@ public final class AdminEvents {
                         || com.jayptucker.heroesevolved.company.Salvage.pending() > 0
                         || com.jayptucker.heroesevolved.company.Camp.pending() > 0, player,
                 "Investigate", "Convoy", "Home raid", "Bring the taken", "Salvage team", "Holding camp", "Door knock", "Next raid wave"));
+        out.add(entry("capture", "Capture (downed, cuffs, held)", false, near + " / cancel: every player online",
+                (player ? com.jayptucker.heroesevolved.capture.CaptureCommands.status(target) + " " : "")
+                        + com.jayptucker.heroesevolved.company.Camp.all().stream().filter(c -> c.captive() != null).count()
+                        + " player(s) held in camps. Down acts as a Company agent's killing blow (the nearest agent comes to cuff);"
+                        + " Camp pitches a holding camp 20 blocks ahead and locks the player in; Treat sends the doctor now."
+                        + " Cancel frees everyone: up, uncuffed, camps packed up, gear given back.",
+                com.jayptucker.heroesevolved.capture.CaptureCommands.active(server), player,
+                "Down", "Cuff", "Camp", "Treat now", "Release"));
         out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
                 com.jayptucker.heroesevolved.village.Towns.status(server), com.jayptucker.heroesevolved.village.Towns.any(server), true,
                 List.of("Merge now")));
@@ -358,6 +366,13 @@ public final class AdminEvents {
                     : CompanyCommands.startFor(new String[]{"investigate", "convoy", "raid", "", "", "", "knock"}[variant], target) != null
                     ? "Started Company " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + "."
                     : "Company start refused: already busy, or no loaded village/prisoner available.";
+            case "capture" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.capture.CaptureCommands.downFor(target);
+                case 1 -> com.jayptucker.heroesevolved.capture.CaptureCommands.cuffFor(target);
+                case 2 -> com.jayptucker.heroesevolved.capture.CaptureCommands.campFor(target);
+                case 3 -> com.jayptucker.heroesevolved.capture.CaptureCommands.treatFor(target);
+                default -> com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target);
+            };
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
@@ -445,6 +460,8 @@ public final class AdminEvents {
             case "meteors" -> "Cancelled " + (VillageIncidents.cancel(Kind.METEOR) + Meteors.cancelAll()) + " meteor(s) / queued starts. The shower schedule is unchanged.";
             case "clouds" -> "Filled every hole in the clouds for " + com.jayptucker.heroesevolved.sky.CloudHoles.clear(server) + " player(s).";
             case "company" -> "Called off " + CompanyOps.callOffAll() + " Company operation(s), camps and recovery teams, and cleared queued operations.";
+            case "capture" -> target != null ? com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target)
+                    : com.jayptucker.heroesevolved.capture.CaptureCommands.releaseAll(server);
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
             case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
                     + " on the road; they go home to the town they left.";
