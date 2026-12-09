@@ -107,7 +107,8 @@ public final class SuitPatterns {
                 new Pattern("velocity_boots", SuitItems.VELOCITY_BOOTS, List.of(of(SuitItems.ARAMID_FIBER, 2), of(SuitItems.CERAMIC_PLATE, 2),
                         lead(1), of(Items.SLIME_BALL, 1))),
                 new Pattern("eclipse_helm", HelixItems.ECLIPSE_HELM, List.of(base(Items.NETHERITE_HELMET), plates(2))),
-                new Pattern("eclipse_cuirass", HelixItems.ECLIPSE_CUIRASS, List.of(base(Items.NETHERITE_CHESTPLATE), plates(4))),
+                // The cuirass sets a Nether Star behind its emblem: the heart the set's gifts come from (EclipseArmour.share).
+                new Pattern("eclipse_cuirass", HelixItems.ECLIPSE_CUIRASS, List.of(base(Items.NETHERITE_CHESTPLATE), plates(4), of(Items.NETHER_STAR, 1))),
                 new Pattern("eclipse_greaves", HelixItems.ECLIPSE_GREAVES, List.of(base(Items.NETHERITE_LEGGINGS), plates(4))),
                 new Pattern("eclipse_sabatons", HelixItems.ECLIPSE_SABATONS, List.of(base(Items.NETHERITE_BOOTS), plates(2))));
         return all;

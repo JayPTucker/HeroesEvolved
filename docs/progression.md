@@ -161,7 +161,7 @@ looking at was given). Packs can leave a type alone with the entity tag `#heroes
 
 ## Stamina
 
-The stamina bar grows with Power Level: 100 at Level 1 and 4 more each level (136 at Level 10, 176 at Level 20). Leveling is a permanent way for every power to gain maximum stamina, and every move
+The stamina bar grows with Power Level: 100 at Level 1 and 4 more each level (136 at Level 10, 176 at Level 20). Leveling is a permanent way for every power to gain maximum stamina (charged Eclipse armour adds up to a quarter more while you wear it: [protective-suits.md](protective-suits.md)), and every move
 costs 4% less for each level since it unlocked, up to 30% off. It recovers 3 a
 second at Level 1, a little faster each level, and twice as fast out of combat; a move pauses recovery for 1.5 s.
 Costs, cooldowns and unlock levels for every power are in [Stamina and balance](stamina-balance.md).

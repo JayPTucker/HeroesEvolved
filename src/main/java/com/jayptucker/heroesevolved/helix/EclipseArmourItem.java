@@ -37,5 +37,11 @@ public class EclipseArmourItem extends ArmorItem {
                 : Component.translatable("item.heroesevolved.eclipse_armour.dormant").withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.line1").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.line2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.gifts", percent(EclipseArmour.STAMINA_BONUS),
+                percent(EclipseArmour.POWER_BONUS)).withStyle(ChatFormatting.GRAY));
+        if (getType() == Type.CHESTPLATE)
+            tooltip.add(Component.translatable("item.heroesevolved.eclipse_armour.star").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
+
+    private static String percent(float share) { return Math.round(share * 100) + "%"; }
 }

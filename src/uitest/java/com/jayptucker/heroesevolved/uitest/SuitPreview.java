@@ -511,7 +511,7 @@ public final class SuitPreview {
                 if (!ring) failed("no Corona ring at the top left while wearing a charged set");
             }
             case 192 -> capture = "04m-eclipse-hud.png";
-            // Its patterns on the Fabricator's second row, the cuirass picked with a netherite chestplate and plates in.
+            // Its patterns on the Fabricator's second row, the cuirass picked with a netherite chestplate, plates and its Nether Star in.
             case 194 -> server(mc, p -> {
                 BlockPos at = BlockPos.containing(ANCHOR).offset(0, 0, 2);
                 world(p).setBlockAndUpdate(at, SuitItems.SUIT_FABRICATOR.get().defaultBlockState());
@@ -521,6 +521,7 @@ public final class SuitPreview {
                     ItemStack chest = new ItemStack(Items.NETHERITE_CHESTPLATE);
                     menu.input().setItem(0, chest);
                     menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 4));
+                    menu.input().setItem(2, new ItemStack(Items.NETHER_STAR));
                     menu.clickMenuButton(p, 9);
                     menu.broadcastChanges();
                 }

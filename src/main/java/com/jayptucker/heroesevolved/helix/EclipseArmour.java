@@ -25,6 +25,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -42,6 +43,10 @@ import java.util.Set;
  *   <li><b>Charged</b> it soaks blows before health does: each point of damage spends one Corona, from the fullest
  *   piece first ({@link #soak}). Hazards a suit answers (meltdown heat, friction), drowning, starving and the void are
  *   not blows and pass through.</li>
+ *   <li><b>Its gifts</b>: the cuirass holds a Nether Star behind its emblem, and while it is charged every charged piece
+ *   worn adds its share (by what it holds) of a quarter more stamina ({@link #stamina}, through
+ *   {@code PlayerEnergyService.getMaximumEnergy}) and of powers hitting 15% harder ({@link #strength}). Without the
+ *   cuirass charged the other pieces only soak.</li>
  * </ul>
  * A full set holds {@link #SET}, a Corona Cell's worth. The charge lives on each piece (the {@link HelixItems#CORONA}
  * component), so it travels with the piece and every viewer sees its seams lit.
@@ -62,6 +67,8 @@ public final class EclipseArmour {
     public static final EquipmentSlot[] ORDER = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     /** What a thread of light comes from (in the set piece's seed, beside the slot). */
     public static final int FROM_SUN = 0, FROM_CELL = 1, FROM_LIGHTNING = 2;
+    /** A whole charged set's gifts: this much more stamina, and powers hitting this much harder. */
+    public static final float STAMINA_BONUS = 0.25F, POWER_BONUS = 0.15F;
 
     private EclipseArmour() {}
 
@@ -111,6 +118,41 @@ public final class EclipseArmour {
     }
 
     public static boolean wearing(LivingEntity entity) { return capacity(entity) > 0; }
+
+    // ------------------------------------------------------------------ its gifts
+
+    /**
+     * How much of the set's gifts a body has, 0 to 1: the share of {@link #SET} its charged pieces hold, and nothing at
+     * all unless the cuirass (the Nether Star) is among them.
+     */
+    public static float share(LivingEntity entity) {
+        if (charge(entity.getItemBySlot(EquipmentSlot.CHEST)) <= 0) return 0;
+        int lit = 0;
+        for (EquipmentSlot slot : ORDER) {
+            ItemStack piece = entity.getItemBySlot(slot);
+            if (charge(piece) > 0) lit += capacity(piece);
+        }
+        return lit / (float) SET;
+    }
+
+    /** What the wearer's stamina bar is multiplied by (the one place max stamina asks, beside the Shanti strain). */
+    public static double stamina(LivingEntity entity) { return 1 + STAMINA_BONUS * share(entity); }
+
+    /** What the wearer's power hits are multiplied by. */
+    public static float power(LivingEntity entity) { return 1 + POWER_BONUS * share(entity); }
+
+    /**
+     * A gifted wearer's powers hit harder: anything they deal that is not a plain weapon (a sword, an arrow, a bullet;
+     * {@link com.jayptucker.heroesevolved.combat.BossLocks#plain}, the one question of what counts as a power's hit).
+     */
+    @SubscribeEvent
+    public static void strength(LivingIncomingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == event.getEntity()) return;
+        float boost = power(player);
+        if (boost <= 1 || com.jayptucker.heroesevolved.combat.BossLocks.plain(event.getSource())
+                || !com.jayptucker.heroesevolved.combat.BossLocks.gifted(player)) return;
+        event.setAmount(event.getAmount() * boost);
+    }
 
     /**
      * Pours up to {@code amount} in, one piece at a time in {@link #ORDER}, each no further than {@code share} of it.

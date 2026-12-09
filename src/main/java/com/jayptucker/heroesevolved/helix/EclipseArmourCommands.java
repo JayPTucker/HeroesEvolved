@@ -55,7 +55,11 @@ public final class EclipseArmourCommands {
             out.append(slot.getName()).append(" ").append(EclipseArmour.charge(stack)).append("/").append(EclipseArmour.capacity(stack));
             first = false;
         }
-        return out.append(").").toString();
+        float share = EclipseArmour.share(p);
+        out.append("). Gifts: ");
+        if (share <= 0) return out.append("none (the cuirass is not charged).").toString();
+        return out.append(String.format(java.util.Locale.ROOT, "stamina x%.2f (max %d), power hits x%.2f.",
+                EclipseArmour.stamina(p), com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(p), EclipseArmour.power(p))).toString();
     }
 
     public static String fill(ServerPlayer p) { return set(p, 1); }

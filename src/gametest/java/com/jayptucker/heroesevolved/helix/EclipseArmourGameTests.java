@@ -29,7 +29,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * The Eclipse armour (Trello #247): pressed at the Suit Fabricator from Helix Plates over a netherite piece that keeps its
  * enchantments; its Corona soaks blows before health and lets hazards, hunger and drowning through; the eclipsed sun
  * fills it under open sky only, one piece at a time; a Corona Cell pours into it; lightning tops it up to half, and
- * only for the caster's own side.
+ * only for the caster's own side. While the cuirass (its Nether Star) is charged, the set lengthens the stamina bar and
+ * strengthens powers, not plain weapons.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -80,6 +81,8 @@ public final class EclipseArmourGameTests {
             menu.clickMenuButton(smith, pattern("eclipse_cuirass"));
             h.assertTrue(menu.result().isEmpty(), "Three plates are one short of a cuirass: " + menu.result());
             menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 5));
+            h.assertTrue(menu.result().isEmpty(), "Without a Nether Star there is no cuirass: " + menu.result());
+            menu.input().setItem(2, new ItemStack(Items.NETHER_STAR));
             ItemStack made = menu.result();
             var protection = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
             h.assertTrue(made.is(HelixItems.ECLIPSE_CUIRASS.get()), "Four plates over a netherite chestplate: an Eclipse Cuirass (" + made + ")");
@@ -87,8 +90,8 @@ public final class EclipseArmourGameTests {
                     "It keeps the chestplate's Protection IV and its wear: " + made.getEnchantments() + ", " + made.getDamageValue());
             h.assertTrue(EclipseArmour.charge(made) == 0, "It comes out dormant");
             menu.slots.get(SuitFabricatorMenu.RESULT).onTake(smith, made);
-            h.assertTrue(menu.input().getItem(0).isEmpty() && menu.input().getItem(1).getCount() == 1,
-                    "Pressing it uses the chestplate and four plates: " + menu.input().getItem(1));
+            h.assertTrue(menu.input().getItem(0).isEmpty() && menu.input().getItem(1).getCount() == 1 && menu.input().getItem(2).isEmpty(),
+                    "Pressing it uses the chestplate, four plates and the star: " + menu.input().getItem(1) + ", " + menu.input().getItem(2));
             menu.clickMenuButton(smith, pattern("eclipse_helm"));
             menu.input().setItem(0, new ItemStack(Items.DIAMOND_HELMET));
             menu.input().setItem(1, new ItemStack(HelixItems.HELIX_PLATE.get(), 2));
@@ -200,5 +203,55 @@ public final class EclipseArmourGameTests {
             h.assertTrue(EclipseArmour.charge(caster) == EclipseArmour.BOLT, "The caster's own armour drinks a bolt at their feet");
             h.succeed();
         } finally { gone(caster, foe, stand); }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "helix.eclipse_armour.gifts", timeoutTicks = 20)
+    public static void theChargedCuirassFeedsStaminaAndPowerButNotPlainWeapons(GameTestHelper h) {
+        ServerPlayer hero = CaptureGameTests.player(h, new BlockPos(2, 2, 2), "Hero");
+        var level = h.getLevel();
+        var target = EntityType.ZOMBIE.create(level);
+        try {
+            target.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 2))));
+            target.setNoAi(true);
+            level.addFreshEntity(target);
+            int plainMax = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(hero);
+            dress(hero, true);
+            int gifted = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(hero);
+            h.assertTrue(gifted == Math.round(plainMax * (1 + EclipseArmour.STAMINA_BONUS)),
+                    "A whole charged set: a quarter more stamina (" + plainMax + " -> " + gifted + ")");
+            // Powers: only a gifted player's, only what isn't a plain weapon.
+            float plainPower = hit(target, level.damageSources().source(net.minecraft.world.damagesource.DamageTypes.GENERIC, hero));
+            h.assertTrue(Math.abs(plainPower - 10) < 1.0E-3, "Without a power the armour adds nothing to a blow: " + plainPower);
+            hero.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES,
+                    com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                            .assignDormant(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID)
+                            .unlock(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
+            float power = hit(target, level.damageSources().source(net.minecraft.world.damagesource.DamageTypes.GENERIC, hero));
+            h.assertTrue(Math.abs(power - 10 * (1 + EclipseArmour.POWER_BONUS)) < 1.0E-3, "A power's hit lands 15% harder: " + power);
+            hero.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+            float sword = hit(target, level.damageSources().playerAttack(hero));
+            h.assertTrue(Math.abs(sword - 10) < 1.0E-3, "A sword is a plain weapon and gains nothing: " + sword);
+            // Without the cuirass charged, the rest only soak.
+            EclipseArmour.set(hero.getItemBySlot(EquipmentSlot.CHEST), 0);
+            h.assertTrue(EclipseArmour.share(hero) == 0
+                            && com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(hero) == plainMax
+                            && Math.abs(hit(target, level.damageSources().source(net.minecraft.world.damagesource.DamageTypes.GENERIC, hero)) - 10) < 1.0E-3,
+                    "The cuirass dark: no gifts from the other three");
+            // The cuirass and the helm alone: half the set's Corona, half its gifts.
+            EclipseArmour.set(hero.getItemBySlot(EquipmentSlot.CHEST), EclipseArmour.CUIRASS);
+            EclipseArmour.set(hero.getItemBySlot(EquipmentSlot.LEGS), 0);
+            EclipseArmour.set(hero.getItemBySlot(EquipmentSlot.FEET), 0);
+            h.assertTrue(Math.abs(EclipseArmour.share(hero) - (EclipseArmour.HELM + EclipseArmour.CUIRASS) / (float) EclipseArmour.SET) < 1.0E-4,
+                    "Each charged piece gives its share: " + EclipseArmour.share(hero));
+            h.succeed();
+        } finally { gone(hero, target); }
+    }
+
+    /** What a 10-point blow from {@code source} comes to after the incoming-damage hooks (the zombie keeps its health). */
+    private static float hit(LivingEntity target, net.minecraft.world.damagesource.DamageSource source) {
+        var event = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(target,
+                new net.neoforged.neoforge.common.damagesource.DamageContainer(source, 10));
+        EclipseArmour.strength(event);
+        return event.getAmount();
     }
 }

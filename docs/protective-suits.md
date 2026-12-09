@@ -145,7 +145,7 @@ the selected pattern's materials are shown under the slots, greyed until there a
 | Velocity Leggings | 5 aramid fiber, 2 ceramic plates, lead |
 | Velocity Boots | 2 aramid fiber, 2 ceramic plates, lead, slime ball |
 | Eclipse Helm | a netherite helmet, 2 Helix Plates |
-| Eclipse Cuirass | a netherite chestplate, 4 Helix Plates |
+| Eclipse Cuirass | a netherite chestplate, 4 Helix Plates, a Nether Star |
 | Eclipse Greaves | netherite leggings, 4 Helix Plates |
 | Eclipse Sabatons | netherite boots, 2 Helix Plates |
 
@@ -153,8 +153,9 @@ the selected pattern's materials are shown under the slots, greyed until there a
 
 Not a suit against a hazard but armour above netherite, charged by the Eclipse (Trello #247). A **Helix Plate** is a
 Block of Helixite between four lead ingots on a crafting table; at the Fabricator the plates are laid over a netherite
-piece, which keeps its enchantments, its name and its wear (a trim doesn't fit the plates and comes off). A whole set is
-a netherite set, twelve Blocks of Helixite (108 shards) and 48 lead.
+piece, which keeps its enchantments, its name and its wear (a trim doesn't fit the plates and comes off). The cuirass
+also sets a **Nether Star** behind its emblem, so a set needs the Wither beaten once. A whole set is a netherite set,
+twelve Blocks of Helixite (108 shards), 48 lead and a Nether Star.
 
 | | |
 | --- | --- |
@@ -163,6 +164,7 @@ a netherite set, twelve Blocks of Helixite (108 shards) and 48 lead.
 | **A Corona Cell** | Used while you wear the armour, a cell pours its charge in, helm first, and keeps what is left. A full cell fills a full set |
 | **Lightning** | An electrokinetic's lightning landing within 2½ blocks of you (theirs, a friend's, an armour stand's) tops each piece up to half: a Chain Lightning bolt 3, a held Live Current pulse 1, a Thunderstrike 15. A foe's armour drinks none |
 | **Charged** | It holds Corona: helm 20, cuirass 30, greaves 30, sabatons 20 (100 for a set). Every blow spends a point for each point of damage before your health takes any, from the fullest piece first; each soaked blow flashes on the plate it hit. Drowning, hunger, the void and the heat a protective suit is for (meltdowns, friction) go straight through |
+| **Its gifts** | While the cuirass is charged, its star feeds the wearer: each charged piece adds its share (by what it holds: helm and sabatons a fifth each, cuirass and greaves three tenths) of **a quarter more stamina** (the bar itself grows) and of **powers hitting 15% harder**. A whole charged set gives both in full. Plain weapons (swords, axes, bows, guns) are not powers and gain nothing; a fighting style's fists are. Without the cuirass charged, the other pieces only soak. A piece that runs dry stops giving its share at once |
 | **Readout** | The CORONA ring in the top-left row while you wear any piece (DORMANT when it is empty); the tooltip gives each piece's charge, and a charged piece's icon shows its seams lit |
 | **Repair** | Helix Plates, at an anvil |
 
@@ -174,8 +176,8 @@ knee; the sabatons a cuff, a toe cap and a thick sole. Every seam where plate me
 dark when it is dormant, white-gold as each piece fills, dimming as it is spent. Its own model is
 `client/EclipseArmourModels`, its textures `tools/generate-eclipse-armour-textures.py`.
 
-Admin: `/heroesevolved eclipse armour status|fill|half|drain [player]`, and the operator menu's Eclipse armour row (Fill,
-Half; cancel drains).
+Admin: `/heroesevolved eclipse armour status|fill|half|drain [player]` (status also gives the gifts: the stamina and
+power multipliers and the bar's maximum), and the operator menu's Eclipse armour row (Fill, Half; cancel drains).
 
 ## Tests and textures
 
@@ -184,6 +186,7 @@ telling radiation deaths apart, the Fabricator), `speed/SpeedFrictionGameTests` 
 `village/VillagerMeltdownGameTests` (a speedster without a suit burns away and the blast goes on; late-comers count;
 the unloaded aren't counted dead), and `helix/EclipseArmourGameTests` (plating a netherite piece keeps its enchantments;
 the charge soaks blows but not hunger or hazards; the eclipsed sun fills it under open sky only, a piece at a time; a
-cell pours in; lightning fills to half, for friends only). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
+cell pours in; lightning fills to half, for friends only; the cuirass needs its Nether Star; a charged set lengthens the
+stamina bar and strengthens powers but not plain weapons, and only with the cuirass charged). Every texture here is drawn by `py -3 tools/generate-suit-textures.py`.
 `uitest/SuitPreview` photographs both suits up close from the front, back, side and at the head, the velocity suit in
 four dyes, and pieces worn alone and mixed (`-PsuitsOnly` stops after those).

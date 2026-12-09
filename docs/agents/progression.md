@@ -22,8 +22,10 @@ wrong.
   callback. Spawners, trial spawners, eggs, dispensers, commands, breeding, reinforcements and followers pay nothing;
   summoned mobs pay only if they are bosses. Add a branch there, never a second check in a caller.
 - **Max stamina comes from levels.** `PlayerEnergyService.getMaximumEnergy` is `baseEnergy + (level - 1) *
-  energyPerPowerLevel` (100 to 176). It is the only source today; an item or skill that raises it belongs in that one
-  method.
+  energyPerPowerLevel` (100 to 176), times two factors that live with their own systems: the Shanti strain
+  (`ShantiService.maximum`, shrinks it) and charged Eclipse armour (`EclipseArmour.stamina`, up to a quarter more,
+  only with the cuirass charged). An item or skill that raises it adds a factor in that one method. The stamina
+  payload already resends when the maximum changes, so a factor that changes mid-fight needs no sync of its own.
 
 ## Reusable patterns
 

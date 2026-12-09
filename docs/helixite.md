@@ -24,11 +24,12 @@ way keeps what it soaked until the light ends.
 ## Eclipse armour
 
 Helix Plates laid over a netherite piece at the Suit Fabricator (two for the helm and sabatons, four for the cuirass and
-greaves; the netherite keeps its enchantments) make the **Eclipse armour**. Dormant, it is netherite with dark seams.
+greaves, and a **Nether Star** in the cuirass; the netherite keeps its enchantments) make the **Eclipse armour**. Dormant, it is netherite with dark seams.
 Worn or on an armour stand under open sky through totality, threads of corona light run from the eclipsed sun into its
 seams and light them a piece at a time (a set fills in 50 seconds); a Corona Cell used while wearing it pours its charge
 in, and an electrokinetic's lightning tops it up to half. Charged, it soaks blows before your health, a Corona a point of
-damage, shown by the CORONA ring at the top left. Everything about it: [protective-suits.md](protective-suits.md),
+damage, shown by the CORONA ring at the top left, and while the cuirass is charged its star feeds you: up to a quarter more stamina
+and powers that hit 15% harder with the whole set charged. Everything about it: [protective-suits.md](protective-suits.md),
 "The Eclipse armour".
 
 ## What machines need
