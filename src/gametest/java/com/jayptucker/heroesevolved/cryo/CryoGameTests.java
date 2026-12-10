@@ -282,6 +282,14 @@ public final class CryoGameTests {
             cow.setPos(player.position().add(0, 0, 24));
             aim(player, cow);
             ElectroService.chainLightning(player, 1);
+            } catch (RuntimeException e) {
+                remove(player, cow);
+                for (var chunk : forced) helper.getLevel().setChunkForced(chunk.x, chunk.z, false);
+                throw e;
+            }
+        // The bolt's leader reaches the cow on LEADER_TICKS; the hit lands with the drawn return stroke.
+        }).thenExecuteAfter(com.jayptucker.heroesevolved.electro.ElectroGeometry.LEADER_TICKS + 1, () -> {
+            try {
             helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "Lightning must hit twenty-four blocks away (old range sixteen)");
             cow.setPos(player.position().add(0, 0, 12));
             cow.setDeltaMovement(Vec3.ZERO);

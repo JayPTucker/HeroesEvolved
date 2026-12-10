@@ -716,7 +716,17 @@ public enum Piece {
     // bound to the amplifier) the charge and the lightning in the path; CLOCK_RUN (SpeedArt, and BodyCopies for the
     // speedster at each blow, bound to the speedster) the path and the blows.
     COMBO_CLOCK_CHARGE(com.jayptucker.heroesevolved.combo.Overclock.TICKS),
-    COMBO_CLOCK_RUN(com.jayptucker.heroesevolved.combo.Overclock.TICKS);
+    COMBO_CLOCK_RUN(com.jayptucker.heroesevolved.combo.Overclock.TICKS),
+    // Electrokinesis's lightning language (ElectroArt.bolt, December 2026). BOLT: a bolt from the hand, origin the hand
+    // (bound to the caster), target what it hits, scale its weight: the stepped leader, the return stroke on
+    // ElectroGeometry.LEADER_TICKS, the re-strikes, the afterglow. CONTACT: where current met a body or a face, origin
+    // the point, target a step back toward where it came from, bound to the body (its scale the body's width). RETURN:
+    // an orb that found nothing flying home to the hand, origin where it gave up, bound to the caster.
+    ELECTRO_BOLT(18), ELECTRO_CONTACT(8), ELECTRO_RETURN(com.jayptucker.heroesevolved.electro.ElectroGeometry.ORB_HOME + 3),
+    // HOP: one hop of Chain Lightning, origin the body just struck, target the next; its dart leader takes
+    // ElectroGeometry.HOP_GAP ticks and the server shocks the next body then (ARC is the instant arc every other
+    // effect throws: its stroke flashes at once).
+    ELECTRO_HOP(12);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

@@ -183,12 +183,13 @@ public final class ProjectileRangeGameTests {
     @GameTest(template = "rewind_empty", batch = "projectile.range04", timeoutTicks = 240)
     public static void lightningChainHasLongRangeWithoutIncreasingItsJumpRadius(GameTestHelper h) {
         Lane lane = new Lane(h, ModAbilities.ELECTROKINESIS_ID);
-        lane.ready(() -> { try (lane) {
+        lane.ready(() -> { try {
             LivingEntity target = lane.target(62);
             ElectroService.chainLightning(lane.player, 1);
-            h.assertTrue(target.getHealth() < target.getMaxHealth(), "Chain Lightning can acquire its first target at 62 blocks");
-            h.succeed();
-        } });
+            // The leader reaches it on LEADER_TICKS; the hit lands with the return stroke.
+            lane.later(com.jayptucker.heroesevolved.electro.ElectroGeometry.LEADER_TICKS + 1, () ->
+                    h.assertTrue(target.getHealth() < target.getMaxHealth(), "Chain Lightning can acquire its first target at 62 blocks"));
+        } catch (RuntimeException e) { lane.close(); throw e; } });
     }
 
     @GameTest(template = "rewind_empty", batch = "projectile.range05", timeoutTicks = 240)

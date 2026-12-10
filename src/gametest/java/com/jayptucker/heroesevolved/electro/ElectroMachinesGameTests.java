@@ -299,11 +299,20 @@ public final class ElectroMachinesGameTests {
                     .map(n -> n.opensAt() == 1).orElse(false), "Counterweight opens at Level 1, with Chain Lightning");
             look(p, Vec3.atCenterOf(h.absolutePos(iron)));
             ElectroService.chainLightning(p, 1, false);
-            h.assertFalse(ElectroMachines.hauling(p), "A plain Chain Lightning only charges the metal");
-            ElectroService.chainLightning(p, 1, true);
-            h.assertTrue(ElectroMachines.hauling(p), "Shift + Chain Lightning at iron hauls her to it");
-        } finally { done(p); }
-        h.succeed();
+        } catch (RuntimeException e) { done(p); throw e; }
+        // A bolt lands on LEADER_TICKS; the metal answers then.
+        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + 1, () -> {
+            try {
+                h.assertFalse(ElectroMachines.hauling(p), "A plain Chain Lightning only charges the metal");
+                ElectroService.chainLightning(p, 1, true);
+            } catch (RuntimeException e) { done(p); throw e; }
+        });
+        h.runAfterDelay(2 * (ElectroGeometry.LEADER_TICKS + 1), () -> {
+            try {
+                h.assertTrue(ElectroMachines.hauling(p), "Shift + Chain Lightning at iron hauls her to it as the bolt lands");
+                h.succeed();
+            } finally { done(p); }
+        });
     }
 
     private static void look(ServerPlayer p, Vec3 point) {

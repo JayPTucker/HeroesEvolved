@@ -98,11 +98,15 @@ public final class ElectroGameTests {
         LivingEntity pillager = target(h, p.position().add(0, 0, 6));
         ElectroService.press(p, 3);
         ElectroService.release(p);
-        h.assertTrue(hurt(pillager), "A tap fires Chain Lightning at once");
-        pillager.setHealth(pillager.getMaxHealth());
-        pillager.invulnerableTime = 0;
-        ElectroService.press(p, 3);
-        h.runAfterDelay(30, () -> {
+        h.assertTrue(ElectroService.boltInFlight(p) && !hurt(pillager), "A tap sends the leader out at once; the hit waits for the return stroke");
+        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + 1, () -> {
+            h.assertTrue(hurt(pillager), "The bolt lands on LEADER_TICKS, as its return stroke is drawn");
+            h.assertTrue(!ElectroService.boltInFlight(p), "A bolt with no hop left ends when it lands");
+            pillager.setHealth(pillager.getMaxHealth());
+            pillager.invulnerableTime = 0;
+            ElectroService.press(p, 3);
+        });
+        h.runAfterDelay(30 + ElectroGeometry.LEADER_TICKS + 1, () -> {
             try {
                 h.assertTrue(ElectroService.isHolding(p), "Holding the key keeps Live Current going");
                 h.assertTrue(hurt(pillager), "Live Current hurts its target while it holds it");
@@ -118,21 +122,23 @@ public final class ElectroGameTests {
     public static void chargeBuildsAndOverchargeEmpowersTheNextPower(GameTestHelper h) {
         ServerPlayer p = player(h, 4);
         LivingEntity pillager = target(h, p.position().add(0, 0, 6));
-        try {
-            ElectroService.chainLightning(p, 4);
-            h.assertTrue(ElectroService.charge(p) > 0, "Shocking a foe builds Charge");
-            ElectroService.fillCharge(p);
-            h.assertTrue(ElectroService.charge(p) == ElectroService.MAX_CHARGE, "Charge fills to its maximum");
-            pillager.invulnerableTime = 0;
-            ElectroService.chainLightning(p, 4);
-            h.assertTrue(ElectroService.charge(p) < ElectroService.MAX_CHARGE, "An Overcharged bolt spends the full Charge");
-            // An Overcharged Thunderstrike calls three strikes.
-            ElectroService.fillCharge(p);
-            p.setXRot(40);
-            h.assertTrue(ElectroService.thunderstrike(p, 4), "There is ground to strike");
-            h.assertTrue(ElectroService.pendingStrikes(p) == 3, "Overcharged Thunderstrike strikes three times, got " + ElectroService.pendingStrikes(p));
-            h.succeed();
-        } finally { ElectroService.forget(p); pillager.discard(); }
+        ElectroService.chainLightning(p, 4);
+        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + 1, () -> {
+            try {
+                h.assertTrue(ElectroService.charge(p) > 0, "Shocking a foe builds Charge, once the bolt lands");
+                ElectroService.fillCharge(p);
+                h.assertTrue(ElectroService.charge(p) == ElectroService.MAX_CHARGE, "Charge fills to its maximum");
+                pillager.invulnerableTime = 0;
+                ElectroService.chainLightning(p, 4);
+                h.assertTrue(ElectroService.charge(p) < ElectroService.MAX_CHARGE, "An Overcharged bolt spends the full Charge on the release");
+                // An Overcharged Thunderstrike calls three strikes.
+                ElectroService.fillCharge(p);
+                p.setXRot(40);
+                h.assertTrue(ElectroService.thunderstrike(p, 4), "There is ground to strike");
+                h.assertTrue(ElectroService.pendingStrikes(p) == 3, "Overcharged Thunderstrike strikes three times, got " + ElectroService.pendingStrikes(p));
+                h.succeed();
+            } finally { ElectroService.forget(p); pillager.discard(); }
+        });
     }
 
     /** Trello #282: past halfway, any ability that is not Electrokinesis's own drinks the Charge and hits harder. */
@@ -204,7 +210,8 @@ public final class ElectroGameTests {
         ElectroService.ballLightning(p, 3);
         ElectroService.chainLightning(p, 3);
         h.assertTrue(ElectroService.hasOrb(p) && !hurt(atEdge), "The orb warns before it bursts");
-        h.runAfterDelay(ElectroGeometry.ORB_PRIME + 2, () -> {
+        // The priming bolt lands on LEADER_TICKS, and the orb bursts ORB_PRIME ticks after that.
+        h.runAfterDelay(ElectroGeometry.LEADER_TICKS + ElectroGeometry.ORB_PRIME + 2, () -> {
             try {
                 h.assertTrue(!ElectroService.hasOrb(p) && hurt(atEdge), "The primed burst reaches beyond a regular orb");
                 h.succeed();

@@ -87,7 +87,7 @@ public final class ElectroService {
     private static final int STREAM_TICKS = 80;
     private static final int ELECTRIC_TINT = 0x5555AAFF;
     private static final double ORB_SPEED = .55;
-    private static final int ORB_LIFETIME_TICKS = (int) Math.ceil(ProjectileRanges.BALL_LIGHTNING / ORB_SPEED) + 1;
+    private static final int ORB_LIFETIME_TICKS = (int) Math.ceil(ProjectileRanges.BALL_LIGHTNING / ORB_SPEED) + 1 + SLING;
 
     /**
      * One electrokinetic's Charge. It keeps its {@code ServerPlayer} (game-test players are not ticked by the level), and
@@ -112,12 +112,43 @@ public final class ElectroService {
     private record Surge(ServerPlayer player, int level, long releaseAt, ResourceKey<Level> dimension, double radius) {}
     private record Scar(UUID owner, ServerLevel level, List<Vec3> path, AABB bounds, long until, int powerLevel, Set<UUID> struck) {}
 
+    /**
+     * One Chain Lightning in flight. The leader leaves the hand on the release and the hit lands on
+     * {@link ElectroGeometry#LEADER_TICKS}; every hop is a dart leader that dances on from the last body and lands
+     * {@link ElectroGeometry#HOP_GAP} ticks later, so the shock always arrives with the drawn return stroke. Keeps its
+     * {@code ServerPlayer} (game-test players are not ticked by the level).
+     */
+    private static final class Bolt {
+        final ServerPlayer player;
+        final ServerLevel level;
+        final int powerLevel;
+        final boolean over, off;
+        float damage;
+        /** What the first stroke lands on: a body (and the hops left after it), a block, or a primed orb. */
+        LivingEntity current;
+        int hopsLeft, hop;
+        BlockHitResult block;
+        Orb relay;
+        final Set<UUID> struck = new HashSet<>();
+        long due;
+
+        Bolt(ServerPlayer player, int powerLevel, boolean over, boolean off, float damage) {
+            this.player = player;
+            this.level = player.serverLevel();
+            this.powerLevel = powerLevel;
+            this.over = over;
+            this.off = off;
+            this.damage = damage;
+        }
+    }
+
     private static final Map<UUID, Charge> CHARGE = new HashMap<>();
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
     private static final List<Orb> ORBS = new ArrayList<>();
     private static final List<Strike> STRIKES = new ArrayList<>();
     private static final Map<UUID, Surge> SURGES = new HashMap<>();
     private static final List<Scar> SCARS = new ArrayList<>();
+    private static final List<Bolt> BOLTS = new ArrayList<>();
     /** Light blocks placed for a lightning flash, and when each goes dark again. */
     private static final Map<ServerLevel, Map<BlockPos, Long>> LIGHTS = new HashMap<>();
 
@@ -343,49 +374,90 @@ public final class ElectroService {
         double limit = Math.min(eye.distanceTo(hit.getLocation()), target == null ? reach : eye.distanceTo(target.getBoundingBox().getCenter()));
         Orb relay = aimedOrb(player, eye, aim, limit);
         boolean over = (target != null || relay != null) && spendOvercharge(player);
-
+        Bolt bolt = new Bolt(player, powerLevel, over, off, (4.0F + powerLevel * 1.5F) * (over ? 1.4F : 1.0F));
+        Vec3 end;
         if (relay != null) {
-            relay.relayAt = level.getGameTime() + ORB_PRIME;
-            show(level, Piece.ELECTRO_ARC, hand, relay.position, over ? 1.7 : 1.25, player);
-            show(level, Piece.ELECTRO_PRIME, relay.position, relay.position, .81, null);
-            level.playSound(null, relay.position.x, relay.position.y, relay.position.z,
-                    ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, .8F, 1.1F);
+            bolt.relay = relay;
+            relay.relayAt = level.getGameTime() + LEADER_TICKS + ORB_PRIME;
+            end = relay.position;
         } else if (target == null) {
-            show(level, Piece.ELECTRO_ARC, hand, hit.getLocation(), 1, player);
-            if (hit.getType() == HitResult.Type.BLOCK) {
-                show(level, Piece.ELECTRO_PULSE, hit.getLocation(), hit.getLocation(), 1.2, null, 2);
-                // Shift: a device or machine answers first (Remote Hand, Kill Switch); bare metal hauls you (Counterweight).
-                if (!ElectroMachines.struck(player, hit, off) && !(off && ElectroMachines.counterweight(player))) {
-                    energize(level, hit.getBlockPos(), player, COMMON.gridLightningCharge.get());
-                    // A bolt ending on metal runs on through it to whoever touches it (Trello #233).
-                    Conduction.intoBlock(player, level, hit.getBlockPos(), hit.getLocation(), (4.0F + powerLevel * 1.5F) * (over ? 1.4F : 1.0F));
-                }
-            } else if (off) ElectroMachines.counterweight(player); // a lattice anchor in the open
-            flashLight(level, hit.getLocation(), 3);
+            bolt.block = hit;
+            end = hit.getLocation();
         } else {
-            float damage = (4.0F + powerLevel * 1.5F) * (over ? 1.4F : 1.0F);
-            int jumps = powerLevel - 1 + (charged ? 1 : 0) + (over ? 2 : 0) + (com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? 1 : 0);
-            Set<UUID> struck = new HashSet<>();
-            Vec3 from = hand;
-            LivingEntity current = target;
-            for (int hop = 0; current != null && hop <= jumps; hop++) {
-                Vec3 to = current.getBoundingBox().getCenter();
-                show(level, Piece.ELECTRO_ARC, from, to, over ? 1.7D : hop == 0 ? 1.25D : 1.0D,
-                        hop == 0 ? player : null, hop);
-                shock(player, current, damage);
-                struck.add(current.getUUID());
-                from = to;
-                damage *= 0.75F;
-                current = nearestUnstruck(level, current, player, struck, AbilityRanges.ranged(5.0D));
-            }
-            flashLight(level, target.getBoundingBox().getCenter(), 3);
+            bolt.current = target;
+            bolt.hopsLeft = powerLevel - 1 + (charged ? 1 : 0) + (over ? 2 : 0) + (com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? 1 : 0);
+            end = target.getBoundingBox().getCenter();
         }
+        bolt.due = level.getGameTime() + LEADER_TICKS;
+        BOLTS.add(bolt);
+        // The leader leaves the hand now and feels its way to its mark; the return stroke, and the hit, land on
+        // LEADER_TICKS (tickBolt). A bolt into open air (a miss) draws as a leader that dies there.
+        boolean miss = relay == null && target == null && hit.getType() != HitResult.Type.BLOCK;
+        show(level, Piece.ELECTRO_BOLT, hand, end, (over ? 1.7 : charged ? 1.3 : 1) * (miss ? .6 : 1), player, miss ? 1 : 0);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 over ? ModSounds.ELECTRO_BOLT.get() : ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS, over ? 0.7F : 0.6F, 1.0F);
         sound(player, SoundEvents.COPPER_BULB_TURN_ON, 0.7F, 1.6F);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CAST, 12);
         backfireIfWet(player, powerLevel);
         MasteryService.markPowerUse(player, ModAbilities.ELECTROKINESIS_ID);
+    }
+
+    /** A bolt's return stroke: the hit lands where the leader went, and a chain's next dart leader sets out. */
+    private static void tickBolt(Bolt bolt, long now) {
+        if (now < bolt.due) return;
+        ServerPlayer player = bolt.player;
+        ServerLevel level = bolt.level;
+        if (!player.isAlive() || player.isRemoved() || player.serverLevel() != level || !PowerRules.canAct(player)) {
+            BOLTS.remove(bolt);
+            return;
+        }
+        if (bolt.relay != null) {
+            BOLTS.remove(bolt);
+            Orb relay = bolt.relay;
+            if (!ORBS.contains(relay)) return;
+            show(level, Piece.ELECTRO_PRIME, relay.position, relay.position, .81, null);
+            level.playSound(null, relay.position.x, relay.position.y, relay.position.z,
+                    ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, .8F, 1.1F);
+            return;
+        }
+        if (bolt.block != null) {
+            BOLTS.remove(bolt);
+            BlockHitResult hit = bolt.block;
+            if (hit.getType() == HitResult.Type.BLOCK) {
+                if (!level.hasChunkAt(hit.getBlockPos())) return;
+                show(level, Piece.ELECTRO_CONTACT, hit.getLocation(), hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal())), 1, null, (int) (now % 997));
+                show(level, Piece.ELECTRO_PULSE, hit.getLocation(), hit.getLocation(), 1.2, null, 2);
+                // Shift: a device or machine answers first (Remote Hand, Kill Switch); bare metal hauls you (Counterweight).
+                if (!ElectroMachines.struck(player, hit, bolt.off) && !(bolt.off && ElectroMachines.counterweight(player))) {
+                    energize(level, hit.getBlockPos(), player, COMMON.gridLightningCharge.get());
+                    // A bolt ending on metal runs on through it to whoever touches it (Trello #233).
+                    Conduction.intoBlock(player, level, hit.getBlockPos(), hit.getLocation(), bolt.damage);
+                }
+            } else if (bolt.off) ElectroMachines.counterweight(player); // a lattice anchor in the open
+            flashLight(level, hit.getLocation(), 3);
+            return;
+        }
+        LivingEntity target = bolt.current;
+        if (target == null || !target.isAlive() || target.level() != level) {
+            BOLTS.remove(bolt);
+            return;
+        }
+        shock(player, target, bolt.damage);
+        bolt.struck.add(target.getUUID());
+        if (bolt.hop == 0) flashLight(level, target.getBoundingBox().getCenter(), 3);
+        bolt.damage *= 0.75F;
+        LivingEntity next = bolt.hop < bolt.hopsLeft ? nearestUnstruck(level, target, player, bolt.struck, AbilityRanges.ranged(5.0D)) : null;
+        if (next == null) {
+            BOLTS.remove(bolt);
+            return;
+        }
+        // The dart leader dances on to the next body now; it lands, and shocks, HOP_GAP ticks later.
+        show(level, Piece.ELECTRO_HOP, target.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(),
+                bolt.over ? 1.5 : 1, null, ++bolt.hop);
+        level.playSound(null, target.getX(), target.getY(), target.getZ(), ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS,
+                .35F, 1.05F + .05F * bolt.hop);
+        bolt.current = next;
+        bolt.due = now + HOP_GAP;
     }
 
     private static void tickHold(Hold hold, long now) {
@@ -423,10 +495,11 @@ public final class ElectroService {
         ServerLevel level = player.serverLevel();
         Vec3 hand = handPosition(player), eye = player.getEyePosition(), aim = player.getLookAngle();
         double range = ProjectileRanges.LIVE_CURRENT;
-        // The stream sticks to its target while it stays roughly under the crosshair.
+        // The stream is a tether: once on a body it bends after it, and lets go only when the body is well off the aim
+        // (ElectroGeometry.TETHER_HOLD), out of reach, or out of sight.
         LivingEntity target = hold.target;
-        if (target != null && (!hostile(player, target) || target.distanceTo(player) > range + 1
-                || target.getBoundingBox().getCenter().subtract(eye).normalize().dot(aim) < 0.9 || !player.hasLineOfSight(target))) target = null;
+        if (target != null && (!hostile(player, target) || target.distanceTo(player) > range + 2
+                || target.getBoundingBox().getCenter().subtract(eye).normalize().dot(aim) < TETHER_HOLD || !player.hasLineOfSight(target))) target = null;
         if (target == null) target = Targeting.livingEntityInRange(player, ProjectileRanges.LIVE_CURRENT, ClipContext.Fluid.NONE, entity -> hostile(player, entity));
         hold.target = target;
 
@@ -437,7 +510,9 @@ public final class ElectroService {
             hit = level.clip(new ClipContext(eye, eye.add(aim.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             end = hit.getLocation();
         }
-        show(level, Piece.ELECTRO_CURRENT, hand, end, hold.empowered ? 1.55 : charge(player) >= CHARGED ? 1.25 : 1, player);
+        // The seed carries the tethered body, so the drawn channel follows it between pulses.
+        show(level, Piece.ELECTRO_CURRENT, hand, end, hold.empowered ? 1.55 : charge(player) >= CHARGED ? 1.25 : 1, player,
+                target != null ? target.getId() : -1);
         if (!damageTick) return;
         if (target != null) {
             shock(player, target, (1.5F + hold.level * .3F) * (hold.empowered ? 1.25F : 1), true);
@@ -501,8 +576,9 @@ public final class ElectroService {
         Orb orb = new Orb(player, player.serverLevel(), start,
                 player.getLookAngle().normalize().scale(ORB_SPEED), powerLevel, over);
         ORBS.add(orb);
-        show(orb.level, Piece.ELECTRO_DRAW, start, start, over ? 1.45 : 1.1, null);
-        show(orb.level, Piece.ELECTRO_ORB, start, start.add(orb.velocity), over ? .68 : .47, null);
+        // The knot forms in the hand cocked behind the hip and rides the sidearm sling (scale 2 and up tells the art so);
+        // the orb itself first shows when it leaves the hand, on SLING (tickOrb).
+        show(orb.level, Piece.ELECTRO_DRAW, start, start, 2 + (over ? 1.45 : 1.1), player);
         ArmPosePayload.show(player, ArmPose.ELECTRO_CUP, 16);
         sound(player, SoundEvents.BREEZE_SHOOT, 0.8F, 1.8F);
         sound(player, ModSounds.ELECTRO_ZAP.get(), 0.5F, 0.95F);
@@ -551,6 +627,23 @@ public final class ElectroService {
             burst(owner, orb, orb.position);
             return true;
         }
+        if (orb.homeAt != 0) {
+            // Flying home (the drawing carries it): the Charge it was made of comes back into the hand.
+            if (level.getGameTime() < orb.homeAt) return false;
+            addCharge(owner, ORB_HOME_CHARGE);
+            sound(owner, ModSounds.ELECTRO_ARC.get(), .5F, 1.3F);
+            return true;
+        }
+        if (orb.ageTicks < SLING) {
+            // Still in the slinging hand: it goes where the hand goes, and leaves along the look of the moment it is through.
+            orb.ageTicks++;
+            orb.position = handPosition(owner);
+            if (orb.ageTicks == SLING) {
+                orb.velocity = owner.getLookAngle().normalize().scale(ORB_SPEED);
+                show(level, Piece.ELECTRO_ORB, orb.position, orb.position.add(orb.velocity), orb.empowered ? .68 : .47, null);
+            }
+            return false;
+        }
         orb.ageTicks++;
         // It curves gently toward the nearest foe ahead of it.
         Vec3 heading = orb.velocity.normalize();
@@ -573,8 +666,15 @@ public final class ElectroService {
         var touched = Targeting.firstLivingHit(owner, orb.position, end, .3,
                 entity -> hostile(owner, entity) && visible(owner, orb.position, entity.getBoundingBox().getCenter()));
         orb.travelled += step;
-        if (blockHit.getType() != HitResult.Type.MISS || touched != null
-                || orb.travelled >= ProjectileRanges.BALL_LIGHTNING - 1e-7 || orb.ageTicks >= ORB_LIFETIME_TICKS) {
+        boolean spent = orb.travelled >= ProjectileRanges.BALL_LIGHTNING - 1e-7 || orb.ageTicks >= ORB_LIFETIME_TICKS;
+        if (spent && !orb.lashed && blockHit.getType() == HitResult.Type.MISS && touched == null) {
+            // Nothing to burst on: it turns and flies back to the hand that threw it.
+            orb.homeAt = level.getGameTime() + ORB_HOME;
+            show(level, Piece.ELECTRO_RETURN, orb.position, chest(owner.position()), orb.empowered ? .68 : .47, owner);
+            sound(owner, ModSounds.ELECTRO_ZAP.get(), .4F, 1.25F);
+            return false;
+        }
+        if (blockHit.getType() != HitResult.Type.MISS || touched != null || spent) {
             Vec3 impact = touched != null ? touched.getLocation() : blockHit.getType() != HitResult.Type.MISS
                     ? blockHit.getLocation().subtract(orb.velocity.normalize().scale(.035)) : next;
             burst(owner, orb, impact);
@@ -593,6 +693,7 @@ public final class ElectroService {
             for (LivingEntity entity : nearest) {
                 drawArc(level, next, entity.getBoundingBox().getCenter(), level.getRandom());
                 shock(owner, entity, 3.0F + orb.powerLevel);
+                orb.lashed = true;
             }
             if (!nearest.isEmpty()) flashLight(level, next, 2);
         }
@@ -634,6 +735,10 @@ public final class ElectroService {
         private int ageTicks;
         private double travelled;
         private long relayAt;
+        /** Whether it ever lashed a body; one that never did flies home instead of bursting on nothing. */
+        private boolean lashed;
+        /** The tick it reaches the hand again, once it has given up (0 while it hunts). */
+        private long homeAt;
 
         private Orb(ServerPlayer owner, ServerLevel level, Vec3 position, Vec3 velocity, int powerLevel, boolean empowered) {
             this.owner = owner;
@@ -683,6 +788,11 @@ public final class ElectroService {
         ArmPosePayload.show(player, ArmPose.ELECTRO_CALL, STRIKE_DELAY + 6);
         MasteryService.markPowerUse(player, ModAbilities.ELECTROKINESIS_ID);
         return true;
+    }
+
+    /** Whether one of this player's Chain Lightnings is still in flight (its hit or a hop not yet landed). */
+    public static boolean boltInFlight(ServerPlayer player) {
+        return BOLTS.stream().anyMatch(bolt -> bolt.player == player);
     }
 
     public static int pendingStrikes(ServerPlayer player) {
@@ -774,12 +884,10 @@ public final class ElectroService {
             shock(player, entity, damage);
             struck.add(entity.getUUID());
         }
-        double walked = 0;
-        for (int i = 1; i < route.size(); i++) {
-            Vec3 from = route.get(i - 1), to = route.get(i);
-            show(level, Piece.ELECTRO_RIDE, from, to, over ? 1.34 : 1, null, (int) (4 * walked / maximumDistance));
-            walked += from.distanceTo(to);
-        }
+        // Each segment is one piece (its seed the segment); the first is bound to the rider, and
+        // client/effects/ElectricalAfterimages leaves her charged facade standing where she left.
+        for (int i = 1; i < route.size(); i++)
+            show(level, Piece.ELECTRO_RIDE, route.get(i - 1), route.get(i), over ? 1.34 : 1, i == 1 ? player : null, i);
         List<Vec3> scar = new ArrayList<>();
         scar.add(ground(level, start, .04, 4));
         for (int i = 1; i < route.size(); i++) {
@@ -1034,6 +1142,7 @@ public final class ElectroService {
         long now = server.overworld().getGameTime();
         syncCharges();
         for (Hold hold : List.copyOf(HOLDS.values())) tickHold(hold, hold.player.serverLevel().getGameTime());
+        for (Bolt bolt : List.copyOf(BOLTS)) tickBolt(bolt, bolt.level.getGameTime());
         for (Surge surge : List.copyOf(SURGES.values())) tickSurge(surge, surge.player.serverLevel().getGameTime());
 
         // Walked over a copy: an orb's hit can end its owner, and forgetting them removes their orbs from the live list.
@@ -1082,6 +1191,7 @@ public final class ElectroService {
         ChargeBoost.forget(player);
         JOLTED.remove(id);
         ORBS.removeIf(orb -> orb.ownerId.equals(id));
+        BOLTS.removeIf(bolt -> bolt.player == player);
         STRIKES.removeIf(strike -> strike.owner.equals(id));
         SCARS.removeIf(scar -> scar.owner.equals(id));
         // Watchers drop the field, and the owner's meter empties.
@@ -1096,7 +1206,7 @@ public final class ElectroService {
         lit.forEach((level, lights) -> List.copyOf(lights.keySet()).forEach(pos -> {
             if (level.isLoaded(pos) && level.getBlockState(pos).is(Blocks.LIGHT)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         }));
-        CHARGE.clear(); HOLDS.clear(); ORBS.clear(); STRIKES.clear(); SURGES.clear(); SCARS.clear();
+        CHARGE.clear(); HOLDS.clear(); ORBS.clear(); BOLTS.clear(); STRIKES.clear(); SURGES.clear(); SCARS.clear();
     }
 
     // ------------------------------------------------------------------
@@ -1137,8 +1247,12 @@ public final class ElectroService {
         Conduction.fromHit(player, target, amount, continuous);
         addCharge(player, continuous ? 2 : 3);
         if (target.level() instanceof ServerLevel level) {
-            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(),
-                    target.getY() + target.getBbHeight() / 2, target.getZ(), continuous ? 3 : 10, 0.25D, 0.35D, 0.25D, 0.3D);
+            // Every hit answers (AGENTS.md, "Matter Assembly is the bar"): a flash where the current met the body, a
+            // jagged star on that side of it and chips thrown off, riding on the body it struck.
+            Vec3 centre = target.getBoundingBox().getCenter(), toward = player.getEyePosition().subtract(centre);
+            toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : toward.normalize();
+            show(level, Piece.ELECTRO_CONTACT, centre, centre.add(toward), Math.max(.4, target.getBbWidth()) * (continuous ? .6 : 1),
+                    target, (int) (level.getGameTime() % 997));
         }
     }
 

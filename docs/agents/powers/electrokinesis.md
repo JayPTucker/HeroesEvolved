@@ -4,22 +4,88 @@ Current as a player power (`electro/`, `ElectroArt`). The lightning fighting sty
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How her body moves (December 4, 2026, on the shared rig)
+## The lightning language (December 10, 2026 rework)
 
-- **`electro/ElectroMotion`** bends all 22 of its gestures. An electrokinetic is playful and showing off, and every strong move is
-  the same three beats: an unhurried lean back with the weight on one hip, a fast snap from the front shoulder, then
-  off-centre with a little shake-out (`shaken(...)`: a short `Beats.wave` on turn and tilt that dies in four ticks,
-  as if the current is still in her). Dodges are pulled along by the bolt. Four families: sparks (jab, cross, clap,
-  slam, step, Flashback, the two-finger flick), the bolt from the hand (draw, cast, stream, Arc Lance, calling the
-  strike, the orb, the rod to the ground), current through the body (coil, release, overcharge, the palm on a
-  conductor, riding the bolt, the awakening) and metal on a line (Counterweight, Winchline).
+Every effect in the kit is drawn as real lightning behaves, and the server lands every hit on the drawing's clock (the
+Matter Assembly bar: show the plan, then the build). Action and node IDs did not change; no balance number did.
+
+- **The sequence** (`ElectroArt.bolt`): a *stepped leader* (`leader`: thin, dim, advancing a node at a time behind a
+  bright tip, `branches` splitting off the nodes it has passed) reaches its mark over `leaderTicks`; the *return
+  stroke* lights the whole channel at once, white at the core, its branches lit for that one flash; `restrikes`
+  re-strikes follow `ElectroGeometry.RESTRIKE_GAP` apart, each dimmer, a little off the channel (`channel(seed + 7919 i)`
+  lerped 30%) and never branched; then an indigo afterglow with sparks. `channel(start, end, seed, wander)` is the one
+  path: the same seed is the same path, so leader, stroke, re-strikes and glow all run it. A leader that finds nothing
+  (`miss`) dies into `twigs`. Real lightning does this (stepped leader, return stroke, dart leaders, forked lightning
+  when a dart leader takes a new path), and it is what makes a bolt read as lightning rather than a glowing line.
+- **The server keeps the schedule.** Chain Lightning is a `Bolt` job in `ElectroService.BOLTS`: the release sends
+  `ELECTRO_BOLT` (hand to mark, bound to the caster; seed 1 marks a miss) and the hit lands in `tickBolt` on
+  `ElectroGeometry.LEADER_TICKS` (2); each hop is chosen as the last body is shocked, drawn as `ELECTRO_HOP` (a dart
+  leader, `HOP_GAP` ticks) and shocked when it lands (`hopLands(i)`). Block hits and orb priming wait the same two
+  ticks. Tests that fired a bolt and asserted on the same tick now wait `LEADER_TICKS + 1`
+  (`ElectroService.boltInFlight` tells them the leader is out).
+- **Every hit answers** from the one hit path: `ElectroService.shock` sends `ELECTRO_CONTACT` bound to the struck body
+  (origin its centre, target a unit step back toward the caster, scale its width): `contact` draws a white flash just
+  off the near face, a jagged star of rays on that plane with a crackling ring behind, and chips flying off. It replaced
+  the `ELECTRIC_SPARK` particles.
+- **Live Current is a tether:** `streamPulse` drops its body only past `TETHER_HOLD` (dot .55), `range + 2` or no
+  sight, and `ELECTRO_CURRENT`'s seed is the body's entity id (−1 for none) so the art bends the channel after it
+  between pulses.
+- **Ball Lightning is slung sidearm** and is a *knot* (`knot`: short channels skinning an unseen ball, re-struck every
+  tick, round a white heart; never a sphere). The orb stays in the hand for `ElectroGeometry.SLING` (6) ticks
+  (`tickOrb` moves it with `handPosition` and sends the first `ELECTRO_ORB` as it leaves, along the look of that
+  moment); `ELECTRO_DRAW` with scale 2 or more draws the knot riding the arm's sweep (`slingHand`, the same curve as
+  the arms in both views). An orb that lashed nobody (`Orb.lashed`) and ran out of range or life flies home over
+  `ORB_HOME` ticks (`ELECTRO_RETURN`, bound to the caster) and gives `ORB_HOME_CHARGE` back.
+- **Thunderstrike's warning is the leader coming down** (`warning`: a stepped leader from 16 blocks up over
+  `STRIKE_DELAY − 1`, `streamers` reaching up from the floor, `scorch` darkening), and its bolt is the return stroke
+  racing *upward* from the ground (`strike`: lit in under a tick, three re-strikes, `pulse` on the floor). No ring.
+- **Ride the Lightning leaves her facade where she left:** the first `ELECTRO_RIDE` segment is bound to the rider, and
+  `client/effects/ElectricalAfterimages` draws its charged likeness for the segments it finds bound (12-tick fade).
+- **Storm Surge gathers from the ground:** `ELECTRO_FIELD` is `leader`s rising from round her feet to her hands as the
+  charge builds, over a growing `scorch`; the release is `pulse` (channels, no ring).
+- **New pieces go at the end** of `styles/Piece` (`ELECTRO_BOLT`, `ELECTRO_CONTACT`, `ELECTRO_RETURN`, `ELECTRO_HOP`) and
+  the protocol was bumped (`VersionMismatch.NETWORK` 206). `corona`, `ring`, `fork` and `braid` stay for the Ultimates'
+  and combos' art; the kit itself draws knots and crawl.
+- **Checked before any photo:** the first-person sling rolled 40° swung the fist out of the view at the middle of the
+  sweep (`tools/first-person-aim.py` showed the fist OFF); 15° keeps it in. The call's hand raised with pitch −130
+  pointed the arm *down* (more negative than −90 is down, not up); −15 puts the fist at the top of the view.
+- **A piece that starts from the viewer's hand must check the hand is still near where it began** (`nearHand`,
+  `STALE` = 2.5 blocks). The preview's Ball Lightning shots showed a 170-block laser from the hand: three Live Current
+  pieces from the scene before were still alive (the preview's server ran a few ticks behind the client's release),
+  each re-binding its start to the hand after the teleport and running back to its old end. A tether whose hand has
+  gone draws nothing (the live stream re-sends from the new hand every two ticks); a bolt already in the air stays
+  where it was fired from. The same guard covers an Arc Step mid-bolt.
+- **A telegraph is drawn for the player on the ground, not the camera in the sky:** the first warning leader
+  (width .07, alpha .6) and 1.6-block streamers were dots in a side photograph from eye height. The stepped leader of
+  any telegraph is drawn at nearly the stroke's width (`leader` at `.85 × width`, alpha .8), its streamers 2.3 blocks,
+  and the chain's leader the same: a plan the player cannot see is no plan.
+- **Flashes at the hands are flashes at the camera in first person:** Thunderclap's meet glow (1.25 blocks of white at
+  the palms) whited the clapper's own view out. `clap` scales it to .3 when the owner is the local first-person player.
+
+## How her body moves (December 10, 2026, on the shared rig; first on December 4)
+
+- **`electro/ElectroMotion`** bends all 22 of its gestures from three named silhouettes: `EASY` (the weight sat back
+  on one hip, the main shoulder a little back), `LOADED` (the unhurried lean back, `torso(-10, -28, -7).hips(1.4, -.8)`,
+  the hand behind the hip), `SNAPPED` (shapes.md's strike, `torso(11, 32, 5)`) and `OFF` (settled back on the hip with
+  the shoulders still a little through), plus a loose boxer's `GUARD`. An electrokinetic is playful and showing off,
+  and every strong move is lean back → snap → off-centre with a shake-out (`shaken(...)`: a short `Beats.wave` on turn
+  and tilt that dies in four ticks, as if the current is still in her). Dodges are pulled along by the bolt. Four
+  families: sparks (jab, cross, clap, slam onto the fist, step, Flashback, the two-finger flick), the bolt from the hand
+  (draw, cast, the tether, Arc Lance, calling the strike with two fingers, the orb slung sidearm, the rod to the
+  ground), current through the body (coil from the floor, release, overcharge, the palm on a conductor, riding the bolt,
+  the awakening) and metal on a line (Counterweight, Winchline). The December 10 rework deepened the lean back (it was a
+  few degrees), made the draw pull the hand behind the hip, turned the cupped orb into a sidearm sling (`COCKED`,
+  `SLUNG` = `ElectroGeometry.SLING`), the call into two fingers whipped down, the stream into a lean back on the
+  tether, and the slam into shapes.md's fist on the ground (fold 62).
 - **Her fighting style's turns moved onto the rig:** `FightingStylePoseRenderer` keeps only `ELECTRO_STEP`'s lean
   along the line of travel; the jab and cross twist, the clap's lean, the slam's drop and the Flashback's lean back are
   `ElectroMotion`'s now (both at once would double them). The arms stay in `PowerArmPoses.lightningStyle`; the rig's
   `stand` plants the legs over the ones the style sets.
 - **Timings come from the server:** the draw loads over `ElectroService.TAP_TICKS` (`DRAWN`); Thunderstrike's hand is
   up by `RAISED` and snaps down at the foe on `ElectroGeometry.STRIKE_DELAY` (`CALLED`), when the bolt lands; the rod
-  is driven at the ground between `DRIVE` and `DRIVEN`; the cast's arm starts early (`move(age, -.8F, 1, SNAP)`).
+  is driven at the ground between `DRIVE` and `DRIVEN`; the cast's arm starts early (`move(age, -.8F, ARRIVED, SNAP)`)
+  and the bolt's return stroke lands on `ElectroGeometry.LEADER_TICKS` as it arrives; the orb leaves the hand on
+  `SLUNG` (`ElectroGeometry.SLING`).
 - **Her awakening is `ELECTRO_AWAKEN`** (it was the shared `ARMS_WIDE`, and the release the shared `ARMS_RAISED`):
   hunched round her fists, jittering harder until `ElectroMotion.AWAKENED` (50, the intro's charge), then thrown up
   in a V at the sky on her toes and held. The intro's release shows the same held gesture.
@@ -118,10 +184,10 @@ Chain Lightning / Live Current, Ball Lightning, Thunderstrike, Ride the Lightnin
 skills, each with its own arm pose and set piece (November 2026). What the player sees is in
 [docs/electrokinesis.md](../../../docs/electrokinesis.md).
 
-- **One art class, a handful of primitives.** Every piece is drawn by `ElectroArt` from `fork` (a jagged channel with
-  side branches), `ring` (crackling arcs, below), `corona` (a small faint shell inside orbiting arcs), `braid`, `crawl`
-  (a ground-hugging channel, light and burn) and `pulse` (crawlers racing out over the floor), all through `stroke`'s
-  three layers.
+- **One art class, a handful of primitives.** Every piece is drawn by `ElectroArt` from the lightning language above
+  (`channel`, `leader`, `branches`, `bolt`, `contact`, `knot`, `streamers`), `crawl` (a ground-hugging channel, light
+  and burn), `pulse` (crawlers racing out over the floor) and `scorch`, all through `stroke`'s three layers; `fork`,
+  `ring` (crackling arcs, below), `corona` and `braid` remain for the Ultimates and the combos.
 - **No clean circles (Trello #218, December 2026).** The old `ring` was `Canvas.ring`'s smooth band and `pulse` a
   bright hoop over a dark band with fingers arched under it like a lampshade; players called them low quality and
   lame. `ring` now breaks the circle into a few arcs (about one per 0.85 blocks of length) that wander off it by up to
@@ -139,7 +205,7 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
   person and a camera-space point in first person, so a bolt starts at the visible hand in both. Bind the piece to the
   caster (`show(..., player)`) for this to work.
 - **Every move has its own pose,** in third (`PowerArmPoses`) and first person (`FirstPersonArmGeometry.electro` and
-  `skills`): draw, cast, stream, call, coil, release, ride (arms flung back), cup (palms round the orb), lance (braced,
+  `skills`): draw, cast, stream, call, coil, release, ride (arms flung back), cup (the sidearm sling), lance (braced,
   straight arm), touch (palm on metal), overcharge (fists clenched at the sides), ground (palm driven down) and point.
 - **Held constructs are re-sent short pieces.** Ground Sink's rod, Arc Lattice's anchors and wires go out every ten
   ticks as 12-tick pieces that fade in and out over two (`fade(t, ticks, 2, 2)`), so copies hand over seamlessly. The

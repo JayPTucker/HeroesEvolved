@@ -28,6 +28,28 @@ public final class ElectroGeometry {
     public static float chargeShare(float charge) { return Math.clamp(charge / MAX_CHARGE, 0, 1); }
 
     // ------------------------------------------------------------------
+    // The lightning language (ElectroArt.bolt): every bolt is a stepped leader that feels its way to its mark, a return
+    // stroke that lights the whole channel at once, dart leaders that re-strike it, and an afterglow. The server lands
+    // its hits on these ticks (AGENTS.md, "The server and the drawing share their numbers").
+    // ------------------------------------------------------------------
+
+    /** A hand bolt's leader takes LEADER_TICKS to reach what it hits; the return stroke, and the hit, land then. */
+    public static final int LEADER_TICKS = 2;
+    /** Each hop of Chain Lightning is a dart leader that dances on to the next body HOP_GAP ticks after the last landed. */
+    public static final int HOP_GAP = 2;
+    /** A channel re-strikes RESTRIKES times, RESTRIKE_GAP ticks apart, each dimmer than the last and never branched. */
+    public static final int RESTRIKES = 2, RESTRIKE_GAP = 2;
+    /** An orb that lashed nothing flies home to the hand over ORB_HOME ticks and gives ORB_HOME_CHARGE Charge back. */
+    public static final int ORB_HOME = 10, ORB_HOME_CHARGE = 10;
+    /** Live Current stays on a body this far off the aim (the cosine of the angle) before it looks for another. */
+    public static final double TETHER_HOLD = .55;
+
+    /** The tick Chain Lightning's hop {@code hop} lands after the release (0: the first body). */
+    public static int hopLands(int hop) { return LEADER_TICKS + hop * HOP_GAP; }
+    /** Ball Lightning: ticks from the press until the orb leaves the hand, slung sidearm (the arm's beat is {@code ElectroMotion.SLUNG}). */
+    public static final int SLING = 6;
+
+    // ------------------------------------------------------------------
     // Surges through metal (Trello #233): the server's hits and the drawn crawl run on these
     // ------------------------------------------------------------------
 
