@@ -141,8 +141,20 @@ public final class GiftedMob {
     public void falter(int ticks) {
         if (casting != null) cancelCast(true);
         staggerUntil = Math.max(staggerUntil, now() + ticks);
-        mob.getNavigation().stop();
+        standStill();
         sync();
+    }
+
+    /**
+     * Stops its feet: the path and the strafe. Stopping the path alone left a renegade that had been circling sliding
+     * sideways out of a crouching player's reach (RenegadeWits sets the move control's strafe, and vanilla only lets the
+     * sideways input decay by 2% a tick), so a faltering renegade or a dazed Company asset could never be reached.
+     */
+    private void standStill() {
+        mob.getNavigation().stop();
+        mob.getMoveControl().strafe(0, 0);
+        mob.setXxa(0);
+        mob.setZza(0);
     }
 
     /** The damage multiplier for its moves: its rarity, the world's difficulty, more when unbound. */
@@ -198,7 +210,7 @@ public final class GiftedMob {
         if (wits != null) wits.restored();
         if (GuardianDown.down(mob)) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
-        if (staggered()) { mob.getNavigation().stop(); return; }
+        if (staggered()) { standStill(); return; }
         if (fight == null && gift.rarity().boss() && !unbound && !directed && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
         // A courier in the air (or away over the horizon) has the post to deliver, not a fight.
         LivingEntity target = mob.getTags().contains(com.jayptucker.heroesevolved.village.GiftedWork.COURIER_TAG) ? null : target();

@@ -26,8 +26,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SlowedMeleeGameTests {
-    /** The field the tests slow time with: Between Seconds at Level 1, one tick in {@link #N}. */
-    private static final int N = 7;
+    /**
+     * The field the tests slow time with: Between Seconds at Level 1, one tick in {@link #N} (Slow, the lightest speed,
+     * since Trello #271; read from the table, not written out, so a retuned speed can't strand the tests again).
+     */
+    private static final int N = TimeGeometry.interval(0);
 
     private static ServerPlayer fighter(TimeJoinGameTests.Scene scene, ResourceLocation power, int x, int z) {
         return scene.player("melee-" + power.getPath(), x, z, PlayerAbilityData.empty().assignDormant(power).unlock(power));

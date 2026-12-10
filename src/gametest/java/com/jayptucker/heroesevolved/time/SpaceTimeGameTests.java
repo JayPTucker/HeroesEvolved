@@ -295,8 +295,9 @@ public final class SpaceTimeGameTests {
             TimeStopService.shouldStopEntityTick(bullet);
             bullet.tick();
             ProjectileTimeService.afterTick(bullet);
-            h.assertTrue(!bullet.isRemoved() && Math.abs(bullet.position().distanceTo(near) - ProjectileTimeService.slowedSpeed(60, 7)) < .01,
-                    "The TACZ projectile itself travels its ceiling over the field's rate (Level 1: one tick in 7)");
+            int rate = TimeGeometry.interval(0);
+            h.assertTrue(!bullet.isRemoved() && Math.abs(bullet.position().distanceTo(near) - ProjectileTimeService.slowedSpeed(60, rate)) < .01,
+                    "The TACZ projectile itself travels its ceiling over the field's rate (Level 1: one tick in " + rate + ")");
             TimeStopService.start(p, 5);
             h.assertTrue(TimeStopService.shouldStopEntityTick(bullet) && bullet.getDeltaMovement().equals(Vec3.ZERO),
                     "Still World suspends an already slowed bullet");

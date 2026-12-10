@@ -363,6 +363,20 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   blow.
 - **A new dimension must be listed for tests** in `src/gametest/resources/data/minecraft/worldgen/world_preset/flat.json`,
   or `server.getLevel(...)` returns null there.
+<!-- from fixing main's CI, December 2026 -->
+- **Tests that fail only in CI's big run (no re-run there).** Eight failed on main at once; the causes, to check first:
+  - *A key moved and the test still presses the old one,* or a number it hard-codes changed (Still World went to
+    Shift + H; slowed time's rate is `TimeGeometry.interval(0)`, not 7). Read the numbers from the geometry class.
+  - *Neighbouring tests' players are in range.* An operation that looks for players 32 blocks round is alarmed by the
+    next test's: give it its own audience (`Convoy.only`, as `CompanyDroneGameTests` and `CompanyNoticeGameTests`).
+  - *A real villager's brain acts within a few ticks:* it claims a bed (give it back with `PoiManager.release` and erase
+    `HOME` just before counting, `PopulationGameTests`). Turning its AI off instead removes it from the town's count.
+  - *A town placed inside 64 blocks (`Villages.RADIUS`) of the action* already holds anyone standing there: put a
+    stand-in town 100 blocks off (`CampGameTests`).
+  - *Ground not yet entity-ticking on the test's first tick* under load: ask again each tick for a while and fail with
+    which condition said no (`anEscortWhoseChunksUnloadIsLostNotBeaten`).
+- **Stopping a mob means its strafe too.** `getNavigation().stop()` leaves `MoveControl.strafe` set, and a circling
+  renegade then slid out of a crouching player's Mercy reach; `GiftedMob.standStill` stops both.
 
 ## TaCZ guns in tests
 

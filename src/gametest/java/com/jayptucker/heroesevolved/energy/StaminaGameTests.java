@@ -86,7 +86,8 @@ public final class StaminaGameTests {
         var p = traveller(h, 5);
         try {
             spendTo(p, 60);
-            var result = AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false);
+            // Still World is Freeze, Shift + H, since Trello #271 (the third key is Trade Places now).
+            var result = AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, true);
             h.assertTrue(result == AbilityUseResult.SUCCESS && TimeStopService.hasActiveField(p), "Still World should start, got " + result);
             double afterStart = PlayerEnergyService.getStamina(p);
             double rate = TimeStopService.drainPerSecond(5);
@@ -122,11 +123,12 @@ public final class StaminaGameTests {
     public static void pressingStillWorldAgainLetsTimeRunOn(GameTestHelper h) {
         var p = traveller(h, 5);
         try {
-            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false) == AbilityUseResult.SUCCESS, "Starts");
+            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS
+                    && TimeStopService.hasActiveField(p), "Shift + H starts Still World");
             h.runAfterDelay(10, () -> {
                 try {
                     double before = PlayerEnergyService.getStamina(p);
-                    var again = AbilityUseService.activateAssignedAction(p, AbilitySlot.TERTIARY, false);
+                    var again = AbilityUseService.activateAssignedAction(p, AbilitySlot.SECONDARY, false);
                     h.assertTrue(again == AbilityUseResult.SUCCESS && !TimeStopService.hasActiveField(p), "A second press ends it, got " + again);
                     h.assertTrue(PlayerEnergyService.getStamina(p) >= before - .01, "Ending it is free");
                     h.assertTrue(!StaminaDrain.active(p), "No drain is left running");

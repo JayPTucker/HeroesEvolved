@@ -522,23 +522,42 @@ public final class CompanyNoticeGameTests {
     // Chunks that aren't loaded
     // ------------------------------------------------------------------
 
-    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "company.unloadedescort")
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "company.unloadedescort")
     public static void anEscortWhoseChunksUnloadIsLostNotBeaten(GameTestHelper h) {
         BlockPos bell = bell(h);
         Villager v = villager(h, at(h, 4, 6), false);
         ServerPlayer p = player(h, spot(h, 6, -40), "Wren", null);
         CompanyAttention.set(p, 55);
-        Convoy op = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
-        h.assertTrue(op != null, "They take someone");
-        h.runAfterDelay(2, () -> { for (CompanyAgentEntity a : op.agents()) a.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK); });
-        h.runAfterDelay(4, () -> {
-            h.assertTrue(op.over() && op.stage() != Convoy.Stage.FREED, "Unloaded is not beaten: called off, not freed (" + op.stage() + ")");
-            h.assertTrue(VillageMemory.of(h.getLevel(), bell).history().stream().noneMatch(e -> e.what().equals("the Company")),
-                    "Nothing for the village to remember");
-            h.assertTrue(near(CompanyAttention.of(p), 55), "Nobody gets the credit: " + CompanyAttention.of(p));
-            h.assertTrue(!v.getTags().contains(CompanyOps.PRISONER_TAG), "Their prisoner is let go");
-            h.succeed();
-            cleanup(h, bell, v, p);
+        // Under the whole suite's load the village is not always entity-ticking (or its villager not yet a member) on the
+        // test's first tick, and a convoy refuses ground that isn't (CI, December 2026): it is asked again each tick for a
+        // while, and a refusal at the end says which of its conditions said no.
+        Convoy[] op = {null};
+        long[] began = {-1};
+        h.onEachTick(() -> {
+            if (began[0] >= 0 && h.getTick() - began[0] > 4) return;
+            if (op[0] == null) {
+                op[0] = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
+                if (op[0] != null) began[0] = h.getTick();
+                else if (h.getTick() >= 40) {
+                    cleanup(h, bell, v, p);
+                    h.fail("They take someone: current op " + CompanyOps.current(p) + ", troubled "
+                            + EmergencyBand.troubled(h.getLevel(), bell) + ", ready " + CompanyOps.ready(h.getLevel(), bell)
+                            + ", pick " + Convoy.pick(h.getLevel(), bell));
+                }
+                return;
+            }
+            long since = h.getTick() - began[0];
+            if (since == 2) for (CompanyAgentEntity a : op[0].agents()) a.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            if (since == 4) {
+                try {
+                    h.assertTrue(op[0].over() && op[0].stage() != Convoy.Stage.FREED, "Unloaded is not beaten: called off, not freed (" + op[0].stage() + ")");
+                    h.assertTrue(VillageMemory.of(h.getLevel(), bell).history().stream().noneMatch(e -> e.what().equals("the Company")),
+                            "Nothing for the village to remember");
+                    h.assertTrue(near(CompanyAttention.of(p), 55), "Nobody gets the credit: " + CompanyAttention.of(p));
+                    h.assertTrue(!v.getTags().contains(CompanyOps.PRISONER_TAG), "Their prisoner is let go");
+                    h.succeed();
+                } finally { cleanup(h, bell, v, p); }
+            }
         });
     }
 

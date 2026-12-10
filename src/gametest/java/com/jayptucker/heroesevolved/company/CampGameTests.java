@@ -279,7 +279,9 @@ public final class CampGameTests {
     public static void anyoneCaughtIsHeldAndFreedTheyAskToBeWalkedToTown(GameTestHelper h) {
         BlockPos ground = ground(h);
         platform(h, ground, true);
-        BlockPos townBell = ground.offset(60, 1, 0);
+        // Past a town's 64 blocks from the camp: at 60 the freed captive already stood in it and moved in at the next
+        // escort check, before anyone walked them anywhere (CI, December 2026).
+        BlockPos townBell = ground.offset(100, 1, 0);
         var town = com.jayptucker.heroesevolved.village.VillageMemory.of(h.getLevel(), townBell);
         Villager was = EntityType.VILLAGER.create(h.getLevel());
         was.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));

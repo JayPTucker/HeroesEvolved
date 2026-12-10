@@ -261,8 +261,11 @@ public final class CompanyDroneGameTests {
         Convoy op = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
         h.assertTrue(op != null && op.drone() != null, "Its drone goes up with it");
         ServerPlayer passer = player(h, op.center().add(0, 0, 22), "Ash", null);
+        // Its own audience: a neighbouring test's player within its 32 blocks alarmed it, and an alarmed convoy stops
+        // looking out with its drone, so the passer was never spotted (CI, December 2026; Convoy.only, as the notice tests).
+        op.only(p, passer);
         h.succeedWhen(() -> {
-            h.assertTrue(op.spotted(), "It sees them long before they're close;" + " op.drone(): age " + op.drone().tickCount + " ticking " + h.getLevel().isPositionEntityTicking(op.drone().blockPosition()) + " passer: age " + passer.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(passer.blockPosition()) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
+            h.assertTrue(op.spotted(), "It sees them long before they're close; alerted " + op.alerted() + ", over " + op.over() + ";" + " op.drone(): age " + op.drone().tickCount + " ticking " + h.getLevel().isPositionEntityTicking(op.drone().blockPosition()) + " passer: age " + passer.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(passer.blockPosition()) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
             h.assertTrue(!op.alerted() && op.suppressor().getTarget() == null, "Seen, not stopped");
             h.assertTrue(op.drone().mode() == CompanyDrone.Mode.TRACK && op.drone().tracked() == passer, "It keeps its eye on them");
             boolean said = false;
@@ -280,6 +283,7 @@ public final class CompanyDroneGameTests {
         ServerPlayer p = player(h, spot(h, 6, -60), "Wren", null);
         Convoy op = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
         h.assertTrue(op != null && op.drone() != null, "Its drone goes up with it");
+        op.only(p); // neighbouring tests' players would alarm it before the ambush
         CompanyDrone eye = op.drone();
         eye.hurt(p.damageSources().playerAttack(p), 100);
         h.runAfterDelay(1, () -> {

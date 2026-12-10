@@ -128,6 +128,13 @@ public final class PopulationGameTests {
                 // A short name, so the sign never has to shorten it.
                 east.name = "Eastby";
                 east.people.people = 9;
+                // A villager's own brain can claim a bed within these three ticks (CI caught "2 beds, 1 free"): the
+                // count is under test, not vanilla's timing, so any claim is given back first.
+                for (Villager x : folk) {
+                    var home = x.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);
+                    if (home.isPresent()) level.getPoiManager().release(home.get().pos());
+                    x.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME);
+                }
                 Projects.consider(level, v);
                 Settlers.consider(level, v);
                 Settlers.State s = v.people();
