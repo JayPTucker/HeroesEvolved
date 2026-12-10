@@ -26,6 +26,8 @@ public final class ModParticleProviders {
                 sprites -> PowerParticle.provider(PowerParticle.Shape.STREAK, sprites));
         event.registerSpriteSet(ModParticles.POWER_MOTE.get(),
                 sprites -> PowerParticle.provider(PowerParticle.Shape.MOTE, sprites));
+        event.registerSpriteSet(ModParticles.PYRO_FLAME.get(), PyroFlameParticle.Provider::new);
+        event.registerSpriteSet(ModParticles.PYRO_FLAME_BLUE.get(), PyroFlameParticle.Provider::new);
         event.registerSpriteSet(
                 ModParticles.WHITE_CONTRAIL_SMOKE.get(),
                 WhiteContrailParticle.Provider::new

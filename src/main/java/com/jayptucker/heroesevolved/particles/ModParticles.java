@@ -30,6 +30,12 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> POWER_MOTE =
             PARTICLES.register("power_mote", () -> new SimpleParticleType(false));
 
+    /** Pyrokinesis's own pixel flame, ember and blue (Trello #286): the frames PyroArt's tongues are drawn from. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PYRO_FLAME =
+            PARTICLES.register("pyro_flame", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PYRO_FLAME_BLUE =
+            PARTICLES.register("pyro_flame_blue", () -> new SimpleParticleType(false));
+
     private ModParticles() {
     }
 

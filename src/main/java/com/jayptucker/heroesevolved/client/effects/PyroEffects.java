@@ -7,7 +7,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
 import static com.jayptucker.heroesevolved.client.effects.AbilityEffectRenderer.*;
 
-/** Fire reads as rising heat: tapered tongues, embers and smoke. Blue flame is Flint's hotter core. */
+/**
+ * Fire reads as rising heat: tapered tongues, embers and smoke. Blue flame is Flint's hotter core. The flames are
+ * Pyrokinesis's own pixel flames ({@code ModParticles.PYRO_FLAME}, Trello #286), never vanilla's.
+ */
 final class PyroEffects {
     private static final Vec3 UP = new Vec3(0, 1, 0);
     private static final int CORE = 0xFFE08A, FLAME = 0xFF8A2A, EMBER = 0xFF4A1A;
@@ -28,7 +31,7 @@ final class PyroEffects {
                     double t = (i + level.random.nextDouble()) / puffs;
                     Vec3 point = origin.add(direction.scale(t));
                     Vec3 drift = direction.normalize().scale(0.12).add(jitter(level, 0.04 + t * 0.06)).add(0, 0.02, 0);
-                    vanilla(level, t > 0.7 && level.random.nextBoolean() ? ParticleTypes.SMOKE : ParticleTypes.FLAME, point, drift);
+                    vanilla(level, t > 0.7 && level.random.nextBoolean() ? ParticleTypes.SMOKE : com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME.get(), point, drift);
                 }
                 streak(level, origin, target, 0.09F * size, 6, FLAME);
                 if (detail) streak(level, origin, origin.lerp(target, 0.6), 0.05F * size, 5, CORE);
@@ -40,7 +43,7 @@ final class PyroEffects {
                 for (int i = 0; i < tongues; i++) {
                     double angle = i * Math.PI * 2 / tongues + level.random.nextDouble() * 0.2;
                     Vec3 base = origin.add(Math.cos(angle) * size, 0.1, Math.sin(angle) * size);
-                    vanilla(level, ParticleTypes.FLAME, base, new Vec3(0, 0.06 + level.random.nextDouble() * 0.05, 0));
+                    vanilla(level, com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME.get(), base, new Vec3(0, 0.06 + level.random.nextDouble() * 0.05, 0));
                 }
             }
             case FIRE_NOVA -> nova(level, origin, size, false, detail);
@@ -60,7 +63,7 @@ final class PyroEffects {
                     Vec3 from = chest.add(jitter(level, 1.6 - progress));
                     mote(level, from, chest.subtract(from).scale(0.12), 0.06F, 10, i % 2 == 0 ? CORE : EMBER);
                 }
-                vanilla(level, ParticleTypes.FLAME, chest.add(jitter(level, 0.4)), new Vec3(0, 0.04, 0));
+                vanilla(level, com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME.get(), chest.add(jitter(level, 0.4)), new Vec3(0, 0.04, 0));
             }
             case PYRO_AWAKEN_RELEASE -> {
                 nova(level, origin, size, false, detail);
@@ -77,7 +80,7 @@ final class PyroEffects {
         if (detail) streak(level, origin, target, 0.035F, 8, inner);
         double length = origin.distanceTo(target);
         int puffs = Math.clamp((int) (length * (detail ? 1.5 : 0.6)), 2, 40);
-        ParticleOptions flame = blue ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME;
+        ParticleOptions flame = blue ? com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME_BLUE.get() : com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME.get();
         for (int i = 0; i < puffs; i++) vanilla(level, flame, origin.lerp(target, level.random.nextDouble()), jitter(level, 0.015));
         burst(level, target, UP, outer, detail ? 12 : 5, 0.12F);
         vanilla(level, ParticleTypes.LAVA, target, Vec3.ZERO);
@@ -89,14 +92,15 @@ final class PyroEffects {
         ring(level, origin.add(0, 0.6, 0), UP, 0.5F, radius * 0.9F, 18, 2, outer, 0.6F);
         if (detail) ring(level, origin.add(0, 1.2, 0), UP, 0.4F, radius * 0.7F, 20, 4, EMBER, 0.45F);
         burst(level, origin.add(0, 1, 0), UP, outer, detail ? 24 : 8, 0.25F + radius * 0.02F);
-        ParticleOptions flame = blue ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME;
+        ParticleOptions flame = blue ? com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME_BLUE.get() : com.jayptucker.heroesevolved.particles.ModParticles.PYRO_FLAME.get();
         int jets = Math.clamp((int) (radius * (detail ? 5 : 2)), 6, 60);
         for (int i = 0; i < jets; i++) {
             double angle = level.random.nextDouble() * Math.PI * 2;
             Vec3 direction = new Vec3(Math.cos(angle), 0.15 + level.random.nextDouble() * 0.25, Math.sin(angle));
             vanilla(level, flame, origin.add(0, 0.5, 0), direction.scale(radius * 0.045));
         }
-        if (detail) for (int i = 0; i < 8; i++)
+        // Blue fire is the hotter, cleaner burn: no smoke to hide it.
+        if (detail && !blue) for (int i = 0; i < 8; i++)
             vanilla(level, ParticleTypes.LARGE_SMOKE, origin.add(jitter(level, radius * 0.4)).add(0, 1, 0), new Vec3(0, 0.08, 0));
     }
 

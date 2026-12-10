@@ -336,6 +336,7 @@ public final class SetPieceClient {
     private static void pass(Canvas c, Canvas.Pass pass) {
         c.pass = pass;
         c.blocks.clear();
+        c.sprites.clear();
         c.out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         long now = c.level.getGameTime();
         for (Active a : ACTIVE) {
@@ -385,5 +386,39 @@ public final class SetPieceClient {
         MeshData mesh = c.out.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);
         c.out = null;
+        sprites(c);
+    }
+
+    /**
+     * The textured cards the pass queued ({@link Canvas#sprite}), back to front, a sheet at a time, in the pass's own
+     * blend. {@code position_tex_color} is vanilla's, which a shader pack keeps (the Odessa veil draws through it too).
+     */
+    private static void sprites(Canvas c) {
+        if (c.sprites.isEmpty()) return;
+        try {
+            c.sprites.sort(java.util.Comparator.comparingDouble(Canvas.Sprite::distance).reversed());
+            RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+            int i = 0;
+            while (i < c.sprites.size()) {
+                var sheet = c.sprites.get(i).sheet();
+                RenderSystem.setShaderTexture(0, sheet);
+                var out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+                for (; i < c.sprites.size() && c.sprites.get(i).sheet().equals(sheet); i++) {
+                    Canvas.Sprite s = c.sprites.get(i);
+                    float[] p = s.corners();
+                    out.addVertex(c.m, p[0], p[1], p[2]).setUv(s.u0(), s.v1()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(c.m, p[3], p[4], p[5]).setUv(s.u1(), s.v1()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(c.m, p[6], p[7], p[8]).setUv(s.u1(), s.v0()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(c.m, p[9], p[10], p[11]).setUv(s.u0(), s.v0()).setColor(1, 1, 1, s.alpha());
+                }
+                MeshData cards = out.build();
+                if (cards != null) BufferUploader.drawWithShader(cards);
+            }
+        } catch (RuntimeException broken) {
+            HeroesEvolved.LOGGER.warn("Set piece sprites failed to draw", broken);
+        } finally {
+            c.sprites.clear();
+            RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
+        }
     }
 }

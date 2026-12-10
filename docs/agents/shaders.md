@@ -52,6 +52,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | Set pieces (every `*Art`) | `client/effects/setpiece/SetPieceClient.java:200` | drawn with `position_color` at `AFTER_ENTITIES` and `AFTER_PARTICLES`: lit and flat under a pack; soft whites then read grey against the pack's sky | fixed: `EffectShaders.positionColor`, and `EffectShaders.lift` on the SOFT and GLOW passes |
 | Lightning strokes | `client/effects/LightningRenderer.java:118` | the dark under-pass used `debugQuads` | fixed: `EffectShaders.debugQuads`; the glow pass was already `lightning` |
 | Cold dome | `client/effects/ColdDomeClient.java:46` | `position_color` | fixed |
+| Set-piece sprites (Pyro's pixel flames) | `client/effects/setpiece/SetPieceClient.sprites` | `position_tex_color` (vanilla's getter), after each SOFT and GLOW pass | the same textured path as the Odessa veil; not yet photographed under a pack (no pack was on hand, December 2026) |
 | Odessa blast, rewind | `client/effects/intro/BlastRenderer.java:178,277`, `CrowdRewind.java:280`, `RewindSigil.java:95` | `position_color` | fixed; the veil (`BlastRenderer.java:247`, `position_tex_color`) is textured and fine |
 | Last Day film | `client/effects/intro/LastDayCinematic.java:835,851` | `debugQuads` fills | fixed |
 | Coats on tools | `client/conjure/ImbueCoatRenderer.java:311,338` | `debugQuads` | fixed; its `lightning` glows are fine |

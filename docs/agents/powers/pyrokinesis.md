@@ -33,6 +33,24 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 Pyrokinesis (`pyro/`, art in `client/effects/setpiece/PyroArt`) was reworked alongside Flight. What the player
 sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
 
+- **Every Pyro flame is a pixel-flame card from one sheet (Trello #286).** The look the user asked for (pixel fire
+  with crisp colour bands and white-gold hearts) can't be drawn with untextured ribbons, so `PyroArt.flame`, the one
+  primitive every tongue, fireball (`orb`), wall, jet and breath goes through, now lays 1 to 4 camera-turned cards
+  along base to tip with `Canvas.sprite`, each on its own frame of an 8-frame loop, and throws an ember or two off the
+  top; `sparks` draws pixel embers too. The art is baked by `tools/generate-pyro-flames.py` (`--check` verifies it):
+  a heat field with smooth wrapping noise rising through a tongue shape, banded into the `Fire` palette plus a white
+  heart, so it loops without a seam. Two tongue shapes a palette, ember rows on the sheet's bottom, and the same
+  frames as square particle textures for `ModParticles.PYRO_FLAME` / `PYRO_FLAME_BLUE` (`particles/PyroFlameParticle`,
+  full bright, plays its frames over its life), which `PyroEffects` spits in place of vanilla's flame. A palette is a
+  sheet row (`Fire.row`), so a new palette is two rows from the generator and one `Fire` line.
+  - **Size the near-camera fade by the card.** With the old thin ribbons a flat 0.7 to 2.4 block fade was enough;
+    cards are ~4.4 times a ribbon's width, and the comet's trail flames pointed at the camera filled the screen with
+    a dozen giant pixels. `cameraClearance(c, point, size)` fades from about half the card's size to 1.3 times it.
+  - **A card seen down its own axis turns to face the camera** (`Canvas.sprite` blends from axis-standing to
+    upright-on-screen as the view comes within ~10 degrees of the axis), or a flame thrown at the viewer is an edge.
+  - Shot `pyro-24-pixel-flame-particles` and `PYRO_CLIENT_PIXEL_FLAMES` (live `PyroFlameParticle`s counted through the
+    particle engine) check the particle side; every other Pyro shot shows the cards.
+
 - **Pyro's hits are their own damage type, `heroesevolved:pyrokinesis`, not `IN_FIRE` (Trello #285).** Every hit
   (`PyroService.burn`, which melee and every sub-ability go through) once used vanilla `IN_FIRE`, so everything that
   stops fire stopped Pyro: Fire Resistance, the `fireDamage` game rule (off on many servers and modpacks), other mods'

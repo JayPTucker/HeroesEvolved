@@ -412,6 +412,62 @@ public final class Canvas {
         for (int[] f : faces) litFace(corner[f[0]], corner[f[1]], corner[f[2]], corner[f[3]], c, alpha);
     }
 
+    // ------------------------------------------------------------------
+    // Sprites
+    // ------------------------------------------------------------------
+
+    /**
+     * A textured card queued by {@link #sprite}: drawn right after the pass's own triangles, back to front, from its
+     * sheet, full bright (Pyrokinesis's pixel flames, Trello #286). Corners are relative to the camera.
+     */
+    record Sprite(net.minecraft.resources.ResourceLocation sheet, float[] corners, float u0, float v0, float u1, float v1,
+                  float alpha, double distance) {}
+    final List<Sprite> sprites = new ArrayList<>();
+
+    /**
+     * An upright card from a sprite sheet: its foot at {@code base}, standing {@code height} along {@code axis} and
+     * {@code width} across, turned about that axis to face the camera. Seen almost straight down its axis (a flame
+     * thrown at the viewer), it turns to face the camera instead and stands up on screen, a little shorter. SOFT and GLOW
+     * passes only; the blend is the pass's. UVs are fractions of the sheet, {@code v0} the top.
+     */
+    public void sprite(net.minecraft.resources.ResourceLocation sheet, Vec3 base, Vec3 axis, float width, float height,
+                       float u0, float v0, float u1, float v1, float alpha) {
+        if (pass == Pass.SOLID || alpha <= .003F || width <= .001F || height <= .001F) return;
+        double ax = axis.x, ay = axis.y, az = axis.z, al = Math.sqrt(ax * ax + ay * ay + az * az);
+        if (al < 1e-6) { ax = 0; ay = 1; az = 0; } else { ax /= al; ay /= al; az /= al; }
+        double mx = base.x + ax * height * .5, my = base.y + ay * height * .5, mz = base.z + az * height * .5;
+        double vx = cx - mx, vy = cy - my, vz = cz - mz, vl = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        if (vl < 1e-4) return;
+        vx /= vl; vy /= vl; vz /= vl;
+        // Across: the axis crossed with the view.
+        double rx = ay * vz - az * vy, ry = az * vx - ax * vz, rz = ax * vy - ay * vx, rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
+        // Facing the camera, upright on screen: world up (or north, looking straight down) taken across the view.
+        double fux = 0, fuy = 1, fuz = 0;
+        if (Math.abs(vy) > .95) { fuy = 0; fuz = 1; }
+        double fx = fuy * vz - fuz * vy, fy = fuz * vx - fux * vz, fz = fux * vy - fuy * vx, fl = Math.sqrt(fx * fx + fy * fy + fz * fz);
+        fx /= fl; fy /= fl; fz /= fl;
+        double ux = vy * fz - vz * fy, uy = vz * fx - vx * fz, uz = vx * fy - vy * fx;
+        double k = Mth.clamp((rl - .12) / .2, 0, 1);
+        k = k * k * (3 - 2 * k);
+        if (rl > 1e-6) { rx /= rl; ry /= rl; rz /= rl; } else { rx = fx; ry = fy; rz = fz; }
+        // Blend across and up between the two ways of standing.
+        double sx = fx + (rx - fx) * k, sy = fy + (ry - fy) * k, sz = fz + (rz - fz) * k, sl = Math.sqrt(sx * sx + sy * sy + sz * sz);
+        sx /= sl; sy /= sl; sz /= sl;
+        double tx = ux + (ax - ux) * k, ty = uy + (ay - uy) * k, tz = uz + (az - uz) * k, tl = Math.sqrt(tx * tx + ty * ty + tz * tz);
+        tx /= tl; ty /= tl; tz /= tl;
+        double h = height * (.7 + .3 * k), w = width * .5;
+        // Seen down its axis it stands up from the middle of where it would have been, not from its foot.
+        double bx = base.x + (ax * height * .5 - tx * h * .5) * (1 - k) - cx;
+        double by = base.y + (ay * height * .5 - ty * h * .5) * (1 - k) - cy;
+        double bz = base.z + (az * height * .5 - tz * h * .5) * (1 - k) - cz;
+        float[] corners = {
+                (float) (bx - sx * w), (float) (by - sy * w), (float) (bz - sz * w),
+                (float) (bx + sx * w), (float) (by + sy * w), (float) (bz + sz * w),
+                (float) (bx + sx * w + tx * h), (float) (by + sy * w + ty * h), (float) (bz + sz * w + tz * h),
+                (float) (bx - sx * w + tx * h), (float) (by - sy * w + ty * h), (float) (bz - sz * w + tz * h)};
+        sprites.add(new Sprite(sheet, corners, u0, v0, u1, v1, Math.min(1, alpha), vl));
+    }
+
     /** A real block queued by {@link #block}: drawn with its own model and texture once the SOLID pass is done. */
     record BlockPiece(BlockState state, double x, double y, double z, float sx, float sy, float sz, float yaw, float pitch, float roll) {}
     final List<BlockPiece> blocks = new ArrayList<>();

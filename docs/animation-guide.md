@@ -239,6 +239,9 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
 5. Primitives: `ribbon` (along points, with per-point width and alpha), `line`, `bolt`, `helix`, `ring` (on any
    axis, with a partial arc), `disc`, `spoke`, `shell`/`sphere`, `tube`, `revolve` (a lathe profile),
    `shard`, `box`, `cloud` (lumpy billows), `tri`. Helpers: `Canvas.hash`, `mix`, `rgb`, `hue`, `smooth`.
+   Textured art goes through `sprite` (SOFT or GLOW only): a card from a generated sheet, standing along an axis and
+   turned to the camera, drawn full bright after the pass's triangles with vanilla's `position_tex_color`
+   (Pyrokinesis's pixel flames, `PyroArt.flame`). Make the sheet with a generator in `tools/`, never by hand.
 6. Time inside a piece: use `t` for its own story and `c.level.getGameTime() + c.partial` for anything that
    must stay continuous across re-sent copies (a spin).
 

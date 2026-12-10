@@ -461,7 +461,36 @@ public final class PyroPreview {
                 System.out.println("PYRO_CLIENT_SOUL_FIRE PASS blocks=" + flames);
                 pending = "pyro-23-soul-fire-aftermath.png";
             }
-            case 1005 -> PreviewQuiet.quit();
+            case 1005 -> {
+                // The pixel-flame particle (Trello #286): what Backdraft's trail and fire-wielding gifted mobs spit.
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                onServer(mc, p -> skillScene(p, 2050.5, 12));
+            }
+            case 1012, 1014, 1016 -> onServer(mc, p -> {
+                Vec3 at = p.position().add(0, 0, 6);
+                var level = p.serverLevel();
+                com.jayptucker.heroesevolved.effects.AbilityEffects.send(level,
+                        com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.FIRE_RING, at.add(-3, 0, 0), at.add(-3, 1, 0), 1.6);
+                com.jayptucker.heroesevolved.effects.AbilityEffects.send(level,
+                        com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.FIRE_STREAM, at.add(-1.2, .5, 1), at.add(1.4, 1.6, 1), 1.2);
+                com.jayptucker.heroesevolved.effects.AbilityEffects.send(level,
+                        com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.BLUE_FLAME, at.add(3, .2, 0), at.add(3, .2, 0), 1.6);
+            });
+            case 1018 -> {
+                long flames = 0;
+                try {
+                    // The engine keeps its particles private; dev runs use Mojang's names.
+                    var field = net.minecraft.client.particle.ParticleEngine.class.getDeclaredField("particles");
+                    field.setAccessible(true);
+                    for (var queue : ((java.util.Map<?, ? extends java.util.Collection<?>>) field.get(mc.particleEngine)).values())
+                        for (Object particle : queue)
+                            if (particle instanceof com.jayptucker.heroesevolved.particles.PyroFlameParticle) flames++;
+                } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                if (flames == 0) throw new AssertionError("Pyro's particle effects must spit pixel flames");
+                System.out.println("PYRO_CLIENT_PIXEL_FLAMES PASS " + flames);
+                pending = "pyro-24-pixel-flame-particles.png";
+            }
+            case 1025 -> PreviewQuiet.quit();
             default -> { }
         }
     }

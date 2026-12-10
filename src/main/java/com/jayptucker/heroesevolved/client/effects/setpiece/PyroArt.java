@@ -17,11 +17,22 @@ import java.util.List;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
 
-/** Dense flame tongues roll outward, cool at their edges, and lift away as embers. */
+/**
+ * Dense flame tongues roll outward and lift away as embers. Every tongue is drawn from Pyrokinesis's own animated pixel
+ * flames (Trello #286, {@code tools/generate-pyro-flames.py}): cards from one sheet, crisp bands from a dark red rim to
+ * a white-gold heart, each palette in its own rows.
+ */
 public final class PyroArt {
-    private record Fire(float[] edge, float[] body, float[] gold) {}
-    private static final Fire EMBER = new Fire(rgb(0xA32813), rgb(0xF76A13), rgb(0xFFBE42));
-    private static final Fire BLUE = new Fire(rgb(0x38409E), rgb(0x447EF4), rgb(0x74CCF3));
+    /** {@code row}: the palette's first row of tongues on the sheet; its ember row is {@link #EMBER_ROW} plus its index. */
+    private record Fire(float[] edge, float[] body, float[] gold, int row, int embers) {}
+    private static final Fire EMBER = new Fire(rgb(0xA32813), rgb(0xF76A13), rgb(0xFFBE42), 0, 0);
+    private static final Fire BLUE = new Fire(rgb(0x38409E), rgb(0x447EF4), rgb(0x74CCF3), 2, 1);
+
+    /** The sheet the generator bakes: 8 frames of 16 by 24 pixels a row, two rows a palette, then the ember rows. */
+    static final net.minecraft.resources.ResourceLocation SHEET = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, "textures/effects/pyro_flames.png");
+    private static final float SHEET_SIZE = 128, FRAME_W = 16, FRAME_H = 24, EMBER_CELL = 8, EMBER_ROW = 96;
+    private static final int FRAMES = 8;
     private static final float[] SOOT = rgb(0x493833);
 
     private PyroArt() {}
@@ -370,10 +381,19 @@ public final class PyroArt {
         }
     }
 
+    /** A ball of fire: a heart of pixel flame with tongues licking out all round it and up off its crown. */
     private static void orb(Canvas c, Vec3 at, float radius, float phase, float alpha, Fire fire) {
         if (c.soft()) {
-            c.shell(at, radius, radius * .93F, radius, PI, fire.body, alpha * .95F, .88F,
-                    (angle, spin) -> .72F + .28F * sin(angle * 5 + spin * 5 - phase * 2), phase * .1F);
+            // Tongues thrown out all round the heart, turning with it.
+            int round = minimal() ? 4 : 7;
+            for (int i = 0; i < round; i++) {
+                float angle = i * TWO_PI / round + phase * .21F, tilt = .35F + .5F * sin(i * 2.1F);
+                Vec3 out = new Vec3(cos(angle) * cos(tilt), sin(tilt) * .8 + .25, sin(angle) * cos(tilt)).normalize();
+                flame(c, at.subtract(out.scale(radius * .35)), at.add(out.scale(radius * (1.05 + .25 * sin(phase * 1.3F + i)))),
+                        radius * .3F, phase + i * 1.3F, alpha, fire);
+            }
+            // The heart itself, standing up through the middle.
+            flame(c, at.add(0, -radius * .95, 0), at.add(0, radius * 1.05, 0), radius * .46F, phase * 1.2F, alpha, fire);
             for (int i = 0; i < 4; i++) {
                 float angle = phase * .66F + i * HALF_PI;
                 Vec3 rim = at.add(cos(angle) * radius * .65, -.16 * radius, sin(angle) * radius * .65);
@@ -399,7 +419,7 @@ public final class PyroArt {
     }
 
     private static void sparks(Canvas c, Vec3 at, float radius, float t, float alpha, Fire fire, int seed) {
-        if (!c.glow() || alpha < .01F || minimal()) return;
+        if (c.solid() || alpha < .01F || minimal()) return;
         float spread = smooth(0, 15, t);
         int count = detail() ? 18 : 9;
         for (int i = 0; i < count; i++) {
@@ -407,7 +427,8 @@ public final class PyroArt {
             float reach = (.28F + hash(seed, i + count) * .76F) * radius * spread;
             float lift = t * (.06F + .16F * hash(seed, i + count * 2));
             Vec3 ember = at.add(cos(angle) * reach, .3 + lift, sin(angle) * reach);
-            c.glow(ember, .048F + .032F * hash(seed, i + count * 3), fire.gold, alpha * .75F);
+            if (c.glow()) c.glow(ember, .048F + .032F * hash(seed, i + count * 3), fire.gold, alpha * .55F);
+            else ember(c, ember, .16F + .1F * hash(seed, i + count * 3), t * .7F + i * 3, alpha, fire);
         }
     }
 
@@ -449,42 +470,67 @@ public final class PyroArt {
         }
     }
 
-    /** The broad middle and shorter hot patch fold separately before the tip trails away. */
+    /**
+     * A tongue of pixel flame from {@code base} toward {@code tip}: a card from the sheet a long tongue stacks two to
+     * four of, narrowing toward the tip, each on its own frame of the loop, with an ember or two breaking off the top.
+     * {@code width} is the old ribbon's measure: a card is about 4.4 times it across.
+     */
     private static void flame(Canvas c, Vec3 base, Vec3 tip, float width, float phase, float alpha, Fire fire) {
-        Vec3 axis = tip.subtract(base).normalize();
-        if (alpha < .005F || axis.lengthSqr() < .01) return;
-        Vec3 right = side(axis), up = axis.cross(right);
+        Vec3 path = tip.subtract(base);
+        double length = path.length();
+        if (alpha < .005F || length < .02) return;
+        Vec3 axis = path.scale(1 / length);
         if (c.glow()) {
             Vec3 hot = base.lerp(tip, .18 + .09 * sin(phase));
             c.glow(hot, width * 1.40F, fire.body, alpha * .25F * cameraClearance(c, hot));
             return;
         }
-        Vec3[] points = new Vec3[9], inner = new Vec3[9];
-        float[] rim = new float[9], body = new float[9], heat = new float[9];
-        float[] opacity = new float[9], hotOpacity = new float[9];
-        for (int i = 0; i < points.length; i++) {
-            float p = i / 8F;
-            float curl = sin(phase - p * 6.4F), fold = cos(phase * .86F - p * 4.2F);
-            Vec3 spine = base.lerp(tip, p);
-            points[i] = spine.add(right.scale(curl * width * p * 2.4)).add(up.scale(fold * p * width * 1.7));
-            inner[i] = points[i].add(right.scale(fold * width * p * .6));
-            float profile = (.36F + 1.15F * sin(PI * p)) * (1 - .91F * smooth(.55F, 1, p));
-            float lobe = .8F + .27F * sin(phase - p * 10.0F);
-            rim[i] = width * profile * lobe * 1.85F;
-            body[i] = width * profile * (.9F + .22F * fold) * 1.3F;
-            heat[i] = width * profile * (.65F + .25F * curl);
-            float visible = alpha * cameraClearance(c, points[i]);
-            opacity[i] = visible * (.74F + .26F * smooth(0, .23F, p)) * (1 - smooth(.49F, 1, p));
-            hotOpacity[i] = visible * smooth(0, .15F, p) * (1 - smooth(.28F, .72F, p))
-                    * (.65F + .2F * fold);
+        if (!c.soft()) return;
+        float cardW = width * 4.4F, cardH = cardW * FRAME_H / FRAME_W;
+        int cards = (int) clamp(Math.round(length / (cardH * .75)), 1, minimal() ? 2 : 4);
+        int shape = (Float.floatToIntBits(width) >>> 4) & 1;
+        for (int i = 0; i < cards; i++) {
+            float u = cards == 1 ? 0 : i / (cards - 1F);
+            float h = cards == 1 ? (float) Math.max(length, cardW * .9) : (float) Math.min(length, cardH) * (1 - .22F * u);
+            Vec3 foot = base.add(axis.scale((length - h) * u));
+            float frame = phase * 1.6F + i * 3.1F;
+            float w = cardW * (1 - .34F * u);
+            float clear = cameraClearance(c, foot.add(axis.scale(h * .5)), Math.max(w, h));
+            int row = fire.row + ((shape + i) & 1);
+            int f = Math.floorMod((int) Math.floor(frame), FRAMES);
+            c.sprite(SHEET, foot, axis, w, h, f * FRAME_W / SHEET_SIZE, row * FRAME_H / SHEET_SIZE,
+                    (f + 1) * FRAME_W / SHEET_SIZE, (row + 1) * FRAME_H / SHEET_SIZE, alpha * clear);
         }
-        c.ribbon(points, rim, fire.edge, opacity);
-        c.ribbon(points, body, fire.body, opacity);
-        c.ribbon(inner, heat, fire.gold, hotOpacity);
+        if (minimal()) return;
+        // Embers break off the top and rise, each on its own loop.
+        for (int k = 0; k < (detail() ? 2 : 1); k++) {
+            float life = frac(phase * .085F + k * .5F + (shape * .27F));
+            Vec3 from = base.lerp(tip, .7);
+            Vec3 at = from.add(UP.scale(life * (.5 + length * .5))).add(side(axis).scale(sin(phase * .4F + k * 2.3F) * width * 1.2));
+            ember(c, at, width * (1.6F - life * .6F), phase * 2 + k * 5, alpha * (1 - life) * cameraClearance(c, at), fire);
+        }
+    }
+
+    /** One ember from the sheet's ember row: a winking spark, {@code size} across. */
+    private static void ember(Canvas c, Vec3 at, float size, float frame, float alpha, Fire fire) {
+        if (alpha < .01F || !c.soft()) return;
+        int f = Math.floorMod((int) Math.floor(frame), FRAMES);
+        float v0 = (EMBER_ROW + fire.embers * EMBER_CELL) / SHEET_SIZE;
+        c.sprite(SHEET, at.add(0, -size * .5, 0), UP, size, size, f * EMBER_CELL / SHEET_SIZE, v0,
+                (f + 1) * EMBER_CELL / SHEET_SIZE, v0 + EMBER_CELL / SHEET_SIZE, alpha);
     }
 
     private static float cameraClearance(Canvas c, Vec3 point) {
         return smooth(.48F, 5.76F, (float) point.distanceToSqr(c.cx, c.cy, c.cz));
+    }
+
+    /**
+     * How far a card of flame {@code size} blocks big shows at {@code point}: it fades out as the camera comes within
+     * about its own size, so a flame the camera stands in never fills the screen with a few giant pixels.
+     */
+    private static float cameraClearance(Canvas c, Vec3 point, float size) {
+        float near = .45F * size + .35F, far = 1.3F * size + 1.1F;
+        return smooth(near * near, far * far, (float) point.distanceToSqr(c.cx, c.cy, c.cz));
     }
 
     private static Vec3 side(Vec3 axis) { return (Math.abs(axis.y) > .93 ? new Vec3(0, 0, 1) : UP).cross(axis).normalize(); }

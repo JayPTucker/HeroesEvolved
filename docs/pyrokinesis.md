@@ -139,8 +139,10 @@ along a route and light them from a distance with Blue Lance or a fully charged 
 
 ## Feel and effects
 
-- Orange fire rolls through red, orange and gold. At blue Heat the same tongues have indigo edges
-  and lighter blue centers. Cinder Spear gathers at the casting hand, then a fireball pulls a curling
+- Every flame is pixel fire: ragged, flickering tongues in crisp bands from a dark red rim through orange and gold
+  to a small white-gold heart, with embers winking off the tips. Fists, jets, breath, fireballs, walls, ground fire,
+  the Phoenix and the sparks Backdraft throws all burn the same way. At blue Heat the same tongues burn indigo at the
+  rim, blue in the body and white-blue at the heart, and blue fire gives off no smoke. Cinder Spear gathers at the casting hand, then a fireball pulls a curling
   trail out along the aim. Dragon's Breath rolls outward in overlapping tongues of flame.
 - Firestorm marks its footprint before raising a turning wall of fire. Collapse folds the wall inward,
   then throws flame back across its footprint. Sunfall burns above the warning ring, accelerates
