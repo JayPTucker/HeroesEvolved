@@ -106,6 +106,31 @@ once built; a pair has one combo at most.
   `RiftFall.WARNING` ticks after it starts: Stormgate shows it at tick 0 so the drag is its first bolt; Avalanche at
   `POUR - WARNING`. Electro's `ELECTRO_CALL` snaps forward `ElectroGeometry.STRIKE_DELAY` after it starts, so it is
   sent at `LAND - STRIKE_DELAY`, with `ELECTRO_CUP` held until then.
+- **Cut a copy at its breach.** `BodyCopies.Copy.cutAt(point, facing)` draws only what has come out on `facing`'s
+  side of a plane: the `Cut` wrapper holds each quad until its fourth vertex, drops a quad wholly behind the plane and
+  pulls each vertex behind along an edge to where it meets the plane (texture coordinates with it). The plane is put
+  through the stack's pose, so it is in the same space as the vertices. Many Doors cuts each self at its door and the
+  runner at their own door, Elsewhen its selves at their breaches, Endless Fall the falling foe at the sky or floor
+  breach. Before it, an arm swung back poked out of the back of a door (the user caught it in a screenshot).
+- **A body the server moves fast is drawn on its schedule.** Other clients ease a remote player's moves over three
+  ticks, so Endless Fall's dive (two blocks a tick) landed a body length behind the foe. The `COMBO_FALL_DIVE` plan
+  hides the flier and draws them at `EndlessFall.flier(t)` until LAND + 3, and the wake follows that drawn body, not
+  the real one. Comet's foe works the same way.
+- **A hidden body leaves no shadow.** `BodyCopies.hidden(entity)` is set by the `pre` that hid it and read in
+  `VeiledShadowMixin`, which runs just after; without it a speedster gone into a door left a shadow behind.
+- **Two hits on one tick:** set `target.invulnerableTime = 0` between them, or hurt immunity eats most of the second
+  (Ice Storm, Shatter Note, Railgun, Endless Fall split their blow between both players).
+- **`shudder` once, not every tick:** it flashes the foe red, and a foe shuddered every tick stays red all move.
+- **Art high over the foe needs `rise()`** (a sky breach, a hail cloud, a lifted foe), so the combo camera keeps it in
+  view; and a glow sprite near the ground is lifted by its own radius, or the ground cuts it in half.
+- **A shot that pierces says so itself.** Railgun has no generic splash: `Railgun.pierced` takes up to `PIERCE_COUNT`
+  foes within `PIERCE_WIDTH` of the line behind the foe for `PIERCED` of the blow, and `Railgun.far` clips the same
+  ray on blocks, so the drawn channel stops where the slug does.
+- **Current between two players goes round the foe, not through it.** The pair stand either side of the foe, so a
+  straight line between them reads as a hit on it: Railgun's charge arcs over the foe's head in three jagged legs.
+- **Two powers drawing one body share its map.** Synapse's `NERVES` (in widths and heights of the foe's box) and
+  `TelepathyArt.nerve` are drawn by both TelepathyArt and ElectroArt, so the bolt runs the lines the telepath lit, in
+  order of `Synapse.depth` from the head.
 - **The Guide lists each reader's own combos.** `GuideScreen.lines` adds, at the end of the combat chapter, every
   `PowerCombos.all()` combo the reader's power is in and its partner (`guide.heroesevolved.combat.yours/combo`), so
   adding a combo needs no Guide text; only its `combo.heroesevolved.<id>` name.

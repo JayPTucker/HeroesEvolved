@@ -672,4 +672,69 @@ final class TelepathyArt {
         thread(c, a.origin().add(0, 1.6, 0), headTop, new Vec3(0, .8, 0), smooth(0, 8, t), .03F, LILAC, f * .8F, clock, 2);
         closingHalo(c, headTop, .35F, f);
     }
+
+    // ------------------------------------------------------------------
+    // Synapse (combo/Synapse)
+    // ------------------------------------------------------------------
+
+    /**
+     * One of {@code Synapse.NERVES} on a body, in the world: the body's own frame (it turns as the body turns), pushed
+     * out toward the camera so the lines lie over the body rather than inside it. Shared with {@code ElectroArt}.
+     */
+    static Vec3[] nerve(Canvas c, Entity body, Vec3 feet, float h, float w, float[] path) {
+        float yaw = body instanceof net.minecraft.world.entity.LivingEntity le ? rotLerp(c.partial, le.yBodyRotO, le.yBodyRot) * DEG_TO_RAD : 0;
+        Vec3 right = new Vec3(cos(yaw), 0, sin(yaw));
+        Vec3 view = c.camera().subtract(feet).multiply(1, 0, 1);
+        Vec3 out = view.lengthSqr() < 1e-4 ? Vec3.ZERO : view.normalize().scale(w * .5F + .06F);
+        Vec3[] p = new Vec3[path.length / 2];
+        for (int i = 0; i < p.length; i++) p[i] = feet.add(right.scale(path[i * 2] * w)).add(0, path[i * 2 + 1] * h, 0).add(out);
+        return p;
+    }
+
+    /**
+     * Synapse, the telepath's half: a thread of thought from the temple to the foe's head and an iris opening over it,
+     * then the foe's nerves lit in violet from the head down the spine and out to the hands and feet, beads of thought
+     * running along them, held until the lightning takes them. Origin the foe's feet, target the electrokinetic's, scale
+     * the foe's height, seed its id; the lines and beats are {@code Synapse}'s.
+     */
+    static void synapseNerves(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity mind = a.bound(c), foe = c.level.getEntity(a.seed());
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), w = foe != null ? Math.max(.4F, foe.getBbWidth()) : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 6);
+        int read = com.jayptucker.heroesevolved.combo.Synapse.READ, mapped = com.jayptucker.heroesevolved.combo.Synapse.MAPPED,
+                land = com.jayptucker.heroesevolved.combo.Synapse.LAND;
+        float clock = c.time() * .05F;
+        Vec3 head = feet.add(0, h * .86, 0);
+        // The thread into the mind, and an iris opening over the head.
+        float held = f * (1 - smooth(land, land + 4, t));
+        if (mind instanceof Player p) thread(c, templeOf(c, p), head, new Vec3(0, .4, 0), smooth(0, read, t), .05F, LILAC, held, clock, 3);
+        float open = smooth(read - 2, read + 3, t) * (1 - smooth(mapped, land, t));
+        iris(c, head, c.camera().subtract(head), .32F * h / 1.8F + .12F, LILAC, f * open, clock * 2, .3F * open);
+        if (t >= read && t < read + 8) ripple(c, head, UP, .3F + .8F * smooth(read, read + 8, t), .035F, PALE, f * (1 - smooth(read, read + 8, t)), clock, 5);
+        // The nerves, lit from the head outward.
+        float spread = smooth(read, mapped, t) * 1.1F;
+        if (spread <= 0) return;
+        float lit = held * (.75F + .25F * sin(t * .9F));
+        for (float[] path : com.jayptucker.heroesevolved.combo.Synapse.NERVES) {
+            Vec3[] p = nerve(c, foe, feet, h, w, path);
+            for (int i = 1; i < p.length; i++) {
+                float d0 = com.jayptucker.heroesevolved.combo.Synapse.depth(path[i * 2 - 2], path[i * 2 - 1]),
+                        d1 = com.jayptucker.heroesevolved.combo.Synapse.depth(path[i * 2], path[i * 2 + 1]);
+                if (spread <= d0) break;
+                float k = Math.min(1, (spread - d0) / Math.max(.01F, d1 - d0));
+                Vec3 end = p[i - 1].lerp(p[i], k);
+                if (c.soft()) c.line(p[i - 1], end, .09F, SHADOW, lit * .5F, lit * .5F);
+                if (c.glow()) {
+                    c.line(p[i - 1], end, .045F, LILAC, lit, lit);
+                    c.line(p[i - 1], end, .016F, CORE, lit, lit);
+                    if (k < 1) c.glow(end, .09F, PALE, lit);
+                    // A bead of thought running out along the nerve.
+                    float u = frac(clock * 6 + i * .3F + path[1]);
+                    if (k >= 1 && i % 2 == 1) c.glow(p[i - 1].lerp(p[i], u), .06F, PALE, lit * .8F);
+                }
+            }
+        }
+    }
 }

@@ -279,7 +279,9 @@ COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_wa
           "thermal_shock": ("cryokinesis", "pyrokinesis"), "comet": ("telekinesis", "pyrokinesis"),
           "ice_age": ("time_manipulation", "cryokinesis"), "ice_storm": ("cryokinesis", "electrokinesis"),
           "avalanche": ("vibe", "cryokinesis"), "elsewhen": ("vibe", "time_manipulation"),
-          "stormgate": ("vibe", "electrokinesis")}
+          "stormgate": ("vibe", "electrokinesis"), "shatter_note": ("cryokinesis", "sonic_resonance"),
+          "railgun": ("matter_assembly", "electrokinesis"), "synapse": ("telepathy", "electrokinesis"),
+          "endless_fall": ("vibe", "flight"), "many_doors": ("vibe", "superspeed")}
 COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
 

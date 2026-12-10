@@ -336,6 +336,8 @@ shares are in [power-combos.md](power-combos.md).
 | **Avalanche** | Cryokinesis | You tear a breach open high over the foe onto a far snowfield; the cryokinetic breaks the snow loose and it pours down through, burying the foe. |
 | **Elsewhen** | Space-Time Manipulation | You open four breaches round the foe; the time-bender sets a clock in each to another moment, and the foe's own past selves step out and walk in on it. |
 | **Stormgate** | Electrokinesis | You tear a breach open high over the foe into a storm somewhere else; the electrokinetic calls it through, three small bolts and then the great one. |
+| **Endless Fall** | Flight | You open a breach under the foe and one high over it; it falls through the floor and out of the sky again and again, and the flier dives in after it on the last fall. |
+| **Many Doors** | Superspeed | You open six doors round the foe and one by the speedster; they run into theirs and out of every other at once, three rounds of blows. |
 
 ## Damage and stamina
 

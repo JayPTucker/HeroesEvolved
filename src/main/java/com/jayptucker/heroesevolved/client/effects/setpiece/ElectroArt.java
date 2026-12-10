@@ -1323,4 +1323,145 @@ final class ElectroArt {
             scorch(c, foe, 1.8F + h * .4F, f * (1 - smooth(land + 8, life, t)), seed);
         }
     }
+
+    /**
+     * Railgun, the electrokinetic's half: current gathers in the cupped hands; once the rails stand, a raised hand drives
+     * an arc into the breech and the rails light blue along their length while lightning ladders between them, rung
+     * after rung racing toward the muzzle faster and faster, a corona swelling there. At the snap the shot leaves: a
+     * straight white channel from the muzzle through the foe to wherever it stops, a braid of current round it and
+     * rings of discharge thrown off along it, a corona on the foe. Origin where the foe stood, target the breech, scale
+     * the foe's height; the rails' shape is {@code Railgun}'s.
+     */
+    static void railgunCharge(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        Vec3 breech = a.target(), aim = com.jayptucker.heroesevolved.combo.Railgun.aim(a.origin(), Math.max(.6F, a.scale()));
+        Vec3 along = com.jayptucker.heroesevolved.combo.Railgun.along(breech, aim), across = com.jayptucker.heroesevolved.combo.Railgun.across(along);
+        double length = com.jayptucker.heroesevolved.combo.Railgun.length(breech, aim), gap = com.jayptucker.heroesevolved.combo.Railgun.GAP;
+        Vec3 muzzle = breech.add(along.scale(length));
+        Vec3 far = com.jayptucker.heroesevolved.combo.Railgun.far(c.level, aim, along);
+        int charge = com.jayptucker.heroesevolved.combo.Railgun.CHARGE, fire = com.jayptucker.heroesevolved.combo.Railgun.FIRE,
+                land = com.jayptucker.heroesevolved.combo.Railgun.LAND;
+        float life = a.piece().ticks, f = fade(t, life, 1, 8), clock = c.time() * .44F;
+        int seed = (int) (c.tick() / 2) * 31 + 11;
+        // Current gathering in the hands as the rails are built, then driven into the breech.
+        float k = smooth(charge, fire, t);
+        if (owner != null && t < fire + 2) {
+            float cup = smooth(0, 8, t) * (1 - smooth(fire, fire + 2, t));
+            corona(c, hand(c, owner, .55), .08F + .14F * cup + .1F * k, clock, f * cup, seed);
+            if (t >= charge) {
+                // Over the foe's head, not through it: the current leaps to the rails on an arc, in three jagged legs.
+                Vec3 from = hand(c, owner, .6), to = breech.add(across.scale(hash(seed, 1) > .5F ? gap : -gap));
+                Vec3 mid = from.lerp(to, .5);
+                Vec3 apex = new Vec3(mid.x, Math.max(mid.y, a.origin().y + Math.max(.6F, a.scale()) + .9), mid.z);
+                Vec3 last = from;
+                for (int leg = 1; leg <= 3; leg++) {
+                    float u = leg / 3F;
+                    Vec3 next = from.scale((1 - u) * (1 - u)).add(apex.scale(2 * u * (1 - u))).add(to.scale(u * u));
+                    fork(c, last, next, .05F + .05F * k, f * (.5F + .5F * k), seed + 7 + leg * 5, leg == 3 ? 1 : 0);
+                    last = next;
+                }
+            }
+        }
+        // The rails lit along their length, and lightning laddering between them toward the muzzle.
+        if (t >= charge && t < fire + 2) {
+            float lit = f * (.25F + .75F * k) * (1 - smooth(fire, fire + 2, t));
+            if (c.glow()) for (int s = -1; s <= 1; s += 2) {
+                Vec3 off = across.scale(s * gap);
+                c.line(breech.add(off), muzzle.add(off), .09F, BLUE, lit * .35F, lit * .5F);
+                c.line(breech.add(off), muzzle.add(off), .025F, CORE, lit * .5F, lit * .7F);
+            }
+            int rungs = minimal() ? 2 : 3 + (int) (4 * k);
+            for (int i = 0; i < rungs; i++) {
+                float u = (i / (float) rungs + (t - charge) * (.06F + .14F * k)) % 1;
+                Vec3 at = breech.add(along.scale(length * u));
+                fork(c, at.add(across.scale(-gap)), at.add(across.scale(gap)), .035F + .03F * k, lit, seed + i * 17, 0);
+            }
+            flicker(c, breech.lerp(muzzle, .5), (float) length * .55F, .15F, minimal() ? 1 : 2 + (int) (3 * k), lit * .6F, seed + 90);
+            corona(c, muzzle, .12F + .3F * k, clock, lit, seed + 5);
+        }
+        // The shot: a straight white channel from the muzzle through the foe to where it stops.
+        if (t >= fire + 1 && t < land + 10) {
+            float since = t - fire - 1, reach = smooth(0, land - fire - 1 + 1.5F, since), fade = f * (1 - smooth(land - fire, land - fire + 9, since));
+            Vec3 tip = muzzle.lerp(far, Math.min(1, reach));
+            if (c.glow()) {
+                c.line(muzzle, tip, .45F * fade + .05F, BLUE, fade * .3F, fade * .3F);
+                c.line(muzzle, tip, .16F * fade + .03F, ION, fade * .7F, fade * .7F);
+                c.line(muzzle, tip, .06F, CORE, fade, fade);
+            }
+            braid(c, muzzle, tip, .22F, clock * 4, fade * .8F, (float) muzzle.distanceTo(tip) * .8F);
+            braid(c, muzzle, tip, .22F, clock * 4 + PI, fade * .8F, (float) muzzle.distanceTo(tip) * .8F);
+            // Rings of discharge thrown off along it, widening.
+            double total = muzzle.distanceTo(far);
+            for (double d = .6; d < total * Math.min(1, reach); d += 1.6) {
+                float w = smooth(0, 8, since - (float) (d / total) * 2);
+                ring(c, muzzle.add(along.scale(d)), along, .15F + .55F * w, .05F, clock + (float) d, TWO_PI, fade * (1 - w) * .9F);
+            }
+            if (c.glow() && since < 3) c.glow(muzzle, .7F, CORE, f * (1 - since / 3));
+        }
+        if (t >= land && t < land + 14) {
+            float age = t - land;
+            corona(c, aim, .4F + .35F * smooth(0, 4, age), clock, f * (1 - smooth(6, 14, age)), seed + 50);
+            if (far.distanceToSqr(aim) > 1) corona(c, far, .25F, clock, f * (1 - smooth(4, 10, age)), seed + 60);
+        }
+    }
+
+    /**
+     * Synapse, the electrokinetic's half: current gathers in the cupped hands and the raised one; at the snap a bolt
+     * leaps from the hand to the foe's head and runs down the nerves the telepath lit, head to hands and feet, every
+     * line struck white; then the foe stands locked, its nerves crackling and flickering while the stun holds, sparks
+     * running along them and jumping from its hands and feet. Origin the foe's feet, target the telepath's, scale the
+     * foe's height, seed its id; the lines and beats are {@code Synapse}'s.
+     */
+    static void synapseBolt(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        var foe = c.level.getEntity(a.seed());
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), w = foe != null ? Math.max(.4F, foe.getBbWidth()) : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 14), clock = c.time() * .44F;
+        int land = com.jayptucker.heroesevolved.combo.Synapse.LAND, run = com.jayptucker.heroesevolved.combo.Synapse.RUN;
+        int seed = (int) (c.tick() / 2) * 41 + 13;
+        Vec3 head = feet.add(0, h * .86, 0);
+        if (owner != null && t < land + 3) {
+            float k = smooth(0, land - 2, t) * (1 - smooth(land, land + 3, t));
+            corona(c, hand(c, owner, .55), .1F + .22F * k, clock, f * k, seed);
+            if (t >= land - 3 && t < land) braid(c, hand(c, owner, .6), head, .12F, clock * 3, f * smooth(land - 3, land, t), 3);
+        }
+        if (t < land) return;
+        float since = t - land;
+        // The leap from the hand to the head.
+        if (owner != null && since < 6) {
+            float k = 1 - smooth(0, 6, since);
+            fork(c, hand(c, owner, .6), head, .1F * k + .03F, f * k, seed + 3, 3);
+        }
+        // Down the nerves: struck white as the current reaches each line, then locked and crackling.
+        float reach = since / run * 1.1F, locked = smooth(run, run + 4, since);
+        for (int n = 0; n < com.jayptucker.heroesevolved.combo.Synapse.NERVES.length; n++) {
+            float[] path = com.jayptucker.heroesevolved.combo.Synapse.NERVES[n];
+            Vec3[] p = TelepathyArt.nerve(c, foe, feet, h, w, path);
+            for (int i = 1; i < p.length; i++) {
+                float d0 = com.jayptucker.heroesevolved.combo.Synapse.depth(path[i * 2 - 2], path[i * 2 - 1]),
+                        d1 = com.jayptucker.heroesevolved.combo.Synapse.depth(path[i * 2], path[i * 2 + 1]);
+                if (reach <= d0) break;
+                float k = Math.min(1, (reach - d0) / Math.max(.01F, d1 - d0));
+                Vec3 end = p[i - 1].lerp(p[i], k);
+                // White as it is struck, then a flickering hold.
+                float struck = 1 - smooth(d1 * run, d1 * run + 5, since);
+                float flick = hash(seed, n * 7 + i) > .35F ? 1 : .35F;
+                float alpha = f * Math.max(struck, (.45F + .4F * flick) * locked);
+                fork(c, p[i - 1], end, .04F + .05F * struck, alpha, seed + n * 31 + i, 0);
+                if (c.glow() && k < 1) c.glow(end, .16F, CORE, f);
+            }
+            // Sparks off the hands and feet while it is locked.
+            if (locked > 0 && p.length == 4 && n >= 4 && n <= 7 && hash(seed, n + 50) > .55F) {
+                Vec3 tip = p[p.length - 1], jump = tip.add((hash(seed, n + 60) - .5) * .5, (n >= 6 ? -.04 : -.35) - hash(seed, n + 70) * .2,
+                        (hash(seed, n + 80) - .5) * .5);
+                fork(c, tip, jump, .025F, f * locked * .8F, seed + n * 11, 0);
+            }
+        }
+        if (since < 10) corona(c, head, .2F + .25F * smooth(0, 3, since), clock, f * (1 - smooth(4, 10, since)), seed + 5);
+        if (c.glow() && since < 4) c.glow(feet.add(0, h * .55, 0), h * .5F * (1 - since / 4) + .2F, CORE, .6F * f * (1 - since / 4));
+        flicker(c, feet.add(0, h * .5, 0), w * .7F, h * .45F, minimal() ? 1 : 3, f * locked * .5F, seed + 90);
+    }
 }

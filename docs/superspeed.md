@@ -414,6 +414,17 @@ streak of lightning along the path; each strike flashes and rings on the body. *
   quarter second (a fire on the path no longer ends the laps), and a risen tornado puts out fire round its foot.
 - The one trip through time is Overrun, a minute back, for tier-5 runners only. Rewind, the time stop and the rest stay Time Manipulation's. No unrestricted phasing through protected buildings or bedrock.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Many Doors** | Vibe | Vibe opens six doors round the foe and one beside you; you run into yours and out of every other at once, striking from all sides three times, then step back out where you began. |
+
 ## Safety and performance
 
 Dash and rescue paths check body-sized boxes every quarter block, up to forty blocks per action. They reject unloaded chunks, obstructed space, lava, fire and world boundaries. Horizontal bursts preserve downward velocity and accumulated fall distance. Normal running uses ordinary Minecraft collisions.

@@ -1450,4 +1450,76 @@ public final class SpeedArt {
         triple(c, p, .07F, f);
         if (c.glow() && t < 8) c.glow(there, .7F * (1 - t / 8), HOT, f);
     }
+
+    // ------------------------------------------------------------------
+    // Many Doors (combo/ManyDoors)
+    // ------------------------------------------------------------------
+
+    /**
+     * Many Doors, the speedster's half: a streak of gold as they run into their own door; then from every door round the
+     * foe a gold streak to it as the speedsters burst out, a flash and a ring of gold on the face each strikes, and the
+     * streak back in; the last time all six land together and a ring of gold runs out along the ground; a streak as
+     * they step back out of their own door. Origin the foe's feet when it began, target the speedster's, scale the foe's
+     * height, seed its id; the paths are {@code ManyDoors}'.
+     */
+    static void doorsTrails(Canvas c, Active a, float t) {
+        if (c.solid() || !c.glow()) return;
+        Vec3 foe = a.origin(), from = a.target();
+        Entity body = c.level.getEntity(a.seed());
+        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        int run = com.jayptucker.heroesevolved.combo.ManyDoors.RUN, in = com.jayptucker.heroesevolved.combo.ManyDoors.IN,
+                out = com.jayptucker.heroesevolved.combo.ManyDoors.OUT, back = com.jayptucker.heroesevolved.combo.ManyDoors.BACK,
+                land = com.jayptucker.heroesevolved.combo.ManyDoors.LAND;
+        float life = a.piece().ticks, f = Math.clamp((life - t) / 6, 0, 1);
+        Vec3 chest = foe.add(0, h * .55, 0), door = com.jayptucker.heroesevolved.combo.ManyDoors.mouth(com.jayptucker.heroesevolved.combo.ManyDoors.own(foe, from));
+        // Into their own door, and back out of it.
+        if (t >= run && t < in + 4) {
+            float k = smooth(run, in, t), gone = 1 - smooth(in, in + 4, t);
+            Vec3 head = from.add(0, 1, 0).lerp(door, k);
+            triple(c, new Vec3[]{from.add(0, 1, 0).lerp(head, .2), from.add(0, 1, 0).lerp(head, .6), head}, .09F, gone * f);
+        }
+        if (t >= out && t < back + 4) {
+            float k = smooth(out, back, t), gone = 1 - smooth(back, back + 4, t);
+            Vec3 head = door.lerp(from.add(0, 1, 0), k);
+            triple(c, new Vec3[]{door.lerp(head, .2), door.lerp(head, .6), head}, .08F, gone * f);
+        }
+        for (int i = 0; i < com.jayptucker.heroesevolved.combo.ManyDoors.DOORS; i++) {
+            Vec3 spot = com.jayptucker.heroesevolved.combo.ManyDoors.spot(foe, from, i), mouth = com.jayptucker.heroesevolved.combo.ManyDoors.mouth(spot);
+            Vec3 dir = foe.subtract(spot).multiply(1, 0, 1).normalize();
+            for (int k = 0; k < com.jayptucker.heroesevolved.combo.ManyDoors.STRIKES.length; k++) {
+                int strike = com.jayptucker.heroesevolved.combo.ManyDoors.STRIKES[k];
+                float since = t - strike;
+                if (since < -2 || since > 7) continue;
+                Vec3 self = com.jayptucker.heroesevolved.combo.ManyDoors.self(foe, from, width, i, t);
+                // The streak behind the speedster out of this door, from the mouth to where they are (or were).
+                if (self != null) {
+                    Vec3 head = self.add(0, 1, 0);
+                    float a0 = since <= 0 ? 1 : 1 - smooth(0, 3, since);
+                    triple(c, new Vec3[]{mouth, mouth.lerp(head, .55).add(0, .12, 0), head}, .07F, a0 * f);
+                }
+                // The strike: a flash and a ring of gold on the struck face.
+                if (since >= 0 && since < 6) {
+                    float g = smooth(0, 6, since);
+                    Vec3 face = chest.subtract(dir.scale(width * .5 + .05));
+                    c.ring(face, dir, .2F + .7F * g, .05F, 0, TWO_PI, GOLD, (1 - g) * f);
+                    c.ring(face, dir, .15F + .55F * g, .02F, 0, TWO_PI, HOT, (1 - g) * f);
+                    if (since < 2) c.glow(face, .3F + .1F * k, HOT, (1 - since / 2) * f);
+                }
+            }
+        }
+        // All six at once: a ring of gold out along the ground, and a flash.
+        if (t >= land && t < land + 14) {
+            float g = smooth(0, 12, t - land);
+            c.ring(foe.add(0, .06, 0), UP, .6F + 4F * g, .1F * (1 - g) + .02F, 0, TWO_PI, GOLD, (1 - g) * f);
+            c.ring(foe.add(0, .07, 0), UP, .5F + 3.4F * g, .03F, 0, TWO_PI, HOT, (1 - g) * f);
+            if (t < land + 3) c.glow(chest, 1.2F * (1 - (t - land) / 3) + .2F, HOT, f * (1 - (t - land) / 3));
+            int n = 10;
+            for (int s = 0; s < n; s++) {
+                float ang = s * TWO_PI / n + hash(a.seed(), s) * .4F, len = 1.2F + 1.6F * g;
+                Vec3 p0 = chest.add(cos(ang) * (.4 + g * 1.4), -.2 + hash(a.seed(), s + 9) * .5, sin(ang) * (.4 + g * 1.4));
+                Vec3 p1 = p0.add(cos(ang) * len * .4, .05, sin(ang) * len * .4);
+                c.line(p0, p1, .05F, GOLD, 0, (1 - g) * f);
+            }
+        }
+    }
 }

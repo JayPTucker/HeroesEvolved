@@ -112,6 +112,17 @@ For **six seconds** it turns on the nearest foe within 18 blocks and looses **a 
 landing when the drawn bolt reaches the foe. When it is done, or when you **press again**, it comes apart and **its Matter
 flies home** into your orbit.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Railgun** | Electrokinesis | You build a pair of rails toward the foe with a slug in the breech; the electrokinetic charges them and the slug fires through the foe and up to four more behind it. |
+
 ## Matter and world safety
 
 Matter is folded out of thin air, never taken from the player: no inventory block is read or taken, so nothing in

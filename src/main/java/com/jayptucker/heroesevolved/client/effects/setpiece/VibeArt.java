@@ -1325,4 +1325,116 @@ public final class VibeArt {
             c.glow(sky, r * .8F * big * g, ICE, g * .7F);
         }
     }
+
+    /**
+     * Endless Fall, Vibe's half: a breach opens on the ground under the foe and another torn open high over it, fed from
+     * both palms. Each time the foe drops through the floor a ring snaps round the lower mouth, and each time it falls
+     * out of the sky a front bursts down from the upper one; the floor breach slams shut with a flash just before the
+     * last fall lands, so the foe hits the ground. A boss is never dropped: only the sky breach opens. Origin the foe's
+     * feet when it began, target the flier's start, scale the foe's height (plus {@code EndlessFall.UNHELD} for a boss),
+     * seed its id; the beats are {@code EndlessFall}'s.
+     */
+    static void fallBreaches(Canvas c, SetPieceClient.Active a, float t) {
+        if (c.solid()) return;
+        boolean held = a.scale() < com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD;
+        final Vec3 UP = new Vec3(0, 1, 0);
+        var foe = c.level.getEntity(a.seed());
+        float width = foe != null ? foe.getBbWidth() : .6F;
+        int open = com.jayptucker.heroesevolved.combo.EndlessFall.OPEN, land = com.jayptucker.heroesevolved.combo.EndlessFall.LAND,
+                falls = com.jayptucker.heroesevolved.combo.EndlessFall.FALLS.length;
+        Vec3 feet = a.origin(), sky = com.jayptucker.heroesevolved.combo.EndlessFall.sky(feet), floor = feet.add(0, .06, 0);
+        float r = com.jayptucker.heroesevolved.combo.EndlessFall.mouth(width), clock = clock(a, t);
+        skyBreach(c, a, sky, r, t, open, land + 2, clock);
+        if (held) {
+            // The floor: opened as the sky one is, slammed shut a tick before the blow.
+            float wide = smooth(2, open, t) * (1 - smooth(land - 2, land, t)), alpha = 1 - smooth(land - 1, land + 2, t);
+            iris(c, floor, UP, r, r, wide, alpha, clock * 1.2F, false, 0);
+            if (c.glow() && t >= land - 2 && t < land + 3) {
+                float k = (t - land + 2) / 5;
+                c.glow(floor.add(0, r * .5F * (1 - k), 0), r * (1 - k) * .6F + .1F, WHITE, 1 - k);
+            }
+        }
+        if (!c.glow()) return;
+        // A ring snapping round the floor each time the foe goes through, and a front bursting down out of the sky each
+        // time it comes out (the last one through the sky is the flier's dive too).
+        for (int i = 0; i < falls; i++) {
+            int out = com.jayptucker.heroesevolved.combo.EndlessFall.fallAt(i), in = com.jayptucker.heroesevolved.combo.EndlessFall.fallAt(i + 1);
+            if (held && t >= out && t < out + 8) {
+                float k = smooth(0, 8, t - out);
+                c.ring(sky.add(0, -.3 - 1.4 * k, 0), UP, r * (.8F + .6F * k), .06F, 0, Mth.TWO_PI, ICE, (1 - k) * .9F);
+                c.ring(sky.add(0, -.05, 0), UP, r * (1 + .3F * k), .04F, 0, Mth.TWO_PI, WHITE, (1 - k));
+            }
+            if (held && i < falls - 1 && t >= in - 1 && t < in + 6) {
+                float k = smooth(in - 1, in + 6, t);
+                c.ring(floor.add(0, .04, 0), UP, r * (1 + .9F * k), .06F, 0, Mth.TWO_PI, ICE, 1 - k);
+            }
+        }
+        // The column between them, lit faintly while the fall loops.
+        float column = smooth(open, open + 4, t) * (1 - smooth(land - 2, land + 2, t));
+        if (held && column > .01F) {
+            c.line(floor.add(0, .1, 0), sky.add(0, -.1, 0), r * 1.2F, DEPTH, column * .07F, column * .1F);
+            c.line(floor.add(0, .1, 0), sky.add(0, -.1, 0), .03F, ICE, column * .25F, column * .35F);
+        }
+        if (t >= land && t < land + 14) {
+            float k = smooth(0, 12, t - land);
+            c.ring(floor.add(0, .05, 0), UP, r + 3.4F * k, .07F * (1 - k) + .02F, 0, Mth.TWO_PI, BLUE, (1 - k) * .8F);
+        }
+    }
+
+    /**
+     * Many Doors, Vibe's half: a door torn open beside the speedster, facing them, and six round the foe, facing it, each
+     * by a filament off a palm. A front bursts out of every door toward the foe each time the speedsters come through,
+     * the speedster's own door flashes as they run in and as they step back out, and all of them slam shut with a
+     * flash. Origin the foe's feet when it began, target the speedster's, scale the foe's height, seed its id; the doors
+     * are {@code ManyDoors}'.
+     */
+    static void doorsBreaches(Canvas c, SetPieceClient.Active a, float t) {
+        if (c.solid()) return;
+        Vec3 origin = a.origin(), from = a.target();
+        int shut = com.jayptucker.heroesevolved.combo.ManyDoors.SHUT, in = com.jayptucker.heroesevolved.combo.ManyDoors.IN,
+                out = com.jayptucker.heroesevolved.combo.ManyDoors.OUT;
+        double hw = com.jayptucker.heroesevolved.combo.ManyDoors.HALF_WIDTH, hh = com.jayptucker.heroesevolved.combo.ManyDoors.HALF_HEIGHT;
+        float clock = clock(a, t);
+        LivingEntity owner = a.bound(c) instanceof LivingEntity body ? body : null;
+        for (int i = -1; i < com.jayptucker.heroesevolved.combo.ManyDoors.DOORS; i++) {
+            int open = com.jayptucker.heroesevolved.combo.ManyDoors.opens(i);
+            if (t < open) continue;
+            Vec3 spot = i < 0 ? com.jayptucker.heroesevolved.combo.ManyDoors.own(origin, from) : com.jayptucker.heroesevolved.combo.ManyDoors.spot(origin, from, i);
+            // Round the foe a door faces it; the speedster's own faces them, so they run into its face.
+            Vec3 n = (i < 0 ? from.subtract(spot) : origin.subtract(spot)).multiply(1, 0, 1);
+            n = n.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : n.normalize();
+            Vec3 mouth = com.jayptucker.heroesevolved.combo.ManyDoors.mouth(spot);
+            int last = shut + Math.max(0, i);
+            float wide = smooth(open, open + 4, t) * (1 - smooth(last, last + 3, t)), alpha = 1 - smooth(last + 1, last + 4, t);
+            iris(c, mouth, n, hw, hh, wide, alpha, clock + (i + 1) * 37, false, 0);
+            if (!c.glow()) continue;
+            if (owner != null && t < open + 6) {
+                float feed = fade(t - open, 6, 1, 3);
+                Vec3 hand = palm(c, owner, mouth.subtract(owner.getEyePosition(c.partial)).normalize(), (i & 1) == 1);
+                filament(c, hand, mouth, .07F, clock * 2 + i, feed * .9F, WHITE);
+                c.glow(hand, .16F, BLUE, feed * .7F);
+                if (t < open + 3) c.glow(mouth, .45F * (1 - (t - open) / 3), WHITE, 1 - (t - open) / 3);
+            }
+            if (i < 0) {
+                // The speedster's own door: a flash as they run in, and as they step back out.
+                for (int beat : new int[]{in, out}) if (t >= beat - 1 && t < beat + 5) {
+                    float k = smooth(beat - 1, beat + 5, t);
+                    front(c, mouth.add(n.scale(.15 + k * .6)), n, (float) hw * (.7F + .5F * k), (float) hh * (.6F + .4F * k), t * .3F, 1 - k, .3F);
+                    c.glow(mouth, (float) hh * .6F * (1 - k), WHITE, (1 - k) * .8F);
+                }
+                continue;
+            }
+            // Every time the speedsters come through: a front bursting out toward the foe.
+            for (int strike : com.jayptucker.heroesevolved.combo.ManyDoors.STRIKES) {
+                float since = t - strike + 2;
+                if (since < 0 || since >= 7) continue;
+                float k = smooth(0, 7, since);
+                front(c, mouth.add(n.scale(.2 + k * 1.1)), n, (float) hw * (.7F + .5F * k), (float) hh * (.6F + .4F * k), t * .3F + i, 1 - k, .3F);
+            }
+            if (t >= last && t < last + 4) {
+                float k = (t - last) / 4;
+                c.glow(mouth, (float) hh * (1 - k), WHITE, 1 - k);
+            }
+        }
+    }
 }

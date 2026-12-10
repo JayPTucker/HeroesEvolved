@@ -258,6 +258,17 @@ Only `telepathy/MindVoice` imports the voice chat API (it is found by Simple Voi
 `@ForgeVoicechatPlugin` scan). If the API changes and a call fails, it logs once and relays stop;
 everything else keeps working.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Synapse** | Electrokinesis | You read the foe and map its nerves in light; the electrokinetic's bolt runs down every one and locks it up for 3 seconds. |
+
 ## Verification
 
 `tools/telepathy-gametest.init.gradle` runs isolated tests for Focus requirements, level-based

@@ -835,4 +835,122 @@ final class AssemblyArt {
         }
         if (c.glow()) c.ring(centre.add(0, .05, 0), UP, r, .03F, 0, Mth.TWO_PI, HONEY, f * .4F);
     }
+
+    // ------------------------------------------------------------------ Power combos (combo/Railgun)
+
+    /** Where the slug is at {@code t}: set at the breech, down the rails, through the aim and on to {@code far}. */
+    private static Vec3 slugAt(Vec3 breech, Vec3 muzzle, Vec3 aim, Vec3 far, float t) {
+        int fire = com.jayptucker.heroesevolved.combo.Railgun.FIRE, land = com.jayptucker.heroesevolved.combo.Railgun.LAND;
+        if (t <= fire) return breech;
+        if (t <= fire + 1) return breech.lerp(muzzle, t - fire);
+        if (t <= land) return muzzle.lerp(aim, (t - fire - 1) / (land - fire - 1));
+        double beyond = far.distanceTo(aim);
+        return aim.lerp(far, Math.min(1, (t - land) * 6 / Math.max(.5, beyond)));
+    }
+
+    /**
+     * Railgun, the engineer's half: the plan of two long rails drawn in seams of light from the breech toward the foe,
+     * then each rail built segment by segment, the parts thrown from the hand along arcs and snapping in with a seam,
+     * ties across beneath them and a breech block; a sheen runs down the finished rails and a crystal slug is set
+     * between them. It fires down the rails and on through the foe: a flash on the struck face, a ring on its plane,
+     * chips thrown back; the rails glow, cool, and fly home to the hand. Origin where the foe stood, target the breech
+     * ({@code Railgun.breech}), scale the foe's height; the shapes and beats are {@code Railgun}'s.
+     */
+    static void railgunRails(Canvas c, Active a, float t) {
+        Vec3 breech = a.target(), aim = com.jayptucker.heroesevolved.combo.Railgun.aim(a.origin(), Math.max(.6F, a.scale()));
+        Vec3 along = com.jayptucker.heroesevolved.combo.Railgun.along(breech, aim), across = com.jayptucker.heroesevolved.combo.Railgun.across(along);
+        double length = com.jayptucker.heroesevolved.combo.Railgun.length(breech, aim), gap = com.jayptucker.heroesevolved.combo.Railgun.GAP;
+        Vec3 muzzle = breech.add(along.scale(length)), down = along.cross(across).normalize().scale(-1);
+        if (down.y > 0) down = down.scale(-1);
+        Vec3 far = com.jayptucker.heroesevolved.combo.Railgun.far(c.level, aim, along);
+        int segments = com.jayptucker.heroesevolved.combo.Railgun.SEGMENTS, built = com.jayptucker.heroesevolved.combo.Railgun.BUILT,
+                slug = com.jayptucker.heroesevolved.combo.Railgun.SLUG, fire = com.jayptucker.heroesevolved.combo.Railgun.FIRE,
+                land = com.jayptucker.heroesevolved.combo.Railgun.LAND, home = com.jayptucker.heroesevolved.combo.Railgun.HOME,
+                plan = com.jayptucker.heroesevolved.combo.Railgun.PLAN;
+        float f = Canvas.fade(t, a.piece().ticks, 1, 4);
+        float yaw = (float) Mth.atan2(-along.x, along.z), pitch = -(float) Math.asin(Mth.clamp(along.y, -1, 1));
+        Vec3 hand = source(c, a, breech.subtract(0, 1.15, 0));
+        double piece = length / segments;
+        float hx = .06F, hy = .1F, hz = (float) (piece * .5 * .96);
+        // The plan: both rails, the ties and the breech in thin seams, drawn out from the breech, gone once built.
+        float drawn = smooth(0, plan, t), planned = drawn * (1 - smooth(built - 3, built + 1, t));
+        if (c.glow() && planned > .01F) for (int s = -1; s <= 1; s += 2) {
+            Vec3 off = across.scale(s * gap);
+            Vec3 a0 = breech.add(off), a1 = breech.add(off).add(along.scale(length * drawn));
+            c.line(a0.add(down.scale(-hy)), a1.add(down.scale(-hy)), .015F, SEAM, planned * .6F, planned * .6F);
+            c.line(a0.add(down.scale(hy)), a1.add(down.scale(hy)), .015F, SEAM, planned * .4F, planned * .4F);
+        }
+        if (c.glow() && planned > .01F) c.ring(muzzle, along, (float) gap + .15F, .02F, 0, Mth.TWO_PI, SEAM, planned * .5F * drawn);
+        // The rails: each segment flies from the hand, snaps in with a seam, and at the end flies home.
+        for (int k = 0; k < segments; k++) {
+            int lands = com.jayptucker.heroesevolved.combo.Railgun.segmentAt(k), leave = Math.max(0, lands - 6);
+            int goes = home + (segments - 1 - k), back = goes + 8;
+            Vec3 mid = breech.add(along.scale(piece * (k + .5)));
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 seat = mid.add(across.scale(s * gap));
+                if (t < lands) { flight(c, hand, seat, (t - leave) / (float) (lands - leave), .7F, .09F, k * 2 + (s + 1) / 2, f); continue; }
+                if (t >= goes) { flight(c, seat, hand, (t - goes) / (float) (back - goes), .5F, .08F, k * 2 + 7, f); continue; }
+                float flare = 1 - smooth(lands, lands + 4, t);
+                // Hot after the shot: the seams glow honey and cool.
+                float hot = t >= fire ? 1 - smooth(fire, home, t) : 0;
+                builtBox(c, seat, hx, hy, hz, yaw, pitch, f, Math.max(flare, hot * .8F));
+            }
+            // A tie beneath both rails at every other segment, landing with them.
+            if (k % 2 == 0 && t >= lands && t < goes) {
+                Vec3 tie = mid.add(down.scale(hy + .05));
+                builtBox(c, tie, (float) gap + .09F, .035F, .06F, yaw, pitch, f * smooth(lands, lands + 1, t), 1 - smooth(lands, lands + 4, t));
+            }
+        }
+        // The breech block, with the first segments.
+        int first = com.jayptucker.heroesevolved.combo.Railgun.segmentAt(0);
+        if (t >= first && t < home + segments) {
+            Vec3 block = breech.subtract(along.scale(.18));
+            builtBox(c, block, (float) gap + .12F, .15F, .13F, yaw, pitch, f * smooth(first, first + 1, t), 1 - smooth(first, first + 4, t));
+        } else if (t < first) flight(c, hand, breech.subtract(along.scale(.18)), (t - first + 6) / 6F, .6F, .11F, 40, f);
+        // Built: a sheen down the rails.
+        if (c.glow() && t >= built && t < built + 6) {
+            float s = smooth(built, built + 6, t);
+            Vec3 at = breech.add(along.scale(length * s));
+            for (int side = -1; side <= 1; side += 2)
+                c.glow(at.add(across.scale(side * gap)), .3F, CORE, (1 - s) * f);
+            c.line(at.add(across.scale(-gap)), at.add(across.scale(gap)), .05F, SEAM, (1 - s) * f, (1 - s) * f);
+        }
+        // The slug: thrown from the hand, set at the breech, fired.
+        Vec3 head = slugAt(breech, muzzle, aim, far, t);
+        if (t < slug) flight(c, hand, breech, (t - slug + 6) / 6F, .5F, .12F, 50, f);
+        else if (t < land + 3) {
+            Vec3 tail = slugAt(breech, muzzle, aim, far, Math.max(fire, t - .6F));
+            if (c.solid()) c.shard(head.subtract(along.scale(.32)), head.add(along.scale(.26)), .09F, 6, t * (t > fire ? 1.2F : .1F), CRYSTAL, 1);
+            if (c.glow()) {
+                c.glow(head, .22F + (t > fire ? .2F : 0), HONEY, .6F * f);
+                if (t > fire && head.distanceToSqr(tail) > .01) {
+                    c.line(tail, head, .14F, AMBER, 0, .7F * f);
+                    c.line(tail, head, .04F, CORE, 0, f);
+                }
+            }
+        }
+        // The strike: a flash on the struck face, a ring on its plane, chips thrown back off it.
+        if (t >= land && t < land + 14) {
+            float age = t - land, k = smooth(0, 10, age);
+            Vec3 face = aim.subtract(along.scale(.35));
+            if (c.glow()) {
+                if (age < 3) c.glow(face, .9F * (1 - age / 3) + .3F, CORE, f * (1 - age / 3));
+                c.ring(face, along, .3F + 1.4F * k, .06F * (1 - k) + .01F, 0, Mth.TWO_PI, HONEY, (1 - k) * f);
+            }
+            int chips = minimal() ? 4 : 8;
+            for (int i = 0; i < chips; i++) {
+                float ang = i * Mth.TWO_PI / chips + hash(i, 3) * .6F;
+                Vec3 out = across.scale(Mth.cos(ang)).add(down.scale(-Mth.sin(ang))).scale(.6).subtract(along.scale(.7 + .4 * hash(i, 5)));
+                Vec3 at = face.add(out.scale(.28 * age)).add(0, -.012 * age * age, 0);
+                fragment(c, at, out, .06F, i + age, f * (1 - smooth(8, 14, age)));
+            }
+            // And where it stopped, if a wall stopped it.
+            if (far.distanceToSqr(aim) < com.jayptucker.heroesevolved.combo.Railgun.PIERCE * com.jayptucker.heroesevolved.combo.Railgun.PIERCE - .5
+                    && c.glow() && age > 1) {
+                float w = smooth(1, 10, age);
+                c.ring(far.subtract(along.scale(.05)), along, .2F + .8F * w, .04F, 0, Mth.TWO_PI, HONEY, (1 - w) * f);
+                if (age < 4) c.glow(far, .5F, CORE, f * (1 - age / 4));
+            }
+        }
+    }
 }

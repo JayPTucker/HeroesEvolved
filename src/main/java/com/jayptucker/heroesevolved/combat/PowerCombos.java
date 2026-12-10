@@ -207,7 +207,12 @@ public final class PowerCombos {
             com.jayptucker.heroesevolved.combo.IceStorm.COMBO,
             com.jayptucker.heroesevolved.combo.Avalanche.COMBO,
             com.jayptucker.heroesevolved.combo.Elsewhen.COMBO,
-            com.jayptucker.heroesevolved.combo.Stormgate.COMBO);
+            com.jayptucker.heroesevolved.combo.Stormgate.COMBO,
+            com.jayptucker.heroesevolved.combo.ShatterNote.COMBO,
+            com.jayptucker.heroesevolved.combo.Railgun.COMBO,
+            com.jayptucker.heroesevolved.combo.Synapse.COMBO,
+            com.jayptucker.heroesevolved.combo.EndlessFall.COMBO,
+            com.jayptucker.heroesevolved.combo.ManyDoors.COMBO);
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();

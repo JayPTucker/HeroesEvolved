@@ -247,7 +247,7 @@ final class PieceArt {
             case COMBO_THERMAL_FIRE -> PyroArt.thermalFire(c, a, t);
             case COMBO_COMET_LIFT -> KineticArt.cometLift(c, a, t);
             case COMBO_COMET_FIRE -> PyroArt.cometFire(c, a, t);
-            case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES -> { }
+            case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES, COMBO_FALL_BODY, COMBO_DOORS_SELVES -> { }
             case COMBO_ICEAGE_CLOCK -> TimeArt.iceAgeClock(c, a, t);
             case COMBO_ICEAGE_GLACIER -> CryoArt.iceAgeGlacier(c, a, t);
             case COMBO_STORM_HAIL -> CryoArt.stormHail(c, a, t);
@@ -258,6 +258,16 @@ final class PieceArt {
             case COMBO_ELSEWHEN_CLOCKS -> TimeArt.elsewhenClocks(c, a, t);
             case COMBO_STORMGATE_BREACH -> VibeArt.stormgateBreach(c, a, t);
             case COMBO_STORMGATE_BOLTS -> ElectroArt.stormgateBolts(c, a, t);
+            case COMBO_SHATTER_GLAZE -> CryoArt.shatterGlaze(c, a, t);
+            case COMBO_SHATTER_NOTES -> SonicArt.shatterNotes(c, a, t);
+            case COMBO_RAILGUN_RAILS -> AssemblyArt.railgunRails(c, a, t);
+            case COMBO_RAILGUN_CHARGE -> ElectroArt.railgunCharge(c, a, t);
+            case COMBO_SYNAPSE_NERVES -> TelepathyArt.synapseNerves(c, a, t);
+            case COMBO_SYNAPSE_BOLT -> ElectroArt.synapseBolt(c, a, t);
+            case COMBO_FALL_BREACHES -> VibeArt.fallBreaches(c, a, t);
+            case COMBO_FALL_DIVE -> FlightArt.fallDive(c, a, t);
+            case COMBO_DOORS_BREACHES -> VibeArt.doorsBreaches(c, a, t);
+            case COMBO_DOORS_TRAILS -> SpeedArt.doorsTrails(c, a, t);
         }
     }
 }

@@ -224,6 +224,17 @@ their saved values. Skyburst starts at 2.5 times the configured forward speed an
 per tick with default settings and a full charge and Momentum reserve. Its thrust lasts 20–29 ticks.
 The old ascent-duration entry remains for config compatibility.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Endless Fall** | Vibe | Vibe drops the foe through a floor breach and out of a sky breach again and again; you climb to wait by the sky breach and dive in after it on the last fall, driving it into the ground. |
+
 ## Verification and preview
 
 ```bash

@@ -1106,4 +1106,71 @@ final class SonicArt {
             front(c, feet.add(0, .1, 0), UP, .5F + a.scale() * k, .06F, clock, f * (1 - k), .04F, c.time());
         }
     }
+
+    // ------------------------------------------------------------------
+    // Shatter Note (combo/ShatterNote)
+    // ------------------------------------------------------------------
+
+    /**
+     * Shatter Note, the sonic's half: a stave of light turns round the sonic as they hum. Note after note leaves the
+     * mouth, each a step further up the five tones, riding a waveform to the glazed foe; where it lands a rippling front
+     * opens on the struck face and a ring runs round the glaze at the note's height. The last is the Cry: a train of
+     * shock fronts timed to reach the foe on the blow, and the glaze bursts in shells of sound with notes flung out.
+     * Origin the foe's feet, target the cryokinetic's, scale the foe's height, seed its id; the beats are ShatterNote's.
+     */
+    static void shatterNotes(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity singer = a.bound(c), foe = c.level.getEntity(a.seed());
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int notes = com.jayptucker.heroesevolved.combo.ShatterNote.NOTES, cryAt = com.jayptucker.heroesevolved.combo.ShatterNote.CRY,
+                land = com.jayptucker.heroesevolved.combo.ShatterNote.LAND;
+        int seed = a.seed() * 29 + 1;
+        Player p = singer instanceof Player pl ? pl : null;
+        Vec3 from = p != null ? mouth(c, p) : a.target().add(0, 1.5, 0);
+        Vec3 chest = feet.add(0, h * .6, 0);
+        Vec3 dir = chest.subtract(from);
+        if (dir.lengthSqr() < 1e-4) dir = new Vec3(1, 0, 0);
+        dir = dir.normalize();
+        float rx = width * .72F + .2F;
+        // The hum: a stave circling the sonic at the chest, its notes riding round, until the cry.
+        float hum = f * smooth(0, 5, t) * (1 - smooth(cryAt - 1, cryAt + 2, t));
+        if (p != null && hum > .01F) {
+            Vec3 base = p.getPosition(c.partial).add(0, 1.0, 0);
+            float turn = t * .12F;
+            staff(c, base, .85F, turn, turn + PI * 1.3F, t * .03F, hum * .7F);
+            for (int i = 0; i < 3; i++) {
+                float ang = turn + .3F + i * .4F;
+                glyph(c, base.add(cos(ang) * .85F, .15 + .08 * i, sin(ang) * .85F), .08F, tone(i * .2F + t * .02F), hum * .8F, i == 1);
+            }
+        }
+        for (int i = 0; i < notes; i++) {
+            int leave = com.jayptucker.heroesevolved.combo.ShatterNote.noteAt(i), rings = com.jayptucker.heroesevolved.combo.ShatterNote.ringsAt(i);
+            float k = i / (float) notes;
+            float[] col = tone(k);
+            // In flight: a note head riding a waveform from the mouth to the chest.
+            if (t >= leave && t < rings + 1) {
+                float u = smooth(leave, rings, t), gone = 1 - smooth(rings, rings + 1, t);
+                Vec3 head = from.lerp(chest, u).add(0, Math.sin(u * PI) * .35, 0);
+                glyph(c, head, .13F + .03F * i, col, f * gone, true);
+                trace(c, from, head, .02F, .1F + .03F * i, 2 + u * 3, t * 3, .035F, k, f * gone * .6F, null);
+                if (u < .3F) mouthFlash(c, from, dir, (t - leave) * 2, .5F + .1F * i);
+            }
+            // Struck: a rippling front on the struck face, a ring round the glaze at the note's height.
+            if (t >= rings && t < rings + 9) {
+                float since = t - rings, open = smooth(0, 8, since), fade = (1 - open) * f;
+                Vec3 face = chest.subtract(dir.scale(rx));
+                front(c, face, dir, .2F + open * (.9F + .25F * i), .05F, k, fade, .05F, since * 3 + i);
+                front(c, feet.add(0, h * (.25F + .6F * k), 0), UP, rx + .1F + open * .7F, .04F, k + .2F, fade * .8F, .03F, since * 2);
+                if (c.glow() && since < 3) c.glow(face, .35F + .1F * i, col, f * (1 - since / 3) * .5F);
+            }
+        }
+        // The Cry, timed so its head reaches the foe on the blow.
+        float length = (float) from.distanceTo(chest);
+        float start = Math.max(cryAt, land - length / CRY_SPEED);
+        if (t >= start && t < land + 12) cry(c, null, from, chest, t - start, 1.1F, seed, land + 12 - start);
+        // The glaze bursts in shells of sound.
+        if (t >= land) noteBurst(c, chest, t - land, 2.6F + width, seed);
+    }
 }

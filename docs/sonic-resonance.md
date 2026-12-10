@@ -143,6 +143,17 @@ pressure blast at the onset and glassy partials ringing out after. Rebuild them 
 
 **Catch 40 enemies in the burst of a Resonant Note** (up to 8 per burst count).
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Shatter Note** | Cryokinesis | The cryokinetic glazes the foe in ice; you hum four notes that crack the glaze, then cry the high one and it shatters. |
+
 ## For developers
 
 - `sonic/SonicService` runs the kit; `sonic/SonicSkills` runs the branch actives and techniques;

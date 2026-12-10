@@ -11,12 +11,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A caster moving faster than time leaves no shadow where they really are; only their stand-in is seen. */
+/**
+ * A caster moving faster than time leaves no shadow where they really are; only their stand-in is seen. Nor does a
+ * body a set piece has hidden (client/effects/setpiece/BodyCopies): a speedster gone into a breach, a flier drawn on
+ * their dive.
+ */
 @Mixin(EntityRenderDispatcher.class)
 public abstract class VeiledShadowMixin {
     @Inject(method = "renderShadow", at = @At("HEAD"), cancellable = true)
     private static void heroesevolved$noShadow(PoseStack pose, MultiBufferSource buffers, Entity entity, float weight, float partialTick,
                                               LevelReader level, float size, CallbackInfo ci) {
-        if (TimeVeilClient.hidden(entity)) ci.cancel();
+        if (TimeVeilClient.hidden(entity) || com.jayptucker.heroesevolved.client.effects.setpiece.BodyCopies.hidden(entity)) ci.cancel();
     }
 }

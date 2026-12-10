@@ -1363,4 +1363,133 @@ final class CryoArt {
             snowfall(c, feet, 3, (float) drop, .01F, g * .7F, seed + 88);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Shatter Note (combo/ShatterNote)
+    // ------------------------------------------------------------------
+
+    /** A point on a glaze: an upright ellipsoid {@code rx} round and {@code ry} high about {@code mid}, at angle and height. */
+    private static Vec3 onGlaze(Vec3 mid, float rx, float ry, float ang, float y) {
+        float v = clamp(y / ry, -.97F, .97F), r = rx * (float) Math.sqrt(1 - v * v) + .02F;
+        return mid.add(cos(ang) * r, y, sin(ang) * r);
+    }
+
+    /**
+     * Shatter Note, the cryokinetic's half: cold mist from both palms runs to the foe's feet and frost climbs it, rims
+     * rising, until it stands in a thin glaze of ice that catches a sheen once. Every note that lands cracks it: the
+     * cracks start on the side the sound came from and run round and up the glaze, white as they open, and the whole
+     * glaze shivers and brightens; the more notes, the more cracks. At the blow it bursts: shards and chips thrown
+     * out, a rime ring, a flash and snow. Origin the foe's feet, target the sonic's, scale the foe's height, seed its id.
+     */
+    static void shatterGlaze(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity caster = a.bound(c), foe = comboFoe(c, a);
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 10);
+        int glazed = com.jayptucker.heroesevolved.combo.ShatterNote.GLAZED, notes = com.jayptucker.heroesevolved.combo.ShatterNote.NOTES,
+                land = com.jayptucker.heroesevolved.combo.ShatterNote.LAND;
+        int seed = a.seed() * 23 + 5;
+        Vec3 ground = feet.add(0, .04, 0);
+        float rx = width * .72F + .2F, ry = h * .58F;
+        Vec3 mid = feet.add(0, h * .5, 0);
+        Vec3 toward = a.target().subtract(feet);
+        float facing = (float) Math.atan2(toward.z, toward.x);
+        // The frost, from the palms to the feet, and the rims climbing.
+        float standing = 1 - smooth(land, land + 1, t);
+        if (caster instanceof Player p && t < glazed + 3)
+            palmsTo(c, p, ground.add(0, .3, 0), smooth(0, 6, t), .45F, f * (1 - smooth(glazed, glazed + 3, t)));
+        feather(c, ground, UP, rx * 1.9F, smooth(2, glazed, t), f * standing * .8F, seed);
+        float climb = smooth(1, glazed, t);
+        for (int k = 0; k < 3; k++) {
+            float y = h * Math.min(1, climb * (1.1F - k * .3F));
+            hexRing(c, feet.add(0, y, 0), UP, rx + .05F, .022F, k * .6F + t * .02F, f * (1 - smooth(glazed, glazed + 3, t)) * .9F);
+        }
+        if (standing > 0) {
+            // The glaze: a thin skin of ice grown up from the feet, with frost facets on it.
+            float grown = climb, shiver = 0;
+            for (int i = 0; i < notes; i++) {
+                float since = t - com.jayptucker.heroesevolved.combo.ShatterNote.ringsAt(i);
+                if (since >= 0 && since < 4) shiver = Math.max(shiver, 1 - since / 4);
+            }
+            float wobble = shiver * .04F * sin(t * 9);
+            if (c.soft()) c.shell(feet.add(0, ry * grown * .86, 0), rx + wobble, ry * grown, rx + wobble, PI, ICE,
+                    f * standing * (.18F + .12F * shiver), .3F, PLAIN, 0);
+            if (c.glow() && grown > .3F)
+                c.shell(feet.add(0, ry * grown * .86, 0), rx * 1.01F, ry * grown, rx * 1.01F, PI, RIME, f * standing * .2F * shiver, .5F, PLAIN, 0);
+            int facets = minimal() ? 5 : 9;
+            for (int i = 0; i < facets; i++) {
+                float ang = i * TWO_PI / facets + hash(seed, i) * .5F, y = (hash(seed, i + 9) - .45F) * ry * 1.4F;
+                float at = .2F + .6F * (y / ry * .5F + .5F);
+                float show = smooth(glazed * at - 2, glazed * at + 2, t);
+                if (show <= 0) continue;
+                Vec3 base = onGlaze(mid, rx, ry, ang, y), tip = onGlaze(mid, rx * 1.12F, ry, ang + .12F, y + .3F * h * .3F);
+                crystal(c, base, base.lerp(tip, show), .07F + .04F * hash(seed, i + 3), 4, ang, f * standing * .8F);
+            }
+            // Once whole: a sheen across it.
+            if (c.glow() && t >= glazed && t < glazed + 6) {
+                float s = smooth(glazed, glazed + 6, t);
+                float ang = facing + PI / 2 - PI * s;
+                c.line(onGlaze(mid, rx * 1.02F, ry, ang, -ry * .85F), onGlaze(mid, rx * 1.02F, ry, ang, ry * .85F), .1F, CORE,
+                        f * (1 - s) * .8F, f * (1 - s) * .8F);
+            }
+            // The cracks: each note opens a few more, from the side the sound came from, round and up the glaze.
+            int per = minimal() ? 2 : 3;
+            for (int i = 0; i < notes; i++) {
+                int rings = com.jayptucker.heroesevolved.combo.ShatterNote.ringsAt(i);
+                if (t < rings) continue;
+                float open = smooth(rings, rings + 2.5F, t), fresh = 1 - smooth(rings, rings + 6, t);
+                for (int j = 0; j < per; j++) {
+                    int s = seed + i * 31 + j * 7;
+                    float ang = facing + (hash(s, 1) - .5F) * (1.2F + i * .7F), y = (hash(s, 2) - .5F) * ry * 1.1F;
+                    int segs = 5;
+                    Vec3 prev = onGlaze(mid, rx * 1.01F, ry, ang, y);
+                    for (int k = 1; k <= segs; k++) {
+                        float reach = open * segs - (k - 1);
+                        if (reach <= 0) break;
+                        float nAng = ang + (hash(s, k + 10) - .5F) * .7F + (j % 2 == 0 ? .25F : -.25F);
+                        float nY = clamp(y + (hash(s, k + 20) - .4F) * ry * .45F, -ry * .9F, ry * .9F);
+                        Vec3 next = onGlaze(mid, rx * 1.01F, ry, nAng, nY);
+                        Vec3 end = prev.lerp(next, Math.min(1, reach));
+                        float lit = f * (.55F + .45F * fresh + .4F * shiver);
+                        if (c.soft()) c.line(prev, end, .05F, DEEP, lit * .5F, lit * .5F);
+                        if (c.glow()) c.line(prev, end, .022F + .02F * fresh, CORE, lit, lit * .8F);
+                        // A short branch off every other joint.
+                        if (k % 2 == 0 && reach >= 1) {
+                            Vec3 twig = onGlaze(mid, rx * 1.01F, ry, nAng + (hash(s, k + 30) - .5F) * .9F, nY + (hash(s, k + 40) - .5F) * ry * .4F);
+                            if (c.glow()) c.line(next, next.lerp(twig, .5), .015F, RIME, lit * .7F, lit * .2F);
+                        }
+                        ang = nAng; y = nY; prev = next;
+                    }
+                }
+                // Where the note struck: a white star on the glaze.
+                if (c.glow() && fresh > 0) {
+                    Vec3 hit = onGlaze(mid, rx * 1.03F, ry, facing, (i - 1.5F) * ry * .2F);
+                    c.glow(hit, .25F + .1F * i, CORE, f * fresh * .8F);
+                }
+            }
+        }
+        // The burst.
+        if (t >= land) {
+            float age = t - land, g = fade(age, life - land, 0, 12);
+            float size = Math.max(1, rx / .6F);
+            int dirs = minimal() ? 6 : 11;
+            for (int i = 0; i < dirs; i++) {
+                float ang = i * TWO_PI / dirs + hash(seed, i + 140) * .4F;
+                Vec3 out = new Vec3(cos(ang), .25 + .55 * hash(seed, i + 150), sin(ang));
+                chips(c, mid, out, 2.4F * size, age, g, seed + i * 9);
+                if (age < 14) {
+                    double speed = .36 + .2 * hash(seed, i + 160);
+                    Vec3 at = mid.add(out.normalize().scale(speed * age)).add(0, -.03 * age * age, 0);
+                    Vec3 tip = at.add(new Vec3(cos(ang + age * .5F), .5, sin(ang + age * .5F)).normalize().scale(.32 * size));
+                    crystal(c, at, tip, .1F * size, 4, ang + age * .3F, g * (1 - smooth(9, 14, age)));
+                }
+            }
+            hexRing(c, ground, UP, .6F + (float) com.jayptucker.heroesevolved.combat.PowerCombos.SPLASH_RADIUS * smooth(0, 10, age), .06F,
+                    age * .02F, g * (1 - smooth(8, 18, age)));
+            feather(c, ground, UP, 2.2F * size, 1, g * (1 - smooth(6, 20, age)), seed + 5);
+            if (age < 3 && c.glow()) c.glow(mid, 1.6F * size, CORE, f * (1 - age / 3));
+            snowfall(c, feet, 2.5F, 3.5F, .02F, g * .7F, seed + 99);
+        }
+    }
 }

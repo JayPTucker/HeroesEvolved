@@ -615,7 +615,32 @@ public enum Piece {
     // Stormgate: STORMGATE_BREACH (VibeArt, bound to Vibe) the breach in the sky into a storm; STORMGATE_BOLTS
     // (ElectroArt, bound to the electrokinetic) the far storm's lightning through it and down on the foe.
     COMBO_STORMGATE_BREACH(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
-    COMBO_STORMGATE_BOLTS(com.jayptucker.heroesevolved.combo.Stormgate.TICKS);
+    COMBO_STORMGATE_BOLTS(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
+    // Shatter Note: SHATTER_GLAZE (CryoArt, bound to the cryokinetic) the frost, the glaze and its cracks and the burst;
+    // SHATTER_NOTES (SonicArt, bound to the sonic) the hum, the rising notes, the Cry and the shells of sound.
+    COMBO_SHATTER_GLAZE(com.jayptucker.heroesevolved.combo.ShatterNote.TICKS),
+    COMBO_SHATTER_NOTES(com.jayptucker.heroesevolved.combo.ShatterNote.TICKS),
+    // Railgun: target the breech (Railgun.breech). RAILGUN_RAILS (AssemblyArt, bound to the engineer) the plan, the
+    // rails built and sent home, the slug and the strike; RAILGUN_CHARGE (ElectroArt, bound to the electrokinetic) the
+    // charge laddering between the rails and the shot's channel.
+    COMBO_RAILGUN_RAILS(com.jayptucker.heroesevolved.combo.Railgun.TICKS),
+    COMBO_RAILGUN_CHARGE(com.jayptucker.heroesevolved.combo.Railgun.TICKS),
+    // Synapse: SYNAPSE_NERVES (TelepathyArt, bound to the telepath) the thread into the mind and the nerves lit;
+    // SYNAPSE_BOLT (ElectroArt, bound to the electrokinetic) the bolt down the nerves and the crackling lock after it.
+    COMBO_SYNAPSE_NERVES(com.jayptucker.heroesevolved.combo.Synapse.LAND + 10),
+    COMBO_SYNAPSE_BOLT(com.jayptucker.heroesevolved.combo.Synapse.LAND + com.jayptucker.heroesevolved.combo.Synapse.STUN),
+    // Endless Fall: target the flier's start; scale + EndlessFall.UNHELD for a boss (it is never dropped). FALL_BREACHES
+    // (VibeArt, bound to Vibe) the floor and sky breaches; FALL_DIVE (FlightArt, bound to the flier) the wakes, the dive
+    // and the landing; FALL_BODY (BodyCopies, bound to the foe) the foe drawn on EndlessFall.at.
+    COMBO_FALL_BREACHES(com.jayptucker.heroesevolved.combo.EndlessFall.TICKS),
+    COMBO_FALL_DIVE(com.jayptucker.heroesevolved.combo.EndlessFall.TICKS),
+    COMBO_FALL_BODY(com.jayptucker.heroesevolved.combo.EndlessFall.LAND + 1),
+    // Many Doors: target the speedster's start. DOORS_BREACHES (VibeArt, bound to Vibe) the doors; DOORS_TRAILS
+    // (SpeedArt, bound to the speedster) the trails and strikes; DOORS_SELVES (BodyCopies, bound to the speedster) the
+    // speedster run into their door and out of every other (ManyDoors.self, ManyDoors.runner).
+    COMBO_DOORS_BREACHES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
+    COMBO_DOORS_TRAILS(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
+    COMBO_DOORS_SELVES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

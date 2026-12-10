@@ -989,4 +989,54 @@ public final class FlightArt {
         }
         spiral(c, feet.add(0, -1.2, 0), UP, 1.4F, .3F, .6F, phase * 2, 3, .1F, f * .7F);
     }
+
+    /**
+     * Endless Fall, the flier's half: a wake on the flier as they rise to wait by the sky breach; a wake on the falling
+     * foe that grows with every faster fall, streaks rushing past it; the vapour cone round the flier as they dive in
+     * after it on the last fall; and the landing: a ring of pressed air flattened on the ground, a flash. Origin the
+     * foe's feet when it began, target the flier's start, scale the foe's height (plus {@code EndlessFall.UNHELD} for a
+     * boss), seed its id; the paths are {@code EndlessFall}'s.
+     */
+    static void fallDive(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        boolean held = a.scale() < com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD;
+        float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD);
+        int land = com.jayptucker.heroesevolved.combo.EndlessFall.LAND, dive = com.jayptucker.heroesevolved.combo.EndlessFall.DIVE;
+        Vec3 feet = a.origin(), start = a.target();
+        float life = a.piece().ticks, f = fade(t, life, 1, 8), time = c.time();
+        int seed = a.seed() * 13 + 7;
+        if (t < land) {
+            // The flier's own wake along their path, on the body BodyCopies draws there (the server glides them along it).
+            Vec3 now = com.jayptucker.heroesevolved.combo.EndlessFall.flier(feet, start, h, held, t),
+                    next = com.jayptucker.heroesevolved.combo.EndlessFall.flier(feet, start, h, held, t + 1);
+            Vec3 body = now.add(0, .9, 0);
+            Vec3 v = next.subtract(now);
+            if (v.lengthSqr() > .01) scriptedWake(c, body, v, time);
+            if (t >= dive && v.lengthSqr() > .04) {
+                Vec3 dir = v.normalize();
+                vaporCone(c, body.add(dir.scale(.4)), dir, 1.1F, f * smooth(dive, dive + 1.5F, t), time, seed);
+                streaks(c, body, dir, (float) v.length() * 3, .4F, 1.1F, .8F, -2.4F, time, seed + 3, 1, 1.2F);
+            }
+            // The foe's wake as it falls, stronger every time.
+            if (held && t > com.jayptucker.heroesevolved.combo.EndlessFall.FIRST_FALL) {
+                Vec3 at = com.jayptucker.heroesevolved.combo.EndlessFall.at(feet, h, t),
+                        then = com.jayptucker.heroesevolved.combo.EndlessFall.at(feet, h, t + .5F);
+                Vec3 fall = then.subtract(at).scale(2);
+                if (fall.y < -.05 && fall.lengthSqr() < 16 && at.y > feet.y - .2) {
+                    Vec3 mid = at.add(0, h * .5, 0);
+                    scriptedWake(c, mid, fall, time);
+                    streaks(c, mid, fall.normalize(), (float) fall.length() * 2.5F, .35F + h * .2F, .9F + h * .3F, h * .5F, -2.2F,
+                            time, seed + 9, 1, 1);
+                }
+            }
+            return;
+        }
+        // The landing.
+        float age = t - land;
+        impact(c, feet.add(0, .05, 0), UP, 4.6F, age, f, seed);
+        if (c.glow() && age < 4) {
+            float k = age / 4, r = 1.6F * (1 - k) + .3F;
+            c.glow(feet.add(0, r, 0), r, CORE, f * (1 - k));
+        }
+    }
 }

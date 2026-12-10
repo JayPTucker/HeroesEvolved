@@ -290,6 +290,67 @@ public final class PowerComboGameTests {
     @GameTest(template = "rewind_empty", batch = "combos.stormgate", timeoutTicks = 200)
     public static void stormgateLands(GameTestHelper h) { lands(h, "stormgate"); }
 
+    @GameTest(template = "rewind_empty", batch = "combos.shatter", timeoutTicks = 200)
+    public static void shatterNoteLandsWithoutFreezingItsFoeFirst(GameTestHelper h) {
+        Mob foe = lands(h, "shatter_note");
+        later(h, PowerCombos.byId("shatter_note").landAt() - 1, () -> h.assertFalse(
+                com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(foe), "The glaze chills the foe but never freezes it solid"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.railgun", timeoutTicks = 200)
+    public static void railgunPiercesTheFoeBehind(GameTestHelper h) {
+        // The engineer stands at -3, so the slug flies toward +x: a foe two blocks behind is on its line.
+        Mob behind = foe(h, EntityType.VINDICATOR, true);
+        behind.moveTo(behind.getX() + 2, behind.getY(), behind.getZ());
+        Mob aside = foe(h, EntityType.VINDICATOR, true);
+        aside.moveTo(aside.getX(), aside.getY(), aside.getZ() + 3);
+        lands(h, "railgun");
+        later(h, PowerCombos.byId("railgun").landAt() + 3, () -> {
+            h.assertTrue(behind.getHealth() < TOUGH - 5, "The slug went on through the foe behind: " + behind.getHealth());
+            h.assertTrue(aside.getHealth() >= TOUGH, "A foe off the line is untouched (no splash): " + aside.getHealth());
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.synapse", timeoutTicks = 200)
+    public static void synapseLandsAndStunsItsFoe(GameTestHelper h) {
+        Mob foe = lands(h, "synapse");
+        later(h, PowerCombos.byId("synapse").landAt() + 3, () -> {
+            var slow = foe.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+            h.assertTrue(slow != null && slow.getAmplifier() >= 4, "The current down its nerves locks the foe up: " + slow);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.fall", timeoutTicks = 200)
+    public static void endlessFallFliesTheFlierUpAndDownAgain(GameTestHelper h) {
+        Mob foe = lands(h, "endless_fall");
+        PowerCombos.Combo c = PowerCombos.byId("endless_fall");
+        double floor = foe.getY();
+        ServerPlayer[] flier = {null};
+        later(h, 1, () -> flier[0] = PowerCombos.live().stream().filter(r -> r.target == foe).findFirst().orElseThrow().second);
+        // The test's structure is six blocks tall under a barrier lid, so the climb stops there, short of the breach.
+        later(h, com.jayptucker.heroesevolved.combo.EndlessFall.DIVE - 1, () -> h.assertTrue(
+                flier[0].getY() > floor + 2.5, "The flier climbs toward the sky breach: " + (flier[0].getY() - floor)));
+        later(h, c.landAt() + 1, () -> {
+            h.assertTrue(flier[0].getY() < floor + 2.5, "The flier dived down with the foe: " + (flier[0].getY() - floor));
+            h.assertTrue(foe.position().distanceTo(foe.position().with(net.minecraft.core.Direction.Axis.Y, floor)) < .1,
+                    "The foe's body never really left the ground");
+        });
+        later(h, c.ticks() + 2, () -> h.assertFalse(flier[0].isNoGravity(), "The flier falls normally again"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.doors", timeoutTicks = 200)
+    public static void manyDoorsLandsAndLeavesTheSpeedsterWhereTheyStood(GameTestHelper h) {
+        Mob foe = lands(h, "many_doors");
+        Vec3[] stood = {null};
+        ServerPlayer[] speed = {null};
+        later(h, 1, () -> {
+            speed[0] = PowerCombos.live().stream().filter(r -> r.target == foe).findFirst().orElseThrow().second;
+            stood[0] = speed[0].position();
+        });
+        later(h, PowerCombos.byId("many_doors").landAt() + 2, () -> h.assertTrue(speed[0].position().distanceTo(stood[0]) < .5,
+                "The speedster's body stays put; only copies of it come out of the doors: " + speed[0].position() + " vs " + stood[0]));
+    }
+
     /** Plays combo {@code id} between two players with its powers and checks it lands and ends. */
     private static Mob lands(GameTestHelper h, String id) {
         PowerCombos.Combo c = PowerCombos.byId(id);

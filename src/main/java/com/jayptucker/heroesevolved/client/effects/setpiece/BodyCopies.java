@@ -17,6 +17,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,8 +43,16 @@ public final class BodyCopies {
      * One extra drawing: where (relative to the body), turned to face {@code yaw} (NaN keeps the body's own), how tinted.
      * {@code calm}: never flashes red when the real body is hurt (a copy that is someone else: Echo, Its Own Face).
      */
-    record Copy(Vec3 offset, float yaw, float r, float g, float b, boolean stone, boolean calm) {
+    record Copy(Vec3 offset, float yaw, float r, float g, float b, boolean stone, boolean calm, Vec3 cut, Vec3 cutFacing) {
+        Copy(Vec3 offset, float yaw, float r, float g, float b, boolean stone, boolean calm) { this(offset, yaw, r, g, b, stone, calm, null, null); }
         Copy(Vec3 offset, float yaw, float r, float g, float b, boolean stone) { this(offset, yaw, r, g, b, stone, false); }
+
+        /**
+         * This copy cut off at a breach: only what has come out on {@code facing}'s side of the plane through {@code at}
+         * (world space) is drawn, so a body half through a door shows only its front half, and an arm swung back
+         * never pokes out of the door's back.
+         */
+        Copy cutAt(Vec3 at, Vec3 facing) { return new Copy(offset, yaw, r, g, b, stone, calm, at, facing.normalize()); }
     }
 
     /** What a piece does to the body it is bound to this frame. */
@@ -51,13 +61,19 @@ public final class BodyCopies {
     }
 
     private static boolean drawing;
+    /** The body hidden by the last {@link #pre}: its shadow, drawn just after, is skipped too (mixin/VeiledShadowMixin). */
+    private static LivingEntity hidden;
 
     private BodyCopies() {}
+
+    /** True while a set piece hides this body this frame, so nothing (not even its shadow) is left where it really is. */
+    public static boolean hidden(net.minecraft.world.entity.Entity entity) { return entity != null && entity == hidden; }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void pre(RenderLivingEvent.Pre<?, ?> event) {
         if (drawing) return;
         LivingEntity entity = event.getEntity();
+        if (hidden == entity) hidden = null;
         List<Active> pieces = SetPieceClient.on(entity.getId());
         if (pieces.isEmpty()) return;
         float partial = event.getPartialTick();
@@ -71,7 +87,10 @@ public final class BodyCopies {
         }
         if (copies.isEmpty() && !hide) return;
         if (!copies.isEmpty()) draw(event, entity, copies, partial);
-        if (hide) event.setCanceled(true);
+        if (hide) {
+            event.setCanceled(true);
+            hidden = entity;
+        }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -89,11 +108,22 @@ public final class BodyCopies {
                 Vec3 middle = feet.add(copy.offset).add(0, entity.getBbHeight() * .5, 0);
                 if (Math.abs(camera.x - middle.x) < entity.getBbWidth() * .5 + .3 && Math.abs(camera.z - middle.z) < entity.getBbWidth() * .5 + .3
                         && Math.abs(camera.y - middle.y) < entity.getBbHeight() * .5 + .2) continue;
+                // A cut plane goes into the space the model's vertices arrive in: the body's own frame (feet at the
+                // origin, before the copy's offset and turn) times whatever the stack already holds.
+                Vector3f cutAt = null, cutFacing = null;
+                if (copy.cut != null) {
+                    Matrix4f base = stack.last().pose();
+                    Vec3 rel = copy.cut.subtract(feet);
+                    cutAt = base.transformPosition((float) rel.x, (float) rel.y, (float) rel.z, new Vector3f());
+                    cutFacing = base.transformDirection((float) copy.cutFacing.x, (float) copy.cutFacing.y, (float) copy.cutFacing.z, new Vector3f()).normalize();
+                }
+                Tinted buffers = new Tinted(event.getMultiBufferSource(), copy, cutAt, cutFacing, new ArrayList<>());
                 stack.pushPose();
                 try {
                     stack.translate(copy.offset.x, copy.offset.y, copy.offset.z);
                     if (!Float.isNaN(copy.yaw)) stack.mulPose(Axis.YP.rotationDegrees(body - copy.yaw));
-                    renderer.render(entity, yaw, partial, stack, new Tinted(event.getMultiBufferSource(), copy), event.getPackedLight());
+                    renderer.render(entity, yaw, partial, stack, buffers, event.getPackedLight());
+                    buffers.finish();
                 } finally {
                     // Popped even when a copy fails to draw, or the frame ends a pose deep ("Pose stack not empty").
                     stack.popPose();
@@ -206,6 +236,55 @@ public final class BodyCopies {
                 Vec3 at = com.jayptucker.heroesevolved.combo.Comet.at(a.origin(), a.target(), t);
                 return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), Float.NaN, 1, 1, 1, false)));
             }
+            case COMBO_FALL_BODY -> {
+                // Endless Fall: the held foe drawn on its fall, into the floor breach and out of the sky one, again and
+                // again (combo/EndlessFall.at); the ground hides it while it is under the floor.
+                if (t > com.jayptucker.heroesevolved.combo.EndlessFall.LAND) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                float h = Math.max(.6F, a.scale());
+                Vec3 feet = a.origin(), at = com.jayptucker.heroesevolved.combo.EndlessFall.at(feet, h, t);
+                Copy copy = new Copy(at.subtract(entity.getPosition(partial)), Float.NaN, 1, 1, 1, false);
+                // Cut at whichever breach it is nearer: it slides out of the sky one and into the floor one.
+                boolean high = at.y + h * .5 > feet.y + com.jayptucker.heroesevolved.combo.EndlessFall.SKY * .5;
+                copy = high ? copy.cutAt(com.jayptucker.heroesevolved.combo.EndlessFall.sky(feet), new Vec3(0, -1, 0))
+                        : copy.cutAt(feet.add(0, -.01, 0), new Vec3(0, 1, 0));
+                return new Plan(true, List.of(copy));
+            }
+            case COMBO_FALL_DIVE -> {
+                // Endless Fall: the flier drawn on the path the server glides them along (combo/EndlessFall.flier), every
+                // frame. Another client eases a player's moves over three ticks, which left the dive a body behind the foe.
+                int land = com.jayptucker.heroesevolved.combo.EndlessFall.LAND;
+                if (t > land + 3) return Plan.NONE;
+                boolean held = a.scale() < com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD;
+                float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD);
+                float partial = t - (float) Math.floor(t);
+                Vec3 at = com.jayptucker.heroesevolved.combo.EndlessFall.flier(a.origin(), a.target(), h, held, Math.min(t, land));
+                return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), Float.NaN, 1, 1, 1, false)));
+            }
+            case COMBO_DOORS_SELVES -> {
+                // Many Doors: the speedster runs into their own door, and out of every other at once, striking, three
+                // times; then steps back out where they began (combo/ManyDoors.self and .runner). Their own body all along.
+                int run = com.jayptucker.heroesevolved.combo.ManyDoors.RUN, back = com.jayptucker.heroesevolved.combo.ManyDoors.BACK;
+                if (t < run || t > back) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                Vec3 here = entity.getPosition(partial), foe = a.origin(), from = a.target();
+                var foeBody = entity.level().getEntity(a.seed());
+                float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+                List<Copy> out = new ArrayList<>();
+                // Each one is cut at its door, so a body half through shows only what has come out.
+                Vec3 self = com.jayptucker.heroesevolved.combo.ManyDoors.runner(foe, from, t);
+                Vec3 own = com.jayptucker.heroesevolved.combo.ManyDoors.own(foe, from);
+                if (self != null) out.add(new Copy(self.subtract(here), Float.NaN, 1, 1, 1, false).cutAt(own, from.subtract(own).multiply(1, 0, 1)));
+                for (int i = 0; i < com.jayptucker.heroesevolved.combo.ManyDoors.DOORS; i++) {
+                    Vec3 at = com.jayptucker.heroesevolved.combo.ManyDoors.self(foe, from, width, i, t);
+                    if (at == null) continue;
+                    Vec3 door = com.jayptucker.heroesevolved.combo.ManyDoors.spot(foe, from, i);
+                    Vec3 toFoe = foe.subtract(at);
+                    out.add(new Copy(at.subtract(here), (float) (Mth.atan2(-toFoe.x, toFoe.z) * Mth.RAD_TO_DEG), 1, 1, 1, false)
+                            .cutAt(door, foe.subtract(door).multiply(1, 0, 1)));
+                }
+                return new Plan(true, out);
+            }
             case COMBO_ELSEWHEN_SELVES -> {
                 // Elsewhen: the foe's own past selves step out of the breaches round it and walk in on it, each facing it,
                 // until all of them reach it at the blow (combo/Elsewhen's beats and walk).
@@ -216,8 +295,10 @@ public final class BodyCopies {
                 List<Copy> out = new ArrayList<>();
                 for (int i = 0; i < com.jayptucker.heroesevolved.combo.Elsewhen.BREACHES; i++) {
                     Vec3 at = com.jayptucker.heroesevolved.combo.Elsewhen.self(foe, a.target(), i, t);
+                    Vec3 door = com.jayptucker.heroesevolved.combo.Elsewhen.spot(foe, a.target(), i);
                     Vec3 toFoe = here.subtract(at);
-                    out.add(new Copy(at.subtract(here), (float) (Mth.atan2(-toFoe.x, toFoe.z) * Mth.RAD_TO_DEG), .8F, .74F, 1, false, true));
+                    out.add(new Copy(at.subtract(here), (float) (Mth.atan2(-toFoe.x, toFoe.z) * Mth.RAD_TO_DEG), .8F, .74F, 1, false, true)
+                            .cutAt(door, foe.subtract(door).multiply(1, 0, 1)));
                 }
                 return new Plan(false, out);
             }
@@ -225,11 +306,112 @@ public final class BodyCopies {
         }
     }
 
-    /** A buffer source that multiplies every vertex colour, or swaps the texture for stone. */
-    private record Tinted(MultiBufferSource inner, Copy copy) implements MultiBufferSource {
+    /** A buffer source that multiplies every vertex colour, or swaps the texture for stone, and cuts the copy at its breach. */
+    private record Tinted(MultiBufferSource inner, Copy copy, Vector3f cutAt, Vector3f cutFacing, List<Cut> cuts) implements MultiBufferSource {
         @Override public VertexConsumer getBuffer(RenderType type) {
             VertexConsumer out = inner.getBuffer(copy.stone ? RenderType.entityCutoutNoCull(STONE) : type);
-            return copy.stone ? new Tint(out, .82F, .82F, .8F, true) : new Tint(out, copy.r, copy.g, copy.b, copy.calm);
+            VertexConsumer tint = copy.stone ? new Tint(out, .82F, .82F, .8F, true) : new Tint(out, copy.r, copy.g, copy.b, copy.calm);
+            if (cutAt == null) return tint;
+            Cut cut = new Cut(tint, cutAt, cutFacing);
+            cuts.add(cut);
+            return cut;
+        }
+
+        /** Sends any whole quad a cut still holds (one whose last vertex never set a normal). */
+        void finish() { for (Cut cut : cuts) cut.finish(); }
+    }
+
+    /**
+     * Draws only what is on the near side of a breach. Entity and item geometry arrives as quads, so each quad is held
+     * until its fourth vertex is done: a quad wholly behind the plane is dropped, and a quad across it has each vertex
+     * behind pulled along an edge to where that edge meets the plane (texture coordinates with it), so the body ends
+     * cleanly at the door. Vertices are in the space the stack gave them; the plane was put in the same space.
+     */
+    private static final class Cut implements VertexConsumer {
+        private static final int COLOR = 0, UV = 1, OVERLAY = 2, LIGHT = 3, NORMAL = 4;
+        private final VertexConsumer inner;
+        private final float px, py, pz, nx, ny, nz;
+        private final float[][] pos = new float[4][3], uv = new float[4][2], normal = new float[4][3];
+        private final int[][] color = new int[4][4], overlay = new int[4][2], light = new int[4][2];
+        private final boolean[][] has = new boolean[4][5];
+        private int n = -1;
+
+        Cut(VertexConsumer inner, Vector3f at, Vector3f facing) {
+            this.inner = inner;
+            px = at.x; py = at.y; pz = at.z;
+            nx = facing.x; ny = facing.y; nz = facing.z;
+        }
+
+        @Override public VertexConsumer addVertex(float x, float y, float z) {
+            if (n == 3) flush();
+            n++;
+            pos[n][0] = x; pos[n][1] = y; pos[n][2] = z;
+            java.util.Arrays.fill(has[n], false);
+            return this;
+        }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) {
+            if (n < 0) return this;
+            color[n][0] = r; color[n][1] = g; color[n][2] = b; color[n][3] = a;
+            has[n][COLOR] = true;
+            return this;
+        }
+        @Override public VertexConsumer setUv(float u, float v) {
+            if (n < 0) return this;
+            uv[n][0] = u; uv[n][1] = v;
+            has[n][UV] = true;
+            return this;
+        }
+        @Override public VertexConsumer setUv1(int u, int v) {
+            if (n < 0) return this;
+            overlay[n][0] = u; overlay[n][1] = v;
+            has[n][OVERLAY] = true;
+            return this;
+        }
+        @Override public VertexConsumer setUv2(int u, int v) {
+            if (n < 0) return this;
+            light[n][0] = u; light[n][1] = v;
+            has[n][LIGHT] = true;
+            return this;
+        }
+        @Override public VertexConsumer setNormal(float x, float y, float z) {
+            if (n < 0) return this;
+            normal[n][0] = x; normal[n][1] = y; normal[n][2] = z;
+            has[n][NORMAL] = true;
+            // The normal is the last thing set on a vertex: the fourth one's ends the quad.
+            if (n == 3) flush();
+            return this;
+        }
+
+        void finish() { if (n == 3) flush(); n = -1; }
+
+        private void flush() {
+            float[] d = new float[4];
+            int behind = 0;
+            for (int i = 0; i < 4; i++) {
+                d[i] = (pos[i][0] - px) * nx + (pos[i][1] - py) * ny + (pos[i][2] - pz) * nz;
+                if (d[i] < 0) behind++;
+            }
+            n = -1;
+            if (behind == 4) return;
+            float[][] at = new float[4][], tex = new float[4][];
+            for (int i = 0; i < 4; i++) {
+                at[i] = pos[i];
+                tex[i] = uv[i];
+                if (d[i] >= 0) continue;
+                // Toward a neighbour in front (the opposite corner if neither is), stopping on the plane.
+                int j = d[(i + 1) % 4] >= 0 ? (i + 1) % 4 : d[(i + 3) % 4] >= 0 ? (i + 3) % 4 : (i + 2) % 4;
+                float s = d[i] / (d[i] - d[j]);
+                at[i] = new float[]{Mth.lerp(s, pos[i][0], pos[j][0]), Mth.lerp(s, pos[i][1], pos[j][1]), Mth.lerp(s, pos[i][2], pos[j][2])};
+                tex[i] = new float[]{Mth.lerp(s, uv[i][0], uv[j][0]), Mth.lerp(s, uv[i][1], uv[j][1])};
+            }
+            for (int i = 0; i < 4; i++) {
+                inner.addVertex(at[i][0], at[i][1], at[i][2]);
+                if (has[i][COLOR]) inner.setColor(color[i][0], color[i][1], color[i][2], color[i][3]);
+                if (has[i][UV]) inner.setUv(tex[i][0], tex[i][1]);
+                if (has[i][OVERLAY]) inner.setUv1(overlay[i][0], overlay[i][1]);
+                if (has[i][LIGHT]) inner.setUv2(light[i][0], light[i][1]);
+                if (has[i][NORMAL]) inner.setNormal(normal[i][0], normal[i][1], normal[i][2]);
+            }
         }
     }
 
