@@ -686,7 +686,17 @@ public enum Piece {
     // to the amplifier) the rings thrown out into a horn; HORN_CRY (SonicArt, bound to the sonic) the hum, the cry
     // growing through them and the wall of sound.
     COMBO_HORN_RINGS(com.jayptucker.heroesevolved.combo.WarHorn.TICKS),
-    COMBO_HORN_CRY(com.jayptucker.heroesevolved.combo.WarHorn.TICKS);
+    COMBO_HORN_CRY(com.jayptucker.heroesevolved.combo.WarHorn.TICKS),
+    // Ground Zero: origin the ground under the foe, target the regenerator's start, seed the foe's id, scale its height.
+    // ZERO_CORE (RadiationArt, bound to the radioactive player) the reach on the ground, the core grown, thrown, gone
+    // critical and the blast; ZERO_BODY (RegenArt, bound to the regenerator) the hold, the burn and the heartbeat.
+    COMBO_ZERO_CORE(com.jayptucker.heroesevolved.combo.GroundZero.TICKS),
+    COMBO_ZERO_BODY(com.jayptucker.heroesevolved.combo.GroundZero.TICKS),
+    // Bottled Sun: origin the funnel's foot, seed the foe's id, scale its height. SUN_WIND (SpeedArt.whirlWind and
+    // BodyCopies, Firewhirl's wind; target the speedster's start) the run and the funnel; SUN_CORE (RadiationArt, bound to
+    // the radioactive player, target their start) the heat in them, the blast held in the funnel and the vent.
+    COMBO_SUN_WIND(com.jayptucker.heroesevolved.combo.BottledSun.TICKS),
+    COMBO_SUN_CORE(com.jayptucker.heroesevolved.combo.BottledSun.TICKS);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

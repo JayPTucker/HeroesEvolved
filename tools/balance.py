@@ -289,7 +289,9 @@ COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_wa
           "earthfall": ("flight", "quake"),
           "echo_chamber": ("invisibility", "sonic_resonance"),
           "containment": ("invisibility", "radiation"),
-          "war_horn": ("power_amplification", "sonic_resonance")}
+          "war_horn": ("power_amplification", "sonic_resonance"),
+          "ground_zero": ("regeneration", "radiation"),
+          "bottled_sun": ("superspeed", "radiation")}
 COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
 

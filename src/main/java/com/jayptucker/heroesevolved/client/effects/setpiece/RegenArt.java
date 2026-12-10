@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.GroundZero;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.Entity;
@@ -505,5 +506,65 @@ final class RegenArt {
         Vec3 view = c.camera().subtract(chest).multiply(1, 0, 1);
         Vec3 right = view.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : new Vec3(-view.z, 0, view.x).normalize();
         ecg(c, chest.add(0, h * .6, 0), right, 1.2F, t * .08F, f, 1 - smooth(0, 14, t));
+    }
+
+    // ------------------------------------------------------------------
+    // Combos (combat/PowerCombos)
+    // ------------------------------------------------------------------
+
+    private static final float[] SCORCH = rgb(0xFF8A3A);
+
+    /**
+     * Ground Zero, the regenerator's half: a heartbeat as they seize the foe, a strand of blood from their chest to it while
+     * they hold on, and a heart monitor over their head racing as the heat climbs. In the blast they burn: cracks of fire
+     * all over the body and the monitor flat. Then the heart starts again, two beats and the trace jumping back, and a band
+     * of gold life climbs the body from the feet, closing the cracks behind it. Origin the ground under the foe, target the
+     * regenerator's start, scale the foe's height, seed its id; the beats are GroundZero's.
+     */
+    static void zeroBody(Canvas c, Active a, float t) {
+        Entity body = a.bound(c);
+        if (body == null) return;
+        int grab = GroundZero.GRAB, critical = GroundZero.CRITICAL, land = GroundZero.LAND, beatAt = GroundZero.BEAT,
+                mended = GroundZero.MENDED, seed = a.seed() * 37 + 1;
+        float f = fade(t, a.piece().ticks, 1, 6), tall = Math.max(.6F, a.scale());
+        Vec3 feet = body.getPosition(c.partial), chest = feet.add(0, 1.1, 0), core = GroundZero.core(a.origin(), tall);
+        Vec3 toFoe = core.subtract(chest).multiply(1, 0, 1);
+        toFoe = toFoe.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toFoe.normalize();
+        // The monitor faces the camera, so it is never seen edge-on.
+        Vec3 view = feet.subtract(c.camera()).multiply(1, 0, 1);
+        Vec3 right = (view.lengthSqr() < 1e-4 ? toFoe : view.normalize()).cross(UP).normalize();
+        // The grip: a heartbeat toward the foe as they seize it, and a strand of blood holding on.
+        if (t >= grab && t < land) {
+            beat(c, chest, toFoe, .5F, t - grab, f * .8F);
+            strand(c, chest, core, t * .3F, .06F, .55F * f, .1F);
+        }
+        // The monitor over the head: racing as the heat climbs, flat in the blast, back with the heart.
+        float heat = smooth(grab, land, t);
+        float flat = t < land ? 0 : t < beatAt ? 1 : 1 - smooth(beatAt, beatAt + 5, t);
+        float phase = t < land ? t * (.05F + .1F * heat) : t * .05F;
+        ecg(c, feet.add(0, 2.4, 0), right, 1.2F, phase, f * .85F * smooth(grab - 3, grab, t), flat);
+        // The burn: cracks of fire over the body, from critical until the gold band closes them.
+        if (t >= critical && c.glow()) {
+            float burn = smooth(critical, land, t), band = smooth(beatAt, mended, t) * 2.0F;
+            int n = minimal() ? 8 : 20;
+            for (int i = 0; i < n; i++) {
+                float y = .1F + hash(seed, i) * 1.75F;
+                if (y < band) continue;
+                float ang = hash(seed, i + 40) * TWO_PI, len = .16F + .2F * hash(seed, i + 80), flick = .7F + .3F * sin(t * 1.7F + i);
+                Vec3 p = feet.add(cos(ang) * .3, y, sin(ang) * .3);
+                Vec3 q = p.add(cos(ang + 1.6F) * len * .5, (hash(seed, i + 120) - .5F) * len, sin(ang + 1.6F) * len * .5);
+                c.line(p, q, .05F, SCORCH, flick * burn * f, flick * burn * f * .5F);
+            }
+            if (t >= land && t < land + 6) c.glow(chest, 1.4F, SCORCH, .6F * (1 - (t - land) / 6));
+            // Gold life climbing the body.
+            if (band > 0 && band < 2) {
+                Vec3 at = feet.add(0, band, 0);
+                c.ring(at, UP, .45F, .06F, 0, TWO_PI, LIFE, .8F * f);
+                c.glow(at, .5F, LIFE, .4F * f);
+            }
+        }
+        // The heart starting again: two beats from the chest, and a glow as they stand mended.
+        if (t >= beatAt) beat(c, chest, UP, .8F, t - beatAt, f);
+        if (t >= mended && t < mended + 5 && c.glow()) c.glow(chest, 1F, LIFE, .5F * (1 - (t - mended) / 5));
     }
 }

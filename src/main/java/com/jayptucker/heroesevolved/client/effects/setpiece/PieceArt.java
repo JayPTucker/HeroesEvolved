@@ -284,6 +284,10 @@ final class PieceArt {
             case COMBO_CONTAIN_CORE -> RadiationArt.containCore(c, a, t);
             case COMBO_HORN_RINGS -> AmpArt.hornRings(c, a, t);
             case COMBO_HORN_CRY -> SonicArt.hornCry(c, a, t);
+            case COMBO_ZERO_CORE -> RadiationArt.zeroCore(c, a, t);
+            case COMBO_ZERO_BODY -> RegenArt.zeroBody(c, a, t);
+            case COMBO_SUN_WIND -> SpeedArt.whirlWind(c, a, t);
+            case COMBO_SUN_CORE -> RadiationArt.sunCore(c, a, t);
         }
     }
 }

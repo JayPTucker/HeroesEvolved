@@ -4,6 +4,9 @@ import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Activ
 import com.jayptucker.heroesevolved.client.effects.RadiationVisuals;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.combo.Containment;
+import com.jayptucker.heroesevolved.combo.GroundZero;
+import com.jayptucker.heroesevolved.combo.Firewhirl;
+import com.jayptucker.heroesevolved.combo.BottledSun;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -726,5 +729,150 @@ final class RadiationArt {
         c.ring(head, UP, w * (1.5F + 3 * spread), .1F, 0, TWO_PI, WHITE_HOT, .8F * fade);
         c.glow(head, w * 2 + 1, HEAT, .5F * fade);
         c.ring(crown, UP, w * (1 + 2 * spread), .12F, 0, TWO_PI, TOXIC, .6F * fade);
+    }
+
+    /**
+     * Ground Zero, the radioactive player's half: a ring on the ground at the blast's reach from the start, filling round
+     * as the blow nears; a core grown in the cupped hands from a reactor's blue to white; thrown on an arc with a hot trail
+     * to the regenerator and the foe, where it swells white between them, rings racing round it; then the blast, a flash,
+     * a shock ring over the ground and a ball of fire boiling up. Origin the ground under the foe, target the regenerator's
+     * start, scale the foe's height, seed its id; the beats are GroundZero's.
+     */
+    static void zeroCore(Canvas c, Active a, float t) {
+        float tall = Math.max(.6F, a.scale()), life = a.piece().ticks;
+        Vec3 ground = a.origin(), at = GroundZero.core(ground, tall);
+        int throwAt = GroundZero.THROW, critical = GroundZero.CRITICAL, land = GroundZero.LAND, seed = a.seed() * 19 + 11;
+        if (t >= land) {
+            // The blast's flash, rings and cracks (its glow pass only: its dust and smoke puffs read as boulders at this
+            // distance), and a fireball of light boiling up under a spreading cap.
+            if (!c.glow()) return;
+            float since = t - land, grow = out(since / 10), gone = 1 - smooth(8, life - land, since);
+            blast(c, ground, GroundZero.RADIUS * .85F, since, life - land, seed, false);
+            for (int i = 0; i < 4; i++) {
+                Vec3 ball = ground.add(0, .8 + grow * 3.2 * (.4 + .2 * i), 0);
+                c.glow(ball, (1 + .45F * i) * (.5F + .5F * grow), i == 0 ? WHITE_HOT : i == 3 ? EMBER : HEAT, .55F * gone);
+            }
+            Vec3 cap = ground.add(0, .8 + grow * 3.4, 0);
+            c.ring(cap, UP, 1 + 1.6F * grow, .5F, 0, TWO_PI, HEAT, .45F * gone);
+            c.ring(cap, UP, 1 + 1.6F * grow, .15F, 0, TWO_PI, WHITE_HOT, .7F * gone);
+            return;
+        }
+        if (!c.glow()) return;
+        // The reach, on the ground: a ring that fills round as the blast nears.
+        float warn = smooth(0, 4, t);
+        Vec3 floor = ground.add(0, .06, 0);
+        c.ring(floor, UP, GroundZero.RADIUS, .05F, 0, TWO_PI, TOXIC, .4F * warn);
+        c.ring(floor, UP, GroundZero.RADIUS, .12F, 0, TWO_PI * Math.min(1, t / land), HEAT, .7F * warn);
+        Entity e = a.bound(c);
+        Vec3 hands = e != null ? cupped(c, e) : at.add(0, 2, 0);
+        if (t < throwAt) {
+            float grow = smooth(0, throwAt, t);
+            bead(c, hands, .08F + .14F * grow, t * .25F, smooth(0, 3, t));
+            c.glow(hands, .35F + .4F * grow, mix(EMP, WHITE_HOT, grow), .5F);
+            return;
+        }
+        if (t < critical) {
+            // Thrown: out of the hands on an arc, a hot trail behind it.
+            float u = (t - throwAt) / GroundZero.FLY;
+            int n = 10;
+            Vec3[] trail = new Vec3[n + 1];
+            for (int i = 0; i <= n; i++) trail[i] = zeroArc(hands, at, Math.max(0, u - .35F + .35F * i / n));
+            c.ribbon(trail, .22F, HEAT, 0, .6F);
+            c.ribbon(trail, .07F, WHITE_HOT, 0, .9F);
+            bead(c, trail[n], .24F, t * .3F, 1);
+            return;
+        }
+        // Critical: swelling white between the two, rings racing round it.
+        float k = smooth(critical, land, t), flicker = 1 + .15F * sin(t * 4.1F);
+        c.glow(at, (1.2F + 2.4F * k) * flicker, HEAT, .4F + .3F * k);
+        c.glow(at, (.6F + 1.6F * k) * flicker, WHITE_HOT, .6F + .4F * k);
+        bead(c, at, .25F + .3F * k, t * .5F, 1);
+        for (int i = 0; i < 3; i++) {
+            float spin = t * (.3F + .1F * i) + i * 2.1F;
+            Vec3 axis = new Vec3(sin(spin), 1.2 - i * .6, cos(spin * .7F)).normalize();
+            c.ring(at, axis, .8F + .9F * k + .2F * i, .04F + .03F * k, 0, TWO_PI, i == 1 ? TOXIC : HEAT, .7F);
+        }
+    }
+
+    /** A thrown core's path: from the hands to {@code to}, rising and falling a block and a half on the way. */
+    private static Vec3 zeroArc(Vec3 from, Vec3 to, float u) { return from.lerp(to, u).add(0, Mth.sin(u * Mth.PI) * 1.5, 0); }
+
+    /**
+     * Bottled Sun, the radioactive player's half: heat climbing through them once they stand beside the foe, a core in
+     * their cupped hands and rings of light round their chest going from a reactor's blue to white; at critical a white
+     * sphere swelling from them. At the blow the speedster's funnel fills with fire, lit on its wall from inside and
+     * twisting with the wind, the shock stopped at its foot, and the blast vents straight up out of its top in a column.
+     * Origin the funnel's foot, target the radioactive player's start, scale the foe's height, seed its id; the beats are
+     * BottledSun's and the funnel's shape and turn Firewhirl's.
+     */
+    static void sunCore(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        Vec3 feet = a.origin();
+        Entity foe = c.level.getEntity(a.seed()), e = a.bound(c);
+        float width = foe != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(foe) : .6F, life = a.piece().ticks;
+        double ring = Firewhirl.ring(width);
+        int critical = BottledSun.CRITICAL, land = BottledSun.LAND;
+        Vec3 chest = e != null ? e.getPosition(c.partial).add(0, 1.1, 0) : BottledSun.beside(feet, a.target(), width).add(0, 1.1, 0);
+        if (t < land) {
+            float heat = BottledSun.heat(t), on = smooth(BottledSun.IN - 2, BottledSun.IN + 2, t);
+            if (on <= 0) return;
+            float[] col = heat < .55F ? mix(EMP, HEAT, heat / .55F) : mix(HEAT, WHITE_HOT, (heat - .55F) / .45F);
+            Vec3 hands = e != null ? cupped(c, e) : chest;
+            c.glow(chest, .6F + 1.2F * heat, col, on * (.3F + .4F * heat));
+            bead(c, t < critical ? hands : chest, .08F + .2F * heat, t * .3F, on);
+            for (int i = 0; i < 3; i++) {
+                float spin = t * (.08F + .3F * heat) * (1 + i * .3F) + i * 2;
+                Vec3 axis = new Vec3(sin(spin), 1.1 - i * .5, cos(spin * .8F + i)).normalize();
+                c.ring(chest, axis, .45F + .15F * i + .3F * heat, .03F + .02F * heat, 0, TWO_PI, i == 1 ? TOXIC : col, on * .75F);
+            }
+            if (t >= critical) {
+                float k = smooth(critical, land, t);
+                c.glow(chest, (.8F + 2.2F * k) * (1 + .12F * sin(t * 4.1F)), WHITE_HOT, .5F + .4F * k);
+            }
+            return;
+        }
+        // The blast, held in the funnel as the wind unwinds (Firewhirl's funnel sinks to two fifths of its height).
+        float since = t - land, grow = out(since / 6), gone = 1 - smooth(6, life - land, since);
+        double height = Firewhirl.HEIGHT * (1 - .6 * smooth(land, land + 12, t));
+        float turn = (float) (Firewhirl.laps(land) * TWO_PI) + since * .35F;
+        if (since < 4) c.glow(chest, 4 * (1 - since / 4) + 1.5F, WHITE_HOT, .9F * (1 - since / 4));
+        // Fire filling it from the foot up, each glow as wide as the funnel at its height.
+        for (int i = 0; i < 6; i++) {
+            double h = height * (i + .5) / 6;
+            if (h > height * Math.min(1, grow * 1.4)) break;
+            c.glow(feet.add(0, h, 0), (float) Firewhirl.wall(h, ring) * 1.05F, i < 2 ? WHITE_HOT : HEAT, .45F * gone);
+        }
+        // Its wall lit from inside: hot streaks climbing it, twisting as the wind does.
+        for (int i = 0; i < 7; i++) {
+            int n = 12;
+            Vec3[] pts = new Vec3[n];
+            float phase = turn * .8F + i * TWO_PI / 7 + hash(a.seed(), i) * .5F;
+            for (int k = 0; k < n; k++) {
+                double h = height * Math.min(1, grow * 1.4) * (.05 + .95 * k / (n - 1));
+                double r = Firewhirl.wall(h, ring) * .97;
+                float ang = phase + (float) h * .55F;
+                pts[k] = feet.add(Mth.cos(ang) * r, h, Mth.sin(ang) * r);
+            }
+            c.ribbon(pts, .22F, HEAT, .7F * gone, .2F * gone);
+            c.ribbon(pts, .07F, WHITE_HOT, .8F * gone, .1F * gone);
+        }
+        // The shock, stopped at the funnel's foot; the ground left sick inside it.
+        Vec3 floor = feet.add(0, .08, 0);
+        c.ring(floor, UP, (float) ring * (.3F + .7F * out(since / 3)), .3F, 0, TWO_PI, WHITE_HOT, .8F * (1 - smooth(3, 10, since)));
+        c.ring(floor, UP, (float) ring, .5F, 0, TWO_PI, HEAT, .6F * (1 - smooth(4, 14, since)));
+        c.ring(floor.add(0, .03, 0), UP, (float) ring * .85F, .25F, 0, TWO_PI, TOXIC, .5F * gone);
+        // Venting straight up out of its top, once the fire has climbed to it: the column grows out of the fire, never
+        // floating over the funnel's faint upper wind.
+        double fireTop = height * Math.min(1, grow * 1.4);
+        float vent = smooth(2, 4, since) * (1 - smooth(BottledSun.VENT, BottledSun.VENT + 8, since));
+        float mouth = (float) Firewhirl.wall(height, ring);
+        Vec3 base = feet.add(0, fireTop * .6, 0);
+        float up = (float) (fireTop * .4) + BottledSun.COLUMN * out((since - 2) / 5);
+        c.tube(base, mouth * .6F, up, HEAT, .55F * vent, .05F * vent, Canvas.PLAIN, since * .1F);
+        c.tube(base, mouth * .25F, up, WHITE_HOT, .7F * vent, .2F * vent, Canvas.PLAIN, -since * .12F);
+        Vec3 head = base.add(0, up, 0);
+        c.ring(head, UP, mouth * (1 + 2.2F * out(since / 8)), .35F, 0, TWO_PI, HEAT, .6F * vent);
+        c.ring(head, UP, mouth * (1 + 2.2F * out(since / 8)), .1F, 0, TWO_PI, WHITE_HOT, .8F * vent);
+        c.glow(head, mouth + 1, HEAT, .4F * vent);
     }
 }

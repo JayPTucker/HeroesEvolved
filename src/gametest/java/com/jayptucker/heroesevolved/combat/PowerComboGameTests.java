@@ -2,7 +2,9 @@ package com.jayptucker.heroesevolved.combat;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.combo.BottledSun;
 import com.jayptucker.heroesevolved.combo.EchoChamber;
+import com.jayptucker.heroesevolved.combo.GroundZero;
 import com.jayptucker.heroesevolved.combo.WarHorn;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -494,6 +496,42 @@ public final class PowerComboGameTests {
 
     @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 200)
     public static void warHornLands(GameTestHelper h) { lands(h, "war_horn"); }
+
+    /** Bottled Sun's funnel holds the blast: a foe inside it takes the blast too, a foe outside it nothing. */
+    @GameTest(template = "rewind_empty", batch = "combos.sun", timeoutTicks = 200)
+    public static void theBottledSunHoldsItsBlastInsideTheFunnel(GameTestHelper h) {
+        Mob inside = foe(h, EntityType.VINDICATOR, true), outside = foe(h, EntityType.VINDICATOR, true);
+        inside.moveTo(inside.getX() + .4, inside.getY(), inside.getZ() - 1.7);
+        outside.moveTo(outside.getX(), outside.getY(), outside.getZ() + 5);
+        lands(h, "bottled_sun");
+        later(h, BottledSun.LAND + 2, () -> {
+            h.assertTrue(inside.getHealth() < TOUGH, "A foe inside the funnel takes the blast: " + inside.getHealth());
+            h.assertTrue(outside.getHealth() >= TOUGH, "Nothing outside the funnel is hurt: " + outside.getHealth());
+        });
+    }
+
+    /**
+     * Ground Zero: the regenerator runs in and holds the foe, the blast hurts the foe and a foe in its reach, and the
+     * regenerator at its heart takes nothing.
+     */
+    @GameTest(template = "rewind_empty", batch = "combos.zero", timeoutTicks = 200)
+    public static void groundZeroBurnsTheFoeAndSparesTheRegenerator(GameTestHelper h) {
+        Mob beside = foe(h, EntityType.VINDICATOR, true);
+        beside.moveTo(beside.getX() - 2, beside.getY(), beside.getZ() + 1.5);
+        Mob foe = lands(h, "ground_zero");
+        later(h, GroundZero.GRAB + 2, () -> {
+            ServerPlayer regen = PowerCombos.playing(foe).first;
+            h.assertTrue(regen.position().distanceTo(foe.position()) < 1.6, "The regenerator holds the foe: " + regen.position().distanceTo(foe.position()));
+        });
+        later(h, GroundZero.LAND + 2, () -> {
+            ServerPlayer regen = PowerCombos.playing(foe).first;
+            // The foe has its mind back once the blow lands and may swing at the regenerator beside it: that is fair.
+            DamageSource last = regen.getLastDamageSource();
+            h.assertTrue(last == null || last.getEntity() == foe, "Nothing but the foe's own swing hurts the regenerator: "
+                    + (last == null ? "" : last.getMsgId() + " by " + last.getEntity()));
+            h.assertTrue(beside.getHealth() < TOUGH, "A foe in the blast's reach takes the splash: " + beside.getHealth());
+        });
+    }
 
     /** War Horn's rings stand in a line from the mouth toward the foe, flaring and short of it, all built before the cry. */
     @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 20)

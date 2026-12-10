@@ -23,9 +23,11 @@ Space-Time), Stormgate (Vibe + Electro). Second: Shatter Note (Cryo + Sonic), Ra
 Eruption (Geo + Pyro), Jawbreaker (Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
 Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
 Sonic), Containment (Invisibility + Radiation), War Horn (Amplification + Sonic; pitched as Feedback, too near
-Amplification's Feedback Loop). Still to build: Ground Zero (Regen + Radiation), Worst Fear (Telepathy + Shapeshift: a
-creeper fears a cat, a skeleton a wolf, and the foe flees after), Overdrive (Amplification + Speed; to ship as Redline,
-as Overdrive is an Amplification action). The pitch for each is in
+Amplification's Feedback Loop). Then Ground Zero (Regen + Radiation) and, the user's own idea, Bottled Sun (Speed +
+Radiation: the radioactive player goes critical beside the foe inside the speedster's funnel, which holds the blast).
+Still to build: Worst Fear (Telepathy + Shapeshift: a creeper fears a cat, a skeleton a wolf, and the foe flees after),
+Overdrive (Amplification + Speed; to ship as Overclock, as Overdrive is an Amplification action and Redline a retired
+Superspeed move's name). The pitch for each is in
 [power-combos.md](../power-combos.md) once built; a pair has one combo at most.
 
 ## How it is built
@@ -182,7 +184,9 @@ as Overdrive is an Amplification action). The pitch for each is in
   `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (Quake's action) became
   Jawbreaker, Skyfall (Telekinesis's) Earthfall and Pile Driver (a Geokinesis node) Drop Hammer. Search for the
   name inside longer names too: Feedback matched nothing exactly but Amplification's Ultimate is Feedback Loop, so it
-  became War Horn. Overdrive is Amplification's action: it ships as Redline.
+  became War Horn. Search the docs and `power_balance.json` notes as well: Redline looked free but was a retired
+  Superspeed move, still named in a balance note and superspeed.md, so Overdrive (Amplification's action) ships as
+  Overclock.
 - **A construct that closes round the foe from nowhere fails the effects bar.** Containment's rings first swung up
   round the foe with nothing linking them to the field-maker, so the shot read as the foe's own shield. Everything a
   player makes leaves their hand: a beam from `ForceArt.palm` that throws it, then a taut line while they hold it shut
@@ -197,9 +201,23 @@ as Overdrive is an Amplification action). The pitch for each is in
 - **Two halves that draw one line are sent the same two points.** War Horn's rings (the amplifier's) and its cry (the
   sonic's) both get the foe's feet as origin and the sonic's feet as target, and both ask `WarHorn.ring` for the
   rings, so the cry flares exactly in each ring however the two players stand.
+- **A second combo on a shape another one built shares its beats and its art.** Bottled Sun's funnel is
+  Firewhirl's: it keeps Firewhirl's RUN, WIND, LAND and BACK, its piece `COMBO_SUN_WIND` draws with
+  `SpeedArt.whirlWind` and the runner copy in `BodyCopies`, and only what differs asks for the piece (Firewhirl's wind
+  fades under its fire; Bottled Sun's stays bright until its blast). Don't copy the wind into a second class.
+- **A partner who must be beside the foe is glided there.** Ground Zero's regenerator and Bottled Sun's radioactive
+  player run in on `PowerCombos.glide` with `hover` on (a path in the combo class: `GroundZero.regen`,
+  `BottledSun.rad`), `still` and `hover(false)` on arrival, and `end` drops the hover too, so a broken combo never leaves
+  them floating. Their art is bound to their body, so it follows them in.
+- **A test of "the partner takes nothing" must allow the foe's own swing.** The foe has its mind back once the blow
+  lands, and a vindicator next to the regenerator hits them a tick later; Ground Zero's test checks the last damage's
+  source is the foe, not that health is full.
+- **A heart monitor or any flat trace faces the camera.** Ground Zero's ECG on the regenerator's facing was a thin
+  white tick from the side; its axis is now across the view (`c.camera()`).
 - **Cloud puffs read as boulders at combo distance.** `Canvas.cloud` with a dust or smoke shade drawn low and small
   came out as grey rocks in every shot (Firewhirl's dust, Eruption's smoke before the blow). Use low sheets of dust
-  (`c.ring` in the soft pass), sparks, or smoke only big and late (after the blast).
+  (`c.ring` in the soft pass), sparks, or smoke only big and late (after the blast). The radiation `blast`'s dust ring
+  does it too: Ground Zero calls `blast` in its glow pass only and draws its own fireball of glows under a cap ring.
 - **The Guide lists each reader's own combos.** `GuideScreen.lines` adds, at the end of the combat chapter, every
   `PowerCombos.all()` combo the reader's power is in and its partner (`guide.heroesevolved.combat.yours/combo`), so
   adding a combo needs no Guide text; only its `combo.heroesevolved.<id>` name.

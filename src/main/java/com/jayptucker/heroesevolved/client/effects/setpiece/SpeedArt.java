@@ -1566,8 +1566,8 @@ public final class SpeedArt {
         if (t >= wind && t < life) {
             float stood = smooth(wind, feed, t), unwound = smooth(land, land + 12, t);
             double height = com.jayptucker.heroesevolved.combo.Firewhirl.HEIGHT * stood * (1 - .6 * unwound);
-            // Once the fire has it, the wind is only a pale sheen over the flame.
-            float alpha = f * (1 - unwound) * (.8F - .68F * smooth(feed, feed + 6, t));
+            // Once Firewhirl's fire has it, the wind is only a pale sheen over the flame (Bottled Sun's stays bright).
+            float alpha = f * (1 - unwound) * (.8F - (a.piece() == com.jayptucker.heroesevolved.styles.Piece.COMBO_WHIRL_WIND ? .68F : 0) * smooth(feed, feed + 6, t));
             float turn = (float) (com.jayptucker.heroesevolved.combo.Firewhirl.laps(Math.min(t, land)) * TWO_PI);
             int streaks = c.glow() ? 7 : 4;
             for (int i = 0; i < streaks && alpha > .01F; i++) {

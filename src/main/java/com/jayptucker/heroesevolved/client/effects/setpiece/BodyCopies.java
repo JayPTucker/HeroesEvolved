@@ -307,8 +307,8 @@ public final class BodyCopies {
                 }
                 return new Plan(true, out);
             }
-            case COMBO_WHIRL_WIND -> {
-                // Firewhirl: the speedster running the ring round the foe (combo/Firewhirl.runner), two afterimages of
+            case COMBO_WHIRL_WIND, COMBO_SUN_WIND -> {
+                // Firewhirl and Bottled Sun: the speedster running the ring round the foe (combo/Firewhirl.runner), two afterimages of
                 // them a step behind; their own body, skin and all, while the real one stands hidden where it stood.
                 int run = com.jayptucker.heroesevolved.combo.Firewhirl.RUN, back = com.jayptucker.heroesevolved.combo.Firewhirl.BACK;
                 if (t < run || t >= back) return Plan.NONE;
