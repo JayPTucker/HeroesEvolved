@@ -29,7 +29,7 @@ The Formula in one hand + an Empty Syringe in the other ──(use)──► For
 | --- | --- |
 | **Empty Syringe** ×2 | Glass pane, glass bottle and iron nugget in a diagonal |
 | **Centrifuge** | Iron, a **Helix Coil**, iron / a Helixite Shard, a comparator, a Helixite Shard / 3 smooth stone |
-| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / 3 copper |
+| **Synthesis Station** | Glass, a **Helix Coil**, glass / copper, a brewing stand, copper / copper, a **Nether Star**, copper. The star is the Wither's ([wither.md](wither.md)): until someone has beaten it, the only station is the one in the bunker's lab |
 
 Both run on **RF and a charged Corona Cell** ([helixite.md](helixite.md)): a Helix Coil is a Block of Helixite wound in
 copper, and the cells are charged under an Eclipse. Every three Formulas cost one more Helixite Shard (see below).

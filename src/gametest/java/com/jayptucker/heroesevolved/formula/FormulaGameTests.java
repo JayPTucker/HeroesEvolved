@@ -183,6 +183,9 @@ public final class FormulaGameTests {
         for (String recipe : new String[] {"centrifuge", "synthesis_station", "empty_syringe"})
             h.assertTrue(server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", recipe)).isPresent(),
                     "Missing crafting recipe: " + recipe);
+        var stationRecipe = server.getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "synthesis_station")).orElseThrow();
+        h.assertTrue(stationRecipe.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(net.minecraft.world.item.Items.NETHER_STAR))),
+                "The Synthesis Station takes the Wither's Nether Star (Trello #257)");
         for (String advancement : new String[] {"save_the_cheerleader", "the_formula"})
             h.assertTrue(server.getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", advancement)) != null,
                     "Missing advancement: " + advancement);

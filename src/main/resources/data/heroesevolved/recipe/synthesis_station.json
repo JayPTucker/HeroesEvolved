@@ -4,7 +4,7 @@
   "pattern": [
     "GKG",
     "OBO",
-    "OOO"
+    "ONO"
   ],
   "key": {
     "G": {
@@ -18,6 +18,9 @@
     },
     "O": {
       "item": "minecraft:copper_ingot"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
     }
   },
   "result": {
