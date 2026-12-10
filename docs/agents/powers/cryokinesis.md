@@ -16,7 +16,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   place to `CRYO_UPPERCUT` and `CRYO_SPIN` (arm code still in `PowerArmPoses.fighting`; the spin keeps its 360° turn
   in `FightingStylePoseRenderer`). The shared jab and cross became `CRYO_JAB` / `CRYO_CROSS` (shared arms, her body);
   the frost ring's palm on the ground became `CRYO_GROUND` with its own arms, since Force and Vibe still show
-  `STYLE_GROUND`. Cold Snap, her counter, now shows `CRYO_PRISON` instead of nothing.
+  `STYLE_GROUND`. Hard Freeze, her counter (named Cold Snap until December 2026, when the Winterbinder skill kept that name), now shows `CRYO_PRISON` instead of nothing.
 - **Timings come from the server:** the uppercut's spike and the shatter grow on the press, so their arms arrive on it
   (`move(age, -.8F, …, SNAP)`; the uppercut used to dip first and rise 3.5 ticks late). The lance is thrown on
   `CryoCombatSkills.LANCE_FORGED` (12), which `CryoMotion.THROWN` reads; the arm used to throw over ticks 11 to 15.

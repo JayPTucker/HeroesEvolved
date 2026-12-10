@@ -351,6 +351,17 @@ a person's shape doesn't count.
 nearest of its own kind for five seconds; a threat with none of its kind near stands confused. It wakes only to save
 its owner, never for an ally.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Worst Fear** | Telepathy | The telepath pulls what the foe fears most out of its mind and sends it to you. You become it on the spot (free, with no plates) and pounce; the foe runs and can't fight for six seconds (a boss never runs), and you turn back into yourself. |
+
 ## Look and feel
 
 Follow [the animation guide](animation-guide.md). There is one art class, `ShapeArt`, with three primitives

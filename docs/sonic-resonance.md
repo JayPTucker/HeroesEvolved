@@ -153,6 +153,8 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Glass Choir** | Cryokinesis | The cryokinetic glazes the foe in ice; you hum four notes that crack the glaze, then cry the high one and it shatters. |
+| **Echo Chamber** | Invisibility | The force-field maker raises a dome over the foe with one doorway toward you. You cry into it, the door shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts in shards and sound. Every foe takes the shards, even one sound can't touch. |
+| **War Horn** | Power Amplification | The amplifier throws five rings of red lightning out in front of you, a horn flaring toward the foe. Your cry flares wider and a note higher at every ring and comes out of the last as a wall of sound. Foes close beside the foe are caught in it too. |
 
 ## For developers
 

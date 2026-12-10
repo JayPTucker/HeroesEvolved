@@ -199,7 +199,7 @@ power is involved where it lands. Each has its own gesture, in third and first p
 
 ### Signature: Chorus
 
-Under Resonance, after Strong Echo Mastery. Let every power you remember speak at once. A **ring of
+Under Resonance, after Kindred Echo. Let every power you remember speak at once. A **ring of
 voices** circles you, one in each remembered power's colour (at least three: the echoes that come easiest fill any gaps),
 for six seconds. **Every second the next voice leaps** at the nearest foe within 16 blocks for **2 + tier/2**, with a touch
 of its own power: fire burns, cold slows, lightning jumps to a second foe, radiation sickens, a far hand (or Quake, or

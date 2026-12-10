@@ -57,7 +57,7 @@ Lightspeed spends all your Momentum.
   become fire charges; wither skulls disappear. Tridents, rockets and wind charges are recovered too.
   Perception also lets you catch shots it slows, including TaCZ bullets and your own shots,
   while Accelerate is off. Slowed bullets glow and return matching ammo when caught.
-- **Perception** slows everything within 128 blocks of where you start it to a third of its speed, or a sixth with
+- **Perception** (a skill on the Perception path) slows everything within 128 blocks of where you start it to a third of its speed, or a sixth with
   Flash Time. The field stays on that spot while you run (out of it, if you like), and whoever comes into it slows as
   they cross the edge; a ring of gold light over the land marks where it ends. The server can change its size or make
   it reach everywhere (see [Where a field reaches](space-time-manipulation.md#where-a-field-reaches)). It lasts **as
@@ -350,13 +350,15 @@ With no weapon or tool in hand you fight in the Blur Boxing style on the shared 
 
 ## Skill tree
 
-Three branches, nine nodes, using the existing points, mastery bonuses and loadout controls:
+Three paths of six skills, plus the Signature, Lightning Round: nineteen in all. Each path opens with a passive, an
+active skill and the passive's Mastery, then a technique, its upgrade and a capstone. Costs and cooldowns are in
+[Stamina and balance](stamina-balance.md).
 
-| Branch | Optional skill | Behavior | Base cost / cooldown |
-| --- | --- | --- | --- |
-| Efficient Stride / Control | Reflex Focus | Six seconds of reactive projectile dodging. Requires a clear sideways path and 3 additional stamina per dodge; at most one dodge each second. Does not block melee, explosions, falls or arbitrary damage. | 20 / 8 seconds |
-| Kinetic Force / Force | Momentum Strike | Rush a visible target up to 40 blocks away through a clear path, ending within striking distance and dealing 6 + level damage. | 28 / 9 seconds |
-| Quick Recovery / Survival | Slipstream Rescue | Carry one nearby villager, friendly creature, teammate, or crouching player up to twelve blocks ahead. Preserves their offset and sweeps both bodies before moving either. | 24 / 6 seconds |
+| Path | First three | Technique, upgrade, capstone |
+| --- | --- | --- |
+| **Courier** | **Efficient Stride**: activation costs 10% less → **Reflex Focus** (active): for six seconds you sidestep an incoming shot when there is a clear path, 3 stamina a dodge, at most one a second. It does not stop melee, blasts or falls → **Efficient Stride Mastery**: another 15% (25% in all) | **Speed Mirage** (active): three copies of you tear loose and run for six seconds; mobs within 16 blocks hunting you go after them instead, and a hit dissolves a copy → **Lingering Mirage**: ten seconds → **Time Remnant** (capstone): your remnants strike foes within four blocks every second |
+| **Momentum Fighter** | **Kinetic Force**: your attacks hit 10% harder while your power is awake → **Momentum Strike** (active): rush a visible foe up to 40 blocks away along a clear path and land a hard blow. It never passes through walls → **Kinetic Force Mastery**: another 15% (25% in all), not during an Eclipse | **Lightning Throw** (active): spend at least 30 Momentum to hurl a bolt of your own lightning at a foe within 32 blocks; it counts as electricity → **Charged Throw**: the bolt chains to two more foes → **Infinite Mass Punch** (capstone): at 90 Momentum or more, your next punch spends it all on one devastating, launching blow |
+| **Perception** | **Quick Recovery**: cooldowns 10% shorter → **Slipstream Rescue** (active): carry a nearby villager, friendly creature, teammate or crouching player up to 12 blocks ahead; both bodies need a clear path → **Quick Recovery Mastery**: another 15% (25% in all) | **Perception** (active): slow everything in a field round where you start it, for as long as you pay (see [Hands at speed](#hands-at-speed-while-accelerate-is-on)) → **Long Perception**: cheaper to hold, so it lasts half as long again → **Flash Time** (capstone): everything in the field slows to a sixth instead of a third; incoming shots keep moving so you can catch them |
 
 ### How the skills look
 
@@ -425,6 +427,8 @@ shares are in [power-combos.md](power-combos.md).
 |---|---|---|
 | **Many Doors** | Vibe | Vibe opens six doors round the foe and one beside you; you run into yours and out of every other at once, striking from all sides three times, then step back out where you began. |
 | **Firewhirl** | Pyrokinesis | You run a ring round the foe until the wind stands up into a funnel; the pyrokinetic sets it alight and the fire whirl lifts the foe and flings it out burning. |
+| **Bottled Sun** | Induced Radioactivity | The radioactive player goes critical beside the foe while you run a ring round them both until the wind stands up into a funnel. The funnel holds the blast and vents it straight up: foes inside take it, with the sickness, and nothing outside is hurt. |
+| **Overclock** | Power Amplification | The amplifier pours red lightning into you until you can't hold it. You hit the foe from every side, two blows a tick for over a second, then a last, harder blow, and you are back where you stood. |
 
 ## Safety and performance
 

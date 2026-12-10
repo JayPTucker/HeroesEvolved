@@ -178,7 +178,7 @@ holds it out trembling, Thunderstrike raises it to the sky, and Storm Surge coil
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Counterweight answers Shift + Chain Lightning, so Storm Geometry opens at Level 1 like the others. Winchline sits under Arc Lattice, whose wires it reels along.
 
-**Arc Lance** reaches its listed 40-block range and forks to up to two exposed foes near its target.
+**Arc Lance** reaches its listed 80-block range and forks to up to two exposed foes near its target.
 **Static Screen** marks the area where it reflects projectiles. **Overcharge** fills Charge as well
 as granting Speed II and Haste II.
 

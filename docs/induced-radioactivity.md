@@ -34,7 +34,7 @@ around it, so radiation spreads through a crowd as a chain reaction.
 | --- | --- | --- | --- |
 | G | 1 | **Radiant Heat** | A white-hot **cone** from your palms burns, doses and **throws back** up to six enemies within 8 blocks, harder the closer they stand. Once you run Hot it sets them alight (longer when Critical). With nothing in reach, the heat works on terrain: it boils source water, thaws ice and melts iron doors, trapdoors or bars (permissions and protection events apply). +6 Core. |
 | H | 2 | **Fission Leap** | A blast under your feet **launches you** about ten blocks up and forward; the shock where you left throws and doses enemies within 3.5 blocks. **Press again in the air to slam** down along your aim (always at least a steep dive): you land in a bigger blast (4 + level / 2 blocks) that throws and doses everything around and leaves the ground **contaminated for 8 seconds**, so anyone who walks in later keeps getting dosed. The second press is free. You take no fall damage from a leap. +8 Core for each blast. |
-| Z | 3 | **EMP** | Kills redstone within 16 blocks for 10 seconds and powered machines too: Forge Energy machines (Mekanism, Thermal...) are drained and stop, and Create's shafts seize (see [Powers and machines](machines.md)). Its front **shoves enemies within 10 blocks away**, slowed, weakened and revealed. It **vents 25 Core**: your panic button. |
+| Z | 3 | **Electromagnetic Pulse** (EMP) | Kills redstone within 16 blocks for 10 seconds and powered machines too: Forge Energy machines (Mekanism, Thermal...) are drained and stop, and Create's shafts seize (see [Powers and machines](machines.md)). Its front **shoves enemies within 10 blocks away**, slowed, weakened and revealed. It **vents 25 Core**: your panic button. |
 | X | 4 | **Meltdown Beam** | **Hold** to pour Core out through a thick, piercing heat beam (48-block reach) that you sweep with your aim. Each pulse vents 3 Core and hits everything on the line harder the more Core is left; it ends when you let go, run cool, or after five seconds; past an empty stamina bar it [over-exertion](stamina-balance.md#over-exertion)s until your body gives out. It costs 18 stamina to start and 12 a second while held. Needs 10 Core to start. **Shift** stops it at once. |
 | V | 5 | **Critical Mass** | You **rise off the ground** and glow brighter for **25 seconds** before you detonate. Shift or **8 damage** interrupts a voluntary charge. External containment can stop either kind of detonation. |
 
@@ -100,7 +100,7 @@ unchanged). Only one capstone can be learned at a time (two once Evolved), from 
 
 | Branch | Passive | Active | Passive | Technique | Upgrade | Capstone |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Meltdown** (heat and the beam) | **Searing Palms**: Radiant Heat reaches 11 blocks and throws harder; three or more enemies in one cone build twice the Core. | **Gamma Lance**: a lance pierces everything on a line up to 40 blocks for 4 + 0.5 per level and a stage of sickness. With 15 Core it spends it and hits twice as hard with two stages. | **Focused Beam**: Meltdown Beam deals 30% more damage. | **Heat Vent**: dump up to 30 Core into a roaring 9-block cone that burns harder the more you vent, ignites and throws. | **Chain Vent**: every sick enemy Heat Vent hits bursts as if it had died, spreading the sickness. | **Supercritical**: while Critical, every enemy you kill bursts in a small blast and feeds you 5 Core. |
+| **Meltdown** (heat and the beam) | **Searing Palms**: Radiant Heat reaches 11 blocks and throws harder; three or more enemies in one cone build twice the Core. | **Gamma Lance**: a lance pierces everything on a line up to 80 blocks for 4 + 0.5 per level and a stage of sickness. With 15 Core it spends it and hits twice as hard with two stages. | **Focused Beam**: Meltdown Beam deals 30% more damage. | **Heat Vent**: dump up to 30 Core into a roaring 9-block cone that burns harder the more you vent, ignites and throws. | **Chain Vent**: every sick enemy Heat Vent hits bursts as if it had died, spreading the sickness. | **Supercritical**: while Critical, every enemy you kill bursts in a small blast and feeds you 5 Core. |
 | **Reactor** (running Core) | **Hot Start**: Core cools half as fast while you rest. | **Lead Skin**: Resistance II for 8 seconds, and melee attackers are dosed. | **Safe Venting**: EMP vents 40 Core and turns half into stamina; each Meltdown Beam pulse restores a point of stamina. | **Reactor Core**: turn up to 20 Core into stamina and give friends within 6 blocks a burst. | **Power Transfer**: up to 40 Core, and friends you power dig faster. | **Breeder Reactor**: once a minute, reaching 100 Core gives ten seconds of **Overdrive** (radiation hits twice as hard) instead of failing. Vent before it ends. |
 | **Fallout** (the leap and contaminated ground) | **Fallout Boots**: Fission Leap's launch contaminates the ground you left for 5 seconds. | **Decontaminate**: purge harmful effects and flames from you and friends within 8 blocks, then Fire Resistance. | **Second Leap**: Fission Leap can launch once more in mid-air before you slam. | **Glowing Path**: for 8 seconds you leave contaminated ground wherever you walk. | **Half-Life**: your contaminated ground lasts twice as long and doses two stages at a time. | **Catastrophe**: a slam into ground you contaminated sets it off, 60% wider and half again as strong, leaving a bigger patch. |
 
@@ -152,6 +152,19 @@ Every move is drawn in 3D on every nearby client (`client/effects/setpiece/Radia
   **Cherenkov Hearth** raises a reactor's heart glowing blue behind a cage of rods.
 - Gifted mobs, villagers and the story's radioactive characters draw the same shapes: their older effects start these
   pieces on your screen.
+
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Containment** | Invisibility | The force-field maker seals the foe in a sphere of force, and you pour your heat into it until it goes critical. The blast goes straight up out of its top: the foe takes all of it, with the sickness, and nothing round it is hurt. |
+| **Ground Zero** | Regeneration | The regenerator seizes the foe and holds on, and you throw a core of heat at the two of them. It goes off: the foe takes the blast and the sickness, foes in the ring take some too, and the regenerator gets up mended. |
+| **Bottled Sun** | Superspeed | You go critical beside the foe while the speedster runs a ring round you both until the wind stands up into a funnel. The funnel holds your blast and vents it straight up: foes inside take it, with the sickness, and nothing outside is hurt. |
 
 ## Awakening and stress
 

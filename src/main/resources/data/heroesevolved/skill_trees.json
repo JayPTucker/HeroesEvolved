@@ -427,7 +427,7 @@
         },
         {
           "id": "flight_wider_clap",
-          "name": "Eye of the Storm",
+          "name": "Dead Calm",
           "description": "Vacuum Clap reaches 9 blocks and brakes incoming hostile projectiles during its wind-up.",
           "active": false,
           "level": 4,
@@ -477,7 +477,7 @@
         "id": "flight_tempest_drill",
         "role": "offense",
         "name": "Stratosphere",
-        "description": "Offense Ultimate. You dive in, seize the foe and lift it off the ground, then break the sound barrier with an uppercut that launches it straight up until the ground is far below. It hangs there for a moment, then falls the whole way back while you wait below. 21 damage to the foe, and the landing blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
+        "description": "Offense Ultimate. You gather the wind, shoot in and punch the foe off its feet, lift it and break the sound barrier with an uppercut that throws it straight up. You spring after it, chase it up above the clouds (as high as the sky over it allows), strike it twice up there, then catch it, turn over and drive it head-first all the way back down into the ground. 21 damage to the foe, and the crater blasts everyone within 6 for 6. The foe is held the whole time and can't hurt you.",
         "energy": 0,
         "cooldown": 0,
         "cost": 0,
@@ -684,7 +684,7 @@
         {
           "id": "cryokinesis_shattered_sky",
           "name": "Shattered Sky",
-          "description": "Constellation fractures deal seven damage instead of four and briefly refreeze prepared surviving mobs.",
+          "description": "Constellation fractures deal nine damage instead of six and briefly refreeze prepared surviving mobs.",
           "active": false,
           "capstone": true,
           "level": 5,
@@ -1979,7 +1979,7 @@
       {
         "id": "time_manipulation_time_loop",
         "role": "defense",
-        "name": "Second Chance",
+        "name": "Lifeline",
         "description": "Defense Ultimate. Mark this moment for 15 seconds. A blow that would kill you takes you back to it instead (where you stood, the health you had, no harmful effects) and freezes everyone who struck you since for 2 seconds. Unused, it gives back the health you lost.",
         "energy": 0,
         "cooldown": 0,
@@ -2539,7 +2539,7 @@
         {
           "id": "superspeed_mirage",
           "name": "Speed Mirage",
-          "description": "Afterimages fill the air for six seconds: mobs hunting you lose the trail and stumble.",
+          "description": "Three copies of you tear loose and run for six seconds. Mobs within 16 blocks hunting you go after them instead, and a hit dissolves a copy.",
           "active": true,
           "level": 3,
           "cost": 2,
@@ -3141,7 +3141,7 @@
       [
         {
           "name": "Hard Push",
-          "description": "Force Push reaches 14 blocks instead of 10 and throws half again as hard.",
+          "description": "Force Push reaches 32 blocks instead of 24 and throws half again as hard.",
           "icon": "minecraft:piston",
           "mechanic": "hard_push",
           "level": 1
@@ -3224,7 +3224,7 @@
       {
         "id": "invisibility_refraction_cloak",
         "role": "defense",
-        "name": "Aegis",
+        "name": "Mirror Skin",
         "description": "Defense Ultimate. A skin-tight shell of force for 12 seconds. Every shot that reaches it is turned back at whoever fired it (gun rounds too), blows that get through are less than half as hard, and whoever strikes you is thrown back.",
         "energy": 0,
         "cooldown": 0,
@@ -4670,7 +4670,7 @@
         {
           "id": "hydro_return_current",
           "name": "Return Current",
-          "description": "Shots your Octopus Form, Tide Wall or Tidal Dome swallow are flung back at whoever fired them.",
+          "description": "Shots your Octopus Form or Tide Wall swallow are flung back at whoever fired them.",
           "icon": "minecraft:arrow",
           "level": 3,
           "cost": 1,
@@ -4947,7 +4947,7 @@
         {
           "id": "amp_second_coming",
           "name": "The Second Coming",
-          "description": "Stop holding back. Your red lightning, Van Full and Lightning Cannon hit twice as hard and kill instead of knocking out, and a supercharged friend in a beam's path takes it too.",
+          "description": "Stop holding back. Your red lightning, Van Full and Feedback Loop hit twice as hard and kill instead of knocking out, and a supercharged friend in a beam's path takes it too.",
           "icon": "minecraft:wither_rose",
           "level": 5,
           "cost": 3,

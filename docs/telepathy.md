@@ -197,9 +197,9 @@ Hearing.
 | | Mind Network | Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you; no link or consent needed. With your inner voice on, or while you hold Shift as you talk (them too), only they hear you. |
 
 The classes' Ultimates ([Classes](classes.md)): **Mindbreak** (two fingers to the temple; the world goes dark round
-the foe while its own fears walk through it, then a spike of light breaks its mind for 22 damage and a stun), **Not
+the foe while its own fears walk through it, then a spike of light breaks its mind for 22 damage and a stun, and the minds near it turn on one another), **Not
 Here** (for 10 seconds hunters within 24 blocks lose you and follow three copies instead) and **One Mind** (up to eight
-friends share wounds and sight of every foe for 15 seconds; teammates and crouching volunteers among them hear each
+friends share wounds and sight of every foe for 15 seconds, and think faster, hit harder and mend; teammates and crouching volunteers among them hear each
 other's voices from anywhere).
 
 ### Signature: Puppeteer
@@ -268,6 +268,7 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Synapse** | Electrokinesis | You read the foe and map its nerves in light; the electrokinetic's bolt runs down every one and locks it up for 3 seconds. |
+| **Worst Fear** | Shapeshifting | You pull what the foe fears most out of its mind and send it to the shapeshifter, who becomes it and pounces. The foe runs and can't fight for six seconds (a boss never runs). |
 
 ## Verification
 

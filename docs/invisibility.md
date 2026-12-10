@@ -171,6 +171,18 @@ fading in and out over two ticks.
 Sounds are re-pitched vanilla sounds: amethyst resonance and beacon tones for fields forming, the wind-charge
 burst for pushes and pops, glass breaking for bubbles bursting.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Echo Chamber** | Sonic Resonance | You raise a dome of force over the foe: its plan, then panes flying from your hand and snapping in, one doorway left open toward the sonic. They cry into it, the last pane shuts behind the cry, and it runs round the walls, louder every lap, until the dome bursts in shards and sound. Every foe takes the shards, even one sound can't touch. |
+| **Containment** | Induced Radioactivity | Three rings of force close into a sphere round the foe, held shut from your palm. The radioactive player pours their heat into it until it goes critical; then you open it at the top only, and the blast goes straight up. The foe takes all of it, with the sickness, and nothing round it is hurt, so it is safe beside a friend. |
+
 ## Implementation notes
 
 - `invisibility/InvisibilityService` owns Fade, Exposure, shared Fades, hidden creatures and objects

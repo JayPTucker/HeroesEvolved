@@ -141,6 +141,17 @@ The three classes' Ultimates ([Classes](classes.md)) have their own poses: **Can
 then six closing wounds), **Unkillable** (arms out, palms open, daring it) and **Lifeblood** (a palm opened as the
 threads run out).
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Ground Zero** | Induced Radioactivity | You charge in, seize the foe and hold on while the radioactive player throws a core of heat at you both. It goes off: the foe takes the blast and the sickness, and foes in the ring take some. You burn in it, your heart stops, then starts again, and you get up mended; the blast itself never harms you. |
+
 ## Look and sound
 
 Every Regeneration effect is drawn by one art class, `RegenArt`, in one palette: clot `3A060C`, blood `B0101C`, bright

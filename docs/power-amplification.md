@@ -128,7 +128,7 @@ Three lanes of six. In each lane the 2nd and 5th are active skills and the 6th i
    player behind a Lens Shield twice as hard.
 5. **Overcharge the Enemy** *(active).* Pour red energy into a powered foe within 16 blocks. Its next move goes wild: the
    move is lost, the caster takes 4, and a gifted mob's power lashes its own side. Sylar is stalled instead.
-6. **The Second Coming** *(capstone).* Stop holding back: red lightning and Van Full hit twice as hard
+6. **The Second Coming** *(capstone).* Stop holding back: red lightning, Van Full and Feedback Loop hit twice as hard
    and kill, and a supercharged friend in a beam's path takes it too.
 
 ### Fixer (useful anywhere)
@@ -165,6 +165,18 @@ Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md
   whoever struck, and you are quicker on your feet. When it burns out, it burns out into the nearest foes.
 - **Everyone, Now** (support). A red thread runs to every friend within 14 blocks and Surges them all for 12 seconds:
   their powers stronger and further-reaching, and themselves quicker and harder-hitting.
+
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **War Horn** | Sonic Resonance | You throw five rings of red lightning out in front of the sonic, a horn flaring toward the foe. Their cry flares at every ring and comes out of the last as a wall of sound that breaks on the foe. Foes close beside it are caught too. |
+| **Overclock** | Superspeed | You pour red lightning into the speedster until they can't hold it. They hit the foe from every side, two blows a tick for over a second, then a last, harder blow. |
 
 ## Awakening
 

@@ -29,7 +29,7 @@ out).
 
 ## Core kit
 
-The table uses ability tiers 1–5. These unlock at Power Levels 1, 3, 6, 10 and 15 respectively.
+The table uses ability tiers 1–5: tier 1 opens at Power Level 1, tier 2 at 3, tier 3 at 6, tier 4 at 10 and tier 5 at 15.
 
 | Tier | Action | Stamina / cooldown | What it does |
 | --- | --- | --- | --- |

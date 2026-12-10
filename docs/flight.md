@@ -185,7 +185,7 @@ The normal capstone rules apply: capstones open at Power Level 18, and a build h
 | **Thermal Lance** | Active | 2 / 2 | Aim at solid ground within 20 blocks. After 0.4 seconds, a 3.5-block-radius updraft damages and lifts enemies and cushions allies. Fly into your own column to gain a lift and 20 Momentum once per cast. Shift + key cancels the warning. |
 | **Rising Pressure** | Passive | 3 / 2 | Thermal Lance sends a second lifting pulse 0.4 seconds after the first, holding enemies aloft for your follow-up. |
 | **Vacuum Clap** | Active | 2 / 2 | Draw visible enemies inward for 0.4 seconds, then clap out a 6-block pressure wave. Release spends stored Momentum for a harder burst. Shift + key cancels before release and keeps Momentum. |
-| **Eye of the Storm** | Passive | 3 / 1 | Vacuum Clap reaches 9 blocks and brakes incoming hostile projectiles during its wind-up. |
+| **Dead Calm** | Passive | 3 / 1 | Vacuum Clap reaches 9 blocks and brakes incoming hostile projectiles during its wind-up. |
 | **Sonic Bloom** | Capstone | 5 / 3 | Meteor Drop and Vacuum Clap echo once after 0.6 seconds: a second pressure wave deals half damage within 90% of the original radius. |
 
 Projectile defenses leave friendly shots alone and act once per incoming projectile per cast.

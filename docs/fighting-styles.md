@@ -77,7 +77,7 @@ double.
 | **Frost Ring** (low) | A ring of frost pressed into the ground slows everyone within 4 blocks. |
 | **Skate** (side) | You skate sideways on a strip of glittering ice that lingers for three seconds and chills any foe standing on it. |
 | **Spin Glide** (back) | A spinning backward glide that throws frost as it turns. |
-| **Cold Snap** (counter) | The attacker freezes solid, and the next jab shatters them for double. |
+| **Hard Freeze** (counter) | The attacker freezes solid, and the next jab shatters them for double. |
 
 ## Tiger and Crane (Geokinesis)
 
