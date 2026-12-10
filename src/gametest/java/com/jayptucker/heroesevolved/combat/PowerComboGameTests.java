@@ -259,17 +259,50 @@ public final class PowerComboGameTests {
                 h.assertTrue(foe.getY() > floor + 2, "The foe is held up in the air before the throw: " + (foe.getY() - floor)));
     }
 
+    @GameTest(template = "rewind_empty", batch = "combos.iceage", timeoutTicks = 200)
+    public static void iceAgeLandsWithoutFreezingItsFoeFirst(GameTestHelper h) {
+        Mob foe = lands(h, "ice_age");
+        later(h, PowerCombos.byId("ice_age").landAt() - 1, () -> h.assertFalse(
+                com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(foe), "The glacier chills the foe but never freezes it solid"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.icestorm", timeoutTicks = 200)
+    public static void iceStormLandsWithoutFreezingItsFoeFirst(GameTestHelper h) {
+        Mob foe = lands(h, "ice_storm");
+        later(h, PowerCombos.byId("ice_storm").landAt() - 1, () -> h.assertFalse(
+                com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(foe), "The hail chills the foe but never freezes it solid"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.avalanche", timeoutTicks = 200)
+    public static void avalancheLandsAndBuriesItsFoe(GameTestHelper h) {
+        Mob foe = lands(h, "avalanche");
+        later(h, PowerCombos.byId("avalanche").landAt() + 3, () -> h.assertTrue(
+                foe.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "The snow buries the foe: it is slowed"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.elsewhen", timeoutTicks = 200)
+    public static void elsewhenLandsAndDazesItsFoe(GameTestHelper h) {
+        Mob foe = lands(h, "elsewhen");
+        later(h, PowerCombos.byId("elsewhen").landAt() + 3, () -> h.assertTrue(
+                foe.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "Every moment at once leaves the foe dazed"));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.stormgate", timeoutTicks = 200)
+    public static void stormgateLands(GameTestHelper h) { lands(h, "stormgate"); }
+
     /** Plays combo {@code id} between two players with its powers and checks it lands and ends. */
     private static Mob lands(GameTestHelper h, String id) {
         PowerCombos.Combo c = PowerCombos.byId(id);
         ServerPlayer a = player(h, c.first(), 5, -3);
         ServerPlayer b = player(h, c.second(), 5, 3);
         Mob foe = foe(h, EntityType.VINDICATOR, false);
+        float[] blow = {0};
         guarded(h, () -> {
             PowerCombos.Match m = PowerCombos.match(b, a);
             h.assertTrue(m != null && m.combo() == c && m.first() == a, id + " is these two powers' combo, " + c.first() + " first");
             PowerCombos.Run run = PowerCombos.start(m, foe);
             h.assertTrue(run.held && foe.isNoAi(), "An ordinary foe is held");
+            blow[0] = run.damage;
         });
         float[] before = {TOUGH};
         // Only a little before the blow (Comet sets the foe alight).
@@ -279,6 +312,8 @@ public final class PowerComboGameTests {
         });
         later(h, c.landAt() + 2, () -> {
             h.assertTrue(foe.getHealth() < before[0] - 10, id + ": the blow landed: " + before[0] + " -> " + foe.getHealth());
+            // All of it: a blow split over two hits on one tick loses the smaller to the foe's hurt immunity (Ice Storm did).
+            h.assertTrue(before[0] - foe.getHealth() >= blow[0] * .9F, id + ": the whole blow landed: " + (before[0] - foe.getHealth()) + " of " + blow[0]);
             h.assertFalse(foe.isNoAi(), id + ": the foe has its mind back once the blow lands");
             foe.setNoAi(true); // so it doesn't fight the test players for the rest of the move
         });

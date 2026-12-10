@@ -206,6 +206,21 @@ public final class BodyCopies {
                 Vec3 at = com.jayptucker.heroesevolved.combo.Comet.at(a.origin(), a.target(), t);
                 return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), Float.NaN, 1, 1, 1, false)));
             }
+            case COMBO_ELSEWHEN_SELVES -> {
+                // Elsewhen: the foe's own past selves step out of the breaches round it and walk in on it, each facing it,
+                // until all of them reach it at the blow (combo/Elsewhen's beats and walk).
+                int step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP, land = com.jayptucker.heroesevolved.combo.Elsewhen.LAND;
+                if (t < step || t >= land) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                Vec3 here = entity.getPosition(partial), foe = a.origin();
+                List<Copy> out = new ArrayList<>();
+                for (int i = 0; i < com.jayptucker.heroesevolved.combo.Elsewhen.BREACHES; i++) {
+                    Vec3 at = com.jayptucker.heroesevolved.combo.Elsewhen.self(foe, a.target(), i, t);
+                    Vec3 toFoe = here.subtract(at);
+                    out.add(new Copy(at.subtract(here), (float) (Mth.atan2(-toFoe.x, toFoe.z) * Mth.RAD_TO_DEG), .8F, .74F, 1, false, true));
+                }
+                return new Plan(false, out);
+            }
             default -> { return Plan.NONE; }
         }
     }

@@ -247,7 +247,17 @@ final class PieceArt {
             case COMBO_THERMAL_FIRE -> PyroArt.thermalFire(c, a, t);
             case COMBO_COMET_LIFT -> KineticArt.cometLift(c, a, t);
             case COMBO_COMET_FIRE -> PyroArt.cometFire(c, a, t);
-            case COMBO_COMET_BODY -> { }
+            case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES -> { }
+            case COMBO_ICEAGE_CLOCK -> TimeArt.iceAgeClock(c, a, t);
+            case COMBO_ICEAGE_GLACIER -> CryoArt.iceAgeGlacier(c, a, t);
+            case COMBO_STORM_HAIL -> CryoArt.stormHail(c, a, t);
+            case COMBO_STORM_BOLTS -> ElectroArt.stormBolts(c, a, t);
+            case COMBO_AVALANCHE_BREACH -> VibeArt.avalancheBreach(c, a, t);
+            case COMBO_AVALANCHE_SNOW -> CryoArt.avalancheSnow(c, a, t);
+            case COMBO_ELSEWHEN_BREACHES -> VibeArt.elsewhenBreaches(c, a, t);
+            case COMBO_ELSEWHEN_CLOCKS -> TimeArt.elsewhenClocks(c, a, t);
+            case COMBO_STORMGATE_BREACH -> VibeArt.stormgateBreach(c, a, t);
+            case COMBO_STORMGATE_BOLTS -> ElectroArt.stormgateBolts(c, a, t);
         }
     }
 }

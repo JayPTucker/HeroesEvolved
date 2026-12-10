@@ -721,4 +721,175 @@ final class TimeArt {
             c.ring(foe.add(0, h * .55, 0), UP, .4F + radius * k, .05F, 0, Mth.TWO_PI, PALE, .6F * g);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/IceAge, combo/Elsewhen)
+    // ------------------------------------------------------------------
+
+    /** The time-bender's casting hand toward {@code toward}: the visible hand in first person, the model's otherwise. */
+    private static Vec3 palm(Canvas c, net.minecraft.world.entity.Entity owner, Vec3 toward) {
+        Minecraft mc = Minecraft.getInstance();
+        if (owner == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            Vec3 aim = owner.getViewVector(c.partial), right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
+            return c.camera().add(aim.scale(.7)).add(right.scale(.38)).subtract(right.cross(aim).scale(.35));
+        }
+        Vec3 dir = toward.subtract(owner.getEyePosition(c.partial));
+        dir = dir.lengthSqr() < 1e-4 ? owner.getViewVector(c.partial) : dir.normalize();
+        return owner instanceof net.minecraft.world.entity.LivingEntity body ? TimeGeometry.hand(body, dir, c.partial) : owner.getEyePosition(c.partial);
+    }
+
+    /** The clock's hands thrown out as twelve hour marks when a moment breaks, and a ring running out. */
+    private static void breakClock(Canvas c, Vec3 base, float r, float age, float f, int seed, float[] body) {
+        float g = f * (1 - smooth(6, 26, age));
+        for (int i = 0; i < 12; i++) {
+            float ang = i * Mth.TWO_PI / 12;
+            Vec3 dir = new Vec3(Mth.cos(ang), .3 + .25 * hash(seed, i), Mth.sin(ang));
+            Vec3 p = base.add(Mth.cos(ang) * r, .1, Mth.sin(ang) * r).add(dir.scale(age * .22)).add(0, -.01 * age * age, 0);
+            seam(c, p, p.add(dir.scale(.3)), .03F, i % 3 == 0 ? PALE : body, g);
+        }
+        if (c.glow() && age < 12) {
+            float k = smooth(0, 12, age);
+            c.ring(base.add(0, .02, 0), UP, r + 4.5F * k, .08F, 0, Mth.TWO_PI, GOLD, .8F * f * (1 - k));
+            c.ring(base.add(0, .02, 0), UP, r + 4.5F * k, .025F, 0, Mth.TWO_PI, PALE, .8F * f * (1 - k));
+        }
+    }
+
+    /**
+     * Ice Age, the time-bender's half: a crown flicked forward sends a seam of gold to the foe; a clock is drawn round
+     * under it and snaps in with its hands racing, faster and faster, while amber rings climb a column of hurried time
+     * round the glacier and sand pours through it; at the snap the hands race backward, violet rings fall in on the ice
+     * from all round and the moment flashes; at the blow the clock breaks into its hour marks. Origin the foe's feet,
+     * target the cryokinetic's, scale the foe's height, seed its id; the size is {@code IceAge}'s.
+     */
+    static void iceAgeClock(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        var owner = a.bound(c);
+        var foe = c.level.getEntity(a.seed());
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int hurried = com.jayptucker.heroesevolved.combo.IceAge.HURRIED, snap = com.jayptucker.heroesevolved.combo.IceAge.SNAP,
+                land = com.jayptucker.heroesevolved.combo.IceAge.LAND;
+        float R = com.jayptucker.heroesevolved.combo.IceAge.radius(width) + .35F, H = com.jayptucker.heroesevolved.combo.IceAge.height(h);
+        int seed = a.seed() * 7 + 4;
+        Vec3 base = feet.add(0, .06, 0), mid = feet.add(0, h * .55, 0);
+        // The flick: a seam of gold from the hand to the foe.
+        if (owner != null && t < hurried + 4) {
+            Vec3 hand = palm(c, owner, mid);
+            float k = smooth(1, 5, t), g = f * (1 - smooth(hurried, hurried + 4, t));
+            seam(c, hand, hand.lerp(mid, k), .04F, GOLD, g);
+            if (c.glow()) c.glow(hand, .18F, PALE, g);
+        }
+        // The clock: its rim drawn round first (the plan), then the face snaps in with its hands running.
+        float live = f * (1 - smooth(land, land + 2, t));
+        float sweep = Mth.TWO_PI * smooth(2, hurried - 2, t);
+        if (sweep > 0 && sweep < Mth.TWO_PI - 1e-3F) {
+            if (c.soft()) c.ring(base, UP, R, .1F, 0, sweep, BRONZE, .3F * live);
+            if (c.glow()) {
+                c.ring(base, UP, R, .2F, 0, sweep, DEEP, .3F * live);
+                c.ring(base, UP, R, .055F, 0, sweep, AMBER, .85F * live);
+                c.ring(base, UP, R, .018F, 0, sweep, PALE, .8F * live);
+            }
+        }
+        float in = smooth(hurried - 3, hurried, t);
+        if (in > 0) {
+            // Faster and faster while time is hurried; at the snap they race back to where they began and stop.
+            float since = Math.max(0, Math.min(t, snap) - (hurried - 3)), turns = since * .05F + since * since * .012F;
+            float minute = t < snap ? turns : turns * (1 - smooth(snap, land, t));
+            face(c, base, UP, R, minute / 12, minute, t < snap ? AMBER : VIOLET, live * in);
+            if (c.soft()) c.disc(base.add(0, -.01, 0), UP, R * 1.02F, BRONZE, .12F * live * in, 0);
+            if (c.glow() && t < hurried + 6) {
+                float k = smooth(hurried - 3, hurried + 6, t);
+                c.ring(base, UP, R * (1 + .6F * k), .05F * (1 - k) + .01F, 0, Mth.TWO_PI, GOLD, .9F * (1 - k) * f);
+                c.glow(base.add(0, .1, 0), .3F + .4F * (1 - k), PALE, .6F * (1 - k) * f);
+            }
+        }
+        // The hurried time: amber rings climbing a column round the glacier, quicker as it goes, and sand pouring through.
+        float hurry = f * smooth(hurried - 2, hurried + 2, t) * (1 - smooth(snap, snap + 2, t));
+        if (hurry > .01F) {
+            int rings = minimal() ? 2 : 4;
+            float since = Math.max(0, t - (hurried - 2)), climbed = since * .05F + since * since * .003F;
+            for (int i = 0; i < rings; i++) {
+                float u = (climbed + i / (float) rings) % 1, a0 = hurry * Mth.sin(u * Mth.PI);
+                Vec3 at = feet.add(0, .1 + H * u, 0);
+                float r = R * (1 - .35F * u);
+                if (c.soft()) c.ring(at, UP, r, .07F, 0, Mth.TWO_PI, BRONZE, .22F * a0);
+                if (c.glow()) {
+                    c.ring(at, UP, r, .14F, 0, Mth.TWO_PI, AMBER, .3F * a0);
+                    c.ring(at, UP, r, .04F, 0, Mth.TWO_PI, GOLD, .8F * a0);
+                    c.ring(at, UP, r, .013F, 0, Mth.TWO_PI, PALE, .8F * a0);
+                }
+            }
+            motes(c, feet, R * .9F, H + .5F, seed, 18, .3F, t, GOLD, hurry * .8F);
+        }
+        // The snap back: violet rings falling in on the ice from all round, and a flash.
+        if (t >= snap && t < land + 3) {
+            float k = smooth(snap, land, t), g = f * (1 - smooth(land, land + 3, t));
+            for (int i = 0; i < 3; i++) {
+                Vec3 at = feet.add(0, H * (.2 + .3 * i), 0);
+                float r = (R + 2.2F) * (1 - k) + R * .55F * k;
+                if (c.soft()) c.ring(at, UP, r, .08F, 0, Mth.TWO_PI, DUSK, .3F * g);
+                if (c.glow()) {
+                    c.ring(at, UP, r, .16F, 0, Mth.TWO_PI, DEEP, .4F * g);
+                    c.ring(at, UP, r, .05F, 0, Mth.TWO_PI, VIOLET, .9F * g);
+                    c.ring(at, UP, r, .016F, 0, Mth.TWO_PI, PALE, g);
+                }
+            }
+            if (c.glow() && t < snap + 4) c.glow(mid, 2.2F, PALE, f * (1 - smooth(snap, snap + 4, t)));
+        }
+        if (t >= land) breakClock(c, base, R, t - land, fade(t - land, life - land, 0, 12), seed, VIOLET);
+    }
+
+    /**
+     * Elsewhen, the time-bender's half: as each breach opens a clock appears in its mouth, facing the foe, its hands
+     * spinning backward and slowing until each stops at its own hour; a seam runs from the hand to each as it is set. As
+     * the past selves step out the clocks flash away; each self walks in over a small stopped clock, a violet seam behind
+     * it, while motes hang still round the foe; at the blow every moment lands at once and the hour marks are thrown out.
+     * Origin the foe's feet, target where Vibe stood, scale the foe's height, seed its id; places are {@code Elsewhen}'s.
+     */
+    static void elsewhenClocks(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        var owner = a.bound(c);
+        var foe = c.level.getEntity(a.seed());
+        Vec3 origin = a.origin(), vibe = a.target();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int set = com.jayptucker.heroesevolved.combo.Elsewhen.SET, step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP,
+                rush = com.jayptucker.heroesevolved.combo.Elsewhen.RUSH, land = com.jayptucker.heroesevolved.combo.Elsewhen.LAND;
+        int seed = a.seed() * 5 + 9;
+        float r = com.jayptucker.heroesevolved.combo.Elsewhen.mouthHalfWidth(width) * .8F;
+        for (int i = 0; i < com.jayptucker.heroesevolved.combo.Elsewhen.BREACHES; i++) {
+            int open = com.jayptucker.heroesevolved.combo.Elsewhen.opens(i);
+            if (t < open + 1) continue;
+            Vec3 spot = com.jayptucker.heroesevolved.combo.Elsewhen.spot(origin, vibe, i);
+            Vec3 n = origin.subtract(spot).multiply(1, 0, 1).normalize();
+            Vec3 mouth = com.jayptucker.heroesevolved.combo.Elsewhen.mouth(spot, h).add(n.scale(-.05));
+            // Each its own moment: hands spinning backward, slowing, stopped at its hour by the time the clocks are set.
+            float hour = ((11 - i * 3) % 12) / 12F, left = Math.max(0, set - t), minute = .018F * left * left;
+            float in = smooth(open + 1, open + 4, t), out = smooth(step - 1, step + 3, t);
+            face(c, mouth, n, r, hour + minute / 12, minute, VIOLET, f * in * (1 - out));
+            // The seam from the hand while it is set.
+            if (owner != null && t >= open + 1 && t < open + 9) {
+                float g = f * smooth(open + 1, open + 3, t) * (1 - smooth(open + 6, open + 9, t));
+                Vec3 hand = palm(c, owner, mouth);
+                seam(c, hand, hand.lerp(mouth, smooth(open + 1, open + 3, t)), .03F, VIOLET, g * .8F);
+            }
+            if (c.glow() && t >= step && t < step + 5) c.glow(mouth, r * 1.6F, PALE, f * (1 - smooth(step, step + 5, t)));
+            // The trail each past self leaves, and the stopped clock it walks over.
+            if (t >= step && t < land + 6) {
+                Vec3 self = com.jayptucker.heroesevolved.combo.Elsewhen.self(origin, vibe, i, Math.min(t, land));
+                float g = f * smooth(step, step + 2, t) * (1 - smooth(land, land + 6, t));
+                seam(c, spot.add(0, .05, 0), self.add(0, .05, 0), .03F, VIOLET, g * .7F);
+                face(c, self.add(0, .05, 0), UP, .45F, hour, 0, VIOLET, g * .7F * (1 - smooth(rush, land, t)));
+            }
+        }
+        // Stillness round the foe while its past walks in.
+        motes(c, origin, 2.4F, h + .6F, seed, 16, 0, t, PALE, .7F * f * smooth(step, step + 4, t) * (1 - smooth(land, land + 3, t)));
+        // The blow: every moment at once.
+        if (t >= land) {
+            float age = t - land;
+            if (c.glow() && age < 6) c.glow(origin.add(0, h * .55, 0), 2.4F * (1 - age / 6), PALE, f * (1 - age / 6));
+            breakClock(c, origin.add(0, .06, 0), 1.2F, age, fade(age, life - land, 0, 12), seed, VIOLET);
+        }
+    }
 }

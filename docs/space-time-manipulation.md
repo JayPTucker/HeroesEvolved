@@ -335,6 +335,8 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Thousand Thunders** | Electrokinesis | You fold space open round the foe, six times; a copy of the electrokinetic steps out of each fold, and on one tick every one of them fires a bolt into it. |
+| **Ice Age** | Cryokinesis | A clock under the foe races while the cryokinetic's ice grows up round it, age on age; you snap your fingers, the hands race back, the ice crushes in and bursts. |
+| **Elsewhen** | Vibe | Vibe opens four breaches round the foe; you set a clock in each to another moment, the foe's own past selves step out and walk in on it, and every moment lands at once. |
 
 ## Optional skills
 

@@ -593,7 +593,29 @@ public enum Piece {
     // burning, the tail and the ring where it lands; COMET_BODY (BodyCopies, bound to the foe) the foe drawn on the path.
     COMBO_COMET_LIFT(com.jayptucker.heroesevolved.combo.Comet.TICKS),
     COMBO_COMET_FIRE(com.jayptucker.heroesevolved.combo.Comet.TICKS),
-    COMBO_COMET_BODY(com.jayptucker.heroesevolved.combo.Comet.LAND + 1);
+    COMBO_COMET_BODY(com.jayptucker.heroesevolved.combo.Comet.LAND + 1),
+    // Ice Age: ICEAGE_CLOCK (TimeArt, bound to the time-bender) the racing clock, the hurried time and the snap back;
+    // ICEAGE_GLACIER (CryoArt, bound to the cryokinetic) the frost, the glacier's layers and its shattering.
+    COMBO_ICEAGE_CLOCK(com.jayptucker.heroesevolved.combo.IceAge.TICKS),
+    COMBO_ICEAGE_GLACIER(com.jayptucker.heroesevolved.combo.IceAge.TICKS),
+    // Ice Storm: STORM_HAIL (CryoArt, bound to the cryokinetic) the cold thrown up, the cloud and the hail; STORM_BOLTS
+    // (ElectroArt, bound to the electrokinetic) the charge, the leader into the cloud, its flicker and the bolts down.
+    COMBO_STORM_HAIL(com.jayptucker.heroesevolved.combo.IceStorm.TICKS),
+    COMBO_STORM_BOLTS(com.jayptucker.heroesevolved.combo.IceStorm.TICKS),
+    // Avalanche: AVALANCHE_BREACH (VibeArt, bound to Vibe) the breach in the sky onto a far snowfield; AVALANCHE_SNOW
+    // (CryoArt, bound to the cryokinetic) the frost into it, the torrent and the burial.
+    COMBO_AVALANCHE_BREACH(com.jayptucker.heroesevolved.combo.Avalanche.TICKS),
+    COMBO_AVALANCHE_SNOW(com.jayptucker.heroesevolved.combo.Avalanche.TICKS),
+    // Elsewhen: target where Vibe stood as it began (Elsewhen.spot). ELSEWHEN_BREACHES (VibeArt, bound to Vibe) the
+    // breaches round the foe; ELSEWHEN_CLOCKS (TimeArt, bound to the time-bender) a clock in each mouth and the trails;
+    // ELSEWHEN_SELVES (BodyCopies, bound to the foe) its past selves on Elsewhen.self's path.
+    COMBO_ELSEWHEN_BREACHES(com.jayptucker.heroesevolved.combo.Elsewhen.TICKS),
+    COMBO_ELSEWHEN_CLOCKS(com.jayptucker.heroesevolved.combo.Elsewhen.TICKS),
+    COMBO_ELSEWHEN_SELVES(com.jayptucker.heroesevolved.combo.Elsewhen.LAND + 1),
+    // Stormgate: STORMGATE_BREACH (VibeArt, bound to Vibe) the breach in the sky into a storm; STORMGATE_BOLTS
+    // (ElectroArt, bound to the electrokinetic) the far storm's lightning through it and down on the foe.
+    COMBO_STORMGATE_BREACH(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
+    COMBO_STORMGATE_BOLTS(com.jayptucker.heroesevolved.combo.Stormgate.TICKS);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

@@ -1173,4 +1173,154 @@ final class ElectroArt {
         corona(c, a.target(), .35F, c.time() * .44F, f * k, a.seed());
         if (c.glow()) c.glow(a.target(), 1.1F * (1 - smooth(0, 6, t)), CORE, f);
     }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/IceStorm, combo/Stormgate)
+    // ------------------------------------------------------------------
+
+    /** Current flickering through a hanging mass (a cloud, a breach's mouth): a few short forks inside it, re-struck every two ticks. */
+    private static void flicker(Canvas c, Vec3 center, float rx, float ry, int count, float alpha, int seed) {
+        if (alpha < .01F) return;
+        int s0 = seed + (int) (c.time() / 2) * 29;
+        for (int i = 0; i < count; i++) {
+            int s = s0 + i * 13;
+            if (hash(s, 0) < .3F) continue;
+            Vec3 p0 = center.add((hash(s, 1) - .5) * 2 * rx, (hash(s, 2) - .5) * 2 * ry, (hash(s, 3) - .5) * 2 * rx);
+            Vec3 p1 = center.add((hash(s, 4) - .5) * 2 * rx, (hash(s, 5) - .5) * 2 * ry, (hash(s, 6) - .5) * 2 * rx);
+            fork(c, p0, p1, .045F, alpha * (.6F + .4F * hash(s, 7)), s, 1);
+        }
+    }
+
+    /** A bolt from {@code from} down to {@code to}: re-struck along fresh paths for a few ticks, then gone. */
+    private static void strikeDown(Canvas c, Vec3 from, Vec3 to, float k, float width, float alpha, int seed, int branches) {
+        if (k < 0 || k >= 6) return;
+        float strike = alpha * (1 - smooth(3, 6, k)), flick = .56F + .44F * sin(k * 2.25F) * sin(k * 2.25F);
+        fork(c, from, to, width, strike * flick, seed + (int) k * 3, branches);
+        // Small: a glow is a camera-facing sprite, and one wider than the chest is high is cut flat by the ground.
+        if (c.glow()) c.glow(to, (.7F + width * 3) * (1 - smooth(0, 4, k)), CORE, alpha * .8F);
+    }
+
+    /**
+     * Ice Storm, the electrokinetic's half: the charge cupped in the hands while the hail cloud forms; the hand goes up and
+     * a leader climbs from it into the cloud, which lights from inside with current running through it, brighter and
+     * busier until it is white; at the blow three bolts come out of it into the foe one after another, a corona wraps it
+     * and the ground under it is scorched. Origin the foe's feet, target the cryokinetic's, scale the foe's height, seed
+     * the foe's id; the cloud is {@code IceStorm}'s.
+     */
+    static void stormBolts(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        var foeBody = c.level.getEntity(a.seed());
+        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int charge = com.jayptucker.heroesevolved.combo.IceStorm.CHARGE, lit = com.jayptucker.heroesevolved.combo.IceStorm.LIT,
+                land = com.jayptucker.heroesevolved.combo.IceStorm.LAND, bolts = com.jayptucker.heroesevolved.combo.IceStorm.BOLTS,
+                every = com.jayptucker.heroesevolved.combo.IceStorm.BOLT_EVERY;
+        Vec3 cloud = com.jayptucker.heroesevolved.combo.IceStorm.cloud(foe, h), chest = foe.add(0, h * .55, 0);
+        float cr = com.jayptucker.heroesevolved.combo.IceStorm.cloudRadius(width);
+        float clock = c.time() * .44F;
+        int seed = a.seed() * 23 + 7;
+        // The charge in the cupped hands, swelling until the hand goes up.
+        if (owner != null && t < charge + 4) {
+            float k = smooth(2, charge, t) * (1 - smooth(charge + 1, charge + 4, t));
+            if (k > .01F) corona(c, hand(c, owner, .5), .1F + .22F * k, clock, f * k, seed);
+        }
+        // The leader: from the raised hand up into the cloud, re-striking, with a braid of current round it.
+        if (owner != null && t >= charge && t < charge + 6) {
+            Vec3 from = hand(c, owner, .6);
+            float k = t - charge;
+            Vec3 tip = from.lerp(cloud, smooth(0, 1.5F, k));
+            strikeDown(c, from, tip, k, .07F, f, seed + 5, 2);
+            braid(c, from, tip, .14F, clock * 3, f * (1 - smooth(3, 6, k)), 3);
+        }
+        // The cloud lit from within: current running through it, busier and brighter toward the blow.
+        float inside = smooth(charge, lit, t) * (1 - smooth(land + bolts * every, land + bolts * every + 6, t));
+        if (inside > .01F) {
+            flicker(c, cloud, cr * .8F, .45F, minimal() ? 2 : 3 + (int) (4 * smooth(charge, lit, t)), f * inside, seed + 40);
+            ring(c, cloud.add(0, -.35, 0), UP, cr * .95F, .05F, clock, 2.5F + 3 * inside, f * inside * .7F);
+            if (c.glow()) {
+                c.glow(cloud, cr * (1 + .4F * inside), BLUE, .3F * f * inside);
+                c.glow(cloud, cr * .55F, CORE, .35F * f * inside * smooth(lit - 3, lit, t));
+            }
+        }
+        // The bolts: one after another out of the cloud's belly into the foe.
+        for (int i = 0; i < bolts; i++) {
+            float k = t - (land + i * every);
+            if (k < 0 || k >= 6) continue;
+            float ang = hash(seed, i + 60) * TWO_PI;
+            Vec3 from = cloud.add(cos(ang) * cr * .45F, -.4, sin(ang) * cr * .45F);
+            strikeDown(c, from, chest, k, i == 0 ? .17F : .11F, f, seed + 100 + i * 17, 3);
+        }
+        // The foe wrapped in current, a ring out over the ground, the scorch left after.
+        if (t >= land) {
+            float k = t - land, strike = f * (1 - smooth(bolts * every + 2, bolts * every + 8, k));
+            if (strike > .01F) corona(c, chest, (.45F + .45F * smooth(0, 4, k)) * Math.max(1, h * .5F), clock, strike, seed);
+            if (k < 8) ring(c, foe.add(0, .1, 0), UP, .5F + 3F * smooth(0, 7, k), .07F, 0, TWO_PI, f * (1 - smooth(4, 8, k)));
+            scorch(c, foe, 1.4F + h * .35F, f * (1 - smooth(land + 6, life, t)), seed);
+        }
+    }
+
+    /**
+     * Stormgate, the electrokinetic's half: once the breach is open the storm on its far side answers, flickering across
+     * the mouth and crackling round its lip, while the charge swells in the electrokinetic's hands; three small bolts come
+     * through it one after another, and as the hand is snapped forward the great one comes down, wide and branching, with
+     * two thin ones beside it; current pulses out over the ground and leaves it scorched. Origin the foe's feet when the
+     * breach opened (where it stays), target where Vibe stood, scale the foe's height, seed its id.
+     */
+    static void stormgateBolts(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        var foeBody = c.level.getEntity(a.seed());
+        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int open = com.jayptucker.heroesevolved.combo.Stormgate.OPEN, call = com.jayptucker.heroesevolved.combo.Stormgate.CALL,
+                land = com.jayptucker.heroesevolved.combo.Stormgate.LAND, shut = com.jayptucker.heroesevolved.combo.Stormgate.SHUT,
+                bolts = com.jayptucker.heroesevolved.combo.Stormgate.BOLTS;
+        Vec3 gate = com.jayptucker.heroesevolved.combo.Stormgate.gate(a.origin()), chest = foe.add(0, h * .55, 0);
+        float mouth = com.jayptucker.heroesevolved.combo.Stormgate.MOUTH;
+        float clock = c.time() * .44F;
+        int seed = a.seed() * 29 + 3;
+        // The storm beyond: from CALL it flickers across the mouth and crackles round the lip until the breach shuts.
+        float storm = f * smooth(call - 2, call + 2, t) * (1 - smooth(shut - 4, shut, t));
+        if (storm > .01F) {
+            float busy = smooth(call, land, t);
+            flicker(c, gate.add(0, .3, 0), mouth * .7F, .2F, minimal() ? 2 : 2 + (int) (4 * busy), storm, seed + 40);
+            ring(c, gate, UP, mouth * 1.05F, .05F, clock, 2 + 4 * busy, storm * .8F);
+            if (c.glow()) c.glow(gate.add(0, .4, 0), mouth * (1.1F + .4F * busy), BLUE, .25F * storm * (.6F + .4F * sin(t * 1.7F) * sin(t * 1.7F)));
+        }
+        // The charge swelling in the hands, and as the hand comes up the leader that calls the great bolt to it.
+        if (owner != null && t >= open && t < land + 3) {
+            float k = smooth(open, land - 2, t) * (1 - smooth(land, land + 3, t));
+            corona(c, hand(c, owner, .55), .1F + .25F * k, clock, f * k, seed);
+            if (t >= land - 6 && t < land) braid(c, hand(c, owner, .6), gate, .2F, clock * 3, f * smooth(land - 6, land - 2, t), 4);
+        }
+        // The small bolts, one by one.
+        for (int i = 0; i < bolts; i++) {
+            float k = t - com.jayptucker.heroesevolved.combo.Stormgate.boltAt(i);
+            float ang = hash(seed, i + 70) * TWO_PI;
+            strikeDown(c, gate.add(cos(ang) * mouth * .5F, 0, sin(ang) * mouth * .5F), chest, k, .07F, f * .9F, seed + 200 + i * 13, 1);
+        }
+        // The great bolt: wide and branching, with two thin ones beside it.
+        if (t >= land && t < land + 8) {
+            float k = t - land;
+            strikeDown(c, gate, chest, k, .2F, f, seed + 300, 4);
+            for (int j = 0; j < 2; j++) {
+                float ang = (j + hash(seed, j + 80) * .5F) * PI;
+                strikeDown(c, gate.add(cos(ang) * mouth * .7F, 0, sin(ang) * mouth * .7F), foe.add(cos(ang) * .9F, .05, sin(ang) * .9F), k, .06F, f, seed + 320 + j * 7, 1);
+            }
+            if (c.glow() && k < 5) {
+                // Lifted by their radius so the ground doesn't cut them square.
+                float core = 1.4F * (1 - smooth(0, 5, k)), wide = 2.6F * (1 - smooth(0, 6, k));
+                c.glow(foe.add(0, core + .1, 0), core, CORE, .8F * f);
+                c.glow(foe.add(0, wide + .1, 0), wide, BLUE, .35F * f);
+            }
+        }
+        if (t >= land) {
+            float k = t - land;
+            pulse(c, foe, 4.2F, k, f, seed + 400, false);
+            if (k < 12) corona(c, chest, (.5F + .5F * smooth(0, 4, k)) * Math.max(1, h * .5F), clock, f * (1 - smooth(6, 12, k)), seed);
+            scorch(c, foe, 1.8F + h * .4F, f * (1 - smooth(land + 8, life, t)), seed);
+        }
+    }
 }

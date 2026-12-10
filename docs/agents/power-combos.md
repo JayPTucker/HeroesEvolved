@@ -16,6 +16,16 @@ gone). The user's choices: finishers removed outright; partner is any player who
 first four combos are elemental pairs: Thousand Thunders (Space-Time + Electro), Live Water (Hydro + Electro), Thermal
 Shock (Cryo + Pyro), Comet (Telekinesis + Pyro).
 
+On 2026-12-10 the user picked 21 more and asked for the Cryo, Space-Time, Electro and Vibe pairs first. Built in that
+first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Avalanche (Vibe + Cryo), Elsewhen (Vibe +
+Space-Time), Stormgate (Vibe + Electro). Still to build, in this order: Shatter Note (Cryo + Sonic), Railgun (Matter +
+Electro), Synapse (Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed); then Firewhirl
+(Speed + Pyro), Eruption (Geo + Pyro), Fault Line (Geo + Quake), Pile Driver (Matter + Quake), Echo Chamber
+(Invisibility + Sonic), Ground Zero (Regen + Radiation), Feedback (Amplification + Sonic), Containment (Invisibility +
+Radiation), Worst Fear (Telepathy + Shapeshift: a creeper fears a cat, a skeleton a wolf, and the foe flees after),
+Skyfall (Flight + Quake), Overdrive (Amplification + Speed). The pitch for each is in [power-combos.md](../power-combos.md)
+once built; a pair has one combo at most.
+
 ## How it is built
 
 - **A combo is one object.** Implement `PowerCombos.Combo` in `combo/<Name>.java` (`id`, `first`, `second` powers,
@@ -84,5 +94,20 @@ Shock (Cryo + Pyro), Comet (Telekinesis + Pyro).
   `ThousandThunders.hand`, the bolts' start. Keep copy positions in the combo class.
 - **A local `palm` helper that knows first person** is in each art class that needs one (`PyroArt.palm`,
   `HydroArt.hand`, `ElectroArt.hand`, `KineticArt.hand`, `CryoArt.palm`): fire and water must leave the visible hand.
+- **Copies of the foe work the same way.** Elsewhen's past selves are the foe's own model (`COMBO_ELSEWHEN_SELVES`,
+  bound to the foe, `BodyCopies` with `hide` false) walking `Elsewhen.self(t)` from each breach to the foe by LAND.
+- **Something placed in the world for the move stays where the move began.** Breaches and the storm gate sit at
+  `run.anchor` (the foe's feet at the start: the piece's origin), while bolts and hits aim at the live foe; a held foe
+  barely moves, but a boss is never held, and a gate that followed it would slide across the sky.
+- **Only the blow may kill.** Stormgate's three small bolts before its great one only `shudder` the foe: a foe killed
+  before `landAt` counts as gone and the engine breaks the combo with nothing landed. Hail, small bolts and the like
+  are drawn and heard, and every point of damage is dealt at LAND.
+- **A pose that drags down on a beat starts so the drag lands on it.** Rift Fall's `VIBE_RIFT` drags down
+  `RiftFall.WARNING` ticks after it starts: Stormgate shows it at tick 0 so the drag is its first bolt; Avalanche at
+  `POUR - WARNING`. Electro's `ELECTRO_CALL` snaps forward `ElectroGeometry.STRIKE_DELAY` after it starts, so it is
+  sent at `LAND - STRIKE_DELAY`, with `ELECTRO_CUP` held until then.
+- **The Guide lists each reader's own combos.** `GuideScreen.lines` adds, at the end of the combat chapter, every
+  `PowerCombos.all()` combo the reader's power is in and its partner (`guide.heroesevolved.combat.yours/combo`), so
+  adding a combo needs no Guide text; only its `combo.heroesevolved.<id>` name.
 - **Tests** are in `combat/PowerComboGameTests`: matching, the two presses, cost and cooldown, breaking, a boss not
   held, the admin row.

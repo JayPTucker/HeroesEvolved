@@ -494,7 +494,7 @@ is paid for.
 ## Power combos
 
 Every combo costs each of its two players 20 stamina and starts one 60 s cooldown for both,
-shared by every combo. Entries: `combo_thousand_thunders`, `combo_live_water`, `combo_thermal_shock`, `combo_comet`.
+shared by every combo. Entries: `combo_thousand_thunders`, `combo_live_water`, `combo_thermal_shock`, `combo_comet`, `combo_ice_age`, `combo_ice_storm`, `combo_avalanche`, `combo_elsewhen`, `combo_stormgate`.
 
 ## Coats and conjured armour
 

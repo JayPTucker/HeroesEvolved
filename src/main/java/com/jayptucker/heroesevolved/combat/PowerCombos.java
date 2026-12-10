@@ -63,8 +63,9 @@ import java.util.UUID;
  * Power combos (Trello #266, December 2026): two players whose powers work together, both within {@link #RANGE} blocks
  * of a foe, see it glow; one presses the Combo key (C) on it, a window opens for {@link #WINDOW} ticks, and when the
  * other presses it too the two play a shared move that neither power could make alone: Thousand Thunders (Space-Time
- * and Electrokinesis), Live Water (Hydrokinesis and Electrokinesis), Thermal Shock (Pyrokinesis and Cryokinesis), Comet
- * (Telekinesis and Pyrokinesis). Not every pair has one. A combo hits hard and leaves both players a minute to wait.
+ * and Electrokinesis), Ice Storm (Cryokinesis and Electrokinesis), Avalanche (Vibe and Cryokinesis) and the rest in
+ * {@link #COMBOS}. Not every pair has one, and a pair has one at most. A combo hits hard and leaves both players a minute
+ * to wait.
  *
  * <p>This class is the engine, as {@link FightingStyles} is for fighting styles: who can combo with whom, which foes
  * glow, the window and the second press, paying, holding the foe still, halving what the two take while it plays, the
@@ -123,7 +124,10 @@ public final class PowerCombos {
         int landAt();
         /** Whether the engine keeps a held foe where it stood (false for a combo that moves it itself, with {@link #carry}). */
         default boolean pins() { return true; }
-        /** How far above where it stood the move carries the foe, so the combo camera keeps all of it in view. */
+        /**
+         * How high above the foe's feet the move reaches (a lifted foe, a breach or a cloud overhead), so the combo camera
+         * keeps all of it in view.
+         */
         default double rise() { return 0; }
         /** The move's opening (age 0): poses, the first pieces. */
         void start(Run run);
@@ -198,7 +202,12 @@ public final class PowerCombos {
             com.jayptucker.heroesevolved.combo.ThousandThunders.COMBO,
             com.jayptucker.heroesevolved.combo.LiveWater.COMBO,
             com.jayptucker.heroesevolved.combo.ThermalShock.COMBO,
-            com.jayptucker.heroesevolved.combo.Comet.COMBO);
+            com.jayptucker.heroesevolved.combo.Comet.COMBO,
+            com.jayptucker.heroesevolved.combo.IceAge.COMBO,
+            com.jayptucker.heroesevolved.combo.IceStorm.COMBO,
+            com.jayptucker.heroesevolved.combo.Avalanche.COMBO,
+            com.jayptucker.heroesevolved.combo.Elsewhen.COMBO,
+            com.jayptucker.heroesevolved.combo.Stormgate.COMBO);
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();

@@ -324,6 +324,19 @@ left, and whether there is room round them to open it.
   shoots only the marker and the way back; `-Pcramped` only a vision from a walled-in nook: its last line, a hold
   refused there, and the breach turning to the open side and coming out in a cave room beside the friend).
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Avalanche** | Cryokinesis | You tear a breach open high over the foe onto a far snowfield; the cryokinetic breaks the snow loose and it pours down through, burying the foe. |
+| **Elsewhen** | Space-Time Manipulation | You open four breaches round the foe; the time-bender sets a clock in each to another moment, and the foe's own past selves step out and walk in on it. |
+| **Stormgate** | Electrokinesis | You tear a breach open high over the foe into a storm somewhere else; the electrokinetic calls it through, three small bolts and then the great one. |
+
 ## Damage and stamina
 
 The Rift Beast stays for 45 seconds. Its smaller repeated attacks are priced across that whole hunt, rather than treating the summon as a single hit. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

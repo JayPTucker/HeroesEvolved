@@ -30,13 +30,19 @@ one. A friend on the same key can't start one with you while yours are off.
 | **Live Water** | Hydrokinesis + Electrokinesis | Ropes of water rise out of the ground round the foe and wind into hoops that close into a sphere of water round it. The electrokinetic drives one dead-straight lance of lightning into the sphere; the current fills it and it bursts, soaking everyone near, and the current runs on through every soaked foe in reach, one to the next (up to six). |
 | **Thermal Shock** | Cryokinesis + Pyrokinesis | Frost runs over the ground and climbs the foe, sealing it in a prism of ice, while the pyrokinetic feeds fire between cupped palms; then a palm of fire is thrust into the ice. Cold meets heat: the prism glows and cracks, then bursts into flying shards in a blast of steam, chilling everyone near. |
 | **Comet** | Telekinesis + Pyrokinesis | The far hand closes on the foe and lifts it high; the pyrokinetic throws fire up after it until it hangs there burning; a great hand of bent air drives it down in an arc, a comet with a tail of flame, and it lands beyond where it stood in a ring of fire. Most of the blow is the impact; a foe fire cannot hurt (the Wither, a blaze) takes all of it as the impact. |
+| **Ice Age** | Space-Time Manipulation + Cryokinesis | A clock is drawn round under the foe and its hands race, faster and faster: time round it is hurried through an ice age. Layer on layer of ice grows up round the foe while amber rings climb the column; at a snap of the time-bender's fingers the hands race back, the ages of ice crush in on the foe and the glacier bursts, chilling everyone near. |
+| **Ice Storm** | Cryokinesis + Electrokinesis | The cryokinetic throws the cold up into a hail cloud that gathers over the foe and pelts it; the electrokinetic raises a hand, a leader climbs into the cloud and lights it from inside, and three bolts come out of it into the foe one after another. Most of the blow is the lightning; the hail shatters for the rest. |
+| **Avalanche** | Vibe + Cryokinesis | Vibe tears a breach open high over the foe onto a far snowfield; the cryokinetic breaks the snow loose on the other side, and an avalanche pours down through the breach and buries the foe, slowing it to a crawl for 3 seconds. |
+| **Elsewhen** | Vibe + Space-Time Manipulation | Vibe opens four breaches round the foe, one after another, and the time-bender sets a clock in each to a different moment. The foe's own past selves step out of them and walk in on it, and every moment lands at once, leaving it dazed (slowed for 2.5 seconds). |
+| **Stormgate** | Vibe + Electrokinesis | Vibe tears a breach open high over the foe into a storm somewhere else; the electrokinetic calls it through: three small bolts come down one after another, then the great one as the hand snaps forward, and current pulses out over the ground. |
 
 The power that comes first in the table starts the move and the second answers it, whoever pressed first.
 
 ## The blow
 
 - **Damage:** 26, plus 0.7 for each of your average Power Level, dealt through the powers' own kinds of damage (Live
-  Water's shock lands on a soaked foe, Thermal Shock shatters, Comet slams and burns). Up to four other foes within 4
+  Water's shock lands on a soaked foe, Thermal Shock shatters, Comet slams and burns). A combo with a cryokinetic in it
+  chills the foe almost to freezing but never freezes it solid before the blow. Up to four other foes within 4
   blocks take 40% of it.
 - **The foe is held still** while the combo plays (its mind is switched off for a moment; a lifted one is carried along
   the move's path), and is let go as the blow lands.

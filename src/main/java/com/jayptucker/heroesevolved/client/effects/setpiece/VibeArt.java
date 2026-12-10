@@ -1159,4 +1159,170 @@ public final class VibeArt {
         }
         if (c.glow()) c.ring(centre.add(0, .05, 0), new Vec3(0, 1, 0), r * grow, .04F, 0, Mth.TWO_PI, BLUE, f * .6F);
     }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/Avalanche, combo/Elsewhen, combo/Stormgate)
+    // ------------------------------------------------------------------
+
+    /**
+     * A breach torn open overhead, as Rift Fall's is: both palms feed it with a filament and a crackling blast until it is
+     * open, its rim spits arcs while it hangs there, and it slams shut with a flash. Glow pass only, beside the iris.
+     */
+    private static void skyBreach(Canvas c, SetPieceClient.Active a, Vec3 sky, float r, float t, int open, int shut, float clock) {
+        float wide = smooth(0, open, t) * (1 - smooth(shut, shut + 3, t)), alpha = 1 - smooth(shut + 1, shut + 4, t);
+        if (alpha <= .005F || wide <= .01F && t < shut) return;
+        Vec3 normal = new Vec3(0, -1, 0);
+        iris(c, sky, normal, r, r, wide, alpha, clock * 1.2F, false, 0);
+        if (!c.glow()) return;
+        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
+        int frame = (int) (clock / 1.5F);
+        for (int k = 0; k < (minimal() ? 3 : 7); k++) {
+            float start = hash(k * 11, frame) * Mth.TWO_PI, span = .4F + hash(k * 5, frame + 3) * .8F;
+            Vec3[] points = new Vec3[7];
+            for (int i = 0; i < points.length; i++) {
+                float angle = start + span * i / (points.length - 1);
+                double out = (1.05 + (hash(k * 3 + i, frame + 9) - .3F) * .25) * wide;
+                points[i] = sky.add(side.scale(Math.cos(angle) * r * out)).add(up.scale(Math.sin(angle) * r * out));
+            }
+            stroke(c, points, .035F, alpha * .8F * wide, k % 2 == 0 ? ICE : WHITE);
+        }
+        c.glow(sky, r * 1.1F * wide, BLUE, alpha * .35F);
+        if (t < open + 3 && a.bound(c) instanceof LivingEntity owner) {
+            float feed = fade(t, open + 3, 2, 3);
+            for (boolean off : new boolean[]{false, true}) {
+                Vec3 hand = palm(c, owner, sky.subtract(owner.getEyePosition(c.partial)).normalize(), off);
+                filament(c, hand, sky, .06F, clock * 2 + (off ? 3 : 0), alpha * feed * .9F, WHITE);
+                Vec3 line = sky.subtract(hand);
+                Vec3 across = VibeGeometry.side(line.normalize()), lift = across.cross(line.normalize());
+                Vec3[] bolt = new Vec3[10];
+                for (int i = 0; i < bolt.length; i++) {
+                    float f = i / 9F, envelope = Mth.sin(f * Mth.PI);
+                    bolt[i] = hand.add(line.scale(f)).add(across.scale((hash(i + (off ? 40 : 0), frame) - .5F) * .5F * envelope))
+                            .add(lift.scale((hash(i * 3 + (off ? 70 : 0), frame + 5) - .5F) * .5F * envelope));
+                }
+                stroke(c, bolt, .03F, alpha * feed * .8F, BLUE);
+                c.glow(hand, .2F, BLUE, alpha * feed * .8F);
+            }
+        }
+        if (t >= shut && t < shut + 4) {
+            float k = (t - shut) / 4;
+            c.glow(sky, r * 1.3F * (1 - k), WHITE, 1 - k);
+            c.ring(sky, normal, r * (1 + .8F * k), .05F, 0, Mth.TWO_PI, ICE, 1 - k);
+        }
+    }
+
+    /**
+     * Avalanche, Vibe's half: a breach torn open high over the foe, fed from both palms; through it a far snowfield's
+     * light, and flakes drifting down out of it before anything else does; as the snow breaks loose a front bursts down
+     * out of the mouth; it hangs on, lit, while the snow pours, and slams shut after. Origin the foe's feet when it began,
+     * target the cryokinetic's, scale the foe's height, seed its id; the breach is {@code Avalanche}'s.
+     */
+    static void avalancheBreach(Canvas c, SetPieceClient.Active a, float t) {
+        if (c.solid()) return;
+        int open = com.jayptucker.heroesevolved.combo.Avalanche.OPEN, loose = com.jayptucker.heroesevolved.combo.Avalanche.LOOSE,
+                pour = com.jayptucker.heroesevolved.combo.Avalanche.POUR, land = com.jayptucker.heroesevolved.combo.Avalanche.LAND,
+                shut = com.jayptucker.heroesevolved.combo.Avalanche.SHUT;
+        Vec3 sky = com.jayptucker.heroesevolved.combo.Avalanche.breach(a.origin());
+        float r = com.jayptucker.heroesevolved.combo.Avalanche.MOUTH, clock = clock(a, t);
+        skyBreach(c, a, sky, r, t, open, shut, clock);
+        if (!c.glow()) return;
+        // The far side's light: a cold white day on the other side of the mouth.
+        float light = smooth(open - 3, open + 2, t) * (1 - smooth(shut, shut + 3, t));
+        if (light > .01F) {
+            c.glow(sky.add(0, .25, 0), r * .9F, WHITE, .35F * light);
+            c.ring(sky.add(0, .02, 0), new Vec3(0, -1, 0), r * .7F, r * .5F, 0, Mth.TWO_PI, ICE, .12F * light);
+        }
+        // Flakes drifting down out of it first.
+        float drift = smooth(open - 2, open + 3, t) * (1 - smooth(pour, pour + 3, t));
+        if (drift > .01F && !minimal()) for (int i = 0; i < 14; i++) {
+            float cycle = 18 + 8 * hash(a.seed(), i + 30), age = (t + hash(a.seed(), i) * cycle) % cycle, u = age / cycle;
+            float ang = hash(a.seed(), i + 50) * Mth.TWO_PI, rr = r * .8F * hash(a.seed(), i + 70);
+            Vec3 p = sky.add(Mth.cos(ang) * rr + Mth.sin(t * .2F + i) * .2, -u * 4, Mth.sin(ang) * rr);
+            c.glow(p, .07F, WHITE, drift * Mth.sin(u * Mth.PI));
+        }
+        // The front bursting down out of the mouth as the snow breaks through.
+        if (t >= loose && t < pour + 8) {
+            float k = smooth(loose, pour + 8, t), g = 1 - smooth(pour + 2, pour + 8, t);
+            front(c, sky.add(0, -k * 2.5, 0), new Vec3(0, -1, 0), r * (.6F + .7F * k), r * (.6F + .7F * k), t * .3F, g, .25F);
+        }
+        // A shaft of light down the fall while it pours.
+        if (t >= pour && t < shut) {
+            float shaft = fade(t - pour, shut - pour, 2, 5) * .2F;
+            Vec3 ground = a.origin();
+            for (int i = 0; i < 3; i++) {
+                float angle = clock * .08F + i * Mth.TWO_PI / 3;
+                Vec3 offset = new Vec3(Math.cos(angle) * r * .5, 0, Math.sin(angle) * r * .5);
+                c.line(sky.add(offset), ground.add(offset), .05F, ICE, shaft, 0);
+            }
+        }
+        if (t >= land && t < land + 6) c.ring(a.origin().add(0, .06, 0), VibeGeometry.UP, .4F + 3 * smooth(land, land + 6, t), .05F, 0, Mth.TWO_PI, ICE, 1 - smooth(land, land + 6, t));
+    }
+
+    /**
+     * Elsewhen, Vibe's half: four breaches opened round the foe one after another, each torn open by a filament off the
+     * palm, standing on the ground facing it, sized for it to step through; as the past selves step out a front bursts out
+     * of every mouth at once; they shut, each with a flash, once the blow has landed. Origin the foe's feet, target where
+     * Vibe stood, scale the foe's height, seed its id; the places are {@code Elsewhen}'s.
+     */
+    static void elsewhenBreaches(Canvas c, SetPieceClient.Active a, float t) {
+        if (c.solid()) return;
+        var foe = c.level.getEntity(a.seed());
+        Vec3 origin = a.origin(), vibe = a.target();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        int step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP, shut = com.jayptucker.heroesevolved.combo.Elsewhen.SHUT;
+        double hw = com.jayptucker.heroesevolved.combo.Elsewhen.mouthHalfWidth(width), hh = com.jayptucker.heroesevolved.combo.Elsewhen.mouthHalfHeight(h);
+        float clock = clock(a, t);
+        LivingEntity owner = a.bound(c) instanceof LivingEntity body ? body : null;
+        for (int i = 0; i < com.jayptucker.heroesevolved.combo.Elsewhen.BREACHES; i++) {
+            int open = com.jayptucker.heroesevolved.combo.Elsewhen.opens(i);
+            if (t < open) continue;
+            Vec3 spot = com.jayptucker.heroesevolved.combo.Elsewhen.spot(origin, vibe, i);
+            Vec3 n = origin.subtract(spot).multiply(1, 0, 1).normalize();
+            Vec3 mouth = com.jayptucker.heroesevolved.combo.Elsewhen.mouth(spot, h);
+            float wide = smooth(open, open + 4, t) * (1 - smooth(shut + i, shut + i + 3, t)), alpha = 1 - smooth(shut + i + 1, shut + i + 4, t);
+            iris(c, mouth, n, hw, hh, wide, alpha, clock + i * 37, false, 0);
+            if (!c.glow()) continue;
+            // Torn open by a filament off the palm.
+            if (owner != null && t < open + 6) {
+                float feed = fade(t - open, 6, 1, 3);
+                Vec3 hand = palm(c, owner, mouth.subtract(owner.getEyePosition(c.partial)).normalize(), i % 2 == 1);
+                filament(c, hand, mouth, .08F, clock * 2 + i, feed * .9F, WHITE);
+                c.glow(hand, .18F, BLUE, feed * .7F);
+                if (t < open + 3) c.glow(mouth, .5F * (1 - (t - open) / 3), WHITE, 1 - (t - open) / 3);
+            }
+            // The selves step out: a front bursts out of the mouth toward the foe.
+            if (t >= step && t < step + 8) {
+                float k = smooth(step, step + 8, t);
+                front(c, mouth.add(n.scale(.2 + k * 1.2)), n, (float) hw * (.7F + .5F * k), (float) hh * (.6F + .4F * k), t * .3F + i, 1 - k, .3F);
+            }
+            if (t >= shut + i && t < shut + i + 4) {
+                float k = (t - shut - i) / 4;
+                c.glow(mouth, (float) hh * (1 - k), WHITE, 1 - k);
+            }
+        }
+    }
+
+    /**
+     * Stormgate, Vibe's half: a breach torn open high over the foe into a storm somewhere else, fed from both palms; the
+     * mouth's lip flares as each small bolt comes through it and blazes for the great one; it slams shut once the storm
+     * is spent. Origin the foe's feet when it began, target the electrokinetic's, scale the foe's height, seed its id.
+     */
+    static void stormgateBreach(Canvas c, SetPieceClient.Active a, float t) {
+        if (c.solid()) return;
+        int open = com.jayptucker.heroesevolved.combo.Stormgate.OPEN, land = com.jayptucker.heroesevolved.combo.Stormgate.LAND,
+                shut = com.jayptucker.heroesevolved.combo.Stormgate.SHUT;
+        Vec3 sky = com.jayptucker.heroesevolved.combo.Stormgate.gate(a.origin());
+        float r = com.jayptucker.heroesevolved.combo.Stormgate.MOUTH, clock = clock(a, t);
+        skyBreach(c, a, sky, r, t, open, shut, clock);
+        if (!c.glow()) return;
+        // The lip flares as each bolt comes through, and blazes for the great one.
+        for (int i = 0; i <= com.jayptucker.heroesevolved.combo.Stormgate.BOLTS; i++) {
+            int at = i < com.jayptucker.heroesevolved.combo.Stormgate.BOLTS ? com.jayptucker.heroesevolved.combo.Stormgate.boltAt(i) : land;
+            float k = t - at;
+            if (k < 0 || k >= 5) continue;
+            float g = 1 - k / 5, big = at == land ? 1.6F : 1;
+            c.ring(sky, new Vec3(0, -1, 0), r * (1.05F + .35F * big * k / 5), .06F * big, 0, Mth.TWO_PI, WHITE, g);
+            c.glow(sky, r * .8F * big * g, ICE, g * .7F);
+        }
+    }
 }

@@ -260,4 +260,6 @@ shares are in [power-combos.md](power-combos.md).
 |---|---|---|
 | **Thousand Thunders** | Space-Time Manipulation | The time-bender folds space open round the foe and a copy of you steps out of each fold; on one tick every one of you fires a bolt into it. |
 | **Live Water** | Hydrokinesis | The waterbender closes a sphere of water round the foe; you drive a lance of lightning into it, it bursts, and the current runs on through every soaked foe near. |
+| **Ice Storm** | Cryokinesis | The cryokinetic gathers a hail cloud over the foe; you send a leader up into it, light it from inside and bring three bolts down out of it. |
+| **Stormgate** | Vibe | Vibe tears a breach open over the foe into a storm somewhere else; you call it through, three small bolts and then the great one. |
 

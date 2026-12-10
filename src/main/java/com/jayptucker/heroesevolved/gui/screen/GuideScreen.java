@@ -315,6 +315,23 @@ public final class GuideScreen extends Screen {
             }
             lines.add(FormattedCharSequence.EMPTY);
         }
+        if (id.equals("combat") && power != null && power.unlocked()) {
+            // The combos this player's own power is part of (combat/PowerCombos), and the partner each one needs.
+            var own = power.abilityId();
+            Component ownName = Component.translatable("ability." + own.getNamespace() + "." + own.getPath());
+            List<FormattedCharSequence> combos = new ArrayList<>();
+            for (var combo : com.jayptucker.heroesevolved.combat.PowerCombos.all()) {
+                var partner = combo.first().equals(own) ? combo.second() : combo.second().equals(own) ? combo.first() : null;
+                if (partner == null) continue;
+                combos.addAll(font.split(Component.translatable("guide.heroesevolved.combat.combo",
+                        Component.translatable("combo.heroesevolved." + combo.id()),
+                        Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())), room));
+            }
+            lines.addAll(font.split(Component.translatable(combos.isEmpty() ? "guide.heroesevolved.combat.no_combos"
+                    : "guide.heroesevolved.combat.yours", ownName), room));
+            lines.addAll(combos);
+            lines.add(FormattedCharSequence.EMPTY);
+        }
         if (id.equals("controls")) {
             for (int i = 0; i < ModKeyMappings.ABILITY_KEYS.length; i++)
                 lines.addAll(font.split(Component.translatable("guide.heroesevolved.ability_key", i + 1, key(ModKeyMappings.ABILITY_KEYS[i])), room));

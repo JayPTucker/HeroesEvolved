@@ -271,7 +271,10 @@ STYLE_LUNGE_COOLDOWN = 100  # ticks
 # the stamina; the cooldown is each player's, shared by every combo. The hit is far above the 2-per-point rule because
 # it needs a partner in reach, a shared window and a minute between combos.
 COMBOS = {"thousand_thunders": ("time_manipulation", "electrokinesis"), "live_water": ("hydrokinesis", "electrokinesis"),
-          "thermal_shock": ("cryokinesis", "pyrokinesis"), "comet": ("telekinesis", "pyrokinesis")}
+          "thermal_shock": ("cryokinesis", "pyrokinesis"), "comet": ("telekinesis", "pyrokinesis"),
+          "ice_age": ("time_manipulation", "cryokinesis"), "ice_storm": ("cryokinesis", "electrokinesis"),
+          "avalanche": ("vibe", "cryokinesis"), "elsewhen": ("vibe", "time_manipulation"),
+          "stormgate": ("vibe", "electrokinesis")}
 COMBO = (20, 1200)  # stamina (each player), cooldown in ticks
 LEVELS = {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}  # Power Level each unlock tier opens at
 

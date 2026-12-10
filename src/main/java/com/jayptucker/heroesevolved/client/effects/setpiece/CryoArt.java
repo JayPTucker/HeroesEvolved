@@ -1054,4 +1054,313 @@ final class CryoArt {
         }
         if (c.soft()) c.shell(feet.add(0, h * .5 * grow, 0), .7F * size, h * .55F * grow, .7F * size, PI, ICE, alpha * .16F, .3F, PLAIN, 0);
     }
+
+    // ------------------------------------------------------------------
+    // Power combos (combo/IceAge, combo/IceStorm, combo/Avalanche)
+    // ------------------------------------------------------------------
+
+    /** The foe a combo piece carries in its seed, or null. */
+    private static Entity comboFoe(Canvas c, Active a) { return c.level.getEntity(a.seed()); }
+
+    /** Cold mist from both palms along a path from each to {@code to}, bowed {@code bow} blocks up in the middle. */
+    private static void palmsTo(Canvas c, Player p, Vec3 to, float reach, float bow, float alpha) {
+        if (alpha < .01F) return;
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 hand = palm(c, p, s);
+            if (c.glow()) { c.glow(hand, .22F, ICE, alpha * .5F); c.glow(hand, .09F, CORE, alpha); }
+            int n = 8;
+            Vec3 prev = hand;
+            for (int i = 1; i <= n; i++) {
+                float u = i / (float) n * reach;
+                Vec3 at = hand.lerp(to, u).add(0, Math.sin(u * PI) * bow, 0).add(s * Math.sin(u * PI) * .25, 0, 0);
+                frostLine(c, prev, at, .035F, alpha * (1 - (i - 1F) / n * .5F), alpha * (1 - i / (float) n * .5F));
+                prev = at;
+            }
+        }
+    }
+
+    /**
+     * Ice Age, the cryokinetic's half: frost runs from the palms to the foe and feathers out round it; inside the hurried
+     * time the glacier grows round the foe one layer at a time, each layer's plan drawn in frost lines a moment before it
+     * snaps in with a flash, while days flicker across its face as bands of light; time snaps back and the glacier is
+     * crushed in on the foe, cracking, then shatters into thrown shards, a rime ring and snow. Origin the foe's feet,
+     * target the time-bender's, scale the foe's height, seed its id; the shape is {@code IceAge}'s.
+     */
+    static void iceAgeGlacier(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity caster = a.bound(c), foe = comboFoe(c, a);
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 10);
+        int frostAt = com.jayptucker.heroesevolved.combo.IceAge.FROST, layers = com.jayptucker.heroesevolved.combo.IceAge.LAYERS,
+                whole = com.jayptucker.heroesevolved.combo.IceAge.WHOLE, snap = com.jayptucker.heroesevolved.combo.IceAge.SNAP,
+                land = com.jayptucker.heroesevolved.combo.IceAge.LAND, first = com.jayptucker.heroesevolved.combo.IceAge.FIRST_LAYER;
+        float R = com.jayptucker.heroesevolved.combo.IceAge.radius(width), H = com.jayptucker.heroesevolved.combo.IceAge.height(h);
+        int seed = a.seed() * 17 + 3;
+        Vec3 ground = feet.add(0, .04, 0);
+        // The frost: cold mist from both palms down onto the foe's feet (a line from the caster's own feet read as a
+        // laser on the ground), then feathering out where the glacier will stand.
+        float frost = f * (1 - smooth(snap, land, t));
+        if (caster instanceof Player p && t < whole + 2) {
+            float run = smooth(0, frostAt, t), keep = 1 - smooth(whole - 2, whole + 2, t);
+            palmsTo(c, p, ground.add(0, .35, 0), run, .5F, frost * keep);
+        }
+        feather(c, ground, UP, R * 1.35F, smooth(frostAt - 2, first + 4, t), frost * .9F, seed);
+        // The glacier, layer by layer; crushed inward between the snap and the blow.
+        float crush = smooth(snap, land, t), standing = 1 - smooth(land, land + 1, t);
+        float layerH = H / layers;
+        if (standing > 0) {
+            float built = 0;
+            for (int i = 0; i < layers; i++) {
+                int at = com.jayptucker.heroesevolved.combo.IceAge.layerAt(i);
+                float plan = smooth(at - 4, at - 2, t), grown = smooth(at - 1, at + 1, t);
+                if (plan <= 0) continue;
+                if (grown > 0) built = (i + grown) / layers;
+                float r = com.jayptucker.heroesevolved.combo.IceAge.layerRadius(i, width) * (1 - .32F * crush);
+                int n = Math.max(4, 8 - i);
+                float y = layerH * (i + .5F);
+                for (int k = 0; k < n; k++) {
+                    float ang = k * TWO_PI / n + i * .45F + hash(seed, i * 11 + k) * .2F;
+                    Vec3 centre = feet.add(cos(ang) * r, y, sin(ang) * r);
+                    float sx = r * sin(PI / n) * 1.08F, sy = layerH * .58F, sz = .28F + .12F * hash(seed, i * 13 + k);
+                    block(c, centre, sx, sy, sz, ang + PI / 2, grown, plan * (1 - grown), f * standing);
+                }
+                // The seam as the layer lands: a flash round it.
+                if (t >= at - 1 && t < at + 4) {
+                    float k = smooth(at - 1, at + 4, t);
+                    hexRing(c, feet.add(0, y, 0), UP, r + .3F * k, .04F, i * .5F, f * (1 - k));
+                    if (c.glow()) c.glow(feet.add(0, y, 0), r * (1 - k * .5F), CORE, f * .5F * (1 - k));
+                }
+            }
+            // The body of the ice between the slabs, and the crown of crystals once the last layer is down.
+            if (built > 0 && c.soft())
+                c.shell(feet.add(0, H * built * .48, 0), R * .9F * (1 - .3F * crush), H * built * .55F, R * .9F * (1 - .3F * crush),
+                        PI, ICE, f * standing * .2F, .3F, PLAIN, 0);
+            float crown = smooth(whole, whole + 3, t);
+            if (crown > 0) for (int k = 0; k < 5; k++) {
+                float ang = k * TWO_PI / 5 + hash(seed, k + 70);
+                Vec3 root = feet.add(cos(ang) * R * .25, H * .92, sin(ang) * R * .25);
+                crystal(c, root, root.add(cos(ang) * .3, (.5 + .4 * hash(seed, k + 75)) * crown, sin(ang) * .3), .16F, 5, ang, f * standing * crown);
+            }
+            // Days passing: bands of light sweep across the glacier, faster and faster.
+            if (t >= first && t < snap && c.glow()) {
+                float since = t - first, phase = since * (.12F + .012F * since);
+                for (int d = 0; d < 2; d++) {
+                    float u = (phase + d * .5F) % 1;
+                    Vec3 across = new Vec3(R * 1.1 * (2 * u - 1), 0, 0);
+                    float day = sin(u * PI) * f * (1 - smooth(snap - 2, snap, t));
+                    c.line(feet.add(across).add(0, .1, -R * .7), feet.add(across.scale(.6)).add(0, H * built, 0), .12F, RIME, day * .35F, day * .1F);
+                    c.line(feet.add(across).add(0, .1, R * .7), feet.add(across.scale(.6)).add(0, H * built, 0), .05F, CORE, day * .5F, day * .15F);
+                }
+            }
+            // Crushed in: cracks running through it.
+            if (crush > 0) {
+                int cracks = minimal() ? 4 : 9;
+                for (int i = 0; i < cracks; i++) {
+                    if (hash(seed, i + 100) > crush + .2F) continue;
+                    float ang = hash(seed, i + 110) * TWO_PI, rr = R * (.55F + .3F * hash(seed, i + 115)) * (1 - .3F * crush);
+                    Vec3 p0 = feet.add(cos(ang) * rr, H * hash(seed, i + 120) * .9, sin(ang) * rr);
+                    Vec3 p1 = p0.add(cos(ang + 1.6F) * .45, H * (hash(seed, i + 130) - .5) * .6, sin(ang + 1.6F) * .45);
+                    if (c.soft()) c.line(p0, p1, .06F, DEEP, f * standing * .7F, f * standing * .2F);
+                    if (c.glow()) c.line(p0, p1, .025F, CORE, f * standing * crush, f * standing * crush * .3F);
+                }
+            }
+        }
+        // Snow falling fast inside the hurried time.
+        snowfall(c, feet, R * .9F, H + 1, .04F, f * smooth(first, first + 6, t) * (1 - smooth(snap, snap + 2, t)), seed + 5);
+        // The shattering.
+        if (t >= land) {
+            float age = t - land, g = fade(age, life - land, 0, 14);
+            Vec3 mid = feet.add(0, H * .45, 0);
+            int dirs = minimal() ? 6 : 10;
+            for (int i = 0; i < dirs; i++) {
+                float ang = i * TWO_PI / dirs + hash(seed, i + 140) * .4F;
+                Vec3 out = new Vec3(cos(ang), .3 + .5 * hash(seed, i + 150), sin(ang));
+                chips(c, mid, out, 2.8F * Math.max(1, R * .7F), age, g, seed + i * 9);
+                if (age < 16) {
+                    double speed = .34 + .2 * hash(seed, i + 160);
+                    Vec3 at = mid.add(out.normalize().scale(speed * age)).add(0, -.03 * age * age, 0);
+                    Vec3 tip = at.add(new Vec3(cos(ang + age * .4F), .6, sin(ang + age * .4F)).normalize().scale(.6 * Math.max(1, R * .6F)));
+                    crystal(c, at, tip, .2F, 5, ang + age * .3F, g * (1 - smooth(10, 16, age)));
+                }
+            }
+            hexRing(c, ground, UP, .6F + (float) com.jayptucker.heroesevolved.combat.PowerCombos.SPLASH_RADIUS * smooth(0, 10, age), .07F,
+                    age * .02F, g * (1 - smooth(8, 18, age)));
+            feather(c, ground, UP, 3F, 1, g * (1 - smooth(6, 20, age)), seed + 9);
+            if (age < 4 && c.glow()) c.glow(mid, 3.2F, CORE, f * (1 - age / 4));
+            if (c.soft() && age < 20) for (int i = 0; i < (minimal() ? 3 : 7); i++) {
+                float ang = i * TWO_PI / 7 + hash(seed, i + 90);
+                double d = 1 + 3 * (1 - Math.exp(-age / 6));
+                c.cloud(feet.add(cos(ang) * d, .4 + age * .03, sin(ang) * d), 1, .6F, 1, i, ang, .45F * g * (1 - age / 20), frost(c));
+            }
+            snowfall(c, feet, 3.5F, 4.5F, .01F, g * .8F, seed + 99);
+        }
+    }
+
+    /** A cold storm cloud's shading: deep blue-black underneath, ice on the lit tops. */
+    private static CloudMesh.Shade stormCloud(Canvas c) {
+        float daylight = c.daylight;
+        float[] dark = Canvas.mix(DEEP, new float[]{.06F, .09F, .14F}, .5F);
+        return (nx, ny, nz, bump, x, y, z, rgb) -> {
+            float light = Mth.clamp(.25F + daylight * .15F + ny * .28F + bump * .5F, .05F, .85F);
+            for (int i = 0; i < rgb.length; i++) rgb[i] = Mth.lerp(light, dark[i], SHADOW[i]);
+        };
+    }
+
+    /**
+     * Ice Storm, the cryokinetic's half: the cold thrown up off both palms in curling threads; a small black cloud
+     * gathering over the foe; hail rattling down on it, every stone a clear shard that skips off the ground in a glint;
+     * then at the blow a heavier burst of hail and the cloud falling apart into snow. Origin the foe's feet, target the
+     * electrokinetic's, scale the foe's height, seed its id; the cloud is {@code IceStorm.cloud}.
+     */
+    static void stormHail(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity caster = a.bound(c), foe = comboFoe(c, a);
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float life = a.piece().ticks, f = fade(t, life, 1, 10);
+        int hailAt = com.jayptucker.heroesevolved.combo.IceStorm.HAIL, formed = com.jayptucker.heroesevolved.combo.IceStorm.FORMED,
+                land = com.jayptucker.heroesevolved.combo.IceStorm.LAND;
+        Vec3 cloud = com.jayptucker.heroesevolved.combo.IceStorm.cloud(feet, h);
+        float cr = com.jayptucker.heroesevolved.combo.IceStorm.cloudRadius(width);
+        int seed = a.seed() * 19 + 11;
+        // The cold thrown up into the sky off both palms.
+        if (caster instanceof Player p) palmsTo(c, p, cloud, smooth(0, formed - 2, t), 1.2F, f * (1 - smooth(formed, formed + 6, t)));
+        // The cloud: it gathers, boils while it hangs there, and falls apart into snow after the blow.
+        float grow = smooth(0, formed, t), apart = smooth(land + 2, life, t);
+        float present = f * grow * (1 - apart);
+        if (present > .01F && c.soft()) {
+            int puffs = minimal() ? 5 : 11;
+            float spin = (c.tick() + c.tickPartial()) * .02F;
+            for (int i = 0; i < puffs; i++) {
+                float ang = hash(seed, i) * TWO_PI + spin * (i % 2 == 0 ? 1 : -1), r = i == 0 ? 0 : cr * (.35F + .65F * hash(seed, i + 20)) * (.5F + .5F * grow) * (1 + apart * .5F);
+                Vec3 at = cloud.add(cos(ang) * r, (hash(seed, i + 40) - .5) * .7 - apart * 1.2, sin(ang) * r);
+                float size = (.8F + .6F * hash(seed, i + 60)) * (.6F + .4F * grow);
+                c.cloud(at, size * 1.2F, size * .75F, size * 1.2F, i, spin + i, present * .9F, stormCloud(c));
+            }
+        }
+        // Frost spreading on the ground under it.
+        feather(c, feet.add(0, .04, 0), UP, cr * 1.2F, smooth(hailAt, land, t), f * (1 - smooth(land + 4, life, t)) * .8F, seed + 3);
+        // The hail: each stone falls from the cloud's base on its own cycle, and skips off the ground in a glint.
+        float hail = f * smooth(hailAt - 2, hailAt + 2, t) * (1 - smooth(land + 4, land + 10, t));
+        if (hail > .01F) {
+            boolean burst = t >= land - 1;
+            int stones = minimal() ? 6 : burst ? 34 : 16;
+            float period = burst ? 4 : 7, top = (float) (cloud.y - .4 - feet.y);
+            for (int i = 0; i < stones; i++) {
+                float shifted = t / period + hash(seed, i + 300);
+                int cycle = (int) Math.floor(shifted);
+                float u = shifted - cycle;
+                float ang = hash(seed + cycle * 7, i) * TWO_PI, rr = cr * .85F * Mth.sqrt(hash(seed + cycle * 7, i + 50));
+                Vec3 base = feet.add(cos(ang) * rr, 0, sin(ang) * rr);
+                Vec3 at = base.add(0, top * (1 - u * u), 0);
+                float size = (burst ? .07F : .05F) + .03F * hash(seed, i + 90);
+                if (u < .97F) {
+                    if (c.soft()) c.shard(at, at.add(0, -size * 2.4, 0), size, 4, i, ICE, hail * .8F);
+                    if (c.glow()) { c.line(at, at.add(0, size * 4 + u * .5, 0), size * .4F, CORE, hail * .7F, 0); c.glow(at, size * 1.6F, RIME, hail * .4F); }
+                } else if (c.glow()) {
+                    c.glow(base.add(0, .08, 0), .18F, CORE, hail * .9F);
+                    c.ring(base.add(0, .04, 0), UP, .1F + (u - .97F) * 6, .02F, 0, TWO_PI, RIME, hail * .7F);
+                }
+            }
+        }
+        // The blow: the last of the hail breaks on the foe, and the snow comes down after it.
+        if (t >= land) {
+            float age = t - land, g = fade(age, life - land, 0, 12);
+            hexRing(c, feet.add(0, .05, 0), UP, .5F + (float) com.jayptucker.heroesevolved.combat.PowerCombos.SPLASH_RADIUS * smooth(0, 10, age),
+                    .05F, age * .02F, g * (1 - smooth(8, 16, age)));
+            chips(c, feet.add(0, h * .6, 0), UP, 2.2F, age, g, seed + 50);
+            snowfall(c, feet, cr * 1.2F, (float) (cloud.y - feet.y), .01F, g * .9F, seed + 77);
+        }
+    }
+
+    /**
+     * Avalanche, the cryokinetic's half: frost runs from both palms up into the breach in the sky and rimes its lip until
+     * the far slope cracks loose; then the torrent pours down through it (billows of snow with blocks of ice tumbling in
+     * them, its front coming down faster and faster) and buries the foe in a mound, a ring of powder rolling out over the
+     * ground. Origin the foe's feet, target Vibe's, scale the foe's height, seed its id; the breach is {@code Avalanche.breach}.
+     */
+    static void avalancheSnow(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity caster = a.bound(c), foe = comboFoe(c, a);
+        Vec3 origin = a.origin(), feet = foe != null ? foe.getPosition(c.partial) : origin;
+        float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 12);
+        int frostAt = com.jayptucker.heroesevolved.combo.Avalanche.FROST, loose = com.jayptucker.heroesevolved.combo.Avalanche.LOOSE,
+                pour = com.jayptucker.heroesevolved.combo.Avalanche.POUR, land = com.jayptucker.heroesevolved.combo.Avalanche.LAND,
+                shut = com.jayptucker.heroesevolved.combo.Avalanche.SHUT;
+        Vec3 sky = com.jayptucker.heroesevolved.combo.Avalanche.breach(origin);
+        float mouth = com.jayptucker.heroesevolved.combo.Avalanche.MOUTH;
+        int seed = a.seed() * 23 + 7;
+        // Frost from both palms up into the breach, and rime round its lip until the slope cracks loose.
+        float reach = smooth(frostAt - 6, frostAt + 2, t), thread = f * (1 - smooth(pour, pour + 4, t));
+        if (caster instanceof Player p) palmsTo(c, p, sky.add(0, -.2, 0), reach, 1.4F, thread);
+        float rime = smooth(frostAt, loose, t) * f * (1 - smooth(shut, shut + 3, t));
+        if (rime > .01F) {
+            hexRing(c, sky.add(0, -.1, 0), UP, mouth * 1.1F, .05F, (c.tick() + c.tickPartial()) * .01F, rime);
+            hexRing(c, sky.add(0, -.1, 0), UP, mouth * .8F, .03F, -(c.tick() + c.tickPartial()) * .015F, rime * .6F);
+            feather(c, sky.add(0, -.12, 0), UP, mouth * 1.2F, smooth(frostAt, loose, t), rime * .7F, seed);
+        }
+        if (t >= loose && t < loose + 4 && c.glow()) c.glow(sky.add(0, -.3, 0), mouth * 1.3F, CORE, f * (1 - smooth(loose, loose + 4, t)));
+        // The torrent: from the breach down to its front, which reaches the foe at the blow; thinning after it until the breach shuts.
+        float front = com.jayptucker.heroesevolved.combo.Avalanche.fallen(t);
+        float pouring = f * smooth(pour - 1, pour + 1, t) * (1 - smooth(land + 2, shut, t));
+        double drop = sky.y - origin.y;
+        if (pouring > .01F) {
+            double low = sky.y - drop * front;
+            int billows = minimal() ? 5 : 12;
+            float flow = (c.tick() + c.tickPartial()) * .35F;
+            if (c.soft()) for (int i = 0; i < billows; i++) {
+                double y = sky.y - ((hash(seed, i) * drop + flow) % drop);
+                if (y < low - .3) continue;
+                float k = (float) ((sky.y - y) / drop), spread = mouth * (.7F + .5F * k);
+                float ang = hash(seed, i + 30) * TWO_PI + flow * .05F;
+                Vec3 at = new Vec3(origin.x + cos(ang) * spread * .5, y, origin.z + sin(ang) * spread * .5);
+                c.cloud(at, spread * .8F, .9F, spread * .8F, i, ang, pouring * .85F, frost(c));
+            }
+            // The front: a great billow leading the fall.
+            if (t < land + 1 && c.soft()) c.cloud(new Vec3(origin.x, low, origin.z), mouth * 1.1F, 1.1F, mouth * 1.1F, 7, flow * .1F, pouring, frost(c));
+            // Blocks of ice tumbling in it.
+            int blocks = minimal() ? 3 : 8;
+            for (int i = 0; i < blocks; i++) {
+                double y = sky.y - ((hash(seed, i + 60) * drop + flow * 1.2) % drop);
+                if (y < low) continue;
+                float ang = hash(seed, i + 70) * TWO_PI, rr = mouth * .6F * hash(seed, i + 80);
+                Vec3 at = new Vec3(origin.x + cos(ang) * rr, y, origin.z + sin(ang) * rr);
+                float s = .22F + .18F * hash(seed, i + 90), spin = flow * .3F + i;
+                if (c.soft()) c.box(at, s, s * .8F, s, spin, spin * .7F, 0, ICE, pouring * .75F);
+                if (c.glow()) c.glow(at, s * 1.4F, RIME, pouring * .2F);
+            }
+        }
+        // The burial: a mound of snow round the foe with blocks of ice in it, a ring of powder rolling out, and a glint of cold.
+        if (t >= land) {
+            float age = t - land, g = fade(age, life - land, 0, 14);
+            float settle = smooth(0, 6, age);
+            if (c.soft()) {
+                int mound = minimal() ? 4 : 9;
+                for (int i = 0; i < mound; i++) {
+                    float ang = i * TWO_PI / mound + hash(seed, i + 120);
+                    double d = i == 0 ? 0 : .7 + .9 * hash(seed, i + 130);
+                    Vec3 at = feet.add(cos(ang) * d, (i == 0 ? h * .55 : .35) * (1.3 - .3 * settle), sin(ang) * d);
+                    float size = (i == 0 ? Math.max(1.1F, h * .6F) : .9F) * (1.1F - .1F * settle);
+                    c.cloud(at, size, size * .8F, size, i, ang, g * .95F, frost(c));
+                }
+                int ring = minimal() ? 4 : 10;
+                for (int i = 0; i < ring && age < 22; i++) {
+                    float ang = i * TWO_PI / ring + hash(seed, i + 140) * .3F;
+                    double d = 1.2 + (float) com.jayptucker.heroesevolved.combat.PowerCombos.SPLASH_RADIUS * (1 - Math.exp(-age / 5));
+                    c.cloud(feet.add(cos(ang) * d, .35 + age * .02, sin(ang) * d), .9F, .6F, .9F, i, ang, .6F * g * (1 - age / 22), frost(c));
+                }
+                for (int i = 0; i < 4; i++) {
+                    float ang = i * TWO_PI / 4 + hash(seed, i + 150);
+                    Vec3 at = feet.add(cos(ang) * .9, .3 + hash(seed, i + 155) * h * .5, sin(ang) * .9);
+                    c.box(at, .28F, .22F, .28F, ang, .4F * hash(seed, i + 160), .3F, ICE, g * .7F);
+                }
+            }
+            hexRing(c, feet.add(0, .05, 0), UP, .8F + (float) com.jayptucker.heroesevolved.combat.PowerCombos.SPLASH_RADIUS * smooth(0, 10, age),
+                    .06F, age * .02F, g * (1 - smooth(8, 18, age)));
+            chips(c, feet.add(0, h * .7, 0), UP, 2.6F, age, g, seed + 40);
+            if (age < 4 && c.glow()) c.glow(feet.add(0, h * .6, 0), 3, CORE, f * (1 - age / 4));
+            snowfall(c, feet, 3, (float) drop, .01F, g * .7F, seed + 88);
+        }
+    }
 }
