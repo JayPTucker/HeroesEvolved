@@ -67,6 +67,15 @@ public interface AbilityAction {
         return cooldownTicks(context.abilityLevel());
     }
 
+    /**
+     * The action that prices this press: itself, or a Shift mode priced as the move it was when it had a key of its own
+     * ({@link Ability#modes}; Space-Time's Freeze on H). The press then pays that action's balance row, its practice
+     * discount (counted from its own unlock), its rank's discount and its recovery, and its use ranks it up.
+     */
+    default AbilityAction priced(AbilityUseContext context) {
+        return this;
+    }
+
     /** Alternate input modes can keep independent cooldowns. */
     default ResourceLocation cooldownId(AbilityUseContext context) {
         return definition().id();

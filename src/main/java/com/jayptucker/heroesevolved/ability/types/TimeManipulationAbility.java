@@ -53,7 +53,10 @@ public final class TimeManipulationAbility implements Ability {
 
     private static final AbilityAction TIME_SLOW = new TimeSlowAction();
 
+    /** Freeze (Still World): no key of its own since Trello #271; Shift + H performs it, priced by its own row. */
     private static final AbilityAction TIME_STOP = new TimeStopAction();
+
+    private static final AbilityAction TRADE_PLACES = new TradePlacesAction();
 
     private static final AbilityAction SECOND_SELF = new SecondSelfAction();
 
@@ -91,7 +94,7 @@ public final class TimeManipulationAbility implements Ability {
     private static final Map<AbilitySlot, AbilityAction> ACTIONS = Map.of(
             AbilitySlot.PRIMARY, BLINK,
             AbilitySlot.SECONDARY, TIME_SLOW,
-            AbilitySlot.TERTIARY, TIME_STOP,
+            AbilitySlot.TERTIARY, TRADE_PLACES,
             AbilitySlot.QUATERNARY, REWIND,
             AbilitySlot.QUINARY, SECOND_SELF
     );
@@ -104,6 +107,12 @@ public final class TimeManipulationAbility implements Ability {
     @Override
     public Map<AbilitySlot, AbilityAction> actions() {
         return ACTIONS;
+    }
+
+    /** Freeze rides on H with Shift (Trello #271): listed so the balance review prices it as it always was. */
+    @Override
+    public Map<AbilitySlot, AbilityAction> modes() {
+        return Map.of(AbilitySlot.SECONDARY, TIME_STOP);
     }
 
     @Override
@@ -340,6 +349,13 @@ public final class TimeManipulationAbility implements Ability {
         }
     }
 
+    /**
+     * H (Trello #271): one key for slowed and stopped time. A press slows time at the slowest speed the traveller has
+     * (Slow 1/5 from Level 1, Slower 1/10 from 3, Slowest 1/20 from 5; the mouse wheel moves between them while it holds,
+     * {@link TimeSlowService#shift}); Shift + H from Level 6 is Freeze, Still World, always taking one companion touching
+     * you, at Still World's own price and recovery ({@link #balanceId}). Shift + H while slowed stops time outright;
+     * H again lets time run on, whichever it is. The id stays {@code time_slow} so loadouts, ranks and configs match.
+     */
     private static final class TimeSlowAction implements AbilityAction {
         private static final AbilityActionDefinition DEFINITION =
                 new AbilityActionDefinition(
@@ -358,6 +374,33 @@ public final class TimeManipulationAbility implements Ability {
             return DEFINITION;
         }
 
+        /** Freeze is open from Still World's own tier (Level 6). */
+        private static boolean freezeOpen(AbilityUseContext context) {
+            return TIME_STOP.definition().isUnlockedAt(context.abilityLevel());
+        }
+
+        /** This press is a Freeze: Shift held, Freeze open, and time not already still. */
+        private static boolean freezing(AbilityUseContext context) {
+            return context.modifierHeld() && freezeOpen(context) && !TimeStopService.hasActiveField(context.player());
+        }
+
+        /**
+         * The Power Level the speeds open by: the traveller's own, or for a borrowed Space-Time (an Echo, a taken move)
+         * the first Level of the tier it is borrowed at.
+         */
+        private static int powerLevel(AbilityUseContext context) {
+            int floor = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(context.abilityLevel());
+            boolean own = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(context.player()).assignedPower()
+                    .map(e -> e.getKey().equals(context.abilityId())).orElse(false);
+            return own ? Math.max(floor, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(context.player())) : floor;
+        }
+
+        /** A Freeze is priced as Still World always was: its row, its practice from Level 6, its rank, its recovery. */
+        @Override
+        public AbilityAction priced(AbilityUseContext context) {
+            return freezing(context) ? TIME_STOP : this;
+        }
+
         @Override
         public int energyCost(int powerLevel) {
             return HeroesEvolvedConfig.COMMON.timeSlowEnergyCost.get();
@@ -371,31 +414,73 @@ public final class TimeManipulationAbility implements Ability {
         @Override
         public boolean canUse(AbilityUseContext context) {
             return !context.player().isPassenger()
-                    && !TimeSlowService.hasActiveField(context.player());
+                    && !TimeSlowService.hasActiveField(context.player())
+                    && !TimeStopService.hasActiveField(context.player());
         }
 
-        // Held for as long as it is paid for: pressing the key again lets time run on.
+        // Held for as long as it is paid for: pressing the key again lets time run on, slowed or stopped.
         @Override
         public boolean deactivateOnPress(AbilityUseContext context) {
-            return TimeSlowService.hasActiveField(context.player());
+            return TimeSlowService.hasActiveField(context.player()) || TimeStopService.hasActiveField(context.player());
         }
 
         @Override
         public boolean deactivate(AbilityUseContext context) {
-            if (!TimeSlowService.hasActiveField(context.player())) {
-                return false;
-            }
-
-            TimeSlowService.stop(context.player());
+            ServerPlayer player = context.player();
+            boolean slowed = TimeSlowService.hasActiveField(player), still = TimeStopService.hasActiveField(player);
+            if (!slowed && !still) return false;
+            if (slowed) TimeSlowService.stop(player);
+            if (still) TimeStopService.stop(player);
             return true;
+        }
+
+        /**
+         * Shift + H while slowed: time stops outright, at Freeze's own price and recovery (Shift is consent to
+         * over-exert, as for any press). It runs before {@link #deactivate}, which would otherwise end the slow.
+         */
+        @Override
+        public boolean followUp(AbilityUseContext context) {
+            ServerPlayer player = context.player();
+            if (!context.modifierHeld() || !freezeOpen(context) || !TimeSlowService.hasActiveField(player)
+                    || TimeStopService.hasActiveField(player)) return false;
+            ResourceLocation stop = TIME_STOP.cooldownId(context);
+            if (com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, stop)) {
+                long remaining = com.jayptucker.heroesevolved.cooldown.CooldownService.getRemainingTicks(player, stop);
+                com.jayptucker.heroesevolved.ability.service.PowerFeedback.explain(player, net.minecraft.network.chat.Component.translatable(
+                        "time.heroesevolved.freeze_recovering", String.format("%.1f", remaining / 20.0D)));
+                return true;
+            }
+            int cost = com.jayptucker.heroesevolved.ability.service.AbilityUseService.chargedEnergy(player, context.abilityId(), this, context);
+            int spent = com.jayptucker.heroesevolved.energy.PlayerEnergyService.getEnergy(player) < cost
+                    ? com.jayptucker.heroesevolved.energy.OverexertionService.apply(player, cost)
+                    : com.jayptucker.heroesevolved.energy.PlayerEnergyService.consumeUpTo(player, cost);
+            MasteryService.awardEnergySpent(player, spent);
+            com.jayptucker.heroesevolved.ability.service.AbilityRanks.used(player, context.abilityId(), TIME_STOP);
+            int cooldown = com.jayptucker.heroesevolved.ability.service.AbilityUseService.chargedCooldown(player, context.abilityId(), this, context);
+            freeze(player, context.abilityLevel());
+            if (cooldown > 0) com.jayptucker.heroesevolved.cooldown.CooldownService.startCooldown(player, stop, cooldown);
+            MasteryService.markPowerUse(player, context.abilityId());
+            return true;
+        }
+
+        /** Freeze: the slow gives way to Still World, which always takes one companion touching you. */
+        private static void freeze(ServerPlayer player, int tier) {
+            TimeSlowService.stop(player);
+            TimeStopService.hold(player, tier, true);
+            com.jayptucker.heroesevolved.network.ArmPosePayload.show(player, com.jayptucker.heroesevolved.ability.ArmPose.TIME_STILL, 30);
         }
 
         @Override
         public AbilityActivationResult activate(AbilityUseContext context) {
             ServerPlayer player = context.player();
-
-            TimeStopService.stop(player);
-            TimeSlowService.hold(player, context.abilityLevel());
+            if (freezing(context)) {
+                freeze(player, context.abilityLevel());
+            } else {
+                // At the slowest speed you have; the wheel moves between the rest while it holds.
+                int speeds = com.jayptucker.heroesevolved.time.TimeGeometry.speeds(powerLevel(context));
+                TimeStopService.stop(player);
+                TimeSlowService.hold(player, speeds - 1, speeds);
+            }
             MasteryService.markPowerUse(
                     player,
                     context.abilityId()
@@ -499,6 +584,122 @@ public final class TimeManipulationAbility implements Ability {
             return com.jayptucker.heroesevolved.time.SecondSelf.split(context.player(),
                     HeroesEvolvedConfig.COMMON.timeSecondSelfSeconds.get())
                     ? AbilityActivationResult.SUCCESS : AbilityActivationResult.REJECTED;
+        }
+    }
+
+    /**
+     * Z (Trello #271's new move, Level 6): Trade Places. Look at a creature or player within
+     * {@link com.jayptucker.heroesevolved.time.TimeGeometry#TRADE_RANGE} blocks and the two of you fold through space
+     * into each other's places at once: pull a friend out of danger, put a foe where you stood (over the drop, into the
+     * fire you were in), or step into the archer's nest. A foe arrives lost for a moment (its target dropped, slowed).
+     * Bosses are too heavy in time to move; a player who is no friend is traded only where you could fight them, and a
+     * friend player always. Both of you must fit where the other stood.
+     */
+    private static final class TradePlacesAction implements AbilityAction {
+        private static final AbilityActionDefinition DEFINITION = new AbilityActionDefinition(
+                ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "time_trade_places"),
+                "action.heroesevolved.time_trade_places", 3, 12, 120);
+
+        @Override public AbilityActionDefinition definition() { return DEFINITION; }
+
+        /** Who you may trade with: anyone living you can see, but a boss or a player you may neither help nor fight. */
+        static boolean tradable(ServerPlayer player, LivingEntity target) {
+            if (target == player || target.isPassenger() || target.isVehicle() || target instanceof net.minecraft.world.entity.decoration.ArmorStand
+                    || SpaceTimeService.isSuspended(target)) return false;
+            if (target instanceof net.minecraft.world.entity.player.Player other)
+                return com.jayptucker.heroesevolved.styles.StyleOps.isFriend(player, other) || other.isShiftKeyDown()
+                        || com.jayptucker.heroesevolved.flight.FlightSkillService.hostile(player, other);
+            return true;
+        }
+
+        /**
+         * A foe arrives lost and may be put anywhere it fits (over the drop, in the fire you stood in); anyone else,
+         * a villager or a friend, is only moved somewhere {@link SpaceTimeService#safe}. Foes: monsters, whatever is
+         * hunting you, and players you could fight who aren't crouching to be taken.
+         */
+        static boolean foe(ServerPlayer player, LivingEntity target) {
+            if (target instanceof net.minecraft.world.entity.player.Player other)
+                return !com.jayptucker.heroesevolved.styles.StyleOps.isFriend(player, other) && !other.isShiftKeyDown()
+                        && com.jayptucker.heroesevolved.flight.FlightSkillService.hostile(player, target);
+            return com.jayptucker.heroesevolved.flight.FlightSkillService.hostile(player, target)
+                    && (target instanceof net.minecraft.world.entity.monster.Enemy
+                        || target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player);
+        }
+
+        /** The two can trade: you somewhere safe, and the other somewhere it fits (safe, unless it is a foe). */
+        static boolean room(ServerPlayer player, LivingEntity target) {
+            Vec3 mine = player.position(), theirs = target.position();
+            if (!SpaceTimeService.safe(player, theirs)) return false;
+            if (!foe(player, target)) return SpaceTimeService.safe(target, mine);
+            var box = target.getBoundingBox().move(mine.subtract(theirs));
+            ServerLevel level = player.serverLevel();
+            return level.getWorldBorder().isWithinBounds(box) && level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
+                    BlockPos.containing(box.maxX, box.maxY, box.maxZ)) && level.noCollision(target, box);
+        }
+
+        static LivingEntity target(ServerPlayer player) {
+            return com.jayptucker.heroesevolved.ability.Targeting.livingEntityInSight(player,
+                    com.jayptucker.heroesevolved.time.TimeGeometry.TRADE_RANGE, t -> tradable(player, t));
+        }
+
+        @Override
+        public boolean canUse(AbilityUseContext context) {
+            ServerPlayer player = context.player();
+            if (player.isPassenger()) return false;
+            LivingEntity target = target(player);
+            String refusal = target == null ? "time.heroesevolved.trade.nobody"
+                    : com.jayptucker.heroesevolved.expansion.Signatures.boss(target) ? "time.heroesevolved.trade.boss"
+                    : !room(player, target) ? "time.heroesevolved.trade.room" : null;
+            if (refusal != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable(refusal), true);
+            return refusal == null;
+        }
+
+        @Override
+        public AbilityActivationResult activate(AbilityUseContext context) {
+            ServerPlayer player = context.player();
+            ServerLevel level = player.serverLevel();
+            LivingEntity target = target(player);
+            if (target == null || com.jayptucker.heroesevolved.expansion.Signatures.boss(target)) return AbilityActivationResult.REJECTED;
+            Vec3 mine = player.position(), theirs = target.position();
+            if (!room(player, target)) return AbilityActivationResult.REJECTED;
+            boolean foe = foe(player, target);
+
+            com.jayptucker.heroesevolved.network.TimeGhostPayload.echo(player, mine, player.yBodyRot, 16, 0);
+            // The other first, so you land facing them where you stood.
+            target.teleportTo(mine.x, mine.y, mine.z);
+            // Another mod's fake player (or a test's) has a connection that ignores teleports: move it ourselves.
+            if (target.position().distanceToSqr(mine) > 1e-6) target.moveTo(mine.x, mine.y, mine.z, target.getYRot(), target.getXRot());
+            target.setDeltaMovement(Vec3.ZERO);
+            target.resetFallDistance();
+            target.hurtMarked = true;
+            if (target instanceof ServerPlayer other) {
+                other.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(other));
+                com.jayptucker.heroesevolved.network.ScreenTintPayload.send(other, 0x50FFFFFF, 4,
+                        com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.FLASH);
+            } else level.getChunkSource().broadcast(target, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(target));
+            com.jayptucker.heroesevolved.network.SnapBodyPayload.send(target);
+            float[] face = com.jayptucker.heroesevolved.time.TimeGeometry.facing(theirs, target);
+            player.teleportTo(level, theirs.x, theirs.y, theirs.z, face[0], face[1]);
+            // Another mod's fake player (or a test's) has a connection that ignores teleports: move it ourselves.
+            if (player.position().distanceToSqr(theirs) > 1e-6) player.moveTo(theirs.x, theirs.y, theirs.z, face[0], face[1]);
+            player.resetFallDistance();
+            player.setDeltaMovement(Vec3.ZERO);
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+
+            // A foe arrives lost: it has to find you again.
+            if (foe) {
+                if (target instanceof net.minecraft.world.entity.Mob mob) { mob.setTarget(null); mob.getNavigation().stop(); }
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
+                        com.jayptucker.heroesevolved.time.TimeGeometry.TRADE_LOST, 1));
+            }
+            AbilityEffects.send(level, Kind.TIME_FOLD, mine, theirs, 1.0);
+            AbilityEffects.send(level, Kind.TIME_FOLD, theirs, mine, .8);
+            com.jayptucker.heroesevolved.network.ScreenTintPayload.send(player, 0x50FFFFFF, 4,
+                    com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.FLASH);
+            level.playSound(null, theirs.x, theirs.y, theirs.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, 1.15F);
+            level.playSound(null, mine.x, mine.y, mine.z, ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .7F, .85F);
+            MasteryService.markPowerUse(player, context.abilityId());
+            return AbilityActivationResult.SUCCESS;
         }
     }
 }

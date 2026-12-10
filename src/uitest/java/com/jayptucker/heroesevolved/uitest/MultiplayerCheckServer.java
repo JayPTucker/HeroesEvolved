@@ -95,6 +95,11 @@ public final class MultiplayerCheckServer {
             drain(p, 300);
             return;
         }
+        if ("time".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            time(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -108,7 +113,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge or drain)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain or time)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -209,6 +214,58 @@ public final class MultiplayerCheckServer {
             com.jayptucker.heroesevolved.admin.OfflineEdits.get(p.getServer()).cancel(away, -1);
             p.getServer().getPlayerList().deop(p.getGameProfile());
         });
+    }
+
+    /**
+     * Space-Time's one key (Trello #271) over the network: H starts Slowest (the stamina flags carry the speed down), the
+     * client turns the wheel and its {@code TimeSpeedInputPayload} must come back as Slower, then Trade Places swaps the
+     * player with a husk ({@code SnapBodyPayload} goes down). A codec that fails either way disconnects the client.
+     */
+    private static void time(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        var husk = new net.minecraft.world.entity.monster.Husk[1];
+        at(t, "time grant", () -> {
+            // As the drill grants it: with the awakening already seen, or the grant walks the player into Odessa.
+            var power = com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID;
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " time_manipulation");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " 15");
+            FOES.forEach(net.minecraft.world.entity.Entity::discard);
+            FOES.clear();
+        });
+        at(t + 10, "time slow", () -> {
+            var result = com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
+                    com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY, false);
+            if (com.jayptucker.heroesevolved.time.TimeSlowService.speed(p) != 2) fail("H at Level 15 did not start Slowest (" + result + ")");
+        });
+        // The client sees speed 2 of 3 and turns the wheel up once (MultiplayerCheckClient.timeWheel).
+        at(t + 80, "time wheel", () -> {
+            int speed = com.jayptucker.heroesevolved.time.TimeSlowService.speed(p);
+            if (speed != 1) fail("the client's wheel never came back as Slower (speed " + speed + ")");
+            else line("MULTIPLAYER_CHECK time: the wheel came back from the client as Slower");
+            com.jayptucker.heroesevolved.time.TimeSlowService.stop(p);
+        });
+        at(t + 90, "time trade", () -> {
+            var level = p.serverLevel();
+            husk[0] = net.minecraft.world.entity.EntityType.HUSK.create(level);
+            net.minecraft.world.phys.Vec3 look = net.minecraft.world.phys.Vec3.directionFromRotation(0, p.getYRot());
+            net.minecraft.world.phys.Vec3 at = p.position().add(look.scale(6));
+            husk[0].setNoAi(true);
+            husk[0].moveTo(at.x, p.getY(), at.z, 0, 0);
+            level.addFreshEntity(husk[0]);
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
+        });
+        at(t + 100, "time trade press", () -> {
+            net.minecraft.world.phys.Vec3 stood = p.position();
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, husk[0].getBoundingBox().getCenter());
+            var result = com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAssignedAction(p,
+                    com.jayptucker.heroesevolved.ability.AbilitySlot.TERTIARY, false);
+            if (husk[0].position().distanceTo(stood) > .01) fail("Trade Places did not swap the player and the husk (" + result + ")");
+            else line("MULTIPLAYER_CHECK time: Trade Places swapped the player and the husk; the snap went to the client");
+        });
+        at(t + 130, "time done", () -> { if (husk[0] != null) husk[0].discard(); });
     }
 
     /**

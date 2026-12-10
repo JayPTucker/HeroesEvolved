@@ -965,8 +965,9 @@ public final class MimicryService {
                 if (cast == null) return 0;
                 // An Echo: the copied move's balanced cost (the Echo's own table entry passes it through), times the
                 // copy tax. A set's skill: its own cost times the tax (the table then scales it as its owner's).
-                int cost = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.energy(cast.action.definition().id(), cast.action.energyCost(cast.context))
-                        + cast.action.travelCost(cast.context) : cast.action.energyCost(cast.context);
+                AbilityAction priced = cast.action.priced(cast.context);
+                int cost = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.energy(priced.definition().id(), priced.energyCost(cast.context))
+                        + priced.travelCost(cast.context) : cast.action.energyCost(cast.context);
                 return (int) Math.ceil(cost * copyTax(c.player(), ECHO_TAX) - 1e-9);
             }
             @Override public int travelCost(AbilityUseContext c) {
@@ -983,8 +984,9 @@ public final class MimicryService {
                 double scale = !isMimic(c.player()) ? com.jayptucker.heroesevolved.absorption.AbsorptionSkills.theftShare(c.player())
                         : cast.charged && SkillTreeService.has(c.player(), "empathic_mimicry_twin_echo")
                         ? 1 : com.jayptucker.heroesevolved.ability.PowerBalance.copyCooldown(ECHO_TAX);
-                int ticks = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(cast.action.definition().id(),
-                        cast.action.cooldownTicks(cast.context)) : cast.action.cooldownTicks(cast.context);
+                AbilityAction priced = cast.action.priced(cast.context);
+                int ticks = echo ? com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(priced.definition().id(),
+                        priced.cooldownTicks(cast.context)) : cast.action.cooldownTicks(cast.context);
                 return (int) Math.ceil(ticks * scale - 1e-9);
             }
             @Override public AbilityActivationResult activate(AbilityUseContext c) {

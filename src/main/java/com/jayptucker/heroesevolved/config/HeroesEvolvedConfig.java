@@ -174,11 +174,6 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue timeFieldRadius;
         public final ModConfigSpec.DoubleValue timeFieldPerceptionRadius;
         public final ModConfigSpec.EnumValue<com.jayptucker.heroesevolved.time.TimeFlow.Catches> timeFieldsCatchPlayers;
-        public final ModConfigSpec.IntValue timeSlowLevelOneTickIntervalTicks;
-        public final ModConfigSpec.IntValue timeSlowLevelTwoTickIntervalTicks;
-        public final ModConfigSpec.IntValue timeSlowLevelThreeTickIntervalTicks;
-        public final ModConfigSpec.IntValue timeSlowLevelFourTickIntervalTicks;
-        public final ModConfigSpec.IntValue timeSlowLevelFiveTickIntervalTicks;
         public final ModConfigSpec.IntValue quakeShockwaveEnergyCost;
         public final ModConfigSpec.IntValue quakeShockwaveCooldownTicks;
         public final ModConfigSpec.IntValue quakeSlamEnergyCost;
@@ -910,26 +905,6 @@ public final class HeroesEvolvedConfig {
                                 "ALWAYS: every player in it. PVP: only players the caster could hurt (with PvP off, or allied,",
                                 "they move freely through it, as if invited). NEVER: no other player; only creatures and things.")
                         .defineEnum("fieldsCatchPlayers", com.jayptucker.heroesevolved.time.TimeFlow.Catches.ALWAYS);
-
-                timeSlowLevelOneTickIntervalTicks = builder
-                        .comment("Ticks between updates for Level 1 Time Slow. ")
-                        .defineInRange("slowLevel1TickIntervalTicks", 7, 1, 100);
-
-                timeSlowLevelTwoTickIntervalTicks = builder
-                        .comment("Ticks between updates for Level 2 Time Slow.")
-                        .defineInRange("slowLevel2TickIntervalTicks", 9, 1, 100);
-
-                timeSlowLevelThreeTickIntervalTicks = builder
-                        .comment("Ticks between updates for Level 3 Time Slow.")
-                        .defineInRange("slowLevel3TickIntervalTicks", 13, 1, 100);
-
-                timeSlowLevelFourTickIntervalTicks = builder
-                        .comment("Ticks between updates for Level 4 Time Slow.")
-                        .defineInRange("slowLevel4TickIntervalTicks", 17, 1, 100);
-
-                timeSlowLevelFiveTickIntervalTicks = builder
-                        .comment("Ticks between updates for Level 5 Time Slow.")
-                        .defineInRange("slowLevel5TickIntervalTicks", 20, 1, 100);
 
                 builder.pop();
 

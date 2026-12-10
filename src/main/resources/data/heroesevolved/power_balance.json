@@ -1022,7 +1022,7 @@
     "base_cooldown": 900,
     "drain": 5,
     "role": "skill",
-    "note": "Between Seconds: held, 5 a second (recovery stops)"
+    "note": "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second (the drain here is the Slowest's; recovery stops); Shift + H from Level 6 is Freeze, the time_stop row (Trello #271)"
   },
   {
     "power": "time_manipulation",
@@ -1034,7 +1034,18 @@
     "base_cooldown": 1800,
     "drain": 12,
     "role": "heavy",
-    "note": "Still World: held, 12/10/8 a second by tier (recovery stops)"
+    "note": "Freeze (Still World), Shift + H since Trello #271: held, 12/10/8 a second by tier (recovery stops); always takes one companion touching you"
+  },
+  {
+    "power": "time_manipulation",
+    "action": "time_trade_places",
+    "unlock": 3,
+    "energy": 14,
+    "cooldown": 120,
+    "base_energy": 12,
+    "base_cooldown": 120,
+    "role": "quick",
+    "note": "Trade Places (Z, Trello #271): swap places with a creature or player you see within 32 blocks; a foe arrives lost for 1.5 s"
   },
   {
     "power": "time_manipulation",

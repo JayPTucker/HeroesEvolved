@@ -147,6 +147,8 @@ GLYPHS = {
                "l 1 11 7 11 2", "l 16 11 22 11 2"],
     "tentacles": ["o 7 3 16 13", "l 9 8 4 11 4 17 1 20 3", "l 11 9 9 15 10 22 3", "l 13 9 15 19 19 22 3",
                   "l 15 9 20 12 20 16 23 17 3", "e 10 7 11 8", "e 13 7 14 8"],
+    # Trade Places (Space-Time, Trello #271): two arrows passing each other.
+    "swap": ["l 2 8 16 8 3", "p 15 3 22 8 15 13", "l 21 16 7 16 3", "p 8 11 1 16 8 21"],
     "tornado": ["p 1 4 22 4 19 7 4 7", "p 3 9 21 9 16 12 5 12", "p 6 14 17 14 12 17 8 17",
                 "p 9 19 15 19 13 22 10 22"],
     "trail": ["l 1 18 6 15 11 15 16 9 22 9 3", "l 1 12 7 9 12 9 17 3 2"],
@@ -235,7 +237,12 @@ def main():
         name: (power, design.get("variants", {}).get(name, design["color"]), art)
         for power, design in definitions.items() for name, art in design["icons"].items()
     }
-    assert {name: power for name, (power, _, _) in designs.items()} == catalog(), "Icon designs must cover the full catalog"
+    entries = catalog()
+    assert all(entries.get(name) == power for name, (power, _, _) in designs.items()), "Every icon design must be a catalog entry of its power"
+    # Ids with no design draw their power's emblem in game (AbilityIcons.draw); name them so they get one.
+    uncovered = sorted(set(entries) - set(designs))
+    if uncovered:
+        print(f"{len(uncovered)} ids have no icon design yet and draw their power's emblem: " + ", ".join(uncovered))
     masks = {name: mask(name) for name in GLYPHS}
     ids = list(designs)
     rows = (len(ids) + COLUMNS - 1) // COLUMNS

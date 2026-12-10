@@ -14,7 +14,8 @@
 // the port (25599 by default). -PcheckOnly=breach (given to the server run) skips every power's drill and the meteors
 // and runs only the Vibe breach step, about a minute instead of seven, for work on breaches; -PcheckOnly=dialogue,
 // -PcheckOnly=admin (the admin console with an offline player's waiting edits), -PcheckOnly=charge
-// (Electrokinesis's Charge syncs) and -PcheckOnly=drain (Sylar's grip and drain, "too fast") do the same. Never bundled into the mod JAR.
+// (Electrokinesis's Charge syncs), -PcheckOnly=drain (Sylar's grip and drain, "too fast") and -PcheckOnly=time (Space-Time's
+// wheel between speeds and Trade Places' snap, Trello #271; give it to both runs) do the same. Never bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.
 // Pair it with a server built from a copy with another mod_version and VersionMismatch.NETWORK (docs/agents/servers.md).

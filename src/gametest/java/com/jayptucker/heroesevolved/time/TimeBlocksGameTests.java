@@ -187,7 +187,7 @@ public final class TimeBlocksGameTests {
         Pillager nearMob = pillager(h, c.add(0, -0.5, 1.5)), farMob = pillager(h, c.add(0, -0.5, -3.5));
         int reached;
         try {
-            TimeSlowService.start(traveller, 1);
+            TimeSlowService.start(traveller, 2); // Slower, one tick in 10: Slow's front (0.4 a tick) is too quick to outrun
             int n = interval(h, new BlockPos(6, 2, 6));
             double step = TimeGeometry.blastStep(1.0 / n);
             h.assertTrue(step < 0.3, "Slowed enough to watch: " + step + " blocks a tick");

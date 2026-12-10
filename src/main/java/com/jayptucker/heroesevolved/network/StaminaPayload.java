@@ -24,6 +24,16 @@ public record StaminaPayload(float stamina, int maximum, float regen, float drai
         implements CustomPacketPayload {
     public static final int PAUSED = 1, CALM = 2, HELD = 4, UNLIMITED = 8, REFUSED = 16;
     public static final int STILL_WORLD = 32, BETWEEN_SECONDS = 64;
+    /**
+     * Between Seconds' speed (Trello #271), two bits from {@code SPEED_SHIFT}: 0 none held, else the speed plus one; and
+     * how many speeds the wheel may move between, two bits from {@code SPEEDS_SHIFT}. The client takes the wheel only
+     * while there are two or more.
+     */
+    public static final int SPEED_SHIFT = 7, SPEEDS_SHIFT = 9;
+
+    public static int timeSpeed(int speed, int speeds) {
+        return speed < 0 ? 0 : (Math.min(3, speed + 1) << SPEED_SHIFT) | (Math.min(3, speeds) << SPEEDS_SHIFT);
+    }
     public static final Type<StaminaPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "stamina"));
     public static final StreamCodec<RegistryFriendlyByteBuf, StaminaPayload> STREAM_CODEC = StreamCodec.composite(

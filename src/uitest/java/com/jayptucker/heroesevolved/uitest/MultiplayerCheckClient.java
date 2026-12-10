@@ -36,6 +36,7 @@ import java.util.List;
 public final class MultiplayerCheckClient {
     private static final int JOIN_ATTEMPTS = 30;
     private static final int CHECK_TIMEOUT = 20 * 60 * 15;
+    private static boolean timeWheeled;
     private static int clock, nextTry = 60, attempts, age, gone, shots;
     private static boolean joined, ended;
     private static String capture;
@@ -171,6 +172,17 @@ public final class MultiplayerCheckClient {
             PreviewQuiet.check("MULTIPLAYER_CHECK breach", green > 80 && green >= red && green >= blue,
                     "the far side's grass is drawn #" + String.format("%06X", grass & 0xFFFFFF));
             viewFacts();
+        }
+        // Space-Time's wheel (-PcheckOnly=time): once the stamina flags say Slowest of three is held, turn the wheel up once
+        // through the game's own scroll handler; the server checks it came back as Slower.
+        if ("time".equals(System.getProperty("heroes.check.only", "")) && !timeWheeled
+                && com.jayptucker.heroesevolved.network.ClientStamina.timeSpeed() == 2 && com.jayptucker.heroesevolved.network.ClientStamina.timeSpeeds() == 3) {
+            timeWheeled = true;
+            try {
+                var scroll = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
+                scroll.setAccessible(true);
+                scroll.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0D, 1D);
+            } catch (ReflectiveOperationException e) { end("MULTIPLAYER_CHECK FAIL could not turn the wheel: " + e); }
         }
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.

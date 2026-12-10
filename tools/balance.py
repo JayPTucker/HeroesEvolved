@@ -231,8 +231,13 @@ act("phasing_hollow", "phasing", 5, "ultimate", "Rising Mountain: a telegraphed 
     dmg=18 * .75, n=3, ctrl=3, ult=True)
 # --- Space-Time Manipulation
 act("time_blink", "time_manipulation", 1, "quick", "Fold Space: 4 to start, 0.3 for every block folded; 3 s cooldown at Levels 1-2, 2 s, 1 s, 0.5 s, then 0.25 s from Level 15", fixed=4, cd=3, per_block=0.3)
-act("time_slow", "time_manipulation", 1, "skill", "Between Seconds: held, 5 a second (recovery stops)", fixed=10, cd=2, drain=5)
-act("time_stop", "time_manipulation", 3, "heavy", "Still World: held, 12/10/8 a second by tier (recovery stops)", fixed=20, cd=10, drain=12)
+act("time_slow", "time_manipulation", 1, "skill", "Between Seconds: held at Slow, Slower or Slowest for 3, 4 or 5 a second "
+    "(the drain here is the Slowest's; recovery stops); Shift + H from Level 6 is Freeze, the time_stop row (Trello #271)",
+    fixed=10, cd=2, drain=5)
+act("time_stop", "time_manipulation", 3, "heavy", "Freeze (Still World), Shift + H since Trello #271: held, 12/10/8 a second by "
+    "tier (recovery stops); always takes one companion touching you", fixed=20, cd=10, drain=12)
+act("time_trade_places", "time_manipulation", 3, "quick", "Trade Places (Z, Trello #271): swap places with a creature or "
+    "player you see within 32 blocks; a foe arrives lost for 1.5 s", fixed=14, cd=6)
 act("time_rewind", "time_manipulation", 4, "ultimate", "Rewrite the Moment: most of a tank and a long recovery for the tap's 15 s; "
     "held, the dial winds 5 to 30 s and both scale by 0.6 + 0.4 x seconds/15 (73% at 5 s, 140% at 30 s; Trello #200)",
     fixed=120, cd=240)

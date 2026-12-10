@@ -246,7 +246,8 @@ public final class AbilityUseService {
             return AbilityUseResult.SUCCESS;
         }
 
-        ResourceLocation cooldownId = abilityAction.cooldownId(context);
+        // A Shift mode priced as its own move waits on its own recovery (Space-Time's Freeze on H).
+        ResourceLocation cooldownId = abilityAction.priced(context).cooldownId(context);
 
         if (CooldownService.isOnCooldown(player, cooldownId)) {
             long remaining = CooldownService.getRemainingTicks(player, cooldownId);
@@ -312,7 +313,7 @@ public final class AbilityUseService {
 
         int cooldownTicks = chargedCooldown(player, powerId, abilityAction, context);
         // Using an ability is how it ranks up.
-        AbilityRanks.used(player, powerId, abilityAction);
+        AbilityRanks.used(player, powerId, abilityAction.priced(context));
 
         // Zero means this action has no cooldown. Avoid storing a zero-tick
         // entry, because a one-tick client/server timing difference can make
@@ -343,13 +344,15 @@ public final class AbilityUseService {
     }
 
     /** The stamina a press of {@code action} charges: the table, then the skill and rank discounts, plus any travel. */
-    public static int chargedEnergy(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
+    public static int chargedEnergy(ServerPlayer player, ResourceLocation powerId, AbilityAction pressed, AbilityUseContext context) {
+        AbilityAction action = pressed.priced(context);
         return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId,
                 com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context)));
     }
 
     /** The cooldown a press of {@code action} starts: the table, then the skill and rank discounts. */
-    public static int chargedCooldown(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
+    public static int chargedCooldown(ServerPlayer player, ResourceLocation powerId, AbilityAction pressed, AbilityUseContext context) {
+        AbilityAction action = pressed.priced(context);
         return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, powerId,
                 com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context))));
     }

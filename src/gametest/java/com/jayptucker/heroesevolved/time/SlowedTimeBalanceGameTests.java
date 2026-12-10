@@ -139,7 +139,7 @@ public final class SlowedTimeBalanceGameTests {
                 var fuse = round.getClass().getDeclaredField("explosionDelayCount");
                 fuse.setAccessible(true);
                 fuse.setInt(round, 3);
-                TimeSlowService.start(owner, 1);
+                TimeSlowService.start(owner, 5); // Slowest: one tick in 20 (Trello #271)
                 round.setPos(owner.getEyePosition().add(0, 0, 6));
                 round.setDeltaMovement(new Vec3(0, 0, 40));
                 h.getLevel().addFreshEntity(round);

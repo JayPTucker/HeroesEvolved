@@ -78,23 +78,81 @@ public final class TimeSlowService {
     private static final int HELD_TICKS = 20 * 60 * 10;
 
     /**
-     * Between Seconds as the key starts it: it lasts while the traveller pays for it ({@link #drainPerSecond}),
-     * until the key is pressed again or the stamina runs out, and holds recovery meanwhile. {@link #start} keeps
-     * the fixed-length field the awakening reflex uses.
+     * Between Seconds held at a tier, as scenes, previews and tests start it: at the slowest speed that tier's first
+     * Power Level has opened (Slow at tier 1, Slower at 2, Slowest from 3).
      */
-    public static void hold(ServerPlayer player, int powerLevel) {
-        start(player, powerLevel, HELD_TICKS, true);
+    public static void hold(ServerPlayer player, int tier) {
+        int powerLevel = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(tier);
+        hold(player, TimeGeometry.deepest(powerLevel), TimeGeometry.speeds(powerLevel));
+    }
+
+    /**
+     * Between Seconds as the key starts it (Trello #271): at {@code speed} (an index into
+     * {@link TimeGeometry#SPEED_INTERVALS}), with {@code speeds} of them open to the mouse wheel. It lasts while the
+     * traveller pays for it ({@link #drainPerSecond}, by speed), until the key is pressed again or the stamina runs out,
+     * and holds recovery meanwhile. {@link #start} keeps the fixed-length field the awakening reflex uses.
+     */
+    public static void hold(ServerPlayer player, int speed, int speeds) {
+        start(player, TimeGeometry.interval(speed), HELD_TICKS, true);
+        TimeSlowField field = ACTIVE_FIELDS.get(player.getUUID());
+        if (field != null) { field.speed = Math.clamp(speed, 0, speeds - 1); field.speeds = Math.max(1, speeds); }
         SpaceTimeSkills.stillWorldStarted(player); // Still Point's free folds
-        com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, drainPerSecond(powerLevel), true, () -> {
+        drain(player, speed);
+    }
+
+    private static void drain(ServerPlayer player, int speed) {
+        com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, drainPerSecond(speed), true, () -> {
             if (!hasActiveField(player)) return;
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed_out"), true);
             stop(player);
         });
     }
 
-    /** Stamina a second: 5, a little less as the power grows (4 at Level 15). */
-    public static double drainPerSecond(int powerLevel) {
-        return com.jayptucker.heroesevolved.ability.PowerBalance.drain(DRAIN, 5) * (1 - .05 * (Math.clamp(powerLevel, 1, 5) - 1));
+    /**
+     * Stamina a second to hold a speed: 3 for Slow, 4 for Slower, 5 for Slowest. The table's {@code time_slow} drain is
+     * the Slowest's, so a server that reprices it moves all three in proportion.
+     */
+    public static double drainPerSecond(int speed) {
+        int i = Math.clamp(speed, 0, TimeGeometry.SPEED_DRAINS.length - 1);
+        double slowest = TimeGeometry.SPEED_DRAINS[TimeGeometry.SPEED_DRAINS.length - 1];
+        return com.jayptucker.heroesevolved.ability.PowerBalance.drain(DRAIN, slowest) * TimeGeometry.SPEED_DRAINS[i] / slowest;
+    }
+
+    /** The speed a traveller's own held field runs at (an index into the speeds), or -1 with none held. */
+    public static int speed(ServerPlayer player) {
+        TimeSlowField field = ACTIVE_FIELDS.get(player.getUUID());
+        return field == null || !field.held || field.hasEnded() ? -1 : field.speed;
+    }
+
+    /** How many speeds the traveller's held field may move between (0 with none held). */
+    public static int speeds(ServerPlayer player) {
+        TimeSlowField field = ACTIVE_FIELDS.get(player.getUUID());
+        return field == null || !field.held || field.hasEnded() ? 0 : field.speeds;
+    }
+
+    /**
+     * One notch of the mouse wheel while the traveller holds Between Seconds: {@code direction} -1 lets time run a step
+     * faster (toward Slow), +1 slows it a step further (toward Slowest), within the speeds they have. Everything the
+     * field holds takes the new rate on its next tick, and the drain follows. Returns whether the speed changed.
+     */
+    public static boolean shift(ServerPlayer player, int direction) {
+        TimeSlowField field = ACTIVE_FIELDS.get(player.getUUID());
+        if (field == null || !field.held || field.hasEnded() || direction == 0) return false;
+        int next = Math.clamp(field.speed + Integer.signum(direction), 0, field.speeds - 1);
+        if (next == field.speed) return false;
+        field.speed = next;
+        field.tickInterval = TimeGeometry.interval(next);
+        drain(player, next);
+        TimeFlow.regather();
+        TemporalVoiceState.publish(player.getServer());
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.speed",
+                net.minecraft.network.chat.Component.translatable("time.heroesevolved.speed." + TimeGeometry.SPEED_NAMES[next]),
+                field.tickInterval, String.format("%.0f", drainPerSecond(next)
+                        * com.jayptucker.heroesevolved.ability.PowerBalance.costScale())), true);
+        player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
+                net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(), net.minecraft.sounds.SoundSource.PLAYERS,
+                .5F, next > 0 ? .7F - next * .1F : .9F);
+        return true;
     }
 
     public static void stop(ServerPlayer player) {
@@ -110,15 +168,18 @@ public final class TimeSlowService {
         }
     }
 
-    public static void start(ServerPlayer player, int powerLevel) {
-        start(player, powerLevel, HeroesEvolvedConfig.COMMON.timeSlowDurationSeconds.get() * 20, false);
+    /** The fixed-length field of the awakening reflex and of scenes: at the slowest speed {@code tier} has opened. */
+    public static void start(ServerPlayer player, int tier) {
+        int speed = TimeGeometry.deepest(com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(tier));
+        start(player, TimeGeometry.interval(speed), HeroesEvolvedConfig.COMMON.timeSlowDurationSeconds.get() * 20, false);
+        TimeSlowField field = ACTIVE_FIELDS.get(player.getUUID());
+        if (field != null) field.speed = speed;
     }
 
-    private static void start(ServerPlayer player, int powerLevel, int durationTicks, boolean held) {
+    private static void start(ServerPlayer player, int tickInterval, int durationTicks, boolean held) {
         ServerLevel level = player.serverLevel();
         // From now on everyone else sees a still figure where the traveller stood (before any effect gives them away).
         TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.SLOW);
-        int tickInterval = getTickIntervalForLevel(powerLevel);
 
         // No sound from here: everyone the field reaches hears slowed time start, hum and end on their own client
         // (client/sound/TimeSlowLoop), for manual use and forced awakening alike.
@@ -178,8 +239,12 @@ public final class TimeSlowService {
                 if (field.held) {
                     double rate = com.jayptucker.heroesevolved.energy.StaminaDrain.rate(owner);
                     int seconds = rate <= 0 ? 0 : (int) (com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(owner) / rate);
-                    owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed_held",
-                            String.format("%.0f", rate), seconds), true);
+                    // The speed's name and rate; the wheel's hint only when there is another speed to go to.
+                    owner.displayClientMessage(net.minecraft.network.chat.Component.translatable(field.speeds > 1
+                                    ? "time.heroesevolved.slowed_held_speeds" : "time.heroesevolved.slowed_held",
+                            String.format("%.0f", rate), seconds,
+                            net.minecraft.network.chat.Component.translatable("time.heroesevolved.speed." + TimeGeometry.SPEED_NAMES[field.speed]),
+                            field.tickInterval), true);
                 } else owner.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed", (field.remainingTicks + 19) / 20), true);
                 // Slowed time takes on a faded, sepia warmth for anyone in it (server-wide, TimeVeil tints every screen instead).
                 if (!TimeFlow.serverWide()) TimeVeil.tint(level, field.center(), TimeFlow.radius(), 0x30806030);
@@ -254,32 +319,17 @@ public final class TimeSlowService {
         return strongestField;
     }
 
-    private static int getTickIntervalForLevel(int powerLevel) {
-        return switch (Math.clamp(powerLevel, 1, 5)) {
-            case 1 -> HeroesEvolvedConfig.COMMON
-                    .timeSlowLevelOneTickIntervalTicks.get();
-            case 2 -> HeroesEvolvedConfig.COMMON
-                    .timeSlowLevelTwoTickIntervalTicks.get();
-            case 3 -> HeroesEvolvedConfig.COMMON
-                    .timeSlowLevelThreeTickIntervalTicks.get();
-            case 4 -> HeroesEvolvedConfig.COMMON
-                    .timeSlowLevelFourTickIntervalTicks.get();
-            case 5 -> HeroesEvolvedConfig.COMMON
-                    .timeSlowLevelFiveTickIntervalTicks.get();
-            default -> throw new IllegalStateException(
-                    "Unexpected Time Slow power level."
-            );
-        };
-    }
-
     private static final class TimeSlowField {
         private final UUID ownerId;
         private final ResourceKey<Level> dimension;
         /** Where it began; it stays there until it ends. */
         private final Vec3 center;
         private int remainingTicks;
-        private final int tickInterval;
+        /** One tick in this many; the mouse wheel changes it while the field is held. */
+        private int tickInterval;
         private final boolean held;
+        /** The speed it runs at and how many the traveller may move between (Trello #271). */
+        private int speed, speeds = 1;
 
         private boolean reaches(Level level, Vec3 at) {
             return TimeFlow.reaches(dimension, center, TimeFlow.radius(), level, at);

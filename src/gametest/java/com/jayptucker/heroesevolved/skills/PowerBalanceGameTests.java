@@ -72,7 +72,9 @@ public final class PowerBalanceGameTests {
             if (com.jayptucker.heroesevolved.conjure.ConjureActions.find(ResourceLocation.fromNamespaceAndPath("heroesevolved", tuning.power()), name) != null) {
                 continue;
             }
-            h.assertTrue(ability.actions().values().stream().anyMatch(a -> a.definition().id().getPath().equals(name)), "Invalid balance action " + name);
+            // A Shift mode priced as its own row (Space-Time's Freeze on H) counts as a core action.
+            h.assertTrue(java.util.stream.Stream.concat(ability.actions().values().stream(), ability.modes().values().stream())
+                    .anyMatch(a -> a.definition().id().getPath().equals(name)), "Invalid balance action " + name);
             covered.add(name);
         }
         h.assertTrue(powers.size() == AbilityRegistry.ABILITIES.size(), "Every power must participate in the balance review");

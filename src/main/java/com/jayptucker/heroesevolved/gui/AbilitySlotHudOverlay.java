@@ -250,8 +250,8 @@ public final class AbilitySlotHudOverlay {
             case "flight_cyclone" -> ClientFlightVisualState.isCycloneActive(entity);
             case "pyro_backdraft" -> PyroFlightClient.active();
             case "speed_cyclone" -> SpeedCyclone.running(entity);
-            case "time_stop" -> ClientStamina.stillWorld();
-            case "time_slow" -> ClientStamina.betweenSeconds();
+            // H holds both since Trello #271: lit while time is slowed or still.
+            case "time_slow" -> ClientStamina.betweenSeconds() || ClientStamina.stillWorld();
             case "invisibility_fade" -> OpticalClient.faded();
             case "hydro_octopus_form" -> ClientHydroState.octopus(entity);
             case "hydro_wave_rider" -> ClientHydroState.riding(entity);

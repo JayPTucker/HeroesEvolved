@@ -11,6 +11,15 @@ public interface Ability {
         return Map.of();
     }
 
+    /**
+     * Moves a key reaches with Shift that are priced as their own balance row (Space-Time's Freeze on H, Trello #271):
+     * not on a key of their own, but listed so the balance dump and review price them by the key's band. Each is
+     * performed by its key's action, which names it in {@link AbilityAction#balanceId}.
+     */
+    default Map<AbilitySlot, AbilityAction> modes() {
+        return Map.of();
+    }
+
     default Optional<AbilityAction> action(AbilitySlot slot) {
         return Optional.ofNullable(actions().get(slot));
     }

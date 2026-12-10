@@ -184,8 +184,8 @@ public final class TimeJoinGameTests {
             TimeStopService.start(owner, 5);
             h.assertTrue(TimeStopService.isStopped(empath) && TimeStopService.isStopped(runner), "Still World freezes them both");
 
-            h.assertTrue(press(empath, AbilitySlot.TERTIARY) == AbilityUseResult.SUCCESS && TemporalSharing.joined(empath),
-                    "A frozen empath channeling Space-Time joins with their Echo of Still World");
+            h.assertTrue(press(empath, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS && TemporalSharing.joined(empath),
+                    "A frozen empath channeling Space-Time joins with their Echo of Between Seconds (H holds Freeze too)");
             h.assertTrue(!TimeStopService.isStopped(empath) && !TimeStopService.hasActiveField(empath),
                     "They move in the traveller's stopped time, holding none of their own");
             h.assertTrue(press(runner, AbilitySlot.PRIMARY) == AbilityUseResult.SUCCESS && TemporalSharing.joined(runner),
@@ -211,8 +211,8 @@ public final class TimeJoinGameTests {
             var traveller = scene.traveller(4, 1);
             var server = h.getLevel().getServer();
             h.assertTrue(press(empath, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS, "The empath slows time");
-            // The traveller presses Shift: their own Still World, not a join.
-            h.assertTrue(AbilityUseService.activateAssignedAction(traveller, AbilitySlot.TERTIARY, true) == AbilityUseResult.SUCCESS
+            // The traveller presses Shift + H: their own Freeze (Still World), not a join.
+            h.assertTrue(AbilityUseService.activateAssignedAction(traveller, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS
                     && TimeStopService.hasActiveField(traveller) && !TemporalSharing.joined(traveller),
                     "Shift and Still World stop time as ever, even inside someone else's slowed time");
             h.assertTrue(TimeStopService.isStopped(empath), "It freezes the empath");
@@ -283,8 +283,9 @@ public final class TimeJoinGameTests {
 
             h.assertTrue(press(joiner, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS && !TemporalSharing.joined(joiner)
                     && TimeStopService.isStopped(joiner), "The key they joined with lets the stop hold them");
-            h.assertTrue(press(joiner, AbilitySlot.TERTIARY) == AbilityUseResult.SUCCESS && TemporalSharing.joined(joiner)
-                    && !TimeStopService.isStopped(joiner), "Still World joins as well");
+            // Freeze is Shift + H since Trello #271, so the same key joins again.
+            h.assertTrue(press(joiner, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS && TemporalSharing.joined(joiner)
+                    && !TimeStopService.isStopped(joiner), "The key joins again");
 
             joiner.setPos(stopper.position().add(30, 0, 0));
             h.assertTrue(press(joiner, AbilitySlot.SECONDARY) == AbilityUseResult.SUCCESS && TimeSlowService.hasActiveField(joiner),

@@ -541,3 +541,35 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   (`SpaceTimeService.wields`), or `TimeStopService.tick` ends the field the tick it starts. A stop reaches the client
   two or three ticks after it starts on the server: read anything about it at least five ticks later.
 
+## One key for slowed and stopped time (Trello #271)
+
+H (`time_slow`) holds three speeds and Freeze; Z (TERTIARY) became Trade Places (`time_trade_places`). The ids
+`time_slow` and `time_stop` were kept, so loadouts, ranks, balance rows and poses still match.
+
+- **Speeds live in `TimeGeometry`:** `SPEED_INTERVALS` {5, 10, 20}, `SPEED_LEVELS` {1, 3, 5}, `SPEED_DRAINS` {3, 4, 5}
+  and `speeds(powerLevel)`. They replaced the five `slowLevel*TickIntervalTicks` configs. `TimeSlowService.start(p,
+  tier)` and `hold(p, tier)` still take a tier (tier 1 is Slow, tier 2 Slower, tier 3 and up Slowest), so tests,
+  previews and the awakening reflex didn't change. A test that relied on the old tier-1 rate of 7 now starts the speed
+  it needs.
+- **The wheel rides on the stamina flags.** `StaminaPayload.timeSpeed(speed, speeds)` packs the held speed and how
+  many are open. `ClientTimeSpeed` cancels `MouseScrollingEvent` only while a field is held with two or more speeds and
+  no screen is open, and sends `TimeSpeedInputPayload(±1)`. `TimeSlowService.shift` then clamps the speed, sets the
+  field's interval, restarts the drain, and calls `TimeFlow.regather()` so every caught body and the clients change
+  rate at once. Copy this for any held move with modes picked by the wheel. Never read a key's state on the client to
+  decide it.
+- **A Shift mode priced as its own move: `Ability.modes()` plus `AbilityAction.priced(context)`.** Freeze is no key's
+  action now, but it keeps its balance row, its practice discount (counted from its own Level 6 unlock), rank, recovery
+  and rank-up. `priced` returns `TIME_STOP` when the press is a Freeze, and `AbilityUseService.chargedEnergy`,
+  `chargedCooldown`, the cooldown id, `AbilityRanks.used` and the Mimicry Echo all ask it. `modes()` lists it so
+  `BalanceDumpGameTests` dumps it under the key's band and `PowerBalanceGameTests` counts it as a core action. Pricing
+  it through the key's own action gave the wrong practice discount (counted from Level 1: 16 stamina, not 20).
+- **Turning a slow into a stop is a `followUp`:** Shift + H while slowed runs before `deactivate` would end the slow,
+  pays Freeze through the same `chargedEnergy` and `chargedCooldown`, and refuses with its own recovery message.
+- **Trade Places** (`TradePlacesAction`): it looks with `Targeting.livingEntityInSight(TRADE_RANGE 32)`. The boss
+  question is `Signatures.boss`. A foe (a monster, anything hunting you, a player you could fight who isn't crouching)
+  only has to fit (`noCollision`, chunks, border), so it can be put in the fire you stood in. Anyone else must be
+  `SpaceTimeService.safe`. **A FakePlayer's connection ignores `teleportTo`**, so move it with `moveTo` when the
+  teleport didn't take. **Vanilla's teleport packet slides a mob over three ticks**, which across 12 blocks read as the
+  husk skating past (photographed), so `SnapBodyPayload.send` follows it and `ClientSnap` places the body at once. Group
+  Teleport's companions still use the plain packet; copy the snap there if their slide ever reads wrong. Game-test players are not in the level's entity lists, so a look can't find one; tests trade
+  with a villager.

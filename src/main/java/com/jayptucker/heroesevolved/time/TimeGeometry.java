@@ -49,6 +49,37 @@ public final class TimeGeometry {
     /** How long a blast's last burst is drawn once time runs and the rest goes off at once. */
     public static final int BLAST_BURST = 8;
 
+    /**
+     * Between Seconds' speeds (Trello #271), from the lightest: Slow, Slower, Slowest. A thing caught lives one tick in
+     * {@code SPEED_INTERVALS[i]}; the speed opens at Power Level {@code SPEED_LEVELS[i]} and drains
+     * {@code SPEED_DRAINS[i]} stamina a second (before the server's cost scale; the table's {@code time_slow} drain is the
+     * Slowest's, and the others scale from it). H starts at the slowest you have; the mouse wheel moves between them
+     * while the field is up. Freeze (Still World) is Shift + H from {@code time_stop}'s tier (Level 6).
+     */
+    public static final int[] SPEED_INTERVALS = {5, 10, 20}, SPEED_LEVELS = {1, 3, 5};
+    public static final double[] SPEED_DRAINS = {3, 4, 5};
+    public static final String[] SPEED_NAMES = {"slow", "slower", "slowest"};
+
+    /** How many speeds a Power Level has opened (at least Slow). */
+    public static int speeds(int powerLevel) {
+        int n = 1;
+        for (int i = 1; i < SPEED_LEVELS.length; i++) if (powerLevel >= SPEED_LEVELS[i]) n = i + 1;
+        return n;
+    }
+
+    /** The slowest speed a Power Level has opened: where H starts. */
+    public static int deepest(int powerLevel) { return speeds(powerLevel) - 1; }
+
+    /** One speed's interval, the index clamped to the speeds that exist. */
+    public static int interval(int speed) { return SPEED_INTERVALS[Math.clamp(speed, 0, SPEED_INTERVALS.length - 1)]; }
+
+    /**
+     * Trade Places (Z, Trello #271's new move): how far you can see the one you swap with, and how long a foe you swap
+     * stays lost (its target dropped, slowed) before it finds you again.
+     */
+    public static final double TRADE_RANGE = 32;
+    public static final int TRADE_LOST = 30;
+
     private TimeGeometry() {}
 
     /** How far a blast's front moves in a tick where time runs at {@code rate} (1/n slowed, 0 stopped). */

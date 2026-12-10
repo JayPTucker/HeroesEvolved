@@ -223,6 +223,7 @@
       "time_blink": "portal",
       "time_slow": "hourglass",
       "time_stop": "pause",
+      "time_trade_places": "swap",
       "time_rewind": "rewind",
       "time_second_self": "people/portal",
       "time_manipulation_0_0": "target/clock",

@@ -268,7 +268,8 @@ public final class PlayerEnergyService {
                 | (StaminaDrain.active(player) ? StaminaPayload.HELD : 0)
                 | (hasUnlimitedEnergy(player) ? StaminaPayload.UNLIMITED : 0)
                 | (StaminaDrain.active(player, TimeStopService.DRAIN) ? StaminaPayload.STILL_WORLD : 0)
-                | (StaminaDrain.active(player, TimeSlowService.DRAIN) ? StaminaPayload.BETWEEN_SECONDS : 0);
+                | (StaminaDrain.active(player, TimeSlowService.DRAIN) ? StaminaPayload.BETWEEN_SECONDS : 0)
+                | StaminaPayload.timeSpeed(TimeSlowService.speed(player), TimeSlowService.speeds(player));
     }
 
     private static void validateAmount(int amount) {

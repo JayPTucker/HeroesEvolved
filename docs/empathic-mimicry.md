@@ -49,7 +49,7 @@ opens it, and pressing it says so.
   lasts while another traveller's stopped time freezes you, as its owner's would, and you can invite players into it
   with a right-click as its owner does.
 - **Joining someone else's time.** Channeling Space-Time (or a speedster's set with Perception), press your Echo of
-  Between Seconds, Still World or Perception without Shift while someone else's slowed or stopped time holds you, even
+  Between Seconds (which holds Freeze, Still World, on Shift) or Perception without Shift while someone else's slowed or stopped time holds you, even
   frozen: you move in it with its clock under your feet, at no cost, until you press the same Echo again or the last
   field ends. Speedsters and travellers can join a field you hold through a borrowed set the same way. See
   [Joining someone else's time](space-time-manipulation.md#joining-someone-elses-time).

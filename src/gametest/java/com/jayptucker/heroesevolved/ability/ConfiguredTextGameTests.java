@@ -126,8 +126,8 @@ public final class ConfiguredTextGameTests {
             String growth = read("guide.heroesevolved.growth.9", guideKeys());
             h.assertTrue(growth.contains("at Level 10 it has 25% more health and hits 12.5% harder, at Level 20 50% more health and hits 25% harder"),
                     "Mob scaling at half strength: " + growth);
-            h.assertTrue(read("action.heroesevolved.time_slow.desc").contains("about 10 stamina a second"),
-                    "A held drain doubles with the cost scale");
+            h.assertTrue(read("action.heroesevolved.time_slow.desc").contains("for 6, 8 and 10 stamina a second"),
+                    "A held drain doubles with the cost scale (Slow, Slower, Slowest)");
             h.succeed();
         } finally {
             config.eclipseIntervalDays.set(interval);

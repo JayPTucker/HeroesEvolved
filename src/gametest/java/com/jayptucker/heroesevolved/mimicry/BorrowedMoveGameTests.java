@@ -112,7 +112,8 @@ public final class BorrowedMoveGameTests {
         ServerPlayer p = empath(h, ModAbilities.TIME_MANIPULATION_ID);
         register(p);
         try {
-            AbilityAction stop = tap(h, p, AbilitySlot.TERTIARY);
+            // Freeze is Shift + H since Trello #271: the Echo of H with Shift.
+            AbilityAction stop = tap(h, p, AbilitySlot.SECONDARY, true);
             TimeStopService.tick(p.getServer());
             h.assertTrue(TimeStopService.hasActiveField(p), "A borrowed Still World holds past the time tick");
             h.assertTrue(stop.deactivateOnPress(context(p)) && stop.deactivate(context(p)) && !TimeStopService.hasActiveField(p),

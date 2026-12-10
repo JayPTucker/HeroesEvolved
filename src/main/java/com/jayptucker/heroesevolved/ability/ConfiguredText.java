@@ -86,14 +86,19 @@ public final class ConfiguredText {
     public static final Value MOB_DAMAGE_20 = value("mobs.levelScalingStrength.damage20", () -> mobGain(20, false));
 
     // Held drains from the balance table, times the server's staminaCostScale (as StaminaDrain charges them).
+    // Between Seconds' three speeds (Trello #271), and Freeze's tiers (3, 4, 5: Levels 6, 10 and 15).
     public static final Value TIME_SLOW_DRAIN = value("balance.time_slow.drain",
+            () -> stamina(com.jayptucker.heroesevolved.time.TimeSlowService.drainPerSecond(0)));
+    public static final Value TIME_SLOWER_DRAIN = value("balance.time_slow.drain.slower",
             () -> stamina(com.jayptucker.heroesevolved.time.TimeSlowService.drainPerSecond(1)));
+    public static final Value TIME_SLOWEST_DRAIN = value("balance.time_slow.drain.slowest",
+            () -> stamina(com.jayptucker.heroesevolved.time.TimeSlowService.drainPerSecond(2)));
     public static final Value TIME_STOP_DRAIN_6 = value("balance.time_stop.drain6",
-            () -> stamina(com.jayptucker.heroesevolved.time.TimeStopService.drainPerSecond(6)));
+            () -> stamina(com.jayptucker.heroesevolved.time.TimeStopService.drainPerSecond(3)));
     public static final Value TIME_STOP_DRAIN_10 = value("balance.time_stop.drain10",
-            () -> stamina(com.jayptucker.heroesevolved.time.TimeStopService.drainPerSecond(10)));
+            () -> stamina(com.jayptucker.heroesevolved.time.TimeStopService.drainPerSecond(4)));
     public static final Value TIME_STOP_DRAIN_15 = value("balance.time_stop.drain15",
-            () -> stamina(com.jayptucker.heroesevolved.time.TimeStopService.drainPerSecond(15)));
+            () -> stamina(com.jayptucker.heroesevolved.time.TimeStopService.drainPerSecond(5)));
     public static final Value BLINK_PER_BLOCK = value("balance.time_blink.per_block",
             () -> stamina(PowerBalance.perBlock("time_blink", 0.3)));
     public static final Value PERCEPTION_DRAIN = value("balance.superspeed_perception.drain", () -> stamina(PowerBalance.drain(
@@ -116,7 +121,8 @@ public final class ConfiguredText {
             com.jayptucker.heroesevolved.progression.MasteryService::pastDaily);
 
     static {
-        fill("action.heroesevolved.time_slow.desc", FIELD_REACH, TIME_SLOW_DRAIN);
+        fill("action.heroesevolved.time_slow.desc", FIELD_REACH, TIME_SLOW_DRAIN, TIME_SLOWER_DRAIN, TIME_SLOWEST_DRAIN,
+                FIELD_REACH, TIME_STOP_DRAIN_6, TIME_STOP_DRAIN_10, TIME_STOP_DRAIN_15);
         fill("action.heroesevolved.time_stop.desc", FIELD_REACH, TIME_STOP_DRAIN_6, TIME_STOP_DRAIN_10, TIME_STOP_DRAIN_15);
         fill("action.heroesevolved.time_blink.desc", BLINK_PER_BLOCK);
         fill("action.heroesevolved.time_second_self.desc", SECOND_SELF_TIME);

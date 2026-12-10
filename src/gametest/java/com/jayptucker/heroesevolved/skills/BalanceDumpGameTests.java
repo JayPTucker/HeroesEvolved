@@ -42,6 +42,9 @@ public final class BalanceDumpGameTests {
             for (var slot : AbilitySlot.values()) {
                 AbilityAction action = power.actions().get(slot);
                 if (action != null) out.add(describe(p, powerId.getPath(), "core:" + slot.name(), action, action.definition().unlockLevel()));
+                // A Shift mode on that key priced as its own row (Space-Time's Freeze on H): the key's band.
+                AbilityAction mode = power.modes().get(slot);
+                if (mode != null) out.add(describe(p, powerId.getPath(), "core:" + slot.name(), mode, mode.definition().unlockLevel()));
             }
             // Gifts (a coat, conjured armour): on a key like a skill, priced by the balance table's KIT.
             for (AbilityAction action : com.jayptucker.heroesevolved.conjure.ConjureActions.of(powerId)) {
