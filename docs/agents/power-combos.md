@@ -17,8 +17,8 @@ first four combos are elemental pairs: Thousand Thunders (Space-Time + Electro),
 Shock (Cryo + Pyro), Comet (Telekinesis + Pyro).
 
 On 2026-12-10 the user picked 21 more and asked for the Cryo, Space-Time, Electro and Vibe pairs first. Built in the
-first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Avalanche (Vibe + Cryo), Elsewhen (Vibe +
-Space-Time), Stormgate (Vibe + Electro). Second: Shatter Note (Cryo + Sonic), Railgun (Matter + Electro), Synapse
+first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Snowslide (Vibe + Cryo), Elsewhen (Vibe +
+Space-Time), Stormgate (Vibe + Electro). Second: Glass Choir (Cryo + Sonic), Railgun (Matter + Electro), Synapse
 (Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed). Third: Firewhirl (Speed + Pyro),
 Eruption (Geo + Pyro), Jawbreaker (Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
 Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
@@ -134,7 +134,7 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
   before `landAt` counts as gone and the engine breaks the combo with nothing landed. Hail, small bolts and the like
   are drawn and heard, and every point of damage is dealt at LAND.
 - **A pose that drags down on a beat starts so the drag lands on it.** Rift Fall's `VIBE_RIFT` drags down
-  `RiftFall.WARNING` ticks after it starts: Stormgate shows it at tick 0 so the drag is its first bolt; Avalanche at
+  `RiftFall.WARNING` ticks after it starts: Stormgate shows it at tick 0 so the drag is its first bolt; Snowslide at
   `POUR - WARNING`. Electro's `ELECTRO_CALL` snaps forward `ElectroGeometry.STRIKE_DELAY` after it starts, so it is
   sent at `LAND - STRIKE_DELAY`, with `ELECTRO_CUP` held until then.
 - **Cut a copy at its breach.** `BodyCopies.Copy.cutAt(point, facing)` draws only what has come out on `facing`'s
@@ -150,7 +150,7 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
 - **A hidden body leaves no shadow.** `BodyCopies.hidden(entity)` is set by the `pre` that hid it and read in
   `VeiledShadowMixin`, which runs just after; without it a speedster gone into a door left a shadow behind.
 - **Two hits on one tick:** set `target.invulnerableTime = 0` between them, or hurt immunity eats most of the second
-  (Ice Storm, Shatter Note, Railgun, Endless Fall split their blow between both players).
+  (Ice Storm, Glass Choir, Railgun, Endless Fall split their blow between both players).
 - **`shudder` once, not every tick:** it flashes the foe red, and a foe shuddered every tick stays red all move.
 - **Art high over the foe needs `rise()`** (a sky breach, a hail cloud, a lifted foe), so the combo camera keeps it in
   view; and a glow sprite near the ground is lifted by its own radius, or the ground cuts it in half.
@@ -185,7 +185,9 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
   name inside longer names too: Feedback matched nothing exactly but Amplification's Ultimate is Feedback Loop, so it
   became War Horn. Search the docs and `power_balance.json` notes as well: Redline looked free but was a retired
   Superspeed move, still named in a balance note and superspeed.md, so Overdrive (Amplification's action) ships as
-  Overclock.
+  Overclock. Two shipped before the rule and were renamed after (Snowslide was Avalanche, a Geokinesis action; Glass
+  Choir was Shatter Note, a Sonic technique): only the shown name changed (`combo.heroesevolved.<id>`), never the id
+  (`avalanche`, `shatter_note`), which keys the balance table and cooldowns; the class was renamed with it.
 - **A construct that closes round the foe from nowhere fails the effects bar.** Containment's rings first swung up
   round the foe with nothing linking them to the field-maker, so the shot read as the foe's own shield. Everything a
   player makes leaves their hand: a beam from `ForceArt.palm` that throws it, then a taut line while they hold it shut

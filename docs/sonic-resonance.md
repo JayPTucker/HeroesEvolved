@@ -152,7 +152,7 @@ shares are in [power-combos.md](power-combos.md).
 
 | Combo | With | What happens |
 |---|---|---|
-| **Shatter Note** | Cryokinesis | The cryokinetic glazes the foe in ice; you hum four notes that crack the glaze, then cry the high one and it shatters. |
+| **Glass Choir** | Cryokinesis | The cryokinetic glazes the foe in ice; you hum four notes that crack the glaze, then cry the high one and it shatters. |
 
 ## For developers
 

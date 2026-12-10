@@ -1162,7 +1162,7 @@ public final class VibeArt {
     }
 
     // ------------------------------------------------------------------
-    // Power combos (combo/Avalanche, combo/Elsewhen, combo/Stormgate)
+    // Power combos (combo/Snowslide, combo/Elsewhen, combo/Stormgate)
     // ------------------------------------------------------------------
 
     /**
@@ -1213,18 +1213,18 @@ public final class VibeArt {
     }
 
     /**
-     * Avalanche, Vibe's half: a breach torn open high over the foe, fed from both palms; through it a far snowfield's
+     * Snowslide, Vibe's half: a breach torn open high over the foe, fed from both palms; through it a far snowfield's
      * light, and flakes drifting down out of it before anything else does; as the snow breaks loose a front bursts down
      * out of the mouth; it hangs on, lit, while the snow pours, and slams shut after. Origin the foe's feet when it began,
-     * target the cryokinetic's, scale the foe's height, seed its id; the breach is {@code Avalanche}'s.
+     * target the cryokinetic's, scale the foe's height, seed its id; the breach is {@code Snowslide}'s.
      */
     static void avalancheBreach(Canvas c, SetPieceClient.Active a, float t) {
         if (c.solid()) return;
-        int open = com.jayptucker.heroesevolved.combo.Avalanche.OPEN, loose = com.jayptucker.heroesevolved.combo.Avalanche.LOOSE,
-                pour = com.jayptucker.heroesevolved.combo.Avalanche.POUR, land = com.jayptucker.heroesevolved.combo.Avalanche.LAND,
-                shut = com.jayptucker.heroesevolved.combo.Avalanche.SHUT;
-        Vec3 sky = com.jayptucker.heroesevolved.combo.Avalanche.breach(a.origin());
-        float r = com.jayptucker.heroesevolved.combo.Avalanche.MOUTH, clock = clock(a, t);
+        int open = com.jayptucker.heroesevolved.combo.Snowslide.OPEN, loose = com.jayptucker.heroesevolved.combo.Snowslide.LOOSE,
+                pour = com.jayptucker.heroesevolved.combo.Snowslide.POUR, land = com.jayptucker.heroesevolved.combo.Snowslide.LAND,
+                shut = com.jayptucker.heroesevolved.combo.Snowslide.SHUT;
+        Vec3 sky = com.jayptucker.heroesevolved.combo.Snowslide.breach(a.origin());
+        float r = com.jayptucker.heroesevolved.combo.Snowslide.MOUTH, clock = clock(a, t);
         skyBreach(c, a, sky, r, t, open, shut, clock);
         if (!c.glow()) return;
         // The far side's light: a cold white day on the other side of the mouth.

@@ -63,7 +63,7 @@ import java.util.UUID;
  * Power combos (Trello #266, December 2026): two players whose powers work together, both within {@link #RANGE} blocks
  * of a foe, see it glow; one presses the Combo key (C) on it, a window opens for {@link #WINDOW} ticks, and when the
  * other presses it too the two play a shared move that neither power could make alone: Thousand Thunders (Space-Time
- * and Electrokinesis), Ice Storm (Cryokinesis and Electrokinesis), Avalanche (Vibe and Cryokinesis) and the rest in
+ * and Electrokinesis), Ice Storm (Cryokinesis and Electrokinesis), Snowslide (Vibe and Cryokinesis) and the rest in
  * {@link #COMBOS}. Not every pair has one, and a pair has one at most. A combo hits hard and leaves both players a minute
  * to wait.
  *
@@ -219,10 +219,10 @@ public final class PowerCombos {
             com.jayptucker.heroesevolved.combo.Comet.COMBO,
             com.jayptucker.heroesevolved.combo.IceAge.COMBO,
             com.jayptucker.heroesevolved.combo.IceStorm.COMBO,
-            com.jayptucker.heroesevolved.combo.Avalanche.COMBO,
+            com.jayptucker.heroesevolved.combo.Snowslide.COMBO,
             com.jayptucker.heroesevolved.combo.Elsewhen.COMBO,
             com.jayptucker.heroesevolved.combo.Stormgate.COMBO,
-            com.jayptucker.heroesevolved.combo.ShatterNote.COMBO,
+            com.jayptucker.heroesevolved.combo.GlassChoir.COMBO,
             com.jayptucker.heroesevolved.combo.Railgun.COMBO,
             com.jayptucker.heroesevolved.combo.Synapse.COMBO,
             com.jayptucker.heroesevolved.combo.EndlessFall.COMBO,

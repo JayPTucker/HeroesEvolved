@@ -602,10 +602,10 @@ public enum Piece {
     // (ElectroArt, bound to the electrokinetic) the charge, the leader into the cloud, its flicker and the bolts down.
     COMBO_STORM_HAIL(com.jayptucker.heroesevolved.combo.IceStorm.TICKS),
     COMBO_STORM_BOLTS(com.jayptucker.heroesevolved.combo.IceStorm.TICKS),
-    // Avalanche: AVALANCHE_BREACH (VibeArt, bound to Vibe) the breach in the sky onto a far snowfield; AVALANCHE_SNOW
+    // Snowslide (id avalanche): AVALANCHE_BREACH (VibeArt, bound to Vibe) the breach in the sky onto a far snowfield; AVALANCHE_SNOW
     // (CryoArt, bound to the cryokinetic) the frost into it, the torrent and the burial.
-    COMBO_AVALANCHE_BREACH(com.jayptucker.heroesevolved.combo.Avalanche.TICKS),
-    COMBO_AVALANCHE_SNOW(com.jayptucker.heroesevolved.combo.Avalanche.TICKS),
+    COMBO_AVALANCHE_BREACH(com.jayptucker.heroesevolved.combo.Snowslide.TICKS),
+    COMBO_AVALANCHE_SNOW(com.jayptucker.heroesevolved.combo.Snowslide.TICKS),
     // Elsewhen: target where Vibe stood as it began (Elsewhen.spot). ELSEWHEN_BREACHES (VibeArt, bound to Vibe) the
     // breaches round the foe; ELSEWHEN_CLOCKS (TimeArt, bound to the time-bender) a clock in each mouth and the trails;
     // ELSEWHEN_SELVES (BodyCopies, bound to the foe) its past selves on Elsewhen.self's path.
@@ -616,10 +616,10 @@ public enum Piece {
     // (ElectroArt, bound to the electrokinetic) the far storm's lightning through it and down on the foe.
     COMBO_STORMGATE_BREACH(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
     COMBO_STORMGATE_BOLTS(com.jayptucker.heroesevolved.combo.Stormgate.TICKS),
-    // Shatter Note: SHATTER_GLAZE (CryoArt, bound to the cryokinetic) the frost, the glaze and its cracks and the burst;
+    // Glass Choir (id shatter_note): SHATTER_GLAZE (CryoArt, bound to the cryokinetic) the frost, the glaze and its cracks and the burst;
     // SHATTER_NOTES (SonicArt, bound to the sonic) the hum, the rising notes, the Cry and the shells of sound.
-    COMBO_SHATTER_GLAZE(com.jayptucker.heroesevolved.combo.ShatterNote.TICKS),
-    COMBO_SHATTER_NOTES(com.jayptucker.heroesevolved.combo.ShatterNote.TICKS),
+    COMBO_SHATTER_GLAZE(com.jayptucker.heroesevolved.combo.GlassChoir.TICKS),
+    COMBO_SHATTER_NOTES(com.jayptucker.heroesevolved.combo.GlassChoir.TICKS),
     // Railgun: target the breech (Railgun.breech). RAILGUN_RAILS (AssemblyArt, bound to the engineer) the plan, the
     // rails built and sent home, the slug and the strike; RAILGUN_CHARGE (ElectroArt, bound to the electrokinetic) the
     // charge laddering between the rails and the shot's channel.

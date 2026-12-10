@@ -1058,7 +1058,7 @@ final class CryoArt {
     }
 
     // ------------------------------------------------------------------
-    // Power combos (combo/IceAge, combo/IceStorm, combo/Avalanche)
+    // Power combos (combo/IceAge, combo/IceStorm, combo/Snowslide)
     // ------------------------------------------------------------------
 
     /** The foe a combo piece carries in its seed, or null. */
@@ -1277,21 +1277,21 @@ final class CryoArt {
     }
 
     /**
-     * Avalanche, the cryokinetic's half: frost runs from both palms up into the breach in the sky and rimes its lip until
+     * Snowslide, the cryokinetic's half: frost runs from both palms up into the breach in the sky and rimes its lip until
      * the far slope cracks loose; then the torrent pours down through it (billows of snow with blocks of ice tumbling in
      * them, its front coming down faster and faster) and buries the foe in a mound, a ring of powder rolling out over the
-     * ground. Origin the foe's feet, target Vibe's, scale the foe's height, seed its id; the breach is {@code Avalanche.breach}.
+     * ground. Origin the foe's feet, target Vibe's, scale the foe's height, seed its id; the breach is {@code Snowslide.breach}.
      */
     static void avalancheSnow(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity caster = a.bound(c), foe = comboFoe(c, a);
         Vec3 origin = a.origin(), feet = foe != null ? PowerCombos.feet(foe, c.partial) : origin;
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 12);
-        int frostAt = com.jayptucker.heroesevolved.combo.Avalanche.FROST, loose = com.jayptucker.heroesevolved.combo.Avalanche.LOOSE,
-                pour = com.jayptucker.heroesevolved.combo.Avalanche.POUR, land = com.jayptucker.heroesevolved.combo.Avalanche.LAND,
-                shut = com.jayptucker.heroesevolved.combo.Avalanche.SHUT;
-        Vec3 sky = com.jayptucker.heroesevolved.combo.Avalanche.breach(origin);
-        float mouth = com.jayptucker.heroesevolved.combo.Avalanche.MOUTH;
+        int frostAt = com.jayptucker.heroesevolved.combo.Snowslide.FROST, loose = com.jayptucker.heroesevolved.combo.Snowslide.LOOSE,
+                pour = com.jayptucker.heroesevolved.combo.Snowslide.POUR, land = com.jayptucker.heroesevolved.combo.Snowslide.LAND,
+                shut = com.jayptucker.heroesevolved.combo.Snowslide.SHUT;
+        Vec3 sky = com.jayptucker.heroesevolved.combo.Snowslide.breach(origin);
+        float mouth = com.jayptucker.heroesevolved.combo.Snowslide.MOUTH;
         int seed = a.seed() * 23 + 7;
         // Frost from both palms up into the breach, and rime round its lip until the slope cracks loose.
         float reach = smooth(frostAt - 6, frostAt + 2, t), thread = f * (1 - smooth(pour, pour + 4, t));
@@ -1304,7 +1304,7 @@ final class CryoArt {
         }
         if (t >= loose && t < loose + 4 && c.glow()) c.glow(sky.add(0, -.3, 0), mouth * 1.3F, CORE, f * (1 - smooth(loose, loose + 4, t)));
         // The torrent: from the breach down to its front, which reaches the foe at the blow; thinning after it until the breach shuts.
-        float front = com.jayptucker.heroesevolved.combo.Avalanche.fallen(t);
+        float front = com.jayptucker.heroesevolved.combo.Snowslide.fallen(t);
         float pouring = f * smooth(pour - 1, pour + 1, t) * (1 - smooth(land + 2, shut, t));
         double drop = sky.y - origin.y;
         if (pouring > .01F) {
@@ -1367,7 +1367,7 @@ final class CryoArt {
     }
 
     // ------------------------------------------------------------------
-    // Shatter Note (combo/ShatterNote)
+    // Glass Choir (combo/GlassChoir)
     // ------------------------------------------------------------------
 
     /** A point on a glaze: an upright ellipsoid {@code rx} round and {@code ry} high about {@code mid}, at angle and height. */
@@ -1377,7 +1377,7 @@ final class CryoArt {
     }
 
     /**
-     * Shatter Note, the cryokinetic's half: cold mist from both palms runs to the foe's feet and frost climbs it, rims
+     * Glass Choir, the cryokinetic's half: cold mist from both palms runs to the foe's feet and frost climbs it, rims
      * rising, until it stands in a thin glaze of ice that catches a sheen once. Every note that lands cracks it: the
      * cracks start on the side the sound came from and run round and up the glaze, white as they open, and the whole
      * glaze shivers and brightens; the more notes, the more cracks. At the blow it bursts: shards and chips thrown
@@ -1389,8 +1389,8 @@ final class CryoArt {
         Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
         float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 10);
-        int glazed = com.jayptucker.heroesevolved.combo.ShatterNote.GLAZED, notes = com.jayptucker.heroesevolved.combo.ShatterNote.NOTES,
-                land = com.jayptucker.heroesevolved.combo.ShatterNote.LAND;
+        int glazed = com.jayptucker.heroesevolved.combo.GlassChoir.GLAZED, notes = com.jayptucker.heroesevolved.combo.GlassChoir.NOTES,
+                land = com.jayptucker.heroesevolved.combo.GlassChoir.LAND;
         int seed = a.seed() * 23 + 5;
         Vec3 ground = feet.add(0, .04, 0);
         float rx = width * .72F + .2F, ry = h * .58F;
@@ -1411,7 +1411,7 @@ final class CryoArt {
             // The glaze: a thin skin of ice grown up from the feet, with frost facets on it.
             float grown = climb, shiver = 0;
             for (int i = 0; i < notes; i++) {
-                float since = t - com.jayptucker.heroesevolved.combo.ShatterNote.ringsAt(i);
+                float since = t - com.jayptucker.heroesevolved.combo.GlassChoir.ringsAt(i);
                 if (since >= 0 && since < 4) shiver = Math.max(shiver, 1 - since / 4);
             }
             float wobble = shiver * .04F * sin(t * 9);
@@ -1438,7 +1438,7 @@ final class CryoArt {
             // The cracks: each note opens a few more, from the side the sound came from, round and up the glaze.
             int per = minimal() ? 2 : 3;
             for (int i = 0; i < notes; i++) {
-                int rings = com.jayptucker.heroesevolved.combo.ShatterNote.ringsAt(i);
+                int rings = com.jayptucker.heroesevolved.combo.GlassChoir.ringsAt(i);
                 if (t < rings) continue;
                 float open = smooth(rings, rings + 2.5F, t), fresh = 1 - smooth(rings, rings + 6, t);
                 for (int j = 0; j < per; j++) {

@@ -311,8 +311,8 @@ shares are in [power-combos.md](power-combos.md).
 | **Thermal Shock** | Pyrokinesis | Frost climbs the foe and seals it in a prism of ice; the pyrokinetic drives a palm of fire into it and it bursts into shards and steam. |
 | **Ice Age** | Space-Time Manipulation | The time-bender hurries time round the foe through an ice age: layer on layer of your ice grows up round it, then at the snap the ages crush in on it and the glacier bursts. |
 | **Ice Storm** | Electrokinesis | You throw the cold up into a hail cloud over the foe; the electrokinetic lights it from inside and three bolts come out of it into the foe. |
-| **Avalanche** | Vibe | Vibe tears a breach open over the foe onto a far snowfield; you break the snow loose and it pours through, burying the foe. |
-| **Shatter Note** | Sonic Resonance | You glaze the foe in a shell of ice that rings like glass; the sonic's notes crack it, and the high cry shatters it. |
+| **Snowslide** | Vibe | Vibe tears a breach open over the foe onto a far snowfield; you break the snow loose and it pours through, burying the foe. |
+| **Glass Choir** | Sonic Resonance | You glaze the foe in a shell of ice that rings like glass; the sonic's notes crack it, and the high cry shatters it. |
 
 ## Damage and stamina
 

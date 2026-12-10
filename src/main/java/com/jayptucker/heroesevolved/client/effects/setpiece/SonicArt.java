@@ -1111,15 +1111,15 @@ final class SonicArt {
     }
 
     // ------------------------------------------------------------------
-    // Shatter Note (combo/ShatterNote)
+    // Glass Choir (combo/GlassChoir)
     // ------------------------------------------------------------------
 
     /**
-     * Shatter Note, the sonic's half: a stave of light turns round the sonic as they hum. Note after note leaves the
+     * Glass Choir, the sonic's half: a stave of light turns round the sonic as they hum. Note after note leaves the
      * mouth, each a step further up the five tones, riding a waveform to the glazed foe; where it lands a rippling front
      * opens on the struck face and a ring runs round the glaze at the note's height. The last is the Cry: a train of
      * shock fronts timed to reach the foe on the blow, and the glaze bursts in shells of sound with notes flung out.
-     * Origin the foe's feet, target the cryokinetic's, scale the foe's height, seed its id; the beats are ShatterNote's.
+     * Origin the foe's feet, target the cryokinetic's, scale the foe's height, seed its id; the beats are GlassChoir's.
      */
     static void shatterNotes(Canvas c, Active a, float t) {
         if (c.solid()) return;
@@ -1127,8 +1127,8 @@ final class SonicArt {
         Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
         float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
-        int notes = com.jayptucker.heroesevolved.combo.ShatterNote.NOTES, cryAt = com.jayptucker.heroesevolved.combo.ShatterNote.CRY,
-                land = com.jayptucker.heroesevolved.combo.ShatterNote.LAND;
+        int notes = com.jayptucker.heroesevolved.combo.GlassChoir.NOTES, cryAt = com.jayptucker.heroesevolved.combo.GlassChoir.CRY,
+                land = com.jayptucker.heroesevolved.combo.GlassChoir.LAND;
         int seed = a.seed() * 29 + 1;
         Player p = singer instanceof Player pl ? pl : null;
         Vec3 from = p != null ? mouth(c, p) : a.target().add(0, 1.5, 0);
@@ -1149,7 +1149,7 @@ final class SonicArt {
             }
         }
         for (int i = 0; i < notes; i++) {
-            int leave = com.jayptucker.heroesevolved.combo.ShatterNote.noteAt(i), rings = com.jayptucker.heroesevolved.combo.ShatterNote.ringsAt(i);
+            int leave = com.jayptucker.heroesevolved.combo.GlassChoir.noteAt(i), rings = com.jayptucker.heroesevolved.combo.GlassChoir.ringsAt(i);
             float k = i / (float) notes;
             float[] col = tone(k);
             // In flight: a note head riding a waveform from the mouth to the chest.

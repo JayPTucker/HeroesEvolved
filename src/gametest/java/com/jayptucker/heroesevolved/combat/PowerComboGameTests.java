@@ -359,7 +359,7 @@ public final class PowerComboGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "combos.avalanche", timeoutTicks = 200)
-    public static void avalancheLandsAndBuriesItsFoe(GameTestHelper h) {
+    public static void snowslideLandsAndBuriesItsFoe(GameTestHelper h) {
         Mob foe = lands(h, "avalanche");
         later(h, PowerCombos.byId("avalanche").landAt() + 3, () -> h.assertTrue(
                 foe.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "The snow buries the foe: it is slowed"));
@@ -376,7 +376,7 @@ public final class PowerComboGameTests {
     public static void stormgateLands(GameTestHelper h) { lands(h, "stormgate"); }
 
     @GameTest(template = "rewind_empty", batch = "combos.shatter", timeoutTicks = 200)
-    public static void shatterNoteLandsWithoutFreezingItsFoeFirst(GameTestHelper h) {
+    public static void glassChoirLandsWithoutFreezingItsFoeFirst(GameTestHelper h) {
         Mob foe = lands(h, "shatter_note");
         later(h, PowerCombos.byId("shatter_note").landAt() - 1, () -> h.assertFalse(
                 com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(foe), "The glaze chills the foe but never freezes it solid"));

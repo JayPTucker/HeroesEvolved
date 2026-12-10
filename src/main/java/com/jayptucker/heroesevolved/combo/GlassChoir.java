@@ -15,15 +15,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Shatter Note (Cryokinesis and Sonic Resonance): frost climbs the foe and glazes it in a thin skin of ice. The sonic
+ * Glass Choir (Cryokinesis and Sonic Resonance; id {@code shatter_note}, its first name, kept so cooldowns and balance match): frost climbs the foe and glazes it in a thin skin of ice. The sonic
  * hums, and sends one note after another into it, each higher than the last; every note that lands rings the glaze and
  * cracks it further, until the last, a cry, finds its pitch and the glaze bursts.
  *
  * <p>The glaze and its cracks are drawn by {@code CryoArt}, the notes by {@code SonicArt}, on these beats: note
  * {@code i} leaves the mouth at {@link #noteAt} and rings the glaze {@link #TRAVEL} ticks later.</p>
  */
-public final class ShatterNote implements PowerCombos.Combo {
-    public static final ShatterNote COMBO = new ShatterNote();
+public final class GlassChoir implements PowerCombos.Combo {
+    public static final GlassChoir COMBO = new GlassChoir();
 
     /**
      * The glaze is whole by GLAZED; NOTES notes leave the mouth from FIRST_NOTE, one every NOTE_EVERY ticks, each
@@ -32,7 +32,7 @@ public final class ShatterNote implements PowerCombos.Combo {
     public static final int GLAZED = 10, NOTES = 4, FIRST_NOTE = 12, NOTE_EVERY = 5, TRAVEL = 3,
             CRY = FIRST_NOTE + NOTES * NOTE_EVERY, LAND = CRY + TRAVEL, TICKS = LAND + 20;
 
-    private ShatterNote() {}
+    private GlassChoir() {}
 
     /** The tick note {@code i} leaves the sonic's mouth; the cry is note {@link #NOTES}. */
     public static int noteAt(int i) { return FIRST_NOTE + i * NOTE_EVERY; }

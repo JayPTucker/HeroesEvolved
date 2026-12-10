@@ -20,7 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Avalanche (Vibe and Cryokinesis): Vibe throws both arms at the sky and tears a breach open high over the foe, onto a
+ * Snowslide (Vibe and Cryokinesis; id {@code avalanche}, its first name, kept so cooldowns and balance match): Vibe throws both arms at the sky and tears a breach open high over the foe, onto a
  * snowfield somewhere else; the cryokinetic sends frost up into it and freezes the far slope loose, then snaps both
  * palms down, and the slope comes down through the breach: snow and blocks of ice pour onto the foe and bury it, and the
  * breach slams shut.
@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
  * <p>The breach is drawn by {@code VibeArt}, the frost, the torrent and the burial by {@code CryoArt}, on these beats;
  * {@link #breach}, {@link #fallen} and {@link #MOUTH} place them for both.</p>
  */
-public final class Avalanche implements PowerCombos.Combo {
-    public static final Avalanche COMBO = new Avalanche();
+public final class Snowslide implements PowerCombos.Combo {
+    public static final Snowslide COMBO = new Snowslide();
 
     /**
      * The breach is open by OPEN; frost climbs into it from FROST and the far slope is loose by LOOSE; the snow pours from
@@ -43,7 +43,7 @@ public final class Avalanche implements PowerCombos.Combo {
     /** How long a buried foe is slowed, and how much. */
     public static final int BURIED = 60, BURIED_LEVEL = 3;
 
-    private Avalanche() {}
+    private Snowslide() {}
 
     /** The breach's middle, over a foe at {@code feet}. */
     public static Vec3 breach(Vec3 feet) { return feet.add(0, SKY, 0); }
