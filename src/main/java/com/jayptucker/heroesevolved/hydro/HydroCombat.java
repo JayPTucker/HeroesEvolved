@@ -279,6 +279,7 @@ public final class HydroCombat {
             case LEFT -> right.scale(-1);
             case RIGHT -> right;
             case BACK -> forward.scale(-1);
+            case FORWARD -> forward;
         };
         Vec3 from = player.position();
         ServerLevel world = player.serverLevel();

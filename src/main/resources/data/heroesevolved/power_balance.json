@@ -1199,6 +1199,16 @@
     "role": "style"
   },
   {
+    "power": "pyrokinesis",
+    "action": "style_pyrokinesis_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "electrokinesis",
     "action": "style_electrokinesis_strike",
     "energy": 2,
@@ -1226,6 +1236,16 @@
     "action": "style_electrokinesis_back_dodge",
     "energy": 11,
     "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "electrokinesis",
+    "action": "style_electrokinesis_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
     "role": "style"
   },
   {
@@ -1259,6 +1279,16 @@
     "role": "style"
   },
   {
+    "power": "hydrokinesis",
+    "action": "style_hydrokinesis_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "superspeed",
     "action": "style_superspeed_strike",
     "energy": 2,
@@ -1286,6 +1316,16 @@
     "action": "style_superspeed_back_dodge",
     "energy": 9,
     "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "superspeed",
+    "action": "style_superspeed_lunge",
+    "energy": 6,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
     "role": "style"
   },
   {
@@ -1319,6 +1359,16 @@
     "role": "style"
   },
   {
+    "power": "quake",
+    "action": "style_quake_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "cryokinesis",
     "action": "style_cryokinesis_strike",
     "energy": 2,
@@ -1346,6 +1396,16 @@
     "action": "style_cryokinesis_back_dodge",
     "energy": 11,
     "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "cryokinesis",
+    "action": "style_cryokinesis_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
     "role": "style"
   },
   {
@@ -1379,6 +1439,16 @@
     "role": "style"
   },
   {
+    "power": "phasing",
+    "action": "style_phasing_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "regeneration",
     "action": "style_regeneration_strike",
     "energy": 2,
@@ -1406,6 +1476,16 @@
     "action": "style_regeneration_back_dodge",
     "energy": 9,
     "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "regeneration",
+    "action": "style_regeneration_lunge",
+    "energy": 6,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
     "role": "style"
   },
   {
@@ -1439,6 +1519,16 @@
     "role": "style"
   },
   {
+    "power": "invisibility",
+    "action": "style_invisibility_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "telekinesis",
     "action": "style_telekinesis_strike",
     "energy": 2,
@@ -1469,6 +1559,16 @@
     "role": "style"
   },
   {
+    "power": "telekinesis",
+    "action": "style_telekinesis_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "vibe",
     "action": "style_vibe_strike",
     "energy": 2,
@@ -1496,6 +1596,16 @@
     "action": "style_vibe_back_dodge",
     "energy": 11,
     "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "vibe",
+    "action": "style_vibe_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
     "role": "style"
   },
   {

@@ -36,7 +36,7 @@ public final class FightingStyleClient {
             ModAbilities.VIBE_ID);
     /** The client sends no faster than the quickest strike the server allows. */
     private static final int STRIKE_EVERY = 4;
-    private static final KeyChord DODGES = new KeyChord(3);
+    private static final KeyChord DODGES = new KeyChord(4);
     private static long lastStrike = Long.MIN_VALUE;
 
     private FightingStyleClient() {}
@@ -81,7 +81,8 @@ public final class FightingStyleClient {
             DODGES.reset();
             return;
         }
-        KeyMapping[] keys = {mc.options.keyLeft, mc.options.keyRight, mc.options.keyDown};
+        // Forward is the lunge (Trello #252): FightingStyles.Dodge's order.
+        KeyMapping[] keys = {mc.options.keyLeft, mc.options.keyRight, mc.options.keyDown, mc.options.keyUp};
         DODGES.poll(com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT, keys,
                 i -> PacketDistributor.sendToServer(new FightingStylePayload(FightingStylePayload.DODGE, i)));
     }

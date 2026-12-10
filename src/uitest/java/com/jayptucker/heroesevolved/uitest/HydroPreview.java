@@ -499,13 +499,14 @@ public final class HydroPreview {
 
     private static ResourceLocation[] INPUT_POWERS = {ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID,
             ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID,
-            ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID};
+            ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
+            ModAbilities.VIBE_ID};
     static {
         String only = System.getProperty("heroes.preview.fighting.only", "");
         if (!only.isBlank()) INPUT_POWERS = java.util.Arrays.stream(INPUT_POWERS)
                 .filter(id -> java.util.List.of(only.split(",")).contains(id.getPath())).toArray(ResourceLocation[]::new);
     }
-    private static final int INPUT_SCENE = 90;
+    private static final int INPUT_SCENE = 120;
     private static float inputHealth;
     private static Vec3 inputFrom = Vec3.ZERO;
     private static int inputFailures;
@@ -589,6 +590,25 @@ public final class HydroPreview {
                 boolean ok = braces(p, power) || moved < -1.5;
                 if (!ok) inputFailures++;
                 log("INPUT " + name + " dodge back " + (ok ? "PASS" : "FAIL") + " (moved z " + String.format("%.2f", moved) + ")");
+                p.teleportTo(world(p), anchor.x, anchor.y, anchor.z, 0, 0);
+                p.setDeltaMovement(Vec3.ZERO);
+                FightingStyles.forget(p);
+                PlayerEnergyService.restore(p, 999);
+            });
+            case 90 -> server(mc, p -> inputFrom = p.position());
+            // Trello #252: Forward held (as a runner would), then Movement: the lunge. Walking alone covers well under a block.
+            case 92 -> mc.options.keyUp.setDown(true);
+            case 93 -> com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT.setDown(true);
+            case 95 -> {
+                mc.options.keyUp.setDown(false);
+                com.jayptucker.heroesevolved.input.ModKeyMappings.MOVEMENT.setDown(false);
+            }
+            case 110 -> server(mc, p -> {
+                double moved = p.position().z - inputFrom.z;
+                // Facing south (yaw 0), forward is +z.
+                boolean ok = moved > 2.5;
+                if (!ok) inputFailures++;
+                log("INPUT " + name + " lunge forward " + (ok ? "PASS" : "FAIL") + " (moved z " + String.format("%.2f", moved) + ")");
             });
             default -> { }
         }

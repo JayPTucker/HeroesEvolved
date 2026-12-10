@@ -157,6 +157,7 @@ public abstract class ComboStyle implements FightingStyles.Style {
             case LEFT -> right.scale(-1);
             case RIGHT -> right;
             case BACK -> forward.scale(-1);
+            case FORWARD -> forward;
         };
         int evade = evadeTicks(special);
         if (evade > 0) StyleMotion.evade(player, evade);

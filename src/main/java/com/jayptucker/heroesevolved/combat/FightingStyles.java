@@ -37,7 +37,31 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class FightingStyles {
-    public enum Dodge { LEFT, RIGHT, BACK }
+    /** Movement (Left Alt) with Strafe Left, Strafe Right, Back or Forward. Forward is the lunge (Trello #252). */
+    public enum Dodge { LEFT, RIGHT, BACK, FORWARD }
+
+    /**
+     * The lunge's cooldown at Power Level 1, in ticks (balance table {@code style_<power>_lunge}), and how it shortens:
+     * a twentieth of it per level after the first, down to {@link #LUNGE_FLOOR} of it from Level 15. A gap-closer is
+     * strong, so a new fighter waits five seconds between lunges and a veteran a second and a half.
+     */
+    public static final int LUNGE_COOLDOWN = 100;
+    public static final double LUNGE_FLOOR = .3;
+    private static final java.util.Map<java.util.UUID, Long> LUNGE_READY = new java.util.HashMap<>();
+
+    /** The lunge's cooldown for {@code player}'s style and Power Level, before slowed time stretches it. */
+    public static int lungeCooldown(ServerPlayer player, ResourceLocation power) {
+        int base = com.jayptucker.heroesevolved.ability.PowerBalance.styleCooldown(power.getPath(), "lunge", LUNGE_COOLDOWN);
+        // Power Level (1 to 20), not the tier getLevel gives.
+        int level = Math.max(1, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player));
+        return (int) Math.round(base * Math.max(LUNGE_FLOOR, 1 - (level - 1) * .05));
+    }
+
+    /** Ticks until {@code player} may lunge again (0: ready). */
+    public static long lungeWait(ServerPlayer player) {
+        Long ready = LUNGE_READY.get(player.getUUID());
+        return ready == null ? 0 : Math.max(0, ready - player.getServer().overworld().getGameTime());
+    }
 
     /** One power's way of fighting. */
     public interface Style {
@@ -153,7 +177,12 @@ public final class FightingStyles {
             Elements.fizzle(player, style.power(), false);
             return false;
         }
-        if (style == null || !style.dodge(player, dodge)) return false;
+        if (style == null) return false;
+        boolean lunge = dodge == Dodge.FORWARD;
+        if (lunge && lungeWait(player) > 0) return false;
+        if (!style.dodge(player, dodge)) return false;
+        if (lunge) LUNGE_READY.put(player.getUUID(), player.getServer().overworld().getGameTime()
+                + com.jayptucker.heroesevolved.time.PlayerTimeSlow.stretch(player, lungeCooldown(player, style.power())));
         com.jayptucker.heroesevolved.sounds.PowerSounds.dodge(player, style.power());
         Fists.raise(player);
         return true;
@@ -189,6 +218,7 @@ public final class FightingStyles {
     public static void forget(ServerPlayer player) {
         StyleMotion.forget(player);
         Fists.forget(player);
+        LUNGE_READY.remove(player.getUUID());
         for (Style style : STYLES) style.forget(player);
     }
 
@@ -206,6 +236,7 @@ public final class FightingStyles {
 
     @SubscribeEvent public static void stop(ServerStoppingEvent event) {
         StyleMotion.clear();
+        LUNGE_READY.clear();
         for (Style style : STYLES) style.clear();
     }
 }

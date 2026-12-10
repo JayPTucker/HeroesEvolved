@@ -332,6 +332,7 @@ public final class ElectroCombat {
             case LEFT -> right.scale(-1);
             case RIGHT -> right;
             case BACK -> forward.scale(-1);
+            case FORWARD -> forward;
         };
         // A flash, not a jump: the body is pushed hard and almost level, for three ticks.
         double speed = flashback ? 1.95 : 1.65;

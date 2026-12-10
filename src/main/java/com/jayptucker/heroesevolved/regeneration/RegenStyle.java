@@ -122,7 +122,9 @@ public final class RegenStyle extends ComboStyle {
     @Override
     protected void dodgeMove(ServerPlayer p, Fighter f, Dodge dodge, Vec3 direction, boolean special, int level) {
         StyleMotion.brace(p, BRACE_TICKS);
-        StyleMotion.push(p, new Vec3(0, p.getDeltaMovement().y, 0));
+        // Forward she doesn't stand and take it: a braced shoulder charge straight at them (Trello #252).
+        if (dodge == Dodge.FORWARD) StyleMotion.dash(p, direction.scale(1.1), .08, 4, 6, false, false);
+        else StyleMotion.push(p, new Vec3(0, p.getDeltaMovement().y, 0));
         f.banked = 0;
         AbilityEffects.send(world(p), Kind.REGEN_MEND, p.position(), p.getEyePosition(), .8);
         pose(p, ArmPose.REGEN_GUARD, BRACE_TICKS);

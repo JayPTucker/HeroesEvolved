@@ -254,7 +254,7 @@ act("quake_earthquake", "quake", 5, "ultimate", "seconds of shaking, then an aft
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
                 "regeneration", "invisibility", "telekinesis", "vibe"]
-STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11)}
+STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
     ("superspeed", "dodge"): 6, ("superspeed", "back_dodge"): 9,
@@ -263,6 +263,9 @@ STYLE_OVERRIDES = {
 }
 STYLE_DODGE_COOLDOWN = 18  # ticks
 STYLE_DODGE_COOLDOWN_OVERRIDES = {"superspeed": 14}
+# Movement + Forward (Trello #252): the dodge's own move thrown forward, a gap-closer, so it has a long cooldown of its
+# own. This is Level 1's; combat/FightingStyles.lungeCooldown takes a twentieth off per level, down to 30% at Level 15.
+STYLE_LUNGE_COOLDOWN = 100  # ticks
 
 # Power combos (combat/PowerCombos, one class each in combo/): two players, two powers, one big hit. Each player pays
 # the stamina; the cooldown is each player's, shared by every combo. The hit is far above the 2-per-point rule because
@@ -748,10 +751,13 @@ def core_table(dump):
         rows.append(row)
     for power in STYLE_POWERS:
         for move, (base, cost) in STYLE.items():
-            cost = STYLE_OVERRIDES.get((power, move), cost)
+            cost = STYLE_OVERRIDES.get((power, "dodge" if move == "lunge" else move), cost)
             row = dict(power=power, action=f"style_{power}_{move}", energy=cost, base_energy=base)
             if move == "dodge":
                 row.update(cooldown=STYLE_DODGE_COOLDOWN_OVERRIDES.get(power, STYLE_DODGE_COOLDOWN), base_cooldown=18)
+            if move == "lunge":
+                row.update(cooldown=STYLE_LUNGE_COOLDOWN, base_cooldown=STYLE_LUNGE_COOLDOWN,
+                           note="Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15")
             row["role"] = "style"
             rows.append(row)
     for action, (power, energy, cooldown, drain, unlock, note) in KIT.items():
@@ -1292,8 +1298,11 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("## Fighting styles")
     w("")
     w("Strikes 2, finishers (kicks, claps, flourishes) 5 (Pressure Palm 6), dodges 8 and back dodges 11 (a speedster's")
-    w("6 and 9, the Reckless Brawler's brace 6 and 9), and 0.9 s between dodges (0.7 s for a speedster). Every one pauses")
-    w("recovery, so a long exchange of blows is paid for.")
+    w("6 and 9, the Reckless Brawler's brace 6 and 9), and 0.9 s between dodges (0.7 s for a speedster). The lunge")
+    w(f"(Movement + Forward) costs a dodge and has its own cooldown, {STYLE_LUNGE_COOLDOWN / 20:g} s at Level 1, 5% less a level, "
+      f"{STYLE_LUNGE_COOLDOWN * .3 / 20:g} s from Level 15")
+    w("(`style_<power>_lunge`; `combat/FightingStyles.lungeCooldown`). Every one pauses recovery, so a long exchange of blows")
+    w("is paid for.")
     w("")
     w("## Power combos")
     w("")

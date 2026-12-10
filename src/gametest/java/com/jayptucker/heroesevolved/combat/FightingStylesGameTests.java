@@ -436,6 +436,51 @@ public final class FightingStylesGameTests {
     // ------------------------------------------------------------------
 
     /**
+     * Trello #252: Movement + Forward lunges with every style (its dodge thrown forward), and the lunge has its own
+     * cooldown on top of the dodge's: 5 s at Level 1, a twentieth less each level, 1.5 s from Level 15. A second lunge
+     * waits it out; a side dodge only waits the dodge's own gap.
+     */
+    @GameTest(template = "rewind_empty", batch = "styles.lunge", timeoutTicks = 120)
+    public static void everyStyleLungesForwardOnItsOwnCooldown(GameTestHelper h) {
+        ResourceLocation[] powers = {ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID, ModAbilities.HYDROKINESIS_ID,
+                ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID, ModAbilities.PHASING_ID,
+                ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID, ModAbilities.VIBE_ID};
+        java.util.List<ServerPlayer> novices = new java.util.ArrayList<>();
+        for (ResourceLocation power : powers) {
+            ServerPlayer p = fighter(h, power, 1);
+            PlayerProgressionService.setPowerLevel(p, 1);
+            novices.add(p);
+            h.assertTrue(FightingStyles.lungeCooldown(p, power) == FightingStyles.LUNGE_COOLDOWN, power.getPath() + ": a Level 1 lunge waits five seconds");
+            h.assertTrue(FightingStyles.dodge(p, Dodge.FORWARD), power.getPath() + " lunges forward");
+            h.assertTrue(FightingStyles.lungeWait(p) > 90, power.getPath() + ": the lunge starts its cooldown");
+            h.assertTrue(!FightingStyles.dodge(p, Dodge.FORWARD), power.getPath() + ": a second lunge must wait");
+        }
+        ServerPlayer veteran = fighter(h, ModAbilities.PYROKINESIS_ID, 5);
+        PlayerProgressionService.setPowerLevel(veteran, 15);
+        ServerPlayer seasoned = fighter(h, ModAbilities.PYROKINESIS_ID, 5);
+        PlayerProgressionService.setPowerLevel(seasoned, 10);
+        h.assertTrue(FightingStyles.lungeCooldown(veteran, ModAbilities.PYROKINESIS_ID) == 30, "From Level 15 a lunge waits a second and a half (" + FightingStyles.lungeCooldown(veteran, ModAbilities.PYROKINESIS_ID) + " at Power Level " + PlayerProgressionService.getPowerLevel(veteran) + ")");
+        h.assertTrue(FightingStyles.lungeCooldown(seasoned, ModAbilities.PYROKINESIS_ID) == 55,
+                "At Level 10 it waits 2.75 seconds");
+        h.assertTrue(FightingStyles.dodge(veteran, Dodge.FORWARD), "A veteran lunges");
+        Runnable all = () -> { novices.forEach(FightingStyles::forget); FightingStyles.forget(veteran); };
+        h.runAfterDelay(ComboStyle.EVADE_TICKS + 20, () -> {
+            try {
+                for (ServerPlayer p : novices) {
+                    h.assertTrue(!FightingStyles.dodge(p, Dodge.FORWARD), "Still no second lunge a second later");
+                    h.assertTrue(FightingStyles.dodge(p, Dodge.LEFT), "A side dodge only waits the dodge's own gap");
+                }
+            } catch (RuntimeException | AssertionError e) { all.run(); throw e; }
+        });
+        h.runAfterDelay(35, () -> {
+            try {
+                h.assertTrue(FightingStyles.dodge(veteran, Dodge.FORWARD), "The veteran's lunge is back after 1.5 s");
+                h.succeed();
+            } finally { all.run(); }
+        });
+    }
+
+    /**
      * A dodge is a move, not a crash (Barry, December 2026): Ragdoll Reactions ragdolls anyone whose speed jumps or drops
      * within three ticks, which every triple-tap dodge does. Each dash holds ragdoll reactions off from its first tick,
      * through its landing or slide, and then lets go.

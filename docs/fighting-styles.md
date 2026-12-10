@@ -21,12 +21,16 @@ Telekinesis. [Vibe](vibe.md) also uses these controls. Every strike and counter 
 - **Dodge:** hold **Movement** (Left Alt unless you rebind it) and press A or D to dodge that way, so strafing never
   dodges by accident. From Level 2, Movement + S is the style's **back dodge**. Either key can go down first. While
   you fly on Flight the same keys Barrel Roll instead.
+- **Lunge:** Movement + W throws the style's dodge forward, to close on a foe: a fire jet step, a lightning flash, a
+  water skate, an ice surf, a speedster's skid, a mind-shove, a breach blink, an earth slide, and for the Reckless
+  Brawler a braced shoulder charge. It costs what a dodge costs and evades the same way, but it has its own cooldown:
+  **5 seconds at Level 1**, 5% shorter each level after, down to **1.5 seconds from Level 15**.
 - **Evasion:** for the first 8 ticks of a dodge, blows from creatures, players and projectiles miss you, and your
   landing is cushioned for two seconds.
 - **Counter:** the first blow a dodge evades loads the next strike. Click within two seconds and the rear hand throws
   the style's counter strike for free.
-- **Cost:** 2 stamina a strike, 5 for a finisher or low move, 8 a dodge (11 for the back dodge), 18 ticks between
-  dodges. The numbers are under `fightingStyles` in the common config; the client config's `fightingStyleStrikes` and
+- **Cost:** 2 stamina a strike, 5 for a finisher or low move, 8 a dodge or lunge (11 for the back dodge), 18 ticks
+  between dodges, and the lunge's own cooldown above. The numbers are under `fightingStyles` in the common config; the client config's `fightingStyleStrikes` and
   `fightingStyleDodges` turn the controls off.
 - **Mimicry:** Peter fights in the style of whatever power he is channelling, near or kept.
 - **Slowed time:** caught in someone else's Between Seconds or Perception, you fight at the field's rate: your arm

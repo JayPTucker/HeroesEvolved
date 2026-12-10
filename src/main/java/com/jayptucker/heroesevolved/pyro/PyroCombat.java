@@ -284,6 +284,7 @@ public final class PyroCombat {
             case LEFT -> right.scale(-1);
             case RIGHT -> right;
             case BACK -> forward.scale(-1);
+            case FORWARD -> forward;
         };
         boolean flying = PyroFlightService.isFlying(player);
         double speed = flip ? .62 : flying ? 1.35 : 1.05;

@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Fighting-style input (firebending, lightning, waterbending), intent only. {@code STRIKE} is an empty-handed left
  * click ({@code value} is the entity the crosshair was on, or -1, so an exhausted fighter still lands a plain punch);
- * {@code DODGE} is Movement with a direction ({@code value}: 0 left, 1 right, 2 back). The server picks the style from
+ * {@code DODGE} is Movement with a direction ({@code value}: 0 left, 1 right, 2 back, 3 forward: the lunge). The server picks the style from
  * the player's power, picks the move, pays for it and times it.
  */
 public record FightingStylePayload(int kind, int value) implements CustomPacketPayload {
@@ -31,7 +31,7 @@ public record FightingStylePayload(int kind, int value) implements CustomPacketP
             ServerPlayer actor = PossessionService.actionActor(sender);
             if (actor == null) return;
             if (payload.kind == STRIKE) FightingStyles.strikeInput(actor, payload.value);
-            else if (payload.kind == DODGE && payload.value >= 0 && payload.value <= 2)
+            else if (payload.kind == DODGE && payload.value >= 0 && payload.value <= 3)
                 FightingStyles.dodge(actor, FightingStyles.Dodge.values()[payload.value]);
         });
     }

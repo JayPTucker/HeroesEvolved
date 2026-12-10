@@ -134,9 +134,11 @@ public final class EarthStyle extends ComboStyle {
         } else {
             f.banked = 0;
             // The ground carries you: feet planted, body upright, braced against whatever comes.
-            StyleMotion.skid(p, direction.scale(.9), SLIDE_TICKS);
+            // Forward (the lunge, Trello #252) the ground carries you twice as far, into the foe.
+            double push = dodge == Dodge.FORWARD ? 1.8 : .9;
+            StyleMotion.skid(p, direction.scale(push), SLIDE_TICKS);
             StyleMotion.brace(p, SLIDE_TICKS + 4);
-            EarthGeometry.show(world(p), Piece.EARTH_SLIDE, from, from.add(direction.scale(StyleMotion.skidReach(SLIDE_TICKS) * .9)), 1, p, rock);
+            EarthGeometry.show(world(p), Piece.EARTH_SLIDE, from, from.add(direction.scale(StyleMotion.skidReach(SLIDE_TICKS) * push)), 1, p, rock);
             pose(p, dodge == Dodge.LEFT ? ArmPose.EARTH_SLIDE_LEFT : ArmPose.EARTH_SLIDE_RIGHT, SLIDE_TICKS + 4);
             StyleHits.sound(p, SoundEvents.GRAVEL_BREAK, 1, .6F);
         }

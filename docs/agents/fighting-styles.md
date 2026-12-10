@@ -22,6 +22,11 @@ Pyrokinesis gained a fighting style in November 2026 (`pyro/PyroCombat`, numbers
   `FightingStylePayload`. The server routes it through `PossessionService.actionActor` to the actor's style, which picks
   the move, pays for it and times it. Both can be switched off in `ClientVisualSettings` (`fightingStyleStrikes`,
   `fightingStyleDodges`).
+- **The lunge is the dodge thrown forward (Trello #252).** `Dodge.FORWARD` (Movement + Forward, the chord's fourth
+  key) runs each style's own dodge with the forward vector, so a new style gets one for free; a style whose dodge
+  doesn't move (the Reckless Brawler's brace) dashes on `FORWARD` itself. Its cooldown is kept in one place,
+  `FightingStyles.dodge` (`LUNGE_READY`, `lungeCooldown`: the balance row `style_<power>_lunge` times a level factor),
+  on top of the style's own dodge cooldown, because a gap-closer with evasion must not come every 0.9 s at Level 1.
 - **A click that can't strike still punches.** The payload carries the crosshair's entity; when a style's `strike`
   returns -1 (no stamina, power switched off), `FightingStyles.strikeInput` does a plain `player.attack`. A cancelled
   click must never leave a player swinging at nothing.
@@ -141,7 +146,8 @@ player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
   iterating it and crashed the server when a preview player joined the Last Day; it now walks `List.copyOf(WAITING)`.
 - **Photographs:** `tools/fighting-preview.init.gradle` (flag `heroes.preview.fighting`; `-Ponly=telekinesis,quake` to
   shoot some) runs every style through the same scene into `build/fighting-preview/screenshots/`. Add `-Pinput` for the
-  input check: it presses the real attack key three times at a pillager and Movement + right, then back + Movement, for all ten
+  input check: it presses the real attack key three times at a pillager and Movement + right, then back + Movement, then
+  Forward + Movement (the lunge, which must carry the player over 2.5 blocks), for all eleven
   styles, and prints `INPUT <power> ... PASS/FAIL` and `INPUT_RESULT`. Game tests call `strike`/`dodge` directly, so only
   this catches a broken click or dodge key on the client. Each preview driver
   needs its own flag: two drivers on one flag (`heroes.preview.styles` once belonged to an older class-ability

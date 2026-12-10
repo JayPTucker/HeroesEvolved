@@ -486,8 +486,10 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 ## Fighting styles
 
 Strikes 2, finishers (kicks, claps, flourishes) 5 (Pressure Palm 6), dodges 8 and back dodges 11 (a speedster's
-6 and 9, the Reckless Brawler's brace 6 and 9), and 0.9 s between dodges (0.7 s for a speedster). Every one pauses
-recovery, so a long exchange of blows is paid for.
+6 and 9, the Reckless Brawler's brace 6 and 9), and 0.9 s between dodges (0.7 s for a speedster). The lunge
+(Movement + Forward) costs a dodge and has its own cooldown, 5 s at Level 1, 5% less a level, 1.5 s from Level 15
+(`style_<power>_lunge`; `combat/FightingStyles.lungeCooldown`). Every one pauses recovery, so a long exchange of blows
+is paid for.
 
 ## Power combos
 
