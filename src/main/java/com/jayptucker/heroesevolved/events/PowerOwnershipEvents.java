@@ -32,9 +32,10 @@ public final class PowerOwnershipEvents {
             retired(player, assigned.get().getKey(), assigned.get().getValue().isUnlocked(), ownership);
             return;
         }
-        if (ownership.claim(assigned.get().getKey(), player.getUUID())) return;
+        // Theirs: and any power they had before and no longer hold is free to be given out (claims left by older builds).
+        if (ownership.claim(assigned.get().getKey(), player.getUUID())) { PlayerAbilityService.settleClaims(player); return; }
         // The Formula gave it to them beside its owner: theirs too.
-        if (ownership.shares(assigned.get().getKey(), player.getUUID())) return;
+        if (ownership.shares(assigned.get().getKey(), player.getUUID())) { PlayerAbilityService.settleClaims(player); return; }
         // Migrate older worlds with duplicate assignments before that player can use the duplicate.
         PlayerAbilityService.removeAssignedAbility(player);
         var replacement = AbilityRegistry.ABILITIES.keySet().stream().sorted()

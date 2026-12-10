@@ -75,6 +75,13 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 
 ## Reusable patterns
 
+- **One power to a player: a give frees the claim on the power they had before** (`PlayerAbilityService.settleClaims`,
+  `PowerOwnershipSavedData.releaseFor`). Every successful give (grant, dormant assignment, Formula share, admin swap,
+  awake or dormant) ends with it, and so does login, for claims an older build left behind. Until December 2026 a swap
+  revoked the old power but kept its claim, so an admin who gave someone a new power took the old one out of the roll
+  for good. Removing a power on its own still keeps the claim (they can be given it back; an admin's give to someone
+  else frees it through `adminFree`), and the Shanti strain releases its own.
+
 - **A retry must not be a re-roll.** Anything a player can repeat to fish for a result (a dose, a draw) is decided by
   a seed fixed per player and per step (`FormulaService.next`), and only success moves the step. A random roll per try
   let players inject until they got the power they wanted.

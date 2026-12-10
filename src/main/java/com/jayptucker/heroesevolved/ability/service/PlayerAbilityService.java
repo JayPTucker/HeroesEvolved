@@ -48,6 +48,7 @@ public final class PlayerAbilityService {
 
         if (!claim(player, abilityId)) return false;
         saveData(player, data.assignDormant(abilityId));
+        settleClaims(player);
         return true;
     }
 
@@ -63,6 +64,7 @@ public final class PlayerAbilityService {
         var ownership = PowerOwnershipSavedData.get(player.getServer());
         if (!ownership.claim(abilityId, player.getUUID())) ownership.share(abilityId, player.getUUID());
         saveData(player, data.assignDormant(abilityId));
+        settleClaims(player);
         return true;
     }
 
@@ -83,6 +85,7 @@ public final class PlayerAbilityService {
                 player,
                 data.assignDormant(abilityId).unlock(abilityId)
         );
+        settleClaims(player);
 
         return true;
     }
@@ -131,6 +134,7 @@ public final class PlayerAbilityService {
         });
 
         saveData(player, data.replaceWithUnlockedPower(abilityId));
+        settleClaims(player);
         return true;
     }
 
@@ -142,6 +146,7 @@ public final class PlayerAbilityService {
         if (!claim(player, abilityId)) return false;
         data.assignedPower().ifPresent(assignment -> revokeAbility(player, assignment));
         saveData(player, PlayerAbilityData.empty().assignDormant(abilityId));
+        settleClaims(player);
         return true;
     }
 
@@ -222,6 +227,21 @@ public final class PlayerAbilityService {
     public static boolean availableTo(ServerPlayer player, ResourceLocation abilityId) {
         return PowerOwnershipSavedData.get(player.getServer()).available(abilityId, player.getUUID());
     }
+    /**
+     * One power to a player: once {@code player} has been given a power (an admin's give or swap, a command, the Formula,
+     * an awakening), the claim on any power they had before and no longer hold is let go, so it can be given out again.
+     * Removing a power on its own keeps its claim, so they can be given it back; the next power they're given frees it.
+     * Also run at login, for claims left behind before this rule. Returns how many claims were freed.
+     */
+    public static int settleClaims(ServerPlayer player) {
+        if (player.getServer() == null) return 0;
+        PlayerAbilityData data = getData(player);
+        if (!data.hasAssignedPower()) return 0;
+        int freed = PowerOwnershipSavedData.get(player.getServer()).releaseFor(player.getUUID(), data::hasAbility);
+        if (freed > 0) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("Freed {} power claim(s) {} no longer holds", freed, player.getName().getString());
+        return freed;
+    }
+
     /** Takes or keeps {@code abilityId} for {@code player}: theirs to own, or already theirs as a Formula share. */
     private static boolean claim(ServerPlayer player, ResourceLocation abilityId) {
         var ownership = PowerOwnershipSavedData.get(player.getServer());

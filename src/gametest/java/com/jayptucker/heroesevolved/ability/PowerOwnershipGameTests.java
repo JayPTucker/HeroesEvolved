@@ -146,6 +146,32 @@ public final class PowerOwnershipGameTests {
             helper.succeed();
         } finally { remove(first); remove(second); }
     }
+    @GameTest(template = "rewind_empty", batch = "ownership.given", timeoutTicks = 50)
+    public static void aPowerGivenByHandFreesTheOneTheyHadBefore(GameTestHelper helper) {
+        ServerPlayer first = player(helper), second = player(helper);
+        try {
+            var ownership = PowerOwnershipSavedData.get(first.getServer());
+            helper.assertTrue(PlayerAbilityService.grantAbility(first, ModAbilities.RADIATION_ID), "The first player takes Radiation");
+            helper.assertTrue(PlayerAbilityService.replaceWithAbility(first, ModAbilities.FLIGHT_ID), "An admin gives them Flight instead");
+            helper.assertTrue(ownership.owner(ModAbilities.RADIATION_ID).isEmpty() && PlayerAbilityService.availableTo(second, ModAbilities.RADIATION_ID),
+                    "Radiation is no longer claimed: it can be given out again");
+            helper.assertTrue(ownership.owner(ModAbilities.FLIGHT_ID).filter(first.getUUID()::equals).isPresent(), "Flight is theirs now");
+            helper.assertTrue(PlayerAbilityService.replaceWithDormantAbility(first, ModAbilities.SONIC_RESONANCE_ID), "A dormant swap");
+            helper.assertTrue(ownership.owner(ModAbilities.FLIGHT_ID).isEmpty(), "frees Flight too");
+            PlayerAbilityService.removeAssignedAbility(first);
+            helper.assertTrue(!PlayerAbilityService.availableTo(second, ModAbilities.SONIC_RESONANCE_ID),
+                    "Removing a power alone keeps its claim, so they can be given it back");
+            helper.assertTrue(PlayerAbilityService.grantAbility(first, ModAbilities.QUAKE_ID)
+                    && PlayerAbilityService.availableTo(second, ModAbilities.SONIC_RESONANCE_ID), "but the next power they're given frees it");
+            // A claim left behind by an older build (they hold Quake, Telepathy is still marked theirs) is freed at login.
+            helper.assertTrue(ownership.claim(ModAbilities.TELEPATHY_ID, first.getUUID()), "A stale claim");
+            PowerOwnershipEvents.login(new PlayerEvent.PlayerLoggedInEvent(first));
+            helper.assertTrue(ownership.owner(ModAbilities.TELEPATHY_ID).isEmpty() && ownership.owner(ModAbilities.QUAKE_ID).isPresent(),
+                    "Logging in frees the stale claim and keeps the power they hold");
+            helper.assertTrue(PlayerAbilityService.grantAbility(second, ModAbilities.RADIATION_ID), "Someone else can now be given Radiation");
+            helper.succeed();
+        } finally { remove(first); remove(second); }
+    }
     @GameTest(template = "rewind_empty", batch = "ownership.exclusive", timeoutTicks = 50)
     public static void dormantGrantReplacementAndRemovalCannotDuplicatePower(GameTestHelper helper) {
         ServerPlayer first = player(helper), second = player(helper);

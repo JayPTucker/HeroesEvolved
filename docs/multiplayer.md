@@ -45,7 +45,8 @@ caught.
 ## Admins
 
 The `/heroesevolved` commands and the admin menu need operator permission (level 2). Powers are one owner per world, on
-a server as anywhere else: `/heroesevolved power remove <player>` frees a power for someone else.
+a server as anywhere else: `/heroesevolved power remove <player>` frees a power for someone else, and giving a player a
+different power frees the one they had for anyone.
 
 ## Hosting with Essential or Open to LAN
 

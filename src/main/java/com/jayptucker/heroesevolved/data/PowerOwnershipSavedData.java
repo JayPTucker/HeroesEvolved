@@ -85,6 +85,20 @@ public final class PowerOwnershipSavedData extends SavedData {
     public boolean available(ResourceLocation power, UUID player) { return !owners.containsKey(power) || owners.get(power).equals(player); }
     /** Frees a power, for one that no longer exists. */
     public void release(ResourceLocation power) { if (owners.remove(power) != null) setDirty(); }
+    /**
+     * Frees every power {@code player} has a claim on that {@code keep} doesn't keep (the ones they no longer hold), so
+     * each can be given out again. Returns how many were freed.
+     */
+    public int releaseFor(UUID player, java.util.function.Predicate<ResourceLocation> keep) {
+        int freed = 0;
+        for (var entry : List.copyOf(owners.entrySet()))
+            if (entry.getValue().equals(player) && !keep.test(entry.getKey())) {
+                owners.remove(entry.getKey());
+                freed++;
+            }
+        if (freed > 0) setDirty();
+        return freed;
+    }
     public boolean claim(ResourceLocation power, UUID player) {
         if (!available(power, player)) return false;
         if (owners.putIfAbsent(power, player) == null) setDirty();
