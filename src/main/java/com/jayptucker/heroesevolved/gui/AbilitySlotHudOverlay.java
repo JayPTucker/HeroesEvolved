@@ -194,6 +194,11 @@ public final class AbilitySlotHudOverlay {
             String countdown = seconds >= 60 ? (seconds + 59) / 60 + "m" : seconds + "s";
             g.drawCenteredString(font, countdown, x + TILE / 2, y + 22, PowerUiColors.TEXT);
         }
+        // Its Rank (Trello #270): the numeral in the icon's top-left corner, the way to the next Rank along the foot.
+        if (unlocked) {
+            RankBadge.draw(g, x + 2, y + 12, entry.rank());
+            RankBadge.progressLine(g, x + 1, y + TILE_HEIGHT - 2, TILE - 2, entry.rank(), entry.uses());
+        }
         if (active) g.fill(x + 19, y + 13, x + 22, y + 16, colors.highlight());
         if (alternate && unlocked && left <= 0) {
             g.fill(x + 18, y + 26, x + 23, y + 27, colors.accent());

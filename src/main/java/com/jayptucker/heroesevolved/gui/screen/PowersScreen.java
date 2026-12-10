@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.combat.SuperMeter;
 import com.jayptucker.heroesevolved.gui.AbilityIcons;
 import com.jayptucker.heroesevolved.gui.PowerUiColors;
+import com.jayptucker.heroesevolved.gui.RankBadge;
 import com.jayptucker.heroesevolved.gui.SuperGauge;
 import com.jayptucker.heroesevolved.input.ModKeyMappings;
 import com.jayptucker.heroesevolved.network.*;
@@ -138,6 +139,16 @@ public final class PowersScreen extends HeroScreen {
     /** One castable ability, as the Loadout page shows it. */
     private record Ability(String actionKey, Component name, Component description, String role, String kind,
                            boolean unlocked, int unlockLevel, int energy, int cooldown, String rank, String id, boolean superKey) {
+        /** Its Rank (1 to 3) from the loadout, or 0 for a move that doesn't rank (a Super, or one not sent yet). */
+        int rankLevel() {
+            if (superKey) return 0;
+            LoadoutPayload.Entry entry = ClientLoadout.entry(actionKey);
+            return entry == null ? 0 : entry.rank();
+        }
+        int uses() {
+            LoadoutPayload.Entry entry = ClientLoadout.entry(actionKey);
+            return entry == null ? 0 : entry.uses();
+        }
         /** "18 stamina", "20 + 12/s stamina", "free". */
         String stamina() { return com.jayptucker.heroesevolved.ability.PowerBalance.describe(id, energy); }
         /** Its name, or "???" while it is locked: a locked move is a mystery until its Level. */
@@ -253,6 +264,24 @@ public final class PowersScreen extends HeroScreen {
         return next > 0 ? "Rank " + rank + " (" + entry.uses() + "/" + next + ")" : "Rank " + rank;
     }
 
+    /** A learned move's Rank from the loadout (1 to 3), or 0 when the server hasn't sent one. */
+    private static int rankOf(String actionKey) {
+        LoadoutPayload.Entry entry = ClientLoadout.entry(actionKey);
+        return entry == null ? 0 : entry.rank();
+    }
+
+    private static int usesOf(String actionKey) {
+        LoadoutPayload.Entry entry = ClientLoadout.entry(actionKey);
+        return entry == null ? 0 : entry.uses();
+    }
+
+    /** "II · 40/75" for the detail card's Rank row; "III" at the top. */
+    private static String rankShort(int rank, int uses) {
+        String[] names = {"I", "II", "III"};
+        int r = Math.clamp(rank, 1, 3);
+        return r >= 3 ? "III" : names[r - 1] + " · " + uses + "/" + (r == 1 ? AbilityRanks.RANK_TWO : AbilityRanks.RANK_THREE);
+    }
+
     private static String seconds(long ticks) {
         if (ticks <= 0) return "none";
         double s = ticks / 20.0;
@@ -312,6 +341,11 @@ public final class PowersScreen extends HeroScreen {
             g.fill(x, y, x + 2, y + ROW - 2, a.unlocked ? roleColor(a.role) : theme.line());
             if (a.unlocked) AbilityIcons.draw(g, powerPath, a.id, x + 5, y + 3, 16);
             else AbilityIcons.locked(g, x + 5, y + 3, 16);
+            if (a.unlocked && a.rankLevel() > 0) {
+                RankBadge.draw(g, x + 4, y + ROW - 10, a.rankLevel());
+                if (mouseX >= x + 3 && mouseX < x + 21 && mouseY >= y + 2 && mouseY < y + ROW - 2)
+                    hover = Component.literal(RankBadge.describe(a.rankLevel(), a.uses()));
+            }
             int textX = x + 25, keyIndex = a.superKey ? Loadout.SUPER : ClientLoadout.keyOf(a.actionKey);
             String keyText = a.superKey ? superKey() : keyIndex > 0 ? key(keyIndex) : "—";
             int keyW = Math.max(16, font.width(keyText) + 6);
@@ -398,6 +432,8 @@ public final class PowersScreen extends HeroScreen {
             if (on != null) {
                 if (on.unlocked) AbilityIcons.draw(g, powerPath, on.id, sx + slotW - 14, sy + 2, 12);
                 else AbilityIcons.locked(g, sx + slotW - 14, sy + 2, 12);
+                if (on.unlocked && on.rankLevel() > 0)
+                    RankBadge.draw(g, sx + slotW - 16 - RankBadge.width(on.rankLevel()), sy + 3, on.rankLevel());
                 fitted(g, on.unlocked ? on.name.getString() : "Locked", sx + 3, sy + 13, slotW - 6, on.unlocked ? theme.text() : theme.dim(), false);
             } else g.drawString(font, "empty", sx + 3, sy + 13, theme.dim(), false);
             int index = k;
@@ -708,6 +744,9 @@ public final class PowersScreen extends HeroScreen {
             // left. A locked skill shows neither: what it is stays a surprise.
             if (shown && n.capstone()) g.drawString(font, "✦", HEX_W - 7, -1, CAPSTONE, true);
             if (shown && n.signature()) g.drawString(font, "★", -1, -1, SIGNATURE, true);
+            // A learned move's Rank, at the foot of its hex (Trello #270).
+            int nodeRank = has && n.active() && !n.innate() ? rankOf(n.id()) : 0;
+            if (nodeRank > 0) RankBadge.draw(g, (HEX_W - RankBadge.width(nodeRank)) / 2, HEX_H - RankBadge.height() - 1, nodeRank);
             if (!has && canLearn && (frame / 10) % 2 == 0) inked(g, HEX_SELECTED, 0, 0);
             if (n.id().equals(selectedNode) || over) inked(g, HEX_SELECTED, 0, 0);
             g.pose().popPose();
@@ -858,6 +897,8 @@ public final class PowersScreen extends HeroScreen {
             if (n.active() && !n.innate()) {
                 rows.add(new String[] {"Stamina", String.valueOf(n.energy())});
                 rows.add(new String[] {"Cooldown", seconds(n.cooldown())});
+                int nodeRank = learned.contains(n.id()) ? rankOf(n.id()) : 0;
+                if (nodeRank > 0) rows.add(new String[] {"Rank", rankShort(nodeRank, usesOf(n.id()))});
             }
         }
         int ry = y + pad + 26;

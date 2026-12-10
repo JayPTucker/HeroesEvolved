@@ -171,7 +171,10 @@ Overexertion spends the last fraction of stamina too; spending less than one poi
 
 Each ability ranks up the more you use it successfully: Rank II after 25 uses (10% shorter
 cooldown), Rank III after 75 (20% shorter cooldown and 10% less stamina). Ranks are counted per
-power and survive death. The Abilities card shows the rank and the uses toward the next.
+power and survive death. Every move shows its rank as a small numeral badge, bronze **I**, silver **II** or gold
+**III**: in the top-left corner of its key at the top left of the screen (with a thin line along the key's foot
+filling toward the next rank), beside it in the Loadout list and on its key slot, and at the foot of a learned skill's
+hex on Build. Hover the badge in the Loadout list, or read the card, for the uses still to go.
 
 ## Evolved trials
 

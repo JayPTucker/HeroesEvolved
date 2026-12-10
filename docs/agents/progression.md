@@ -29,6 +29,12 @@ wrong.
 
 ## Reusable patterns
 
+- **One badge for a move's Rank (Trello #270, December 2026).** `gui/RankBadge` draws Ranks I to III as serifed
+  strokes on a dark tab (bronze, silver, gold: a numeral font at half scale was unreadable on a 20-pixel icon) and the
+  one-pixel line toward the next Rank. The HUD's key tiles (`AbilitySlotHudOverlay.drawTile`, top-left of the icon),
+  the Loadout list and key slots and the Build page's learned hexes and card (`PowersScreen`) all call it with the
+  `rank` and `uses` the loadout payload already carries, so no new sync. A new place that shows a move draws this
+  badge too. Photographed by `uitest/RankBadgePreview` (`tools/rank-preview.init.gradle`) at GUI scales 2 to 4.
 - **Moving is not playing.** A water loop, a minecart track or a piston pusher moves a body without anyone at the
   keyboard, and an autoclicker breaks cobblestone at one look forever. Movement and `MasteryService.activity`
   (building, interacting) count only when the view has also turned at least 2 degrees since the last counted activity
