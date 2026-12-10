@@ -102,7 +102,7 @@ public final class CryoEvents {
                 event.setCanceled(true);
                 return;
             }
-            if (event.getSource().is(DamageTypeTags.IS_FIRE)) {
+            if (com.jayptucker.heroesevolved.pyro.PyroService.fiery(event.getSource())) {
                 event.setAmount(event.getAmount() * 1.25F);
             }
         }

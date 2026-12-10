@@ -33,10 +33,17 @@ public final class PyroEvents {
         PyroService.tick(event.getServer());
     }
 
+    /** The last word on a pyrokinetic hit: whether anything (another mod, a defence) cancelled it (Trello #285). */
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void lastWord(LivingIncomingDamageEvent event) {
+        if (PyroService.isDealingPowerDamage() && event.getSource().is(PyroService.PYROKINESIS)) PyroService.burnCancelled = event.isCanceled();
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer victim && PyroService.isPyrokinetic(victim)) {
             boolean lava = event.getSource().is(DamageTypes.LAVA);
+            // Vanilla fire only: another pyrokinetic's flames (PyroService.PYROKINESIS) still burn them (Trello #285).
             if (event.getSource().is(DamageTypeTags.IS_FIRE)
                     && (!lava || PlayerProgressionService.getLevel(victim) >= LAVA_IMMUNITY_LEVEL)) {
                 event.setCanceled(true);

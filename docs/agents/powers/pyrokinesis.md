@@ -33,6 +33,20 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 Pyrokinesis (`pyro/`, art in `client/effects/setpiece/PyroArt`) was reworked alongside Flight. What the player
 sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
 
+- **Pyro's hits are their own damage type, `heroesevolved:pyrokinesis`, not `IN_FIRE` (Trello #285).** Every hit
+  (`PyroService.burn`, which melee and every sub-ability go through) once used vanilla `IN_FIRE`, so everything that
+  stops fire stopped Pyro: Fire Resistance, the `fireDamage` game rule (off on many servers and modpacks), other mods'
+  fire-proof gear and origins, and another pyrokinetic's own fire immunity. The type isn't in `minecraft:is_fire`; it
+  is in `heroesevolved:fiery` (with all vanilla fire) and `no_knockback` (as `in_fire` is). Our own fire rules (a
+  cryokinetic's weakness, Phoenix, Ember Shroud, Perfect Adaptation, a fire-proof form, a frost suit's wear, meteors,
+  awakening peril) ask `PyroService.fiery(source)`; Pyro's passive immunity alone asks vanilla `IS_FIRE`, so two
+  pyrokinetics can fight. Creatures fire-immune by kind still get `IN_FIRE` (`PyroService.fire(player, target)`).
+  A new fire rule asks `fiery`, never `IS_FIRE`. Test: `PyroGameTests.pyroHitsLandWhateverStopsFire`.
+- **A hit that does nothing is logged once, with why.** `PyroService.unlanded` names the target and the reason
+  (invulnerable, refused before the event, cancelled at `LivingIncomingDamageEvent`, seen last by
+  `PyroEvents.lastWord` at LOWEST with `receiveCanceled`, or reduced to nothing), once per kind of target. Ask a user
+  with a modpack for the log line before guessing which mod is in the way. Test FakePlayers refuse to harm players
+  both ways: override `canHarmPlayer` on attacker and victim.
 - **One geometry class for gameplay and drawing.** `pyro/PyroGeometry` holds the shared numbers (the breath
   cone's slope, warning lengths, the sun's flight time) and the body anchors: `castingHand(player, partial)`
   (the main shoulder from `motion/BodyAnchors`, then 0.64 along the look) and

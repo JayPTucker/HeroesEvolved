@@ -41,6 +41,10 @@ public final class PyroGameTests {
     private static ServerPlayer player(GameTestHelper h, int level) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "pyro-test")) {
             @Override public boolean isInvulnerableTo(DamageSource damage) { return false; }
+            // A FakePlayer may harm no player; a real one may where PvP is on (vanilla's own team check).
+            @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other) {
+                return getServer().isPvpAllowed() && !isAlliedTo(other);
+            }
         };
         try {
             Connection connection = p.connection.getConnection();
@@ -55,6 +59,79 @@ public final class PyroGameTests {
         PlayerProgressionService.setLevel(p, level);
         PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
         return p;
+    }
+
+    /**
+     * A player who isn't a pyrokinetic, as a real one answers fire: immune to it where the {@code fireDamage} rule is off
+     * (a FakePlayer is otherwise invulnerable to everything).
+     */
+    private static ServerPlayer bystander(GameTestHelper h, ServerPlayer near) {
+        ServerPlayer b = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "pyro-bystander")) {
+            @Override public boolean isInvulnerableTo(DamageSource damage) {
+                return damage.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+                        && !level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_FIRE_DAMAGE);
+            }
+            @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other) {
+                return getServer().isPvpAllowed() && !isAlliedTo(other);
+            }
+        };
+        try {
+            Field grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+            grace.setAccessible(true); grace.setInt(b, 0);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        b.setPos(near.position().add(0, 0, 3));
+        return b;
+    }
+
+    /**
+     * Trello #285: Pyro's hits are its own damage, not vanilla fire, so what stops fire doesn't stop them: Fire
+     * Resistance and the {@code fireDamage} rule a modpack or server turned off, and another pyrokinetic's immunity.
+     * A creature made of fire still shrugs it off, and the mod's own fire rules (a cryokinetic's weakness) still apply.
+     */
+    @GameTest(template = "rewind_empty", batch = "pyro.lands")
+    public static void pyroHitsLandWhateverStopsFire(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        boolean pvp = server.isPvpAllowed();
+        var fireRule = h.getLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_FIRE_DAMAGE);
+        boolean fire = fireRule.get();
+        ServerPlayer p = player(h, 5), rival = player(h, 5);
+        rival.setPos(p.position().add(0, 0, -3));
+        try {
+            server.setPvpAllowed(true);
+            fireRule.set(false, server);
+            ServerPlayer b = bystander(h, p);
+            b.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 600));
+            float before = b.getHealth();
+            b.hurt(b.damageSources().inFire(), 3);
+            h.assertTrue(b.getHealth() == before, "The setup must stop vanilla fire (Fire Resistance, fireDamage off)");
+            PyroService.burn(p, b, 3, 0);
+            h.assertTrue(b.getHealth() < before, "A Pyro hit lands on someone fire can't touch");
+
+            float rivalBefore = rival.getHealth();
+            rival.hurt(rival.damageSources().inFire(), 3);
+            h.assertTrue(rival.getHealth() == rivalBefore, "A pyrokinetic still shrugs off ordinary fire");
+            PyroService.burn(p, rival, 3, 0);
+            h.assertTrue(rival.getHealth() < rivalBefore, "Another pyrokinetic's flames burn a pyrokinetic");
+
+            var blaze = EntityType.BLAZE.create(h.getLevel());
+            blaze.setNoAi(true); blaze.moveTo(p.getX() + 3, p.getY(), p.getZ(), 0, 0);
+            h.getLevel().addFreshEntity(blaze);
+            float blazeBefore = blaze.getHealth();
+            PyroService.burn(p, blaze, 3, 0);
+            h.assertTrue(blaze.getHealth() == blazeBefore, "A creature made of fire still shrugs Pyro off");
+
+            var pillager = target(h, p, 4);
+            float pillagerBefore = pillager.getHealth();
+            PyroService.burn(p, pillager, 3, 0);
+            h.assertTrue(pillager.getHealth() < pillagerBefore, "A plain foe still burns");
+            h.assertTrue(PyroService.fiery(pillager.getLastDamageSource()), "The mod's fire rules still see Pyro's hit as fire");
+            h.succeed();
+        } finally {
+            server.setPvpAllowed(pvp);
+            fireRule.set(fire, server);
+            PyroService.forget(p);
+            PyroService.forget(rival);
+        }
     }
 
     private static LivingEntity target(GameTestHelper h, ServerPlayer p, double distance) {

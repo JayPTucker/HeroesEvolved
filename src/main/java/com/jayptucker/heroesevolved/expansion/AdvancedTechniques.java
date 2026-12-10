@@ -507,7 +507,7 @@ public final class AdvancedTechniques {
                 learned.add(type);
                 while (learned.size() > (has(player, com.jayptucker.heroesevolved.regeneration.RegenSkills.CALLUS) ? 3 : 1)) learned.removeFirst();
             }
-            if (has(player, "regeneration_perfect_adaptation") && (event.getSource().is(DamageTypeTags.IS_FIRE)
+            if (has(player, "regeneration_perfect_adaptation") && (com.jayptucker.heroesevolved.pyro.PyroService.fiery(event.getSource())
                     || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.WITHER))) {
                 event.setCanceled(true);
                 return;

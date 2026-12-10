@@ -168,7 +168,7 @@ public final class ShapeshiftTraitService {
         Set<Trait> traits = ShapeshiftService.traits(player);
         if (traits.isEmpty()) return;
         var source = event.getSource();
-        if (traits.contains(Trait.FIRE_PROOF) && source.is(DamageTypeTags.IS_FIRE)) { event.setCanceled(true); return; }
+        if (traits.contains(Trait.FIRE_PROOF) && com.jayptucker.heroesevolved.pyro.PyroService.fiery(source)) { event.setCanceled(true); return; }
         if (traits.contains(Trait.PROJECTILE_PROOF) && source.is(DamageTypeTags.IS_PROJECTILE)
                 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) { event.setCanceled(true); return; }
         if (traits.contains(Trait.SLOW_FALL) && source.is(DamageTypeTags.IS_FALL)) { event.setCanceled(true); return; }

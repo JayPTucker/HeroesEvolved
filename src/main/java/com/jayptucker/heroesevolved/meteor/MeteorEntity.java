@@ -168,7 +168,7 @@ public final class MeteorEntity extends Mob implements BossLocks.Lockable {
     }
 
     @Override public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_DROWNING) || source.is(DamageTypeTags.IS_FIRE)
+        return source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_DROWNING) || com.jayptucker.heroesevolved.pyro.PyroService.fiery(source)
                 || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FLY_INTO_WALL)
                 || source.is(DamageTypes.STARVE) || super.isInvulnerableTo(source);
     }

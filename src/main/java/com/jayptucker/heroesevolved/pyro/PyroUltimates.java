@@ -191,7 +191,7 @@ public final class PyroUltimates {
 
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
             if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-            if (event.getSource().is(DamageTypeTags.IS_FIRE)) { event.setCanceled(true); return; }
+            if (PyroService.fiery(event.getSource())) { event.setCanceled(true); return; }
             event.setAmount(event.getAmount() * .6F);
             banked++;
             if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != player && StyleOps.isFoe(player, attacker)

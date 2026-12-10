@@ -239,7 +239,7 @@ public final class ConjuredArmor {
         int index = nearestWorn(suit, ConjureGeometry.struck(player, from));
         if (index < 0) return;
         float wear = amount;
-        if (suit.element == Element.FROST && source.is(DamageTypeTags.IS_FIRE)) wear *= WEAKNESS;
+        if (suit.element == Element.FROST && com.jayptucker.heroesevolved.pyro.PyroService.fiery(source)) wear *= WEAKNESS;
         if (suit.element == Element.STONE && source.is(DamageTypeTags.IS_EXPLOSION)) wear *= WEAKNESS;
         if (source.getEntity() instanceof ServerPlayer attacker && source.getDirectEntity() == attacker) {
             Imbue.Coat coat = Imbue.held(attacker);

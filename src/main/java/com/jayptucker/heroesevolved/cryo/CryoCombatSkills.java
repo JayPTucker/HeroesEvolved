@@ -190,7 +190,7 @@ public final class CryoCombatSkills {
         if (guard == null || event.getAmount() <= 0 || !valid(guard.owner, guard.level)
                 || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || event.getSource().getEntity() == guard.owner) return;
-        boolean fire = event.getSource().is(DamageTypeTags.IS_FIRE);
+        boolean fire = com.jayptucker.heroesevolved.pyro.PyroService.fiery(event.getSource());
         if (!fire && event.getSource().is(DamageTypeTags.BYPASSES_ARMOR)) return;
         if (event.getSource().getDirectEntity() instanceof Projectile shot) {
             if (!hostileProjectile(guard, shot)) return;

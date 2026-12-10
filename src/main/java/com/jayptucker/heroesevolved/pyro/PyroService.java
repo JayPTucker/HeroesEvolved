@@ -124,8 +124,27 @@ public final class PyroService {
     private static final Map<UUID, List<Mine>> MINES = new HashMap<>();
     private static final Map<UUID, Long> CUSHIONS = new HashMap<>();
     private static int powerDamageDepth;
+    /**
+     * Pyrokinesis's own damage (Trello #285). Not vanilla fire ({@code minecraft:is_fire}), because everything that stops
+     * fire stopped every Pyro hit: Fire Resistance, the {@code fireDamage} game rule servers often turn off, other mods'
+     * fire-proof gear and origins, and another pyrokinetic's immunity to fire. Armor still counts.
+     */
+    public static final ResourceKey<net.minecraft.world.damagesource.DamageType> PYROKINESIS = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "pyrokinesis"));
+    /** Vanilla fire and Pyrokinesis's own: what this mod's fire rules ask (a cryokinetic's weakness, Phoenix, a fire-proof form). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> FIERY = net.minecraft.tags.TagKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "fiery"));
+    /** Set while a burn's hurt runs: whether the incoming-damage event reached the end cancelled ({@code PyroEvents.lastWord}). */
+    public static boolean burnCancelled;
+    /** Each reason a hit did nothing is logged once per kind of target, so a modpack conflict shows in the log. */
+    private static final java.util.Set<String> UNLANDED = new java.util.HashSet<>();
 
     private PyroService() {}
+
+    /** Whether {@code source} is fire to this mod's own rules: vanilla fire or a pyrokinetic's. */
+    public static boolean fiery(DamageSource source) {
+        return source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || source.is(PYROKINESIS) || source.is(FIERY);
+    }
 
     // ------------------------------------------------------------------
     // Ownership, heat and shared helpers
@@ -222,10 +241,16 @@ public final class PyroService {
         return !friendly(player, target) && FlightSkillService.hostile(player, target);
     }
 
-    static DamageSource fire(ServerPlayer player) {
-        // An attributed fire source: armor still applies, and fire-immune creatures resist it.
-        return new DamageSource(player.serverLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(DamageTypes.IN_FIRE), player);
+    /**
+     * The source of a pyrokinetic hit on {@code target}: Pyrokinesis's own (armor applies). A creature made of fire (a
+     * blaze, a strider, a magma cube: fire-immune by kind) still shrugs it off as vanilla fire; never a player, whatever
+     * another mod has made them immune to. Falls back to vanilla fire if a datapack removed our type.
+     */
+    static DamageSource fire(ServerPlayer player, LivingEntity target) {
+        var types = player.serverLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
+        boolean fireborn = !(target instanceof net.minecraft.world.entity.player.Player) && target.getType().fireImmune();
+        var own = fireborn ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.damagesource.DamageType>>empty() : types.getHolder(PYROKINESIS);
+        return new DamageSource(own.isPresent() ? own.get() : types.getHolderOrThrow(DamageTypes.IN_FIRE), player);
     }
 
     /** One pyrokinetic hit: a thermal-shock check, attributed fire damage, then ignition. */
@@ -239,11 +264,31 @@ public final class PyroService {
         try {
             com.jayptucker.heroesevolved.expansion.PowerReactions.thermal(player, target);
             target.invulnerableTime = 0;
-            target.hurt(fire(player), damage);
+            DamageSource source = fire(player, target);
+            float before = target.getHealth() + target.getAbsorptionAmount();
+            burnCancelled = false;
+            boolean landed = target.hurt(source, damage);
+            if (damage > 0 && (!landed || target.getHealth() + target.getAbsorptionAmount() >= before)) unlanded(target, source, landed);
         } finally {
             powerDamageDepth--;
         }
         if (fireSeconds > 0 && target.isAlive()) target.igniteForSeconds(fireSeconds);
+    }
+
+    /**
+     * A hit on a foe that took nothing: logged once per kind of target and reason, so a server owner can see which mod
+     * or defence stopped it. Legitimate answers (a raised shield, creative mode, a creature made of fire) stay quiet.
+     */
+    private static void unlanded(LivingEntity target, DamageSource source, boolean landed) {
+        if (target.isBlocking() || target instanceof net.minecraft.world.entity.player.Player p && (p.isCreative() || p.isSpectator())
+                || !target.isAlive() || source.is(DamageTypes.IN_FIRE)) return;
+        String reason = target.isInvulnerableTo(source) ? "it is invulnerable to it"
+                : burnCancelled ? "the damage event was cancelled (another mod, or a defence such as Phoenix, Perfect Adaptation or a fire-proof form)"
+                : !landed ? "it refused the hit before any damage was worked out (PvP, teams, spawn protection, or another mod)"
+                : "it was reduced to nothing (armor, Resistance, or another mod)";
+        String kind = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()) + ": " + reason;
+        if (UNLANDED.size() < 256 && UNLANDED.add(kind))
+            HeroesEvolved.LOGGER.info("Pyrokinesis hit on {} did no damage because {}", target.getType().getDescription().getString(), reason);
     }
 
     /** Sets a foe burning without a hit of its own (a Flame Edge blow carries the damage): soaked foes steam instead. */
@@ -1207,5 +1252,6 @@ public final class PyroService {
         MINES.clear();
         CUSHIONS.clear();
         powerDamageDepth = 0;
+        UNLANDED.clear();
     }
 }

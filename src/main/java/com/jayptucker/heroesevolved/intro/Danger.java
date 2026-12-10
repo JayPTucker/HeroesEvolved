@@ -195,7 +195,7 @@ public final class Danger {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return null;
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return Peril.BLAST;
         if (source.is(DamageTypeTags.IS_FALL)) return Peril.FALL;
-        if (source.is(DamageTypeTags.IS_FIRE)) return Peril.FIRE;
+        if (com.jayptucker.heroesevolved.pyro.PyroService.fiery(source)) return Peril.FIRE;
         if (source.is(DamageTypeTags.IS_DROWNING)) return Peril.DROWNING;
         if (source.getEntity() instanceof LivingEntity attacker && attacker != victim) return Peril.FIGHT;
         return victim instanceof Player ? Peril.LOW : null;

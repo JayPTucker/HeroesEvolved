@@ -13,7 +13,10 @@ awakening, mastery and skill points.
 ## Passive
 
 - **Fire can't hurt you.** Burning, fire blocks and fireballs do nothing. From **level 3**, lava
-  can't hurt you either.
+  can't hurt you either. Another pyrokinetic's attacks still can: theirs is a power, not just fire.
+- **Your flames always burn.** Every Pyrokinesis hit, punches and kicks included, is its own kind of damage rather than
+  ordinary fire, so Fire Resistance, a server with fire damage turned off, or another mod's fire-proof gear doesn't
+  stop it. Armor still softens it, and creatures made of fire (blazes, striders, magma cubes) still shrug it off.
 - **Burning Touch (level 2):** your punches set targets on fire.
 - **Heat (0–100):** using fire builds Heat. It starts cooling three seconds after you stop.
   At **80 Heat** your flames turn **blue** and deal 50% more damage. Water and rain reset Heat to zero.
