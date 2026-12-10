@@ -81,9 +81,9 @@ public final class AdminEvents {
                 + (gifts - Renegades.all().size() - Renegades.turningCount()) + "; "
                 + com.jayptucker.heroesevolved.village.CallAnswers.answering() + " guardian(s) answering other villages' calls."
                 + " Mark closes the nearest renegade's ring now; Bring back reaches the nearest renegade or Company asset;"
-                + " Next phase and Break ward act on the nearest renegade's fight." + renegadeStatus(target, player)
+                + " Next phase, Break ward and Tear a house act on the nearest renegade's fight." + renegadeStatus(target, player)
                 + " Cancel stops sieges, queued awakenings and answering guardians; existing guardians and hostile mobs remain.",
-                gifts > 0, player, "Random gift", "Renegade", "Guardian", "Mark now", "Bring back", "Next phase", "Break ward"));
+                gifts > 0, player, "Random gift", "Renegade", "Guardian", "Mark now", "Bring back", "Next phase", "Break ward", "Tear a house"));
         out.add(entry("overload", "Overload storms", false, near + " / cancel: server", Overloads.describe()
                 + " Queued: " + VillageIncidents.pending(Kind.OVERLOAD) + ".", !Overloads.all().isEmpty()
                 || VillageIncidents.pending(Kind.OVERLOAD) > 0, player, "Wildfire", "Supercell", "Blizzard", "Find village"));
@@ -330,6 +330,7 @@ public final class AdminEvents {
             case "gifts" -> variant == 3 ? markNow(target) : variant == 4 ? bringBack(target)
                     : variant == 5 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "phase")
                     : variant == 6 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "ward")
+                    : variant == 7 ? com.jayptucker.heroesevolved.gifted.RenegadeFight.admin(target.serverLevel(), target.position(), "wreck")
                     : incident(target, new Kind[]{Kind.AWAKENING, Kind.RENEGADE, Kind.GUARDIAN}[variant]);
             case "blackout" -> switch (variant) {
                 case 0 -> {

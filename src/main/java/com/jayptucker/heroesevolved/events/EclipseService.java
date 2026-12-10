@@ -45,12 +45,24 @@ public final class EclipseService {
     private EclipseService() {
     }
 
+    /** The day time seen last tick, to notice a jump ({@code /time add}); {@link #seenFor} is the server it was seen on. */
+    private static long seenDayTime;
+    private static MinecraftServer seenFor;
+    /** A day time that moves further than this in one tick was set, not lived through. */
+    static final long JUMP = 1_200;
+
     public static void tick(MinecraftServer server) {
         ServerLevel level = server.overworld();
         EclipseSavedData eclipseData = EclipseSavedData.get(level);
         EclipseCalendar.setIntervalDays(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.get());
         EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
         long gameTime = level.getGameTime();
+        if (seenFor == server && catchUp(eclipseData, seenDayTime, level.getDayTime())) {
+            EclipseCalendar.setAnchorDay(eclipseData.anchorDay());
+            EclipseVisualSyncService.syncToAll(server);
+        }
+        seenFor = server;
+        seenDayTime = level.getDayTime();
 
         if (eclipseData.isActive()) {
             Phase phase = eclipseData.timeline().phaseAt(gameTime);
@@ -79,6 +91,29 @@ public final class EclipseService {
         if (sinceFirstContact >= 0 && sinceFirstContact < planned.endGameTime()) {
             begin(server, configuredTimeline(gameTime - sinceFirstContact), day);
         }
+    }
+
+    /**
+     * Time was skipped forward from {@code from} to {@code to} ({@code /time add 2d}, Trello #288) past an Eclipse's
+     * totality that never ran: the Eclipse, and the powers it hands out, are not lost. The calendar is anchored again so
+     * the missed Eclipse comes at the next noon (today's, if first contact is still ahead), and the cycle runs on from
+     * there. Before the story has set the calendar it waits for the story instead. Returns whether it moved the calendar.
+     */
+    public static boolean catchUp(EclipseSavedData data, long from, long to) {
+        if (to - from <= JUMP || data.neverEclipsed() && data.anchorDay() == EclipseCalendar.UNANCHORED) return false;
+        EclipseTimeline planned = configuredTimeline(0);
+        long over = EclipseCalendar.PEAK_TIME_OF_DAY + planned.totalityTicks() / 2;
+        long missed = -1;
+        for (long e = EclipseCalendar.nextEclipseDay(EclipseCalendar.day(from)); e * EclipseCalendar.TICKS_PER_DAY + over <= to;
+             e = EclipseCalendar.nextEclipseDay(e + 1)) {
+            if (e * EclipseCalendar.TICKS_PER_DAY + over > from && data.lastEclipseDay() != e) missed = e;
+        }
+        if (missed < 0) return false;
+        long firstContact = EclipseCalendar.firstContactTimeOfDay(planned.approachTicks(), planned.totalityTicks());
+        long next = EclipseCalendar.day(to) + (EclipseCalendar.timeOfDay(to) < firstContact ? 0 : 1);
+        data.anchor(next);
+        HeroesEvolved.LOGGER.info("Time was skipped past the Eclipse of day {}; it comes on day {} instead.", missed + 1, next + 1);
+        return true;
     }
 
     /**

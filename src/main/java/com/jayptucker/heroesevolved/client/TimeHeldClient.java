@@ -53,6 +53,33 @@ public final class TimeHeldClient {
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { state = shown = fade = 0; drawnY = -1; }
 
+    /** Whether stopped time holds this player now (not only slows them). */
+    public static boolean stopped() { return state() == 2; }
+
+    /**
+     * Stopped time holds the body on this side too (Trello #292). The server refuses a frozen player's moves, hits and
+     * uses, but a client that kept walking was put back over and over, and one that kept clicking still swung.
+     */
+    @SubscribeEvent public static void movement(net.neoforged.neoforge.client.event.MovementInputUpdateEvent event) {
+        if (!stopped() || event.getEntity() != Minecraft.getInstance().player) return;
+        var input = event.getInput();
+        input.forwardImpulse = 0; input.leftImpulse = 0; input.jumping = false; input.shiftKeyDown = false;
+        input.up = input.down = input.left = input.right = false;
+    }
+
+    @SubscribeEvent public static void hold(net.neoforged.neoforge.event.tick.PlayerTickEvent.Pre event) {
+        if (stopped() && event.getEntity() instanceof net.minecraft.client.player.LocalPlayer self) {
+            self.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            self.setSprinting(false);
+            self.fallDistance = 0;
+        }
+    }
+
+    /** No swing, use or block touched while time stands still around you. */
+    @SubscribeEvent public static void keys(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        if (stopped() && Minecraft.getInstance().player != null) { event.setSwingHand(false); event.setCanceled(true); }
+    }
+
     static void draw(GuiGraphics g, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (fade == 0 || shown == 0 || mc.options.hideGui || mc.player == null) return;

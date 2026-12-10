@@ -58,11 +58,21 @@ public final class GiftedCommands {
                                                         "illusioner", "evoker"}, b))
                                                 .executes(c -> summon(c, rarity(c), StringArgumentType.getString(c, "mob")))))))
                 .then(Commands.literal("cleanse").executes(GiftedCommands::cleanse))
+                .then(Commands.literal("revive").executes(c -> {
+                    Mob down = nearest(c.getSource(), Mob.class, 32, GuardianDown::down);
+                    if (down == null || !GuardianDown.revive(down)) {
+                        c.getSource().sendFailure(Component.literal("No downed guardian within 32 blocks."));
+                        return 0;
+                    }
+                    c.getSource().sendSuccess(() -> Component.literal(down.getName().getString() + " gets back up."), true);
+                    return 1;
+                }))
                 .then(Commands.literal("renegade")
                         .executes(c -> renegade(c, "status"))
                         .then(Commands.literal("status").executes(c -> renegade(c, "status")))
                         .then(Commands.literal("phase").executes(c -> renegade(c, "phase")))
-                        .then(Commands.literal("ward").executes(c -> renegade(c, "ward"))))
+                        .then(Commands.literal("ward").executes(c -> renegade(c, "ward")))
+                        .then(Commands.literal("wreck").executes(c -> renegade(c, "wreck"))))
                 .then(Commands.literal("cast")
                         .then(Commands.argument("move", StringArgumentType.word())
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(MobMoves.ALL.stream().map(MobMoves.Move::id), b))

@@ -85,6 +85,8 @@ public final class GiftedMob {
     ResourceLocation reaching;
     /** A renegade's fight: phases, ward, caps and leash ({@link RenegadeFight}); null for every other gift. */
     final RenegadeFight fight;
+    /** How a renegade moves: into range for every move, round its foe, out of a stall, a sword when nullified; or null. */
+    final RenegadeWits wits;
     private boolean wasDampened;
 
     private record Later(int at, Runnable run) {}
@@ -94,6 +96,7 @@ public final class GiftedMob {
         this.gift = gift;
         this.readyAt = mob.tickCount + 40;
         this.fight = RenegadeFight.applies(gift) ? new RenegadeFight(this) : null;
+        this.wits = fight != null ? new RenegadeWits(this) : null;
     }
 
     /** Its renegade fight, or null. */
@@ -185,7 +188,15 @@ public final class GiftedMob {
         if (now % 10 == 0) { tickBar(); sync(); }
         // A Nullifier round shows at once: the sigil greys and stills, the ward falls (GiftArt).
         if (dampened != wasDampened) { wasDampened = dampened; sync(); }
-        if (dampened) { if (fight != null) fight.tick(now, null, true); return; }
+        if (dampened) {
+            if (fight != null) fight.tick(now, null, true);
+            // Nullified, a renegade isn't helpless: a sword, or its heels (Trello #290).
+            if (wits != null && !GuardianDown.down(mob) && !com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob)
+                    && !com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob) && !staggered() && !Mercy.returning(mob)) wits.nullified(target());
+            return;
+        }
+        if (wits != null) wits.restored();
+        if (GuardianDown.down(mob)) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
         if (staggered()) { mob.getNavigation().stop(); return; }
         if (fight == null && gift.rarity().boss() && !unbound && !directed && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
@@ -202,7 +213,8 @@ public final class GiftedMob {
         if (directed) return;
         if (now >= readyAt) choose(target);
         // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
-        if (casting == null && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET)) close(target);
+        if (casting == null && wits != null) wits.position(target);
+        else if (casting == null && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET)) close(target);
     }
 
     private void runLater(int now) {
@@ -285,6 +297,7 @@ public final class GiftedMob {
     /** Its foe now: the mob's own target if it is a foe, otherwise the nearest foe it can see. */
     LivingEntity target() {
         LivingEntity own = mob instanceof AbstractVillager ? null : mob.getTarget();
+        if (own != null && wits != null && wits.shuns(own)) own = null;
         if (own != null && !MobMoves.foe(this, own)) {
             // A renegade between kills leaves the villagers be; its own AI would chase them anyway.
             if (own instanceof AbstractVillager) mob.setTarget(null);
@@ -295,7 +308,7 @@ public final class GiftedMob {
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
         for (LivingEntity t : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
-                t -> MobMoves.foe(this, t) && mob.hasLineOfSight(t))) {
+                t -> MobMoves.foe(this, t) && mob.hasLineOfSight(t) && (wits == null || !wits.shuns(t)))) {
             // Players first, for anyone hostile; guardians go for whatever is closest to their village's people.
             double score = mob.distanceToSqr(t) - (evil() && t instanceof Player ? 400 : 0);
             if (score < bestScore) { bestScore = score; best = t; }

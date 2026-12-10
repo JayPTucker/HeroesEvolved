@@ -21,12 +21,18 @@ runs them with the village and radiation tests).
 
 ## A gift wakes: guardian or renegade
 
-When a villager's gift wakes, it goes one of two ways (50% each, `villages.giftedEvilChance`):
+When a villager's gift wakes, it goes one of two ways: three times in four a guardian, one time in four a renegade
+(`villages.giftedEvilChance`, 0.25; renegades came twice as often until December 2026):
 
 - **A guardian.** They stay a villager and defend their village with their power: they go for monsters, raiders and
   evil gifts near them, never people, villagers, golems or animals. Light spirals up them into a halo of pale gold, and
   nearby players are told who now guards the village. Their name shows when you look at them. Between fights they use
   their power for the village's work and ask for favours ([Gifted villagers at work](gifted-villagers.md)).
+  **A guardian with Regeneration can't be killed by an ordinary blow,** just as a player with it can't: struck down,
+  they fall onto their back, still and past hurting, chat says "Wren is down. Their body is already mending itself.",
+  and everything that was after them walks away. When their body has mended (as long as a Regeneration player's at the
+  Power Level their rarity is tuned for: Uncommon 2, Rare 3, Epic 4, Mythic 5) they get back up half healed, with a
+  flash of green. `/kill`, the void, Sylar and a Drain still end them.
 - **A renegade.** The gift goes to their head. Crimson cracks climb them, a ring of crimson closes in on them, and they
   turn into an **illager** carrying the same power: a vindicator for the hand-to-hand powers (Superspeed, Geokinesis,
   Regeneration, Quake, Shapeshifting), an illusioner for the mind's (Telepathy, Invisibility, Space-Time, Mimicry,
@@ -209,6 +215,20 @@ windups run up to 15% longer.
 - Stand on a pillar it can't reach for two seconds and it **drags you down** after a short grip (a line from its hand to
   you; break its sight to slip it). It is a reposition, not a blow: no fall damage.
 
+**It fights with all it has (Trello #290).**
+
+- **It uses every move.** It walks to wherever the move it wants next reaches, backing off if you are too close for it,
+  instead of standing at the reach of its shortest move. In range and waiting, it circles you.
+- **It never stands stuck.** If it makes no headway toward you for four seconds it jumps; if it still can't reach you
+  (shut in, up where no path goes), it leaves you be for ten seconds and goes back to the town, so you have to come to it.
+- **Nullified, it isn't helpless.** With its power off it draws a sword and comes at you; badly hurt (under 40%), or
+  facing two players or more within 12 blocks, it runs instead. The sword goes when its power comes back.
+- **It ruins the town.** Between its kills, when nobody is keeping it busy, it walks to the nearest house and tears a
+  hole in it every eight seconds (an explosion of splinters and a villager crying "It's tearing the houses down!"). It
+  never touches your own blocks, a bed, a door, a chest, a bell or anyone's workstation, and nothing under
+  `mobGriefing false`. When the siege ends, unless the village fell, the villagers mend every hole. So one of you keeps
+  it busy while another guards whoever it marks.
+
 **Party scaling.** It grows with the fighters within 32 blocks: each gifted fighter counts as one at the Power Level its
 rarity is tuned for (Uncommon 2, Rare 5, Epic 9, Mythic 13), a little more above it, less below, half without a power.
 Its health scales with the party's total (up to three times), its blows a little with the party's average, and it
@@ -254,7 +274,9 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 - `/heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]`. Only villagers and illagers can be given a power; `give` picks the nearest one.
 - `/heroesevolved gifted cleanse`: the nearest gifted mob loses its power.
 - `/heroesevolved gifted cast <move>`: the nearest gifted mob winds a move up at you.
-- `/heroesevolved gifted renegade [status|phase|ward]`: the nearest renegade's phase, health, ward and party weight; its
-  next phase forced; or its ward broken. The admin console's **Village awakenings** row shows the same status and has
-  **Next phase** and **Break ward** buttons.
+- `/heroesevolved gifted renegade [status|phase|ward|wreck]`: the nearest renegade's phase, health, ward and party weight
+  (and whether it is stuck, fighting with a sword, or how many blocks it has torn out); its next phase forced; its ward
+  broken; or a hole torn in the nearest house now. The admin console's **Village awakenings** row shows the same status
+  and has **Next phase**, **Break ward** and **Tear a house** buttons.
+- `/heroesevolved gifted revive`: the nearest downed guardian within 32 blocks gets back up now.
 - `/heroesevolved village turn|guardian|wake|incident|calm`: see [the emergency band](emergency-band.md#admin-commands).

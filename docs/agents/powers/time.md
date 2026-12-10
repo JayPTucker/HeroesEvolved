@@ -503,3 +503,28 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   otherwise (across a death, a portal, a teleport) the sample's own spot. The world still goes back to the sample.
   The marker, the dial's marks, the obstruction check and the teleport all use the same `spot`, so the ghost stands
   where you land. Test: `RewindTravelGameTests.aRewindLandsOnTheExactTickItsGhostShows`.
+
+## Frozen effects and frozen hands (Trello #292, December 2026)
+
+- **Set pieces carry a hold, and a held piece's age is pinned, not counted.** `SetPieceClient.Active` has a `Hold`:
+  when `held(...)` first says a piece is caught in stopped time its age is pinned (`frozenAt`), and when it is let go
+  the time it spent held becomes an `offset`, so the drawing stops exactly where it was and runs on from there. A first
+  try counted a tick per client tick instead, and the piece crept a tick every second or so, because its age follows
+  the server-synced world clock and client ticks don't (`FrozenEffectsPreview` caught it). A piece bound to a mob already follows the mob's clock
+  (`ClientMobTime`), so `held` skips those. A piece that stays put is held when its spot is stopped and it isn't a
+  mover's; one that flies (origin and target more than 1.5 blocks apart) is held when its target is stopped, or its
+  origin is and it isn't a mover's, and a mover's shot flies its first `leave` ticks (a third of the piece, at most
+  3) so it visibly leaves the hand before it hangs. Ask `ClientTimeFlow.fieldRate <= 0`, never `ClientTimeFlow.stopped`,
+  which is true for the field's owner too.
+- **Power particles freeze too.** `TemporalParticleMixin` used to skip `PowerParticle`; it now gives one a rate of 0
+  where the field is stopped and no mover is within 2.5 blocks.
+- **A held player is refused at every door, not one.** `StoppedTimeInputMixin` cancels the packets, but three ways in
+  went round it: `FightingStyles.strikeInput` (its fallback is `player.attack`), `AttackEntityEvent`
+  (`TimeStopEvents.onAttack`, HIGHEST), and TaCZ's own shoot packet (`TaczLink.held` in `fire`/`shot`). Each asks
+  `PowerRules.immobilized`. On the client `TimeHeldClient` zeroes movement input, motion and attack/use keys while
+  `TimeHeldClient.stopped()`, so the player's own screen agrees. Test: `AreaFieldGameTests.someoneHeldInStoppedTimeCantHitAnything`.
+- **Checked in a real client** by `tools/frozen-effects-preview.init.gradle`: a jolt and a frost blast from someone
+  else, each piece's age read at the stop and 1.5 s later. A preview's stopper must wield Space-Time
+  (`SpaceTimeService.wields`), or `TimeStopService.tick` ends the field the tick it starts. A stop reaches the client
+  two or three ticks after it starts on the server: read anything about it at least five ticks later.
+

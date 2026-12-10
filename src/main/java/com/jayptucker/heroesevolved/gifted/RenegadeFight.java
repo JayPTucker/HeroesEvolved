@@ -422,7 +422,10 @@ public final class RenegadeFight implements BossLocks.Lockable {
                 + ", " + Math.round(mob.getHealth()) + "/" + Math.round(mob.getMaxHealth()) + " health"
                 + (ward > 0 ? ", ward " + wardPercent() + "%" : ", no ward")
                 + ", party x" + String.format(java.util.Locale.ROOT, "%.2f", weight)
-                + (leashed ? ", walking home" : "") + (com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob) ? ", dampened" : "");
+                + (leashed ? ", walking home" : "") + (com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob)
+                        ? g.wits != null && g.wits.armed ? ", dampened (fighting with a sword)" : ", dampened" : "")
+                + (g.wits != null && g.wits.stuck() ? ", stuck" : "")
+                + (Renegades.wrecked(mob) > 0 ? ", " + Renegades.wrecked(mob) + " blocks torn out" : "");
     }
 
     /** The nearest renegade fight to {@code at} within {@code radius}, or null. */
@@ -444,6 +447,12 @@ public final class RenegadeFight implements BossLocks.Lockable {
         switch (what) {
             case "phase" -> { if (f.phase >= 3) return f.g.gift.name() + " is already breaking."; f.advance(); }
             case "ward" -> { if (f.ward <= 0) return f.g.gift.name() + " has no ward up."; f.breakWard(null, "An admin breaks " + f.g.gift.name() + "'s ward."); }
+            case "wreck" -> {
+                if (Renegades.of(f.g.mob) == null) return f.g.gift.name() + " isn't laying siege to a village.";
+                int n = Renegades.wreckNow(f.g.mob);
+                return n == 0 ? f.g.gift.name() + " found no house it could tear at (or mobGriefing is off)."
+                        : f.g.gift.name() + " tore " + n + " blocks out of a house; " + Renegades.wrecked(f.g.mob) + " in all, mended when the siege ends.";
+            }
             default -> { }
         }
         return f.describe();

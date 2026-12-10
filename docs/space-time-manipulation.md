@@ -111,6 +111,15 @@ advance with their body ticks. Their client-side walking, swings, casting poses 
 same clock; stopped creatures and their bound effects freeze. Overlapping fields use the strongest rate. Your own
 animations and those of invited companions keep their normal pace.
 
+**Everything in flight hangs (Trello #292).** A power's effect already under way when time stops, or cast into the field
+from outside it, freezes where it is: an electric jolt hangs as a frozen bolt, a frost blast as a still cone of ice, a
+fireball's trail, sparks and embers in the air. A shot that leaves a stopper's or a speedster's hand flies its first
+moment out and then hangs too. They all go on from where they were the moment time runs again.
+
+**Someone held can't strike.** A player stopped in the field can't punch, throw a fighting style's strike, fire a gun,
+use or place anything, and their own screen holds them still as well (no keys, no steps); nothing they try waits to land
+when time resumes.
+
 Start Between Seconds or Still World, then **right-click a player within normal interaction reach** (anyone your
 crosshair can touch) to bring them into your time. A stopped shot hanging behind them doesn't take the click; one in
 front of them, nearer you, is caught as usual. They can move normally, see everyone moving in time, and speak with temporal perceivers. You can

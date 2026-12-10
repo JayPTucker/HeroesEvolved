@@ -161,7 +161,8 @@ public final class Villagers {
 
     /** A body a scene is using: replacing it would take it out of the scene. */
     public static boolean isActor(Villager villager) {
-        if (villager.isNoAi()) return true;     // standing where a scene put them (the facility's captives)
+        // Standing where a scene put them (the facility's captives); not a guardian lying down to mend (GuardianDown).
+        if (villager.isNoAi() && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(villager)) return true;
         for (String tag : villager.getTags()) if (tag.equals(ACTOR_TAG) || SCENE_TAGS.contains(tag)) return true;
         return false;
     }

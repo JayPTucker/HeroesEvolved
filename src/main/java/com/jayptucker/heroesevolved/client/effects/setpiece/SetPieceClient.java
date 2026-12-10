@@ -40,13 +40,18 @@ import java.util.List;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class SetPieceClient {
     /** One piece playing: where, toward what, how big, what it follows, its seed, and the game tick it began. */
-    public record Active(Piece piece, Vec3 origin, Vec3 target, float scale, int entity, int seed, long start, double clockStart) {
+    public record Active(Piece piece, Vec3 origin, Vec3 target, float scale, int entity, int seed, long start, double clockStart, Hold hold) {
         public Active(Piece piece, Vec3 origin, Vec3 target, float scale, int entity, int seed, long start) {
             this(piece, origin, target, scale, entity, seed, start,
-                    com.jayptucker.heroesevolved.client.ClientMobTime.start(entity, start));
+                    com.jayptucker.heroesevolved.client.ClientMobTime.start(entity, start), new Hold());
         }
+        /** Its age: the clock it follows (a mob's own, or the world's), less the ticks stopped time has held it. */
         public float age(float partial) {
-            return (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(entity, clockStart, partial);
+            return (float) (hold.frozen ? hold.frozenAt : clock(partial) - hold.offset);
+        }
+        /** The clock it follows, from when it began, with nothing held. */
+        double clock(float partial) {
+            return com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(entity, clockStart, partial);
         }
         /** Where it is now: on the entity it follows (at its feet), or where it was cast. */
         public Vec3 at(Canvas canvas) {
@@ -63,6 +68,45 @@ public final class SetPieceClient {
             return d.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : d.normalize();
         }
     }
+
+    /**
+     * The ticks stopped time has held a piece (Trello #292): a jolt or a frost blast cast in Still World leaves the hand,
+     * then hangs where it is until time moves again, when its stored hit lands too (TimeStopService.storeImpact).
+     */
+    public static final class Hold {
+        /** Ticks it was held in all, before now. */
+        double offset;
+        /** Held now, at this age: pinned, not counted, so a client running behind the server never lets it creep. */
+        boolean frozen;
+        double frozenAt;
+        void hold(Active a, boolean held) {
+            if (held && !frozen) { frozenAt = a.clock(0) - offset; frozen = true; }
+            else if (!held && frozen) { offset = a.clock(0) - frozenAt; frozen = false; }
+        }
+    }
+
+    /** A piece that flies from its caster's hand gets this long to leave it before stopped time holds it. */
+    static float leave(Piece piece) { return Math.min(3, piece.ticks / 3F); }
+
+    /**
+     * Whether stopped time holds {@code a} this tick. A piece on a mob follows the mob's own clock, which already stops;
+     * one on someone who moves in stopped time (the traveller, a guest) keeps playing, except a piece that flies away
+     * from them into stopped air, which hangs once it has left the hand. Anything else in stopped air hangs at once.
+     * Slowed time leaves power effects at their own pace, as before.
+     */
+    static boolean held(Active a, ClientLevel level) {
+        if (level.getGameTime() < a.start) return false;
+        Entity e = a.entity >= 0 ? level.getEntity(a.entity) : null;
+        if (e instanceof net.minecraft.world.entity.Mob) return false;
+        boolean mover = e != null ? com.jayptucker.heroesevolved.client.ClientTimeFlow.style(e) != com.jayptucker.heroesevolved.time.TimeFlow.NONE
+                : com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
+        boolean flies = a.origin.distanceToSqr(a.target) > 2.25;
+        if (!flies) return !mover && stoppedAt(e != null ? e.position() : a.origin);
+        if (!stoppedAt(a.target) && (mover || !stoppedAt(a.origin))) return false;
+        return !mover || a.age(0) >= leave(a.piece);
+    }
+
+    private static boolean stoppedAt(Vec3 at) { return com.jayptucker.heroesevolved.client.ClientTimeFlow.fieldRate(at.x, at.y, at.z) <= 0; }
 
     private static final List<Active> ACTIVE = new ArrayList<>();
     private static ClientLevel world;
@@ -174,7 +218,12 @@ public final class SetPieceClient {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         ClientLevel level = Minecraft.getInstance().level;
         if (world != level) { ACTIVE.clear(); world = level; }
-        if (level != null) ACTIVE.removeIf(a -> expired(a, level, a.age(0)));
+        if (level == null) return;
+        boolean bent = com.jayptucker.heroesevolved.client.ClientTimeFlow.active();
+        for (Active a : ACTIVE) {
+            a.hold.hold(a, bent && held(a, level));
+        }
+        ACTIVE.removeIf(a -> expired(a, level, a.age(0)));
     }
 
     private static boolean expired(Active a, ClientLevel level, float age) {

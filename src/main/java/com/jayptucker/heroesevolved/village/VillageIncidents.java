@@ -30,7 +30,7 @@ import java.util.List;
  * emergency band and stays loaded until it is over.
  * <ul>
  *   <li>Every {@link HeroesEvolvedConfig.Common#villageIncidentMinutes} minutes, a roll: a gifted villager somewhere wakes
- *   ({@link Renegades#awaken}), and half the time turns on their village.</li>
+ *   ({@link Renegades#awaken}), and one time in four turns on their village.</li>
  *   <li>As each Eclipse leaves, the gifts it stirred wake: every dormant gift in a village near a player (up to three), and
  *   one more somewhere farther off.</li>
  *   <li>The Eclipse's meltdown ({@link VillagerMeltdown}) happens in a village found the same way.</li>

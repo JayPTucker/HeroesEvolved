@@ -28,6 +28,17 @@ public final class TimeStopEvents {
         }
     }
 
+    /**
+     * A body held still (stopped time, ice, a rewind) lands no blow by any road: the vanilla attack packet is refused
+     * already (StoppedTimeInputMixin), but a fighting style's fallback punch and other mods' calls reach
+     * {@code Player.attack} directly (Trello #292).
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && com.jayptucker.heroesevolved.ability.service.PowerRules.immobilized(player)) event.setCanceled(true);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onEntityTick(EntityTickEvent.Pre event) {
         if (TimeStopService.shouldStopEntityTick(event.getEntity())) {

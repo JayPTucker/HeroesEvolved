@@ -90,6 +90,47 @@ public final class EclipseGameTests {
         } finally { EclipseCalendar.setIntervalDays(previous); EclipseCalendar.setAnchorDay(previousAnchor); }
     }
 
+    /** Trello #288: skipping days forward ({@code /time add 2d}) past an Eclipse never loses it, or its powers. */
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
+    public static void skippingTimePastAnEclipseBringsItAtTheNextNoon(GameTestHelper helper) {
+        int previous = EclipseCalendar.intervalDays();
+        long previousAnchor = EclipseCalendar.anchorDay();
+        EclipseCalendar.setIntervalDays(10);
+        long tpd = EclipseCalendar.TICKS_PER_DAY;
+        try {
+            EclipseSavedData data = new EclipseSavedData();
+            data.anchor(4);
+            EclipseCalendar.setAnchorDay(4);
+            // Day 13 at dawn, two days on: day 15 at dawn. The Eclipse of day 14 was skipped, so it comes on day 15.
+            helper.assertTrue(EclipseService.catchUp(data, 13 * tpd, 15 * tpd) && data.anchorDay() == 15,
+                    "Skipped past day 14's Eclipse, it comes on day 15's noon: anchor " + data.anchorDay());
+            EclipseCalendar.setAnchorDay(data.anchorDay());
+            helper.assertTrue(EclipseCalendar.isEclipseDay(15) && EclipseCalendar.isEclipseDay(25) && !EclipseCalendar.isEclipseDay(24),
+                    "and the cycle runs on from there");
+            // Skipped from the morning to the afternoon of the day: tomorrow.
+            data.anchor(4);
+            EclipseCalendar.setAnchorDay(4);
+            helper.assertTrue(EclipseService.catchUp(data, 14 * tpd + 500, 14 * tpd + 12_000) && data.anchorDay() == 15,
+                    "Skipped past today's noon, it comes tomorrow: " + data.anchorDay());
+            // Landing before first contact on the Eclipse day itself loses nothing: no change.
+            data.anchor(4);
+            EclipseCalendar.setAnchorDay(4);
+            helper.assertTrue(!EclipseService.catchUp(data, 12 * tpd, 14 * tpd + 100) && data.anchorDay() == 4,
+                    "Landing on the Eclipse morning changes nothing");
+            // An Eclipse that already ran is not replayed; ordinary ticking and sleeping through the night are not jumps.
+            data.begin(EclipseTimeline.NONE, 14);
+            helper.assertTrue(!EclipseService.catchUp(data, 14 * tpd + 500, 16 * tpd) && data.anchorDay() == 4, "One that ran is not replayed");
+            helper.assertTrue(!EclipseService.catchUp(data, 23 * tpd + 5_000, 23 * tpd + 5_001), "A tick is not a jump");
+            // Before the story has set the calendar, it waits for the story.
+            EclipseSavedData untold = new EclipseSavedData();
+            helper.assertTrue(!EclipseService.catchUp(untold, 0, 12 * tpd), "Before the story, the story sets the first Eclipse");
+            helper.succeed();
+        } finally {
+            EclipseCalendar.setIntervalDays(previous);
+            EclipseCalendar.setAnchorDay(previousAnchor);
+        }
+    }
+
     /**
      * The first walk out of the bunker anchors the calendar: the night outside is the starfall, the first Eclipse comes
      * at the noon after it, and every Nth day from there. Only once, and never in a world that has seen an Eclipse.

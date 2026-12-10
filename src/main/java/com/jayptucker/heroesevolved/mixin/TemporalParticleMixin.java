@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.Unique;
 /**
  * A particle's own clock: in slowed time it ticks once every few client ticks and draws the time between with a slowed
  * partial tick, so smoke, splashes, sparks and dust drift at the field's rate; stopped, it hangs still. Our own power
- * particles keep real time (their effects are already timed to the power).
+ * particles keep real time in slowed time (their effects are already timed to the power), but hang in stopped time
+ * too unless someone who moves in it is within reach of them (Trello #292).
  */
 @Mixin(Particle.class)
 public abstract class TemporalParticleMixin implements TimedParticle {
@@ -24,7 +25,9 @@ public abstract class TemporalParticleMixin implements TimedParticle {
 
     @Override
     public boolean heroes$advance() {
-        float rate = (Object) this instanceof PowerParticle ? 1 : ClientTimeFlow.rate(x, y, z);
+        float rate = (Object) this instanceof PowerParticle
+                ? ClientTimeFlow.active() && ClientTimeFlow.fieldRate(x, y, z) <= 0 && !ClientTimeFlow.moverNear(x, y, z, 2.5) ? 0 : 1
+                : ClientTimeFlow.rate(x, y, z);
         heroes$rate = rate;
         if (rate >= 1) {
             heroes$progress = 0;

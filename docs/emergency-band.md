@@ -35,7 +35,7 @@ saved...") reaches those with a radio and anyone within 48 blocks of it, who can
 Any Simple Radio radio, walkie-talkie, transceiver or receiver counts, tuned or not, carried anywhere on you; so does
 standing within 8 blocks of a radio tuned to 101.10 FM.
 
-**Any radio.** Everyone with a radio within 768 blocks (`villages.distressRange`) of a village that starts calling:
+**Any radio.** Everyone with a radio within 1,536 blocks (`villages.distressRange`) of a village that starts calling:
 
 - gets a line in chat, naming the village and where it is: `📻 Distress call from Ashford: Help! Hollis the Ashen has
   turned on us! 7 of 9 still alive.  Send help to X 412, Z -96.  (north-east, 412 blocks). Follow the flare, or tune a
@@ -82,8 +82,8 @@ the bell, `village/VillageTickets`), so it is still in trouble when help arrives
 - a raid lasts as long as raids do.
 
 **A call from far off waits longer.** When trouble starts further than 128 blocks from the nearest player, its clock
-gets a second more for every six blocks beyond that, up to **two more minutes**: a meltdown's or an overload's fuse, a
-renegade's first victim and a great meteor's fall. Someone 500 blocks away gets about a minute more; someone already
+gets a second more for every six blocks beyond that, up to **four more minutes**: a meltdown's or an overload's fuse, a
+renegade's first victim and a great meteor's fall. Someone 500 blocks away gets about a minute more, someone 1,200 away about three; someone already
 there gets nothing extra. Countdowns show the longer time. A great meteor's call says, in the villagers'
 words, "I see something in the sky! It's coming right for us! Please, send help!", then where.
 
@@ -145,13 +145,13 @@ nearby has help on the way.
 ## Where they happen
 
 Not only beside a player. Village incidents ([`VillageIncidents`](../src/main/java/com/jayptucker/heroesevolved/village/VillageIncidents.java))
-look for a village up to 640 blocks from a player (`villages.villageIncidentRange`), with the same search `/locate` uses,
+look for a village up to 1,280 blocks from a player (`villages.villageIncidentRange`), with the same search `/locate` uses,
 from a point a few hundred blocks off in a random direction so it isn't always the nearest. A village that has never
 been visited is generated and loaded for it, and it stays loaded from the moment the trouble begins, a villager's gift
 turning included, so a siege, meltdown, storm or meteor happens just the same in a village no player is near.
 
-- **Every 20 minutes** (`villages.villageIncidentMinutes`) there is a 50% chance (`villages.villageIncidentChance`) that
-  a gifted villager somewhere wakes. Half the time they turn on their village. In multiplayer the roll is made for each
+- **Every 30 minutes** (`villages.villageIncidentMinutes`) there is a 50% chance (`villages.villageIncidentChance`) that
+  a gifted villager somewhere wakes. One time in four they turn on their village (`villages.giftedEvilChance`). In multiplayer the roll is made for each
   group of players (players within 256 blocks of one another, or linked through others), so friends together share one
   and players far apart each get their own, as often as someone playing alone.
 - **As each Eclipse leaves,** up to three dormant gifts in villages near each group of players wake, and one more
@@ -178,7 +178,7 @@ Induced Radioactivity and wakes good melts down the same way: nobody good can ho
   the safe point: getting them there is the players' job.
 - **The countdown:** a bar for everyone within about 110 blocks: `Meltdown 3:42  Safe 3/9`. It turns red for the last
   ten seconds, and the ground shakes.
-- **The call for help:** on 101.10 FM from the bell, in chat for everyone with a radio within 768 blocks, and an amber
+- **The call for help:** on 101.10 FM from the bell, in chat for everyone with a radio within 1,536 blocks, and an amber
   flare they can see.
 - **The safe point:** a green column of light with a ring on the ground, well outside the village and the radiation:
   the nearest open, dry, natural ground (not a roof or a treetop) that has no bed, job site or bell within 24 blocks,
@@ -242,7 +242,7 @@ a restart its village isn't held loaded again until a player goes there, and its
 
 - `/heroesevolved eclipse meltdown [seconds]` wakes a meltdown in the nearest grown villager within 64 blocks.
 - `/heroesevolved village incident [awakening|renegade|guardian|meltdown|overload|meteor]` starts an incident in a village up
-  to 640 blocks away; it begins once the village has loaded.
+  to 1,280 blocks away; it begins once the village has loaded.
 - `/heroesevolved village overload [wildfire|supercell|blizzard]` overloads the nearest grown villager within 64 blocks
   ([Overloads](overloads.md)).
 - `/heroesevolved village turn|guardian|wake` wakes the nearest grown villager's gift evil, good, or by the usual roll.

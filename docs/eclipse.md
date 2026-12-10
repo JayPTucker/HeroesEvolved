@@ -29,6 +29,9 @@ shows a second, full moon rising in the east.
 The schedule follows the day clock, not a tick counter. Sleeping skips nights but not Eclipse days.
 A server that starts mid-Eclipse joins it in progress, so the peak still lands at noon. Winding
 time back with `/time set` lets an earlier Eclipse day fire again; a day never hosts two.
+Skipping time forward past an Eclipse (`/time add 2d`, or `/time set` to a later day) never loses it or the powers it
+hands out: the missed Eclipse comes at the next noon instead (today's, if its first contact is still ahead), and the
+ten-day cycle counts on from there. Before the story has set the first Eclipse, the story still sets it.
 
 The night before each Eclipse day is a **starfall night**: meteors fall, some near players, leaving Helixite
 Meteorite in their craters, and now and then a great one comes down on a village (see [Starfall](meteor-shower.md)).

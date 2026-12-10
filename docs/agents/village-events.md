@@ -20,7 +20,7 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   Pin Modrinth jars by **version ID** (`L8SiUelt`), not version number: a number shared between loaders resolves
   to the Fabric jar. `neoforge.mods.toml` lists `voicechat` and `simpleradio` as required on both sides.
 - **Calls carry hundreds of blocks, and their villages stay loaded.** (Updated with the gifted mobs: see [gifted-mobs.md](../../.claude/skills/minecraft-bosses/references/gifted-mobs.md).) A call tells
-  everyone with a radio within `distressRange` (768) when it starts, reminds them every thirty seconds, and lights a
+  everyone with a radio within `distressRange` (1,536; 768 until Trello #289) when it starts, reminds them every thirty seconds, and lights a
   flare (`DistressPayload` → `client/ClientDistress` → `VillageArt.flares`) coloured by its `EmergencyBand.Trouble`.
   Whatever starts a call should also hold its village with `VillageTickets.hold(level, bell, key)` and release it when
   it ends, or a call from 500 blocks away is over (or frozen) before anyone arrives.
@@ -70,6 +70,12 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   anchor (`setAnchorDay(UNANCHORED)`) and restore it. The anchor rides in `EclipseStatePayload` so the client's moon
   matches, and a test that walks a player out of the bunker puts the saved anchor back in the same tick
   (`BunkerAndPowersGameTests.theWakingMusicPlaysUntilTheyLeaveTheBunker`), or every calendar suite after it shifts.
+- **A day jumped over is not a day lived (Trello #288).** The calendar reads `getDayTime`, which `/time add` moves; an
+  Eclipse only begins on a tick whose day time falls inside its window, so a jump past noon skipped it and its powers
+  for ten days. `EclipseService.tick` remembers last tick's day time and calls `catchUp(data, from, to)` on a jump of more
+  than `JUMP` (a minute): any Eclipse day whose totality lay between the two and never ran re-anchors the calendar on
+  the next noon. A sleep is a jump too, but never past noon, so it never moves anything. Test:
+  `EclipseGameTests.skippingTimePastAnEclipseBringsItAtTheNextNoon`.
 - **A chosen player's advancement gives nothing away.** "Feels different…" (`something_feels_different`) is a hidden
   task with no chat announcement and a neutral icon: a challenge frame, `announce_to_chat` or a clock icon told the
   whole server who had been chosen, and for what. Keep any advancement awarded while a power is dormant the same way.

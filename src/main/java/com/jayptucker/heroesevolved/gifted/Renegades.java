@@ -63,7 +63,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * A villager's gift waking. Half the time ({@link HeroesEvolvedConfig.Common#giftedEvilChance}) it goes to their head:
+ * A villager's gift waking. One time in four ({@link HeroesEvolvedConfig.Common#giftedEvilChance}) it goes to their head:
  * they turn into an illager, keep the power, and lay siege to their own village. Otherwise they become its guardian.
  * A radioactive villager whose gift wakes good can't hold it: that is a meltdown ({@link VillagerMeltdown}).
  * <p>
@@ -112,6 +112,14 @@ public final class Renegades {
         int saves;
         /** Who has been told what their power can do here ({@code village/PowerAnswers.teach}). */
         final Set<UUID> taught = new HashSet<>();
+        /** What it has torn out of the village's houses, and as it stood: mended once the siege is over (Trello #290). */
+        final List<BlockPos> wrecked = new ArrayList<>();
+        final List<net.minecraft.world.level.block.state.BlockState> wreckedAs = new ArrayList<>();
+        /** The home (its bed) it is tearing at, and when it next may. */
+        BlockPos wreckAt;
+        long nextWreck = -1000, nextWreckShout = -1000;
+        /** Nobody was left: nothing is mended. */
+        boolean fell;
         Terror(Mob renegade, ServerLevel level, BlockPos bell, long startedAt, long nextKill) {
             this.renegade = renegade; this.level = level; this.bell = bell; this.startedAt = startedAt; this.nextKill = nextKill;
         }
@@ -444,6 +452,8 @@ public final class Renegades {
         if (now >= t.nextShout) t.nextShout = now + 80;
         // Its turn has come: it marks one of them.
         if (now >= t.nextKill && t.prey == null) mark(t, nearest(t), now);
+        // Between its kills, with nobody keeping it busy, it tears the town apart.
+        else if (t.prey == null && now >= t.nextWreck) wreck(t, now, false);
         if (t.prey != null && !(r.getTarget() instanceof net.minecraft.world.entity.player.Player)) r.setTarget(t.prey);
         if (t.call != null) t.call.say(words(t));
         // What their own power can do here, once, to those with a radio or in sight of it.
@@ -612,6 +622,121 @@ public final class Renegades {
                 com.jayptucker.heroesevolved.village.VillageMemory.Outcome.SAVED, by, watching, alive, t.village.size());
     }
 
+    // ------------------------------------------------------------------
+    // Ruining the town (Trello #290)
+    // ------------------------------------------------------------------
+
+    /** A hole torn every this many ticks, out of at most this many blocks in all, from no further than this. */
+    static final int WRECK_EVERY = 160, WRECK_MOST = 480;
+    static final double WRECK_REACH = 10, WRECK_RADIUS = 1.75;
+
+    /**
+     * Its power turned on the village's houses: it walks to the nearest home (a bed's POI) and tears a hole round the
+     * wall block nearest it. Nothing a player placed, no chest, bed, door, bell or workstation, and no natural ground;
+     * not under {@code mobGriefing false}; not while a player it can reach keeps it busy. What it takes is kept to be
+     * mended. {@code force} (tests, admin) skips the clock and the busy check. Returns how many blocks it tore out.
+     */
+    static int wreck(Terror t, long now, boolean force) {
+        Mob r = t.renegade;
+        ServerLevel level = t.level;
+        if (!level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_MOBGRIEFING) || t.wrecked.size() >= WRECK_MOST) return 0;
+        GiftedMob g = GiftedMobs.of(r);
+        if (g == null || g.casting != null || com.jayptucker.heroesevolved.dampener.Dampening.dampened(r) || Mercy.held(r)) return 0;
+        if (!force && r.getTarget() instanceof net.minecraft.world.entity.player.Player p && p.isAlive() && !p.isSpectator()
+                && !(g.wits != null && (g.wits.shuns(p) || g.wits.stuck()))) return 0;
+        if (t.wreckAt == null || seed(t, t.wreckAt) == null) t.wreckAt = house(t);
+        if (t.wreckAt == null) { t.nextWreck = now + WRECK_EVERY; return 0; }
+        if (!force && r.distanceToSqr(Vec3.atCenterOf(t.wreckAt)) > WRECK_REACH * WRECK_REACH) {
+            if (r.getNavigation().isDone()) r.getNavigation().moveTo(t.wreckAt.getX() + .5, t.wreckAt.getY(), t.wreckAt.getZ() + .5, 1.0);
+            return 0;
+        }
+        BlockPos seed = seed(t, t.wreckAt);
+        if (seed == null) { t.wreckAt = null; return 0; }
+        r.getNavigation().stop();
+        r.getLookControl().setLookAt(Vec3.atCenterOf(seed));
+        int torn = 0;
+        for (BlockPos p : BlockPos.betweenClosed(seed.offset(-2, -2, -2), seed.offset(2, 2, 2))) {
+            if (p.distSqr(seed) > WRECK_RADIUS * WRECK_RADIUS || t.wrecked.size() >= WRECK_MOST) continue;
+            var state = level.getBlockState(p);
+            if (!wreckable(level, p, state)) continue;
+            t.wrecked.add(p.immutable());
+            t.wreckedAs.add(state);
+            level.destroyBlock(p, false, r);
+            torn++;
+        }
+        if (torn == 0) { t.wreckAt = null; return 0; }
+        Gift gift = Gift.read(r);
+        int colour = gift != null ? MimicColors.index(gift.power().getPath()) : 0;
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, seed.getX() + .5, seed.getY() + .5, seed.getZ() + .5, 2, .6, .6, .6, 0);
+        SetPiecePayload.send(level, Piece.GIFT_MARK_BROKEN, Vec3.atCenterOf(seed), r.getEyePosition(), colour, null);
+        level.playSound(null, seed, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.1F, 1.25F);
+        r.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        t.nextWreck = now + WRECK_EVERY;
+        if (now >= t.nextWreckShout) {
+            t.nextWreckShout = now + 600;
+            for (Villager v : Villages.members(level, t.bell))
+                if (v.isAlive() && v.distanceToSqr(r) <= 32 * 32) {
+                    com.jayptucker.heroesevolved.village.Shouts.say(level, v, "It's tearing the houses down!", 70);
+                    break;
+                }
+        }
+        return torn;
+    }
+
+    /** The nearest home of the village to it that still has a wall to tear, or null. */
+    private static BlockPos house(Terror t) {
+        Mob r = t.renegade;
+        return t.level.getPoiManager().findAllClosestFirstWithType(h -> h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
+                        pos -> pos.distSqr(t.bell) <= (double) Villages.RADIUS * Villages.RADIUS, r.blockPosition(), Villages.RADIUS,
+                        net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY)
+                .limit(8).map(com.mojang.datafixers.util.Pair::getSecond).filter(bed -> seed(t, bed) != null).findFirst().orElse(null);
+    }
+
+    /** The block of the house round {@code bed} that it tears at: the outside one nearest it. */
+    private static BlockPos seed(Terror t, BlockPos bed) {
+        ServerLevel level = t.level;
+        Vec3 eye = t.renegade.getEyePosition();
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(bed.offset(-4, -1, -4), bed.offset(4, 5, 4))) {
+            var state = level.getBlockState(p);
+            if (!wreckable(level, p, state)) continue;
+            boolean open = false;
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) open |= level.getBlockState(p.relative(d)).isAir();
+            if (!open) continue;
+            double d = eye.distanceToSqr(Vec3.atCenterOf(p));
+            if (d < bestD) { bestD = d; best = p.immutable(); }
+        }
+        return best;
+    }
+
+    /** A block of a house it may tear out: built, not ground; not a player's; nothing that holds things or is a job. */
+    static boolean wreckable(ServerLevel level, BlockPos p, net.minecraft.world.level.block.state.BlockState state) {
+        if (state.isAir() || !level.hasChunkAt(p) || !state.getFluidState().isEmpty() || state.hasBlockEntity()) return false;
+        float hardness = state.getDestroySpeed(level, p);
+        if (hardness < .3F || hardness >= 5) return false;
+        if (state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.SAND)
+                || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL) || state.is(Blocks.FARMLAND)
+                || state.is(Blocks.DIRT_PATH) || state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.BEDS)
+                || state.is(net.minecraft.tags.BlockTags.DOORS) || state.is(net.minecraft.tags.BlockTags.REPLACEABLE)
+                || state.is(Blocks.BELL) || state.getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock
+                || state.is(net.minecraft.tags.BlockTags.CROPS)) return false;
+        if (net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state).isPresent()) return false;
+        return !com.jayptucker.heroesevolved.village.PlayerBuilt.is(level, p);
+    }
+
+    /** Tears a hole now, near or far, busy or not (tests, admin). */
+    public static int wreckNow(Entity renegade) {
+        Terror t = of(renegade);
+        return t == null ? 0 : wreck(t, t.level.getGameTime(), true);
+    }
+
+    /** How many blocks a siege has torn out so far (tests, admin). */
+    public static int wrecked(Entity renegade) {
+        Terror t = of(renegade);
+        return t == null ? 0 : t.wrecked.size();
+    }
+
     /** The bell rings: the village hides, and raiders near the bell glow. */
     private static void ring(Terror t) {
         var state = t.level.getBlockState(t.bell);
@@ -676,6 +801,7 @@ public final class Renegades {
 
     /** Nobody left: the village has fallen, and the renegade stays where it is. */
     private static void fallen(Terror t) {
+        t.fell = true;
         List<ServerPlayer> watching = watchers(t);
         finish(t);
         Gift gift = Gift.read(t.renegade);
@@ -706,6 +832,18 @@ public final class Renegades {
     }
 
     private static void finish(Terror t) {
+        // What it tore down is put back by the village, if anyone is left to do it (village/Rebuild).
+        if (!t.fell && !t.wrecked.isEmpty()) {
+            List<Integer> order = new ArrayList<>();
+            for (int i = 0; i < t.wrecked.size(); i++) order.add(i);
+            order.sort(java.util.Comparator.comparingInt(i -> t.wrecked.get(i).getY()));
+            List<BlockPos> at = new ArrayList<>();
+            List<net.minecraft.world.level.block.state.BlockState> as = new ArrayList<>();
+            for (int i : order) { at.add(t.wrecked.get(i)); as.add(t.wreckedAs.get(i)); }
+            com.jayptucker.heroesevolved.village.Rebuild.mend(t.level, t.bell, at.getFirst(), at, as);
+        }
+        t.wrecked.clear();
+        t.wreckedAs.clear();
         TERRORS.remove(t.renegade.getUUID());
         t.renegade.getPersistentData().remove(TAG);
         if (t.call != null) EmergencyBand.end(t.call);

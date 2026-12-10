@@ -73,6 +73,7 @@ public final class ModPayloads {
             .playToClient(MatterStatePayload.TYPE, MatterStatePayload.STREAM_CODEC, MatterStatePayload::handle)
             .playToClient(ChargeStatePayload.TYPE, ChargeStatePayload.STREAM_CODEC, ChargeStatePayload::handle)
             .playToClient(QuietPayload.TYPE, QuietPayload.STREAM_CODEC, QuietPayload::handle)
+            .playToClient(EchoLookPayload.TYPE, EchoLookPayload.STREAM_CODEC, EchoLookPayload::handle)
             .playToClient(IllusionPayload.TYPE, IllusionPayload.STREAM_CODEC, IllusionPayload::handle)
             .playToClient(GiftedMobPayload.TYPE, GiftedMobPayload.STREAM_CODEC, GiftedMobPayload::handle)
             .playToClient(DistressPayload.TYPE, DistressPayload.STREAM_CODEC, DistressPayload::handle)

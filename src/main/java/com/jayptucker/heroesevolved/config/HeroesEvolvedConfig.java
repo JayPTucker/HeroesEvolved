@@ -581,8 +581,8 @@ public final class HeroesEvolvedConfig {
                 builder.push("villages");
 
                 giftedEvilChance = builder
-                        .comment("Chance that a villager's gift turns them evil when it wakes: they become an illager with their power and terrorise their own village, which calls for help. Otherwise they guard it.")
-                        .defineInRange("giftedEvilChance", 0.5D, 0.0D, 1.0D);
+                        .comment("Chance that a villager's gift turns them evil when it wakes: they become an illager with their power and terrorise their own village, which calls for help. Otherwise they guard it. Was 0.5 until December 2026, when renegades came too often.")
+                        .defineInRange("giftedEvilChance", 0.25D, 0.0D, 1.0D);
 
                 giftedPatrolLeaderChance = builder
                         .comment("Chance that the leader of a pillager patrol carries a power: a named mini-boss crossing the land.")
@@ -598,7 +598,7 @@ public final class HeroesEvolvedConfig {
 
                 villageIncidentMinutes = builder
                         .comment("Every this many minutes, roll villageIncidentChance: if it hits, a gifted villager in a village within villageIncidentRange of a player wakes (and may turn on their village). 0 turns these off.")
-                        .defineInRange("villageIncidentMinutes", 20, 0, 1_440);
+                        .defineInRange("villageIncidentMinutes", 30, 0, 1_440);
 
                 villageIncidentChance = builder
                         .comment("Chance, each villageIncidentMinutes, of a village incident.")
@@ -614,11 +614,11 @@ public final class HeroesEvolvedConfig {
 
                 villageIncidentRange = builder
                         .comment("How far from a player (in blocks) a village incident may happen. Its village is kept loaded while it lasts.")
-                        .defineInRange("villageIncidentRange", 640, 64, 4_096);
+                        .defineInRange("villageIncidentRange", 1_280, 64, 4_096);
 
                 distressRange = builder
                         .comment("How far (in blocks) a village's distress call carries without a radio: a line in chat, a reminder of which way every thirty seconds, and a flare in the sky. A radio tuned to 101.10 FM hears every call in the same world.")
-                        .defineInRange("distressRange", 768, 64, 8_192);
+                        .defineInRange("distressRange", 1_536, 64, 8_192);
 
                 // Renamed from radioChatterMinutes (8) when the default changed, so old configs pick up the new one.
                 radioChatterEveryMinutes = builder

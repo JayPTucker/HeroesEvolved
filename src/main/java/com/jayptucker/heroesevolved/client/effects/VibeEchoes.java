@@ -56,6 +56,30 @@ public final class VibeEchoes {
     private static final Map<Integer, LivingEntity> COPIES = new HashMap<>();
     private static final Map<UUID, RemotePlayer> PLAYERS = new HashMap<>();
     private static final Set<EntityType<?>> BROKEN = new HashSet<>();
+    /**
+     * How each echo's body looked when it was remembered ({@code EchoLookPayload}), by where the echo stands: a player's
+     * profile and the armour and items they had then (Trello #287). Kept a minute, the longest a read plays.
+     */
+    private record Look(UUID profile, String name, java.util.List<net.minecraft.world.item.ItemStack> gear, long until) {}
+    private static final Map<Vec3, Look> LOOKS = new HashMap<>();
+
+    public static void look(com.jayptucker.heroesevolved.network.EchoLookPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || payload.gear().size() < 6) return;
+        long now = mc.level.getGameTime();
+        LOOKS.values().removeIf(l -> l.until < now);
+        if (LOOKS.size() > 256) LOOKS.clear();
+        LOOKS.put(payload.at(), new Look(payload.profile(), payload.name(), payload.gear(), now + 1200));
+    }
+
+    /** What {@code stand} wears and holds as the echo {@code a} remembers it, or null to read it off the living body. */
+    private static Likeness.Gear remembered(SetPieceClient.Active a, LivingEntity stand) {
+        Look look = LOOKS.get(a.origin());
+        if (look == null) return null;
+        var g = look.gear;
+        return new Likeness.Gear(g.get(0), g.get(1), g.get(2), g.get(3), g.get(4), g.get(5),
+                net.minecraft.world.entity.HumanoidArm.RIGHT, stand, null);
+    }
     private static final UUID NOBODY = new UUID(0, 0);
     private static ClientLevel world;
     private static MultiBufferSource.BufferSource buffers;
@@ -67,13 +91,18 @@ public final class VibeEchoes {
             STANDS.clear();
             PLAYERS.clear();
             COPIES.clear();
+            LOOKS.clear();
             world = level;
         }
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.byId(a.seed());
         if (type == null || BROKEN.contains(type)) return null;
         if (type == EntityType.PLAYER) {
             Entity live = a.entity() >= 0 ? level.getEntity(a.entity()) : null;
-            GameProfile profile = live instanceof AbstractClientPlayer player ? player.getGameProfile() : new GameProfile(NOBODY, "");
+            Look look = LOOKS.get(a.origin());
+            // Someone who has gone is still themselves: the profile was kept with the memory.
+            GameProfile profile = live instanceof AbstractClientPlayer player ? player.getGameProfile()
+                    : look != null && !look.profile.equals(com.jayptucker.heroesevolved.network.EchoLookPayload.NOBODY)
+                    ? new GameProfile(look.profile, look.name) : new GameProfile(NOBODY, "");
             return PLAYERS.computeIfAbsent(profile.getId(), id -> new RemotePlayer(level, profile));
         }
         Entity live = a.entity() >= 0 ? level.getEntity(a.entity()) : null;
@@ -210,9 +239,12 @@ public final class VibeEchoes {
             int tint = cast ? mix(power, 0xDCE6FF, .35F) : attacker ? 0x8C96FF : 0x8CC8FF;
             // In its armour and holding its weapon (what the creature wears now, if it is still about): a copy is the creature.
             // Gear first, so its depth hides the body it covers.
-            if (humanoid != null && source instanceof LivingEntity live)
+            // What they wore and held when it happened (kept with the memory), else what the living body wears now.
+            Likeness.Gear gear = remembered(a, stand);
+            if (gear == null && source instanceof LivingEntity live) gear = Likeness.gear(live);
+            if (humanoid != null && gear != null)
                 Likeness.draw(humanoid, stand instanceof AbstractClientPlayer player && player.getSkin().model() == PlayerSkin.Model.SLIM,
-                        Likeness.gear(live), pose, buffers, light, alpha / 255F, tint);
+                        gear, pose, buffers, light, alpha / 255F, tint);
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, overlay, alpha << 24 | tint);
             // A cold glow over it, so it reads as a memory and not a creature standing there.
             model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(texture)), light, OverlayTexture.NO_OVERLAY,

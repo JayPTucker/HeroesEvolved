@@ -139,7 +139,18 @@ final class TaczLink {
     }
 
     private static void fire(GunFireEvent event) {
-        if (!broken && jammed(event.getShooter())) event.setCanceled(true);
+        if (!broken && (jammed(event.getShooter()) || held(event.getShooter()))) event.setCanceled(true);
+    }
+
+    /** A body held still (stopped time, ice) fires nothing; asked on the server, which spawns the bullet (Trello #292). */
+    private static boolean held(LivingEntity shooter) {
+        try {
+            return shooter instanceof net.minecraft.server.level.ServerPlayer player
+                    && com.jayptucker.heroesevolved.ability.service.PowerRules.immobilized(player);
+        } catch (Throwable t) {
+            fail("held", t);
+            return false;
+        }
     }
 
     private static void reloading(GunReloadEvent event) {
@@ -148,7 +159,7 @@ final class TaczLink {
 
     private static void shot(GunShootEvent event) {
         if (broken) return;
-        if (jammed(event.getShooter())) { event.setCanceled(true); return; }
+        if (jammed(event.getShooter()) || held(event.getShooter())) { event.setCanceled(true); return; }
         if (slowedTrigger(event)) { event.setCanceled(true); return; }
         if (event.getLogicalSide() != LogicalSide.SERVER) return;
         try {

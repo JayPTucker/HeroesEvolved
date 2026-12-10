@@ -341,7 +341,7 @@ public final class EmergencyBand {
     }
 
     /** Within this, a countdown is as it always was; past it, {@link #grace} adds the walk at this pace, up to this. */
-    public static final int GRACE_FROM = 128, GRACE_MOST = 2400;
+    public static final int GRACE_FROM = 128, GRACE_MOST = 4800;
     public static final double GRACE_PACE = 6;
 
     /** "north-east, 212 blocks" from {@code p} to the call. */

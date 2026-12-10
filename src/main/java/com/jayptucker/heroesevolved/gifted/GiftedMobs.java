@@ -355,6 +355,8 @@ public final class GiftedMobs {
         GiftedMob g = of(event.getEntity());
         if (g == null) return;
         Mob mob = g.mob;
+        // A guardian with Regeneration goes down instead, as a player with it does (Trello #291).
+        if (GuardianDown.goDown(g, event.getSource())) { event.setCanceled(true); return; }
         // Regeneration's second life: a mini-boss gets up once.
         if (g.gift.power().equals(ModAbilities.REGENERATION_ID) && g.gift.rarity().boss() && !Gift.spentSecondLife(mob)
                 && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {

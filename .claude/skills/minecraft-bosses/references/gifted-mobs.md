@@ -7,7 +7,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../../AGENTS.md)
 ## Reusable patterns from gifted mobs and village incidents
 
 Only villagers and illagers can carry a power (`GiftedMobs.mayCarry`; `bestow` refuses anything else and a gift saved on
-any other mob is taken away when it loads); they use it (`gifted/`), half of villagers whose gift wakes
+any other mob is taken away when it loads); they use it (`gifted/`), a quarter of villagers whose gift wakes (`giftedEvilChance`, half until Trello #293)
 turn evil and besiege their village (`Renegades`), raids get champions (`GiftedRaids`), and village events can happen
 hundreds of blocks from a player (`village/VillageIncidents`). Built in November 2026. What the player sees is in
 [docs/gifted-mobs.md](../../../../docs/gifted-mobs.md) and [docs/emergency-band.md](../../../../docs/emergency-band.md).
@@ -131,3 +131,39 @@ every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` 
   anchor far instead.
 - **Loot that never rewards killing over saving:** `RenegadeLoot.award` runs from both `GiftedMobs.reward` and
   `Mercy.bringBack`. Firsts per power are kept in the player's persisted tag.
+
+## How a renegade moves (Trello #290, December 2026)
+
+`gifted/RenegadeWits`, one per renegade or asset (`g.wits`, beside `g.fight`). Tests: `RenegadeWitsGameTests`.
+
+- **Stand where the next move reaches, not at the shortest reach.** `GiftedMob.close` stopped at the shortest
+  `maxRange` of all its moves less 2, so a move with a larger `minRange` was never in range and the rotation used the
+  same one or two. `wits.position` asks `wanted()` (the rotation's pick among moves off cooldown, ignoring distance)
+  and walks into that move's `band` (`minRange + 1` to `maxRange - 1.5`), backing off with `DefaultRandomPos.getPosAway`
+  when too close and strafing round the foe when in it (`MoveControl.strafe`, flipped on a bump; `RaidTactics` does the
+  same for agents).
+- **Headway, not position, decides stuck.** Progress is closing 0.75 blocks or moving 1.5 since the last check, or
+  standing in band with sight. `STUCK_TICKS` without it: jump; twice that, or no path that ends within 2 blocks
+  (`createPath(target, 0)`), and the foe is shunned for `SHUN_TICKS`, filtered in `GiftedMob.target()` both from the
+  mob's own target and the scan (a pillager's goals set the player back as target every few ticks).
+- **Nullified is a branch of the dampened return**, not a second tick: `wits.nullified(target())` with a sword
+  (drop chance 0, removed by `restored()` and by `Renegades.disarm` on reload) and `doHurtTarget` every `SWING`, or a
+  run (`RUN_HEALTH`, `CROWD_SIZE`). Villagers it swings at still go through `Renegades.mayHurt`.
+- **Wrecking is paced like killing.** `Renegades.wreck` runs in the siege's second tick only between marks
+  (`t.prey == null`), every `WRECK_EVERY`, at most `WRECK_MOST` blocks, and not while a player it can reach is its
+  target. It tears round the outside block nearest it of a house found by its bed's POI (`PoiTypes.HOME`) and keeps
+  every block it took; `finish` hands them to `Rebuild.mend` lowest first unless the village `fell`. `wreckable` keeps
+  out ground, block entities, beds, doors, double plants, POI blocks and `PlayerBuilt` blocks; `mobGriefing` gates
+  all of it. The list lives on the `Terror` only: a siege that unloads forgets what it tore (the houses' own repairs,
+  `village/Repairs`, still notice the holes).
+
+## Guardians who go down (Trello #291, December 2026)
+
+- **A guardian with Regeneration is downed, not killed** (`gifted/GuardianDown`), the way `BodyService` downs a
+  Regeneration player: `GiftedMobs.died` asks `goDown` first and cancels the death. The state is a tag on the mob
+  (`HeroesGuardianDown`: when, and its old NoAI and invulnerable flags), so an unload keeps it, and a list of loaded
+  downed mobs is ticked every five ticks (re-added by `EntityJoinLevelEvent`). `trulyKills` mirrors the player's rule
+  (bypasses invulnerability, `/kill`, Sylar, a Drain). While down `GiftedMob.tick` returns early and
+  `Villagers.isActor` must not mistake its NoAI for an actor. Admin: `/heroesevolved gifted revive`. Test:
+  `RenegadeWitsGameTests.aRegenerationGuardianGoesDownAndGetsBackUp`.
+

@@ -125,7 +125,8 @@ public final class FightingStyles {
      * Targets the combo excludes or cannot hurt also receive that punch, within ordinary melee reach.
      */
     public static void strikeInput(ServerPlayer player, int targetId) {
-        if (Fists.blocksStrikes(player.getMainHandItem())) return;
+        // Held still (stopped time, ice): no strike and no fallback punch either (Trello #292).
+        if (Fists.blocksStrikes(player.getMainHandItem()) || PowerRules.immobilized(player)) return;
         Style style = of(player);
         Entity target = targetId < 0 ? null : player.level().getEntity(targetId);
         // Styles filter their area hits to spare villagers, allies and pets. That must not swallow a deliberate

@@ -368,7 +368,7 @@ public final class PopulationGameTests {
             p.setPos(Vec3.atBottomCenterOf(at.offset(20, 0, 0)));
             h.assertTrue(EmergencyBand.grace(level, at) == 0, "Close by, no more time");
             p.setPos(Vec3.atBottomCenterOf(at.offset(Math.min(EmergencyBand.range() - 1, 100_000), 0, 0)));
-            h.assertTrue(EmergencyBand.grace(level, at) <= EmergencyBand.GRACE_MOST, "Never more than two minutes");
+            h.assertTrue(EmergencyBand.grace(level, at) <= EmergencyBand.GRACE_MOST, "Never more than four minutes");
             h.assertTrue(EmergencyBand.coords(new BlockPos(412, 70, -96)).equals("X 412, Z -96"), "Coordinates read as X and Z");
             h.succeed();
         } finally { level.removePlayerImmediately(p, Entity.RemovalReason.DISCARDED); }

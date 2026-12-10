@@ -31,6 +31,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Reusable patterns from Vibe
 
+- **A memory carries how its people looked (Trello #287).** Ghosts read gear off the live body (`Likeness.gear`), so
+  anyone unloaded, logged out or dead came back bare, and a player as a nameless default skin. `VibeSight.Trace` and
+  `Use` now keep a `Look` (profile and the six equipment slots, copied when the memory is made), sent privately as
+  `EchoLookPayload` just before each echo, keyed by where the echo stands; `VibeEchoes.remembered` uses it before the
+  live body. Keep the two in step: the payload must go before the `SetPiecePayload` for the same spot.
+
 Vibe (`vibe/`, art in `client/effects/setpiece/VibeArt`) is Cisco Ramon's power, added in November 2026: Vibe Blast,
 two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the slot that was Frequency Lock). What the player sees is in
 [docs/vibe.md](../../../docs/vibe.md).

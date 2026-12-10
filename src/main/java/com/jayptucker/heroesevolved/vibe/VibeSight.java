@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.vibe;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
+import com.jayptucker.heroesevolved.network.EchoLookPayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
@@ -46,11 +47,33 @@ public final class VibeSight {
     static final int RESIDUE_TICKS = 120;
     private record Trace(ServerLevel world, UUID attacker, UUID victim, Vec3 from, Vec3 to,
                          Component attackerName, Component victimName, long tick,
-                         EntityType<?> attackerType, EntityType<?> victimType) {}
+                         EntityType<?> attackerType, EntityType<?> victimType, Look attackerLook, Look victimLook) {}
+    /**
+     * How a body looked when the memory was made (Trello #287): a player's profile and name (for the skin), and what they
+     * wore and held, head to feet then both hands. Read back as {@link EchoLookPayload}, so a ghost keeps its armour
+     * even if they have since gone.
+     */
+    private record Look(UUID profile, String name, List<net.minecraft.world.item.ItemStack> gear) {
+        static Look of(LivingEntity body) {
+            List<net.minecraft.world.item.ItemStack> gear = new ArrayList<>();
+            for (net.minecraft.world.entity.EquipmentSlot slot : SLOTS) gear.add(body.getItemBySlot(slot).copy());
+            return body instanceof net.minecraft.world.entity.player.Player p
+                    ? new Look(p.getGameProfile().getId(), p.getGameProfile().getName(), gear)
+                    : new Look(EchoLookPayload.NOBODY, "", gear);
+        }
+        void send(ServerPlayer viewer, Vec3 at) {
+            if (gear.stream().allMatch(net.minecraft.world.item.ItemStack::isEmpty) && profile.equals(EchoLookPayload.NOBODY)) return;
+            PacketDistributor.sendToPlayer(viewer, new EchoLookPayload(at, profile, name, gear));
+        }
+    }
+    private static final net.minecraft.world.entity.EquipmentSlot[] SLOTS = {
+            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET,
+            net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND};
     private record Mark(ServerLevel world, long until) {}
     /** A power used: who, where they stood (body centre), the way they aimed, which power and move, and when. */
     private record Use(ServerLevel world, UUID user, Component userName, Vec3 at, Vec3 look, String power, Component action,
-                       long tick, EntityType<?> userType) {}
+                       long tick, EntityType<?> userType, Look userLook) {}
     private static final Deque<Trace> TRACES = new ArrayDeque<>();
     private static final Deque<Use> USES = new ArrayDeque<>();
     /** How many uses each viber's last read replayed (tests). */
@@ -79,7 +102,7 @@ public final class VibeSight {
         if (TRACES.size() >= MAX_TRACES) TRACES.removeFirst();
         TRACES.addLast(new Trace(world, attacker.getUUID(), victim.getUUID(), attacker.getBoundingBox().getCenter(),
                 victim.getBoundingBox().getCenter(), attacker.getDisplayName().copy(), victim.getDisplayName().copy(), now,
-                attacker.getType(), victim.getType()));
+                attacker.getType(), victim.getType(), Look.of(attacker), Look.of(victim)));
     }
 
     /**
@@ -90,7 +113,7 @@ public final class VibeSight {
         ServerLevel world = player.serverLevel();
         if (USES.size() >= MAX_TRACES) USES.removeFirst();
         USES.addLast(new Use(world, player.getUUID(), player.getDisplayName().copy(), player.getBoundingBox().getCenter(),
-                player.getLookAngle(), power.getPath(), action.copy(), world.getGameTime(), player.getType()));
+                player.getLookAngle(), power.getPath(), action.copy(), world.getGameTime(), player.getType(), Look.of(player)));
     }
 
     /**
@@ -218,6 +241,7 @@ public final class VibeSight {
         Vec3 at = attacker ? trace.from() : trace.to(), toward = attacker ? trace.to() : trace.from();
         EntityType<?> type = attacker ? trace.attackerType() : trace.victimType();
         Entity live = trace.world().getEntity(attacker ? trace.attacker() : trace.victim());
+        (attacker ? trace.attackerLook() : trace.victimLook()).send(viewer, at);
         PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(Piece.VIBE_ECHO.ordinal(), at, toward, attacker ? 1 : .6F,
                 live == null ? -1 : live.getId(), BuiltInRegistries.ENTITY_TYPE.getId(type), delay));
     }
@@ -246,6 +270,7 @@ public final class VibeSight {
      */
     private static void echo(ServerPlayer viewer, Use use, int delay) {
         Entity live = use.world().getEntity(use.user());
+        use.userLook().send(viewer, use.at());
         PacketDistributor.sendToPlayer(viewer, new SetPiecePayload(Piece.VIBE_ECHO.ordinal(), use.at(), use.at().add(use.look().scale(3)),
                 USE_SCALE + com.jayptucker.heroesevolved.mimicry.MimicColors.index(use.power()),
                 live == null ? -1 : live.getId(), BuiltInRegistries.ENTITY_TYPE.getId(use.userType()), delay));

@@ -131,6 +131,36 @@ public final class AreaFieldGameTests {
         }
     }
 
+    /** Trello #292: someone held in stopped time can't land a blow, by hand or by their fighting style. */
+    @GameTest(template = "rewind_empty", batch = "time.area_frozen_hits")
+    public static void someoneHeldInStoppedTimeCantHitAnything(GameTestHelper h) {
+        Vec3 origin = origin(h);
+        ServerPlayer traveller = player(h, "hits-traveller", origin, ModAbilities.TIME_MANIPULATION_ID);
+        ServerPlayer frozen = player(h, "hits-frozen", origin.add(3, 0, 0), ModAbilities.PYROKINESIS_ID);
+        frozen.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        Zombie target = zombie(h, origin.add(4.2, 0, 0));
+        h.getLevel().addFreshEntity(target);
+        var list = h.getLevel().getServer().getPlayerList();
+        List<ServerPlayer> joined = List.of(traveller, frozen);
+        joined.forEach(p -> { players(list).add(p); byId(list).put(p.getUUID(), p); });
+        try {
+            TimeStopService.start(traveller, 5);
+            h.assertTrue(TimeStopService.isStopped(frozen), "They are held");
+            float before = target.getHealth();
+            frozen.resetAttackStrengthTicker();
+            frozen.attack(target);
+            com.jayptucker.heroesevolved.combat.FightingStyles.strikeInput(frozen, target.getId());
+            h.assertTrue(target.getHealth() == before && !TimeStopService.hasStored(frozen.getUUID(), target),
+                    "Neither their punch nor their style's strike lands, or waits to land: " + before + " -> " + target.getHealth());
+            h.succeed();
+        } finally {
+            TimeStopService.stop(traveller);
+            TimeVeil.forget(traveller);
+            target.discard();
+            joined.forEach(p -> { TimeHeld.forget(p); players(list).remove(p); byId(list).remove(p.getUUID()); });
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "time.area_mobs")
     public static void creaturesOutsideTheFieldChaseTheRealTraveller(GameTestHelper h) {
         Vec3 origin = origin(h);
