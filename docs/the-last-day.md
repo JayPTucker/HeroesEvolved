@@ -354,8 +354,8 @@ Our own skins, drawn to be recognisable without copying anyone's photo or costum
 
 ### Hiro Nakamura's sword
 
-Sylar runs Peter through with **Hiro Nakamura's Sword**, a straight single-edged blade with a long wrapped grip. It is a
-real item: one of a kind, and it never wears down. Where it lies in the Overworld now is not built yet (it's on
+Sylar runs Peter through with **Hiro Nakamura's Sword**, a katana: a gently curved single-edged blade with a long
+black-wrapped grip ([relics.md](relics.md)). It is a real item: one of a kind, and it never wears down. Where it lies in the Overworld now is not built yet (it's on
 [the to-do list](todo.md)); until then it's only in the creative tab.
 
 ### Noah's glasses

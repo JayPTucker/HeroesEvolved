@@ -70,6 +70,19 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   the Super gauge in `AbilitySlotHudOverlay`, and the entity ids of wearers in their world, which `client/NecklaceLayer`
   draws as a 16x16 texture on the chest (over a chestplate when one is worn). The art is
   `tools/generate-haitian-necklace-icon.py` (icon and worn texture, from the user's photo, our own pixels).
+- **The sword** (`item/HiroSwordItem`, redrawn December 2026 from the user's photo of a black katana): its model and
+  its texture come from one generator, `tools/generate-hiro-sword.py` (PIL), which lists the parts as boxes with a
+  painter per face, packs one padded region per face on a 512 by 256 sheet at 16 texels a unit, paints each texel by
+  its place on the sword (so the temper line and the wrap run on across segments) and writes the model with the UVs.
+  What it had to work round: rotations come only in 22.5-degree steps, so the blade's curve is twenty stair-stepped
+  segments of one thickness on a bowing centreline (six showed as notches, and a taper put each flat on its own plane
+  so the steps showed as seams), each a flat box plus a thinner edge box (the ridge line and bevel), and the tip four
+  steps back to the point; the guard is an octagon of six boxes (a plus and four corners turned 45 degrees) that
+  overlap only where both are painted one flat colour, so their coplanar faces can't be seen fighting; the blade's
+  elements have `shade: false`, since vanilla dims east and west faces to 60% and the flat sides went grey; faces hidden
+  inside other boxes are left out. Keep the grip at -0.4..6.4 on +Y: `LastDayCinematic.GRIP` holds Sylar's palm at its
+  middle. Its `display` block is worked out, not guessed, from the frames in [previews.md](previews.md), "Where a held
+  item's axes point". Photograph with `sword-preview.init.gradle` (`uitest/HiroSwordPreview`).
 - Tests: `item/RelicGameTests` (worn quiets, hides the mind and the file; each relic once until reset; the Suppressor
   drop; nothing destroys one on the ground and the void gives it back).
 

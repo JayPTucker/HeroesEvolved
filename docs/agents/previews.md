@@ -132,6 +132,25 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   angles (`ProloguePreview.view`); and hide the HUD for those shots on the client thread when the shot is scheduled
   (`ProloguePreview.BARE`), because the chat box covers the lower third of the frame.
 
+## Where a held item's axes point
+
+Three preview runs of Hiro's sword went on guessing its `display` transforms (the blade hung upside down, then
+pointed at the floor) before the frames were read out of vanilla. They are fixed; compute from them:
+
+- **A `display` rotation turns about Z first, then Y, then X** (`ItemTransform.apply` uses JOML's `rotationXYZ`), all
+  about the item's own axes before the turn. A roll meant for the screen goes into depth if a Y turn follows it. The
+  translation is in sixteenths along the frame's axes and is applied before the rotation; the model's (8, 8, 8) is the
+  frame's origin.
+- **Third person** (`ItemInHandLayer`: `translateToHand`, X -90, Y 180, then 1/16 right, 2/16 forward, 10/16 down
+  the arm): +X is the player's right, **+Y points forward out of the fist** (perpendicular to the arm), **+Z runs up
+  the arm toward the shoulder**, so -Z is the fingertips. Vanilla's swords lie along +Y: forward from a hanging arm,
+  straight up from an arm held out. `HiroSwordPreview.logArm` prints the arm's angles at a shot (an item lifts the idle
+  arm 18 degrees: `HumanoidModel.poseRightArm`).
+- **First person** is the camera's frame: +X right, +Y up, -Z away from the eye, with the hand's origin 0.56 right,
+  0.52 down and 0.72 forward. Vanilla's `handheld` sword, `[0, -90, 25]`, is a flat sprite turned to face the eye.
+- **GUI and item frame**: +X right, +Y up on screen, +Z toward the viewer; a frame draws its item at half size, so
+  `fixed` needs about twice the `gui` scale to fill it corner to corner.
+
 ## One driver, one flag
 
 - **Every driver needs its own `heroes.preview.*` flag.** Two drivers on one flag (`heroes.preview.styles` and
@@ -453,6 +472,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `projectile-preview.init.gradle` | projectile ranges | |
 | `weapons-preview.init.gradle`, `dampener-preview.init.gradle` | the TaCZ guns and EMP grenade; the Ability Dampener and Nullifier, ending with a Nullifier round cooling a villager in a meltdown (`dampener-13` to `15`; it checks he cooled) | |
 | `necklace-preview.init.gradle` | the Haitian's necklace worn on the chest (bare and over a chestplate), held, and the top-left keys greyed while it quiets the wearer, then live again (Trello #274; it checks both) | |
+| `sword-preview.init.gradle` | Hiro's sword (`uitest/HiroSwordPreview`): hanging from the hand, seen from the side; thrust on a straight arm (an `ArmPose` shown with `ArmPosePayload.show`), from both sides; from the front; first person with the hotbar; the open inventory; dropped on the ground; in an item frame straight on and from an angle; close in the hand. Checks the model baked with its quads on our own texture (`SWORD PASS/FAIL`) | An item frame on a dark wall, photographed from 1.35 blocks, is the cleanest look at an item model |
 | `ore-preview.init.gradle` | Helixite and lead ores, stone and deepslate, set in a superflat wall among vanilla iron, coal and diamond ores (`uitest/OrePreview`): face on, at an angle, close, at night, and held with the hotbar showing | prints `ORE_PREVIEW_RESULT PASS/FAIL` |
 | `frozen-effects-preview.init.gradle` | A jolt and a frost blast cast by someone else, hanging in the air when time stops and going on when it runs; a jolt crawling in slowed time; an area stop holding a jolt inside it but not one outside (Trello #292) | Compares each piece's own clock at the stop and 1.5 s later, against the field's rate in slowed time, and inside against outside; five photographs from the side |
 | `freeze-gun-preview.init.gradle` | The Freeze Gun model and continuous blast: first person, side/front, freeze, release, terrain, night, Minimal particles and JEI workbench recipe | Holds TaCZ's real trigger in survival; checks charge use and release; eleven photographs |
