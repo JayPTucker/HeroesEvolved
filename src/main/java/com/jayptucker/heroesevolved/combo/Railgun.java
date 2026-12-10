@@ -103,10 +103,10 @@ public final class Railgun implements PowerCombos.Combo {
         ServerPlayer engineer = run.first, electro = run.second;
         Vec3 breech = breech(engineer.position(), run.anchor);
         run.state = breech;
-        PowerCombos.face(engineer, aim(run.anchor, run.target.getBbHeight()));
+        PowerCombos.face(engineer, aim(run.anchor, run.height()));
         ArmPosePayload.show(engineer, ArmPose.MATTER_FORM, FIRE - 2);
         ArmPosePayload.show(electro, ArmPose.ELECTRO_CUP, FIRE - ElectroGeometry.STRIKE_DELAY);
-        float h = run.target.getBbHeight();
+        float h = run.height();
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_RAILGUN_RAILS, run.anchor, breech, h, engineer, foe);
         PowerCombos.show(run.level(), Piece.COMBO_RAILGUN_CHARGE, run.anchor, breech, h, electro, foe);
@@ -137,7 +137,7 @@ public final class Railgun implements PowerCombos.Combo {
 
     @Override public void land(Run run) {
         ServerPlayer engineer = run.first, electro = run.second;
-        Vec3 breech = (Vec3) run.state, aim = aim(run.anchor, run.target.getBbHeight()), along = along(breech, aim);
+        Vec3 breech = (Vec3) run.state, aim = aim(run.anchor, run.height()), along = along(breech, aim);
         // Half the slug's impact (the engineer's Matter), half the charge it carried (the electrokinetic's).
         PowerCombos.strike(run, engineer, damage -> {
             StyleHits.hurt(engineer, run.target, damage * .5F);

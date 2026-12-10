@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.FirstPersonArmGeometry;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -1268,7 +1269,7 @@ public final class VibeArt {
         if (c.solid()) return;
         var foe = c.level.getEntity(a.seed());
         Vec3 origin = a.origin(), vibe = a.target();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         int step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP, shut = com.jayptucker.heroesevolved.combo.Elsewhen.SHUT;
         double hw = com.jayptucker.heroesevolved.combo.Elsewhen.mouthHalfWidth(width), hh = com.jayptucker.heroesevolved.combo.Elsewhen.mouthHalfHeight(h);
         float clock = clock(a, t);
@@ -1339,7 +1340,7 @@ public final class VibeArt {
         boolean held = a.scale() < com.jayptucker.heroesevolved.combo.EndlessFall.UNHELD;
         final Vec3 UP = new Vec3(0, 1, 0);
         var foe = c.level.getEntity(a.seed());
-        float width = foe != null ? foe.getBbWidth() : .6F;
+        float width = foe != null ? PowerCombos.width(foe) : .6F;
         int open = com.jayptucker.heroesevolved.combo.EndlessFall.OPEN, land = com.jayptucker.heroesevolved.combo.EndlessFall.LAND,
                 falls = com.jayptucker.heroesevolved.combo.EndlessFall.FALLS.length;
         Vec3 feet = a.origin(), sky = com.jayptucker.heroesevolved.combo.EndlessFall.sky(feet), floor = feet.add(0, .06, 0);

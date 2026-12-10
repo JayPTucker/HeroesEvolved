@@ -231,6 +231,85 @@ public final class PowerComboGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", batch = "combos.dragon", timeoutTicks = 200)
+    public static void theDragonIsReachedAtItsHeadAndStruckOnItsChest(GameTestHelper h) {
+        PowerCombos.Combo c = PowerCombos.byId("ice_storm");
+        ServerPlayer a = player(h, c.first(), 5, -3);
+        ServerPlayer b = player(h, c.second(), 5, 3);
+        // Its mind on (with it off a dragon never puts its parts on its body); it hovers where it is put.
+        var dragon = EntityType.ENDER_DRAGON.create(h.getLevel());
+        dragon.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
+        dragon.setHealth(TOUGH);
+        Vec3 spot = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
+        // Its middle ten blocks off, over the far edge of the structure and high above the two of them, its head turned
+        // their way (a dragon's head is toward -z at yaw 0) and its wings and bite well clear: out of reach feet to feet,
+        // in reach of its neck. It stays over the structure's own chunks, which the test keeps loaded: a dragon in the
+        // chunk next door (where a test placed far out can put it) is never ticked, so it never places its parts.
+        dragon.moveTo(spot.x, spot.y + 7.5, spot.z + 6, 0, 0);
+        h.getLevel().addFreshEntity(dragon);
+        MADE.computeIfAbsent(h, k -> new ArrayList<>()).add(dragon);
+        later(h, 3, () -> {
+            h.assertTrue(dragon.position().distanceTo(a.position()) > PowerCombos.RANGE + PowerCombos.SLACK, "Its middle is out of reach");
+            h.assertTrue(PowerCombos.near(a, dragon, 0) && PowerCombos.near(b, dragon, 0),
+                    "Its nearest part is in reach: " + PowerCombos.reach(a, dragon) + ", " + PowerCombos.reach(b, dragon));
+            Entity chest = PowerCombos.body(dragon);
+            h.assertTrue(chest != dragon && chest.getBbHeight() < 4, "A combo aims at its chest, not its sixteen-block box (ticked "
+                    + dragon.tickCount + " times, chest at " + chest.position() + ")");
+            h.assertTrue(PowerCombos.comboable(a, dragon), "The dragon can be comboed");
+            PowerCombos.Run run = PowerCombos.start(PowerCombos.match(b, a), dragon);
+            h.assertFalse(run.held, "The dragon is never held");
+            h.assertTrue(run.anchor.distanceTo(chest.position()) < .01, "The move stands round its chest: " + run.anchor + ", chest " + chest.position());
+        });
+        // Not the End's own dragon, so vanilla quarters a blow on its body; the End's is weighed by the Living Seal.
+        later(h, 3 + c.landAt() + 2, () -> h.assertTrue(dragon.getHealth() < TOUGH - 4, "The dragon took the blow: " + dragon.getHealth()));
+        later(h, 3 + c.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), "It ended");
+            done(h);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.wither", timeoutTicks = 200)
+    public static void aHoveringWitherIsStruckAndTheJawRisesFromTheGroundUnderIt(GameTestHelper h) {
+        PowerCombos.Combo c = PowerCombos.byId("jawbreaker");
+        ServerPlayer a = player(h, c.first(), 5, -3);
+        ServerPlayer b = player(h, c.second(), 5, 3);
+        Mob wither = foe(h, EntityType.WITHER, true);
+        double floor = wither.getY();
+        wither.setNoGravity(true);
+        wither.moveTo(wither.getX(), floor + 2, wither.getZ());
+        guarded(h, () -> {
+            PowerCombos.Run run = PowerCombos.start(PowerCombos.match(b, a), wither);
+            h.assertFalse(run.held, "The Wither is never held");
+            h.assertTrue(Math.abs(run.anchor.y - (floor + 2)) < .05, "The move stands round it where it hovers: " + run.anchor);
+            h.assertTrue(Math.abs(run.ground.y - floor) < .05, "The jaw rises from the ground under it: " + run.ground + ", floor " + floor);
+            h.assertTrue(Math.abs(run.tall() - (run.height() + 2)) < .05, "and reaches its top: " + run.tall() + " for " + run.height());
+        });
+        later(h, c.landAt() + 2, () -> h.assertTrue(wither.getHealth() < TOUGH - 10, "The Wither took the blow: " + wither.getHealth()));
+        later(h, c.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), "It ended");
+            done(h);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.rift", timeoutTicks = 60)
+    public static void theRiftWitherIsDrawnRoundAtMostFiveBlocksFromItsFeet(GameTestHelper h) {
+        var rift = com.jayptucker.heroesevolved.registry.ModEntities.RIFT_WITHER.get().create(h.getLevel());
+        Vec3 spot = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
+        rift.refreshDimensions(); // its fighting size, 5.2 by 8.8 (it is made at its summoning size)
+        rift.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        h.getLevel().addFreshEntity(rift);
+        MADE.computeIfAbsent(h, k -> new ArrayList<>()).add(rift);
+        guarded(h, () -> {
+            h.assertTrue(rift.getType().is(PowerCombos.UNHELD), "The Rift Wither is in combo_unheld");
+            h.assertTrue(rift.getBbWidth() > PowerCombos.MAX_WIDTH && rift.getBbHeight() > PowerCombos.MAX_HEIGHT,
+                    "It is bigger than a combo draws round: " + rift.getBbWidth() + "x" + rift.getBbHeight());
+            h.assertTrue(PowerCombos.width(rift) == PowerCombos.MAX_WIDTH && PowerCombos.height(rift) == PowerCombos.MAX_HEIGHT,
+                    "The art is held to " + PowerCombos.MAX_WIDTH + " by " + PowerCombos.MAX_HEIGHT);
+            h.assertTrue(PowerCombos.feet(rift, 1).equals(rift.position()), "from its feet, so nothing round it hangs in the air");
+        });
+        done(h);
+    }
+
     @GameTest(template = "rewind_empty", batch = "combos.thunders", timeoutTicks = 200)
     public static void thousandThundersLands(GameTestHelper h) { lands(h, "thousand_thunders"); }
 

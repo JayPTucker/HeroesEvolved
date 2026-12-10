@@ -1,6 +1,7 @@
 // The client photographs every power combo (combat/PowerCombos) with uitest/ComboPreview: the player and a stand-in
 // partner press C on a foe, then each combo's beats from the player's combo camera and from the side.
-// -Ponly=comet,live_water keeps some.
+// -Ponly=comet,live_water keeps some. -Pfoe=warden|wither|vanilla_wither|dragon plays them on a boss instead of a pillager
+// (wither is the Rift Wither, 5.2 by 8.8 blocks; dragon is the Ender Dragon perched, its AI off).
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -17,6 +18,7 @@ allprojects {
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.combo', 'true')
                         if (project.hasProperty('only')) systemProperty('heroes.preview.combo.only', project.property('only'))
+                        if (project.hasProperty('foe')) systemProperty('heroes.preview.combo.foe', project.property('foe'))
                     }
                 }
             }

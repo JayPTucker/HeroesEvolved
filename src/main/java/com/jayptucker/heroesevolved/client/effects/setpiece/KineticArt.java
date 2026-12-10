@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -966,7 +967,7 @@ final class KineticArt {
         Entity foeBody = c.level.getEntity(a.seed());
         boolean unheld = a.scale() >= com.jayptucker.heroesevolved.combo.Comet.UNHELD;
         float h = Math.max(.6F, a.scale() - (unheld ? com.jayptucker.heroesevolved.combo.Comet.UNHELD : 0));
-        float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 10), clock = clock(c);
         int lifted = com.jayptucker.heroesevolved.combo.Comet.LIFTED, thrown = com.jayptucker.heroesevolved.combo.Comet.THROW,
                 land = com.jayptucker.heroesevolved.combo.Comet.LAND;

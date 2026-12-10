@@ -58,7 +58,7 @@ public final class Stormgate implements PowerCombos.Combo {
         // Rift Fall's gesture: arms up tearing the sky, dragged down RiftFall.WARNING ticks in, as the first bolt comes through.
         ArmPosePayload.show(vibe, ArmPose.VIBE_RIFT, RiftFall.WARNING + 10);
         ArmPosePayload.show(electro, ArmPose.ELECTRO_CUP, LAND - ElectroGeometry.STRIKE_DELAY);
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run, Piece.COMBO_STORMGATE_BREACH, Piece.COMBO_STORMGATE_BOLTS, height);
         PowerCombos.sound(run.level(), gate(run.anchor), ModSounds.VIBE_BREACH.get(), 1.4F, .7F);
     }

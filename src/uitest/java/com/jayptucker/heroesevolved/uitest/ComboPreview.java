@@ -49,7 +49,9 @@ import java.util.function.Consumer;
 
 /**
  * Photographs the power combos into {@code build/combo-preview/screenshots/}, then closes. Flag
- * {@code heroes.preview.combo}; {@code heroes.preview.combo.only} (comma-separated combo ids) keeps some.
+ * {@code heroes.preview.combo}; {@code heroes.preview.combo.only} (comma-separated combo ids) keeps some;
+ * {@code heroes.preview.combo.foe} ({@code warden}, {@code wither} for the Rift Wither, {@code vanilla_wither},
+ * {@code dragon}) plays them on a boss instead of a pillager.
  *
  * <p>The player holds the combo's first power and a stand-in player (seen by the client as an ordinary player) holds the
  * second, across the foe. Each combo is played twice by the real presses: once shot from the player's own combo camera,
@@ -65,6 +67,9 @@ public final class ComboPreview {
 
     private static final List<Scene> SCENES = new ArrayList<>();
     private static final List<ServerPlayer> STANDINS = new ArrayList<>();
+    private static final String FOE = System.getProperty("heroes.preview.combo.foe", "pillager");
+    /** How much taller than a person the staged foe's combo frame is: the side shot pulls back for it. */
+    private static volatile double tall;
     private static boolean started;
     private static int startup, age, beat;
     private static String capture;
@@ -101,6 +106,8 @@ public final class ComboPreview {
             rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
             rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
             rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            // A staged Ender Dragon keeps its mind, and with griefing on it digs out the ground it touches.
+            rules.getRule(GameRules.RULE_MOBGRIEFING).set(false, null);
             mc.createWorldOpenFlows().createFreshLevel("Combos-" + System.currentTimeMillis(),
                     new LevelSettings("Combo Preview", GameType.CREATIVE, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
                     new WorldOptions(91L, false, false),
@@ -131,6 +138,7 @@ public final class ComboPreview {
             return;
         }
         if (age % 20 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
+        if (FOE.equals("dragon") && age > 110) server(mc, ComboPreview::calm);
         if (age < FIRST) return;
         int index = (age - FIRST) / SCENE, local = (age - FIRST) % SCENE;
         if (index >= SCENES.size()) {
@@ -150,8 +158,8 @@ public final class ComboPreview {
         if (local == 6 && scene.side) {
             // To the side of the line from the player to the foe, high enough to see all three and the ground.
             Vec3 foe = foeAt();
-            double rise = scene.combo.rise();
-            TempestCamera.fix(new Vec3(foe.x - 8.5 - rise * .9, foe.y + 3.4 + rise * .5, foe.z - 1.2), foe.add(.6, 1.6 + rise * .5, .6));
+            double rise = scene.combo.rise() + tall;
+            TempestCamera.fix(new Vec3(foe.x - 8.5 - rise * .9 - tall * .6, foe.y + 3.4 + rise * .5, foe.z - 1.2), foe.add(.6, 1.6 + rise * .5, .6));
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
         if (local == GO) server(mc, p -> {
@@ -209,9 +217,15 @@ public final class ComboPreview {
         PlayerEnergyService.sendNow(p);
         Vec3 foeAt = foeAt();
         ServerPlayer partner = standIn(p, scene.combo.second(), foeAt.x + PARTNER_X, foeAt.z + PARTNER_Z - FOE_Z, "Partner");
-        Mob foe = pillager(world, foeAt, 80);
+        Mob foe = FOE.equals("pillager") ? pillager(world, foeAt, 80) : boss(world, foeAt);
         foe.addTag("combo_preview_foe");
-        pillager(world, foeAt.add(2.2, 0, 1.4), 80);
+        float wide = foe.getType() == EntityType.ENDER_DRAGON ? 4 : foe.getBbWidth() * .5F;
+        pillager(world, foeAt.add(2.2 + wide, 0, 1.4), 80);
+        tall = Math.max(0, PowerCombos.height(foe) - 2);
+        System.out.println("COMBO_PREVIEW foe " + foe.getType().getDescriptionId() + " reach " + PowerCombos.reach(p, foe)
+                + " partner reach " + PowerCombos.reach(partner, foe) + " body " + PowerCombos.body(foe).getClass().getSimpleName()
+                + " feet " + PowerCombos.feet(foe, 1) + " ground " + PowerCombos.rooted(world, PowerCombos.feet(foe, 1))
+                + " size " + PowerCombos.width(foe) + "x" + PowerCombos.height(foe));
         PowerCombos.sync(p, true);
         System.out.println("COMBO_PREVIEW staged " + scene.name + (scene.side ? " (side)" : "") + " match "
                 + (PowerCombos.match(p, partner) == null ? "none" : PowerCombos.match(p, partner).combo().id()));
@@ -223,6 +237,40 @@ public final class ComboPreview {
         PlayerProgressionService.setPowerLevel(p, 10);
         PlayerEnergyService.restore(p, 999);
         PowerCombos.resetCooldown(p);
+    }
+
+    /**
+     * The boss {@link #FOE} names, its AI off, facing the player. The Dragon keeps its mind (with it off it never puts its
+     * wings, neck and chest on its body): it hovers where it is put, its head away and its chest on the foe's spot, kept
+     * from swatting the players with its wings or biting (see {@link #calm}).
+     */
+    private static Mob boss(ServerLevel world, Vec3 at) {
+        Mob mob = switch (FOE) {
+            case "warden" -> EntityType.WARDEN.create(world);
+            case "vanilla_wither" -> EntityType.WITHER.create(world);
+            case "wither" -> com.jayptucker.heroesevolved.registry.ModEntities.RIFT_WITHER.get().create(world);
+            case "dragon" -> EntityType.ENDER_DRAGON.create(world);
+            default -> throw new IllegalArgumentException("heroes.preview.combo.foe: " + FOE);
+        };
+        boolean dragon = mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+        mob.setNoAi(!dragon);
+        mob.refreshDimensions(); // the Rift Wither is made at its summoning size; this is its fighting size
+        mob.setPersistenceRequired();
+        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+        mob.setHealth(400);
+        // Facing the player; the Dragon's yaw runs the other way round (its head is toward -z at 0), so it faces away.
+        float yaw = 180;
+        mob.moveTo(at.x, at.y + (dragon ? 1 : 0), at.z, yaw, 0);
+        mob.setYHeadRot(yaw);
+        mob.setYBodyRot(yaw);
+        world.addFreshEntity(mob);
+        return mob;
+    }
+
+    /** Keeps a staged Dragon from swatting and biting: vanilla's wings and head only strike while its hurt time is 0. */
+    private static void calm(ServerPlayer p) {
+        for (var dragon : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EnderDragon.class,
+                new AABB(p.blockPosition()).inflate(32))) dragon.hurtTime = Math.max(dragon.hurtTime, 2);
     }
 
     private static Mob pillager(ServerLevel world, Vec3 at, float health) {

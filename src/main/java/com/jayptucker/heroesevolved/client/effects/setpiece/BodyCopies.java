@@ -291,7 +291,7 @@ public final class BodyCopies {
                 float partial = t - (float) Math.floor(t);
                 Vec3 here = entity.getPosition(partial), foe = a.origin(), from = a.target();
                 var foeBody = entity.level().getEntity(a.seed());
-                float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+                float width = foeBody != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(foeBody) : .6F;
                 List<Copy> out = new ArrayList<>();
                 // Each one is cut at its door, so a body half through shows only what has come out.
                 Vec3 self = com.jayptucker.heroesevolved.combo.ManyDoors.runner(foe, from, t);
@@ -315,7 +315,7 @@ public final class BodyCopies {
                 float partial = t - (float) Math.floor(t);
                 Vec3 here = entity.getPosition(partial), feet = a.origin(), from = a.target();
                 var foeBody = entity.level().getEntity(a.seed());
-                double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(foeBody != null ? foeBody.getBbWidth() : .6F);
+                double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(foeBody != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(foeBody) : .6F);
                 List<Copy> out = new ArrayList<>();
                 for (int k = 0; k < 3; k++) {
                     float at = t - k * .25F;
@@ -347,6 +347,10 @@ public final class BodyCopies {
                 // until all of them reach it at the blow (combo/Elsewhen's beats and walk).
                 int step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP, land = com.jayptucker.heroesevolved.combo.Elsewhen.LAND;
                 if (t < step || t >= land) return Plan.NONE;
+                // A body bigger than a combo frames (the Dragon, the Rift Wither) sends no past selves: one would be
+                // bigger than its breach, and every one overlapping the foe.
+                if (com.jayptucker.heroesevolved.combat.PowerCombos.width(entity) < entity.getBbWidth()
+                        || com.jayptucker.heroesevolved.combat.PowerCombos.height(entity) < entity.getBbHeight()) return Plan.NONE;
                 float partial = t - (float) Math.floor(t);
                 Vec3 here = entity.getPosition(partial), foe = a.origin();
                 List<Copy> out = new ArrayList<>();

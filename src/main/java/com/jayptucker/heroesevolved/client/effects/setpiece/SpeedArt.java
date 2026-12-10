@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.SpeedCyclone;
 import com.jayptucker.heroesevolved.client.effects.SpeedOverrunClient;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
@@ -1466,7 +1467,7 @@ public final class SpeedArt {
         if (c.solid() || !c.glow()) return;
         Vec3 foe = a.origin(), from = a.target();
         Entity body = c.level.getEntity(a.seed());
-        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
         int run = com.jayptucker.heroesevolved.combo.ManyDoors.RUN, in = com.jayptucker.heroesevolved.combo.ManyDoors.IN,
                 out = com.jayptucker.heroesevolved.combo.ManyDoors.OUT, back = com.jayptucker.heroesevolved.combo.ManyDoors.BACK,
                 land = com.jayptucker.heroesevolved.combo.ManyDoors.LAND;
@@ -1542,7 +1543,7 @@ public final class SpeedArt {
         if (c.solid()) return;
         Vec3 feet = a.origin(), from = a.target();
         Entity body = c.level.getEntity(a.seed());
-        float width = body != null ? body.getBbWidth() : .6F;
+        float width = body != null ? PowerCombos.width(body) : .6F;
         double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(width);
         int run = com.jayptucker.heroesevolved.combo.Firewhirl.RUN, onRing = com.jayptucker.heroesevolved.combo.Firewhirl.ON_RING,
                 wind = com.jayptucker.heroesevolved.combo.Firewhirl.WIND, feed = com.jayptucker.heroesevolved.combo.Firewhirl.FEED,

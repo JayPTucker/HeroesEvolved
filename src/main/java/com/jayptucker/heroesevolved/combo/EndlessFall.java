@@ -125,7 +125,7 @@ public final class EndlessFall implements PowerCombos.Combo {
         ArmPosePayload.show(vibe, ArmPose.VIBE_OPEN, OPEN + 6);
         ArmPosePayload.show(flier, ArmPose.FLIGHT_BRACE, RISEN + 2);
         PowerCombos.hover(flier, true);
-        float scale = run.target.getBbHeight() + (run.held ? 0 : UNHELD);
+        float scale = run.height() + (run.held ? 0 : UNHELD);
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_FALL_BREACHES, run.anchor, start, scale, vibe, foe);
         PowerCombos.show(run.level(), Piece.COMBO_FALL_DIVE, run.anchor, start, scale, flier, foe);
@@ -138,7 +138,7 @@ public final class EndlessFall implements PowerCombos.Combo {
     @Override public void tick(Run run) {
         int age = run.age();
         Vec3 start = (Vec3) run.state;
-        float h = run.target.getBbHeight();
+        float h = run.height();
         if (age <= LAND) {
             Vec3 now = flier(run.anchor, start, h, run.held, age), next = flier(run.anchor, start, h, run.held, Math.min(LAND, age + 1));
             PowerCombos.glide(run.second, now, next);

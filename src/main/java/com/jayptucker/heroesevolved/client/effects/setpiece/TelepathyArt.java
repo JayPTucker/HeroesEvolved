@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.telepathy.TelepathyGeometry;
@@ -700,8 +701,8 @@ final class TelepathyArt {
     static void synapseNerves(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity mind = a.bound(c), foe = c.level.getEntity(a.seed());
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), w = foe != null ? Math.max(.4F, foe.getBbWidth()) : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), w = foe != null ? Math.max(.4F, PowerCombos.width(foe)) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 6);
         int read = com.jayptucker.heroesevolved.combo.Synapse.READ, mapped = com.jayptucker.heroesevolved.combo.Synapse.MAPPED,
                 land = com.jayptucker.heroesevolved.combo.Synapse.LAND;

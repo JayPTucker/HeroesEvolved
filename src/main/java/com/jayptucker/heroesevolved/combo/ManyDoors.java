@@ -107,7 +107,7 @@ public final class ManyDoors implements PowerCombos.Combo {
         run.state = from;
         ArmPosePayload.show(vibe, ArmPose.VIBE_OPEN, OPEN + 4);
         ArmPosePayload.show(speed, ArmPose.SPEED_GUARD, RUN + 2);
-        float h = run.target.getBbHeight();
+        float h = run.height();
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_DOORS_BREACHES, run.anchor, from, h, vibe, foe);
         PowerCombos.show(run.level(), Piece.COMBO_DOORS_TRAILS, run.anchor, from, h, speed, foe);

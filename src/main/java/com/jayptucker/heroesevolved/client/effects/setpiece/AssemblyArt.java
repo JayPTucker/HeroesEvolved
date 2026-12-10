@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.assembly.AssemblyGeometry;
 import com.jayptucker.heroesevolved.client.ClientMatterState;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
@@ -964,7 +965,7 @@ final class AssemblyArt {
         Player p = a.bound(c) instanceof Player pl ? pl : null;
         Entity body = c.level.getEntity(a.seed());
         Vec3 feet = a.origin(), engineer = a.target();
-        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
         int plan = com.jayptucker.heroesevolved.combo.DropHammer.PLAN, sheen = com.jayptucker.heroesevolved.combo.DropHammer.SHEEN,
                 land = com.jayptucker.heroesevolved.combo.DropHammer.LAND, home = com.jayptucker.heroesevolved.combo.DropHammer.HOME,
                 parts = com.jayptucker.heroesevolved.combo.DropHammer.PARTS;

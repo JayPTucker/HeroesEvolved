@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.SonicDazeClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.sonic.SonicGeometry;
@@ -1121,8 +1122,8 @@ final class SonicArt {
     static void shatterNotes(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity singer = a.bound(c), foe = c.level.getEntity(a.seed());
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
         int notes = com.jayptucker.heroesevolved.combo.ShatterNote.NOTES, cryAt = com.jayptucker.heroesevolved.combo.ShatterNote.CRY,
                 land = com.jayptucker.heroesevolved.combo.ShatterNote.LAND;

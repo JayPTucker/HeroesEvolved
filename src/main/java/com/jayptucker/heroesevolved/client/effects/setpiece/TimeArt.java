@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.TimeGeometry;
@@ -765,8 +766,8 @@ final class TimeArt {
         if (c.solid()) return;
         var owner = a.bound(c);
         var foe = c.level.getEntity(a.seed());
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
         int hurried = com.jayptucker.heroesevolved.combo.IceAge.HURRIED, snap = com.jayptucker.heroesevolved.combo.IceAge.SNAP,
                 land = com.jayptucker.heroesevolved.combo.IceAge.LAND;
@@ -852,7 +853,7 @@ final class TimeArt {
         var owner = a.bound(c);
         var foe = c.level.getEntity(a.seed());
         Vec3 origin = a.origin(), vibe = a.target();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
         int set = com.jayptucker.heroesevolved.combo.Elsewhen.SET, step = com.jayptucker.heroesevolved.combo.Elsewhen.STEP,
                 rush = com.jayptucker.heroesevolved.combo.Elsewhen.RUSH, land = com.jayptucker.heroesevolved.combo.Elsewhen.LAND;

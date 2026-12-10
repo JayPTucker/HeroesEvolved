@@ -37,7 +37,7 @@ public final class ThermalShock implements PowerCombos.Combo {
         ServerPlayer cryo = run.first, pyro = run.second;
         ArmPosePayload.show(cryo, ArmPose.CRYO_PRISON, LAND);
         ArmPosePayload.show(pyro, ArmPose.FIRE_FORGE, PALM - 2);
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run.level(), Piece.COMBO_THERMAL_FROST, run.anchor, pyro.position(), height, cryo, run.target.getId());
         PowerCombos.show(run.level(), Piece.COMBO_THERMAL_FIRE, run.anchor, cryo.position(), height, pyro, run.target.getId());
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.POWDER_SNOW_STEP, 1.2F, .6F);

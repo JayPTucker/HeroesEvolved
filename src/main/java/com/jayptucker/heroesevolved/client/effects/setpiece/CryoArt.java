@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.cryo.CryoBlastGeometry;
@@ -965,13 +966,14 @@ final class CryoArt {
     static void thermalFrost(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity caster = a.bound(c), foeBody = c.level.getEntity(a.seed());
-        Vec3 feet = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        Vec3 feet = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 10);
         int sealed = com.jayptucker.heroesevolved.combo.ThermalShock.SEALED, fire = com.jayptucker.heroesevolved.combo.ThermalShock.PALM,
                 land = com.jayptucker.heroesevolved.combo.ThermalShock.LAND;
         int seed = a.seed() * 11 + 7;
-        float size = Math.max(1, width / .6F);
+        // 1 round a person; a big body (a Warden, the Dragon's chest) adds its extra width, not a multiple of it.
+        float size = Math.max(1, (width + .9F) / 1.5F);
         Vec3 ground = feet.add(0, .04, 0);
         // Frost over the ground from the palms to the foe.
         float run = smooth(0, 8, t), frost = f * (1 - smooth(land, land + 8, t));
@@ -1089,8 +1091,8 @@ final class CryoArt {
     static void iceAgeGlacier(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity caster = a.bound(c), foe = comboFoe(c, a);
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 10);
         int frostAt = com.jayptucker.heroesevolved.combo.IceAge.FROST, layers = com.jayptucker.heroesevolved.combo.IceAge.LAYERS,
                 whole = com.jayptucker.heroesevolved.combo.IceAge.WHOLE, snap = com.jayptucker.heroesevolved.combo.IceAge.SNAP,
@@ -1216,8 +1218,8 @@ final class CryoArt {
     static void stormHail(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity caster = a.bound(c), foe = comboFoe(c, a);
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 10);
         int hailAt = com.jayptucker.heroesevolved.combo.IceStorm.HAIL, formed = com.jayptucker.heroesevolved.combo.IceStorm.FORMED,
                 land = com.jayptucker.heroesevolved.combo.IceStorm.LAND;
@@ -1283,7 +1285,7 @@ final class CryoArt {
     static void avalancheSnow(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity caster = a.bound(c), foe = comboFoe(c, a);
-        Vec3 origin = a.origin(), feet = foe != null ? foe.getPosition(c.partial) : origin;
+        Vec3 origin = a.origin(), feet = foe != null ? PowerCombos.feet(foe, c.partial) : origin;
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 12);
         int frostAt = com.jayptucker.heroesevolved.combo.Avalanche.FROST, loose = com.jayptucker.heroesevolved.combo.Avalanche.LOOSE,
                 pour = com.jayptucker.heroesevolved.combo.Avalanche.POUR, land = com.jayptucker.heroesevolved.combo.Avalanche.LAND,
@@ -1384,8 +1386,8 @@ final class CryoArt {
     static void shatterGlaze(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity caster = a.bound(c), foe = comboFoe(c, a);
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foe != null ? foe.getBbWidth() : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foe != null ? PowerCombos.width(foe) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 10);
         int glazed = com.jayptucker.heroesevolved.combo.ShatterNote.GLAZED, notes = com.jayptucker.heroesevolved.combo.ShatterNote.NOTES,
                 land = com.jayptucker.heroesevolved.combo.ShatterNote.LAND;

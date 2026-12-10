@@ -98,10 +98,11 @@ public final class Earthfall implements PowerCombos.Combo {
         ArmPosePayload.show(flier, ArmPose.FLIGHT_BRACE, GRAB + 1);
         ArmPosePayload.show(quake, ArmPose.QUAKE_BRACE, LAND - 4);
         PowerCombos.hover(flier, true);
-        float scale = run.target.getBbHeight() + (run.held ? 0 : UNHELD);
+        float scale = run.height() + (run.held ? 0 : UNHELD);
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_DIVE, run.anchor, start, scale, flier, foe);
-        PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_RING, run.anchor, start, scale, quake, foe);
+        // A boss isn't brought down to the ground: the crater opens on the ground under it.
+        PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_RING, run.held ? run.anchor : run.ground, start, scale, quake, foe);
         if (run.held) PowerCombos.show(run.level(), Piece.COMBO_EARTHFALL_BODY, run.anchor, start, scale, run.target, foe);
         PowerCombos.sound(run.level(), start, ModSounds.FLIGHT_LAUNCH.get(), 1F, 1F);
     }
@@ -109,7 +110,7 @@ public final class Earthfall implements PowerCombos.Combo {
     @Override public void tick(Run run) {
         int age = run.age();
         Vec3 start = (Vec3) run.state;
-        float h = run.target.getBbHeight();
+        float h = run.height();
         if (age <= LAND) {
             Vec3 now = flier(run.anchor, start, h, run.held, age), next = flier(run.anchor, start, h, run.held, Math.min(LAND, age + 1));
             PowerCombos.glide(run.first, now, next);

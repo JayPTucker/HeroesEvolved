@@ -88,7 +88,10 @@ public final class Eruption implements PowerCombos.Combo {
         ServerPlayer geo = run.first, pyro = run.second;
         ArmPosePayload.show(geo, ArmPose.EARTH_RAISE, CLOSED);
         ArmPosePayload.show(pyro, ArmPose.FIRE_FORGE, FEED);
-        PowerCombos.show(run, Piece.COMBO_ERUPT_CONE, Piece.COMBO_ERUPT_FIRE, run.target.getBbHeight());
+        // The cone stands on the ground, under a foe hovering a little way up too, and is tall enough to take it in.
+        int foe = run.target.getId();
+        PowerCombos.show(run.level(), Piece.COMBO_ERUPT_CONE, run.ground, run.second.position(), run.tall(), run.first, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_ERUPT_FIRE, run.ground, run.first.position(), run.tall(), run.second, foe);
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.ROOTED_DIRT_BREAK, 1.2F, .6F);
     }
 

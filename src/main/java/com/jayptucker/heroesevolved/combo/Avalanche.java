@@ -65,7 +65,7 @@ public final class Avalanche implements PowerCombos.Combo {
     @Override public void start(Run run) {
         ServerPlayer cryo = run.second;
         ArmPosePayload.show(cryo, ArmPose.CRYO_SCULPT, POUR - 2);
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run, Piece.COMBO_AVALANCHE_BREACH, Piece.COMBO_AVALANCHE_SNOW, height);
         PowerCombos.sound(run.level(), breach(run.anchor), ModSounds.VIBE_BREACH.get(), 1.4F, .8F);
     }

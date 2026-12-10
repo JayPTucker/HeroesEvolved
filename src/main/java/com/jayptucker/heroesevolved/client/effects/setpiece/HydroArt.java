@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.ClientHydroState;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
@@ -1505,8 +1506,8 @@ final class HydroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         Entity foeBody = c.level.getEntity(a.seed());
-        Vec3 feet = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        Vec3 feet = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
         float phase = (c.tick() % 2400 + c.tickPartial()) * .35F;
         int drawn = com.jayptucker.heroesevolved.combo.LiveWater.DRAWN, closed = com.jayptucker.heroesevolved.combo.LiveWater.CLOSED,

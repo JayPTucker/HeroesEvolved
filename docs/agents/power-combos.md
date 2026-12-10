@@ -52,7 +52,7 @@ Overdrive (Amplification + Speed; needs a new name, as Overdrive is an Amplifica
   foe; `SetPieceClient.add` removes every `COMBO_*` piece bound to that body (a superseded check alone would only hide
   them for the two ticks the cut lives).
 - **Bosses: `heroesevolved:combo_unheld`.** A foe in it is never pinned, lifted or carried and its AI stays on; the
-  combo still plays round it (`Run.held` is false). Comet throws a ball of fire instead (`Comet.UNHELD` added to the
+  combo still plays round it (`Run.held` is false; `PowerCombos.holds(entity)` asks the same on either side). Comet throws a ball of fire instead (`Comet.UNHELD` added to the
   pieces' scale tells the art). `heroesevolved:no_combo` lists what can never be comboed (story actors, civilians,
   decoys).
 - **The blow goes through the power's own damage** (`PowerCombos.strike(run, by, hit)` with `ElectroService.shock`,
@@ -89,6 +89,34 @@ Overdrive (Amplification + Speed; needs a new name, as Overdrive is an Amplifica
   clearly more room, `CameraClearance`), pulled back by how far apart they stand (see the pattern below).
 
 ## Reusable patterns
+
+- **Big bodies are answered in one place** (December 2026, the user asked for the Warden, the Wither and the Ender
+  Dragon). Reach was feet to feet, so two players at the Dragon's wing were out of reach of its middle nine blocks off,
+  and the art drew round boxes: 16 by 8 for the Dragon (mostly air), 5.2 by 8.8 for the Rift Wither, so a jaw of rock
+  would have been twelve blocks of teeth. Now: `PowerCombos.reach` measures from a player's middle to the nearest part
+  (each of a multipart body's parts, NeoForge `getParts`), and `near`, `ComboClient.near` and the glow ask it;
+  `PowerCombos.body` is what a combo aims at (the Dragon's chest part, `SealGeometry.body`); `feet`, `width` and
+  `height` frame it, held to `MAX_WIDTH` 3.5 by `MAX_HEIGHT` 5 from its feet (framed round a tall body's middle
+  instead, everything that stands round it, copies, frost and breaches, hung in the air above the floor). Every combo's
+  server reads `run.height()`/`run.width()` and `run.anchor` (the body's feet), and every art method reads the live foe
+  through `PowerCombos.feet(foe, c.partial)`, `width` and `height`, never `getBbWidth` or `getPosition` (the camera
+  and `ComboArt`'s rings too). A new combo must do the same. Copies of the foe (Elsewhen's past selves) are
+  skipped for a body bigger than the frame: a sixteen-block dragon out of every breach buried the move. Art that scaled
+  by the foe's width over a person's (`width / .6`) grew a ten-block prism round the Dragon (Thermal Shock): add the extra
+  width instead.
+- **Shapes that stand on the ground root under a hovering foe.** `Run.ground` is the ground within `ROOT_GAP` (3)
+  under the anchor (`PowerCombos.rooted`), and `run.tall()` the height from there to the foe's top. Jawbreaker's teeth,
+  Eruption's cone, Drop Hammer's frame and Thousand Thunders' copies stand there; Earthfall's crater and Firewhirl's
+  funnel only for a boss (a held foe is carried from its own feet). Higher up (a flying Dragon) the shape forms round
+  the body in the air. A new combo whose shape stands on the ground passes `run.ground` and `run.tall()`.
+- **Photograph a combo on a boss with `-Pfoe=`** (`warden`, `wither` for the Rift Wither, `vanilla_wither`, `dragon`
+  perched with its AI off): `ComboPreview` stages it in the pillager's place and logs its reach, body, feet, ground and
+  size. Game tests: `theDragonIsReachedAtItsHeadAndStruckOnItsChest`, `aHoveringWitherIsStruckAndTheJawRisesFromTheGroundUnderIt`,
+  `theRiftWitherIsDrawnRoundAtMostFiveBlocksFromItsFeet`. A summoned Dragon outside the End takes vanilla's quarter on
+  its body; the End's own is weighed by the Living Seal (`EndBattle.dragonHit`, part null: no body penalty). The Rift
+  Wither is staged outside its fight (its `hurt` refuses everything until `beginFight`, which moves it to the Ossuary), so
+  its line stays at full health: that run shows the framing only. The world's mob griefing is off, or the staged Dragon
+  digs out the arena.
 
 - **Copies of a player stand where the art says.** Thousand Thunders' copies are the electrokinetic's real model
   (BodyCopies, calm tint), placed at `ThousandThunders.spot` and stepping out of their folds; their hands are

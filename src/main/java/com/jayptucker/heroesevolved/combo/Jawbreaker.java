@@ -85,11 +85,11 @@ public final class Jawbreaker implements PowerCombos.Combo {
     @Override public void start(Run run) {
         ServerPlayer geo = run.first, quake = run.second;
         ArmPosePayload.show(geo, ArmPose.EARTH_STOMP, UP);
-        float scale = run.target.getBbHeight();
         int foe = run.target.getId();
-        // Both halves are told where the quaker stood: the fault runs from there.
-        PowerCombos.show(run.level(), Piece.COMBO_JAW_TEETH, run.anchor, quake.position(), scale, geo, foe);
-        PowerCombos.show(run.level(), Piece.COMBO_JAW_SPLIT, run.anchor, quake.position(), scale, quake, foe);
+        // Both halves are told where the quaker stood: the fault runs from there. They stand on the ground, under a foe
+        // hovering a little way up too, and are tall enough to close over it.
+        PowerCombos.show(run.level(), Piece.COMBO_JAW_TEETH, run.ground, quake.position(), run.tall(), geo, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_JAW_SPLIT, run.ground, quake.position(), run.tall(), quake, foe);
     }
 
     @Override public void tick(Run run) {

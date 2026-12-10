@@ -79,11 +79,11 @@ public final class DropHammer implements PowerCombos.Combo {
     @Override public void start(Run run) {
         ServerPlayer engineer = run.first, quake = run.second;
         ArmPosePayload.show(engineer, ArmPose.MATTER_FORM, 8);
-        float scale = run.target.getBbHeight();
         int foe = run.target.getId();
-        // Both halves are told where the engineer stood: the frame is square to that line.
-        PowerCombos.show(run.level(), Piece.COMBO_HAMMER_FRAME, run.anchor, engineer.position(), scale, engineer, foe);
-        PowerCombos.show(run.level(), Piece.COMBO_HAMMER_SHOCK, run.anchor, engineer.position(), scale, quake, foe);
+        // Both halves are told where the engineer stood: the frame is square to that line. It stands on the ground, under
+        // a foe hovering a little way up too, tall enough for the ram to clear it.
+        PowerCombos.show(run.level(), Piece.COMBO_HAMMER_FRAME, run.ground, engineer.position(), run.tall(), engineer, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_HAMMER_SHOCK, run.ground, engineer.position(), run.tall(), quake, foe);
         PowerCombos.sound(run.level(), engineer.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, 1.2F);
     }
 

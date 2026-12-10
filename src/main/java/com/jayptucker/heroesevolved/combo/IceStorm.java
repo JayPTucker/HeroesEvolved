@@ -56,7 +56,7 @@ public final class IceStorm implements PowerCombos.Combo {
         ServerPlayer cryo = run.first, electro = run.second;
         ArmPosePayload.show(cryo, ArmPose.CRYO_WHITEOUT, LAND);
         ArmPosePayload.show(electro, ArmPose.ELECTRO_CUP, LAND - ElectroGeometry.STRIKE_DELAY);
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run, Piece.COMBO_STORM_HAIL, Piece.COMBO_STORM_BOLTS, height);
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.POWDER_SNOW_STEP, 1.2F, .5F);
     }
@@ -76,10 +76,10 @@ public final class IceStorm implements PowerCombos.Combo {
         if (age == LAND - ElectroGeometry.STRIKE_DELAY) ArmPosePayload.show(run.second, ArmPose.ELECTRO_CALL, ElectroGeometry.STRIKE_DELAY + 8);
         if (age == CHARGE) {
             PowerCombos.sound(run.level(), run.second.position(), ModSounds.ELECTRO_BOLT.get(), 1F, 1.2F);
-            PowerCombos.sound(run.level(), cloud(run.anchor, run.target.getBbHeight()), ModSounds.ELECTRO_THUNDER.get(), .5F, 1.4F);
+            PowerCombos.sound(run.level(), cloud(run.anchor, run.height()), ModSounds.ELECTRO_THUNDER.get(), .5F, 1.4F);
         }
         if (age > CHARGE && age < LAND && age % 3 == 0)
-            PowerCombos.sound(run.level(), cloud(run.anchor, run.target.getBbHeight()), ModSounds.ELECTRO_ARC.get(), .6F, .9F + (age - CHARGE) * .03F);
+            PowerCombos.sound(run.level(), cloud(run.anchor, run.height()), ModSounds.ELECTRO_ARC.get(), .6F, .9F + (age - CHARGE) * .03F);
     }
 
     @Override public void land(Run run) {

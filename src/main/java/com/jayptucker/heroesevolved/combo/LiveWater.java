@@ -56,7 +56,7 @@ public final class LiveWater implements PowerCombos.Combo {
         ArmPosePayload.show(hydro, ArmPose.WATER_RAISE, CLOSED);
         ArmPosePayload.show(electro, ArmPose.ELECTRO_CUP, BOLT - 3);
         // Scale: the foe's height (the art reads its width from the foe, whose id is in the seed).
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run.level(), Piece.COMBO_WATER_SPHERE, run.anchor, electro.position(), height, hydro, run.target.getId());
         PowerCombos.show(run.level(), Piece.COMBO_WATER_BOLT, run.anchor, hydro.position(), height, electro, run.target.getId());
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.BUCKET_FILL, 1F, .7F);
@@ -106,7 +106,7 @@ public final class LiveWater implements PowerCombos.Combo {
     /** One hop of the current: a bolt from one foe's waist to the next, and its blow. */
     private static void hop(ServerPlayer electro, LivingEntity from, LivingEntity to, float damage, int seed) {
         if (!to.isAlive() || electro.isRemoved() || !(to.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
-        Vec3 a = from.position().add(0, from.getBbHeight() * .5, 0), b = to.position().add(0, to.getBbHeight() * .5, 0);
+        Vec3 a = PowerCombos.middle(from, 1), b = PowerCombos.middle(to, 1);
         PowerCombos.show(level, Piece.COMBO_WATER_CHAIN, a, b, 1, null, seed);
         to.invulnerableTime = 0;
         // Wet foes take half again from a shock; the share is sent in at two thirds so it lands as the share.

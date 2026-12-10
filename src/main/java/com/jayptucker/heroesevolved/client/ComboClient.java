@@ -73,8 +73,9 @@ public final class ComboClient {
         return null;
     }
 
+    /** Within the combo's reach of {@code b}'s body (its nearest part: the Ender Dragon's wing counts). */
     private static boolean near(Entity a, Entity b) {
-        return a.position().distanceToSqr(b.position()) <= PowerCombos.RANGE * PowerCombos.RANGE;
+        return PowerCombos.reach(a, b) <= PowerCombos.RANGE;
     }
 
     /** The open window on this foe, if any (one this player could join, or their own). */
@@ -114,13 +115,15 @@ public final class ComboClient {
         LivingEntity best = null;
         double bestAngle = Math.cos(Math.toRadians(AIM_CONE));
         for (LivingEntity candidate : mc.level.getEntitiesOfClass(LivingEntity.class,
-                mc.player.getBoundingBox().inflate(reach), ComboClient::glows)) {
+                mc.player.getBoundingBox().inflate(PowerCombos.SEARCH), ComboClient::glows)) {
             var box = candidate.getBoundingBox();
-            double facing = box.getCenter().subtract(eye).normalize().dot(look);
+            // Aimed at the body a combo strikes (the Ender Dragon's chest, not the middle of its sixteen-block box).
+            Vec3 middle = PowerCombos.middle(candidate, 1);
+            double facing = middle.subtract(eye).normalize().dot(look);
             // The crosshair right on the body always counts, however wide it is.
             boolean onIt = box.inflate(.3).clip(eye, eye.add(look.scale(reach + 1))).isPresent();
             if (!onIt && facing < bestAngle) continue;
-            if (mc.level.clip(new ClipContext(eye, box.getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+            if (mc.level.clip(new ClipContext(eye, middle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
                     mc.player)).getType() != HitResult.Type.MISS) continue;
             best = candidate;
             bestAngle = onIt ? 2 : facing;
@@ -190,12 +193,14 @@ public final class ComboClient {
         Entity foe = mc.level.getEntity(ClientCombo.runTarget());
         if (foe == null) return;
         Entity partner = mc.level.getEntity(ClientCombo.runPartner());
-        Vec3 me = mc.player.position(), them = foe.position();
+        Vec3 me = mc.player.position(), them = PowerCombos.feet(foe, 1);
         Vec3 friend = partner == null ? me : partner.position();
         // A move that lifts the foe (Comet) is framed round the whole climb: aimed halfway up it and pulled back to fit.
         var combo = com.jayptucker.heroesevolved.combat.PowerCombos.byId(ClientCombo.runCombo());
         double rise = combo == null ? 0 : combo.rise();
-        Vec3 mid = me.add(friend).add(them).scale(1 / 3D).add(0, 1.1 + rise * .5, 0);
+        // A tall foe (the Rift Wither, the Dragon's chest) is framed whole: aimed a little higher, pulled back to fit.
+        double tall = Math.max(0, PowerCombos.height(foe) - 2);
+        Vec3 mid = me.add(friend).add(them).scale(1 / 3D).add(0, 1.1 + rise * .5 + tall * .25, 0);
         // Square to the line between the two bodies farthest apart, so all three spread across the frame. (Square to the
         // pair's line to the foe put the camera behind one partner whenever the two flanked the foe from opposite sides.)
         Vec3[] bodies = {me, friend, them};
@@ -207,7 +212,7 @@ public final class ComboClient {
         }
         axis = axis.lengthSqr() < 1e-4 ? mc.player.getLookAngle().multiply(1, 0, 1).normalize() : axis.normalize();
         Vec3 side = new Vec3(-axis.z, 0, axis.x);
-        double back = 3.6 + spread * .6 + rise * .35;
+        double back = 3.6 + spread * .6 + rise * .35 + tall * .5;
         // The side the player is already on goes first, and the other wins only with clearly more room.
         Vec3 eye = mc.player.getEyePosition();
         int first = eye.subtract(mid).dot(side) >= 0 ? 1 : -1;

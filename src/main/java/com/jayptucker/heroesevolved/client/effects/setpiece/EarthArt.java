@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.phasing.EarthGeometry;
 import net.minecraft.client.CameraType;
@@ -903,7 +904,7 @@ final class EarthArt {
     static void eruptCone(Canvas c, Active a, float t) {
         Vec3 feet = a.origin();
         Entity body = c.level.getEntity(a.seed());
-        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
         int raise = com.jayptucker.heroesevolved.combo.Eruption.RAISE, closed = com.jayptucker.heroesevolved.combo.Eruption.CLOSED,
                 hot = com.jayptucker.heroesevolved.combo.Eruption.HOT, land = com.jayptucker.heroesevolved.combo.Eruption.LAND,
                 rings = com.jayptucker.heroesevolved.combo.Eruption.RINGS, kept = com.jayptucker.heroesevolved.combo.Eruption.KEPT;
@@ -976,7 +977,7 @@ final class EarthArt {
     static void jawTeeth(Canvas c, Active a, float t) {
         Vec3 feet = a.origin(), quaker = a.target();
         Entity body = c.level.getEntity(a.seed());
-        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
         int rise = com.jayptucker.heroesevolved.combo.Jawbreaker.RISE, up = com.jayptucker.heroesevolved.combo.Jawbreaker.UP,
                 snap = com.jayptucker.heroesevolved.combo.Jawbreaker.SNAP, land = com.jayptucker.heroesevolved.combo.Jawbreaker.LAND,
                 teeth = com.jayptucker.heroesevolved.combo.Jawbreaker.TEETH;

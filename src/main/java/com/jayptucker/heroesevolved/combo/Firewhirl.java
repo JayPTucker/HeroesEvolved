@@ -122,10 +122,12 @@ public final class Firewhirl implements PowerCombos.Combo {
         run.state = landing;
         ArmPosePayload.show(speed, ArmPose.SPEED_GUARD, RUN + 1);
         ArmPosePayload.show(pyro, ArmPose.FIRE_FORGE, FEED);
-        float scale = run.target.getBbHeight() + (run.held ? 0 : UNHELD);
+        float scale = run.height() + (run.held ? 0 : UNHELD);
         int foe = run.target.getId();
-        PowerCombos.show(run.level(), Piece.COMBO_WHIRL_WIND, run.anchor, speed.position(), scale, speed, foe);
-        PowerCombos.show(run.level(), Piece.COMBO_WHIRL_FIRE, run.anchor, pyro.position(), scale, pyro, foe);
+        // A boss isn't lifted: the funnel stands on the ground under it, the speedster running round it there.
+        Vec3 foot = run.held ? run.anchor : run.ground;
+        PowerCombos.show(run.level(), Piece.COMBO_WHIRL_WIND, foot, speed.position(), scale, speed, foe);
+        PowerCombos.show(run.level(), Piece.COMBO_WHIRL_FIRE, foot, pyro.position(), scale, pyro, foe);
         if (run.held) PowerCombos.show(run.level(), Piece.COMBO_WHIRL_BODY, run.anchor, pyro.position(), scale, run.target, foe);
     }
 

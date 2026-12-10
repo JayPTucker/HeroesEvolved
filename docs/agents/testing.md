@@ -260,6 +260,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   loaded, so an entity spawned a few chunks away may not be found by `getEntitiesOfClass`. Force them
   (`setChunkForced`, releasing only those it forced), wait a few ticks for the ticket, then act:
   `VillageGrowthGameTests.aThrivingVillageBuildsOneOfItsOwnHouses` lost its newcomer now and then in the full suite.
+  Even a few blocks past the edge can be too far: the chunks next to the forced ones load but never tick entities, so
+  an Ender Dragon three blocks outside `rewind_empty` sometimes never placed its parts (December 2026,
+  `PowerComboGameTests.theDragonIsReachedAtItsHeadAndStruckOnItsChest`, which now hovers it over the structure).
 
 ## Test players
 

@@ -9,7 +9,8 @@ long, showy combo that hits far harder than either of you alone. Combos replaced
    (even while your team spars), or anyone at all where PvP is off. Where PvP is on, a player outside your team is a
    possible foe, so join a team first (`/heroteam`, [teams.md](teams.md)). You both need Power Level 3.
 2. **Close in on a foe together.** A hostile within 8 blocks of you both **glows gold** (a gold outline and a gold ring
-   rising round it). Your crosshair prompt names the combo you two can play.
+   rising round it). The 8 blocks are to its body, not its middle: you can combo the Ender Dragon from beside its head
+   or wing. Your crosshair prompt names the combo you two can play.
 3. **One of you presses C on it.** A gold ring at its feet starts to close: you have **8 seconds**. Your partner sees
    the prompt change to *Join* with the combo's name and the seconds left.
 4. **The other presses C on the same foe** before the ring closes. The combo plays: both of you are held in place while
@@ -59,6 +60,10 @@ The power that comes first in the table starts the move and the second answers i
 - **Bosses take it as a hit, not a hold.** A boss (Sylar, the Wither, the End's fight, the Warden and the like) is never
   held, lifted or carried: it keeps fighting, and the blow goes through its damage caps like any heavy hit. Comet
   throws a ball of fire onto it instead of the boss itself.
+- **Big bosses.** A combo on the Ender Dragon plays round its chest, not the empty middle of its wingspan, and its
+  blow is weighed by the End's fight like any heavy hit (aim for when it lands). On a body taller than five blocks
+  (the Rift Wither) a combo plays round it from its feet to its chest. Rock, cones, hammers and craters rise from the
+  ground under a foe hovering a few blocks up, tall enough to reach it.
 - **While it plays** the foe can't hurt either of you, and anything else that hits you does half damage.
 - **Breaking a combo:** either of you being frozen, stopped in time, switched off (an Ability Dampener, a suppressor
   field), downed, collapsing from overexertion, dying or leaving breaks it at once with nothing landed. The stamina is

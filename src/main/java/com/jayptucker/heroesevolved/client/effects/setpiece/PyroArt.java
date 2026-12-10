@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.client.effects.PhoenixGeometry;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
@@ -812,7 +813,7 @@ public final class PyroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         var foeBody = c.level.getEntity(a.seed());
-        Vec3 feet = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
+        Vec3 feet = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1.4F, 10), phase = clock(c);
         int palmAt = com.jayptucker.heroesevolved.combo.ThermalShock.PALM, land = com.jayptucker.heroesevolved.combo.ThermalShock.LAND;
         int seed = a.seed() * 3 + 11;
@@ -875,7 +876,7 @@ public final class PyroArt {
         var foeBody = c.level.getEntity(a.seed());
         boolean unheld = a.scale() >= com.jayptucker.heroesevolved.combo.Comet.UNHELD;
         float h = Math.max(.6F, a.scale() - (unheld ? com.jayptucker.heroesevolved.combo.Comet.UNHELD : 0));
-        float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1.4F, 12), phase = clock(c);
         int ignite = com.jayptucker.heroesevolved.combo.Comet.IGNITE, thrown = com.jayptucker.heroesevolved.combo.Comet.THROW,
                 land = com.jayptucker.heroesevolved.combo.Comet.LAND;
@@ -935,7 +936,7 @@ public final class PyroArt {
         var foeBody = c.level.getEntity(a.seed());
         boolean held = a.scale() < com.jayptucker.heroesevolved.combo.Firewhirl.UNHELD;
         float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.Firewhirl.UNHELD);
-        float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         Vec3 feet = a.origin(), landing = com.jayptucker.heroesevolved.combo.Firewhirl.landing(feet, a.target());
         double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(width), height = com.jayptucker.heroesevolved.combo.Firewhirl.HEIGHT;
         int feed = com.jayptucker.heroesevolved.combo.Firewhirl.FEED, burning = com.jayptucker.heroesevolved.combo.Firewhirl.BURNING,
@@ -1032,7 +1033,7 @@ public final class PyroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         net.minecraft.world.entity.Entity foeBody = c.level.getEntity(a.seed());
-        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         Vec3 feet = a.origin();
         int closed = com.jayptucker.heroesevolved.combo.Eruption.CLOSED, feed = com.jayptucker.heroesevolved.combo.Eruption.FEED,
                 land = com.jayptucker.heroesevolved.combo.Eruption.LAND, rings = com.jayptucker.heroesevolved.combo.Eruption.RINGS,
@@ -1089,7 +1090,7 @@ public final class PyroArt {
             curtain(c, feet, foot + .3F, 1.6F * (1 - smooth(4, 14, age)), phase, gone, EMBER);
             if (c.glow() && age < 4) c.glow(mouthTop.add(0, 1, 0), 3.2F, WHITE_HOT, f * (1 - age / 4));
             if (foeBody != null && foeBody.isAlive() && age < 14) {
-                Vec3 at = foeBody.getPosition(c.partial);
+                Vec3 at = PowerCombos.feet(foeBody, c.partial);
                 curtain(c, at, width * .5F + .15F, h * 1.1F, phase, gone * (1 - smooth(8, 14, age)), EMBER);
             }
         }

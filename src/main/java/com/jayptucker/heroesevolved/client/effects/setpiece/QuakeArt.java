@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -451,7 +452,7 @@ final class QuakeArt {
         if (c.solid()) return;
         Vec3 feet = a.origin(), quaker = a.target();
         Entity body = c.level.getEntity(a.seed());
-        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
         int split = com.jayptucker.heroesevolved.combo.Jawbreaker.SPLIT, open = com.jayptucker.heroesevolved.combo.Jawbreaker.OPEN,
                 land = com.jayptucker.heroesevolved.combo.Jawbreaker.LAND;
         float life = a.piece().ticks, f = fade(t, life, 0, 8);
@@ -512,7 +513,7 @@ final class QuakeArt {
         Entity quaker = a.bound(c);
         Entity body = c.level.getEntity(a.seed());
         Vec3 feet = a.origin(), engineer = a.target();
-        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        float h = Math.max(.6F, a.scale()), width = body != null ? PowerCombos.width(body) : .6F;
         int drop = com.jayptucker.heroesevolved.combo.DropHammer.DROP, land = com.jayptucker.heroesevolved.combo.DropHammer.LAND;
         float life = a.piece().ticks, f = fade(t, life, 0, 8);
         Vec3 from = quaker != null ? quaker.getPosition(c.partial) : feet.add(2, 0, 0);

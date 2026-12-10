@@ -57,7 +57,7 @@ public final class ShatterNote implements PowerCombos.Combo {
         ServerPlayer cryo = run.first, sonic = run.second;
         ArmPosePayload.show(cryo, ArmPose.CRYO_WEAVE, GLAZED + 2);
         ArmPosePayload.show(sonic, ArmPose.SONIC_HUM, CRY - 2);
-        PowerCombos.show(run, Piece.COMBO_SHATTER_GLAZE, Piece.COMBO_SHATTER_NOTES, run.target.getBbHeight());
+        PowerCombos.show(run, Piece.COMBO_SHATTER_GLAZE, Piece.COMBO_SHATTER_NOTES, run.height());
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.POWDER_SNOW_STEP, 1.2F, .6F);
     }
 

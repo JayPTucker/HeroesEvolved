@@ -64,10 +64,11 @@ public final class ThousandThunders implements PowerCombos.Combo {
         ServerPlayer time = run.first, electro = run.second;
         ArmPosePayload.show(time, ArmPose.TIME_SPLIT, FOLD + COPIES * EVERY + 6);
         ArmPosePayload.show(electro, ArmPose.ELECTRO_CALL, LAND - 2);
-        float height = run.target.getBbHeight();
+        float height = run.height();
         // Both pieces carry the foe's feet and the electrokinetic's, so the folds and the copies stand on the same spots.
-        PowerCombos.show(run.level(), Piece.COMBO_THUNDER_FOLD, run.anchor, electro.position(), height, time, run.target.getId());
-        PowerCombos.show(run.level(), Piece.COMBO_THUNDER_BOLTS, run.anchor, electro.position(), height, electro, run.target.getId());
+        // The copies stand on the ground round the foe, under one hovering a little way up too; the bolts find its body.
+        PowerCombos.show(run.level(), Piece.COMBO_THUNDER_FOLD, run.ground, electro.position(), height, time, run.target.getId());
+        PowerCombos.show(run.level(), Piece.COMBO_THUNDER_BOLTS, run.ground, electro.position(), height, electro, run.target.getId());
         PowerCombos.sound(run.level(), time.position(), SoundEvents.BEACON_ACTIVATE, .8F, 1.6F);
     }
 

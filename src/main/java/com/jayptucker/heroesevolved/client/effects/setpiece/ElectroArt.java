@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
+import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.electro.ElectroGeometry;
@@ -1046,7 +1047,7 @@ final class ElectroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         var foeBody = c.level.getEntity(a.seed());
-        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin(), electro = a.target();
+        Vec3 foe = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin(), electro = a.target();
         float h = Math.max(.8F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 6);
         Vec3 chest = foe.add(0, h * .55, 0);
         float clock = c.time() * .44F;
@@ -1115,8 +1116,8 @@ final class ElectroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         var foeBody = c.level.getEntity(a.seed());
-        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        Vec3 foe = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 6);
         int bolt = com.jayptucker.heroesevolved.combo.LiveWater.BOLT, land = com.jayptucker.heroesevolved.combo.LiveWater.LAND;
         Vec3 center = com.jayptucker.heroesevolved.combo.LiveWater.center(foe, h);
@@ -1211,8 +1212,8 @@ final class ElectroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         var foeBody = c.level.getEntity(a.seed());
-        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        Vec3 foe = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? PowerCombos.width(foeBody) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
         int charge = com.jayptucker.heroesevolved.combo.IceStorm.CHARGE, lit = com.jayptucker.heroesevolved.combo.IceStorm.LIT,
                 land = com.jayptucker.heroesevolved.combo.IceStorm.LAND, bolts = com.jayptucker.heroesevolved.combo.IceStorm.BOLTS,
@@ -1272,7 +1273,7 @@ final class ElectroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         var foeBody = c.level.getEntity(a.seed());
-        Vec3 foe = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
+        Vec3 foe = foeBody != null ? PowerCombos.feet(foeBody, c.partial) : a.origin();
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 8);
         int open = com.jayptucker.heroesevolved.combo.Stormgate.OPEN, call = com.jayptucker.heroesevolved.combo.Stormgate.CALL,
                 land = com.jayptucker.heroesevolved.combo.Stormgate.LAND, shut = com.jayptucker.heroesevolved.combo.Stormgate.SHUT,
@@ -1417,8 +1418,8 @@ final class ElectroArt {
         if (c.solid()) return;
         Player owner = a.bound(c) instanceof Player p ? p : null;
         var foe = c.level.getEntity(a.seed());
-        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
-        float h = Math.max(.6F, a.scale()), w = foe != null ? Math.max(.4F, foe.getBbWidth()) : .6F;
+        Vec3 feet = foe != null ? PowerCombos.feet(foe, c.partial) : a.origin();
+        float h = Math.max(.6F, a.scale()), w = foe != null ? Math.max(.4F, PowerCombos.width(foe)) : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 14), clock = c.time() * .44F;
         int land = com.jayptucker.heroesevolved.combo.Synapse.LAND, run = com.jayptucker.heroesevolved.combo.Synapse.RUN;
         int seed = (int) (c.tick() / 2) * 41 + 13;

@@ -80,7 +80,7 @@ import java.util.UUID;
 public final class PowerCombos {
     /** The Power Level both players need. */
     public static final int UNLOCK_LEVEL = 3;
-    /** Both players must be this close to the foe (feet to feet): the card's eight blocks. */
+    /** Both players must be this close to the foe's body (to its nearest part, from their middle): the card's eight blocks. */
     public static final double RANGE = 8;
     /** The server allows this much more, for a client a tick behind. */
     public static final double SLACK = 1;
@@ -145,8 +145,15 @@ public final class PowerCombos {
         /** The player with {@link Combo#first()}'s power, and the one with {@link Combo#second()}'s. */
         public final ServerPlayer first, second;
         public final LivingEntity target;
-        /** Where the foe stood when the move began; a held foe stays here. */
+        /** Where the combo stood its foe when the move began ({@link PowerCombos#feet}): a held foe's own feet. */
         public final Vec3 anchor;
+        /** Where the foe's own feet were: a held foe is kept here. */
+        final Vec3 stood;
+        /**
+         * Where a shape that stands on the ground stands for this foe ({@link PowerCombos#rooted}): the ground under a
+         * foe hovering a little way up, else {@link #anchor}. Rock, a cone or a frame rises from here, {@link #tall()} high.
+         */
+        public final Vec3 ground;
         /** Whether the foe is held still (false for a boss, which fights on). */
         public final boolean held;
         /** The blow, fixed as the move begins. */
@@ -162,16 +169,23 @@ public final class PowerCombos {
             this.first = first;
             this.second = second;
             this.target = target;
-            this.anchor = target.position();
-            this.held = !target.getType().is(UNHELD) && !(target instanceof Player);
+            this.anchor = feet(target, 1);
+            this.stood = target.position();
+            this.ground = rooted(target.level(), anchor);
+            this.held = holds(target);
             this.damage = damage(first, second);
         }
 
         public int age() { return age; }
         public ServerLevel level() { return first.serverLevel(); }
         public boolean landed() { return landed; }
-        /** Where the foe is now: where it was held, or (a boss) where it has gone. */
-        public Vec3 foe() { return target.isAlive() ? target.position() : anchor; }
+        /** Where the foe is now ({@link PowerCombos#feet}): where it was held, or (a boss) where it has gone. */
+        public Vec3 foe() { return target.isAlive() ? feet(target, 1) : anchor; }
+        /** How tall and wide the combo draws round the foe ({@link PowerCombos#height}, {@link PowerCombos#width}). */
+        public float height() { return PowerCombos.height(target); }
+        public float width() { return PowerCombos.width(target); }
+        /** How tall a shape standing on {@link #ground} is to reach the top of the foe. */
+        public float tall() { return height() + (float) (anchor.y - ground.y); }
         public List<ServerPlayer> players() { return List.of(first, second); }
         /** The other player, from either one. */
         public ServerPlayer other(ServerPlayer p) { return p == first ? second : first; }
@@ -313,10 +327,95 @@ public final class PowerCombos {
         return StyleHits.hostile(player, target) && playing(target) == null;
     }
 
-    /** Within {@link #RANGE} of the foe (feet to feet), with {@code slack} more. */
+    /** Within {@link #RANGE} of the foe's body ({@link #reach}), with {@code slack} more. */
     public static boolean near(Entity player, Entity target, double slack) {
-        double r = RANGE + slack;
-        return player.level() == target.level() && player.position().distanceToSqr(target.position()) <= r * r;
+        return player.level() == target.level() && reach(player, target) <= RANGE + slack;
+    }
+
+    // ------------------------------------------------------------------
+    // The foe's body: how far it is, where a combo aims and how big it draws. One answer for the server, the art and
+    // the camera, so a Warden, the Rift Wither (5.2 by 8.8 blocks) and the Ender Dragon (a sixteen-block box of air
+    // round its parts) are comboed like anything else.
+    // ------------------------------------------------------------------
+
+    /**
+     * How far round a player to look for a foe that might be in reach: a body's nearest part can be much nearer than
+     * the middle an entity search goes by (the Ender Dragon's is up to nine blocks from its wingtip or head).
+     */
+    public static final double SEARCH = RANGE + 10;
+    /** The art never draws round more than this: a body's width, then its height. */
+    public static final float MAX_WIDTH = 3.5F, MAX_HEIGHT = 5;
+    /** A shape that stands on the ground reaches down to it from a foe at most this far above it (a hovering boss). */
+    public static final double ROOT_GAP = 3;
+
+    /** Whether a combo holds {@code target} still: anything but a boss ({@link #UNHELD}) or a player. */
+    public static boolean holds(Entity target) {
+        return !target.getType().is(UNHELD) && !(target instanceof Player);
+    }
+
+    /**
+     * How far {@code player}'s middle is from the nearest part of {@code target}: its box, or for a body made of parts
+     * (the Ender Dragon) the nearest part's. Feet to feet, a dragon whose middle hung nine blocks off couldn't be comboed
+     * by two players standing at its wing.
+     */
+    public static double reach(Entity player, Entity target) {
+        Vec3 from = player.getBoundingBox().getCenter();
+        double best = Double.MAX_VALUE;
+        if (target.isMultipartEntity() && target.getParts() != null)
+            for (Entity part : target.getParts()) if (placed(target, part)) best = Math.min(best, distance(part.getBoundingBox(), from));
+        return best == Double.MAX_VALUE ? distance(target.getBoundingBox(), from) : best;
+    }
+
+    /**
+     * Whether a part has been put on its body: a dragon's parts wait at the world's origin until its first tick with its
+     * mind on (a dragon whose AI is off never places them), and an unplaced part answers for nothing.
+     */
+    private static boolean placed(Entity whole, Entity part) {
+        return part.getBoundingBox().intersects(whole.getBoundingBox().inflate(4));
+    }
+
+    private static double distance(net.minecraft.world.phys.AABB box, Vec3 p) {
+        double x = Mth.clamp(p.x, box.minX, box.maxX), y = Mth.clamp(p.y, box.minY, box.maxY), z = Mth.clamp(p.z, box.minZ, box.maxZ);
+        return p.distanceTo(new Vec3(x, y, z));
+    }
+
+    /** The body a combo aims at: the Ender Dragon's chest (its own box is mostly air) once placed, anything else itself. */
+    public static Entity body(Entity target) {
+        if (!(target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon)) return target;
+        Entity chest = com.jayptucker.heroesevolved.endgame.SealGeometry.body(dragon);
+        return placed(dragon, chest) ? chest : dragon;
+    }
+
+    /** How wide the combo draws round {@code target}: its body's width, at most {@link #MAX_WIDTH}. */
+    public static float width(Entity target) { return Math.min(body(target).getBbWidth(), MAX_WIDTH); }
+
+    /** How tall the combo draws round {@code target}: its body's height, at most {@link #MAX_HEIGHT}. */
+    public static float height(Entity target) { return Math.min(body(target).getBbHeight(), MAX_HEIGHT); }
+
+    /**
+     * Where the combo stands its foe at {@code partial}: its body's feet (the Dragon's chest's). A body taller than
+     * {@link #MAX_HEIGHT} (the Rift Wither, 8.8 blocks) is drawn round from its feet up, to its chest: framed round its
+     * middle instead, everything the art stands round it (copies, frost, breaches) hung in the air above the floor.
+     */
+    public static Vec3 feet(Entity target, float partial) {
+        return body(target).getPosition(partial);
+    }
+
+    /** The middle of what the combo aims at (where the players face, where a blow is drawn landing). */
+    public static Vec3 middle(Entity target, float partial) {
+        return feet(target, partial).add(0, height(target) * .5, 0);
+    }
+
+    /**
+     * Where a shape that stands on the ground (a jaw of rock, a cone, a hammer's frame) meets it under {@code feet}: the
+     * ground, if it is within {@link #ROOT_GAP} below (a hovering boss), so the shape rises from it to the body; else
+     * {@code feet} itself (on the ground already, or a flier high up, round which the shape forms in the air).
+     */
+    public static Vec3 rooted(net.minecraft.world.level.Level level, Vec3 feet) {
+        net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(feet.add(0, .05, 0),
+                feet.add(0, -ROOT_GAP, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getLocation().y >= feet.y - .2 ? feet : hit.getLocation();
     }
 
     /** The combo already playing on this foe, if any. */
@@ -369,7 +468,7 @@ public final class PowerCombos {
         if (best != null) return join(best, player);
         // The first press: a foe in reach with a partner near it.
         if (!(aimed instanceof LivingEntity target) || !near(player, target, SLACK) || !comboable(player, target)
-                || !player.hasLineOfSight(target)) return false;
+                || !sees(player, target)) return false;
         if (snuffed(player)) return false;
         List<ServerPlayer> partners = partnersNear(player, target);
         if (partners.isEmpty()) {
@@ -384,9 +483,20 @@ public final class PowerCombos {
         invite.told.add(player);
         invite.told.addAll(partners);
         for (ServerPlayer p : invite.told) tell(p, invite);
-        PowerCombos.sound(player.serverLevel(), target.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, 1.4F);
+        PowerCombos.sound(player.serverLevel(), middle(target, 1), SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, 1.4F);
         for (ServerPlayer p : partners) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, .8F, 1.5F);
         return true;
+    }
+
+    /**
+     * Whether {@code player} can see {@code target}: its eye, or the body a combo aims at (the Ender Dragon's eye is high
+     * in its box, so a dragon perched behind the portal's pillar was out of sight while its chest was in plain view).
+     */
+    private static boolean sees(ServerPlayer player, LivingEntity target) {
+        if (player.hasLineOfSight(target)) return true;
+        return player.level().clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), middle(target, 1),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
+                .getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     /** The players who could answer {@code player}'s press on {@code target} now. */
@@ -489,7 +599,7 @@ public final class PowerCombos {
         for (ServerPlayer p : run.players()) {
             RUNS.put(p.getUUID(), run);
             READY_AT.put(p.getUUID(), readyAt);
-            face(p, target.getBoundingBox().getCenter());
+            face(p, middle(target, 1));
         }
         // The foe's own mind is switched off for the move (it can't turn, swing or wander), unless it fights on (a boss).
         if (run.held && target instanceof Mob mob && !mob.isNoAi()) {
@@ -720,9 +830,9 @@ public final class PowerCombos {
     private static void pin(Run run) {
         LivingEntity target = run.target;
         target.setDeltaMovement(Vec3.ZERO);
-        if (target.position().distanceToSqr(run.anchor) < 1e-4) return;
-        target.teleportTo(run.anchor.x, run.anchor.y, run.anchor.z);
-        target.absMoveTo(run.anchor.x, run.anchor.y, run.anchor.z);
+        if (target.position().distanceToSqr(run.stood) < 1e-4) return;
+        target.teleportTo(run.stood.x, run.stood.y, run.stood.z);
+        target.absMoveTo(run.stood.x, run.stood.y, run.stood.z);
     }
 
     private static void land(Run run) {

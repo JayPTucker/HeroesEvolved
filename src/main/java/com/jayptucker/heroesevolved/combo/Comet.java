@@ -85,7 +85,7 @@ public final class Comet implements PowerCombos.Combo {
         Vec3 landing = run.held ? landing(run) : run.anchor;
         run.state = landing;
         ArmPosePayload.show(tk, ArmPose.KINETIC_SKYFALL, THROW);
-        float scale = run.target.getBbHeight() + (run.held ? 0 : UNHELD);
+        float scale = run.height() + (run.held ? 0 : UNHELD);
         int foe = run.target.getId();
         PowerCombos.show(run.level(), Piece.COMBO_COMET_LIFT, run.anchor, landing, scale, tk, foe);
         PowerCombos.show(run.level(), Piece.COMBO_COMET_FIRE, run.anchor, landing, scale, pyro, foe);

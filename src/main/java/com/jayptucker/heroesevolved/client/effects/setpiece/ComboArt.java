@@ -35,11 +35,12 @@ final class ComboArt {
         float now = c.time();
         LivingEntity aimed = ComboClient.aimed();
         boolean thin = mc.options.particles().get() == ParticleStatus.MINIMAL;
-        double range = PowerCombos.RANGE + 1;
+        double range = PowerCombos.SEARCH;
         for (LivingEntity foe : c.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(range),
                 ComboClient::glows)) {
-            Vec3 feet = foe.getPosition(c.partial);
-            float h = foe.getBbHeight(), r = foe.getBbWidth() * .62F + .12F;
+            // The body a combo strikes: a boss's is framed by PowerCombos (the Dragon's chest, the Rift Wither's middle).
+            Vec3 feet = PowerCombos.feet(foe, c.partial);
+            float h = PowerCombos.height(foe), r = PowerCombos.width(foe) * .62F + .12F;
             float bright = foe == aimed ? 1.35F : 1;
             // Each foe's ring starts at its own moment, so a crowd doesn't pulse in step.
             float p = frac(now / 20F + hash(foe.getId(), 3));
@@ -72,8 +73,8 @@ final class ComboArt {
             if (foe == null || !foe.isAlive()) continue;
             float left = ClientCombo.left(w) / (float) PowerCombos.WINDOW;
             if (left <= 0) continue;
-            Vec3 floor = foe.getPosition(c.partial).add(0, .05, 0);
-            float r = foe.getBbWidth() * .62F + .75F;
+            Vec3 floor = PowerCombos.feet(foe, c.partial).add(0, .05, 0);
+            float r = PowerCombos.width(foe) * .62F + .75F;
             // The last two seconds hurry: the ring beats faster.
             float beat = left < .25F ? .7F + .3F * sin(now * 1.4F) : .85F + .15F * sin(now * .4F);
             float sweep = TWO_PI * left;

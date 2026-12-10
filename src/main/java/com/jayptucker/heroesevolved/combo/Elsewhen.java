@@ -88,7 +88,7 @@ public final class Elsewhen implements PowerCombos.Combo {
         // agree however the players move after.
         Vec3 from = vibe.position();
         run.state = from;
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run.level(), Piece.COMBO_ELSEWHEN_BREACHES, run.anchor, from, height, vibe, run.target.getId());
         PowerCombos.show(run.level(), Piece.COMBO_ELSEWHEN_CLOCKS, run.anchor, from, height, time, run.target.getId());
         // The past selves: the foe's own body drawn again on Elsewhen.self's path, bound to the foe.

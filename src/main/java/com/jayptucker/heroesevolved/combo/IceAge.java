@@ -57,7 +57,7 @@ public final class IceAge implements PowerCombos.Combo {
         ServerPlayer time = run.first, cryo = run.second;
         ArmPosePayload.show(time, ArmPose.TIME_TURN, HURRIED + 2);
         ArmPosePayload.show(cryo, ArmPose.CRYO_WEAVE, WHOLE + 2);
-        float height = run.target.getBbHeight();
+        float height = run.height();
         PowerCombos.show(run, Piece.COMBO_ICEAGE_CLOCK, Piece.COMBO_ICEAGE_GLACIER, height);
         PowerCombos.sound(run.level(), run.anchor, ModSounds.TIME_SLOW_START.get(), .9F, 1.6F);
     }

@@ -59,7 +59,7 @@ public final class Synapse implements PowerCombos.Combo {
         ServerPlayer mind = run.first, electro = run.second;
         ArmPosePayload.show(mind, ArmPose.TELE_READ, LAND - (int) TeleMotion.POINTING);
         ArmPosePayload.show(electro, ArmPose.ELECTRO_CUP, LAND - ElectroGeometry.STRIKE_DELAY);
-        PowerCombos.show(run, Piece.COMBO_SYNAPSE_NERVES, Piece.COMBO_SYNAPSE_BOLT, run.target.getBbHeight());
+        PowerCombos.show(run, Piece.COMBO_SYNAPSE_NERVES, Piece.COMBO_SYNAPSE_BOLT, run.height());
         PowerCombos.sound(run.level(), run.anchor, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1F, 1.3F);
     }
 
