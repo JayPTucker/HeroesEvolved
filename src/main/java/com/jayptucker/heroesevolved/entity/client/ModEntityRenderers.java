@@ -25,6 +25,7 @@ public final class ModEntityRenderers {
                 com.jayptucker.heroesevolved.client.block.EclipseCalendarRenderer::new);
         event.registerEntityRenderer(ModEntities.END_BOLT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.RIFT_WITHER.get(), RiftWitherRenderer::new);
+        event.registerEntityRenderer(ModEntities.HERO_STATUE.get(), com.jayptucker.heroesevolved.client.HeroStatueRenderer::new);
         event.registerEntityRenderer(ModEntities.RIFT_SKULL.get(), RiftSkullRenderer::new);
         // Drawn as set-piece geometry by the Wither's aura (WitherArt), which knows its state.
         event.registerEntityRenderer(ModEntities.HUNGER_HEART.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

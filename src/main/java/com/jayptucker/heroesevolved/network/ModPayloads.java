@@ -112,6 +112,7 @@ public final class ModPayloads {
             .playToClient(BodyStatePayload.TYPE, BodyStatePayload.STREAM_CODEC, BodyStatePayload::handle)
             .playToClient(TimeGhostPayload.TYPE, TimeGhostPayload.STREAM_CODEC, TimeGhostPayload::handle)
             .playToClient(SnapBodyPayload.TYPE, SnapBodyPayload.STREAM_CODEC, SnapBodyPayload::handle)
+            .playToClient(MayorPayload.TYPE, MayorPayload.STREAM_CODEC, MayorPayload::handle)
             .playToClient(LoadoutPayload.TYPE, LoadoutPayload.STREAM_CODEC, LoadoutPayload::handle)
             .playToServer(ActionInputPayload.TYPE, ActionInputPayload.STREAM_CODEC, ActionInputPayload::handle)
             .playToServer(BindKeyPayload.TYPE, BindKeyPayload.STREAM_CODEC, BindKeyPayload::handle)

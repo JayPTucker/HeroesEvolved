@@ -37,6 +37,15 @@ public final class ClientArmPoseState {
         POSES.put(entityId, new Entry(pose, began, now + durationTicks * 50L));
     }
 
+    /**
+     * Holds {@code pose} on {@code entityId} at {@code ageTicks} into it, as if it had begun that long ago: a statue
+     * frozen at the height of a gesture ({@code village/HeroStatue}). Call it each frame the body is drawn.
+     */
+    public static void still(int entityId, ArmPose pose, float ageTicks) {
+        long now = time(entityId);
+        POSES.put(entityId, new Entry(pose, now - (long) (ageTicks * 50), now + 1000));
+    }
+
     /** The entity's current pose, or null if it has none. */
     public static ArmPose get(int entityId) {
         Entry entry = POSES.get(entityId);

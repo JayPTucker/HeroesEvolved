@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Lasting consequences: what villages remember (gratitude, memorials, busts, ruins, greetings), ground that heals, and
+ * Lasting consequences: what villages remember (gratitude, statues, ruins, greetings), ground that heals, and
  * rebuilding. Each test stands its own little village (a bell on the arena's floor) in its own batch.
  */
 @GameTestHolder("heroesevolved")
@@ -93,10 +93,10 @@ public final class ConsequenceGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "memory.saved")
-    public static void aSavedVillageThanksItsHeroAndPutsUpAMemorial(GameTestHelper h) {
+    public static void aSavedVillageThanksItsHeroAndCastsThemInGold(GameTestHelper h) {
         BlockPos bell = bell(h);
         Villager neighbour = villager(h, at(h, 3, 3));
-        ServerPlayer hero = player(h, at(h, 9, 9), "Wren", null), friend = player(h, at(h, 2, 9), "Ash", null);
+        ServerPlayer hero = player(h, at(h, 9, 9), "Wren", ModAbilities.PYROKINESIS_ID), friend = player(h, at(h, 2, 9), "Ash", null);
         try {
             var v = VillageMemory.record(h.getLevel(), bell, "the wildfire", VillageMemory.Outcome.SAVED, hero, List.of(hero, friend), 3, 3);
             h.assertTrue(v.name() != null && !v.name().isEmpty() && v.name().equals(VillageMemory.nameFor(bell)), "It has a name of its own: " + v.name());
@@ -105,14 +105,31 @@ public final class ConsequenceGameTests {
                     "It owes whoever ended it most, and everyone there something");
             h.assertTrue(neighbour.getPlayerReputation(hero) > neighbour.getPlayerReputation(friend) && neighbour.getPlayerReputation(friend) > 0,
                     "Its people think well of them (better trades): " + neighbour.getPlayerReputation(hero) + ", " + neighbour.getPlayerReputation(friend));
-            h.assertTrue(signSays(h, bell, "IN THANKS") && signSays(h, bell, "Wren") && signSays(h, bell, "The Wildfire"),
-                    "A memorial by its bell says what came and who ended it");
-            h.assertTrue(!blockNear(h, bell, Blocks.PLAYER_HEAD), "No bust yet");
+            h.assertTrue(v.office().thanks().size() == 1 && v.office().thanks().getFirst().invited().containsAll(List.of(hero.getUUID(), friend.getUUID())),
+                    "Its mayor owes everyone who was there their thanks");
+            h.assertTrue(v.statues().isEmpty() && !signSays(h, bell, "IN THANKS") && !blockNear(h, bell, Blocks.GOLD_BLOCK),
+                    "One save earns no statue, and no memorial stones go up any more");
             VillageMemory.record(h.getLevel(), bell, "a meltdown", VillageMemory.Outcome.SAVED, hero, List.of(hero), 3, 3);
-            h.assertTrue(blockNear(h, bell, Blocks.PLAYER_HEAD) && signSays(h, bell, "twice"), "Saved twice by the same hero: their bust");
-            h.assertTrue(v.memorials().size() == 3, "Two memorials and a bust: " + v.memorials().size());
+            Statues.Statue statue = Statues.of(v, hero.getUUID());
+            h.assertTrue(statue != null && !statue.raised(), "Saved twice by the same hero: a statue is cast, waiting for the mayor to unveil it");
+            h.assertTrue(v.office().thanks().getLast().statue(), "...and the mayor's thanks for it carry the unveiling");
+            h.assertTrue("heroesevolved:pyrokinesis".equals(statue.power()) && Statues.gesture(statue.power()) != null,
+                    "It holds their power's signature gesture: " + statue.power());
+            h.assertTrue(Statues.raise(h.getLevel(), v, statue, true), "It goes up by the bell");
+            h.assertTrue(blockNear(h, bell, Blocks.GOLD_BLOCK) && signSays(h, bell, "Wren") && signSays(h, bell, "twice")
+                    && signSays(h, bell, "Meltdown"), "Its plaque names them, how often they saved it and what from");
+            h.assertTrue(!h.getLevel().getEntitiesOfClass(HeroStatue.class, new net.minecraft.world.phys.AABB(bell).inflate(12)).isEmpty(),
+                    "Their golden figure stands on the plinth");
+            VillageMemory.record(h.getLevel(), bell, "a renegade", VillageMemory.Outcome.SAVED, hero, List.of(hero), 3, 3);
+            h.assertTrue(signSays(h, bell, "3 times") && signSays(h, bell, "Renegade") && Statues.all(v).size() == 1,
+                    "A later save goes on the same plaque; still one statue for one hero");
+            h.assertTrue(Statues.standing(v, hero.getUUID()) != null && Statues.standing(v, friend.getUUID()) == null,
+                    "Its traders' discount is the hero's alone");
             h.succeed();
-        } finally { cleanup(h, bell, neighbour, hero, friend); }
+        } finally {
+            for (HeroStatue s : h.getLevel().getEntitiesOfClass(HeroStatue.class, new net.minecraft.world.phys.AABB(bell).inflate(16))) s.discard();
+            cleanup(h, bell, neighbour, hero, friend);
+        }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "memory.fallen")

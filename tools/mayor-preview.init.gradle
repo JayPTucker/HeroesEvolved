@@ -1,0 +1,27 @@
+// The client photographs the village mayor and the golden statues with uitest/MayorPreview: the sash, the thanks in the
+// dialogue box, the unveiling, the plaque and every power's statue, into build/mayor-preview/screenshots/. Never
+// bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('mayorPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file(project.hasProperty('mca') ? 'build/mayor-preview-mca' : 'build/mayor-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.mayor', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('mayorPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

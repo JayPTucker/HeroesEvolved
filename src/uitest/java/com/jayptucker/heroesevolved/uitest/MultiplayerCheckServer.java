@@ -100,6 +100,11 @@ public final class MultiplayerCheckServer {
             time(p, 300);
             return;
         }
+        if ("mayor".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            mayor(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -113,7 +118,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain or time)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time or mayor)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -179,6 +184,41 @@ public final class MultiplayerCheckServer {
         breach(p, t + 780);
         admin(p, t + 1060);
         charge(p, t + 1200);
+    }
+
+    /**
+     * A village's mayor and a golden statue over the network (Trello #269, #273): the sash goes out to a watching client
+     * (MayorPayload) and the statue's synced likeness (hero, name, skin, power, veil) with its body. The client says when
+     * it has seen both; a codec that can't carry them disconnects it.
+     */
+    private static void mayor(ServerPlayer p, int t) {
+        net.minecraft.world.entity.npc.Villager[] clerk = {null};
+        net.minecraft.core.BlockPos[] bell = {null};
+        at(t, "mayor village", () -> {
+            var level = p.serverLevel();
+            bell[0] = p.blockPosition().offset(5, 0, 0);
+            level.setBlockAndUpdate(bell[0], net.minecraft.world.level.block.Blocks.BELL.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.FLOOR));
+            var v = net.minecraft.world.entity.EntityType.VILLAGER.create(level);
+            v.moveTo(p.getX() + 2, p.getY(), p.getZ() + 2, 180, 0);
+            v.setVillagerData(v.getVillagerData().setProfession(net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN).setLevel(2));
+            v.setInvulnerable(true);
+            clerk[0] = (net.minecraft.world.entity.npc.Villager) com.jayptucker.heroesevolved.village.Villagers.enter(level, v);
+        });
+        at(t + 20, "mayor appointed", () -> {
+            line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.village.Mayors.appointNear(p.serverLevel(), bell[0]));
+            line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.village.Mayors.statueNow(p));
+        });
+        at(t + 200, "mayor seen", () -> {
+            var level = p.serverLevel();
+            var v = com.jayptucker.heroesevolved.village.VillageMemory.of(level, bell[0]);
+            if (com.jayptucker.heroesevolved.village.Mayors.mayor(level, v) == null) fail("the village has no mayor");
+            if (level.getEntitiesOfClass(com.jayptucker.heroesevolved.village.HeroStatue.class, p.getBoundingBox().inflate(32)).isEmpty())
+                fail("no statue stands by the bell");
+            line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.village.Mayors.clearNear(level, bell[0]));
+            if (clerk[0] != null) clerk[0].discard();
+            level.removeBlock(bell[0], false);
+        });
     }
 
     /**

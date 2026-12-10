@@ -20,6 +20,11 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
   clothes. A Vibe echo of a person looks like that person, a carried person's name stays upright over them, and a
   shapeshifter who studies one takes **that person's** face, hair and clothes: each person is a form of their own in
   your library, kept through saves.
+- **A village's mayor is one of MCA's people** ([The mayor](lasting-consequences.md#the-mayor)), chosen from its
+  settled townsfolk (never an outlaw, cultist, mercenary, adventurer or child), keeping the name MCA gave them, with the
+  sash drawn over their own clothes. Walking up to them for your thanks opens the mayor's dialogue box; afterwards
+  using them opens MCA's menu as usual. A golden statue's fifth off applies however you trade with someone of that
+  village, by crouching or through MCA's Trade button.
 - **Your MCA settings are respected.** If MCA is set not to replace villagers, in a dimension or a share of villages, the
   people Heroes Evolved brings in there stay vanilla too.
 

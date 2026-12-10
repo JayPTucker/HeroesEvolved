@@ -80,6 +80,24 @@ public final class GiftedCommands {
     }
 
     /** Who lives in the town nearest the source, and moving people in and between towns (village/Settlers). */
+    /** {@code /heroesevolved village mayor ...}: the mayor and the statues of the village round the player (Trello #269, #273). */
+    private static int mayor(CommandSourceStack source, String what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var p = source.getPlayerOrException();
+        var level = p.serverLevel();
+        String said = switch (what) {
+            case "appoint" -> com.jayptucker.heroesevolved.village.Mayors.appointNear(level, p.blockPosition());
+            case "thanks" -> com.jayptucker.heroesevolved.village.Mayors.thankNow(p, false);
+            case "thanks_statue" -> com.jayptucker.heroesevolved.village.Mayors.thankNow(p, true);
+            case "statue" -> com.jayptucker.heroesevolved.village.Mayors.statueNow(p);
+            case "convert" -> com.jayptucker.heroesevolved.village.Mayors.convertNear(level, p.blockPosition());
+            case "close" -> com.jayptucker.heroesevolved.village.Mayors.closeThanks(source.getServer(), p);
+            case "clear" -> com.jayptucker.heroesevolved.village.Mayors.clearNear(level, p.blockPosition());
+            default -> com.jayptucker.heroesevolved.village.Mayors.status(level, p.blockPosition());
+        };
+        source.sendSuccess(() -> Component.literal(said), !"status".equals(what));
+        return 1;
+    }
+
     private static int population(CommandSourceStack source, String what) {
         var level = source.getServer().overworld();
         if (source.getLevel() != level) { source.sendFailure(Component.literal("Towns are counted in the Overworld.")); return 0; }
@@ -141,6 +159,15 @@ public final class GiftedCommands {
                     c.getSource().sendSuccess(() -> Component.literal(v.name() + " will build you a home."), true);
                     return 1;
                 }))
+                .then(Commands.literal("mayor")
+                        .executes(c -> mayor(c.getSource(), "status"))
+                        .then(Commands.literal("appoint").executes(c -> mayor(c.getSource(), "appoint")))
+                        .then(Commands.literal("thanks").executes(c -> mayor(c.getSource(), "thanks"))
+                                .then(Commands.literal("statue").executes(c -> mayor(c.getSource(), "thanks_statue"))))
+                        .then(Commands.literal("statue").executes(c -> mayor(c.getSource(), "statue")))
+                        .then(Commands.literal("convert").executes(c -> mayor(c.getSource(), "convert")))
+                        .then(Commands.literal("close").executes(c -> mayor(c.getSource(), "close")))
+                        .then(Commands.literal("clear").executes(c -> mayor(c.getSource(), "clear"))))
                 .then(Commands.literal("population")
                         .executes(c -> population(c.getSource(), "status"))
                         .then(Commands.literal("settle").executes(c -> population(c.getSource(), "settle")))

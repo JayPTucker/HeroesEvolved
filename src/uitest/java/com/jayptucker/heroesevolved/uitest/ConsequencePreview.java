@@ -49,7 +49,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Lasting consequences, photographed: a saved village's memorials and its hero's bust, a villager greeting them by name,
+ * Lasting consequences, photographed: a saved village's golden statue of its hero and its plaque, a villager greeting them by name,
  * a fallen village's ruin and its stone for the lost, a meteor crater on the day it fell and healing over five days, a
  * wildfire's burn blooming, and a village rebuilding what a great meteor broke (broken, half way, done). Run with
  * {@code ./gradlew runClient --init-script tools/consequence-preview.init.gradle}; shots land in
@@ -188,23 +188,27 @@ public final class ConsequencePreview {
                 BlockPos bell = village(p.serverLevel(), 700, 0, 4);
                 VillageMemory.record(p.serverLevel(), bell, "the wildfire", VillageMemory.Outcome.SAVED, p, List.of(p), 6, 6);
                 VillageMemory.record(p.serverLevel(), bell, "a great meteor", VillageMemory.Outcome.SAVED, p, List.of(p), 6, 6);
+                System.out.println("CONSEQUENCE_PREVIEW " + com.jayptucker.heroesevolved.village.Mayors.statueNow(p));
                 camera(mc, new Vec3(700.5, -55.5, -9.5), new Vec3(700.5, -59, 0.5));
                 System.out.println("CONSEQUENCE_PREVIEW saved " + VillageMemory.describe(p.serverLevel(), bell));
             });
-            case 40 -> shot("01-memorials");
+            case 40 -> shot("01-statue-by-the-bell");
             case 42 -> server(mc, p -> {
                 var v = VillageMemory.near(p.serverLevel(), new BlockPos(700, -59, 0));
-                BlockPos m = v.memorials().getLast();
-                camera(mc, Vec3.atCenterOf(m).add(-2.2, 1.2, -2.2), Vec3.atCenterOf(m).add(0, 0.8, 0));
+                var s = com.jayptucker.heroesevolved.village.Statues.of(v, p.getUUID());
+                if (s == null || !s.raised()) { PreviewQuiet.report("CONSEQUENCE_PREVIEW FAIL no statue"); return; }
+                Vec3 foot = Vec3.atBottomCenterOf(s.foot()), out = Vec3.atLowerCornerOf(s.front().getNormal());
+                camera(mc, foot.add(out.scale(5.5)).add(out.z * 2.5, 3.2, -out.x * 2.5), foot.add(0, 2.5, 0));
             });
-            case 60 -> shot("02-bust");
+            case 60 -> shot("02-statue");
             case 62 -> server(mc, p -> {
                 var v = VillageMemory.near(p.serverLevel(), new BlockPos(700, -59, 0));
-                BlockPos m = v.memorials().getFirst();
-                camera(mc, Vec3.atCenterOf(m).add(Vec3.atCenterOf(v.bell()).subtract(Vec3.atCenterOf(m)).normalize().scale(2.4)).add(0, 0.9, 0),
-                        Vec3.atCenterOf(m).add(0, 1.1, 0));
+                var s = com.jayptucker.heroesevolved.village.Statues.of(v, p.getUUID());
+                if (s == null || !s.raised()) return;
+                Vec3 plaque = Vec3.atBottomCenterOf(s.foot().relative(s.front(), 2)), out = Vec3.atLowerCornerOf(s.front().getNormal());
+                camera(mc, plaque.add(out.scale(2.6)).add(0, 1.3, 0), plaque.add(0, 0.5, 0));
             });
-            case 80 -> shot("03-memorial-sign");
+            case 80 -> shot("03-plaque");
             // A villager greets them by name.
             case 82 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

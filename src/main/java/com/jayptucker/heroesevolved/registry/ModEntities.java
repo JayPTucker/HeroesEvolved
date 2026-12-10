@@ -157,6 +157,18 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.shapeshift.ShapeDecoy::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).noSave().noSummon().clientTrackingRange(64).updateInterval(2).build(id.toString()));
 
+    /** A hero's golden statue by a village's bell (village/Statues, Trello #269): 1.5 times a player's size. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.village.HeroStatue>>
+            HERO_STATUE = ENTITY_TYPES.register("hero_statue", id ->
+                    EntityType.Builder.<com.jayptucker.heroesevolved.village.HeroStatue>of(
+                                    com.jayptucker.heroesevolved.village.HeroStatue::new, MobCategory.MISC)
+                            .sized(0.9F, 2.7F)
+                            .noSummon()
+                            .fireImmune()
+                            .clientTrackingRange(10)
+                            .updateInterval(20)
+                            .build(id.toString()));
+
     public static void register(IEventBus modEventBus) {
         ENTITY_TYPES.register(modEventBus);
         modEventBus.addListener(ModEntities::registerAttributes);

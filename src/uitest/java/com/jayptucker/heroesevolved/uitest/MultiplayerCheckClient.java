@@ -66,6 +66,8 @@ public final class MultiplayerCheckClient {
     private static int breachAt = -1;
     /** Whether the server's Breach wheel (with Where You Fell) has arrived and been checked. */
     private static boolean wheelSeen;
+    /** The mayor step (-PcheckOnly=mayor): the age the sash and the statue were first both seen here. */
+    private static int mayorAt = -1;
     private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
 
     @SubscribeEvent
@@ -115,6 +117,7 @@ public final class MultiplayerCheckClient {
                     String only = System.getProperty("heroes.check.only", "");
                     if (breachAt < 0 && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
                     if (!wheelSeen && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK wheel FAIL no Breach wheel reached this client");
+                    if (mayorAt < 0 && only.equals("mayor")) PreviewQuiet.report("MULTIPLAYER_CHECK mayor FAIL no mayor's sash and statue reached this client");
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
@@ -183,6 +186,20 @@ public final class MultiplayerCheckClient {
                 scroll.setAccessible(true);
                 scroll.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0D, 1D);
             } catch (ReflectiveOperationException e) { end("MULTIPLAYER_CHECK FAIL could not turn the wheel: " + e); }
+        }
+        // A mayor and a statue (-PcheckOnly=mayor): the sash's payload and the statue's synced likeness came through.
+        if ("mayor".equals(System.getProperty("heroes.check.only", "")) && mayorAt < 0 && mc.level != null) {
+            boolean sash = false;
+            com.jayptucker.heroesevolved.village.HeroStatue statue = null;
+            for (var e : mc.level.entitiesForRendering()) {
+                if (com.jayptucker.heroesevolved.client.ClientMayors.is(e)) sash = true;
+                if (e instanceof com.jayptucker.heroesevolved.village.HeroStatue s) statue = s;
+            }
+            if (sash && statue != null && !statue.heroName().isEmpty()) {
+                mayorAt = age;
+                PreviewQuiet.report("MULTIPLAYER_CHECK mayor PASS the sash and " + statue.getName().getString() + " reached this client");
+                capture = "multiplayer-mayor.png";
+            }
         }
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.

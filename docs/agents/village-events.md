@@ -384,7 +384,7 @@ What villages remember (`village/VillageMemory`), ground that heals (`village/Sc
 
 - **Every event ends in one call.** `VillageMemory.record(level, bell, what, outcome, hero, present, alive, total)` is how a
   meltdown, a siege, an overload, a great meteor, a raid and the Company's convoy tell their village how it went;
-  gratitude, memorials, busts and ruins all follow from it. A new village event adds one call at its ending, never its
+  gratitude, the mayor's thanks, statues and ruins all follow from it. A new village event adds one call at its ending, never its
   own memory.
 - **One rule for the thanks** (December 2026, Trello card 208: "make sure they're balanced"). Each event used to pay
   something of its own: Hero of the Village for 40 minutes, 20 or nothing; Mastery for a renegade (`awardRescue` per life)
@@ -431,6 +431,43 @@ What villages remember (`village/VillageMemory`), ground that heals (`village/Sc
 - **Speech bubbles go through `village/Shouts`** (`say` for a shout, `talk` for calm words): it registers each display
   before it joins the level. A greeting's own bubble, added to a list only after `SpeechBubble.show` returned, was
   cancelled the moment it joined by the leftover-bubble check.
+- **The mayor and golden statues replaced memorial stones and busts** (Trello #269, #273, December 2026). `record`'s
+  SAVED branch commissions a statue at the hero's second save (`Statues.SAVES`; `Statues.commission`, owed, not up) or
+  engraves the plaque of the one they have, then opens thanks (`Mayors.thank`): who ended it, who was there, three days
+  (`WINDOW`), whether a statue waits. FALLEN topples them (`Statues.topple`), and so does `forget`. What came out
+  of building it:
+  - **Mark a villager with an entity tag, not its UUID alone.** MCA swaps a villager for a body with a new UUID but
+    copies its tags; `Mayors.mayor` falls back to finding the tag (`Mayors.TAG`) and re-records the UUID. The client
+    never sees tags, so who wears the sash goes by `MayorPayload` (on `StartTracking` and on every change) into
+    `client/ClientMayors`, and `MayorSashLayer` asks it. A layer for vanilla and MCA bodies is added to every renderer
+    whose type is `EntityType.VILLAGER` or in the `mca` namespace, by its model (`VillagerModel` robe depth 3.62 px,
+    `HumanoidModel` clothes 2.62 px), in try/catch.
+  - **A villager with `setNoAi(true)` is an actor** (`Villagers.isActor`): appointment, the herald and gossip skip it.
+    The first mayor tests made their villagers still and nobody could be chosen. Leave test villagers their AI; the
+    tests call `Mayors.look` directly, so the villagers barely move.
+  - **A statue is the hero's own body drawn through the player renderer** (`client/HeroStatueRenderer`): a `RemotePlayer`
+    stand-in (`Body`, negative id, never added to the level) with the hero's profile and skin, frozen in their power's
+    signature gesture by `ClientArmPoseState.still(id, pose, age)` (start set `age` ticks in the past, every frame), so
+    the whole rig bends it. Gold is the skin read back from the GPU once (`NativeImage.downloadTexture`) and mapped by
+    brightness onto a gold ramp into a `DynamicTexture` per skin; a `MultiBufferSource` swaps the skin's
+    `entityCutoutNoCull` for the gold one and sends every other render type (cape, armour, held items) to a no-op
+    consumer. The record (`Statues.Statue` in `VillageMemory.Village.statues`) is the truth; a `HeroStatue` whose record
+    is gone discards itself, and `Statues.keep` casts a missing figure again (only where `areEntitiesLoaded`).
+  - **Old saves convert once** (`Village.statued`, false only for villages saved before 1.4): `Statues.convert` takes
+    down the CHISELED_STONE_BRICKS + standing-sign memorials and the POLISHED_DEEPSLATE + PLAYER_HEAD busts with their
+    wall-sign plaques (only blocks still as placed), keeps POLISHED_BLACKSTONE stones for the lost, reads each bust's
+    skin from its `SkullBlockEntity` profile, and raises a statue for every `busts` hero. It waits until all its
+    memorials' chunks are loaded.
+  - **The discount is added where vanilla prices a trade** (`mixin/StatueDiscountMixin` on
+    `Villager.updateSpecialPrices`, calling `Statues.priced`): `addToSpecialPriceDiff(-max(1, round(cost × DISCOUNT)))`
+    on top of gossip and Hero of the Village, reset by vanilla when trading stops. An `EntityInteract` price diff (as
+    market days do for wandering traders) leaked to the next customer when MCA's menu opened instead of the trades
+    ([mca.md](mca.md)).
+  - **A statue's figure is a stand-in `RemotePlayer`, so anything that hides other players' bodies hides it too.** The
+    dialogue box cancels `RenderPlayerEvent.Pre` for everyone but you, and the mayor unveils the statue *in* that box: the
+    cloth lifted off an empty plinth until `DialogueScreen.hidePlayers` asked `HeroStatueRenderer.figure`. A new rule
+    that hides players must leave statues standing the same way. Tests: `village/MayorGameTests`, `ConsequenceGameTests`; photographs:
+    `uitest/MayorPreview` (`tools/mayor-preview.init.gradle`).
 
 ## Reusable patterns from the Company noticing players
 

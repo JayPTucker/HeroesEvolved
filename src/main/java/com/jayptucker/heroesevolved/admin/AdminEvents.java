@@ -141,6 +141,16 @@ public final class AdminEvents {
                         + " town wherever it is loaded. Cancel turns everyone on the road back to the town they left.",
                 com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) > 0, player && target.level() == overworld,
                 "Settle newcomers", "Send a migrant", "Arrive now"));
+        boolean here = player && target.level() == overworld;
+        out.add(entry("mayor", "Mayors and statues", false, near + " / cancel: open thanks (selected player's village, else the server)",
+                (here ? com.jayptucker.heroesevolved.village.Mayors.status(overworld, target.blockPosition())
+                        : com.jayptucker.heroesevolved.village.Mayors.open(server) + " thanks open on the server.")
+                        + " Appoint chooses a new mayor; Thank as a save opens thanks for the player as if they had just saved the"
+                        + " village (with a statue: their statue waits for the mayor to unveil); Raise my statue puts it up now;"
+                        + " Convert turns pre-1.4 memorials and busts into statues; Take down removes every statue there."
+                        + " Cancel closes open thanks; statues stay.",
+                com.jayptucker.heroesevolved.village.Mayors.open(server) > 0, here,
+                "Appoint mayor", "Thank as a save", "Thank with a statue", "Raise my statue", "Convert old memorials", "Take down statues"));
         out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
                 com.jayptucker.heroesevolved.foretold.ForetoldCommands.status(server)
                         + " Paint gives the player a canvas of something tomorrow in view of where they stand; Due now makes"
@@ -380,6 +390,14 @@ public final class AdminEvents {
                         : "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " party is on the road to the village at "
                         + party.bell().toShortString() + ".";
             }
+            case "mayor" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(server.overworld(), target.blockPosition());
+                case 1 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, false);
+                case 2 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, true);
+                case 3 -> com.jayptucker.heroesevolved.village.Mayors.statueNow(target);
+                case 4 -> com.jayptucker.heroesevolved.village.Mayors.convertNear(server.overworld(), target.blockPosition());
+                default -> com.jayptucker.heroesevolved.village.Mayors.clearNear(server.overworld(), target.blockPosition());
+            };
             case "population" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.village.Settlers.settleNow(server.overworld(), target.blockPosition());
                 case 1 -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(server.overworld(), target.blockPosition());
@@ -505,6 +523,7 @@ public final class AdminEvents {
             case "capture" -> target != null ? com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target)
                     : com.jayptucker.heroesevolved.capture.CaptureCommands.releaseAll(server);
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
+            case "mayor" -> com.jayptucker.heroesevolved.village.Mayors.closeThanks(server, target);
             case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
                     + " on the road; they go home to the town they left.";
             case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())

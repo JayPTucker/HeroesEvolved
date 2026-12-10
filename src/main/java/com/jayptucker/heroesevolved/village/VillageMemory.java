@@ -53,8 +53,8 @@ import java.util.UUID;
  * What villages remember, kept per level: each village (by its bell) has a name of its own, a history of what happened to
  * it and how it ended, how much it owes each player, and whether it has fallen. Events record themselves here when they
  * end ({@link #record}); a village saved thinks well of its heroes (vanilla gossip, so trades are cheaper), greets them by
- * name, and puts up a memorial by its bell (a bust for one who saved it twice); a village that falls stays a ruin, with a
- * stone for the lost. Players who come near a fallen village are told what it was.
+ * name, has its mayor thank them ({@link Mayors}) and, for one who saved it twice, raises a golden statue by its bell
+ * ({@link Statues}); a village that falls stays a ruin, with a stone for the lost. Players who come near a fallen village are told what it was.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class VillageMemory extends SavedData {
@@ -81,8 +81,15 @@ public final class VillageMemory extends SavedData {
         final Map<UUID, Integer> standing = new HashMap<>();
         final Map<UUID, String> names = new HashMap<>();
         boolean fallen;
+        /** Stones by the bell: for the lost, and (before 1.4) memorials, until {@link Statues#convert} takes them down. */
         final List<BlockPos> memorials = new ArrayList<>();
+        /** Heroes who had a bust before 1.4: each gets a statue when the village is next looked after. */
         final List<UUID> busts = new ArrayList<>();
+        /** Its heroes' golden statues, up or owed (village/Statues), and whether its old memorials were turned into them. */
+        final List<Statues.Statue> statues = new ArrayList<>();
+        boolean statued;
+        /** Its mayor and the thanks they owe (village/Mayors). */
+        final Mayors.Office office = new Mayors.Office();
         final List<UUID> told = new ArrayList<>();
         /** How it is growing (village/Growth): houses it built, families it took in, kindnesses done it (their days),
          * and the days it last grew, wore or lost someone. */
@@ -138,6 +145,8 @@ public final class VillageMemory extends SavedData {
         public boolean owes(UUID player) { return heroOf(this, player) > 0; }
         public List<BlockPos> memorials() { return List.copyOf(memorials); }
         public List<UUID> busts() { return List.copyOf(busts); }
+        public List<Statues.Statue> statues() { return List.copyOf(statues); }
+        public Mayors.Office office() { return office; }
         /** The last thing it was saved from, or null. */
         public Entry lastSaved() {
             for (int i = history.size() - 1; i >= 0; i--) if (history.get(i).outcome == Outcome.SAVED) return history.get(i);
@@ -192,6 +201,7 @@ public final class VillageMemory extends SavedData {
         if (v != null) return v;
         v = new Village(bell.immutable());
         v.name = nameFor(bell);
+        v.statued = true;   // nothing of the old memorials to take down
         v.firstDay = level.getDayTime() / 24_000 + 1;
         data.villages.put(bell.asLong(), v);
         data.setDirty();
@@ -279,12 +289,20 @@ public final class VillageMemory extends SavedData {
             for (ServerPlayer p : present) if (p != hero) thank(v, p, PRESENT_STANDING);
             if (hero != null) thank(v, hero, HERO_STANDING);
             gossip(level, v, hero, present);
-            memorial(level, v, what, day, hero);
-            if (hero != null && heroOf(v, hero.getUUID()) >= 2 && !v.busts.contains(hero.getUUID())) bust(level, v, hero);
+            // Their second save casts them in gold; later saves go on the plaque (village/Statues). The mayor unveils it.
+            boolean owed = false;
+            if (hero != null) {
+                Statues.Statue statue = Statues.of(v, hero.getUUID());
+                if (statue != null) Statues.engrave(level, v, statue);
+                else if (heroOf(v, hero.getUUID()) >= Statues.SAVES) owed = Statues.commission(v, hero) != null;
+            }
+            Mayors.thank(level, v, what, hero, present, owed);
         } else if (outcome == Outcome.HIT && hero != null) {
             thank(v, hero, PRESENT_STANDING);
         } else if (outcome == Outcome.FALLEN && !v.fallen) {
             v.fallen = true;
+            Statues.topple(level, v);
+            Mayors.close(v);
             ruin(level, v.bell);
             lost(level, v, what, day);
         }
@@ -325,44 +343,6 @@ public final class VillageMemory extends SavedData {
     // ------------------------------------------------------------------
     // Memorials
     // ------------------------------------------------------------------
-
-    /** A stone by the bell with a sign: what came, the day, who ended it. Up to {@link #MEMORIALS}. */
-    static void memorial(ServerLevel level, Village v, String what, long day, ServerPlayer hero) {
-        if (v.memorials.size() >= MEMORIALS) return;
-        BlockPos spot = spot(level, v, 2);
-        if (spot == null) return;
-        level.setBlockAndUpdate(spot, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-        List<String> lines = new ArrayList<>(List.of("IN THANKS"));
-        lines.addAll(wrap(title(what), 2));
-        lines.add("Day " + day);
-        if (lines.size() < 4) lines.add(hero == null ? "to all who came" : hero.getName().getString());
-        sign(level, spot.above(), v.bell, Blocks.OAK_SIGN.defaultBlockState(), DyeColor.BLACK, false, lines.toArray(String[]::new));
-        if (hero != null && !lines.getLast().equals(hero.getName().getString())) back(level, spot.above(), hero.getName().getString());
-        v.memorials.add(spot);
-        level.playSound(null, spot, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 1, 0.8F);
-    }
-
-    /** Their likeness: their head on a pedestal by the bell, a plaque on its front. */
-    static void bust(ServerLevel level, Village v, ServerPlayer hero) {
-        BlockPos spot = spot(level, v, 2);
-        if (spot == null) return;
-        Direction toBell = facing(spot, v.bell);
-        level.setBlockAndUpdate(spot, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-        level.setBlockAndUpdate(spot.above(), Blocks.PLAYER_HEAD.defaultBlockState()
-                .setValue(SkullBlock.ROTATION, RotationSegment.convertToSegment(yaw(spot, v.bell) + 180)));
-        if (level.getBlockEntity(spot.above()) instanceof SkullBlockEntity skull)
-            skull.setOwner(new net.minecraft.world.item.component.ResolvableProfile(hero.getGameProfile()));
-        BlockPos plaque = spot.relative(toBell);
-        if (level.getBlockState(plaque).canBeReplaced() && level.getBlockState(plaque).getFluidState().isEmpty())
-            sign(level, plaque, v.bell, Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, toBell),
-                    DyeColor.WHITE, true, hero.getName().getString(), "who saved", v.name, "twice");
-        v.busts.add(hero.getUUID());
-        v.memorials.add(spot);
-        for (ServerPlayer p : level.players())
-            if (p.blockPosition().distSqr(v.bell) <= 96 * 96)
-                p.sendSystemMessage(Component.literal(v.name + " has carved a likeness of " + hero.getName().getString() + " by its bell.")
-                        .withStyle(ChatFormatting.GOLD));
-    }
 
     /** A stone for the lost by the bell of a village that fell. */
     static void lost(ServerLevel level, Village v, String what, long day) {
@@ -414,7 +394,7 @@ public final class VillageMemory extends SavedData {
     }
 
     /** A sign at {@code at} (standing, turned to the bell, or the wall sign given), with four lines. */
-    private static void sign(ServerLevel level, BlockPos at, BlockPos bell, BlockState state, DyeColor color, boolean glowing, String... lines) {
+    static void sign(ServerLevel level, BlockPos at, BlockPos bell, BlockState state, DyeColor color, boolean glowing, String... lines) {
         if (state.getBlock() instanceof StandingSignBlock)
             state = state.setValue(StandingSignBlock.ROTATION, RotationSegment.convertToSegment(yaw(at, bell)));
         level.setBlockAndUpdate(at, state);
@@ -602,6 +582,8 @@ public final class VillageMemory extends SavedData {
                 + v.houses + " new building(s), " + v.sheltered + " family(ies) taken in" + (Growth.haven(level, v) ? ", a haven" : ""));
         if (!v.fallen) out.add("  " + Projects.describe(level, v));
         out.addAll(Homes.describe(v));
+        out.addAll(Mayors.describe(level, v));
+        out.addAll(Statues.describe(v));
         return out;
     }
 
@@ -609,6 +591,7 @@ public final class VillageMemory extends SavedData {
     public static boolean forget(ServerLevel level, BlockPos at) {
         Village v = near(level, at);
         if (v == null) return false;
+        Statues.topple(level, v);
         get(level).villages.remove(v.bell.asLong());
         get(level).absorbed.values().removeIf(to -> to.equals(v.bell));
         get(level).setDirty();
@@ -657,6 +640,11 @@ public final class VillageMemory extends SavedData {
             ListTag busts = new ListTag();
             for (UUID id : v.busts) busts.add(NbtUtils.createUUID(id));
             t.put("busts", busts);
+            ListTag statues = new ListTag();
+            for (Statues.Statue st : v.statues) statues.add(st.save());
+            t.put("statues", statues);
+            t.putBoolean("statued", v.statued);
+            t.put("office", v.office.save());
             ListTag told = new ListTag();
             for (UUID id : v.told) told.add(NbtUtils.createUUID(id));
             t.put("told", told);
@@ -730,6 +718,9 @@ public final class VillageMemory extends SavedData {
             }
             for (Tag m : t.getList("memorials", Tag.TAG_LONG)) v.memorials.add(BlockPos.of(((net.minecraft.nbt.LongTag) m).getAsLong()));
             for (Tag id : t.getList("busts", Tag.TAG_INT_ARRAY)) v.busts.add(NbtUtils.loadUUID(id));
+            for (Tag st : t.getList("statues", Tag.TAG_COMPOUND)) { var statue = Statues.Statue.load((CompoundTag) st); if (statue != null) v.statues.add(statue); }
+            v.statued = t.getBoolean("statued");
+            v.office.load(t.getCompound("office"));
             for (Tag id : t.getList("told", Tag.TAG_INT_ARRAY)) v.told.add(NbtUtils.loadUUID(id));
             v.houses = t.getInt("houses");
             v.sheltered = t.getInt("sheltered");

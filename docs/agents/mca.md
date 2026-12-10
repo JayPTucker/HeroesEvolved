@@ -87,6 +87,27 @@ pose, a gift turning someone renegade and a shapeshifter becoming a vanilla vill
   replaces the bent entry (`PoseBracket.bent`) with a plain move to just above the carried head, and the render's Post
   writes it back. Any new bend of a whole body that can have a name needs the same.
 
+## The mayor and statues on MCA's people (Trello #269, #273, December 2026)
+
+Checked with `py -3 tools/test.py MayorGameTests -- -Pmca` (the tests bring their people in through `Villagers.enter`,
+so with MCA they are humans, and one asserts it) and photographed with
+`./gradlew runClient --init-script tools/mayor-preview.init.gradle -Pmca` (shots in `build/mayor-preview-mca/`).
+
+- **A mayor is marked by an entity tag** (`Mayors.TAG`), because MCA's swap gives a new UUID and copies tags;
+  `Mayors.mayor` finds the tag again when the UUID is gone.
+- **MCA's names are custom names.** `VillagerEntityMCA.setCustomName` also sets its own name, and every human gets one
+  at `finalizeSpawn`, so `Mayors.appoint` keeps it (`hasCustomName`) and only names a nameless vanilla villager, whose
+  name the swap then carries over. A nameless villager's `getName` is its trade ("Unemployed"): say "one of X's
+  people" instead.
+- **MCA's own jobs.** `outlaw`, `pillager`, `cultist`, `mercenary`, `adventurer` and `child` are not townsfolk and are
+  never chosen (`Mayors.fit`, by the profession's path, so no MCA class is named).
+- **Trades start in `Villager.startTrading`, whoever opens them.** MCA's Trade button (`VillagerCommandHandler`) calls
+  it like vanilla's click, and it prices through the private `updateSpecialPrices`; `mixin/StatueDiscountMixin`
+  injects at its tail. An `EntityInteract` price diff (the first version) stayed on the offers when MCA's menu opened
+  instead of the trade screen, and the next customer would have got it.
+- **The sash layer** goes on every renderer whose type is in the `mca` namespace with a `HumanoidModel`: the parent
+  model is posed every frame even though MCA never draws it, so a layer on its `body` follows the person.
+
 ## Not MCA's doing
 
 - **Two notice boards side by side** on an MCA world (December 2026) came from one village having several bells, not
