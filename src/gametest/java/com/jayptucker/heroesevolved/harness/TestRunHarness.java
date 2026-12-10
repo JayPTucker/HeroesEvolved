@@ -11,11 +11,13 @@ import net.minecraft.gametest.framework.LogTestReporter;
 import net.minecraft.gametest.framework.MultipleTestTracker;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.gametest.framework.TestReporter;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.GameTestHooks;
 import org.apache.logging.log4j.LogManager;
@@ -48,6 +50,12 @@ import java.util.Set;
  * batches. With no file (the CI run), every test runs, exactly as before.</li>
  * <li><b>Writes {@value #RESULTS}:</b> one line per finished test with its class, where it failed (file and line from
  * the stack) and its message, so nobody has to read the 9 MB log. The log's own lines are unchanged.</li>
+ * <li><b>Puts the run where another was.</b> Vanilla starts the tests at a random spot up to 15 million blocks out, so a
+ * test that fails only far out (a float that can't hold half a block past 8,388,608) fails in one run and not the next.
+ * If the game folder holds {@value #ORIGIN} ({@code x z}), the run starts there: the level's random is seeded at the end
+ * of the first tick so the two numbers vanilla draws next are that spot ({@link #seedFor}). Every finished test writes
+ * an {@code AT} line with its structure position, so a CI failure's position (in its message) gives the origin to
+ * replay: CI's origin = its failing test's position - this run's {@code AT} for that test + this run's origin.</li>
  * <li><b>Ends a hung shutdown.</b> Once every test has reported, vanilla's stop loop sometimes spins forever in
  * {@code ChunkMap.processUnloads} ("Saving worlds", December 2026). After {@value #GRACE_SECONDS} s the server exits
  * with the same code it would have used: the number of required tests that failed.</li>
@@ -57,6 +65,11 @@ import java.util.Set;
 public final class TestRunHarness {
     public static final String FILTER = "test-filter.txt";
     public static final String RESULTS = "test-results.txt";
+    public static final String ORIGIN = "test-origin.txt";
+    /** The bounds {@code GameTestServer.startTests} draws its origin between. */
+    static final int ORIGIN_MIN = -14999992, ORIGIN_MAX = 14999992;
+    private static long[] origin;
+    private static boolean seeded;
     static final int GRACE_SECONDS = 20;
     private static final Logger LOGGER = LogManager.getLogger("TestRunHarness");
 
@@ -77,6 +90,17 @@ public final class TestRunHarness {
         } catch (IOException ignored) {
         }
         indexOwners();
+        origin = null;
+        seeded = false;
+        Path originFile = folder.resolve(ORIGIN);
+        if (Files.exists(originFile)) {
+            try {
+                String[] xz = Files.readString(originFile, StandardCharsets.UTF_8).strip().split("[\\s,]+");
+                origin = new long[]{Long.parseLong(xz[0]), Long.parseLong(xz[xz.length - 1])};
+            } catch (IOException | RuntimeException e) {
+                LOGGER.error("Could not read {}; the origin stays random", originFile, e);
+            }
+        }
         try {
             List<TestFunction> functions = testFunctions(server);
             Path filterFile = folder.resolve(FILTER);
@@ -94,6 +118,47 @@ public final class TestRunHarness {
         }
         TestReporter previous = currentReporter();
         GlobalTestReporter.replaceWith(new ResultsReporter(previous));
+    }
+
+    /** The end of the first tick, just before {@code GameTestServer.startTests} draws the origin from the overworld's random. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void firstTick(ServerTickEvent.Post event) {
+        if (seeded || origin == null || !(event.getServer() instanceof GameTestServer server))
+            return;
+        seeded = true;
+        long seed = seedFor(origin[0], origin[1]);
+        server.overworld().random.setSeed(seed);
+        LOGGER.info("Tests start at {} {} (seed {}) as {} asks; vanilla's own line below says where they really began",
+                origin[0], origin[1], seed, ORIGIN);
+        write("ORIGIN\t" + origin[0] + " " + origin[1]);
+    }
+
+    /**
+     * A seed after which a {@code LegacyRandomSource} (the level's) draws {@code x}, then the nearest number to {@code z}
+     * a whole number of chunks off it (so every test meets the same chunk borders as at {@code z}), from
+     * {@code nextIntBetweenInclusive(ORIGIN_MIN, ORIGIN_MAX)}: the state after the first draw is chosen so its top 31
+     * bits are x's draw (any of its 70 aliases), and its free low 17 bits searched for the second draw.
+     */
+    static long seedFor(long x, long z) {
+        final long mult = 0x5DEECE66DL, add = 0xBL, mask = (1L << 48) - 1;
+        final long bound = (long) ORIGIN_MAX - ORIGIN_MIN + 1, vx = x - ORIGIN_MIN, vz = z - ORIGIN_MIN;
+        long inverse = 1;
+        for (int i = 0; i < 6; i++) inverse = inverse * (2 - mult * inverse) & mask; // Newton's step: mult * inverse = 1 mod 2^48
+        long best = -1, bestOff = Long.MAX_VALUE;
+        for (long r1 = vx; r1 - vx + bound - 1 <= Integer.MAX_VALUE; r1 += bound)
+            for (long low = 0; low < 1L << 17; low++) {
+                long s1 = r1 << 17 | low, s2 = s1 * mult + add & mask;
+                long r2 = s2 >>> 17, m = r2 % bound;
+                if (r2 - m + bound - 1 > Integer.MAX_VALUE) continue;
+                long off = Math.abs(m - vz);
+                if (off % 16 != 0) continue;
+                if (off < bestOff) {
+                    bestOff = off;
+                    best = (s1 - add) * inverse & mask;
+                    if (off == 0) return best ^ mult;
+                }
+            }
+        return best ^ mult;
     }
 
     @SubscribeEvent
@@ -213,6 +278,7 @@ public final class TestRunHarness {
         @Override
         public void onTestFailed(GameTestInfo info) {
             delegate.onTestFailed(info);
+            at(info);
             Throwable error = info.getError();
             String owner = OWNERS.getOrDefault(key(info.getTestName()), "");
             write(String.join("\t", "FAIL", info.getTestName(), info.isRequired() ? "required" : "optional", owner,
@@ -222,8 +288,14 @@ public final class TestRunHarness {
         @Override
         public void onTestSuccess(GameTestInfo info) {
             delegate.onTestSuccess(info);
+            at(info);
             write(String.join("\t", "PASS", info.getTestName(), info.isRequired() ? "required" : "optional",
                     OWNERS.getOrDefault(key(info.getTestName()), "")));
+        }
+
+        private static void at(GameTestInfo info) {
+            var pos = info.getStructureBlockPos();
+            if (pos != null) write("AT\t" + info.getTestName() + "\t" + pos.getX() + " " + pos.getY() + " " + pos.getZ());
         }
 
         @Override

@@ -28,10 +28,15 @@ import java.util.UUID;
 public final class TownMergeGameTests {
     private static final int R = 40, APART = 8;
 
-    /** An open meadow in the sky with two bells {@link #APART} blocks apart, like the two in one meeting place. */
+    /**
+     * An open meadow in the sky with two bells {@link #APART} blocks apart, like the two in one meeting place. Both stand
+     * over the test's own 12 blocks, which it keeps loaded: the second, 8 blocks east of the middle, was outside them, in
+     * a chunk that was loaded but not ticking when the run fell on that chunk border, so the fold "waits for both bells to
+     * be loaded" (CI, December 2026).
+     */
     private static BlockPos meadow(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos center = h.absolutePos(new BlockPos(6, 0, 6)).atY(300);
+        BlockPos center = h.absolutePos(new BlockPos(2, 0, 6)).atY(300);
         PlayerBuilt.clear(level, center.offset(-R - 16, -2, -R - 16), center.offset(R + 16, 30, R + 16));
         for (int dx = -R; dx <= R; dx++) for (int dz = -R; dz <= R; dz++) level.setBlock(center.offset(dx, 0, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
         for (BlockPos bell : new BlockPos[]{center.above(), center.above().east(APART)})
@@ -113,7 +118,8 @@ public final class TownMergeGameTests {
 
             var found = Towns.duplicates(level).stream().filter(p -> trial.contains(p.keep().bell().getCenter())).toList();
             h.assertTrue(found.size() == 1 && found.getFirst().keep() == big && found.getFirst().fold() == small
-                    && found.getFirst().waiting() == null, "The admin sees one town made twice, ready to fold into the larger");
+                    && found.getFirst().waiting() == null, "The admin sees one town made twice, ready to fold into the larger: "
+                    + found.stream().map(f -> f.keep().name() + " > " + f.fold().name() + (f.waiting() == null ? "" : " (" + f.waiting() + ")")).toList());
             var row = AdminEvents.describe(level.getServer(), null).stream().filter(e -> e.id().equals(AdminEvents.TOWNS)).findFirst().orElseThrow();
             h.assertTrue(row.active() && row.canStart() && row.status().contains(small.name()), "The console row shows it: " + row.status());
 

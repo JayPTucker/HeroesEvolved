@@ -252,7 +252,7 @@ public final class CompanyDroneGameTests {
     // The convoy
     // ------------------------------------------------------------------
 
-    @GameTest(template = "rewind_empty", skyAccess = true, timeoutTicks = 200, batch = "company.drone.convoy")
+    @GameTest(template = "rewind_empty", skyAccess = true, timeoutTicks = 480, batch = "company.drone.convoy")
     public static void aConvoysDroneSeesWhoeverComes(GameTestHelper h) {
         BlockPos bell = bell(h);
         Villager v = villager(h, at(h, 3, 6));
@@ -261,17 +261,28 @@ public final class CompanyDroneGameTests {
         Convoy op = Convoy.start(h.getLevel(), p, bell, new Vec3(1, 0, 0));
         h.assertTrue(op != null && op.drone() != null, "Its drone goes up with it");
         ServerPlayer passer = player(h, op.center().add(0, 0, 22), "Ash", null);
-        // Its own audience: a neighbouring test's player within its 32 blocks alarmed it, and an alarmed convoy stops
-        // looking out with its drone, so the passer was never spotted (CI, December 2026; Convoy.only, as the notice tests).
+        // Its own audience: a neighbouring test's player within its 32 blocks would alarm it (Convoy.only, as the notice tests).
         op.only(p, passer);
-        h.succeedWhen(() -> {
-            h.assertTrue(op.spotted(), "It sees them long before they're close; alerted " + op.alerted() + ", over " + op.over() + ";" + " op.drone(): age " + op.drone().tickCount + " ticking " + h.getLevel().isPositionEntityTicking(op.drone().blockPosition()) + " passer: age " + passer.tickCount + " ticking " + h.getLevel().isPositionEntityTicking(passer.blockPosition()) + " " + com.jayptucker.heroesevolved.time.TimeFlow.status(h.getLevel().getServer()));
-            h.assertTrue(!op.alerted() && op.suppressor().getTarget() == null, "Seen, not stopped");
-            h.assertTrue(op.drone().mode() == CompanyDrone.Mode.TRACK && op.drone().tracked() == passer, "It keeps its eye on them");
-            boolean said = false;
-            for (CompanyAgentEntity g : op.guards()) for (String s : Shouts.shouting(g)) if (s.contains("eyes on someone")) said = true;
-            h.assertTrue(said, "The lead says so");
-            cleanup(h, bell, v, p, passer);
+        // The drone starts its circle at a random angle and goes round once in about 350 ticks; from the far side it only
+        // sees the passer once it comes round, so 200 ticks failed now and then (CI, December 2026). It gets a whole circle,
+        // and a test that gives up still calls its convoy off: a convoy left walking took the next test's ground.
+        h.onEachTick(() -> {
+            if (op.spotted() && op.drone() != null && op.drone().mode() == CompanyDrone.Mode.TRACK) {
+                try {
+                    h.assertTrue(!op.alerted() && op.suppressor().getTarget() == null, "Seen, not stopped");
+                    h.assertTrue(op.drone().tracked() == passer, "It keeps its eye on them");
+                    boolean said = false;
+                    for (CompanyAgentEntity g : op.guards()) for (String s : Shouts.shouting(g)) if (s.contains("eyes on someone")) said = true;
+                    h.assertTrue(said, "The lead says so");
+                    h.succeed();
+                } finally { cleanup(h, bell, v, p, passer); }
+            } else if (h.getTick() >= 440) {
+                String why = "It sees them before they're close: alerted " + op.alerted() + ", over " + op.over()
+                        + (op.drone() == null ? ", no drone" : ", drone " + String.format("%.1f", op.drone().distanceTo(passer))
+                        + " off, sight " + op.drone().hasLineOfSight(passer) + ", sees " + op.drone().sees(passer) + ", " + op.drone().mode());
+                cleanup(h, bell, v, p, passer);
+                h.fail(why);
+            }
         });
     }
 

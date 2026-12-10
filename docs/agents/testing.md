@@ -375,6 +375,22 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     stand-in town 100 blocks off (`CampGameTests`).
   - *Ground not yet entity-ticking on the test's first tick* under load: ask again each tick for a while and fail with
     which condition said no (`anEscortWhoseChunksUnloadIsLostNotBeaten`).
+  - *Something outside the test's 12 blocks.* Only the test's own area is force-loaded (entity-ticking); a block or bell a
+    few blocks past it is in a chunk that is loaded but not ticking whenever the run's origin puts a chunk border
+    there. Keep what must tick inside the 12 blocks (`TownMergeGameTests.meadow`).
+  - *A random start that a short timeout doesn't cover.* A convoy drone starts its circle at a random angle and takes
+    ~350 ticks to go round; a 200-tick test failed whenever it began on the far side. Give it the whole cycle.
+  - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
+    convoy it left took the escort test's ground. For long waits use `onEachTick` that cleans up and calls `h.fail`
+    itself before the timeout (`aConvoysDroneSeesWhoeverComes`).
+- **Replay CI's run here.** Vanilla starts the tests at a random spot within 15 million blocks, so which test meets a
+  chunk border (or a neighbour) changes every run, and CI's failures may not show here. Every test writes its position
+  (`AT name x y z`) to `build/test-run-world/test-results.txt`. A CI failure's message gives its position: CI's origin =
+  that position − the same test's `AT` position + this run's origin (vanilla logs "tests are now running at position").
+  Write `x z` to `build/test-run-world/test-origin.txt` and run `py -3 tools/test.py --all`: the harness seeds the level
+  so the run starts there (`TestRunHarness.seedFor`), and the whole layout is CI's. Only `--all` keeps the layout (a
+  filter changes it); delete the file afterwards. Don't replay near 0, 0: the bunker is built at world spawn and the
+  test grid overlaps it.
 - **Stopping a mob means its strafe too.** `getNavigation().stop()` leaves `MoveControl.strafe` set, and a circling
   renegade then slid out of a crouching player's Mercy reach; `GiftedMob.standStill` stops both.
 
